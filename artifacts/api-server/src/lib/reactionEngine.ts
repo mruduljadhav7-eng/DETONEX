@@ -95,7 +95,6 @@ Be rigorous and complete. If no meaningful reaction occurs, still describe what 
       model: "gpt-5-mini",
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
-      temperature: 0.25,
     });
 
     const content = response.choices[0]?.message?.content;
