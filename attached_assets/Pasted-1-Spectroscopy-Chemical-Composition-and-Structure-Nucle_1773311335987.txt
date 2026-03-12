@@ -1,0 +1,49 @@
+1. Spectroscopy (Chemical Composition and Structure)
+Nuclear Magnetic Resonance (NMR) Spectroscopy: Determines molecular structure, organic structure identification.
+Fourier Transform Infrared Spectroscopy (FTIR): Identifies functional groups and chemical bonds.
+Raman Spectroscopy: Provides molecular structure and vibrational information.
+UV-Visible (UV-Vis) Spectroscopy: Analyzes electronic transitions and optical properties.
+X-ray Photoelectron Spectroscopy (XPS) / Auger Electron Spectroscopy (AES): Analyzes surface chemical states and elemental composition.
+Energy Dispersive X-ray Spectroscopy (EDS/EDX): Elemental analysis, often coupled with SEM.
+Mass Spectrometry (MS): Determines molecular weight and structure.
+Atomic Absorption/Emission Spectroscopy (AAS/AES): Identifies elemental composition.
+X-ray Fluorescence (XRF): Determines elemental composition.
+Mössbauer Spectroscopy: Probes chemical/oxidation states and magnetic properties. 
+ScienceDirect.com
+ScienceDirect.com
+ +8
+2. Microscopy (Imaging and Morphology)
+Scanning Electron Microscopy (SEM): Maps surface structures and morphology.
+Transmission Electron Microscopy (TEM): Images internal structures at high magnification.
+Atomic Force Microscopy (AFM): Provides 3D surface topography.
+Optical Microscopy: Routine imaging of microstructure.
+Electron Probe Microanalysis (EPMA): Elemental analysis with high spatial resolution. 
+Kemet.co.uk
+Kemet.co.uk
+ +5
+3. Diffraction (Crystal Structure)
+X-ray Diffraction (XRD): Analyzes crystalline structure, phase identification.
+Electron Diffraction: Studies crystal structures, often in TEM.
+Neutron Diffraction: Used for locating light atoms and magnetic structures. 
+Kemet.co.uk
+Kemet.co.uk
+ +4
+4. Thermal Analysis (Physical Property Changes)
+Thermogravimetric Analysis (TGA): Measures weight changes with temperature.
+Differential Scanning Calorimetry (DSC): Measures heat flow, phase transitions (
+, 
+).
+Differential Thermal Analysis (DTA): Detects phase changes. 
+Wikipedia
+Wikipedia
+ +4
+5. Other Important Techniques
+Gas Chromatography-Mass Spectrometry (GC-MS): Separates and identifies volatile compounds.
+BET Surface Area Analysis: Measures surface area and porosity (using 
+ or 
+ sorption).
+Dynamic Light Scattering (DLS): Determines particle size distribution.
+Particle Size Analysis (Laser Diffraction): Measures particle size.
+Elemental Analysis (CHN): Determines weight percentage of elements.
+Cyclic Voltammetry (CV): Analyzes electrochemical properties.
+Rheology: Studies flow and deformation of materials. 
