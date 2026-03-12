@@ -1,0 +1,63 @@
+In the Chemist Simulator, the visual representation of chemicals is the primary feedback mechanism for the player's mastery over the AI-driven Universal Reaction Engine. The liquid is not just a static asset; it is a dynamic indicator of molecular energy, concentration, and stability. Implementing a custom HLSL shader in the Universal Render Pipeline (URP) allows us to simulate the unique physical properties of lab reagents—such as the meniscus effect in narrow glassware and high-intensity bioluminescence—while maintaining the mobile performance required for a complex simulation.
+
+Core Logic and Material Architecture
+The LabFluid.shader must handle three distinct visual states: the physical volume of the liquid, the surface tension at the glass interface (meniscus), and the internal energy emission (bioluminescence). Since players will interact with dozens of flasks simultaneously, we avoid creating unique material instances for every reaction. Instead, we use MaterialPropertyBlock to update parameters like _BioluminescenceIntensity and _FluidColor per-renderer, significantly reducing draw calls via SRP Batching compatibility.
+
+Implementation: LabFluid.shader (HLSL)
+This shader utilizes a procedurally generated surface to simulate the meniscus. By calculating the distance from the pixel to the center of the cylinder in local space and applying an exponential curve to the Y-offset, we create the characteristic curve of a liquid in a test tube.
+
+// Simplified HLSL snippet for Meniscus and Bioluminescence
+struct Attributes {
+    float4 positionOS : POSITION;
+    float3 normalOS : NORMAL;
+    UNITY_VERTEX_INPUT_INSTANCE_ID
+};
+
+struct Varyings {
+    float4 positionCS : SV_POSITION;
+    float3 positionWS : TEXCOORD0;
+    UNITY_VERTEX_INPUT_INSTANCE_ID
+};
+
+// Properties provided via MaterialPropertyBlock
+float4 _BaseColor;
+float _BioluminescenceIntensity;
+float _MeniscusScale;
+
+Varyings vert(Attributes input) {
+    Varyings output;
+    UNITY_SETUP_INSTANCE_ID(input);
+    UNITY_TRANSFER_INSTANCE_ID(input, output);
+
+    float3 pos = input.positionOS.xyz;
+    // Meniscus logic: lift edges based on radial distance
+    float dist = length(pos.xz);
+    pos.y += pow(dist, 4) * _MeniscusScale;
+
+    output.positionCS = TransformObjectToHClip(pos);
+    output.positionWS = TransformObjectToWorld(pos);
+    return output;
+}
+
+float4 frag(Varyings input) : SV_Target {
+    UNITY_SETUP_INSTANCE_ID(input);
+    
+    // Combine base color with HDR emission for bioluminescence
+    float3 finalColor = _BaseColor.rgb + (_BaseColor.rgb * _BioluminescenceIntensity);
+    return float4(finalColor, _BaseColor.a);
+}
+Integration with the Molecular State Controller
+The shader does not live in a vacuum. It relies on the molecular-state-controller (prerequisite) to feed it real-time data. During a reaction, the controller calculates the current temperature and energy state. To bridge this with the GPU, create a C# bridge that updates the renderer:
+
+Cache Property IDs: Use Shader.PropertyToID("_BioluminescenceIntensity") to avoid string lookups in the Update loop.
+Apply Property Blocks: Use GetComponent<Renderer>().SetPropertyBlock(mpb) rather than material.SetFloat(). This ensures the lab remains "Sleek Clinical-Futurist" without the overhead of material cloning.
+Performance and Optimization
+For mobile platforms, transparency is expensive due to overdraw. To optimize the LabFluid.shader:
+
+Opaque Pre-pass: Render the interior bulk of the liquid as opaque if possible, using a separate pass for the transparent surface/meniscus.
+Lookup Textures (LUTs): For complex color shifts (e.g., a reaction turning from Cyan to Molten Orange), use a 1D ramp texture instead of complex math in the fragment shader. This allows the molecular-state-controller to simply pass a _Step value from 0 to 1.
+Testing and Troubleshooting
+Visual Artifacts in Glassware: If the liquid clips through the glass mesh, ensure your _MeniscusScale is clamped based on the flask's radius defined in the mesh data. Use a small offset (epsilon) in the vertex shader to push the fluid slightly inward from the glass walls.
+
+Bioluminescence Feedback: Test the _BioluminescenceIntensity by spiking the value during a simulated "Thermal Runaway." The lab walls should reflect this glow via URP's Additional Lights or a simplified fake-glow sprite if mobile performance dips. If the glow appears flat, ensure your project is set to HDR in the URP Pipeline Asset and that the shader outputs values greater than 1.0 for the bloom effect to trigger.
+

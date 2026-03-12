@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Virtual Chemistry Lab"
+version = "1.0.0"
+id = "artifacts/chem-lab"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 20950
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/chem-lab run dev"
+
+[services.env]
+PORT = "20950"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/chem-lab", "run", "build"]
+publicDir = "artifacts/chem-lab/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"

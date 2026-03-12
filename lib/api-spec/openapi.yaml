@@ -1,15 +1,18 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Virtual Chemistry Lab API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: reactions
+    description: Chemical reaction operations
+  - name: chemicals
+    description: Chemical management
 paths:
   /healthz:
     get:
@@ -24,6 +27,70 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /reactions/test:
+    post:
+      operationId: testReaction
+      tags: [reactions]
+      summary: Test a chemical reaction hypothesis
+      description: Tests a hypothesis by performing a chemical reaction and returns a detailed explanation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReactionRequest"
+      responses:
+        "200":
+          description: Reaction result with explanation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReactionResult"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /chemicals:
+    get:
+      operationId: getChemicals
+      tags: [chemicals]
+      summary: Get all available chemicals
+      responses:
+        "200":
+          description: List of all available chemicals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Chemical"
+  /reactions/history:
+    get:
+      operationId: getReactionHistory
+      tags: [reactions]
+      summary: Get reaction history
+      responses:
+        "200":
+          description: List of past reactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReactionRecord"
+    delete:
+      operationId: clearReactionHistory
+      tags: [reactions]
+      summary: Clear reaction history
+      responses:
+        "200":
+          description: History cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +100,181 @@ components:
           type: string
       required:
         - status
-
+    Chemical:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        formula:
+          type: string
+        category:
+          type: string
+          enum: [acid, base, salt, organic, metal, gas, solvent, oxidizer, indicator, other]
+        state:
+          type: string
+          enum: [solid, liquid, gas, aqueous]
+        color:
+          type: string
+        description:
+          type: string
+        molarMass:
+          type: number
+        density:
+          type: number
+        boilingPoint:
+          type: number
+        meltingPoint:
+          type: number
+        hazardLevel:
+          type: string
+          enum: [safe, low, medium, high, extreme]
+      required:
+        - id
+        - name
+        - formula
+        - category
+        - state
+        - color
+        - description
+        - hazardLevel
+    ReactionRequest:
+      type: object
+      properties:
+        hypothesis:
+          type: string
+          description: The hypothesis to test
+        chemicals:
+          type: array
+          items:
+            type: object
+            properties:
+              chemicalId:
+                type: string
+              amount:
+                type: number
+              unit:
+                type: string
+                enum: [mL, g, mol, L]
+            required:
+              - chemicalId
+              - amount
+              - unit
+        equipment:
+          type: array
+          items:
+            type: string
+        temperature:
+          type: number
+          description: Temperature in Celsius
+        pressure:
+          type: number
+          description: Pressure in atm
+        catalyst:
+          type: string
+          description: Optional catalyst name
+      required:
+        - hypothesis
+        - chemicals
+    ReactionResult:
+      type: object
+      properties:
+        id:
+          type: string
+        hypothesis:
+          type: string
+        success:
+          type: boolean
+        products:
+          type: array
+          items:
+            type: string
+        byproducts:
+          type: array
+          items:
+            type: string
+        observations:
+          type: array
+          items:
+            type: string
+        explanation:
+          type: string
+          description: AI-generated detailed explanation of the reaction
+        reactionType:
+          type: string
+        equation:
+          type: string
+          description: Chemical equation
+        enthalpyChange:
+          type: number
+          description: ΔH in kJ/mol
+        isExothermic:
+          type: boolean
+        safetyWarnings:
+          type: array
+          items:
+            type: string
+        colorChange:
+          type: string
+        precipitate:
+          type: boolean
+        gasEvolved:
+          type: boolean
+        timestamp:
+          type: string
+      required:
+        - id
+        - hypothesis
+        - success
+        - products
+        - byproducts
+        - observations
+        - explanation
+        - timestamp
+    ReactionRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        hypothesis:
+          type: string
+        chemicals:
+          type: array
+          items:
+            type: string
+        equation:
+          type: string
+        success:
+          type: boolean
+        timestamp:
+          type: string
+        summary:
+          type: string
+      required:
+        - id
+        - hypothesis
+        - chemicals
+        - success
+        - timestamp
+        - summary
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message

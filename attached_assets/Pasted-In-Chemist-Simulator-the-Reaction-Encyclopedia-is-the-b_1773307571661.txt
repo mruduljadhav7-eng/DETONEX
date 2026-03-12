@@ -1,0 +1,104 @@
+In Chemist Simulator, the Reaction Encyclopedia is the backbone of the player's progression, transforming a sandbox experience into a structured quest for chemical mastery. Because the game relies on an AI-driven Universal Reaction Engine, the save system must be robust enough to handle a potentially infinite variety of discovered products while specifically tracking metadata like purity levels and 'Mechanism Deep-Dives' unlocked through high-performance synthesis.
+
+Data Architecture for Chemical Discovery
+To manage this, we implement a decoupled data structure. We use a DiscoveryEntry class to represent the state of a single chemical or reaction, and an EncyclopediaManager to handle the collection and persistence. Given the mobile platform target and the need for frequent, reliable updates as players finish reactions, a JSON-based serialization approach with an optional binary wrapper for integrity is ideal.
+
+The DiscoveryEntry Structure
+Each entry needs to store more than just a name. It must track the player's best-recorded purity, whether they've unlocked the spectroscopic data, and if the Oracle Engine has revealed the full molecular mechanism.
+
+[System.Serializable]
+public class DiscoveryEntry
+{
+    public string chemicalID; // Unique IUPAC or Internal ID
+    public float maxPurityObserved;
+    public bool isSpectroscopyVerified;
+    public bool mechanismDeepDiveUnlocked;
+    public long discoveryTimestamp;
+
+    public DiscoveryEntry(string id, float purity, bool verified)
+    {
+        chemicalID = id;
+        maxPurityObserved = purity;
+        isSpectroscopyVerified = verified;
+        mechanismDeepDiveUnlocked = purity > 0.95f; // Threshold for deep-dive
+        discoveryTimestamp = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+    }
+}
+Implementing the EncyclopediaManager
+The EncyclopediaManager acts as the single source of truth. It interfaces with the reaction engine to log new finds and handles the SaveDiscoveryState logic. To ensure performance on mobile, we use a Dictionary for O(1) lookups during gameplay, only serializing to disk during non-critical moments (e.g., when the player leaves a workstation).
+
+using UnityEngine;
+using System.Collections.Generic;
+using System.IO;
+using Newtonsoft.Json; // Recommended for robust JSON handling in Unity
+
+public class EncyclopediaManager : MonoBehaviour
+{
+    private string savePath;
+    private Dictionary<string, DiscoveryEntry> discoveredChemicals = new Dictionary<string, DiscoveryEntry>();
+
+    void Awake()
+    {
+        savePath = Path.Combine(Application.persistentDataPath, "encyclopedia_save.json");
+        LoadDiscoveryState();
+    }
+
+    public void RegisterDiscovery(string id, float purity, bool verified)
+    {
+        if (discoveredChemicals.ContainsKey(id))
+        {
+            // Update existing entry if new purity is higher
+            if (purity > discoveredChemicals[id].maxPurityObserved)
+            {
+                discoveredChemicals[id].maxPurityObserved = purity;
+                discoveredChemicals[id].isSpectroscopyVerified |= verified;
+                if (purity > 0.95f) discoveredChemicals[id].mechanismDeepDiveUnlocked = true;
+            }
+        }
+        else
+        {
+            discoveredChemicals.Add(id, new DiscoveryEntry(id, purity, verified));
+        }
+        
+        SaveDiscoveryState();
+    }
+
+    public void SaveDiscoveryState()
+    {        
+        try
+        {
+            string json = JsonConvert.SerializeObject(discoveredChemicals, Formatting.Indented);
+            File.WriteAllText(savePath, json);
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError($"Failed to save Encyclopedia: {e.Message}");
+        }
+    }
+
+    private void LoadDiscoveryState()
+    {
+        if (File.Exists(savePath))
+        {
+            string json = File.ReadAllText(savePath);
+            discoveredChemicals = JsonConvert.DeserializeObject<Dictionary<string, DiscoveryEntry>>(json);
+        }
+    }
+
+    public bool IsDiscovered(string id) => discoveredChemicals.ContainsKey(id);
+}
+Integration and Performance Tuning
+This system must integrate tightly with the Spectroscopic Identification Station. When a player matches signal frequencies (the peak-matching prerequisite), the station calls RegisterDiscovery with verified: true.
+
+Challenges and Decisions:
+Atomic Saving: On mobile, writing to disk can cause frame drops. For a simulator where reactions can happen rapidly, consider a "Dirty Flag" system where SaveDiscoveryState is only called every 30 seconds or when the player opens the menu.
+Schema Evolution: As you add more complex multi-step reactions in the Synthesis Tree, you may need to add a List<string> precursorIDs to the DiscoveryEntry. Using JSON allows you to add fields without breaking existing saves, provided you handle null checks.
+Memory Footprint: With thousands of possible chemicals, the dictionary can grow. However, since each entry is small (approx. 100-200 bytes), even 5,000 discoveries will only occupy ~1MB of RAM, which is negligible for modern mobile devices.
+Testing and Troubleshooting
+To validate the system, use a Cheat Console or Unity Editor script to inject mock discovery data and verify that the mechanismDeepDiveUnlocked flag triggers correctly at the 95% purity threshold.
+
+Common Issue: File Corruption
+
+If the app crashes during File.WriteAllText, the save could be corrupted.
+
+Solution: Implement a "Double Buffering" save strategy. Write to encyclopedia_save.json.tmp first, then use File.Replace to swap it with the actual save file. This ensures that if the write fails, the original save remains intact.

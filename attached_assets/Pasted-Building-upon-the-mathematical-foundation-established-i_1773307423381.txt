@@ -1,0 +1,82 @@
+Building upon the mathematical foundation established in the StabilityManager, the Interactive Thermal Sliders serve as the player's primary diegetic interface for the Chemist Simulator. In this high-stakes environment, the UI cannot be a static overlay; it must feel like an integrated part of the Zenith Research Initiative's holographic technology, providing instantaneous feedback as players manipulate the kinetic variables of volatile reactions.
+
+Diegetic UI Architecture
+The implementation centers on a StabilityUIController that acts as the bridge between the Unity UI system and the underlying simulation logic. To maintain the "Sleek Clinical-Futurist" aesthetic, these sliders should utilize a decoupled event-driven architecture. This ensures that the high-frequency updates from the PID-based StabilityManager do not cause UI stuttering, and conversely, that player input is processed with sub-millisecond latency to prevent 'floaty' control during critical thermal runaways.
+
+Implementation of the SliderInputHandler
+The SliderInputHandler should be attached to each holographic slider (Temperature, Pressure, Stirring Speed). It captures raw input and normalizes it before passing it to the logic layer. We use OnValueChanged listeners but wrap them in a validation layer to ensure the UpdateReactionParams call remains within safe floating-point ranges.
+
+using UnityEngine;
+using UnityEngine.UI;
+
+public class SliderInputHandler : MonoBehaviour
+{
+    [SerializeField] private Slider thermalSlider;
+    [SerializeField] private string paramKey; // e.g., "Temperature"
+    
+    private StabilityUIController _uiController;
+
+    public void Initialize(StabilityUIController controller)
+    {
+        _uiController = controller;
+        thermalSlider.onValueChanged.AddListener(HandleSliderChange);
+    }
+
+    private void HandleSliderChange(float value)
+    {
+        // Normalizing input for the StabilityManager
+        float normalizedValue = Mathf.Clamp01(value);
+        _uiController.OnParameterAdjusted(paramKey, normalizedValue);
+    }
+}
+The StabilityUIController logic
+The StabilityUIController manages the state of all sliders and synchronization with the StabilityManager. A critical challenge in a simulation-heavy game like Chemist Simulator is preventing circular dependencies where the UI updates the logic, which then tries to 'snap' the UI back. To solve this, implement an Input-Mirroring pattern: the UI reflects the intended state immediately, while the StabilityManager processes the actual kinetic drift over several frames.
+
+public class StabilityUIController : MonoBehaviour
+{
+    [SerializeField] private SliderInputHandler[] inputHandlers;
+    private StabilityManager _stabilityManager;
+
+    public void Setup(StabilityManager manager)
+    {
+        _stabilityManager = manager;
+        foreach (var handler in inputHandlers)
+        {
+            handler.Initialize(this);
+        }
+    }
+
+    public void OnParameterAdjusted(string key, float value)
+    {
+        // Direct bridge to the kinetic logic established in the previous step
+        _stabilityManager.UpdateReactionParams(key, value);
+        
+        // Feedback loop for visual 'jitter' when nearing red zones
+        ApplyHapticFeedback(value);
+    }
+
+    private void ApplyHapticFeedback(float intensity)
+    {
+        if (intensity > 0.85f)
+        {
+            // Trigger subtle mobile haptics for localized instability
+            #if UNITY_ANDROID || UNITY_IOS
+            Handheld.Vibrate(); 
+            #endif
+        }
+    }
+}
+Integration and Performance
+This system must integrate tightly with the Clinical-Futurist art style. Use the UpdateReactionParams method to drive not only the logic but also the Material Property Blocks of the reactor glass. As the player slides the thermal control up, the _thermalStability value should drive the emissive intensity of the liquid in the shader.
+
+To optimize for mobile, avoid using Update() inside the SliderInputHandler. Rely entirely on the onValueChanged event. For the visual representation of the 'Green Zone' (the PID target area), use a secondary, non-interactable slider or a Fill Image that moves behind the player's handle, providing a clear visual goal for the stabilization mini-game.
+
+Testing and Troubleshooting
+Common Issue: Input Latency
+In high-volatility reactions, players may report that the sliders feel unresponsive. This is often caused by the StabilityManager logic running on a fixed timestep while the UI runs on a variable frame rate. Ensure that UpdateReactionParams uses Time.unscaledDeltaTime for the UI interaction component to keep the 'feel' snappy regardless of CPU load.
+
+Validation Strategy:
+
+Boundary Testing: Rapidly move the slider from 0 to 1. Verify that the StabilityManager does not produce NaN values or break the PID integral loop.
+Drift Calibration: Set the thermalStability to a high decay rate and ensure the slider handle doesn't 'fight' the player's finger—the player's touch must always take priority over the simulation's drift.
+Visual Sync: Ensure the warning-red pulse in the environment (as described in the Game World section) triggers exactly when the StabilityUIController detects the slider entering the outer 10% of the safety margin.

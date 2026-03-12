@@ -1,0 +1,40 @@
+Building upon the Mobile Memory Management system that reduced our RAM footprint via Addressables, we now face the final challenge: ensuring the Chemist Simulator maintains a stable 60 FPS without triggering thermal throttling during prolonged synthesis sessions. In a high-fidelity simulation where the AI-driven Universal Reaction Engine and complex post-processing like "Sterile Neon" bloom coexist, CPU and GPU heat generation is a primary risk for mobile players.
+
+Deep Profiling the Reaction Engine
+While previous steps offloaded math to the ReactionSolveJob, we must now validate that the main thread isn't stalling while waiting for job completion or being overwhelmed by the sheer volume of MeshBatcher updates. Use the UnityProfiler in 'Deep Profile' mode on a physical device—never the editor—to identify sync points where the main thread idles for the Job System.
+
+using UnityEngine;
+using UnityEngine.Profiling;
+
+public class PerformanceMonitor : MonoBehaviour
+{
+    [SerializeField] private int _targetFrameRate = 60;
+
+    void Awake()
+    {
+        // Locking the frame rate is essential to prevent the GPU from 
+        // over-rendering and causing rapid thermal buildup.
+        Application.targetFrameRate = _targetFrameRate;
+        QualitySettings.vSyncCount = 0;
+    }
+
+    void Update()
+    {
+        // Monitor for thermal throttling states on supported mobile APIs
+        // or observe drastic drops in TargetFrameRate stability.
+        if (Time.unscaledDeltaTime > 1.0f / (_targetFrameRate - 10))
+        {
+            Debug.LogWarning("Performance Dip Detected: Check ReactionSolveJob latency.");
+        }
+    }
+}
+Frame Debugger and Draw Call Validation
+Open the FrameDebugger during a high-intensity reaction where bioluminescent effects are peaking. We need to verify that our LabLODGroup and MeshBatcher are correctly collapsing the lab's clinical-futurist geometry into minimal draw calls. Look specifically for 'Break Batch' reasons. If the refractive glass of the vacuum chamber is forcing a draw call clear for every container, you must adjust the render queue of your custom shaders to ensure all opaque lab surfaces batch before transparent chemical fluids.
+
+Thermal Throttling Mitigation
+Mobile devices will aggressively downclock the CPU/GPU if heat rises too quickly. To prevent the Chemist Simulator from stuttering during a "Grand Synthesis," implement a dynamic performance scaler. If the device temperature reported by the OS enters a 'Sustained' or 'Throttling' state, the game should programmatically reduce the complexity of the AI-driven Universal Reaction Engine by increasing the time-step of the ScheduleReactionUpdate or lowering the resolution of the volumetric chemical vapors.
+
+Testing and Validation
+The 30-Minute Stress Test: Run a complex pharmacological synthesis loop for 30 continuous minutes on a mid-range mobile device. Observe the back of the device for physical heat and monitor the UnityProfiler for a 'sawtooth' pattern in frame times, which indicates thermal throttling is occurring.
+Bottleneck Identification: If the 'Gfx.PresentOnGpu' marker is high, the issue is your "Sterile Neon" post-processing or transparency overdraw in the glass reactors. If 'JobSystem.WaitForJob' is high, your ReactionSolveJob is too heavy for the device's atom cores; you must split the chemical math across more frames.
+Resolution Scaling: If thermal issues persist, implement a DynamicResolution system that scales the render target during intense reactions, keeping the UI at native resolution while the 3d lab environment drops slightly to save GPU cycles.

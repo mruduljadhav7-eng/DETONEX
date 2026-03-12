@@ -1,0 +1,72 @@
+Building upon the Diegetic Interaction Framework, the laboratory environment must now transition from a passive backdrop to an active participant in the simulation. In Chemist Simulator, the lighting serves as a critical non-diegetic HUD element that communicates the state of the Kinetic Stability Management system. When a player is managing a volatile reaction, the shift from Clinical White to Warning Red provides an immediate, subconscious cue to adjust the thermal sliders or activate vacuum systems.
+
+Implementing the EnvironmentLightingController
+The core of this system is the EnvironmentLightingController. This component manages the transition between distinct lighting profiles using a normalized stability value (0.0 to 1.0) provided by the reaction engine. To achieve the Sleek Clinical-Futurist look, we utilize color lerping for both Global Illumination (GI) and specific accent lights (LED strips and emissive materials).
+
+Core Implementation
+using UnityEngine;
+using System.Collections;
+
+public class EnvironmentLightingController : MonoBehaviour
+{
+    [Header("Color States")]
+    [SerializeField] private Color clinicalWhite = new Color(0.9f, 0.95f, 1f);
+    [SerializeField] private Color warningColor = new Color(1f, 0.1f, 0.1f);
+    [SerializeField] private float transitionSpeed = 2.5f;
+
+    [Header("Affected Components")]
+    [SerializeField] private Light[] laboratoryLights;
+    [SerializeField] private Material[] emissiveLabMaterials;
+    
+    private float targetStability = 1.0f; // 1.0 = Stable, 0.0 = Critical
+    private float currentLerpTime;
+    private static readonly int EmissiveColorProp = Shader.PropertyToID("_EmissionColor");
+
+    /// <summary>
+    /// Updates the lab's mood based on reaction stability.
+    /// Called by the Kinetic Stability Management system.
+    /// </summary>
+    public void SetStabilityMood(float stabilityFactor)
+    {
+        targetStability = Mathf.Clamp01(stabilityFactor);
+    }
+
+    private void Update()
+    {
+        // Smoothly interpolate light colors and intensities
+        Color targetColor = Color.Lerp(warningColor, clinicalWhite, targetStability);
+        float targetIntensity = Mathf.Lerp(2.0f, 1.0f, targetStability); 
+
+        foreach (var light in laboratoryLights)
+        {
+            light.color = Color.Lerp(light.color, targetColor, Time.deltaTime * transitionSpeed);
+            light.intensity = Mathf.Lerp(light.intensity, targetIntensity, Time.deltaTime * transitionSpeed);
+        }
+
+        foreach (var mat in emissiveLabMaterials)
+        {
+            mat.SetColor(EmissiveColorProp, targetColor * targetIntensity);
+        }
+
+        // Update Global Illumination to reflect the new color scheme
+        RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, targetColor * 0.2f, Time.deltaTime * transitionSpeed);
+    }
+}
+Material and Global Illumination Synergy
+For a mobile target like Chemist Simulator, updating Global Illumination in real-time can be expensive. To maintain performance, avoid frequent calls to DynamicGI.UpdateEnvironment(). Instead, use the RenderSettings.ambientLight for a broad color tint and rely on Real-time Emissive Materials for the local glow.
+
+The warningColor should not just change the light hue but also trigger a pulse effect when stability drops below 0.3. This is achieved by adding a sine-wave multiplier to the intensity calculation within the Update loop, creating a rhythmic "warning heartbeat" that heightens tension during the Grand Synthesis Portfolio challenges.
+
+Integration with Kinetic Stability Management
+The EnvironmentLightingController acts as a listener. The stability management system, which handles the player's slider inputs, calculates the stabilityFactor based on the deviation from the ideal temperature/pressure.
+
+Stable (0.7 - 1.0): Static Clinical White. High visibility for data reading.
+Unstable (0.3 - 0.7): Transitioning to Orange/Red. Subtle intensity flicker.
+Critical (0.0 - 0.3): Full warningColor. Environment pulses; UI holograms (from the Interaction Framework) should also receive a color tint command to match.
+Optimization and Testing
+To ensure smooth performance on mobile devices:
+
+Batching: Ensure all laboratory meshes using the same emissive material are batched. Use MaterialPropertyBlock if you need per-station color variations without breaking batches, though for a global lab alarm, a shared material update is more efficient.
+Light Limits: Keep the number of real-time lights in laboratoryLights low. Use one or two large area lights to simulate the ceiling panels and use the emissive materials to handle the visual "glow" on surfaces.
+Validation: Use the Unity Frame Debugger to verify that changing colors isn't causing unnecessary draw call spikes.
+Troubleshooting Tip: If the lab feels too dark during a warning state, ensure your targetIntensity multiplier for the warningColor is higher than the default white. Red light has lower perceived luminance than white light, so it requires a higher intensity value to feel equally bright to the player.

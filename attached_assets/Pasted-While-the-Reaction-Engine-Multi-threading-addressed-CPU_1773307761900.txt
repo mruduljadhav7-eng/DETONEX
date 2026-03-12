@@ -1,0 +1,56 @@
+While the Reaction Engine Multi-threading addressed CPU bottlenecks by offloading chemical math to the Unity Job System, the visual complexity of the Zenith Research Initiative lab poses a significant threat to the GPU. To maintain 60 FPS on mobile, we must manage the high-poly lab equipment—such as the microwave reactors and vacuum chambers—and the vast periodic table wall through a rigorous LOD and batching strategy.
+
+Implementing the LabLODGroup System
+The Clinical-Futurist aesthetic relies on reflective polymers and complex glass geometry, which are expensive to render. For the LabLODGroup, you must implement a three-tier setup for all interactive equipment.
+
+LOD 0 (100% - 60% Screen Height): Full geometry including internal reactor components and high-resolution glass shaders with refraction.
+LOD 1 (60% - 15% Screen Height): Simplified mesh removing internal components; swap expensive refraction shaders for simple transparent specular shaders.
+LOD 2 (Below 15% Screen Height): Low-poly silhouette with baked lighting and no transparency, effectively culled when the player moves to the opposite end of the facility.
+Since the lab is a large, open space, manual placement of LODGroup components is inefficient. You should use a nested prefab approach where the LabLODGroup is the root, ensuring that as Dr. Thorne moves through the facility, the "Sterile Neon" accents are only fully rendered when in close proximity.
+
+Mesh Batching and Draw Call Reduction
+The periodic table wall and modular lab workstations are prime candidates for static batching. Because these surfaces share the "Clinical White" and "Slate Grey" materials, combining them into a single draw call is essential. However, for dynamic elements like the floating holographic UI and moving chemical transport tubes, you must implement a MeshBatcher utility.
+
+This utility should leverage GPU Instancing for the hundreds of chemical vials and reagent containers. Since they use the same mesh but different "Reactive Spectrum" colors, you can use a MaterialPropertyBlock to change the _EmissionColor without breaking the batch.
+
+Integration with Visibility Logic
+To further optimize the rendering pipeline, implement a custom IsVisibleToCamera check for the bioluminescent particle effects. While Unity's CullingGroup API is powerful, a simplified version integrated with your MeshBatcher ensures that the high-intensity "Dynamic Luminosity" light sources are disabled if they are behind the player or obscured by large structural pillars.
+
+using UnityEngine;
+using UnityEngine.Rendering;
+
+public class MeshBatcher : MonoBehaviour
+{
+    [SerializeField] private Mesh _reagentMesh;
+    [SerializeField] private Material _instancedMaterial;
+    private Matrix4x4[] _matrices = new Matrix4x4[500];
+    private MaterialPropertyBlock _props;
+
+    void Awake()
+    {
+        _props = new MaterialPropertyBlock();
+    }
+
+    public void UpdateBatch(List<ChemicalVial> activeVials)
+    {
+        int count = Mathf.Min(activeVials.Count, 500);
+        Vector4[] colors = new Vector4[count];
+
+        for (int i = 0; i < count; i++)
+        {
+            _matrices[i] = activeVials[i].transform.localToWorldMatrix;
+            colors[i] = activeVials[i].ReactionColor;
+        }
+
+        _props.SetVectorArray("_EmissionColor", colors);
+        Graphics.DrawMeshInstanced(_reagentMesh, 0, _instancedMaterial, _matrices, count, _props);
+    }
+}
+Performance Testing and Troubleshooting
+When testing on mobile, use the Frame Debugger to verify that the periodic table wall is indeed being batched. A common issue in Chemist Simulator will be "Batch Breaking" caused by the diegetic holographic overlays. If a hologram sits between two static lab props in the render order, it may prevent them from batching.
+
+Troubleshooting Tips:
+
+Transparency Sort Priority: Ensure your glass flasks and holographic UI have explicit renderQueue values. Set glass to 3000 and holograms to 3001 to prevent interleaved draw calls.
+LOD Popping: If the transition between LOD 0 and LOD 1 is too jarring against the clean white walls, use LOD Crossfade. Note that this adds a temporary draw call during the transition, so use it sparingly only on hero assets like the Microwave Reactor.
+Vertex Count: Monitor the total vertex count in the Stats window. If it exceeds 500k on mobile, aggressively increase the culling distance in your LabLODGroup settings for non-essential decorative props.

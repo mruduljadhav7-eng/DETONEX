@@ -1,0 +1,96 @@
+Core Concept: Validating the Synthetic Success
+In Chemist Simulator, the Peak Identification Mini-game is the critical threshold between a successful reaction and a cataloged achievement. While the SpectroscopyGraph previously rendered the visual data, this module—managed by the AnalysisManager—handles the cognitive challenge: requiring the player to correctly map functional groups (like Hydroxyl or Carbonyl) to specific peaks. This validates the purity of the product and serves as the primary source of purityPoints, which are essential for progressing through the Grand Synthesis Portfolio.
+
+Implementation of the Matching Logic
+To implement this, you must manage a state where peaks are not just visual artifacts but interactable nodes linked to a hidden chemical identity. The system must track which peaks have been assigned, which assignments are correct, and calculate a final score based on accuracy and speed.
+
+using UnityEngine;
+using System.Collections.Generic;
+using System.Linq;
+
+public class AnalysisManager : MonoBehaviour
+{
+    [SerializeField] private float basePurityReward = 100f;
+    [SerializeField] private float mistakePenaltyMultiplier = 0.2f;
+
+    private Dictionary<int, string> _correctAssignments; // Peak Index -> Functional Group ID
+    private Dictionary<int, string> _playerAssignments = new Dictionary<int, string>();
+    private int _totalRequiredMatches;
+
+    public void InitializeAnalysis(List<PeakDataPoint> targetPeaks)
+    {
+        _playerAssignments.Clear();
+        _correctAssignments = targetPeaks.ToDictionary(
+            p => p.peakIndex, 
+            p => p.functionalGroupID
+        );
+        _totalRequiredMatches = _correctAssignments.Count;
+    }
+
+    public void AssignLabelToPeak(int index, string functionalGroupID)
+    {
+        if (_playerAssignments.ContainsKey(index))
+            _playerAssignments[index] = functionalGroupID;
+        else
+            _playerAssignments.Add(index, functionalGroupID);
+            
+        // Update UI to show selection state
+    }
+
+    public AnalysisResult VerifyIdentification()
+    {
+        int correctCount = 0;
+        int mistakes = 0;
+
+        foreach (var assignment in _playerAssignments)
+        {
+            if (_correctAssignments.TryGetValue(assignment.Key, out string correctID))
+            {
+                if (correctID == assignment.Value) correctCount++;
+                else mistakes++;
+            }
+        }
+
+        float finalPurity = CalculatePurity(correctCount, mistakes);
+        bool isComplete = correctCount == _totalRequiredMatches && mistakes == 0;
+
+        return new AnalysisResult
+        {
+            purityPoints = Mathf.RoundToInt(finalPurity),
+            isVerified = isComplete,
+            accuracy = (float)correctCount / _totalRequiredMatches
+        };
+    }
+
+    private float CalculatePurity(int correct, int mistakes)
+    {
+        float score = (float)correct / _totalRequiredMatches * basePurityReward;
+        score -= (mistakes * (basePurityReward * mistakePenaltyMultiplier));
+        return Mathf.Max(0, score);
+    }
+}
+
+public struct AnalysisResult
+{
+    public int purityPoints;
+    public bool isVerified;
+    public float accuracy;
+}
+Strategic Integration and World Feedback
+This system integrates deeply with the Clinical-Futurist aesthetic. When VerifyIdentification returns a high accuracy, the ReactionEncyclopedia should trigger a "Mechanism Deep-Dive," providing a holographic breakdown of the molecular bonds. Conversely, low purity or failed identification should trigger environmental feedback: the lab's Dynamic Luminosity should shift towards "Warning Red," and the Kinetic Stability Management system might indicate that the low-purity product is too volatile for the next step in the Synthesis Tree.
+
+Scoring and Progression
+Purity Points: These act as a currency. High-tier equipment like the Microwave Reactor should be gated by total purityPoints earned across the career.
+Intermediate Precursors: In multi-step syntheses, the purity calculated here should act as a multiplier for the stability of the next reaction. A 70% purity intermediate makes the subsequent reaction's "Green Zone" significantly narrower.
+Performance and UI Responsiveness
+Since this is a diagnostic mini-game, UI responsiveness is paramount. Use a Raycast-based selection system on the SpectroscopyGraph to ensure that even on mobile devices, clicking jagged peaks feels precise. Avoid heavy per-frame calculations in AnalysisManager; only evaluate the state when the player clicks a peak or hits the "Submit" button.
+
+Testing and Troubleshooting
+Common Issues
+Overlapping Peaks: In complex organic molecules, IR peaks often overlap.
+Solution: Implement a "Tolerance Radius" in your peak selection logic. If two peaks are within 5 pixels, prioritize the one with the highest amplitude or allow the player to cycle through them with a second tap.
+Ambiguous Mappings: Multiple functional groups can sometimes share similar frequencies.
+Validation: Ensure your AnalysisManager uses unique internal IDs for functional groups even if their visual labels appear similar in the UI.
+Validation Strategy
+Unit Testing: Create a suite of PeakDataPoint mocks with known functional groups to verify that CalculatePurity handles edge cases, such as 100% incorrect assignments or partial completions.
+User Testing (Precision): Test on mobile screens of varying sizes to ensure the peak hit-boxes are not too small for human fingers, adjusting the SpectroscopyGraph scaling factor if necessary.

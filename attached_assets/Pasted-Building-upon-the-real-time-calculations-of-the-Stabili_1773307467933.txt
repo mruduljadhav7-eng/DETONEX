@@ -1,0 +1,93 @@
+Building upon the real-time calculations of the StabilityManager and the user inputs gathered by the StabilityUIController, the Volatility Failure System represents the high-stakes consequence of failing to maintain kinetic equilibrium. In the Chemist Simulator, this system transforms a simple mathematical drift into a tangible gameplay event, managing the transition from a controlled reaction to a catastrophic containment breach.
+
+Designing the Failure State Logic
+The primary challenge is determining the threshold between a 'recoverable' state and an 'irreversible' failure. While the thermalStability and pressureDelta variables fluctuate, the ContainmentFailureHandler must monitor the duration of time spent in the critical red zone.
+
+We implement a Integrity Decay model. Instead of an instant explosion, the equipment has a hidden structuralIntegrity float. When the StabilityManager reports the gauge is in the red, this value decays exponentially. This gives the player a frantic window to adjust sliders before the TriggerExplosion method is called. This approach ensures that failures feel earned and avoidable, rather than binary and frustrating.
+
+Implementation of the ContainmentFailureHandler
+This class serves as the bridge between the simulation data and the game state reset. It must track whether isEquipmentDamaged is true to prevent further interaction with a broken workstation until repairs (or resets) are made.
+
+using UnityEngine;
+using System;
+
+public class ContainmentFailureHandler : MonoBehaviour
+{
+    [SerializeField] private float maxIntegrity = 100f;
+    [SerializeField] private float decayRate = 15f;
+    
+    public bool isEquipmentDamaged { get; private set; }
+    private float currentIntegrity;
+    private StabilityManager stabilityManager;
+
+    public event Action OnFailureSequenceStarted;
+
+    void Start()
+    {
+        currentIntegrity = maxIntegrity;
+        stabilityManager = GetComponent<StabilityManager>();
+    }
+
+    void Update()
+    {
+        if (isEquipmentDamaged) return;
+
+        // Check if StabilityManager logic indicates the gauge is in the critical red zone
+        if (stabilityManager.GetCurrentStabilityStatus() == StabilityState.Critical)
+        {
+            DecayIntegrity();
+        }
+        else
+        {
+            RecoverIntegrity();
+        }
+    }
+
+    private void DecayIntegrity()
+    {
+        // Exponential decay makes the last few seconds feel more urgent
+        float decay = decayRate * Time.deltaTime * (1.5f - (currentIntegrity / maxIntegrity));
+        currentIntegrity -= decay;
+
+        if (currentIntegrity <= 0)
+        {
+            TriggerExplosion();
+        }
+    }
+
+    private void RecoverIntegrity()
+    {
+        if (currentIntegrity < maxIntegrity)
+        {
+            currentIntegrity += (decayRate * 0.5f) * Time.deltaTime;
+        }
+    }
+
+    public void TriggerExplosion()
+    {
+        isEquipmentDamaged = true;
+        OnFailureSequenceStarted?.Invoke();
+        
+        // Reset experimental progress in the Reaction Encyclopedia local cache
+        ResetExperimentalData();
+        
+        Debug.LogWarning("Containment Breach: Reaction Volatility exceeded equipment limits.");
+    }
+
+    private void ResetExperimentalData()
+    {
+        // Clear current reagents and stop the PID loop in StabilityManager
+        stabilityManager.ShutdownSimulation();
+    }
+}
+Integration with the Grand Synthesis Portfolio
+The failure system is not just a visual end-point; it is a progression gate. For complex compounds in the Grand Synthesis Portfolio, a failure doesn't just destroy the current reaction—it destroys the intermediate precursors.
+
+When TriggerExplosion is called, the system must communicate with the player's inventory and the Reaction Encyclopedia to flag the current synthesis step as "Failed." To optimize performance, we avoid destroying game objects. Instead, the isEquipmentDamaged flag disables the StabilityUIController inputs and triggers a "Maintenance Required" state, forcing the player to spend Purity Points or time to recalibrate the station.
+
+Testing and Validation
+To ensure the failure system feels fair across different mobile hardware:
+
+Stress Testing the Decay Loop: Manually trigger the Red Zone via the UpdateReactionParams method and use a stopwatch to verify that the time-to-explosion is consistent regardless of the frame rate (ensuring Time.deltaTime is used correctly).
+State Persistence: Verify that if a player force-quits the app during the TriggerExplosion sequence, the isEquipmentDamaged state is saved to their profile. This prevents players from "save-scumming" to avoid losing rare pharmacological precursors.
+Visual Sync: Ensure that the StabilityUIController vibration feedback increases in frequency as currentIntegrity drops, providing a haptic warning that complements the screen's crimson pulsing.

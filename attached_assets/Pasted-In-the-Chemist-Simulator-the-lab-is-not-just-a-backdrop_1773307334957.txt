@@ -1,0 +1,76 @@
+In the Chemist Simulator, the lab is not just a backdrop; it is a high-precision tool. To maintain the Sleek Clinical-Futurist aesthetic, interactions must feel integrated into the world rather than sitting on top of it. A diegetic framework ensures that when Dr. Thorne touches a holographic NMR graph or adjusts a physical vacuum chamber, the input feels spatially grounded, preserving the immersion of the Zenith Research Initiative.
+
+Core Architecture: The IInteractable Interface
+To handle the diversity of objects—from glass beakers to complex holographic sliders—we implement a decoupled interface. This allows the LabInteractionManager to treat a microwave reactor and a digital periodic table identicaly at the input level.
+
+public interface IInteractable
+{
+    void OnHoverEnter();
+    void OnHoverExit();
+    void OnInteractionTrigger(Vector3 hitPoint);
+    float GetInteractionPriority(); // Helps when multiple holograms overlap
+}
+Implementing the LabInteractionManager
+Since this is a third-person mobile simulation, the manager must handle both touch-to-raycast logic and the visual feedback of the "Oracle" wrist-mounted interface. We utilize Physics.Raycast against a specific Interactable layer to ensure performance and prevent the player from accidentally clicking through walls or the avatar itself.
+
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+public class LabInteractionManager : MonoBehaviour
+{
+    [SerializeField] private LayerMask interactionLayer;
+    [SerializeField] private float maxReachDistance = 5.0f;
+    
+    private IInteractable _currentHover;
+
+    void Update()
+    {
+        HandleInteraction();
+    }
+
+    private void HandleInteraction()
+    {
+        // Mobile touch handling
+        if (Input.touchCount > 0)
+        {
+            Touch touch = Input.GetTouch(0);
+            if (touch.phase == TouchPhase.Began && !EventSystem.current.IsPointerOverGameObject())
+            {
+                PerformRaycast(touch.position);
+            }
+        }
+        #if UNITY_EDITOR
+        else if (Input.GetMouseButtonDown(0))
+        {
+            PerformRaycast(Input.mousePosition);
+        }
+        #endif
+    }
+
+    private void PerformRaycast(Vector2 screenPosition)
+    {
+        Ray ray = Camera.main.ScreenPointToRay(screenPosition);
+        if (Physics.Raycast(ray, out RaycastHit hit, maxReachDistance, interactionLayer))
+        {
+            IInteractable interactable = hit.collider.GetComponent<IInteractable>();
+            if (interactable != null)
+            {
+                interactable.OnInteractionTrigger(hit.point);
+                // Trigger haptic feedback for mobile tactile feel
+                Handheld.Vibrate(); 
+            }
+        }
+    }
+}
+Integration with Diegetic UI
+For holographic displays, such as the Spectroscopic Identification Station, the OnInteractionTrigger should pass the hit point transformed into local UV space. This allows the player to "click" specific peaks on an NMR graph. Use transform.InverseTransformPoint(hitPoint) within the specific workstation script to map world-space clicks to graph coordinates.
+
+Performance and Optimization
+Layer Optimization: Always keep interactable objects on a dedicated Interactable layer. This minimizes the physics engine's workload during the raycast phase.
+Raycast Throttling: While hover effects (OnHoverEnter) are great for desktop, they can be expensive on mobile. For Chemist Simulator, limit hover detection to a lower frequency (e.g., every 0.1s) or trigger visual highlights only upon the first touch contact.
+Bounding Boxes: Use simplified primitive colliders (Box/Capsule) for complex lab equipment like the microwave reactor to ensure the raycast is cheap and predictable.
+Testing and Troubleshooting
+Issue: Ghost Clicks. Sometimes players may trigger a reaction while trying to close a menu.
+Solution: Use EventSystem.current.IsPointerOverGameObject() to block the LabInteractionManager if the player is interacting with non-diegetic HUD elements.
+Issue: Precision on Small Screens. Clicking a specific chemical vial can be difficult on mobile devices.
+Strategy: Implement a "SphereCast" instead of a Raycast with a small radius (e.g., 0.05) to give the player a larger margin for error, then use GetInteractionPriority() to select the most relevant object if multiple are hit.

@@ -1,0 +1,97 @@
+In the Chemist Simulator, the AI-driven Universal Reaction Engine is the most computationally expensive component. As players experiment with complex, multi-step pharmacological compounds for the Grand Synthesis Portfolio, the engine must simulate hundreds of molecular interactions, heat transfers, and kinetic stability shifts per frame. Running these calculations on the Unity Main Thread would cause immediate frame stutters, especially on mobile devices where thermal throttling is a concern. By leveraging the Unity Job System and Burst Compiler, we can offload these heavy math operations to worker threads, ensuring the simulation remains fluid even during volatile exothermic reactions.
+
+Implementation Architecture
+The core strategy involves decoupling the chemical logic from the MonoBehaviour lifecycle. We define a ReactionSolveJob that implements IJobParallelFor, allowing us to process multiple reaction vessels or complex molecular chains across all available CPU cores. This is critical when the Kinetic Stability Management system requires real-time updates for temperature and pressure sliders.
+
+The ReactionSolveJob
+This job handles the heavy lifting of the stoichiometry and kinetic calculations. It uses NativeArray for data persistence, as standard C# arrays cannot be accessed within the Job System due to safety restrictions.
+
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Jobs;
+using UnityEngine;
+
+[BurstCompile]
+public struct ReactionSolveJob : IJobParallelFor
+{
+    // Input data for each reaction instance
+    [ReadOnly] public NativeArray<float> Temperature;
+    [ReadOnly] public NativeArray<float> Pressure;
+    [ReadOnly] public NativeArray<float> CatalystActivity;
+
+    // Output data representing the chemical state
+    public NativeArray<float> ReactionProgress;
+    public NativeArray<float> KineticStability;
+
+    public float DeltaTime;
+
+    public void Execute(int index)
+    {
+        // Simplified Arrhenius-based kinetic calculation
+        float rate = (Temperature[index] * 0.1f) + (Pressure[index] * 0.05f) * CatalystActivity[index];
+        
+        // Update progress and stability
+        float newProgress = ReactionProgress[index] + (rate * DeltaTime);
+        ReactionProgress[index] = Mathf.Clamp01(newProgress);
+
+        // Stability decreases as temperature exceeds the threshold
+        float stabilityImpact = Temperature[index] > 350f ? -0.2f : 0.05f;
+        KineticStability[index] = Mathf.Clamp01(KineticStability[index] + (stabilityImpact * DeltaTime));
+    }
+}
+Scheduling and Data Synchronization
+To prevent the game from waiting for the job to finish (which would defeat the purpose of multi-threading), we use a non-blocking ScheduleReactionUpdate pattern. We kick off the job at the end of the frame and gather the results at the beginning of the next.
+
+Managing the Life Cycle
+public class ReactionManager : MonoBehaviour
+{
+    private NativeArray<float> _temperatures;
+    private NativeArray<float> _stabilities;
+    private NativeArray<float> _progress;
+    private JobHandle _jobHandle;
+
+    void Update()
+    {
+        // 1. Prepare data from UI/Player interaction (Sliders)
+        // 2. Schedule the Job
+        var job = new ReactionSolveJob
+        {
+            Temperature = _temperatures,
+            ReactionProgress = _progress,
+            KineticStability = _stabilities,
+            DeltaTime = Time.deltaTime
+        };
+
+        _jobHandle = job.Schedule(_temperatures.Length, 64);
+    }
+
+    void LateUpdate()
+    {
+        // Ensure the job is complete before the frame ends or before UI needs it
+        _jobHandle.Complete();
+
+        // 3. Update Visuals (Holographic interfaces, bioluminescent effects)
+        UpdateLabVisuals();
+    }
+
+    void OnDestroy()
+    {
+        // Essential: Prevent memory leaks in NativeArrays
+        if (_temperatures.IsCreated) _temperatures.Dispose();
+        if (_stabilities.IsCreated) _stabilities.Dispose();
+        if (_progress.IsCreated) _progress.Dispose();
+    }
+}
+Integration with Lab Systems
+The ReactionSolveJob output directly feeds into the Kinetic Stability Management UI. If the KineticStability value in the NativeArray drops below a certain threshold, the ReactionManager triggers the "Warning Red" lighting state in the Clinical-Futurist environment.
+
+Because we are using the Job System, we can scale the number of active simulations without a linear increase in Main Thread overhead. This allows for background simulations in the Global Research Grant wing while the player is focused on a specific Spectroscopic Identification task.
+
+Performance and Optimization
+Batch Size: In the job.Schedule(count, batchSize) call, the batchSize should be tuned. For mobile, a batch size of 32-64 is usually optimal to balance work distribution across cores.
+Burst Compilation: Always use the [BurstCompile] attribute. In chemical simulations involving heavy math (logarithms, exponents for reaction rates), Burst can provide a 10x-50x speed increase over standard C#.
+Avoid Main Thread Sync: Never call _jobHandle.Complete() immediately after scheduling. Give the worker threads as much time as possible (the duration of the frame) to finish their work.
+Testing and Troubleshooting
+Race Conditions: If you notice the "Stability Gauge" flickering, ensure no other script is modifying the NativeArray while the job is running. Use the [ReadOnly] attribute in the job struct to help Unity's Safety System catch these errors at compile time.
+Memory Leaks: Mobile devices will crash quickly if NativeArrays are not disposed. Use the Unity Profiler's Memory Module to track "Native Allocations" and ensure they remain flat during a long synthesis session.
+Burst Inspector: If performance isn't meeting 60 FPS, open the Burst Inspector to ensure your code is actually being compiled to highly optimized assembly and not falling back to the slower C# JIT due to incompatible types (like using UnityEngine.Object inside a job).

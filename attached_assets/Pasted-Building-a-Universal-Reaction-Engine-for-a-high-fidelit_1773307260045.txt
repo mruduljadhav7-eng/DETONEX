@@ -1,0 +1,79 @@
+Building a "Universal Reaction Engine" for a high-fidelity simulator like Chemist Simulator requires more than a simple list of names; it demands a structured, searchable, and extensible data architecture. In this clinical-futurist world, every reagent must carry the physical and chemical metadata necessary for the ReactionEngine to calculate products, enthalpy, and visual states. By utilizing a ScriptableObject-based system in Unity, we ensure that data is decoupled from logic, allowing for easy expansion as players unlock the "Global Research Grant" wing.
+
+Data Architecture and ScriptableObjects
+For an expert-level implementation, we will use a nested data structure. The ChemicalData ScriptableObject acts as the primary container for a single reagent, while a ReagentLibrary serves as the global registry. This allows the simulation to perform O(1) or O(log n) lookups during complex multi-step syntheses.
+
+Implementation: ChemicalData.cs
+This class defines the properties used by the Kinetic Stability Management system and the Spectroscopic Identification Station. Notice the inclusion of functionalGroups, which is critical for the NMR/IR mini-game.
+
+using UnityEngine;
+using System.Collections.Generic;
+
+[CreateAssetMenu(fileName = "NewChemical", menuName = "ChemistrySim/ChemicalData")]
+public class ChemicalData : ScriptableObject
+{
+    [Header("Physical Properties")]
+    public string chemicalName;
+    public string molecularFormula;
+    public float molecularWeight;
+    public float boilingPoint;
+    public float density;
+
+    [Header("Reaction Parameters")]
+    public List<string> functionalGroups; // e.g., \"Carbonyl\", \"Hydroxyl\"
+    public float enthalpyOfFormation; // kJ/mol
+    public bool isVolatile;
+    public float reactivityIndex; // 0 to 1 scale for stability gauge impact
+
+    [Header("Visual Data")]
+    public Color liquidColor = Color.clear;
+    public float defaultViscosity = 1.0f;
+    public float baseLuminosity = 0.0f; // For bioluminescent effects
+
+    [Header("Spectroscopic Data")]
+    public List<float> nmrPeaks; // Chemical shifts in ppm
+    public List<Vector2> irPeaks; // x = wavenumber, y = intensity
+}
+The ReagentLibrary Container
+To prevent the ReactionEngine from searching through the entire Resources folder at runtime, we implement a ReagentLibrary. This acts as a centralized dictionary-backed registry.
+
+Implementation: ReagentLibrary.cs
+using UnityEngine;
+using System.Collections.Generic;
+
+[CreateAssetMenu(fileName = "GlobalReagentLibrary", menuName = "ChemistrySim/ReagentLibrary")]
+public class ReagentLibrary : ScriptableObject
+{
+    [SerializeField] private List<ChemicalData> allChemicals;
+    
+    private Dictionary<string, ChemicalData> _registry;
+
+    public void Initialize()
+    {
+        _registry = new Dictionary<string, ChemicalData>();
+        foreach (var chemical in allChemicals)
+        {
+            if (!_registry.ContainsKey(chemical.chemicalName))
+                _registry.Add(chemical.chemicalName, chemical);
+        }
+    }
+
+    public ChemicalData GetChemical(string name)
+    {
+        if (_registry == null) Initialize();
+        _registry.TryGetValue(name, out var data);
+        return data;
+    }
+}
+Integration and System Synergy
+This schema is the foundation for two critical sub-systems:
+
+Spectroscopic Identification Station: The nmrPeaks and irPeaks arrays are directly sampled by the UI to draw the holographic graphs Thorne interacts with. If a chemical has the "Carbonyl" string in its functionalGroups list, the mini-game knows to trigger specific "Peak Synchronization" logic.
+Kinetic Stability Management: The reactivityIndex and enthalpyOfFormation are used to calculate the speed at which the Stability Gauge moves toward the red zone. High enthalpy values will require more aggressive use of the cooling sliders.
+Performance and Optimization
+In a mobile context, memory footprint is key. Since ChemicalData objects are assets, they are only loaded into memory when referenced. However, to optimize the Oracle Engine simulations, ensure that strings for functionalGroups are interned or replaced with an Enum or Integer Hash system if the library exceeds 500+ entries.
+
+Testing and Troubleshooting
+Validation Script: Create an Editor script that iterates through the ReagentLibrary and flags any ChemicalData missing critical values (e.g., zero molecular weight or empty NMR peaks) to prevent division-by-zero errors in the ReactionSolver.
+ID Collisions: Ensure that chemicalName is unique. Using a Guid or a specific naming convention (IUPAC) in the _registry dictionary is safer than relying on the filename of the ScriptableObject.
+Visual Debugging: Use a custom Inspector for ChemicalData that renders a small preview of the liquidColor and a list of functionalGroups to speed up data entry for the Synthesis Tree.

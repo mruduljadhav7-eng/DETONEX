@@ -1,0 +1,86 @@
+In the Chemist Simulator, the Stability Manager is the mathematical heart of the kinetic gameplay. Unlike simple timer-based mechanics, this system uses a PID (Proportional-Integral-Derivative) controller logic to simulate the volatile nature of chemical reactions. This ensures that maintaining a reaction isn't just about clicking a button, but about managing the 'momentum' of thermal and pressure energy as the AI-driven Universal Reaction Engine introduces unpredictable shifts based on reagent combinations.
+
+Core Logic and the Drift Mechanism
+The fundamental challenge is creating a 'Green Zone' that isn't static. In a university-style research lab, a reaction's ideal state shifts as precursors are consumed and products form. We implement this by defining thermalStability and pressureDelta as dynamic values that are influenced by a hidden 'Volatility Profile' of the current chemical mixture.
+
+Implementation of the StabilityManager
+The following script handles the core calculation. It simulates the tendency of the reaction to drift toward a 'Thermal Runaway' state (the Red Zone) unless the player provides counter-input via lab equipment.
+
+using UnityEngine;
+using System;
+
+public class StabilityManager : MonoBehaviour
+{
+    [Header("Reaction Constants")]
+    public float volatilityScale = 1.0f;
+    public float recoveryRate = 0.5f;
+
+    [Header("Live Data")]
+    [SerializeField] private float thermalStability = 50f; // 0 to 100
+    [SerializeField] private float pressureDelta = 0f;    // Offset from equilibrium
+    
+    private float _targetStability = 50f;
+    private float _driftVelocity = 0f;
+    private float _integralError = 0f;
+    private float _lastError = 0f;
+
+    // PID Coefficients for the "Auto-Stabilization" assist (if any)
+    private const float Kp = 0.1f, Ki = 0.01f, Kd = 0.05f;
+
+    public event Action<float> OnStabilityChanged;
+    public event Action OnCriticalFailure;
+
+    public void UpdateReactionParams(float playerThermalInput, float playerPressureInput, float deltaTime)
+    {
+        // 1. Calculate Environmental Drift (Simulating the Reaction Engine)
+        float noise = (Mathf.PerlinNoise(Time.time * volatilityScale, 0) - 0.5f) * 2f;
+        _targetStability += noise * volatilityScale;
+        _targetStability = Mathf.Clamp(_targetStability, 20f, 80f);
+
+        // 2. Apply Player Inputs vs. Chemical Volatility
+        float currentError = _targetStability - thermalStability;
+        _integralError += currentError * deltaTime;
+        float derivative = (currentError - _lastError) / deltaTime;
+
+        // The 'Momentum' of the reaction
+        float reactionForce = (currentError * Kp) + (_integralError * Ki) + (derivative * Kd);
+        
+        // 3. Update State
+        thermalStability += (reactionForce + playerThermalInput) * deltaTime;
+        pressureDelta += (playerPressureInput - (thermalStability * 0.1f)) * deltaTime;
+
+        _lastError = currentError;
+
+        // 4. Boundary Checks
+        thermalStability = Mathf.Clamp(thermalStability, 0f, 100f);
+        CheckFailureStates();
+
+        OnStabilityChanged?.Invoke(thermalStability);
+    }
+
+    private void CheckFailureStates()
+    {
+        if (thermalStability >= 95f || thermalStability <= 5f || Mathf.Abs(pressureDelta) > 40f)
+        {
+            OnCriticalFailure?.Invoke();
+        }
+    }
+
+    public float GetStabilityPercentage() => thermalStability / 100f;
+}
+Integration with the Molecular State Controller
+The StabilityManager does not exist in a vacuum. It must receive initial volatility data from the molecular-state-controller. When a player mixes a high-energy oxidizer with a fuel in the microwave reactor, the volatilityScale should spike.
+
+Data Flow: The molecular-state-controller identifies the reaction type (e.g., Exothermic) and sets the volatilityScale.
+Feedback Loop: As the thermalStability fluctuates, this value should be fed back into the visual rendering systems (though not implemented here) to trigger the "Sterile Neon" warning lights in the lab environment.
+Performance and Optimization
+Since this logic runs every frame during an active synthesis, we avoid heavy allocations. Using a System.Action for event dispatching is efficient, but ensure that UI listeners unsubscribe when the Spectroscopic Identification Station mini-game starts to prevent background overhead. For mobile optimization, the Perlin noise frequency should be cached or calculated at a lower frequency (e.g., every 5-10 frames) and interpolated to save CPU cycles.
+
+Testing and Troubleshooting
+Common Issue: Oscillatory Damping
+If the thermalStability bounces uncontrollably even without player input, your Kp or Kd constants are too high. This creates a "feedback loop" that makes the reaction impossible to stabilize.
+
+Validation Strategy:
+
+Headless Simulation: Run the UpdateReactionParams in a unit test with playerThermalInput set to zero. The thermalStability should wander within the bounds but never settle perfectly, representing an active chemical system.
+Stress Testing: Set volatilityScale to 5.0. Ensure the CheckFailureStates triggers OnCriticalFailure within 3 seconds of unmanaged drift. This validates that the game's difficulty scaling is functional for high-end pharmacological compounds.

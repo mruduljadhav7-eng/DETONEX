@@ -1,0 +1,79 @@
+Building upon the Reaction Encyclopedia Database, the Multi-Step Synthesis Tree transitions the player from simple one-off experiments to the structured logic of pharmacological production. In Chemist Simulator, high-tier compounds like those in the Grand Synthesis Portfolio cannot be created from raw reagents alone; they require a chain of intermediate products, each meeting specific quality thresholds verified by the Spectroscopic Identification Station. This system enforces the "Purity Creed," where the success of a final life-saving medicine is mathematically dependent on the precision of its precursors.
+
+Data Structure and Synthesis Logic
+To manage complex multi-step reactions, we implement a directed acyclic graph (DAG) structure where each SynthesisNode represents a chemical. A node is only "Synthesizable" if its children (precursors) exist in the inventory and meet the minPurity requirement.
+
+We utilize a SynthesisTreeController to handle the recursive validation of these trees. This controller interacts directly with the EncyclopediaManager to verify if the player has previously unlocked the sub-reactions, ensuring that the player cannot skip the learning process by simply having the items.
+
+using System.Collections.Generic;
+using UnityEngine;
+using System.Linq;
+
+public class SynthesisTreeController : MonoBehaviour
+{
+    [SerializeField] private InventoryManager inventory;
+    [SerializeField] private EncyclopediaManager encyclopedia;
+
+    public bool CheckPrecursors(string targetChemicalID)
+    {
+        SynthesisNode targetNode = encyclopedia.GetEntryById(targetChemicalID).SynthesisData;
+        
+        if (targetNode.Precursors == null || targetNode.Precursors.Count == 0)
+            return true; // Base reagent, no precursors needed
+
+        foreach (var requirement in targetNode.Precursors)
+        {
+            var items = inventory.GetItemsByID(requirement.ChemicalID);
+            
+            // Logic: Must have the item AND it must meet or exceed the required purity
+            bool hasValidPrecursor = items.Any(item => item.Purity >= requirement.MinPurity);
+            
+            if (!hasValidPrecursor)
+            {
+                Debug.Log($\"Missing high-purity precursor: {requirement.ChemicalID}\");
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public bool IsFinalStepUnlocked(string portfolioID)
+    {
+        SynthesisTree tree = encyclopedia.GetPortfolioTree(portfolioID);
+        foreach (var step in tree.IntermediateSteps)
+        {
+            if (!encyclopedia.DiscoveryEntry.IsDiscovered(step.ChemicalID))
+                return false;
+        }
+        return true;
+    }
+}
+
+[System.Serializable]
+public class SynthesisNode
+{
+    public string ChemicalID;
+    public List<PrecursorRequirement> Precursors;
+}
+
+[System.Serializable]
+public class PrecursorRequirement
+{
+    public string ChemicalID;
+    public float MinPurity; // Threshold from Spectroscopic Identification
+}
+Implementation Challenges: Purity Inheritance
+A critical decision in the Chemist Simulator is how purity propagates. If a player uses a 90% pure precursor and a 99% pure precursor, the Kinetic Stability Management system should adjust the maximum possible yield and purity of the output. The SynthesisTreeController doesn't just check for existence; it passes these purity values as a "Quality Bias" to the reaction engine.
+
+When a player initiates a synthesis, the controller locks the required items. This prevents a common exploit where a player might attempt to use the same high-purity intermediate for two different concurrent reactions. Use a UID (Unique Identifier) for individual vials rather than generic stack counts to track specific purity signatures across the synthesis tree.
+
+System Integration and Performance
+Kinetic Stability Integration: The CheckPrecursors method is called the moment the player places a flask in the Microwave Reactor. If requirements aren't met, the UI displays a "Precursor Impurity" warning, and the Stability Gauge becomes significantly more volatile, simulating side-reactions from contaminants.
+Performance: Since synthesis trees for pharmacological compounds can be deep, we cache the results of IsFinalStepUnlocked whenever the EncyclopediaManager triggers a SaveDiscoveryState. Avoid re-calculating the entire tree on every frame of the UI hover; instead, use an observer pattern where the UI only updates when the inventory or encyclopedia changes.
+Testing and Validation
+To validate the synthesis logic, implement a Debug Synthesis Overlay. This tool should allow you to:
+
+Force-inject high-purity precursors into the inventory to test if the SynthesisTreeController correctly unlocks the next node.
+Verify that using a precursor with 0.1% less purity than the MinPurity requirement correctly triggers a CheckPrecursors failure.
+Test "Circular Dependency" edge cases—ensure the data-entry for the Encyclopedia doesn't accidentally require Product A to make Product B, which in turn requires Product A.
+Common Issue: Players often lose track of which intermediate step failed. Ensure that CheckPrecursors returns a detailed object containing the specific ChemicalID and Purity deficit so the UI can highlight the exact missing link in the Synthesis Tree visualization.

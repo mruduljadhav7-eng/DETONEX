@@ -1,0 +1,55 @@
+In the Zenith Research Initiative, visual feedback is the player's primary diagnostic tool. While the Custom Fluid Shader (URP) handles the internal state of the liquid, the Volatile Particle Systems represent the chemical's interaction with the environment. These effects are not merely aesthetic; they are real-time indicators of kinetic stability. As a reaction approaches thermal runaway, the density and velocity of the vapor must provide an instinctive warning to the player to engage the vacuum chamber or cooling sliders.
+
+Implementation Strategy: GPU-Instanced Vapors
+To maintain the "Sleek Clinical-Futurist" aesthetic without compromising mobile performance, we use Unity's Shuriken Particle System with GPU Instancing enabled. This allows for thousands of bioluminescent gas molecules to be rendered in a single draw call, which is essential when multiple reactors are active in the sprawling university-style lab.
+
+The VaporVFXManager
+The VaporVFXManager acts as the bridge between the stability-logic and the visual system. It monitors the reaction's internal temperature and pressure to drive the particle emission parameters.
+
+using UnityEngine;
+
+public class VaporVFXManager : MonoBehaviour
+{
+    [SerializeField] private ParticleSystem _ventingParticleSystem;
+    [SerializeField] private AnimationCurve _emissionRateByTemp;
+    [SerializeField] private Gradient _stabilityColorGradient;
+
+    private ParticleSystem.EmissionModule _emissionModule;
+    private ParticleSystem.MainModule _mainModule;
+
+    void Awake()
+    {
+        if (_ventingParticleSystem != null)
+        {
+            _emissionModule = _ventingParticleSystem.emission;
+            _mainModule = _ventingParticleSystem.main;
+        }
+    }
+
+    public void UpdateVFXState(float currentTemperature, float stabilityNormalized)
+    {
+        // Map temperature to emission density
+        float targetRate = _emissionRateByTemp.Evaluate(currentTemperature);
+        _emissionModule.rateOverTime = targetRate;
+
+        // Shift color from 'Sterile Neon' to 'Warning Crimson' based on stability
+        _mainModule.startColor = _stabilityColorGradient.Evaluate(stabilityNormalized);
+
+        // Increase simulation speed as kinetic energy rises
+        _mainModule.simulationSpeed = Mathf.Lerp(1f, 3f, currentTemperature / 1000f);
+    }
+}
+Vacuum Chamber Venting Logic
+When a player activates the vacuum chamber to prevent an explosion, the VentingParticleSystem must transition from a localized vapor cloud inside the flask to a directional exhaust stream. This is achieved by manipulating the Shape Module of the particle system.
+
+Exothermic Vapors: Set the shape to a small 'Sphere' or 'Hemisphere' located at the liquid's meniscus (defined in the LabFluid.shader). Use low start speed and high dampening to simulate heavy, lingering gas.
+Vacuum Venting: Upon activation, trigger a 'Burst' and switch the shape to a 'Cone' directed toward the chamber's exhaust ports. Increase the inheritVelocity property to give the impression of air being sucked out of the chamber.
+Performance and Integration
+To ensure the simulation remains fluid on mobile devices, we utilize Material Property Blocks to sync the bioluminescence intensity of the particles with the liquid in the flask. This ensures that when the _BioluminescenceIntensity increases in the LabFluid.shader, the surrounding vapors glow with the same frequency, creating a cohesive lighting environment.
+
+Culling: Implement a distance-based culling system within the VaporVFXManager. If the player is at the 'Massive Interactive Periodic Table Wall' and far from their workstation, the emission rate is throttled to zero to save cycles.
+Overdraw Optimization: Use simplified additive shaders for the gas. Avoid complex alpha blending where possible, opting for 'Soft Additive' to maintain the neon aesthetic without the heavy fill-rate cost of traditional smoke.
+Testing and Troubleshooting
+Visual Desync: If the vapor appears before the liquid reaches boiling point, check the emissionRateByTemp curve. It should remain at zero until the specific 'Boiling Point' variable from the AI-driven Universal Reaction Engine is met.
+Particle Leaking: Ensure the collision module is active if the vapor needs to stay contained within the glass reactor. Use 'Planes' collision mode rather than 'World' for a significant performance boost.
+Stability Feedback: Validate that the transition to 'Warning Crimson' occurs exactly 15% before the 'Stability Gauge' hits the explosion threshold. This gives the player the necessary 'Clinical-Futurist' diegetic warning to react.

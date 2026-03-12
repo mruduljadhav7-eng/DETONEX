@@ -1,0 +1,83 @@
+Building upon the ChemicalData and ReagentLibrary established in the Database Schema, the Reaction Graph Solver serves as the mathematical and logical heart of the Chemist Simulator. While the database stores static constants, the solver is responsible for the dynamic transformation of matter. It must determine if a set of inputs matches a known reaction pathway or if a new "Discovery" has been made based on the functional groups present in the mixture.
+
+The Logic of Chemical Transformation
+In a boundary-free sandbox, hard-coding every possible interaction is impossible. Instead, the ReactionEngine uses a weighted graph-matching algorithm. Each ChemicalData object acts as a node, and potential reactions are edges that require specific environmental "activators" (Temperature, Pressure, Catalysts).
+
+When the player initiates a process in the microwave reactor or vacuum chamber, the solver evaluates the current MixtureState. It doesn't just look for exact ID matches; it scans for compatible functionalGroups. For example, if the mixture contains a molecule with a Hydroxyl group and another with a Carboxyl group, the solver identifies an Esterification pathway, even if the specific long-chain molecule hasn't been explicitly hard-coded into a "Recipe" table.
+
+Implementation of the SolveInteraction Controller
+The implementation requires a high-performance logic controller that can handle multi-step synthesis without stalling the main thread, especially when calculating the energy delta (enthalpy) for the Kinetic Stability Management system.
+
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+public class ReactionEngine : MonoBehaviour
+{
+    [SerializeField] private ReagentLibrary reagentLibrary;
+
+    public ProductResult SolveInteraction(List<ChemicalData> inputs, float temperature, float pressure, bool isStirring)
+    {
+        // 1. Identify active Functional Groups across all inputs
+        var activeGroups = inputs.SelectMany(i => i.functionalGroups).Distinct().ToList();
+
+        // 2. Filter potential reaction pathways from the graph
+        // In a production environment, this would use a pre-indexed Dictionary for O(1) lookup
+        var possibleReaction = FindCompatibleReaction(inputs, activeGroups, temperature, pressure);
+
+        if (possibleReaction == null)
+        {
+            return ProductResult.Inert(inputs); 
+        }
+
+        // 3. Calculate yield and Enthalpy (ΔH)
+        float energyDelta = CalculateEnthalpy(possibleReaction, temperature, isStirring);
+        
+        return new ProductResult
+        {
+            mainProduct = possibleReaction.OutputCompound,
+            byProducts = possibleReaction.SideProducts,
+            enthalpyChange = energyDelta,
+            isSuccess = true,
+            reactionRate = CalculateRate(possibleReaction, temperature, pressure)
+        };
+    }
+
+    private float CalculateEnthalpy(ReactionPath path, float temp, bool stirring)
+    {
+        // Exothermic reactions (Negative ΔH) increase the Stability Gauge stress
+        // Endothermic reactions (Positive ΔH) require constant microwave heat
+        float baseDelta = path.BaseEnthalpy;
+        float stirringModifier = stirring ? 1.2f : 1.0f;
+        return baseDelta * (temp / 273.15f) * stirringModifier;
+    }
+
+    private ReactionPath FindCompatibleReaction(List<ChemicalData> inputs, List<string> groups, float temp, float press)
+    {
+        // Advanced: Match based on stoichiometry and activation energy thresholds
+        return reagentLibrary.GetKnownPathways().FirstOrDefault(p => 
+            p.RequiredGroups.All(groups.Contains) && 
+            temp >= p.ActivationEnergyThreshold);
+    }
+}
+
+public struct ProductResult
+{
+    public ChemicalData mainProduct;
+    public ChemicalData[] byProducts;
+    public float enthalpyChange;
+    public float reactionRate;
+    public bool isSuccess;
+
+    public static ProductResult Inert(List<ChemicalData> inputs) => new ProductResult { isSuccess = false };
+}
+Integration and Performance
+The ProductResult is the bridge between pure chemistry and gameplay. The enthalpyChange is passed directly to the Kinetic Stability Management system. If enthalpyChange is highly negative (Exothermic), the Stability Gauge will spike, forcing the player to use the vacuum chamber to vent heat.
+
+To ensure the "Universal" nature of the engine, the solver uses a fallback mechanism. If no specific ReactionPath is found in the ReagentLibrary, the engine performs a Functional Group Substitution simulation. This generates a "Mystery Vial," which triggers the Spectroscopic Identification Station. This ensures that even "failed" or uncatalogued experiments result in a playable identification mini-game rather than a static error.
+
+Testing and Troubleshooting
+When testing the ReactionEngine, focus on Conservation of Mass. A common issue in graph-based solvers is "Leaky Mass," where the weight of the ProductResult doesn't match the ChemicalData inputs.
+
+Validation Suite: Create a Unit Test in Unity's Test Runner that iterates through 100 known chemical equations. If SolveInteraction returns a product with a different total molecular weight than the sum of the inputs, flag a stoichiometry error.
+Circular Dependencies: Watch for "Infinite Loops" in multi-step reactions. Ensure that every ProductResult has a defined reactionRate that decays as reagents are consumed. Without this, the solver may trigger the same reaction frame-after-frame, leading to a thermal runaway (explosion) that the player cannot mathematically prevent.

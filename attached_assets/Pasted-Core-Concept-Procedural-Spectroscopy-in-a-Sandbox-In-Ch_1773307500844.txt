@@ -1,0 +1,77 @@
+Core Concept: Procedural Spectroscopy in a Sandbox
+In Chemist Simulator, the NMR/IR Graph Generator serves as the visual bridge between the abstract data of the AI-driven Universal Reaction Engine and the player's diagnostic experience. Unlike a static image, this system must procedurally generate unique spectral signatures based on the specific molecular products of a reaction. This ensures that every discovery in the "Reaction Encyclopedia" feels authentic and scientifically grounded.
+
+For an IR (Infrared) spectrum, we focus on vibrational frequencies of functional groups (e.g., a sharp dip at 1700 cm⁻¹ for a Carbonyl group). For NMR (Nuclear Magnetic Resonance), we simulate chemical shifts and splitting patterns. The goal is a high-performance, aesthetically pleasing renderer that fits the Clinical-Futurist aesthetic.
+
+Implementation Architecture
+The generator operates on a decoupled data-to-visuals pipeline. You will translate chemical data into a collection of peakDataPoint objects, which are then rendered via a custom UI component, the SpectroscopyGraph.
+
+1. Data Structure and Peak Definitions
+First, define the data contract. Each functional group available in your reaction solver should map to a spectral signature.
+
+[System.Serializable]
+public struct PeakSignature
+{
+    public float frequency; // x-axis (ppm for NMR, cm-1 for IR)
+    public float intensity; // y-axis magnitude
+    public float width;     // peak broadening
+    public int multiplicity; // NMR splitting (1 for singlet, 2 for doublet, etc.)
+}
+
+public class peakDataPoint
+{
+    public float xValue;
+    public float yValue;
+    public string associatedGroup; // Hidden from player, used for verification
+}
+2. The SpectroscopyGraph Renderer
+To maintain the Clinical-Futurist look, avoid standard line renderers. Instead, use a custom Graphic component in Unity UI to draw the graph using a vertex helper. This allows for smooth anti-aliased lines and glowing "Neon" effects directly on the UI canvas.
+
+using UnityEngine;
+using UnityEngine.UI;
+using System.Collections.Generic;
+
+public class SpectroscopyGraph : MaskableGraphic
+{
+    [SerializeField] private float lineThickness = 2f;
+    private List<peakDataPoint> points = new List<peakDataPoint>();
+
+    public void DrawPeaks(List<peakDataPoint> newPoints)
+    {
+        points = newPoints;
+        SetVerticesDirty(); // Triggers Redraw
+    }
+
+    protected override void OnPopulateMesh(VertexHelper vh)
+    {
+        vh.Clear();
+        if (points.Count < 2) return;
+
+        // Implementation of vertex generation for a continuous line
+        // using the points list to create a smooth spectral curve.
+        for (int i = 0; i < points.Count - 1; i++)
+        {
+            CreateLineSegment(points[i], points[i + 1], vh);
+        }
+    }
+
+    private void CreateLineSegment(peakDataPoint start, peakDataPoint end, VertexHelper vh)
+    {
+        // Standard UI mesh generation logic for a line segment with thickness
+        // Convert xValue (0-1) and yValue (0-1) to rectTransform dimensions
+    }
+}
+Algorithmic Peak Generation
+When a reaction completes, the AnalysisManager (detailed in the next step) calls the generator. For IR graphs, use a Lorentzian or Gaussian distribution function to generate the curve data for each peak. This prevents the graph from looking like a simple "connect-the-dots" chart and gives it the organic, scientific feel required.
+
+Iterate through product functional groups.
+Calculate the Curve: For each peakDataPoint, sum the intensities of all active Lorentzian functions at that specific frequency.
+Noise Injection: Add a low-amplitude Perlin noise to the baseline to simulate real-world instrument background interference.
+Integration and Performance
+System Integration: This component listens to the ReactionSolver output. When a ProductResult is generated, the graph populates. It feeds data forward to the Peak Identification Mini-game, providing the screen coordinates for where the player will eventually click.
+Optimization: Do not recalculate the curve every frame. Generate the List<peakDataPoint> once per product analysis and cache it. Use a high sampling rate (e.g., 500-1000 points) only for the visual mesh; identification logic should use the raw PeakSignature data for efficiency.
+Visual Feedback: Integrate with the Dynamic Luminosity system. When the graph is drawn, use a shader on the SpectroscopyGraph that pulses with the Cobalt-Blue technology accent color.
+Testing and Troubleshooting
+Validation: Create a "Debug Reagent" that contains one of every functional group. Ensure the graph doesn't overlap peaks to the point of unreadability. If peaks are too crowded, implement a scaling factor that dynamically adjusts the x-axis spread.
+Resolution Issues: Ensure the OnPopulateMesh logic accounts for different mobile aspect ratios. The graph's internal coordinate system should always be normalized (0.0 to 1.0) before being mapped to screen space.
+Common Pitfall: Floating point precision errors in high-frequency IR ranges. Ensure your frequency-to-pixel mapping uses double precision during calculation before casting back to float for the Unity UI mesh.

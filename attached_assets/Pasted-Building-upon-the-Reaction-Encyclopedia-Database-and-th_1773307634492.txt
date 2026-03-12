@@ -1,0 +1,77 @@
+Building upon the Reaction Encyclopedia Database and the Multi-Step Synthesis Tree, the character ability system acts as the mechanical bridge between the player's progression and the simulation's difficulty. While the synthesis tree defines the 'what,' Dr. Aris Thorne’s abilities define the 'how,' providing the necessary precision to tackle high-volatility pharmacological compounds that would otherwise be nearly impossible to stabilize.
+
+The Modifier Architecture
+To implement Dr. Aris Thorne's unique traits without creating spaghetti code, we use a Decorator or Visitor pattern that injects modifiers into existing managers. The CharacterAbilities class acts as a central hub that interfaces with the KineticStabilityManager (from the stability-logic phase) and the SpectroscopyStation (from the peak-matching phase).
+
+Implementation of ApplyThermalDampening
+Thermal Dampening isn't just a static buff; it must dynamically scale the 'Green Zone' of the StabilityGauge. Instead of hardcoding a wider UI element, we modify the underlying tolerance threshold in the stability logic.
+
+public class CharacterAbilities : MonoBehaviour
+{
+    [Header("Thorne Balances")]
+    [SerializeField] private float thermalDampeningFactor = 0.25f; // 25% wider window
+    [SerializeField] private int maxAutoReveals = 1;
+
+    private KineticStabilityManager _stabilityManager;
+    private SpectroscopyStation _spectroStation;
+
+    public void Initialize(KineticStabilityManager stability, SpectroscopyStation spectro)
+    {
+        _stabilityManager = stability;
+        _spectroStation = spectro;
+        
+        ApplyThermalDampening();
+    }
+
+    public void ApplyThermalDampening()
+    {
+        if (_stabilityManager == null) return;
+
+        // Directly modify the calculation logic of the stability manager
+        // This increases the margin of error before the 'StabilityGauge' hits the red zone
+        float currentThreshold = _stabilityManager.GetBaseTolerance();
+        float boostedThreshold = currentThreshold * (1f + thermalDampeningFactor);
+        
+        _stabilityManager.SetModifiedTolerance(boostedThreshold);
+        
+        // Visual feedback: Update the diegetic HUD to show the expanded green zone
+        _stabilityManager.UpdateGaugeVisuals(boostedThreshold);
+    }
+
+    public void ExecuteAutoRevealPeak()
+    {
+        // Consumes a charge to instantly identify a functional group
+        if (_spectroStation != null && _spectroStation.IsAnalysisActive)
+        {
+            _spectroStation.RevealRandomPeak();
+            Debug.Log("Peak Synchronization active: Functional group identified.");
+        }
+    }
+}
+Integration with the Synthesis Tree
+In the Chemist Simulator, high-purity precursors are mandatory for the CheckPrecursors logic in the SynthesisTreeController. Dr. Thorne’s abilities are technically 'Injected Dependencies.' When a player selects Thorne, the CharacterAbilities component is initialized, passing the current lab's station references.
+
+This integration ensures that when a player attempts a multi-step synthesis for a life-saving medicine, the ApplyThermalDampening effect is already active, reducing the likelihood of a thermal runaway during the critical exothermic phases.
+
+Advanced Peak Synchronization Logic
+The autoRevealPeak function must interact with the SpectroscopyStation UI. Instead of simply giving the answer, it should trigger the 'gold glow' animation mentioned in the game's art style, ensuring the player still learns the visual signature of the functional group (e.g., the broad O-H stretch at 3300 cm⁻¹).
+
+// Inside SpectroscopyStation.cs (Partial Integration)
+public void RevealRandomPeak()
+{
+    var hiddenPeaks = allPeaks.Where(p => !p.IsDiscovered).ToList();
+    if (hiddenPeaks.Count > 0)
+    {
+        var targetPeak = hiddenPeaks[Random.Range(0, hiddenPeaks.Count)];
+        targetPeak.MarkAsDiscovered();
+        // Trigger the specific 'Peak Synchronization' gold highlight shader effect
+        targetPeak.PlayDiscoveryVFX("GoldSync"); 
+    }
+}
+Performance and Optimization
+Since the AI-driven Universal Reaction Engine is computationally expensive on mobile, we avoid Update() loops within the CharacterAbilities class. Modifiers are applied once upon station activation or character selection. For the StabilityGauge, we use an event-driven approach: the KineticStabilityManager broadcasts a OnStabilityChanged event, and the CharacterAbilities only reacts if a specific 'Crisis State' is reached (e.g., if Thorne had a passive 'Emergency Cooling' ability).
+
+Testing and Troubleshooting
+Tolerance Stacking: Ensure that if multiple buffs are active (e.g., Thorne's ability + an upgraded Microwave Reactor), they stack multiplicatively rather than additively to prevent the Green Zone from exceeding 100% of the gauge.
+UI Desync: A common issue is the physical needle on the StabilityGauge entering the red area visually while the logic (modified by Thorne) still considers it 'Safe.' Always ensure the UpdateGaugeVisuals method is called immediately after ApplyThermalDampening.
+Null References: Since Dr. Thorne is an optional character/specialist, always wrap station calls in null checks. If the player hasn't unlocked the Spectroscopic Identification Station yet, autoRevealPeak must fail gracefully without breaking the game state.
