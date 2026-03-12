@@ -47,51 +47,55 @@ export async function analyzeReaction(input: ReactionInput): Promise<ReactionOut
     .filter(Boolean) as (Chemical & { amount: number; unit: string })[];
 
   const chemicalsList = selectedChemicals
-    .map((c) => `${c.name} (${c.formula}, ${c.amount}${c.unit}, ${c.state})`)
-    .join(", ");
+    .map((c) => `${c.name} (${c.formula}, ${c.amount}${c.unit}, state: ${c.state}, pH: ${c.ph ?? "N/A"})`)
+    .join("\n  - ");
 
-  const equipmentList = input.equipment?.join(", ") || "standard glassware";
-  const tempStr = input.temperature !== undefined ? `${input.temperature}°C` : "room temperature (~25°C)";
-  const pressStr = input.pressure !== undefined ? `${input.pressure} atm` : "1 atm (atmospheric)";
-  const catalystStr = input.catalyst ? `Catalyst: ${input.catalyst}` : "No catalyst";
+  const equipmentNote = input.hypothesis.includes("Equipment in use:")
+    ? input.hypothesis
+    : `Equipment: ${input.equipment?.join(", ") || "Standard glassware"}`;
 
-  const prompt = `You are an expert chemistry professor running a virtual chemistry experiment. 
-  
-Experiment Setup:
-- Hypothesis: "${input.hypothesis}"
-- Chemicals: ${chemicalsList}
-- Equipment: ${equipmentList}
-- Temperature: ${tempStr}
-- Pressure: ${pressStr}
-- ${catalystStr}
+  const tempStr = input.temperature !== undefined ? `${input.temperature}°C` : "25°C";
+  const pressStr = input.pressure !== undefined ? `${input.pressure} atm` : "1 atm";
 
-Analyze this chemical experiment and provide a detailed, scientifically accurate response in JSON format.
+  const prompt = `You are an expert chemistry professor at MJ Labs running a virtual synthesis experiment.
 
-Return ONLY valid JSON with this exact structure:
+EXPERIMENT PARAMETERS:
+  - ${equipmentNote}
+  - Temperature: ${tempStr}
+  - Pressure: ${pressStr}
+  - Chemicals added to vessel:
+  - ${chemicalsList}
+
+Your primary task: Identify ALL possible reaction products that could form under these exact conditions.
+Consider: the specific equipment selected (e.g. electrochemical workstation enables electrolysis, microwave enables rapid synthesis, photocatalytic reactor enables light-driven reactions, sonicator enables sonochemistry, centrifuge is for separation not reaction, autoclave enables hydrothermal synthesis, vacuum chamber enables low-pressure reactions).
+Consider: temperature, pressure, and concentration effects on equilibrium and kinetics.
+Consider: all possible side reactions and byproducts.
+
+Return ONLY valid JSON with this EXACT structure:
 {
-  "success": boolean (true if a meaningful reaction occurs),
-  "products": string[] (list of product names, e.g. ["Water", "Sodium Chloride"]),
-  "byproducts": string[] (list of byproduct names),
-  "observations": string[] (observable phenomena: color change, precipitate, gas, heat, etc - be specific and vivid, 4-8 observations),
-  "explanation": string (detailed 3-5 paragraph scientific explanation covering: mechanism, why this reaction happens, ionic/molecular equations, real-world applications, any safety concerns),
-  "reactionType": string (e.g. "Neutralization", "Oxidation-Reduction", "Precipitation", "Combustion", "Decomposition", "Double Displacement", "Acid-Base", etc.),
-  "equation": string (balanced chemical equation using proper notation with → arrow, show states in parentheses),
-  "enthalpyChange": number (ΔH in kJ/mol, negative for exothermic),
+  "success": boolean,
+  "products": string[] (MAIN products with their chemical formulas, e.g. ["Sodium Chloride (NaCl)", "Water (H₂O)"] — list every possible product),
+  "byproducts": string[] (any secondary or minor products),
+  "observations": string[] (vivid, specific observable phenomena: 4-8 items covering color, temperature change, precipitate, gas, odor, etc.),
+  "explanation": string (3-5 paragraph scientific explanation covering: reaction mechanism, why the chosen equipment facilitates this reaction, ionic/molecular equations, thermodynamics, real-world applications),
+  "reactionType": string (e.g. "Acid-Base Neutralization", "Oxidation-Reduction", "Electrolysis", "Sonochemical", "Photocatalytic Oxidation", "Hydrothermal Synthesis", "Precipitation", etc.),
+  "equation": string (balanced chemical equation with → arrow and state labels (s), (l), (g), (aq)),
+  "enthalpyChange": number (ΔH in kJ/mol, negative = exothermic, null if unknown),
   "isExothermic": boolean,
-  "safetyWarnings": string[] (specific safety hazards of this particular reaction),
-  "colorChange": string (describe color change if any, or "No color change"),
-  "precipitate": boolean (true if precipitate forms),
-  "gasEvolved": boolean (true if gas is produced)
+  "safetyWarnings": string[] (specific hazards for this reaction: toxic gases, corrosives, explosion risk, etc.),
+  "colorChange": string (e.g. "Colorless to deep blue", or "No color change"),
+  "precipitate": boolean,
+  "gasEvolved": boolean
 }
 
-Be scientifically rigorous and detailed. If the reaction doesn't make chemical sense, set success to false and explain why in observations.`;
+Be rigorous and complete. If no meaningful reaction occurs, still describe what happens (dissolution, mixing, etc.).`;
 
   try {
     const response = await openai.chat.completions.create({
       model: "gpt-5-mini",
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
-      temperature: 0.3,
+      temperature: 0.25,
     });
 
     const content = response.choices[0]?.message?.content;
@@ -125,8 +129,8 @@ Be scientifically rigorous and detailed. If the reaction doesn't make chemical s
       success: false,
       products: [],
       byproducts: [],
-      observations: ["Analysis failed - check chemical compatibility"],
-      explanation: "Unable to analyze this reaction. Please check the chemical combinations and try again.",
+      observations: ["Analysis failed — check chemical compatibility and try again."],
+      explanation: "Unable to analyze this reaction. The AI engine encountered an error. Please verify chemical selections and retry.",
       safetyWarnings: ["Exercise caution with unknown chemical combinations"],
       precipitate: false,
       gasEvolved: false,
