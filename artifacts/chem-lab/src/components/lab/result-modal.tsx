@@ -1,7 +1,14 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Activity, Flame, ShieldAlert, CheckCircle2, FlaskConical, Sparkles } from "lucide-react";
+import { X, Activity, Flame, ShieldAlert, CheckCircle2, FlaskConical, Sparkles, Microscope } from "lucide-react";
 import type { ReactionResult } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
+
+interface CharacterizationResult {
+  technique: string;
+  abbr: string;
+  expectedResults: string;
+  keyPeaksOrValues: string[];
+}
 
 interface ResultModalProps {
   result: ReactionResult | null;
@@ -11,6 +18,8 @@ interface ResultModalProps {
 
 export function ResultModal({ result, isOpen, onClose }: ResultModalProps) {
   if (!result) return null;
+
+  const charResults: CharacterizationResult[] = (result as any).characterizationResults ?? [];
 
   return (
     <AnimatePresence>
@@ -117,7 +126,6 @@ export function ResultModal({ result, isOpen, onClose }: ResultModalProps) {
                       <p className="text-[10px] text-muted-foreground/60 mt-0.5">{result.isExothermic ? "Exothermic" : "Endothermic"}</p>
                     </div>
 
-                    {/* Observable flags */}
                     <div className="col-span-2 flex gap-2">
                       {result.colorChange && result.colorChange !== "No color change" && (
                         <span className="flex-1 px-2 py-1.5 bg-yellow-500/10 border border-yellow-500/20 text-yellow-300 text-[10px] rounded-lg text-center">
@@ -137,6 +145,44 @@ export function ResultModal({ result, isOpen, onClose }: ResultModalProps) {
                     </div>
                   </div>
                 </div>
+
+                {/* ── CHARACTERIZATION RESULTS ── */}
+                {charResults.length > 0 && (
+                  <div className="space-y-4">
+                    <p className="text-sm text-muted-foreground uppercase tracking-wider font-medium flex items-center gap-2">
+                      <Microscope className="w-4 h-4 text-violet-400" />
+                      Characterization Results
+                    </p>
+                    <div className="space-y-3">
+                      {charResults.map((cr, i) => (
+                        <motion.div
+                          key={i}
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: i * 0.06 }}
+                          className="bg-violet-950/30 border border-violet-500/20 rounded-xl p-4 shadow-[inset_0_0_20px_rgba(0,0,0,0.4)]"
+                        >
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className="px-2 py-0.5 bg-violet-500/20 text-violet-300 text-xs font-bold rounded font-mono border border-violet-500/30">
+                              {cr.abbr}
+                            </span>
+                            <span className="text-xs text-muted-foreground">{cr.technique}</span>
+                          </div>
+                          <p className="text-sm text-foreground/90 leading-relaxed mb-3">{cr.expectedResults}</p>
+                          {cr.keyPeaksOrValues && cr.keyPeaksOrValues.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5">
+                              {cr.keyPeaksOrValues.map((val, j) => (
+                                <span key={j} className="px-2 py-1 bg-black/40 border border-violet-500/15 text-violet-200 text-[10px] rounded-lg font-mono">
+                                  {val}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* ── OBSERVATIONS ── */}
                 {result.observations.length > 0 && (

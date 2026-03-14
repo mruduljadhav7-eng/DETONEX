@@ -75,7 +75,7 @@ function MJLabsLogo() {
 }
 
 function LabContent() {
-  const { selectedChemicals, temperature, pressure, selectedEquipment } = useLab();
+  const { selectedChemicals, temperature, pressure, selectedEquipment, selectedCharacterizations } = useLab();
   const testReaction = useTestReaction();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -96,7 +96,15 @@ function LabContent() {
       ? selectedEquipment.map(e => e.name).join(", ")
       : "Standard glassware (beaker, Erlenmeyer flask)";
 
-    const autoHypothesis = `Equipment in use: ${equipmentNames}. Predict all possible reaction products and analyze the chemistry at ${temperature}°C and ${pressure} atm.`;
+    const charNames = selectedCharacterizations.length > 0
+      ? selectedCharacterizations.map(t => `${t.abbr} (${t.name})`).join(", ")
+      : "";
+
+    const autoHypothesis = [
+      `Equipment in use: ${equipmentNames}`,
+      charNames ? `Characterization techniques: ${charNames}` : null,
+      `Predict all possible reaction products and analyze the chemistry at ${temperature}°C and ${pressure} atm.`
+    ].filter(Boolean).join(" | ");
 
     setTimeout(() => {
       testReaction.mutate({

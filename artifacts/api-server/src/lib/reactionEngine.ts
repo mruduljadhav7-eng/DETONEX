@@ -15,6 +15,13 @@ export interface ReactionInput {
   catalyst?: string;
 }
 
+export interface CharacterizationResult {
+  technique: string;
+  abbr: string;
+  expectedResults: string;
+  keyPeaksOrValues: string[];
+}
+
 export interface ReactionOutput {
   id: string;
   hypothesis: string;
@@ -31,6 +38,7 @@ export interface ReactionOutput {
   colorChange?: string;
   precipitate?: boolean;
   gasEvolved?: boolean;
+  characterizationResults?: CharacterizationResult[];
   timestamp: string;
 }
 
@@ -47,48 +55,73 @@ export async function analyzeReaction(input: ReactionInput): Promise<ReactionOut
     .filter(Boolean) as (Chemical & { amount: number; unit: string })[];
 
   const chemicalsList = selectedChemicals
-    .map((c) => `${c.name} (${c.formula}, ${c.amount}${c.unit}, state: ${c.state}, pH: ${c.ph ?? "N/A"})`)
+    .map((c) => `${c.name} (${c.formula}, ${c.amount}${c.unit}, state: ${c.state})`)
     .join("\n  - ");
 
-  const equipmentNote = input.hypothesis.includes("Equipment in use:")
-    ? input.hypothesis
-    : `Equipment: ${input.equipment?.join(", ") || "Standard glassware"}`;
+  // Parse equipment and characterization from hypothesis
+  const hypothesis = input.hypothesis;
+  const equipmentMatch = hypothesis.match(/Equipment in use: ([^|]+)/);
+  const charMatch = hypothesis.match(/Characterization techniques: ([^|]+)/);
+
+  const equipmentStr = equipmentMatch ? equipmentMatch[1].trim() : "Standard glassware";
+  const charTechniques = charMatch
+    ? charMatch[1].trim().split(",").map(s => s.trim()).filter(Boolean)
+    : [];
 
   const tempStr = input.temperature !== undefined ? `${input.temperature}°C` : "25°C";
   const pressStr = input.pressure !== undefined ? `${input.pressure} atm` : "1 atm";
 
+  // Build characterization section for the prompt
+  const charSection = charTechniques.length > 0
+    ? `\nCHARACTERIZATION TECHNIQUES SELECTED: ${charTechniques.join(", ")}
+For each selected technique, predict what results would be expected when characterizing the PRODUCTS of this reaction. Be specific with values, peak positions, and interpretation.`
+    : "";
+
+  const charJsonSection = charTechniques.length > 0
+    ? `,
+  "characterizationResults": [
+    For each selected technique, an object: {
+      "technique": full technique name,
+      "abbr": abbreviation (e.g. "XRD", "FTIR", "NMR"),
+      "expectedResults": 2-3 sentence description of what would be observed,
+      "keyPeaksOrValues": array of specific expected values (e.g. "XRD: 2θ = 31.7° (NaCl 200)", "FTIR: 1720 cm⁻¹ C=O stretch", "NMR: δ 3.5 ppm (CH₂)")
+    }
+  ]`
+    : '';
+
   const prompt = `You are an expert chemistry professor at MJ Labs running a virtual synthesis experiment.
 
 EXPERIMENT PARAMETERS:
-  - ${equipmentNote}
+  - Equipment: ${equipmentStr}
   - Temperature: ${tempStr}
   - Pressure: ${pressStr}
-  - Chemicals added to vessel:
+  - Chemicals in vessel:
   - ${chemicalsList}
+${charSection}
 
-Your primary task: Identify ALL possible reaction products that could form under these exact conditions.
-Consider: the specific equipment selected (e.g. electrochemical workstation enables electrolysis, microwave enables rapid synthesis, photocatalytic reactor enables light-driven reactions, sonicator enables sonochemistry, centrifuge is for separation not reaction, autoclave enables hydrothermal synthesis, vacuum chamber enables low-pressure reactions).
-Consider: temperature, pressure, and concentration effects on equilibrium and kinetics.
+Your primary task: Identify ALL possible reaction products under these exact conditions.
+Consider: the specific equipment (electrochemical workstation → electrolysis, microwave → rapid synthesis, photocatalytic reactor → light-driven reactions, sonicator → sonochemistry, autoclave → hydrothermal synthesis, vacuum chamber → low-pressure reactions).
+Consider: temperature, pressure effects on equilibrium and kinetics.
 Consider: all possible side reactions and byproducts.
 
 Return ONLY valid JSON with this EXACT structure:
 {
   "success": boolean,
-  "products": string[] (MAIN products with their chemical formulas, e.g. ["Sodium Chloride (NaCl)", "Water (H₂O)"] — list every possible product),
-  "byproducts": string[] (any secondary or minor products),
-  "observations": string[] (vivid, specific observable phenomena: 4-8 items covering color, temperature change, precipitate, gas, odor, etc.),
-  "explanation": string (3-5 paragraph scientific explanation covering: reaction mechanism, why the chosen equipment facilitates this reaction, ionic/molecular equations, thermodynamics, real-world applications),
-  "reactionType": string (e.g. "Acid-Base Neutralization", "Oxidation-Reduction", "Electrolysis", "Sonochemical", "Photocatalytic Oxidation", "Hydrothermal Synthesis", "Precipitation", etc.),
-  "equation": string (balanced chemical equation with → arrow and state labels (s), (l), (g), (aq)),
-  "enthalpyChange": number (ΔH in kJ/mol, negative = exothermic, null if unknown),
+  "products": string[] (main products with formulas, e.g. ["Sodium Chloride (NaCl)", "Water (H₂O)"]),
+  "byproducts": string[] (secondary/minor products),
+  "observations": string[] (4-8 vivid, specific observable phenomena),
+  "explanation": string (3-5 paragraph scientific explanation: mechanism, equipment role, equations, thermodynamics, applications),
+  "reactionType": string (e.g. "Acid-Base Neutralization", "Electrolysis", "Photocatalytic Oxidation"),
+  "equation": string (balanced equation with → and state labels (s)(l)(g)(aq)),
+  "enthalpyChange": number or null (ΔH kJ/mol, negative=exothermic),
   "isExothermic": boolean,
-  "safetyWarnings": string[] (specific hazards for this reaction: toxic gases, corrosives, explosion risk, etc.),
-  "colorChange": string (e.g. "Colorless to deep blue", or "No color change"),
+  "safetyWarnings": string[] (specific hazards),
+  "colorChange": string,
   "precipitate": boolean,
-  "gasEvolved": boolean
+  "gasEvolved": boolean${charJsonSection}
 }
 
-Be rigorous and complete. If no meaningful reaction occurs, still describe what happens (dissolution, mixing, etc.).`;
+Be rigorous and scientifically accurate. If no reaction, still explain what happens.`;
 
   try {
     const response = await openai.chat.completions.create({
@@ -118,6 +151,7 @@ Be rigorous and complete. If no meaningful reaction occurs, still describe what 
       colorChange: parsed.colorChange,
       precipitate: parsed.precipitate ?? false,
       gasEvolved: parsed.gasEvolved ?? false,
+      characterizationResults: parsed.characterizationResults ?? [],
       timestamp: new Date().toISOString(),
     };
   } catch (error) {
@@ -133,6 +167,7 @@ Be rigorous and complete. If no meaningful reaction occurs, still describe what 
       safetyWarnings: ["Exercise caution with unknown chemical combinations"],
       precipitate: false,
       gasEvolved: false,
+      characterizationResults: [],
       timestamp: new Date().toISOString(),
     };
   }

@@ -2,7 +2,7 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Virtual Chemistry Laboratory with AI-powered hypothesis testing.
+pnpm workspace monorepo using TypeScript. MJ Labs — Virtual Chemistry Laboratory with AI-powered reaction prediction, 189-chemical database, equipment selection, and characterization technique predictions.
 
 ## Stack
 
