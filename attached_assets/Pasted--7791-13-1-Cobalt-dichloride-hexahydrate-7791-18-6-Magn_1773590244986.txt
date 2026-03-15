@@ -1,0 +1,331 @@
+
+7791-13-1	Cobalt dichloride (hexahydrate)	 
+7791-18-6	Magnesium chloride, hexahydrate	 
+7791-20-0	Nickel chloride (NiCl2), hexahydrate	 
+7791-25-5	Sulfuryl dichloride	Sulfuryl dichloride
+7803-49-8	Hydroxylamine	 
+7803-57-8	Hydrazine, monohydrate	 
+7803-63-6	Ammonium hydrogensulphate	 
+8000-41-7	Terpineol	 
+8001-20-5	Tung oil	 
+8001-21-6	Sunflower oil	 
+8001-22-7	Soybean oil	 
+8001-26-1	Linseed oil	 
+8001-29-4	Cottonseed oil	 
+8001-30-7	Corn oil	 
+8001-31-8	Coconut oil	 
+8001-58-9	Creosote	 
+8001-69-2	Cod-liver oil	 
+8001-78-3	Castor oil, hydrogenated	 
+8001-79-4	Castor oil	 
+8002-05-9	Petroleum	 
+8002-09-3	Oils, pine	 
+8002-13-9	Rape oil	 
+8002-26-4	Tall oil	 
+8002-43-5	Lecithins	 
+8002-53-7	Montan wax	 
+8002-74-2	Paraffin wax	Paraffin waxes and Hydrocarbon waxes
+8002-75-3	Palm oils	Palm oils
+8005-02-5	C.I. Solvent Black 7	 
+8006-14-2	Natural gas	 
+8006-20-0	Fuel gases, low and medium B.T.U.	 
+8006-54-0	Lanolin	 
+8006-61-9	Gasoline, natural	 
+8006-64-2	Turpentine oil	Turpentine, oil
+8007-18-9	C.I. Pigment Yellow 53	 
+8007-24-7	Cashew, nutshell liq.	 
+8007-43-0	Sorbitan, (9Z)-9-octadecenoate (2:3)	Sorbitan, sesquioleate
+8007-45-2	Tar, coal	 
+8008-20-6	Kerosine (petroleum)	 
+8008-57-9	Orange oil, sweet	 
+8009-03-8	Petrolatum	 
+8011-76-5	Single superphosphate	 
+8012-95-1	Paraffin oils	 
+8013-07-8	Soybean oil, epoxidized	 
+8014-95-7	Oleum	Sulfuric acid (fuming)
+8015-86-9	Carnauba wax	 
+8016-11-3	Linseed oil, epoxidized	 
+8016-13-5	Fish oils	Oils, fish
+8016-28-2	Lard oil	 
+8016-70-4	Soybean oil, hydrogenated	 
+8016-81-7	Tall-oil pitch	 
+8017-16-1	Polyphosphoric acids	 
+8020-83-5	Hydrocarbon oils	 
+8020-84-6	Wool wax	 
+8021-99-6	Charcoal, bone	 
+8023-79-8	Palm kernel oil	Palm kernel oil
+8027-33-6	Alcohols, lanolin	 
+8028-48-6	Orange, sweet, ext.	 
+8028-89-5	Caramel (color)	 
+8029-43-4	Syrups, hydrolyzed starch	 
+8030-12-4	Tallow, hydrogenated	 
+8030-30-6	Naphtha	 
+8030-76-0	Lecithins, soya	 
+8032-32-4	Ligroine	 
+8042-47-5	White mineral oil (petroleum)	White mineral oil, (petroleum)
+8049-17-0	Ferrosilicon	 
+8050-09-7	Rosin	 
+8050-15-5	Resin acids & Rosin acids, hydrogenated, methyl esters	Resin acids & Rosin acids, hydrogenated, methyl es
+8050-26-8	Resin acids and Rosin acids, esters with pentaerythritol	Resin acids and Rosin acids, esters with pentaeryt
+8050-28-0	Rosin, maleated	 
+8050-31-5	Resin acids and Rosin acids, esters with glycerol	 
+8051-30-7	Coconut oil, reaction products with diethanolamine	 
+8052-10-6	Tall-oil rosin	 
+8052-41-3	Stoddard solvent	 
+8052-42-4	Asphalt	Bitumens
+8052-48-0	Fatty acids, tallow, sodium salts	Tallow, sodium salt
+8052-50-4	Tallow, sulfated, sodium salt	 
+8061-51-6	Lignosulfonic acid, sodium salt	 
+8061-52-7	Calcium lignosulfonate	 
+8061-53-8	Lignosulfonic acid, ammonium salt	 
+8061-54-9	Lignosulfonic acid, magnesium salt	 
+8068-05-1	Lignin, alkali	 
+9000-07-1	Carrageenan	 
+9000-16-2	Dammar	 
+9000-30-0	Guar gum	 
+9000-40-2	Carob gum	 
+9000-59-3	Shellac	 
+9000-69-5	Pectin	 
+9000-70-8	Gelatins	 
+9002-86-2	Polyvinyl chloride	 
+9002-88-4	Ethene, homopolymer	 
+9002-89-5	Polyvinyl Alcohol	 
+9003-01-4	2-Propenoic acid, homopolymer	 
+9003-03-6	2-Propenoic acid, homopolymer, ammonium salt	 
+9003-04-7	2-Propenoic acid, homopolymer, sodium salt	 
+9003-11-6	Ethylene oxide / propylene oxide co-polymer	 
+9003-18-3	2-Propenenitrile, polymer with 1,3-butadiene	 
+9003-20-7	Acetic acid, vinyl ester, polymers	 
+9003-27-4	1-Propene, 2-methyl-, homopolymer	 
+9003-35-4	Phenol, polymer with formaldehyde	 
+9003-53-6	Styrene, polymers	 
+9003-55-8	Benzene, ethenyl-, polymer with 1,3-butadiene	 
+9004-34-6	Cellulose	 
+9004-35-7	Cellulose, acetate	 
+9004-53-9	Dextrins	 
+9004-65-3	Cellulose, 2-hydroxypropyl methyl ester	 
+9004-70-0	Cellulose, nitrate	 
+9004-74-4	Poly(oxy-1,2-ethanediyl), .alpha.-methyl-.omega.-hydroxy-	 
+9004-82-4	Poly(oxy-1,2-ethandiyl), alfa-sulfo-omega-dodecyloxy-, sodium salt	 
+9004-96-0	Poly(oxy-1,2-ethanediyl), .alpha.-[(9Z)-1-oxo-9-octadecenyl]-.omega.-hydrox	 
+9005-25-8	Starch	 
+9005-38-3	Alginic acid sodium salt	 
+9005-53-2	Lignin	 
+9005-70-3	Polyoxyethylenesorbitan fatty acid(C12-18)ester	 
+9005-84-9	Amylodextrin	 
+9005-90-7	Turpentine	 
+9006-04-6	Rubber, natural	 
+9007-13-0	Resin acids and Rosin acids, calcium salts	 
+9007-34-5	Collagens	 
+9011-05-6	Urea, polymer with formaldehyde	 
+9012-09-3	Cellulose triacetate	 
+9014-92-0	Poly(oxy-1,2-ethanediyl), .alpha.-(dodecylphenyl)-.omega.-hydroxy-	 
+9016-45-9	Poly(oxy-1,2-ethanediyl), .alpha.-(nonylphenyl)-.omega.-hydroxy-	Nonyl phenol ethoxylate
+9016-87-9	(polymeric) M.D.I.	 
+9045-28-7	Starch, acetate	 
+9046-10-0	Polypropylene glycol bis(aminopropyl) ether	 
+9050-31-1	Cellulose, hydrogen 1,2-benzenedicarboxylate, 2-hydroxypropyl methyl ether	 
+9050-36-6	Maltodextrin	 
+9082-00-2	Oxirane, methyl-, polymer with oxirane, ether with	 
+9084-06-4	Naphthalenesulfonic acid, polymer with formaldehyde, sodium salt	 
+10022-31-8	Barium nitrate	 
+10022-68-1	Nitric acid, cadmium salt, tetrahydrate	 
+10024-97-2	Dinitrogen oxide	Nitrous oxide (N2O)
+10025-67-9	Disulfur dichloride	Sulfur chloride (S2Cl2)
+10025-77-1	Iron chloride, hexahydrate	 
+10025-78-2	Silane, trichloro-	Trichlorosilane
+10025-87-3	Phosphoryl trichloride	 
+10026-04-7	Silane, tetrachloro-	 
+10026-11-6	Zirconium chloride (ZrCl4), (T-4)-	 
+10026-13-8	Phosphorus pentachloride	 
+10026-22-9	Cobalt dinitrate (hexahydrate)	 
+10026-24-1	Cobalt sulfate (heptahydrate)	 
+10028-15-6	Ozone	 
+10028-22-5	Iron (III) sulfate	Diiron tris(sulfate)
+10034-76-1	Calcium sulfurate	 
+10034-77-2	Calcium silicate	Silicic acid, calcium salt (1:2)
+10034-99-8	Magnesium sulfate	 
+10035-10-6	Hydrobromic acid	Hydrogen bromide
+10039-54-0	Hydroxylamine, sulfate(2:1)	Bis (hydoxylammonium) sulfate
+10042-59-8	1-Heptanol, 2-propyl-	 
+10042-76-9	Strontium nitrate	 
+10043-01-3	Aluminium sulfate	Sulfuric acid, aluminium salt(3:2)
+10043-11-5	Boron nitride (BN)	 
+10043-35-3	Boric acid	Boric acid, crude natural
+10043-52-4	Calcium chloride	 
+10043-83-1	Phosphoric acid magnesium salt	 
+10049-04-4	Chlorine dioxide	 
+10049-14-6	Uranium tetrafluoride	 
+10099-58-8	Lanthanum chloride	 
+10099-74-8	Lead nitrate	 
+10101-39-0	Calcium silicate	Silicic acid, calcium salt (1:1)
+10101-41-4	Calcium sulfate, dihydrate	Sulfuric acid, calcium salt(1:1)
+10101-50-5	Permanganic acid (HMnO4), sodium salt	 
+10101-52-7	Zirconium orthosilicate	 
+10101-53-8	Chromium (III) sulfate	Sulfuric acid, chromium(3+) salt (3:2)
+10101-88-9	Phosphorothioic acid, sodium salt (1:3)	 
+10101-89-0	Trisodium phosphate dodecahydrate	 
+10101-97-0	Sulfuric acid, nickel(2+) salt (1:1), hexahydrate	 
+10102-17-7	Thiosulfuric acid (H2S2O3), disodium salt, pentahydrate	 
+10102-40-6	sodium molybdate	 
+10102-43-9	Nitrogen monoxide	Nitrogen monoxide (NO)
+10102-90-6	Diphosphoric acid, copper salt (1:?)	 
+10103-46-5	Calcium phosphate	 
+10108-73-3	Cerium trinitrate	 
+10117-38-1	Dipotassium sulfite	Sulfurous acid, dipotassium salt
+10124-27-3	Aluminum chloride, hydrate	 
+10124-31-9	Triammonium phosphate	Phosphoric acid, ammonium salt
+10124-36-4	Cadmium sulphate	 
+10124-37-5	Calcium nitrate	Nitric acid, calcium salt
+10124-41-1	Thiosulfuric acid (H2S2O3), calcium salt (1:1)	 
+10124-43-3	Cobalt (II) sulfate	Sulfuric acid, cobalt(2+) salt(1:1)
+10124-55-7	Manganese sulfate	 
+10124-56-8	Sodium hexametaphosphate	 
+10124-65-9	Potassium dodecanoate, Dodecanoic acid, potassium salt	 
+10126-68-8	4-heptadecylidene-3-hexadecyloxetan-2-one	 
+10141-05-6	Nitric acid, cobalt(2+) salt (2:1)	 
+10163-15-2	Disodium fluorophosphate	 
+10179-73-4	Iron (II) silicate	 
+10191-41-0	3,4-Dihydro-2,5,7,8-tetramethyl-2-(4,8,12-trimethyltridecyl)-2H-benzopyran-6-ol	 
+10192-30-0	Ammonium bisulfite	Sulfurous acid, monoammonium salt
+10192-32-2	1-Tetracosene	 
+10196-04-0	Ammonium sulphite	 
+10213-79-3	Disodium silicate, pentahydrate	 
+10238-21-8	Gibenclamide	 
+10254-57-6	Carbamodithioic acid, dibutyl-, methylene ester	 
+10265-92-6	Methamidophos	 
+10284-64-7	Aluminium chloride dihydroxide	 
+10294-56-1	Phosphorous acid	 
+10294-64-1	Manganic acid (H2MnO4), potassium salt (1:2)	 
+10294-66-3	Thiosulfuric acid (H2S2O3), potassium salt (1:2)	 
+10325-94-7	Cadmium nitrate	Nitric acid, cadmium salt
+10326-27-9	Barium chloride (BaCl2), dihydrate	 
+10332-33-9	Sodium perborate monohydrate	 
+10341-03-4	Ditetradecyl fumarate	 
+10361-03-2	Sodium metaphosphate	 
+10361-29-2	Carbonic acid ammonium salt	 
+10361-37-2	Barium chloride	 
+10361-65-6	Phosphoric acid, triammonium salt	 
+10377-60-3	Magnesium nitrate	 
+10381-36-9	Phosphoric acid, nickel(2+) salt (2:3)	 
+10393-49-4	Sulfuric acid, cobalt salt	 
+10420-33-4	Dimethyl acetylsuccinate	 
+10421-48-4	Iron trinitrate	 
+10436-39-2	Propene, 1,1,2,3-tetrachloro-	 
+10449-71-5	Aluminum, trihexacosyl-	 
+10486-00-7	Sodium perborate tetrahydrate	 
+10534-89-1	Cobalt(3+), hexaammine-, chloride (1:3), (OC-6-11)-	 
+10543-57-4	Acetamide, 1,2-ethanediylbis-N-acetyl-	N,N'-Ethylenebis(N-acetylacetamide)
+10544-72-6	Dinitrogen tetraoxide	 
+10545-99-0	Sulfur dichloride	Sulfur chloride (SCl2)
+10584-98-2	8-Oxa-3,5-dithia-4-stannatetradecanoic acid, 4,4-dibutyl-10-ethyl-7-oxo-, 2-ethylhexyl ester	2-Ethylhexyl 4,4-dibutyl-10-ethyl-7-oxo-8-oxa-3,5-dithia-4-s
+10588-01-9	Sodium dichromate	Chromic acid, disodium salt
+10595-60-5	1,2-Ethanediamine, N-(1,3-dimethylbutylidene)-N'-[2-[(1,3-dimethylbutylidene)amino]ethyl]-	1,2-Ethanediamine, N-(1,3-dimethylbutylidene)-N'-[2-[(1,3-dimethylbutyliden
+10595-72-9	Propanoic acid, 3,3'-thiobis-, ditridecyl ester	 
+10605-21-7	Carbendazim	Carbamic acid, 1H-benzimidazol-2-yl-, methyl ester
+11059-65-7	Zinc bis(tetrapropylenephenyl)-bis(hydrodithiophosphate)	Zinc bis(tetrapropylenephenyl)-bis(hydrodithiophos
+11067-19-9	Sodium hexadecene-1-sulfonate (C16 =/OHASO3 Na)	 
+11070-44-3	1,3-Isobenzofurandione, tetrahydromethyl	 
+11071-47-9	Isooctene	 
+11081-15-5	Phenol, isooctyl-	Isooctylphenol
+11084-85-8	Tridecasodium hypochlorite-tetrakis(phosphate)	 
+11097-59-9	Aluminate, (OC-6-11)-, magnesium carbonate hydroxide (2:6:1:4)	 
+11098-84-3	Ammonium molybdenum oxide	 
+11099-02-8	Nickel oxide	 
+11099-06-2	Silicic acid, ethyl ester	Ethyl silicate
+11099-07-3	Octadecanoic acid, ester with 1,2,3-propanetriol	 
+11103-86-9	Potassium hydroxyoctaoxodizincatedichromate(1-)	 
+11104-48-6	Aluminium calcium oxide	 
+11113-75-0	Nickel sulfide	 
+11115-67-6	Ammonium vanadium oxide	 
+11115-97-2	Iron molybdenum oxide	 
+11117-11-6	Calcium bis(tetrapropylenebenzenesulphonate)	 
+11120-25-5	Ammonium wolframate	 
+11126-12-8	Iron sulfide	 
+11129-61-6	Manganous silicate	 
+11130-12-4	Boric acid, sodium salt, pentahydrate	 
+11138-47-9	Sodium perborate, hydrate	Perboric acid, sodium salt
+11138-60-6	Decanoic acid, ester with 2-ethyl-2-(hydroxymethyl)-1,3-propanedioloctanoate	2-ethyl-2-(hydroxymethyl)-propan-1,3-diol, decanoate
+11138-66-2	Xanthan gum	 
+12001-26-2	Mica-group minerals	 
+12001-27-3	Lime, chemical, dolomitic	 
+12001-31-9	Quaternary ammonium compounds, bis(hydrogenated tallow alkyl)dimethyl, chlorides, compounds with hectorite	 
+12002-43-6	Gilsonite	 
+12004-37-4	Dialuminium strontium tetraoxide	 
+12008-41-2	Disodium octaborate	 
+12011-67-5	Iron carbide	 
+12013-15-9	Copper hydroxide sulfate	 
+12013-46-6	Calcium tin trioxide	 
+12013-56-8	Calcium disilicide	Calcium silicide (CaSi2)
+12018-01-8	Chromium dioxide	Chromium oxide (CrO2)
+12022-95-6	Iron silicide	 
+12022-99-0	Iron disilicide	 
+12023-22-2	Iron, compd. with niobium (2:1)	 
+12023-40-4	Iron, compound with titanium (2:1)	 
+12023-91-5	Strontium ferrate (Fe12O192-) (1:1)	 
+12027-05-3	Hafnium Hydroxide (Hf(OH)4), (T-4)-	 
+12027-67-7	Molybdate, hexaammonium	 
+12027-70-2	Stannate (Sn(OH)62-), sodium (1:2), (OC-6-11)-	 
+12028-06-7	Ammonium wolframate (anhydrous)	 
+12028-48-7	Tungstate (W12(OH)2O386-), ammonium (1:6)	 
+12032-30-3	Magnesium titanate	 
+12032-85-8	Manganese silicide	 
+12033-89-5	Silicon nitride	 
+12034-39-8	Disodium tetrasulphide	 
+12035-72-2	Nickel sulfide	 
+12037-47-7	Silicon phosphate (Si3(PO4)4)	 
+12040-43-6	Silicic acid, aluminum magnesium sodium salt	 
+12042-68-1	Dialuminium calcium tetraoxide	 
+12042-78-3	Aluminate, (AlO33-), calcium (2:3)	 
+12042-91-0	Dialuminium chloride pentahydroxide	Aluminium chloride hydroxide (Al2Cl(OH)5)
+12047-11-9	Barium dodecairon nonadecaoxide	 
+12047-27-7	Barium titanium trioxide	 
+12054-48-7	Nickel dihydroxide	 
+12054-85-2	ammonium heptamolybdate	 
+12056-51-8	Potassium titanium oxide (K2Ti6O13)	 
+12062-81-6	Iron manganese trioxide	 
+12065-90-6	Lead oxide sulfate (Pb5O4(SO4))	Pentalead tetraoxide sulfate
+12068-03-0	Benzenesulfonic acid, methyl-, sodium salt	 
+12068-35-8	Aluminum calcium iron oxide (AlCa2FeO5)	 
+12068-51-8	Aluminate (AlO21-), magnesium (2:1)	 
+12068-56-3	Aluminum oxide silicate (Al6O5(SiO4)2)	 
+12068-77-8	Chromium iron oxide (Cr2FeO4)	Dichromium iron tetraoxide
+12068-85-8	Iron disulfide	 
+12069-69-1	Copper, [carbonato(2-)]dihydroxydi-	 
+12070-12-1	Tungsten carbide (WC)	 
+12071-83-9	Propineb	 
+12075-68-2	Aluminium, trichlorotriethyldi-	Triethyldialminium trichloride
+12108-13-3	Manganese, tricarbonyl[(1,2,3,4,5-.beta.)-1-methyl-2,4-cyclopentadien-1-yl]	Methylcyclopentadienyl manganese tricarbonyl
+12113-07-4	Borate (1-), hydroxytriphenyl-, sodium	 
+12115-66-1	Tetramagnesium di-hydroxy-tricarbonate	 
+12122-15-5	2:3 basic carbonate	 
+12122-17-7	Hydrozincite [Zn5(CO3)2(OH)6]	 
+12122-67-7	Zineb	 
+12124-97-9	Ammonium bromide	 
+12125-01-8	Ammonium fluoride ((NH4)F)	 
+12125-02-9	Ammonium chloride	 
+12125-28-9	Magnesium carbonate hydroxide	 
+12125-56-3	Nickel hydroxide (Ni(OH)3)	 
+12135-76-1	Ammonium sulfide ((NH4)2S)	 
+12136-45-7	Potassium oxide (K2O)	 
+12141-20-7	Lead oxide phosphonate (Pb3O2(HPO3))	Trilead dioxide phosphonate
+12141-46-7	Aluminium silicate	 
+12158-75-7	Copper hydroxide nitrate (Cu2(OH)3(NO3))	 
+12160-44-0	Iron potassium oxide (Fe11KO17)	 
+12168-52-4	Ilmenite (FeTiO3)	Ilmenite (FeTiO3)
+12168-85-3	Tricalcium silicon pentaoxide	 
+12173-47-6	Hectorite (clay mineral)	 
+12179-04-3	Sodium tetraborate pentahydrate	 
+12183-80-1	Andalusite (Al2O(SiO4))	 
+12185-10-3	Phosphor gelb	 
+12190-79-3	Cobalt lithium dioxide	 
+12194-95-5	Ammoniojarosite((NH4)[Fe3(OH)6(SO4)2])	 
+12202-17-4	Lead oxide sulfate (Pb4O3(SO4))	Tetralead trioxide sulfate
+12237-62-6	C.I. pigment violet 027	 
+12239-87-1	Copper, chlorophthalocyaninato(2-)-	 
+12251-53-5	Aluminium sodium tetrahydroxide	 
+12259-92-6	Ammonium sulfide ((NH4)2(S3))	 
+12263-08-0	Molybdate(3-), tetracosa-.mu.-oxododecaoxo[.mu.12-[phosphato(3-)-.kappa.O:.kappa.O:.kappa.O:.kappa.O':.kappa.O':.kappa.O':.kappa.O'':.kappa.O'':.kappa.O'':.kappa.O''':.kappa.O	 
+12267-73-1	Tetraboron disodium heptaoxide, hydrate	 
+12270-45-0	C.I. disperse orange 061	 
+12334-31-5	Nickel, carbonate, hexahydroxy tetrahydrate	 

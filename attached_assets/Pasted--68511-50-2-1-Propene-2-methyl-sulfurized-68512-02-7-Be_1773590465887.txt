@@ -1,0 +1,299 @@
+
+68511-50-2	1-Propene, 2-methyl-, sulfurized	 
+68512-02-7	Benzene, (tetrapropenyl) derivs.	 
+68512-12-9	Calcium carbonate tall-oil fatty acid complexes	 
+68512-26-5	Starch, 2-hydroxyethyl ether, base-hydrolyzed	 
+68512-34-5	Lignosulfonic acid, sodium salt, sulfomethylated	 
+68512-35-6	Lignin, alkali, reaction products with formaldehyde and sodium bisulfite	 
+68512-62-9	Residues (petroleum), light vacuum	Residues petroleum light vacuum
+68512-63-0	Benzene, ethenyl-, distn. residues	 
+68512-78-7	Solvent naphtha (petroleum), light arom., hydrotreated	 
+68512-91-4	Hydrocarbons, C3-4-rich, petroleum distillates	Hydrocarbons, C3-4-rich, petroleum distillate
+68513-02-0	Naphtha (petroleum), full-range coker	Naphtha petroleum full-range coker
+68513-03-1	Naphtha (petroleum), light catalytic reformed aromatic-free	Naphtha petroleum light catalytic reformed aromati
+68513-04-2	Nitriles, C14-18 and C16-18-unsatd.	 
+68513-11-1	Fuel gases, hydrotreater fractionation, scrubbed	Fuel gases, hydrotreater fractionation,
+68513-12-2	Fuel gases, saturate gas unit fractionater-absorber overheads	Fuel gases, saturate gas unit fractionater-absorbe
+68513-13-3	Fuel gases, thermal cracked catalytic cracking residue	Fuel gases, thermal cracked catalytic cracking res
+68513-14-4	Gases (petroleum), catalytic reformed straight-run naphtha stabilizer overheads	 
+68513-15-5	Gases (petroleum), full-range straight-run naphtha dehexanizer off	Gases petroleum full-range straight-run naphtha de
+68513-16-6	Gases (petroleum), hydrocracking depropanizer off hydrocarbon-rich	Gases petroleum hydrocracking depropanizer off h/c
+68513-17-7	Gases (petroleum), light straight-run naphtha stabilizer off	Gases petroleum light straight-run naphtha stabili
+68513-18-8	Gases (petroleum), reformer effluent high-pressure flash drum off	Gases petroleum reformer effluent high-pressure fl
+68513-19-9	Gases (petroleum), reformer effluent low-pressure flash drum off	Gases petroleum reformer effluent low-pressure fla
+68513-63-3	Distillates (petroleum), catalytic reformed straight-run naphtha overheads	Distillates petroleum reformed straight-run naphth
+68513-65-5	Butane, branched and linear	 
+68513-66-6	Residues (petroleum), alkylation splitter, C4-rich	Residues petroleum alkylation splitter, C4-rich
+68513-68-8	Residues (petroleum), deethanizer tower	Residues petroleum deethanizer tower
+68513-69-9	Residues (petroleum), steam-cracked light	Residues petroleum steam-cracked light
+68513-87-1	Tar bases, quinoline derivs.	 
+68514-08-9	Sulfite liquors and Cooking liquors, spent, alkali-treated, metal salts	 
+68514-09-0	Sulfite liquors and Cooking liquors, spent, oxidized	 
+68514-15-8	Gasoline, vapor-recovery	 
+68514-31-8	Hydrocarbons, C1-4	 
+68514-35-2	Hydrocarbons, C14-30, olefin-rich	 
+68514-36-3	Hydrocarbons, C1-4, sweetened	 
+68514-37-4	Hydrocarbons, C4-5-unsatd.	 
+68514-39-6	Naphtha (petroleum), light steam-cracked isoprene-rich	Naphtha petroleum light steam-cracked isoprene-ric
+68514-41-0	Ketones, C12-branched	 
+68514-67-0	Nitriles, soya	 
+68514-74-9	Palm oil, hydrogenated	 
+68514-75-0	Oils, orange-juice	 
+68514-79-4	Petroleum products, hydrofiner-powerformer reformates	Petroleum products, hydrofiner-powerformer reforma
+68515-25-3	Benzene, C1-9-alkyl derivs.	 
+68515-26-4	Benzene, di(C12-14) alkyl derivs.	 
+68515-32-2	Benzene, mono-C12-14-alkyl derivs., fractionation bottoms	Benzene, mono-C12-14-alkyl derivs., fractionation
+68515-34-4	Benzene, mono-C12-14-alkyl derivs., fractionation bottoms, light ends	 
+68515-40-2	Phthalic acid, benzyl C7-9-branched and linear	1,2-Benzenedicarboxylic acid, benzyl C7-9-branched and linear alkylesters
+68515-41-3	Phthalic acid, di-C7-9-branched & linear esters	 
+68515-42-4	Phthalic acid, di-C7-11-branched and linear alkyl esters	Phthalic acid, di-C7-11-branched and linear alkyl
+68515-43-5	Phthalic acid, di-C9-11-branched & linear alkyl esters	1,2-Benzenedicarboxylic acid, di-C9-11-branched and linear alkyl esters
+68515-44-6	1,2-Benzenedicarboxylic acid, diheptyl ester, branched and linear	1,2-Benzenedicarboxylic acid, diheptyl ester, bran
+68515-45-7	1,2-Benzenedicarboxylic acid, dinonyl ester, branched and linear	1,2-Benzenedicarboxylic acid, dinonyl ester, branc
+68515-47-9	Phthalic acid, di-C11-14-branched alkyl esters C13 rich	1,2-Benzenedicarboxylic acid, di-C11-14-branched alkyl esters, C13-rich
+68515-48-0	Phthalic acid, di-C8-10 branched alkyl esters C9 rich	1,2-Benzenedicarboxylic acid, di-C8-10-branched alkyl esters, C9-rich
+68515-49-1	Phthalic acid, di-C9-11 branched alkyl esters C10 rich	1,2-Benzenedicarboxylic acid, di-C9-11-branched alkyl esters, C10-rich
+68515-50-4	Phthalic acid, dihexyl, branched & linear esters	1,2-Benzenedicarboxylic acid, dihexyl ester, branched and linear
+68515-51-5	Phthalic acid, di-C6-10-alkyl esters	 
+68515-60-6	1,2,4-Benzenetricarboxylic acid, tri-C7-9-alkyl esters, branched and linear	1,2,4-Benzenetricarboxylic acid, tri-C7-9-branched
+68515-81-1	Nonanol, branched and linear	 
+68515-88-8	Pentene, 2,4,4-trimethyl-, sulfurized	 
+68515-89-9	Barium, carbonate nonylphenol complexes	 
+68515-93-5	Phenol, nonyl derivs., sulfides	 
+68516-18-7	Decene, hydroformylation products	 
+68516-20-1	Naphtha (petroleum), steam-cracked middle arom.	Naphtha petroleum steam-cracked middle arom.
+68517-09-9	1-(2-Hydroxy-5-tert-nonylphenyl)ethan-1-one oxime	 
+68526-52-3	Alkenes, C6	 
+68526-53-4	Alkenes, C6-8, C7-rich	 
+68526-54-5	Alkenes, C7-9, C8-rich	 
+68526-55-6	Alkenes, C8-10, C9-rich	 
+68526-56-7	Alkenes, C9-11, C10-rich	 
+68526-57-8	Alkenes, C10-12, C11-rich	 
+68526-58-9	Alkenes, C11-13, C12-rich	 
+68526-82-9	Alkenes, C6-10, hydroformylation products, high-boiling	Alkenes, C6-10, hydroformylation products, high-bo
+68526-83-0	Alcohols, C7-9-iso-, C8-rich	 
+68526-84-1	Alcohols, C8-10-iso-, C9-rich	 
+68526-85-2	Alcohols, C9-11-iso-, C10-rich	 
+68526-86-3	Alcohols, C11-14-iso-, C13-rich	 
+68526-88-5	Heptene, hydroformylation products, high-boiling	 
+68526-89-6	Octene, hydroformylation products, high-boiling	 
+68526-90-9	Nonene, hydroformylation products, high-boiling	 
+68526-91-0	Dodecene, hydroformylation products, high-boiling	 
+68526-92-1	Dodecene, hydroformylation products, low-boiling	 
+68526-93-2	Nonene, hydroformylation products, low-boiling	 
+68526-96-5	Heptene, hydroformylation products, low-boiling	 
+68527-02-6	Alkenes, C12-24, chloro	 
+68527-04-8	Heptene, hydroformylation products	 
+68527-05-9	Octene, hydroformylation products	 
+68527-06-0	Dodecene, hydroformylation products	 
+68527-11-7	Alkenes, C5	 
+68527-13-9	Gases (petroleum), acid, ethanolamine scrubber	Gases petroleum acid ethanolamine scrubber
+68527-16-2	Hydrocarbons, C1-3	 
+68527-18-4	Gas oils (petroleum), steam-cracked	Gas oils petroleum steam-cracked
+68527-19-5	Hydrocarbons, C1-4, debutanizer fraction	 
+68527-23-1	Naphtha (petroleum), light steam-cracked arom.	Naphtha petroleum light steam-cracked arom.
+68527-26-4	Naphtha (petroleum), light steam-cracked, debenzenized	Naphtha petroleum light steam-cracked debenzenized
+68527-27-5	Naphtha (petroleum), full-range alkylate butane-contg.	Naphtha petroleum full-range alkylate butane-contg
+68551-07-5	Alcohols, C8-18	 
+68551-12-2	Alcohols, C12-16, ethoxylated	 
+68551-16-6	Alkanes, C9-11-iso-	 
+68551-17-7	Alkanes, C10-13-iso-	 
+68551-19-9	Alkanes, C12-14-iso-	 
+68551-20-2	Alkanes, C13-16-iso-	 
+68553-00-4	Fuel oil, no. 6	Benzene, tetraporpenyl derivs
+68553-14-0	Hydrocarbons, C8-11	 
+68555-24-8	Tar acids, cresylic, residues	 
+68583-56-2	di-tertiary dodecyl polysulfides	 
+68584-00-9	Benzene, ethyl-, dehydrogenated, fractionation overheads	Benzene, ethyl-, dehydrogenated, fractionation ove
+68584-22-5	Benzenesulfonic acid, C10-16-alkyl derivatives	 
+68584-24-7	Benzenesulfonic acid, C10-16-alkyl derivs., compds. with 2-propanamine	 
+68584-26-9	Benzenesulfonic acid, C10-16-alkyl derivs.,magnesium salts	 
+68585-06-8	9-Octadecenoic acid (9Z)-, reaction products with diethylenetriamine, oleates	 
+68585-34-2	Poly(oxy-1,2-ethanediyl), .alpha.-sulfo-.omega.-hydroxy-, C10-16-alkyl ethers, sodium salts	Poly-(oxy-1,2-ethanediyl) alpha-sulfo-omega-hydrox
+68585-47-7	Sulfuric acid, mono-C10-16-alkyl esters, sodium salts	 
+68602-83-5	Gases (petroleum), C1-5 wet	Gases petroleum C1-5 wet
+68602-84-6	Gases (petroleum), secondary absorber off, fluidized catalytic cracker overheads fractionater	Gases petroleum secondary absorber off fluid catal
+68603-00-9	Distillates (petroleum), thermal cracked naphtha and gas oil	Distillates petroleum thermal cracked naphtha and
+68603-01-0	Distillates (petroleum), thermal cracked naphtha and gas oil, C5-dimer-cont	Distillates petroleum thermal cracked gas oil C5-d
+68603-02-1	Distillates (petroleum), thermal cracked naphtha and gas oil, dimerized	Distillates, (petroleum), thermal cracked naphtha
+68603-04-3	Gas oils (petroleum), heavy vacuum, sulfonated	 
+68603-08-7	Naphtha (petroleum), aromatic-contg.	Naphtha petroleum aromatic-contg.
+68603-15-6	Alcohols, C6-12	 
+68603-16-7	Alcohols, C12-18, distn. residues	 
+68603-17-8	Alcohols, C16-18, distn.residues	 
+68603-42-9	Amides, coco, N,N-bis(hydroxyethyl)	 
+68603-84-9	Carboxylic acids, C5-9	 
+68603-87-2	Carboxylic acids, di-, C4-6	 
+68604-39-7	Fatty acids, C8-18 and C18-unsatd., Me esters, distn. Residues	Fatty acids, C8-18 and C18-unsatd., Me esters, dis
+68604-80-8	Fatty acids, C16-22, sodium salts	 
+68606-10-0	Gasoline, pyrolysis, debutanizer bottoms	 
+68606-11-1	Gasoline, straight-run, topping-plant	 
+68606-18-8	Glycerides, mixed coco, decanoyl and octanoyl	 
+68606-24-6	Hydrocarbons, C4, butene concentrator by-product	 
+68606-25-7	Hydrocarbons, C2-4	 
+68606-26-8	Hydrocarbons, C3	 
+68606-27-9	Gases petroleum alkylation feed	 
+68606-28-0	Hydrocarbons, C5 and C10-aliph. and C6-8-arom.	 
+68606-31-5	Hydrocarbons, C3-5, butadiene purifn. by-product	 
+68606-34-8	Gases (petroleum), depropanizer bottoms fractionation off	Gases petroleum depropanizer bottoms fractionation
+68606-36-0	Hydrocarbons, C5-unsatd. rich, isoprene purifn.by-product	Hydrocarbons, C5-unsatd. rich, isoprene
+68607-11-4	Petroleum products, refinery gases	 
+68607-28-3	Quaternary ammonium compounds, (oxydi-2,1-ethanediyl)bis[coco alkyldimethyl, dichlorides	 
+68607-29-4	Quaternary ammonium compounds, pentamethyltallow alkyltrimethylenedi-, dichlorides	 
+68607-30-7	Residues (petroleum), topping plant, low-sulfur	Residues petroleum topping plant, low-sulfur
+68607-87-4	Soaps, stocks, acidulated	 
+68608-15-1	Sulfonic acids, alkane, sodium salts	 
+68608-26-4	Sulfonic acids (petroleum), sodium salts	Sulfonic acids, petroleum, sodium salts
+68608-80-0	Benzene, C6-12-alkyl derivs.	 
+68608-88-8	Benzenesulfonic acid, mono-C11-13-branched alkyl derivs.	Benzenesulfonic acid, mono-C11-13-branched alkyl d
+68608-89-9	Benzenesulfonic acid, mono-C11-13-branched alkyl derivs., sodium salts	 
+68609-64-3	1,6-Hexanediol, distn. intermediates	 
+68609-68-7	1-Hexanol, 2-ethyl-, manuf. of, by-products from, distn. Residues	1-Hexanol, 2-ethyl-, manuf. of, by-products from,
+68609-92-7	9-Octadecenoic acid (9Z)-, epoxidized, ester with propylene glycol	 
+68609-97-2	Oxirane, mono-[(C12-14-alkyloxy)methyl] derivs.	Oxirane, mono-(C12-14-alkyloxy)methyl derivs.
+68610-07-1	Formaldehyde, polymers with isobutylenated phenol	 
+68610-51-5	Phenol, 4-methyl-, reaction products with dicyclopentadiene and isobutylene	Phenol, 4-methyl-, reaction products with dicyclop
+68610-59-3	Phenol, reaction products with TDI	 
+68610-90-2	2-Butenedioic acid (2E)-, di-C8-18-alkyl esters	2-Butenedioic acid (E)-, di-C8-18-alkyl
+68611-44-9	Silane, dichlorodimethyl-, reaction products with silica	Silane, dichlorodimethyl-, reaction products with
+68611-55-2	Sulfuric acid, mono-C10-16-alkyl esters	 
+68647-60-9	Hydrocarbons, C>4	 
+68647-61-0	Hydrocarbons, C4-5, tert-amylene concentrator by-product	 
+68647-68-7	Soybean oil, ester with pentaerythritol	 
+68647-72-3	Terpenes and terpenoids, sweet orange-oil	 
+68647-86-9	Charcoal, coconut shell	 
+68647-90-5	Fatty acids, C18 and C18-unsatd., potassium salts	 
+68648-24-8	Fatty acids, vegetable-oil, unsatd.	 
+68648-28-2	Linseed oil, ester with pentaerythritol	 
+68648-86-2	Benzene, C14-C16 alkyl derivatives.	 
+68648-87-3	Benzene, C10-C16 alkyl derivatives	 
+68648-93-1	Phthalic acid, mixed decyl, hexyl & octyl diesters	1,2-Benzenedicarboxylic acid, mixed decyl and hexyl and octyl diesters
+68649-11-6	1-Decene, dimer, hydrogenated	 
+68649-12-7	1-Decene, tetramer, mixed with 1-decene trimer, hydrogenated	1-Decene, tetramer, mixed with 1-decene
+68649-42-3	Zinc, dithiophosphate di-C1-14-alkyl esters	Phosphorodithioic acid, O,O-di-C1-14-alkyl esters, zinc salts
+68649-47-8	Paraffin waxes and Hydrocarbon waxes, oxidized, calcium sodium salts	 
+68649-83-2	Resin acids and Rosin acids, fumarated, potassium salts	Resin acids and Rosin acids, fumarated, potassium
+68650-39-5	Imidazolium compounds, 1-[2-(carboxymethoxy)ethyl]-1-(carboxymethyl)-4,5-dihydro-2-norcoco alkyl, hydroxides, inner salts, disodium salts	 
+68783-04-0	Extracts petroleum solvent-refined heavy paraffinic distn.	Extracts petroleum solvent-refined heavy paraffini
+68783-05-1	Gases (petroleum), ammonia-hydrogen sulfide water-satd.	Gases petroleum ammonia-hydrogen sulfide water-sat
+68783-06-2	Gases (petroleum), hydrocracking low-pressure separator	Gases petroleum hydrocracking low-pressure separat
+68783-07-3	Gases (petroleum), refinery blend	Gases petroleum refinery blend
+68783-08-4	Gas oils (petroleum), heavy atmospheric	Gas oils petroleum heavy atmospheric
+68783-09-5	Naphtha (petroleum), catalytic cracked light distd.	Naphtha petroleum catalytic cracked light distd.
+68783-11-9	Naphtha petroleum light polymn.	 
+68783-12-0	Naphtha (petroleum), unsweetened	Naphtha petroleum unsweetened
+68783-13-1	Residues (petroleum), coker scrubber, condensed-ring-arom	 
+68783-25-5	Amines, N,N,N'-trimethyl-N'-tallow alkyltrimethylenedi-	 
+68783-41-5	Fatty acids, C18-unsatd., dimers, hydrogenated	 
+68783-61-9	Fuel gases, refinery, sweetened	 
+68783-62-0	Fuel gases, refinery, unsweetened	 
+68783-64-2	Gases (petroleum), catalytic cracking	Gases petroleum catalytic cracking
+68783-65-3	Gases (petroleum), C2-4 sweetened	Gases petroleum C2-4 sweetened
+68783-66-4	Naphtha (petroleum), light sweetened	Naphtha petroleum light sweetened
+68783-96-0	Sulfonic acids (petroleum), calcium salts, overbased	Sulfonic acids, petroleum, calcium salts, overbase
+68784-12-3	2,5-Furandione, dihydro-, mono-C15-20-alkenyl derivs.	 
+68784-17-8	Isooctadecanoic acid, reaction products with tetraethylenepentamine	Isooctadecanoic acid, reaction products with tetra
+68784-25-8	Phenol, dodecyl-, sulfurized, carbonates, calcium salts	Phenol, dodecyl-, sulfurized, carbonates, calcium
+68784-26-9	Phenol, dodecyl-, sulfurized, carbonates, calcium salts, overbased	 
+68784-32-7	Phosphorodithioic acid, mixed O,O-bis(2-ethylhexyl and iso-Bu)esters	 
+68784-34-9	Phosphorodithioic acid, mixed O,O-bis(hexyl and iso-Bu) esters, zinc salts	 
+68784-40-7	Propanenitrile, 3-amino-, N-coco alkyl derivs.	 
+68784-70-3	Propanenitrile, 3-amino-, N-tallow alkyl derivs.	 
+68814-47-1	Waste gases, refinery vent	 
+68814-67-5	Gases (petroleum), refinery	Gases petroleum refinery
+68814-87-9	Distillates (petroleum), full-range straight-run middle	Distillates petroleum full-range straight-run midd
+68814-89-1	Extracts (petroleum), heavy paraffinic distill. Deasphalated	Extracts petroleum heavy paraffinic distillates de
+68814-90-4	Gases (petroleum), platformer products separator off	Gases petroleum platformer products
+68814-95-9	Amines, tri-C8-10-alkyl	 
+68815-15-6	Sulfonic acids, C15-18-alkane, sodium salts (C15-18 ASO3 Na)	 
+68815-21-4	Tar acids, cresylic, sodium salts, caustic solns.	 
+68815-67-8	Phenol, thiobis[tetrapropylene-	Thiobis(tetrapropylenephenol)
+68855-24-3	Benzene, C14-30-alkyl derivs.	 
+68855-45-8	Phenol, dodecyl-, sulfurized, calcium salts	 
+68855-54-9	Kieselguhr, soda ash flux-calcined	 
+68855-56-1	Alcohols, C12-16	 
+68855-59-4	Alkenes, C14-18 .alpha.-	Alkenes, C14-18 _-
+68855-60-7	Alkenes, C14-20 .alpha.-	 
+68855-73-2	Fatty acids, C8-18 and C18-unsatd., compds. with isopropanolamine	 
+68890-70-0	Sulfuric acid, mono-C12-15-alkyl esters, sodium salts	 
+68891-38-3	Poly(oxy-1,2-ethanediyl) alpha-sulfo-omega-hydroxy-, C12-14-alkyl ethers, s	Poly(oxy-1,2-ethanediyl) alpha-sulfo-omega-hydroxy
+68891-84-9	1,2-Ethanediamine, reaction products with chlorinated isobutylene homopolymer	 
+68909-18-2	Pyridinium, 1-(phenylmethyl)-, Et Me derivs., chlorides	 
+68909-20-6	Silanamine, 1,1,1-trimethyl-N-(trimethylsilyl)-, hydrolysis products with silica	 
+68909-77-3	Ethanol, 2,2'-oxybis-, reaction products with ammonia, morpholine derivs. residues	Ethanol, 2,2'-oxybis-, reaction products with ammo
+68910-05-4	Ethanol, 2-amino-, reaction products with ammonia, by-products from	Ethanol, 2-amino-, reaction products with ammonia,
+68910-93-0	Fatty acids, tall-oil, reaction products with polyethylenepolyamines	Fatty acids, tall-oil, reaction products with poly
+68910-99-6	Fatty acids, vegetable-oil, polymd., esters with 1,2-hexadecanediol	 
+68911-05-7	Hydrocarbons, C12-30, olefin-rich, ethylene polymn. by-product	 
+68911-06-8	1,2-Ethanediol, polyethylene terephthalate manufg.purifn.residues	 
+68911-59-1	Gases (petroleum), hydrotreated sour kerosine flash drum	Gases petroleum hydrotreated sour kerosine flash d
+68911-61-5	Alcohols, C18-32	 
+68911-87-5	Bis(hydrogenated tallow alkyl)dimethylammonium with montmorillonite (Dialkyl chain quaternary ammonium compound)	 
+68915-31-1	Polyphosphoric acids, sodium salts	 
+68915-38-8	Cyclohexane, oxidized, aq. ext.	 
+68915-96-8	Distillates (petroleum), heavy straight-run	Distillates petroleum heavy straight-run
+68915-97-9	Gas oils (petroleum), straight-run high-boiling	Gas oils petroleum straight-run high-boiling
+68918-38-7	Soaps, stocks, (C=16-18) and (C=18)-unsatd. alkyl	 
+68918-39-8	Soaps, stocks, C8-18 and C18 unsaturated alkyl, acidulated	 
+68918-42-3	Soaps, stocks, soya	 
+68918-73-0	Residues (petroleum), clay-treating filter wash	Residues petroleum clay-treating filter wash
+68918-99-0	Gases (petroleum), crude oil fractionation off	Gases petroleum crude oil fractionation off
+68919-00-6	Gases (petroleum), dehexanizer off	Gases petroleum dehexanizer off
+68919-01-7	Gases (petroleum), distillate unifiner desulfurization stripper off	Gases petroleum distillate unifiner
+68919-02-8	Gases (petroleum), fluidized catalytic cracker fractionation off	Gases petroleum fluidized catalytic
+68919-03-9	Gases, petroleum, fluidized catalytic cracker scrubbing secondary absorber off	Gases petroleum fluidized catalytic
+68919-04-0	Gases (petroleum), heavy distillate hydrotreater desulfurization stripper off	Gases petroleum heavy distillate hydrotreater desu
+68919-05-1	Gases (petroleum), light straight run gasoline fractionation stabilizer off	Gases petroleum light straight run gasoline fracti
+68919-06-2	Gases (petroleum), naphtha unifiner desulfurization stripper off	Gases petroleum naphtha unifiner desulfurization s
+68919-07-3	Gases (petroleum), platformer stabilizer off, light-ends fractionation	Gases petroleum platformer stabilizer off light-en
+68919-08-4	Gases (petroleum), preflash tower off, crude distn.	Gases petroleum preflash tower off crude
+68919-10-8	Gases (petroleum), straight-run stabilizer off	Gases petroleum straight-run stabilizer off
+68919-15-3	Hydrocarbons, C6-12, benzene-recovery	 
+68919-16-4	Hydrocarbons, C3-6, catalytic alkylation by-products	Hydrocarbons, C3-6, catalytic alkylation by-produc
+68919-17-5	Hydrocarbons, C12-20, catalytic alkylation by-products	Hydrocarbons, C12-20, catalytic alkylation by-prod
+68919-19-7	Gases (petroleum), fluidized catalytic cracker splitter residues	Gases petroleum fluidized catalytic
+68919-20-0	Gases (petroleum), fluidized catalytic cracker splitter overheads	Gases petroleum fluidized catalytic
+68919-37-9	Naphtha (petroleum), full-range reformed	Naphtha petroleum full-range reformed
+68919-39-1	Natural gas condensates	 
+68920-06-9	Hydrocarbons, C7-9	 
+68920-07-0	Hydrocarbons, C<10-linear	 
+68921-08-4	Distillates (petroleum), light straight-run gasoline fractionation stabilizer overheads	Distillates petroleum light straight-run gasoline
+68921-09-5	Distillates (petroleum), naphtha unifiner stripper	Distillates petroleum naphtha unifiner stripper
+68921-27-7	Ethanaminium, 2-hydroxy-N,N-bis(2-hydroxyethyl)-N-methyl-, diesterswith C12-18 fatty acids, Me sulfates (salts)	 
+68921-45-9	Benzenamine, N-phenyl-, reaction products with styrene and 2,4,4-trimethylpentene	Benzenamine, N-phenyl-, reaction products with styrene and 2,4,4-trimethylp
+68921-51-7	2-Butenedioic acid (2E)-, di-C12-18-alkyl esters	2-Butenedioic acid (2E)-, di-C12-18-alkyl esters
+68921-61-9	2-Propenoic acid, butyl ester, manufg. residue	 
+68921-67-5	Hydrocarbons, ethylene-manuf.-by-product distn. residues	Hydrocarbons, ethylene-manuf.-by-product distn. re
+68936-98-1	Benzene, (1-methylethyl)-, distn. Residues	Benzene, (1-methylethyl) distn. residues
+68937-10-0	Butene, homopolymer, hydrogenated	 
+68937-41-7	Phenol, isopropylated, phosphate (3:1)	 
+68937-53-1	Zirconium oxide (ZrO2), lime stablized	 
+68937-70-2	Carboxylic acids, C6-18 and C8-15 di-	 
+68937-72-4	Carboxylic acids, di-, C4-11	 
+68937-74-6	Fatty acids, C6-10	 
+68937-75-7	Fatty acids, C8-10	 
+68937-76-8	Fatty acids, C16-20	 
+68937-83-7	Fatty acids, C6-10, methyl esters	 
+68937-84-8	Fatty acids, C12-18, methyl esters	 
+68937-85-9	Fatty acids, coco, heavy fractions	 
+68937-90-6	Fatty acids, C18-unsatd., trimers	 
+68937-96-2	Polysulfides, di-tert-Bu	 
+68938-00-1	Terpenes and Terpenoids, turpentine-oil residues	 
+68938-03-4	Octene, hydroformylation products, low-boiling	 
+68938-04-5	Nonene, hydroformylation products	 
+68938-07-8	Fatty acids, C9-13-neo-	 
+68938-15-8	Fatty acids, coco, hydrogenated	 
+68938-79-4	Benzoic acid, 3,6-dichloro-2-hydroxy-, potassium sodium salt	Benzoic acid, 3,6-dichloro-2-hydroxy-, potassium s
+68938-80-7	Benzoic acid, 3,6-dichloro-2-hydroxy-, dipotassium salt	Benzoic acid, 3,6-dichloro-2-hydroxy-, dipotassium
+68938-81-8	Phenol, 2,5-dichloro-, potassium salt	 
+68952-32-9	Sulfite liquors and Cooking liquors, spent, oxidized, insol. sediment	 
+68952-76-1	Gases (petroleum), catalytic cracked naphtha debutanizer	Gases petroleum catalytic cracked naphtha debutani
+68952-77-2	Tail gas (petroleum), catalytic cracked distillate and naphtha stabilizer	 
+68952-79-4	Tail gas (petroleum), catalytic hydrodesulfurized naphtha separator	Tail gas petroleum catalytic hydrodesulfurized nap
+68952-81-8	Tail gas (petroleum), thermal-cracked distillate, gas oil and naphtha absorber	Tail gas petroleum thermal-cracked distillate gas
+68952-82-9	Tail gas (petroleum), thermal cracked hydrocarbon fractionation stabilizer, petroleum coking	Tail gas petroleum thermal cracked hydrocarbon fra
+68952-94-3	Soaps, stocks, vegetable-oil	 
+68953-27-5	Fatty acids, sunflower-oil, conjugated	 
+68953-36-6	Fatty acids, tall-oil, reaction products with tetraethylenepentanmine	Fatty acids, tall-oil, reaction products with tetr
+68953-40-2	Fatty acids, tallow, hydrogenated, zinc salts	 
+68953-58-2	Quaternary ammonium compounds, bis(hydrogenated tallow alkyl)dimethyl, salt with bentonite	Quaternary ammonium compounds, bis(hydrogenated ta

@@ -1,0 +1,252 @@
+
+2374-14-3	Cyclotrisiloxane, 2,4,6-trimethyl-2,4,6-tris(3,3,3-trifluoropropyl)-	 
+2386-53-0	Sodium dodecane-1-sulfonate (C12 ASO3 Na)	 
+2386-87-0	7-Oxabicyclo[4.1.0]heptane-3-carboxylic acid, 7-oxabicyclo[4.1.0]hept-3-ylmethyl ester	 
+2392-48-5	2-Nitrobenzene, 4-chloro-1-(2,4-dichlorophenoxy)-	4-Chloro-1-(2,4-dichlorophenoxy)-2-nitrobenzene
+2402-79-1	Pyridine, 2,3,5,6-tetrachloro-	 
+2403-88-5	4-Piperidinol, 2,2,6,6-tetramethyl-	2,2,6,6-Tetramethyl-4-hydroxypiperidine
+2409-55-4	Phenol, 2-(1,1-dimethylethyl)-4-methyl-	2-tert-Butyl-p-cresol
+2416-94-6	Phenol, 2,3,6-trimethyl-	 
+2425-77-6	1-Decanol, 2-hexyl-	2-Hexyldecan-1-ol
+2426-08-6	Oxirane, (butoxymethyl)-	 
+2431-50-7	1-Butene, 2,3,4-trichloro-	2,3,4-Trichlorobut-1-ene
+2431-54-1	2-Butene, 1,2,4-trichloro-	1,2,4-trichlorobut-2-ene
+2432-99-7	Undecanoic acid, 11-amino-	11-aminoundecanoic acid
+2436-90-0	1,6-Octadiene, 3,7-dimethyl-	 
+2437-23-2	Ammonium dodecanoate	 
+2437-25-4	Dodecanenitrile	 
+2439-35-2	2-(Dimethylamino)ethyl acrylate	2-Propenoic acid, 2-(dimethylamino)ethyl ester
+2440-22-4	Phenol, 2-(2H-benzotriazol-2-yl)-4-methyl-	 
+2451-62-9	Triglycidyl isocyanurate	1,3,5-Triazine-2,4,6(1H,3H,5H)-trione, 1,3,5-tris(oxiranymet...
+2461-15-6	Oxirane, 2-[[(2-ethylhexyl)oxy]methyl]-	 
+2487-90-3	Silane, trimethoxy-	 
+2492-26-4	2(3H)-Benzothiazolethione, sodium salt	 
+2494-89-5	Ethanol, 2-[(4-aminophenyl)sulfonyl]-, hydrogen sulfate (ester)	2-((p-Aminophenyl)sulphonyl)ethyl hydrogen sulphate
+2495-25-2	Tridecyl 2-methacrylate	Methacrylic acid, tridecyl ester
+2495-27-4	Hexadecyl methacrylate	2-Propenoic acid, 2-methyl-, hexadecyl ester
+2495-39-8	Sodium 2-propenesulphonate	2-Propene-1-sulfonic acid, sodium salt
+2517-43-3	1-Butanol, 3-methoxy-	3-Methoxybutan-1-ol
+2524-03-0	Dimethyl chlorothiophosphate	Phosphorochloridothioic acid, O,O-dimethyl ester
+2524-04-1	Diethyl chlorothiophosphate	Phosphorochloridothioic acid, O,O-diethyl ester
+2526-62-7	Propanenitrile, 3-(trimethoxysilyl)-	 
+2528-36-1	di-Butyl phenyl phosphate	Phosphoric acid, dibutyl phenyl ester
+2530-44-1	Ethanol, 2,2'-(dodecyloxidoimino)bis-	 
+2530-83-8	Silane, trimethoxy[3-(oxiranylmethoxy)propyl]-	 
+2530-85-0	3-(Trimethoxysilyl)propyl methacrylate	 
+2530-87-2	Silane, (3-chloropropyl)trimethoxy-	 
+2536-05-2	2,2'-Diphenyl methane diisocyanate	2,2'-M.D.I.
+2549-53-3	Tetradecyl methacrylate	2-Propenoic acid, 2-methyl-, tetradecyl ester
+2550-06-3	Silane, (3-chloropropyl)trichloro-	 
+2551-62-4	Sulfur hexafluoride (SF6)	Sulfur hexafluoride (SF6)
+2571-88-2	Octadecanamine, N,N-dimethyl-, N-oxide	 
+2579-20-6	1,3-Cyclohexanedimethanamine	 
+2581-34-2	Phenol, 3-methyl-4-nitro-	 
+2582-30-1	Aminoguanidinium hydrogen carbonate	 
+2587-76-0	Trioctyltin chloride	 
+2605-79-0	Decanamine, N,N-dimethyl-, N-oxide	 
+2627-95-4	Disiloxane, 1,3-diethenyl-1,1,3,3-tetramethyl-	 
+2634-33-5	1,2-Benzisothiazol-3(2H)-one	 
+2666-14-0	1-Hydroxy-1,1-ethane-diphosphonic acid, 3Na Salt	 
+2680-03-7	2-Propenamide, N,N-dimethyl-	 
+2682-20-4	3(2H)-Isothiazolone, 2-methyl-	 
+2687-25-4	Toluene-2,3-diamine	1,2-Benzenediamine, 3-methyl-
+2687-91-4	2-Pyrrolidinone, 1-ethyl-	 
+2687-94-7	2-Pyrrolidinone, 1-octyl-	 
+2695-37-6	Vinylbenzenesulfonic acid sodium salt, 4-	 
+2712-93-8	Dichlorofluoromethanesulphenyl chloride	 
+2720-73-2	Potassium O-pentyl-dithiocarbonate	 
+2764-72-9	Diquat	 
+2768-02-7	Silane, ethenyltrimethoxy-	 
+2772-45-4	Phenol, 2,4-bis(1-methyl-1-phenylethyl)-	 
+2778-42-9	Benzene, 1,3-bis(1-isocyanato-1-methylethyl)-	 
+2778-96-3	Octadecanoic acid, octadecyl ester	 
+2783-94-0	2-Naphthalenesulfonic acid, 6-hydroxy-5-[(4-sulfophenyl)azo]-, disodium salt	 
+2786-76-7	2-Naphthalenecarboxamide, 4-[[4-(aminocarbonyl)phenyl]azo]-N-(2-ethoxypheny	4-[[4-(Aminocarbonyl)phenyl]azo]-N-(2-ethoxyphenyl
+2795-39-3	Perfluorooctane sulfonic acid, potassium salt	PFOS
+2807-30-9	Ethanol, 2-propoxy-	2-Propoxyethanol
+2809-21-4	Phosphonic acid, (1-hydroxyethylidene)bis-	Etidronic acid
+2835-06-5	Benzeneacetic acid, alpha-amino-	DL-alpha-Phenylglycine
+2837-89-0	Ethane, 2-chloro-1,1,1,2-tetrafluoro-	 
+2855-13-2	Cyclohexylamine, 3-aminomethyl-3,5,5-trimethyl-	3-Aminomethyl-3,5,5-trimethylcyclohexylamine
+2867-47-2	2-(Dimethylamino)ethyl methacrylate	2-Propenoic acid, 2-methyl-, 2-(dimethylamino)ethyl ester
+2893-78-9	1,3,5-Triazine-2,4,6(1H,3H,5H)-trione, 1,3-dichloro, sodium	Troclosene sodium
+2915-49-3	Bis(2-ethylhexan-1-yl) cyclohex-4-ene-1,2-dicarboxylate	 
+2921-88-2	O,O-Diethyl O-3,5,6-trichloro-2-pyridyl phosphorothioate	 
+2929-95-5	Zinc, bis[O,O-bis(1-methylethyl) phosphorodithioato-.kappa.S,.kappa.S']-, (T-4)-	 
+2935-90-2	Propanoic acid, 3-mercapto-, methyl ester	 
+2941-64-2	Formic acid, chlorothio-, S-ethyl ester	Carbonochloridothioic acid, S-ethyl ester
+2943-75-1	Silane, triethoxyoctyl-	 
+2948-46-1	1,4-Benzenedimethanol, .alpha.,.alpha.,.alpha.',.alpha.'-tetramethyl-	 
+2980-64-5	Ammonium 4,6-dinitro-o-tolyl oxide	 
+2996-92-1	Silane, trimethoxyphenyl-	 
+3001-61-4	2-Imidazolidinone, 4,5-dihydroxy-1,3-bis(methoxymethyl)-	 
+3006-82-4	Peroxyhexanoic acid, 2-ethyl-, tert-butyl ester	Hexaneperoxoic acid, 2-ethyl-, 1,1-dimethylethyl ester
+3012-65-5	Diammonium hydrogen 2-hydroxypropane-1,2,3-tricarboxylate	 
+3026-63-9	1-Tridecanol, hydrogen sulfate, sodium salt (C13 ASO4 Na)	 
+3030-47-5	1,2-Ethanediamine, N-[2-(dimethylamino)ethyl]-N,N',N'-trimethyl-	 
+3033-62-3	Ethaneamine, 2'-oxibis[N,N-dimethyl-]	 
+3033-77-0	Oxiranemethanaminium, N,N,N-trimethyl-, chloride	2,3-Epoxypropyl trimethyl ammonium chloride
+3039-83-6	Sodium ethenesulfonate	Ethenesulfonic acid, sodium salt
+3041-23-4	Aluminum, trioctadecyl-	 
+3048-64-4	Bicyclo[2.2.1]hept-2-ene, 5-ethenyl-	5-Vinylnorborn-2-ene
+3048-65-5	1H-Indene, 3a,4,7,7a-tetrahydro-	1H-Indene, 3a,4,7,7a-tetrahydro
+3081-01-4	1,4-Benzenediamine, N-(1,4-dimethylpentyl)-N'-phenyl-	N-(1,4-dimethylpentyl)-N'-phenylbenzene-1,4-diamine
+3081-14-9	1,4-Benzenediamine, N,N'-bis(1,4-dimethylpentyl)-	 
+3085-30-1	Aluminum butoxide	1-Butanol, aluminum salt
+3089-11-0	Melamine, hexakis(methoxymethyl)-	1,3,5-Triazine-2,4,6-triamine, N,N,N',N',N",N"-hexakis(methoxymethyl
+3089-17-6	Quino[2,3-b]acridine-7,14-dione, 2,9-dichloro-5,12-dihydro-	 
+3091-25-6	Stannane, trichlorooctyl-	Mono-octyltin trichloride
+3120-74-9	Phenol, 3-methyl-4-(methylthio)-	 
+3121-61-7	2-Methoxyethyl acrylate	 
+3147-75-9	Phenol, 2-(2H-benzotriazol-2-yl)-4-(1,1,3,3-tetramethylbutyl)-	 
+3155-71-3	2-methyl-4-(2,6,6-trimethyl-1-cyclohexen-1-yl)-2-butenal	 
+3164-85-0	Hexanoic acid, 2-ethyl-, potassium salt	 
+3173-72-6	Naphthalene, 1,5-diisocyanato-	 
+3179-80-4	Dodecanamide, N-[3-(dimethylamino)propyl]-	 
+3194-55-6	Cyclododecane, 1,2,5,6,9,10-hexabromo-	1,2,5,6,9,10-hexabromocyclodecane
+3209-22-1	Benzene, 1,2-dichloro-3-nitro-	 
+3234-85-3	tetradecyl myristate	 
+3251-23-8	Nitric acid, copper(2+) salt (2:1)	 
+3268-49-3	Propanal, 3-(methylthio)-	Propionaldehyde, 3-(methylthio)-
+3278-22-6	Diethylene, 1,1'-[Methylenebis(sulphonyl)]-	 
+3282-30-2	Propanoyl chloride, 2,2-dimethyl-	Pivaloyl chloride
+3290-92-4	2-Propenoic acid, 2-methyl-, 2-ethyl-2-[[(2-methyl-1-oxo-2-propenyl)oxy]methyl]-1,3-propanediyl ester	propylidynetrimethyl trimethacrylate
+3302-10-1	Hexanoic acid, 3,5,5-trimethyl-	 
+3319-31-1	1,2,4-Benzenetricarboxylic acid, tris(2-ethylhexyl) ester	tris-(2-Ethylhexyl)-benzene-1,2,4-tricarboxylate
+3323-53-3	Adipic acid, compound with hexane-1,6-diamine (1:1)	Hexanedioic acid, compd.with 1,6-hexanediamine (1:1)
+3327-22-8	1-Propanaminium, 3-chloro-2-hydroxy-N,N,N-trimethyl-, chloride	(3-chloro-2-hydroxypropyl)trimethyl ammonium chloride
+3332-27-2	1-Tetradecanamine, N,N-dimethyl-, N-oxide	 
+3333-67-3	Nickel carbonate	 
+3338-24-7	Ethyl sodium phosphorodithioate	Phosphorodithioic acid, O,O-diethyl ester, sodium salt
+3380-34-5	Phenol, 5-chloro-2-(2,4-dichlorophenoxy)-	 
+3399-22-2	1,4-Cyclohexanedicarboxylic acid, dimethyl ester, trans-	 
+3425-61-4	Hydroperoxide, 1,1-dimethylpropyl-	 
+3426-43-5	C.I. fluorescent brightener 134	 
+3438-16-2	5-Chloro-o-anisic acid	 
+3452-07-1	1-Eicosene	 
+3452-97-9	1-Hexanol, 3,5,5-trimethyl-	3,5,5-Trimethyl hexan-1-ol
+3486-35-9	Carbonic acid, zinc salt (1:1)	 
+3506-09-0	[2-Hydroxy-3-(naphthyloxy)propyl]isopropylammonium chloride	 
+3520-72-7	4,4'-[(3,3'-dichloro[1,1'-biphenyl]-4,4'-diyl)bis(azo)]bis[2,4-dihydro-5-methyl-2-phenyl-3H-pyrazol-3-one]	 
+3524-68-3	2-Propenoic acid, 1,1'-[2-(hydroxymethyl)-2-[[(1-oxo-2-propen-1-yl)oxy]methyl]-1,3-propanediyl] ester	 
+3542-36-7	Stannane, dichlorodiocytyl-	Dichlorodioctylstannane
+3547-33-9	Ethanol, 2-(octylthio)-	 
+3555-47-3	Trisiloxane, 1,1,1,5,5,5-hexamethyl-3,3-bis[(trimethylsilyl)oxy]- (M4Q)	 
+3586-14-9	Benzene, 1-methyl-3-phenoxy-	Ether, phenyl m-tolyl
+3590-84-9	Stannane, tetraoctyl-	Tetraoctyltin
+3618-60-8	Mordant Black-7	 
+3622-84-2	Benzenesulfonamide, N-butyl-	 
+3626-36-6	Disodium 7,7'-(carbonyldiimino)bis[4-hydroxy-3-(phenylazo)naphthalene-2-sulfonate]	 
+3648-20-2	Di-Undecyl phthalate	1,2-Benzenedicarboxylic acid, diundecyl ester
+3648-21-3	Di-n-Heptyl phthalate	 
+3687-46-5	9-Octadecenoic acid (9Z)-, decyl ester	Decyl oleate
+3698-89-3	Dodecane, 1-(methylthio)-	 
+3699-30-7	Potassium diethyldithiocarbamate	 
+3699-54-5	2-Imidazolidinone, 1-(2-hydroxyethyl)-	 
+3709-43-1	Disodium 4,4'-dinitrostilbene-2,2'-disulphonate	Benzenesulfonic acid, 2,2'-(1,2-ethenediyl)bis[5-nitro-, disodium salt
+3710-84-7	Ethanamine, N-ethyl-N-hydroxy-	 
+3748-13-8	Benzene, 1,3-bis(1-methylethenyl)-	 
+3779-63-3	1,3,5-Triazine-2,4,6-(1H,3H,5H)-trione, 1,3,5-tris(6-isocyanatohexyl)-	2,4,6-trioxotriazine-1,3,5-triyl-tris(hexamethyleneisocyanat
+3794-83-0	1-Hydroxy-1,1-ethane-diphosphonic acid, 4Na Salt	 
+3811-04-9	Potassium chlorate	 
+3811-73-2	2-Pyridinethiol, 1-oxide, sodium salt	 
+3825-26-1	Ammonium Perfluorooctanoate (APFO)	 
+3844-45-9	FD & C Blue No.1	Benzenemethanaminium, N-ethyl-N-[4-[[4-[ethyl[(3-sulfophenyl)methyl]amino]phenyl](2-sulfophenyl)methylene]-2,5-cyclohexadien-1-ylidene]-3-sulfo-, inner salt, disodium salt
+3845-76-9	N-(3-(dimethylamino)propyl) acrylamide	 
+3864-99-1	2-(2-Hydroxy-3,5-di-tert-butylphenyl)-5-chlorobenzotriazole	 
+3896-11-5	Bumetrizole	 
+3926-62-3	Sodium chloroacetate	Acetic acid, chloro-, sodium salt
+3960-05-2	1,3,5-Triazine, hexahydro-1,3,5-tris(3-methoxypropyl)-	 
+3982-91-0	Thiophosphoryl chloride	Thiophosphoryl trichloride
+3985-81-7	1-Octadecanol, aluminum salt	n-Octadecyl alcohol, aluminum salt
+4016-24-4	Hexadecanoic acid, 2-sulfo, 1-methyl ester, sodium salt	Hexadecanoic acid, 2-sulfo, 1-methyl ester, sodium
+4035-89-6	Imidodicarbonic diamide, N,N',2-tris(6-isocyanatohexyl)-	1,3,5-tris(6-isocyanatohexyl)biuret
+4075-81-4	Calcium dipropionate	Propionic acid, calcium salt
+4083-64-1	Benzenesulfonyl isocyanate, 4-methyl-	 
+4088-22-6	Dioctadecylamine, N-methyl-	1-Octadecanamine, N-methyl-N-octadecyl-
+4098-71-9	Cyclohexane, 5-isocyanato-1-(isocyanatomethyl)-1,3,3-trimethyl-	3-Isocyanatomethyl-3,5,5-trimethylcyclohexyl isocyanate
+4101-68-2	1,10-Dibromodecane	 
+4105-01-5	Amino tris(methylenephosphonic acid), 2Na Salt	 
+4116-10-3	Butanamide, 2-chloro-N-methyl-3-oxo-	 
+4130-42-1	2,6-di-tert-Butyl-4-ethylphenol	 
+4169-04-4	Propylene glycol phenyl ether (beta isomer - primary alcohol)	 
+4170-30-3	2-Butenal	Crotonaldehyde
+4189-44-0	Thiourea, S,S-dioxide	 
+4193-55-9	Benzenesulfonic acid, 2,2'-(1,2-ethenediyl)bis[5-[[4-[bis(2-hydroxyethyl)amino]-6-(phenylamino)-1,3,5-triazin-2-yl]amino]-, disodium salt	Disodium 4,4'-bis(6-anilino-4-(bis(2-hydroxyethyl)
+4223-03-4	Acrylamide, N-(1,1,3,3-tetramethylbutyl)-	2-Propenamide, N-(1,1,3,3-trtramethylbutyl)-
+4246-51-9	1-Propanamine, 3,3'-[oxybis(2,1-ethanediyloxy)]bis-	 
+4253-34-3	Silanetriol, methyl-, triacetate	 
+4259-15-8	Zinc, dithiophosphate bis(2-ethylhexyl)-	Zn, dithio phosphate, bis(2-ethylhexyl)
+4286-23-1	Phenol, 4-(1-methylethenyl)-	Phenol, 4-(1-methylethenyl)
+4292-10-8	1-Propanaminium, N-(carboxymethyl)-N,N-dimethyl-3-[(1-oxododecyl)amino]-,	Carboxymethyl-dimethyl-3-(1-oxododecyl)amino)propylammonium.
+4316-73-8	Glycine, N-methyl-, monosodium salt	 
+4342-61-4	Disilane, 1,2-dichloro-1,1,2,2-tetramethyl-	 
+4390-04-9	Nonane, 2,2,4,4,6,8,8-heptamethyl-	 
+4394-85-8	morpholine-4-carbaldehyde	 
+4404-43-7	Benzenesulfonic acid, 2,2'-(1,2-ethenediyl)bis[5-[[4-[bis(2-hydroxyethyl)amino]-6-(phenylamino)-1,3,5-triazin-2-yl]amino]-	 
+4433-79-8	Butanamide, N-(4-chloro-2,5-dimethoxyphenyl)-3-oxo-	 
+4435-53-4	3-Methoxybutyl acetate	1-Butanol, 3-methoxy-, acetate
+4445-07-2	Benzene, octadecyl-	Octadecylbenzene
+4454-05-1	2H-Pyran, 3,4-dihydro-2-methoxy-	 
+4457-71-0	1,5-Pentanediol, 3-methyl-	3-Methyl-1,5-pentanediol
+4461-52-3	Methanol, methoxy-	 
+4475-95-0	Butanenitrile, 2-amino-2-methyl-	 
+4500-01-0	(Z)-9-Octadecenoic acid 2-hydroxyethyl ester	 
+4518-98-3	Disilane, 1,1,2,2-tetrachloro-1,2-dimethyl-	 
+4553-62-2	Glutaronitrile, 2-methyl-	Pentanedinitrile, 2-methyl-
+4568-28-9	Octadecanoic acid, compd.with 2,2',2"-nitrilotris[ethanol] (1:1)	 
+4618-18-2	Lactulose	 
+4635-87-4	3-Pentenenitrile	 
+4685-14-7	1,1'-Dimethyl-4,4'-bipyridinium	1,1'-dimethyl-4,4'-bipyridinium Paraquat
+4706-78-9	Potassium dodecyl sulphate (C12 ASO4 K)	 
+4719-04-4	1,3,5-Triazine-1,3,5(2H,4H,6H)-triethanol	 
+4767-03-7	Propionic acid, 2,2-bis(hydroxymethyl)-	Propanoic acid, 3-hydroxy-2-(hydroxymethyl)-2-methyl-
+4792-15-8	Pentaethylene glycol	3,6,9,12-Tetraoxatetradecane-1,14-diol
+4866-00-6	5-Carboxamide, 4-methyloxazole-	 
+4904-61-4	1,5,9-Cyclododecatriene	 
+4948-28-1	2-Pinanol, cis-	Bicyclo[3.1.1]heptan-2-ol, 2,6,6-trimethyl-, (1R,2S,5S)-rel-
+4948-29-2	2-Pinanol, trans-	Bicyclo[3.1.1]heptan-2-ol, 2,6,6-trimethyl-, (1R,2R,5S)-rel-
+4979-32-2	2-Benzothiazolesulfenamide, N,N-dicyclohexyl-	N,N-Dicyclohexyl-2-benzothiazolesulfenam
+4985-85-7	Ethanol, 2,2'-[(3-aminopropyl)imino]bis-	 
+4986-89-4	2-Propenoic acid, 2,2-bis[[(1-oxo-2-propenyl)oxy]methyl]-1,3-propanediyl ester	 
+5026-74-4	Oxiranemethanamine, N-[4-(oxiranylmethoxy)phenyl]-N-(oxiranymethyl)-	 
+5039-78-1	Ethanaminium, N,N,N-trimethyl-2-[(2-methyl-1-oxo-2-propenyl)oxy]-, chloride	2-(Methacryloyloxy)ethyl-trimethylammonium chloride
+5064-31-3	Glycine, N,N-bis(carboxymethyl)-, trisodium salt	Trisodium nitrilotriacetate
+5089-70-3	Silane, (3-chloropropyl)triethoxy-	 
+5102-83-0	Pigment Yellow 13	 
+5111-65-9	6-Bromo-2-naphthyl, methyl ether	 
+5123-63-7	Sodium 3-diethylaminobenzenesulfonate	 
+5124-25-4	Disperse Yellow-42	 
+5124-30-1	Cyclohexane, 1,1'-methylenebis[4-isocyanato-	Isocyanic acid, methylenedi-1,4-cyclohexylene ester
+5131-66-8	2-Propanol, 1-butoxy-	 
+5136-44-7	N-(2-Octadecanoylaminoethyl)hexadecanamide	 
+5139-88-8	Phosphinic acid, P-phenyl-, compd. with 1,6-hexanediamine (2:1)	 
+5146-66-7	3,7-Dimethylocta-2,6-dienenitrile	 
+5160-02-1	Pigment Red 53, barium salt (2:1)	 
+5165-97-9	1-Propanesulfonic acid, 2-acrylamido-2-methyl	 
+5188-07-8	Methanethiol, sodium salt	 
+5205-93-6	2-Propenamide, N-[3-(dimethylamino)propyl]-2-methyl-	N-(3-(dimethylamino)propyl) methacrylamide
+5208-93-5	1,4-Pentadien-3-ol, 3-methyl-1-(2,6,6-trimethylcyclohexen-1-yl)-	3-Methyl-1-(2,6,6-trimethylcyclohexen-1-yl)penta-1,4-dien3ol
+5216-25-1	Benzene, 1-chloro-4-(trichloromethyl)-	Benzene, 1-chloro-3-(trichloromethyl)-
+5234-68-4	Carboxin	 
+5281-04-9	C.I.Pigment Red 57:1	D & C Red No 7 (CI Pigment Red 57, calcium salt), 2-Naphthalenecarboxylic acid, 3-hydroxy-4-[(4-methyl-2-sulfophenyl)azo]-, calcium salt (1:1)
+5283-66-9	Silane, trichlorooctyl-	 
+5321-31-3	(2-chloro-2-oxo-1-phenylethyl)ammonium chloride	 
+5324-84-5	1-Octanesulfonic acid, sodium salt	 
+5329-12-4	Hydrazine, 2,4,6-trichlorophenyl-	 
+5329-14-6	Sulfamic acid	 
+5332-73-0	Propylamine, 3-methoxy-	1-Propanamine, 3-methoxy-
+5333-42-6	1-Dodecanol, 2-octyl-	 
+5343-92-0	Pentane-1,2-diol	 
+5344-27-4	4-Pyridineethanol	 
+5392-40-5	Citral	2,6-Octadienal, 3,7-dimethyl-
+5394-36-5	2,4-Imidazolidinedione, 5-ethyl-5-methyl-	 
+5397-03-5	Hydrazinecarbodithioic acid, methyl ester	 
+5417-35-6	4,7-Dihydro-2-isopropyl-1,3-dioxepin	 
+5419-55-6	Boric acid, tris(1-methylethyl) ester	Boric acid, (H3BO3), triiso-propyl ester
+5421-46-5	Acetic acid, mercapto-, monoammonium salt	 
+5435-64-3	Hexanal, 3,5,5-trimethyl-	3,5,5-trimethylhexanal
+5444-75-7	Benzoic acid, 2-ethylhexyl ester	 
+5460-09-3	Sodium 4-amino-5-hydroxynaphthalene-2,7-disulphonate	2,7-Naphthalenedisulfonic acid, 4-amino-5-hydroxy-, monosodium salt
+5466-77-3	2-Propenoic acid, 3-(4-methoxyphenyl)-, 2-ethylhexyl ester	 
+5468-75-7	Butanamide, 2,2'-[(3,3'-dichloro[1,1'-biphenyl]-4,4'-diyl)bis(azo)]bis[N-(2-methylphenyl)-3-oxo-	Benzidine Yellow OT

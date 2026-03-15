@@ -1,0 +1,195 @@
+
+12336-95-7	Chromium hydroxide sulfate (Cr(OH)(SO4))	 
+12410-14-9	Iron chloride sulfate Fe(Cl)(SO4)	 
+12411-64-2	Molybdate (Mo8O264-), ammonium (1:4)	 
+12412-52-1	Senarmontite	 
+12427-38-2	Maneb	 
+12542-85-7	Aluminum, trichlorotrimethyldi-	 
+12578-12-0	Dioxobis(stearato)trilead	 
+12593-60-1	Ammonium phosphate sulfate	 
+12602-23-2	Cobalt [II] carbonate hydroxide (2:3)	 
+12607-70-4	1:2 basic carbonate	 
+12608-26-3	Tungsten oxide (W4O11)	 
+12645-31-7	2-Ethylhexyl phosphorate	 
+12645-50-0	Iron nickel zinc oxide	 
+12656-85-8	C.I. Pigment Red 104	 
+12691-60-0	Quaternary ammonium compounds, benzyl(hydrogenated tallow alkyl)dimethyl, salts with hectorite	 
+12713-03-0	Umber	 
+12765-51-4	Lead oxide sulfate	 
+13001-46-2	Potassium O-isobutyl dithiocarbonate	 
+13005-36-2	Potassium phenylacetate	Benzeneacetic acid, potassium salt
+13031-41-9	Benzonitrile, 4-(acetyloxy)-	 
+13048-33-4	Hexamethylene diacrylate	Acrylic acid, hexamethylene ester
+13054-87-0	1-Butanol, 2-amino-	2-Aminobutan-1-ol
+13061-29-2	Ammonium carbonate	 
+13106-44-0	[2-(acryloyloxy)ethyl]trimethylammonium methyl sulphate	 
+13106-76-8	Molybdate (MoO42-), ammonium (1:2), (T-4)-	 
+13138-45-9	Nickel nitrate	Nickle dinitrate
+13150-00-0	Sodium 2-(2-(2-(dodecyloxy)ethoxy)ethoxy)ethyl sulphate	Ethanol, 2-[2-[2-(dodecyloxy)ethoxy]ethoxy]-, hydrogen sulfate, sodium salt
+13189-00-9	2-Propenoic acid, 2-methyl-, zinc salt (2:1)	 
+13327-32-7	Beryllium hydroxide (Be(OH)2)	 
+13393-71-0	Sulfuric acid, mono-pentadecyl ester, sodium salt (C15 ASO4 Na)	 
+13397-24-5	Gypsum	 
+13419-61-9	Sodium decane-1-sulfonate (C10 ASO3 Na)	 
+13446-48-5	Ammonium nitrite	 
+13462-86-7	Barite (Ba(SO4))	 
+13463-39-3	Nickel tetracarbonyl	 
+13463-40-6	Iron pentacarbonyl	Pentacarbonyliron
+13463-43-9	Ferrous sulfate hydrate, unspecified (FeSO4.xH2O)	 
+13463-67-7	Titanium dioxide	Titanium dioxide
+13472-08-7	Butanenitrile, 2,2'-azobis[2-methyl-	 
+13472-30-5	Tetrasodium silicate	Silicic acid, tetrasodium salt
+13472-35-0	Phosphoric acid, sodium salt, hydrate (1:1:2)	 
+13472-45-2	Tungstate (WO42-), sodium (1:2), (T-4)-	 
+13477-34-4	Nitric acid, calcium salt, tetrahydrate	 
+13478-10-9	Iron (II) chloride tetrahydrate	 
+13517-24-3	Silicic acid, disodium salt, nonahydrate	Silicic acid, disodium salt nonahydrate
+13520-56-4	Ferric sulfate nonahydrate	 
+13528-88-6	Disilane, 1,1,2-trichloro-1,2,2-trimethy	 
+13530-50-2	Phosphoric acid, aluminum salt (3:1)	 
+13547-70-1	2-Butanone, 1-chloro-3,3-dimethyl-	1-Chloro-3,3-dimethylbutan-2-one
+13560-89-9	1,4:7,10-Dimethanodibenzo[a,e]cyclooctene, 1,2,3,4,7,8,9,10,13,13,14,14-dodecachloro-1,4,4a,5,6,6a,7,10,10a,11,12,12a-dodecahydro-	 
+13598-36-2	Phosphonic acid	 
+13598-37-3	Zinc bis(dihydrogen phosphate)	 
+13601-19-9	Tetrasodium hexacyanoferrate	 
+13674-84-5	2-Propanol, 1-chloro-, phosphate (3:1)	 
+13674-87-8	2-Propanol, 1,3-dichloro-, phosphate (3:1)	tris-(2-Chloro-1-(chloromethyl)ethyl) phosphate
+13684-63-4	Phenmedipham	 
+13693-11-3	Titanium bis(sulphate)	Titanium (IV) sulfate
+13701-59-2	Boric acid (HBO2), barium salt (2:1)	 
+13705-05-0	1,3,5-Triazine, 2,4-dichloro-6-(methylthio)-	2,4-Dichloro-6-(methylthio)-1,3,5-triazine
+13709-94-9	Boric acid (HBO2), potassium salt (1:1)	 
+13710-39-9	1-Hydroxy-1,1-ethane-diphosphonic acid, 5Na Salt	 
+13762-14-6	Cobalt molybdenum oxide (CoMoO4)	 
+13774-25-9	Sulfurous acid, magnesium salt (2:1)	 
+13775-53-6	Trisodium hexafluoroaluminate	 
+13780-06-8	Nitrous acid, calcium salt	 
+13780-17-1	Calcium sodium phosphate	 
+13780-39-7	Titanium, dichlorooxo-	 
+13821-15-3	Aluminate(1-), tetrafluoro-, sodium (1:1), (T-4)-	 
+13822-56-5	1-Propanamine, 3-(trimethoxysilyl)-	 
+13825-74-6	Titanium oxide sulphate	 
+13845-18-6	Sulfamic acid, sodium salt (1:1)	 
+13845-36-8	Pentapotassium triphosphorate	Triphosphoric acid, pentapotassium salt
+13863-31-5	Benzenesulfonic acid, 2,2'-(1,2-ethenediyl)bis[5-[[4-[(2-hydroxyethyl)methylamino]-6-(phenylamino)-1,3,5-triazin-2-yl]amino]-, disodium salt	Benzenesulfonic acid, 2,2'-(1,2-ethenediyl)bis+5-+
+13870-28-5	Disodium disilicate	 
+13870-30-9	Disodium trisilicon heptaoxide	 
+13886-99-2	9-Phosphabicyclo[4.2.1]nonane, 9-eicosyl-	 
+13887-00-8	9-Phosphabicyclo[3.3.1]nonane, 9-eicosyl-	 
+13893-34-0	Sodium octadecane-1-sulfonate (C18 ASO3 Na)	 
+13918-37-1	Fayality (Fe2(SiO4))	 
+13939-25-8	Aluminium Triphosphorate	Triphosphoric acid, aluminium salt
+13943-58-3	Tetrapotassium hexacyanoferrate	 
+13952-84-6	2-Butanamine	sec-Butylamine
+13973-61-0	Hydroxylamine sulfate (salt)	 
+13983-17-0	Wollastonite (Ca(SiO3))	 
+13998-76-0	(Methylimino)diethane-1,2-diyl distearate	 
+14048-77-2	Ethanol, 2,2'-(octadecyloxidoimino)bis-	 
+14075-53-7	Potassium tetrafluoroborate	 
+14117-96-5	1,2-Benzenedicarboxylic acid, 1,2-dioctadecyl ester	 
+14177-55-0	Molybdenum nickel oxide (MoNiO4)	 
+14216-75-2	nitric acid, nickel salt	 
+14233-37-5	1,4-bis(isopropylamino)anthraquinone	 
+14324-55-1	Zinc bis(diethyldithiocarbamate)	 
+14431-43-7	.alpha.-D-Glucopyranose, monohydrate	 
+14450-05-6	Nonanoic acid, 2,2-bis[[(1-oxononyl)oxy]methyl]-1,3-propanediyl ester	 
+14464-46-1	Cristobalite	 
+14475-63-9	Zirconium tetrahydroxide	 
+14507-19-8	Lanthanum hydroxide (La(OH)3)	 
+14542-23-5	Fluorite (CaF2)	Fluorite (CaF2)
+14548-64-2	Zinc bis[O-(1,3-dimethylbutyl)] bis[O-(isopropyl)] bis(dithiophosphate)	Zinc bis-(1,3-dimethylbutyl)bis-(isopropyl)bis-(di
+14593-46-5	2-Butanol, 2-methyl-, sodium salt	 
+14624-13-6	Aluminium 1-octate	1-Octanol, aluminum salt
+14624-15-8	Aluminium 1-dodecanate	1-Dodecanol, aluminum salt
+14643-87-9	Zinc acrylate	2-Propenoic acid, zinc salt
+14644-61-2	Sulfuric acid, zirconium(4+) salt (2:1)	 
+14666-94-5	Cobalt oleate	9-Octadecenoic acid (9Z)-, cobalt salt
+14745-75-6	Octadecanoic acid, compd.with N,N-dimethyl-1-octadecanamine (1:1)	 
+14806-72-5	Ethanol, 2,2',2"-nitrilotris-, acetate (salt)	 
+14807-96-6	Talc (Mg3H2(SiO3)4)	Talc, (Mg3H2(SiO3)4)
+14808-60-7	Quartz	 
+14860-53-8	1-Hydroxy-1,1-ethane-diphosphonic acid, 4K Salt	 
+14861-17-7	Aniline, 4-(2,4-dichlorophenoxy)-	4-(2,4-dichlorophenoxy)aniline
+14901-07-6	beta-Ionone	 
+14940-68-2	Zircon	 
+15096-52-3	Cryolite	Trisodium hexafluoroaluminate (crystal)
+15206-55-0	Methyl benzoylformate	 
+15214-89-8	1-Propanesulfonic acid, 2-methyl-2-[(1-oxo-2-propenyl)amino]-	2-Acrylamido-2-methylpropanesulphonic acid
+15244-10-7	Ferric sulfate hydrate, unspecified (Fe2(SO4)3.xH2O)	 
+15245-12-2	Nitric acid, ammonium calcium salt	 
+15356-60-2	(+)-Menthol	 
+15432-85-6	Sodium antimonate	 
+15505-05-2	Amino tris(methylenephosphonic acid), 6Na Salt	 
+15520-10-2	1,5-Pentanediamine, 2-methyl-	 
+15545-48-9	Chlorotoluron	 
+15571-58-1	Di-n-octyltin bis(ethylhexylthioglycolate)	 
+15625-89-5	2-Propenoic acid, 2-ethyl-2-[[(1-oxo-2-propenyl)oxy]methyl]-1,3-propanediyl	2-Ethyl-2-(1-oxoallyl)oxymethyl-1,3-propanediyl diacrylate
+15630-89-4	Disodium carbonate, compound with hydrogen peroxide (2:3)	Disodium carbonate, compound with hydrogen peroxid
+15647-08-2	Phosphorous acid, 2-ethylhexyl diphenyl ester	 
+15666-29-2	Distannathiane, 1,3-dibutyl-1,3-dithioxo-	 
+15667-63-7	1-Cyanoallyl acetate	 
+15675-97-5	Borate(1-), bis[3-chloro-2-(hydroxy-.kappa.O)-5-nonylbenzenemethanolato(2-)-.kappa.O]-, sodium (1:1), (T-4)-	 
+15687-27-1	Ibuprofen	 
+15708-41-5	Sodium feredetate	Ferrate(1-), [[N,N'-1,2-ethanediylbis[N-[(carboxy-.kappa.O)methyl]glycinato-.kappa.N,.kappa.O]](4-)]-, sodium, (OC-6-21)-
+15827-60-8	Phosphonic acid, [[(phosphonomethyl)imino]bis[2,1-ethanediylnitrilobis(methylene)]]tetrakis-	(Phosphonomethyl)imino)bis(ethane-2,1-diylnitrilobis(methyl.
+15831-10-4	m,p- Cresol	 
+15859-24-2	Sodium silicate	 
+15875-13-5	1,3,5-Triazine-1,3,5(2H,4H,6H)-tripropanamine, N,N,N',N',N'',N''-hexamethyl-	 
+15894-70-9	bis-(N'-Cyanoguanidine), N,N'''-1,6-hexanediyl-	N,N'''-1,6-hexanediyl-bis-(N'-cyanoguanidine)
+15930-66-2	1-Propanamine, 3-(octyloxy)-	 
+15972-60-8	Alachlor	 
+15978-77-5	Nitrogen solutions (UAN)	 
+16090-02-1	Benzenesulfonic acid, 2,2'-(1,2-ethenediyl)bis[5-[[4-(4-morpholinyl)-6-(phenylamino)-1,3,5-triazin-2-yl]amino]-, disodium salt	Disodium 4,4'-bis(4-anilino-6-morpholino-1,3,5-triazin-2-yl.
+16096-31-4	Oxirane, 2,2'-[1,6-hexanediylbis(oxymethylene)]bis-	 
+16106-44-8	Toluenesulfonic acid, potassium salt	 
+16111-62-9	Peroxydicarbonic acid, bis(2-ethylhexyl) ester	 
+16177-21-2	Sodium L-glutamate	 
+16219-75-3	2-Norbornene, 5-ethylidene-	Bicyclo[2.2.1]hept-2-ene, 5-ethylidene-
+16291-96-6	Charcoal	 
+16389-88-1	Dolomite (CaMg(CO3)2)	Dolomite (CaMg(CO3)2)
+16470-24-9	Benzenesulfonic acid, 2,2'-(1,2-ethenediyl)bis[5-[[4-[bis(2-hydroxyethyl)amino]-6-[(4-sulfophenyl)amino]-1,3,5-triazin-2-yl]amino]-, tetrasodium salt	Tetrasodium 4,4'-bis(4-(bis(2-hydroxyethyl)amino)-6-(4-sulp.
+16484-77-8	Propionic acid, (R)-2-(4-chloro-2-methylphenoxy)-	(R)-2-(4-chloro-2-methylphenoxy)propionic acid
+16485-47-5	Ferrate(1-), [N-[2-[bis[(carboxy-.kappa.O)methyl]amino-.kappa.N]ethyl]-N-[2-(hydroxy-.kappa.O)ethyl]glycinato(3-)-.kappa.N,.kappa.O]-, sodium	 
+16517-11-6	Perfluorooctadecanoic acid	 
+16529-56-9	3-Butenenitrile, 2-methyl-	 
+16673-34-0	N-[2-[4-(aminosulphonyl)phenyl]ethyl]-5-chloro-2-methoxybenzamide	 
+16721-80-5	Sodium sulfide	Sodium hydrogensulfide
+16728-49-7	Propanenitrile, 3-(octyloxy)-	 
+16731-55-8	Disulfurous acid, dipotassium salt	Dipotassium disulfite
+16774-21-3	Diammonium hexanitratocerate	 
+16816-67-4	[R-(R*,R*)]-N,N'-[dithiobis[ethyleneimino(3-oxopropane-3,1-diyl)]]bis[2,4-dihydroxy-3,3-dimethylbutyramide]	 
+16828-11-8	Sulfuric acid, aluminium salt (3:2), hexadecahydrate	 
+16871-90-2	Dipotassium hexafluorosilicate	 
+16872-11-0	Borate(1-), tetrafluoro-, hydrogen	Tetrafluoroboric acid
+16883-83-3	1,2-Benzenedicarboxylic acid, 2,2-dimethyl-1-(1-methylethyl)-3-(2-methyl-1-oxopropoxy)propyl phenylmethyl ester	1,2-Benzenedicarboxylic acid, 2,2-dimethyl-1-(1-methylethyl)-3-(2-methyl-1-
+16893-85-9	Silicate(2-), hexafluoro-, disodium	Disodium hexafluorosilicate
+16919-27-0	Dipotassium hexafluorotitanate	Tetanate(2-), hexafluoro-, dipotassium
+16924-00-8	Tantalate(2-), heptafluoro-, potassium (1:2)	 
+16940-66-2	Sodium tetrahydroborate	 
+16949-65-8	Magnesium hexafluorosilicate	 
+16954-69-1	2-Benzothiazolamine, N-methyl-	N-Methylbenzothiazol-2-amine
+16958-92-2	Ditridecyl adipate	Hexanedioic acid, ditridecyl ester
+16961-83-4	Hexafluorosilicic acid	Silicate(2-), hexafluoro-, dihydrogen
+16969-10-1	2-Propenoic acid, 2-hydroxy-3-phenoxypropyl ester	 
+17084-02-5	Iron, [N-[2-[bis[(carboxy-.kappa.O)methyl]amino-.kappa.N]ethyl]-N-[2-(hydroxy-.kappa.O)ethyl]glycinato(3-)-.kappa.N,.kappa.O]	 
+17095-24-8	C.I. Reactive Black-5	Remazol Black B
+17103-31-0	Urea, sulfate (2:1)	 
+17194-00-2	Barium hydroxide	 
+17321-47-0	Phosphoramidothioic acid, O,O-dimethyl ester	O,O-dimethyl thiophosphoramidate
+17375-41-6	Ferrous sulfate monohydrate	 
+17462-58-7	Carbonochloridic acid, 1-methylpropyl ester	 
+17496-08-1	Ammonium propionate	 
+17540-75-9	Phenol, 2,6-bis(1,1-dimethylethyl)-4-(1-methylpropyl)-	 
+17557-23-2	Oxirane, 2,2'-[(2,2-dimethyl-1,3-propanediyl)bis(oxymethylene)]bis-	 
+17639-93-9	Methyl 2-chloropropionate	 
+17689-77-9	Silanetriol, ethyl-, triacetate	 
+17691-19-9	Sodium 4-chloro-3-nitrobenzenesulphonate	 
+17700-09-3	Benzene, 4-nitro-1,2,3-trichloro-	4-Nitro-1,2,3-trichlorobenzene
+17721-68-5	1-Hydroxy-1,1-ethane-diphosphonic acid, Na Salt	 
+17721-72-1	1-Hydroxy-1,1-ethane-diphosphonic acid, K Salt	 
+17741-60-5	2-Propenoic acid, 3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,12-heneicosafluorododecyl ester	 
+17796-82-6	Phthalimide, N-(cyclohexylthio)-	1H-Isoindole-1,3(2H)-dione, 2-(cyclohexylthio)-
+17852-99-2	2-Naphthalenecarboxylic acid, 4-[(4-chloro-5-methyl-2-sulfophenyl)azo]-3-hydroxy-, calcium salt (1:1)	 
+17855-14-0	Potassium magnesium sulfate	 
+17927-65-0	Aluminium sulfate hydrate	Sulfuric acid, aluminium salt(3:2), hydrate
+17976-43-1	2,4,6,8,3,5,7-Benzotetraoxatriplumbacycloundecin-3,5,7-triylidene, 1,9-dihydro-1,9-dioxo-	Cyclo-di-mu-oxo(mu-phthalato)trilead

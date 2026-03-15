@@ -1,0 +1,118 @@
+
+544-17-2	Calcium diformate	Calcium formate
+544-63-8	Myristic acid	Tetradecanoic acid
+544-64-9	(Z)-Tetradec-9-enoic acid; 9-Tetradecenoic acid, (Z)-	 
+544-76-3	Hexadecane	 
+544-92-3	Copper cyanide	 
+546-68-9	Titanium tetraisopropanolate	2-Propanol, titanium(4+) salt
+546-93-0	Magnesium carbonate	Carbonic acid, magnesium salt (1:1)
+549-18-8	3-(10,11-dihydro-5H-dibenzo[a,d][7]annulen-5-ylidene)-N,N-dimethylpropan-1-amine hydrochloride	 
+550-44-7	Phthalimide, N-methyl-	1H-Isoindole-1,3(2H)-dione, 2-methyl-
+551-16-6	6-Aminopenicillanic acid	 
+552-30-7	1,2,4-Benzenetricarboxylic acid, cyclic-1,2-anhydride	5-Isobenzofurancarboxylic acid, 1,3-dihydro-1,3-dioxo-; Trimellitic anhydride
+553-26-4	4,4'-Bipyridine	4,4'-Bipyridyl
+554-13-2	Lithium carbonate	 
+555-31-7	2-Propanol, aluminum salt	iso-Propyl alcohol, aluminum salt
+555-75-9	Ethanol, aluminum salt	Aluminum ethoxide
+556-67-2	Cyclotetrasiloxane, octamethyl-	Octamethylcyclotetrasiloxane (OMCTS)
+556-82-1	2-Buten-1-ol, 3-methyl-	3-Methylbut-2-en-1-ol
+557-04-0	Magnesium stearate	Octadecanoic acid, magnesium salt
+557-05-1	Zinc stearate	Octadecanoic acid, zinc salt
+558-37-2	1-Butene, 3,3-dimethyl-	 
+563-43-9	Aluminum, dichloroethyl-	 
+563-45-1	3-Methylbut-1-ene	 
+563-46-2	2-Methylbut-1-ene	 
+563-47-3	Propene, 3-chloro-2-methyl-	3-Chloro-2-methylpropene
+563-80-4	2-Butanone, 3-methyl-	 
+565-62-8	3-Pentene-2-one, 3-methyl-	 
+576-26-1	Phenol, 2,6-dimethyl-	2,6-Xylenol
+577-11-7	Docusate sodium	Butanedioic acid, sulfo-,1,4-bis(2-ethylhexyl) ester, sodium
+578-54-1	Benzenamine, 2-ethyl-	 
+579-10-2	N-Methylacetanilide	 
+579-66-8	Aniline, 2,6-diethyl-	 
+582-25-2	Potassium benzoate	Benzoic acid, potassium salt
+583-39-1	2-Mercaptobenzimidazole	 
+583-59-5	2-Methylcyclohexanol, mixed isomers	 
+583-78-8	Phenol, 2,5-dichloro-	 
+583-91-5	Butyric acid, 2-hydroxy-4-(methylthio)-	2-Hydroxy-4-(methylthio)butyric acid
+584-03-2	1,2-Butylene glycol	 
+584-08-7	Potassium carbonate	 
+584-84-9	Benzene, 2,4-disocyanato-1-methyl-	4-Methyl-m-phenylene isocyanate
+585-86-4	4-O-beta-D-galactopyranosyl-D-glucitol	 
+585-88-6	4-O-alpha-D-glucopyranosyl-D-glucitol	 
+586-62-9	Cyclohexene, 1-methyl-4-(1-methylethylidene)-	p-Mentha-1,4(8)-diene
+587-26-8	Carbonic acid, lanthanum(3+) salt (3:2)	 
+590-01-2	Butyl propanoate	 
+590-18-1	2-Butene, (2Z)-	2-Butene, (Z)-
+590-19-2	1,2-Butadiene	 
+590-28-3	Potassium cyanate	 
+590-29-4	Potassium formate	 
+590-86-3	Butanal, 3-methyl-	Isovaleraldehyde
+591-27-5	Phenol, 3-amino-	 
+591-93-5	Penta-1,4-diene	 
+592-35-8	Butyl carbamate	 
+592-41-6	1-Hexene	 
+592-51-8	4-Pentenenitrile	 
+593-81-7	Trimethylamine, hydrochloride	Trimethylammonium chloride
+593-85-1	Carbonic acid, compd. with guanidine (1:2)	Diguanidinium carbonate
+594-42-3	Methanesulfenyl chloride, trichloro-	 
+598-55-0	Methyl carbamate	 
+598-56-1	Ethylamine, N,N-dimethyl-	Ethyldimethylamine
+598-62-9	Manganese carbonate	 
+598-63-0	Carbonic acid, lead(2+) salt (1:1)	 
+598-65-2	1,1-dimethylguanidinium sulphate (2:1)	 
+598-72-1	Propanoic acid, 2-bromo-	 
+598-78-7	Propionic acid, 2-chloro-	2-Chloropropionic acid
+598-82-3	Propanoic acid, 2-hydroxy-	 
+599-04-2	alpha-Hydroxy-beta,beta-dimethyl-gamma-butyrolactone	alpha-hydroxy-beta,beta-dimethyl-gamma-butyrolacto
+599-64-4	Phenol, 4-(1-methyl-1-phenylethyl)-	4-Cumylphenol
+603-11-2	3-Nitrophthalic acid	 
+603-35-0	Phosphine, triphenyl-	Triphenylphosphine
+609-14-3	Ethyl 2-methylacetoacetate	 
+609-15-4	Ethyl chloroacetate	 
+609-65-4	2-chlorobenzoyl chloride	 
+611-06-3	Benzene, 2,4-dichloro-1-nitro-	1,3-Dichloro-4-nitrobenzene
+611-19-8	Benzene, 1-chloro-2-(chloromethyl)-	Benzene,1-chloro-2-(chloromethyl)-
+611-20-1	Benzonitrile, 2-hydroxy-	 
+611-75-6	Bromhexine hydrochloride	 
+612-00-0	Benzene, 1,1'-ethylidenebis-	 
+612-83-9	3,3'-dichlorobenzidine dihydrochloride	 
+613-90-1	Benzoyl cyanide	Benzeneacetonitrile, .alpha.-oxo-
+614-45-9	Peroxybenzoic acid, tert-butyl ester	Benzenecarboperoxoic acid, 1,1-dimethylethyl ester
+616-38-6	Dimethyl carbonate	Carbonic acid, dimethyl ester
+616-45-5	2-Pyrrolidinone	 
+618-62-2	Nitrobenzene, 3,5-dichloro-	 
+620-17-7	Phenol, m-ethyl-	 
+620-67-7	Propane-1,2,3-triyl trisheptanoate	 
+620-92-8	4,4'-dihydroxydiphenylmethane	 
+621-13-6	2-Butenedioic acid (2Z)-, dicyclohexyl ester	 
+622-24-2	(2-Chloroethyl)benzene	 
+622-96-8	Benzene, 1-ethyl-4-methyl-	 
+622-97-9	Styrene, 4-methyl-	4-Methylstyrene
+623-03-0	Benzonitrile, 4-chloro-	 
+623-26-7	Terephthalonitrile	 
+623-91-6	2-Butenedioic acid (2E)-, diethyl ester	2-Butenedioic acid (E)-, diethyl ester
+624-41-9	1-Butanol, 2-methyl-, acetate	 
+624-48-6	Dimethyl maleate	2-Butenedioic acid (Z)-, dimethyl ester
+624-64-6	2-Butene, (2E)-	2-Butene, (E)-
+624-83-9	Methane, isocyanato-	 
+624-92-0	Dimethyl disulfide	Methyl disulfide
+625-52-5	Urea, ethyl-	 
+626-17-5	Isophthalonitrile	1,3-Benzenedicarbonitrile
+626-86-8	Ethyl hydrogen adipate	 
+627-20-3	cis-2-Pentene	 
+627-70-3	Acetone azine	 
+627-83-8	Stearic acid, ethylene ester	Octadecanoic acid, 1,2-ethanediyl ester
+627-93-0	Dimethyl adipate	Hexanedioic acid, dimethyl ester
+628-63-7	Pentyl acetate	Acetic acid, pentyl ester
+628-96-6	1,2-Ethanediol, dinitrate	Ethylene dinitrate
+629-11-8	Hexane-1,6-diol	Hexamethylene glycol
+629-25-4	Sodium dodecanoate; Dodecanoic acid, sodium salt	 
+629-39-0	Octyl nitrate	Nitric acid, octyl ester
+629-50-5	Tridecane	 
+629-59-4	Tetradecane	 
+629-62-9	Pentadecane	 
+629-73-2	1-Hexadecene	Hexadec-1-ene
+629-76-5	1-Pentadecanol	n-Pentadecyl alcohol
+629-82-3	1,1'-oxydioctane	 
+629-96-9	1-Eicosanol	Icosan-1-ol

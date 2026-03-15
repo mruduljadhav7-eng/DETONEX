@@ -1,0 +1,278 @@
+
+5518-18-3	Hexadecanamide, N,N'-1,2-ethanediylbis-	 
+5521-31-3	2,9-dimethylanthra[2,1,9-def:6,5,10-d'e'f']diisoquinoline-1,3,8,10(2H,9H)-tetrone	 
+5567-15-7	Butanamide, 2,2'-[(3,3'-dichloro[1,1'-biphenyl]-4,4'-diyl)bis(azo)]bis[N-(4-chloro-2,5-dimethoxyphenyl)-3-oxo-	Pigment Yellow 83
+5593-70-4	1-Butanol, titanium(4+) salt	 
+5598-13-0	O,O-Dimethyl O-3,5,6-trichloro-2-pyridyl phosphorothioate	 
+5707-44-8	1,1'-Biphenyl, 4-ethyl-	4-Ethyl-1,1'-biphenyl
+5719-73-3	Thiosulfuric acid (H2S2O3), S,S'-1,6-hexanediyl ester, disodium salt	 
+5766-67-6	Acetonitrile, 2,2',2'',2'''-(1,2-ethanediyldinitrilo)tetrakis-	 
+5809-23-4	Benzoic acid, 2-[4-(diethylamino)-2-hydroxybenzoyl]-	 
+5810-11-7	Butanamide, 2-chloro-N,N-dimethyl-3-oxo-	 
+5810-88-8	Phosphorodithioic acid, O,O-bis(2-ethylhexyl) ester	Phosphorodithioic acid, O,O-bis(2-ethylhexyl) este
+5873-54-1	2,4'-Diphenyl methane diisocyanate	Benzene, 1-isocyanato-2-[(4-isocyanatophenyl)methyl]-
+5895-47-6	Disamarium tricarbonate	 
+5945-33-5	Bisphenol A bis(diphenyl phosphate)	 
+5964-35-2	Glycine, N,N'-1,2-ethanediylbis[N-(carboxymethyl)-, tetrapotassium salt	 
+5973-71-7	3,4-Dimethylbenzaldehyde	 
+5989-27-5	Cyclohexene, 1-methyl-4-(1-methylethenyl)-, (4R)-	p-Mentha-1,8-diene, (R)-(+)-
+5994-61-6	Glycine, N-(carboxymethyl)-N-(phosphonomethyl)-	N-(Carboxymethyl)-N-(phosphonomethyl)glycine
+6000-44-8	Glycine, monosodium salt	 
+6099-57-6	Sodium 1-naphthol-4-sulfonate	 
+6104-30-9	Urea, N,N"-(2-methylpropylidene)bis-	N,N"-(Isobutylidene)diurea
+6106-21-4	Butanedioic acid, disodium salt, hexahydrate	 
+6131-90-4	Acetic acid, sodium salt, trihydrate	 
+6140-74-5	Methacrylic acid, pentadecyl ester	2-Propenoic acid, 2-methyl-, pentadecyl ester
+6147-53-1	Cobalt diacetate (tetrahydrate)	 
+6153-56-6	Ethanedioic acid, dihydrate	 
+6155-57-3	Saccharin sodium dihydrate	 
+6165-51-1	Benzene, 1,4-dimethyl-2-(1-phenylethyl)	 
+6192-52-5	Benzenesulfonic acid, 4-methyl-, monohydrate	 
+6196-95-8	Benzene, 1,2-dimethyl-4-(1-phenylethyl)-	Ethane, 1-phenyl-1-(3,4-xylyl)-
+6228-25-7	1,3-Dioxane-5,5-dimethanol	 
+6258-06-6	Sodium 1-amino-4-bromo-9,10-dioxoanthracene-2-sulphonate	2-Anthracenesulfonic acid, 1-amino-4-bromo-9,10-dihydro-9,10-dioxo-, monoso
+6284-40-8	D-Glucitol, 1-deoxy-1-(methylamino)-	Meglumine
+6294-34-4	Phosphonic acid, (2-chloroethyl)-, bis(2-chloroethyl) ester	Phosphonic acid, (2-chloroethyl)-, bis(2-chloroeth
+6358-31-2	Butanamide, 2-[(2-methoxy-4-nitrophenyl)azo]-N-(2-methoxyphenyl)-3-oxo-	 
+6358-64-1	Aniline, 4-chloro-2,5-dimethoxy-	 
+6358-85-6	C.I. Pigment Yellow 12	 
+6362-79-4	1,3-Benzenedicarboxylic acid, 5-sulfo-, monosodium salt	 
+6362-80-7	1,1'-(1,1-dimethyl-3-methylene-1,3-propanediyl)bisbenzene	 
+6381-63-1	Calcium N-(2,4-dihydroxy-3,3-dimethyl-1-oxobuty	 
+6381-77-7	D-Araboascorbic acid, monosodium salt	D-erythro-Hex-2-enonic acid, gamma.-lactone, monosodium salt
+6386-38-5	Metilox	Benzenepropanoic acid, 3,5-bis(1,1-dimethylethyl)-4-hydroxy-, methyl ester
+6386-39-6	Methyl 3-(3-tert-butyl-4-hydroxy-5-methylphenyl) propionate	 
+6419-19-8	Phosphonic acid, [nitrilotris(methylene)]tris-	Tris-(phosphonomethyl)-amine
+6422-86-2	Terephthalic acid, bis(2-ethylhexyl) ester	1,4-Benzenedicarboxylic acid, bis(2-ethylhexyl) ester
+6428-31-5	2,7-Naphthalenedisulfonic acid, 4-amino-3,6-bis[2-[4-[2-(2,4-diaminophenyl)diazenyl]phenyl]diazenyl]-5-hydroxy-, sodium salt (1:2)	 
+6448-95-9	C.I. Pigment Red 22	 
+6471-78-9	Benzenesulfonic acid, 4-amino-5-methoxy-2-methyl-	 
+6484-52-2	Ammonium nitrate	Nitric acid, ammonium salt
+6485-55-8	Morpholine, 2,6-dimethyl-, cis-	cis-2,6-Dimethylmorpholine
+6493-05-6	Pentoxifylline	 
+6505-28-8	C.I. Pigment Orange 16	 
+6528-34-3	Butanamide, 2-[(4-methoxy-2-nitrophenyl)azo]-N-(2-methoxyphenyl)-3-oxo-	 
+6642-31-5	Uracil, 6-amino-1,3-dimethyl-	 
+6651-25-8	Aluminum, tridocosyl-	 
+6651-26-9	Aluminum, tritetracosyl-	 
+6683-19-8	Pentaerythritol tetrakis[3-(3,5-di-tert-butyl-4-hydroxypheny	Irganox 1010
+6731-36-8	1,1-Bis(tert-butyldioxy)-3,3,5-trimethylcyclohexane	 
+6742-54-7	Benzene, undecyl-	 
+6834-92-0	Disodium metasilicate (Na2SiO3)	Disodium metasilicate (Na2SiO3)
+6842-15-5	1-Propene, tetramer	Propene, tetramer
+6846-50-0	Propanoic acid, 2-methyl-, 2,2-dimethyl-1-(1-methylethyl)-1,3-propanediyl ester	1-iso-Propyl-2,2-dimethyltrimethylene diisobutyrate
+6863-58-7	Butane, 2,2'-oxybis-	sec-Butyl ether
+6864-37-5	2,2'-dimethyl-4,4'-methylenebis(cyclohexylamine)	 
+6865-35-6	Stearic acid, barium salt	Octadecanoic acid, barium salt
+6881-94-3	Ethanol, 2-(2-propoxyethoxy)-	 
+6915-15-7	Malic acid	Hydroxybutanedioic acid
+6923-52-0	Acetic acid, antimony(3+) salt	 
+6940-53-0	Benzene, 1-chloro-2,5-dimethoxy-4-nitro-	 
+7023-61-2	2-Naphthalenecarboxylic acid, 4-[(5-chloro-4-methyl-2-sulfophenyl)azo]-3-hydroxy-, calcium salt (1:1)	 
+7027-11-4	Cyclohexanecarbonitrile, 1,3,3-trimethyl-5-oxo-	 
+7065-13-6	Potassium hexadecyl sulphate (C16 ASO4 K)	 
+7128-91-8	Hexadecanamine, N,N-dimethyl-, N-oxide	 
+7173-62-8	1,3-Propanediamine, N-(9Z)-9-octadecenyl-	1,3-Propanediamine, N-9-octadecenyl-, (Z
+7299-99-2	Hexanoic acid, 2-ethyl-, 2,2-bis[[(2-ethyl-1-oxohexyl)oxy]methyl]-1,3-propanediyl ester	 
+7320-34-5	Tetrapotassium pyrophosphate	Diphosphoric acid, tetrapotassium salt
+7320-37-8	Oxirane, tetradecyl-	 
+7327-60-8	Acetonitrile, 2,2',2"-nitrilotris-	 
+7328-97-4	Oxirane, 2,2',2'',2'''-[1,2-ethanediylidenetetrakis(4,1-phenyleneoxymethylene)]tetrakis-	 
+7336-20-1	Disodium 4,4'-diaminostilbene-2,2'-disulphonate	Benzenesulfonic acid, 2,2'-(1,2-ethenediyl)bis[5-amino-, disodium salt
+7351-61-3	Methacrylic acid, 3-(trichlorosilyl)propyl ester	2-Propenoic acid, 2-Methyl-, 3-(trichlorosilyl)propyl ester
+7360-38-5	Hexanoic acid, 2-ethyl-, 1,2,3-propanetriyl ester	 
+7381-01-3	2-Sulfoethyl dodecanoate	Dodecanoic acid, 2-sulfoethyl ester, sod
+7384-80-7	Propanol, 2-methyl-3-phenyl-	2-Methyl-3-phenylpropanol
+7396-58-9	Didecylamine, N-methyl-	1-Decanamine, N-decyl-N-methyl-
+7397-06-0	Benzene, 4-(1,1-dimethylethyl)-1,2-dimethyl-	 
+7397-62-8	Acetic acid, hydroxy-, butyl ester	Butyl glycollate
+7398-69-8	Ammonium, diallyldimethyl-, chloride	2-Propen-1-aminium, N,N-dimethyl-N-2-propenyl-, chloride
+7414-83-7	Disodium dihydrogen (1-hydroxyethylidene)bisphosphonate	Disodium dihydrogen (1-hydroxyethylidene)bisphosph
+7429-90-5	Aluminium	 
+7434-40-4	Ethane-1,2-diylbis(oxyethane-2,1-diyl) bisheptanoate	Ethane-1,2-diylbis(oxyethane-2,1-diyl) bisheptanoa
+7439-89-6	Iron	 
+7439-92-1	Lead	 
+7439-93-2	Lithium	 
+7439-95-4	Magnesium	 
+7439-96-5	Manganese	 
+7439-97-6	Mercury	 
+7439-98-7	Molybdenum	 
+7440-01-9	Neon	 
+7440-02-0	Nickel	 
+7440-03-1	Niobium	 
+7440-21-3	Silicon	 
+7440-22-4	Silver	 
+7440-23-5	Sodium	 
+7440-25-7	Tantalum	 
+7440-31-5	Tin	 
+7440-32-6	Titanium	 
+7440-33-7	Tungsten	 
+7440-36-0	Antimony	 
+7440-37-1	Argon	 
+7440-38-2	Arsenic	 
+7440-42-8	Boron	 
+7440-43-9	Cadmium	 
+7440-44-0	Carbon	 
+7440-47-3	Chromium	 
+7440-48-4	Cobalt	 
+7440-50-8	Copper	 
+7440-59-7	Helium	 
+7440-61-1	Uranium	 
+7440-62-2	Vanadium	 
+7440-66-6	Zinc	 
+7440-67-7	Zirconium	 
+7440-70-2	Calcium	 
+7446-09-5	Sulfur dioxide	Sulfur oxide
+7446-11-9	Sulfur trioxide	Sulfur trioxide (SO3)
+7446-14-2	Lead sulphate	 
+7446-18-6	Dithallium sulfate	 
+7446-70-0	Aluminium chloride	 
+7446-81-3	Sodium acrylate	2-Propenoic acid, sodium salt
+7447-39-4	Copper chloride (CuCl2)	 
+7447-40-7	Potassium chloride	 
+7447-41-8	Lithium chloride	 
+7487-88-9	Magnesium sulfate	 
+7534-94-3	2-Propenoic acid, 2-methyl-, (1R,2R,4R)-1,7,7-trimethylbicyclo[2.2.1]hept-2-yl ester, rel-	 
+7542-09-8	Carbonic acid, cobalt salt	 
+7550-35-8	Lithium bromide	 
+7550-45-0	Titanium tetrachloride	Titanium (IV) chloride
+7553-56-2	Iodine	 
+7558-79-4	Disodium hydrogenphosphate	 
+7558-80-7	Sodium dihydrogenphosphate	Phosphoric acid, monosodium salt
+7580-85-0	Ethanol, 2-tert-butoxy-	 
+7585-39-9	beta.-Cyclodextrin	 
+7597-60-6	N-(6-amino-1,3-dimethyl-2,4-dioxo-1,2,3,4-tetrahydropyrimidin-5-yl)formamide	 
+7601-54-9	Trisodium phosphate	 
+7601-89-0	Sodium perchlorate	 
+7601-90-3	Perchloric acid	 
+7607-99-0	Carbonodithioic acid, O-pentyl ester, so	 
+7611-50-9	Amino tris(methylenephosphonic acid), 3Na Salt	 
+7620-77-1	Octadecanoic acid, 12-hydroxy-, monolithium salt	 
+7631-86-9	Silicon dioxide	Silica, amorphous
+7631-90-5	Monosodium sulfite	Sulfurous acid, monosodium salt
+7631-95-0	Disodium molybdate	 
+7631-99-4	Sodium nitrate	Nitric acid, sodium salt
+7632-00-0	Sodium nitrite	Nitrous acid, sodium salt
+7632-04-4	Sodium perborate	 
+7632-05-5	Phosphoric acid, sodium salt	 
+7637-07-2	Borane, trifluoro-	 
+7646-69-7	Sodium hydride	 
+7646-78-8	Stannane, tetrachloro-	Tin (IV) chloride
+7646-79-9	Cobalt chloride (CoCl2)	 
+7646-85-7	Zinc chloride	 
+7647-01-0	Hydrochloric acid	Hydrogen chloride
+7647-14-5	Sodium chloride	 
+7647-15-6	Sodium bromide	 
+7651-02-7	Octadecanamide, N-[3-(dimethylamino)propyl]-	 
+7659-86-1	2-Ethylhexyl mercaptoacetate	Acetic acid, mercapto-, 2-ethylhexyl ester
+7664-38-2	Phosphoric acid	Orthophosphoric acid
+7664-39-3	Hydrofluoric acid	Hydrogen fluoride
+7664-41-7	Ammonia	 
+7664-93-9	Sulfuric acid	 
+7681-11-0	Potassium iodide (KI)	 
+7681-38-1	Sodium hydrogensulfate	Sulfuric acid, monosodium salt
+7681-49-4	Sodium fluoride	Sodium fluoride (NaF)
+7681-52-9	Sodium hypochlorite	Hypochlorous acid, sodium salt
+7681-53-0	Sodium phosphinate	 
+7681-57-4	Disodium disulphite	Disulfurous acid, disodium salt
+7695-91-2	3,4-dihydro-2,5,7,8-tetramethyl-2-(4,8,12-trimethyltridecyl)-2H-benzopyran-6-yl acetate	 
+7697-37-2	Nitric acid	 
+7699-43-6	Zirconium dichloride oxide	 
+7699-45-8	Zinc bromide (ZnBr2)	 
+7704-34-9	Sulfur	 
+7705-08-0	Iron trichloride	Iron (II) chloride
+7718-54-9	Nickel dichloride	 
+7719-09-7	Thionyl dichloride	Thionyl chloride
+7719-12-2	Phosphorous trichloride	 
+7720-78-7	Iron sulfate	Iron (II) sulfate
+7722-64-7	Potassium permanganate (KMnO4)	Potassium permanganate (KMnO4)
+7722-76-1	Ammonium dihydrogenphosphate	Phosphoric acid, monoammonium salt
+7722-84-1	Hydrogen peroxide	 
+7722-88-5	Tetrasodium pyrophosphate	Diphosphoric acid, tetrasodium salt
+7723-14-0	Phosphorus	 
+7726-95-6	Bromine	 
+7727-21-1	Dipotassium peroxodisulphate	 
+7727-37-9	Nitrogen	Nitrogen gas
+7727-43-7	Barium sulfate	Sulfuric acid, barium salt(1:1)
+7727-54-0	Diammonium peroxydisulfate	 
+7732-18-5	Water, distilled	Water
+7733-02-0	Zinc sulfate	Sulfuric acid, zinc salt(1:1)
+7739-63-1	Potassium decyl sulphate (C10 ASO4 K)	 
+7756-94-7	Triisobutylene	 
+7757-79-1	Potassium nitrate	Nitric acid, potassium salt
+7757-82-6	Disodium sulfate	Sulfuric acid, disodium salt
+7757-83-7	Sodium sulfite	Sulfurous acid, disodium salt
+7757-86-0	Magnesium hydrogenphosphate	 
+7757-87-1	Trimagnesium bis(orthophosphate)	 
+7757-88-2	Sulfurous acid, magnesium salt (1:1)	 
+7757-93-9	Calcium hydrogenphosphate	Phosphoric acid, calcium salt (1:1)
+7758-02-3	Potassium bromide	 
+7758-11-4	Dipotassium hydrogenphosphate	 
+7758-16-9	Diphosphoric acid, disodium salt	 
+7758-19-2	Sodium chlorite	Chlorous acid, sodium salt
+7758-23-8	Calcium bis(dihydrogenphosphate)	Phosphoric acid, calcium salt(2:1)
+7758-29-4	Triphosphoric acid, pentasodium salt	Pentasodium triphosphate
+7758-87-4	Calcium phosphate (3:2)	Tricalcium bis(orthophosphate)
+7758-89-6	Copper monochloride	 
+7758-94-3	Iron dichloride	Iron (II) chloride
+7758-97-6	Lead chromate (PbCrO4)	Chromic acid, lead(2+) salt(1:1)
+7758-98-7	Copper (II) sulfate	Sulfuric acid, copper(2+) salt(1:1)
+7758-99-8	Copper (II) sulfate, pentahydrate	 
+7759-02-6	Strontium sulphate	 
+7761-88-8	Silver nitrate	Nitric acid, silver(+1) salt
+7772-98-7	Disodium thiosulfate (Na2S2O3)	Thiosulfuric acid, disodium salt
+7772-99-8	Tin chloride (SnCl2)	 
+7775-09-9	Sodium chlorate	Chloric acid, sodium salt
+7775-11-3	Sodium chromate (Na2CrO4)	 
+7775-14-6	Sodium dithionite	Dithionous acid, disodium salt
+7775-27-1	Disodium peroxydisulfate	Peroxydisulfuric acid, disodium salt
+7778-18-9	Calcium sulfate	Sulfuric acid, calcium salt(1:1)
+7778-39-4	Arsenic acid	 
+7778-50-9	Potassium dichromate (K2Cr2O7)	Chromic acid, dipotassium salt
+7778-53-2	Tripotassium phosphate	Tripotassium orthophosphate
+7778-54-3	Calcium hypochlorite	Hypochlorous acid, calcium salt
+7778-77-0	Potassium dihydrogenphosphate	 
+7778-80-5	Dipotassium sulfate	Sulfuric acid, dipotassium salt
+7779-86-4	Dithionous acid, zinc salt (1:1)	 
+7779-88-6	Nitric acid, zinc salt (2:1)	 
+7779-90-0	Zinc phosphate (3:2)	Trizinc bis(orthophosphate)
+7782-41-4	Fluorine	 
+7782-42-5	Graphite	 
+7782-44-7	Oxygen	 
+7782-50-5	Chlorine	 
+7782-63-0	Iron (II) sulfate, heptahydrate	Sulfuric acid, iron(+2) salt(1:1), heptahydrate
+7782-78-7	Nitrosylsulphuric acid	Sulfuric acid, monoanhydride with nitrous acid
+7782-99-2	Sulfurous acid	 
+7783-06-4	Hydrogen sulfide	 
+7783-18-8	Diammonium thiosulfate ((NH4)2-S2O3)	Thiosulfuric acid, diammonium salt
+7783-20-2	Diammonium sulfate	Sulfuric acid, diammonium salt
+7783-28-0	Diammonium hydrogenphosphate	Phosphoric acid, diammonium salt
+7783-40-6	Magnesium fluoride (MgF2)	 
+7783-54-2	Nitrogen trifluoride	 
+7783-61-1	Silicon tetrafluoride	 
+7783-81-5	Uranium hexafluoride	 
+7783-90-6	Silver chloride (AgCl)	 
+7784-18-1	Aluminium fluoride (AlF3)	Aluminium fluoride, (AlF3)
+7784-24-9	Sulfuric acid, aluminum potassium salt (2:1:1), dodecahydrate	 
+7784-30-7	Aluminium phosphate (AlPO4)	Phosphoric acid, aluminium salt
+7785-23-1	Silver bromide (AgBr)	 
+7785-70-8	Bicyclo[3.1.1]hept-2-ene, 2,6,6-trimethyl-, (1R,5R)-	 
+7785-84-4	Metaphosphoric acid (H3P3O9), sodium salt (1:3)	 
+7785-87-7	Manganese [II] sulphate	Sulfuric acid, manganese(2+) salt(1:1)
+7785-88-8	Phosphoric acid, aluminum sodium salt (1:?:?)	 
+7786-30-3	Magnesium chloride	 
+7786-81-4	Nickel sulfate	Sulfuric acid, nickel(+2) salt(1:1)
+7787-32-8	Barium fluoride (BaF2)	 
+7789-06-2	Chromic acid (H2CrO4), strontium salt	Strontium chromate
+7789-09-5	Ammonium dichromate	Chromic acid, diammonium salt
+7789-12-0	Sodium dichromate, dihydrate	Chromic acid, disodium salt, dihydrate
+7789-21-1	Fluorosulfuric acid	 
+7789-23-3	Potassium fluoride	 
+7789-24-4	Lithium fluoride (LiF)	 
+7789-41-5	Calcium bromide	 
+7789-75-5	Calcium fluoride	 
+7789-77-7	Phosphoric acid, calcium salt (1:1), dihydrate	 
+7789-82-4	calcium molybdate	 
+7790-86-5	Cerium trichloride	 
+7790-94-5	Chlorosulfuric acid	 
+7790-98-9	Ammonium perchlorate	 

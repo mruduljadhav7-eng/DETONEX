@@ -1,0 +1,255 @@
+
+110-97-4	2-Propanol, 1,1'-iminodi-	1,1'-Iminodipropan-2-ol
+110-98-5	2-Propanol, 1,1'-oxydi-	1,1'-Oxydipropan-2-ol
+111-11-5	Methyl octanate	Octanoic acid, methyl eser
+111-14-8	Heptanoic acid	 
+111-15-9	2-Ethoxyethanol acetate	Ethanol, 2-ethoxy-acetate
+111-20-6	Sebacic acid	Decanedioic acid
+111-27-3	1-Hexanol	Hexan-1-ol
+111-29-5	1,5-Pentanediol	Pentane-1,5-diol
+111-30-8	Glutaraldehyde	Pentanedial
+111-36-4	Butane, 1-isocyanato-	Butyl isocyanate
+111-40-0	Diethylenetriamine	1,2-Ethanediamine, N-(2-aminoethyl)-
+111-41-1	Ethanol, 2-((2-aminoethyl)amino)-	Ethanol,2-((2-aminoethyl)-benzene-,1,2,4-tricarboxylate
+111-42-2	2,2'-Iminodiethanol	Diethanolamine
+111-44-4	Ether, bis(2-chloroethyl)-	Ethane, 1,1'-oxybis(2-chloro)-
+111-46-6	Ethanol, 2,2'-oxybis-	Diethylene glycol
+111-48-8	Ethanol, 2,2'-thiodi-	Thiodiglycol
+111-49-9	1H-Azepine, hexahydro-	 
+111-55-7	1,2-Ethanediol, diacetate	Ethylene glycol, diacetate
+111-57-9	Octadecanamide, N-(2-hydroxyethyl)-	 
+111-60-4	2-Hydroxyethyl stearate	Octadecanoic acid, 2-hydroxyethyl ester
+111-65-9	Octane	 
+111-66-0	1-Octene	 
+111-69-3	1,4-Dicyanobutane	Adiponitrile
+111-71-7	Heptanal	 
+111-75-1	Ethanol, 2-(butylamino)-	 
+111-76-2	Ethanol, 2-butoxy-	2-Butoxyethanol
+111-77-3	Ethanol, 2-(2-methoxyethoxy)-	2-(2-Methoxyethoxy) ethanol
+111-78-4	1,5-Cyclooctadiene	 
+111-82-0	Methyl laurate	Methyl dodecanoate
+111-84-2	Nonane	 
+111-85-3	Octane, 1-chloro-	 
+111-86-4	1-Octanamine	 
+111-87-5	1-Octanol	Octyl alcohol
+111-88-6	1-Octanethiol	 
+111-90-0	Ethanol, 2-(2-ethoxyethoxy)-	 
+111-91-1	Methane, bis(2-chloroethoxy)-	 
+111-92-2	Dibutylamine	1-Butanamine, N-butyl-
+111-96-6	Ether, bis(2-methoxyethyl)-	Ethane, 1,1'-oxybis(2-methoxy)-
+111-97-7	Propionitrile, 3,3'-thiodi-	 
+112-00-5	1-Dodecanaminium, N,N,N-trimethyl-, chloride	Ammonium, dodecyltrimethyl-, chloride
+112-02-7	1-Hexadecanaminium, N,N,N-trimethyl-, chloride	 
+112-05-0	Nonanoic acid	 
+112-07-2	2-Butoxyethyl acetate	Ethanol, 2-butoxy-, acetate
+112-15-2	2-(2-Ethoxyethoxy)ethyl acetate	Ethanol, 2-(2-ethoxyethoxy)-, acetate
+112-18-5	1-Dodecanamine, N,N-dimethyl-	N,N-Dimethyldodecylamine
+112-24-3	Triethylene tetramine	1,2-Ethanediamine, N,N'-bis(2-aminoethyl)-
+112-25-4	Ethanol, 2-(hexyloxy)-	2-Hexyloxyethanol
+112-26-5	1,2-Bis(2-chloroethoxy)ethane	 
+112-27-6	Triethylene glycol	Ethanol, 2,2'-[1,2-ethanediylbis(oxy)]bis-
+112-30-1	1-Decanol	 
+112-34-5	Ethanol, 2-(butoxyethoxy)-	2-(2-Butoxyethoxy) ethanol
+112-35-6	Ethanol, 2-(2-(2-methoxyethoxy)ethoxy)-	Ethanol, 2-[2-(2-methoxyethoxy)ethoxy]-
+112-39-0	Methyl hexadecanoate	 
+112-40-3	Dodecane	 
+112-41-4	1-Dodecene	 
+112-42-5	1-Undecanol	n-Undecyl alcohol
+112-50-5	Triethylene glycol, monoethyl ether	Ethanol, 2-[2-(2-ethoxyethoxy)ethoxy]-
+112-53-8	1-Dodecanol	Lauryl alcohol
+112-55-0	1-Dodecanethiol	Dodecyl mercaptan
+112-57-2	Tetraethylenepentamine	1,2-Ethanediamine, N-(2-aminoethyl)-N'-[2-[(2-aminoethyl)amino]ethyl]-
+112-59-4	Ethanol, 2-[2-(hexyloxy)ethoxy]-	 
+112-60-7	Tetraethylene glycol	Ethanol, 2,2'-[oxybis(2,1-ethanediyloxy)]bis-
+112-61-8	Methyl octadecanoate	Octadecanoic acid, methyl ester
+112-62-9	Methyl oleate	9-Octadecenoic acid(9Z)-, methyl ester
+112-67-4	hexadecanoyl chloride	 
+112-69-6	1-Hexadecylamine, N,N-dimethyl-	Hexadecylamine, N,N-dimethyl-
+112-70-9	1-Tridecanol	 
+112-72-1	1-Tetradecanol	 
+112-75-4	Tetradecylamine, N,N-dimethyl-	1-Tetradecanamine, N,N-dimethyl-
+112-76-5	Octadecanoyl chloride	Stearoyl chloride
+112-80-1	Oleic acid	9-Octadecanoic acid, (9Z)-
+112-84-5	13-Docosenamide, (13Z)-	(Z)-Docos-13-enamide
+112-85-6	Docosanoic acid	 
+112-86-7	13-Docosenoic acid, (13Z)-	(Z)-Docos-13-enoic acid
+112-88-9	1-Octadecene	Octadec-1-ene
+112-90-3	9-Octadecen-1-amine, (9Z)-	9-Octadecen-1-amine, (Z)-
+112-91-4	9-Octadecenenitrile, (9Z)-	Oleonitrile
+112-92-5	1-Octadecanol	Stearyl alcohol
+113-98-4	Potassium 3,3-dimethyl-7-oxo-6-(phenylacetamido)-4-thia-1-azbicyclo[3.2.0]heptane-2-carboxylate	 
+114-26-1	Propoxur	 
+115-07-1	1-Propene	Propylene
+115-10-6	Dimethyl ether	Methane, oxybis-
+115-11-7	Propene, 2-methyl-	1-Propene, 2-methyl-
+115-18-4	3-Buten-2-ol, 2-methyl-	Methylbutenol
+115-19-5	3-Butyn-2-ol, 2-methyl-	 
+115-21-9	Silane, trichloroethyl-	 
+115-25-3	Cyclobutane, octafluoro-	 
+115-27-5	5-Norbornene-2,3-dicarboxylic anhydride,	Chlorendic anhydride
+115-29-7	Endosulfan	 
+115-32-2	Dicofol	 
+115-70-8	2-Amino-2-ethyl-1,3-propanediol	 
+115-77-5	Pentaerythritol	1,3-Propanediol, 2,2-bis(hydroxymethyl)-
+115-83-3	Neopentanetetrayl stearate	Octadecanoic acid, 2,2-bis[[(1-oxooctadecyl)oxy]methyl]-1,3-propanedil
+115-84-4	1,3-Propanediol, 2-butyl-2-ethyl-	 
+115-86-6	Triphenyl phosphate	Phosphoric acid, triphenyl ester
+115-95-7	Linalylacetate	Dehydrolinalool, acetate
+115-96-8	Ethanol, 2-chloro-, phosphate (3:1)	Tris(2-chloroethyl)phosphate
+116-02-9	Cyclohexanol, 3,3,5-trimethyl-	3,3,5-Trimethylcyclohexanol
+116-11-0	Isopropenylmethylether	 
+116-14-3	Ethene, tetrafluoro-	Ethylene, tetrafluoro-
+116-15-4	1-Propene, hexafluoro-	1-Propene, hexafluoro
+116-53-0	Butanoic acid, 2-methyl-	Butyric acid, 2-methyl-
+117-08-8	Phthalic anhydride, tetrachloro-	1,3-Isobenzofurandione, 4,5,6,7-tetrachloro-
+117-79-3	Anthraquinone, 2-amino-	2-Amino anthraquinone
+117-81-7	Bis(2-ethylhexyl) phthalate	1,2-Benzenedicarboxylic acid, bis(2-ethylhexyl) ester
+117-82-8	1,2-Benzenedicarboxylic acid, bis(2-methoxyethyl) ester (Di(methoxyethyl)phthalate)	 
+117-84-0	Dioctyl phthalate	1,2-Benzenedicarboxylic acid, dioctyl ester
+118-33-2	1,3-Naphthalenedisulfonic acid, 6-amino-	 
+118-44-5	N-Ethyl-1-aminonaphthalene	 
+118-48-9	2H-3,1-Benzoxazine-2,4(1H)-dione	 
+118-58-1	Benzyl salicylate	Benzoic acid, 2-hydroxy-, phenylmethyl ester
+118-69-4	2,6-Dichlorotoluene	 
+118-74-1	Benzene, hexachloro-	Hexachlorobenzene
+118-79-6	Phenol, 2,4,6-tribromo-	2,4,6-Tribromophenol
+118-82-1	2,2',6,6'-tetra-tert-butyl-4,4'-methylenediphenol	 
+118-96-7	Benzene, 2-methyl-1,3,5-trinitro-	 
+119-06-2	Ditridecyl phthalate	1,2-Benzenedicardoxylic acid, ditridecyl ester
+119-33-5	p-Cresol, 2-nitro-	Phenol, 4-methyl-2-nitro-
+119-36-8	Methyl salicylate	Benzoic acid, 2-hydroxy-, methyl ester
+119-47-1	p-Cresol, 6,6'-di-tert-butyl-2,2'-methylenedi-	Phenol, 2,2'-methylenebis[6-(1,1-dimethylethyl)-4-methyl-
+119-53-9	Benzoin	Ethanone, 2-hydroxy-1,2-diphenyl-
+119-61-9	Benzophenone	Methanone, diphenyl-
+119-64-2	Naphthalene, 1,2,3,4-tetrahydro-	 
+120-12-7	Anthracene	 
+120-18-3	Naphthalene-2-sulphonic acid	 
+120-20-7	2-(3,4-dimethoxyphenyl)ethanamine	 
+120-32-1	Clorofene	 
+120-36-5	Propanoic acid, 2-(2,4-dichlorophenoxy)-	Dichlorprop
+120-40-1	Dodecanamide, N,N-bis(2-hydroxyethyl)-	 
+120-51-4	Benzyl benzoate	Benzoic acid, phenylmethyl ester
+120-54-7	Dipentamethylenethiuram tetrasulfide	 
+120-55-8	Diethylene glycol, dibenzoate	Ethanol, 2,2'-oxybis-, dibenzoate
+120-61-6	Dimethyl terephthalate	1,4-Benzenedicarboxylic acid, dimethyl ester
+120-78-5	Benzothiazole disulfide	Di(benzothiazol-2-yl)disulphide
+120-80-9	Pyrocatechol	1,2-Benzenediol
+120-82-1	Benzene, 1,2,4-trichloro-	1,2,4-Trichlorobenzene
+120-83-2	Phenol, 2,4-dichloro-	2,4-Dichlorophenol
+120-92-3	Cyclopentanone	 
+120-95-6	Phenol, 2,4-di-tert-pentyl-	Phenol, 2,4-di-tert-pentyl-
+121-03-9	o-Toluenesulfonic acid, 5-nitro-	Benzenesulfonic acid, 2-methyl-5-nitro-
+121-14-2	2,4-Dinitrotoluene	Benzene, 1-methyl-2,4-dinitro-
+121-30-2	4-Amino-6-chlorobenzene-1,3-disulphonamide	 
+121-32-4	Benzaldehyde, 3-ethoxy-4-hydroxy-	 
+121-33-5	Vanillin	Benzaldehyde, 4-hydroxy-3-methoxy-
+121-43-7	Trimethyl borate	 
+121-44-8	Triethylamine	Ethanamine, N,N-diethyl-
+121-45-9	Trimethyl phosphite	Phosphorous acid, trimethyl ester
+121-47-1	3-Aminobenzenesulfonic acid	 
+121-57-3	Benzenesulfonic acid, 4-amino-	Sulphanilic acid
+121-66-4	5-Nitro-2-thiazolamine	 
+121-69-7	N,N-Dimethylaniline	Benzenamine, N,N-dimethyl-
+121-73-3	Benzene, 1-chloro-3-nitro-	1-Chloro-3-nitrobenzene
+121-75-5	Malathion	 
+121-82-4	1,3,5-Triazine, hexahydro-1,3,5-trinitro-	Perhydro-1,3,5-trinitro-1,3,5-triazine
+121-86-8	Toluene, 2-chloro-4-nitro-	2-Chloro-4-nitrotoluene
+121-87-9	Aniline, 2-chloro-4-nitro-	2-Chloro-4-nitroaniline
+121-91-5	Isophthalic acid	1,3-Benzenedicarboxylic acid
+121-92-6	m-Nitrobenzoic acid	 
+122-01-0	4-Chlorobenzoyl chloride	 
+122-20-3	2-Propanol, 1,1',1''-nitrilotri-	 
+122-32-7	Olein, tri - (Octadecenoic acid, 1,2,3-propanetriyl)	 
+122-34-9	Simazine	1,3,5-Triazine-2,4-diamine, 6-chloro-N,N'-diethyl-
+122-39-4	Diphenylamine	Benzenamine, N-phenyl-
+122-51-0	Triethyl orthoformate	 
+122-52-1	Triethyl phosphite	Phosphorous acid, triethyl ester
+122-62-3	Sebacic acid, bis(2-ethylhexyl) ester	Decanedioic acid, bis(2-ethylhexyl)ester
+122-96-3	1,4-Piperazinediethanol	 
+122-99-6	Ethanol, 2-phenoxy-	2-Phenoxyethanol
+123-01-3	Benzene, dodecyl-	Dodecylbenzene
+123-05-7	Hexanal, 2-ethyl-	2-Ethylhexanal
+123-07-9	Phenol, 4-ethyl-	Phenol, p-ethyl-
+123-11-5	Benzaldehyde, 4-methoxy-	p-Anisaldehyde
+123-17-1	4-Nonanol, 2,6,8-trimethyl-	 
+123-19-3	4-Heptanone	 
+123-28-4	Propionic acid, 3,3'-thiodi-, didodecyl-	Propionic acid, 3,3'-thiodi-, didodecyl
+123-30-8	Phenol, 4-amino-	4-Aminophenol
+123-31-9	Hydroquinone	1,4-Benzenediol
+123-35-3	1,6-Octadiene, 7-methyl-3-methylene-	 
+123-38-6	Propanal	 
+123-39-7	Formamide, N-methyl-	 
+123-42-2	Diacetone alcohol	4-Hydroxy-4-methylpentan-2-one
+123-51-3	3-Methylbutan-1-ol	 
+123-54-6	2,4-Pentanedione	Acetylacetone
+123-62-6	Propanoic acid, anhydride	 
+123-63-7	Para acetaldehyde	 
+123-72-8	n-Butanal	n-Butanal Butyraldehyde
+123-77-3	Diazenedicarboxamide	 
+123-79-5	Dioctyl adipate	Hexanedioic acid, dioctyl ester
+123-86-4	Butyl acetate	Acetic acid, butyl ester
+123-91-1	1,4-Dioxane	 
+123-94-4	Stearin, 1-mono-	Octadecanoic acid, 2,3-dihydroxypropyl ester
+123-95-5	Butyl stearate	Octadecanoic acid, butyl ester
+123-96-6	2-Octanol	2-Octyl alcohol
+123-99-9	Nonanedioic acid	 
+124-04-9	Adipic acid	Hexanedioic acid
+124-05-0	Carbonochloridic acid, C,C'-1,2-ethanediyl ester	 
+124-07-2	Octanoic acid	 
+124-09-4	1,6-Hexanediamine	Hexamethylenediamine
+124-10-7	Methyl myristate	Tetradecanoic acid, methyl ester
+124-13-0	Octanal	 
+124-17-4	Ethanol, 2-(2-butoxyethoxy)-, acetate	2-(2-butoxyethoxy)ethyl acetate
+124-18-5	n-Decane	 
+124-19-6	Nonanal	 
+124-22-1	1-Dodecanamine	Dodecylamine
+124-26-5	Octadecanamide	 
+124-28-7	1-Octadecanamine, N,N-dimethyl-	Octadecylamine, N,N-dimethyl-
+124-30-1	1-Octadecanamine	Octadecylamine
+124-38-9	Carbon dioxide	 
+124-40-3	Dimethylamine	Methanamine, N-methyl-
+124-41-4	Sodium methoxide	Methanol, sodium salt
+124-63-0	Methanesulphonyl chloride	 
+124-68-5	1-Propanol, 2-amino-2-methyl-	2-Amino-2-methylpropanol
+124-70-9	Silane, dichloroethenylmethyl-	 
+125-12-2	Isobornyl acetate	 
+126-30-7	1,3-Propanediol, 2,2-dimethyl-	Neopentyl glycol
+126-33-0	Thiophene, tetrahydro-, 1,1-dioxide	Tetrahydrothiophene 1,1-dioxide
+126-58-9	Dipentaerythritol	1,3-Propanediol, 2,2'-[oxybis(methylene)]bis[2-(hydroxymethyl)-
+126-71-6	Triisobutyl phosphate	 
+126-73-8	Tributyl phosphate	Phosphoric acid tributyl ester
+126-83-0	1-Propanesulfonic acid, 3-chloro-2-hydroxy-, monosodium salt	 
+126-92-1	Sulfuric acid, mono(2-ethylhexyl) ester, sodium salt	 
+126-98-7	2-Propenenitrile, 2-methyl-	 
+126-99-8	Chloroprene	1,3-Butadiene, 2-chloro-
+127-08-2	Potassium acetate	Acetic acid, potassium salt
+127-09-3	Sodium acetate	Acetic acid, sodium salt
+127-18-4	Ethene, tetrachloro-	Ethylene, tetrachloro-
+127-19-5	Acetamide, N,N-dimethyl-	Dimethylacetamide
+127-47-9	Vitamine A acetate	Retinyl acetate
+127-51-5	3-Buten-2-one, 3-methyl-4-(2,6,6-trimethyl-2-cyclohexen-1-yl	Isoraldein
+127-65-1	Benzenesulfonamide, N-chloro-4-methyl-, sodium salt	Tosylchloramide sodium
+127-68-4	Sodium m-nitrobenzenesulfonate	Benzenesulfonic acid, 3-nitro-, sodium salt
+127-91-3	2(10)-Pinene	Bicyclo[3.1.1]heptane, 6,6-dimethyl-2-methylene-
+128-04-1	Sodium dimethyldithiocarbamate	Carbamodithioic acid, dimethyl-, sodium salt
+128-37-0	2,6-Di-tert-butyl-p-cresol	BHT
+128-39-2	Phenol, 2,6-bis(1,1-dimethylethyl)-	2,6-di-tert-Butylphenol
+128-44-9	Saccharin, sodium deriv.	1,2-Benzisothiazol-3(2H)-one, 1,1-dioxide, sodium salt
+130-13-2	4-Amino-1-naphthalenesulfonic acid monosodium salt	 
+130-14-3	1-Naphthalenesulfonic acid sodium salt	 
+130-85-8	3,3'-Dihydroxy-4,4'-methylenedi(2-naphthoic acid)	 
+131-09-9	9,10-Anthracenedione, 2-chloro-	2-Chloroanthraquinone
+131-11-3	Dimethyl phthalate	1,2-Benzenedicarboxylic acid, dimethyl ester
+131-17-9	Diallyl phthalate	1,2-Benzenedicarboxylic acid, di-2-propenyl ester
+132-65-0	Dibenzothiophene	 
+132-69-4	1-Propanamine,N,N-dimethyl-3-((1-phenylmethyl)-1H-indazol-3-yl)oxy)-, monohydrochloride	 
+132-98-9	Phenoxymethylpenicillin potassium	 
+133-49-3	Benzenethiol, pentachloro-	Pentachlorobenzenethiol
+134-20-3	Methyl 2-aminobenzoate	Anthranilic acid, methyl ester
+134-32-7	1-Naphthylamine	 
+134-62-3	m-Toluamide, N,N-diethyl-	 
+134-80-5	Amfepramone hydrochloride	 
+135-19-3	2-Naphthol	2-Naphthalenol
+135-51-3	2-Naphthol-3,6-disulfonic acid disodium salt	 
+135-57-9	Benzamide, N,N'-(dithiodi-2,1-phenylene)bis-	 
+135-98-8	sec-Butylbenzene	 

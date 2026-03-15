@@ -1,0 +1,245 @@
+
+1303-28-2	Arsenic oxide (As2O5)	 
+1303-33-9	Arsenic sulphide	 
+1303-86-2	Diboron trioxide	Boron oxide (B2O3)
+1303-96-4	Borax (Na2(B4O7).10H2O)	 
+1304-28-5	Barium oxide (BaO)	 
+1304-76-3	Bismuth oxide (Bi2O3)	 
+1305-62-0	Calcium dihydroxide	Calcium hydroxide
+1305-78-8	Calcium oxide	 
+1306-06-5	Hydroxylapatite (Ca5(OH)(PO4)3)	 
+1306-19-0	Cadmium oxide	 
+1306-38-3	Cerium dioxide	 
+1307-86-4	Cobalt [III] hydroxide	 
+1307-96-6	Cobalt oxide (CoO)	 
+1308-04-9	Cobalt [III] oxide	 
+1308-06-1	Tricobalt tetraoxide	Cobalt oxide (Co3O4)
+1308-14-1	Dichromium trioxide hydrate	 
+1308-31-2	Chromite (Cr2Fe04)	 
+1308-38-9	Chromium (III) oxide (Cr2O3)	Chromium (III) oxide (Cr2O3)
+1309-33-7	Iron hydroxide (Fe(OH)3)	 
+1309-36-0	Pyrite (FeS2)	Pyrite (FeS2)
+1309-37-1	Diiron trioxide	Iron Oxide
+1309-38-2	Magnetite	 
+1309-42-8	Magnesium hydroxide	 
+1309-48-4	Magnesium oxide	 
+1309-56-4	Molybdenite	 
+1309-60-0	Lead dioxide	 
+1309-64-4	Diantimony trioxide	Antimony (III) oxide (Sb2O3)
+1310-58-3	Potassium hydroxide	 
+1310-65-2	Lithium hydroxide	 
+1310-73-2	Sodium hydroxide	 
+1312-43-2	Indium oxide (In2O3)	 
+1312-76-1	Potassium silicate	 
+1312-81-8	Lanthanum oxide (La2O3)	 
+1313-13-9	Manganese dioxide (MnO2)	Manganese dioxide (MnO2)
+1313-27-5	Molybdenum trioxide	Molybdenum oxide (MoO3)
+1313-59-3	Sodium oxide	 
+1313-82-2	Disodium sulfide	Sodium sulfide (Na2S)
+1313-96-8	Niobium oxide (Nb2O5)	 
+1313-97-9	Neodymium oxide	 
+1313-99-1	Nickel monoxide	Nickel (II) oxide
+1314-13-2	Zinc oxide	 
+1314-22-3	Zinc peroxide (ZnO2)	 
+1314-23-4	Zirconium dioxide	 
+1314-27-8	Lead oxide (Pb2O3)	 
+1314-34-7	Divanadium trioxide	Vanadium (III) oxide
+1314-35-8	Tungsten oxide (WO3)	 
+1314-41-6	Lead oxide (Pb3O4)	Orange lead
+1314-56-3	Phosphorus pentoxide (P2O5)	Phosphorous oxide
+1314-62-1	Divanadium pentaoxide	Vanadium (V) oxide
+1314-80-3	Diphosphorus pentasulfide	Phosphorus sulfide (P2S5)
+1314-87-0	Lead sulfide	 
+1314-98-3	Zinc sulfide	 
+1317-33-5	Molybdenum disulfide	Molybdenum sulfide (MoS2)
+1317-34-6	Manganese (III) oxide	 
+1317-35-7	Trimanganese tetraoxide	Manganese oxide (Mn3O4)
+1317-36-8	Lead monoxide (PbO)	Lead monoxide (PbO)
+1317-38-0	Copper (II) oxide (CuO)	Copper oxide
+1317-39-1	Copper (I) oxide (Cu2O)	Dicopper oxide
+1317-40-4	Copper sulfide	 
+1317-42-6	Cobalt sulphide	 
+1317-60-8	Hematite	 
+1317-61-9	Triiron tetraoxide	Iron oxide (Fe3O4)
+1317-65-3	Limestone	 
+1317-70-0	Anatase (TiO2)	Anatase (TiO2)
+1317-71-1	Olivine-group minerals	 
+1317-80-2	Rutile (TiO2)	Rutile, (TiO2)
+1317-98-2	Valentinite	 
+1318-02-1	Zeolites	 
+1318-23-6	Boehmite (Al(OH)O)	Boehmite (Al(OH)O)
+1318-59-8	Chlorite-group minerals	 
+1318-74-7	Kaolinite	 
+1319-73-9	Methylstyrene, mixed isomers	 
+1319-77-3	Cresol, mixed	Phenol, methyl-
+1321-12-6	Toluene, nitro-	Nitrotoluene
+1321-69-3	Naphthalene sulfonic acid sodium salt	 
+1321-74-0	Benzene, diethenyl-	Benzene, divinyl-
+1321-94-4	Naphthalene, methyl-	Methylnaphthalene
+1322-98-1	Benzenesulfonic acid, decyl, sodium salt	Benzenesulfonic acid, decyl-, Na salt
+1323-39-3	Octadecanoic acid, 1,2-propanediol monoester	 
+1323-83-7	Octadecanoic acid, diester with 1,2,3-propanetriol	 
+1324-76-1	C.I. Pigment Blue 61	 
+1326-82-5	C.I. Sulphur Black 1	 
+1327-36-2	Aluminatesilicate	Aluminosilicate
+1327-41-9	Aluminium chlorohydrate	Aluminium chloride, basic
+1327-53-3	Arsenic oxide (As2O3)	Diarsenic trioxide
+1328-53-6	C.I. Pigment Green 7	 
+1330-20-7	Xylene(s)	Benzene, dimethyl-
+1330-43-4	Disodium tetraborate, anhydrous	Boron sodium oxide (B4Na2O7)
+1330-61-6	Isodecyl acrylate	Acrylic acid, isodecyl ester
+1330-78-5	Tritolyl phosphate	Phosphoric acid, tris(mrthylphenyl)ester
+1330-86-5	Diisooctyl adipate	Hexanedioic acid, diisooctyl ester
+1331-61-9	Benzenesulfonic acid, dodecyl-, ammonium	 
+1332-37-2	Iron oxide	 
+1332-58-7	Kaolin	 
+1332-65-6	Dicopper chloride trihydroxide	 
+1333-07-9	Toluenesulfonamide	ar-Toluenesulfonamide
+1333-39-7	Benzenesulfonic acid, hydroxy-	Hydroxybenzenesulphonic acid
+1333-74-0	Hydrogen	Hydrogen gas
+1333-82-0	Chromium trioxide	Chromium oxide
+1333-83-1	Sodium hydrogendifluoride	 
+1333-86-4	Carbon black	 
+1335-25-7	Lead oxide	 
+1335-46-2	Ionone, methyl-	 
+1336-21-6	Ammonium hydroxide	Ammonia, aqueous solution
+1338-23-4	2-Butanone, peroxide	 
+1338-24-5	Naphthenic acids	 
+1338-39-2	Sorbitan, monododecanoate	Sorbitan laurate
+1338-41-6	Sorbitan, monooctadecanoate	 
+1338-43-8	Sorbitan monooleate	Sorbitan, mono-(9Z)-9-octadecenoate
+1340-69-8	Quaternary ammonium compounds, bis(hydrogenated tallow alkyl)dimethyl, salts with bentonite	 
+1341-49-7	Ammonium hydrogendifluoride ((NH4)(HF2))	Ammonium fluoride
+1343-88-0	Silicic acid, magnesium salt	 
+1343-98-2	Silicic acid	 
+1344-00-9	Silicic acid, aluminium sodium salt	Zeolite
+1344-08-7	Sodium sulfide (Na2(Sx))	Sodium sulfide (Na2(Sx))
+1344-09-8	Sodium silicate	Silicic acid, sodium salt
+1344-28-1	Aluminium oxide	 
+1344-37-2	C.I Pigment Yellow 34	 
+1344-40-7	Lead oxide phosphonate (Pb3O2(HPO3)), hemihydrate	 
+1344-43-0	Manganese (II) oxide	 
+1344-81-6	Calcium sulfide (Ca(Sx))	 
+1344-95-2	Silicic acid, calcium salt	 
+1345-04-6	Antimony sulphide	 
+1345-05-7	C.I. Pigment White 5	 
+1345-16-0	C.I. Pigment Blue 28	 
+1401-55-4	Tannins	 
+1405-54-5	Tylosin, [R-(R*,R*)]-2,3-dihydroxybutanedioate (salt)	 
+1445-45-0	Ethane, 1,1,1-trimethoxy-	Orthoacetic acid, trimethyl ester
+1459-93-4	Dimethyl isophthalate	1,3-Benzenedicarboxylic acid, dimethyl ester
+1460-02-2	1,3,5-Tri-tert-butylbenzene	 
+1461-22-9	Stannane, tributylchloro-	Tributyltin chloride
+1461-25-2	Stannane, tetrabutyl-	Tetrabutyltin
+1477-55-0	m-Phenylene-bis(methylamine)	1,3-Benzenedimethanamine
+1490-04-6	DL-menthol	 
+1506-02-1	Ethanone, 1-(5,6,7,8-tetrahydro-3,5,5,6,8,8-hexamethyl-2-naphthalenyl)-	5,6,7,8-tetrahydro-3,5,5,6,8,8-hexamethyl-2-naphthyl-ethanon
+1515-72-6	1H-Isoindole-1,3(2H)-dione, 2-butyl-	 
+1529-57-3	Aluminum, trieicosyl-	 
+1529-58-4	Aluminium, tritetradecyl-	 
+1529-59-5	Aluminium, tridodecyl-	 
+1530-32-1	Triphenylethylphosphonium bromide	 
+1552-12-1	(Z,Z)-cycloocta-1,5-diene	 
+1552-42-7	1(3H)-Isobenzofuranone, 6-(dimethylamino)-3,3-bis[4-(dimethylamino)phenyl]-	 
+1558-33-4	Silane, dichloro(chloromethyl)methyl-	 
+1559-34-8	1-Hexadecanol, 3,6,9,12-tetraoxa-	3,6,9,12-tetraoxahexadecan-1-ol
+1561-92-8	Sodium 2-propene-2-methyl-1-sulfonate	 
+1562-00-1	Sodium 2-hydroxyethanesulfonate	Ethanesulfonic acid, 2-hydroxy-, monosodium salt
+1563-66-2	7-Benzofuranol, 2,3-dihydro-2,2-dimethyl, methylcarbamate	Carbofuran
+1569-01-3	2-Propanol, 1-propoxy-	 
+1569-02-4	2-Propanol, 1-ethoxy-	1-Ethoxypropan-2-ol
+1569-69-3	Cyclohexanethiol	 
+1570-64-5	Phenol, 4-chloro-2-methyl-	4-Chloro-o-cresol
+1571-08-0	Terephthalaldehydic acid, methyl ester	Benzoic acid, 4-formyl-, methyl ester
+1574-41-0	(Z)-Penta-1,3-diene	 
+1577-03-3	1-Penten-3-one, 1-(4-chlorophenyl)-4,4-dimethyl-	 
+1582-09-8	Trifluralin	 
+1589-47-5	1-Propanol, 2-methoxy-	2-Methoxy-1-propanol
+1592-23-0	Calcium distearate	Octadecanoic acid, calcium salt
+1599-67-3	1-Docosene	 
+1623-19-4	Triallyl phosphate	 
+1633-05-2	Strontium carbonate	Carbonic acid, strontium salt (1:1)
+1634-04-4	Methyl t-butyl ether	Propane, 2-methoxy-2-methyl-
+1640-89-7	Ethylcyclopentane	 
+1643-20-5	1-Dodecanamine, N,N-dimethyl-, N-oxide	Dodecylamine, N,N-dimethyl-, N-oxide
+1646-75-9	Propanal, 2-methyl-2-(methylthio)-, oxime	 
+1653-19-6	1,3-Butadiene, 2,3-dichloro-	2,3-dichlorobuta-1,3-diene
+1655-29-4	Disodium 1,5-naphthalenesulfonate	 
+1663-39-4	tert-Butyl acrylate	1,1-Dimethylethyl acrylate
+1667-10-3	1,1'-Biphenyl, 4,4'-bis(chloromethyl)-	 
+1675-54-3	Bisphenol A, diglycidyl ether	Oxirane, 2,2'-[(1-methylethylidene)bis(4,1-phenyleneoxymethylene)]bis-
+1678-91-7	Ethyl cyclohexane	 
+1689-99-2	2,6-dibromo-4-cyanophenyl octanoate	 
+1698-53-9	2H-Pyridazinone, 4,5-dichloro-2-phenyl-	 
+1698-60-8	Chloridazon	 
+1704-62-7	Ethanol, 2-[2-(dimethylamino)ethoxy]-	 
+1709-70-2	Phenol, 4,4',4''-[(2,4,6-trimethyl-1,3,5-benzenetriyl)tris(methylene)]tris[2,6-bis(1,1-dimethylethyl)-	Cresol, .alpha.,.alpha.',.alpha.''-(trimethyl-s-phenenyl)t
+1717-00-6	Ethane, 1,1-dichloro-1-fluoro-	1,1-Dichloro-1-fluoroethane
+1719-58-0	Silane, chloroethenyldimethyl-	 
+1724-39-6	Cyclododecanol	 
+1726-65-4	Aluminum, trihexadecyl-	 
+1726-66-5	Aluminium, tris(decyl)-	 
+1738-25-6	Propionitrile, 3-(dimethylamino)-	3-Dimethylaminopropiononitrile
+1758-73-2	Methanesulfinic acid, aminoimino-	 
+1760-24-3	1,2-Ethanediamine, N-[3-(trimethoxysilyl)propyl]-	 
+1761-71-3	Cyclohexanamine, 4,4'-methylenebis-	4,4'-methylenebis(cyclohexylamine)
+1762-27-2	Diethyldimethylplumbane	 
+1762-95-4	Ammonium thiocyanate	Thiocyanic acid, ammonium salt
+1763-23-1	Perfluorooctane sulfonic acid	PFOS
+1787-61-7	sodium 3-hydroxy-4-[(1-hydroxy-2-naphthyl)azo]-7-nitronaphthalene-1-sulphonate	 
+1809-19-4	Dibutyl phosphonate	Phosphonic acid, dibutyl ester
+1817-47-6	Benzene, 1-(1-methylethyl)-4-nitro-	Nitrocumene
+1824-74-4	7-chloro-1,3-dihydro-5-phenyl-2-oxo-2H-1,4-benzodiazepin-3-yl acetate	 
+1836-75-5	Nitrofen	 
+1843-05-6	Octabenzone	Methanone, [2-hydroxy-4-(octyloxy)phenyl]phenyl-
+1847-58-1	Acetic acid, sulfo-, 1-dodecyl ester, sodium salt	 
+1854-26-8	2-Imidazolidinone, 4,5-dihydroxy-1,3-bis	2-Imidazolidinone, 4,5-dihydroxy-1,3-bis(hydroxymethyl)-
+1873-88-7	Trisiloxane, 1,1,1,3,5,5,5-heptamethyl-	 
+1879-09-0	Phenol, 2-(1,1-dimethylethyl)-4,6-dimethyl-	6-tert-Butyl-2,4-xylenol
+1885-14-9	Carbonochloridic acid, phenyl ester	 
+1897-45-6	Chlorothalonil	 
+1910-42-5	1,1-Dimethyl-4,4-bipyridinium dichloride	Paraquat
+1912-24-9	Atrazine	1,3,5-Triazine-2,4-diamine, 6-chloro-N-ethyl-N'-(1-methylethyl)-
+1928-43-4	2-Ethylhexyl 2,4-dichlorophenoxyacetate	 
+1939-36-2	Glycine, N,N'-1,3-propanediylbis[N-(carboxymethyl)-	 
+1940-42-7	4-Bromo-2,5-dichlorophenol	 
+1948-33-0	1,4-Benzenediol, 2-(1,1-dimethylethyl)-	 
+1982-69-0	Benzoic acid, 3,6-dichloro-2-methoxy-, sodium salt	 
+1984-06-1	Sodium octanate	Octanoic acid, sodium salt
+1984-58-3	Anisole, 2,5-dichloro-	Benzene, 1,4-dichloro-2-methoxy-
+2001-94-7	Glycine, N,N'-1,2-ethanediylbis[N-(carboxymethyl)-, potassium salt (1:2)	 
+2004-70-8	trans-Penta-1,3-diene	 
+2043-53-0	Decane, 1,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8-heptadecafluoro-10-iodo-	 
+2043-54-1	Dodecane, 1,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10-heneicosafluoro-12-iodo-	 
+2043-57-4	Octane, 1,1,1,2,2,3,3,4,4,5,5,6,6-tridecafluoro-8-iodo-	 
+2044-64-6	Butanamide, N,N-dimethyl-3-oxo-	 
+2049-95-8	tert-pentylbenzene	 
+2050-92-2	1-Pentanamine, N-pentyl-	 
+2082-79-3	Octadecyl 3-(3,5-di-tert-butyl-4-hydroxyphenyl)propionate	Irganox 1076
+2084-69-7	1,2,3,4-Tetrahydro-1,1,2,4,4,7-hexamethylnaphthale	 
+2091-29-4	9-Hexadecenoic acid, (Z)-	 
+2100-42-7	Benzene, 1-Chloro-2,5-dimethoxy-	1-Chloro-2,5-dimethoxybenzene
+2157-19-9	1,4,5,6,7,7-hexachlorobicyclo-hept-5-ene-2,3-dimethanol	1,4,5,6,7,7-hexachlorobicyclo-hept-5-ene-2,3-dimet
+2162-99-4	1,8-Dichlorooctane	 
+2163-00-0	Hexane, 1,6-dichloro-	 
+2163-42-0	1,3-Propanediol, 2-methyl-	 
+2173-57-1	2-Naphthylisobutylether	 
+2182-55-0	(Vinyloxy)cyclohexane	 
+2186-92-7	Benzene, 1-(dimethoxymethyl)-4-methoxy-	p-(Dimethoxymethyl)anisole
+2212-67-1	Molinate	 
+2215-35-2	Zinc tetrakis(1,3-dimethylbutyl)-bis(phosphorodithioate)	Zinc tetrakis(1,3-dimethylbutyl)-bis(phosphorodith
+2216-51-5	L-Menthol	 
+2216-69-5	1-Methoxynaphthalene	 
+2217-82-5	Sodium [1,1'-biphenyl]-4-sulphonate	 
+2219-82-1	Phenol, 2-tert-butyl-6-methyl-	2-tert-Butyl-6-methylphenol
+2224-15-9	Ethylene glycol diglycidyl ether	 
+2224-33-1	2-Butanone, O,O',O''-(ethenylsilylidyne)trioxime	 
+2226-96-2	1-Piperidinyloxy, 4-hydroxy-2,2,6,6-tetramethyl-	 
+2231-57-4	Carbonothioic dihydrazide	 
+2235-00-9	2H-Azepin-2-one, 1-ethenylhexahydro-	 
+2235-43-0	Phosphonic acid, [nitrilotris(methylene)]tris-, pentasodium salt	Phosphonic acid, +nitrilotris(methylene)
+2235-54-3	Ammonium dodecyl sulfate	Sulfuric acid, monododecyl ester, ammonium salt
+2243-62-1	1,5-Naphthalenediamine	 
+2303-17-5	Tri-allate	 
+2312-35-8	Propargite	 
+2373-38-8	Succinic acid, sulfo-, bis(1,3-dimethylbutyl) ester, sodium	Butanedioic acid, sulfo-, 1,4-bis(1,3-dimethylbutyl) ester, sodium salt

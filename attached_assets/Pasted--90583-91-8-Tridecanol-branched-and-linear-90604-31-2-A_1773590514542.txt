@@ -1,0 +1,293 @@
+
+90583-91-8	Tridecanol, branched and linear	 
+90604-31-2	Alcohols, C13-15	 
+90604-37-8	Alcohols, C11-15-branched	 
+90622-25-6	Alcohols, C8-22, distn. residues	 
+90622-46-1	Alkanes, C14-16	 
+90622-47-2	Alkanes, C14-17	 
+90622-50-7	Alkanes, C4-10-branched and linear	 
+90622-53-0	Alkanes, C12-26-branched and linear	 
+90622-55-2	Alkanes, C1-4, C3-rich	 
+90622-56-3	Alkanes, C7-10-iso-	 
+90622-57-4	Alkanes, C9-12-iso-	 
+90622-58-5	Alkanes, C11-15-iso-	 
+90622-61-0	Alkenes, C12-14 -alpha-	 
+90640-66-7	Amines, polyethylenepoly-, tetraethylenepentamine fraction	Amines, polyethylenepoly-, tetraethylenepentamine
+90640-67-8	Amines, polyethylenepoly-, triethylenetetramine fraction	Amines, polyethylenepoly-, triethylenetetramine fr
+90640-80-5	Anthracene oil	 
+90640-81-6	Anthracene oil, anthracene paste	 
+90640-82-7	Anthracene oil, anthracene-low	 
+90640-84-9	Creosote oil, acenaphthene fraction	 
+90640-86-1	Distillates (coal tar), heavy oils	Distillates coal tar, heavy oils
+90640-91-8	Distillates (petroleum), complex dewaxed heavy paraffinic	Distillates petroleum complex dewaxed heavy paraff
+90640-92-9	Distillates (petroleum), complex dewaxed light paraffinic	Distillates petroleum complex dewaxed light paraff
+90640-95-2	Hydrocarbons, C20-50, solvent dewaxed heavy paraffinic, hydrotreated	 
+90640-97-4	Distillates (petroleum), solvent-dewaxed light paraffinic, hydrotreated	 
+90640-99-6	Extract oils (coal), light oil	 
+90641-00-2	Extract oils (coal), naphthalene oils	 
+90641-01-3	Extract residues (coal), light oil, acid extracted	 
+90641-03-5	Extract residues (coal), light oil, indene naphtha fraction	Extract residues coal light oil, indene naphtha fr
+90641-08-0	Extracts (petroleum), heavy paraffinic distill. Hydrotreated	Extracts petroleum heavy paraffinic distillate hyd
+90641-09-1	Extracts (petroleum), light paraffinic distill. Hydrotreated	Extracts petroleum light paraffinic distillate hyd
+90641-11-5	Light oil (coal), semi-coking process	 
+90641-13-7	Naphtha (petroleum), steam-cracked hydrotreated C9-10-arom.-rich	 
+90669-57-1	Pitch, coal tar, low-temp.	 
+90669-59-3	Pitch, coal tar, low-temp., oxidized	 
+90669-74-2	Residual oils (petroleum), hydrotreated solvent dewaxed	 
+90669-76-4	Residues (petroleum), vacuum, light	Residues petroleum vacuum, light
+90669-78-6	Slack wax (petroleum), clay-treated	 
+90989-38-1	Aromatic hydrocarbons (C=8)	 
+90989-39-2	Aromatic hydrocarbons, C8-10	 
+90989-41-6	Aromatic hydrocarbons, (C=6-10), (C=8)-rich	 
+90989-42-7	Aromatic hydrocarbons, C7-8, dealkylation products, distn. residues	 
+90989-48-3	Ashes, residues, municipal refuse fly	 
+90990-08-2	Fatty acids, C8-18	 
+90990-09-3	Fatty acids, C10-14	 
+90990-10-6	Fatty acids, C12-14	 
+90990-11-7	Fatty acids, C18-22	 
+90990-15-1	Fatty acids, C12-18 and C18-unsaturated	 
+91031-31-1	Fatty acids, C16-18, esters with ethylene glycol	 
+91031-45-7	Fatty acids, C16-18, 1,2-ethanediylbis(oxy-2,1-ethanediyl) esters	 
+91031-48-0	Fatty acids, C16-18, 2-ethylhexyl esters	 
+91031-63-9	Fatty acids, C16-18, magnesium salts	 
+91031-85-5	Fatty acids, coco, 2,2-dimethyl-1,3-propanediyl esters	 
+91032-12-1	Fatty acids, C12-18, sodium salts	 
+91051-01-3	Fatty acids, C16-18, zinc salts	 
+91051-29-5	Fatty acids, olive-oil, isodecyl esters	 
+91051-34-2	Fatty acids, palm-oil, methyl esters	 
+91052-53-8	Coconut oil, transesterification products with decanoic acid mixed ester with glyceryl octanoate	 
+91052-86-7	Glycerides, tallow mono- and di-, hydrogenated, 2,3-bis(acetyloxy)butanedioates	Glycerides, tallow mono- and di-, hydrogenated, 2,
+91052-98-1	Hydrocarbons, C4, 1,3-butadiene-free	 
+91052-99-2	Hydrocarbons, C4, 1,3-butadiene-free, polymd., butylene free	Hydrocarbons, C4, 1,3-butadiene-free, polymd., but
+91053-01-9	Hydrocarbons, C4, 1,3-butadiene-free, polymd., i-butyl free	Hydrocarbons, C4, 1,3-butadiene-free, polymd., i-b
+91053-03-1	Hydrocarbons, C6, ethylene-manuf.-by-product	 
+91053-39-3	Kieselguhr, calcined	 
+91053-46-2	Leach residues, zinc ore-calcine, cadmium-copper ppt.	Leach residues, zinc ore-calcine, cadmium-copper p
+91053-47-3	Leach residues, zinc ore-calcine, iron-contg.	 
+91053-53-1	Limestone, reaction product with bauxite and gypsum	Limestone, reaction product with bauxite and gypsu
+91078-64-7	Sodium naphthosulfonate, branched and linear Bu derivs., sodium salts	 
+91078-68-1	Naphthosulfonates, reaction prod with HCHO, sodium salts	Naphthosulfonates, reaction prod with HCHO, sodium
+91079-14-0	Oils, palm, strearins	 
+91080-56-7	Quaternary ammonium compounds, di-C10-C22 alkyl, dimethyl, chlorides, compounds with smectite (Benzyl monoalkyl chain quaternary ammonium compound)	 
+91080-57-8	Quaternary ammonium compounds, benzyl (hydrogenated tallow alkyl) dimethyl, chlorides, compounds with smectite (Benzyl monoalkyl chain quaternary ammonium compound)	 
+91081-06-0	Bis(hydrogenated tallow alkyl)dimethylammonium with smectite (Dialkyl chain quaternary ammonium compound [2M(2Alk)] smectite)	 
+91081-29-7	Resin and Rosin acids, tall-oil, fumarated, ammonium salts	Resin and Rosin acids, tall-oil, fumarated, ammoni
+91081-30-0	Resin & Rosin acids, fumarated, compds. with triethanolamine	Resin & Rosin acids, fumarated, compds. with triet
+91081-53-7	Rosin, reaction products with formaldehyde	 
+91081-58-2	Scale (coating), steel-fabrication	 
+91081-64-0	Slags, ilmenite electrothermal smelting	 
+91081-73-1	Slimes and Sludges, copper manuf., sulfuric acid treatment neutralized	 
+91081-74-2	Slimes and Sludges, galvanizing, chromium-contg.	 
+91081-79-7	Slimes and Sludges, titanium oxide manuf. sulfate process, acid-insol.	Slimes & Sludges, titanium oxide manuf. sulfate pr
+91082-14-3	Sulfonic acids, C15-18-alkane hydroxy and C15-18-alkene, sodium salts (C15-18 =/OHASO3 Na)	 
+91082-17-6	Sulfonic acids, C10-21-alkyl, phenyl esters	 
+91082-29-0	Sulfonyl chlorides, C10-21-alkane	 
+91082-32-5	Sulfonyl chlorides, C16-34-alkane, chloro	 
+91082-56-3	Thomas meal	 
+91082-83-6	Waste solids, municipal incinerator, inorg.	 
+91125-43-8	Nonanoic acid, sulfophenyl ester, sodium salt	 
+91648-48-5	Sulfuric acid, C12-15-alkyl, compds. with ethanolamine	Sulfuric acid, C12-15-alkyl, compds. with ethanola
+91648-54-3	Sulfuric acids, mono-C14-15-alkyl esters, sodium salts (C14-15 ASO4 Na)	 
+91696-23-0	Aluminium, manufg. anode wastes	 
+91696-24-1	Aluminium, manuf. flux remnants	 
+91696-70-7	Benzenesulfonic acid, C14-44-branched alkyl, calcium salts, overbased	Benzenesulfonic acid, C14-44-branched alkyl, calci
+91696-73-0	Benzenesulfonic acid, C14-44-branched and linear alkyl derivs., calcium salts	Benzenesulfonic acid, C14-44-br'ch & linear, calci
+91696-74-1	Benzenesulfonic acid, C14-44-branched and linear alkyl derivs., calcium salts, overbased	Benzenesulfonic acid, C14-44-br'ch & linear, calci
+91697-81-3	Fatty acids, tallow, hydrogenated, 2-[4,5-dihydro-2-(hydrogenated nortallow alkyl)-1H-imidazol-1-yl]ethyl esters	Fatty acids, tallow, hydrogenated, 2-(4,5-dihydro-
+91722-09-7	Slags, steelmaking, converter	 
+91722-10-0	Slags, steelmaking, electric furnace	 
+91722-11-1	Slimes and Sludges, aluminium manuf. waste gas washing	Slimes and Sludges, aluminium manuf. waste gas was
+91722-28-0	Sulfonic acids, C16-18-alkane hydroxy and C16-18-alkene, sodium salts (C16-18 =/OHASO3 Na)	 
+91722-55-3	Distillates (petroleum), solvent-dewaxed straight-run middle	Distillates petroleum solvent-dewaxed straight-run
+91722-61-1	Juniper, Juniperus mexicana, ext.	 
+91723-50-1	Hydrocarbons, C5-7, C6-rich, ethylene manuf. by-products	Hydrocarbons, C5-7, C6-rich, ethylene manuf. by-pr
+91744-16-0	Glycerides, C16-18 and C18-unsatd. mono- and di-, 2,3-bis(acetyloxy)butanedioates	Glycerides, C16-18 and C18-unsatd. mono- and di-,
+91744-20-6	Glycerides, C16-18 and C18-unsatd. mono-, di and tri-	Glycerides, C16-18 and C18-unsatd. mono-, di and t
+91744-73-9	Glycerides, palm-oil mono-, hydrogenated	 
+91745-35-6	Amines, bis(hydrogenated tallow alkyl), 2-[[bis(hydrogenated tallow alkyl)amino]carbonyl]benzoates	 
+91745-46-9	Amines, C12-14-alkyl, reaction products with hexanol, phosphorus oxide (P2O5), phosphorus sulfide (P2S5) and propylene oxide	Amines, C12-14-alkyl, reaction products with hexan
+91745-55-0	Amines, polyethylenepoly-, distn. residues	 
+91770-15-9	Kerosine (petroleum), sweetened	Kerosine petroleum sweetened
+91770-80-8	Terpenes and Terpenoids, turpentine-oil, 3-carene fraction	Terpenes and Terpenoids, turpentine-oil, 3-carene
+91783-22-1	Sulfuric acids, mono-C12-13-alkyl esters, potassium salts (C12-13 ASO4 K)	 
+91783-23-2	Sulfuric acid, mono-C12-13-alkyl esters, sodium salts	 
+91994-92-2	Alcohols, C7-9-branched, C8-rich	 
+91994-95-5	Alkenes, C9-13-branched, C10-rich	 
+91995-15-2	Anthracene oil, anthracene paste, anthracene fraction	Anthracene oil, anthracene paste, anthracene fract
+91995-16-3	Anthracene oil, anthracene paste, carbazole fraction	Anthracene oil, anthracene paste, carbazole fracti
+91995-17-4	Anthracene oil, anthracene paste, distn. lights	 
+91995-18-5	Aromatic hydrocarbons, C8, catalytic reforming-derived	Aromatic hydrocarbons, C8, catalytic reforming-der
+91995-23-2	Asphaltenes (petroleum)	 
+91995-38-9	Hydrocarbons, C4-6, depentanizer lights, arom. hydrotreater	Hydrocarbons, C4-6, depentanizer lights, arom. hyd
+91995-41-4	Distillates (petroleum), steam-cracked naphtha C5-rich	Distillates petroleum steam-cracked naphtha C5-ric
+91995-42-5	Distillates (coal tar), heavy oils, pyrene fraction	Distillates coal tar, heavy oils, pyrene fraction
+91995-48-1	Distillates (coal tar), naphthalene oils, acid exts.	Distillates coal tar, naphthalene oils, acid exts.
+91995-49-2	Distillates (coal tar), naphthalene oil crystn. mother liq.	Distillates coal tar, naphthalene oil crystn. moth
+91995-50-5	Distillates (petroleum), naphtha steam cracked hydrotreated	Distillates petroleum naphtha steam cracked hydrot
+91995-51-6	Distillates (coal tar), pitch, heavy oils	Distillates coal tar, pitch, heavy oils
+91995-52-7	Distillates (coal tar), pitch, pyrene fraction	Distillates coal tar, pitch, pyrene fraction
+91995-61-8	Extract residues (coal), benzole fraction alk., acid ext.	Extract residues (coal), benzole fraction alk., ac
+91995-68-5	Extracts (petroleum), catalytic reform light naphtha solvent	Extracts petroleum catalytic reformed light naphth
+91995-70-9	Extracts (petroleum), deasphalted vacuum residue solvent	Extracts petroleum deasphalted vacuum residue solv
+91995-81-2	Fatty acids, C10-20 and C16-18-unsatd., reaction products with triethanolamine, di-Me sulfate-quaternized	Fatty acids, C10-20 and C16-18-unsatd., reaction p
+92045-14-2	Fuel oil, heavy, high-sulfur	 
+92045-22-2	Gases (petroleum), steam-cracker C3-rich	Gases petroleum steam-cracker C3-rich
+92045-23-3	Hydrocarbons C4 steam-cracker distillate	 
+92045-24-4	Gas oils (petroleum), hydrotreated light vacuum	Gas oils petroleum hydrotreated light vacuum
+92045-29-9	Gas oils (petroleum), thermal-cracked hydrodesulfurized	Gas oils petroleum thermal-cracked hydrodesulfuriz
+92045-36-8	Kerosine (petroleum), solvent-refined sweetened	Kerosine petroleum solvent-refined sweetened
+92045-37-9	Kerosine (petroleum), straight-run wide	Kerosine petroleum straight-run wide
+92045-41-5	Lubricating oils, used, vacuum distd.	 
+92045-42-6	Lubricating oils (petroleum), C17-35, solvent-extd., dewaxed, hydrotreated	Lubricating oils petroleum C17-35, solvent-extd.,
+92045-43-7	Lubricating oils (petroleum), hydrocracked nonarom. solvent-deparaffined	Lubricating oils petroleum hydrocracked nonarom. s
+92045-45-9	Lubricating oils (petroleum), hydrotreated solvent-refined bright stock-based	Lubricating oils petroleum hydrotreated solvent-re
+92045-49-3	Gasoline RB-100 LL	 
+92045-50-6	Naphtha (petroleum), heavy catalytic cracked sweetened	Naphtha petroleum heavy catalytic cracked sweetene
+92045-52-8	Naphtha (petroleum), hydrodesulfurised full-range	Naphtha petroleum hydrodesulfurised full-range
+92045-53-9	Naphtha (petroleum), hydrodesulfurized light dearomatized	 
+92045-55-1	Hydrocarbons hydrotreated light naphtha distillates solvent	Hydrocarbons hydrotreated light naphtha distillate
+92045-57-3	Naphtha (petroleum), light steam	Naphtha petroleum light steam
+92045-58-4	Naphtha (petroleum), isomerization C6-fraction	Naphtha petroleum isomerization C6-fraction
+92045-59-5	Naphtha (petroleum), light catalytic cracked sweetened	Naphtha petroleum light catalytic cracked sweetene
+92045-60-8	Naphtha (petroleum), light C5-rich sweetened	Naphtha petroleum light C5-rich sweetened
+92045-62-0	Hydrocarbons, C8-11, naphtha-cracking, toluene cut	 
+92045-63-1	Hydrocarbons, C4-11, naphtha-cracking, arom.-free	 
+92045-64-2	Hydrocarbons, C6-7, naphtha-cracking, solvent-refined	Hydrocarbons, C6-7, naphtha-cracking, solvent-refi
+92045-65-3	Naphtha (petroleum), light thermal cracked sweetened	Naphtha petroleum light thermal cracked sweetened
+92045-74-4	Paraffin waxes (petroleum), low melting	Paraffin waxes petroleum low melting
+92045-75-5	Paraffin waxes (petroleum), low-melting hydrotreated	Paraffin waxes petroleum low-melting hydrotreated
+92045-76-6	Paraffin waxes & Hydrocarbon waxes, microcryst., hydrotreat	Paraffin waxes & Hydrocarbon waxes, microcryst., h
+92045-77-7	Petrolatum (petroleum), hydrotreated	 
+92045-80-2	Petroleum gases, liquefied, sweetened, C4 fraction	 
+92061-92-2	Residues (coal tar), anthracene oil distn.	 
+92061-93-3	Residues (coal tar), creosote oil distn.	 
+92061-94-4	Residues (coal tar), pitch distn.	 
+92061-97-7	Residues (petroleum), catalytic cracking	Residues petroleum catalytic cracking
+92062-01-6	Residues (petroleum), olefin manuf. pyrolysis oil distn.	Residues petroleum olefin manuf. pyrolysis oil dis
+92062-02-7	Residues (petroleum), solvent ext. fractionation	Residues petroleum solvent ext. fractionation
+92062-05-0	Residues (petroleum), thermal cracked vacuum	Residues petroleum thermal cracked vacuum
+92062-09-4	Slack wax (petroleum), hydrotreated	 
+92062-10-7	Slack wax (petroleum), low-melting	 
+92062-12-9	Slimes and Sludges, petroleum refining	 
+92062-15-2	Solvent naphtha (petroleum), hydrotreated light naphthenic	 
+92062-35-6	White mineral oil (petroleum), light	 
+92112-69-1	Hexane, branched and linear	 
+92113-25-2	Chestnut, ext., sulfonated	 
+92128-68-2	Hydrocarbons, C5, ethylene-manuf.-by-product, hydrogenated	Hydrocarbons, C5, ethylene-manuf.-by-product, hydr
+92128-94-4	Hydrocarbons, C8-12, catalytic-cracking, chem. neutralized	Hydrocarbons, C8-12, catalytic-cracking, chem. neu
+92129-57-2	Slimes and Sludges, copper electrolytic refining, decopperiz, Ni sulfate	Slimes and Sludges, copper electrolytic refining,
+92201-59-7	Distillates (petroleum), intermed. catalytic thermal cracked	Distillates petroleum intermediate catalytic therm
+92201-60-0	Distillates (petroleum), light catalytic cracked degraded	Distillates petroleum light catalytic cracked degr
+92469-33-5	Titanium, tetrakis[2-(dimethylamino-.kappa.N)ethanolato-.kappa.O]-	 
+92623-43-3	Benzenesulfonic acid, hydroxy-, reaction products with formaldehyde and urea, ammonium salts	 
+92704-41-1	Kaolin, calcined	 
+92797-42-7	Bauxite (Al2O3.xH2O), calcined	 
+92969-86-3	Formaldehyde, reaction products with 4,4'-sulfonylbis[phenol] disodium salt	 
+93028-29-6	Benzenesulfonic acid, C10-60-alkyl derivs., magnesium salts	Benzenesulfonic acid, C10-60-alkyl derivs., magnes
+93050-80-7	C.I. Reactive yellow 145	 
+93165-19-6	Distillates (petroleum), C6-rich	Distillates petroleum C6-rich
+93165-55-0	Naphtha (petroleum), light steam-cracked, hydrogenated	 
+93165-89-0	Ethanol, 2-(2-(2-methoxyethoxy)ethoxy) ester with boric acid	Ethanol, 2-(2-(2-methoxyethoxy)ethoxy) ester with
+93334-15-7	Fatty acids, tallow, reaction products with triethanolamine, di-Me sulfate-quaternized	Fatty acids, tallow, reaction products with trieth
+93334-39-5	Oils, palm, oleins	 
+93384-22-6	Glutens, wheat	 
+93571-75-6	Aromatic hydrocarbons, C7-12, C8-rich	 
+93572-29-3	Gasoline, C5-11, high octane stabilized reformed	 
+93572-35-1	Hydrocarbons, C7-12, C>9-arom.-rich, reform heavy fraction	Hydrocarbons, C7-12, C>9-arom.-rich, reform heavy
+93572-57-7	Petroleum products, C>5, reclaimed, wastewater treatment	Petroleum products, C>5, reclaimed, wastewater tre
+93685-78-0	Hydrocarbons, C4, 1,3-butadiene-free, polymd., dibutylene fraction, hydrogenated	Hydrocarbons, C4, 1,3-butadiene-free, polymd., dib
+93685-80-4	Hydrocarbons, C4, 1,3-butadiene-free, polymd., tetraisobutylene fraction, hydrogenated	Hydrocarbons, C4, 1,3-butadiene-free, polymd., tet
+93685-81-5	Hydrocarbons, C4, 1,3-butadiene-free, polymd., triisobutylene fraction, hydrogenated	Hydrocarbons, C4, 1,3-butadiene-free, polymd., tri
+93686-02-3	Petroleum products, pyrolytic oils, distn. residues, polycyclic arom.	Petroleum products, pyrolytic oils, distn. residue
+93686-14-7	Sulfonic acids, C14-alkane hydroxy and C14-alkene, sodium salts	 
+93762-77-7	Alkenes, C11-14	 
+93762-80-2	Alkenes, C15-18	 
+93763-21-4	Fatty acids, montan-wax, esters with 1,3-butanediol, Ca salt	Fatty acids, montan-wax, esters with 1,3-butanedio
+93763-33-8	Hydrocarbons, C6-11, hydrotreated, dearomatized	 
+93763-35-0	Hydrocarbons, C9-16, hydrotreated, dearomatized	 
+93763-51-0	Montan wax, ext.	 
+93763-87-2	Slags, lead-zinc smelting	 
+93763-88-3	Soaps, manuf. of, glycerol-caustic wastes from	 
+93763-98-5	Waste solids, galvanizing, iron-zinc compd.	 
+93819-94-4	Zinc bis[O-(6-methylheptyl)] bis[O-(sec-butyl)] bis(dithiophosphate)	Zinc, dithiophosphate di-(6-methylheptyl) di-(sec-butyl)
+93820-54-3	Benzenesulfonic acid, di-C10-18-alkyl derivs.	 
+93820-57-6	Benzenesulfonic acid, di-C10-18-alkyl, calcium salts	Benzenesulfonic acid, di-C10-18-alkyl, calcium sal
+93821-11-5	Alcohols, C9-11-branched and linear, C10-rich	 
+93821-12-6	Alkenes, C10-14-branched and linear, C12-rich	 
+93821-31-9	Aromatic hydrocarbons(C=9-10)	 
+93821-47-7	Flue gases, lead-zinc blast furnace	 
+93821-66-0	Residual oils (petroleum)	Residual oils petroleum
+93821-69-3	Slags, aluminium-alloy	 
+93821-70-6	Slimes & Sludges, lead-zinc blast furnace, offgas wet cleaning	Slimes & Sludges, lead-zinc blast furnace, offgas
+93841-74-8	Diethylene triamine penta(methylene phosphonic acid), 6Na Salt	 
+93841-75-9	Diethylene triamine penta(methylene phosphonic acid), 9Na Salt	 
+93841-76-0	Diethylene triamine penta(methylene phosphonic acid), 10Na Salt	 
+93924-07-3	Alkanes, C10-14	 
+93924-10-8	Alkenes, C20-24 alpha-	 
+93924-11-9	Alkenes, C24-28, alpha-	 
+93924-33-5	Gas oils paraffinic	 
+93924-63-1	Naphthalenesulfonic acids, reaction products with formaldehyde, ammonium salts	Naphthalenesulfonic acids, prod with HCHO, ammoniu
+93924-64-2	Naphthalenesulfonic acids, reaction products with formaldehyde and sulfonylbis[phenol], sodium salts	Naphthalenesulfonic acids, prods with HCHO, sodium
+93925-37-2	2-Propenoic acid, butyl ester, reaction products with butadiene, sulfur and tri-Ph phosphite	Acrylic acid, butyl ester, reaction products with butadi
+93962-62-0	Ethanol, 2,2’-[(9Z)-9-octadecenyloxidoimino]bis-	 
+93965-02-7	4,4'-bis[[4-[bis(2-hydroxyethyl)amino]-6-[(4-sulphophenyl)amino]-1,3,5-triazin-2-yl]amino]stilbene-2,2'-disulphonic acid, sodium salt, compound with 2,2'-iminodiethanol	 
+94021-23-5	Amino tris(methylenephosphonic acid), 4Na Salt	 
+94094-87-8	Naphthalenesulfonic acids, reaction products with formaldehyde and sulfonylbis[phenol], ammonium salts	 
+94094-93-6	Benzene, mono-C10-13-alkyl derivs., fractionation bottoms, heavy ends	Benzene, mono-C10-13-alkyl derivs., fractionation
+94094-94-7	Benzene, mono-C12-18-branched alkyl derivs.	 
+94108-97-1	2-Propenoic acid, 2-[[2,2-bis[[(1-oxo-2-propenyl)oxy]methyl]butoxy]methyl]-2-ethyl-1,3-propanediyl ester	 
+94114-03-1	Gasoline, pyrolysis, hydrogenated	 
+94114-19-9	Residues calcium sulfate-contg., flue gas wet-desulfurized	Residues calcium sulfate-contg., flue gas wet-desu
+94114-25-7	Slimes and Sludges, power-plant cooling water softening, calcium carbonate-contg.	 
+94248-38-1	3a,4,5,6,7,7a-Hexahydro-4,7-methano-inden-5-yl-oxyacetaldehy	3a,4,5,6,7,7a-hexahydro-4,7-methano-inden-5-yl-oxy
+94277-04-0	Iron, compound with molybdenum (2:3)	 
+94279-56-8	Zirconium (IV) silicate, prods. with sodium hydroxide	Zirconium (IV) silicate, prods. with sodium hydrox
+94279-57-9	Zirconium (IV) silicate, hydrol. prods with hydroxide	Zirconium (IV) silicate, hydrol. prods with hydrox
+94317-64-3	Phosphorothioic triamide, N-butyl-	 
+94551-59-4	Copper, dross	 
+94551-62-9	Calcines, lead-zinc ore conc.	 
+94551-67-4	Glass, oxide, calcium magnesium potassium sodium phosphosilicate	 
+94551-70-9	Leach residues, cadmium-contg. flue dust	 
+94551-72-1	Leach residues, copper-lead	 
+94551-74-3	Matte, copper-lead	 
+94551-78-7	Residues, lead smelting wastewater treatment	Residues lead smelting wastewater treatment
+94551-79-8	Residues, lead-zinc smelting wastewater treatment	Residues lead-zinc smelting wastewater treatment
+94551-83-4	Slags, cast iron-manufg.	 
+94551-85-6	Slags, magnesium alloy-manufg.	 
+94551-91-4	Slimes and Sludges, pickling liquor, neutralized	 
+94551-93-6	Slimes and Sludges, steel rolling	 
+94551-99-2	Wastes, lead battery reprocessing	 
+94552-06-4	Leach residues, zinc ore, silver-contg.	 
+94581-15-4	Resin & Rosin acids, fumarated, esters with pentaerythritol	Resin & Rosin acids, fumarated, esters with pentae
+94624-12-1	Pentanol, branched and linear	 
+94733-07-0	Distillates (petroleum), cracked ethylene manuf. by-product, C9-10 fraction	 
+94733-09-2	Distillates (petroleum), solvent-refined hydrocracked light	Distillates petroleum solvent-refined hydrocracked
+94891-31-3	Quaternary ammonium compounds, bis(hydrogenated tallow alkyl)dimethyl, chlorides, compounds with hectorite	 
+94891-33-5	Quaternary ammonium compounds, benzyl(hydrogenated tallow alkyl)dimethyl, salts with hectorite	 
+94987-75-4	Diethylene triamine penta(methylene phosphonic acid), 2Na Salt	 
+94987-76-5	Diethylene triamine penta(methylene phosphonic acid), Na Salt	 
+94987-77-6	Diethylene triamine penta(methylene phosphonic acid), 4Na Salt	 
+95009-66-8	Rosin, tall-oil, fumarated, reaction prods.with formaldehyde	Rosin tall-oil fumarated, reaction prods. with for
+95015-06-8	Diethylene triamine penta(methylene phosphonic acid), 3Na Salt	 
+95183-54-3	Diethylene triamine penta(methylene phosphonic acid), 8Na Salt	 
+95251-52-8	Benzoic acid, 3-[2-chloro-4-(trifluoromethyl)phenoxy]-, sodium salt	 
+95370-96-0	Fatty acids, C14-22, 2-ethylhexyl esters, epoxidized	Fatty acids, C14-22, 2-ethylhexyl esters, epoxidiz
+95371-08-7	Hydrocarbons, C37-65, hydrotreated deasphalted vacuum distn. residues	Hydrocarbons, C37-65, hydrotreated deasphalted vac
+95465-89-7	Hydrocarbons, C4, 1,3-butadiene- and isobutene-free	Hydrocarbons, C4, 1,3-butadiene- and isobutene-fre
+95465-91-1	Hydrocarbons, C4, butane conc., n-butene-contg.	 
+95823-36-2	Carboxylic acids, C6-8-neo-	 
+95912-86-0	Fatty acids, C8-10, C12-18-alkyl esters	 
+95912-87-1	Fatty acids, C16-18, C12-18-alkyl esters	 
+95912-88-2	Fatty acids, C16-18, isotridecyl esters	 
+96690-55-0	Tar acids, distn. residues	 
+96690-57-2	Waste solids, aluminium oxide electrolysis, cathodic	Waste solids, aluminium oxide electrolysis, cathod
+96690-75-4	Sulfuric acid, mono-C12-14-alkyl esters, ammonium salts, compds. with triethanolamine (C12-14 ASO4 TEA)	 
+96992-71-1	Hydroxylamine, O-[(2E)-3-chloro-2-propenyl]-, hydrochloride	 
+97280-83-6	Dodecene, branched	 
+97280-96-1	Quaternary ammonium compounds, bis(hydrogenated tallow alkyl)dimethyl, chlorides, compounds with hectorite	 
+97404-27-8	Fatty acids, C12-16	 
+97488-74-9	Distillates (petroleum), solvent-refined hydrogenated heavy	Distillates petroleum solvent-refined hydrogenated
+97488-75-0	Extracts (petroleum), hydrocracked heavy solvent	Extracts petroleum hydrocracked heavy solvent
+97552-91-5	Alcohols, C18-22	 
+97552-93-7	Alcohols, C12-14, reaction products with dimethylamine	Alcohols, C12-14, reaction products with dimethyla
+97552-94-8	Alkenes, C10-18, hydroformylation products, distn. Lights	 

@@ -1,0 +1,208 @@
+
+97592-76-2	Hexadecanol, branched	 
+97592-99-9	Alkenes, C6-8-branched, C7-rich	 
+97593-00-5	Alkenes, C7-9-branched, C8-rich	 
+97593-01-6	Alkenes, C8-10-branched, C9-rich	 
+97593-29-8	Glycerides, C8-21 and C8-21-unsatd. mono- and di-	 
+97659-48-8	Benzene, C10-13-alkyl derivs., distn. residues, olefinic	Benzene, C10-13-alkyl derivs., distn. residues, ol
+97675-24-6	Benzene, C9-13-alkyl derivs., distn. residues, sulfonated, calcium salts	 
+97675-85-9	Hydrocarbons C16-20 hydrotreated middle distillate, distn. Lights	 
+97675-86-0	Hydrocarbons, C12-20, hydrotreated paraffinic, distn. light	Hydrocarbons, C12-20, hydrotreated paraffinic, dis
+97722-01-5	Gas oils, light naphthenic vacuum	Gas oils light naphthenic vacuum
+97722-02-6	Glycerides, tall-oil mono-, di-, and tri-	 
+97722-07-1	Hydrocarbons, C11-17, naphthenic middle	 
+97722-08-2	Hydrocarbons, C11-17, solvent-extd. light naphthenic	Hydrocarbons, C11-17, solvent-extd. light naphthen
+97862-66-3	Bentonite, calcian	 
+97862-89-0	Paraffin waxes (petroleum), carbon-treated	Paraffin waxes petroleum carbon-treated
+97862-97-0	Petrolatum (petroleum), carbon-treated	 
+97926-59-5	Gas oils (petroleum), light vacuum, thermal-cracked hydrodesulfurized	 
+97926-95-9	Slags, silver-smelting	 
+97952-68-6	Quaternary ammonium compounds, benzylbis(hydrogenated tallow alkyl)methyl, salts with montmorillonite	Quaternary ammonium compounds, benzylbis(hydrogena
+98072-31-2	Alkenes, C7-9, hydroformylation products, distn. residues, heavy cracked fraction	Alkenes, C7-9, hydroformylation products, distn. r
+98072-36-7	Aromatic hydrocarbons, distn. residues, naphthalene-rich	Aromatic hydrocarbons, distn. residues, naphthalen
+98072-53-8	Oils, fish, oxidized, sulfited, sodium salts	 
+98072-71-0	Wastewater, petroleum-refining	 
+98072-94-7	Ilmenite (FeTiO3), conc.	 
+98219-46-6	Naphtha (petroleum), light steam-cracked, debenzenized, thermally treated	Naphtha petroleum light steam-cracked debenzenized
+98219-47-7	Naphtha (petroleum), light steam-cracked thermally treated	Naphtha petroleum light steam-cracked thermally tr
+98219-66-0	Rosin, maleated, reaction products with formaldehyde	 
+98246-87-8	2-oxetanone, 3-C14-16-alkyl-4-C15-17-alkylidene derivatives	 
+99035-68-4	Distillates (petroleum), C10-50 used refined	Distillates petroleum C10-50 used refined
+99328-47-9	Aluminium oxide (Al2O3), chromium-doped	 
+99422-01-2	1,3-Cyclohexanedione, 5-[2-(ethylthio)propyl]-2-(1-oxopropyl)-	 
+99636-32-5	2-Propanamine, 1-methoxy-, (2S)-	 
+99811-71-9	Glycerides, C4-22 mono- and di-	 
+100085-39-0	Glycerides, C8-21 and C8-21-unsatd. mono- and di-, 2-(acetyloxy)-3-hydroxybutanedioates 2,3-bis(acetyloxy)butanedioates	Glycerides, C8-21 and C8-21-unsatd. mono- and di-,
+100085-61-8	Protein hydrolyzates, animal	 
+100085-62-9	Protein hydrolyzates, microorganism	 
+100085-70-9	Schinopsis lorentzii, ext., bisulfited	 
+100402-89-9	Silane, trimethoxy[3-(oxiranylmethoxy)propyl]-, reaction products with quartz	Silane, trimethoxy-3-(oxiranylmethoxy)propyl, prod
+100656-51-7	Slags, zinc-smelting, sodium contg.	 
+100684-25-1	Protein hydrolyzates, wheat gluten	 
+100684-27-3	Glycerides, animal, hydrogenated	 
+100684-29-5	Glycerides, vegetable-oil, hydrogenated	 
+100684-33-1	Petrolatum (petroleum), clay-treated	 
+100684-40-0	Residues (petroleum), vacuum distn. residue hydrogenation	Residues petroleum vacuum distn. residue hydrogena
+100684-49-9	Slack wax (petroleum), carbon-treated	 
+100765-57-9	Pyridinium, 1-(phenylmethyl)-, alkyl derivs., chlorides	 
+100995-81-1	Slimes and Sludges, copper electrolytic refining, decopperiz	Slimes and Sludges, copper electrolytic refining,
+101013-03-0	Extracts (coal), high-temp. coking condensate alk.	 
+101200-47-9	Paraffin oils(C=8-12)	 
+101316-44-3	Benzene, (1-methylethyl)-, oxidized, cumene residues, acetophenone fraction	 
+101316-45-4	Absorption oils, bicyclo arom. and heterocylic hydrocarbon fraction	 
+101316-50-1	Distillates (petroleum), alkene-alkyne manuf. pyrolysis oil, condensed arom. ring-contg.	 
+101316-51-2	Distillates (petroleum), alkene-alkyne manuf. pyrolysis oil, heavy fraction	 
+101316-52-3	Distillates (petroleum), alkene-alkyne manuf. pyrolysis oil, methylnaphthalene fraction	 
+101316-53-4	Distillates (petroleum), alkene-alkyne manuf. pyrolysis oil, naphthalene fraction	 
+101316-59-0	Distillates (petroleum), hydrodesulfurized middle coker	Distillates petroleum hydrodesulfurized middle cok
+101316-62-5	Extract residues (coal), light oil alk., acid ext., indene fraction	 
+101316-68-1	Kerosine (petroleum), cataly.reform,(C8-15)-alkylbenzene fra	 
+101316-69-2	Lubricating oils (petroleum), C>25, solvent-extd., deasphalted, dewaxed, hydrogenated	 
+101316-70-5	Lubricating oils (petroleum), C17-32, solvent-extd., dewaxed, hydrogenated	 
+101316-71-6	Lubricating oils (petroleum), C20-35, solvent-extd., dewaxed, hydrogenated	 
+101316-72-7	Lubricating oils (petroleum), C24-50, solvent-extd., dewaxed, hydrogenated	Lubricating oils petroleum C24-50, solvent-extd.,
+101316-73-8	Lubricating oils (petroleum), used, noncatalytically refined	Lubricating oils petroleum noncatalytically refine
+101316-80-7	Solvent naphtha (petroleum), hydrocracked heavy arom.	Solvent naphtha petroleum hydrocracked heavy arom.
+101316-87-4	Tar oils, coal, low-temp.	 
+101403-98-9	Fatty acids, palm kernel-oil	 
+101631-14-5	Distillates (petroleum), heavy steam-crack	Distillates petroleum heavy steam-crack
+101631-19-0	Kerosine (petroleum), hydrotreated	Kerosine petroleum hydrotreated
+101631-20-3	Naphtha (petroleum), heavy straight run aromatic-contg.	Naphtha petroleum heavy straight run aromatic-cont
+101646-63-3	Benzene, (1-methylpropyl)(phenylmethyl)-	 
+101794-97-2	Hydrocarbons, C8-12, catalytic cracker distillates	 
+101795-01-1	Naphtha (petroleum), sweetened light	Naphtha petroleum sweetened light
+101896-28-0	Hydrocarbons, C8-12, catalytic cracking, chem. neutralized, sweetened	 
+102093-68-5	1,3-Benzenediamine, 4-methyl-2,6-bis(methylthio)-	 
+102110-14-5	Hydrocarbons, C3-6, C5-rich, steam-cracked naphtha	 
+102110-15-6	Hydrocarbons, C5-rich, dicyclopentadiene-contg.	 
+102110-43-0	Flue dust, iron- and steel-casting	 
+102110-47-4	Hydrocarbons, C>4, waste	 
+102110-55-4	Residues (petroleum), steam-cracked light, arom.	Residues petroleum steam-cracked light, arom.
+102110-59-8	Slags, elec. furnace smelting, iron silicate	 
+102110-60-1	Slimes and Sludges, battery scrap, antimony- and lead-rich	Slimes and Sludges, battery scrap, antimony- and l
+102110-67-8	Dust, iron and steel casting and smelting	 
+102110-68-9	Waste solids, foundry sand, blasting residues from iron and	Waste solids, foundry sand, blasting residues from
+102110-69-0	Waste solids, foundry sand, lost wax process iron and steel	Waste solids, foundry sand, lost wax process iron
+102242-51-3	Fatty acids, C6-24 and C6-24-unsatd., distn. residues	Fatty acids, C6-24 and C6-24-unsatd., distn. resid
+102242-52-4	Fatty acids, C6-24 & C6-24-unsatd. Me esters distn. residues	Fatty acids, C6-24 & C6-24-unsatd. Me esters distn
+102479-87-8	Gases, petroleum, extractive, C3-5, butene-isobutylene-rich, reaction products with butene, isobutylene and methanol, distn. residues	 
+105859-97-0	Lignin, alkali, reaction products with disodium sulfite a	 
+106990-43-6	1,3,5-Triazine-2,4,6-triamine, N2,N2'-1,2-ethanediylbis[N2-[3-[[4,6-bis[butyl(1,2,2,6,6-pentamethyl-4-piperidinyl)amino]-1,3,5-triazin-2-yl]amino]propyl]-N4,N6-dibutyl-N4,N6-b	 
+108083-43-8	Gases, petroleum, extractive, C4-6, isopentene-rich, reaction products with methanol, byproducts from	 
+110152-58-4	Lignin, alkali, reaction products with dimethylamine and formaldehyde	 
+111109-77-4	Propane, oxybis[methoxy-	 
+111163-74-7	Distillates, petroleum, catalytic reformer fractionator residue, low-boiling, sulfonated, sodium salts	 
+111381-89-6	Phthalic acid, heptyl-nonyl, branched & linear esters	1,2-Benzenedicarboxylic acid, heptyl nonyl ester, branched and linear
+111381-90-9	Phthalic acid, heptyl-undecyl, branched & linear esters	1,2-Benzenedicarboxylic acid, heptyl undecyl ester, branched and linear
+111879-80-2	Oxacyclohexadec-12-en-2-one, (12E)-	 
+111960-92-0	1,6-Hexanediaminium, N,N,N',N'-tetrabutyl-N,N'-diethyl-, dihydroxide	 
+112926-00-8	Silica gel, crystal-free	 
+112945-52-5	synthetic amorphous silica	 
+113706-15-3	Phosphorodithioic acid, mixed O,O-bis(sec-Bu and isooctyl) esters, zinc sal	Phosphorodithioic acid, mixed O,O-bis(sec-Bu and i
+114959-46-5	Benzoic acid, 2-hydroxy-, mono-C14-18-alkyl derivs., calcium salts (2:1)	Benzoic acid, 2-hydroxy-, mono-C14-18-alkyl derivs
+115733-08-9	Benzene, C14-24-branched and linear alkyl derivs.	 
+115733-09-0	Benzenesulfonic acid, C14-24-branched and linear alkyl derivs., calcium sal	Benzenesulfonic acid, C14-24-branched and linear a
+115733-10-3	Benzenesulfonic acid, C14-24-branched & linear alkyl derivs., calcium salts, overbased	Benzenesulfonic acid, C14-24-branched & linear Ca
+115829-36-2	Benzenesulfonic acid, C14-24-branched and linear alkyl derivs.	Benzenesulfonic acid, C14-24-branched and linear a
+117875-77-1	Sulfuric acid, mono-C10-16-alkyl esters, compds.with triethanolamine	 
+119345-02-7	Benzene, 1,1'-oxybis-, tetrapropylene derivs.	 
+119345-04-9	Benzene, 1,1'-oxybis-, tetrapropylene derivs., sulfonated, sodium salts	Benzene, 1,1'-oxybis-, tetrapropylene derivs., sul
+120313-48-6	Alcohols, C12-15-branched and linear, ethoxylated propoxylated	 
+120962-03-0	Canola oil	 
+121144-97-6	Thiophene-3-ol, 2,4-dimethyl-	 
+121158-58-5	Dodecylphenol, mixed isomers (branched)	 
+121250-47-3	Octadecadienoic acid	 
+121888-66-2	Quaternary ammonium compounds, benzylbis(hydrogenated tallow alkyl)methyl, chlorides, compounds with bentonite	 
+121888-67-3	Quaternary ammonium compounds, benzylbis(hydrogenated tallow alkyl)methyl, salts with hectorite (Benzyl dialkyl chain quaternary ammonium compound)	 
+121888-68-4	Quaternary ammonium compounds, benzyl(hydrogenated tallow alkyl)dimethyl, stearates, salts with bentonite	 
+122070-80-8	Extract oils (coal), coal tar residual pyrolysis oils, napht	Extract oils (coal), coal tar residual pyrolysis o
+122384-78-5	Extract residues (coal), low temp. coal tar alk.	 
+122384-84-3	Phenol, C12 and C18-30 alkyl derivs., sulfurized, calcium salts, overbased	 
+122384-85-4	Phenol, tetrapropylene-, sulfurized, calcium salts	 
+122384-86-5	Phenol, dodecyl-, sulfurized, carbonates, calcium salts	 
+122384-87-6	Phenol, tetrapropylene-, sulfurized, carbonates, calcium salts, overbased	 
+124945-54-6	Alkenes, C2-3, hydroformylation products, C3-12 fraction	 
+125643-61-0	Benzenepropanoic acid, 3,5-bis(1,1-dimethylethyl)-4-hydroxy-, C7-9-branched	 
+125904-11-2	Benzene, ethenyl-, ar-bromo derivs.	 
+125997-21-9	Phosphoric trichloride, polymer with 1,3-benzenediol, phenyl ester	 
+125997-22-0	Alkenes, C2-3, hydroformylation products, C6-24 fraction	 
+126283-87-2	Calcium phosphate (Ca3(HPO4)0.2(PO4)1.87)	 
+126682-74-4	Poly(oxy-1,2-ethanediyl), .alpha.-[4-(ethenyloxy)butyl]-.omega.-hydroxy-	 
+127087-87-0	Poly(oxy-1,2-ethanediyl), .alpha.-(4-nonylphenyl)-.omega.-hydroxy-, branched	 
+127184-52-5	4-C10-13-sec Alkyl deriv benzene sulfonic acid, sodium salt	 
+127519-17-9	Benzenepropanoic acid, 3-(2H-benzotriazol-2-yl)-5-(1,1-dimethylethyl)-4-hydroxy-, C7-9-branched and linear alkyl esters	 
+129733-59-1	Phosphoric acid, C6-12-alkyl esters, compds. with 2-(dibutylamino)ethanol	 
+129757-67-1	Decanedioic acid, bis(2,2,6,6-tetramethyl-4-piperidinyl) ester, reaction products with tert-Bu hydroperoxide and octane	 
+129813-58-7	Benzene, mono C10-13 alkyl derivs.	 
+129813-59-8	Benzene, mono C12-14 alkyl derivs.	 
+129813-60-1	Benzene, mono C14-16 alkyl derivs.	 
+129813-62-3	Benzene, mono-C10-13-alkyl derivs., fractionation bottoms, light ends	Benzene, mono-C10-13-alkyl derivs., fractionation
+129813-67-8	Alkanes, C12-14	 
+129893-17-0	Lubricating oils, used, residues	 
+130800-24-7	2-Propenoic acid, telomer with 2-propanol and sodium 2-methyl-2-[(1-oxo-2-propen-1-yl)amino]-1-propanesulfonate (1:1), sodium salt	 
+131459-42-2	Alkenes, C24-54-branched and linear .alpha.-	 
+134440-55-4	Benzenepropanoic acid, 3-(1,1-dimethylethyl)-4-hydroxy-5-[(2-nitrophenyl)az	 
+138879-94-4	1,2-Ethanediaminium, N,N'-bis[2-[bis(2-hydroxyethyl)methylammonio]ethyl]-N,N'-bis(2-hydroxyethyl)-N,N'-dimethyl-, tetrachloride	 
+142828-65-7	Benzene, (1-methylpropyl)(2-phenylethyl)-	 
+142844-00-6	Refractory ceramic fibers	 
+143400-68-4	Tar acids, C3-4-alkylphenol fraction	 
+143925-92-2	Amines, bis(hydrogenated tallow alkyl), oxidized	 
+145556-04-3	3-Pentanone, 1,2,4-trichloro-2-methyl-	 
+145804-94-0	Benzenepropanoic acid, 3,5-bis(1,1-dimethylethyl)-4-hydroxy-, methyl ester, reaction products with sodium hydrogen sulfate	 
+147952-37-2	Benzene, 1,4-dimethyl-, manuf. of, by-products from, C11-22-distn. residues	 
+148617-57-6	Alkenes, C16 .alpha.-, isomerized	 
+148617-59-8	Alkenes, C18 .alpha.-, isomerized	 
+149458-07-1	Fatty acids, C12-18, Me esters, sulfonated, sodium salts	 
+150135-58-3	1,4-Benzenedicarboxylic acid, reaction products with 1,4-cyclohexanedimethanol, diethylene glycol, di-Me terephthalate and ethylene glycol	 
+151006-58-5	1-Dodecene, dimer with 1-decene, hydrogenated	 
+151789-06-9	1-Propanamine, 3-(C11-14-isoalkyloxy) derivs., C13-rich	 
+151789-07-0	1,3-Propanediamine, N-[3-(C11-14-isoalkyloxy)propyl] derivs., C13-rich	 
+151789-09-2	Propanenitrile, 3-(C11-14-isoalkyloxy) derivs., C13-rich	 
+151789-10-5	Propanenitrile, 3-amino-, N-[3-(C11-14-isoalkyloxy)propyl] derivs.,C13-rich	 
+151911-58-9	Benzene, mono-C12-13-branched alkyl derivs., fractionation bottoms	 
+156105-29-2	Benzene, mono-C20-24-alkyl derivs.	 
+157905-73-2	Fatty acids, C16-18 and C18-unsatd., esters with triethanolamine	 
+157905-74-3	Ethanaminium, 2-hydroxy-N,N-bis(2-hydroxyethyl)-N-methyl-, esters with C16-18 and C18-unsatd. fatty acids, Me sulfates (salts)	 
+160402-36-8	Alkyl(C=14-18) ketene dimer	 
+162030-42-4	Terephthalic acid, di-C11-14-isoalkyl esters, C13-rich	 
+163292-61-3	Fatty acids, C16-18 and C18-unsatd., esters with 2,2'-(methylimino)bis[ethanol]	 
+163702-07-6	Butane, 1,1,1,2,2,3,3,4,4-nonafluoro-4-methoxy-	 
+163702-08-7	Propane, 2-(difluoromethoxymethyl)-1,1,1,2,3,3,3-heptafluoro-	 
+171263-25-5	Cashew, nutshell liq., glycidyl ethers	 
+174125-95-2	Fatty acids, C16-18 and C18-unsatd., branched and linear, Me esters	 
+178535-25-6	Benzene, ethylenated, residues, distn.lights	 
+181028-79-5	Phosphoric trichloride, reaction products with bisphenol A and phenol	 
+182636-01-7	Hexadecene, branched	 
+193098-40-7	1,6-Hexanediamine, N1,N6-bis(2,2,6,6-tetramethyl-4-piperidinyl)-, polymers with morpholine-2,4,6-trichloro-1,3,5-triazine reaction products, methylated	 
+193635-82-4	Ethanaminium, 2-hydroxy-N-(2-hydroxyethyl)-N,N-dimethyl-, diesters with C16-18 and C18-unsatd. fatty acids, Me sulfates	 
+201687-57-2	Methyltin, 2-mercaptoethyl tallate ester reaction product	 
+202075-32-9	Heptadecanol, branched	 
+202148-93-4	Pentadecene, branched	 
+202420-04-0	1H-Benzotriazole, C-chloro-C-methyl-, sodium salt (1:1)	 
+203588-71-0	Ethene, hydroformylation products, by-products from, distn. residues	 
+203742-97-6	Formaldehyde, reaction products with branched 4-nonylphenol and 1-dodecanethiol	 
+207692-02-2	[2,2'-Bi-1H-indole]-3,3'-diol, potassium sodium salt	 
+210555-94-5	Phonol, 4-dodecyl-, branched	 
+210920-40-4	Tin, Bu 1-dodecanethiol 2-mercaptoethanol thioxo complexes	 
+212210-93-0	Solvent naphtha (petroleum), heavy arom., distn. residues	 
+212210-96-3	Benzene, ethylenated, residues, heavy ends	 
+218141-11-8	Propanenitrile, 3-(C9-11-isoalkyloxy) derivs., C10-rich	 
+218141-16-3	1-Propanamine, 3-(C9-11-isoalkyloxy) derivs., C10-rich	 
+218141-23-2	Poly(oxy-1,2-ethanediyl), .alpha.,.alpha.'-(iminodi-2,1-ethanediyl)bis[.omega.-hydroxy-, N-[3-(C9-11-isoalkyloxy)propyl] derivs., C10-rich	 
+220352-35-2	Phenol, tert-Bu derivs., phosphates (3:1)	 
+220863-07-0	1-Propene, tetramer, manuf. of, distn. residues	 
+258342-84-6	Resin acids and Rosin acids, fumarated, C9-11-isoalkyl esters, C10-rich	 
+309934-69-8	1,2-Benzenedicarboxylic acid, di-C6-14-branched and linear alkyl esters	 
+329909-27-5	Alkanes, C10-15-iso-, cyclic and linear	 
+362520-79-4	Hexadecane, branched	 
+362520-89-6	Pentadecane, branched	 
+381725-51-5	Hexanedioic acid, di-C8-10-isoalkyl esters, C9-rich	 
+390748-48-8	Tall-oil pitch, sapond., neutralized	 
+390748-61-5	Tall-oil pitch, sapond., neutralized, sterol-high	 
+390748-76-2	Tall-oil pitch, sapond., neutralized, sterol-low	 
+392662-40-7	1,2-Benzenedicarboxylic acid, di-C6-12-branched and linear alkyl esters	 
+398141-87-2	Thiophene, tetrahydro-, 1,1-dioxide, 3-(C9-11-isoalkyloxy) derivs., C10-rich	 
+426260-76-6	Heptane, branched, cyclic and linear	 
+849705-80-2	2-Oxetanone, 3-(C14-16 and C16-unsatd. branched and linear alkyl) 4-(C15-17 and C17-unsatd. branched and linear alkylidene) derivs.	 
+863609-89-6	Sulfonic acids, C14-18-alkane hydroxy and C14-18-alkene, sodium salts	 
+864530-44-9	Tall-oil pitch, unsaponifiables, distn. middle fraction	 

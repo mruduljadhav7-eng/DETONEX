@@ -1,0 +1,280 @@
+
+100-01-6	Aniline, 4-nitro-	p-Nitroaniline
+100-02-7	Phenol, 4-nitro-	p-Nitrophenol
+100-14-1	alpha-chloro-4-nitrotoluene	 
+100-18-5	Benzene, p-diisopropyl-	Benzene, 1,4-bis(1-methylethyl)-
+100-20-9	Terephthaloyl dichloride	1,4-Benzenedicarbonyl dichloride
+100-21-0	Terephthalic acid	1,4-Benzenedicarboxylic acid
+100-29-8	Nitrobenzene, 4-ethoxy-	4-Nitrophenetole
+100-37-8	Ethanol, 2-(diethylamino)-	2-Diethylaminoethanol
+100-40-3	Cyclohexene, 4-vinyl-	4-Vinylcyclohexene
+100-41-4	Benzene, ethyl-	Ethylbenzene
+100-42-5	Styrene	Benzene, ethenyl-
+100-43-6	Pyridine, 4-ethenyl-	 
+100-44-7	Benzyl chloride	Benzene, chloromethyl-
+100-46-9	Benzylamine	 
+100-47-0	Benzonitrile	 
+100-51-6	Benzenemethanol	Benzyl alcohol
+100-52-7	Benzaldehyde	 
+100-53-8	Benzenemethanethiol	 
+100-54-9	Nicotinonitrile	3-Pyridinecarbonitrile
+100-61-8	N-Methylaniline	 
+100-63-0	Phenylhydrazine	 
+100-64-1	Cyclohexanone, oxime	 
+100-69-6	Pyridine, 2-vinyl-	Pyridine, 2-ethenyl-
+100-70-9	2-Pyridinecarbonitrile	 
+100-74-3	Morpholine, 4-ethyl-	 
+100-97-0	Methenamine	1,3,5,7-Tetraazatricyclo-[3.3.1.13,7]decane
+100-99-2	Aluminium, tris(2-methylpropyl)-	Aluminum, triiso-butyl-
+101-02-0	Triphenyl phosphite	Phosphorous acid, triphenyl ester
+101-05-3	Anilazine	 
+101-14-4	4,4'-methylenebis(2-chloroaniline)	 
+101-39-3	Cinnamaldehyde, alpha-methyl-	alpha-methylcinnamaldehyde
+101-53-1	4-Hydroxydiphenylmethane	 
+101-54-2	p-Phenylenediamine, N-phenyl-	N-(4-Aminophenyl)aniline
+101-68-8	Diphenylmethane diisocyanate (4,4'-M.D.I.)	4,4'-M.D.I.
+101-72-4	p-Phenylenediamine, N-(1-methylethyl)-N'-phenyl-	N-isoPropyl-N'-phenyl-p-phenylenediamine
+101-77-9	Aniline, 4,4'-methylenebis-	4,4'-Methylenedianiline
+101-80-4	Aniline, 4,4'-oxydi-	Benzenamine, 4,4'-oxybis-
+101-81-5	Benzene, 1,1'-methylenebis-	 
+101-83-7	Dicyclohexylamine	Cyclohexanamine, N-cyclohexyl-
+101-84-8	Diphenyl ether	Phenyl ether
+101-86-0	Cinnamaldehyde, alpha-hexyl-	Octanal, 2-(phenylmethylene)-
+101-96-2	p-Phenylenediamine, N,N'-di-sec-butyl-	1,4-Benzenediamine, N,N'-bis(1-methylpropyl)-
+102-01-2	Acetoacetanilide	Butanamide, 3-oxo-N-phenyl-
+102-06-7	Guanidine, 1,3-diphenyl-	1,3-Diphenylguanidine
+102-09-0	Diphenyl carbonate	 
+102-25-0	Benzene, 1,3,5-triethyl-	 
+102-36-3	3,4-Dichlorophenyl isocyanate	Benzene, 1,2-dichloro-4-isocyanato-
+102-47-6	3,4-Dichlorobenzyl chloride	 
+102-60-3	2-Propanol, 1,1',1'',1'''-(1,2-ethanediyldinitrilo)tetrakis-	2-Propanol, 1,1',1'',1'''-(1,2-ethanediyldinitrilo
+102-70-5	2-Propen-1-amine, N,N-di-2-propen-1-yl-	 
+102-71-6	Triethanolamine	Ethanol, 2,2',2'',2'''-nitrilotris-
+102-76-1	Acetin, tri-	1,2,3-Propanetriol triacetate
+102-77-2	Benzothiazole, 2-(morpholinothio)-	2-(Morpholinothio)benzothiazole
+102-81-8	Ethanol, 2-(dibutylamino)-	 
+102-82-9	Tributylamine	1-Butamamine, N,N-dibutyl-
+103-01-5	Glycine, N-phenyl-	N-Phenylglycine
+103-09-3	2-Ethylhexyl acetate	Acetic acid, 2-ethylhexyl ester
+103-11-7	2-Ethylhexyl acrylate	2-Propenoic acid, 2-ethylhexyl ester
+103-23-1	Bis(2-ethylhexyl) adipate	Hexanedioic acid, bis(2-ethylhexyl)ester
+103-24-2	Bis-(2-Ethylhexyl) nonanedioate	Azelaic acid, bis(2-ethylhexyl) ester
+103-29-7	Benzene, 1,1'-(1,2-ethanediyl)bis-	 
+103-34-4	Morpholine, 4,4'-dithiodi-	 
+103-44-6	2-Ethylhexyl vinyl ether	 
+103-63-9	Benzene, (2-bromoethyl)-	 
+103-64-0	ß-Bromostyrene	 
+103-65-1	Benzene, propyl-	 
+103-69-5	Aniline, N-ethyl-	N-Ethylaniline
+103-70-8	Formamide, N-phenyl-	 
+103-71-9	Benzene, isocyanato-	Phenyl isocyanate
+103-74-2	2-Pyridineethanol	 
+103-76-4	1-Piperazineethanol	 
+103-82-2	Phenylacetic acid	 
+103-84-4	Acetamide, N-phenyl-	Acetanilide
+103-90-2	Acetamide, N-(4-hydroxyphenyl)-	Paracetamol
+104-15-4	p-Toluenesulfonic acid	Benzenesulfonic acid, 4-methyl-
+104-38-1	Ethanol, 2,2'-[1,4-phenylenebis(oxy)]bis-	 
+104-55-2	Cinnamaldehyde	2-Propenal, 3-phenyl-
+104-66-5	Benzene, 1,1'-[1,2-ethanediylbis(oxy)]bis-	 
+104-67-6	2(3H)-Furanone, 5-heptyldihydro-	 
+104-68-7	2-(2-Phenoxyethoxy)ethanol	 
+104-75-6	1-Hexanamine, 2-ethyl-	 
+104-76-7	1-Hexanol, 2-ethyl-	2-Ethylhexanol
+104-83-6	alpha,4-dichlorotoluene	 
+104-88-1	Benzaldehyde, 4-chloro-	4-Chlorobenzaldehyde
+104-90-5	2-Picoline, 5-ethyl-	Ethylpicolin
+104-91-6	Phenol, 4-nitroso-	 
+104-93-8	Anisole, p-methyl-	Benzene, 1-methoxy-4-methyl-
+104-94-9	p-Anisidine	 
+105-05-5	Benzene, 1,4-diethyl-	 
+105-08-8	1,4-Cyclohexanedimethanol	 
+105-11-3	2,5-Cyclohexadiene-1,4-dione, 1,4-dioxime	 
+105-16-8	Methacrylic acid, 2-(diethylamino)ethyl ester	2-Propenoic acid, 2-methyl-, 2-(diethylamino)ethyl ester
+105-34-0	Methyl cyanoacetate	Acetic acid, cyano-, methyl ester
+105-38-4	Vinyl propionate	 
+105-39-5	Ethyl chloroacetate	Acetic acid, chloro-, ethyl ester
+105-44-2	2-Pentanone, 4-methyl-, oxime	 
+105-45-3	Methyl acetoacetate	Butanoic acid, 3-oxo-, methyl ester
+105-48-6	Isopropyl chloroacetate	 
+105-52-2	bis(1,3-Dimethylbutyl) maleate	2-Butenedioic acid(2Z)-, bis(1,3-dimethylbutyl) ester
+105-53-3	Diethyl malonate	Propanedioic acid, diethyl ester
+105-56-6	Ethyl cyanoacetate	Acetic acid, cyano-, ethyl ester
+105-59-9	Ethanol, 2,2'-(methylimino)di-	2,2'-Methyliminodiethanol
+105-60-2	2H-Azepin-2-one, hexahydro-	epsilon-Caprolactam
+105-62-4	1-Methyl-1,2-ethanediyl dioleate	9-Octadecenoic acid(9Z)-, 1-methyl-1,2-ethanediyl ester
+105-64-6	Diisopropyl peroxydicarbonate	Peroxydicarbonic acid, bis(1-methylethyl)ester
+105-67-9	2,4-Xylenol	Phenol, 2,4-dimethyl-
+105-76-0	Dibutyl maleate	2-Butenedioic acid (2Z)-, dibutyl ester
+105-83-9	1,3-Propanediamine, N1-(3-aminopropyl)-N1-methyl-	 
+105-99-7	Dibutyl adipate	Di-butyl adipate
+106-14-9	Octadecanoic acid, 12-hydroxy-	 
+106-20-7	Bis(2-ethylhexyl)amine	 
+106-22-9	6-Octen-1-ol, 3,7-dimethyl-	 
+106-23-0	Citronellal	 
+106-24-1	Geraniol	2,6-Octadien-1-ol, 3,7-dimethyl-, (2E)-
+106-25-2	Nerol	2,6-Octadien-1-ol, 3,7-dimethyl-, (2Z)-
+106-31-0	Butyric anhydride	Butanoic acid, anhydride
+106-36-5	Propanoic acid, propyl ester	 
+106-42-3	1,4-Xylene	Benzene, p-dimethyl-
+106-43-4	Toluene, 4-chloro-	p-Chlorotoluene
+106-44-5	Phenol, 4-methyl-	4-Methylphenol
+106-46-7	Benzene, 1,4-dichloro-	p-Dichlorobenzene
+106-48-9	Phenol, 4-chloro-	4-Chlorophenol
+106-49-0	Aniline, 4-methyl-	p-Toluidine
+106-50-3	p-Phenylenediamine	1,4-Benzenediamine
+106-63-8	Isobutyl acryliate	2-Propenoic acid, 2-methylpropyl ester
+106-65-0	Dimethyl succinate	Butanedioic acid, dimethyl ester
+106-75-2	Oxydiethylene chloroformate	Chloroformic acid, oxydiethylene ester
+106-79-6	Dimethyl decanedioate	Sebacic acid, dimethyl ester
+106-88-7	Butane, 1,2-epoxy-	1,2-Epoxybutane
+106-89-8	Oxirane, chloromethyl-	Epichlorhydrin
+106-91-2	Glycidyl methacrylate	2-Propenoic acid, 2-methyl-, oxiranylmethyl ester
+106-92-3	Propane, 1-(allyloxy)-2,3-epoxy-	Oxirane, [(2-propenyloxy)methyl]-
+106-93-4	Ethane, 1,2-dibromo-	1,2-Dibromoethane
+106-94-5	Propane, 1-bromo-	 
+106-97-8	Butane	 
+106-98-9	1-Butene	 
+106-99-0	1,3-Butadiene	 
+107-01-7	2-Butene	 
+107-02-8	Acrolein	2-Propenal
+107-03-9	1-Propanethiol	 
+107-04-0	Ethane, 1-bromo-2-chloro-	 
+107-05-1	1-Propene, 3-chloro-	3-Chloropropene
+107-06-2	Ethane, 1,2-dichloro-	1,2-Dichloroethane
+107-07-3	2-Chloroethanol	 
+107-11-9	2-Propen-1-amine	 
+107-12-0	Propanenitrile	Propionitrile
+107-13-1	Acrylonitrile	2-Propenenitrile
+107-15-3	Ethylenediamine	1,2-Ethanediamine
+107-18-6	2-Propen-1-ol	Allyl alcohol
+107-19-7	2-Propyn-1-ol	 
+107-21-1	Ethylene glycol	1,2-Ethanediol
+107-22-2	Glyoxal	Ethanedial
+107-25-5	Ether, methyl vinyl	Ethene, methoxy-
+107-29-9	Acetaldehyde, oxime	 
+107-31-3	Methyl formate	Formic acid, methyl ester
+107-41-5	2,4-Pentanediol, 2-methyl-	2-Methylpentane-2,4-diol
+107-43-7	Betaine	 
+107-45-9	Butylamine, 1,1,3,3-tetramethyl-	2-Pentanamine, 2,4,4-trimethyl-
+107-46-0	Disiloxane, hexamethyl-	Hexamethyldisiloxane
+107-51-7	Trisiloxane, octamethyl-	 
+107-64-2	1-Octadecanaminium, N,N-dimethyl-N-octadecyl-, chloride	Dimethyl dioctadecyl ammonium chloride
+107-66-4	Dibutyl phosphate	 
+107-71-1	Ethaneperoxoic acid, 1,1-dimethylethyl ethaneperoxoate	 
+107-83-5	Pentane, 2-methyl-	 
+107-86-8	2-Butenal, 3-methyl-	3-Methyl-2-butenal
+107-87-9	2-Pentanone	 
+107-88-0	1,3-Butanediol	 
+107-92-6	Butanoic acid	Butyric acid
+107-96-0	Propionic acid, 3-mercapto-	Propanoic acid, 3-mercapto-
+107-98-2	2-Propanol, 1-methoxy-	1-Methoxypropan-2-ol
+108-01-0	Ethanol, 2-(dimethylamino)-	Dimethylaminoethanol
+108-03-2	Propane, 1-nitro-	1-Nitropropane
+108-05-4	Vinyl acetate	Acetic acid ethenyl ester
+108-10-1	Methyl isobutyl ketone	4-Methylpentan-2-one
+108-11-2	2-Pentanol, 4-methyl-	4-Methylpentan-2-ol
+108-18-9	2-Propanamine, N-(1-methylethyl)-	Di-iso-Propylamine
+108-20-3	Propane, 2,2'-oxybis-	Di-iso-Propyl ether
+108-21-4	1-methylethyl acetate	iso-Propyl acetate
+108-22-5	Isopropenyl acetate	1-Propen-2-ol, acetate
+108-23-6	1-Methylethyl carbonochloridiate	 
+108-24-7	Acetic anhydride	Acetic acid, anhydride
+108-31-6	Maleic anhydride	2,5-Furandione
+108-32-7	Propylene carbonate	1,3-Dioxolan-2-one, 4-methyl-
+108-38-3	1,3-Xylene	m-Xylene
+108-39-4	Phenol, 3-methyl-	1,3-Cresol
+108-44-1	m-Toluidine	Aniline, 3-methyl-
+108-45-2	1,3-Phenylenediamine	m-Benzenediamine
+108-46-3	1,3-Benzenediol	Resorcinol
+108-59-8	Dimethyl malonate	Propanedioic acid, dimethyl ester
+108-62-3	2,4,6,8-Tetramethyl-1,3,5,7-tetraoxacyclooctane	 
+108-65-6	2-Propanol, 1-methoxy-, acetate	2-Methoxy-1-methylethyl acetate
+108-67-8	Benzene, 1,3,5-trimethyl-	Mesitylene
+108-68-9	3,5-Xylenol	Phenol, 3,5-dimethyl-
+108-69-0	3,5-Dimethylaniline	 
+108-73-6	phloroglucinol	 
+108-74-7	1,3,5-Triazine, hexahydro-1,3,5-trimethyl-	 
+108-77-0	Cyanuric chloride	s-Triazin, 2,4,6-trichloro-
+108-78-1	Melamine	s-Triazin, 2,4,6-triamine
+108-80-5	Isocyanuric acid	s-Triazin, 2,4,6(1H,3H,5H)-trione
+108-83-8	Diisobutyl ketone	2,6-Dimethylheptan-4-one
+108-87-2	Methyl cyclohexane	 
+108-88-3	Toluene	Benzene, methyl-
+108-89-4	Pyridine, 4-methyl-	 
+108-90-7	Benzene, chloro-	Chlorobenzene
+108-91-8	Cyclohexylamine	Cyclohexanamine
+108-93-0	Cyclohexanol	 
+108-94-1	Cyclohexanone	 
+108-95-2	Phenol	 
+108-98-5	Benzenethiol	 
+108-99-6	3-Picoline	Pyridine, 3-methyl-
+109-02-4	Morpholine, 4-methyl-	 
+109-06-8	2-Picoline	Pyridine, 2-methyl-
+109-09-1	Pyridine, 2-chloro-	 
+109-16-0	2-Propenoic acid, 2-methyl-,1,2-ethanediylbis(oxy-2,1-ethanediyl)ester	 
+109-43-3	Dibutyl decanedioate	 
+109-52-4	Pentanoic acid	 
+109-53-5	Propane, 1-(ethenyloxy)-2-methyl-	 
+109-55-7	Propane, 1-Amino-3-dimethylamino-	3-Aminopropyldimethylamine
+109-56-8	Ethanol, 2-[(1-methylethyl)amino]-	 
+109-59-1	Ethanol, 2-(1-methylethoxy)-	2-Isopropoxyethanol
+109-60-4	Propyl acetate	Acetic acid, propyl ester
+109-61-5	Propyl chloroformate	PrCF
+109-64-8	1,3-Dibromopropane	 
+109-65-9	Butane, 1-bromo-	 
+109-66-0	Pentane	normal pentane, n-pentane
+109-67-1	1-Pentene	 
+109-69-3	Butane, 1-chloro-	1-Chlorobutane
+109-70-6	Propane, 1-bromo-3-chloro-	1-Bromo-3-chloropropane
+109-72-8	Lithium, butyl-	 
+109-73-9	1-Butanamine	Butylamine
+109-74-0	Butanenitrile	 
+109-77-3	Malononitrile	 
+109-78-4	Propiononitrile, 3-hydroxy-	 
+109-79-5	1-Butanethiol	 
+109-83-1	Ethanol, 2-(methylamino)-	2-Methylaminoethanol
+109-86-4	Ethanol, 2-methoxy-	2-Methoxyethanol
+109-89-7	Diethylamine	Ethanamine, N-ethyl-
+109-92-2	Ethene, ethoxy-	Ethyl vinyl ether
+109-94-4	Ethyl formate	 
+109-99-9	Tetrahydrofuran	Furan, tetrahydro-
+110-00-9	Furan	 
+110-01-0	Thiophene, tetrahydro-	Tetrahydrothiophene
+110-02-1	Thiophene	 
+110-03-2	2,5-Hexanediol, 2,5-dimethyl-	 
+110-05-4	Peroxide, bis(tert-butyl)-	tert-Butyl peroxide
+110-12-3	2-Hexanone, 5-methyl-	5-Methylhexan-2-one
+110-15-6	Succinic acid	Butanedioic acid
+110-16-7	Maleic acid	2-Butenedioic acid (2Z)-
+110-17-8	Fumaric acid	2-Butenedioic acid, (2E)-
+110-18-9	Ethylenediamine, N,N,N',N'-tetramethyl-	1,2-Ethanediamine, N,N,N',N'-tetramethyl-
+110-19-0	2-Methylpropyl acetate	Isobutyl acetate
+110-21-4	Biurea	1,1-Hydrazoformamide
+110-25-8	Glycine, (Z)-N-Methyl-N-(1-oxo-9-octadecenyl)-	 
+110-27-0	Tetradecanoic acid, 1-methylethyl ester	Isopropyl myristate
+110-30-5	Octadecanamide, N,N'-1,2-ethanediylbis-	N,N'-Ethylenedi(stearamide)
+110-33-8	Dihexyl adipate	Hexanedioic acid, dihexyl ester
+110-42-9	Methyl decanoate	Decanoic acid, methyl ester
+110-43-0	2-Heptanone	 
+110-44-1	Sorbic acid	2,4-Hexadienoic acid, (2E,4E)-
+110-54-3	Hexane	 
+110-56-5	1,4-Dichlorobutane	 
+110-59-8	Valeronitrile	 
+110-62-3	Pentanal	Valeraldehyde
+110-63-4	1,4-Butanediol	 
+110-64-5	2-Butene-1,4-diol	 
+110-65-6	2-Butyne-1,4-diol	 
+110-71-4	Ethane, 1,2-dimethoxy-	 
+110-80-5	Ethanol, 2-ethoxy-	2-Ethoxyethanol
+110-82-7	Cyclohexane	 
+110-83-8	Cyclohexene	 
+110-85-0	Piperazine	 
+110-86-1	Pyridine	 
+110-88-3	1,3,5-Trioxane	s-Trioxane
+110-89-4	Piperidine	 
+110-91-8	Morpholine	 
+110-93-0	Hept-5-en-2-one, 6-methyl-	6-Methylhept-5-en-2-one
+110-94-1	Glutaric acid	Pentanedioic acid
+110-96-3	Diisobutylamine	1-Propanamine, 2-methyl-N-(2-methylpropyl)-
+110-97-4	2-Propanol, 1,1'-iminodi-	1,1'-Iminodipropan-2-ol
