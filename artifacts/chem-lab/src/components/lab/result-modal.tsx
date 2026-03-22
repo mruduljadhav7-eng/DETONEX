@@ -3,20 +3,20 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   X, Activity, Flame, ShieldAlert, CheckCircle2, FlaskConical,
   Sparkles, Microscope, ChevronDown, ChevronUp, ExternalLink,
-  Scale, Clock,
+  Scale, Clock, BookOpen, FileText,
 } from "lucide-react";
 import type { ReactionResult } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
 import { CharGraph } from "@/components/lab/char-graph";
-import { getReferences } from "@/lib/productReferences";
+import { peakToString } from "@/lib/charGraphs";
 
-// ── Types ────────────────────────────────────────────────────────────────────
+// ── Types ─────────────────────────────────────────────────────────────────────
 
 interface CharacterizationResult {
   technique: string;
   abbr: string;
   expectedResults: string;
-  keyPeaksOrValues: string[];
+  keyPeaksOrValues: any[];
 }
 
 interface ProductYield {
@@ -24,6 +24,15 @@ interface ProductYield {
   moles: number | null;
   grams: number | null;
   molarMass: number | null;
+}
+
+interface ReactionReference {
+  title: string;
+  authors: string;
+  journal: string;
+  year: number;
+  doi: string;
+  url: string;
 }
 
 export interface StepResult {
@@ -39,7 +48,7 @@ interface ResultModalProps {
   onClose: () => void;
 }
 
-// ── Helpers ──────────────────────────────────────────────────────────────────
+// ── Helpers ───────────────────────────────────────────────────────────────────
 
 function fmtDuration(minutes: number) {
   if (minutes < 60) return `${minutes} min`;
@@ -55,27 +64,19 @@ function fmtNum(n: number | null | undefined, dp = 4): string {
 
 /**
  * Fuzzy match a product name to a yield entry.
- * The AI sometimes names them slightly differently (extra spaces, casing, etc.)
- * Strategy:
- *  1. Exact match
- *  2. Case-insensitive match
- *  3. Formula extracted from parentheses — match on that
- *  4. One name starts-with / contains the other (trimmed)
+ * Strategy: 1. Exact → 2. Case-insensitive → 3. Formula extraction → 4. Substring
  */
 function findYield(yields: ProductYield[], productName: string): ProductYield | undefined {
   if (!yields || yields.length === 0) return undefined;
   const pName = productName.trim();
   const pLower = pName.toLowerCase();
 
-  // 1. Exact
   let found = yields.find(y => y.product === pName);
   if (found) return found;
 
-  // 2. Case-insensitive
   found = yields.find(y => y.product.toLowerCase() === pLower);
   if (found) return found;
 
-  // 3. Formula match — extract text in last parentheses: "Water (H₂O)" → "H₂O"
   const formulaMatch = pName.match(/\(([^)]+)\)\s*$/);
   if (formulaMatch) {
     const formula = formulaMatch[1];
@@ -83,7 +84,6 @@ function findYield(yields: ProductYield[], productName: string): ProductYield | 
     if (found) return found;
   }
 
-  // 4. Substring match
   found = yields.find(y =>
     pLower.includes(y.product.toLowerCase().trim()) ||
     y.product.toLowerCase().trim().includes(pLower)
@@ -91,7 +91,7 @@ function findYield(yields: ProductYield[], productName: string): ProductYield | 
   return found;
 }
 
-// ── Per-step summary ─────────────────────────────────────────────────────────
+// ── Per-step summary ──────────────────────────────────────────────────────────
 
 function StepSummaryRow({ sr, index }: { sr: StepResult; index: number }) {
   const [open, setOpen] = useState(false);
@@ -134,7 +134,7 @@ function StepSummaryRow({ sr, index }: { sr: StepResult; index: number }) {
           )}
           {r.observations && r.observations.length > 0 && (
             <ul className="text-[10px] text-muted-foreground/70 space-y-0.5">
-              {r.observations.slice(0, 3).map((o, i) => <li key={i}>› {o}</li>)}
+              {r.observations.slice(0, 3).map((o, i) => <li key={i}>› {typeof o === "string" ? o : String(o)}</li>)}
               {r.observations.length > 3 && <li className="text-muted-foreground/40">+{r.observations.length - 3} more…</li>}
             </ul>
           )}
@@ -144,7 +144,50 @@ function StepSummaryRow({ sr, index }: { sr: StepResult; index: number }) {
   );
 }
 
-// ── Main modal ────────────────────────────────────────────────────────────────
+// ── Literature Reference Card ─────────────────────────────────────────────────
+
+function ReferenceCard({ ref: r, index }: { ref: ReactionReference; index: number }) {
+  const href = r.url?.startsWith("http") ? r.url
+    : r.doi ? `https://doi.org/${r.doi}` : null;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.06 }}
+      className="bg-amber-950/20 border border-amber-500/20 rounded-xl p-4 flex gap-3"
+    >
+      <div className="flex-shrink-0 mt-0.5">
+        <div className="w-7 h-7 rounded-full bg-amber-500/15 border border-amber-500/25 flex items-center justify-center">
+          <FileText className="w-3.5 h-3.5 text-amber-400" />
+        </div>
+      </div>
+      <div className="flex-1 min-w-0 space-y-1">
+        <p className="text-sm font-medium text-amber-100 leading-snug">{r.title || "Untitled Reference"}</p>
+        <p className="text-[11px] text-amber-400/70">
+          {r.authors || "Authors"} · {r.journal || "Journal"}
+          {r.year ? ` (${r.year})` : ""}
+        </p>
+        {r.doi && (
+          <p className="text-[10px] text-muted-foreground/50 font-mono">DOI: {r.doi}</p>
+        )}
+      </div>
+      {href && (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex-shrink-0 self-start p-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 hover:text-amber-300 transition-colors border border-amber-500/20"
+          title="Open paper"
+        >
+          <ExternalLink className="w-3.5 h-3.5" />
+        </a>
+      )}
+    </motion.div>
+  );
+}
+
+// ── Main Modal ────────────────────────────────────────────────────────────────
 
 export function ResultModal({ result, stepResults = [], isOpen, onClose }: ResultModalProps) {
   if (!result) return null;
@@ -152,6 +195,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
   const isMultiStep = stepResults.length > 1;
   const charResults: CharacterizationResult[] = (result as any).characterizationResults ?? [];
   const yields: ProductYield[] = (result as any).yields ?? [];
+  const reactionRefs: ReactionReference[] = (result as any).reactionReferences ?? [];
 
   return (
     <AnimatePresence>
@@ -208,7 +252,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                   </div>
                 )}
 
-                {/* ── PRODUCTS (hero section) — label changed from "Possible Products" ── */}
+                {/* ── PRODUCTS ── */}
                 <div className="space-y-3">
                   <p className="text-sm text-muted-foreground uppercase tracking-wider font-medium flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-primary" />
@@ -217,9 +261,9 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                   {result.products.length > 0 ? (
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {result.products.map((p, i) => {
-                        const refs = getReferences(p);
                         const yld = findYield(yields, p);
                         const hasYield = yld && (yld.moles != null || yld.grams != null);
+                        const productName = typeof p === "string" ? p : String(p);
 
                         return (
                           <motion.div
@@ -231,10 +275,9 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                           >
                             <div className="text-center">
                               <FlaskConical className="w-5 h-5 text-primary mx-auto mb-1.5 opacity-80" />
-                              <p className="text-sm font-mono text-primary font-semibold leading-tight">{p}</p>
+                              <p className="text-sm font-mono text-primary font-semibold leading-tight">{productName}</p>
                             </div>
 
-                            {/* Expected yield */}
                             {hasYield && (
                               <div className="border-t border-primary/10 pt-2">
                                 <p className="text-[9px] text-muted-foreground/60 uppercase tracking-wider mb-1 flex items-center gap-1">
@@ -245,27 +288,6 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                                   {yld?.grams != null && yld?.moles != null && <span className="text-muted-foreground"> · </span>}
                                   {yld?.grams != null && <span>{fmtNum(yld.grams, 2)} g</span>}
                                 </p>
-                              </div>
-                            )}
-
-                            {/* References */}
-                            {refs.length > 0 && (
-                              <div className="border-t border-primary/10 pt-2">
-                                <p className="text-[9px] text-muted-foreground/60 uppercase tracking-wider mb-1">References</p>
-                                <div className="flex flex-col gap-1">
-                                  {refs.map((ref, ri) => (
-                                    <a
-                                      key={ri}
-                                      href={ref.url}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="flex items-center gap-1 text-[10px] text-primary/60 hover:text-primary transition-colors group"
-                                    >
-                                      <ExternalLink className="w-2.5 h-2.5 flex-shrink-0 group-hover:text-primary" />
-                                      <span className="truncate">{ref.source}: {ref.title.split(" – ")[0]}</span>
-                                    </a>
-                                  ))}
-                                </div>
                               </div>
                             )}
                           </motion.div>
@@ -283,7 +305,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                       <span className="text-xs text-muted-foreground uppercase tracking-wider self-center">Byproducts:</span>
                       {result.byproducts.map((bp, i) => (
                         <span key={i} className="px-2.5 py-1 text-xs bg-violet-500/10 border border-violet-500/20 text-violet-300 rounded-lg font-mono">
-                          {bp}
+                          {typeof bp === "string" ? bp : String(bp)}
                         </span>
                       ))}
                     </div>
@@ -318,8 +340,8 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                       <p className="text-[10px] text-muted-foreground/60 mt-0.5">{result.isExothermic ? "Exothermic" : "Endothermic"}</p>
                     </div>
 
-                    <div className="col-span-2 flex gap-2">
-                      {result.colorChange && result.colorChange !== "No color change" && (
+                    <div className="col-span-2 flex gap-2 flex-wrap">
+                      {result.colorChange && result.colorChange !== "No color change" && result.colorChange !== "No colour change" && (
                         <span className="flex-1 px-2 py-1.5 bg-yellow-500/10 border border-yellow-500/20 text-yellow-300 text-[10px] rounded-lg text-center">
                           🎨 {result.colorChange}
                         </span>
@@ -346,36 +368,43 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                       Characterization Results
                     </p>
                     <div className="space-y-4">
-                      {charResults.map((cr, i) => (
-                        <motion.div
-                          key={i}
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: i * 0.06 }}
-                          className="bg-violet-950/30 border border-violet-500/20 rounded-xl p-4 shadow-[inset_0_0_20px_rgba(0,0,0,0.4)]"
-                        >
-                          <div className="flex items-center gap-2 mb-2">
-                            <span className="px-2 py-0.5 bg-violet-500/20 text-violet-300 text-xs font-bold rounded font-mono border border-violet-500/30">
-                              {cr.abbr}
-                            </span>
-                            <span className="text-xs text-muted-foreground">{cr.technique}</span>
-                          </div>
-                          <p className="text-sm text-foreground/90 leading-relaxed mb-3">{cr.expectedResults}</p>
-                          {cr.keyPeaksOrValues && cr.keyPeaksOrValues.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5 mb-4">
-                              {cr.keyPeaksOrValues.map((val, j) => (
-                                <span key={j} className="px-2 py-1 bg-black/40 border border-violet-500/15 text-violet-200 text-[10px] rounded-lg font-mono">
-                                  {val}
-                                </span>
-                              ))}
+                      {charResults.map((cr, i) => {
+                        // Ensure keyPeaksOrValues items are always strings
+                        const safePeaks: string[] = (cr.keyPeaksOrValues ?? []).map(peakToString).filter(Boolean);
+
+                        return (
+                          <motion.div
+                            key={i}
+                            initial={{ opacity: 0, x: -10 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: i * 0.06 }}
+                            className="bg-violet-950/30 border border-violet-500/20 rounded-xl p-4 shadow-[inset_0_0_20px_rgba(0,0,0,0.4)]"
+                          >
+                            <div className="flex items-center gap-2 mb-2">
+                              <span className="px-2 py-0.5 bg-violet-500/20 text-violet-300 text-xs font-bold rounded font-mono border border-violet-500/30">
+                                {cr.abbr}
+                              </span>
+                              <span className="text-xs text-muted-foreground">{cr.technique}</span>
                             </div>
-                          )}
-                          {/* Synthetic spectrum graph */}
-                          <div className="bg-black/40 rounded-lg p-3 border border-violet-500/10">
-                            <CharGraph abbr={cr.abbr} keyPeaks={cr.keyPeaksOrValues ?? []} />
-                          </div>
-                        </motion.div>
-                      ))}
+                            <p className="text-sm text-foreground/90 leading-relaxed mb-3">
+                              {typeof cr.expectedResults === "string" ? cr.expectedResults : String(cr.expectedResults ?? "")}
+                            </p>
+                            {safePeaks.length > 0 && (
+                              <div className="flex flex-wrap gap-1.5 mb-4">
+                                {safePeaks.map((val, j) => (
+                                  <span key={j} className="px-2 py-1 bg-black/40 border border-violet-500/15 text-violet-200 text-[10px] rounded-lg font-mono">
+                                    {val}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                            {/* Synthetic spectrum / morphology graph */}
+                            <div className="bg-black/40 rounded-lg p-3 border border-violet-500/10">
+                              <CharGraph abbr={cr.abbr} keyPeaks={safePeaks} />
+                            </div>
+                          </motion.div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -388,7 +417,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                       {result.observations.map((o, i) => (
                         <li key={i} className="flex items-start gap-2 bg-black/20 border border-white/5 rounded-lg px-3 py-2.5 text-sm text-muted-foreground">
                           <span className="text-primary/50 mt-0.5 flex-shrink-0">›</span>
-                          {o}
+                          {typeof o === "string" ? o : String(o)}
                         </li>
                       ))}
                     </ul>
@@ -401,9 +430,32 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                     <Activity className="w-4 h-4 text-accent" /> Scientific Analysis
                   </p>
                   <div className="bg-accent/5 border border-accent/20 rounded-xl p-5 text-foreground leading-relaxed text-sm shadow-[inset_0_0_20px_rgba(0,0,0,0.5)] whitespace-pre-wrap">
-                    {result.explanation}
+                    {typeof result.explanation === "string" ? result.explanation : String(result.explanation ?? "")}
                   </div>
                 </div>
+
+                {/* ── LITERATURE PROOF (Research Paper References) ── */}
+                {reactionRefs.length > 0 && (
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-2">
+                      <BookOpen className="w-4 h-4 text-amber-400" />
+                      <p className="text-sm text-muted-foreground uppercase tracking-wider font-medium">
+                        Literature Proof
+                      </p>
+                      <span className="ml-auto text-[10px] text-amber-500/60 border border-amber-500/20 rounded px-1.5 py-0.5">
+                        {reactionRefs.length} paper{reactionRefs.length !== 1 ? "s" : ""}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground/50 -mt-2">
+                      Published research papers that support these reaction products and mechanisms.
+                    </p>
+                    <div className="space-y-2">
+                      {reactionRefs.map((ref, i) => (
+                        <ReferenceCard key={i} ref={ref} index={i} />
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* ── SAFETY ── */}
                 {result.safetyWarnings && result.safetyWarnings.length > 0 && (
@@ -415,7 +467,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                       {result.safetyWarnings.map((w, i) => (
                         <div key={i} className="bg-destructive/10 text-destructive text-xs px-3 py-2.5 rounded-lg border border-destructive/20 flex items-start gap-2">
                           <span className="flex-shrink-0 mt-0.5">⚠️</span>
-                          {w}
+                          {typeof w === "string" ? w : String(w)}
                         </div>
                       ))}
                     </div>

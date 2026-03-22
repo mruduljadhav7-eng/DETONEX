@@ -35,6 +35,15 @@ export interface ProductYield {
   molarMass: number | null;
 }
 
+export interface ReactionReference {
+  title: string;
+  authors: string;
+  journal: string;
+  year: number;
+  doi: string;
+  url: string;
+}
+
 export interface ReactionOutput {
   id: string;
   hypothesis: string;
@@ -53,6 +62,7 @@ export interface ReactionOutput {
   gasEvolved?: boolean;
   characterizationResults?: CharacterizationResult[];
   yields?: ProductYield[];
+  reactionReferences?: ReactionReference[];
   timestamp: string;
 }
 
@@ -96,11 +106,20 @@ export async function analyzeReaction(input: ReactionInput): Promise<ReactionOut
 
   const charSection = charTechniques.length > 0
     ? `\nCHARACTERIZATION TECHNIQUES: ${charTechniques.join(", ")}
-For each technique, predict specific expected results when characterizing the products. Include numeric peak positions, values, and scientific interpretation.`
+For each technique, predict specific expected results. 
+IMPORTANT: keyPeaksOrValues MUST be an array of plain STRINGS (not objects).
+  - NMR: strings like "δ 7.26 ppm (s, 1H, ArH)" or "δ 2.05 ppm (s, 3H, COCH₃)"
+  - FTIR: strings like "3400 cm⁻¹ (O-H stretch)" or "1720 cm⁻¹ (C=O stretch)"
+  - XRD: strings like "2θ = 25.3° (004 plane)" or "2θ = 47.8°"
+  - UV-Vis: strings like "λmax = 365 nm" or "absorption at 254 nm"
+  - All other techniques: plain descriptive strings with numeric values`
     : "";
 
   const charJsonSection = charTechniques.length > 0
-    ? `,\n  "characterizationResults": [ /* one object per selected technique: { technique, abbr, expectedResults, keyPeaksOrValues[] } */ ]`
+    ? `,\n  "characterizationResults": [
+    /* one object per selected technique; keyPeaksOrValues MUST be an array of strings NOT objects */
+    { "technique": "...", "abbr": "...", "expectedResults": "...", "keyPeaksOrValues": ["string1", "string2"] }
+  ]`
     : "";
 
   const prompt = `You are an expert chemistry professor at MJ Labs running a virtual synthesis simulation.
@@ -121,8 +140,9 @@ INSTRUCTIONS:
 3. Consider stirring: high stirring = better mass transfer, emulsions; none = diffusion-limited.
 4. Consider equipment-specific effects (autoclave → hydrothermal conditions, microwave → dielectric heating, flow reactor → precise residence time, UV lamp → photolysis, electrochemical → redox at controlled potential).
 5. Calculate the LIMITING REAGENT based on the molar amounts provided and compute theoretical yields for each product.
+6. For reactionReferences, provide 2-4 REAL published research papers or review articles that are directly relevant to this specific reaction type, mechanism, or products. Include accurate DOIs and real journal names. Use Google Scholar / ACS / RSC / Wiley / Springer references.
 
-Return ONLY valid JSON with this EXACT structure — no markdown, no explanation:
+Return ONLY valid JSON with this EXACT structure — no markdown, no explanation outside JSON:
 {
   "success": boolean,
   "products": ["product name with formula, e.g. Water (H₂O)", ...],
@@ -144,6 +164,16 @@ Return ONLY valid JSON with this EXACT structure — no markdown, no explanation
       "grams": number_or_null,
       "molarMass": number_or_null
     }
+  ],
+  "reactionReferences": [
+    {
+      "title": "Full paper title",
+      "authors": "First Author et al.",
+      "journal": "Journal Name",
+      "year": 2023,
+      "doi": "10.xxxx/xxxxx",
+      "url": "https://doi.org/10.xxxx/xxxxx"
+    }
   ]${charJsonSection}
 }`;
 
@@ -157,6 +187,16 @@ Return ONLY valid JSON with this EXACT structure — no markdown, no explanation
     const content = response.choices[0]?.message?.content;
     if (!content) throw new Error("No response from AI");
     const parsed = JSON.parse(content);
+
+    // Sanitise characterizationResults: ensure keyPeaksOrValues items are strings
+    const charResults: CharacterizationResult[] = (parsed.characterizationResults ?? []).map((cr: any) => ({
+      technique: String(cr.technique ?? ""),
+      abbr: String(cr.abbr ?? ""),
+      expectedResults: String(cr.expectedResults ?? ""),
+      keyPeaksOrValues: (cr.keyPeaksOrValues ?? []).map((v: any) =>
+        typeof v === "string" ? v : objectToString(v)
+      ),
+    }));
 
     return {
       id: `rxn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -174,8 +214,9 @@ Return ONLY valid JSON with this EXACT structure — no markdown, no explanation
       colorChange: parsed.colorChange,
       precipitate: parsed.precipitate ?? false,
       gasEvolved: parsed.gasEvolved ?? false,
-      characterizationResults: parsed.characterizationResults ?? [],
+      characterizationResults: charResults,
       yields: parsed.yields ?? [],
+      reactionReferences: parsed.reactionReferences ?? [],
       timestamp: new Date().toISOString(),
     };
   } catch (error) {
@@ -193,7 +234,50 @@ Return ONLY valid JSON with this EXACT structure — no markdown, no explanation
       gasEvolved: false,
       characterizationResults: [],
       yields: [],
+      reactionReferences: [],
       timestamp: new Date().toISOString(),
     };
   }
+}
+
+/**
+ * Convert any peak value (string, number, or NMR object) to a readable string.
+ * Handles all known AI-generated NMR object shapes:
+ *   { nucleus, peak, units, multiplicity, integration, J, assignment }
+ *   { shift_ppm, multiplicity, integration, J_Hz, assignment }
+ *   { nucleus, peak_ppm, linewidth_Hz_estimate, assignment }
+ *   { nucleus, compound, peaks: [...] }
+ */
+function objectToString(obj: any): string {
+  if (obj == null) return "";
+  if (typeof obj === "string") return obj.trim();
+  if (typeof obj === "number") return String(obj);
+  if (Array.isArray(obj)) return obj.map(objectToString).filter(Boolean).join("; ");
+  if (typeof obj !== "object") return String(obj);
+
+  // Nested peaks array
+  if (Array.isArray(obj.peaks)) {
+    const header = [obj.nucleus, obj.compound].filter(Boolean).join(" ");
+    const inner = obj.peaks.map(objectToString).join("; ");
+    return header ? `${header}: ${inner}` : inner;
+  }
+
+  const parts: string[] = [];
+  if (obj.nucleus) parts.push(String(obj.nucleus));
+  const shift = obj.peak ?? obj.shift_ppm ?? obj.peak_ppm ?? obj["shift (ppm)"];
+  const unit = obj.units ?? "ppm";
+  if (shift != null) parts.push(`δ ${shift} ${unit}`);
+  if (obj.multiplicity) parts.push(`(${obj.multiplicity})`);
+  const integ = obj.integration ?? obj["integration (H)"];
+  if (integ != null) parts.push(`${integ}H`);
+  const J = obj.J ?? obj.J_Hz ?? obj["J (Hz)"];
+  if (J != null) parts.push(`J=${J} Hz`);
+  if (obj.assignment) parts.push(String(obj.assignment));
+  if (obj.linewidth_Hz_estimate) parts.push(`lw=${obj.linewidth_Hz_estimate} Hz`);
+  if (parts.length > 0) return parts.join(", ");
+
+  return Object.entries(obj)
+    .filter(([, v]) => v != null && v !== "")
+    .map(([k, v]) => `${k}: ${v}`)
+    .join("; ");
 }

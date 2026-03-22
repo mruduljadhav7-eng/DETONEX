@@ -3,24 +3,194 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
 import { getGraphSpec } from "@/lib/charGraphs";
+import { peakToString } from "@/lib/charGraphs";
 
 interface CharGraphProps {
   abbr: string;
-  keyPeaks: string[];
+  keyPeaks: any[];
 }
 
+// ── SEM / TEM / AFM morphology SVG ───────────────────────────────────────────
+
+function MorphologySvg({ keyPeaks }: { keyPeaks: any[] }) {
+  const text = keyPeaks.map(peakToString).join(" ").toLowerCase();
+
+  // Decide shape type from description
+  const isRod = /rod|nano.*rod|1d|fibre|fiber|wire|tube|nanotube/.test(text);
+  const isSphere = /sphere|particle|nanoparticle|spherical|dot/.test(text);
+  const isFlake = /flake|sheet|2d|layer|platelet|plate/.test(text);
+  const isFlower = /flower|urchin|star|dendrit/.test(text);
+  const isCube = /cube|cubic|box/.test(text);
+  const isPorous = /porous|meso|cage|channel|BET/.test(text);
+
+  // Parse particle size estimate
+  const sizeMatch = text.match(/(\d+\.?\d*)\s*(?:nm|nanometre|nanometer)/);
+  const sizeNm = sizeMatch ? parseFloat(sizeMatch[1]) : 50;
+
+  const seed = sizeNm + (isRod ? 1 : 0) + (isSphere ? 2 : 0);
+  const rng = (n: number) => ((Math.sin(seed * 127.1 + n * 311.7) * 43758.5453) % 1 + 1) % 1;
+
+  // SEM-like background
+  const bg = "#0a0a0a";
+  const gridColor = "rgba(60,60,60,0.6)";
+  const particleColor = "rgba(200,220,255,0.85)";
+  const edgeColor = "rgba(150,180,220,0.6)";
+  const glowColor = "rgba(100,160,255,0.18)";
+
+  // Scale factor — 50 nm → radius ~12px at 200 nm → radius ~30px
+  const r = Math.max(5, Math.min(32, 8 + (sizeNm / 10)));
+
+  const positions: { x: number; y: number; scale: number }[] = [];
+  for (let i = 0; i < 18; i++) {
+    positions.push({
+      x: 15 + rng(i * 2) * 170,
+      y: 20 + rng(i * 2 + 1) * 100,
+      scale: 0.7 + rng(i * 3) * 0.6,
+    });
+  }
+
+  function renderParticle(p: { x: number; y: number; scale: number }, i: number) {
+    const pr = r * p.scale;
+    if (isRod) {
+      const angle = rng(i * 5) * Math.PI;
+      const length = pr * 3;
+      const dx = Math.cos(angle) * length;
+      const dy = Math.sin(angle) * length;
+      return (
+        <g key={i}>
+          <ellipse cx={p.x} cy={p.y} rx={length} ry={pr * 0.4}
+            fill={glowColor} transform={`rotate(${angle * 180 / Math.PI},${p.x},${p.y})`} />
+          <line x1={p.x - dx} y1={p.y - dy} x2={p.x + dx} y2={p.y + dy}
+            stroke={particleColor} strokeWidth={pr * 0.8}
+            strokeLinecap="round" />
+          <line x1={p.x - dx} y1={p.y - dy} x2={p.x + dx} y2={p.y + dy}
+            stroke={edgeColor} strokeWidth={pr * 0.15}
+            strokeLinecap="round" />
+        </g>
+      );
+    }
+    if (isFlake) {
+      const pts = Array.from({ length: 6 }, (_, k) => {
+        const a = (k / 6) * 2 * Math.PI + rng(i * 7) * 0.5;
+        const dr = pr * (0.8 + rng(i * k + 11) * 0.4);
+        return `${p.x + Math.cos(a) * dr},${p.y + Math.sin(a) * dr * 0.4}`;
+      }).join(" ");
+      return (
+        <g key={i}>
+          <polygon points={pts} fill={glowColor} />
+          <polygon points={pts} fill={particleColor} fillOpacity={0.25}
+            stroke={edgeColor} strokeWidth={0.8} />
+        </g>
+      );
+    }
+    if (isFlower) {
+      const petals = 6;
+      return (
+        <g key={i}>
+          {Array.from({ length: petals }, (_, k) => {
+            const a = (k / petals) * 2 * Math.PI;
+            const cx2 = p.x + Math.cos(a) * pr * 0.9;
+            const cy2 = p.y + Math.sin(a) * pr * 0.9;
+            return <circle key={k} cx={cx2} cy={cy2} r={pr * 0.55}
+              fill={particleColor} fillOpacity={0.4} stroke={edgeColor} strokeWidth={0.6} />;
+          })}
+          <circle cx={p.x} cy={p.y} r={pr * 0.5}
+            fill={particleColor} fillOpacity={0.7} stroke={edgeColor} strokeWidth={0.8} />
+        </g>
+      );
+    }
+    if (isCube) {
+      const s = pr * 1.2;
+      const ox = s * 0.4; const oy = -s * 0.3;
+      return (
+        <g key={i}>
+          <rect x={p.x - s / 2} y={p.y - s / 2} width={s} height={s}
+            fill={particleColor} fillOpacity={0.25} stroke={edgeColor} strokeWidth={0.8} />
+          <polygon points={`${p.x - s / 2},${p.y - s / 2} ${p.x - s / 2 + ox},${p.y - s / 2 + oy} ${p.x + s / 2 + ox},${p.y - s / 2 + oy} ${p.x + s / 2},${p.y - s / 2}`}
+            fill={particleColor} fillOpacity={0.35} stroke={edgeColor} strokeWidth={0.8} />
+          <polygon points={`${p.x + s / 2},${p.y - s / 2} ${p.x + s / 2 + ox},${p.y - s / 2 + oy} ${p.x + s / 2 + ox},${p.y + s / 2 + oy} ${p.x + s / 2},${p.y + s / 2}`}
+            fill={particleColor} fillOpacity={0.15} stroke={edgeColor} strokeWidth={0.8} />
+        </g>
+      );
+    }
+    if (isPorous) {
+      return (
+        <g key={i}>
+          <circle cx={p.x} cy={p.y} r={pr} fill={particleColor} fillOpacity={0.2} stroke={edgeColor} strokeWidth={0.8} />
+          {Array.from({ length: 4 }, (_, k) => {
+            const a = (k / 4) * 2 * Math.PI + rng(i + k) * 0.8;
+            const hx = p.x + Math.cos(a) * pr * 0.45;
+            const hy = p.y + Math.sin(a) * pr * 0.45;
+            return <circle key={k} cx={hx} cy={hy} r={pr * 0.22} fill={bg} />;
+          })}
+        </g>
+      );
+    }
+    // Default sphere
+    return (
+      <g key={i}>
+        <circle cx={p.x} cy={p.y} r={pr + 2} fill={glowColor} />
+        <circle cx={p.x} cy={p.y} r={pr}
+          fill={particleColor} fillOpacity={0.25}
+          stroke={edgeColor} strokeWidth={0.8} />
+        <circle cx={p.x - pr * 0.25} cy={p.y - pr * 0.3} r={pr * 0.2}
+          fill="rgba(255,255,255,0.35)" />
+      </g>
+    );
+  }
+
+  const morphLabel = isRod ? "Nanorods" : isFlake ? "Nanosheets" : isFlower ? "Flower-like" : isCube ? "Nanocubes" : isPorous ? "Porous structure" : "Nanoparticles";
+
+  return (
+    <div className="w-full">
+      <p className="text-[9px] text-muted-foreground/60 mb-1 text-center">
+        Expected SEM Morphology — {morphLabel} (~{sizeNm} nm)
+      </p>
+      <svg viewBox="0 0 200 140" width="100%" className="rounded-md border border-violet-500/10">
+        <rect width="200" height="140" fill={bg} />
+        {/* SEM-like noise grid */}
+        <filter id="sem-noise">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch" />
+          <feColorMatrix type="saturate" values="0" />
+          <feBlend in="SourceGraphic" mode="overlay" result="blend" />
+        </filter>
+        <rect width="200" height="140" fill="rgba(15,20,30,0.8)" filter="url(#sem-noise)" />
+        {/* Scale bar */}
+        <line x1="10" y1="128" x2="50" y2="128" stroke="#8899aa" strokeWidth="1.5" />
+        <line x1="10" y1="124" x2="10" y2="132" stroke="#8899aa" strokeWidth="1" />
+        <line x1="50" y1="124" x2="50" y2="132" stroke="#8899aa" strokeWidth="1" />
+        <text x="30" y="137" fill="#8899aa" fontSize="7" textAnchor="middle" fontFamily="monospace">
+          {sizeNm < 20 ? "10 nm" : sizeNm < 100 ? "50 nm" : "200 nm"}
+        </text>
+        {/* Particles */}
+        {positions.map((p, i) => renderParticle(p, i))}
+        {/* Accelerating voltage watermark */}
+        <text x="195" y="137" fill="#4b5563" fontSize="6" textAnchor="end" fontFamily="monospace">HV 5.0 kV</text>
+      </svg>
+    </div>
+  );
+}
+
+// ── Main CharGraph ────────────────────────────────────────────────────────────
+
 export function CharGraph({ abbr, keyPeaks }: CharGraphProps) {
-  const spec = getGraphSpec(abbr, keyPeaks);
+  const a = abbr.toUpperCase();
+
+  // SEM / TEM / AFM → morphology SVG instead of a spectral chart
+  if (a === "SEM" || a === "TEM" || a === "AFM" || a === "FESEM" || a === "HRTEM") {
+    return <MorphologySvg keyPeaks={keyPeaks} />;
+  }
+
+  // Ensure all peaks are strings for the graph generators
+  const peakStrings: string[] = keyPeaks.map(peakToString).filter(Boolean);
+
+  const spec = getGraphSpec(abbr, peakStrings);
   if (!spec) return null;
 
   const { data, xLabel, yLabel, xUnit, yUnit, color, reverseX } = spec;
   const displayData = reverseX ? [...data].reverse() : data;
 
-  const a = abbr.toUpperCase();
-
-  // XRD and Raman look better as vertical bars (spike plot)
   const useBar = a === "XRD" || a === "ED" || a === "ND";
-  // MS looks best as a bar chart too
   const useMS = a === "MS" || a === "GC-MS";
 
   const formatX = (v: number) => {
@@ -30,7 +200,6 @@ export function CharGraph({ abbr, keyPeaks }: CharGraphProps) {
 
   const labelFmt = `${xLabel} (${xUnit})`;
   const yLabelFmt = `${yLabel}${yUnit ? ` (${yUnit})` : ""}`;
-
   const chartStyle = { fontSize: 9, fill: "#6b7280" };
   const tickProps = { tick: { ...chartStyle, fill: "#6b7280" } };
 
@@ -70,7 +239,6 @@ export function CharGraph({ abbr, keyPeaks }: CharGraphProps) {
     );
   }
 
-  // For most spectra, use an area chart
   return (
     <div className="w-full h-36">
       <p className="text-[9px] text-muted-foreground/60 mb-1 text-center">

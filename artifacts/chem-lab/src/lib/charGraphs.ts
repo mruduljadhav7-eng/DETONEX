@@ -28,12 +28,63 @@ function clamp(v: number, min: number, max: number) {
 }
 
 /**
+ * Robustly converts any peak value (string, number, or AI-generated object)
+ * into a human-readable string.
+ * Handles all known NMR object shapes:
+ *   { nucleus, peak, units, multiplicity, integration, J, assignment }
+ *   { shift_ppm, multiplicity, integration, J_Hz, assignment }
+ *   { nucleus, peak_ppm, linewidth_Hz_estimate, assignment }
+ *   { nucleus, compound, peaks: [...] }    — nested array
+ */
+export function peakToString(v: any): string {
+  if (v == null) return "";
+  if (typeof v === "string") return v.trim();
+  if (typeof v === "number") return String(v);
+  if (Array.isArray(v)) return v.map(peakToString).filter(Boolean).join("; ");
+  if (typeof v === "object") {
+    // Nested peaks array (e.g. { nucleus, compound, peaks: [...] })
+    if (Array.isArray(v.peaks)) {
+      const header = [v.nucleus, v.compound].filter(Boolean).join(" ");
+      const inner = v.peaks.map(peakToString).join("; ");
+      return header ? `${header}: ${inner}` : inner;
+    }
+    const parts: string[] = [];
+    // nucleus / compound label
+    if (v.nucleus) parts.push(String(v.nucleus));
+    // chemical shift — several field names in use
+    const shift = v.peak ?? v.shift_ppm ?? v.peak_ppm ?? v["shift (ppm)"];
+    const unit = v.units ?? "ppm";
+    if (shift != null) parts.push(`δ ${shift} ${unit}`);
+    // multiplicity
+    if (v.multiplicity) parts.push(`(${v.multiplicity})`);
+    // integration
+    const integ = v.integration ?? v["integration (H)"];
+    if (integ != null) parts.push(`${integ}H`);
+    // coupling constant — J or J_Hz
+    const J = v.J ?? v.J_Hz ?? v["J (Hz)"];
+    if (J != null) parts.push(`J=${J} Hz`);
+    // assignment / other notes
+    if (v.assignment) parts.push(String(v.assignment));
+    if (v.linewidth_Hz_estimate) parts.push(`lw=${v.linewidth_Hz_estimate} Hz`);
+    if (parts.length > 0) return parts.join(", ");
+    // Generic fallback
+    return Object.entries(v)
+      .filter(([, val]) => val != null && val !== "")
+      .map(([k, val]) => `${k}: ${val}`)
+      .join("; ");
+  }
+  return String(v);
+}
+
+/**
  * Extract numeric values from key peak strings like
  * "FTIR: 3400 cm⁻¹ O-H stretch" or "NMR: δ 7.2 ppm"
+ * Also handles object peaks gracefully.
  */
-function extractNumbers(peakStrings: string[]): number[] {
+function extractNumbers(peakStrings: any[]): number[] {
   const nums: number[] = [];
-  for (const s of peakStrings) {
+  for (const raw of peakStrings) {
+    const s = peakToString(raw);
     const matches = s.match(/(\d+\.?\d*)/g);
     if (matches) nums.push(...matches.map(Number));
   }
