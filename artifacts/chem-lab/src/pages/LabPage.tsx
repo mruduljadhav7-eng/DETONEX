@@ -88,6 +88,9 @@ function runStep(
           hypothesis: buildHypothesis(step, stepIndex, totalSteps),
           temperature: step.temperature,
           pressure: step.pressure,
+          atmosphere: step.atmosphere as any,
+          stirring: step.stirring as any,
+          equipmentParams: step.equipmentParams as any,
           chemicals: step.chemicals.map(c => ({
             chemicalId: c.chemicalId,
             amount: c.amount,

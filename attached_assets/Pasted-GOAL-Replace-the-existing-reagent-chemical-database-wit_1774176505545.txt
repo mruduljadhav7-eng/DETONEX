@@ -1,0 +1,847 @@
+GOAL
+- Replace the existing reagent/chemical database with a curated list of ~700 lab chemicals.
+- Make the reagent model easy to extend.
+- Add an “online chemical lookup” path: if a user searches for a chemical not in the local library, the app fetches basic data from the internet (e.g. PubChem) and creates a temporary reagent object without permanently bloating the local bundle.
+
+BEFORE CODING
+- Inspect the current code to find:
+  - Where reagents/chemicals are stored (files, JSON, TS arrays).
+  - How the Reagent Library UI reads that data.
+  - How the reaction engine identifies reagents (by id, name, or formula).
+
+1) UNIFY THE REAGENT DATA MODEL
+- Define a single TypeScript interface for reagents, e.g.:
+
+  interface Reagent {
+    id: string;               // unique key, e.g. "sodium_chloride"
+    name: string;             // human readable
+    formula?: string;
+    iupacName?: string;
+    state: 'solid' | 'liquid' | 'gas';
+    typicalColor?: string;    // "colourless", "blue", etc.
+    molarMass?: number;       // g/mol
+    hazardLevel?: 'SAFE' | 'LOW' | 'MEDIUM' | 'HIGH' | 'EXTREME';
+    tags?: string[];          // "acid", "base", "organic solvent", etc.
+    source?: 'local' | 'online';  // to distinguish local vs fetched reagents
+  }
+
+- Create a new file like `data/reagents.local.ts` that exports a large array `LOCAL_REAGENTS: Reagent[]`.
+- Delete/ignore all older reagent lists and make the app use ONLY this new array as the local library.
+
+2) LOAD THE NEW LOCAL LIBRARY
+- I will provide you with a list of ~700 chemical names.
+- For each name, you will:
+  - Generate a safe, lowercase id (`"Sodium chloride" -> "sodium_chloride"`).
+  - Leave most optional fields undefined for now, except `state` and some basic `tags` when obvious (e.g. “Hydrochloric acid” -> state 'liquid', tag 'acid').
+- Ensure the Reagent Library renders from `LOCAL_REAGENTS` and that search/filter still work.
+
+3) ONLINE LOOKUP FOR MISSING CHEMICALS
+- When a user:
+  - types a name in the search bar, or
+  - tries to add a reagent by a name that is NOT found in `LOCAL_REAGENTS`,
+  then:
+    a) Call a backend function or API wrapper like `fetchChemicalFromInternet(nameOrFormula: string)` (implement this helper).
+    b) For now, implement this helper to query a public API such as PubChem REST (or a stub/mock if outbound HTTP is not allowed):
+       - Use the search endpoint to resolve a compound by name or formula.
+       - Extract: preferred name, formula, approximate molar mass, and maybe a simple hazard hint if available.
+    c) From that data, build a `Reagent` object with `source: 'online'` and add it to an in‑memory list `ONLINE_REAGENTS` in state (NOT written into the static data file).
+- Merge `LOCAL_REAGENTS` and `ONLINE_REAGENTS` when displaying the library, but keep them logically separate.
+- If the same chemical is requested again in the same session, reuse the cached `ONLINE_REAGENTS` entry instead of re‑fetching.
+- If internet lookup fails, show a friendly error and keep the UI stable.
+
+4) REACTION ENGINE INTEGRATION
+- Make sure the reaction engine can consume reagents from both `LOCAL_REAGENTS` and `ONLINE_REAGENTS` uniformly via the `Reagent` interface.
+- Use `id` as the primary key internally.
+
+5) CLEANUP & SUMMARY
+- Remove or deprecate all old reagent data sources.
+- Summarize:
+  - Files created/modified,
+  - How many local reagents were loaded,
+  - Where the new online lookup helper lives and how to extend it later.
+
+Now update the code according to this plan and then wait for me to paste the list of ~700 reagent names to populate `LOCAL_REAGENTS`.
+700 research‑type chemical names
+Below is a list of 700 chemicals that are commonly used across synthetic, analytical, materials, and nanotech research, plus niobium/graphene/desalination‑relevant species. You can paste this list into a script to auto‑generate your LOCAL_REAGENTS array.
+
+(Names are plain text; later you or your AI can add states, molar mass, colours, hazard levels, etc.)
+
+1–70 (acids, bases, simple salts)
+
+Hydrochloric acid
+
+Nitric acid
+
+Sulfuric acid
+
+Phosphoric acid
+
+Perchloric acid
+
+Hydrobromic acid
+
+Hydroiodic acid
+
+Hydrofluoric acid
+
+Acetic acid
+
+Formic acid
+
+Trifluoroacetic acid
+
+Oxalic acid
+
+Citric acid
+
+Tartaric acid
+
+Lactic acid
+
+Boric acid
+
+Carbonic acid (aqueous CO₂)
+
+Sodium hydroxide
+
+Potassium hydroxide
+
+Lithium hydroxide
+
+Ammonium hydroxide
+
+Calcium hydroxide
+
+Barium hydroxide
+
+Magnesium hydroxide
+
+Sodium carbonate
+
+Sodium bicarbonate
+
+Potassium carbonate
+
+Potassium bicarbonate
+
+Sodium sulfate
+
+Sodium bisulfate
+
+Potassium sulfate
+
+Calcium sulfate
+
+Magnesium sulfate
+
+Sodium chloride
+
+Potassium chloride
+
+Calcium chloride
+
+Magnesium chloride
+
+Sodium nitrate
+
+Potassium nitrate
+
+Silver nitrate
+
+Copper(II) sulfate pentahydrate
+
+Zinc sulfate
+
+Ferric chloride (iron(III) chloride)
+
+Ferrous sulfate (iron(II) sulfate)
+
+Aluminum chloride
+
+Sodium acetate
+
+Potassium acetate
+
+Ammonium chloride
+
+Ammonium sulfate
+
+Ammonium nitrate
+
+Sodium thiosulfate
+
+Sodium nitrite
+
+Sodium nitrite
+
+Sodium sulfide
+
+Sodium sulfite
+
+Sodium bisulfite
+
+Sodium hypochlorite
+
+Sodium chlorate
+
+Sodium perchlorate
+
+Sodium iodide
+
+Potassium iodide
+
+Sodium bromide
+
+Potassium bromide
+
+Lithium chloride
+
+Lithium bromide
+
+Sodium phosphate tribasic
+
+Sodium phosphate dibasic
+
+Sodium phosphate monobasic
+
+Potassium dihydrogen phosphate
+
+Disodium hydrogen phosphate
+
+71–140 (buffers, biological reagents, additional salts)
+71. Tris(hydroxymethyl)aminomethane (Tris)
+72. Tris hydrochloride
+73. HEPES
+74. MOPS
+75. MES
+76. PBS buffer tablets
+77. Sodium citrate
+78. Potassium citrate
+79. Sodium tartrate
+80. EDTA disodium salt
+81. EDTA tetrasodium salt
+82. Sodium azide
+83. Urea
+84. Thiourea
+85. Guanidine hydrochloride
+86. Guanidinium thiocyanate
+87. Ammonium acetate
+88. Ammonium formate
+89. Ammonium bicarbonate
+90. Sodium lactate
+91. Sodium pyruvate
+92. Glycine
+93. Alanine
+94. Histidine
+95. Lysine hydrochloride
+96. Arginine hydrochloride
+97. Sodium dodecyl sulfate (SDS)
+98. Triton X‑100
+99. Tween 20
+100. Polyethylene glycol 400
+101. Polyethylene glycol 6000
+102. Polyvinylpyrrolidone (PVP)
+103. Polyvinyl alcohol (PVA)
+104. Agarose
+105. Agar
+106. Sodium alginate
+107. Chitosan
+108. Gelatin
+109. Bovine serum albumin (BSA)
+110. Sodium periodate
+111. Potassium permanganate
+112. Potassium dichromate
+113. Potassium chromate
+114. Sodium chromate
+115. Sodium permanganate
+116. Ammonium persulfate
+117. Potassium persulfate
+118. Sodium borohydride
+119. Lithium aluminum hydride
+120. Sodium cyanoborohydride
+121. Sodium borohydride–nickel complex
+122. Sodium tetrafluoroborate
+123. Sodium hexafluorophosphate
+124. Tetrabutylammonium bromide
+125. Tetrabutylammonium chloride
+126. Tetrabutylammonium hydrogen sulfate
+127. Tetrabutylammonium fluoride (TBAF)
+128. Tetramethylammonium hydroxide
+129. Sodium lauryl sulfate
+130. Sodium dodecylbenzenesulfonate
+131. Sodium taurocholate
+132. Sodium cholate
+133. Sodium deoxycholate
+134. Sodium citrate tribasic dihydrate
+135. Potassium hydrogen phthalate
+136. Sodium oxalate
+137. Potassium oxalate
+138. Sodium benzoate
+139. Potassium sorbate
+140. Sodium propionate
+
+141–210 (common organic solvents)
+141. Water (deionized)
+142. Methanol
+143. Ethanol
+144. 1‑Propanol
+145. 2‑Propanol (isopropanol)
+146. 1‑Butanol
+147. tert‑Butanol
+148. 1‑Pentanol
+149. Acetone
+150. Acetonitrile
+151. Dimethyl sulfoxide (DMSO)
+152. N,N‑Dimethylformamide (DMF)
+153. N‑Methyl‑2‑pyrrolidone (NMP)
+154. Dimethylacetamide (DMAc)
+155. Tetrahydrofuran (THF)
+156. 1,4‑Dioxane
+157. Diethyl ether
+158. Diisopropyl ether
+159. Ethyl acetate
+160. Butyl acetate
+161. Methyl tert‑butyl ether (MTBE)
+162. Dichloromethane (DCM)
+163. Chloroform
+164. Carbon tetrachloride
+165. 1,2‑Dichloroethane
+166. 1,4‑Dichlorobenzene
+167. Hexane (n‑hexane)
+168. Heptane
+169. Octane
+170. Cyclohexane
+171. Toluene
+172. Xylene (mixed isomers)
+173. Benzene
+174. Chlorobenzene
+175. Nitrobenzene
+176. Anisole
+177. Dimethyl carbonate
+178. Propylene carbonate
+179. Ethylene carbonate
+180. Isopropyl acetate
+181. tert‑Amyl alcohol
+182. 2‑Methoxyethanol
+183. 2‑Ethoxyethanol
+184. Ethylene glycol
+185. Propylene glycol
+186. Glycerol
+187. Formamide
+188. Sulfolane
+189. Acetonitrile–water (HPLC mobile phase)
+190. Methanol–water (HPLC mobile phase)
+191. Toluene–ethanol mixtures
+192. Petroleum ether
+193. Ligroin
+194. Dimethyl sulfone
+195. Dimethyl ether (liquefied gas)
+196. Supercritical carbon dioxide
+197. Ionic liquid [BMIM]PF₆
+198. Ionic liquid [BMIM]BF₄
+199. Ionic liquid [EMIM]BF₄
+200. Ionic liquid [EMIM]EtSO₄
+201. N,N‑Diethylformamide
+202. N,N‑Diethylacetamide
+203. Benzyl alcohol
+204. tert‑Amyl methyl ether
+205. Chlorodifluoromethane (refrigerant, example gas)
+206. 1‑Chlorobutane
+207. 1‑Bromobutane
+208. 2‑Bromopropane
+209. 1‑Iodobutane
+210. Cyclopentane
+
+211–280 (classical organic reagents)
+211. Acetyl chloride
+212. Benzoyl chloride
+213. Thionyl chloride
+214. Phosphorus oxychloride (POCl₃)
+215. Phosphorus trichloride
+216. Phosphorus pentachloride
+217. Oxalyl chloride
+218. Succinic anhydride
+219. Acetic anhydride
+220. Maleic anhydride
+221. Trifluoroacetic anhydride
+222. p‑Toluenesulfonyl chloride (TsCl)
+223. Methanesulfonyl chloride (MsCl)
+224. Trifluoromethanesulfonic anhydride (Tf₂O)
+225. Sodium methoxide
+226. Sodium ethoxide
+227. Potassium tert‑butoxide
+228. Grignard reagent phenylmagnesium bromide
+229. Grignard reagent methylmagnesium bromide
+230. Grignard reagent ethylmagnesium bromide
+231. n‑Butyllithium
+232. sec‑Butyllithium
+233. tert‑Butyllithium
+234. Diisobutylaluminum hydride (DIBAL‑H)
+235. Borane–THF complex
+236. Sodium hydride
+237. Sodium amide
+238. LDA (lithium diisopropylamide)
+239. Diethyl ether (dry)
+240. Tert‑butyl methyl ether (dry)
+241. m‑Chloroperbenzoic acid (mCPBA)
+242. Hydrogen peroxide (30%)
+243. Osmium tetroxide
+244. PCC (pyridinium chlorochromate)
+245. PDC (pyridinium dichromate)
+246. Dess–Martin periodinane
+247. Swern oxidation reagent (DMSO–oxalyl chloride mixture)
+248. Sodium periodate
+249. Potassium periodate
+250. N‑Bromosuccinimide (NBS)
+251. N‑Chlorosuccinimide (NCS)
+252. N‑Iodosuccinimide (NIS)
+253. Sodium nitrite in acid (diazotization)
+254. Sodium cyanide
+255. Potassium cyanide
+256. Sodium thiocyanate
+257. Potassium thiocyanate
+258. Sodium azide
+259. Sodium iodate
+260. Sodium bromate
+261. Sodium percarbonate
+262. Triphenylphosphine
+263. Triphenylphosphine oxide
+264. Wittig reagent (benzyltriphenylphosphonium bromide)
+265. DCC (dicyclohexylcarbodiimide)
+266. EDC·HCl (ethyl(dimethylaminopropyl)carbodiimide)
+267. HOBt (1‑hydroxybenzotriazole)
+268. HOAt (7‑aza‑1‑hydroxybenzotriazole)
+269. PyBOP coupling reagent
+270. CDI (carbonyldiimidazole)
+271. DMAP (4‑dimethylaminopyridine)
+272. Imidazole
+273. Pyridine
+274. Triethylamine
+275. N‑Methylmorpholine
+276. N‑Ethylmorpholine
+277. Morpholine
+278. Piperidine
+279. Diisopropylethylamine (DIPEA)
+280. Aluminum isopropoxide
+
+281–350 (analytical reagents, indicators, stains)
+281. Phenolphthalein
+282. Methyl orange
+283. Methyl red
+284. Bromothymol blue
+285. Bromocresol green
+286. Thymol blue
+287. Cresol red
+288. Universal indicator solution
+289. Litmus solution
+290. Fluorescein sodium
+291. Eosin Y
+292. Rhodamine B
+293. Crystal violet
+294. Methylene blue
+295. Malachite green
+296. Safranin O
+297. Congo red
+298. Giemsa stain
+299. Coomassie Brilliant Blue R‑250
+300. Ninhydrin
+301. 2,4‑Dinitrophenylhydrazine (DNPH)
+302. Tollens’ reagent (ammoniacal silver nitrate)
+303. Fehling’s solution
+304. Benedict’s reagent
+305. Nessler’s reagent
+306. Fenton’s reagent
+307. Millon’s reagent
+308. Biuret reagent
+309. Folin–Ciocalteu reagent
+310. DPPH radical solution
+311. Ferric thiocyanate reagent
+312. Potassium ferricyanide
+313. Potassium ferrocyanide
+314. Prussian blue pigment
+315. Buffer tablets pH 4.01
+316. Buffer tablets pH 7.00
+317. Buffer tablets pH 10.00
+318. Silver chloride reference electrode solution
+319. Saturated calomel electrode filling solution
+320. Saturated KCl solution
+321. Chloramine‑T
+322. Iodine solution in potassium iodide
+323. Starch indicator solution
+324. Sodium tungstate solution
+325. Sodium molybdate solution
+326. Nessler reagent stock components
+327. EDTA titrant 0.01 M
+328. Eriochrome Black T indicator
+329. Calmagite indicator
+330. Ferroin indicator
+331. 1,10‑Phenanthroline
+332. Bathophenanthroline
+333. Anthracene
+334. Pyrene
+335. Quinine sulfate
+336. Sodium salicylate
+337. Sodium benzoate
+338. Potassium hydrogen phthalate primary standard
+339. Potassium dichromate primary standard
+340. Sodium oxalate primary standard
+341. Silver nitrate titrant
+342. Sodium hydroxide standard solution
+343. Hydrochloric acid standard solution
+344. Sodium fluoride standard
+345. Chloride standard solution
+346. Sulfate standard solution
+347. Nitrate standard solution
+348. Phosphate standard solution
+349. Ammonium standard solution
+350. Total organic carbon standard solution
+
+351–430 (materials, oxides, salts – including niobium & desalination‑related)
+351. Graphite powder
+352. Graphene oxide
+353. Reduced graphene oxide
+354. Carbon nanotubes (multi‑walled)
+355. Fullerene C₆₀
+356. Activated carbon
+357. Carbon black
+358. Silica gel
+359. Fumed silica
+360. Colloidal silica
+361. Alumina (Al₂O₃)
+362. Gamma‑alumina support
+363. Titania (TiO₂ anatase)
+364. Titania (TiO₂ rutile)
+365. Zirconia (ZrO₂)
+366. Zirconium oxychloride
+367. Zirconium(IV) chloride
+368. Hafnium(IV) chloride
+369. Niobium(V) oxide (Nb₂O₅)
+370. Niobium(V) chloride (NbCl₅)
+371. Niobium(V) ethoxide
+372. Ammonium niobate(V) oxalate
+373. Lithium niobate powder
+374. Sodium niobate
+375. Potassium niobate
+376. Nb₂AlC MAX phase powder
+377. Nb₂SnC MAX phase
+378. Nb₂CTₓ MXene
+379. Lithium fluoride
+380. Ammonium bifluoride
+381. Hydrofluoric acid (dilute)
+382. Potassium fluoride
+383. Sodium fluoride
+384. Aluminum fluoride
+385. Magnesium fluoride
+386. Calcium fluoride
+387. Sodium hypochlorite solution (for chlorination studies)
+388. Sodium chlorate (oxidant)
+389. Sodium bromate
+390. Sodium perchlorate
+391. Sodium sulfate anhydrous (desalination model salt)
+392. Sodium sulfate decahydrate
+393. Magnesium sulfate heptahydrate
+394. Calcium carbonate
+395. Sodium carbonate anhydrous
+396. Calcium bicarbonate (in solution)
+397. Magnesium bicarbonate (in solution)
+398. Sodium silicate solution (water glass)
+399. Aluminum sulfate (alum)
+400. Ferric sulfate
+401. Ferric chloride hexahydrate
+402. Poly(aluminum chloride) (coagulant)
+403. Sodium polyacrylate
+404. Polyacrylamide
+405. Poly(diallyldimethylammonium chloride) (polyDADMAC)
+406. Sodium carboxymethyl cellulose
+407. Polyethersulfone pellets
+408. Polyvinylidene fluoride (PVDF)
+409. Polysulfone
+410. Cellulose acetate
+411. Cellulose nitrate
+412. Polyethylene (HDPE)
+413. Polypropylene
+414. Polytetrafluoroethylene (PTFE)
+415. Nafion ion‑exchange membrane
+416. Amberlite cation‑exchange resin
+417. Dowex anion‑exchange resin
+418. Sodium alginate (for hydrogels)
+419. Calcium alginate beads
+420. Chitosan flakes
+421. Chitosan oligosaccharide
+422. Montmorillonite clay
+423. Bentonite clay
+424. Zeolite 4A
+425. Zeolite 13X
+426. Zeolite Y
+427. Metal–organic framework HKUST‑1
+428. Metal–organic framework UiO‑66
+429. Metal–organic framework MIL‑101(Cr)
+430. Metal–organic framework MIL‑53(Al)
+
+431–510 (electrochemistry, desalination & water treatment)
+431. Sodium chloride brine (model seawater)
+432. Synthetic seawater salt mixture
+433. Sodium bromide
+434. Magnesium chloride hexahydrate
+435. Calcium nitrate tetrahydrate
+436. Sodium nitrite
+437. Sodium sulfide nonahydrate
+438. Hydrogen sulfide (aqueous)
+439. Sodium bicarbonate buffer
+440. Sodium citrate buffer
+441. Borate buffer
+442. Potassium ferricyanide potassium ferrocyanide redox couple
+443. Potassium hexacyanoferrate(III)
+444. Potassium hexacyanoferrate(II)
+445. Potassium chloride supporting electrolyte
+446. Tetrabutylammonium perchlorate (electrolyte)
+447. Lithium perchlorate
+448. Lithium bis(trifluoromethanesulfonyl)imide (LiTFSI)
+449. Sodium bis(trifluoromethanesulfonyl)imide (NaTFSI)
+450. Potassium hydroxide electrolyte (1 M)
+451. Sulfuric acid electrolyte (0.5 M)
+452. Phosphoric acid electrolyte (85%)
+453. Sodium sulfate electrolyte
+454. Ammonium sulfate electrolyte
+455. Ferric nitrate nonahydrate
+456. Cobalt nitrate hexahydrate
+457. Nickel nitrate hexahydrate
+458. Copper(II) nitrate trihydrate
+459. Manganese(II) nitrate
+460. Cobalt chloride hexahydrate
+461. Nickel chloride hexahydrate
+462. Copper(II) chloride dihydrate
+463. Manganese(II) chloride tetrahydrate
+464. Ruthenium(III) chloride hydrate
+465. Iridium(III) chloride
+466. Platinum(IV) chloride
+467. Chloroplatinic acid
+468. Palladium(II) chloride
+469. Silver oxide
+470. Manganese dioxide
+471. Cobalt oxide
+472. Nickel oxide
+473. Ruthenium oxide
+474. Iridium oxide
+475. Conductive carbon black (Vulcan XC‑72)
+476. Ketjen black
+477. Carbon paper electrode
+478. Carbon cloth electrode
+479. Graphite felt
+480. Nafion solution in alcohol
+481. Poly(vinyl alcohol)–borax gel
+482. Polyacrylamide hydrogel
+483. Ferric sulfate coagulant
+484. Polyferric sulfate
+485. Fenton reagent (Fe²⁺ + H₂O₂)
+486. Persulfate oxidant (Na₂S₂O₈)
+487. Ozone (for advanced oxidation, conceptual reagent)
+488. Sodium percarbonate (solid H₂O₂ source)
+489. Sodium perborate
+490. Hydrogen peroxide 3%
+491. Hydrogen peroxide 30%
+492. Sodium hypochlorite bleach solution
+493. Chlorine gas (for disinfection modelling)
+494. Chloramine (monochloramine solution)
+495. Sodium bisulfite (dechlorination)
+496. Sodium metabisulfite
+497. Activated alumina granules
+498. Granular activated carbon
+499. Biochar powder
+500. Iron oxyhydroxide adsorbent
+
+511–580 (niobium / graphene desalination specifics & related organics)
+511. Niobium oxychloride solution
+512. Niobium(V) oxalate complex
+513. Niobium(V) citrate complex
+514. Niobium(V) nitrate solution
+515. Niobium carbide (NbC) powder
+516. Niobium nitride (NbN) powder
+517. Niobium sulfide (NbS₂)
+518. Sodium borohydride‑reduced Nb catalyst (conceptual reagent)
+519. Graphene nanosheets
+520. Graphene quantum dots
+521. Carboxylated graphene
+522. Aminated graphene
+523. Sulfonated graphene oxide
+524. Polydopamine
+525. Dopamine hydrochloride
+526. Polyethylenimine (PEI)
+527. Poly(allylamine hydrochloride)
+528. Poly(sodium 4‑styrenesulfonate)
+529. Poly(diallyldimethylammonium chloride)
+530. N‑isopropylacrylamide
+531. N,N′‑methylenebisacrylamide
+532. Acrylic acid
+533. Methacrylic acid
+534. Methacrylamide
+535. 2‑Hydroxyethyl methacrylate
+536. Glycidyl methacrylate
+537. Epichlorohydrin
+538. Glutaraldehyde
+539. Formaldehyde solution (formalin)
+540. Citric acid crosslinker
+541. Tannic acid
+542. Poly(acrylic acid)
+543. Poly(methacrylic acid)
+544. Poly(vinylpyrrolidone)
+545. Poly(ethylene oxide)
+546. Polypropylene glycol
+547. Surfactant CTAB (cetyltrimethylammonium bromide)
+548. SDS (already listed, but here as surfactant)
+549. Pluronic F127
+550. Span 80 (sorbitan monooleate)
+551. Tween 80 (polysorbate 80)
+552. Lecithin
+553. Oleic acid
+554. Stearic acid
+555. Palmitic acid
+556. Sodium oleate
+557. Sodium stearate
+558. Sodium laurate
+559. Dodecylamine
+560. Hexadecylamine
+561. Octadecylamine
+562. APTES (3‑aminopropyltriethoxysilane)
+563. GPTMS (3‑glycidyloxypropyltrimethoxysilane)
+564. TEOS (tetraethyl orthosilicate)
+565. TMOS (tetramethyl orthosilicate)
+566. Aluminum isopropoxide (already above, keep)
+567. Zirconium propoxide
+568. Titanium isopropoxide
+569. Titanium butoxide
+570. Glucose
+571. Sucrose
+572. Fructose
+573. Sodium gluconate
+574. Sodium lignosulfonate
+575. Humic acid
+576. Fulvic acid
+577. Sodium dodecyl sulfate (already, surfactant)
+578. Sodium taurodeoxycholate
+579. Sodium lauroyl sarcosinate
+580. Poly(sodium styrenesulfonate)
+
+581–650 (biological / analytical extras)
+581. Phosphate buffered saline
+582. Hanks’ balanced salt solution
+583. Dulbecco’s modified Eagle medium (powder)
+584. Fetal bovine serum (concept reagent)
+585. Trypsin–EDTA solution
+586. Penicillin–streptomycin solution
+587. Sodium pyrophosphate
+588. Sodium tripolyphosphate
+589. Sodium hexametaphosphate
+590. Adenosine triphosphate (ATP disodium)
+591. Nicotinamide adenine dinucleotide (NAD⁺)
+592. NADH
+593. Flavin adenine dinucleotide (FAD)
+594. Phenol red
+595. HEPES buffer
+596. MOPS buffer
+597. MES buffer
+598. CAPS buffer
+599. CHES buffer
+600. Bicine buffer
+601. Sodium lauryl ether sulfate
+602. SDS‑PAGE running buffer
+603. Tris‑glycine transfer buffer
+604. Tris‑glycine‑SDS buffer
+605. Agarose gel electrophoresis buffer (TAE)
+606. Agarose gel electrophoresis buffer (TBE)
+607. Ethidium bromide
+608. SYBR Green nucleic acid stain
+609. Protein ladder standard
+610. DNA ladder standard
+611. Magnesium chloride PCR reagent
+612. dNTP mix
+613. Taq DNA polymerase (enzyme, conceptual “reagent”)
+614. Sodium phosphate buffer pH 7
+615. Potassium phosphate buffer pH 7
+616. Sodium bicarbonate buffer pH 9
+617. Citrate–phosphate buffer
+618. Acetate buffer
+619. Borate buffer pH 9.2
+620. Glutathione reduced
+621. Glutathione oxidized
+622. Ascorbic acid
+623. Sodium ascorbate
+624. Trolox
+625. Ferrous ammonium sulfate
+626. Ferric ammonium citrate
+627. Sodium nitroprusside
+628. Sodium dithionite
+629. Sodium sulfide nonahydrate
+630. Potassium iodate
+631. Sodium iodate
+632. Potassium periodate
+633. Sodium selenite
+634. Sodium selenate
+635. Selenium dioxide
+636. Borax (sodium tetraborate decahydrate)
+637. Sodium metasilicate
+638. Lithium carbonate
+639. Strontium chloride
+640. Barium chloride
+641. Cobalt acetate
+642. Nickel acetate
+643. Copper acetate
+644. Zinc acetate
+645. Lead(II) nitrate
+646. Cadmium chloride
+647. Tin(II) chloride
+648. Tin(IV) chloride
+649. Antimony trichloride
+650. Bismuth nitrate
+
+651–700 (misc. mineral & organic lab chemicals)
+651. Potassium bromate
+652. Potassium iodate
+653. Sodium perchlorate
+654. Potassium perchlorate
+655. Ammonium perchlorate
+656. Sodium periodate
+657. Potassium peroxymonosulfate (Oxone)
+658. Sodium persulfate
+659. Potassium persulfate
+660. Sodium sulfide nonahydrate
+661. Thiourea dioxide
+662. Thioglycolic acid
+663. Mercaptoethanol
+664. Dithiothreitol (DTT)
+665. Dithioerythritol (DTE)
+666. Cysteine
+667. Cystine
+668. Methionine
+669. Histamine dihydrochloride
+670. Imidazole buffer
+671. Benzene sulfonic acid
+672. Benzenesulfonyl chloride
+673. Benzoic acid
+674. Salicylic acid
+675. p‑Aminobenzoic acid
+676. Phthalic acid
+677. Terephthalic acid
+678. Isophthalic acid
+679. Adipic acid
+680. Succinic acid
+681. Glutaric acid
+682. Sebacic acid
+683. Maleic acid
+684. Fumaric acid
+685. Acrylic acid
+686. Crotonic acid
+687. Styrene
+688. Vinyl acetate
+689. Vinyl chloride (concept gas)
+690. Acrylonitrile
+691. Acrylamide
+692. N,N‑Dimethylacrylamide
+693. Benzaldehyde
+694. Acetophenone
+695. Benzophenone
+696. Aniline
+697. Nitroaniline
+698. Nitrobenzene
+699. Phenol
+700. Resorcinol

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import type { Chemical, ReactionRequestChemicalsItem } from '@workspace/api-client-react';
 import type { CharacterizationTechnique } from '@/lib/characterization';
+import { EQUIPMENT_PARAMETERS } from '@/lib/equipment';
 
 export interface SelectedChemical extends ReactionRequestChemicalsItem {
   chemicalData: Chemical;
@@ -14,6 +15,9 @@ export interface LabEquipment {
   description: string;
 }
 
+export type Atmosphere = "air" | "nitrogen" | "oxygen" | "argon" | "vacuum";
+export type Stirring   = "none" | "low" | "medium" | "high";
+
 /** A single step in a multi-step reaction timeline. */
 export interface ReactionStep {
   id: string;
@@ -24,7 +28,20 @@ export interface ReactionStep {
   equipment: LabEquipment[];
   characterizations: CharacterizationTechnique[];
   temperature: number;
+  /** Effective pressure in atm. For normal glassware this is fixed at 1 atm.
+   *  For high-pressure equipment the user can override via Advanced Conditions. */
   pressure: number;
+  atmosphere: Atmosphere;
+  stirring: Stirring;
+  /** Per-equipment controllable parameters: equipmentId → paramKey → value */
+  equipmentParams: Record<string, Record<string, number>>;
+}
+
+function defaultEquipmentParams(eqId: string): Record<string, number> {
+  const params = EQUIPMENT_PARAMETERS[eqId] ?? [];
+  const out: Record<string, number> = {};
+  params.forEach(p => { out[p.key] = p.defaultValue; });
+  return out;
 }
 
 const DEFAULT_STEP = (): ReactionStep => ({
@@ -36,6 +53,9 @@ const DEFAULT_STEP = (): ReactionStep => ({
   characterizations: [],
   temperature: 25,
   pressure: 1,
+  atmosphere: "air",
+  stirring: "none",
+  equipmentParams: {},
 });
 
 interface LabState {
@@ -48,6 +68,9 @@ interface LabState {
   selectedCharacterizations: CharacterizationTechnique[];
   temperature: number;
   pressure: number;
+  atmosphere: Atmosphere;
+  stirring: Stirring;
+  equipmentParams: Record<string, Record<string, number>>;
 
   // Chemical / environment actions – all target the active step
   addChemical: (chem: Chemical, amount: number, unit: "mL" | "g" | "mol" | "L") => void;
@@ -56,6 +79,9 @@ interface LabState {
   toggleCharacterization: (tech: CharacterizationTechnique) => void;
   setTemperature: (t: number) => void;
   setPressure: (p: number) => void;
+  setAtmosphere: (a: Atmosphere) => void;
+  setStirring: (s: Stirring) => void;
+  setEquipmentParam: (equipId: string, key: string, value: number) => void;
 
   // Step management
   addStep: () => void;
@@ -70,12 +96,7 @@ interface LabState {
 
 const LabContext = createContext<LabState | undefined>(undefined);
 
-/** Update one step in the array immutably. */
-function updateStep(
-  steps: ReactionStep[],
-  index: number,
-  patch: Partial<ReactionStep>
-): ReactionStep[] {
+function updateStep(steps: ReactionStep[], index: number, patch: Partial<ReactionStep>): ReactionStep[] {
   return steps.map((s, i) => (i === index ? { ...s, ...patch } : s));
 }
 
@@ -85,44 +106,46 @@ export function LabProvider({ children }: { children: ReactNode }) {
 
   const activeStep = steps[activeStepIndex] ?? steps[0];
 
-  // ── Derived state ────────────────────────────────────────────────────────
+  // ── Derived ──────────────────────────────────────────────────────────────
   const selectedChemicals = activeStep.chemicals;
   const selectedEquipment = activeStep.equipment;
   const selectedCharacterizations = activeStep.characterizations;
   const temperature = activeStep.temperature;
   const pressure = activeStep.pressure;
+  const atmosphere = activeStep.atmosphere;
+  const stirring = activeStep.stirring;
+  const equipmentParams = activeStep.equipmentParams;
 
-  // ── Chemical / environment actions ───────────────────────────────────────
+  // ── Chemical / environment ───────────────────────────────────────────────
   const addChemical = (chem: Chemical, amount: number, unit: "mL" | "g" | "mol" | "L") => {
     setSteps(prev => {
       const step = prev[activeStepIndex];
       const existing = step.chemicals.find(c => c.chemicalId === chem.id);
       const newChemicals = existing
-        ? step.chemicals.map(c =>
-            c.chemicalId === chem.id ? { ...c, amount: c.amount + amount } : c
-          )
+        ? step.chemicals.map(c => c.chemicalId === chem.id ? { ...c, amount: c.amount + amount } : c)
         : [...step.chemicals, { chemicalId: chem.id, amount, unit, chemicalData: chem }];
       return updateStep(prev, activeStepIndex, { chemicals: newChemicals });
     });
   };
 
   const removeChemical = (id: string) => {
-    setSteps(prev => {
-      const step = prev[activeStepIndex];
-      return updateStep(prev, activeStepIndex, {
-        chemicals: step.chemicals.filter(c => c.chemicalId !== id),
-      });
-    });
+    setSteps(prev => updateStep(prev, activeStepIndex, {
+      chemicals: prev[activeStepIndex].chemicals.filter(c => c.chemicalId !== id),
+    }));
   };
 
   const toggleEquipment = (eq: LabEquipment) => {
     setSteps(prev => {
       const step = prev[activeStepIndex];
       const exists = step.equipment.find(e => e.id === eq.id);
-      const newEquipment = exists
-        ? step.equipment.filter(e => e.id !== eq.id)
-        : [...step.equipment, eq];
-      return updateStep(prev, activeStepIndex, { equipment: newEquipment });
+      const newEquipment = exists ? step.equipment.filter(e => e.id !== eq.id) : [...step.equipment, eq];
+      // When adding, initialise default params if not already set
+      const newParams = { ...step.equipmentParams };
+      if (!exists && EQUIPMENT_PARAMETERS[eq.id]) {
+        newParams[eq.id] = defaultEquipmentParams(eq.id);
+      }
+      if (exists) delete newParams[eq.id];
+      return updateStep(prev, activeStepIndex, { equipment: newEquipment, equipmentParams: newParams });
     });
   };
 
@@ -130,48 +153,53 @@ export function LabProvider({ children }: { children: ReactNode }) {
     setSteps(prev => {
       const step = prev[activeStepIndex];
       const exists = step.characterizations.find(t => t.id === tech.id);
-      const newChar = exists
-        ? step.characterizations.filter(t => t.id !== tech.id)
-        : [...step.characterizations, tech];
-      return updateStep(prev, activeStepIndex, { characterizations: newChar });
+      return updateStep(prev, activeStepIndex, {
+        characterizations: exists
+          ? step.characterizations.filter(t => t.id !== tech.id)
+          : [...step.characterizations, tech],
+      });
     });
   };
 
-  const setTemperature = (t: number) => {
-    setSteps(prev => updateStep(prev, activeStepIndex, { temperature: t }));
-  };
+  const setTemperature = (t: number) => setSteps(prev => updateStep(prev, activeStepIndex, { temperature: t }));
+  const setPressure    = (p: number) => setSteps(prev => updateStep(prev, activeStepIndex, { pressure: p }));
+  const setAtmosphere  = (a: Atmosphere) => setSteps(prev => updateStep(prev, activeStepIndex, { atmosphere: a }));
+  const setStirring    = (s: Stirring) => setSteps(prev => updateStep(prev, activeStepIndex, { stirring: s }));
 
-  const setPressure = (p: number) => {
-    setSteps(prev => updateStep(prev, activeStepIndex, { pressure: p }));
+  const setEquipmentParam = (equipId: string, key: string, value: number) => {
+    setSteps(prev => {
+      const step = prev[activeStepIndex];
+      const prevParams = step.equipmentParams[equipId] ?? {};
+      return updateStep(prev, activeStepIndex, {
+        equipmentParams: { ...step.equipmentParams, [equipId]: { ...prevParams, [key]: value } },
+      });
+    });
   };
 
   // ── Step management ──────────────────────────────────────────────────────
   const addStep = () => {
     setSteps(prev => {
-      const newIndex = prev.length;
+      const last = prev[prev.length - 1];
       const newStep: ReactionStep = {
         ...DEFAULT_STEP(),
         id: `step_${Date.now()}`,
-        label: `Step ${newIndex + 1}`,
-        // Inherit T and P from last step
-        temperature: prev[prev.length - 1]?.temperature ?? 25,
-        pressure: prev[prev.length - 1]?.pressure ?? 1,
+        label: `Step ${prev.length + 1}`,
+        temperature: last?.temperature ?? 25,
+        pressure: last?.pressure ?? 1,
+        atmosphere: last?.atmosphere ?? "air",
+        stirring: last?.stirring ?? "none",
       };
-      setActiveStepIndex(newIndex);
+      setActiveStepIndex(prev.length);
       return [...prev, newStep];
     });
   };
 
   const duplicateStep = (index: number) => {
     setSteps(prev => {
-      const source = prev[index];
-      const dup: ReactionStep = {
-        ...source,
-        id: `step_${Date.now()}`,
-        label: `${source.label} (copy)`,
-        chemicals: [...source.chemicals],
-        equipment: [...source.equipment],
-        characterizations: [...source.characterizations],
+      const src = prev[index];
+      const dup: ReactionStep = { ...src, id: `step_${Date.now()}`, label: `${src.label} (copy)`,
+        chemicals: [...src.chemicals], equipment: [...src.equipment], characterizations: [...src.characterizations],
+        equipmentParams: JSON.parse(JSON.stringify(src.equipmentParams)),
       };
       const next = [...prev.slice(0, index + 1), dup, ...prev.slice(index + 1)];
       setActiveStepIndex(index + 1);
@@ -181,51 +209,29 @@ export function LabProvider({ children }: { children: ReactNode }) {
 
   const deleteStep = (index: number) => {
     setSteps(prev => {
-      if (prev.length === 1) {
-        // Reset to a single empty step rather than deleting the last one
-        setActiveStepIndex(0);
-        return [DEFAULT_STEP()];
-      }
+      if (prev.length === 1) { setActiveStepIndex(0); return [DEFAULT_STEP()]; }
       const next = prev.filter((_, i) => i !== index);
       setActiveStepIndex(Math.min(activeStepIndex, next.length - 1));
       return next;
     });
   };
 
-  const setStepDuration = (index: number, duration: number) => {
+  const setStepDuration = (index: number, duration: number) =>
     setSteps(prev => updateStep(prev, index, { duration }));
-  };
 
-  const setStepLabel = (index: number, label: string) => {
+  const setStepLabel = (index: number, label: string) =>
     setSteps(prev => updateStep(prev, index, { label }));
-  };
 
-  const clearWorkspace = () => {
-    setSteps([DEFAULT_STEP()]);
-    setActiveStepIndex(0);
-  };
+  const clearWorkspace = () => { setSteps([DEFAULT_STEP()]); setActiveStepIndex(0); };
 
   return (
     <LabContext.Provider value={{
-      steps,
-      activeStepIndex,
-      selectedChemicals,
-      selectedEquipment,
-      selectedCharacterizations,
-      temperature,
-      pressure,
-      addChemical,
-      removeChemical,
-      toggleEquipment,
-      toggleCharacterization,
-      setTemperature,
-      setPressure,
-      addStep,
-      duplicateStep,
-      deleteStep,
-      setActiveStepIndex,
-      setStepDuration,
-      setStepLabel,
+      steps, activeStepIndex,
+      selectedChemicals, selectedEquipment, selectedCharacterizations,
+      temperature, pressure, atmosphere, stirring, equipmentParams,
+      addChemical, removeChemical, toggleEquipment, toggleCharacterization,
+      setTemperature, setPressure, setAtmosphere, setStirring, setEquipmentParam,
+      addStep, duplicateStep, deleteStep, setActiveStepIndex, setStepDuration, setStepLabel,
       clearWorkspace,
     }}>
       {children}
@@ -234,9 +240,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
 }
 
 export function useLab() {
-  const context = useContext(LabContext);
-  if (context === undefined) {
-    throw new Error('useLab must be used within a LabProvider');
-  }
-  return context;
+  const ctx = useContext(LabContext);
+  if (!ctx) throw new Error('useLab must be used within a LabProvider');
+  return ctx;
 }

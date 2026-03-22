@@ -16,7 +16,7 @@ router.post("/reactions/test", async (req, res) => {
       return;
     }
 
-    const { hypothesis, chemicals, equipment, temperature, pressure, catalyst } = body.data;
+    const { hypothesis, chemicals, equipment, temperature, pressure, catalyst, atmosphere, stirring, equipmentParams } = body.data;
 
     if (!chemicals || chemicals.length === 0) {
       res.status(400).json({
@@ -37,6 +37,9 @@ router.post("/reactions/test", async (req, res) => {
       temperature: temperature ?? undefined,
       pressure: pressure ?? undefined,
       catalyst: catalyst ?? undefined,
+      atmosphere: atmosphere ?? "air",
+      stirring: stirring ?? "none",
+      equipmentParams: equipmentParams ?? {},
     });
 
     addToHistory(result, chemicals.map((c) => c.chemicalId));

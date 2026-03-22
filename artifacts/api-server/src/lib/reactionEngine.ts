@@ -13,6 +13,12 @@ export interface ReactionInput {
   temperature?: number;
   pressure?: number;
   catalyst?: string;
+  /** "air" | "nitrogen" | "oxygen" | "argon" | "vacuum" */
+  atmosphere?: string;
+  /** "none" | "low" | "medium" | "high" */
+  stirring?: string;
+  /** per-equipment parameter values: { [equipId]: { [paramKey]: number } } */
+  equipmentParams?: Record<string, Record<string, number>>;
 }
 
 export interface CharacterizationResult {
@@ -22,15 +28,10 @@ export interface CharacterizationResult {
   keyPeaksOrValues: string[];
 }
 
-/** Per-product expected yield data. */
 export interface ProductYield {
-  /** Product name as it appears in the `products` array */
   product: string;
-  /** Theoretical moles of product (based on limiting reagent + stoichiometry) */
   moles: number | null;
-  /** Theoretical mass in grams (= moles × molarMass, null if unknown) */
   grams: number | null;
-  /** Molar mass used for calculation */
   molarMass: number | null;
 }
 
@@ -59,6 +60,14 @@ function getChemicalById(id: string): Chemical | undefined {
   return CHEMICALS.find((c) => c.id === id);
 }
 
+function fmtEquipmentParams(params: Record<string, Record<string, number>>): string {
+  if (!params || Object.keys(params).length === 0) return "";
+  return "\n  Equipment parameters: " +
+    Object.entries(params)
+      .map(([eqId, vals]) => `${eqId}(${Object.entries(vals).map(([k, v]) => `${k}=${v}`).join(", ")})`)
+      .join("; ");
+}
+
 export async function analyzeReaction(input: ReactionInput): Promise<ReactionOutput> {
   const selectedChemicals = input.chemicals
     .map((c) => {
@@ -68,82 +77,75 @@ export async function analyzeReaction(input: ReactionInput): Promise<ReactionOut
     .filter(Boolean) as (Chemical & { amount: number; unit: string })[];
 
   const chemicalsList = selectedChemicals
-    .map((c) => `${c.name} (${c.formula}, ${c.amount} ${c.unit}, MW=${c.molarMass ?? "?"} g/mol, state: ${c.state})`)
-    .join("\n  - ");
+    .map((c) => `${c.name} (${c.formula}, ${c.amount} ${c.unit}, MW=${c.molarMass ?? "?"} g/mol, state:${c.state})`)
+    .join("\n    - ");
 
-  // Parse equipment and characterization from hypothesis
   const hypothesis = input.hypothesis;
   const equipmentMatch = hypothesis.match(/Equipment in use: ([^|]+)/);
   const charMatch = hypothesis.match(/Characterization techniques: ([^|]+)/);
-
   const equipmentStr = equipmentMatch ? equipmentMatch[1].trim() : "Standard glassware";
   const charTechniques = charMatch
     ? charMatch[1].trim().split(",").map(s => s.trim()).filter(Boolean)
     : [];
 
-  const tempStr = input.temperature !== undefined ? `${input.temperature}°C` : "25°C";
-  const pressStr = input.pressure !== undefined ? `${input.pressure} atm` : "1 atm";
+  const tempStr  = input.temperature  !== undefined ? `${input.temperature}°C` : "25°C";
+  const pressStr = input.pressure     !== undefined ? `${input.pressure} atm` : "1 atm";
+  const atmStr   = input.atmosphere   ?? "air";
+  const stirStr  = input.stirring     ?? "none";
+  const eqParStr = fmtEquipmentParams(input.equipmentParams ?? {});
 
-  // Build characterization section for the prompt
   const charSection = charTechniques.length > 0
-    ? `\nCHARACTERIZATION TECHNIQUES SELECTED: ${charTechniques.join(", ")}
-For each selected technique, predict what results would be expected when characterizing the PRODUCTS. Be specific with values, peak positions, and interpretation.`
+    ? `\nCHARACTERIZATION TECHNIQUES: ${charTechniques.join(", ")}
+For each technique, predict specific expected results when characterizing the products. Include numeric peak positions, values, and scientific interpretation.`
     : "";
 
   const charJsonSection = charTechniques.length > 0
-    ? `,
-  "characterizationResults": [
-    For each selected technique, an object: {
-      "technique": full technique name,
-      "abbr": abbreviation (e.g. "XRD", "FTIR", "NMR"),
-      "expectedResults": 2-3 sentence description of what would be observed,
-      "keyPeaksOrValues": array of specific expected values (e.g. "FTIR: 1720 cm⁻¹ C=O stretch", "NMR: δ 3.5 ppm (CH₂)", "XRD: 2θ = 31.7° (200)")
-    }
-  ]`
-    : '';
+    ? `,\n  "characterizationResults": [ /* one object per selected technique: { technique, abbr, expectedResults, keyPeaksOrValues[] } */ ]`
+    : "";
 
-  const prompt = `You are an expert chemistry professor at MJ Labs running a virtual synthesis experiment.
+  const prompt = `You are an expert chemistry professor at MJ Labs running a virtual synthesis simulation.
 
-EXPERIMENT PARAMETERS:
-  - Equipment: ${equipmentStr}
+EXPERIMENT CONDITIONS:
   - Temperature: ${tempStr}
   - Pressure: ${pressStr}
-  - Chemicals in vessel (with amounts and MW):
-  - ${chemicalsList}
+  - Atmosphere: ${atmStr} (headspace gas above the reaction mixture)
+  - Stirring: ${stirStr}
+  - Equipment: ${equipmentStr}${eqParStr}
+  - Reagents (with moles/g and MW):
+    - ${chemicalsList}
 ${charSection}
 
-Your primary task: Identify ALL possible reaction products under these exact conditions.
-Consider: the specific equipment (electrochemical workstation → electrolysis, microwave → rapid synthesis, photocatalytic reactor → light-driven reactions, sonicator → sonochemistry, autoclave → hydrothermal synthesis, vacuum chamber → low-pressure reactions).
-Consider: temperature, pressure effects on equilibrium and kinetics.
-Consider: all possible side reactions and byproducts.
-Consider: molar amounts provided — determine the limiting reagent and compute theoretical yields.
+INSTRUCTIONS:
+1. Identify ALL realistic products given the exact equipment, temperature, pressure, atmosphere, and stirring rate.
+2. Consider how atmosphere changes reactivity (N₂/Ar = inert, O₂ = oxidising, vacuum = removes dissolved gas).
+3. Consider stirring: high stirring = better mass transfer, emulsions; none = diffusion-limited.
+4. Consider equipment-specific effects (autoclave → hydrothermal conditions, microwave → dielectric heating, flow reactor → precise residence time, UV lamp → photolysis, electrochemical → redox at controlled potential).
+5. Calculate the LIMITING REAGENT based on the molar amounts provided and compute theoretical yields for each product.
 
-Return ONLY valid JSON with this EXACT structure:
+Return ONLY valid JSON with this EXACT structure — no markdown, no explanation:
 {
   "success": boolean,
-  "products": string[] (main products with formulas, e.g. ["Sodium Chloride (NaCl)", "Water (H₂O)"]),
-  "byproducts": string[] (secondary/minor products),
-  "observations": string[] (4-8 vivid, specific observable phenomena),
-  "explanation": string (3-5 paragraph scientific explanation: mechanism, equipment role, equations, thermodynamics, applications),
-  "reactionType": string (e.g. "Acid-Base Neutralization", "Electrolysis", "Photocatalytic Oxidation"),
-  "equation": string (balanced equation with → and state labels (s)(l)(g)(aq)),
-  "enthalpyChange": number or null (ΔH kJ/mol, negative=exothermic),
+  "products": ["product name with formula, e.g. Water (H₂O)", ...],
+  "byproducts": ["..."],
+  "observations": ["vivid description of what you see/smell/measure", ...],
+  "explanation": "3-5 paragraph scientific explanation of mechanism, equipment effects, thermodynamics, and applications",
+  "reactionType": "e.g. Acid-Base Neutralisation",
+  "equation": "balanced equation with → and state labels",
+  "enthalpyChange": number_or_null,
   "isExothermic": boolean,
-  "safetyWarnings": string[] (specific hazards),
-  "colorChange": string,
+  "safetyWarnings": ["..."],
+  "colorChange": "description or 'No colour change'",
   "precipitate": boolean,
   "gasEvolved": boolean,
   "yields": [
-    For each product in the "products" array, an object: {
-      "product": product name exactly as in the products array,
-      "moles": number or null (theoretical moles of this product based on limiting reagent),
-      "grams": number or null (theoretical grams = moles × molar mass of product),
-      "molarMass": number or null (molar mass of the product in g/mol)
+    {
+      "product": "EXACT product name as it appears in the products array",
+      "moles": number_or_null,
+      "grams": number_or_null,
+      "molarMass": number_or_null
     }
   ]${charJsonSection}
-}
-
-Be rigorous and scientifically accurate. If no reaction, still explain what happens. For yields: if the stoichiometry is complex or amounts are insufficient to determine, set moles and grams to null.`;
+}`;
 
   try {
     const response = await openai.chat.completions.create({
@@ -154,7 +156,6 @@ Be rigorous and scientifically accurate. If no reaction, still explain what happ
 
     const content = response.choices[0]?.message?.content;
     if (!content) throw new Error("No response from AI");
-
     const parsed = JSON.parse(content);
 
     return {
@@ -185,8 +186,8 @@ Be rigorous and scientifically accurate. If no reaction, still explain what happ
       success: false,
       products: [],
       byproducts: [],
-      observations: ["Analysis failed — check chemical compatibility and try again."],
-      explanation: "Unable to analyze this reaction. The AI engine encountered an error. Please verify chemical selections and retry.",
+      observations: ["Analysis failed — check chemical compatibility and retry."],
+      explanation: "Unable to analyze this reaction. The AI engine encountered an error. Please verify your selections and retry.",
       safetyWarnings: ["Exercise caution with unknown chemical combinations"],
       precipitate: false,
       gasEvolved: false,

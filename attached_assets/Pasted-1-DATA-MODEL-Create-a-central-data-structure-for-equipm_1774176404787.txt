@@ -1,0 +1,45 @@
+1) DATA MODEL
+- Create a central data structure for equipment items, e.g.:
+
+  interface Equipment {
+    id: string;
+    name: string;
+    category: 'Glassware' | 'Reactor' | 'Instrument' | 'Separation';
+    description: string;          // short “working principle”
+    parameters?: Parameter[];     // optional controllable settings
+  }
+
+  interface Parameter {
+    key: string;
+    label: string;
+    unit: string;
+    min: number;
+    max: number;
+    defaultValue: number;
+    step?: number;
+    description?: string;
+  }
+
+- Populate a curated list, including at least:
+  - Beaker, Erlenmeyer Flask, Round‑Bottom Flask, Burette, Reflux Condenser, Separatory Funnel.
+  - Photocatalytic Reactor (parameters: light intensity %, wavelength nm, time min).
+  - Microwave Reactor (parameters: microwave power W, set temperature °C, time min).
+  - Hydrothermal Autoclave (parameters: temperature °C, pressure bar, time h).
+  - Continuous Flow Reactor (parameters: flow rate mL/min, residence time min, temperature °C).
+  - UV Lamp, Spectrophotometer, pH Meter, Electrochemical Workstation.
+
+2) UI
+- In the Equipment tab:
+  - Use the new equipment data to render cards as before (icon + name + description).
+  - When an item is selected, show its parameters below or in a side panel as sliders/inputs.
+  - Bind these parameter values into the global reaction state, namespaced per equipment id.
+
+3) BEHAVIOUR
+- Ensure that when the user changes an equipment parameter (e.g. microwave power), the reaction engine can access it (even if for now it only logs or lightly adjusts reaction speed).
+- Do NOT remove any existing equipment behavior that other parts of the code rely on; instead, map old equipment ids to the new data model.
+
+4) CLEANUP
+- Remove unused legacy equipment entries from any hard‑coded lists and switch all UI rendering to the new equipment array.
+- Keep styling consistent with the current cards and dark theme.
+
+Finally, print a short list of all equipment ids and parameters you created so it is easy to expand later.

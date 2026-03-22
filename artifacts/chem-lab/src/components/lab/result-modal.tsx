@@ -53,6 +53,44 @@ function fmtNum(n: number | null | undefined, dp = 4): string {
   return n < 0.001 ? n.toExponential(2) : n.toFixed(dp).replace(/\.?0+$/, "");
 }
 
+/**
+ * Fuzzy match a product name to a yield entry.
+ * The AI sometimes names them slightly differently (extra spaces, casing, etc.)
+ * Strategy:
+ *  1. Exact match
+ *  2. Case-insensitive match
+ *  3. Formula extracted from parentheses — match on that
+ *  4. One name starts-with / contains the other (trimmed)
+ */
+function findYield(yields: ProductYield[], productName: string): ProductYield | undefined {
+  if (!yields || yields.length === 0) return undefined;
+  const pName = productName.trim();
+  const pLower = pName.toLowerCase();
+
+  // 1. Exact
+  let found = yields.find(y => y.product === pName);
+  if (found) return found;
+
+  // 2. Case-insensitive
+  found = yields.find(y => y.product.toLowerCase() === pLower);
+  if (found) return found;
+
+  // 3. Formula match — extract text in last parentheses: "Water (H₂O)" → "H₂O"
+  const formulaMatch = pName.match(/\(([^)]+)\)\s*$/);
+  if (formulaMatch) {
+    const formula = formulaMatch[1];
+    found = yields.find(y => y.product.includes(formula));
+    if (found) return found;
+  }
+
+  // 4. Substring match
+  found = yields.find(y =>
+    pLower.includes(y.product.toLowerCase().trim()) ||
+    y.product.toLowerCase().trim().includes(pLower)
+  );
+  return found;
+}
+
 // ── Per-step summary ─────────────────────────────────────────────────────────
 
 function StepSummaryRow({ sr, index }: { sr: StepResult; index: number }) {
@@ -180,7 +218,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {result.products.map((p, i) => {
                         const refs = getReferences(p);
-                        const yld = yields.find(y => y.product === p);
+                        const yld = findYield(yields, p);
                         const hasYield = yld && (yld.moles != null || yld.grams != null);
 
                         return (
