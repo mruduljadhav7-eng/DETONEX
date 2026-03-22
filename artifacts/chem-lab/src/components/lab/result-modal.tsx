@@ -91,14 +91,18 @@ function findYield(yields: ProductYield[], productName: string): ProductYield | 
   return found;
 }
 
-// ── Per-step summary ──────────────────────────────────────────────────────────
+// ── Per-step full result ──────────────────────────────────────────────────────
 
 function StepSummaryRow({ sr, index }: { sr: StepResult; index: number }) {
   const [open, setOpen] = useState(false);
   const r = sr.result;
+  const stepYields: ProductYield[] = (r as any).yields ?? [];
+  const stepCharResults: CharacterizationResult[] = (r as any).characterizationResults ?? [];
+  const stepRefs: ReactionReference[] = (r as any).reactionReferences ?? [];
 
   return (
     <div className="border border-white/8 rounded-xl overflow-hidden">
+      {/* Collapse header */}
       <button
         className="w-full flex items-center gap-3 p-3 text-left bg-black/20 hover:bg-black/30 transition-colors"
         onClick={() => setOpen(v => !v)}
@@ -114,29 +118,161 @@ function StepSummaryRow({ sr, index }: { sr: StepResult; index: number }) {
           <p className="text-[10px] text-muted-foreground/60 flex items-center gap-1">
             <Clock className="w-2.5 h-2.5" /> {fmtDuration(sr.stepDuration)}
             {r.products.length > 0 && ` · ${r.products.length} product${r.products.length !== 1 ? "s" : ""}`}
+            {stepCharResults.length > 0 && ` · ${stepCharResults.map(c => c.abbr).join(", ")}`}
           </p>
         </div>
         <span className="text-[10px] text-muted-foreground/60 font-mono">{r.reactionType ?? "—"}</span>
         {open ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />}
       </button>
 
+      {/* Expanded full detail */}
       {open && (
-        <div className="px-4 pb-3 pt-2 border-t border-white/5 space-y-2 bg-black/10">
+        <div className="border-t border-white/5 bg-black/10 p-4 space-y-5">
+
+          {/* Products */}
           {r.products.length > 0 && (
-            <div className="flex flex-wrap gap-1">
-              {r.products.map((p, i) => (
-                <span key={i} className="px-2 py-0.5 bg-primary/10 border border-primary/20 text-primary text-[10px] rounded font-mono">{p}</span>
-              ))}
+            <div className="space-y-2">
+              <p className="text-[10px] text-muted-foreground/60 uppercase tracking-wider flex items-center gap-1">
+                <FlaskConical className="w-3 h-3 text-primary" /> Products
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {r.products.map((p, i) => {
+                  const yld = findYield(stepYields, typeof p === "string" ? p : String(p));
+                  const hasYield = yld && (yld.moles != null || yld.grams != null);
+                  return (
+                    <div key={i} className="bg-primary/10 border border-primary/20 rounded-lg px-2 py-1.5 flex flex-col gap-0.5">
+                      <span className="text-[10px] font-mono text-primary">{typeof p === "string" ? p : String(p)}</span>
+                      {hasYield && (
+                        <span className="text-[9px] text-muted-foreground/60 font-mono">
+                          {yld?.moles != null ? `${fmtNum(yld.moles, 3)} mol` : ""}
+                          {yld?.grams != null ? ` · ${fmtNum(yld.grams, 2)} g` : ""}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
+
+          {/* Equation + metrics */}
           {r.equation && (
-            <p className="text-[10px] font-mono text-primary/70 bg-black/30 rounded px-2 py-1.5">{r.equation}</p>
+            <p className="text-[10px] font-mono text-primary/70 bg-black/30 rounded px-2.5 py-2">{r.equation}</p>
           )}
+          <div className="flex flex-wrap gap-2 text-[10px]">
+            {r.reactionType && (
+              <span className="px-2 py-1 bg-black/30 border border-white/8 rounded text-muted-foreground">{r.reactionType}</span>
+            )}
+            {r.enthalpyChange != null && (
+              <span className={cn("px-2 py-1 rounded border",
+                r.isExothermic ? "bg-orange-500/10 border-orange-500/20 text-orange-300" : "bg-blue-500/10 border-blue-500/20 text-blue-300"
+              )}>ΔH = {r.enthalpyChange} kJ/mol</span>
+            )}
+            {r.colorChange && r.colorChange !== "No color change" && r.colorChange !== "No colour change" && (
+              <span className="px-2 py-1 bg-yellow-500/10 border border-yellow-500/20 text-yellow-300 rounded">🎨 {r.colorChange}</span>
+            )}
+            {r.precipitate && <span className="px-2 py-1 bg-slate-500/10 border border-slate-500/20 text-slate-300 rounded">❄️ Precipitate</span>}
+            {r.gasEvolved && <span className="px-2 py-1 bg-green-500/10 border border-green-500/20 text-green-300 rounded">💨 Gas evolved</span>}
+          </div>
+
+          {/* Characterization results */}
+          {stepCharResults.length > 0 && (
+            <div className="space-y-3">
+              <p className="text-[10px] text-muted-foreground/60 uppercase tracking-wider flex items-center gap-1">
+                <Microscope className="w-3 h-3 text-violet-400" /> Characterization
+              </p>
+              <div className="space-y-3">
+                {stepCharResults.map((cr, ci) => {
+                  const safePeaks = (cr.keyPeaksOrValues ?? []).map(peakToString).filter(Boolean);
+                  return (
+                    <div key={ci} className="bg-violet-950/30 border border-violet-500/20 rounded-xl p-3">
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <span className="px-1.5 py-0.5 bg-violet-500/20 text-violet-300 text-[10px] font-bold rounded font-mono border border-violet-500/30">
+                          {cr.abbr}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">{cr.technique}</span>
+                      </div>
+                      <p className="text-[11px] text-foreground/80 leading-relaxed mb-2">
+                        {typeof cr.expectedResults === "string" ? cr.expectedResults : String(cr.expectedResults ?? "")}
+                      </p>
+                      {safePeaks.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mb-3">
+                          {safePeaks.map((val, j) => (
+                            <span key={j} className="px-1.5 py-0.5 bg-black/40 border border-violet-500/15 text-violet-200 text-[9px] rounded font-mono">
+                              {val}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      <div className="bg-black/40 rounded-lg p-2 border border-violet-500/10">
+                        <CharGraph abbr={cr.abbr} keyPeaks={safePeaks} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Observations */}
           {r.observations && r.observations.length > 0 && (
-            <ul className="text-[10px] text-muted-foreground/70 space-y-0.5">
-              {r.observations.slice(0, 3).map((o, i) => <li key={i}>› {typeof o === "string" ? o : String(o)}</li>)}
-              {r.observations.length > 3 && <li className="text-muted-foreground/40">+{r.observations.length - 3} more…</li>}
-            </ul>
+            <div className="space-y-1.5">
+              <p className="text-[10px] text-muted-foreground/60 uppercase tracking-wider">Observations</p>
+              <ul className="space-y-1">
+                {r.observations.map((o, i) => (
+                  <li key={i} className="text-[11px] text-muted-foreground/70 flex items-start gap-1.5">
+                    <span className="text-primary/40 flex-shrink-0">›</span>
+                    {typeof o === "string" ? o : String(o)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Step-level literature references */}
+          {stepRefs.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-[10px] text-muted-foreground/60 uppercase tracking-wider flex items-center gap-1">
+                <BookOpen className="w-3 h-3 text-amber-400" /> Literature Support
+              </p>
+              <div className="space-y-1.5">
+                {stepRefs.map((ref, ri) => {
+                  const href = ref.url?.startsWith("http") ? ref.url : ref.doi ? `https://doi.org/${ref.doi}` : null;
+                  return (
+                    <div key={ri} className="flex items-start gap-2 bg-amber-950/20 border border-amber-500/15 rounded-lg p-2">
+                      <FileText className="w-3 h-3 text-amber-400 flex-shrink-0 mt-0.5" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[10px] text-amber-200 leading-snug">{ref.title}</p>
+                        <p className="text-[9px] text-amber-400/60">{ref.authors} · {ref.journal} {ref.year ? `(${ref.year})` : ""}</p>
+                      </div>
+                      {href && (
+                        <a href={href} target="_blank" rel="noopener noreferrer"
+                          className="flex-shrink-0 p-1 rounded bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 transition-colors">
+                          <ExternalLink className="w-2.5 h-2.5" />
+                        </a>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Safety warnings */}
+          {r.safetyWarnings && r.safetyWarnings.length > 0 && (
+            <div className="space-y-1.5">
+              <p className="text-[10px] text-muted-foreground/60 uppercase tracking-wider flex items-center gap-1 text-destructive/70">
+                <ShieldAlert className="w-3 h-3" /> Safety
+              </p>
+              <div className="space-y-1">
+                {r.safetyWarnings.map((w, i) => (
+                  <div key={i} className="text-[10px] text-destructive/80 bg-destructive/8 border border-destructive/15 rounded px-2 py-1 flex items-start gap-1.5">
+                    <span className="flex-shrink-0">⚠️</span>
+                    {typeof w === "string" ? w : String(w)}
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
         </div>
       )}

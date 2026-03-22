@@ -105,20 +105,26 @@ export async function analyzeReaction(input: ReactionInput): Promise<ReactionOut
   const eqParStr = fmtEquipmentParams(input.equipmentParams ?? {});
 
   const charSection = charTechniques.length > 0
-    ? `\nCHARACTERIZATION TECHNIQUES: ${charTechniques.join(", ")}
-For each technique, predict specific expected results. 
-IMPORTANT: keyPeaksOrValues MUST be an array of plain STRINGS (not objects).
-  - NMR: strings like "δ 7.26 ppm (s, 1H, ArH)" or "δ 2.05 ppm (s, 3H, COCH₃)"
-  - FTIR: strings like "3400 cm⁻¹ (O-H stretch)" or "1720 cm⁻¹ (C=O stretch)"
-  - XRD: strings like "2θ = 25.3° (004 plane)" or "2θ = 47.8°"
-  - UV-Vis: strings like "λmax = 365 nm" or "absorption at 254 nm"
-  - All other techniques: plain descriptive strings with numeric values`
+    ? `\nCHARACTERIZATION TECHNIQUES (STRICT):
+The user selected ONLY these ${charTechniques.length} technique(s): ${charTechniques.join(", ")}.
+CRITICAL RULES:
+1. Return characterizationResults with EXACTLY ${charTechniques.length} entry/entries — one per selected technique above.
+2. Do NOT add any extra techniques (no FTIR if not listed, no NMR if not listed, etc.).
+3. Use the EXACT abbreviation provided (e.g. "CV", "SEM", "XRD") in the abbr field.
+4. keyPeaksOrValues MUST be an array of plain STRINGS (never objects):
+   - NMR: "δ 7.26 ppm (s, 1H, ArH)"
+   - FTIR: "3400 cm⁻¹ (O-H stretch)"
+   - XRD: "2θ = 25.3° (004 plane)"
+   - UV-Vis: "λmax = 365 nm"
+   - SEM/TEM: "particle size ~50 nm, spherical morphology"
+   - CV: "Epa = 0.35 V, Epc = 0.28 V vs Ag/AgCl"
+   - All others: plain descriptive strings with numeric values.`
     : "";
 
   const charJsonSection = charTechniques.length > 0
     ? `,\n  "characterizationResults": [
-    /* one object per selected technique; keyPeaksOrValues MUST be an array of strings NOT objects */
-    { "technique": "...", "abbr": "...", "expectedResults": "...", "keyPeaksOrValues": ["string1", "string2"] }
+    /* EXACTLY ${charTechniques.length} entry/entries — one for EACH selected technique, NO extras */
+    { "technique": "full technique name", "abbr": "EXACT_ABBR_FROM_LIST", "expectedResults": "...", "keyPeaksOrValues": ["plain string 1", "plain string 2"] }
   ]`
     : "";
 
