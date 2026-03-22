@@ -2,7 +2,7 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. MJ Labs — Virtual Chemistry Laboratory with AI-powered reaction prediction, 189-chemical database, equipment selection, and characterization technique predictions.
+pnpm workspace monorepo using TypeScript. MJ Labs — Virtual Chemistry Laboratory with AI-powered reaction prediction, 323-chemical database (deduplicated), multi-step reaction timeline, equipment/characterization panels, characterization graphs, expected yield calculation, product reference links, and phase-separated flask visualization.
 
 ## Stack
 

@@ -1,0 +1,95 @@
+1) MULTISTEP REACTIONS WITH TIME
+- Add support for multi‑step reactions instead of a single one‑shot reaction.
+- Design a simple “Reaction Timeline” model, e.g. an array of steps, where each step has at least:
+  - step index,
+  - duration (time setting, e.g. seconds/minutes/hours),
+  - list of reagent additions/removals,
+  - environment parameters (temperature, pressure),
+  - selected equipment,
+  - selected characterization options.
+- In the UI, add a timeline or list UI (e.g. “Step 1, Step 2, …”) with:
+  - buttons to “Add Step”, “Duplicate Step”, “Delete Step”,
+  - a detail view where I can edit duration, add/remove chemicals, change temperature, pressure, equipment, and characterization *for that step*.
+- When the user runs the experiment, simulate the steps sequentially using the existing reaction logic (reuse/extend it instead of duplicating).
+- At the end, the “Reaction Analysis Report” should show results based on the final state after the last step, and if easy, optionally show a compact per‑step summary.
+
+2) REFERENCES / RESEARCH LINKS FOR PRODUCTS
+- For each product shown in the Reaction Analysis Report, add a section that lists 1–3 external reference links (e.g. PubChem, NIST, or key research/handbook links) that support the information displayed.
+- Implement a data structure (JSON or TS object) mapping product identifier (e.g. formula + name) to an array of references like:
+  { title: string, source: string, url: string }.
+- Under each product card, render these links as small clickable tags or a “References” row.
+- If a product has no reference data yet, simply omit the section for that product (do not show empty headers).
+
+3) CHARACTERIZATION GRAPHS
+- Currently, when a characterization technique (e.g. FTIR, UV‑Vis, etc.) is selected, the app only shows descriptive text.
+- Change this so that for each selected characterization technique the report also displays a corresponding graph:
+  - FTIR: intensity vs. wavenumber plot with relevant bands marked or at least a realistic placeholder curve based on the textual bands.
+  - UV‑Vis: absorbance vs. wavelength.
+  - XRD or others: intensity vs. 2θ.
+- Implement a reusable chart component (use whatever chart library or lightweight SVG canvas pattern is already present or is simplest to add).
+- The graphs do not need to be physically perfect, but they should be consistent with the descriptive text (e.g. major peaks near the mentioned positions).
+- Place the graph directly inside the “Characterization Results” section, above or below the textual bullet list.
+
+4) FIX REAGENT SEARCH + FILTER ORDERING
+- Fix the search box in the “Reagent Library” so that:
+  - Typing filters reagents by BOTH name and formula (case‑insensitive),
+  - The filter works in combination with the category chips (Acid, Base, Gas, Indicator, etc.).
+- For the category/filter chips in the Reagent Library:
+  - Ensure there is an “All” option,
+  - Make “All” appear first (far left),
+  - Order all other category options alphabetically after “All”.
+- Verify that when “All” is selected, the full reagent list is shown and the search bar still filters correctly.
+
+5) FLASK VISUALIZATION: PHASE + COLOUR
+- When reagents are added to the flask, visualize them according to their physical state and colour:
+  - If state is “solid”, show a powder/solid material at the bottom of the flask.
+  - If state is “liquid”, show a colored liquid level.
+  - If state is “gas”, show a colored/transparent gas filling the upper part of the flask.
+- The appearance (color) should come from a “color” property in the reagent database; if it does not exist, add such a field and give sensible default colours.
+- When any gas reagent is present in the flask, visually show that the flask is covered/stoppered (e.g., by rendering a cap/cover sprite).
+- Ensure these visual changes update dynamically as reagents are added or removed.
+
+6) EXTEND TEMPERATURE RANGE
+- Increase the temperature control range in the Reaction Setup panel:
+  - Minimum: −273 °C (absolute zero),
+  - Maximum: 2500 °C.
+- Make sure:
+  - The slider, display labels, validation, and any reaction calculations respect this new range,
+  - Values are clamped to this range if the user tries to go beyond it,
+  - The default value remains around room temperature (e.g. 25 °C).
+
+7) “PRODUCTS” LABEL
+- In the Reaction Analysis Report, change the main heading “Possible Products” to “Products”.
+- Keep all existing cards and layout the same; only adjust the visible text label.
+
+8) EXPECTED YIELD FOR EACH PRODUCT
+- For each product in the Reaction Analysis Report, calculate and display an expected/theoretical yield based on the user’s chosen quantities of reactants.
+- Implementation details:
+  - Use the balanced chemical equation and the input amounts (in moles) to determine the limiting reagent.
+  - Compute the theoretical moles of each product, then convert to mass (using molar mass) and optionally volume if appropriate.
+- In the UI:
+  - On each product card, show a small section like:
+    “Expected yield: X mol (Y g)” based on the current input.
+- If yield cannot be computed due to missing molar masses or densities, hide the yield and optionally show a subtle note like “yield data not available” instead of throwing errors.
+
+9) AMOUNT INPUT UNITS (ADD MOLES)
+- Currently, when adding a reagent, the amount can only be given in mass or volume (e.g. g, mL).
+- Extend the amount input so the user can choose the unit from a dropdown:
+  - For solids: g, kg, mol.
+  - For liquids: mL, L, mol.
+  - For gases: mol, and any existing volume/pressure related unit already supported.
+- Internally, normalize amounts to moles whenever possible:
+  - Use molar mass (which must be present in the reagent data) to convert between grams and moles.
+  - For volume‑based inputs, only allow conversion to moles if density or molarity is defined; otherwise keep volume as volume and do not pretend to know moles.
+- Make sure changing the unit updates the displayed value consistently without losing information.
+- All stoichiometric and yield calculations should work in terms of moles.
+
+GENERAL REQUIREMENTS
+- Maintain all existing features and styles unless explicitly changed above.
+- Write clean, well‑structured code with clear type definitions and comments where non‑obvious logic is implemented.
+- After implementing, summarize in plain text:
+  - What files you changed,
+  - What new components/hooks/utilities you added,
+  - Any assumptions or TODOs (e.g., missing reference links that still need to be filled manually).
+
+Now inspect the existing project and implement all of the above changes step by step.

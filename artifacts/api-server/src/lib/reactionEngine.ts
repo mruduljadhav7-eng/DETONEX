@@ -22,6 +22,18 @@ export interface CharacterizationResult {
   keyPeaksOrValues: string[];
 }
 
+/** Per-product expected yield data. */
+export interface ProductYield {
+  /** Product name as it appears in the `products` array */
+  product: string;
+  /** Theoretical moles of product (based on limiting reagent + stoichiometry) */
+  moles: number | null;
+  /** Theoretical mass in grams (= moles × molarMass, null if unknown) */
+  grams: number | null;
+  /** Molar mass used for calculation */
+  molarMass: number | null;
+}
+
 export interface ReactionOutput {
   id: string;
   hypothesis: string;
@@ -39,6 +51,7 @@ export interface ReactionOutput {
   precipitate?: boolean;
   gasEvolved?: boolean;
   characterizationResults?: CharacterizationResult[];
+  yields?: ProductYield[];
   timestamp: string;
 }
 
@@ -55,7 +68,7 @@ export async function analyzeReaction(input: ReactionInput): Promise<ReactionOut
     .filter(Boolean) as (Chemical & { amount: number; unit: string })[];
 
   const chemicalsList = selectedChemicals
-    .map((c) => `${c.name} (${c.formula}, ${c.amount}${c.unit}, state: ${c.state})`)
+    .map((c) => `${c.name} (${c.formula}, ${c.amount} ${c.unit}, MW=${c.molarMass ?? "?"} g/mol, state: ${c.state})`)
     .join("\n  - ");
 
   // Parse equipment and characterization from hypothesis
@@ -74,7 +87,7 @@ export async function analyzeReaction(input: ReactionInput): Promise<ReactionOut
   // Build characterization section for the prompt
   const charSection = charTechniques.length > 0
     ? `\nCHARACTERIZATION TECHNIQUES SELECTED: ${charTechniques.join(", ")}
-For each selected technique, predict what results would be expected when characterizing the PRODUCTS of this reaction. Be specific with values, peak positions, and interpretation.`
+For each selected technique, predict what results would be expected when characterizing the PRODUCTS. Be specific with values, peak positions, and interpretation.`
     : "";
 
   const charJsonSection = charTechniques.length > 0
@@ -84,7 +97,7 @@ For each selected technique, predict what results would be expected when charact
       "technique": full technique name,
       "abbr": abbreviation (e.g. "XRD", "FTIR", "NMR"),
       "expectedResults": 2-3 sentence description of what would be observed,
-      "keyPeaksOrValues": array of specific expected values (e.g. "XRD: 2θ = 31.7° (NaCl 200)", "FTIR: 1720 cm⁻¹ C=O stretch", "NMR: δ 3.5 ppm (CH₂)")
+      "keyPeaksOrValues": array of specific expected values (e.g. "FTIR: 1720 cm⁻¹ C=O stretch", "NMR: δ 3.5 ppm (CH₂)", "XRD: 2θ = 31.7° (200)")
     }
   ]`
     : '';
@@ -95,7 +108,7 @@ EXPERIMENT PARAMETERS:
   - Equipment: ${equipmentStr}
   - Temperature: ${tempStr}
   - Pressure: ${pressStr}
-  - Chemicals in vessel:
+  - Chemicals in vessel (with amounts and MW):
   - ${chemicalsList}
 ${charSection}
 
@@ -103,6 +116,7 @@ Your primary task: Identify ALL possible reaction products under these exact con
 Consider: the specific equipment (electrochemical workstation → electrolysis, microwave → rapid synthesis, photocatalytic reactor → light-driven reactions, sonicator → sonochemistry, autoclave → hydrothermal synthesis, vacuum chamber → low-pressure reactions).
 Consider: temperature, pressure effects on equilibrium and kinetics.
 Consider: all possible side reactions and byproducts.
+Consider: molar amounts provided — determine the limiting reagent and compute theoretical yields.
 
 Return ONLY valid JSON with this EXACT structure:
 {
@@ -118,10 +132,18 @@ Return ONLY valid JSON with this EXACT structure:
   "safetyWarnings": string[] (specific hazards),
   "colorChange": string,
   "precipitate": boolean,
-  "gasEvolved": boolean${charJsonSection}
+  "gasEvolved": boolean,
+  "yields": [
+    For each product in the "products" array, an object: {
+      "product": product name exactly as in the products array,
+      "moles": number or null (theoretical moles of this product based on limiting reagent),
+      "grams": number or null (theoretical grams = moles × molar mass of product),
+      "molarMass": number or null (molar mass of the product in g/mol)
+    }
+  ]${charJsonSection}
 }
 
-Be rigorous and scientifically accurate. If no reaction, still explain what happens.`;
+Be rigorous and scientifically accurate. If no reaction, still explain what happens. For yields: if the stoichiometry is complex or amounts are insufficient to determine, set moles and grams to null.`;
 
   try {
     const response = await openai.chat.completions.create({
@@ -152,6 +174,7 @@ Be rigorous and scientifically accurate. If no reaction, still explain what happ
       precipitate: parsed.precipitate ?? false,
       gasEvolved: parsed.gasEvolved ?? false,
       characterizationResults: parsed.characterizationResults ?? [],
+      yields: parsed.yields ?? [],
       timestamp: new Date().toISOString(),
     };
   } catch (error) {
@@ -168,6 +191,7 @@ Be rigorous and scientifically accurate. If no reaction, still explain what happ
       precipitate: false,
       gasEvolved: false,
       characterizationResults: [],
+      yields: [],
       timestamp: new Date().toISOString(),
     };
   }

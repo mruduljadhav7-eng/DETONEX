@@ -1,0 +1,425 @@
+/**
+ * Synthetic spectral data generator for characterization technique graphs.
+ * Generates plausible spectra from key peak/value strings returned by the AI.
+ */
+
+export interface DataPoint {
+  x: number;
+  y: number;
+}
+
+/** Add a Gaussian peak to a data array (modifies in place). */
+function addGaussian(
+  data: DataPoint[],
+  center: number,
+  amplitude: number,
+  width: number,
+  invert = false
+) {
+  for (const pt of data) {
+    const contribution = amplitude * Math.exp(-((pt.x - center) ** 2) / (2 * width ** 2));
+    pt.y += invert ? -contribution : contribution;
+  }
+}
+
+/** Clamp a value between min and max. */
+function clamp(v: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, v));
+}
+
+/**
+ * Extract numeric values from key peak strings like
+ * "FTIR: 3400 cm⁻¹ O-H stretch" or "NMR: δ 7.2 ppm"
+ */
+function extractNumbers(peakStrings: string[]): number[] {
+  const nums: number[] = [];
+  for (const s of peakStrings) {
+    const matches = s.match(/(\d+\.?\d*)/g);
+    if (matches) nums.push(...matches.map(Number));
+  }
+  return nums;
+}
+
+// ── FTIR ─────────────────────────────────────────────────────────────────────
+/**
+ * Generate FTIR-style transmittance (%) vs wavenumber (cm⁻¹) data.
+ * High wavenumber → left (4000), low → right (400).
+ * Peaks appear as transmittance dips (absorption).
+ */
+export function generateFTIR(keyPeaks: string[]): DataPoint[] {
+  const n = 200;
+  const data: DataPoint[] = Array.from({ length: n }, (_, i) => ({
+    x: Math.round(4000 - (i / (n - 1)) * 3600),
+    y: 92, // baseline transmittance
+  }));
+
+  // Parse peak positions from string; fall back to defaults
+  const nums = extractNumbers(keyPeaks).filter(v => v >= 400 && v <= 4000);
+  const peaks = nums.length > 0 ? nums : [3400, 1720, 1200, 2950];
+
+  for (const pos of peaks) {
+    // Narrow peaks for sharp functional group bands
+    const amp = 18 + Math.random() * 22;
+    const w = 40 + Math.random() * 60;
+    addGaussian(data, pos, amp, w, true); // invert = absorption
+  }
+
+  // Add broad O-H / N-H envelope if peaks suggest it
+  const hasOH = keyPeaks.some(p => /O-H|OH|3[2-5]\d{2}/i.test(p));
+  if (hasOH) {
+    addGaussian(data, 3350, 25, 200, true);
+  }
+
+  // Clamp to 0-100 %T
+  for (const pt of data) pt.y = clamp(pt.y, 5, 100);
+  return data;
+}
+
+// ── UV-Vis ───────────────────────────────────────────────────────────────────
+/**
+ * Absorbance vs wavelength (nm) 200–800 nm.
+ */
+export function generateUVVis(keyPeaks: string[]): DataPoint[] {
+  const n = 150;
+  const data: DataPoint[] = Array.from({ length: n }, (_, i) => ({
+    x: Math.round(200 + (i / (n - 1)) * 600),
+    y: 0.02,
+  }));
+
+  const nums = extractNumbers(keyPeaks).filter(v => v >= 200 && v <= 800);
+  const peaks = nums.length > 0 ? nums : [254, 400];
+
+  for (const pos of peaks) {
+    const amp = 0.4 + Math.random() * 0.8;
+    const w = 15 + Math.random() * 25;
+    addGaussian(data, pos, amp, w);
+  }
+
+  for (const pt of data) pt.y = clamp(pt.y, 0, 2.5);
+  return data;
+}
+
+// ── XRD / Electron Diffraction ───────────────────────────────────────────────
+/**
+ * Intensity vs 2θ (degrees) 5–80°.
+ */
+export function generateXRD(keyPeaks: string[]): DataPoint[] {
+  const n = 200;
+  const data: DataPoint[] = Array.from({ length: n }, (_, i) => ({
+    x: parseFloat((5 + (i / (n - 1)) * 75).toFixed(2)),
+    y: 50 + Math.random() * 15, // noise baseline
+  }));
+
+  const nums = extractNumbers(keyPeaks).filter(v => v >= 5 && v <= 80);
+  const peaks = nums.length > 0 ? nums : [28.4, 47.3, 56.2];
+
+  for (const pos of peaks) {
+    const amp = 1200 + Math.random() * 2000;
+    const w = 0.3 + Math.random() * 0.5; // sharp XRD peaks
+    addGaussian(data, pos, amp, w);
+  }
+
+  for (const pt of data) pt.y = clamp(pt.y, 0, 5000);
+  return data;
+}
+
+// ── NMR ──────────────────────────────────────────────────────────────────────
+/**
+ * NMR: intensity vs chemical shift (ppm) 10 → 0 ppm (reversed x-axis).
+ */
+export function generateNMR(keyPeaks: string[]): DataPoint[] {
+  const n = 200;
+  const data: DataPoint[] = Array.from({ length: n }, (_, i) => ({
+    x: parseFloat((10 - (i / (n - 1)) * 10).toFixed(3)),
+    y: 0,
+  }));
+
+  const nums = extractNumbers(keyPeaks).filter(v => v >= 0 && v <= 12);
+  const peaks = nums.length > 0 ? nums : [7.2, 3.7, 1.2];
+
+  for (const pos of peaks) {
+    const amp = 0.6 + Math.random() * 1.2;
+    const w = 0.05 + Math.random() * 0.1;
+    addGaussian(data, pos, amp, w);
+  }
+
+  // TMS reference at 0 ppm
+  addGaussian(data, 0, 1.0, 0.03);
+
+  for (const pt of data) pt.y = clamp(pt.y, 0, 4);
+  return data;
+}
+
+// ── Raman ─────────────────────────────────────────────────────────────────────
+/** Intensity vs Raman shift (cm⁻¹) 100–3500 */
+export function generateRaman(keyPeaks: string[]): DataPoint[] {
+  const n = 200;
+  const data: DataPoint[] = Array.from({ length: n }, (_, i) => ({
+    x: Math.round(100 + (i / (n - 1)) * 3400),
+    y: 80 + Math.random() * 30,
+  }));
+
+  const nums = extractNumbers(keyPeaks).filter(v => v >= 100 && v <= 3500);
+  const peaks = nums.length > 0 ? nums : [1000, 1600, 2950];
+
+  for (const pos of peaks) {
+    const amp = 800 + Math.random() * 1200;
+    const w = 15 + Math.random() * 20;
+    addGaussian(data, pos, amp, w);
+  }
+
+  for (const pt of data) pt.y = clamp(pt.y, 0, 4000);
+  return data;
+}
+
+// ── TGA ──────────────────────────────────────────────────────────────────────
+/** Weight % vs temperature (°C) */
+export function generateTGA(keyPeaks: string[]): DataPoint[] {
+  const n = 200;
+  const temps = Array.from({ length: n }, (_, i) => Math.round(25 + (i / (n - 1)) * 975));
+  const data: DataPoint[] = temps.map(x => ({ x, y: 100 }));
+
+  // Parse decomposition temperatures from peaks
+  const nums = extractNumbers(keyPeaks).filter(v => v >= 25 && v <= 1000);
+  const decompTemps = nums.length > 0 ? nums : [300, 550];
+
+  for (const dt of decompTemps) {
+    // Sigmoid drop at each decomp temperature
+    for (const pt of data) {
+      const drop = 25 / (1 + Math.exp(-0.05 * (pt.x - dt)));
+      pt.y -= drop;
+    }
+  }
+
+  for (const pt of data) pt.y = clamp(pt.y, 0, 100);
+  return data;
+}
+
+// ── DSC / DTA ────────────────────────────────────────────────────────────────
+/** Heat flow (mW/mg) vs temperature (°C) */
+export function generateDSC(keyPeaks: string[]): DataPoint[] {
+  const n = 200;
+  const data: DataPoint[] = Array.from({ length: n }, (_, i) => ({
+    x: Math.round(25 + (i / (n - 1)) * 475),
+    y: 0,
+  }));
+
+  const nums = extractNumbers(keyPeaks).filter(v => v >= 25 && v <= 500);
+  const peaks = nums.length > 0 ? nums : [130, 280];
+
+  for (let k = 0; k < peaks.length; k++) {
+    const pos = peaks[k];
+    const amp = k % 2 === 0 ? -1.5 - Math.random() : 0.8 + Math.random();
+    addGaussian(data, pos, amp, 10 + Math.random() * 10);
+  }
+
+  for (const pt of data) pt.y = clamp(pt.y, -4, 4);
+  return data;
+}
+
+// ── XPS ──────────────────────────────────────────────────────────────────────
+/** Intensity vs Binding Energy (eV) */
+export function generateXPS(keyPeaks: string[]): DataPoint[] {
+  const n = 200;
+  const data: DataPoint[] = Array.from({ length: n }, (_, i) => ({
+    x: Math.round(1400 - (i / (n - 1)) * 1350),
+    y: 200 + Math.random() * 50,
+  }));
+
+  const nums = extractNumbers(keyPeaks).filter(v => v >= 0 && v <= 1400);
+  const peaks = nums.length > 0 ? nums : [285, 532, 103];
+
+  for (const pos of peaks) {
+    const amp = 2000 + Math.random() * 4000;
+    const w = 1.5 + Math.random() * 2;
+    addGaussian(data, pos, amp, w);
+  }
+
+  for (const pt of data) pt.y = clamp(pt.y, 0, 8000);
+  return data;
+}
+
+// ── Mass Spectrometry ─────────────────────────────────────────────────────────
+/** Relative intensity (%) vs m/z */
+export function generateMS(keyPeaks: string[]): DataPoint[] {
+  const nums = extractNumbers(keyPeaks).filter(v => v >= 1 && v <= 600);
+  const mzValues = nums.length > 0 ? nums : [18, 44, 100, 120];
+  const maxMZ = Math.max(...mzValues) + 30;
+
+  const n = Math.max(100, maxMZ);
+  const data: DataPoint[] = Array.from({ length: Math.min(n, 300) }, (_, i) => ({
+    x: Math.round(1 + (i / (n - 1)) * maxMZ),
+    y: 0,
+  }));
+
+  // Molecular ion peak (last/largest = 100%)
+  const basePeak = mzValues[mzValues.length - 1];
+  for (const pos of mzValues) {
+    const amp = pos === basePeak ? 100 : 5 + Math.random() * 60;
+    addGaussian(data, pos, amp, 0.8);
+  }
+
+  for (const pt of data) pt.y = clamp(pt.y, 0, 110);
+  return data;
+}
+
+// ── DLS ──────────────────────────────────────────────────────────────────────
+/** Intensity % vs diameter (nm) */
+export function generateDLS(keyPeaks: string[]): DataPoint[] {
+  const n = 100;
+  const data: DataPoint[] = Array.from({ length: n }, (_, i) => ({
+    x: Math.round(1 + (i / (n - 1)) * 999),
+    y: 0,
+  }));
+
+  const nums = extractNumbers(keyPeaks).filter(v => v >= 1 && v <= 1000);
+  const peaks = nums.length > 0 ? nums : [150];
+
+  for (const pos of peaks) {
+    const amp = 20 + Math.random() * 30;
+    const w = 20 + Math.random() * 40;
+    addGaussian(data, pos, amp, w);
+  }
+
+  for (const pt of data) pt.y = clamp(pt.y, 0, 100);
+  return data;
+}
+
+// ── CV (Cyclic Voltammetry) ───────────────────────────────────────────────────
+/** Current (μA) vs Potential (V) */
+export function generateCV(keyPeaks: string[]): DataPoint[] {
+  // Generate a typical CV curve: scan forward then backward
+  const n = 200;
+  const scanRange = 1.5;
+  const data: DataPoint[] = [];
+
+  // Forward scan (−scanRange → +scanRange)
+  for (let i = 0; i < n; i++) {
+    const E = -scanRange + (i / (n - 1)) * (2 * scanRange);
+    let I = 2 * Math.sin(E * 1.5) * 5 + Math.random() * 2;
+    data.push({ x: parseFloat(E.toFixed(3)), y: I });
+  }
+
+  // Extract peak potentials
+  const nums = extractNumbers(keyPeaks).filter(v => v >= -3 && v <= 3);
+  const peaks = nums.length > 0 ? nums : [0.3, -0.4];
+  for (const pos of peaks) {
+    for (const pt of data) {
+      pt.y += 20 * Math.exp(-((pt.x - pos) ** 2) / (2 * 0.04 ** 2));
+      pt.y -= 20 * Math.exp(-((pt.x - (pos - 0.15)) ** 2) / (2 * 0.04 ** 2));
+    }
+  }
+
+  for (const pt of data) pt.y = clamp(pt.y, -50, 50);
+  return data;
+}
+
+// ── Generic / fallback ────────────────────────────────────────────────────────
+export function generateGeneric(keyPeaks: string[], xLabel = "Parameter"): DataPoint[] {
+  const n = 100;
+  const data: DataPoint[] = Array.from({ length: n }, (_, i) => ({
+    x: i,
+    y: 10 + Math.random() * 20,
+  }));
+
+  const nums = extractNumbers(keyPeaks);
+  const peaks = nums.slice(0, 5);
+  for (const pos of peaks) {
+    const scaledPos = (pos / (Math.max(...nums) || 100)) * 100;
+    const amp = 30 + Math.random() * 40;
+    addGaussian(data, scaledPos, amp, 5);
+  }
+
+  for (const pt of data) pt.y = clamp(pt.y, 0, 100);
+  return data;
+}
+
+// ── Dispatcher ────────────────────────────────────────────────────────────────
+export interface GraphSpec {
+  data: DataPoint[];
+  xLabel: string;
+  yLabel: string;
+  xUnit: string;
+  yUnit: string;
+  color: string;
+  /** Whether to display the x-axis in reverse (e.g. NMR, FTIR) */
+  reverseX?: boolean;
+}
+
+export function getGraphSpec(abbr: string, keyPeaks: string[]): GraphSpec | null {
+  const a = abbr.toUpperCase();
+
+  if (a === "FTIR") return {
+    data: generateFTIR(keyPeaks),
+    xLabel: "Wavenumber", yLabel: "Transmittance",
+    xUnit: "cm⁻¹", yUnit: "%",
+    color: "#00d4ff", reverseX: true,
+  };
+  if (a === "UV-VIS" || a === "UV" || a.includes("UV")) return {
+    data: generateUVVis(keyPeaks),
+    xLabel: "Wavelength", yLabel: "Absorbance",
+    xUnit: "nm", yUnit: "AU",
+    color: "#a78bfa",
+  };
+  if (a === "XRD") return {
+    data: generateXRD(keyPeaks),
+    xLabel: "2θ", yLabel: "Intensity",
+    xUnit: "°", yUnit: "a.u.",
+    color: "#f97316",
+  };
+  if (a === "NMR" || a.includes("NMR")) return {
+    data: generateNMR(keyPeaks),
+    xLabel: "Chemical Shift", yLabel: "Intensity",
+    xUnit: "ppm", yUnit: "a.u.",
+    color: "#34d399", reverseX: true,
+  };
+  if (a === "RAMAN") return {
+    data: generateRaman(keyPeaks),
+    xLabel: "Raman Shift", yLabel: "Intensity",
+    xUnit: "cm⁻¹", yUnit: "a.u.",
+    color: "#fbbf24",
+  };
+  if (a === "TGA") return {
+    data: generateTGA(keyPeaks),
+    xLabel: "Temperature", yLabel: "Weight",
+    xUnit: "°C", yUnit: "%",
+    color: "#ef4444",
+  };
+  if (a === "DSC" || a === "DTA") return {
+    data: generateDSC(keyPeaks),
+    xLabel: "Temperature", yLabel: "Heat Flow",
+    xUnit: "°C", yUnit: "mW/mg",
+    color: "#f97316",
+  };
+  if (a === "XPS") return {
+    data: generateXPS(keyPeaks),
+    xLabel: "Binding Energy", yLabel: "Intensity",
+    xUnit: "eV", yUnit: "a.u.",
+    color: "#e879f9",
+  };
+  if (a === "MS" || a === "GC-MS") return {
+    data: generateMS(keyPeaks),
+    xLabel: "m/z", yLabel: "Relative Intensity",
+    xUnit: "Da", yUnit: "%",
+    color: "#38bdf8",
+  };
+  if (a === "DLS" || a === "PSA") return {
+    data: generateDLS(keyPeaks),
+    xLabel: "Diameter", yLabel: "Intensity",
+    xUnit: "nm", yUnit: "%",
+    color: "#86efac",
+  };
+  if (a === "CV") return {
+    data: generateCV(keyPeaks),
+    xLabel: "Potential", yLabel: "Current",
+    xUnit: "V", yUnit: "μA",
+    color: "#22d3ee",
+  };
+  // ED, ND, EPMA, SEM, TEM, AFM, OM, EDS, AAS, XRF, MÖSS, BET, RHEOLOGY → generic
+  return {
+    data: generateGeneric(keyPeaks),
+    xLabel: "Parameter", yLabel: "Intensity",
+    xUnit: "", yUnit: "a.u.",
+    color: "#94a3b8",
+  };
+}

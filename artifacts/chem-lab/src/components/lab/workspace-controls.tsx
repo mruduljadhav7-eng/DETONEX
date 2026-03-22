@@ -1,12 +1,23 @@
 import { useState } from "react";
 import { useLab } from "@/hooks/use-lab-state";
 import { GlassPanel } from "@/components/ui/glass-panel";
-import { Thermometer, Gauge, Beaker, Trash2, Zap, FlaskConical } from "lucide-react";
+import {
+  Thermometer, Gauge, Beaker, Trash2, Zap, FlaskConical,
+  Plus, Copy, ChevronRight, Clock, ListOrdered,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ALL_EQUIPMENT, EQUIPMENT_CATEGORIES } from "@/lib/equipment";
 import { ALL_CHARACTERIZATION, CHAR_CATEGORIES } from "@/lib/characterization";
 
-type Tab = "vessel" | "equipment" | "characterization";
+type Tab = "vessel" | "equipment" | "characterization" | "timeline";
+
+/** Format minutes → "Xh Ym" or "Xm" */
+function fmtDuration(minutes: number) {
+  if (minutes < 60) return `${minutes}m`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m > 0 ? `${h}h ${m}m` : `${h}h`;
+}
 
 export function WorkspaceControls({ onReact }: { onReact: () => void }) {
   const {
@@ -15,14 +26,17 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
     selectedChemicals, removeChemical,
     selectedEquipment, toggleEquipment,
     selectedCharacterizations, toggleCharacterization,
-    clearWorkspace
+    clearWorkspace,
+    steps, activeStepIndex, setActiveStepIndex,
+    addStep, duplicateStep, deleteStep,
+    setStepDuration, setStepLabel,
   } = useLab();
 
   const [activeTab, setActiveTab] = useState<Tab>("vessel");
   const [eqFilter, setEqFilter] = useState<string>("all");
   const [charFilter, setCharFilter] = useState<string>("all");
 
-  const isReady = selectedChemicals.length > 0;
+  const isReady = steps.some(s => s.chemicals.length > 0);
 
   const filteredEquipment = eqFilter === "all"
     ? ALL_EQUIPMENT
@@ -35,7 +49,8 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
   const tabs: { id: Tab; label: string; count?: number }[] = [
     { id: "vessel", label: "Vessel" },
     { id: "equipment", label: "Equipment", count: selectedEquipment.length || undefined },
-    { id: "characterization", label: "Characterization", count: selectedCharacterizations.length || undefined },
+    { id: "characterization", label: "Char.", count: selectedCharacterizations.length || undefined },
+    { id: "timeline", label: "Timeline", count: steps.length > 1 ? steps.length : undefined },
   ];
 
   return (
@@ -45,6 +60,11 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
         <div className="px-5 pt-4 pb-0 flex items-center gap-2">
           <FlaskConical className="text-accent w-4 h-4" />
           <h2 className="text-base font-display tracking-wider">Reaction Setup</h2>
+          {steps.length > 1 && (
+            <span className="ml-auto text-[10px] text-muted-foreground/60 font-mono">
+              Editing: {steps[activeStepIndex]?.label ?? ""}
+            </span>
+          )}
         </div>
         <div className="flex mt-2">
           {tabs.map(tab => (
@@ -74,19 +94,37 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
         {/* ── VESSEL TAB ── */}
         {activeTab === "vessel" && (
           <div className="p-4 space-y-5">
-            {/* Temperature */}
+            {/* Temperature — range: −273 to 2500 °C */}
             <div>
               <div className="flex justify-between items-center mb-1.5">
                 <label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
                   <Thermometer className="w-3.5 h-3.5 text-orange-500" /> Temperature
                 </label>
-                <span className="font-mono text-xs text-orange-400">{temperature}°C</span>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="number"
+                    min="-273"
+                    max="2500"
+                    value={temperature}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      setTemperature(Math.max(-273, Math.min(2500, v)));
+                    }}
+                    className="w-20 bg-black/40 border border-white/10 rounded px-1.5 py-0.5 text-xs font-mono text-orange-400 text-right focus:outline-none focus:border-orange-500/50"
+                  />
+                  <span className="text-[10px] text-orange-400/70">°C</span>
+                </div>
               </div>
-              <input type="range" min="-20" max="1500" value={temperature}
+              <input
+                type="range"
+                min="-273"
+                max="2500"
+                value={temperature}
                 onChange={(e) => setTemperature(Number(e.target.value))}
-                className="w-full accent-orange-500" />
+                className="w-full accent-orange-500"
+              />
               <div className="flex justify-between text-[9px] text-muted-foreground/40 mt-0.5">
-                <span>−20°C</span><span>1500°C</span>
+                <span>−273°C</span><span>2500°C</span>
               </div>
             </div>
 
@@ -133,7 +171,9 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                           style={{ backgroundColor: chem.chemicalData.color, boxShadow: `0 0 6px ${chem.chemicalData.color}` }} />
                         <div>
                           <p className="text-xs font-medium leading-tight">{chem.chemicalData.name}</p>
-                          <p className="text-[10px] text-muted-foreground font-mono">{chem.chemicalData.formula} · {chem.amount} {chem.unit}</p>
+                          <p className="text-[10px] text-muted-foreground font-mono">
+                            {chem.chemicalData.formula} · {chem.amount} {chem.unit}
+                          </p>
                         </div>
                       </div>
                       <button onClick={() => removeChemical(chem.chemicalId)}
@@ -221,7 +261,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
         {activeTab === "characterization" && (
           <div className="p-4 space-y-3">
             <p className="text-[10px] text-muted-foreground leading-relaxed">
-              Select characterization techniques. The AI will predict expected results for each technique based on the reaction products.
+              Select characterization techniques. The AI will predict expected results for each technique.
             </p>
             <div className="flex flex-wrap gap-1">
               {CHAR_CATEGORIES.map(cat => (
@@ -262,6 +302,138 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
             </div>
           </div>
         )}
+
+        {/* ── TIMELINE TAB ── */}
+        {activeTab === "timeline" && (
+          <div className="p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-[10px] text-muted-foreground leading-relaxed flex items-center gap-1.5">
+                <ListOrdered className="w-3 h-3" />
+                Multi-step reaction timeline. Each step runs sequentially.
+              </p>
+              <button
+                onClick={addStep}
+                className="flex items-center gap-1 text-[10px] px-2 py-1 bg-primary/15 border border-primary/30 text-primary rounded-lg hover:bg-primary/25 transition-colors"
+              >
+                <Plus className="w-3 h-3" /> Add Step
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {steps.map((step, index) => {
+                const isActive = index === activeStepIndex;
+                return (
+                  <div
+                    key={step.id}
+                    className={cn(
+                      "rounded-xl border transition-all duration-200",
+                      isActive
+                        ? "bg-primary/10 border-primary/40 shadow-[0_0_12px_rgba(0,200,255,0.08)]"
+                        : "bg-black/20 border-white/8 hover:border-white/20"
+                    )}
+                  >
+                    {/* Step header */}
+                    <button
+                      className="w-full p-3 flex items-center gap-2 text-left"
+                      onClick={() => setActiveStepIndex(index)}
+                    >
+                      <div className={cn(
+                        "w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center flex-shrink-0",
+                        isActive ? "bg-primary text-primary-foreground" : "bg-white/10 text-muted-foreground"
+                      )}>
+                        {index + 1}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className={cn("text-xs font-semibold truncate", isActive ? "text-primary" : "text-foreground")}>
+                          {step.label}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground/60 flex items-center gap-1 mt-0.5">
+                          <Clock className="w-2.5 h-2.5" />
+                          {fmtDuration(step.duration)}
+                          {" · "}
+                          {step.chemicals.length} reagent{step.chemicals.length !== 1 ? "s" : ""}
+                          {step.equipment.length > 0 && ` · ${step.equipment.length} equip.`}
+                        </p>
+                      </div>
+                      {isActive && <ChevronRight className="w-3 h-3 text-primary flex-shrink-0" />}
+                    </button>
+
+                    {/* Expanded editor when active */}
+                    {isActive && (
+                      <div className="px-3 pb-3 space-y-2.5 border-t border-white/5 pt-2.5">
+                        {/* Label editor */}
+                        <div className="flex items-center gap-2">
+                          <label className="text-[10px] text-muted-foreground w-14 flex-shrink-0">Name</label>
+                          <input
+                            type="text"
+                            value={step.label}
+                            onChange={(e) => setStepLabel(index, e.target.value)}
+                            className="flex-1 bg-black/40 border border-white/10 rounded px-2 py-1 text-xs focus:outline-none focus:border-primary/50"
+                          />
+                        </div>
+                        {/* Duration editor */}
+                        <div className="flex items-center gap-2">
+                          <label className="text-[10px] text-muted-foreground w-14 flex-shrink-0">Duration</label>
+                          <input
+                            type="number"
+                            min="1"
+                            max="14400"
+                            value={step.duration}
+                            onChange={(e) => setStepDuration(index, Math.max(1, Number(e.target.value)))}
+                            className="w-20 bg-black/40 border border-white/10 rounded px-2 py-1 text-xs font-mono focus:outline-none focus:border-primary/50"
+                          />
+                          <span className="text-[10px] text-muted-foreground">min</span>
+                        </div>
+                        {/* Summary */}
+                        <div className="text-[10px] text-muted-foreground/60 space-y-0.5">
+                          {step.chemicals.length > 0 && (
+                            <p>Reagents: {step.chemicals.map(c => c.chemicalData.name).join(", ")}</p>
+                          )}
+                          {step.equipment.length > 0 && (
+                            <p>Equipment: {step.equipment.map(e => e.name).join(", ")}</p>
+                          )}
+                          <p>Conditions: {step.temperature}°C, {step.pressure} atm</p>
+                        </div>
+                        {/* Action buttons */}
+                        <div className="flex gap-1.5 pt-1">
+                          <button
+                            onClick={() => duplicateStep(index)}
+                            className="flex items-center gap-1 text-[10px] px-2 py-1 bg-black/30 border border-white/10 text-muted-foreground rounded hover:border-white/20 transition-colors"
+                          >
+                            <Copy className="w-2.5 h-2.5" /> Duplicate
+                          </button>
+                          <button
+                            onClick={() => { setActiveTab("vessel"); setActiveStepIndex(index); }}
+                            className="flex items-center gap-1 text-[10px] px-2 py-1 bg-primary/10 border border-primary/20 text-primary rounded hover:bg-primary/20 transition-colors"
+                          >
+                            Edit Step →
+                          </button>
+                          {steps.length > 1 && (
+                            <button
+                              onClick={() => deleteStep(index)}
+                              className="ml-auto flex items-center gap-1 text-[10px] px-2 py-1 bg-destructive/10 border border-destructive/20 text-destructive rounded hover:bg-destructive/20 transition-colors"
+                            >
+                              <Trash2 className="w-2.5 h-2.5" /> Delete
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {steps.length > 1 && (
+              <div className="mt-2 p-2.5 bg-primary/5 border border-primary/15 rounded-lg">
+                <p className="text-[10px] text-primary/70 leading-relaxed">
+                  Running {steps.length} steps · Total duration:{" "}
+                  {fmtDuration(steps.reduce((s, step) => s + step.duration, 0))}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Initiate Reaction */}
@@ -277,10 +449,12 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
           )}
         >
           <Zap className={cn("w-4 h-4", isReady && "animate-pulse")} />
-          INITIATE REACTION
+          {steps.length > 1 ? `RUN ${steps.length} STEPS` : "INITIATE REACTION"}
         </button>
         {!isReady && (
-          <p className="text-center text-[10px] text-muted-foreground/40 mt-1.5">Add at least one chemical</p>
+          <p className="text-center text-[10px] text-muted-foreground/40 mt-1.5">
+            Add at least one chemical to a step
+          </p>
         )}
       </div>
     </GlassPanel>

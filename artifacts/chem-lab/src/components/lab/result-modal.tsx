@@ -1,7 +1,16 @@
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Activity, Flame, ShieldAlert, CheckCircle2, FlaskConical, Sparkles, Microscope } from "lucide-react";
+import {
+  X, Activity, Flame, ShieldAlert, CheckCircle2, FlaskConical,
+  Sparkles, Microscope, ChevronDown, ChevronUp, ExternalLink,
+  Scale, Clock,
+} from "lucide-react";
 import type { ReactionResult } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
+import { CharGraph } from "@/components/lab/char-graph";
+import { getReferences } from "@/lib/productReferences";
+
+// ── Types ────────────────────────────────────────────────────────────────────
 
 interface CharacterizationResult {
   technique: string;
@@ -10,16 +19,101 @@ interface CharacterizationResult {
   keyPeaksOrValues: string[];
 }
 
+interface ProductYield {
+  product: string;
+  moles: number | null;
+  grams: number | null;
+  molarMass: number | null;
+}
+
+export interface StepResult {
+  stepLabel: string;
+  stepDuration: number;
+  result: ReactionResult;
+}
+
 interface ResultModalProps {
   result: ReactionResult | null;
+  stepResults?: StepResult[];
   isOpen: boolean;
   onClose: () => void;
 }
 
-export function ResultModal({ result, isOpen, onClose }: ResultModalProps) {
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+function fmtDuration(minutes: number) {
+  if (minutes < 60) return `${minutes} min`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m > 0 ? `${h}h ${m}m` : `${h}h`;
+}
+
+function fmtNum(n: number | null | undefined, dp = 4): string {
+  if (n == null) return "—";
+  return n < 0.001 ? n.toExponential(2) : n.toFixed(dp).replace(/\.?0+$/, "");
+}
+
+// ── Per-step summary ─────────────────────────────────────────────────────────
+
+function StepSummaryRow({ sr, index }: { sr: StepResult; index: number }) {
+  const [open, setOpen] = useState(false);
+  const r = sr.result;
+
+  return (
+    <div className="border border-white/8 rounded-xl overflow-hidden">
+      <button
+        className="w-full flex items-center gap-3 p-3 text-left bg-black/20 hover:bg-black/30 transition-colors"
+        onClick={() => setOpen(v => !v)}
+      >
+        <div className={cn(
+          "w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center flex-shrink-0",
+          r.success ? "bg-primary/20 text-primary" : "bg-destructive/20 text-destructive"
+        )}>
+          {index + 1}
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-xs font-semibold truncate">{sr.stepLabel}</p>
+          <p className="text-[10px] text-muted-foreground/60 flex items-center gap-1">
+            <Clock className="w-2.5 h-2.5" /> {fmtDuration(sr.stepDuration)}
+            {r.products.length > 0 && ` · ${r.products.length} product${r.products.length !== 1 ? "s" : ""}`}
+          </p>
+        </div>
+        <span className="text-[10px] text-muted-foreground/60 font-mono">{r.reactionType ?? "—"}</span>
+        {open ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />}
+      </button>
+
+      {open && (
+        <div className="px-4 pb-3 pt-2 border-t border-white/5 space-y-2 bg-black/10">
+          {r.products.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              {r.products.map((p, i) => (
+                <span key={i} className="px-2 py-0.5 bg-primary/10 border border-primary/20 text-primary text-[10px] rounded font-mono">{p}</span>
+              ))}
+            </div>
+          )}
+          {r.equation && (
+            <p className="text-[10px] font-mono text-primary/70 bg-black/30 rounded px-2 py-1.5">{r.equation}</p>
+          )}
+          {r.observations && r.observations.length > 0 && (
+            <ul className="text-[10px] text-muted-foreground/70 space-y-0.5">
+              {r.observations.slice(0, 3).map((o, i) => <li key={i}>› {o}</li>)}
+              {r.observations.length > 3 && <li className="text-muted-foreground/40">+{r.observations.length - 3} more…</li>}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Main modal ────────────────────────────────────────────────────────────────
+
+export function ResultModal({ result, stepResults = [], isOpen, onClose }: ResultModalProps) {
   if (!result) return null;
 
+  const isMultiStep = stepResults.length > 1;
   const charResults: CharacterizationResult[] = (result as any).characterizationResults ?? [];
+  const yields: ProductYield[] = (result as any).yields ?? [];
 
   return (
     <AnimatePresence>
@@ -43,11 +137,9 @@ export function ResultModal({ result, isOpen, onClose }: ResultModalProps) {
               {/* Header */}
               <div className="p-6 border-b border-white/5 flex items-center justify-between bg-gradient-to-r from-primary/5 to-violet-500/5">
                 <h2 className="text-2xl font-display text-white flex items-center gap-3">
-                  {result.success ? (
-                    <CheckCircle2 className="text-primary w-6 h-6" />
-                  ) : (
-                    <ShieldAlert className="text-destructive w-6 h-6" />
-                  )}
+                  {result.success
+                    ? <CheckCircle2 className="text-primary w-6 h-6" />
+                    : <ShieldAlert className="text-destructive w-6 h-6" />}
                   Reaction Analysis Report
                 </h2>
                 <button
@@ -60,32 +152,94 @@ export function ResultModal({ result, isOpen, onClose }: ResultModalProps) {
 
               <div className="p-6 overflow-y-auto space-y-7 flex-1 custom-scrollbar">
 
-                {/* ── POSSIBLE PRODUCTS (hero section) ── */}
+                {/* ── MULTI-STEP SUMMARY ── */}
+                {isMultiStep && (
+                  <div className="space-y-3">
+                    <p className="text-sm text-muted-foreground uppercase tracking-wider font-medium flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-primary" />
+                      Step-by-Step Summary ({stepResults.length} steps)
+                    </p>
+                    <div className="space-y-2">
+                      {stepResults.map((sr, i) => (
+                        <StepSummaryRow key={i} sr={sr} index={i} />
+                      ))}
+                    </div>
+                    <p className="text-[10px] text-muted-foreground/40 italic">
+                      Final analysis below is based on the last step.
+                    </p>
+                  </div>
+                )}
+
+                {/* ── PRODUCTS (hero section) — label changed from "Possible Products" ── */}
                 <div className="space-y-3">
                   <p className="text-sm text-muted-foreground uppercase tracking-wider font-medium flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-primary" />
-                    Possible Products
+                    Products
                   </p>
                   {result.products.length > 0 ? (
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                      {result.products.map((p, i) => (
-                        <motion.div
-                          key={i}
-                          initial={{ opacity: 0, scale: 0.9 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ delay: i * 0.07 }}
-                          className="bg-primary/10 border border-primary/30 rounded-xl p-3 text-center shadow-[0_0_12px_rgba(0,200,255,0.08)]"
-                        >
-                          <FlaskConical className="w-5 h-5 text-primary mx-auto mb-1.5 opacity-80" />
-                          <p className="text-sm font-mono text-primary font-semibold leading-tight">{p}</p>
-                        </motion.div>
-                      ))}
+                      {result.products.map((p, i) => {
+                        const refs = getReferences(p);
+                        const yld = yields.find(y => y.product === p);
+                        const hasYield = yld && (yld.moles != null || yld.grams != null);
+
+                        return (
+                          <motion.div
+                            key={i}
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ delay: i * 0.07 }}
+                            className="bg-primary/10 border border-primary/30 rounded-xl p-3 shadow-[0_0_12px_rgba(0,200,255,0.08)] flex flex-col gap-2"
+                          >
+                            <div className="text-center">
+                              <FlaskConical className="w-5 h-5 text-primary mx-auto mb-1.5 opacity-80" />
+                              <p className="text-sm font-mono text-primary font-semibold leading-tight">{p}</p>
+                            </div>
+
+                            {/* Expected yield */}
+                            {hasYield && (
+                              <div className="border-t border-primary/10 pt-2">
+                                <p className="text-[9px] text-muted-foreground/60 uppercase tracking-wider mb-1 flex items-center gap-1">
+                                  <Scale className="w-2.5 h-2.5" /> Expected Yield
+                                </p>
+                                <p className="text-[10px] text-primary/80 font-mono">
+                                  {yld?.moles != null && <span>{fmtNum(yld.moles, 3)} mol</span>}
+                                  {yld?.grams != null && yld?.moles != null && <span className="text-muted-foreground"> · </span>}
+                                  {yld?.grams != null && <span>{fmtNum(yld.grams, 2)} g</span>}
+                                </p>
+                              </div>
+                            )}
+
+                            {/* References */}
+                            {refs.length > 0 && (
+                              <div className="border-t border-primary/10 pt-2">
+                                <p className="text-[9px] text-muted-foreground/60 uppercase tracking-wider mb-1">References</p>
+                                <div className="flex flex-col gap-1">
+                                  {refs.map((ref, ri) => (
+                                    <a
+                                      key={ri}
+                                      href={ref.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="flex items-center gap-1 text-[10px] text-primary/60 hover:text-primary transition-colors group"
+                                    >
+                                      <ExternalLink className="w-2.5 h-2.5 flex-shrink-0 group-hover:text-primary" />
+                                      <span className="truncate">{ref.source}: {ref.title.split(" – ")[0]}</span>
+                                    </a>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </motion.div>
+                        );
+                      })}
                     </div>
                   ) : (
                     <div className="bg-black/30 border border-white/5 rounded-xl p-4 text-center text-sm text-muted-foreground italic">
                       No distinct products formed
                     </div>
                   )}
+
                   {result.byproducts && result.byproducts.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-2">
                       <span className="text-xs text-muted-foreground uppercase tracking-wider self-center">Byproducts:</span>
@@ -146,14 +300,14 @@ export function ResultModal({ result, isOpen, onClose }: ResultModalProps) {
                   </div>
                 </div>
 
-                {/* ── CHARACTERIZATION RESULTS ── */}
+                {/* ── CHARACTERIZATION RESULTS (with graphs) ── */}
                 {charResults.length > 0 && (
                   <div className="space-y-4">
                     <p className="text-sm text-muted-foreground uppercase tracking-wider font-medium flex items-center gap-2">
                       <Microscope className="w-4 h-4 text-violet-400" />
                       Characterization Results
                     </p>
-                    <div className="space-y-3">
+                    <div className="space-y-4">
                       {charResults.map((cr, i) => (
                         <motion.div
                           key={i}
@@ -170,7 +324,7 @@ export function ResultModal({ result, isOpen, onClose }: ResultModalProps) {
                           </div>
                           <p className="text-sm text-foreground/90 leading-relaxed mb-3">{cr.expectedResults}</p>
                           {cr.keyPeaksOrValues && cr.keyPeaksOrValues.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5">
+                            <div className="flex flex-wrap gap-1.5 mb-4">
                               {cr.keyPeaksOrValues.map((val, j) => (
                                 <span key={j} className="px-2 py-1 bg-black/40 border border-violet-500/15 text-violet-200 text-[10px] rounded-lg font-mono">
                                   {val}
@@ -178,6 +332,10 @@ export function ResultModal({ result, isOpen, onClose }: ResultModalProps) {
                               ))}
                             </div>
                           )}
+                          {/* Synthetic spectrum graph */}
+                          <div className="bg-black/40 rounded-lg p-3 border border-violet-500/10">
+                            <CharGraph abbr={cr.abbr} keyPeaks={cr.keyPeaksOrValues ?? []} />
+                          </div>
                         </motion.div>
                       ))}
                     </div>
