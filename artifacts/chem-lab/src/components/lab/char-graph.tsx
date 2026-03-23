@@ -1,6 +1,6 @@
 import {
   AreaChart, Area, LineChart, Line, BarChart, Bar,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from "recharts";
 import { getGraphSpec } from "@/lib/charGraphs";
 import { peakToString } from "@/lib/charGraphs";
@@ -187,7 +187,61 @@ export function CharGraph({ abbr, keyPeaks }: CharGraphProps) {
   const spec = getGraphSpec(abbr, peakStrings);
   if (!spec) return null;
 
-  const { data, xLabel, yLabel, xUnit, yUnit, color, reverseX } = spec;
+  const { data, data2, data2Label, xLabel, yLabel, xUnit, yUnit, color, color2, reverseX } = spec;
+
+  // ── BET isotherm: dual-line chart (adsorption + desorption) ──────────────
+  if ((a === "BET" || a.includes("BET")) && data2) {
+    // Merge adsorption and desorption into one array keyed by x
+    const merged = data.map((pt, i) => ({
+      x: parseFloat(pt.x.toFixed(3)),
+      Adsorption: parseFloat(pt.y.toFixed(2)),
+      Desorption: parseFloat((data2[i]?.y ?? pt.y).toFixed(2)),
+    }));
+    const yMax = Math.ceil(Math.max(...merged.map(d => d.Desorption)) * 1.08);
+    return (
+      <div className="w-full h-44">
+        <p className="text-[9px] text-muted-foreground/60 mb-1 text-center">
+          Volume Adsorbed at STP (cm³/g) vs Relative Pressure P/P₀
+        </p>
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={merged} margin={{ top: 4, right: 8, left: 2, bottom: 16 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+            <XAxis
+              dataKey="x"
+              type="number"
+              domain={[0, 1]}
+              ticks={[0, 0.2, 0.4, 0.6, 0.8, 1.0]}
+              tick={{ fontSize: 8, fill: "#6b7280" }}
+              tickFormatter={(v: number) => v.toFixed(1)}
+              label={{ value: "P/P₀", position: "insideBottom", offset: -6, fontSize: 9, fill: "#9ca3af" }}
+            />
+            <YAxis
+              domain={[0, yMax]}
+              tick={{ fontSize: 8, fill: "#6b7280" }}
+              width={36}
+              tickFormatter={(v: number) => v >= 1000 ? `${(v / 1000).toFixed(0)}k` : `${v}`}
+              label={{ value: "cm³/g", angle: -90, position: "insideLeft", offset: 12, fontSize: 9, fill: "#9ca3af" }}
+            />
+            <Tooltip
+              contentStyle={{ background: "#0d1117", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8, padding: "5px 9px", fontSize: 10 }}
+              labelStyle={{ color: "#9ca3af", fontSize: 9 }}
+              labelFormatter={(l: number) => `P/P₀ = ${Number(l).toFixed(3)}`}
+              formatter={(v: any, name: string) => [`${Number(v).toFixed(1)} cm³/g`, name]}
+              cursor={{ stroke: "rgba(255,255,255,0.15)" }}
+            />
+            <Legend
+              wrapperStyle={{ fontSize: 9, paddingTop: 2 }}
+              iconSize={8}
+              formatter={(name: string) => <span style={{ color: "#9ca3af", fontSize: 9 }}>{name}</span>}
+            />
+            <Line type="monotone" dataKey="Adsorption" stroke={color}  strokeWidth={1.8} dot={false} />
+            <Line type="monotone" dataKey="Desorption" stroke={color2 ?? "#f87171"} strokeWidth={1.8} dot={false} strokeDasharray="4 2" />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+    );
+  }
+
   const displayData = reverseX ? [...data].reverse() : data;
 
   const useBar = a === "XRD" || a === "ED" || a === "ND";

@@ -365,6 +365,91 @@ export function generateCV(keyPeaks: string[]): DataPoint[] {
   return data;
 }
 
+// ── BET (N₂ adsorption isotherm) ─────────────────────────────────────────────
+/**
+ * Generates a Type IV N₂ adsorption–desorption isotherm (IUPAC 2015).
+ * X = relative pressure P/P₀ (0 → 1)
+ * Y = volume adsorbed at STP (cm³/g)
+ *
+ * Curve shape:
+ *   1. BET multilayer region  (0 → 0.35)  — BET equation: V = Vm·C·x / ((1−x)·(1+(C−1)·x))
+ *   2. Mesopore condensation  (0.4 → 0.8) — steep rise (capillary condensation)
+ *   3. Saturation plateau     (0.8 → 1.0) — near-flat
+ * Desorption branch sits slightly above adsorption → hysteresis loop (H2 type).
+ *
+ * Vm (monolayer volume) and C (BET constant) are inferred from keyPeaks:
+ *   - surface area value (m²/g) → Vm ≈ SA / 4.35
+ *   - pore volume (cm³/g)
+ *   - max adsorbed volume if stated
+ */
+/** Shared BET isotherm parameters derived from keyPeaks strings. */
+function betParams(keyPeaks: string[]): { Vm: number; C: number; Vmax: number } {
+  const nums = extractNumbers(keyPeaks);
+  let Vm = 30;   // cm³/g monolayer volume
+  let C  = 120;  // BET constant
+  for (const n of nums) {
+    if (n >= 0.1 && n <= 3)      { Vm = n * 450; break; }   // pore vol (cm³/g)
+    if (n > 10   && n < 3000)    { Vm = n / 4.35; break; }  // surface area (m²/g)
+    if (n >= 3000)               { Vm = n / 4.35; break; }
+  }
+  Vm = clamp(Vm, 15, 400);
+  C  = clamp(C, 50, 300);
+  return { Vm, C, Vmax: Vm * 10 };
+}
+
+/** BET adsorption branch: P/P₀ (0 → 1) vs V adsorbed (cm³/g). */
+export function generateBET(keyPeaks: string[]): DataPoint[] {
+  const { Vm, C, Vmax } = betParams(keyPeaks);
+  const nPts = 80;
+  const out: DataPoint[] = [];
+  for (let i = 0; i <= nPts; i++) {
+    const x = i / nPts;
+    if (x < 1e-4) { out.push({ x: 0, y: 0 }); continue; }
+    let V: number;
+    if (x < 0.35) {
+      V = (Vm * C * x) / ((1 - x) * (1 + (C - 1) * x));
+    } else if (x < 0.85) {
+      const Vlow = (Vm * C * 0.35) / (0.65 * (1 + (C - 1) * 0.35));
+      const sigmoid = 1 / (1 + Math.exp(-18 * (x - 0.60)));
+      V = Vlow + (Vmax - Vlow) * sigmoid;
+    } else {
+      V = Vmax * (0.92 + 0.08 * ((x - 0.85) / 0.15));
+    }
+    const noise = (Math.random() - 0.5) * Vm * 0.012;
+    out.push({ x: parseFloat(x.toFixed(4)), y: parseFloat(Math.max(0, V + noise).toFixed(2)) });
+  }
+  return out;
+}
+
+/** BET desorption branch: P/P₀ (0 → 1) vs V adsorbed (cm³/g) — H2 hysteresis. */
+export function generateBETDesorption(keyPeaks: string[]): DataPoint[] {
+  const { Vm, C, Vmax } = betParams(keyPeaks);
+  const nPts = 80;
+  const out: DataPoint[] = [];
+  for (let i = 0; i <= nPts; i++) {
+    const x = i / nPts;
+    if (x < 1e-4) { out.push({ x: 0, y: 0 }); continue; }
+    let V: number;
+    if (x < 0.35) {
+      V = (Vm * C * x) / ((1 - x) * (1 + (C - 1) * x));
+    } else if (x < 0.85) {
+      const Vlow = (Vm * C * 0.35) / (0.65 * (1 + (C - 1) * 0.35));
+      const sigmoid = 1 / (1 + Math.exp(-18 * (x - 0.60)));
+      V = Vlow + (Vmax - Vlow) * sigmoid;
+    } else {
+      V = Vmax * (0.92 + 0.08 * ((x - 0.85) / 0.15));
+    }
+    // Desorption lies ABOVE adsorption in the hysteresis window (0.42 → 0.80)
+    if (x >= 0.42 && x <= 0.82) {
+      const hyst = Vmax * 0.11 * Math.sin(Math.PI * ((x - 0.42) / 0.40));
+      V += hyst;
+    }
+    const noise = (Math.random() - 0.5) * Vm * 0.012;
+    out.push({ x: parseFloat(x.toFixed(4)), y: parseFloat(Math.max(0, V + noise).toFixed(2)) });
+  }
+  return out;
+}
+
 // ── Generic / fallback ────────────────────────────────────────────────────────
 export function generateGeneric(keyPeaks: string[], xLabel = "Parameter"): DataPoint[] {
   const n = 100;
@@ -388,11 +473,17 @@ export function generateGeneric(keyPeaks: string[], xLabel = "Parameter"): DataP
 // ── Dispatcher ────────────────────────────────────────────────────────────────
 export interface GraphSpec {
   data: DataPoint[];
+  /** Optional second data series (e.g. BET desorption branch) */
+  data2?: DataPoint[];
+  /** Label for data2 legend */
+  data2Label?: string;
   xLabel: string;
   yLabel: string;
   xUnit: string;
   yUnit: string;
   color: string;
+  /** Colour for data2 series */
+  color2?: string;
   /** Whether to display the x-axis in reverse (e.g. NMR, FTIR) */
   reverseX?: boolean;
 }
@@ -466,7 +557,16 @@ export function getGraphSpec(abbr: string, keyPeaks: string[]): GraphSpec | null
     xUnit: "V", yUnit: "μA",
     color: "#22d3ee",
   };
-  // ED, ND, EPMA, SEM, TEM, AFM, OM, EDS, AAS, XRF, MÖSS, BET, RHEOLOGY → generic
+  if (a === "BET" || a.includes("BET")) return {
+    data:   generateBET(keyPeaks),
+    data2:  generateBETDesorption(keyPeaks),
+    data2Label: "Desorption",
+    xLabel: "Relative Pressure (P/P₀)", yLabel: "Volume Adsorbed at STP",
+    xUnit: "", yUnit: "cm³/g",
+    color:  "#60a5fa",
+    color2: "#f87171",
+  };
+  // ED, ND, EPMA, SEM, TEM, AFM, OM, EDS, AAS, XRF, MÖSS, RHEOLOGY → generic
   return {
     data: generateGeneric(keyPeaks),
     xLabel: "Parameter", yLabel: "Intensity",
