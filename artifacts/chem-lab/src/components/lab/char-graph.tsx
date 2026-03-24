@@ -4,6 +4,7 @@ import {
 } from "recharts";
 import { getGraphSpec } from "@/lib/charGraphs";
 import { peakToString } from "@/lib/charGraphs";
+import { NmrPanel } from "./nmr-panel";
 
 interface CharGraphProps {
   abbr: string;
@@ -173,8 +174,25 @@ function MorphologySvg({ keyPeaks }: { keyPeaks: any[] }) {
 
 // ── Main CharGraph ────────────────────────────────────────────────────────────
 
+const NMR_ABBRS = new Set([
+  "NMR", "1H", "13C", "1H NMR", "13C NMR", "H NMR", "C NMR",
+  "HNMR", "CNMR", "H-NMR", "C-NMR", "PROTON NMR", "CARBON NMR",
+  "1HNMR", "13CNMR", "SOLID STATE NMR", "SS-NMR", "DEPT",
+  "19F", "19F NMR", "31P", "31P NMR",
+]);
+
+function isNmrAbbr(abbr: string): boolean {
+  const u = abbr.toUpperCase().trim();
+  return NMR_ABBRS.has(u) || u.includes("NMR") || u === "1H" || u === "13C";
+}
+
 export function CharGraph({ abbr, keyPeaks }: CharGraphProps) {
   const a = abbr.toUpperCase();
+
+  // NMR → rich NmrPanel with species, integration, axis, caption
+  if (isNmrAbbr(a)) {
+    return <NmrPanel keyPeaks={keyPeaks} />;
+  }
 
   // SEM / TEM / AFM → morphology SVG instead of a spectral chart
   if (a === "SEM" || a === "TEM" || a === "AFM" || a === "FESEM" || a === "HRTEM") {

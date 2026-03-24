@@ -1,0 +1,109 @@
+
+GOAL
+Make the NMR panel more readable and teaching-friendly for all substances, not just ethanol, by:
+- separating main compound vs side products,
+- adding integration labels,
+- color-linking annotations to peaks,
+- supporting both 1H and 13C NMR,
+- improving axis clarity and layout.
+
+BEFORE CODING
+- Inspect the current components that render:
+  - the “Nuclear Magnetic Resonance” section in the Reaction Analysis Report,
+  - the NMR graph (canvas/chart library),
+  - the list of peak chips (δ, multiplicity, assignment).
+- Identify the data structure used for NMR results; if it is not structured, refactor it.
+
+1) DEFINE A GENERAL NMR DATA MODEL
+Create or enforce a data model that can support any NMR result:
+
+  type NmrNucleus = '1H' | '13C' | '19F' | '31P'; // extensible
+
+  interface NmrPeak {
+    shift: number;        // chemical shift in ppm (x-axis)
+    intensity: number;    // relative intensity (arbitrary units)
+    multiplicity?: string; // s, d, t, q, m, br, etc (for 1H)
+    integration?: number; // number of nuclei (e.g. 3 for CH3)
+    assignment?: string;  // text like "ethanol CH3", "aromatic H"
+    speciesId?: string;   // which chemical species this peak belongs to
+  }
+
+  interface NmrSpecies {
+    id: string;           // e.g. "main", "oxidation_product_1"
+    name: string;         // e.g. "Ethanol", "Acetaldehyde", "Acetic acid"
+    role: 'primary' | 'secondary'; // primary compound vs side product / impurity
+    color: string;        // hex color for plotting and chips
+  }
+
+  interface NmrSpectrum {
+    nucleus: NmrNucleus;         // '1H' or '13C'
+    species: NmrSpecies[];       // list of species present
+    peaks: NmrPeak[];            // all peaks (with speciesId references)
+    xRange?: [number, number];   // optional custom ppm range (max, min)
+    notes?: string[];            // short textual notes for caption
+  }
+
+  interface NmrResult {
+    spectra: NmrSpectrum[];      // multiple nuclei, e.g. one for 1H, one for 13C
+    solvent?: string;           // e.g. "CDCl3"
+    fieldStrengthMHz?: number;  // e.g. 400
+  }
+
+Update the NMR generator code so it outputs data in this format for any reaction.
+
+2) PRIMARY vs SECONDARY SPECIES TOGGLE
+For the UI:
+- In the NMR panel header, add:
+  - A nucleus tab bar (e.g. "1H NMR" | "13C NMR") based on `NmrResult.spectra`.
+  - A toggle "Show side products / impurities" (default OFF).
+Behavior:
+- When the toggle is OFF, display only peaks where `species.role === 'primary'`.
+  - Hide chips and peaks for secondary species.
+- When ON, display all species; visually distinguish primary vs secondary by color.
+
+3) COLOR LINKING BETWEEN CHIPS AND PEAKS
+- Each NmrSpecies has a distinct `color`.
+- Use that color to:
+  - Draw the corresponding peak(s) in the plot.
+  - Color the chips for that species (or show a colored dot on the chip).
+- Hover behavior:
+  - Hovering a chip highlights the matching peak(s) on the graph (e.g. increase intensity or add glow).
+  - Hovering a peak (if the charting library allows) can highlight the associated chip.
+
+4) INTEGRATION LABELS ON THE PLOT (1H-FOCUSED)
+For spectra with `nucleus === '1H'`:
+- If `integration` is defined for a peak, draw a small label above the peak apex showing:
+  - e.g. "3H", "2H", "1H".
+- Integration labels should be visible regardless of primary/secondary toggle, but still use species color.
+
+5) CLEAN TEACHING CAPTION
+Below each active spectrum, render a short auto-generated caption from `NmrSpectrum.notes` and general rules:
+- Example template for 1H:
+  - "1H NMR: chemical shift (ppm) vs intensity; splitting pattern (s, d, t, q...) shows neighboring protons; integration reflects relative number of equivalent protons."
+- Example template for 13C:
+  - "13C NMR: one peak per chemically distinct carbon; intensities are not strictly proportional to carbon count, but chemical shift indicates environment."
+
+Allow the generator to fill `notes` with extra text when relevant (e.g. "Loss of COOH O–H signal and appearance of COO− signals indicates deprotonation").
+
+6) AXIS & RANGE IMPROVEMENTS
+- Ensure the x-axis label is always "Chemical Shift (ppm)" and y-axis label is "Intensity (a.u.)".
+- Plot with chemical shift increasing to the left, consistent with standard NMR practice.
+- For 1H spectra, default range:
+  - If not specified in xRange, automatically set to something like 0–12 ppm based on peak positions plus padding.
+- For 13C, use a wider default (0–220 ppm) or a data-driven range based on peaks.
+- Add light vertical gridlines to help read ppm positions.
+
+7) BACKWARD COMPATIBILITY
+- Write an adapter that converts any legacy NMR data format currently used in the app into the new `NmrResult` format.
+- Make sure existing test cases (e.g., ethanol example) still render, but now use:
+  - primary species = main reaction product,
+  - secondary species = oxidation products / impurities if present.
+
+8) CONFIGURATION AND EXTENSIBILITY
+- Keep constants (default colors for primary/secondary species, default 1H and 13C ranges) in a configuration file so they can be tuned without touching rendering logic.
+- Document the new NMR data interfaces in a single TypeScript file (`nmrTypes.ts`) and import them wherever NMR is generated or rendered.
+
+After implementing, summarize:
+- The new types/interfaces added,
+- The main UI components modified,
+- How to provide new NMR data from the reaction engine so that the panel automatically handles different substances and mixtures.
