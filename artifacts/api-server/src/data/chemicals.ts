@@ -2,7 +2,8 @@ export interface Chemical {
   id: string;
   name: string;
   formula: string;
-  category: "acid" | "base" | "salt" | "organic" | "metal" | "gas" | "solvent" | "oxidizer" | "indicator" | "other";
+  category: "acid" | "base" | "salt" | "organic" | "metal" | "gas" | "solvent" | "oxidizer" | "indicator" | "other"
+           | "polymer" | "biopolymer" | "nanomaterial" | "mof" | "zeolite" | "reagent" | "amino_acid";
   state: "solid" | "liquid" | "gas" | "aqueous";
   color: string;
   description: string;
@@ -11,6 +12,10 @@ export interface Chemical {
   boilingPoint?: number;
   meltingPoint?: number;
   hazardLevel: "safe" | "low" | "medium" | "high" | "extreme";
+  /** IUPAC systematic name when different from the common name */
+  iupacName?: string;
+  /** Common names, abbreviations, and trade names for search indexing */
+  synonyms?: string[];
 }
 
 export const CHEMICALS: Chemical[] = [
@@ -4950,3 +4955,4 @@ export const CHEMICALS: Chemical[] = [
     hazardLevel: "low",
   },
 ];
+

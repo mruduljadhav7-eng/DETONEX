@@ -1,0 +1,117 @@
+GOAL
+1) Significantly improve coverage for common research chemicals, especially polymers and materials.
+2) Implement robust search that understands:
+   - IUPAC names
+   - Common/trade names
+   - Abbreviations/shortcuts (e.g., "PVDF", "PAA", "PVA")
+   - Molecular formula fragments (e.g., "C2H5OH", "Nb2O5")
+3) Add type‑ahead autocomplete suggestions.
+
+BEFORE CODING
+- Inspect how reagents are currently loaded:
+  - Local `Reagent` database / JSON / TS arrays.
+  - On‑demand lookup from PubChem or similar.
+- Inspect the search function used by the Reagent Library panel.
+
+1) EXTEND THE REAGENT DATA MODEL WITH SYNONYMS
+Update the existing `Reagent` interface (or equivalent) to include a list of synonyms:
+
+  interface Reagent {
+    id: string;
+    name: string;             // preferred/common name, e.g. "Poly(vinylidene fluoride)"
+    iupacName?: string;       // IUPAC name, if available
+    formula?: string;         // "C2H5OH" etc.
+    synonyms?: string[];      // ["PVDF", "polyvinylidene difluoride", "Kynar", ...]
+    // ... existing fields (state, hazardLevel, tags, etc.)
+  }
+
+- All names and synonyms must be LOWERCASED once for efficient search indexing.
+
+2) LOCAL MATERIALS LIBRARY FOR POLYMERS & SPECIAL CHEMICALS
+- Create a dedicated file (e.g., `data/reagents.materials.ts`) that contains a curated list of polymers and materials not reliably fetched from PubChem. Include at least:
+  - PVDF, PVDF‑HFP, PTFE, FEP, PFA
+  - Cellulose acetate, cellulose nitrate, cellulose, carboxymethyl cellulose
+  - PEO/PEG, PVA, PVP, PAN, PS, PMMA, PLA, PCL, Nafion
+  - Common battery/desalination polymers (PVDF, PES, PSU, PPSU, PSf, etc.)
+- For each entry, define:
+  - `name` = common lab name (e.g. "PVDF (polyvinylidene fluoride)")
+  - `iupacName` if available,
+  - `synonyms` including abbreviations and alternative spellings.
+- Merge this array with the main LOCAL_REAGENTS list before building the search index.
+
+3) IMPROVE PUBCHEM (OR REMOTE) LOOKUP WITH SYNONYMS
+- When doing an online lookup (e.g., PubChem REST):
+  - Use the user’s raw query string as‑is first.
+  - If no hit, try:
+    - Uppercased version (for formula‑like inputs).
+    - The query wrapped as a synonym search if the API supports it.
+- From the PubChem response, extract:
+  - Preferred name,
+  - IUPAC name,
+  - Formula,
+  - List of synonyms (common names, trade names, abbreviations).
+- When constructing the `Reagent`, populate `synonyms` from this list (limit to 10–20 useful, short synonyms).
+- Cache this online result so a second search is instant.
+
+4) BUILD A NORMALIZED SEARCH INDEX WITH AUTOCOMPLETE
+- At app startup (or when reagent list changes), build a search index that maps:
+  - Each reagent id → array of searchable tokens: 
+    - `name`, `iupacName`, `formula`, all entries in `synonyms`.
+  - Tokens should be:
+    - Lowercased,
+    - Stripped of punctuation where reasonable (e.g., "poly(vinylidene fluoride)" → "polyvinylidenefluoride", "pvdf").
+- Implement a function:
+
+  type SearchMode = 'prefix' | 'substring';
+
+  function searchReagents(query: string, mode: SearchMode = 'substring'): ReagentSearchResult[];
+
+  Where:
+  - `query` is lowercased and trimmed.
+  - If query length >= 1:
+    - For autocomplete suggestions use prefix matching on tokens.
+    - For final search results, allow substring or fuzzy matching (e.g., simple Levenshtein or startsWith + includes).
+  - Rank results higher when:
+    - Exact token match,
+    - Token begins with query,
+    - Reagent is marked as "common" via a tag.
+
+- ReagentSearchResult should include:
+  - Reagent reference,
+  - Highlighted match text (for UI).
+
+5) AUTOCOMPLETE UI BEHAVIOR
+- In the Reagent Library search input:
+  - On each keystroke (debounced), call `searchReagents(query, 'prefix')`.
+  - Show a dropdown list of up to N (e.g., 8) suggestions with:
+    - Primary display: common name (Reagent.name),
+    - Secondary text: IUPAC name or formula, and maybe state.
+- Pressing ENTER should:
+  - If a suggestion is highlighted, select it.
+  - Otherwise, run a full search using substring/fuzzy matching and display matching reagents in the list.
+
+6) SHORTCUTS & ABBREVIATIONS
+- Ensure that common shortcuts work:
+  - Typing "pvdf" → finds "Poly(vinylidene fluoride)" (PVDF).
+  - Typing "cell acetate" → finds "Cellulose acetate".
+  - Typing "nafion" → finds the Nafion entry.
+- This should work via the synonyms array and the fuzzy/substring search described above.
+
+7) FALLBACK & ERROR HANDLING
+- If no results are found in the local index:
+  - Immediately trigger the online lookup helper.
+  - If the remote lookup still fails, show a friendly message:
+    - "No matching chemical found in local or remote databases. Try a different spelling or a more complete name."
+- Log failed queries so new reagents can be added to the curated materials file later.
+
+8) PERFORMANCE
+- Build the search index once and store it in memory.
+- Normalize all tokens to lowercase and precompute them to avoid repeated work on every keystroke.
+
+9) CLEANUP & SUMMARY
+- Remove any hard‑coded reagent name lists from search logic; use only the unified Reagent list + search index.
+- After implementing, print a short summary:
+  - Number of reagents indexed locally,
+  - Examples where abbreviations + common names successfully resolve (e.g., "pvdf", "cellulose acetate", "nafion", "PVA").
+
+Implement this so that the chemical search in the Reagent Library feels like a modern fuzzy search/autocomplete, with strong coverage for polymers and nanomaterials, not just simple inorganic salts.

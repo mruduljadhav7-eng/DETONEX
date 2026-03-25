@@ -49,7 +49,7 @@ export interface Chemical {
   id: string;
   name: string;
   formula: string;
-  category: ChemicalCategory;
+  category: ChemicalCategory | string;
   state: ChemicalState;
   color: string;
   description: string;
@@ -58,6 +58,10 @@ export interface Chemical {
   boilingPoint?: number;
   meltingPoint?: number;
   hazardLevel: ChemicalHazardLevel;
+  /** IUPAC systematic name */
+  iupacName?: string;
+  /** Common names, abbreviations and trade names */
+  synonyms?: string[];
 }
 
 export type ReactionRequestChemicalsItemUnit =
