@@ -15,7 +15,6 @@ export interface EquipmentParameter {
 export const HIGH_PRESSURE_EQUIPMENT_IDS = new Set([
   "autoclave",
   "flow_reactor",
-  "vacuum_chamber",
   "rotary_evaporator",
 ]);
 
@@ -41,10 +40,6 @@ export const EQUIPMENT_PARAMETERS: Record<string, EquipmentParameter[]> = {
     { key: "flowRate", label: "Flow Rate", unit: "mL/min", min: 0.01, max: 50, defaultValue: 1, step: 0.1 },
     { key: "backPressure", label: "Back Pressure", unit: "bar", min: 1, max: 100, defaultValue: 10, step: 1 },
     { key: "residenceTime", label: "Residence Time", unit: "min", min: 0.1, max: 120, defaultValue: 10, step: 0.5 },
-  ],
-  vacuum_chamber: [
-    { key: "pressure", label: "Chamber Pressure", unit: "mbar", min: 0.001, max: 1013, defaultValue: 10, step: 0.1, description: "0.001 mbar = high vacuum" },
-    { key: "pumpDownTime", label: "Pump-Down Time", unit: "min", min: 1, max: 60, defaultValue: 15, step: 1 },
   ],
   rotary_evaporator: [
     { key: "pressure", label: "Vacuum Pressure", unit: "mbar", min: 1, max: 1013, defaultValue: 100, step: 1 },
@@ -90,13 +85,10 @@ export const ALL_EQUIPMENT: LabEquipment[] = [
   { id: "microwave", name: "Microwave Reactor", category: "instrument", icon: "📡", description: "Dielectric heating for rapid, high-yielding synthesis" },
   { id: "sonicator", name: "Ultrasonic Sonicator", category: "instrument", icon: "🔊", description: "Acoustic cavitation for dispersion, emulsification, and activation" },
   { id: "uv_lamp", name: "UV Lamp", category: "instrument", icon: "💡", description: "Broad-spectrum UV source for photochemistry and sterilization" },
-  { id: "spectrophotometer", name: "Spectrophotometer", category: "instrument", icon: "🔬", description: "Absorbance/transmittance measurement; Beer–Lambert quantification" },
-  { id: "ph_meter", name: "pH Meter", category: "instrument", icon: "📊", description: "Potentiometric pH electrode; high-precision H⁺ activity" },
   // ── Reactors ──────────────────────────────────────────────────────────────
   { id: "photocatalytic", name: "Photocatalytic Reactor", category: "reactor", icon: "☀️", description: "Controlled light source for TiO₂, g-C₃N₄, and semiconductor catalysis" },
-  { id: "electrochemical", name: "Electrochemical Workstation", category: "reactor", icon: "⚡", description: "Potentiostat/galvanostat for CV, EIS, chronoamperometry, and electrolysis" },
+  { id: "electrochemical", name: "Electrochemical Workstation", category: "reactor", icon: "⚡", description: "Potentiostat/galvanostat for CV, CA, CC, EIS, and electrodeposition — 3-electrode cell (WE/CE/RE), ±10 mA, ±2 V" },
   { id: "autoclave", name: "Hydrothermal Autoclave", category: "reactor", icon: "🏺", description: "Sealed high-T/P vessel for hydrothermal and solvothermal synthesis" },
-  { id: "vacuum_chamber", name: "Vacuum Chamber", category: "reactor", icon: "🫙", description: "Reduced-pressure environment for vacuum drying, deposition, or degassing" },
   { id: "flow_reactor", name: "Continuous Flow Reactor", category: "reactor", icon: "🔄", description: "Precise control of reaction time and mixing via microfluidic channels" },
   { id: "tube_furnace", name: "Tube Furnace", category: "reactor", icon: "🔥", description: "High-temperature (up to 1600 °C) controlled-atmosphere calcination" },
   // ── Separation ────────────────────────────────────────────────────────────

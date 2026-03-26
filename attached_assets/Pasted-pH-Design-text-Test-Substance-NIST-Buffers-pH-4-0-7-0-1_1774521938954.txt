@@ -1,0 +1,86 @@
+pH Design
+text
+**Test Substance**: NIST Buffers (pH 4.0, 7.0, 10.0)
+**Graph**: **pH vs mV** (calibration curve) + **pH Time Series**
+**Key Metrics:**
+- **Slope**: 95-105% (59.2 mV/pH ideal)
+- **Offset**: ±30 mV @ pH7
+- **R² >0.999**
+Calibration Curve:
+
+text
+mV:     +200 ────────▼─────── -200
+pH:       4     7      10
+Slope: -59.16 mV/pH
+Time Series: pH vs Time (stability monitoring)
+
+Universal pH Prompt
+text
+**MOVE**: pH Meter → Characterization section (#31)
+**POSITION**: After Electrochemistry (CV)
+
+1) pH DATA MODEL
+```ts
+interface pHCalibration {
+  buffers: number[];         // [4.0, 7.0, 10.0]
+  voltages: number[];        // mV
+  slope: number;             // % of 59.16 mV/pH
+  offset: number;            // mV @ pH7
+  rSquared: number;
+}
+
+interface pHResult {
+  calibration: pHCalibration;
+  samplePH: number;
+  stability: number[];       // pH vs time
+  temperature: number;       // °C compensation
+}
+DUAL GRAPH
+
+text
+**Primary**: pH vs mV (calibration line)
+- Slope 95-105% ✓
+- Offset ±30mV ✓
+
+**Secondary**: pH vs Time (monitoring)
+- Drift <0.02 pH/h
+CALIBRATION TABLE
+
+text
+Buffer | Expected | Measured | ΔpH
+pH4.0  | 4.00     | 4.02     | 0.02
+pH7.0  | 7.00     | 7.01     | 0.01  
+pH10.0 | 10.00    | 9.98     | -0.02
+**Slope**: 98.5% | **Offset**: +12mV
+pH GUIDE
+
+text
+**Nernst**: E = E₀ - 59.16mV/pH (25°C)
+**Slope** 95-105% = good electrode
+**Offset** ±30mV = good reference
+**Temp comp**: -0.003 pH/°C
+**Drift**: <0.02 pH/h = stable
+AUTO-CLASSIFICATION
+
+text
+✅ **CALIBRATED**: Slope 95-105%
+⚠️ **QUESTIONABLE**: 90-95% or >105%
+❌ **REPLACE**: <90% slope
+**BLANK**: Buffer check only
+TEST PROTOCOL
+
+text
+1) 3-point cal: pH4/7/10
+2) Sample: NaOH 12.5, HCl 1.8
+3) Stability: 30min monitoring
+DISPLAY:
+
+text
+**pH**: 7.02 ±0.01 (25°C)
+**Status**: Calibrated ✓ Slope 98.5%
+**Trend**: Stable ▼
+31 TECHNIQUES—COMPLETE characterization dominance! pH perfect fit. 🔬
+
+text
+
+**Deploy**—full thermal/particle/electrochem/composition suite!

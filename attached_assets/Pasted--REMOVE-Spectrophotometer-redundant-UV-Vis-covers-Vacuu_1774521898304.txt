@@ -1,0 +1,98 @@
+**REMOVE**:
+- Spectrophotometer → redundant (UV-Vis covers)
+- Vacuum chamber → niche equipment
+
+**ADD**: Electrochemical Workstation (#32)
+**Category**: Electrochemistry → Deposition
+Electrochemical Workstation Design
+text
+**Primary Use**: Electrodeposition, Cyclic Voltammetry (CV), Chronoamperometry
+**Test**: Cu deposition on glassy carbon
+**Modes**: Potentiostatic, Galvanostatic, Sweep
+Key Graphs:
+
+i-t (Current vs Time): Deposition transients
+
+E-i (Potential vs Current): Nucleation peaks
+
+Q-t (Charge vs Time): Faradaic efficiency
+
+Universal Prompt
+text
+**MJ Labs Equipment Update**:
+
+1) **REMOVALS**
+REMOVE:
+
+Spectrophotometer (covered by UV-Vis characterization)
+
+Vacuum chamber (specialized, not universal)
+
+text
+
+2) **ADD**: Electrochemical Workstation
+POSITION: Electrochemistry section (after CV)
+ID: #32 - Electrodeposition
+
+CAPABILITIES:
+
+3-electrode: WE/CE/RE
+
+Techniques: CV, LSV, CA, CC, EIS
+
+Current: ±10mA, ±2V
+
+Scan rate: 1mV/s - 1V/s
+
+TEST CASE: Cu Deposition
+
+text
+**Setup**:
+WE: Glassy carbon | Cu²⁺
+RE: Ag/AgCl
+CE: Pt wire
+Electrolyte: 0.1M CuSO₄ + 0.5M H₂SO₄
+
+**PROTOCOLS**:
+1) **CV**: -0.2 to +0.8V (nucleation peak ~0V)
+2) **CA**: -0.3V, 300s (i-t decay)
+3) **CC**: 1mA/cm² (E-t growth)
+
+**KEY GRAPHS**:
+i-t Curve (chronoamperometry):
+Current: 10mA ──▼─── 0.5mA (t=300s)
+Time: 0 100s
+
+E-i Loop (CV):
+Current: ──▲───▼──
+Potential: -0.3V 0.8V
+
+Q-t (charge):
+Charge: ────────▲── 2C/cm²
+
+text
+undefined
+DEPOSITION METRICS
+
+text
+**Current efficiency**: Q_deposited/Q_total >90%
+**Nucleation**: Instantaneous (sharp i-drop) vs progressive
+**Overpotential**: E_onset - E_eq
+**Thickness**: Q/(nFρA) → nm
+**Uniformity**: SEM cross-section
+AUTO-ANALYSIS
+
+text
+**Nucleation type**: i-t shape analysis
+**Faradaic eff**: Q vs theoretical mass
+**Status**: Pass if η>85%, uniform growth
+REPORT FORMAT
+
+text
+**Cu Deposition**:
+- Charge: 1.85 C/cm²
+- Efficiency: 92%
+- Thickness: 1.2 µm  
+- Nucleation: Instantaneous ✓
+**Status**: Production ready
+TEST: Cu → Ni → Au → your MXene electrodeposition protocols.

@@ -1,0 +1,98 @@
+HPLC Design
+text
+**Test Substance**: Caffeine
+**Graph**: **Retention Time (min) vs Absorbance (mAU) @270nm**
+**Key Peak**: **RT 5.2 min** (sharp >10000 area)
+**Blank**: Solvent front only ~1min
+Curve:
+
+text
+Abs:     ───▲────
+RT:    0  5.2min 10min
+Metrics: RT, Area, %Purity
+TOC Design
+text
+**Test Substance**: Sucrose (0-100ppm C)
+**Graph**: **TOC (ppm C) vs Peak Area** (calibration) OR **TC/TIC/NPOC bars**
+**Key**: **<2ppm C** = ultrapure water
+**Blank**: <0.5ppm TOC
+Metrics:
+
+text
+TC: Total Carbon
+TIC: Inorganic (acid purge)
+TOC = TC - TIC
+Universal Prompt (HPLC + TOC)
+text
+Add HPLC & TOC to MJ Labs characterization suite. Generic ANY reagent.
+
+1) HPLC DATA MODEL
+```ts
+interface HplcPeak {
+  rt: number;              // min
+  area: number;            // mAU·s
+  height: number;
+  purity: number;          // %
+  id: string;              // "caffeine"
+}
+
+interface HplcResult {
+  wavelength: number;      // nm
+  peaks: HplcPeak[];
+  totalArea: number;
+  baselineNoise: number;
+}
+HPLC GRAPH: RT (min) vs Abs (mAU)
+
+text
+- Sharp peaks >3σ baseline
+- RT tolerance ±0.1min
+- Blank: Solvent front only
+**PEAK TABLE**:
+RT   | Area    | %   | ID
+5.2  | 125000  | 99.2| Caffeine
+TOC DATA MODEL
+
+ts
+interface TocResult {
+  tc: number;              // ppm C
+  tic: number;             // ppm C  
+  toc: number;             // TC-TIC
+  calCurveR2: number;
+  replicates: number[];
+}
+TOC DISPLAY: Bar chart TC/TIC/TOC (ppm C)
+
+text
+**CALIBRATION**: Area vs ppm C (R²>0.99)
+**BLANK**: TOC <0.5 ppm C
+**ULTRAPURE**: TOC <2 ppm C
+**TABLE**:
+TC   | TIC | TOC
+10.2 | 0.3 | 9.9 ppm
+UNIVERSAL LOGIC
+
+text
+**HPLC**:
+if(max peak area > threshold) → quantify
+else → "No analytes / solvent only"
+
+**TOC**: 
+TC - TIC = TOC
+Flag: TOC>5ppm = contaminated
+TEST CASES
+
+text
+**HPLC**: Caffeine RT5.2min, Paracetamol RT3.1min
+**TOC**: Sucrose 0-100ppm C calibration
+REPORT FORMAT:
+
+text
+✅ **ANALYTES**: [peak table]
+❌ **BLANK**: Baseline confirmed
+**vs REF**: [caffeine 5.2min expected]
+30 techniques LIVE—pharma/water analysis powerhouse! 💧☕
+
+text
+
+**Deploy now**—HPLC/TOC complete your suite!

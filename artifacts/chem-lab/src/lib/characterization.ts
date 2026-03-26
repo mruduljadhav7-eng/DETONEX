@@ -266,6 +266,42 @@ export const ALL_CHARACTERIZATION: CharacterizationTechnique[] = [
     description: "Studies flow and deformation of materials",
     whatItMeasures: "Viscosity (Pa·s), storage/loss modulus (G′/G″), tan δ",
   },
+  {
+    id: "hplc",
+    name: "High-Performance Liquid Chromatography",
+    abbr: "HPLC",
+    category: "other",
+    icon: "💧",
+    description: "Separates and quantifies compounds by reversed-phase or ion-exchange chromatography",
+    whatItMeasures: "Retention time (min), peak area (mAU·s), purity %, UV absorbance",
+  },
+  {
+    id: "toc",
+    name: "Total Organic Carbon",
+    abbr: "TOC",
+    category: "other",
+    icon: "🌿",
+    description: "Measures organic carbon content in water and solutions",
+    whatItMeasures: "TC, TIC, TOC (ppm C); <2 ppm = ultrapure water standard",
+  },
+  {
+    id: "ph_meter",
+    name: "pH Meter",
+    abbr: "pH",
+    category: "other",
+    icon: "🧪",
+    description: "Calibrated potentiometric electrode for solution pH measurement",
+    whatItMeasures: "pH (0–14), electrode slope (mV/pH), drift rate, temperature compensation",
+  },
+  {
+    id: "electrodeposition",
+    name: "Electrochemical Workstation",
+    abbr: "EC-Dep",
+    category: "other",
+    icon: "⚡",
+    description: "Electrodeposition, chronoamperometry (CA), charge-time (Q-t), and CV for deposition monitoring",
+    whatItMeasures: "i-t transient, Q-t curve, deposition efficiency, nucleation mode",
+  },
 ];
 
 export const CHAR_CATEGORIES = [

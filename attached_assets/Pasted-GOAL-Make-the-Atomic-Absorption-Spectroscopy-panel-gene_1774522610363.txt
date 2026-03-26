@@ -1,0 +1,96 @@
+GOAL
+Make the Atomic Absorption Spectroscopy panel generic for ANY element (Cu, Nb, Fe, Pb, etc.) by:
+- defining a structured AAS data model,
+- supporting calibration curves + sample measurements,
+- element‑specific analytical lines,
+- adding a generic AAS guide,
+- removing Cu/Nb2O5‑specific text from the UI.
+
+BEFORE CODING
+- Inspect the current AAS code that:
+  - generates AAS results,
+  - renders the "AAS (Atomic Absorption Spectroscopy)" section,
+  - plots the spectrum/graph.
+
+1) DEFINE A GENERAL AAS DATA MODEL
+Create TypeScript interfaces:
+
+  interface AasCalibrationPoint {
+    concentrationPpm: number;     // ppm or µg/mL
+    absorbance: number;
+  }
+
+  interface AasAnalyticalLine {
+    wavelengthNm: number;         // e.g. 324.7
+    element: string;              // "Cu"
+    description?: string;         // "most sensitive line"
+  }
+
+  interface AasResult {
+    element: string;              // "Cu", "Nb", "Fe"
+    analyticalLine: AasAnalyticalLine;
+    calibrationCurve: AasCalibrationPoint[]; // 5–7 points
+    sampleMeasurements?: {        // optional
+      sampleName: string;
+      absorbance: number;
+      calculatedConcentrationPpm?: number;
+    }[];
+    notes?: string[];
+    method?: 'flame' | 'graphiteFurnace' | 'airAcetylene' | 'N2OAcetylene';
+    linearRangePpm?: [number, number];
+    rSquared?: number;
+  }
+
+Update the AAS generator to use this model.
+
+2) GENERIC HEADER & NOTES
+- Remove Cu/Nb2O5‑specific text.
+- Header: "AAS of <element> at <wavelength> nm".
+- Narrative from `notes`: "Headspace rises measured by AAS (dissolution) and direct analysis..."
+
+3) CALIBRATION CURVE PLOT
+- Primary plot: **Absorbance vs Concentration (ppm)**.
+- Show:
+  - Data points from `calibrationCurve`.
+  - Linear fit line + equation (y = mx + b).
+  - R² value.
+  - Linear range shaded.
+- If `sampleMeasurements`, add vertical lines for each sample's absorbance with calculated concentration.
+
+4) ANALYTICAL LINE CHIP
+- Single prominent chip:
+  - "<element> <wavelength> nm (<description>)"
+
+5) SAMPLE RESULTS TABLE
+- If samples present, add a compact table:
+  | Sample | Absorbance | [Element] (ppm) |
+  |--------|------------|-----------------|
+  | Headspace | 0.123 | 1.85 |
+  | Solid digest | 0.456 | 6.92 |
+
+6) AAS INTERPRETATION GUIDE (GENERIC)
+Add reusable guide below:
+
+- "Calibration curve: absorbance vs concentration; used for quantitative analysis."
+- "Analytical line: element‑specific resonance line (most sensitive wavelength)."
+- "Linear range typically up to A = 0.5–1.0; curvature at high concentration."
+- "Flame AAS: air‑acetylene (most elements), N2O‑acetylene (refractory)."
+
+7) AXES & RANGE
+- X: "Concentration (ppm)"
+- Y: "Absorbance"
+- Auto‑scale based on data.
+
+8) CONFIGURATION
+- Common analytical lines → lookup table:
+  Cu: 324.7 nm
+  Fe: 248.3 nm
+  Nb: 334.7 nm
+  etc.
+
+9) BACKWARD COMPATIBILITY
+- Adapter for legacy Cu data.
+
+After implementing:
+- Test Cu, Fe, Nb.
+- Confirm calibration curve, sample table, generic guide.
