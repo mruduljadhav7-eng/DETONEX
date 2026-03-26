@@ -1,0 +1,57 @@
+GOAL
+- Add mg and mL to all available units.
+- Fix decimal input so "2.3", "0.5", "10.25", etc. are accepted and parsed correctly.
+- Ensure all inputs work smoothly for solids (mg, g), liquids (mL, L), gases (mol, mL).
+
+BEFORE CODING
+- Find the component that renders the quantity input (likely a modal or inline input when adding a reagent to the flask).
+- Check what units are currently available and how the input value is parsed/stored.
+
+1) EXTEND THE UNIT SYSTEM
+Update the reagent quantity units to be comprehensive:
+
+  type Unit = 
+    | 'mg' | 'g' | 'kg'      // mass units for solids
+    | 'mL' | 'L' | 'µL'      // volume for liquids
+    | 'mol' | 'mmol' | 'µmol' // mole amounts
+    | '%w/v' | '%v/v';        // optional concentration
+
+Each reagent should have a `preferredUnits` array based on its `state`:
+- Solid: ['mg', 'g', 'mol']
+- Liquid: ['mL', 'L', 'mol']
+- Gas: ['mol', 'mL', '%v/v']
+
+2) FIX DECIMAL INPUT
+- Replace any integer‑only input with a proper **number input** that accepts decimals:
+  - Use `<input type="number" step="0.001" />` or equivalent.
+  - Allow values like 0.001, 2.3, 10.25, 0.5.
+- Parse the input value as `parseFloat(value)` instead of `parseInt(value)`.
+- Display the value with appropriate decimal places based on unit:
+  - mg, mL, mmol, µmol: 2–3 decimal places.
+  - g, L, mol: 1–2 decimal places.
+  - Always preserve entered precision.
+
+3) UNIT DROPDOWN WITH STATE‑BASED FILTERING
+- When adding a reagent, show a dropdown for units limited to `preferredUnits` for that reagent's state.
+- Default to the first preferred unit (e.g., mg for solids, mL for liquids).
+- Allow switching units but convert the quantity value automatically when possible:
+  - If molar mass is known: mg ↔ mmol ↔ mol.
+  - If density is known: mL ↔ g ↔ mol.
+  - If conversion not possible, reset to 0 when switching.
+
+4) INPUT VALIDATION & PRESETS
+- Add validation:
+  - Minimum: 0.001 (reasonable lab scale).
+  - Maximum: 1000 (reasonable for flask).
+- Add quick preset buttons next to the input:
+  - 0.1, 1.0, 10.0, 100.0
+- Show current value in bold, large font for easy reading.
+
+5) STATE MANAGEMENT
+- Store the quantity as:
+  ```ts
+  interface ReagentQuantity {
+    reagentId: string;
+    amount: number;      // decimal value
+    unit: Unit;          // selected unit
+  }

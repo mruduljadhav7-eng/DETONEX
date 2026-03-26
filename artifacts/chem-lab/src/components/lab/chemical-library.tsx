@@ -7,35 +7,96 @@ import { useLab } from "@/hooks/use-lab-state";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Chemical } from "@workspace/api-client-react";
 
-type Unit = "g" | "kg" | "mL" | "L" | "mol";
+type Unit = "mg" | "g" | "kg" | "µL" | "mL" | "L" | "µmol" | "mmol" | "mol";
+
+const MASS_UNITS:   Unit[] = ["mg", "g", "kg"];
+const VOLUME_UNITS: Unit[] = ["µL", "mL", "L"];
+const MOLE_UNITS:   Unit[] = ["µmol", "mmol", "mol"];
 
 function unitsForState(state: string): Unit[] {
   switch (state) {
-    case "solid": return ["g", "kg", "mol"];
-    case "liquid": return ["mL", "L", "mol"];
-    case "gas": return ["mol"];
-    default: return ["g", "mL", "mol"];
+    case "solid":   return ["mg", "g", "mmol", "mol"];
+    case "liquid":  return ["mL", "µL", "L", "mmol", "mol"];
+    case "gas":     return ["mol", "mmol", "mL"];
+    default:        return ["mg", "g", "mL", "mmol", "mol"];
   }
 }
 
 function defaultUnit(state: string): Unit {
   switch (state) {
-    case "solid": return "g";
-    case "gas": return "mol";
-    default: return "mL";
+    case "solid":  return "mg";
+    case "gas":    return "mmol";
+    default:       return "mL";
   }
 }
 
+/** Convert a number from one unit to another. Returns null if conversion is impossible. */
+function convertUnit(
+  amount: number,
+  from: Unit,
+  to: Unit,
+  mm?: number,        // g/mol
+  density?: number    // g/mL
+): number | null {
+  if (from === to) return amount;
+
+  // ── to grams ─────────────────────────────────────────────────────────────
+  function toGrams(a: number, u: Unit): number | null {
+    if (u === "mg")   return a / 1000;
+    if (u === "g")    return a;
+    if (u === "kg")   return a * 1000;
+    if (u === "mol"   && mm) return a * mm;
+    if (u === "mmol"  && mm) return (a / 1000) * mm;
+    if (u === "µmol"  && mm) return (a / 1e6) * mm;
+    if (u === "mL"    && density) return a * density;
+    if (u === "L"     && density) return a * 1000 * density;
+    if (u === "µL"    && density) return (a / 1000) * density;
+    return null;
+  }
+
+  // ── from grams ────────────────────────────────────────────────────────────
+  function fromGrams(g: number, u: Unit): number | null {
+    if (u === "mg")   return g * 1000;
+    if (u === "g")    return g;
+    if (u === "kg")   return g / 1000;
+    if (u === "mol"   && mm) return g / mm;
+    if (u === "mmol"  && mm) return (g / mm) * 1000;
+    if (u === "µmol"  && mm) return (g / mm) * 1e6;
+    if (u === "mL"    && density) return g / density;
+    if (u === "L"     && density) return g / density / 1000;
+    if (u === "µL"    && density) return (g / density) * 1000;
+    return null;
+  }
+
+  const g = toGrams(amount, from);
+  if (g !== null) {
+    const result = fromGrams(g, to);
+    if (result !== null) return result;
+  }
+
+  return null; // cannot convert
+}
+
+/** Display decimal places per unit */
+function decimalPlaces(u: Unit): number {
+  if (u === "mg" || u === "µL" || u === "mmol" || u === "µmol") return 3;
+  if (u === "g"  || u === "mL") return 2;
+  return 4; // mol, L, kg — preserve precision
+}
+
+/** Convert amount to mol for storage (best-effort; returns original if impossible) */
 function normalizeToMol(amount: number, unit: Unit, chem: Chemical): { amount: number; unit: Unit } {
-  const mm = (chem as any).molarMass as number | undefined;
-  if (unit === "g" && mm) return { amount: amount / mm, unit: "mol" };
-  if (unit === "kg" && mm) return { amount: (amount * 1000) / mm, unit: "mol" };
-  if (unit === "mol") return { amount, unit: "mol" };
-  const density = (chem as any).density as number | undefined;
-  if (unit === "mL" && density && mm) return { amount: (amount * density) / mm, unit: "mol" };
-  if (unit === "L"  && density && mm) return { amount: (amount * 1000 * density) / mm, unit: "mol" };
+  const mm      = (chem as any).molarMass as number | undefined;
+  const density = (chem as any).density   as number | undefined;
+  const mol = convertUnit(amount, unit, "mol", mm, density);
+  if (mol !== null) return { amount: mol, unit: "mol" };
+  // Fall back: try to at least convert to grams for storage
+  const g = convertUnit(amount, unit, "g", mm, density);
+  if (g !== null) return { amount: g, unit: "g" };
   return { amount, unit };
 }
+
+const PRESETS = [0.1, 1, 10, 100];
 
 const API_BASE = `${import.meta.env.BASE_URL}api`;
 
@@ -212,6 +273,20 @@ export function ChemicalLibrary() {
     if (chem) { setUnit(defaultUnit(chem.state)); setAmount(10); }
   }
 
+  /** When switching unit: attempt smart conversion; fall back to 0 */
+  function handleUnitChange(newUnit: Unit, chem: Chemical) {
+    const mm      = (chem as any).molarMass as number | undefined;
+    const density = (chem as any).density   as number | undefined;
+    const converted = convertUnit(amount, unit, newUnit, mm, density);
+    if (converted !== null && isFinite(converted) && converted > 0) {
+      const dp = decimalPlaces(newUnit);
+      setAmount(parseFloat(converted.toFixed(dp)));
+    } else {
+      setAmount(0);
+    }
+    setUnit(newUnit);
+  }
+
   function handleAdd(e: React.MouseEvent, chem: Chemical) {
     e.stopPropagation();
     const normalized = normalizeToMol(amount, unit, chem);
@@ -318,26 +393,81 @@ export function ChemicalLibrary() {
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               className="px-4 pb-4 overflow-hidden border-t border-white/5 bg-black/40">
-              <p className="text-xs text-muted-foreground mt-3 mb-4 leading-relaxed">{chem.description}</p>
-              <div className="flex items-center gap-2">
-                <input type="number" value={amount}
-                  onChange={(e) => setAmount(Math.max(0, Number(e.target.value)))}
-                  className="w-16 bg-black/50 border border-white/10 rounded-md px-2 py-1 text-sm focus:outline-none focus:border-primary/50"
-                  min="0" step="any" />
-                <select value={unit} onChange={(e) => setUnit(e.target.value as Unit)}
-                  className="bg-black/50 border border-white/10 rounded-md px-1.5 py-1 text-xs text-muted-foreground focus:outline-none focus:border-primary/50 cursor-pointer">
+              <p className="text-xs text-muted-foreground mt-3 mb-3 leading-relaxed">{chem.description}</p>
+
+              {/* ── Quantity row ─────────────────────────────────────────── */}
+              <div className="flex items-center gap-1.5 mb-2">
+                <input
+                  type="number"
+                  value={amount}
+                  onChange={(e) => {
+                    const v = parseFloat(e.target.value);
+                    setAmount(isNaN(v) ? 0 : Math.max(0, Math.min(1000, v)));
+                  }}
+                  className="w-20 bg-black/60 border border-white/10 rounded-md px-2 py-1.5 text-sm font-bold text-foreground focus:outline-none focus:border-primary/50 tabular-nums"
+                  min="0.001" max="1000" step="0.001"
+                />
+                <select
+                  value={unit}
+                  onChange={(e) => handleUnitChange(e.target.value as Unit, chem)}
+                  className="bg-black/60 border border-white/10 rounded-md px-1.5 py-1.5 text-xs text-muted-foreground focus:outline-none focus:border-primary/50 cursor-pointer"
+                >
                   {availableUnits.map(u => <option key={u} value={u}>{u}</option>)}
                 </select>
-                <button onClick={(e) => handleAdd(e, chem)}
-                  className="ml-auto flex items-center gap-1 bg-primary/20 hover:bg-primary/30 text-primary px-3 py-1.5 rounded-md text-xs font-medium transition-colors border border-primary/30">
+                <button
+                  onClick={(e) => handleAdd(e, chem)}
+                  className="ml-auto flex items-center gap-1 bg-primary/20 hover:bg-primary/30 text-primary px-3 py-1.5 rounded-md text-xs font-medium transition-colors border border-primary/30 whitespace-nowrap"
+                >
                   <Plus className="w-3 h-3" /> Add to Flask
                 </button>
               </div>
-              {(unit === "g" || unit === "kg") && mm && (
-                <p className="text-[10px] text-muted-foreground/50 mt-1.5">
-                  ≈ {(unit === "g" ? amount / mm : amount * 1000 / mm).toFixed(4)} mol · stored as mol
-                </p>
-              )}
+
+              {/* ── Quick-preset buttons ──────────────────────────────────── */}
+              <div className="flex gap-1 mb-2">
+                {PRESETS.map(p => (
+                  <button
+                    key={p}
+                    onClick={() => setAmount(p)}
+                    className={cn(
+                      "flex-1 text-[10px] rounded py-0.5 border transition-colors font-mono",
+                      amount === p
+                        ? "bg-primary/30 border-primary/50 text-primary"
+                        : "bg-white/5 border-white/10 text-muted-foreground hover:bg-white/10"
+                    )}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+
+              {/* ── Conversion hint ───────────────────────────────────────── */}
+              {(() => {
+                const hints: string[] = [];
+                const isMass   = MASS_UNITS.includes(unit);
+                const isVol    = VOLUME_UNITS.includes(unit);
+                const isMole   = MOLE_UNITS.includes(unit);
+
+                if ((isMass || isMole) && mm) {
+                  const molVal = convertUnit(amount, unit, "mol", mm, undefined);
+                  if (molVal !== null && isFinite(molVal)) {
+                    hints.push(`${molVal.toFixed(4)} mol`);
+                    const mgVal = convertUnit(amount, unit, "mg", mm, undefined);
+                    if (mgVal !== null && unit !== "mg" && unit !== "g")
+                      hints.push(`${mgVal.toFixed(1)} mg`);
+                  }
+                }
+                if (isVol && mm && (chem as any).density) {
+                  const molVal = convertUnit(amount, unit, "mol", mm, (chem as any).density);
+                  if (molVal !== null && isFinite(molVal))
+                    hints.push(`${molVal.toFixed(4)} mol`);
+                }
+                if (!hints.length) return null;
+                return (
+                  <p className="text-[10px] text-muted-foreground/50 leading-tight">
+                    ≈ {hints.join(" · ")}
+                  </p>
+                );
+              })()}
             </motion.div>
           )}
         </AnimatePresence>
