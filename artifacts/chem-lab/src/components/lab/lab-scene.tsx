@@ -372,13 +372,6 @@ export function LabScene({ isReacting }: { isReacting: boolean }) {
           </AnimatePresence>
         </div>
 
-        {/* Equipment stand decoration */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}
-          className="absolute z-25 pointer-events-none"
-          style={{ right: "18%", bottom: "24%", transform: "translateY(-5px)" }}>
-          <div className="w-8 h-20 bg-gradient-to-b from-slate-600 to-slate-800 rounded-t-sm border border-slate-500/30 shadow-inner" />
-          <div className="w-12 h-2 bg-slate-700 rounded-sm -ml-2 border border-slate-500/30" />
-        </motion.div>
       </div>
     </div>
   );
