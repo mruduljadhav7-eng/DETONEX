@@ -327,19 +327,6 @@ export function LabScene({ isReacting }: { isReacting: boolean }) {
         }} />
 
       <div className="relative w-full h-full flex items-end justify-center">
-        {/* Scientist character */}
-        <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1.2, delay: 0.3 }}
-          className="absolute z-10 pointer-events-none"
-          style={{ left: "22%", bottom: "0%", height: "72%", aspectRatio: "1/2.8" }}>
-          <div className="w-full h-full bg-contain bg-bottom bg-no-repeat"
-            style={{
-              backgroundImage: `url(${import.meta.env.BASE_URL}images/scientist.png)`,
-              filter: "brightness(0.9) contrast(1.1) drop-shadow(0 -10px 30px rgba(0,200,255,0.15))",
-            }} />
-          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-24 h-4 bg-cyan-400/10 rounded-full blur-xl" />
-        </motion.div>
-
         {/* Bench gradient (no hard line) */}
         <div className="absolute bottom-0 w-full h-48 bg-gradient-to-t from-[#060a12] via-[#0a1020]/70 to-transparent z-20 pointer-events-none" />
 

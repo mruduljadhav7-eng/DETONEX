@@ -4,6 +4,7 @@ import {
   X, Activity, Flame, ShieldAlert, CheckCircle2, FlaskConical,
   Sparkles, Microscope, ChevronDown, ChevronUp, ExternalLink,
   Scale, Clock, BookOpen, FileText,
+  MessageSquare, Send, Bot, UserCheck, Loader2,
 } from "lucide-react";
 import type { ReactionResult } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
@@ -323,6 +324,128 @@ function ReferenceCard({ ref: r, index }: { ref: ReactionReference; index: numbe
   );
 }
 
+// ── Follow-Up Question Section ────────────────────────────────────────────────
+
+type FollowUpRouting = "AI_RESPONSE" | "NEEDS_EXPERT_REVIEW";
+
+interface FollowUpResponse {
+  routing: FollowUpRouting;
+  message: string;
+}
+
+function FollowUpSection({ result }: { result: ReactionResult }) {
+  const [question, setQuestion] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [response, setResponse] = useState<FollowUpResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const reactionContext = [
+    `Reaction: ${result.equation ?? ""}`,
+    `Type: ${result.reactionType ?? ""}`,
+    `Success: ${result.success}`,
+    result.explanation ? `Analysis: ${String(result.explanation).slice(0, 500)}` : "",
+    result.safetyWarnings?.length
+      ? `Safety: ${result.safetyWarnings.slice(0, 3).join("; ")}`
+      : "",
+  ].filter(Boolean).join("\n");
+
+  async function handleSubmit() {
+    if (!question.trim() || loading) return;
+    setLoading(true);
+    setResponse(null);
+    setError(null);
+    try {
+      const res = await fetch("/api/reactions/followup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: question.trim(), reactionContext }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const data: FollowUpResponse = await res.json();
+      setResponse(data);
+    } catch (e: any) {
+      setError(e?.message ?? "Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const isExpert = response?.routing === "NEEDS_EXPERT_REVIEW";
+
+  return (
+    <div className="space-y-4 border-t border-white/5 pt-6">
+      <div>
+        <p className="text-sm font-medium text-white flex items-center gap-2">
+          <MessageSquare className="w-4 h-4 text-primary" />
+          Have questions or facing issues with this reaction?
+        </p>
+        <p className="text-[11px] text-muted-foreground/60 mt-1.5 leading-relaxed">
+          Describe any doubts, troubleshooting issues, or real-life problems you're facing with this reaction.
+          Simple questions will be answered instantly by our AI assistant. Very complex or critical questions
+          may be forwarded to a human consultant from the MJ Labs team for deep research and a detailed reply.
+        </p>
+      </div>
+
+      <div className="relative">
+        <textarea
+          value={question}
+          onChange={e => setQuestion(e.target.value)}
+          onKeyDown={e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) handleSubmit(); }}
+          placeholder="e.g. Why is my yield lower than expected? Can I substitute this solvent? Is this safe at higher temperatures?"
+          rows={3}
+          className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/40 resize-none focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20 transition-all pr-12"
+          disabled={loading}
+        />
+        <button
+          onClick={handleSubmit}
+          disabled={!question.trim() || loading}
+          className="absolute bottom-3 right-3 p-2 rounded-lg bg-primary/20 border border-primary/30 text-primary hover:bg-primary/30 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+          title="Submit (Ctrl+Enter)"
+        >
+          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+        </button>
+      </div>
+
+      {error && (
+        <div className="text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-3 py-2">
+          {error}
+        </div>
+      )}
+
+      {response && (
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={cn(
+            "rounded-xl border p-4 space-y-3",
+            isExpert
+              ? "bg-amber-950/20 border-amber-500/25"
+              : "bg-primary/5 border-primary/20"
+          )}
+        >
+          <div className="flex items-center gap-2">
+            {isExpert
+              ? <UserCheck className="w-4 h-4 text-amber-400 flex-shrink-0" />
+              : <Bot className="w-4 h-4 text-primary flex-shrink-0" />}
+            <p className={cn("text-xs font-semibold uppercase tracking-wider",
+              isExpert ? "text-amber-400" : "text-primary")}>
+              {isExpert ? "Forwarded to MJ Labs Consultant" : "AI Assistant Response"}
+            </p>
+          </div>
+          <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
+            {response.message}
+          </p>
+          {!isExpert && (
+            <p className="text-[10px] text-muted-foreground/40">
+              AI-generated response — always verify critical procedures in a controlled lab environment.
+            </p>
+          )}
+        </motion.div>
+      )}
+    </div>
+  );
+}
+
 // ── Main Modal ────────────────────────────────────────────────────────────────
 
 export function ResultModal({ result, stepResults = [], isOpen, onClose }: ResultModalProps) {
@@ -609,6 +732,11 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                     </div>
                   </div>
                 )}
+              </div>
+
+              {/* ── FOLLOW-UP QUESTIONS ── */}
+              <div className="px-6 pb-6">
+                <FollowUpSection result={result} />
               </div>
 
               <div className="p-5 border-t border-white/5 bg-black/40 flex justify-end">
