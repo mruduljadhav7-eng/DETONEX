@@ -334,6 +334,7 @@ interface FollowUpResponse {
 }
 
 function FollowUpSection({ result }: { result: ReactionResult }) {
+  const [expanded, setExpanded] = useState(false);
   const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
   const [response, setResponse] = useState<FollowUpResponse | null>(null);
@@ -373,75 +374,113 @@ function FollowUpSection({ result }: { result: ReactionResult }) {
   const isExpert = response?.routing === "NEEDS_EXPERT_REVIEW";
 
   return (
-    <div className="space-y-4 border-t border-white/5 pt-6">
-      <div>
-        <p className="text-sm font-medium text-white flex items-center gap-2">
-          <MessageSquare className="w-4 h-4 text-primary" />
-          Have questions or facing issues with this reaction?
-        </p>
-        <p className="text-[11px] text-muted-foreground/60 mt-1.5 leading-relaxed">
-          Describe any doubts, troubleshooting issues, or real-life problems you're facing with this reaction.
-          Simple questions will be answered instantly by our AI assistant. Very complex or critical questions
-          may be forwarded to a human consultant from the MJ Labs team for deep research and a detailed reply.
-        </p>
-      </div>
-
-      <div className="relative">
-        <textarea
-          value={question}
-          onChange={e => setQuestion(e.target.value)}
-          onKeyDown={e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) handleSubmit(); }}
-          placeholder="e.g. Why is my yield lower than expected? Can I substitute this solvent? Is this safe at higher temperatures?"
-          rows={3}
-          className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/40 resize-none focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20 transition-all pr-12"
-          disabled={loading}
-        />
-        <button
-          onClick={handleSubmit}
-          disabled={!question.trim() || loading}
-          className="absolute bottom-3 right-3 p-2 rounded-lg bg-primary/20 border border-primary/30 text-primary hover:bg-primary/30 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
-          title="Submit (Ctrl+Enter)"
-        >
-          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-        </button>
-      </div>
-
-      {error && (
-        <div className="text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-3 py-2">
-          {error}
+    <div className="border border-white/[0.06] rounded-xl overflow-hidden bg-white/[0.015]">
+      {/* Collapsed header — always visible */}
+      <button
+        onClick={() => setExpanded(v => !v)}
+        className="w-full flex items-center gap-2.5 px-4 py-3 text-left hover:bg-white/[0.03] transition-colors group"
+      >
+        <MessageSquare className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0 group-hover:text-primary/60 transition-colors" />
+        <div className="flex-1 min-w-0">
+          <span className="text-[11px] font-medium text-muted-foreground/70 group-hover:text-muted-foreground transition-colors">
+            Have questions or facing issues with this reaction?
+          </span>
+          {!expanded && (
+            <p className="text-[10px] text-muted-foreground/40 truncate mt-0.5">
+              Ask follow-up questions — simple doubts answered by AI, complex ones forwarded to an MJ Labs consultant.
+            </p>
+          )}
         </div>
-      )}
+        <div className={cn(
+          "flex items-center gap-1.5 flex-shrink-0 text-[10px] font-medium border rounded-md px-2 py-0.5 transition-all",
+          expanded
+            ? "text-primary/60 border-primary/20 bg-primary/5"
+            : "text-muted-foreground/40 border-white/[0.06] group-hover:border-white/10 group-hover:text-muted-foreground/60"
+        )}>
+          {expanded ? (
+            <><ChevronUp className="w-3 h-3" /> Close</>
+          ) : (
+            <><ChevronDown className="w-3 h-3" /> Ask a question</>
+          )}
+        </div>
+      </button>
 
-      {response && (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className={cn(
-            "rounded-xl border p-4 space-y-3",
-            isExpert
-              ? "bg-amber-950/20 border-amber-500/25"
-              : "bg-primary/5 border-primary/20"
-          )}
-        >
-          <div className="flex items-center gap-2">
-            {isExpert
-              ? <UserCheck className="w-4 h-4 text-amber-400 flex-shrink-0" />
-              : <Bot className="w-4 h-4 text-primary flex-shrink-0" />}
-            <p className={cn("text-xs font-semibold uppercase tracking-wider",
-              isExpert ? "text-amber-400" : "text-primary")}>
-              {isExpert ? "Forwarded to MJ Labs Consultant" : "AI Assistant Response"}
-            </p>
-          </div>
-          <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
-            {response.message}
-          </p>
-          {!isExpert && (
-            <p className="text-[10px] text-muted-foreground/40">
-              AI-generated response — always verify critical procedures in a controlled lab environment.
-            </p>
-          )}
-        </motion.div>
-      )}
+      {/* Expanded body */}
+      <AnimatePresence>
+        {expanded && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2, ease: "easeInOut" }}
+            className="overflow-hidden"
+          >
+            <div className="px-4 pb-4 space-y-3 border-t border-white/[0.06]">
+              <p className="text-[10px] text-muted-foreground/50 pt-3 leading-relaxed">
+                Describe any doubts, troubleshooting issues, or real-life problems you're facing with this reaction.
+                Our AI will respond first — complex or critical questions may be sent to an MJ Labs consultant for a detailed reply.
+              </p>
+
+              <div className="relative">
+                <textarea
+                  value={question}
+                  onChange={e => setQuestion(e.target.value)}
+                  onKeyDown={e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) handleSubmit(); }}
+                  placeholder="e.g. Why is my yield lower than expected? Can I substitute this solvent? Is this safe at higher temperatures?"
+                  rows={3}
+                  className="w-full bg-black/30 border border-white/[0.08] rounded-lg px-3 py-2.5 text-xs text-foreground placeholder:text-muted-foreground/30 resize-none focus:outline-none focus:border-primary/30 focus:ring-1 focus:ring-primary/10 transition-all pr-10"
+                  disabled={loading}
+                  autoFocus
+                />
+                <button
+                  onClick={handleSubmit}
+                  disabled={!question.trim() || loading}
+                  className="absolute bottom-2.5 right-2.5 p-1.5 rounded-md bg-primary/15 border border-primary/20 text-primary/70 hover:bg-primary/25 hover:text-primary disabled:opacity-20 disabled:cursor-not-allowed transition-all"
+                  title="Send (Ctrl+Enter)"
+                >
+                  {loading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
+                </button>
+              </div>
+
+              {error && (
+                <p className="text-[10px] text-destructive/80">{error}</p>
+              )}
+
+              {response && (
+                <motion.div
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={cn(
+                    "rounded-lg border p-3 space-y-2",
+                    isExpert
+                      ? "bg-amber-950/20 border-amber-500/20"
+                      : "bg-primary/5 border-primary/15"
+                  )}
+                >
+                  <div className="flex items-center gap-1.5">
+                    {isExpert
+                      ? <UserCheck className="w-3 h-3 text-amber-400 flex-shrink-0" />
+                      : <Bot className="w-3 h-3 text-primary flex-shrink-0" />}
+                    <p className={cn("text-[10px] font-semibold uppercase tracking-wider",
+                      isExpert ? "text-amber-400" : "text-primary/80")}>
+                      {isExpert ? "Forwarded to MJ Labs Consultant" : "AI Response"}
+                    </p>
+                  </div>
+                  {isExpert ? (
+                    <p className="text-[11px] text-amber-200/70 leading-relaxed">
+                      This looks complex, so we've forwarded it to an MJ Labs consultant for deep research. You'll receive a detailed human-written reply.
+                    </p>
+                  ) : (
+                    <p className="text-xs text-foreground/80 leading-relaxed whitespace-pre-wrap">
+                      {response.message}
+                    </p>
+                  )}
+                </motion.div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -732,10 +771,8 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                     </div>
                   </div>
                 )}
-              </div>
 
-              {/* ── FOLLOW-UP QUESTIONS ── */}
-              <div className="px-6 pb-6">
+                {/* ── FOLLOW-UP QUESTIONS ── */}
                 <FollowUpSection result={result} />
               </div>
 

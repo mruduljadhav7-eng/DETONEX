@@ -1,0 +1,42 @@
+Update the Reaction Analysis Report layout so the “Have questions or facing issues with this reaction?” area becomes a compact section inside the scrollable results, not a large full‑width card at the bottom overlay (see current design screenshot).
+
+Placement & behavior
+
+Place this section immediately after the Safety Warnings section in the results content flow.
+
+It should behave like a small collapsible section, not a big panel:
+– Default state: collapsed, showing only a single-row header and one line of helper text.
+– When the user clicks it (or a button like “Ask a question”), expand inline to reveal the multiline text box and send button.
+
+The collapsed header should be visually lighter than main cards so it doesn’t dominate the page.
+Collapsed state UI
+
+Title: “Have questions or facing issues with this reaction?”
+
+Subtext (single line, truncated if needed):
+“Ask follow‑up questions about this reaction. Simple doubts are answered by our AI; complex ones can be forwarded to an MJ Labs consultant.”
+
+A right‑aligned “Ask a question” button or chevron icon to indicate expand/collapse.
+Expanded state UI
+
+Keep the same title.
+
+Below it, show brief helper text (2 short lines max):
+“Describe any doubts, troubleshooting issues, or real‑life problems you’re facing with this reaction. Our AI will respond first, and complex or critical questions may be sent to an MJ Labs consultant for a detailed reply.”
+
+Multiline text area (3–4 visible lines) with placeholder:
+“e.g. Why is my yield lower than expected? Can I substitute this solvent? Is this safe at higher temperatures?”
+
+Send icon/button aligned to the bottom‑right of the text area.
+
+Limit the component height so it doesn’t push other result sections off screen; the whole expanded section should still feel smaller than any main characterization card.
+Logic
+
+On submit, send the question plus reaction ID to the existing follow‑up AI endpoint.
+
+If the AI flags routing: "NEEDS_EXPERT_REVIEW", show a small inline note under the box:
+“This looks complex, so we’ve forwarded it to an MJ Labs consultant for deep research. You’ll receive a detailed human‑written reply.”
+Goal
+
+Make the follow‑up Q&A feel like a lightweight, optional support section at the end of results, preserving vertical space so users can easily scroll and review all characterization data and safety before seeing the questions box.
+
