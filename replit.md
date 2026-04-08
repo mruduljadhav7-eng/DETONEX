@@ -2,7 +2,7 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. MJ Labs — Virtual Chemistry Laboratory with AI-powered reaction prediction, 323-chemical database (deduplicated), multi-step reaction timeline, equipment/characterization panels, characterization graphs, expected yield calculation, product reference links, and phase-separated flask visualization.
+pnpm workspace monorepo using TypeScript. MJ Labs — Virtual Chemistry Laboratory with AI-powered reaction prediction, 451-chemical database (including polymers/nanomaterials), multi-step reaction timeline, equipment/characterization panels, rich characterization graphs (FTIR, NMR, BET, TGA+DTG, DSC, HPLC, TOC, pH, AAS, CV, Rheology, EC-Dep, etc.), expected yield calculation, product reference links, phase-separated flask visualization, follow-up question system, atmosphere/stirring controls, and a full Reaction Optimisation Engine (POST /reactions/optimise) with a 5-tab frontend modal (Best Conditions, DoE Preview, Safety Indices, SOP Draft, Export/ELN).
 
 ## Stack
 
@@ -15,7 +15,7 @@ pnpm workspace monorepo using TypeScript. MJ Labs — Virtual Chemistry Laborato
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
-- **AI**: OpenAI via Replit AI Integrations (gpt-5-mini)
+- **AI**: OpenAI via Replit AI Integrations (gpt-4o-mini, JSON mode)
 - **Frontend**: React + Vite, Framer Motion, TailwindCSS
 
 ## Structure

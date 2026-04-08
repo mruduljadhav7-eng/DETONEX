@@ -4,8 +4,9 @@ import {
   X, Activity, Flame, ShieldAlert, CheckCircle2, FlaskConical,
   Sparkles, Microscope, ChevronDown, ChevronUp, ExternalLink,
   Scale, Clock, BookOpen, FileText,
-  MessageSquare, Send, Bot, UserCheck, Loader2,
+  MessageSquare, Send, Bot, UserCheck, Loader2, Zap,
 } from "lucide-react";
+import { OptimiseModal } from "@/components/lab/optimise-modal";
 import type { ReactionResult } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
 import { CharGraph } from "@/components/lab/char-graph";
@@ -488,6 +489,8 @@ function FollowUpSection({ result }: { result: ReactionResult }) {
 // ── Main Modal ────────────────────────────────────────────────────────────────
 
 export function ResultModal({ result, stepResults = [], isOpen, onClose }: ResultModalProps) {
+  const [optimiseOpen, setOptimiseOpen] = useState(false);
+
   if (!result) return null;
 
   const isMultiStep = stepResults.length > 1;
@@ -776,7 +779,14 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                 <FollowUpSection result={result} />
               </div>
 
-              <div className="p-5 border-t border-white/5 bg-black/40 flex justify-end">
+              <div className="p-5 border-t border-white/5 bg-black/40 flex items-center justify-between">
+                <button
+                  onClick={() => setOptimiseOpen(true)}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500/20 transition-colors font-medium text-sm"
+                >
+                  <Zap className="w-3.5 h-3.5" />
+                  Optimise Reaction
+                </button>
                 <button
                   onClick={onClose}
                   className="px-6 py-2.5 rounded-lg bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 transition-colors font-medium text-sm"
@@ -788,6 +798,11 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
           </div>
         </>
       )}
+      <OptimiseModal
+        result={result}
+        isOpen={optimiseOpen}
+        onClose={() => setOptimiseOpen(false)}
+      />
     </AnimatePresence>
   );
 }
