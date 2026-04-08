@@ -185,7 +185,7 @@ Return ONLY valid JSON with this EXACT structure — no markdown, no explanation
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-5-mini",
+      model: "gpt-4o-mini",
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
     });

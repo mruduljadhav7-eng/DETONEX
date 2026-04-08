@@ -424,9 +424,16 @@ function FollowUpSection({ result }: { result: ReactionResult }) {
 
               <div className="relative">
                 <textarea
+                  id="followup-question-input"
+                  aria-label="Follow-up question input"
                   value={question}
                   onChange={e => setQuestion(e.target.value)}
-                  onKeyDown={e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) handleSubmit(); }}
+                  onKeyDown={e => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSubmit();
+                    }
+                  }}
                   placeholder="e.g. Why is my yield lower than expected? Can I substitute this solvent? Is this safe at higher temperatures?"
                   rows={3}
                   className="w-full bg-black/30 border border-white/[0.08] rounded-lg px-3 py-2.5 text-xs text-foreground placeholder:text-muted-foreground/30 resize-none focus:outline-none focus:border-primary/30 focus:ring-1 focus:ring-primary/10 transition-all pr-10"
