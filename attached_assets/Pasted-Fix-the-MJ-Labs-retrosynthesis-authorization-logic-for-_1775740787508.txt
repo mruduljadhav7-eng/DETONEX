@@ -1,0 +1,228 @@
+Fix the MJ Labs retrosynthesis authorization logic for restricted explosive targets.
+
+CURRENT PROBLEM
+When an explosive target such as TNT is searched:
+- Authorized Research Mode is enabled
+- DRDO is selected
+- Access banner says authorized and controlled
+- But the system still returns a human-review restriction message
+- No routes are displayed (0 routes)
+
+This means the authorization flow is over-blocking.
+Authorized users are being treated like blocked users.
+
+GOAL
+Allow controlled route generation for authorized DRDO / defence-lab users, while still blocking public users.
+
+========================================================
+1. CORRECT ACCESS DECISION LOGIC
+========================================================
+
+Implement three distinct outcomes:
+
+A. PUBLIC_MODE
+- If target is explosive / restricted and user is not authorized:
+  - block route generation
+  - show restricted-access message
+  - do not return routes
+
+B. AUTHORIZED_RESEARCH_MODE
+- If target is explosive / restricted AND backend authorization is valid:
+  - allow route generation
+  - return controlled route results
+  - show authorization banner
+  - optionally hide the most sensitive procedural details depending on policy
+  - DO NOT return 0 routes just because the target is restricted
+
+C. HUMAN_REVIEW_ONLY
+- Use only when:
+  - backend policy explicitly requires human review,
+  - user authorization is incomplete or ambiguous,
+  - target class exceeds allowed automated scope,
+  - route generator confidence is too low,
+  - or the request must be escalated by policy.
+- Human review must not be the default for every authorized explosive target.
+
+========================================================
+2. BACKEND POLICY RULE
+========================================================
+
+Backend authorization must decide this with explicit flags:
+
+{
+  "user_role": "authorized_researcher",
+  "institution": "DRDO",
+  "permission_explosives": true,
+  "permission_restricted_routes": true,
+  "permission_restricted_virtual_lab": true,
+  "policy_mode": "AUTHORIZED_RESEARCH_MODE"
+}
+
+Decision rules:
+- If explosive target AND permission_explosives != true => BLOCK
+- If explosive target AND permission_explosives == true AND permission_restricted_routes == true => ALLOW_CONTROLLED_ROUTES
+- If policy_mode == "HUMAN_REVIEW_ONLY" => REVIEW_REQUIRED
+- Do not downgrade an authorized user to blocked/review unless a real policy rule triggers it
+
+========================================================
+3. ROUTE GENERATION BEHAVIOR FOR AUTHORIZED USERS
+========================================================
+
+For authorized DRDO / defence-lab users:
+- Generate route candidates for explosive/restricted targets
+- Return route cards
+- Return starting materials
+- Return route metrics
+- Return evidence/trust support metadata
+- Return SOP status according to policy
+
+Policy-aware detail control:
+- allowed:
+  - route title
+  - route summary
+  - starting materials
+  - step count
+  - route score
+  - evidence support
+  - high-level SOP shell
+- optional / policy-gated:
+  - detailed stepwise operational instructions
+  - sensitive quantities
+  - exact restricted handling instructions
+  - export or print controls
+
+The system must not return an empty results page for authorized users unless truly no candidate routes exist.
+
+========================================================
+4. FIX THE RESPONSE CONTRACT
+========================================================
+
+The current response is likely something like:
+- access authorized
+- but routing set to human review
+- routes empty
+
+Fix the response contract so authorized access and blocked access cannot conflict.
+
+Return one of these clear statuses:
+
+{
+  "routing": "BLOCKED" | "AUTHORIZED_RESULTS" | "HUMAN_REVIEW_REQUIRED",
+  "access_control": {
+    "mode": "PUBLIC_MODE" | "AUTHORIZED_RESEARCH_MODE" | "HUMAN_REVIEW_ONLY",
+    "authorized": true,
+    "audit_logging": true
+  },
+  "target_resolution": {
+    "resolved_name": "Trinitrotoluene",
+    "classification": "explosive",
+    "confidence": "HIGH"
+  },
+  "message": "User-facing status message",
+  "routes": [],
+  "policy_notes": []
+}
+
+Rules:
+- If routing = "AUTHORIZED_RESULTS", routes must be allowed to populate.
+- If routing = "BLOCKED", routes must be empty.
+- If routing = "HUMAN_REVIEW_REQUIRED", explain why.
+- Never return "authorized" and "0 routes" solely because the compound is restricted.
+
+========================================================
+5. UI LOGIC FIX
+========================================================
+
+Update the frontend rendering logic:
+
+If routing === "AUTHORIZED_RESULTS":
+- show authorized banner
+- render returned route cards
+- show policy note like:
+  “Detailed route information may be limited for restricted compounds.”
+- do NOT show the red hard-stop human-review alert unless routing is actually HUMAN_REVIEW_REQUIRED
+
+If routing === "HUMAN_REVIEW_REQUIRED":
+- show human-review banner
+- hide route list
+
+If routing === "BLOCKED":
+- show access denied message
+- hide route list
+
+Do not show both:
+- authorized access banner
+- and human-review hard-stop
+at the same time unless backend explicitly sends both with a clear reason.
+Default behavior should not create contradictory UI.
+
+========================================================
+6. GENERATE CONTROLLED RESULTS, NOT FULL OPEN RESULTS
+========================================================
+
+For restricted compounds under authorized access, support a controlled-results mode.
+
+Example controlled route payload:
+
+{
+  "routing": "AUTHORIZED_RESULTS",
+  "access_control": {
+    "mode": "AUTHORIZED_RESEARCH_MODE",
+    "authorized": true,
+    "audit_logging": true,
+    "detail_level": "CONTROLLED"
+  },
+  "routes": [
+    {
+      "route_id": "r1",
+      "label": "Nitration of toluene",
+      "summary": "Controlled research route for restricted energetic target.",
+      "starting_materials": [
+        {"name": "Toluene"},
+        {"name": "Nitric acid"},
+        {"name": "Sulfuric acid"}
+      ],
+      "steps": [],
+      "route_metrics": {
+        "step_count": 3,
+        "expected_overall_yield_percent": 80,
+        "literature_support_level": "ANALOG_ROUTE_SUPPORTED",
+        "safety_level": "HIGH"
+      },
+      "detailed_sop": {
+        "sop_status": "RESTRICTED"
+      }
+    }
+  ]
+}
+
+This lets authorized users see route options without forcing open procedural detail.
+
+========================================================
+7. POLICY PRIORITY
+========================================================
+
+Use this logic priority order:
+
+1. Resolve target classification
+2. Verify backend authorization
+3. Determine allowed detail level
+4. Generate routes if authorization allows
+5. Apply field-level restriction if needed
+6. Render routes
+
+Do NOT do this:
+- classify as explosive
+- immediately force human review
+- ignore authorized backend permission
+
+========================================================
+8. EXPECTED RESULT
+========================================================
+
+After the fix:
+- TNT and other restricted targets should still show route results for authorized DRDO / defence-lab users
+- public users remain blocked
+- authorized users see controlled route cards instead of a blank 0-route page
+- human review is used only when policy explicitly requires it
+- UI banners and backend routing must be consistent

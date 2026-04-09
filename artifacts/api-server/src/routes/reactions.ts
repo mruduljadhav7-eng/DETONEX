@@ -100,6 +100,9 @@ interface AccessControlInput {
   user_role?: string;
   institution?: string;
   permission_explosives?: boolean;
+  permission_restricted_routes?: boolean;
+  permission_restricted_virtual_lab?: boolean;
+  policy_mode?: string;
 }
 
 function classifyTarget(query: string): TargetClassification {
@@ -676,7 +679,29 @@ router.post("/reactions/retrosynthesis", async (req, res) => {
     const systemPrompt =
       classification === "explosive" && accessMode === "AUTHORIZED_RESEARCH_MODE"
         ? RETROSYNTHESIS_SYSTEM_PROMPT +
-          `\n\nAUTHORIZED RESEARCH MODE: This request is from an authorized institutional researcher. Provide route summaries and literature references only. DO NOT include step-by-step synthesis procedures, specific reagent quantities, or detailed procedural instructions for explosive compound synthesis. Limit output to: route names, starting materials overview, literature DOI links, safety classification, and high-level route metadata. Always set routing="AUTHORIZED_RESEARCH_MODE" in your response.`
+          `\n\nAUTHORIZED RESEARCH MODE — CONTROLLED ACCESS:
+This request is from an authorized institutional researcher (institution: ${acInput.institution ?? "DRDO"}).
+You MUST return route candidates — do NOT return an empty routes array and do NOT set human_review.needed=true.
+
+RETURN a valid JSON response with:
+- routing: "AUTHORIZED_RESEARCH_MODE" (NOT "HUMAN_REVIEW_NEEDED")
+- routes: array of at least 2–3 route candidates with controlled detail
+- human_review: { "needed": false, "reason": null }
+
+For each route include:
+- route_id, label, summary (2–3 sentences, no specific detonation details)
+- starting_materials (list of compound names with general roles)
+- overall_score_0_to_100, route_metrics (step_count, safety_level, expected_overall_yield_percent)
+- literature_references (known verified DOIs / textbook refs for the chemistry involved)
+- support object (support_level, trust_label, support_basis)
+- detailed_sop: { "sop_status": "RESTRICTED", "title": "...", "summary": "Full operational SOP restricted to authorized users.", "steps": [], "final_characterisation_plan": [] }
+
+DO NOT include:
+- exact reagent masses or volumes for primary explosive synthesis
+- step-by-step mixing / initiation / stabilisation procedures
+- detonator assembly, priming, or testing instructions
+
+This is scientific research access — providing route overviews with literature backing and controlled metadata is allowed and required.`
         : RETROSYNTHESIS_SYSTEM_PROMPT;
 
     const completion = await openai.chat.completions.create({
@@ -709,16 +734,30 @@ router.post("/reactions/retrosynthesis", async (req, res) => {
     }
 
     if (classification === "explosive" && accessMode === "AUTHORIZED_RESEARCH_MODE") {
+      // Always force correct routing and clear any AI-generated human_review
       parsed.routing = "AUTHORIZED_RESEARCH_MODE";
+      parsed.human_review = { needed: false, reason: null };
       parsed.restricted_research = {
         allowed: true,
-        note: `Authorized access granted. Institution: ${acInput.institution}. This session is logged.`,
+        detail_level: "CONTROLLED",
+        note: `Authorized access granted. Institution: ${acInput.institution}. This session is audit logged.`,
+        policy_notes: [
+          "Detailed operational SOP is restricted to authorized users with elevated access.",
+          "Route overviews, starting materials, and literature references are available at this access level.",
+          "All queries are logged for compliance.",
+        ],
       };
       const us = (parsed.ui_status ?? {}) as Record<string, unknown>;
       us.show_warning = true;
       us.warning_level = "high";
       us.warning_message = `Authorized Research Mode — access is logged and controlled. Institution: ${acInput.institution}.`;
       parsed.ui_status = us;
+
+      // If AI returned 0 routes (should not happen with new prompt, but guard anyway)
+      if (!Array.isArray(parsed.routes) || (parsed.routes as unknown[]).length === 0) {
+        parsed.routes = [];
+        parsed.message = parsed.message ?? `Authorized access confirmed. Route data may be limited for this compound class under policy controls. Institution: ${acInput.institution}.`;
+      }
     }
 
     // ── Normalize every route to guarantee safe array fields ────────────────────

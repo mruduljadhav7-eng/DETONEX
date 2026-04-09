@@ -1413,6 +1413,9 @@ export default function RetroPage() {
         user_role: "authorized_researcher",
         institution: armInstitution.trim() || "DRDO",
         permission_explosives: true,
+        permission_restricted_routes: true,
+        permission_restricted_virtual_lab: true,
+        policy_mode: "AUTHORIZED_RESEARCH_MODE",
       };
     }
 
@@ -1784,20 +1787,29 @@ export default function RetroPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-[11px] font-medium text-amber-300">Authorized Research Mode — Access Logged &amp; Controlled</p>
                     <p className="text-[10px] text-amber-400/55 mt-0.5">Route detail is limited. Step-by-step synthesis procedures are not provided for restricted compounds.</p>
+                    {((result as any).restricted_research?.policy_notes ?? []).length > 0 && (
+                      <ul className="mt-1.5 space-y-0.5">
+                        {((result as any).restricted_research.policy_notes as string[]).map((note, ni) => (
+                          <li key={ni} className="flex items-start gap-1.5 text-[9px] text-amber-400/40 font-mono">
+                            <span className="text-amber-500/30 mt-0.5">—</span>{note}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </div>
               )}
 
-              {/* Warning banner (non-blocked states) */}
-              {result.routing !== "BLOCKED" && result.ui_status?.show_warning && result.ui_status.warning_level !== "none" && result.ui_status.warning_message && result.routing !== "AUTHORIZED_RESEARCH_MODE" && (
+              {/* Warning banner (non-blocked, non-ARM states only) */}
+              {result.routing !== "BLOCKED" && result.routing !== "AUTHORIZED_RESEARCH_MODE" && result.ui_status?.show_warning && result.ui_status.warning_level !== "none" && result.ui_status.warning_message && (
                 <WarningBanner
                   level={result.ui_status.warning_level as "info" | "warning" | "critical"}
                   message={result.ui_status.warning_message}
                 />
               )}
 
-              {/* Human review */}
-              {result.human_review?.needed && result.human_review.reason && (
+              {/* Human review — only show when routing is explicitly HUMAN_REVIEW_NEEDED, never for authorized access */}
+              {result.routing !== "AUTHORIZED_RESEARCH_MODE" && result.human_review?.needed && result.human_review.reason && (
                 <WarningBanner level="critical" message={result.human_review.reason} />
               )}
 
