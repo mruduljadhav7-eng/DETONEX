@@ -11,6 +11,28 @@ import { useToast } from "@/hooks/use-toast";
 import type { ReactionResult } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactionStep } from "@/hooks/use-lab-state";
+import { Lock, ShieldAlert, Building2, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+// ── Explosive compound IDs present in the chemical database ─────────────────
+const EXPLOSIVE_IDS = new Set([
+  "nitroglycerin","picric-acid","ammonium-nitrate","nitrocellulose",
+  "tnt","trinitrotoluene","rdx","hmx","petn","tatp","hmtd",
+  "lead-azide","mercury-fulminate","lead-styphnate","nitrogen-triiodide",
+]);
+
+const EXPLOSIVE_ID_PATTERNS = [
+  /trinitro/i, /nitroglycerin/i, /picric/i, /azide/i, /fulminate/i,
+  /styphnate/i, /(rdx|hmx|petn|tatp|hmtd|tatb|anfo)/i, /guncotton/i,
+];
+
+function isExplosiveChemical(chemicalId: string): boolean {
+  const id = chemicalId.toLowerCase();
+  if (EXPLOSIVE_IDS.has(id)) return true;
+  return EXPLOSIVE_ID_PATTERNS.some(p => p.test(id));
+}
+
+const APPROVED_INSTITUTIONS_LAB = ["DRDO","BARC","ISRO","DSTL","LLNL","LANL","SNL","ANL","PNNL","NRL","ARL","DERA"];
 
 function MJLabsLogo() {
   return (
@@ -99,6 +121,16 @@ function LabContent() {
   const [stepResults, setStepResults] = useState<StepResult[]>([]);
   const [showResult, setShowResult] = useState(false);
 
+  // ARM / Authorization state
+  const [armEnabled, setArmEnabled] = useState(false);
+  const [armInstitution, setArmInstitution] = useState("DRDO");
+  const [showArmPanel, setShowArmPanel] = useState(false);
+
+  // Explosive detection
+  const allChemicals = steps.flatMap(s => s.chemicals);
+  const explosiveChemicals = allChemicals.filter(c => isExplosiveChemical(c.chemicalId));
+  const hasExplosives = explosiveChemicals.length > 0;
+
   const hasAnyChemical = steps.some(s => s.chemicals.length > 0);
 
   const handleReact = async () => {
@@ -108,6 +140,12 @@ function LabContent() {
         description: "Add at least one chemical to a step first.",
         variant: "destructive",
       });
+      return;
+    }
+
+    // Block explosive compounds unless ARM is enabled
+    if (hasExplosives && !armEnabled) {
+      setShowArmPanel(true);
       return;
     }
 
@@ -128,6 +166,19 @@ function LabContent() {
         await new Promise(r => setTimeout(r, 1200));
 
         const res = await runStep(step, i, activeSteps.length, testReaction.mutate);
+
+        // Handle blocked response from backend
+        if ((res as any).access_status === "BLOCKED") {
+          const blockedRes = res as any;
+          toast({
+            title: "Simulation Blocked",
+            description: blockedRes.warning_message ?? "This compound is restricted. Authorization required.",
+            variant: "destructive",
+          });
+          setIsReacting(false);
+          setReactingStep(null);
+          return;
+        }
 
         collectedSteps.push({
           stepLabel: step.label,
@@ -179,8 +230,100 @@ function LabContent() {
         </div>
       </header>
 
+      {/* ARM Authorization Panel — modal overlay when explosive is detected without ARM */}
+      {showArmPanel && !armEnabled && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm">
+          <div className="w-full max-w-sm mx-4 bg-background border border-red-500/30 rounded-xl shadow-2xl overflow-hidden">
+            <div className="flex items-center gap-3 px-4 py-3 bg-red-500/10 border-b border-red-500/20">
+              <Lock className="w-4 h-4 text-red-400 flex-shrink-0" />
+              <span className="text-sm font-semibold text-red-300 uppercase tracking-wide">Restricted Compound</span>
+              <button onClick={() => setShowArmPanel(false)} className="ml-auto text-muted-foreground/50 hover:text-foreground transition-colors">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="px-4 py-4 space-y-3">
+              <p className="text-[11px] text-muted-foreground/70 leading-relaxed">
+                One or more chemicals in your workspace are classified as <strong className="text-red-400">explosive / restricted</strong>:
+              </p>
+              <ul className="space-y-1">
+                {explosiveChemicals.map((c, i) => (
+                  <li key={i} className="flex items-center gap-2 text-[11px] font-mono text-red-300/80">
+                    <ShieldAlert className="w-3 h-3 text-red-400/60" />
+                    {c.chemicalId}
+                  </li>
+                ))}
+              </ul>
+              <p className="text-[11px] text-muted-foreground/60 leading-relaxed border-t border-border/30 pt-3">
+                Simulation is only available under <strong className="text-amber-400">Authorized Research Mode (ARM)</strong>. All sessions are audit logged and access is controlled.
+              </p>
+              <div className="space-y-2">
+                <label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/40">Authorizing Institution</label>
+                <select
+                  value={armInstitution}
+                  onChange={e => setArmInstitution(e.target.value)}
+                  className="w-full bg-muted/30 border border-border rounded text-[11px] font-mono px-2 py-1.5 text-foreground/80"
+                >
+                  {APPROVED_INSTITUTIONS_LAB.map(inst => (
+                    <option key={inst} value={inst}>{inst}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex gap-2 pt-1">
+                <button
+                  onClick={() => setShowArmPanel(false)}
+                  className="flex-1 px-3 py-1.5 rounded border border-border text-[11px] text-muted-foreground hover:bg-muted/20 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => {
+                    setArmEnabled(true);
+                    setShowArmPanel(false);
+                  }}
+                  className="flex-1 px-3 py-1.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-medium hover:bg-amber-500/25 transition-colors"
+                >
+                  Enable ARM
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ARM active banner */}
+      {armEnabled && (
+        <div className="absolute top-12 inset-x-0 z-30 flex items-center gap-2 px-4 py-1.5 bg-amber-500/8 border-b border-amber-500/20">
+          <ShieldAlert className="w-3 h-3 text-amber-400/70 flex-shrink-0" />
+          <span className="text-[10px] text-amber-400/80 font-mono">
+            ARM ACTIVE — {armInstitution} — All sessions are audit logged
+          </span>
+          <button
+            onClick={() => setArmEnabled(false)}
+            className="ml-auto text-[9px] font-mono text-amber-400/50 hover:text-amber-400 transition-colors flex items-center gap-1"
+          >
+            <X className="w-2.5 h-2.5" /> Disable
+          </button>
+        </div>
+      )}
+
+      {/* Explosive warning banner — visible when explosive chemicals are loaded and ARM is OFF */}
+      {hasExplosives && !armEnabled && (
+        <div className="absolute top-12 inset-x-0 z-30 flex items-center gap-2 px-4 py-1.5 bg-red-500/8 border-b border-red-500/20">
+          <Lock className="w-3 h-3 text-red-400/70 flex-shrink-0" />
+          <span className="text-[10px] text-red-400/70 font-mono">
+            Restricted compounds detected — simulation blocked until ARM authorization
+          </span>
+          <button
+            onClick={() => setShowArmPanel(true)}
+            className="ml-auto text-[9px] font-mono text-red-400/60 hover:text-red-300 underline underline-offset-2 transition-colors"
+          >
+            Authorize
+          </button>
+        </div>
+      )}
+
       {/* Main Layout */}
-      <div className="flex w-full h-full pt-12 pb-4 px-4 gap-4 relative z-10">
+      <div className={cn("flex w-full h-full pb-4 px-4 gap-4 relative z-10", (armEnabled || (hasExplosives && !armEnabled)) ? "pt-[4.5rem]" : "pt-12")}>
         <ChemicalLibrary />
 
         <div className="flex-1 relative rounded-2xl overflow-hidden shadow-2xl border border-white/5 ring-1 ring-black/50">

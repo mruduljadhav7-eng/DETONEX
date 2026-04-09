@@ -730,9 +730,31 @@ function RouteCard({
   ];
   const teachingNotes = Array.isArray(route.teaching_notes) ? route.teaching_notes : [];
 
-  const hasSop = sop && Array.isArray(sop.steps) && sop.steps.length > 0;
+  const sopStatus = (sop as any)?.sop_status as string | undefined;
+  const hasSop = !!(sop && (sopStatus === "RESTRICTED" || (Array.isArray(sop.steps) && sop.steps.length > 0)));
   const hasRefs = allRefs.length > 0;
   const hasTeaching = mode === "TEACHING_DETAILED" && teachingNotes.length > 0;
+
+  // ── Evidence support ─────────────────────────────────────────────────────────
+  const support = (route as any).support as {
+    support_level?: string;
+    support_score_0_to_100?: number;
+    support_basis?: string[];
+    verified_references?: unknown[];
+    evidence_notes?: string;
+    trust_label?: string;
+  } | undefined;
+
+  const SUPPORT_LABELS: Record<string, { label: string; color: string }> = {
+    VERIFIED_LITERATURE:       { label: "Verified literature support", color: "text-emerald-400 bg-emerald-500/8 border-emerald-500/20" },
+    PATENT_SUPPORTED:          { label: "Patent-supported route",       color: "text-sky-400 bg-sky-500/8 border-sky-500/20" },
+    DATABASE_SUPPORTED:        { label: "Database-supported route",     color: "text-sky-400 bg-sky-500/8 border-sky-500/20" },
+    ANALOG_ROUTE_SUPPORTED:    { label: "Analog route support",         color: "text-amber-400 bg-amber-500/8 border-amber-500/20" },
+    RULE_BASED_INFERENCE:      { label: "Rule-based support",           color: "text-amber-400 bg-amber-500/8 border-amber-500/20" },
+    AI_THEORETICAL_PREDICTION: { label: "AI / theoretical prediction",  color: "text-violet-400 bg-violet-500/8 border-violet-500/20" },
+    NO_EXTERNAL_SUPPORT:       { label: "Unverified exploratory route", color: "text-muted-foreground/50 bg-muted/20 border-border/40" },
+  };
+  const supportMeta = support?.support_level ? (SUPPORT_LABELS[support.support_level] ?? SUPPORT_LABELS.NO_EXTERNAL_SUPPORT) : null;
 
   return (
     <motion.div
@@ -937,25 +959,88 @@ function RouteCard({
                           </div>
                         </div>
                       )}
+
+                      {/* Evidence / Support basis */}
+                      {support && supportMeta && (
+                        <div className="border border-border/40 rounded-lg overflow-hidden">
+                          <div className="flex items-center justify-between px-3 py-2 bg-muted/15 border-b border-border/30">
+                            <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40">Evidence Support</div>
+                            <div className="flex items-center gap-2">
+                              {support.support_score_0_to_100 != null && (
+                                <span className="text-[9px] font-mono text-muted-foreground/40">{support.support_score_0_to_100}/100</span>
+                              )}
+                              <span className={cn("text-[9px] font-mono px-1.5 py-0.5 rounded border", supportMeta.color)}>
+                                {supportMeta.label}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="px-3 py-2.5 space-y-2">
+                            {support.trust_label && (
+                              <p className="text-[10px] text-foreground/60 italic">{support.trust_label}</p>
+                            )}
+                            {(support.support_basis ?? []).length > 0 && (
+                              <ul className="space-y-1">
+                                {(support.support_basis ?? []).map((basis, bi) => (
+                                  <li key={bi} className="flex items-start gap-1.5 text-[10px] text-muted-foreground/55">
+                                    <CheckCircle2 className="w-2.5 h-2.5 text-primary/30 flex-shrink-0 mt-0.5" />
+                                    {basis}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                            {support.evidence_notes && (
+                              <p className="text-[9px] text-muted-foreground/40 font-mono leading-relaxed border-t border-border/30 pt-2 mt-2">
+                                {support.evidence_notes}
+                              </p>
+                            )}
+                            <div className="flex items-start gap-1.5 pt-1 border-t border-border/20">
+                              <Info className="w-2.5 h-2.5 text-muted-foreground/30 flex-shrink-0 mt-0.5" />
+                              <p className="text-[9px] text-muted-foreground/30 leading-relaxed">
+                                This label reflects the source of confidence for the route. It is not a claim of direct experimental validation unless marked as verified literature or patent supported.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
 
                   {/* ── SOP Execution Sheet Tab ── */}
                   {tab === "sop" && hasSop && (
                     <div className="space-y-3">
-                      {sop!.title && (
+                      {/* Restricted SOP card */}
+                      {sopStatus === "RESTRICTED" && (
+                        <div className="flex flex-col items-center gap-3 py-10 text-center px-4 border border-amber-500/20 rounded-lg bg-amber-500/5">
+                          <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+                            <Lock className="w-5 h-5 text-amber-400/70" />
+                          </div>
+                          <div className="space-y-1">
+                            <p className="text-sm font-semibold text-amber-300">SOP Restricted</p>
+                            <p className="text-[11px] text-amber-400/60 leading-relaxed max-w-xs">
+                              {(sop as any).summary ?? "Detailed operating procedure is restricted to authorized users."}
+                            </p>
+                          </div>
+                          {(sop as any).authorization_note && (
+                            <p className="text-[10px] font-mono text-amber-400/40">{(sop as any).authorization_note}</p>
+                          )}
+                        </div>
+                      )}
+
+                      {sopStatus !== "RESTRICTED" && sop!.title && (
                         <h3 className="text-sm font-semibold text-foreground">{sop!.title}</h3>
                       )}
 
                       {/* Steps */}
+                      {sopStatus !== "RESTRICTED" && (
                       <div className="space-y-2">
                         {sop!.steps!.map((step, si) => (
                           <SopStepCard key={si} step={step} index={si} />
                         ))}
                       </div>
+                      )}
 
                       {/* Final product handling */}
-                      {sop!.final_product_handling && (
+                      {sopStatus !== "RESTRICTED" && sop!.final_product_handling && (
                         (sop!.final_product_handling.drying || sop!.final_product_handling.storage) && (
                           <div className="px-3 py-2.5 bg-muted/15 border border-border/40 rounded-lg space-y-1">
                             <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40">Final Product Handling</div>
@@ -974,7 +1059,7 @@ function RouteCard({
                       )}
 
                       {/* Final characterisation plan */}
-                      {sop!.final_characterisation_plan && sop!.final_characterisation_plan.length > 0 && (
+                      {sopStatus !== "RESTRICTED" && sop!.final_characterisation_plan && sop!.final_characterisation_plan.length > 0 && (
                         <div>
                           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">Characterisation Plan</div>
                           <div className="space-y-1.5">

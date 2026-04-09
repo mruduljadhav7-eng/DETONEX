@@ -1,0 +1,269 @@
+Update the MJ Labs retrosynthesis + virtual lab system with the following improvements:
+
+1. Generate route-specific SOP content.
+2. Provide trust-support / evidence-support metadata without fabricating literature citations.
+3. Enforce explosives authorization in the Virtual Lab using the same restricted-access logic already used in retrosynthesis.
+
+IMPORTANT
+- Do NOT invent fake journal references, DOI numbers, patent numbers, or literature citations.
+- If verified literature is not available, clearly label support as theoretical, heuristic, template-based, or AI-inferred.
+- Explosives and regulated energetic compounds must be restricted in BOTH retrosynthesis and the Virtual Lab unless authorized by backend permission.
+
+========================================================
+PART 1 — SOP GENERATION FOR EACH ROUTE
+========================================================
+
+Problem:
+Routes are being generated, but detailed SOP content is missing or not rendering.
+
+Goal:
+Every route must produce a structured SOP object, even if the route is partially AI-generated.
+
+For each route, generate:
+- route title
+- route summary
+- starting materials list
+- equipment list
+- required atmosphere
+- stepwise procedure
+- monitoring/checkpoints
+- workup guidance
+- purification guidance
+- storage / handling note
+- hazard summary
+- waste disposal note
+- limitations note
+
+SOP rules:
+- If the route is a restricted explosive route, do NOT provide unrestricted operationally dangerous detail to unauthorized users.
+- In restricted mode, SOP must be policy-aware:
+  - Public users: no full SOP.
+  - Authorized DRDO / defence lab users: show controlled SOP according to backend policy.
+- SOP should be structured and machine-readable.
+
+Required SOP JSON shape:
+
+{
+  "sop_status": "AVAILABLE" | "RESTRICTED" | "NOT_AVAILABLE",
+  "title": "",
+  "summary": "",
+  "required_equipment": [],
+  "required_atmosphere": "",
+  "ppe": [],
+  "starting_materials": [],
+  "procedure_steps": [
+    {
+      "step_number": 1,
+      "heading": "",
+      "description": "",
+      "temperature": "",
+      "time": "",
+      "critical_controls": [],
+      "observations_expected": []
+    }
+  ],
+  "monitoring": [],
+  "workup": [],
+  "purification": [],
+  "hazards": [],
+  "waste_handling": [],
+  "storage_notes": [],
+  "limitations": [],
+  "authorization_note": ""
+}
+
+Implementation requirement:
+- Every generated route must include a detailed_sop field.
+- If full SOP is not allowed, return a restricted SOP shell instead of null.
+
+Example restricted SOP:
+{
+  "sop_status": "RESTRICTED",
+  "title": "Restricted route SOP",
+  "summary": "Detailed operating procedure is restricted to authorized users.",
+  "required_equipment": [],
+  "required_atmosphere": "",
+  "ppe": [],
+  "starting_materials": [],
+  "procedure_steps": [],
+  "monitoring": [],
+  "workup": [],
+  "purification": [],
+  "hazards": ["Restricted energetic material workflow"],
+  "waste_handling": [],
+  "storage_notes": [],
+  "limitations": ["Detailed stepwise procedure is hidden for this access level."],
+  "authorization_note": "Access requires approved institutional authorization."
+}
+
+========================================================
+PART 2 — TRUST / EVIDENCE / LITERATURE SUPPORT WITHOUT FAKE CITATIONS
+========================================================
+
+Problem:
+The UI currently shows “literature support”, but in many AI-generated routes there is no directly verified literature source.
+This can reduce trust if users think the citations are fake.
+
+Goal:
+Replace fake or weak literature claims with a transparent evidence-support framework.
+
+Add a new support model with these levels:
+- VERIFIED_LITERATURE
+- PATENT_SUPPORTED
+- DATABASE_SUPPORTED
+- ANALOG_ROUTE_SUPPORTED
+- RULE_BASED_INFERENCE
+- AI_THEORETICAL_PREDICTION
+- NO_EXTERNAL_SUPPORT
+
+For each route, generate a support object like:
+
+{
+  "support_level": "ANALOG_ROUTE_SUPPORTED",
+  "support_score_0_to_100": 72,
+  "support_basis": [
+    "Based on known electrophilic aromatic nitration pattern",
+    "Route resembles common industrial aromatic nitration logic",
+    "Starting materials are commercially known and chemically plausible"
+  ],
+  "verified_references": [],
+  "evidence_notes": "",
+  "trust_label": "Plausible but not directly literature-verified"
+}
+
+Rules:
+- Never fabricate references.
+- Only populate verified_references if the backend truly has verified literature or patent metadata.
+- If no verified literature exists, still help the user by showing:
+  - chemical plausibility,
+  - mechanistic consistency,
+  - analog-route similarity,
+  - database match confidence,
+  - heuristic/rule-based support.
+
+Frontend label rules:
+- If support_level = VERIFIED_LITERATURE → show “Verified literature support”
+- If support_level = PATENT_SUPPORTED → show “Patent-supported route”
+- If support_level = DATABASE_SUPPORTED → show “Database-supported route”
+- If support_level = ANALOG_ROUTE_SUPPORTED → show “Analog route support”
+- If support_level = RULE_BASED_INFERENCE → show “Rule-based support”
+- If support_level = AI_THEORETICAL_PREDICTION → show “AI/theoretical prediction”
+- If support_level = NO_EXTERNAL_SUPPORT → show “Unverified exploratory route”
+
+Also display a small tooltip:
+“This support label reflects the source of confidence for the route. It is not a claim of direct experimental validation unless marked as verified literature or patent supported.”
+
+========================================================
+PART 3 — APPLY SAME AUTHORIZATION TO VIRTUAL LAB
+========================================================
+
+Problem:
+Explosives and related regulated targets are currently accessible in the Virtual Lab even though they are already restricted in retrosynthesis.
+
+Goal:
+Use the exact same access control model for BOTH modules:
+- Retrosynthesis
+- Virtual Lab
+
+Create shared authorization logic:
+
+Modes:
+1. PUBLIC_MODE
+2. AUTHORIZED_RESEARCH_MODE
+3. HUMAN_REVIEW_ONLY
+
+Explosive / regulated energetic compounds:
+- Block in PUBLIC_MODE
+- Allow only controlled access in AUTHORIZED_RESEARCH_MODE
+- Backend authorization must be the source of truth
+
+Required backend flags:
+- user_role
+- institution
+- permission_explosives
+- permission_restricted_virtual_lab
+- permission_restricted_routes
+
+Rules for Virtual Lab:
+- If a user tries to initiate TNT or other explosive-class reactions in Virtual Lab without authorization:
+  - block simulation,
+  - block result generation,
+  - block characterization access,
+  - show restricted warning banner.
+- If authorized:
+  - allow controlled access,
+  - log the event,
+  - show “Authorized Research Mode” banner,
+  - optionally hide the most sensitive fields depending on policy.
+
+Virtual Lab restricted response shape:
+
+{
+  "access_status": "BLOCKED" | "AUTHORIZED" | "REVIEW_REQUIRED",
+  "target_classification": "explosive" | "regulated_precursor" | "standard",
+  "mode": "PUBLIC_MODE" | "AUTHORIZED_RESEARCH_MODE",
+  "warning_message": "",
+  "audit_logging": true,
+  "simulation_allowed": true,
+  "characterization_allowed": true,
+  "sop_allowed": true,
+  "notes": []
+}
+
+If access is not allowed:
+- do not silently allow the compound to load,
+- do not produce full simulation results,
+- do not show characterization graphs,
+- do not generate SOP.
+
+========================================================
+PART 4 — UI / PRODUCT REQUIREMENTS
+========================================================
+
+Retrosynthesis page:
+- Show SOP tab only when SOP is available or restricted.
+- If restricted, show a controlled message card instead of an empty panel.
+- Replace vague “literature support” badge with “evidence support” or “support basis” when needed.
+
+Virtual Lab page:
+- Apply the same authorization banner design as retrosynthesis.
+- Show clear status:
+  - “Restricted compound — authorization required”
+  - “Authorized research mode enabled”
+- Prevent unauthorized initiation of explosive reaction workflows.
+
+========================================================
+PART 5 — NORMALIZATION AND FALLBACKS
+========================================================
+
+Never allow null to break rendering.
+
+For every route, normalize:
+- detailed_sop -> object with default shell
+- support object -> object with safe defaults
+- hazards -> []
+- steps -> []
+- starting_materials -> []
+
+If support data is missing:
+return:
+{
+  "support_level": "NO_EXTERNAL_SUPPORT",
+  "support_score_0_to_100": 0,
+  "support_basis": [],
+  "verified_references": [],
+  "evidence_notes": "No external support metadata available.",
+  "trust_label": "Unverified exploratory route"
+}
+
+========================================================
+PART 6 — EXPECTED END RESULT
+========================================================
+
+After implementation:
+- Every route has an SOP section or a restricted SOP placeholder.
+- The app does not pretend to have literature when it does not.
+- Users still get confidence/trust cues through transparent support labels.
+- Explosives are restricted consistently in BOTH retrosynthesis and Virtual Lab.
+- Authorized DRDO / defence-lab users can access controlled workflows.
+- Public users cannot access explosive virtual lab workflows.

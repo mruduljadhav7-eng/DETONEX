@@ -148,6 +148,40 @@ router.post("/reactions/test", async (req, res) => {
       return;
     }
 
+    // ── Explosive authorization check for Virtual Lab ───────────────────────────
+    const acInput = (req.body.access_control ?? {}) as AccessControlInput;
+    const accessMode = resolveAccessMode(acInput);
+    const timestamp = new Date().toISOString();
+
+    for (const chem of chemicals) {
+      const classification = classifyTarget(chem.chemicalId.replace(/-/g, " "));
+      if (classification === "explosive") {
+        auditLog({
+          event: accessMode === "PUBLIC_MODE" ? "LAB_BLOCKED_ACCESS" : "LAB_AUTHORIZED_ACCESS",
+          chemical_id: chem.chemicalId,
+          classification,
+          access_mode: accessMode,
+          institution: acInput.institution,
+          timestamp,
+        });
+
+        if (accessMode === "PUBLIC_MODE") {
+          res.json({
+            access_status: "BLOCKED",
+            target_classification: "explosive",
+            mode: "PUBLIC_MODE",
+            warning_message: `The compound "${chem.chemicalId}" is classified as an explosive or explosive precursor. Simulation is blocked in public mode. Authorized institutional access is required.`,
+            audit_logging: true,
+            simulation_allowed: false,
+            characterization_allowed: false,
+            sop_allowed: false,
+            notes: ["Restricted energetic material workflow", "Access logged"],
+          });
+          return;
+        }
+      }
+    }
+
     const result = await analyzeReaction({
       hypothesis,
       chemicals: chemicals.map((c) => ({
@@ -451,7 +485,16 @@ OUTPUT — return VALID JSON only, no markdown, no commentary:
         "literature_support_level": "HIGH",
         "safety_level": "MODERATE"
       },
+      "support": {
+        "support_level": "ANALOG_ROUTE_SUPPORTED",
+        "support_score_0_to_100": 72,
+        "support_basis": ["Based on known reaction pattern", "Starting materials are commercially available and chemically plausible"],
+        "verified_references": [],
+        "evidence_notes": "Route plausibility based on mechanistic reasoning and analog precedent.",
+        "trust_label": "Plausible but not directly literature-verified"
+      },
       "detailed_sop": {
+        "sop_status": "AVAILABLE",
         "title": "Detailed SOP for Route R1",
         "basis_of_scaling": {
           "target_product_amount": 10,
@@ -536,19 +579,25 @@ OUTPUT — return VALID JSON only, no markdown, no commentary:
 RULES:
 1. Return at least 3 routes for common/allowed targets.
 2. For normal molecules: routing="OK", show_warning=false, warning_level="none".
-3. ALWAYS include detailed_sop for every route — never omit it.
+3. ALWAYS include detailed_sop for every route — never omit it. Set sop_status="AVAILABLE".
 4. Scale reagent amounts to the user's target amount. Show g/mL, mmol, and equiv.
 5. procedure array: at least 3-6 clear numbered steps per step.
-6. REFERENCES — use real, verifiable DOIs/URLs whenever you know them from training data.
-   - For LITERATURE routes of named/classic reactions (Fischer esterification, Grignard, Diels-Alder, Suzuki, Heck, aspirin synthesis, Knoevenagel, Wittig, Friedel-Crafts, Wacker, Buchwald-Hartwig, etc.) you MUST include the real primary literature DOIs: e.g. "https://doi.org/10.1021/ja00905a004" for the original Suzuki coupling, "https://doi.org/10.1039/c3cs60303b" for a review.
+6. REFERENCES — only include references you are confident exist from training data.
+   - For LITERATURE routes of named/classic reactions (Fischer esterification, Grignard, Diels-Alder, Suzuki, Heck, aspirin synthesis, Knoevenagel, Wittig, Friedel-Crafts, Wacker, Buchwald-Hartwig, etc.) include real primary literature DOIs you know.
    - Use standard publisher DOI URLs: https://doi.org/10.XXXX/XXXXXXXX (ACS, Wiley, RSC, Elsevier, Nature, Thieme).
-   - For textbook reactions, also include trusted educational resources: Organic Syntheses (https://orgsyn.org), SciFinder, Reaxys where you know the link.
-   - If you are NOT certain of the exact DOI, leave url="" but still fill citation_text with full "Author(s), Title, Journal, Year, Vol(Issue), Pages" — users can search Google Scholar with this.
-   - DO NOT leave both url and citation_text empty. At minimum always provide citation_text.
+   - If you are NOT certain of the exact DOI, leave url="" but fill citation_text with "Author(s), Title, Journal, Year, Vol(Issue), Pages".
+   - DO NOT fabricate DOI numbers. Only include url if you are certain it is real.
    - source_type: "ARTICLE" | "REVIEW" | "TEXTBOOK" | "PATENT" | "DATABASE" | "EDUCATIONAL".
 7. teaching_notes only populated in TEACHING_DETAILED mode.
-8. literature_references must always be an array (empty only for pure AI_PREDICTED routes with zero known precedent).
-9. For each step, include at minimum: materials, conditions, procedure, safety_notes, quench_and_workup.`;
+8. literature_references: ONLY include entries for references you genuinely know from training data. Leave as [] if uncertain.
+9. For each step, include at minimum: materials, conditions, procedure, safety_notes, quench_and_workup.
+10. SUPPORT OBJECT — always populate the "support" field for each route:
+    - support_level: choose from "VERIFIED_LITERATURE" | "PATENT_SUPPORTED" | "DATABASE_SUPPORTED" | "ANALOG_ROUTE_SUPPORTED" | "RULE_BASED_INFERENCE" | "AI_THEORETICAL_PREDICTION" | "NO_EXTERNAL_SUPPORT"
+    - support_score_0_to_100: your honest confidence in the route (0=speculative, 100=directly verified in literature)
+    - support_basis: array of plain-language reasons (mechanistic logic, analog routes, database match, etc.)
+    - verified_references: only include if you are certain of the source — empty [] is preferred over fabricated citations
+    - trust_label: a one-line human-readable confidence statement
+    - NEVER fabricate journal references, DOI numbers, or patent numbers. Honest "AI_THEORETICAL_PREDICTION" with good support_basis is far better than invented citations.`;
 
 router.post("/reactions/retrosynthesis", async (req, res) => {
   try {
@@ -673,19 +722,66 @@ router.post("/reactions/retrosynthesis", async (req, res) => {
     }
 
     // ── Normalize every route to guarantee safe array fields ────────────────────
+    const DEFAULT_SUPPORT = {
+      support_level: "NO_EXTERNAL_SUPPORT",
+      support_score_0_to_100: 0,
+      support_basis: [] as string[],
+      verified_references: [] as unknown[],
+      evidence_notes: "No external support metadata available.",
+      trust_label: "Unverified exploratory route",
+    };
+
+    const RESTRICTED_SOP = {
+      sop_status: "RESTRICTED",
+      title: "Restricted Route SOP",
+      summary: "Detailed operating procedure is restricted to authorized users.",
+      steps: [],
+      route_level_equipment: [],
+      general_requirements: null,
+      basis_of_scaling: null,
+      final_product_handling: null,
+      final_characterisation_plan: [],
+    };
+
     if (Array.isArray(parsed.routes)) {
-      parsed.routes = (parsed.routes as Record<string, unknown>[]).map(r => ({
-        ...r,
-        route_id: r.route_id ?? `route_${Math.random().toString(36).slice(2, 8)}`,
-        label: r.label ?? "Unnamed Route",
-        origin_type: r.origin_type ?? "AI_PREDICTED",
-        overall_score_0_to_100: typeof r.overall_score_0_to_100 === "number" ? r.overall_score_0_to_100 : 50,
-        summary: r.summary ?? r.route_summary ?? "",
-        starting_materials: Array.isArray(r.starting_materials) ? r.starting_materials : [],
-        steps: Array.isArray(r.steps) ? r.steps : [],
-        literature_references: Array.isArray(r.literature_references) ? r.literature_references : [],
-        teaching_notes: Array.isArray(r.teaching_notes) ? r.teaching_notes : [],
-      }));
+      parsed.routes = (parsed.routes as Record<string, unknown>[]).map(r => {
+        const existingSupport = r.support && typeof r.support === "object" ? r.support as Record<string, unknown> : {};
+        const normalizedSupport = {
+          ...DEFAULT_SUPPORT,
+          ...existingSupport,
+          support_basis: Array.isArray(existingSupport.support_basis) ? existingSupport.support_basis : [],
+          verified_references: Array.isArray(existingSupport.verified_references) ? existingSupport.verified_references : [],
+        };
+
+        // Ensure detailed_sop always exists and has sop_status
+        let detailed_sop = r.detailed_sop && typeof r.detailed_sop === "object"
+          ? { ...(r.detailed_sop as Record<string, unknown>) }
+          : RESTRICTED_SOP;
+        if (!detailed_sop.sop_status) {
+          detailed_sop.sop_status = "AVAILABLE";
+        }
+        if (!Array.isArray(detailed_sop.steps)) {
+          detailed_sop.steps = [];
+        }
+        if (!Array.isArray(detailed_sop.final_characterisation_plan)) {
+          detailed_sop.final_characterisation_plan = [];
+        }
+
+        return {
+          ...r,
+          route_id: r.route_id ?? `route_${Math.random().toString(36).slice(2, 8)}`,
+          label: r.label ?? "Unnamed Route",
+          origin_type: r.origin_type ?? "AI_PREDICTED",
+          overall_score_0_to_100: typeof r.overall_score_0_to_100 === "number" ? r.overall_score_0_to_100 : 50,
+          summary: r.summary ?? r.route_summary ?? "",
+          starting_materials: Array.isArray(r.starting_materials) ? r.starting_materials : [],
+          steps: Array.isArray(r.steps) ? r.steps : [],
+          literature_references: Array.isArray(r.literature_references) ? r.literature_references : [],
+          teaching_notes: Array.isArray(r.teaching_notes) ? r.teaching_notes : [],
+          support: normalizedSupport,
+          detailed_sop,
+        };
+      });
     } else {
       parsed.routes = [];
     }
