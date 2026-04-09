@@ -1,0 +1,62 @@
+Fix the runtime error in the MJ Labs retrosynthesis page that occurs after clicking “Generate Routes”.
+
+CURRENT ERROR
+The app crashes with:
+Cannot read properties of undefined (reading 'length')
+
+The error occurs in RetroPage.tsx inside RouteCard where the UI tries to render:
+route.starting_materials.length
+
+This means some route objects returned by the backend do not contain a valid starting_materials array.
+
+GOAL
+Make the retrosynthesis page fully resilient to partial or inconsistent route JSON.
+The UI must never crash if a field is missing, undefined, null, or incorrectly typed.
+
+========================================================
+1. FRONTEND DEFENSIVE FIX
+========================================================
+
+Update the React/TypeScript code so all route-dependent fields are safely handled.
+
+Requirements:
+1. Never directly access .length on possibly undefined fields.
+2. Use safe fallbacks for all route arrays:
+   - starting_materials
+   - steps
+   - literature_references
+   - catalysts
+   - hazards
+   - SOP sections
+3. Before rendering, normalize each route object into a safe UI shape.
+
+Expected approach:
+- define normalized arrays like:
+  const startingMaterials = Array.isArray(route.starting_materials) ? route.starting_materials : [];
+  const steps = Array.isArray(route.steps) ? route.steps : [];
+  const references = Array.isArray(route.literature_references) ? route.literature_references : [];
+- then render using those normalized values instead of raw route properties.
+
+Do not rely on the backend always being perfect.
+
+========================================================
+2. BACKEND / DATA NORMALIZATION FIX
+========================================================
+
+Also fix the route mapping layer so every generated route object always contains default values.
+
+For every route, enforce this minimum shape:
+
+{
+  "route_id": "",
+  "label": "",
+  "origin_type": "AI_PREDICTED",
+  "overall_score_0_to_100": 0,
+  "summary": "",
+  "starting_materials": [],
+  "steps": [],
+  "literature_references": [],
+  "detailed_sop": null,
+  "route_metrics": {
+    "step_count": 0,
+    "expected_overall_yield_per

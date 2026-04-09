@@ -721,14 +721,18 @@ function RouteCard({
   const litLevel = (metrics?.literature_support_level ?? route.literature_support?.level ?? "LOW") as "HIGH" | "MEDIUM" | "LOW";
   const stepCount = sop?.steps?.length ?? metrics?.step_count ?? 0;
 
+  // ── Safe normalized arrays — never crash on undefined/null from AI ──────────
+  const startingMaterials = Array.isArray(route.starting_materials) ? route.starting_materials : [];
+  const routeSteps = Array.isArray((route as any).steps) ? (route as any).steps : [];
   const allRefs: LiteratureRef[] = [
-    ...(route.literature_references ?? []),
-    ...(route.literature_support?.references ?? []),
+    ...(Array.isArray(route.literature_references) ? route.literature_references : []),
+    ...(Array.isArray(route.literature_support?.references) ? route.literature_support!.references : []),
   ];
+  const teachingNotes = Array.isArray(route.teaching_notes) ? route.teaching_notes : [];
 
-  const hasSop = sop && sop.steps && sop.steps.length > 0;
+  const hasSop = sop && Array.isArray(sop.steps) && sop.steps.length > 0;
   const hasRefs = allRefs.length > 0;
-  const hasTeaching = mode === "TEACHING_DETAILED" && (route.teaching_notes?.length ?? 0) > 0;
+  const hasTeaching = mode === "TEACHING_DETAILED" && teachingNotes.length > 0;
 
   return (
     <motion.div
@@ -757,7 +761,7 @@ function RouteCard({
           <div className="flex items-center gap-2.5 text-[10px] text-muted-foreground/45 font-mono flex-wrap">
             <span>{stepCount} step{stepCount !== 1 ? "s" : ""}</span>
             <span>·</span>
-            <span>{route.starting_materials.length} starting material{route.starting_materials.length !== 1 ? "s" : ""}</span>
+            <span>{startingMaterials.length} starting material{startingMaterials.length !== 1 ? "s" : ""}</span>
             <span>·</span>
             {litLevelBadge(litLevel)}
             {route.rating_label && <><span>·</span><span className="text-foreground/40">{route.rating_label}</span></>}
@@ -820,15 +824,18 @@ function RouteCard({
                       <div>
                         <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">Starting Materials</div>
                         <div className="flex flex-wrap gap-1.5">
-                          {route.starting_materials.map((sm, i) => (
+                          {startingMaterials.length === 0 && (
+                            <span className="text-[10px] text-muted-foreground/40 italic">No starting materials listed</span>
+                          )}
+                          {startingMaterials.map((sm, i) => (
                             <div key={i} className="flex items-center gap-1.5 px-2 py-1 bg-muted/30 border border-border/50 rounded text-[10px]">
                               <Beaker className="w-2.5 h-2.5 text-primary/50 flex-shrink-0" />
-                              <span className="text-foreground/80">{sm.name}</span>
-                              <span className="text-muted-foreground/40">{sm.availability}</span>
+                              <span className="text-foreground/80">{sm.name ?? "Unknown"}</span>
+                              <span className="text-muted-foreground/40">{sm.availability ?? ""}</span>
                               <span className={cn("font-mono text-[9px]",
                                 sm.cost_tier === "low" ? "text-emerald-400/60" :
                                 sm.cost_tier === "high" ? "text-red-400/60" : "text-amber-400/60"
-                              )}>{sm.cost_tier?.toUpperCase()}</span>
+                              )}>{sm.cost_tier?.toUpperCase() ?? ""}</span>
                             </div>
                           ))}
                         </div>
@@ -1025,9 +1032,9 @@ function RouteCard({
                   )}
 
                   {/* ── Teaching Notes Tab ── */}
-                  {tab === "teaching" && hasTeaching && route.teaching_notes && (
+                  {tab === "teaching" && hasTeaching && (
                     <div className="space-y-2">
-                      {route.teaching_notes.map((n, ni) => (
+                      {teachingNotes.map((n, ni) => (
                         <div key={ni} className="flex items-start gap-2 p-2.5 bg-primary/5 border border-primary/15 rounded-md text-[11px] text-foreground/70 leading-relaxed">
                           <BookOpen className="w-3.5 h-3.5 text-primary/40 flex-shrink-0 mt-0.5" />{n}
                         </div>

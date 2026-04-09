@@ -672,6 +672,24 @@ router.post("/reactions/retrosynthesis", async (req, res) => {
       parsed.ui_status = us;
     }
 
+    // ── Normalize every route to guarantee safe array fields ────────────────────
+    if (Array.isArray(parsed.routes)) {
+      parsed.routes = (parsed.routes as Record<string, unknown>[]).map(r => ({
+        ...r,
+        route_id: r.route_id ?? `route_${Math.random().toString(36).slice(2, 8)}`,
+        label: r.label ?? "Unnamed Route",
+        origin_type: r.origin_type ?? "AI_PREDICTED",
+        overall_score_0_to_100: typeof r.overall_score_0_to_100 === "number" ? r.overall_score_0_to_100 : 50,
+        summary: r.summary ?? r.route_summary ?? "",
+        starting_materials: Array.isArray(r.starting_materials) ? r.starting_materials : [],
+        steps: Array.isArray(r.steps) ? r.steps : [],
+        literature_references: Array.isArray(r.literature_references) ? r.literature_references : [],
+        teaching_notes: Array.isArray(r.teaching_notes) ? r.teaching_notes : [],
+      }));
+    } else {
+      parsed.routes = [];
+    }
+
     res.json(parsed);
   } catch (error) {
     console.error("Retrosynthesis error:", error);
