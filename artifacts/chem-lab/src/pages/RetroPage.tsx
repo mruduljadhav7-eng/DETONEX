@@ -6,6 +6,8 @@ import {
   ChevronDown, ChevronUp, Download, BookOpen,
   Shield, FlaskConical, Microscope, FileText,
   CheckCircle2, AlertCircle, XCircle, Beaker,
+  ExternalLink, Copy, ClipboardCheck, Thermometer, Clock,
+  Wind, Wrench, Play, Zap, ArrowRight, Link2, ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -19,14 +21,86 @@ interface Suggestion {
   confidence: "HIGH" | "MEDIUM" | "LOW";
 }
 
-interface RetroStep {
+interface SopMaterial {
+  name: string;
+  role?: string;
+  amount?: number | null;
+  unit?: string;
+  mmol?: number | null;
+  equiv?: number | null;
+  concentration_or_grade?: string;
+}
+
+interface SopEquipmentItem {
+  equipment_name?: string;
+  name?: string;
+  size?: string;
+  purpose?: string;
+  settings?: string;
+  required?: boolean;
+}
+
+interface SopStep {
   step_number: number;
-  transformation: string;
-  reagents: { name: string; equiv: number | null }[];
-  conditions: { temperature_C: number; time_h: number; atmosphere: string; special_equipment: string[] };
-  workup: string;
-  expected_yield_percent: number;
-  hazards: string[];
+  step_title?: string;
+  transformation?: string;
+  scale_basis?: { limiting_reagent: SopMaterial };
+  materials?: SopMaterial[];
+  equipment?: SopEquipmentItem[];
+  equipment_parameters?: Record<string, string | number>;
+  conditions?: {
+    temperature_C?: string | number;
+    time?: string;
+    time_h?: number;
+    atmosphere?: string;
+    pressure?: string;
+    light_sensitive?: boolean;
+    moisture_sensitive?: boolean;
+  };
+  procedure?: string[];
+  monitoring?: string[];
+  quench_and_workup?: string[];
+  purification?: string[];
+  expected_step_yield_percent?: number;
+  safety_notes?: string[];
+  waste_notes?: string[];
+  characterisation_for_step?: string[];
+  literature_links?: LiteratureRef[];
+}
+
+interface DetailedSop {
+  title?: string;
+  basis_of_scaling?: {
+    target_product_amount?: number;
+    target_product_unit?: string;
+    estimated_product_mmol?: number;
+  };
+  general_requirements?: {
+    fume_hood_required?: boolean;
+    dry_glassware_required?: boolean;
+    inert_atmosphere_required?: boolean;
+    special_handling_notes?: string[];
+  };
+  route_level_equipment?: SopEquipmentItem[];
+  steps?: SopStep[];
+  final_product_handling?: { drying?: string; storage?: string };
+  final_characterisation_plan?: { technique: string; purpose: string }[];
+}
+
+interface LiteratureRef {
+  title: string;
+  url?: string;
+  citation_text?: string;
+  support_level?: string;
+  type?: string;
+  reference_type?: string;
+}
+
+interface RouteMetrics {
+  step_count?: number;
+  expected_overall_yield_percent?: number;
+  literature_support_level?: string;
+  safety_level?: string;
 }
 
 interface RetroRoute {
@@ -34,24 +108,27 @@ interface RetroRoute {
   label: string;
   origin_type: "LITERATURE" | "LITERATURE_ADAPTED" | "AI_PREDICTED";
   overall_score_0_to_100: number;
-  rating_label: string;
-  literature_support: { level: "HIGH" | "MEDIUM" | "LOW"; references: { citation_text: string; reference_type: string }[] };
-  route_summary: string;
+  rating_label?: string;
+  summary?: string;
+  route_summary?: string;
   starting_materials: { name: string; availability: string; cost_tier: string }[];
-  steps: RetroStep[];
-  sop_summary: { title: string; procedure_outline: string[]; characterisation_plan: string[] };
+  route_metrics?: RouteMetrics;
+  detailed_sop?: DetailedSop;
+  literature_references?: LiteratureRef[];
+  literature_support?: { level: "HIGH" | "MEDIUM" | "LOW"; references: LiteratureRef[] };
   teaching_notes?: string[];
 }
 
 interface RetroResult {
   routing: "OK" | "HUMAN_REVIEW_NEEDED";
   target_resolution: {
-    input_query: string;
+    input_query?: string;
     resolved_name: string;
     synonyms: string[];
-    molecular_formula: string;
+    molecular_formula?: string;
+    formula?: string;
     confidence: "HIGH" | "MEDIUM" | "LOW";
-    ambiguity_note: string | null;
+    ambiguity_note?: string | null;
   };
   ui_status: {
     show_warning: boolean;
@@ -59,8 +136,8 @@ interface RetroResult {
     warning_message: string | null;
   };
   routes: RetroRoute[];
-  ranking_basis: { criteria: string[]; explanation: string };
-  human_review: { needed: boolean; reason: string | null };
+  ranking_basis?: { criteria: string[]; explanation: string };
+  human_review?: { needed: boolean; reason: string | null };
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -71,19 +148,23 @@ function originBadge(type: RetroRoute["origin_type"]) {
     LITERATURE_ADAPTED: { label: "Literature Adapted", cls: "bg-sky-500/10 text-sky-400 border-sky-500/20" },
     AI_PREDICTED: { label: "AI Predicted", cls: "bg-violet-500/10 text-violet-400 border-violet-500/20" },
   }[type] ?? { label: type, cls: "bg-muted/50 text-muted-foreground border-border" };
-  return <span className={cn("text-[9px] font-mono font-medium tracking-wider uppercase px-1.5 py-0.5 rounded border", cfg.cls)}>{cfg.label}</span>;
+  return (
+    <span className={cn("text-[9px] font-mono font-medium tracking-wider uppercase px-1.5 py-0.5 rounded border", cfg.cls)}>
+      {cfg.label}
+    </span>
+  );
 }
 
-function litSupportBadge(level: "HIGH" | "MEDIUM" | "LOW") {
+function litLevelBadge(level: "HIGH" | "MEDIUM" | "LOW" | string) {
   const cfg = {
     HIGH: { cls: "text-emerald-400", label: "High literature support" },
     MEDIUM: { cls: "text-amber-400", label: "Moderate literature support" },
     LOW: { cls: "text-muted-foreground/60", label: "Limited literature support" },
-  }[level];
+  }[level] ?? { cls: "text-muted-foreground/50", label: level };
   return <span className={cn("text-[9px] font-mono", cfg.cls)}>{cfg.label}</span>;
 }
 
-function ScoreBar({ label, value, pct }: { label: string; value?: number; pct: number }) {
+function ScoreBar({ label, pct }: { label: string; pct: number }) {
   const c = pct >= 70 ? "bg-emerald-500/80" : pct >= 45 ? "bg-amber-500/80" : "bg-red-500/80";
   return (
     <div className="space-y-0.5">
@@ -98,7 +179,7 @@ function ScoreBar({ label, value, pct }: { label: string; value?: number; pct: n
   );
 }
 
-// ── Warning Banner ────────────────────────────────────────────────────────────
+// ── Warning Banner ─────────────────────────────────────────────────────────────
 
 function WarningBanner({ level, message }: { level: "info" | "warning" | "critical"; message: string }) {
   const cfg = {
@@ -114,15 +195,473 @@ function WarningBanner({ level, message }: { level: "info" | "warning" | "critic
   );
 }
 
-// ── Route Card ────────────────────────────────────────────────────────────────
+// ── SOP Sub-components ─────────────────────────────────────────────────────────
 
-type RouteTab = "steps" | "sop" | "teaching";
+function SopSectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5 mt-3 first:mt-0">
+      {children}
+    </div>
+  );
+}
 
-function RouteCard({ route, rank, mode }: { route: RetroRoute; rank: number; mode: string }) {
+function CondBadge({ icon: Icon, label, value }: { icon: React.ElementType; label: string; value?: string | number | boolean | null }) {
+  if (value === undefined || value === null || value === "" || value === false) return null;
+  const display = typeof value === "boolean" ? label : `${label}: ${value}`;
+  return (
+    <div className="flex items-center gap-1 px-2 py-1 bg-muted/25 border border-border/40 rounded text-[9px] font-mono text-foreground/65">
+      <Icon className="w-2.5 h-2.5 text-primary/40 flex-shrink-0" />
+      {display}
+    </div>
+  );
+}
+
+function MaterialsTable({ materials }: { materials: SopMaterial[] }) {
+  if (!materials?.length) return null;
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-[10px] border-collapse">
+        <thead>
+          <tr className="border-b border-border/40">
+            <th className="text-left py-1 pr-3 font-mono text-muted-foreground/40 font-normal whitespace-nowrap">Chemical</th>
+            <th className="text-left py-1 pr-3 font-mono text-muted-foreground/40 font-normal whitespace-nowrap">Role</th>
+            <th className="text-right py-1 pr-2 font-mono text-muted-foreground/40 font-normal whitespace-nowrap">Amount</th>
+            <th className="text-left py-1 pr-3 font-mono text-muted-foreground/40 font-normal whitespace-nowrap">Unit</th>
+            <th className="text-right py-1 pr-3 font-mono text-muted-foreground/40 font-normal whitespace-nowrap">mmol</th>
+            <th className="text-right py-1 pr-3 font-mono text-muted-foreground/40 font-normal whitespace-nowrap">Equiv</th>
+            <th className="text-left py-1 font-mono text-muted-foreground/40 font-normal whitespace-nowrap">Grade</th>
+          </tr>
+        </thead>
+        <tbody>
+          {materials.map((m, i) => (
+            <tr key={i} className={cn("border-b border-border/20", i % 2 === 0 ? "" : "bg-muted/10")}>
+              <td className="py-1 pr-3 font-medium text-foreground/80 whitespace-nowrap">{m.name}</td>
+              <td className="py-1 pr-3 text-muted-foreground/55 whitespace-nowrap capitalize">{m.role ?? "—"}</td>
+              <td className="py-1 pr-2 text-right font-mono text-foreground/70 whitespace-nowrap">{m.amount != null ? m.amount : "—"}</td>
+              <td className="py-1 pr-3 font-mono text-muted-foreground/55 whitespace-nowrap">{m.unit ?? "—"}</td>
+              <td className="py-1 pr-3 text-right font-mono text-muted-foreground/55 whitespace-nowrap">{m.mmol != null ? m.mmol.toFixed(1) : "—"}</td>
+              <td className="py-1 pr-3 text-right font-mono text-foreground/60 whitespace-nowrap">{m.equiv != null ? m.equiv.toFixed(2) : "—"}</td>
+              <td className="py-1 text-muted-foreground/45 whitespace-nowrap">{m.concentration_or_grade || "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function EquipmentTable({ items }: { items: SopEquipmentItem[] }) {
+  if (!items?.length) return null;
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-[10px] border-collapse">
+        <thead>
+          <tr className="border-b border-border/40">
+            <th className="text-left py-1 pr-4 font-mono text-muted-foreground/40 font-normal">Equipment</th>
+            <th className="text-left py-1 pr-4 font-mono text-muted-foreground/40 font-normal">Size / Settings</th>
+            <th className="text-left py-1 font-mono text-muted-foreground/40 font-normal">Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((eq, i) => (
+            <tr key={i} className={cn("border-b border-border/20", i % 2 === 0 ? "" : "bg-muted/10")}>
+              <td className="py-1 pr-4 font-medium text-foreground/75 whitespace-nowrap">
+                {eq.equipment_name ?? eq.name ?? "—"}
+              </td>
+              <td className="py-1 pr-4 font-mono text-muted-foreground/55">{eq.size ?? eq.settings ?? "—"}</td>
+              <td className="py-1 text-muted-foreground/55">{eq.purpose ?? "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function LiteratureItem({ ref: r }: { ref: LiteratureRef }) {
+  const hasUrl = r.url && r.url.trim().length > 0;
+  return (
+    <div className="flex items-start gap-2">
+      <Link2 className="w-3 h-3 text-primary/30 flex-shrink-0 mt-0.5" />
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {hasUrl ? (
+            <a href={r.url} target="_blank" rel="noopener noreferrer"
+              className="text-[10px] text-primary/70 hover:text-primary underline underline-offset-2 transition-colors flex items-center gap-1">
+              {r.title || "Reference"}
+              <ExternalLink className="w-2.5 h-2.5 flex-shrink-0" />
+            </a>
+          ) : (
+            <span className="text-[10px] text-foreground/60">{r.title || "Reference"}</span>
+          )}
+          {(r.support_level || r.type || r.reference_type) && (
+            <span className="text-[9px] font-mono text-muted-foreground/35 px-1 py-0.5 bg-muted/20 rounded">
+              {r.support_level ?? r.type ?? r.reference_type}
+            </span>
+          )}
+        </div>
+        {r.citation_text && (
+          <p className="text-[9px] text-muted-foreground/45 mt-0.5 leading-relaxed">{r.citation_text}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number; onOptimise?: (step: SopStep) => void }) {
+  const [open, setOpen] = useState(index === 0);
+
+  const yieldPct = step.expected_step_yield_percent;
+  const yieldColor = yieldPct == null ? "" : yieldPct >= 70 ? "text-emerald-400" : yieldPct >= 50 ? "text-amber-400" : "text-red-400";
+
+  return (
+    <div className="border border-border/50 rounded-lg overflow-hidden bg-card">
+      {/* Step header */}
+      <button
+        onClick={() => setOpen(v => !v)}
+        className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted/15 transition-colors group"
+      >
+        <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 border border-primary/25 text-primary text-[9px] font-mono font-bold flex items-center justify-center">
+          {step.step_number}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="text-[11px] font-semibold text-foreground">
+            {step.step_title || step.transformation || `Step ${step.step_number}`}
+          </div>
+          {step.step_title && step.transformation && step.transformation !== step.step_title && (
+            <div className="text-[9px] text-muted-foreground/50 mt-0.5 truncate">{step.transformation}</div>
+          )}
+        </div>
+        {yieldPct != null && (
+          <div className="flex-shrink-0 text-right">
+            <div className={cn("text-xs font-bold tabular-nums", yieldColor)}>{yieldPct}%</div>
+            <div className="text-[8px] text-muted-foreground/35 font-mono">yield</div>
+          </div>
+        )}
+        {onOptimise && (
+          <button
+            onClick={e => { e.stopPropagation(); onOptimise(step); }}
+            className="flex-shrink-0 flex items-center gap-1 px-2 py-1 bg-primary/8 border border-primary/20 rounded text-[9px] text-primary/70 hover:bg-primary/15 hover:text-primary transition-colors font-mono"
+          >
+            <Zap className="w-2.5 h-2.5" />Optimise
+          </button>
+        )}
+        <div className="flex-shrink-0 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors">
+          {open ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+        </div>
+      </button>
+
+      {/* Step body */}
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.16, ease: "easeInOut" }}
+            className="overflow-hidden"
+          >
+            <div className="border-t border-border/30 px-4 py-3 space-y-3">
+
+              {/* Scale basis */}
+              {step.scale_basis?.limiting_reagent && (
+                <div className="px-3 py-2 bg-primary/5 border border-primary/15 rounded-md text-[10px]">
+                  <span className="text-muted-foreground/50 font-mono">Limiting reagent: </span>
+                  <span className="font-semibold text-foreground/80">{step.scale_basis.limiting_reagent.name}</span>
+                  {step.scale_basis.limiting_reagent.amount != null && (
+                    <span className="text-muted-foreground/60 font-mono ml-1.5">
+                      {step.scale_basis.limiting_reagent.amount} {step.scale_basis.limiting_reagent.unit}
+                      {step.scale_basis.limiting_reagent.mmol != null && ` (${step.scale_basis.limiting_reagent.mmol.toFixed(1)} mmol)`}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Materials */}
+              {step.materials && step.materials.length > 0 && (
+                <div>
+                  <SopSectionLabel>Reagents &amp; Materials</SopSectionLabel>
+                  <div className="border border-border/40 rounded-md overflow-hidden">
+                    <div className="px-3 py-2 bg-muted/10">
+                      <MaterialsTable materials={step.materials} />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Equipment */}
+              {step.equipment && step.equipment.length > 0 && (
+                <div>
+                  <SopSectionLabel>Equipment</SopSectionLabel>
+                  <div className="border border-border/40 rounded-md overflow-hidden">
+                    <div className="px-3 py-2 bg-muted/10">
+                      <EquipmentTable items={step.equipment} />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Equipment parameters + Conditions */}
+              {(step.conditions || step.equipment_parameters) && (
+                <div>
+                  <SopSectionLabel>Conditions</SopSectionLabel>
+                  <div className="flex flex-wrap gap-1.5">
+                    {step.conditions?.temperature_C != null && (
+                      <CondBadge icon={Thermometer} label="Temperature" value={`${step.conditions.temperature_C} °C`} />
+                    )}
+                    {(step.conditions?.time || step.conditions?.time_h) && (
+                      <CondBadge icon={Clock} label="Time" value={step.conditions.time ?? `${step.conditions.time_h} h`} />
+                    )}
+                    {step.conditions?.atmosphere && (
+                      <CondBadge icon={Wind} label="Atmosphere" value={step.conditions.atmosphere} />
+                    )}
+                    {step.conditions?.pressure && step.conditions.pressure !== "ambient" && (
+                      <CondBadge icon={ArrowRight} label="Pressure" value={step.conditions.pressure} />
+                    )}
+                    {step.conditions?.light_sensitive && (
+                      <CondBadge icon={Shield} label="Light sensitive" value={true} />
+                    )}
+                    {step.conditions?.moisture_sensitive && (
+                      <CondBadge icon={Shield} label="Moisture sensitive" value={true} />
+                    )}
+                    {step.equipment_parameters && Object.entries(step.equipment_parameters).map(([k, v]) => (
+                      v ? <CondBadge key={k} icon={Wrench} label={k.replace(/_/g, " ")} value={String(v)} /> : null
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Procedure */}
+              {step.procedure && step.procedure.length > 0 && (
+                <div>
+                  <SopSectionLabel>Procedure</SopSectionLabel>
+                  <ol className="space-y-1">
+                    {step.procedure.map((p, pi) => (
+                      <li key={pi} className="flex items-start gap-2 text-[11px] text-foreground/75 leading-relaxed">
+                        <span className="flex-shrink-0 w-4 h-4 rounded-sm bg-muted/40 text-[8px] font-mono font-bold text-muted-foreground/50 flex items-center justify-center mt-0.5">{pi + 1}</span>
+                        {p}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+
+              {/* Monitoring */}
+              {step.monitoring && step.monitoring.length > 0 && (
+                <div>
+                  <SopSectionLabel>Monitoring</SopSectionLabel>
+                  <ul className="space-y-0.5">
+                    {step.monitoring.map((m, mi) => (
+                      <li key={mi} className="flex items-start gap-1.5 text-[10px] text-muted-foreground/65">
+                        <Microscope className="w-3 h-3 text-primary/30 flex-shrink-0 mt-0.5" />{m}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Workup */}
+              {step.quench_and_workup && step.quench_and_workup.length > 0 && (
+                <div>
+                  <SopSectionLabel>Quench &amp; Workup</SopSectionLabel>
+                  <ol className="space-y-0.5">
+                    {step.quench_and_workup.map((w, wi) => (
+                      <li key={wi} className="flex items-start gap-1.5 text-[10px] text-foreground/65 leading-relaxed">
+                        <ChevronRight className="w-3 h-3 text-muted-foreground/30 flex-shrink-0 mt-0.5" />{w}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+
+              {/* Purification */}
+              {step.purification && step.purification.length > 0 && (
+                <div>
+                  <SopSectionLabel>Purification</SopSectionLabel>
+                  <ul className="space-y-0.5">
+                    {step.purification.map((p, pi) => (
+                      <li key={pi} className="flex items-start gap-1.5 text-[10px] text-foreground/65">
+                        <ChevronRight className="w-3 h-3 text-muted-foreground/30 flex-shrink-0 mt-0.5" />{p}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Safety + Waste */}
+              {((step.safety_notes && step.safety_notes.length > 0) || (step.waste_notes && step.waste_notes.length > 0)) && (
+                <div className="grid grid-cols-1 gap-2">
+                  {step.safety_notes && step.safety_notes.length > 0 && (
+                    <div className="px-3 py-2 bg-amber-950/20 border border-amber-500/15 rounded-md">
+                      <div className="text-[9px] font-mono uppercase tracking-widest text-amber-400/60 mb-1">Safety</div>
+                      {step.safety_notes.map((s, si) => (
+                        <div key={si} className="flex items-start gap-1.5 text-[10px] text-amber-300/70 leading-relaxed">
+                          <AlertTriangle className="w-2.5 h-2.5 flex-shrink-0 mt-0.5 text-amber-400/60" />{s}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {step.waste_notes && step.waste_notes.length > 0 && (
+                    <div className="px-3 py-2 bg-muted/15 border border-border/40 rounded-md">
+                      <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1">Waste Disposal</div>
+                      {step.waste_notes.map((w, wi) => (
+                        <div key={wi} className="flex items-start gap-1.5 text-[10px] text-muted-foreground/55">
+                          <ChevronRight className="w-3 h-3 flex-shrink-0 mt-0.5" />{w}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Characterisation for step */}
+              {step.characterisation_for_step && step.characterisation_for_step.length > 0 && (
+                <div>
+                  <SopSectionLabel>Characterisation (this step)</SopSectionLabel>
+                  <div className="flex flex-wrap gap-1.5">
+                    {step.characterisation_for_step.map((c, ci) => (
+                      <span key={ci} className="text-[9px] font-mono px-2 py-1 bg-primary/6 border border-primary/15 rounded text-primary/60">{c}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Step-level literature */}
+              {step.literature_links && step.literature_links.filter(r => r.url).length > 0 && (
+                <div>
+                  <SopSectionLabel>Step References</SopSectionLabel>
+                  <div className="space-y-1.5">
+                    {step.literature_links.filter(r => r.url).map((r, ri) => (
+                      <LiteratureItem key={ri} ref={r} />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+// ── SOP Export Panel ───────────────────────────────────────────────────────────
+
+function SopExportBar({ route, target }: { route: RetroRoute; target: string }) {
+  const [copied, setCopied] = useState(false);
+
+  function buildPlainText(): string {
+    const sop = route.detailed_sop;
+    const lines: string[] = [];
+    lines.push(`MJ Labs — Standard Operating Procedure`);
+    lines.push(`Target: ${target}`);
+    lines.push(`Route: ${route.label}`);
+    if (sop?.basis_of_scaling) {
+      lines.push(`Scale: ${sop.basis_of_scaling.target_product_amount} ${sop.basis_of_scaling.target_product_unit}`);
+    }
+    lines.push("");
+    (sop?.steps ?? []).forEach(step => {
+      lines.push(`Step ${step.step_number}: ${step.step_title ?? step.transformation ?? ""}`);
+      if (step.materials?.length) {
+        lines.push("  Materials:");
+        step.materials.forEach(m => lines.push(`    - ${m.name}: ${m.amount ?? "?"} ${m.unit ?? ""} (${m.mmol ?? "?"} mmol, ${m.equiv ?? "?"} equiv) [${m.role ?? ""}]`));
+      }
+      if (step.procedure?.length) {
+        lines.push("  Procedure:");
+        step.procedure.forEach((p, pi) => lines.push(`    ${pi + 1}. ${p}`));
+      }
+      if (step.safety_notes?.length) {
+        lines.push("  Safety:");
+        step.safety_notes.forEach(s => lines.push(`    ! ${s}`));
+      }
+      lines.push("");
+    });
+    if (sop?.final_characterisation_plan?.length) {
+      lines.push("Characterisation:");
+      sop.final_characterisation_plan.forEach(c => lines.push(`  - ${c.technique}: ${c.purpose}`));
+    }
+    return lines.join("\n");
+  }
+
+  async function copyText() {
+    try {
+      await navigator.clipboard.writeText(buildPlainText());
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch { /* fallback */ }
+  }
+
+  function downloadJSON() {
+    const blob = new Blob([JSON.stringify(route, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `SOP_${route.route_id}_${target.replace(/\s+/g, "_")}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadText() {
+    const blob = new Blob([buildPlainText()], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `SOP_${route.route_id}_${target.replace(/\s+/g, "_")}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <div className="flex items-center gap-2 flex-wrap">
+      <button onClick={copyText}
+        className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/20 border border-border/50 rounded text-[10px] font-mono text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors">
+        {copied ? <ClipboardCheck className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+        {copied ? "Copied!" : "Copy SOP"}
+      </button>
+      <button onClick={downloadText}
+        className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/20 border border-border/50 rounded text-[10px] font-mono text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors">
+        <Download className="w-3 h-3" />Export .txt
+      </button>
+      <button onClick={downloadJSON}
+        className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/20 border border-border/50 rounded text-[10px] font-mono text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors">
+        <Download className="w-3 h-3" />Export .json
+      </button>
+    </div>
+  );
+}
+
+// ── Route Card ─────────────────────────────────────────────────────────────────
+
+type RouteTab = "overview" | "sop" | "references" | "teaching";
+
+function RouteCard({
+  route, rank, mode, resolvedTarget, onImportToLab,
+}: {
+  route: RetroRoute;
+  rank: number;
+  mode: string;
+  resolvedTarget: string;
+  onImportToLab: (route: RetroRoute) => void;
+}) {
   const [open, setOpen] = useState(rank === 0);
-  const [tab, setTab] = useState<RouteTab>("steps");
+  const [tab, setTab] = useState<RouteTab>("overview");
   const score = route.overall_score_0_to_100;
   const scoreColor = score >= 75 ? "text-emerald-400" : score >= 55 ? "text-amber-400" : "text-red-400";
+
+  const sop = route.detailed_sop;
+  const metrics = route.route_metrics;
+  const summaryText = route.summary ?? route.route_summary ?? "";
+  const litLevel = (metrics?.literature_support_level ?? route.literature_support?.level ?? "LOW") as "HIGH" | "MEDIUM" | "LOW";
+  const stepCount = sop?.steps?.length ?? metrics?.step_count ?? 0;
+
+  const allRefs: LiteratureRef[] = [
+    ...(route.literature_references ?? []),
+    ...(route.literature_support?.references ?? []),
+  ];
+
+  const hasSop = sop && sop.steps && sop.steps.length > 0;
+  const hasRefs = allRefs.length > 0;
+  const hasTeaching = mode === "TEACHING_DETAILED" && (route.teaching_notes?.length ?? 0) > 0;
 
   return (
     <motion.div
@@ -136,28 +675,25 @@ function RouteCard({ route, rank, mode }: { route: RetroRoute; rank: number; mod
         onClick={() => setOpen(v => !v)}
         className="w-full flex items-start gap-4 px-4 py-3.5 text-left hover:bg-muted/20 transition-colors group"
       >
-        {/* Rank + Score */}
         <div className="flex-shrink-0 flex flex-col items-center pt-0.5 w-11">
           <div className="text-[9px] font-mono text-muted-foreground/40">#{rank + 1}</div>
           <div className={cn("text-2xl font-bold tabular-nums leading-tight", scoreColor)}>{score}</div>
           <div className="text-[8px] text-muted-foreground/30 font-mono">/100</div>
         </div>
 
-        {/* Info */}
         <div className="flex-1 min-w-0 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-sm font-semibold text-foreground">{route.label}</span>
             {originBadge(route.origin_type)}
           </div>
-          <p className="text-[11px] text-muted-foreground/70 leading-relaxed line-clamp-2">{route.route_summary}</p>
+          <p className="text-[11px] text-muted-foreground/70 leading-relaxed line-clamp-2">{summaryText}</p>
           <div className="flex items-center gap-2.5 text-[10px] text-muted-foreground/45 font-mono flex-wrap">
-            <span>{route.steps.length} step{route.steps.length !== 1 ? "s" : ""}</span>
+            <span>{stepCount} step{stepCount !== 1 ? "s" : ""}</span>
             <span>·</span>
             <span>{route.starting_materials.length} starting material{route.starting_materials.length !== 1 ? "s" : ""}</span>
             <span>·</span>
-            {litSupportBadge(route.literature_support.level)}
-            <span>·</span>
-            <span className="text-foreground/40">{route.rating_label}</span>
+            {litLevelBadge(litLevel)}
+            {route.rating_label && <><span>·</span><span className="text-foreground/40">{route.rating_label}</span></>}
           </div>
         </div>
 
@@ -176,147 +712,245 @@ function RouteCard({ route, rank, mode }: { route: RetroRoute; rank: number; mod
             transition={{ duration: 0.18, ease: "easeInOut" }}
             className="overflow-hidden"
           >
-            <div className="border-t border-border/40 px-4 pt-3.5 pb-4 space-y-3.5">
-              {/* Score bar (single overall) */}
-              <ScoreBar label="Overall Feasibility Score" pct={score} />
-
-              {/* Starting materials */}
-              <div>
-                <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">Starting Materials</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {route.starting_materials.map((sm, i) => (
-                    <div key={i} className="flex items-center gap-1.5 px-2 py-1 bg-muted/30 border border-border/50 rounded text-[10px]">
-                      <Beaker className="w-2.5 h-2.5 text-primary/50 flex-shrink-0" />
-                      <span className="text-foreground/80">{sm.name}</span>
-                      <span className="text-muted-foreground/40">{sm.availability}</span>
-                      <span className={cn("font-mono text-[9px]",
-                        sm.cost_tier === "low" ? "text-emerald-400/60" :
-                        sm.cost_tier === "high" ? "text-red-400/60" : "text-amber-400/60"
-                      )}>{sm.cost_tier?.toUpperCase()}</span>
-                    </div>
-                  ))}
-                </div>
+            <div className="border-t border-border/40">
+              {/* Action bar */}
+              <div className="flex items-center gap-2 px-4 py-2.5 border-b border-border/30 bg-muted/10 flex-wrap">
+                <button
+                  onClick={() => onImportToLab(route)}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 bg-primary/10 border border-primary/20 rounded text-[10px] font-mono text-primary/70 hover:bg-primary/18 hover:text-primary transition-colors"
+                >
+                  <Play className="w-3 h-3" />Import to Virtual Lab
+                </button>
+                <div className="flex-1" />
+                {hasSop && <SopExportBar route={route} target={resolvedTarget} />}
               </div>
 
-              {/* Tabs */}
-              <div>
-                <div className="flex gap-0 border-b border-border/40 mb-3">
-                  {([
-                    { id: "steps" as RouteTab, label: "Synthetic Steps", icon: FlaskConical },
-                    { id: "sop" as RouteTab, label: "SOP Summary", icon: FileText },
-                    ...(mode === "TEACHING_DETAILED" && route.teaching_notes?.length ? [{ id: "teaching" as RouteTab, label: "Teaching Notes", icon: BookOpen }] : []),
-                  ]).map(t => (
-                    <button key={t.id} onClick={() => setTab(t.id)}
-                      className={cn(
-                        "flex items-center gap-1 px-3 py-2 text-[10px] font-medium border-b-2 transition-colors -mb-px",
-                        tab === t.id ? "border-primary text-primary" : "border-transparent text-muted-foreground/50 hover:text-muted-foreground"
-                      )}
-                    >
-                      <t.icon className="w-3 h-3" />{t.label}
-                    </button>
-                  ))}
-                </div>
+              <div className="px-4 pt-3.5 pb-4 space-y-3.5">
+                {/* Score bar */}
+                <ScoreBar label="Overall Feasibility Score" pct={score} />
 
-                {/* Steps tab */}
-                {tab === "steps" && (
-                  <div className="space-y-2.5">
-                    {route.steps.map((step, si) => (
-                      <div key={si} className="flex gap-3">
-                        <div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[9px] font-mono font-bold flex items-center justify-center mt-0.5">{step.step_number}</div>
-                        <div className="flex-1 min-w-0 bg-muted/20 border border-border/40 rounded-md p-3 space-y-1.5">
-                          <div className="flex items-start justify-between gap-2">
-                            <p className="text-[11px] font-medium text-foreground">{step.transformation}</p>
-                            <div className="flex-shrink-0 text-right">
-                              <div className="text-xs font-semibold text-emerald-400">{step.expected_yield_percent}%</div>
-                              <div className="text-[8px] text-muted-foreground/40">yield</div>
+                {/* Tabs */}
+                <div>
+                  <div className="flex gap-0 border-b border-border/40 mb-3">
+                    {([
+                      { id: "overview" as RouteTab, label: "Overview", icon: FlaskConical },
+                      ...(hasSop ? [{ id: "sop" as RouteTab, label: "SOP Execution Sheet", icon: FileText }] : []),
+                      ...(hasRefs ? [{ id: "references" as RouteTab, label: "References", icon: BookOpen }] : []),
+                      ...(hasTeaching ? [{ id: "teaching" as RouteTab, label: "Teaching Notes", icon: Microscope }] : []),
+                    ] as { id: RouteTab; label: string; icon: React.ElementType }[]).map(t => (
+                      <button key={t.id} onClick={() => setTab(t.id)}
+                        className={cn(
+                          "flex items-center gap-1 px-3 py-2 text-[10px] font-medium border-b-2 transition-colors -mb-px",
+                          tab === t.id ? "border-primary text-primary" : "border-transparent text-muted-foreground/50 hover:text-muted-foreground"
+                        )}
+                      >
+                        <t.icon className="w-3 h-3" />{t.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* ── Overview Tab ── */}
+                  {tab === "overview" && (
+                    <div className="space-y-4">
+                      {/* Starting materials */}
+                      <div>
+                        <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">Starting Materials</div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {route.starting_materials.map((sm, i) => (
+                            <div key={i} className="flex items-center gap-1.5 px-2 py-1 bg-muted/30 border border-border/50 rounded text-[10px]">
+                              <Beaker className="w-2.5 h-2.5 text-primary/50 flex-shrink-0" />
+                              <span className="text-foreground/80">{sm.name}</span>
+                              <span className="text-muted-foreground/40">{sm.availability}</span>
+                              <span className={cn("font-mono text-[9px]",
+                                sm.cost_tier === "low" ? "text-emerald-400/60" :
+                                sm.cost_tier === "high" ? "text-red-400/60" : "text-amber-400/60"
+                              )}>{sm.cost_tier?.toUpperCase()}</span>
                             </div>
-                          </div>
-
-                          {/* Reagents */}
-                          <div className="flex flex-wrap gap-1">
-                            {step.reagents.map((r, ri) => (
-                              <span key={ri} className="text-[9px] px-1.5 py-0.5 bg-card border border-border/50 rounded font-mono text-foreground/60">
-                                {r.name}{r.equiv !== null ? ` ×${r.equiv}` : ""}
-                              </span>
-                            ))}
-                          </div>
-
-                          {/* Conditions */}
-                          <div className="flex flex-wrap gap-2.5 text-[9px] font-mono text-muted-foreground/50">
-                            <span>{step.conditions.temperature_C}°C</span>
-                            <span>{step.conditions.time_h} h</span>
-                            <span>{step.conditions.atmosphere}</span>
-                            {step.conditions.special_equipment.map((e, ei) => <span key={ei} className="text-primary/40">{e}</span>)}
-                          </div>
-
-                          <p className="text-[9px] text-muted-foreground/50 italic">{step.workup}</p>
-
-                          {step.hazards.length > 0 && (
-                            <div className="space-y-0.5 pt-0.5 border-t border-border/30">
-                              {step.hazards.map((h, hi) => (
-                                <div key={hi} className="flex items-start gap-1 text-[9px] text-amber-400/70">
-                                  <AlertTriangle className="w-2.5 h-2.5 flex-shrink-0 mt-px" />{h}
-                                </div>
-                              ))}
-                            </div>
-                          )}
+                          ))}
                         </div>
                       </div>
-                    ))}
-                  </div>
-                )}
 
-                {/* SOP tab */}
-                {tab === "sop" && (
-                  <div className="space-y-3">
-                    <div className="text-xs font-semibold text-foreground">{route.sop_summary.title}</div>
-                    <div>
-                      <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">Procedure Outline</div>
-                      <ol className="space-y-1 list-decimal list-inside">
-                        {route.sop_summary.procedure_outline.map((p, pi) => (
-                          <li key={pi} className="text-[11px] text-foreground/70 leading-relaxed">{p}</li>
-                        ))}
-                      </ol>
+                      {/* Route metrics */}
+                      {metrics && (
+                        <div>
+                          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">Route Metrics</div>
+                          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                            {metrics.step_count != null && (
+                              <div className="px-3 py-2 bg-muted/20 border border-border/40 rounded-md text-center">
+                                <div className="text-base font-bold text-foreground/80">{metrics.step_count}</div>
+                                <div className="text-[9px] text-muted-foreground/45 font-mono">steps</div>
+                              </div>
+                            )}
+                            {metrics.expected_overall_yield_percent != null && (
+                              <div className="px-3 py-2 bg-muted/20 border border-border/40 rounded-md text-center">
+                                <div className="text-base font-bold text-foreground/80">{metrics.expected_overall_yield_percent}%</div>
+                                <div className="text-[9px] text-muted-foreground/45 font-mono">overall yield</div>
+                              </div>
+                            )}
+                            {metrics.literature_support_level && (
+                              <div className="px-3 py-2 bg-muted/20 border border-border/40 rounded-md text-center">
+                                <div className={cn("text-xs font-bold",
+                                  metrics.literature_support_level === "HIGH" ? "text-emerald-400" :
+                                  metrics.literature_support_level === "MEDIUM" ? "text-amber-400" : "text-muted-foreground/60"
+                                )}>{metrics.literature_support_level}</div>
+                                <div className="text-[9px] text-muted-foreground/45 font-mono">lit. support</div>
+                              </div>
+                            )}
+                            {metrics.safety_level && (
+                              <div className="px-3 py-2 bg-muted/20 border border-border/40 rounded-md text-center">
+                                <div className={cn("text-xs font-bold",
+                                  metrics.safety_level === "LOW" ? "text-emerald-400" :
+                                  metrics.safety_level === "HIGH" ? "text-red-400" : "text-amber-400"
+                                )}>{metrics.safety_level}</div>
+                                <div className="text-[9px] text-muted-foreground/45 font-mono">hazard level</div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* General requirements */}
+                      {sop?.general_requirements && (
+                        <div>
+                          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">General Requirements</div>
+                          <div className="flex flex-wrap gap-1.5 mb-2">
+                            {sop.general_requirements.fume_hood_required && (
+                              <span className="flex items-center gap-1 px-2 py-1 bg-amber-500/8 border border-amber-500/15 rounded text-[9px] font-mono text-amber-400/80">
+                                <Shield className="w-2.5 h-2.5" />Fume hood required
+                              </span>
+                            )}
+                            {sop.general_requirements.dry_glassware_required && (
+                              <span className="flex items-center gap-1 px-2 py-1 bg-sky-500/8 border border-sky-500/15 rounded text-[9px] font-mono text-sky-400/80">
+                                <Shield className="w-2.5 h-2.5" />Dry glassware
+                              </span>
+                            )}
+                            {sop.general_requirements.inert_atmosphere_required && (
+                              <span className="flex items-center gap-1 px-2 py-1 bg-violet-500/8 border border-violet-500/15 rounded text-[9px] font-mono text-violet-400/80">
+                                <Wind className="w-2.5 h-2.5" />Inert atmosphere
+                              </span>
+                            )}
+                          </div>
+                          {sop.general_requirements.special_handling_notes?.map((note, ni) => (
+                            <div key={ni} className="flex items-start gap-1.5 text-[10px] text-muted-foreground/60 mb-0.5">
+                              <AlertTriangle className="w-3 h-3 text-amber-400/50 flex-shrink-0 mt-0.5" />{note}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Route-level equipment */}
+                      {sop?.route_level_equipment && sop.route_level_equipment.length > 0 && (
+                        <div>
+                          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">Route Equipment</div>
+                          <div className="border border-border/40 rounded-md overflow-hidden">
+                            <div className="px-3 py-2 bg-muted/10">
+                              <EquipmentTable items={sop.route_level_equipment} />
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Basis of scaling */}
+                      {sop?.basis_of_scaling && (
+                        <div>
+                          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">Scale Basis</div>
+                          <div className="flex flex-wrap gap-1.5">
+                            <span className="text-[10px] font-mono text-foreground/60 px-2 py-1 bg-muted/20 border border-border/40 rounded">
+                              Target: <strong>{sop.basis_of_scaling.target_product_amount} {sop.basis_of_scaling.target_product_unit}</strong>
+                            </span>
+                            {sop.basis_of_scaling.estimated_product_mmol != null && (
+                              <span className="text-[10px] font-mono text-foreground/60 px-2 py-1 bg-muted/20 border border-border/40 rounded">
+                                ≈ {sop.basis_of_scaling.estimated_product_mmol.toFixed(1)} mmol
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      )}
                     </div>
-                    {route.sop_summary.characterisation_plan.length > 0 && (
-                      <div>
-                        <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">Characterisation Plan</div>
-                        <ul className="space-y-1">
-                          {route.sop_summary.characterisation_plan.map((c, ci) => (
-                            <li key={ci} className="flex items-start gap-1.5 text-[10px] text-muted-foreground/65">
-                              <Microscope className="w-3 h-3 text-primary/40 flex-shrink-0 mt-0.5" />{c}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                    {route.literature_support.references.length > 0 && (
-                      <div>
-                        <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">Literature References</div>
-                        <ul className="space-y-1">
-                          {route.literature_support.references.map((ref, ri) => (
-                            <li key={ri} className="flex items-start gap-1.5 text-[10px] text-muted-foreground/55">
-                              <BookOpen className="w-3 h-3 text-primary/30 flex-shrink-0 mt-0.5" />
-                              <span>{ref.citation_text}</span>
-                              <span className="text-muted-foreground/30 font-mono">[{ref.reference_type}]</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                )}
+                  )}
 
-                {/* Teaching tab */}
-                {tab === "teaching" && route.teaching_notes && (
-                  <div className="space-y-2">
-                    {route.teaching_notes.map((n, ni) => (
-                      <div key={ni} className="flex items-start gap-2 p-2.5 bg-primary/5 border border-primary/15 rounded-md text-[11px] text-foreground/70 leading-relaxed">
-                        <BookOpen className="w-3.5 h-3.5 text-primary/40 flex-shrink-0 mt-0.5" />{n}
+                  {/* ── SOP Execution Sheet Tab ── */}
+                  {tab === "sop" && hasSop && (
+                    <div className="space-y-3">
+                      {sop!.title && (
+                        <h3 className="text-sm font-semibold text-foreground">{sop!.title}</h3>
+                      )}
+
+                      {/* Steps */}
+                      <div className="space-y-2">
+                        {sop!.steps!.map((step, si) => (
+                          <SopStepCard key={si} step={step} index={si} />
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                )}
+
+                      {/* Final product handling */}
+                      {sop!.final_product_handling && (
+                        (sop!.final_product_handling.drying || sop!.final_product_handling.storage) && (
+                          <div className="px-3 py-2.5 bg-muted/15 border border-border/40 rounded-lg space-y-1">
+                            <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40">Final Product Handling</div>
+                            {sop!.final_product_handling.drying && (
+                              <div className="text-[10px] text-foreground/65">
+                                <span className="font-mono text-muted-foreground/45">Drying: </span>{sop!.final_product_handling.drying}
+                              </div>
+                            )}
+                            {sop!.final_product_handling.storage && (
+                              <div className="text-[10px] text-foreground/65">
+                                <span className="font-mono text-muted-foreground/45">Storage: </span>{sop!.final_product_handling.storage}
+                              </div>
+                            )}
+                          </div>
+                        )
+                      )}
+
+                      {/* Final characterisation plan */}
+                      {sop!.final_characterisation_plan && sop!.final_characterisation_plan.length > 0 && (
+                        <div>
+                          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">Characterisation Plan</div>
+                          <div className="space-y-1.5">
+                            {sop!.final_characterisation_plan.map((c, ci) => (
+                              <div key={ci} className="flex items-start gap-2 px-3 py-1.5 bg-muted/15 border border-border/35 rounded-md">
+                                <Microscope className="w-3 h-3 text-primary/40 flex-shrink-0 mt-0.5" />
+                                <div>
+                                  <span className="text-[10px] font-semibold text-foreground/75">{c.technique}</span>
+                                  <span className="text-[10px] text-muted-foreground/50 ml-1.5">— {c.purpose}</span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* ── References Tab ── */}
+                  {tab === "references" && hasRefs && (
+                    <div className="space-y-2">
+                      <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-2">Literature References</div>
+                      {allRefs.map((ref, ri) => (
+                        <div key={ri} className="px-3 py-2.5 bg-muted/10 border border-border/40 rounded-lg">
+                          <LiteratureItem ref={ref} />
+                        </div>
+                      ))}
+                      {allRefs.every(r => !r.url || r.url.trim() === "") && (
+                        <div className="flex items-center gap-2 text-[10px] text-muted-foreground/45 px-3 py-2">
+                          <Info className="w-3 h-3" />
+                          No verified URLs available for these references. Exact DOIs may vary — search by citation text.
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* ── Teaching Notes Tab ── */}
+                  {tab === "teaching" && hasTeaching && route.teaching_notes && (
+                    <div className="space-y-2">
+                      {route.teaching_notes.map((n, ni) => (
+                        <div key={ni} className="flex items-start gap-2 p-2.5 bg-primary/5 border border-primary/15 rounded-md text-[11px] text-foreground/70 leading-relaxed">
+                          <BookOpen className="w-3.5 h-3.5 text-primary/40 flex-shrink-0 mt-0.5" />{n}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </motion.div>
@@ -375,7 +1009,7 @@ function MoleculeAutocomplete({
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const q = e.target.value;
     setInputText(q);
-    onSelect(q); // keep parent synced for direct-type submit
+    onSelect(q);
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => fetchSuggestions(q), 340);
   }
@@ -409,7 +1043,6 @@ function MoleculeAutocomplete({
     inputRef.current?.focus();
   }
 
-  // Scroll active item into view
   useEffect(() => {
     if (activeIndex >= 0 && listRef.current) {
       const item = listRef.current.children[activeIndex] as HTMLElement;
@@ -437,7 +1070,6 @@ function MoleculeAutocomplete({
         Search by common name, IUPAC name, or synonym
       </p>
 
-      {/* Dropdown */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -477,52 +1109,28 @@ function MoleculeAutocomplete({
   );
 }
 
-// ── Max Steps Control ─────────────────────────────────────────────────────────
+// ── Max Steps Control ──────────────────────────────────────────────────────────
 
 function MaxStepsControl({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   const MIN = 1;
   const MAX = 30;
 
-  function clamp(n: number) {
-    return Math.max(MIN, Math.min(MAX, Math.round(n)));
-  }
-
-  function handleSlider(e: React.ChangeEvent<HTMLInputElement>) {
-    onChange(Number(e.target.value));
-  }
-
-  function handleInput(e: React.ChangeEvent<HTMLInputElement>) {
-    const raw = parseInt(e.target.value, 10);
-    if (!isNaN(raw)) onChange(clamp(raw));
-  }
-
-  function handleInputBlur(e: React.FocusEvent<HTMLInputElement>) {
-    const raw = parseInt(e.target.value, 10);
-    onChange(isNaN(raw) ? value : clamp(raw));
-  }
+  function clamp(n: number) { return Math.max(MIN, Math.min(MAX, Math.round(n))); }
 
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
         <label className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40">Max Steps</label>
         <input
-          type="number"
-          min={MIN}
-          max={MAX}
-          value={value}
-          onChange={handleInput}
-          onBlur={handleInputBlur}
+          type="number" min={MIN} max={MAX} value={value}
+          onChange={e => { const v = parseInt(e.target.value, 10); if (!isNaN(v)) onChange(clamp(v)); }}
+          onBlur={e => { const v = parseInt(e.target.value, 10); onChange(isNaN(v) ? value : clamp(v)); }}
           className="w-12 text-right bg-input border border-border/60 rounded px-1.5 py-0.5 text-xs font-mono text-foreground focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/10 transition-all"
         />
       </div>
-      <input
-        type="range"
-        min={MIN}
-        max={MAX}
-        value={value}
-        onChange={handleSlider}
-        className="w-full cursor-pointer"
-      />
+      <input type="range" min={MIN} max={MAX} value={value}
+        onChange={e => onChange(Number(e.target.value))}
+        className="w-full cursor-pointer" />
       <p className="text-[9px] text-muted-foreground/35 font-mono">Preferred maximum number of synthetic steps</p>
     </div>
   );
@@ -534,34 +1142,21 @@ type AmountUnit = "mg" | "g" | "kg" | "mmol" | "mol";
 const AMOUNT_UNITS: AmountUnit[] = ["mg", "g", "kg", "mmol", "mol"];
 
 function AmountControl({
-  amount,
-  unit,
-  onAmountChange,
-  onUnitChange,
+  amount, unit, onAmountChange, onUnitChange,
 }: {
-  amount: string;
-  unit: AmountUnit;
-  onAmountChange: (v: string) => void;
-  onUnitChange: (u: AmountUnit) => void;
+  amount: string; unit: AmountUnit;
+  onAmountChange: (v: string) => void; onUnitChange: (u: AmountUnit) => void;
 }) {
   return (
     <div className="space-y-1.5">
       <label className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40">Target Amount</label>
       <div className="flex gap-1.5">
-        <input
-          type="number"
-          min={0}
-          step="any"
-          value={amount}
-          onChange={e => onAmountChange(e.target.value)}
-          placeholder="optional"
+        <input type="number" min={0} step="any" value={amount}
+          onChange={e => onAmountChange(e.target.value)} placeholder="optional"
           className="flex-1 min-w-0 bg-input border border-border/60 rounded px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/30 focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/10 transition-all"
         />
-        <select
-          value={unit}
-          onChange={e => onUnitChange(e.target.value as AmountUnit)}
-          className="bg-input border border-border/60 rounded px-2 py-1.5 text-xs font-mono text-foreground focus:outline-none focus:border-primary/40 cursor-pointer"
-        >
+        <select value={unit} onChange={e => onUnitChange(e.target.value as AmountUnit)}
+          className="bg-input border border-border/60 rounded px-2 py-1.5 text-xs font-mono text-foreground focus:outline-none focus:border-primary/40 cursor-pointer">
           {AMOUNT_UNITS.map(u => <option key={u} value={u}>{u}</option>)}
         </select>
       </div>
@@ -570,7 +1165,7 @@ function AmountControl({
   );
 }
 
-// ── Sidebar form input ─────────────────────────────────────────────────────────
+// ── Sidebar helpers ────────────────────────────────────────────────────────────
 
 function SidebarLabel({ children }: { children: React.ReactNode }) {
   return <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">{children}</div>;
@@ -592,7 +1187,6 @@ const AVOID_FLAGS = [
 export default function RetroPage() {
   const [, navigate] = useLocation();
 
-  // Form state
   const [resolvedQuery, setResolvedQuery] = useState("");
   const [context, setContext] = useState("");
   const [mode, setMode] = useState<"STANDARD" | "TEACHING_DETAILED" | "QUICK_OVERVIEW">("STANDARD");
@@ -603,7 +1197,6 @@ export default function RetroPage() {
   const [avoidFlags, setAvoidFlags] = useState<Set<string>>(new Set());
   const [avoidReagents, setAvoidReagents] = useState("");
 
-  // Results
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<RetroResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -641,7 +1234,6 @@ export default function RetroPage() {
       if (!res.ok) throw new Error(`Server error: ${res.status}`);
       const raw = await res.json() as any;
 
-      // Normalize: handle both new (target_resolution) and old (target_normalised) API shapes
       if (!raw.target_resolution) {
         const tn = raw.target_normalised ?? {};
         raw.target_resolution = {
@@ -671,203 +1263,159 @@ export default function RetroPage() {
     }
   }
 
-  function downloadJSON() {
-    if (!result) return;
-    const blob = new Blob([JSON.stringify(result, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `retro_${resolvedQuery.replace(/\s+/g, "_").toLowerCase()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+  function handleImportToLab(route: RetroRoute) {
+    navigate("/");
   }
 
-  const canSubmit = resolvedQuery.trim().length > 0 && !loading;
+  const resolvedName = result?.target_resolution?.resolved_name ?? resolvedQuery;
 
   return (
-    <div className="min-h-screen w-full bg-background flex flex-col overflow-auto">
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-background/95 border-b border-border/60 flex items-center px-5 h-12 gap-3">
-        <button
-          onClick={() => navigate("/")}
-          className="flex items-center gap-1.5 text-[11px] text-muted-foreground/60 hover:text-foreground transition-colors font-medium"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" /> Virtual Lab
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Top nav */}
+      <header className="h-11 border-b border-border/50 bg-card/80 backdrop-blur-sm flex items-center px-4 gap-3 flex-shrink-0">
+        <button onClick={() => navigate("/")} className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors text-xs">
+          <ArrowLeft className="w-3.5 h-3.5" />Virtual Lab
         </button>
-        <div className="w-px h-4 bg-border" />
-        <div className="flex items-center gap-2">
-          <div className="w-1.5 h-1.5 rounded-full bg-primary/70" />
-          <span className="text-sm font-semibold text-foreground tracking-tight">Retrosynthesis</span>
-          <span className="text-[9px] text-muted-foreground/40 font-mono tracking-wide">& Route Explorer</span>
+        <span className="text-border/60">|</span>
+        <div className="flex items-center gap-1.5">
+          <div className="w-1.5 h-1.5 rounded-full bg-primary/60" />
+          <span className="text-sm font-medium text-foreground">Retrosynthesis</span>
+          <span className="text-muted-foreground/40 text-xs">&amp; Route Explorer</span>
         </div>
-        <div className="ml-auto flex items-center gap-2.5">
-          {result && (
-            <button
-              onClick={downloadJSON}
-              className="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground/60 hover:text-foreground transition-colors border border-border/60 rounded px-2 py-1"
-            >
-              <Download className="w-3 h-3" /> Export JSON
-            </button>
-          )}
-          <span className="text-[9px] font-mono px-1.5 py-0.5 bg-muted/40 border border-border rounded text-muted-foreground/40 tracking-widest">SANDBOX</span>
+        <div className="ml-auto">
+          <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/30 px-2 py-1 border border-border/30 rounded">SANDBOX</span>
         </div>
       </header>
 
-      <div className="flex flex-1 min-h-0">
+      <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
-        <aside className="w-64 flex-shrink-0 border-r border-border/50 bg-card/30 px-4 py-5 space-y-4 overflow-y-auto">
-
-          {/* Molecule search */}
+        <aside className="w-64 flex-shrink-0 border-r border-border/40 bg-card/40 overflow-y-auto p-4 space-y-4">
           <SidebarSection>
             <SidebarLabel>Target Molecule</SidebarLabel>
             <MoleculeAutocomplete value={resolvedQuery} onSelect={setResolvedQuery} />
           </SidebarSection>
 
-          {/* Context */}
           <SidebarSection>
             <SidebarLabel>Context (optional)</SidebarLabel>
             <textarea
               value={context}
               onChange={e => setContext(e.target.value)}
-              placeholder="e.g. academic lab, high purity required, low solvent…"
               rows={2}
-              className="w-full bg-input border border-border/60 rounded-md px-2.5 py-2 text-xs text-foreground placeholder:text-muted-foreground/30 focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/10 transition-all resize-none"
+              placeholder="e.g. academic lab, high purity required, low solvent..."
+              className="w-full bg-input border border-border/60 rounded px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/30 resize-none focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/10 transition-all"
             />
           </SidebarSection>
 
-          {/* Mode */}
           <SidebarSection>
             <SidebarLabel>Analysis Mode</SidebarLabel>
             <div className="space-y-0.5">
-              {([
-                ["STANDARD", "Standard"],
-                ["TEACHING_DETAILED", "Teaching / Detailed"],
-                ["QUICK_OVERVIEW", "Quick Overview"],
-              ] as [typeof mode, string][]).map(([val, label]) => (
-                <button key={val} onClick={() => setMode(val)}
+              {(["STANDARD", "TEACHING_DETAILED", "QUICK_OVERVIEW"] as const).map(m => (
+                <button key={m} onClick={() => setMode(m)}
                   className={cn(
-                    "w-full text-left px-2.5 py-1.5 rounded text-xs transition-colors border",
-                    mode === val
-                      ? "bg-primary/10 text-primary border-primary/20"
-                      : "text-muted-foreground/60 border-transparent hover:bg-muted/30 hover:text-foreground/70"
-                  )}
-                >{label}</button>
+                    "w-full text-left px-2.5 py-1.5 rounded text-[11px] transition-colors",
+                    mode === m ? "bg-primary/12 text-primary border border-primary/20" : "text-muted-foreground/60 hover:bg-muted/30"
+                  )}>
+                  {m === "STANDARD" ? "Standard" : m === "TEACHING_DETAILED" ? "Teaching / Detailed" : "Quick Overview"}
+                </button>
               ))}
             </div>
           </SidebarSection>
 
-          {/* Scale */}
           <SidebarSection>
             <SidebarLabel>Scale</SidebarLabel>
             <div className="flex gap-1">
-              {(["lab", "pilot", "production"] as typeof scale[]).map(s => (
+              {(["lab", "pilot", "production"] as const).map(s => (
                 <button key={s} onClick={() => setScale(s)}
                   className={cn(
-                    "flex-1 py-1 rounded text-[10px] font-mono capitalize border transition-colors",
-                    scale === s ? "bg-primary/10 text-primary border-primary/20" : "text-muted-foreground/40 border-border/50 hover:border-border"
-                  )}
-                >{s}</button>
+                    "flex-1 py-1.5 text-[10px] font-mono rounded border transition-colors capitalize",
+                    scale === s ? "bg-primary/10 border-primary/30 text-primary" : "border-border/50 text-muted-foreground/50 hover:border-border hover:text-muted-foreground"
+                  )}>
+                  {s === "lab" ? "Lab" : s === "pilot" ? "Pilot" : "Production"}
+                </button>
               ))}
             </div>
           </SidebarSection>
 
-          {/* Max Steps */}
           <MaxStepsControl value={maxSteps} onChange={setMaxSteps} />
+          <AmountControl amount={amount} unit={amountUnit} onAmountChange={setAmount} onUnitChange={setAmountUnit} />
 
-          {/* Amount */}
-          <AmountControl
-            amount={amount}
-            unit={amountUnit}
-            onAmountChange={setAmount}
-            onUnitChange={setAmountUnit}
-          />
-
-          {/* Avoid hazard classes */}
           <SidebarSection>
             <SidebarLabel>Avoid Hazard Classes</SidebarLabel>
             <div className="space-y-1">
               {AVOID_FLAGS.map(f => (
-                <label key={f.id} className="flex items-center gap-2 cursor-pointer">
-                  <div
-                    onClick={() => toggleAvoid(f.id)}
-                    className={cn(
-                      "w-3.5 h-3.5 rounded border flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer",
-                      avoidFlags.has(f.id) ? "bg-primary border-primary" : "border-border/60 hover:border-primary/40"
-                    )}
-                  >
-                    {avoidFlags.has(f.id) && <CheckCircle2 className="w-2.5 h-2.5 text-background" />}
-                  </div>
-                  <span className="text-[10px] text-muted-foreground/60 hover:text-muted-foreground/80 transition-colors select-none" onClick={() => toggleAvoid(f.id)}>{f.label}</span>
+                <label key={f.id} className="flex items-center gap-2 cursor-pointer group">
+                  <input type="checkbox" checked={avoidFlags.has(f.id)} onChange={() => toggleAvoid(f.id)}
+                    className="w-3 h-3 accent-primary" />
+                  <span className="text-[11px] text-muted-foreground/60 group-hover:text-muted-foreground transition-colors">{f.label}</span>
                 </label>
               ))}
             </div>
           </SidebarSection>
 
-          {/* Avoid reagents */}
           <SidebarSection>
-            <SidebarLabel>Avoid Reagents</SidebarLabel>
-            <input
-              value={avoidReagents}
-              onChange={e => setAvoidReagents(e.target.value)}
-              placeholder="e.g. phosgene, HF (comma-separated)"
-              className="w-full bg-input border border-border/60 rounded-md px-2.5 py-2 text-xs text-foreground placeholder:text-muted-foreground/30 focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/10 transition-all"
+            <SidebarLabel>Avoid Specific Reagents</SidebarLabel>
+            <input value={avoidReagents} onChange={e => setAvoidReagents(e.target.value)}
+              placeholder="comma-separated"
+              className="w-full bg-input border border-border/60 rounded px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/30 focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/10 transition-all"
             />
           </SidebarSection>
 
-          {/* Submit */}
           <button
             onClick={runSearch}
-            disabled={!canSubmit}
-            className="w-full flex items-center justify-center gap-2 py-2 rounded-md bg-primary/15 border border-primary/25 text-primary text-xs font-semibold hover:bg-primary/22 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+            disabled={!resolvedQuery.trim() || loading}
+            className={cn(
+              "w-full py-2.5 rounded-lg text-sm font-medium transition-all",
+              !resolvedQuery.trim() || loading
+                ? "bg-muted/30 text-muted-foreground/30 cursor-not-allowed border border-border/30"
+                : "bg-primary/90 hover:bg-primary text-primary-foreground shadow-sm"
+            )}
           >
-            {loading
-              ? <><Loader2 className="w-3.5 h-3.5 animate-spin" />Generating routes…</>
-              : <><Search className="w-3.5 h-3.5" />Generate Routes</>}
+            {loading ? (
+              <span className="flex items-center justify-center gap-2">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />Generating...
+              </span>
+            ) : "Generate Routes"}
           </button>
         </aside>
 
         {/* Main content */}
-        <main className="flex-1 overflow-y-auto p-6">
-
+        <main className="flex-1 overflow-y-auto p-6 space-y-4">
           {/* Idle state */}
-          {!loading && !result && !error && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center justify-center py-20 gap-4 text-center">
-              <div className="w-12 h-12 rounded-xl bg-primary/8 border border-primary/15 flex items-center justify-center">
+          {!result && !loading && !error && (
+            <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
+              <div className="w-14 h-14 rounded-xl bg-muted/30 border border-border/40 flex items-center justify-center">
                 <FlaskConical className="w-6 h-6 text-primary/40" />
               </div>
               <div>
-                <h2 className="text-sm font-semibold text-foreground/70">Retrosynthesis & Route Explorer</h2>
-                <p className="text-xs text-muted-foreground/45 mt-1.5 max-w-xs leading-relaxed">
+                <h2 className="text-base font-semibold text-foreground mb-1">Retrosynthesis &amp; Route Explorer</h2>
+                <p className="text-sm text-muted-foreground/55 max-w-md leading-relaxed">
                   Search for a target molecule to generate ranked synthetic routes with step-by-step conditions, SOP drafts, literature support, and safety profiles.
                 </p>
               </div>
-              <div className="grid grid-cols-3 gap-2.5 mt-2">
-                {([
-                  ["Literature Routes", BookOpen],
-                  ["AI-Predicted Routes", FlaskConical],
-                  ["Safety Profiles", Shield],
-                ] as [string, any][]).map(([label, Icon]) => (
-                  <div key={label} className="flex flex-col items-center gap-1.5 px-3 py-2.5 border border-border/40 rounded-lg text-[9px] text-muted-foreground/40">
-                    <Icon className="w-4 h-4 text-primary/25" />{label}
+              <div className="flex gap-2 mt-2">
+                {[
+                  { icon: BookOpen, label: "Literature Routes" },
+                  { icon: FlaskConical, label: "AI-Predicted Routes" },
+                  { icon: Shield, label: "Safety Profiles" },
+                ].map((f, i) => (
+                  <div key={i} className="flex flex-col items-center gap-1.5 px-4 py-3 bg-muted/15 border border-border/30 rounded-lg w-36">
+                    <f.icon className="w-4 h-4 text-muted-foreground/30" />
+                    <span className="text-[10px] text-muted-foreground/45">{f.label}</span>
                   </div>
                 ))}
               </div>
-            </motion.div>
+            </div>
           )}
 
           {/* Loading */}
           {loading && (
-            <div className="flex flex-col items-center justify-center py-24 gap-3">
-              <div className="flex items-center gap-2 text-foreground/70">
-                <Loader2 className="w-4 h-4 animate-spin text-primary/70" />
-                <span className="text-sm font-medium">Generating routes for <span className="text-primary/80 font-semibold">{resolvedQuery}</span></span>
-              </div>
+            <div className="flex flex-col items-center justify-center py-20 gap-3">
+              <Loader2 className="w-5 h-5 text-primary/60 animate-spin" />
+              <span className="text-sm font-medium">Generating routes for <span className="text-primary/80 font-semibold">{resolvedQuery}</span></span>
               <div className="w-48 h-0.5 bg-border rounded-full overflow-hidden">
-                <motion.div
-                  className="h-full bg-primary/60 rounded-full"
+                <motion.div className="h-full bg-primary/60 rounded-full"
                   animate={{ x: ["-100%", "100%"] }}
-                  transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
-                />
+                  transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }} />
               </div>
               <p className="text-[10px] text-muted-foreground/40 font-mono">AI analysis in progress…</p>
             </div>
@@ -894,9 +1442,9 @@ export default function RetroPage() {
                       <h2 className="text-base font-semibold text-foreground">
                         {result.target_resolution?.resolved_name ?? resolvedQuery}
                       </h2>
-                      {result.target_resolution?.molecular_formula && (
+                      {(result.target_resolution?.molecular_formula || result.target_resolution?.formula) && (
                         <span className="text-xs font-mono text-muted-foreground/50 bg-muted/30 px-1.5 py-0.5 rounded border border-border/40">
-                          {result.target_resolution.molecular_formula}
+                          {result.target_resolution.molecular_formula ?? result.target_resolution.formula}
                         </span>
                       )}
                       {result.target_resolution?.confidence && (
@@ -946,7 +1494,14 @@ export default function RetroPage() {
               {/* Routes */}
               <div className="space-y-2.5">
                 {(result.routes ?? []).map((route, i) => (
-                  <RouteCard key={route.route_id} route={route} rank={i} mode={mode} />
+                  <RouteCard
+                    key={route.route_id}
+                    route={route}
+                    rank={i}
+                    mode={mode}
+                    resolvedTarget={resolvedName}
+                    onImportToLab={handleImportToLab}
+                  />
                 ))}
               </div>
             </motion.div>
