@@ -1,0 +1,299 @@
+Upgrade MJ Labs so catalysts become a first-class searchable entity in the platform.
+
+GOAL
+Catalysts are critical for pharmaceutical, medicinal chemistry, and process chemistry workflows.  
+MJ Labs must include catalysts in its internal database and also support catalyst discovery through online/literature-enriched search.
+
+The system should no longer treat catalysts as optional text notes.  
+They must be searchable, filterable, selectable, and usable in:
+- reaction setup,
+- retrosynthesis routes,
+- best conditions optimisation,
+- SOP generation,
+- route ranking,
+- literature-backed suggestions.
+
+========================================================
+1. CORE PRODUCT REQUIREMENT
+========================================================
+
+Implement a dedicated Catalyst Database in MJ Labs.
+
+This catalyst database must support:
+1. Text search by catalyst name.
+2. Search by synonym, abbreviation, CAS, ligand family, catalyst family, metal center, and reaction class.
+3. Filtering by catalyst type and use case.
+4. Selection of catalysts directly inside reaction setup and retrosynthesis steps.
+5. Online/literature-enriched catalyst lookup when internal database is insufficient.
+
+Catalysts must appear as normal searchable chemistry entities alongside reagents, solvents, additives, bases, acids, and ligands.
+
+========================================================
+2. CATALYST TYPES TO INCLUDE
+========================================================
+
+The internal catalyst database should cover at least these categories:
+
+1. Transition-metal catalysts
+   - Pd, Pt, Rh, Ru, Ir, Ni, Cu, Fe, Co, Ag, Au, etc.
+
+2. Organocatalysts
+   - proline, DMAP, NHC precursors, phosphines where applicable, chiral organocatalysts, etc.
+
+3. Acid/base catalysts
+   - Lewis acids, Brønsted acids, solid acids, basic catalysts.
+
+4. Photocatalysts
+   - Ir, Ru photocatalysts, organic photocatalysts, dyes.
+
+5. Biocatalysts / enzymes
+   - lipases, oxidases, reductases, transaminases, etc. (high-level class support is acceptable initially)
+
+6. Heterogeneous catalysts
+   - Pd/C, Pt/C, Raney Ni, zeolites, supported catalysts, oxide catalysts.
+
+7. Chiral catalysts / asymmetric catalysis systems
+   - chiral ligands, chiral catalyst systems, named asymmetric catalyst families.
+
+8. Ligand-linked catalyst systems
+   - catalyst + ligand combinations used in coupling and asymmetric synthesis.
+
+Catalyst records should not be limited to only simple catalyst names.
+
+========================================================
+3. DATA MODEL FOR EACH CATALYST
+========================================================
+
+Each catalyst entry in the database should support structured fields like:
+
+{
+  "id": "cat_0001",
+  "name": "Pd(PPh3)4",
+  "synonyms": ["Tetrakis(triphenylphosphine)palladium(0)"],
+  "abbreviations": ["Pd(PPh3)4"],
+  "cas_number": "14221-01-3",
+  "category": "transition_metal",
+  "subtype": "palladium_cross_coupling",
+  "metal_center": "Pd",
+  "ligands": ["PPh3"],
+  "oxidation_state": "0",
+  "physical_form": "solid",
+  "common_loading_range_mol_percent": "1-10",
+  "compatible_reaction_classes": [
+    "Suzuki coupling",
+    "Stille coupling",
+    "Sonogashira coupling"
+  ],
+  "common_solvents": ["toluene", "DMF", "dioxane"],
+  "common_bases": ["K2CO3", "Cs2CO3", "Et3N"],
+  "air_sensitivity": "medium",
+  "moisture_sensitivity": "medium",
+  "temperature_notes": "Avoid prolonged heating in air",
+  "hazards": ["metal complex handling", "irritant"],
+  "pharma_relevance": "high",
+  "green_chemistry_score": "medium",
+  "literature_support_level": "high",
+  "reference_links": [
+    {
+      "title": "Representative Suzuki coupling reference",
+      "url": "https://...",
+      "source_type": "article"
+    }
+  ]
+}
+
+Make catalyst data structured, not free text.
+
+========================================================
+4. SEARCH EXPERIENCE
+========================================================
+
+Catalysts must appear in the search UI.
+
+When the user searches:
+- show catalysts in autocomplete,
+- identify them visually as catalysts,
+- allow filtering by category.
+
+Examples of search behavior:
+- typing “Pd” should show common Pd catalysts,
+- typing “Raney” should show Raney nickel,
+- typing “BINAP” should show relevant ligand/catalyst systems,
+- typing “photocatalyst” should show common photocatalyst families,
+- typing reaction class like “Suzuki” should optionally suggest relevant catalyst systems.
+
+Search results should show:
+- catalyst name,
+- category,
+- main use,
+- key compatibility,
+- sensitivity flag,
+- pharma relevance.
+
+========================================================
+5. ONLINE / LITERATURE-ENRICHED SEARCH
+========================================================
+
+If the catalyst is not in the internal database, or if the user asks for the best catalyst for a route:
+- run a second-level catalyst search using literature-aware logic,
+- search by catalyst name, reaction class, and target transformation,
+- surface likely catalysts with evidence level.
+
+This online/literature-enriched search should:
+1. Suggest catalysts relevant to a transformation.
+2. Show whether evidence is strong, moderate, or low.
+3. Attach literature links where available.
+4. Prefer known and practical catalysts before speculative ones.
+5. Distinguish:
+   - internal database catalyst,
+   - literature-supported catalyst,
+   - AI-suggested catalyst.
+
+========================================================
+6. RETROSYNTHESIS INTEGRATION
+========================================================
+
+In retrosynthesis:
+- routes must include catalysts where relevant.
+- route ranking should consider catalyst practicality, availability, cost tier, toxicity, and pharma relevance.
+- SOPs must include catalyst loading, handling notes, and equipment implications.
+- references should include catalyst-supporting literature if the catalyst is central to the route.
+
+Example:
+For a coupling route, the route card should show:
+- catalyst,
+- ligand if needed,
+- catalyst loading,
+- expected role in the transformation,
+- evidence quality.
+
+========================================================
+7. REACTION OPTIMISATION INTEGRATION
+========================================================
+
+In Best Conditions / optimisation engine:
+- catalyst choice must become an optimisable parameter.
+- AI should be able to recommend:
+  - catalyst identity,
+  - catalyst loading,
+  - ligand pairing,
+  - catalyst family alternatives,
+  - greener or safer catalyst substitutions.
+
+Optimisation output should include:
+- “Recommended catalyst”
+- “Alternative catalysts”
+- “Reason for catalyst change”
+- “Expected yield/selectivity benefit”
+- “Safety/handling consequences”
+
+========================================================
+8. SOP INTEGRATION
+========================================================
+
+When a catalyst is used in a route or reaction:
+- SOP must show exact catalyst amount,
+- loading in mol% or wt%,
+- catalyst addition order,
+- atmosphere needs,
+- activation/pre-treatment if relevant,
+- whether dry solvent or inert gas is needed,
+- filtration/removal notes if relevant,
+- catalyst recovery/reuse notes if applicable.
+
+Example fields:
+- catalyst_loading_mol_percent
+- catalyst_mass_mg
+- ligand_ratio
+- preactivation_required
+- inert_atmosphere_required
+
+========================================================
+9. UI / UX REQUIREMENTS
+========================================================
+
+In the MJ Labs UI:
+1. Add catalysts to the reagent/library browser.
+2. Add a “Catalysts” filter tab in the library.
+3. Add catalyst badges in results:
+   - Catalyst
+   - Ligand
+   - Loading
+   - Sensitivity
+4. In search results, visually distinguish catalysts from substrates and solvents.
+5. In route cards and SOPs, show catalyst information in dedicated blocks, not buried in text.
+6. In professional chemistry style:
+   - compact,
+   - searchable,
+   - structured,
+   - literature-linked,
+   - not decorative.
+
+========================================================
+10. MINIMUM CATALYST DATABASE CONTENT
+========================================================
+
+Seed the database with commonly used catalysts and catalyst systems relevant to pharma and medicinal chemistry, including:
+
+- Pd(PPh3)4
+- Pd2(dba)3
+- Pd/C
+- Pt/C
+- Raney Ni
+- Wilkinson’s catalyst
+- Grubbs catalysts
+- Hoveyda–Grubbs catalysts
+- CuI
+- CuBr
+- NiCl2 systems
+- Rh and Ir hydrogenation catalysts
+- BINAP-type systems
+- Xantphos / DPPF / SPhos / BrettPhos / XPhos ligand-linked systems
+- DMAP
+- Proline
+- TEMPO
+- DABCO
+- DBU
+- common Lewis acid catalysts
+- common photocatalysts
+- common enzyme classes used in synthesis
+
+This is not exhaustive; it is a strong starting set.
+
+========================================================
+11. AI OUTPUT REQUIREMENTS
+========================================================
+
+Whenever catalysts are relevant, the AI must include structured catalyst output like:
+
+{
+  "catalysts": [
+    {
+      "name": "Pd(PPh3)4",
+      "role": "catalyst",
+      "loading_mol_percent": 5,
+      "paired_ligand": null,
+      "selection_basis": "High literature support for Suzuki-type coupling",
+      "evidence_level": "HIGH",
+      "source": "DATABASE" | "LITERATURE" | "AI_SUGGESTED",
+      "reference_links": [...]
+    }
+  ]
+}
+
+Never hide catalysts inside generic reagent text if they are chemically central.
+
+========================================================
+12. DECISION RULE
+========================================================
+
+Best practice for MJ Labs:
+- Internal database first,
+- literature-enriched search second,
+- AI extrapolation last.
+
+This ensures:
+- reliability,
+- reproducibility,
+- pharma relevance,
+- and better user trust.

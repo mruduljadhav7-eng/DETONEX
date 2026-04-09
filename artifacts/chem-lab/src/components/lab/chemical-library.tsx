@@ -370,7 +370,13 @@ export function ChemicalLibrary() {
             <span className={cn("text-[10px] px-2 py-0.5 rounded-sm border uppercase tracking-wider", getHazardColorClass(chem.hazardLevel))}>
               {chem.hazardLevel}
             </span>
-            <span className="text-[10px] text-muted-foreground uppercase">{chem.state}</span>
+            {chem.category === "catalyst" ? (
+              <span className="text-[10px] px-2 py-0.5 rounded-sm border uppercase tracking-wider text-amber-300/70 border-amber-500/30 bg-amber-500/8">
+                catalyst
+              </span>
+            ) : (
+              <span className="text-[10px] text-muted-foreground uppercase">{chem.state}</span>
+            )}
             {mm && <span className="text-[10px] text-muted-foreground/50 font-mono ml-auto">{mm} g/mol</span>}
           </div>
           {/* Abbreviation chips */}

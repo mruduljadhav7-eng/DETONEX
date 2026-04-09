@@ -1,0 +1,168 @@
+Fix the MJ Labs retrosynthesis route detail panel so that long SOP content is fully scrollable and literature references are clickable external hyperlinks.
+
+CONTEXT
+The current retrosynthesis screen now shows detailed SOP content correctly, but two important UX issues remain:
+1. The expanded route detail area does not scroll properly, so users cannot view the full SOP.
+2. The “References” tab appears in the UI, but clicking references does not open the linked research paper or article.
+
+GOAL
+Make the route detail view behave like a professional research software panel:
+- long SOPs must be scrollable,
+- the References tab must render real clickable links,
+- clicking a reference must open the article outside the software in a new browser tab/window.
+
+========================================================
+1. SOP SCROLL FIX
+========================================================
+
+Requirements:
+1. The expanded route detail panel must support vertical scrolling when SOP content exceeds available height.
+2. Scrolling must work smoothly inside the detail region without breaking the overall page layout.
+3. The user must be able to:
+   - scroll the full SOP,
+   - reach all sections like reagents, equipment, conditions, procedure, workup, purification, safety, characterization, and references.
+4. Keep the route header and important top controls visible if possible.
+5. Avoid nested broken scroll behavior where mouse wheel does nothing.
+6. If the page layout uses flex/grid:
+   - ensure the scroll container has a real height constraint,
+   - use proper overflow-y behavior,
+   - ensure parent containers are not blocking scroll with overflow hidden.
+7. The active route card should expand cleanly and remain usable on smaller screens too.
+8. Add subtle visual feedback for scrollable areas:
+   - thin scrollbar,
+   - fade at the bottom/top if needed,
+   - sticky section tabs optional.
+
+Implementation intent:
+- Create a dedicated content container for route details/SOP body.
+- Give it max-height based on viewport.
+- Enable vertical scrolling within that container.
+- Preserve usability for long SOPs.
+
+Suggested technical behavior:
+- outer page should not trap scroll,
+- route detail body should use overflow-y: auto,
+- modal/card parent should allow child scroll,
+- ensure min-height: 0 is set where needed in flex layouts.
+
+========================================================
+2. REFERENCES TAB FIX
+========================================================
+
+Requirements:
+1. The “References” tab must become a real working content tab.
+2. When the user clicks the References tab:
+   - show the list of references for that route,
+   - render each reference as a clickable external link.
+3. Each reference item should display:
+   - title,
+   - citation text,
+   - support level,
+   - source type (DOI, article, patent, database, publisher page),
+   - external-link icon.
+4. Clicking a reference must:
+   - open the link outside the software,
+   - use a new browser tab/window,
+   - not replace the app screen.
+5. External link behavior must use secure attributes:
+   - target="_blank"
+   - rel="noopener noreferrer"
+6. If a reference URL is missing:
+   - disable the click action,
+   - show “Link unavailable” in muted text,
+   - do not pretend it is clickable.
+7. If the route is AI-predicted and has no literature support:
+   - show a clear empty state:
+     “No direct literature link available for this predicted route.”
+8. References should not be static text; they must be mapped from route JSON.
+
+Expected reference JSON shape:
+{
+  "literature_references": [
+    {
+      "title": "Title of article",
+      "url": "https://doi.org/...",
+      "citation_text": "Author, Journal, Year, Volume, Pages",
+      "support_level": "HIGH",
+      "source_type": "DOI"
+    }
+  ]
+}
+
+========================================================
+3. TAB BEHAVIOR
+========================================================
+
+Requirements:
+1. The route card tabs (Overview, SOP Execution Sheet, References) must switch reliably.
+2. The currently active tab must be visually clear.
+3. Only one tab panel should be visible at a time.
+4. Tab switching must not collapse the route unexpectedly.
+5. When switching to References:
+   - scroll should start near the top of the references panel.
+6. When switching back to SOP:
+   - the SOP container should still be scrollable.
+
+========================================================
+4. PROFESSIONAL UX REQUIREMENTS
+========================================================
+
+Keep the interface professional and scientific:
+- no flashy animation,
+- no game-like transitions,
+- subtle hover states,
+- clear typography,
+- compact spacing,
+- readable link styling.
+
+Reference links should look like:
+- academic citations,
+- understated but clearly clickable,
+- consistent with enterprise research software.
+
+SOP scroll container should look intentional:
+- thin custom scrollbar,
+- subtle inner padding,
+- no clipped content,
+- no unusable dead zones.
+
+========================================================
+5. ACCESSIBILITY
+========================================================
+
+Requirements:
+1. References must be keyboard accessible.
+2. Tab navigation must work with keyboard.
+3. Scrollable panels must remain usable with mouse wheel, trackpad, keyboard, and touch.
+4. Add aria-labels where useful for external reference links.
+5. Ensure focus states are visible.
+
+========================================================
+6. EMPTY AND ERROR STATES
+========================================================
+
+References tab:
+- If references exist: render links.
+- If references array is empty: show a calm empty state message.
+- If a URL is malformed: show citation text with disabled link styling and a note.
+
+SOP panel:
+- If SOP data is long: it must scroll.
+- If SOP is missing sections: show available sections without breaking the layout.
+
+========================================================
+7. EXPECTED RESULT
+========================================================
+
+After this fix:
+- user can expand a route and scroll through the full SOP,
+- user can click References,
+- references open the linked research paper/article externally,
+- the whole route detail panel behaves like a real professional chemistry planning interface.
+
+Please update:
+- layout/container behavior,
+- tab logic,
+- reference rendering,
+- external link handling,
+- and styling for scrollable detail panels.

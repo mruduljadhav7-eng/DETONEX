@@ -278,31 +278,70 @@ function EquipmentTable({ items }: { items: SopEquipmentItem[] }) {
   );
 }
 
+/** Returns true only for URLs that appear real and non-placeholder */
+function isRealUrl(url?: string): boolean {
+  if (!url || url.trim() === "") return false;
+  const u = url.trim();
+  // reject obvious placeholder patterns
+  if (/x{3,}/i.test(u)) return false;          // "xxxx"
+  if (/\.\.\./i.test(u)) return false;          // "..."
+  if (u === "https://doi.org/" || u === "http://") return false;
+  if (u.endsWith("/xxxxx") || u.endsWith("/xxx")) return false;
+  try { new URL(u); return true; } catch { return false; }
+}
+
 function LiteratureItem({ ref: r }: { ref: LiteratureRef }) {
-  const hasUrl = r.url && r.url.trim().length > 0;
+  const clickable = isRealUrl(r.url);
+  const sourceLabel = r.source_type ?? r.type ?? r.reference_type;
+  const supportLabel = r.support_level;
+
   return (
-    <div className="flex items-start gap-2">
-      <Link2 className="w-3 h-3 text-primary/30 flex-shrink-0 mt-0.5" />
+    <div className="flex items-start gap-2.5">
+      <Link2 className="w-3 h-3 text-primary/30 flex-shrink-0 mt-1" />
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {hasUrl ? (
-            <a href={r.url} target="_blank" rel="noopener noreferrer"
-              className="text-[10px] text-primary/70 hover:text-primary underline underline-offset-2 transition-colors flex items-center gap-1">
+        {/* Title row */}
+        <div className="flex items-start gap-2 flex-wrap">
+          {clickable ? (
+            <a
+              href={r.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open reference: ${r.title}`}
+              className="text-[11px] text-primary/75 hover:text-primary underline underline-offset-2 decoration-primary/30 hover:decoration-primary transition-colors flex items-center gap-1 font-medium leading-snug"
+            >
               {r.title || "Reference"}
-              <ExternalLink className="w-2.5 h-2.5 flex-shrink-0" />
+              <ExternalLink className="w-2.5 h-2.5 flex-shrink-0 opacity-70" />
             </a>
           ) : (
-            <span className="text-[10px] text-foreground/60">{r.title || "Reference"}</span>
-          )}
-          {(r.support_level || r.type || r.reference_type) && (
-            <span className="text-[9px] font-mono text-muted-foreground/35 px-1 py-0.5 bg-muted/20 rounded">
-              {r.support_level ?? r.type ?? r.reference_type}
-            </span>
+            <span className="text-[11px] text-foreground/65 font-medium leading-snug">{r.title || "Reference"}</span>
           )}
         </div>
+
+        {/* Citation text */}
         {r.citation_text && (
-          <p className="text-[9px] text-muted-foreground/45 mt-0.5 leading-relaxed">{r.citation_text}</p>
+          <p className="text-[10px] text-muted-foreground/55 mt-0.5 leading-relaxed italic">{r.citation_text}</p>
         )}
+
+        {/* Badges row */}
+        <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+          {sourceLabel && (
+            <span className="text-[9px] font-mono text-muted-foreground/40 px-1.5 py-0.5 bg-muted/25 border border-border/30 rounded uppercase tracking-wide">
+              {sourceLabel}
+            </span>
+          )}
+          {supportLabel && (
+            <span className={cn("text-[9px] font-mono px-1.5 py-0.5 rounded border uppercase tracking-wide",
+              supportLabel === "HIGH" ? "text-emerald-400/70 bg-emerald-500/8 border-emerald-500/15" :
+              supportLabel === "MEDIUM" ? "text-amber-400/70 bg-amber-500/8 border-amber-500/15" :
+              "text-muted-foreground/40 bg-muted/20 border-border/30"
+            )}>
+              {supportLabel} support
+            </span>
+          )}
+          {!clickable && (
+            <span className="text-[9px] text-muted-foreground/35 italic font-mono">Link unavailable</span>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -645,6 +684,7 @@ function RouteCard({
 }) {
   const [open, setOpen] = useState(rank === 0);
   const [tab, setTab] = useState<RouteTab>("overview");
+  const [scrollable, setScrollable] = useState(rank === 0);
   const score = route.overall_score_0_to_100;
   const scoreColor = score >= 75 ? "text-emerald-400" : score >= 55 ? "text-amber-400" : "text-red-400";
 
@@ -710,7 +750,9 @@ function RouteCard({
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.18, ease: "easeInOut" }}
-            className="overflow-hidden"
+            onAnimationStart={() => setScrollable(false)}
+            onAnimationComplete={(def) => { if (def === "animate") setScrollable(true); }}
+            className={cn(scrollable ? "overflow-y-auto max-h-[72vh]" : "overflow-hidden")}
           >
             <div className="border-t border-border/40">
               {/* Action bar */}
@@ -735,7 +777,7 @@ function RouteCard({
                     {([
                       { id: "overview" as RouteTab, label: "Overview", icon: FlaskConical },
                       ...(hasSop ? [{ id: "sop" as RouteTab, label: "SOP Execution Sheet", icon: FileText }] : []),
-                      ...(hasRefs ? [{ id: "references" as RouteTab, label: "References", icon: BookOpen }] : []),
+                      { id: "references" as RouteTab, label: `References${hasRefs ? ` (${allRefs.length})` : ""}`, icon: BookOpen },
                       ...(hasTeaching ? [{ id: "teaching" as RouteTab, label: "Teaching Notes", icon: Microscope }] : []),
                     ] as { id: RouteTab; label: string; icon: React.ElementType }[]).map(t => (
                       <button key={t.id} onClick={() => setTab(t.id)}
@@ -923,18 +965,38 @@ function RouteCard({
                   )}
 
                   {/* ── References Tab ── */}
-                  {tab === "references" && hasRefs && (
+                  {tab === "references" && (
                     <div className="space-y-2">
-                      <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-2">Literature References</div>
-                      {allRefs.map((ref, ri) => (
-                        <div key={ri} className="px-3 py-2.5 bg-muted/10 border border-border/40 rounded-lg">
-                          <LiteratureItem ref={ref} />
-                        </div>
-                      ))}
-                      {allRefs.every(r => !r.url || r.url.trim() === "") && (
-                        <div className="flex items-center gap-2 text-[10px] text-muted-foreground/45 px-3 py-2">
-                          <Info className="w-3 h-3" />
-                          No verified URLs available for these references. Exact DOIs may vary — search by citation text.
+                      {hasRefs ? (
+                        <>
+                          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-2">
+                            Literature References — {allRefs.length} source{allRefs.length !== 1 ? "s" : ""}
+                          </div>
+                          {allRefs.map((ref, ri) => (
+                            <div key={ri} className="px-3 py-2.5 bg-muted/10 border border-border/40 rounded-lg hover:bg-muted/18 transition-colors">
+                              <LiteratureItem ref={ref} />
+                            </div>
+                          ))}
+                          {allRefs.every(r => !isRealUrl(r.url)) && (
+                            <div className="flex items-start gap-2 text-[10px] text-muted-foreground/45 px-3 py-2 bg-muted/10 border border-border/30 rounded-lg mt-2">
+                              <Info className="w-3 h-3 flex-shrink-0 mt-0.5" />
+                              <span>No verified URLs are available for these references. Search by citation text in Google Scholar, PubMed, or a relevant database.</span>
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <div className="flex flex-col items-center justify-center py-10 gap-2 text-center">
+                          <BookOpen className="w-6 h-6 text-muted-foreground/20" />
+                          <p className="text-sm text-muted-foreground/45">
+                            {route.origin_type === "AI_PREDICTED"
+                              ? "No direct literature link available for this AI-predicted route."
+                              : "No literature references available for this route."}
+                          </p>
+                          {route.origin_type === "AI_PREDICTED" && (
+                            <p className="text-[10px] text-muted-foreground/30 max-w-xs leading-relaxed">
+                              This route was computationally proposed and may not have published precedent. Treat with appropriate caution.
+                            </p>
+                          )}
                         </div>
                       )}
                     </div>
