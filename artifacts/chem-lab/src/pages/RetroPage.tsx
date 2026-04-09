@@ -143,6 +143,11 @@ interface RetroResult {
     permission_required: boolean;
     audit_logging: boolean;
     warning_level: "critical" | "high" | "medium" | "none";
+    permissions?: {
+      routes: boolean;
+      sop: boolean;
+      export: boolean;
+    };
   };
   restricted_research?: {
     allowed: boolean;
@@ -702,13 +707,15 @@ function SopExportBar({ route, target }: { route: RetroRoute; target: string }) 
 type RouteTab = "overview" | "sop" | "references" | "teaching";
 
 function RouteCard({
-  route, rank, mode, resolvedTarget, onImportToLab,
+  route, rank, mode, resolvedTarget, onImportToLab, sopPermission, exportPermission,
 }: {
   route: RetroRoute;
   rank: number;
   mode: string;
   resolvedTarget: string;
   onImportToLab: (route: RetroRoute) => void;
+  sopPermission?: boolean;
+  exportPermission?: boolean;
 }) {
   const [open, setOpen] = useState(rank === 0);
   const [tab, setTab] = useState<RouteTab>("overview");
@@ -812,7 +819,14 @@ function RouteCard({
                   <Play className="w-3 h-3" />Import to Virtual Lab
                 </button>
                 <div className="flex-1" />
-                {hasSop && <SopExportBar route={route} target={resolvedTarget} />}
+                {hasSop && (exportPermission !== false
+                  ? <SopExportBar route={route} target={resolvedTarget} />
+                  : (
+                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 border border-amber-500/15 rounded text-[10px] font-mono text-amber-400/40">
+                      <Lock className="w-2.5 h-2.5" />Export restricted — enable Export permission in ARM settings
+                    </div>
+                  )
+                )}
               </div>
 
               <div className="px-4 pt-3.5 pb-4 space-y-3.5">
@@ -1020,6 +1034,11 @@ function RouteCard({
                               {(sop as any).summary ?? "Detailed operating procedure is restricted to authorized users."}
                             </p>
                           </div>
+                          {!sopPermission && (
+                            <p className="text-[9px] font-mono text-amber-400/35 border border-amber-500/15 rounded px-2 py-1">
+                              Enable SOP Access permission in ARM settings to request full SOP detail.
+                            </p>
+                          )}
                           {(sop as any).authorization_note && (
                             <p className="text-[10px] font-mono text-amber-400/40">{(sop as any).authorization_note}</p>
                           )}
@@ -1379,6 +1398,8 @@ export default function RetroPage() {
   // Authorized Research Mode state
   const [armEnabled, setArmEnabled] = useState(false);
   const [armInstitution, setArmInstitution] = useState("DRDO");
+  const [armSopPermission, setArmSopPermission] = useState(false);
+  const [armExportPermission, setArmExportPermission] = useState(false);
   const [showRestrictedConfirm, setShowRestrictedConfirm] = useState(false);
   const [restrictedConfirmed, setRestrictedConfirmed] = useState(false);
 
@@ -1414,6 +1435,8 @@ export default function RetroPage() {
         institution: armInstitution.trim() || "DRDO",
         permission_explosives: true,
         permission_restricted_routes: true,
+        permission_restricted_sop: armSopPermission,
+        permission_export_restricted_content: armExportPermission,
         permission_restricted_virtual_lab: true,
         policy_mode: "AUTHORIZED_RESEARCH_MODE",
       };
@@ -1566,7 +1589,7 @@ export default function RetroPage() {
                 </div>
               </label>
               {armEnabled && (
-                <div className="space-y-1.5 pl-0.5">
+                <div className="space-y-2 pl-0.5">
                   <div className="flex items-center gap-1.5">
                     <Building2 className="w-2.5 h-2.5 text-amber-400/50 flex-shrink-0" />
                     <select value={armInstitution} onChange={e => setArmInstitution(e.target.value)}
@@ -1576,8 +1599,30 @@ export default function RetroPage() {
                       ))}
                     </select>
                   </div>
-                  <p className="text-[9px] text-amber-400/55 leading-relaxed font-mono">
-                    Access is logged. Restricted targets require institutional authorization. Backend is the source of truth.
+
+                  {/* Granular permissions */}
+                  <div className="space-y-1 border-t border-amber-500/10 pt-1.5">
+                    <p className="text-[8px] font-mono uppercase tracking-widest text-amber-400/40">Permissions</p>
+                    <label className="flex items-start gap-1.5 cursor-pointer group">
+                      <input type="checkbox" checked={armSopPermission} onChange={e => setArmSopPermission(e.target.checked)}
+                        className="w-2.5 h-2.5 mt-0.5 accent-amber-500 flex-shrink-0" />
+                      <div>
+                        <span className="text-[9px] text-amber-400/70 group-hover:text-amber-400 transition-colors">SOP Access</span>
+                        <p className="text-[8px] text-amber-400/35 leading-snug">Allow detailed step-by-step SOP generation for restricted compounds</p>
+                      </div>
+                    </label>
+                    <label className="flex items-start gap-1.5 cursor-pointer group">
+                      <input type="checkbox" checked={armExportPermission} onChange={e => setArmExportPermission(e.target.checked)}
+                        className="w-2.5 h-2.5 mt-0.5 accent-amber-500 flex-shrink-0" />
+                      <div>
+                        <span className="text-[9px] text-amber-400/70 group-hover:text-amber-400 transition-colors">Export / Copy</span>
+                        <p className="text-[8px] text-amber-400/35 leading-snug">Enable download and copy controls for restricted route data</p>
+                      </div>
+                    </label>
+                  </div>
+
+                  <p className="text-[8px] text-amber-400/40 leading-relaxed font-mono border-t border-amber-500/10 pt-1">
+                    All access is audit logged. Backend is the source of truth for authorization.
                   </p>
                 </div>
               )}
@@ -1832,6 +1877,8 @@ export default function RetroPage() {
                       mode={mode}
                       resolvedTarget={resolvedName}
                       onImportToLab={handleImportToLab}
+                      sopPermission={result.access_control?.permissions?.sop ?? true}
+                      exportPermission={result.access_control?.permissions?.export ?? true}
                     />
                   ))}
                 </div>
