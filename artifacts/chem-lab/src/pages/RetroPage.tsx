@@ -8,6 +8,7 @@ import {
   CheckCircle2, AlertCircle, XCircle, Beaker,
   ExternalLink, Copy, ClipboardCheck, Thermometer, Clock,
   Wind, Wrench, Play, Zap, ArrowRight, Link2, ChevronRight,
+  Lock, ShieldAlert, Eye, Building2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -120,7 +121,8 @@ interface RetroRoute {
 }
 
 interface RetroResult {
-  routing: "OK" | "HUMAN_REVIEW_NEEDED";
+  routing: "OK" | "HUMAN_REVIEW_NEEDED" | "BLOCKED" | "AUTHORIZED_RESEARCH_MODE";
+  message?: string;
   target_resolution: {
     input_query?: string;
     resolved_name: string;
@@ -129,11 +131,22 @@ interface RetroResult {
     formula?: string;
     confidence: "HIGH" | "MEDIUM" | "LOW";
     ambiguity_note?: string | null;
+    classification?: "explosive" | "regulated_precursor" | "normal_target";
   };
   ui_status: {
     show_warning: boolean;
-    warning_level: "none" | "info" | "warning" | "critical";
+    warning_level: "none" | "info" | "warning" | "critical" | "high";
     warning_message: string | null;
+  };
+  access_control?: {
+    mode: "PUBLIC_MODE" | "AUTHORIZED_RESEARCH_MODE";
+    permission_required: boolean;
+    audit_logging: boolean;
+    warning_level: "critical" | "high" | "medium" | "none";
+  };
+  restricted_research?: {
+    allowed: boolean;
+    note: string;
   };
   routes: RetroRoute[];
   ranking_basis?: { criteria: string[]; explanation: string };
@@ -1271,6 +1284,12 @@ export default function RetroPage() {
   const [result, setResult] = useState<RetroResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Authorized Research Mode state
+  const [armEnabled, setArmEnabled] = useState(false);
+  const [armInstitution, setArmInstitution] = useState("DRDO");
+  const [showRestrictedConfirm, setShowRestrictedConfirm] = useState(false);
+  const [restrictedConfirmed, setRestrictedConfirmed] = useState(false);
+
   function toggleAvoid(id: string) {
     setAvoidFlags(prev => { const s = new Set(prev); s.has(id) ? s.delete(id) : s.add(id); return s; });
   }
@@ -1280,8 +1299,10 @@ export default function RetroPage() {
     setLoading(true);
     setResult(null);
     setError(null);
+    setRestrictedConfirmed(false);
+    setShowRestrictedConfirm(false);
 
-    const body = {
+    const body: Record<string, unknown> = {
       target: {
         query: resolvedQuery.trim(),
         context: context.trim() || undefined,
@@ -1294,6 +1315,14 @@ export default function RetroPage() {
         avoid_reagents: avoidReagents.split(",").map(s => s.trim()).filter(Boolean),
       },
     };
+
+    if (armEnabled) {
+      body.access_control = {
+        user_role: "authorized_researcher",
+        institution: armInstitution.trim() || "DRDO",
+        permission_explosives: true,
+      };
+    }
 
     try {
       const res = await fetch("/api/reactions/retrosynthesis", {
@@ -1430,6 +1459,36 @@ export default function RetroPage() {
             />
           </SidebarSection>
 
+          {/* Authorized Research Mode */}
+          <SidebarSection>
+            <div className="border border-amber-500/20 rounded-lg bg-amber-500/4 p-2.5 space-y-2">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={armEnabled} onChange={e => setArmEnabled(e.target.checked)}
+                  className="w-3 h-3 accent-amber-500" />
+                <div className="flex items-center gap-1.5">
+                  <ShieldAlert className="w-3 h-3 text-amber-400/70" />
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-amber-400/80">Authorized Research Mode</span>
+                </div>
+              </label>
+              {armEnabled && (
+                <div className="space-y-1.5 pl-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <Building2 className="w-2.5 h-2.5 text-amber-400/50 flex-shrink-0" />
+                    <select value={armInstitution} onChange={e => setArmInstitution(e.target.value)}
+                      className="flex-1 bg-input border border-amber-500/25 rounded px-1.5 py-1 text-[10px] text-foreground focus:outline-none focus:border-amber-500/40">
+                      {["DRDO","BARC","ISRO","DSTL","LLNL","LANL","SNL","ANL","PNNL","NRL","ARL","DERA"].map(i => (
+                        <option key={i} value={i}>{i}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <p className="text-[9px] text-amber-400/55 leading-relaxed font-mono">
+                    Access is logged. Restricted targets require institutional authorization. Backend is the source of truth.
+                  </p>
+                </div>
+              )}
+            </div>
+          </SidebarSection>
+
           <button
             onClick={runSearch}
             disabled={!resolvedQuery.trim() || loading}
@@ -1509,15 +1568,31 @@ export default function RetroPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2.5 flex-wrap">
+                      {result.routing === "BLOCKED" && (
+                        <Lock className="w-4 h-4 text-red-400 flex-shrink-0" />
+                      )}
+                      {result.routing === "AUTHORIZED_RESEARCH_MODE" && (
+                        <ShieldAlert className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                      )}
                       <h2 className="text-base font-semibold text-foreground">
                         {result.target_resolution?.resolved_name ?? resolvedQuery}
                       </h2>
+                      {result.target_resolution?.classification === "explosive" && (
+                        <span className={cn("flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded border uppercase tracking-wider",
+                          result.routing === "AUTHORIZED_RESEARCH_MODE"
+                            ? "bg-amber-500/10 text-amber-400 border-amber-500/20"
+                            : "bg-red-500/10 text-red-400 border-red-500/20"
+                        )}>
+                          <Lock className="w-2.5 h-2.5" />
+                          Explosive / Restricted
+                        </span>
+                      )}
                       {(result.target_resolution?.molecular_formula || result.target_resolution?.formula) && (
                         <span className="text-xs font-mono text-muted-foreground/50 bg-muted/30 px-1.5 py-0.5 rounded border border-border/40">
                           {result.target_resolution.molecular_formula ?? result.target_resolution.formula}
                         </span>
                       )}
-                      {result.target_resolution?.confidence && (
+                      {result.target_resolution?.confidence && result.routing !== "BLOCKED" && (
                         <span className={cn("text-[9px] px-1.5 py-0.5 rounded border font-mono",
                           result.target_resolution.confidence === "HIGH" ? "bg-emerald-500/8 text-emerald-400 border-emerald-500/15" :
                           result.target_resolution.confidence === "MEDIUM" ? "bg-amber-500/8 text-amber-400 border-amber-500/15" :
@@ -1535,13 +1610,94 @@ export default function RetroPage() {
                     )}
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <div className="text-[10px] text-muted-foreground/40 font-mono">{result.routes?.length ?? 0} routes</div>
+                    {result.routing !== "BLOCKED" && (
+                      <div className="text-[10px] text-muted-foreground/40 font-mono">{result.routes?.length ?? 0} routes</div>
+                    )}
                   </div>
                 </div>
               </div>
 
-              {/* Warning banner */}
-              {result.ui_status?.show_warning && result.ui_status.warning_level !== "none" && result.ui_status.warning_message && (
+              {/* ── BLOCKED state ───────────────────────────────────────────────── */}
+              {result.routing === "BLOCKED" && (
+                <div className="flex flex-col items-center justify-center py-16 gap-4 text-center">
+                  <div className="w-14 h-14 rounded-xl bg-red-500/8 border border-red-500/20 flex items-center justify-center">
+                    <Lock className="w-6 h-6 text-red-400/60" />
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-center gap-2">
+                      <span className="text-[9px] font-mono uppercase tracking-widest text-red-400/80 bg-red-500/10 border border-red-500/20 px-2 py-0.5 rounded">Access Restricted</span>
+                    </div>
+                    <p className="text-sm font-medium text-foreground/80">This target is restricted and requires authorized research access.</p>
+                    <p className="text-xs text-muted-foreground/50 max-w-sm leading-relaxed">
+                      {result.message ?? "Synthesis route generation is blocked for this compound in public mode."}
+                    </p>
+                  </div>
+                  {result.restricted_research && (
+                    <div className="px-4 py-3 bg-muted/15 border border-border/30 rounded-lg text-[10px] text-muted-foreground/50 font-mono max-w-sm">
+                      {result.restricted_research.note}
+                    </div>
+                  )}
+                  {result.access_control?.audit_logging && (
+                    <div className="flex items-center gap-1.5 text-[9px] font-mono text-muted-foreground/35">
+                      <Shield className="w-2.5 h-2.5" />
+                      This access attempt has been logged.
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* ── AUTHORIZED_RESEARCH_MODE confirmation dialog ────────────────── */}
+              {result.routing === "AUTHORIZED_RESEARCH_MODE" && !restrictedConfirmed && (
+                <div className="border border-amber-500/25 rounded-xl bg-amber-500/5 p-5 space-y-4">
+                  <div className="flex items-start gap-3">
+                    <ShieldAlert className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
+                    <div className="space-y-1">
+                      <p className="text-sm font-semibold text-amber-300">Authorized Research Mode — Restricted Content</p>
+                      <p className="text-[11px] text-amber-400/70 leading-relaxed">
+                        {result.ui_status?.warning_message ?? "Authorized research mode enabled. Access is logged and controlled."}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="border border-amber-500/15 rounded-lg bg-amber-500/5 px-3 py-2.5 space-y-1">
+                    <p className="text-[10px] font-mono text-amber-400/60 uppercase tracking-wider">Audit Notice</p>
+                    <p className="text-[10px] text-amber-400/55 leading-relaxed">
+                      Your institution ({armInstitution}), user role, target compound, and timestamp have been logged to the audit trail. Route viewing will also be logged.
+                    </p>
+                  </div>
+                  <p className="text-[10px] text-amber-400/55 leading-relaxed">
+                    Routes for restricted compounds in authorized research mode contain limited procedural detail — no step-by-step synthesis instructions are provided.
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setRestrictedConfirmed(true)}
+                      className="flex items-center gap-1.5 px-3 py-2 bg-amber-500/12 border border-amber-500/25 rounded-lg text-xs text-amber-300 hover:bg-amber-500/20 transition-colors font-medium"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      I understand — View Restricted Research Data
+                    </button>
+                    <button
+                      onClick={() => { setResult(null); }}
+                      className="px-3 py-2 text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Show ARM active banner once confirmed */}
+              {result.routing === "AUTHORIZED_RESEARCH_MODE" && restrictedConfirmed && (
+                <div className="flex items-start gap-2.5 px-4 py-3 bg-amber-500/8 border border-amber-500/20 rounded-lg">
+                  <ShieldAlert className="w-4 h-4 text-amber-400/70 flex-shrink-0 mt-0.5" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[11px] font-medium text-amber-300">Authorized Research Mode — Access Logged &amp; Controlled</p>
+                    <p className="text-[10px] text-amber-400/55 mt-0.5">Route detail is limited. Step-by-step synthesis procedures are not provided for restricted compounds.</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Warning banner (non-blocked states) */}
+              {result.routing !== "BLOCKED" && result.ui_status?.show_warning && result.ui_status.warning_level !== "none" && result.ui_status.warning_message && result.routing !== "AUTHORIZED_RESEARCH_MODE" && (
                 <WarningBanner
                   level={result.ui_status.warning_level as "info" | "warning" | "critical"}
                   message={result.ui_status.warning_message}
@@ -1554,26 +1710,28 @@ export default function RetroPage() {
               )}
 
               {/* Ranking basis */}
-              {result.ranking_basis?.explanation && (
+              {result.routing !== "BLOCKED" && result.ranking_basis?.explanation && (
                 <div className="flex items-start gap-2 px-3 py-2 bg-muted/15 border border-border/30 rounded-lg text-[10px] text-muted-foreground/55">
                   <Info className="w-3 h-3 text-primary/30 flex-shrink-0 mt-0.5" />
                   {result.ranking_basis.explanation}
                 </div>
               )}
 
-              {/* Routes */}
-              <div className="space-y-2.5">
-                {(result.routes ?? []).map((route, i) => (
-                  <RouteCard
-                    key={route.route_id}
-                    route={route}
-                    rank={i}
-                    mode={mode}
-                    resolvedTarget={resolvedName}
-                    onImportToLab={handleImportToLab}
-                  />
-                ))}
-              </div>
+              {/* Routes — hidden when BLOCKED or ARM unconfirmed */}
+              {result.routing !== "BLOCKED" && (result.routing !== "AUTHORIZED_RESEARCH_MODE" || restrictedConfirmed) ? (
+                <div className="space-y-2.5">
+                  {(result.routes ?? []).map((route, i) => (
+                    <RouteCard
+                      key={route.route_id}
+                      route={route}
+                      rank={i}
+                      mode={mode}
+                      resolvedTarget={resolvedName}
+                      onImportToLab={handleImportToLab}
+                    />
+                  ))}
+                </div>
+              ) : null}
             </motion.div>
           )}
         </main>

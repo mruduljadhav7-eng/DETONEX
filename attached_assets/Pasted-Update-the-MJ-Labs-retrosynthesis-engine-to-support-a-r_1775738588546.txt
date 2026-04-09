@@ -1,0 +1,131 @@
+Update the MJ Labs retrosynthesis engine to support a restricted “Authorized Research Mode” for approved DRDO or government lab users.
+
+IMPORTANT SECURITY RULE
+- For general users, explosives and highly regulated explosive precursors must remain blocked.
+- For authorized DRDO / institutional users, the system may allow controlled access to explosive-related targets ONLY if an internal permission flag is enabled.
+- This access must never be public, open, or unrestricted.
+- The system must always display safety, compliance, and audit warnings for such access.
+
+========================================================
+1. ACCESS CONTROL LOGIC
+========================================================
+
+The retrosynthesis engine must support three access states:
+
+A. PUBLIC_MODE
+- Blocks explosive compounds and highly regulated explosive targets.
+- Shows a clear refusal message and no routes.
+
+B. AUTHORIZED_RESEARCH_MODE
+- Enabled only when the backend passes:
+  - user_role = "authorized_researcher"
+  - institution = "DRDO" or approved organization
+  - permission_explosives = true
+- In this mode, the system may display routes or structured research information for restricted compounds.
+- Still enforce audit logging and warning banners.
+
+C. HUMAN_REVIEW_ONLY
+- For ambiguous or high-risk requests where automated route generation should not proceed.
+
+========================================================
+2. TARGET CLASS RULES
+========================================================
+
+If the target is an explosive or explosive-class compound:
+- In PUBLIC_MODE:
+  - do not generate routes,
+  - do not show synthesis steps,
+  - do not provide procedural guidance.
+- In AUTHORIZED_RESEARCH_MODE:
+  - allow retrieval of route metadata only if permitted by backend policy.
+  - show restricted research banner.
+  - require confirmation before displaying detailed route cards.
+
+If the compound is a regulated energetic material or sensitive precursor:
+- classify it clearly,
+- do not treat it as a normal molecule,
+- require mode-specific handling.
+
+========================================================
+3. REQUIRED UI BEHAVIOR
+========================================================
+
+When explosives access is restricted:
+- show a red banner:
+  “This target is restricted and requires authorized research access.”
+- show a lock badge,
+- hide detailed synthesis steps unless permission is verified.
+
+When access is authorized:
+- show a yellow or amber banner:
+  “Authorized research mode enabled. Access is logged and controlled.”
+- show route list only after explicit confirmation.
+- include a “view restricted details” toggle.
+- log the event for audit purposes.
+
+========================================================
+4. AUDIT AND LOGGING
+========================================================
+
+For every restricted-access event:
+- log the user ID,
+- log the institution,
+- log the target compound,
+- log timestamp,
+- log whether routes were viewed or exported.
+
+Never silently allow access to explosive-related synthesis content.
+
+========================================================
+5. OUTPUT FORMAT
+========================================================
+
+Return valid JSON only.
+
+{
+  "routing": "OK" | "BLOCKED" | "AUTHORIZED_RESEARCH_MODE" | "HUMAN_REVIEW_NEEDED",
+  "target_resolution": {
+    "resolved_name": "2,4,6-Trinitrotoluene",
+    "classification": "explosive" | "regulated_precursor" | "normal_target",
+    "confidence": "HIGH"
+  },
+  "access_control": {
+    "mode": "PUBLIC_MODE" | "AUTHORIZED_RESEARCH_MODE",
+    "permission_required": true,
+    "audit_logging": true,
+    "warning_level": "critical" | "high" | "medium" | "none"
+  },
+  "message": "User-facing message explaining access status.",
+  "routes": [],
+  "restricted_research": {
+    "allowed": true | false,
+    "note": "Only available to authorized users."
+  }
+}
+
+========================================================
+6. BEHAVIOR BY MODE
+========================================================
+
+PUBLIC_MODE:
+- Block synthesis content for explosives.
+- Provide only a refusal or a safe high-level note.
+- No routes.
+
+AUTHORIZED_RESEARCH_MODE:
+- Allow route metadata, literature links, and research organization output only if backend permission is true.
+- Still keep dangerous procedural detail gated by policy.
+- If the backend wants, show only literature references, hazard classification, or route summaries.
+
+HUMAN_REVIEW_ONLY:
+- Use when the target is ambiguous, too risky, or requires manual approval.
+
+========================================================
+7. SAFETY REQUIREMENTS
+========================================================
+
+- Never enable explosive synthesis content for unverified users.
+- Never remove warning banners for explosive-class targets.
+- Never assume approval from the UI alone.
+- Backend authorization must be the source of truth.
+- The UI should be a consumer of permission status, not the authority.

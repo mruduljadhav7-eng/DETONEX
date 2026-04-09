@@ -45,6 +45,88 @@ STYLE: precise, non-casual, safety-conscious — suitable for trained chemistry 
 
 const router: IRouter = Router();
 
+// ── Access Control — Explosive Classification ──────────────────────────────────
+
+/** Exact-match compound set (lower-cased). */
+const EXPLOSIVE_EXACT = new Set([
+  // Primary
+  "lead azide","mercury fulminate","diazodinitrophenol","ddnp","lead styphnate",
+  "tetrazene","nitrogen triiodide","silver azide","copper azide",
+  // Secondary
+  "tnt","trinitrotoluene","2,4,6-trinitrotoluene",
+  "rdx","cyclonite","hexogen","cyclotrimethylenetrinitramine",
+  "hmx","octogen","cyclotetramethylenetetranitramine",
+  "petn","pentaerythritol tetranitrate",
+  "anfo","ammonium nitrate fuel oil",
+  "semtex",
+  "nitroglycerine","nitroglycerin","glyceryl trinitrate",
+  "tetryl","trinitrophenylmethylnitramine",
+  "picric acid","trinitrophenol","2,4,6-trinitrophenol",
+  "tatb","triaminotrinitrobenzene",
+  "nitrocellulose","guncotton","cellulose nitrate",
+  "ammonium picrate",
+  "hexanitrostilbene","hns",
+  "tatp","triacetone triperoxide","acetone peroxide",
+  "hmtd","hexamethylene triperoxide diamine",
+  "erythritol tetranitrate","etn",
+  "ethylene glycol dinitrate","egdn",
+  "amatol","ammonal","baratol","torpex","minol","cyclotol","octol","composition b",
+  "black powder","gunpowder",
+]);
+
+/** Regex patterns for explosive compound names. */
+const EXPLOSIVE_PATTERNS = [
+  /\b(2,4,6-)?trinitro(toluene|benzene|phenol|aniline|resorcinol)\b/i,
+  /\bpentaerythritol\s+tetranitrate\b/i,
+  /\b(rdx|hmx|petn|tatb|tatp|hmtd|egdn|ddnp|hns)\b/i,
+  /\b(lead|silver|copper|mercury)\s+(azide|fulminate|styphnate)\b/i,
+  /\bpicric\s+acid\b/i,
+  /\b(semtex|tovex|detasheet|primacord)\b/i,
+  /\bblasting\s+(cap|gelatin|agent|powder)\b/i,
+  /\bdetonator\s+synthesis\b/i,
+  /\bexplosive\s+synthesis\b/i,
+  /\bnitroguanidine\b/i,
+  /\bnitropenta\b/i,
+];
+
+const APPROVED_INSTITUTIONS = new Set([
+  "DRDO","BARC","ISRO","DSTL","LLNL","LANL","SNL","ANL","PNNL","NRL","ARL","DERA",
+]);
+
+type TargetClassification = "explosive" | "regulated_precursor" | "normal_target";
+type AccessMode = "PUBLIC_MODE" | "AUTHORIZED_RESEARCH_MODE";
+
+interface AccessControlInput {
+  user_role?: string;
+  institution?: string;
+  permission_explosives?: boolean;
+}
+
+function classifyTarget(query: string): TargetClassification {
+  const q = query.toLowerCase().trim();
+  if (EXPLOSIVE_EXACT.has(q)) return "explosive";
+  for (const p of EXPLOSIVE_PATTERNS) {
+    if (p.test(q)) return "explosive";
+  }
+  return "normal_target";
+}
+
+function resolveAccessMode(ac: AccessControlInput): AccessMode {
+  if (
+    ac.user_role === "authorized_researcher" &&
+    ac.institution &&
+    APPROVED_INSTITUTIONS.has(ac.institution.toUpperCase()) &&
+    ac.permission_explosives === true
+  ) {
+    return "AUTHORIZED_RESEARCH_MODE";
+  }
+  return "PUBLIC_MODE";
+}
+
+function auditLog(event: Record<string, unknown>) {
+  console.warn("[AUDIT]", new Date().toISOString(), JSON.stringify(event));
+}
+
 router.post("/reactions/test", async (req, res) => {
   try {
     const body = TestReactionBody.safeParse(req.body);
@@ -473,24 +555,122 @@ router.post("/reactions/retrosynthesis", async (req, res) => {
     const body = req.body as Record<string, unknown>;
     const targetBlock = (body.target ?? {}) as Record<string, unknown>;
     const query = (targetBlock.query as string) ?? (targetBlock.name as string) ?? "";
+    const acInput = (body.access_control ?? {}) as AccessControlInput;
 
     if (!query?.trim()) {
       res.status(400).json({ error: "InvalidRequest", message: "target.query is required" });
       return;
     }
 
+    const classification = classifyTarget(query.trim());
+    const accessMode = resolveAccessMode(acInput);
+    const timestamp = new Date().toISOString();
+
+    // ── PUBLIC_MODE + explosive → BLOCKED immediately, no AI call ──────────────
+    if (classification === "explosive" && accessMode === "PUBLIC_MODE") {
+      auditLog({
+        event: "BLOCKED_ACCESS",
+        query: query.trim(),
+        classification,
+        access_mode: "PUBLIC_MODE",
+        timestamp,
+      });
+
+      res.json({
+        routing: "BLOCKED",
+        target_resolution: {
+          input_query: query,
+          resolved_name: query,
+          synonyms: [],
+          molecular_formula: "",
+          confidence: "HIGH",
+          ambiguity_note: null,
+          classification: "explosive",
+        },
+        access_control: {
+          mode: "PUBLIC_MODE",
+          permission_required: true,
+          audit_logging: true,
+          warning_level: "critical",
+        },
+        ui_status: {
+          show_warning: true,
+          warning_level: "critical",
+          warning_message: "This target is restricted and requires authorized research access.",
+        },
+        message: "This compound is classified as an explosive or explosive precursor. Synthesis route generation is blocked in public mode. Access requires institutional authorization.",
+        routes: [],
+        restricted_research: {
+          allowed: false,
+          note: "Only available to authorized DRDO/institutional users with explicit permission.",
+        },
+        human_review: { needed: false, reason: null },
+        ranking_basis: null,
+      });
+      return;
+    }
+
+    // ── AUTHORIZED_RESEARCH_MODE + explosive → restricted AI call ──────────────
+    if (classification === "explosive" && accessMode === "AUTHORIZED_RESEARCH_MODE") {
+      auditLog({
+        event: "AUTHORIZED_RESEARCH_ACCESS",
+        query: query.trim(),
+        classification,
+        access_mode: "AUTHORIZED_RESEARCH_MODE",
+        institution: acInput.institution,
+        user_role: acInput.user_role,
+        timestamp,
+      });
+    }
+
+    // Build system prompt — restrict detail for explosive in authorized mode
+    const systemPrompt =
+      classification === "explosive" && accessMode === "AUTHORIZED_RESEARCH_MODE"
+        ? RETROSYNTHESIS_SYSTEM_PROMPT +
+          `\n\nAUTHORIZED RESEARCH MODE: This request is from an authorized institutional researcher. Provide route summaries and literature references only. DO NOT include step-by-step synthesis procedures, specific reagent quantities, or detailed procedural instructions for explosive compound synthesis. Limit output to: route names, starting materials overview, literature DOI links, safety classification, and high-level route metadata. Always set routing="AUTHORIZED_RESEARCH_MODE" in your response.`
+        : RETROSYNTHESIS_SYSTEM_PROMPT;
+
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       response_format: { type: "json_object" },
       messages: [
-        { role: "system", content: RETROSYNTHESIS_SYSTEM_PROMPT },
+        { role: "system", content: systemPrompt },
         { role: "user", content: JSON.stringify(body) },
       ],
     });
 
     const raw = completion.choices[0]?.message?.content ?? "{}";
     let parsed: Record<string, unknown> = {};
-    try { parsed = JSON.parse(raw); } catch { parsed = { routing: "HUMAN_REVIEW_NEEDED", human_review: { needed: true, reason: "Failed to parse AI response." } }; }
+    try { parsed = JSON.parse(raw); } catch {
+      parsed = { routing: "HUMAN_REVIEW_NEEDED", human_review: { needed: true, reason: "Failed to parse AI response." } };
+    }
+
+    // Inject access_control and classification into response
+    parsed.access_control = {
+      mode: accessMode,
+      permission_required: classification === "explosive",
+      audit_logging: classification === "explosive",
+      warning_level: classification === "explosive"
+        ? (accessMode === "AUTHORIZED_RESEARCH_MODE" ? "high" : "critical")
+        : "none",
+    };
+
+    if (parsed.target_resolution && typeof parsed.target_resolution === "object") {
+      (parsed.target_resolution as Record<string, unknown>).classification = classification;
+    }
+
+    if (classification === "explosive" && accessMode === "AUTHORIZED_RESEARCH_MODE") {
+      parsed.routing = "AUTHORIZED_RESEARCH_MODE";
+      parsed.restricted_research = {
+        allowed: true,
+        note: `Authorized access granted. Institution: ${acInput.institution}. This session is logged.`,
+      };
+      const us = (parsed.ui_status ?? {}) as Record<string, unknown>;
+      us.show_warning = true;
+      us.warning_level = "high";
+      us.warning_message = `Authorized Research Mode — access is logged and controlled. Institution: ${acInput.institution}.`;
+      parsed.ui_status = us;
+    }
 
     res.json(parsed);
   } catch (error) {
