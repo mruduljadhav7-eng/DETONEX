@@ -322,7 +322,7 @@ function LiteratureItem({ ref: r }: { ref: LiteratureRef }) {
           <p className="text-[10px] text-muted-foreground/55 mt-0.5 leading-relaxed italic">{r.citation_text}</p>
         )}
 
-        {/* Badges row */}
+        {/* Badges + search fallback */}
         <div className="flex items-center gap-1.5 mt-1 flex-wrap">
           {sourceLabel && (
             <span className="text-[9px] font-mono text-muted-foreground/40 px-1.5 py-0.5 bg-muted/25 border border-border/30 rounded uppercase tracking-wide">
@@ -338,9 +338,24 @@ function LiteratureItem({ ref: r }: { ref: LiteratureRef }) {
               {supportLabel} support
             </span>
           )}
-          {!clickable && (
-            <span className="text-[9px] text-muted-foreground/35 italic font-mono">Link unavailable</span>
-          )}
+          {/* Always show a Google Scholar search link so users can find the paper */}
+          {(() => {
+            const searchQuery = r.citation_text || r.title || "";
+            if (!searchQuery) return null;
+            const schUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent(searchQuery)}`;
+            return (
+              <a
+                href={schUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 text-[9px] text-sky-400/60 hover:text-sky-400 transition-colors font-mono border border-sky-500/20 hover:border-sky-500/40 px-1.5 py-0.5 rounded bg-sky-500/5 hover:bg-sky-500/10"
+                title="Search Google Scholar"
+              >
+                <Search className="w-2.5 h-2.5" />
+                Scholar
+              </a>
+            );
+          })()}
         </div>
       </div>
     </div>
@@ -685,6 +700,15 @@ function RouteCard({
   const [open, setOpen] = useState(rank === 0);
   const [tab, setTab] = useState<RouteTab>("overview");
   const [scrollable, setScrollable] = useState(rank === 0);
+
+  // Enable scroll only AFTER the expand animation finishes (180 ms).
+  // onAnimationComplete passes the target values object, not a variant name,
+  // so a useEffect timer is more reliable than checking def === "animate".
+  useEffect(() => {
+    if (!open) { setScrollable(false); return; }
+    const t = setTimeout(() => setScrollable(true), 220);
+    return () => clearTimeout(t);
+  }, [open]);
   const score = route.overall_score_0_to_100;
   const scoreColor = score >= 75 ? "text-emerald-400" : score >= 55 ? "text-amber-400" : "text-red-400";
 
@@ -750,8 +774,6 @@ function RouteCard({
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.18, ease: "easeInOut" }}
-            onAnimationStart={() => setScrollable(false)}
-            onAnimationComplete={(def) => { if (def === "animate") setScrollable(true); }}
             className={cn(scrollable ? "overflow-y-auto max-h-[72vh]" : "overflow-hidden")}
           >
             <div className="border-t border-border/40">

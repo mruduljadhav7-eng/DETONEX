@@ -439,7 +439,7 @@ OUTPUT — return VALID JSON only, no markdown, no commentary:
         ]
       },
       "literature_references": [
-        {"title":"string","url":"","citation_text":"Author(s), Journal, Year","support_level":"HIGH"}
+        {"title":"string","url":"https://doi.org/10.1021/jacs.XXXXXXXX","citation_text":"Author(s), Journal, Year, Vol(Issue), Pages","support_level":"HIGH","source_type":"ARTICLE"}
       ],
       "teaching_notes": ["string"]
     }
@@ -457,9 +457,15 @@ RULES:
 3. ALWAYS include detailed_sop for every route — never omit it.
 4. Scale reagent amounts to the user's target amount. Show g/mL, mmol, and equiv.
 5. procedure array: at least 3-6 clear numbered steps per step.
-6. Do NOT fabricate exact DOIs. If URL unknown, leave url="" and mark support_level="LOW".
+6. REFERENCES — use real, verifiable DOIs/URLs whenever you know them from training data.
+   - For LITERATURE routes of named/classic reactions (Fischer esterification, Grignard, Diels-Alder, Suzuki, Heck, aspirin synthesis, Knoevenagel, Wittig, Friedel-Crafts, Wacker, Buchwald-Hartwig, etc.) you MUST include the real primary literature DOIs: e.g. "https://doi.org/10.1021/ja00905a004" for the original Suzuki coupling, "https://doi.org/10.1039/c3cs60303b" for a review.
+   - Use standard publisher DOI URLs: https://doi.org/10.XXXX/XXXXXXXX (ACS, Wiley, RSC, Elsevier, Nature, Thieme).
+   - For textbook reactions, also include trusted educational resources: Organic Syntheses (https://orgsyn.org), SciFinder, Reaxys where you know the link.
+   - If you are NOT certain of the exact DOI, leave url="" but still fill citation_text with full "Author(s), Title, Journal, Year, Vol(Issue), Pages" — users can search Google Scholar with this.
+   - DO NOT leave both url and citation_text empty. At minimum always provide citation_text.
+   - source_type: "ARTICLE" | "REVIEW" | "TEXTBOOK" | "PATENT" | "DATABASE" | "EDUCATIONAL".
 7. teaching_notes only populated in TEACHING_DETAILED mode.
-8. literature_references must always be an array (empty if AI-predicted with no known refs).
+8. literature_references must always be an array (empty only for pure AI_PREDICTED routes with zero known precedent).
 9. For each step, include at minimum: materials, conditions, procedure, safety_notes, quench_and_workup.`;
 
 router.post("/reactions/retrosynthesis", async (req, res) => {
