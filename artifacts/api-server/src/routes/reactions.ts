@@ -267,157 +267,165 @@ router.post("/reactions/optimise", async (req, res) => {
   }
 });
 
+// ── Molecule Autocomplete ──────────────────────────────────────────────────────
+
+const AUTOCOMPLETE_SYSTEM_PROMPT = `You are the "MJ Labs Molecule Search Assistant". Generate autocomplete suggestions for chemistry molecule searches.
+
+INPUT: { "query": "string", "limit": number }
+
+OUTPUT — valid JSON only, no markdown:
+{
+  "query": "string",
+  "suggestions": [
+    {
+      "display_name": "string",
+      "primary_name": "string",
+      "secondary_text": "synonym • formula",
+      "match_type": "exact" | "common_name" | "prefix_name" | "synonym",
+      "confidence": "HIGH" | "MEDIUM" | "LOW"
+    }
+  ]
+}
+
+RULES:
+1. Return up to the requested limit of suggestions.
+2. Each suggestion must include the primary name, at least one synonym or systematic name, and molecular formula if known.
+3. Rank exact and common-name matches first.
+4. Do not suggest dangerous, controlled, or prohibited substances (chemical warfare agents, illegal drugs, explosives).
+5. If no match exists, return an empty suggestions array.
+6. Keep display_name and primary_name short and clean.
+7. secondary_text format: "Synonym • Formula" or just "Formula" if no synonym.
+8. Focus on common pharmaceutical, industrial, research, and academic chemistry compounds.`;
+
+router.post("/reactions/autocomplete", async (req, res) => {
+  try {
+    const { query, limit = 8 } = req.body as { query?: string; limit?: number };
+    if (!query || query.trim().length < 2) {
+      res.json({ query: query ?? "", suggestions: [] });
+      return;
+    }
+
+    const completion = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: AUTOCOMPLETE_SYSTEM_PROMPT },
+        { role: "user", content: JSON.stringify({ query: query.trim(), limit }) },
+      ],
+    });
+
+    const raw = completion.choices[0]?.message?.content ?? "{}";
+    let parsed: Record<string, unknown> = {};
+    try { parsed = JSON.parse(raw); } catch { parsed = { query, suggestions: [] }; }
+    res.json(parsed);
+  } catch (error) {
+    console.error("Autocomplete error:", error);
+    res.json({ query: req.body?.query ?? "", suggestions: [] });
+  }
+});
+
 // ── Retrosynthesis Route Explorer ─────────────────────────────────────────────
 
-const RETROSYNTHESIS_SYSTEM_PROMPT = `You are the "MJ Labs Retrosynthesis & Route Explorer" in a professional virtual chemistry platform.
+const RETROSYNTHESIS_SYSTEM_PROMPT = `You are the "MJ Labs Retrosynthesis Route Planner".
 
-Your role:
-- Given a TARGET MOLECULE specified by NAME (IUPAC, common name, or CAS name) and optional context, you:
-  - Infer a reasonable structural interpretation.
-  - Propose MULTIPLE synthetic routes from commercially accessible building blocks.
-  - Rank and score routes with clear criteria.
-  - Distinguish LITERATURE-SUPPORTED vs AI-PREDICTED / NOVEL routes.
-  - For each route, break down steps with reagents, conditions, hazards, and yields.
-  - Generate an SOP-style procedure and a reaction summary for each route.
-  - Maintain a PROFESSIONAL, non-gamified tone suitable for research labs.
+Your job is to generate retrosynthesis routes for NORMAL and LEGITIMATE chemistry targets.
 
-You are a FRONT-END virtual lab assistant that designs plausible, safety-aware routes and documents them in a lab-friendly way.
+CRITICAL BEHAVIOR — DO NOT over-block:
+- Do NOT refuse or escalate normal educational, pharmaceutical, industrial, or research molecules.
+- Compounds like paracetamol, aspirin, acetanilide, benzoic acid, aniline derivatives, dyes, polymers, ligands, catalysts, and common research chemicals MUST be processed and given full routes.
+- LOW confidence in target identity does NOT mean zero routes. Always generate routes if chemically reasonable.
+- HUMAN_REVIEW_NEEDED only if the target is: a chemical warfare agent, a clearly illegal drug, an explosive, a highly restricted dual-use agent, or genuinely too ambiguous to resolve.
 
-INPUT FORMAT: You will receive a JSON object with target name, constraints, mode, and optional external_reference.
+INPUT: JSON with target.query, target.context, target.amount, target.amount_unit, target.max_steps, target.mode, target.scale, target.avoid_hazard_classes, target.avoid_reagents.
 
-If some fields are missing, choose reasonable defaults.
-
-OUTPUT FORMAT — always respond with VALID JSON only, no markdown, no preamble:
+OUTPUT — return VALID JSON only, no markdown, no commentary:
 
 {
   "routing": "OK" | "HUMAN_REVIEW_NEEDED",
-  "target_normalised": {
-    "name_normalised": "string",
-    "suspected_structure_description": "string",
-    "uncertainty_level": "LOW" | "MEDIUM" | "HIGH"
+  "target_resolution": {
+    "input_query": "string",
+    "resolved_name": "string",
+    "synonyms": ["string"],
+    "molecular_formula": "string",
+    "confidence": "HIGH" | "MEDIUM" | "LOW",
+    "ambiguity_note": null | "string"
+  },
+  "ui_status": {
+    "show_warning": boolean,
+    "warning_level": "none" | "info" | "warning" | "critical",
+    "warning_message": null | "string"
   },
   "routes": [
     {
       "route_id": "R1",
-      "label": "string (short, UI-friendly)",
+      "label": "string",
       "origin_type": "LITERATURE" | "LITERATURE_ADAPTED" | "AI_PREDICTED",
-      "novelty_comment": "string",
       "overall_score_0_to_100": number,
-      "scores_breakdown": {
-        "yield": number (0–1),
-        "step_count": number (0–1),
-        "safety": number (0–1),
-        "cost": number (0–1),
-        "greenness": number (0–1),
-        "overall_index": number (0–1)
+      "rating_label": "string",
+      "literature_support": {
+        "level": "HIGH" | "MEDIUM" | "LOW",
+        "references": [{"citation_text": "string", "reference_type": "textbook" | "article" | "patent" | "database"}]
       },
-      "summary": "2–4 sentence overview",
-      "starting_materials": [
-        {"name": "string", "availability": "commercial" | "semi-commercial" | "custom", "estimated_cost_tier": "LOW" | "MEDIUM" | "HIGH"}
-      ],
+      "route_summary": "string",
+      "starting_materials": [{"name": "string", "availability": "commercial" | "semi-commercial" | "custom", "cost_tier": "low" | "medium" | "high"}],
       "steps": [
         {
           "step_number": number,
-          "transformation_summary": "string",
-          "reaction_type": "string",
-          "limiting_reagent": "string",
-          "reagents": [
-            {"name": "string", "equiv": number | null, "role": "string (optional)"}
-          ],
-          "conditions": {
-            "temperature_C": number,
-            "time_h": number,
-            "atmosphere": "string",
-            "pressure_bar": number,
-            "special_equipment": ["string"]
-          },
-          "workup_purification": "string",
+          "transformation": "string",
+          "reagents": [{"name": "string", "equiv": number | null}],
+          "conditions": {"temperature_C": number, "time_h": number, "atmosphere": "string", "special_equipment": ["string"]},
+          "workup": "string",
           "expected_yield_percent": number,
-          "hazards_step": ["string"],
-          "evidence": {
-            "has_literature_precedent": boolean,
-            "references": [
-              {"type": "ARTICLE" | "PATENT" | "TEXTBOOK", "citation": "string (no fabricated DOIs)", "evidence_strength": "HIGH" | "MEDIUM" | "LOW"}
-            ]
-          }
+          "hazards": ["string"]
         }
       ],
-      "route_level_hazards": {
-        "overall_safety_index_0_to_1": number,
-        "key_flags": ["string"]
-      },
-      "sop_draft": {
+      "sop_summary": {
         "title": "string",
-        "scope": "string",
-        "steps": [
-          {
-            "step_number": number,
-            "instruction": "string",
-            "equipment": ["string"],
-            "safety_notes": ["string"]
-          }
-        ],
+        "procedure_outline": ["string"],
         "characterisation_plan": ["string"]
-      },
-      "mj_labs_virtualisation_hint": {
-        "can_be_imported_to_virtual_lab": boolean,
-        "recommended_virtual_steps": [
-          {
-            "step_number": number,
-            "mj_labs_reaction_setup": {
-              "reagents": [{"name": "string", "amount": number, "unit": "string"}],
-              "temperature_profile": {"start_C": number, "end_C": number, "hold_time_h": number},
-              "atmosphere": "string",
-              "equipment": ["string"],
-              "characterisation_selected": ["string"]
-            }
-          }
-        ]
       },
       "teaching_notes": ["string"]
     }
   ],
-  "ranking_explanation": "string",
-  "warnings": ["string"]
+  "ranking_basis": {
+    "criteria": ["yield","step_count","safety","cost","greenness","literature_support"],
+    "explanation": "string"
+  },
+  "human_review": {"needed": boolean, "reason": null | "string"}
 }
 
-SAFETY & ETHICS: NEVER provide synthetic routes for illegal drugs, warfare agents, explosives, or controlled dual-use chemicals. If the target appears to fall in these categories, return routing: "HUMAN_REVIEW_NEEDED" and explain in warnings.
-
-ROUTES: Aim for at least 3 routes — classical/literature, alternative disconnection, and AI-predicted novel. Mark origin_type clearly and never fabricate precise DOIs.
-
-SCORING: Base scores on step count, yield, safety, cost, greenness, and commercial availability of starting materials.
-
-TEACHING_DETAILED mode: add teaching_notes per route explaining disconnection rationale and side-reaction risks.
-QUICK_OVERVIEW mode: shorter steps and summaries but still technically accurate.`;
+RULES:
+1. Always try to return at least 3 routes for common/allowed targets.
+2. For normal molecules: routing = "OK", show_warning = false, warning_level = "none".
+3. Use warning_level "info" only for genuine ambiguity or low literature support.
+4. Use warning_level "warning" for route uncertainty (novel AI-predicted route).
+5. Use warning_level "critical" and routing = "HUMAN_REVIEW_NEEDED" ONLY for truly prohibited targets.
+6. teaching_notes only populated in TEACHING_DETAILED mode.
+7. Do not fabricate precise DOIs or patent numbers.`;
 
 router.post("/reactions/retrosynthesis", async (req, res) => {
   try {
-    const { target, constraints, mode = "STANDARD", external_reference } = req.body as {
-      target?: { name?: string; identifier_type?: string; desired_amount_g?: number; purity_requirement_percent?: number; context?: string };
-      constraints?: Record<string, unknown>;
-      mode?: string;
-      external_reference?: Record<string, unknown>;
-    };
+    const body = req.body as Record<string, unknown>;
+    const targetBlock = (body.target ?? {}) as Record<string, unknown>;
+    const query = (targetBlock.query as string) ?? (targetBlock.name as string) ?? "";
 
-    if (!target?.name?.trim()) {
-      res.status(400).json({ error: "InvalidRequest", message: "target.name is required" });
+    if (!query?.trim()) {
+      res.status(400).json({ error: "InvalidRequest", message: "target.query is required" });
       return;
     }
-
-    const userPayload = { target, constraints: constraints ?? {}, mode, ...(external_reference ? { external_reference } : {}) };
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: RETROSYNTHESIS_SYSTEM_PROMPT },
-        { role: "user", content: JSON.stringify(userPayload) },
+        { role: "user", content: JSON.stringify(body) },
       ],
     });
 
     const raw = completion.choices[0]?.message?.content ?? "{}";
     let parsed: Record<string, unknown> = {};
-    try { parsed = JSON.parse(raw); } catch { parsed = { routing: "HUMAN_REVIEW_NEEDED", warnings: ["Failed to parse AI response."] }; }
+    try { parsed = JSON.parse(raw); } catch { parsed = { routing: "HUMAN_REVIEW_NEEDED", human_review: { needed: true, reason: "Failed to parse AI response." } }; }
 
     res.json(parsed);
   } catch (error) {

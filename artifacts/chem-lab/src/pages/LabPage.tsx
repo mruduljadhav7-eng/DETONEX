@@ -14,39 +14,21 @@ import type { ReactionStep } from "@/hooks/use-lab-state";
 
 function MJLabsLogo() {
   return (
-    <div className="flex items-center gap-3">
-      <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="mjGrad1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#00d4ff" />
-            <stop offset="100%" stopColor="#7c3aed" />
-          </linearGradient>
-          <linearGradient id="mjGrad2" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#00d4ff" stopOpacity="0.2" />
-            <stop offset="100%" stopColor="#7c3aed" stopOpacity="0.2" />
-          </linearGradient>
-          <filter id="glow">
-            <feGaussianBlur stdDeviation="1.5" result="coloredBlur" />
-            <feMerge>
-              <feMergeNode in="coloredBlur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-        <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="url(#mjGrad2)" stroke="url(#mjGrad1)" strokeWidth="1.5" />
-        <path d="M15 10 L15 20 L10 30 L30 30 L25 20 L25 10 Z" fill="none" stroke="url(#mjGrad1)" strokeWidth="1.2" strokeLinejoin="round" filter="url(#glow)" />
-        <path d="M12 26 L28 26 L25 30 L15 30 Z" fill="url(#mjGrad1)" opacity="0.7" />
-        <circle cx="17" cy="24" r="1.2" fill="#00d4ff" opacity="0.8" />
-        <circle cx="21" cy="22" r="0.9" fill="#7c3aed" opacity="0.9" />
-        <circle cx="23" cy="25" r="1" fill="#00d4ff" opacity="0.7" />
-        <rect x="14" y="9" width="12" height="1.5" rx="0.75" fill="url(#mjGrad1)" opacity="0.8" />
+    <div className="flex items-center gap-2.5">
+      <svg width="28" height="28" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="hsl(187 55% 42% / 0.12)" stroke="hsl(187 55% 42% / 0.6)" strokeWidth="1.5" />
+        <path d="M15 10 L15 20 L10 30 L30 30 L25 20 L25 10 Z" fill="none" stroke="hsl(187 55% 42% / 0.8)" strokeWidth="1.2" strokeLinejoin="round" />
+        <path d="M12 26 L28 26 L25 30 L15 30 Z" fill="hsl(187 55% 42% / 0.5)" />
+        <circle cx="17" cy="24" r="1.2" fill="hsl(187 55% 55%)" opacity="0.9" />
+        <circle cx="23" cy="25" r="1" fill="hsl(187 55% 55%)" opacity="0.7" />
+        <rect x="14" y="9" width="12" height="1.5" rx="0.75" fill="hsl(187 55% 42% / 0.7)" />
       </svg>
       <div>
-        <h1 className="font-display text-2xl font-bold tracking-widest text-white leading-none drop-shadow-[0_0_12px_rgba(0,200,255,0.6)]">
-          MJ LABS
+        <h1 className="text-sm font-bold tracking-[0.12em] text-foreground/90 leading-none uppercase">
+          MJ Labs
         </h1>
-        <p className="text-[9px] text-primary/60 font-mono tracking-[0.25em] uppercase leading-none mt-0.5">
-          Virtual Chemistry Platform
+        <p className="text-[9px] text-muted-foreground/60 tracking-[0.15em] uppercase leading-none mt-0.5 font-mono">
+          Chemistry Platform
         </p>
       </div>
     </div>
@@ -174,56 +156,54 @@ function LabContent() {
   return (
     <div className="flex h-screen w-full bg-background overflow-hidden relative">
       {/* Top Navigation / Brand */}
-      <header className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-black/90 to-transparent z-50 flex items-center px-6 pointer-events-none">
+      <header className="absolute top-0 left-0 right-0 h-12 bg-background/95 border-b border-border/60 z-50 flex items-center px-5 pointer-events-none">
         <MJLabsLogo />
-        <div className="ml-auto flex items-center gap-4 text-xs font-mono text-primary/70 pointer-events-auto">
+        <div className="ml-auto flex items-center gap-3 pointer-events-auto">
           <button
             onClick={() => navigate("/retro")}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded border border-primary/25 bg-primary/10 text-primary/80 hover:bg-primary/20 hover:text-primary transition-all text-[10px] font-semibold tracking-wider uppercase"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-border hover:border-primary/40 bg-transparent hover:bg-primary/8 text-muted-foreground hover:text-primary transition-all text-[11px] font-medium tracking-wide"
           >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 12h18M3 6l9-3 9 3M3 18l9 3 9-3" />
             </svg>
             Retrosynthesis
           </button>
-          <span className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse shadow-[0_0_6px_rgba(74,222,128,0.8)]" />
-            SYSTEM ONLINE
+          <div className="w-px h-4 bg-border" />
+          <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground/60 font-mono">
+            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500/80" />
+            Online
           </span>
-          <span className="px-2 py-1 bg-primary/10 border border-primary/20 rounded text-primary/80">
-            ENV: SANDBOX
+          <span className="text-[9px] font-mono px-1.5 py-0.5 bg-muted/50 border border-border rounded text-muted-foreground/50 tracking-widest">
+            SANDBOX
           </span>
         </div>
       </header>
 
       {/* Main Layout */}
-      <div className="flex w-full h-full pt-16 pb-6 px-6 gap-6 relative z-10">
+      <div className="flex w-full h-full pt-12 pb-4 px-4 gap-4 relative z-10">
         <ChemicalLibrary />
 
         <div className="flex-1 relative rounded-2xl overflow-hidden shadow-2xl border border-white/5 ring-1 ring-black/50">
           <LabScene isReacting={isReacting} />
 
-          {/* Reaction overlay */}
+          {/* Reaction overlay — professional progress */}
           {isReacting && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 backdrop-blur-[3px] z-50 gap-4">
-              <h2 className="text-4xl font-display text-primary animate-pulse tracking-[0.2em] drop-shadow-[0_0_20px_currentColor]">
-                SYNTHESIZING...
-              </h2>
-              {reactingStep && reactingStep.total > 1 ? (
-                <p className="text-sm text-primary/60 font-mono">
-                  Step {reactingStep.current} of {reactingStep.total}
-                </p>
-              ) : (
-                <p className="text-sm text-primary/60 font-mono animate-pulse">AI analysis in progress</p>
-              )}
-              <div className="flex gap-2 mt-2">
-                {[0, 1, 2, 3, 4].map(i => (
-                  <div
-                    key={i}
-                    className="w-2 h-2 rounded-full bg-primary"
-                    style={{ animation: `pulse 1.2s ease-in-out ${i * 0.2}s infinite` }}
-                  />
-                ))}
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80 backdrop-blur-[2px] z-50 gap-3">
+              <div className="w-56 space-y-3 text-center">
+                <div className="flex items-center justify-center gap-2 text-primary">
+                  <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                  </svg>
+                  <span className="text-xs font-medium text-foreground/80 tracking-wide">
+                    {reactingStep && reactingStep.total > 1
+                      ? `Analysing step ${reactingStep.current} of ${reactingStep.total}…`
+                      : "Analysing reaction…"}
+                  </span>
+                </div>
+                <div className="h-0.5 bg-border rounded-full overflow-hidden">
+                  <div className="h-full bg-primary/70 rounded-full animate-[progress_1.8s_ease-in-out_infinite]" style={{ width: "60%" }} />
+                </div>
+                <p className="text-[10px] text-muted-foreground/50 font-mono">AI analysis in progress</p>
               </div>
             </div>
           )}

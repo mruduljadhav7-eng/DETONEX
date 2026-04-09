@@ -1,0 +1,59 @@
+Update the MJ Labs retrosynthesis page to fix incorrect blocking behavior and improve input UX.
+
+Main fixes:
+1. The retrosynthesis engine must not block common molecules like paracetamol.
+2. It must generate routes for normal molecules unless the target is truly prohibited, highly dangerous, or too ambiguous.
+3. LOW_CONFIDENCE must still allow route generation.
+4. HUMAN_REVIEW_REQUIRED must only appear for truly restricted or unsafe targets.
+
+UI changes:
+1. Replace target molecule text field with autocomplete dropdown search.
+2. Suggest likely chemical names while typing, including synonym and molecular formula.
+3. Keep the page professional and scientific, not game-like.
+
+Input improvements:
+1. Max Steps must support both:
+   - slider
+   - direct numeric input
+2. Target Amount must support:
+   - numeric field
+   - unit dropdown (mg, g, kg, mmol, mol)
+
+Result behavior:
+1. For common molecules, show:
+   - resolved target name,
+   - synonyms,
+   - route cards,
+   - literature support,
+   - SOP summary,
+   - route scores.
+2. Do not show red critical banners unless truly necessary.
+3. Use warning hierarchy:
+   - info for ambiguity or low literature support,
+   - warning for route uncertainty,
+   - critical only for prohibited or high-risk cases.
+
+Design rules:
+1. Remove arcade/game feeling.
+2. Use professional chemistry SaaS styling:
+   - clean dark surfaces,
+   - restrained cyan/teal accents,
+   - minimal glow,
+   - precise typography,
+   - compact scientific dashboard layout.
+3. The left panel should look like a laboratory planning form, not a game control panel.
+4. Route results should look like ranked research options, not cards from a game.
+
+Functional output:
+1. Each route card must include:
+   - route name,
+   - route rating,
+   - literature support level,
+   - starting materials,
+   - step count,
+   - expected yield range,
+   - safety note,
+   - button to view SOP,
+   - button to import into MJ Labs virtual lab.
+2. Keep all controls responsive and keyboard accessible.
+3. Ensure dropdowns, numeric inputs, and banners behave consistently in dark mode.

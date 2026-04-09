@@ -1,0 +1,201 @@
+Redesign the MJ Labs app into a professional chemistry software platform and remove the current game-like visual style.
+
+DESIGN GOAL
+The product should feel like a serious scientific application used by:
+- chemistry researchers,
+- PhD students,
+- teaching labs,
+- R&D teams,
+- formulation and synthesis groups.
+
+It must NOT feel like:
+- a futuristic game,
+- a sci-fi dashboard,
+- a neon cyberpunk interface,
+- or a cinematic simulation screen.
+
+TARGET VISUAL IDENTITY
+Adopt a “modern scientific SaaS” design language:
+- professional,
+- precise,
+- restrained,
+- data-first,
+- trustworthy,
+- high-information-density,
+- clean dark theme.
+
+Visual references to emulate conceptually:
+- enterprise lab software,
+- scientific analysis platforms,
+- modern ELN/LIMS dashboards,
+- premium B2B research tools.
+
+CORE STYLE RULES
+1. Remove game-like characteristics:
+   - no dramatic full-screen laboratory artwork as the main focal point,
+   - no glowing sci-fi center visuals,
+   - no “synthesizing...” hero animation dominating the screen,
+   - no arcade-style neon buttons,
+   - no exaggerated holographic effects,
+   - no heavy purple/blue gaming gradients.
+
+2. Keep dark mode, but make it mature:
+   - page background: near-black charcoal,
+   - cards/panels: dark slate,
+   - borders: subtle gray-blue,
+   - text: soft white / muted gray,
+   - accent: restrained cyan or teal only for active elements and important actions.
+
+3. Make the UI content-led:
+   - forms, tables, route cards, reaction summaries, characterization panels, and optimisation outputs should dominate,
+   - imagery should become secondary or removed,
+   - scientific information should be visible at a glance.
+
+4. Typography:
+   - use a professional sans-serif suitable for enterprise software,
+   - headings should be crisp and restrained, not stylized like a game HUD,
+   - improve readability and hierarchy,
+   - avoid overly futuristic fonts.
+
+5. Buttons and controls:
+   - use flat or lightly elevated buttons,
+   - medium border radius,
+   - subtle hover states,
+   - no glowing outer aura,
+   - clear primary/secondary/destructive hierarchy.
+
+6. Panels:
+   - use structured cards with headers,
+   - thin separators,
+   - consistent spacing,
+   - compact but readable layout,
+   - avoid oversized decorative empty space.
+
+7. Icons:
+   - minimal line icons,
+   - professional scientific/utility icon set,
+   - no flashy or animated icon treatment.
+
+LAYOUT CHANGES
+1. Replace the current center-stage decorative lab scene with useful workspace content.
+2. The main workspace should behave like a professional application:
+   - left sidebar: reagent/tools/navigation,
+   - center panel: setup, results, routes, charts, tables, spectra, optimisation outputs,
+   - right panel: context-sensitive controls and metadata.
+3. Prioritize actual chemistry data over visual drama.
+
+MODULE-SPECIFIC DIRECTIONS
+
+A. Virtual Lab screen
+- Replace the cinematic lab background with either:
+  1. a subtle abstract technical background, or
+  2. a blank structured workspace with step cards, selected reagents, vessel setup, and live parameter panels.
+- The focus should be on experiment configuration, not scenery.
+- Reagent list should look like a professional database/browser.
+- Selected techniques should look like compact configuration chips or cards, not flashy tiles.
+
+B. Reaction Analysis Report
+- Make it resemble a scientific report dashboard.
+- Use clear sections:
+  - products,
+  - byproducts,
+  - reaction equation,
+  - reaction type,
+  - thermodynamics,
+  - characterization results,
+  - hazards,
+  - next actions.
+- Spectra cards should be clean and publication-like, not entertainment-like.
+- Use clearer tables and labeled metrics.
+
+C. Reaction Optimisation Engine
+- This screen already moves in the right direction; refine it further into a premium professional tool.
+- Emphasize:
+  - best conditions summary,
+  - confidence badge,
+  - expected yield,
+  - reagent changes,
+  - rationale,
+  - safety constraints,
+  - DoE preview.
+- Keep left control column compact and clean.
+- Reduce neon cyan intensity.
+- Improve whitespace and card hierarchy.
+
+D. Retrosynthesis screen
+- Make it look like route planning software, not a game menu.
+- Left side should be a professional query/filter form.
+- Main area should display:
+  - resolved target,
+  - ranked routes,
+  - literature support,
+  - route scores,
+  - step count,
+  - starting materials,
+  - SOP preview,
+  - import-to-virtual-lab action.
+- Avoid large empty black space when no results are present.
+- Provide elegant empty states like:
+  “Search for a target molecule to generate ranked synthetic routes.”
+
+COLOR SYSTEM
+Use a restrained palette:
+- Background: #0b0f14 to #11161d
+- Surface: #131a22 / #18212b
+- Border: low-contrast steel blue-gray
+- Primary accent: muted cyan/teal
+- Success: muted green
+- Warning: amber
+- Error: muted red
+- Text primary: soft white
+- Text secondary: cool gray
+
+Do not use:
+- strong neon blue,
+- purple cyberpunk gradients,
+- high-glow edges,
+- bright luminous card borders.
+
+MOTION
+- Motion should be subtle and functional.
+- Use soft fade, slight slide, and clean state transitions.
+- No flashy sci-fi pulses or dramatic loading sequences.
+- Loading states should look professional:
+  - skeleton loaders,
+  - progress bars,
+  - compact spinners,
+  - status text like “Generating routes…” or “Optimising conditions…”.
+
+UI FEEL
+The app should feel like:
+- a chemistry research workstation,
+- a digital lab notebook with simulation capability,
+- a professional scientific decision-support system.
+
+The app should not feel like:
+- a chemistry game,
+- a futuristic command center,
+- a glowing sci-fi simulator.
+
+OUTPUT EXPECTATION
+Redesign the following screens consistently:
+- main virtual lab setup,
+- reaction results/report modal,
+- optimisation engine modal,
+- retrosynthesis route explorer,
+- search/filter panels,
+- empty states,
+- loading states,
+- route/result cards.
+
+Produce a unified professional design system with:
+- typography,
+- colors,
+- spacing,
+- button styles,
+- input styles,
+- panel styles,
+- table styles,
+- badge styles,
+- modal styles,
+- and interaction behavior.
