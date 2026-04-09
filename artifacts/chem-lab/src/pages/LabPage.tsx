@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { LabProvider, useLab } from "@/hooks/use-lab-state";
 import { ChemicalLibrary } from "@/components/lab/chemical-library";
 import { WorkspaceControls } from "@/components/lab/workspace-controls";
@@ -108,6 +109,7 @@ function LabContent() {
   const testReaction = useTestReaction();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [, navigate] = useLocation();
 
   const [isReacting, setIsReacting] = useState(false);
   const [reactingStep, setReactingStep] = useState<{ current: number; total: number } | null>(null);
@@ -175,6 +177,15 @@ function LabContent() {
       <header className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-black/90 to-transparent z-50 flex items-center px-6 pointer-events-none">
         <MJLabsLogo />
         <div className="ml-auto flex items-center gap-4 text-xs font-mono text-primary/70 pointer-events-auto">
+          <button
+            onClick={() => navigate("/retro")}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded border border-primary/25 bg-primary/10 text-primary/80 hover:bg-primary/20 hover:text-primary transition-all text-[10px] font-semibold tracking-wider uppercase"
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0">
+              <path d="M3 12h18M3 6l9-3 9 3M3 18l9 3 9-3" />
+            </svg>
+            Retrosynthesis
+          </button>
           <span className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse shadow-[0_0_6px_rgba(74,222,128,0.8)]" />
             SYSTEM ONLINE
