@@ -699,16 +699,6 @@ function RouteCard({
 }) {
   const [open, setOpen] = useState(rank === 0);
   const [tab, setTab] = useState<RouteTab>("overview");
-  const [scrollable, setScrollable] = useState(rank === 0);
-
-  // While animating height 0→auto we need overflow-hidden to clip the content.
-  // After the animation finishes, switch to overflow-visible so the card
-  // grows to its natural height and the PAGE scroll container handles scrolling.
-  useEffect(() => {
-    if (!open) { setScrollable(false); return; }
-    const t = setTimeout(() => setScrollable(true), 220);
-    return () => clearTimeout(t);
-  }, [open]);
   const score = route.overall_score_0_to_100;
   const scoreColor = score >= 75 ? "text-emerald-400" : score >= 55 ? "text-amber-400" : "text-red-400";
 
@@ -732,7 +722,7 @@ function RouteCard({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: rank * 0.06 }}
-      className="border border-border/60 rounded-lg bg-card overflow-hidden"
+      className="border border-border/60 rounded-lg bg-card"
     >
       {/* Header row */}
       <button
@@ -766,17 +756,14 @@ function RouteCard({
         </div>
       </button>
 
-      {/* Expanded */}
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.18, ease: "easeInOut" }}
-            className={cn(scrollable ? "overflow-visible" : "overflow-hidden")}
-          >
-            <div className="border-t border-border/40">
+      {/* Expanded — CSS grid trick: grid-rows-[0fr] collapses, grid-rows-[1fr] expands.
+           Pure CSS, no Framer Motion height animation, no overflow conflicts. */}
+      <div className={cn(
+        "grid transition-[grid-template-rows,opacity] duration-200 ease-in-out",
+        open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 pointer-events-none",
+      )}>
+        <div className="overflow-hidden min-h-0">
+          <div className="border-t border-border/40">
               {/* Action bar */}
               <div className="flex items-center gap-2 px-4 py-2.5 border-b border-border/30 bg-muted/10 flex-wrap">
                 <button
@@ -1037,9 +1024,8 @@ function RouteCard({
                 </div>
               </div>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>{/* end overflow-hidden min-h-0 */}
+      </div>{/* end CSS grid wrapper */}
     </motion.div>
   );
 }
