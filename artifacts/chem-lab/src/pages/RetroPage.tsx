@@ -639,8 +639,31 @@ export default function RetroPage() {
         body: JSON.stringify(body),
       });
       if (!res.ok) throw new Error(`Server error: ${res.status}`);
-      const data: RetroResult = await res.json();
-      setResult(data);
+      const raw = await res.json() as any;
+
+      // Normalize: handle both new (target_resolution) and old (target_normalised) API shapes
+      if (!raw.target_resolution) {
+        const tn = raw.target_normalised ?? {};
+        raw.target_resolution = {
+          input_query: resolvedQuery,
+          resolved_name: tn.name_normalised ?? resolvedQuery,
+          synonyms: [],
+          molecular_formula: "",
+          confidence: tn.uncertainty_level === "LOW" ? "LOW" : tn.uncertainty_level === "MEDIUM" ? "MEDIUM" : "HIGH",
+          ambiguity_note: null,
+        };
+      }
+      if (!raw.ui_status) {
+        raw.ui_status = { show_warning: false, warning_level: "none", warning_message: null };
+      }
+      if (!raw.human_review) {
+        raw.human_review = { needed: raw.routing === "HUMAN_REVIEW_NEEDED", reason: (raw.warnings ?? [])[0] ?? null };
+      }
+      if (!raw.ranking_basis && raw.ranking_explanation) {
+        raw.ranking_basis = { criteria: [], explanation: raw.ranking_explanation };
+      }
+
+      setResult(raw as RetroResult);
     } catch (e: any) {
       setError(e?.message ?? "An unexpected error occurred.");
     } finally {
@@ -868,22 +891,28 @@ export default function RetroPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2.5 flex-wrap">
-                      <h2 className="text-base font-semibold text-foreground">{result.target_resolution.resolved_name}</h2>
-                      {result.target_resolution.molecular_formula && (
-                        <span className="text-xs font-mono text-muted-foreground/50 bg-muted/30 px-1.5 py-0.5 rounded border border-border/40">{result.target_resolution.molecular_formula}</span>
+                      <h2 className="text-base font-semibold text-foreground">
+                        {result.target_resolution?.resolved_name ?? resolvedQuery}
+                      </h2>
+                      {result.target_resolution?.molecular_formula && (
+                        <span className="text-xs font-mono text-muted-foreground/50 bg-muted/30 px-1.5 py-0.5 rounded border border-border/40">
+                          {result.target_resolution.molecular_formula}
+                        </span>
                       )}
-                      <span className={cn("text-[9px] px-1.5 py-0.5 rounded border font-mono",
-                        result.target_resolution.confidence === "HIGH" ? "bg-emerald-500/8 text-emerald-400 border-emerald-500/15" :
-                        result.target_resolution.confidence === "MEDIUM" ? "bg-amber-500/8 text-amber-400 border-amber-500/15" :
-                        "bg-red-500/8 text-red-400/80 border-red-500/15"
-                      )}>{result.target_resolution.confidence} confidence</span>
+                      {result.target_resolution?.confidence && (
+                        <span className={cn("text-[9px] px-1.5 py-0.5 rounded border font-mono",
+                          result.target_resolution.confidence === "HIGH" ? "bg-emerald-500/8 text-emerald-400 border-emerald-500/15" :
+                          result.target_resolution.confidence === "MEDIUM" ? "bg-amber-500/8 text-amber-400 border-amber-500/15" :
+                          "bg-red-500/8 text-red-400/80 border-red-500/15"
+                        )}>{result.target_resolution.confidence} confidence</span>
+                      )}
                     </div>
-                    {result.target_resolution.synonyms?.length > 0 && (
+                    {(result.target_resolution?.synonyms?.length ?? 0) > 0 && (
                       <p className="text-[10px] text-muted-foreground/50">
-                        Also known as: {result.target_resolution.synonyms.slice(0, 3).join(", ")}
+                        Also known as: {result.target_resolution!.synonyms.slice(0, 3).join(", ")}
                       </p>
                     )}
-                    {result.target_resolution.ambiguity_note && (
+                    {result.target_resolution?.ambiguity_note && (
                       <p className="text-[10px] text-amber-400/60 italic">{result.target_resolution.ambiguity_note}</p>
                     )}
                   </div>
