@@ -701,9 +701,9 @@ function RouteCard({
   const [tab, setTab] = useState<RouteTab>("overview");
   const [scrollable, setScrollable] = useState(rank === 0);
 
-  // Enable scroll only AFTER the expand animation finishes (180 ms).
-  // onAnimationComplete passes the target values object, not a variant name,
-  // so a useEffect timer is more reliable than checking def === "animate".
+  // While animating height 0→auto we need overflow-hidden to clip the content.
+  // After the animation finishes, switch to overflow-visible so the card
+  // grows to its natural height and the PAGE scroll container handles scrolling.
   useEffect(() => {
     if (!open) { setScrollable(false); return; }
     const t = setTimeout(() => setScrollable(true), 220);
@@ -774,7 +774,7 @@ function RouteCard({
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.18, ease: "easeInOut" }}
-            className={cn(scrollable ? "overflow-y-auto max-h-[72vh]" : "overflow-hidden")}
+            className={cn(scrollable ? "overflow-visible" : "overflow-hidden")}
           >
             <div className="border-t border-border/40">
               {/* Action bar */}
