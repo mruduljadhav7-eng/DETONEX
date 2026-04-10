@@ -1,0 +1,257 @@
+Improve ONLY the LIGHT THEME of MJ Labs.
+Do NOT change the dark theme at all.
+The dark theme is already correct and must remain exactly unchanged.
+
+CRITICAL ISSUES TO FIX NOW
+
+1. The central workspace background in light theme is still wrong.
+- It is still too similar to the dark version.
+- It looks foggy/washed out.
+- It reduces contrast.
+- If I place white or pale chemicals inside the flask, they will not be clearly visible.
+- The background behind the flask must be changed completely.
+
+2. The reaction results / analysis report / graphs are still appearing in dark-theme style.
+- The results modal must also switch properly into a true light theme.
+- The graphs in light theme must be redesigned to remain clearly visible.
+- Current graph/result visibility is not good enough.
+
+GOAL
+Create a proper light theme that is:
+- readable
+- attractive
+- premium
+- scientifically clean
+- visually balanced
+- comfortable for long use
+- suitable for showing flask contents clearly, including white chemicals
+
+========================================================
+1. CHANGE THE CENTRAL BACKGROUND COMPLETELY
+========================================================
+
+Do NOT keep the current dark-lab image and simply fade/whiten it.
+Replace the current background behind the flask with a completely different light-theme-compatible scene.
+
+Requirements for the new light-theme workspace background:
+- must not be plain white
+- must not be too bright
+- must not be too foggy
+- must not reduce flask visibility
+- must allow white, off-white, pale yellow, and transparent chemical contents to be clearly visible
+- should feel like a premium scientific environment
+- should remain elegant and not distract from the reaction vessel
+
+Preferred design direction:
+- light laboratory / research workspace
+- cool neutral tones
+- very soft blue-gray / silver / pale teal environmental tones
+- moderate depth and texture
+- darker contrast zone directly behind or around the flask silhouette so flask contents remain visible
+- background should support visibility, not compete with the vessel
+
+Important:
+The area behind the flask must have enough contrast so that:
+- white precipitates
+- pale suspensions
+- milky solutions
+- transparent glass boundaries
+can all be seen clearly.
+
+Use a background composition that intentionally improves flask readability.
+Think of it as a “scientific stage” for the vessel, not just decorative wallpaper.
+
+========================================================
+2. DESIGN RULE FOR THE FLASK VIEWING AREA
+========================================================
+
+The flask is the focal point.
+The background must be optimized for chemical visibility.
+
+Apply these principles:
+- avoid full-white behind the flask
+- avoid bright glowing haze behind the flask
+- avoid busy details directly behind the flask center
+- provide subtle tonal contrast around the flask body
+- make the flask edge and liquid contents easy to distinguish
+- support both light-colored and dark-colored chemicals
+
+A good solution would be:
+- slightly darker soft neutral zone behind the vessel
+- blurred laboratory depth further back
+- low-detail background in the central focal area
+- enough separation between flask glass and scene behind it
+
+========================================================
+3. RESULTS / REPORTS MUST ALSO SWITCH TO TRUE LIGHT THEME
+========================================================
+
+Currently the result/report UI still looks dark themed.
+This must be fully redesigned for light mode.
+
+Apply proper light-theme styling to:
+- reaction analysis report modal
+- product/result cards
+- equation cards
+- characterization sections
+- optimization modal
+- tab headers
+- safety cards
+- export/SOP panels
+- accordions / expandable sections
+- graph containers
+- buttons in result dialogs
+
+Do not simply keep dark cards inside a light app.
+The full result experience must become visually consistent with the light theme.
+
+========================================================
+4. LIGHT THEME RESULT MODAL DESIGN
+========================================================
+
+Create a premium light-mode results UI with:
+- light panel backgrounds
+- dark readable text
+- stronger section hierarchy
+- subtle borders
+- soft shadows where useful
+- clear grouping between sections
+- comfortable spacing
+- clear action buttons
+
+Recommended light-mode palette:
+- page/modal background: very light cool white or soft blue-gray
+- cards: white
+- elevated sections: slightly tinted white
+- primary text: deep slate / charcoal
+- secondary text: muted gray-blue
+- accent: MJ Labs teal / cyan
+- success/warning badges: soft tinted backgrounds with strong readable text
+
+Avoid:
+- dark navy cards inside light mode
+- neon glow effects
+- low contrast labels
+- faint chart axes and unreadable graph lines
+
+========================================================
+5. GRAPHS MUST BE REDESIGNED FOR LIGHT THEME
+========================================================
+
+Every characterization graph must have its own proper light-theme style.
+
+This includes:
+- FTIR
+- XRD
+- UV-Vis
+- TGA / DTG
+- DSC
+- BET
+- CV
+- HPLC
+- GC
+- any plotted characterization output
+
+Requirements:
+- graph background should be light, not dark
+- axes must be clearly readable
+- tick labels must be dark enough
+- line colors must have sufficient contrast
+- grid lines must be subtle but visible
+- legends must be readable
+- annotation chips / peak labels must remain visible
+- graph card should feel like scientific software, not a gaming dashboard
+
+Recommended graph style:
+- white or very pale neutral chart surface
+- soft gray grid lines
+- dark slate axis text
+- teal / blue / purple / amber lines only if contrast is high enough
+- peak labels with tinted light chips and dark text
+- borders subtle but visible
+
+The graph must be easy to read when printed or viewed in bright conditions.
+
+========================================================
+6. OPTIMISATION MODAL MUST ALSO HAVE LIGHT THEME
+========================================================
+
+The optimization engine modal currently looks dark-themed.
+Create a full light-theme version for:
+- sidebar
+- tabs
+- best conditions card
+- reagent table
+- reasoning / explanation sections
+- loading state
+- action button
+
+Requirements:
+- light cards and surfaces
+- strong text contrast
+- clear active tab styling
+- clear highlighted “expected yield” area
+- readable tables
+- loading state visible on light background
+
+Do not leave this modal in dark styling when the app is in light mode.
+
+========================================================
+7. TYPOGRAPHY AND READABILITY
+========================================================
+
+Improve readability in all light-theme result screens:
+- headings should be darker and clearer
+- labels should be more legible
+- metadata should not be too faint
+- helper text should remain readable
+- equations and reaction details should stand out
+- table text must be readable without zooming
+
+Use:
+- stronger text hierarchy
+- slightly larger readable text where needed
+- darker text color for small labels
+- clearer spacing between content blocks
+
+========================================================
+8. CONSISTENCY ACROSS THE WHOLE LIGHT THEME
+========================================================
+
+Make sure the following all look like one coherent light theme:
+- main workspace
+- sidebars
+- setup panels
+- analysis state
+- result modal
+- optimization modal
+- graphs
+- cards and controls
+
+No part of the light theme should still feel like a leftover dark-theme component.
+
+========================================================
+9. WHAT TO AVOID
+========================================================
+
+Do NOT:
+- keep the current background and just reduce opacity
+- use a plain white blank background
+- use a washed-out milky overlay behind the flask
+- keep dark result cards in light mode
+- keep dark graph surfaces in light mode
+- use low-contrast gray text
+- make charts too pale to interpret
+
+========================================================
+10. EXPECTED FINAL RESULT
+========================================================
+
+After this update, the light theme should:
+- have a completely new background behind the flask
+- make white/pale chemicals visible inside the vessel
+- feel premium and comfortable
+- have true light-theme result modals
+- have true light-theme graph styling
+- be coherent across workspace, results, and optimization
+- keep dark theme untouched
