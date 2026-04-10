@@ -329,7 +329,7 @@ function LabContent() {
       <div className={cn("flex w-full h-full pb-4 px-4 gap-4 relative z-10", (armEnabled || (hasExplosives && !armEnabled)) ? "pt-[4.5rem]" : "pt-12")}>
         <ChemicalLibrary />
 
-        <div className="flex-1 relative rounded-2xl overflow-hidden shadow-2xl border border-white/5 ring-1 ring-black/50">
+        <div className="flex-1 relative rounded-2xl overflow-hidden shadow-2xl border border-white/5 ring-1 ring-black/50 lab-center-panel">
           <LabScene isReacting={isReacting} />
 
           {/* Reaction overlay — professional progress */}

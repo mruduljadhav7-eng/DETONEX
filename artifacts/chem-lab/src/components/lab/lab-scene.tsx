@@ -312,7 +312,7 @@ export function LabScene({ isReacting }: { isReacting: boolean }) {
   }, [selectedChemicals]);
 
   return (
-    <div className="absolute inset-0 z-0 overflow-hidden bg-[#060a12] flex items-center justify-center">
+    <div className="absolute inset-0 z-0 overflow-hidden bg-[#060a12] lab-scene-outer flex items-center justify-center">
       {/* Lab background */}
       <div className="absolute inset-0 bg-cover bg-center opacity-55"
         style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/lab-bg.png)` }} />

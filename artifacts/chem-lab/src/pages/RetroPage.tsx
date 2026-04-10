@@ -1654,12 +1654,12 @@ export default function RetroPage() {
           {/* Idle state */}
           {!result && !loading && !error && (
             <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
-              <div className="w-14 h-14 rounded-xl bg-muted/30 border border-border/40 flex items-center justify-center">
-                <FlaskConical className="w-6 h-6 text-primary/40" />
+              <div className="w-14 h-14 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                <FlaskConical className="w-6 h-6 text-primary/70" />
               </div>
               <div>
                 <h2 className="text-base font-semibold text-foreground mb-1">Retrosynthesis &amp; Route Explorer</h2>
-                <p className="text-sm text-muted-foreground/55 max-w-md leading-relaxed">
+                <p className="text-sm text-muted-foreground max-w-md leading-relaxed">
                   Search for a target molecule to generate ranked synthetic routes with step-by-step conditions, SOP drafts, literature support, and safety profiles.
                 </p>
               </div>
@@ -1669,9 +1669,9 @@ export default function RetroPage() {
                   { icon: FlaskConical, label: "AI-Predicted Routes" },
                   { icon: Shield, label: "Safety Profiles" },
                 ].map((f, i) => (
-                  <div key={i} className="flex flex-col items-center gap-1.5 px-4 py-3 bg-muted/15 border border-border/30 rounded-lg w-36">
-                    <f.icon className="w-4 h-4 text-muted-foreground/30" />
-                    <span className="text-[10px] text-muted-foreground/45">{f.label}</span>
+                  <div key={i} className="flex flex-col items-center gap-1.5 px-4 py-3 bg-card border border-border/70 rounded-lg w-36 shadow-sm">
+                    <f.icon className="w-4 h-4 text-muted-foreground/60" />
+                    <span className="text-[10px] text-muted-foreground/70">{f.label}</span>
                   </div>
                 ))}
               </div>

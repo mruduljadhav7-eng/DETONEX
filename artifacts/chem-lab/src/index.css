@@ -83,38 +83,43 @@
 
 /* ── LIGHT THEME ────────────────────────────────────────────────────────── */
 [data-theme="light"] {
-  /* Backgrounds */
-  --background: 210 28% 96%;
-  --foreground: 220 18% 18%;
+  /* Page canvas — cool blue-white, not pure white */
+  --background: 210 28% 92%;
+  --foreground: 220 24% 10%;
 
+  /* Cards — pure white with strong presence */
   --card: 0 0% 100%;
-  --card-foreground: 220 18% 18%;
+  --card-foreground: 220 24% 10%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 220 18% 18%;
+  --popover-foreground: 220 24% 10%;
 
-  /* MJ Labs teal — slightly more saturated for legibility on white */
-  --primary: 187 55% 36%;
+  /* MJ Labs teal — darker for WCAG AA on white */
+  --primary: 187 62% 28%;
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 210 22% 92%;
-  --secondary-foreground: 220 15% 28%;
+  /* Secondary — visible tinted blue-gray */
+  --secondary: 210 30% 84%;
+  --secondary-foreground: 220 22% 18%;
 
-  --muted: 210 20% 93%;
-  --muted-foreground: 215 14% 46%;
+  /* Muted — clearly visible, not washed out */
+  --muted: 210 24% 88%;
+  --muted-foreground: 215 20% 34%;
 
-  --accent: 210 22% 90%;
-  --accent-foreground: 220 18% 18%;
+  /* Accent — teal-tinted, useful for active states */
+  --accent: 187 42% 86%;
+  --accent-foreground: 187 62% 18%;
 
-  --destructive: 0 68% 50%;
+  --destructive: 0 68% 44%;
   --destructive-foreground: 0 0% 100%;
 
-  --border: 215 20% 86%;
-  --input: 215 22% 97%;
-  --ring: 187 55% 36%;
+  /* Borders — strong enough to define panel edges */
+  --border: 215 24% 72%;
+  --input: 0 0% 100%;
+  --ring: 187 62% 28%;
 
   --glass: 0 0% 100%;
-  --glass-border: 215 20% 82%;
+  --glass-border: 215 24% 68%;
 
   color-scheme: light;
 }
@@ -178,18 +183,50 @@ input[type="range"]::-webkit-slider-thumb:hover {
   background: hsl(var(--primary) / 0.85);
 }
 
-/* ── LIGHT THEME OVERRIDES ───────────────────────────────────────────────── */
+/* ── LIGHT THEME COMPONENT OVERRIDES ────────────────────────────────────── */
 
-/* Lab scene background in light mode */
-[data-theme="light"] .lab-scene-bg {
-  background: linear-gradient(135deg, hsl(210 28% 94%) 0%, hsl(210 25% 90%) 100%);
-}
-
-/* Stronger card shadow in light mode for panel depth */
-[data-theme="light"] .card,
+/* GlassPanel — stronger white card surface in light mode */
+[data-theme="light"] .glass-panel,
 [data-theme="light"] [class*="rounded-xl"],
 [data-theme="light"] [class*="rounded-2xl"] {
-  --tw-shadow: 0 1px 4px 0 rgb(0 0 0 / 0.07), 0 0 0 1px hsl(215 20% 88% / 0.8);
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 4px 16px 0 rgb(0 0 0 / 0.05);
+}
+
+/* Center lab panel — dark scene framed intentionally in light mode */
+[data-theme="light"] .lab-center-panel {
+  border-color: hsl(215 24% 64%);
+  box-shadow:
+    0 0 0 1px hsl(215 24% 60% / 0.6),
+    0 4px 24px 0 rgb(0 0 0 / 0.16),
+    inset 0 1px 0 0 rgb(255 255 255 / 0.05);
+}
+
+/* Lab scene outer bg — deeper blue in light mode for coherence */
+[data-theme="light"] .lab-scene-outer {
+  background-color: hsl(218 35% 9%);
+}
+
+/* Lab scene vignette tint in light mode — adds a very subtle cool overlay */
+[data-theme="light"] .lab-scene-outer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, hsl(210 60% 18% / 0.08) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Top header — cleaner look in light mode */
+[data-theme="light"] header {
+  background-color: hsl(0 0% 100% / 0.97);
+  border-color: hsl(215 24% 74%);
+  box-shadow: 0 1px 4px 0 rgb(0 0 0 / 0.06);
+}
+
+/* Sidebar + right panel — stronger white card in light mode */
+[data-theme="light"] .glass-panel {
+  background-color: hsl(0 0% 100% / 0.98) !important;
+  border-color: hsl(215 24% 72%) !important;
 }
 
 /* Select elements in light mode */
@@ -199,7 +236,23 @@ input[type="range"]::-webkit-slider-thumb:hover {
   border-color: hsl(var(--border));
 }
 
-/* Theme transition — instant but smooth */
+/* Text inputs in light mode */
+[data-theme="light"] input[type="text"],
+[data-theme="light"] input[type="number"],
+[data-theme="light"] textarea {
+  background-color: hsl(var(--input));
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--border));
+}
+
+/* Retrosynthesis page empty state — more visible in light mode */
+[data-theme="light"] .retro-empty-state {
+  background: linear-gradient(135deg, hsl(210 30% 96%) 0%, hsl(187 30% 96%) 100%);
+  border: 1px solid hsl(215 24% 80%);
+  border-radius: 1rem;
+}
+
+/* Theme transition */
 html {
   transition: background-color 0.15s ease, color 0.15s ease;
 }

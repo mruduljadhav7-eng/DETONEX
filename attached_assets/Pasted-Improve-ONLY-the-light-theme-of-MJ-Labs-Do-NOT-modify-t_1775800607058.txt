@@ -1,0 +1,249 @@
+Improve ONLY the light theme of MJ Labs.
+Do NOT modify the dark theme at all.
+The dark theme is already approved and should remain exactly as it is.
+
+CURRENT PROBLEMS IN LIGHT THEME
+- The interface looks too washed out / faded
+- Contrast is too low in many areas
+- Text is not comfortable to read
+- Panels and cards do not stand out enough
+- The center area feels too empty and pale
+- The current dark lab background does not integrate well into the light theme
+- Overall the light theme feels less premium and less visually appealing than the dark theme
+
+GOAL
+Redesign the light theme so it feels:
+- professional
+- attractive
+- premium
+- readable for long use
+- comfortable for chemistry/research software
+- visually balanced with strong hierarchy
+
+IMPORTANT
+- Improve ONLY light theme
+- Keep dark theme untouched
+- Do not change functionality or layout structure
+- Focus on readability, comfort, hierarchy, and aesthetic quality
+
+========================================================
+1. REDESIGN THE LIGHT THEME, NOT JUST RECOLOR IT
+========================================================
+
+Do not simply invert the dark theme.
+The light theme should be intentionally designed as its own polished visual system.
+
+It should feel like:
+- premium scientific software
+- modern research platform
+- clean but not sterile
+- elegant and easy on the eyes
+
+Avoid:
+- ultra-pale text
+- low-contrast cards
+- light gray on white everywhere
+- making everything equally faint
+- a “disabled” or “washed out” appearance
+
+========================================================
+2. BACKGROUND STRATEGY FOR LIGHT THEME
+========================================================
+
+Rework the background treatment in light mode.
+
+The current dark hero/workspace image should NOT simply sit unchanged inside the light theme if it feels visually disconnected.
+
+Choose the better of these two approaches:
+
+OPTION A — Adapted light-compatible workspace background
+- Use the same lab image but apply a light-theme treatment:
+  - softer overlay
+  - higher brightness in appropriate areas
+  - reduced harsh darkness
+  - subtle white/blue veil
+  - better integration with white panels
+
+OPTION B — New light-theme background treatment
+- Replace the center dark visual with a more light-compatible scientific workspace background
+- It should still feel like a chemistry lab / simulation environment
+- Keep it refined, technical, premium, and not distracting
+
+Whichever looks better, use it.
+The center panel should feel intentional, not like a dark asset dropped into a white UI.
+
+========================================================
+3. IMPROVE READABILITY AND VISUAL HIERARCHY
+========================================================
+
+The light theme must become easier to read.
+
+Adjust:
+- text colors
+- font sizes
+- font weights
+- spacing
+- label hierarchy
+- panel contrast
+
+Use:
+- darker primary text
+- clearer secondary text
+- stronger section headings
+- more readable input labels
+- more visible helper text
+- slightly better spacing in dense forms
+
+Requirements:
+- increase readability without making the UI heavy
+- labels must be visible
+- sidebar filters and form controls must be comfortable to scan
+- the retrosynthesis empty state should not disappear into the background
+
+========================================================
+4. TYPOGRAPHY IMPROVEMENT
+========================================================
+
+Improve the light theme typography only.
+
+Requirements:
+- use stronger type hierarchy
+- make headings clearer and more premium
+- increase readability of small labels and metadata
+- improve contrast for muted text
+- ensure body and helper text are readable against light surfaces
+
+Possible improvements:
+- slightly larger base text in light mode
+- slightly darker muted text
+- slightly stronger weight for labels and section headings
+- better spacing between headings and helper text
+
+The UI should feel comfortable for academic/research users working for extended periods.
+
+========================================================
+5. PANEL / CARD / SIDEBAR IMPROVEMENTS
+========================================================
+
+Light theme panels must feel more defined and attractive.
+
+Improve:
+- reagent library sidebar
+- retrosynthesis filter sidebar
+- route cards
+- reaction setup panel
+- center workspace panel
+- form containers
+- tabs and cards
+
+Use:
+- stronger white cards
+- subtle but clear borders
+- soft shadow or elevation where needed
+- slightly tinted section backgrounds where useful
+- better separation between panel layers
+
+The panels should not blend into each other.
+
+========================================================
+6. COLOR SYSTEM FOR LIGHT THEME
+========================================================
+
+Use a better-balanced light palette.
+
+Recommended direction:
+- page background: soft cool white or very light gray-blue
+- panel background: white
+- elevated card background: pure white
+- section background: very light blue-gray or neutral tint
+- text: slate/charcoal
+- accent: MJ Labs teal/cyan
+- divider: soft but visible gray
+- inputs: white with clear border and focus state
+
+Do not make the accent too weak in light mode.
+Selection, active tabs, focus states, and primary actions should be visibly stronger than they are now.
+
+========================================================
+7. MAKE LIGHT THEME MORE ATTRACTIVE
+========================================================
+
+Add more polish and visual quality without overdesigning it.
+
+Possible upgrades:
+- subtle panel elevation
+- cleaner tab styling
+- better button hierarchy
+- elegant active-state highlight
+- improved chip/tag styling
+- more visually pleasing slider and input treatments
+- refined top bar
+- better empty-state illustration treatment in light mode
+
+The app should feel like premium software, not a quick white-skin conversion.
+
+========================================================
+8. TOP BAR AND SWITCH POLISH
+========================================================
+
+Refine the top bar in light mode:
+- cleaner white header
+- subtle divider
+- clearer navigation hierarchy
+- theme switch should feel integrated and premium
+
+The theme switch should remain exactly functional, but look more polished in light mode.
+
+========================================================
+9. SPECIFIC LIGHT THEME FIXES TO APPLY
+========================================================
+
+Please explicitly fix these issues:
+
+A. Retrosynthesis screen light mode
+- empty state text and icons are too faint
+- sidebar controls look low contrast
+- cards/buttons need stronger visibility
+- page feels too blank and washed out
+
+B. Virtual Lab light mode
+- side panels need more contrast and definition
+- central dark image may need replacement or a better light-compatible treatment
+- right reaction setup panel needs clearer typography and controls
+- button and form areas need stronger readability
+
+C. General
+- improve contrast between background, panel, and card
+- improve readability of smaller text
+- improve visual balance
+- keep it calm but more appealing
+
+========================================================
+10. IMPLEMENTATION RULES
+========================================================
+
+Do not touch dark theme tokens.
+Only adjust light theme tokens and light-theme-specific component styling.
+
+Use semantic theme variables.
+Do not hardcode random per-component light colors unless necessary.
+
+Make sure:
+- all pages still match each other
+- light theme looks cohesive across the whole app
+- dark mode remains unchanged
+
+========================================================
+11. EXPECTED RESULT
+========================================================
+
+After improvement, the light theme should:
+- look more premium and attractive
+- feel comfortable and readable
+- have stronger contrast and hierarchy
+- use a better background treatment
+- make sidebars, cards, and controls clearer
+- preserve MJ Labs branding
+- feel like a purpose-designed light theme, not a faded version of dark mode
+
+Dark theme must remain exactly as it is.

@@ -59,7 +59,7 @@ function SliderRow({ label, unit, value, min, max, step = 1, description, color 
             type="number"
             min={min} max={max} step={step} value={value}
             onChange={(e) => onChange(Math.max(min, Math.min(max, Number(e.target.value))))}
-            className="w-20 bg-black/40 border border-white/10 rounded px-1.5 py-0.5 text-xs font-mono text-right focus:outline-none focus:border-primary/50"
+            className="w-20 bg-input border border-border rounded px-1.5 py-0.5 text-xs font-mono text-right focus:outline-none focus:border-primary/50 text-foreground"
           />
           <span className="text-[10px] text-muted-foreground/60">{unit}</span>
         </div>
@@ -109,7 +109,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
   return (
     <GlassPanel className="w-96 h-full flex flex-col border-r-0 rounded-r-none z-10 relative">
       {/* Header + Tabs */}
-      <div className="border-b border-white/5 bg-black/20">
+      <div className="border-b border-border/40 bg-muted/20">
         <div className="px-5 pt-4 pb-0 flex items-center gap-2">
           <FlaskConical className="text-accent w-4 h-4" />
           <h2 className="text-base font-display tracking-wider">Reaction Setup</h2>
@@ -167,7 +167,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
               <select
                 value={atmosphere}
                 onChange={(e) => setAtmosphere(e.target.value as Atmosphere)}
-                className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-sky-500/50 cursor-pointer appearance-none"
+                className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-sky-500/50 cursor-pointer appearance-none"
               >
                 {ATMOSPHERES.map(a => (
                   <option key={a.value} value={a.value}>{a.label}</option>
@@ -192,7 +192,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                       "py-1.5 rounded-lg text-[10px] font-medium border transition-all",
                       stirring === opt.value
                         ? "bg-primary/15 border-primary/40 text-primary"
-                        : "bg-black/20 border-white/8 text-muted-foreground hover:border-white/20"
+                        : "bg-muted/30 border-border/50 text-muted-foreground hover:border-border/80"
                     )}>
                     {opt.label}
                   </button>
@@ -237,13 +237,13 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
               </div>
               <div className="space-y-1.5 min-h-[80px]">
                 {selectedChemicals.length === 0 ? (
-                  <div className="h-[80px] flex items-center justify-center border border-dashed border-white/10 rounded-xl">
+                  <div className="h-[80px] flex items-center justify-center border border-dashed border-border/50 rounded-xl">
                     <p className="text-xs text-muted-foreground/40 italic">Select chemicals from the library</p>
                   </div>
                 ) : (
                   selectedChemicals.map((chem, idx) => (
                     <div key={`${chem.chemicalId}-${idx}`}
-                      className="flex items-center justify-between p-2.5 rounded-lg bg-black/30 border border-white/5 group">
+                      className="flex items-center justify-between p-2.5 rounded-lg bg-muted/25 border border-border/40 group">
                       <div className="flex items-center gap-2.5">
                         <div className="w-2 h-2 rounded-full flex-shrink-0"
                           style={{ backgroundColor: chem.chemicalData.color, boxShadow: `0 0 6px ${chem.chemicalData.color}` }} />
@@ -307,7 +307,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                     "px-2 py-0.5 rounded-full text-[10px] font-medium border transition-all",
                     eqFilter === cat.id
                       ? "bg-primary/20 border-primary/50 text-primary"
-                      : "bg-black/20 border-white/10 text-muted-foreground hover:border-white/20"
+                      : "bg-muted/30 border-border/50 text-muted-foreground hover:border-border/80"
                   )}>
                   {cat.label}
                 </button>
@@ -324,7 +324,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                       "p-2.5 rounded-xl border text-left transition-all duration-200",
                       active
                         ? "bg-primary/15 border-primary/40 shadow-[0_0_10px_rgba(0,200,255,0.12)]"
-                        : "bg-black/20 border-white/5 hover:border-white/15"
+                        : "bg-muted/20 border-border/40 hover:border-border/70"
                     )}>
                     <div className="flex items-start justify-between mb-1">
                       <span className="text-lg">{eq.icon}</span>
@@ -348,7 +348,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                 const params = EQUIPMENT_PARAMETERS[eq.id];
                 const eqParams = equipmentParams[eq.id] ?? {};
                 return (
-                  <div key={eq.id} className="bg-black/30 border border-white/8 rounded-xl p-3 space-y-3">
+                  <div key={eq.id} className="bg-muted/25 border border-border/50 rounded-xl p-3 space-y-3">
                     <div className="flex items-center gap-2">
                       <Settings2 className="w-3 h-3 text-primary" />
                       <p className="text-[10px] font-bold text-primary uppercase tracking-wider">
@@ -386,8 +386,8 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                   className={cn(
                     "px-2 py-0.5 rounded-full text-[10px] font-medium border transition-all",
                     charFilter === cat.id
-                      ? "bg-violet-500/20 border-violet-500/50 text-violet-300"
-                      : "bg-black/20 border-white/10 text-muted-foreground hover:border-white/20"
+                      ? "bg-violet-500/20 border-violet-500/50 text-violet-600 dark:text-violet-300"
+                      : "bg-muted/30 border-border/50 text-muted-foreground hover:border-border/80"
                   )}>
                   {cat.label}
                 </button>
@@ -402,7 +402,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                       "w-full p-3 rounded-xl border text-left transition-all duration-200 flex items-start gap-3",
                       active
                         ? "bg-violet-500/10 border-violet-500/35"
-                        : "bg-black/20 border-white/5 hover:border-white/15"
+                        : "bg-muted/20 border-border/40 hover:border-border/70"
                     )}>
                     <span className="text-base flex-shrink-0 mt-0.5">{tech.icon}</span>
                     <div className="flex-1 min-w-0">
@@ -439,12 +439,12 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                 return (
                   <div key={step.id}
                     className={cn("rounded-xl border transition-all duration-200",
-                      isActive ? "bg-primary/10 border-primary/40" : "bg-black/20 border-white/8 hover:border-white/20"
+                      isActive ? "bg-primary/10 border-primary/40" : "bg-muted/20 border-border/50 hover:border-border/80"
                     )}>
                     <button className="w-full p-3 flex items-center gap-2 text-left"
                       onClick={() => setActiveStepIndex(index)}>
                       <div className={cn("w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center flex-shrink-0",
-                        isActive ? "bg-primary text-primary-foreground" : "bg-white/10 text-muted-foreground")}>
+                        isActive ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
                         {index + 1}
                       </div>
                       <div className="flex-1 min-w-0">
@@ -458,18 +458,18 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                     </button>
 
                     {isActive && (
-                      <div className="px-3 pb-3 space-y-2.5 border-t border-white/5 pt-2.5">
+                      <div className="px-3 pb-3 space-y-2.5 border-t border-border/30 pt-2.5">
                         <div className="flex items-center gap-2">
                           <label className="text-[10px] text-muted-foreground w-14">Name</label>
                           <input type="text" value={step.label}
                             onChange={(e) => setStepLabel(index, e.target.value)}
-                            className="flex-1 bg-black/40 border border-white/10 rounded px-2 py-1 text-xs focus:outline-none focus:border-primary/50" />
+                            className="flex-1 bg-input border border-border rounded px-2 py-1 text-xs text-foreground focus:outline-none focus:border-primary/50" />
                         </div>
                         <div className="flex items-center gap-2">
                           <label className="text-[10px] text-muted-foreground w-14">Duration</label>
                           <input type="number" min={1} max={14400} value={step.duration}
                             onChange={(e) => setStepDuration(index, Math.max(1, Number(e.target.value)))}
-                            className="w-20 bg-black/40 border border-white/10 rounded px-2 py-1 text-xs font-mono focus:outline-none focus:border-primary/50" />
+                            className="w-20 bg-input border border-border rounded px-2 py-1 text-xs font-mono text-foreground focus:outline-none focus:border-primary/50" />
                           <span className="text-[10px] text-muted-foreground">min</span>
                         </div>
                         <div className="text-[10px] text-muted-foreground/60 space-y-0.5">
@@ -479,7 +479,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                         </div>
                         <div className="flex gap-1.5 pt-1">
                           <button onClick={() => duplicateStep(index)}
-                            className="flex items-center gap-1 text-[10px] px-2 py-1 bg-black/30 border border-white/10 text-muted-foreground rounded hover:border-white/20 transition-colors">
+                            className="flex items-center gap-1 text-[10px] px-2 py-1 bg-muted/30 border border-border/50 text-muted-foreground rounded hover:border-border/80 transition-colors">
                             <Copy className="w-2.5 h-2.5" /> Duplicate
                           </button>
                           <button onClick={() => { setActiveTab("vessel"); setActiveStepIndex(index); }}
@@ -512,13 +512,13 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
       </div>
 
       {/* Initiate Reaction */}
-      <div className="p-4 border-t border-white/5 bg-black/40">
+      <div className="p-4 border-t border-border/40 bg-muted/20">
         <button disabled={!isReady} onClick={onReact}
           className={cn(
             "w-full py-3.5 rounded-xl font-display font-bold tracking-wider text-sm flex items-center justify-center gap-2 transition-all duration-300",
             isReady
               ? "bg-primary text-primary-foreground shadow-[0_0_20px_rgba(0,255,255,0.4)] hover:shadow-[0_0_35px_rgba(0,255,255,0.6)] hover:bg-primary/90 hover:-translate-y-0.5"
-              : "bg-white/5 text-muted-foreground cursor-not-allowed border border-white/5"
+              : "bg-muted/30 text-muted-foreground cursor-not-allowed border border-border/40"
           )}>
           <Zap className={cn("w-4 h-4", isReady && "animate-pulse")} />
           {steps.length > 1 ? `RUN ${steps.filter(s => s.chemicals.length > 0).length} STEPS` : "INITIATE REACTION"}
