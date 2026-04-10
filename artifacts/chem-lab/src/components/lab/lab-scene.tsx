@@ -320,7 +320,7 @@ export function LabScene({ isReacting }: { isReacting: boolean }) {
       isDark ? "bg-[#060a12]" : "bg-[#c8d8e4]"
     )}>
       {/* Lab background photo */}
-      <div className={cn("absolute inset-0 bg-cover bg-center", isDark ? "opacity-100" : "opacity-40")}
+      <div className={cn("absolute inset-0 bg-cover bg-center", isDark ? "opacity-60" : "opacity-40")}
         style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/lab-bg.png)` }} />
       {/* Dark-mode: tight cinematic framing — top bar + deep bottom fade only */}
       {isDark && <>
