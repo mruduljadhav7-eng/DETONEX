@@ -1,0 +1,74 @@
+Fix ONLY the DARK THEME workspace background of MJ Labs.
+
+IMPORTANT:
+- Restore the dark theme look closer to the older version shown in the reference.
+- Do NOT change the light theme.
+- Do NOT change results modals or other UI unless needed for consistency.
+- Do NOT add the scientist image again.
+- Keep the dark theme premium, sharp, and cinematic like before.
+
+CURRENT PROBLEM
+The current dark theme workspace background behind the flask has become too faint / hazy / washed out.
+It has lost the stronger contrast and depth that the earlier version had.
+
+The center scene should feel:
+- darker
+- clearer
+- sharper
+- more premium
+- more contrast-rich
+
+The flask should stand out against the background, and the background should not look faded or foggy.
+
+REFERENCE GOAL
+Match the feeling of the earlier dark theme:
+- deep dark lab environment
+- clean cinematic contrast
+- strong shadows
+- richer blacks
+- more visible lab depth
+- better separation between flask and scene behind it
+
+But:
+- DO NOT reintroduce the scientist figure
+- keep the scene clean and free of that inserted human element
+
+========================================================
+1. RESTORE THE OLD DARK-THEME FEEL
+========================================================
+
+Make the dark workspace background look closer to the old version.
+
+That means:
+- remove the faint milky overlay
+- reduce any unnecessary haze/fog behind the flask
+- bring back deeper blacks and darker midtones
+- restore strong visual depth in the lab scene
+- preserve the cyan/blue laboratory highlights, but keep them controlled
+
+The dark theme should look intentional and premium, not faded.
+
+========================================================
+2. REMOVE FAINTNESS BEHIND THE FLASK
+========================================================
+
+The area behind the flask currently looks too softly washed out.
+Fix that specifically.
+
+Requirements:
+- no grayish veil behind the flask
+- no white haze in the center
+- no faded fog layer reducing contrast
+- background should remain dark enough to support vessel visibility
+
+The flask should be easy to distinguish from the background because of contrast, not because of artificial haze.
+
+========================================================
+3. KEEP THE FLASK AS FOCAL POINT
+========================================================
+
+The flask must remain the central visual focus.
+
+Use the background to support the flask by:
+- slightly darkening the immediate zone around it
+- keeping enough contrast between flask edges

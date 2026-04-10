@@ -319,29 +319,45 @@ export function LabScene({ isReacting }: { isReacting: boolean }) {
       "absolute inset-0 z-0 overflow-hidden lab-scene-outer flex items-center justify-center",
       isDark ? "bg-[#060a12]" : "bg-[#c8d8e4]"
     )}>
-      {/* Lab background */}
-      <div className={cn("absolute inset-0 bg-cover bg-center", isDark ? "opacity-55" : "opacity-40")}
+      {/* Lab background photo */}
+      <div className={cn("absolute inset-0 bg-cover bg-center", isDark ? "opacity-75" : "opacity-40")}
         style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/lab-bg.png)` }} />
+
+      {/* Dark-mode: top + bottom cinematic shadows */}
+      {isDark && (
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/80 pointer-events-none" />
+      )}
+      {/* Light-mode: gentle top + bottom gradients */}
+      {!isDark && (
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-200/30 via-transparent to-slate-300/60 pointer-events-none" />
+      )}
+
+      {/* Side-edge shadows */}
       <div className={cn(
-        "absolute inset-0 bg-gradient-to-b pointer-events-none",
-        isDark ? "from-black/30 via-transparent to-black/70" : "from-slate-200/30 via-transparent to-slate-300/60"
+        "absolute inset-y-0 left-0 w-40 bg-gradient-to-r to-transparent pointer-events-none",
+        isDark ? "from-black/75" : "from-slate-300/70"
       )} />
       <div className={cn(
-        "absolute inset-y-0 left-0 w-32 bg-gradient-to-r to-transparent pointer-events-none",
-        isDark ? "from-black/60" : "from-slate-300/70"
+        "absolute inset-y-0 right-0 w-40 bg-gradient-to-l to-transparent pointer-events-none",
+        isDark ? "from-black/75" : "from-slate-300/70"
       )} />
-      <div className={cn(
-        "absolute inset-y-0 right-0 w-32 bg-gradient-to-l to-transparent pointer-events-none",
-        isDark ? "from-black/60" : "from-slate-300/70"
-      )} />
-      <div className="absolute inset-0 opacity-20 pointer-events-none"
-        style={{
-          backgroundImage: isDark
-            ? "linear-gradient(rgba(0,255,255,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,255,0.05) 1px,transparent 1px)"
-            : "linear-gradient(rgba(0,100,150,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,100,150,0.04) 1px,transparent 1px)",
-          backgroundSize: "60px 60px",
-          maskImage: "radial-gradient(ellipse 70% 70% at 50% 50%,black,transparent)",
+
+      {/* Dark-mode: radial vignette — darkens perimeter, keeps flask area clear */}
+      {isDark && (
+        <div className="absolute inset-0 pointer-events-none" style={{
+          background: "radial-gradient(ellipse 68% 65% at 55% 62%, transparent 0%, transparent 35%, rgba(0,0,0,0.45) 75%, rgba(0,0,0,0.72) 100%)",
         }} />
+      )}
+
+      {/* Subtle tech-grid overlay */}
+      <div className="absolute inset-0 pointer-events-none" style={{
+        opacity: isDark ? 0.18 : 0.15,
+        backgroundImage: isDark
+          ? "linear-gradient(rgba(0,255,255,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,255,0.07) 1px,transparent 1px)"
+          : "linear-gradient(rgba(0,100,150,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,100,150,0.04) 1px,transparent 1px)",
+        backgroundSize: "60px 60px",
+        maskImage: "radial-gradient(ellipse 70% 70% at 50% 50%,black,transparent)",
+      }} />
 
       <div className="relative w-full h-full flex items-end justify-center">
         {/* Bench gradient (no hard line) */}
