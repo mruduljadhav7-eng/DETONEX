@@ -344,7 +344,7 @@ export function LabScene({ isReacting }: { isReacting: boolean }) {
         backgroundSize: "60px 60px",
         maskImage: "radial-gradient(ellipse 70% 70% at 50% 50%,black,transparent)",
       }} />
-      <div className="relative w-full h-full flex items-end justify-center opacity-[1] bg-[#000000a6] text-[#e7ebef]">
+      <div className="relative w-full h-full flex items-end justify-center bg-[transparent] opacity-[0.95] text-[#e7ebef] rounded-tl-[0px] rounded-tr-[0px] rounded-br-[0px] rounded-bl-[0px] border-t-[0px] border-r-[0px] border-b-[0px] border-l-[0px]">
         {/* Bench gradient (no hard line) */}
         <div className={cn(
           "absolute bottom-0 w-full h-48 bg-gradient-to-t to-transparent z-20 pointer-events-none",
