@@ -13,6 +13,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { ReactionStep } from "@/hooks/use-lab-state";
 import { Lock, ShieldAlert, Building2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 // ── Explosive compound IDs present in the chemical database ─────────────────
 const EXPLOSIVE_IDS = new Set([
@@ -219,6 +220,8 @@ function LabContent() {
             </svg>
             Retrosynthesis
           </button>
+          <div className="w-px h-4 bg-border" />
+          <ThemeToggle />
           <div className="w-px h-4 bg-border" />
           <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground/60 font-mono">
             <div className="w-1.5 h-1.5 rounded-full bg-emerald-500/80" />

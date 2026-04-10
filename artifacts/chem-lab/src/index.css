@@ -44,8 +44,9 @@
   --color-hazard-extreme: hsl(280 60% 48%);
 }
 
-:root {
-  /* Professional dark — near-black charcoal */
+/* ── DARK THEME (default) ───────────────────────────────────────────────── */
+:root,
+[data-theme="dark"] {
   --background: 220 20% 7%;
   --foreground: 210 20% 92%;
   
@@ -55,7 +56,6 @@
   --popover: 220 18% 9%;
   --popover-foreground: 210 20% 92%;
   
-  /* Muted teal accent — restrained, not neon */
   --primary: 187 55% 42%;
   --primary-foreground: 220 20% 7%;
   
@@ -65,7 +65,6 @@
   --muted: 220 15% 14%;
   --muted-foreground: 215 12% 55%;
   
-  /* Neutral accent, no neon purple */
   --accent: 220 15% 20%;
   --accent-foreground: 210 20% 92%;
   
@@ -76,10 +75,51 @@
   --input: 220 15% 13%;
   --ring: 187 55% 42%;
 
-  --glass: 220 18% 10% / 0.7;
-  --glass-border: 220 15% 22% / 0.4;
+  --glass: 220 18% 10%;
+  --glass-border: 220 15% 22%;
+
+  color-scheme: dark;
 }
 
+/* ── LIGHT THEME ────────────────────────────────────────────────────────── */
+[data-theme="light"] {
+  /* Backgrounds */
+  --background: 210 28% 96%;
+  --foreground: 220 18% 18%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 220 18% 18%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 18% 18%;
+
+  /* MJ Labs teal — slightly more saturated for legibility on white */
+  --primary: 187 55% 36%;
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: 210 22% 92%;
+  --secondary-foreground: 220 15% 28%;
+
+  --muted: 210 20% 93%;
+  --muted-foreground: 215 14% 46%;
+
+  --accent: 210 22% 90%;
+  --accent-foreground: 220 18% 18%;
+
+  --destructive: 0 68% 50%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 215 20% 86%;
+  --input: 215 22% 97%;
+  --ring: 187 55% 36%;
+
+  --glass: 0 0% 100%;
+  --glass-border: 215 20% 82%;
+
+  color-scheme: light;
+}
+
+/* ── BASE STYLES ─────────────────────────────────────────────────────────── */
 @layer base {
   body {
     @apply bg-background text-foreground antialiased font-sans;
@@ -98,26 +138,23 @@
   }
 }
 
-/* Scrollbar — minimal */
+/* ── SCROLLBAR ───────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
 }
-
 ::-webkit-scrollbar-track {
   background: transparent;
 }
-
 ::-webkit-scrollbar-thumb {
   background: hsl(var(--border));
   border-radius: 2px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--muted-foreground) / 0.5);
 }
 
-/* Range input styling */
+/* ── RANGE INPUT ─────────────────────────────────────────────────────────── */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
@@ -126,7 +163,6 @@ input[type="range"] {
   background: hsl(var(--border));
   cursor: pointer;
 }
-
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
@@ -138,7 +174,32 @@ input[type="range"]::-webkit-slider-thumb {
   cursor: pointer;
   transition: background 0.15s;
 }
-
 input[type="range"]::-webkit-slider-thumb:hover {
   background: hsl(var(--primary) / 0.85);
+}
+
+/* ── LIGHT THEME OVERRIDES ───────────────────────────────────────────────── */
+
+/* Lab scene background in light mode */
+[data-theme="light"] .lab-scene-bg {
+  background: linear-gradient(135deg, hsl(210 28% 94%) 0%, hsl(210 25% 90%) 100%);
+}
+
+/* Stronger card shadow in light mode for panel depth */
+[data-theme="light"] .card,
+[data-theme="light"] [class*="rounded-xl"],
+[data-theme="light"] [class*="rounded-2xl"] {
+  --tw-shadow: 0 1px 4px 0 rgb(0 0 0 / 0.07), 0 0 0 1px hsl(215 20% 88% / 0.8);
+}
+
+/* Select elements in light mode */
+[data-theme="light"] select {
+  background-color: hsl(var(--input));
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--border));
+}
+
+/* Theme transition — instant but smooth */
+html {
+  transition: background-color 0.15s ease, color 0.15s ease;
 }

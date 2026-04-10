@@ -1,0 +1,293 @@
+Redesign the MJ Labs UI to support both:
+1. the current dark theme, and
+2. a new professional light theme,
+
+with a single theme toggle switch that allows users to switch instantly between dark and light mode.
+
+GOAL
+Keep the same layout, structure, and chemistry-lab identity, but add a polished light theme suitable for professional academic, research, and enterprise users.
+The theme switch must work across the whole application:
+- Virtual Lab
+- Retrosynthesis
+- Results pages
+- SOP tab
+- Characterization views
+- Settings / banners / cards / modals / alerts
+
+========================================================
+1. DESIGN DIRECTION FOR LIGHT THEME
+========================================================
+
+Design a clean, modern, professional light theme.
+
+Style goals:
+- scientific / research-lab feel
+- premium SaaS dashboard quality
+- clean and minimal, not playful
+- readable in long sessions
+- good contrast for data-heavy pages
+- should still feel like MJ Labs, not like a generic admin panel
+
+Visual direction:
+- white / off-white / very light gray backgrounds
+- soft blue-cyan/teal accent family consistent with MJ Labs branding
+- subtle borders and shadows
+- dark gray text, not pure black everywhere
+- restrained highlight colors for warnings, hazards, and badges
+- keep the interface elegant and technical
+
+Avoid:
+- bright childish colors
+- excessive gradients
+- too much blue wash
+- overly flat clinical look
+- material-design clutter
+- low-contrast pale text
+
+========================================================
+2. THEME ARCHITECTURE
+========================================================
+
+Implement a full token-based theming system using CSS variables (or Tailwind theme tokens if the project uses Tailwind).
+
+Create two theme scopes:
+- dark theme
+- light theme
+
+Use a root attribute approach, for example:
+- data-theme="dark"
+- data-theme="light"
+
+All colors must come from theme tokens, not scattered hardcoded values.
+
+Required token categories:
+- app background
+- panel background
+- elevated card background
+- border color
+- divider color
+- primary text
+- secondary text
+- muted text
+- accent color
+- accent hover
+- success
+- warning
+- error
+- info
+- chip/tag background
+- input background
+- button styles
+- toggle styles
+- chart background
+- scrollbar styling
+- overlay / modal backdrop
+
+========================================================
+3. LIGHT THEME PALETTE GUIDANCE
+========================================================
+
+Use a professional palette similar to:
+
+Backgrounds:
+- page background: very light neutral (#F7F9FC / similar)
+- panel background: white
+- card background: #FFFFFF
+- subtle alternate section background: very light blue-gray
+
+Text:
+- primary text: deep slate / charcoal
+- secondary text: muted slate
+- placeholder text: softer gray
+
+Accent:
+- MJ Labs teal / cyan family for primary actions and selected states
+- use restrained accent intensity
+- active tabs, toggles, and focused inputs should use teal/cyan
+
+Status colors:
+- success: modern green
+- warning: amber/orange
+- danger: clean red
+- info: blue-teal
+
+Hazard tags:
+- safe: green
+- low: yellow-olive
+- medium: amber
+- high: red
+- explosive / restricted: deeper amber-red with clear badge styling
+
+========================================================
+4. COMPONENTS THAT MUST BE RESTYLED
+========================================================
+
+Apply the light theme to all key UI components:
+
+A. Top navigation
+- lighter background
+- visible borders
+- maintain premium feel
+- theme switch placed in top bar
+
+B. Left sidebar / reagent library / retrosynthesis filters
+- white or light panel background
+- soft section separation
+- selected items should be clearly visible
+
+C. Main canvas / center workspace
+- light neutral background
+- preserve visual focus on reaction workspace / route cards
+
+D. Right control panel
+- clear grouping
+- crisp input fields
+- subtle section cards
+- maintain technical feel
+
+E. Cards
+- route cards
+- reagent cards
+- result cards
+- metrics cards
+- reference cards
+- SOP cards
+Use white cards with subtle border and soft shadow.
+
+F. Inputs
+- search boxes
+- dropdowns
+- sliders
+- text inputs
+- filters
+They must remain highly legible in light mode.
+
+G. Buttons
+- primary, secondary, ghost, danger, restricted-action buttons
+- light theme should have clear button hierarchy
+
+H. Tabs
+- tabs for Overview / SOP / References / Char / Timeline
+- selected state must be clearly visible
+- use accent underline or pill indicator
+
+I. Alerts and banners
+- authorized mode banner
+- restricted warning banner
+- hazard banner
+- errors / success messages
+These should work cleanly in both themes.
+
+J. Tables / metrics / score rows
+- improve readability in light mode with good spacing and borders
+
+========================================================
+5. THEME SWITCH BUTTON
+========================================================
+
+Add one theme toggle switch button in the top navigation bar.
+
+Requirements:
+- visible but minimal
+- icon + label optional
+- user can switch between Light and Dark instantly
+- no page reload
+- current theme applies across the entire app
+
+Preferred UX:
+- sun/moon icon toggle, or segmented light/dark switch
+- smooth transition (fast, subtle, not flashy)
+
+Behavior:
+- clicking switch updates the root theme attribute
+- all components update live
+- preserve selected theme during app session
+- if available in your environment, persist preference safely
+- if persistence is not available, still maintain it in app state
+
+Also support:
+- default to system preference on first load
+- user choice overrides default
+
+========================================================
+6. ACCESSIBILITY REQUIREMENTS
+========================================================
+
+Ensure the light theme is accessible:
+- sufficient text contrast
+- buttons and tabs clearly readable
+- focus ring visible in both themes
+- inputs should not disappear into white backgrounds
+- disabled states must still be understandable
+- warnings and restricted states must remain visually distinct
+
+Do not make the light theme too pale or washed out.
+
+========================================================
+7. KEEP BRAND CONSISTENCY
+========================================================
+
+The app should still feel like MJ Labs in both themes.
+
+Preserve:
+- clean scientific aesthetic
+- teal/cyan brand accent
+- lab software identity
+- premium research-tool feeling
+
+The light theme should feel like:
+“professional scientific software used in research labs and institutions”
+
+not:
+“generic bootstrap dashboard”
+
+========================================================
+8. IMPLEMENTATION REQUIREMENTS
+========================================================
+
+Refactor the UI so theme colors are centralized.
+
+Do not:
+- hardcode one-off light colors in random components
+- duplicate large blocks of UI code
+- create a separate page version just for light mode
+
+Do:
+- introduce semantic theme tokens
+- apply them consistently
+- update all reused components to respect theme tokens
+
+If using React:
+- create a ThemeProvider or global theme context
+- expose current theme + toggleTheme()
+- set theme on document root
+
+If using CSS variables:
+- define theme variables for both [data-theme="dark"] and [data-theme="light"]
+
+========================================================
+9. EXTRA POLISH
+========================================================
+
+In light mode:
+- reduce heavy shadows
+- use crisp thin borders
+- keep spacing airy and clean
+- ensure images / illustrations do not clash with white surfaces
+- make chemistry panels, cards, and route results look publication-grade
+
+Optional:
+- slightly different hero/workspace background tint in light mode
+- subtle glass or elevated panel treatment only if clean and restrained
+
+========================================================
+10. EXPECTED RESULT
+========================================================
+
+After implementation:
+- MJ Labs has both dark and light themes
+- a single switch button toggles between them instantly
+- the light theme looks premium, professional, and lab-ready
+- all app sections remain visually consistent
+- the dark theme still works exactly as before
+- the app feels like one polished scientific platform, not two unrelated skins

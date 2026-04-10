@@ -11,6 +11,7 @@ import {
   Lock, ShieldAlert, Eye, Building2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -1499,7 +1500,8 @@ export default function RetroPage() {
           <span className="text-sm font-medium text-foreground">Retrosynthesis</span>
           <span className="text-muted-foreground/40 text-xs">&amp; Route Explorer</span>
         </div>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
+          <ThemeToggle />
           <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/30 px-2 py-1 border border-border/30 rounded">SANDBOX</span>
         </div>
       </header>
