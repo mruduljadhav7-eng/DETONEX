@@ -277,137 +277,6 @@ function FlaskSVG({
   );
 }
 
-// ── Light-theme scientific SVG background ─────────────────────────────────────
-function LightSceneBg() {
-  return (
-    <svg
-      className="absolute inset-0 w-full h-full pointer-events-none"
-      viewBox="0 0 1000 600"
-      preserveAspectRatio="xMidYMid slice"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <defs>
-        {/* Base blue gradient — deeper at corners, mid-blue centre */}
-        <linearGradient id="lsBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%"   stopColor="#0a3a5c" />
-          <stop offset="40%"  stopColor="#155f96" />
-          <stop offset="65%"  stopColor="#1a72b0" />
-          <stop offset="100%" stopColor="#09304f" />
-        </linearGradient>
-
-        {/* Gentle glow centred behind the flask (lower-centre) */}
-        <radialGradient id="lsCentreGlow" cx="500" cy="400" r="270" gradientUnits="userSpaceOnUse">
-          <stop offset="0%"   stopColor="#5cc8f0" stopOpacity="0.38" />
-          <stop offset="55%"  stopColor="#5cc8f0" stopOpacity="0.10" />
-          <stop offset="100%" stopColor="#5cc8f0" stopOpacity="0"    />
-        </radialGradient>
-
-        {/* Edge vignette — darkens corners without touching centre */}
-        <radialGradient id="lsEdgeDark" cx="500" cy="300" r="580" gradientUnits="userSpaceOnUse">
-          <stop offset="30%"  stopColor="#061c30" stopOpacity="0"    />
-          <stop offset="100%" stopColor="#061c30" stopOpacity="0.62" />
-        </radialGradient>
-
-        {/* Hex pattern tile */}
-        <pattern id="lsHex" x="0" y="0" width="60" height="69.28" patternUnits="userSpaceOnUse">
-          <polygon
-            points="30,1 59,17.5 59,50.78 30,67.28 1,50.78 1,17.5"
-            fill="none" stroke="rgba(255,255,255,0.09)" strokeWidth="0.9"
-          />
-        </pattern>
-
-        {/* Mask: hex visible at edges, invisible at centre (protects flask area) */}
-        <radialGradient id="lsHexFade" cx="500" cy="300" r="450" gradientUnits="userSpaceOnUse">
-          <stop offset="0%"   stopColor="black" stopOpacity="1"   />
-          <stop offset="30%"  stopColor="black" stopOpacity="0.8" />
-          <stop offset="65%"  stopColor="white" stopOpacity="0.6" />
-          <stop offset="100%" stopColor="white" stopOpacity="1"   />
-        </radialGradient>
-        <mask id="lsHexMask">
-          <rect x="0" y="0" width="1000" height="600" fill="url(#lsHexFade)" />
-        </mask>
-      </defs>
-
-      {/* 1 — base gradient */}
-      <rect x="0" y="0" width="1000" height="600" fill="url(#lsBgGrad)" />
-
-      {/* 2 — hexagonal chemistry grid (fades away from edges) */}
-      <rect x="0" y="0" width="1000" height="600" fill="url(#lsHex)" mask="url(#lsHexMask)" />
-
-      {/* 3 — soft central glow for flask focal area */}
-      <ellipse cx="500" cy="400" rx="270" ry="200" fill="url(#lsCentreGlow)" />
-
-      {/* 4 — corner/edge vignette */}
-      <rect x="0" y="0" width="1000" height="600" fill="url(#lsEdgeDark)" />
-
-      {/* 5 — molecular node decorations, confined to corner/edge zones */}
-      <g fill="#90d4f5" stroke="#90d4f5" opacity="0.28" strokeLinecap="round">
-        {/* Top-left cluster */}
-        <circle cx="70"  cy="78"  r="3.5" />
-        <circle cx="112" cy="44"  r="2.5" />
-        <circle cx="150" cy="92"  r="3"   />
-        <circle cx="48"  cy="120" r="2"   />
-        <line x1="70"  y1="78"  x2="112" y2="44"  strokeWidth="1" />
-        <line x1="70"  y1="78"  x2="150" y2="92"  strokeWidth="1" />
-        <line x1="70"  y1="78"  x2="48"  y2="120" strokeWidth="1" />
-        <line x1="112" y1="44"  x2="150" y2="92"  strokeWidth="1" />
-        <circle cx="112" cy="44" r="7" fill="none" stroke="#90d4f5" strokeWidth="0.6" strokeOpacity="0.35" />
-
-        {/* Top-right cluster */}
-        <circle cx="855" cy="66"  r="3.5" />
-        <circle cx="908" cy="112" r="2.5" />
-        <circle cx="826" cy="108" r="2.5" />
-        <circle cx="944" cy="50"  r="2"   />
-        <line x1="855" y1="66"  x2="908" y2="112" strokeWidth="1" />
-        <line x1="855" y1="66"  x2="826" y2="108" strokeWidth="1" />
-        <line x1="855" y1="66"  x2="944" y2="50"  strokeWidth="1" />
-        <circle cx="855" cy="66" r="7" fill="none" stroke="#90d4f5" strokeWidth="0.6" strokeOpacity="0.35" />
-
-        {/* Bottom-left cluster */}
-        <circle cx="88"  cy="492" r="3"   />
-        <circle cx="50"  cy="442" r="2.5" />
-        <circle cx="135" cy="456" r="2"   />
-        <line x1="88"  y1="492" x2="50"  y2="442" strokeWidth="1" />
-        <line x1="88"  y1="492" x2="135" y2="456" strokeWidth="1" />
-        <line x1="50"  y1="442" x2="135" y2="456" strokeWidth="1" />
-
-        {/* Bottom-right cluster */}
-        <circle cx="908" cy="480" r="3.5" />
-        <circle cx="948" cy="428" r="2.5" />
-        <circle cx="868" cy="440" r="2"   />
-        <circle cx="955" cy="512" r="2"   />
-        <line x1="908" y1="480" x2="948" y2="428" strokeWidth="1" />
-        <line x1="908" y1="480" x2="868" y2="440" strokeWidth="1" />
-        <line x1="908" y1="480" x2="955" y2="512" strokeWidth="1" />
-
-        {/* Mid-left */}
-        <circle cx="32"  cy="282" r="3" />
-        <circle cx="76"  cy="250" r="2" />
-        <circle cx="76"  cy="314" r="2" />
-        <line x1="32"  y1="282" x2="76"  y2="250" strokeWidth="1" />
-        <line x1="32"  y1="282" x2="76"  y2="314" strokeWidth="1" />
-        <line x1="76"  y1="250" x2="76"  y2="314" strokeWidth="1" />
-
-        {/* Mid-right */}
-        <circle cx="968" cy="282" r="3" />
-        <circle cx="924" cy="250" r="2" />
-        <circle cx="924" cy="314" r="2" />
-        <line x1="968" y1="282" x2="924" y2="250" strokeWidth="1" />
-        <line x1="968" y1="282" x2="924" y2="314" strokeWidth="1" />
-        <line x1="924" y1="250" x2="924" y2="314" strokeWidth="1" />
-
-        {/* Top-centre accent */}
-        <circle cx="500" cy="20"  r="2.5" />
-        <circle cx="474" cy="42"  r="2"   />
-        <circle cx="526" cy="42"  r="2"   />
-        <line x1="500" y1="20"  x2="474" y2="42"  strokeWidth="0.8" />
-        <line x1="500" y1="20"  x2="526" y2="42"  strokeWidth="0.8" />
-        <line x1="474" y1="42"  x2="526" y2="42"  strokeWidth="0.8" />
-      </g>
-    </svg>
-  );
-}
-
 // ── Main LabScene ─────────────────────────────────────────────────────────────
 export function LabScene({ isReacting }: { isReacting: boolean }) {
   const { isDark } = useTheme();
@@ -448,33 +317,37 @@ export function LabScene({ isReacting }: { isReacting: boolean }) {
   return (
     <div className={cn(
       "absolute inset-0 z-0 overflow-hidden lab-scene-outer flex items-center justify-center",
-      isDark ? "bg-[#060a12]" : "bg-[#0d4a78]"
+      isDark ? "bg-[#060a12]" : "bg-[#c8d8e4]"
     )}>
-      {/* ── Dark mode: atmospheric photo lab ── */}
-      {isDark && (
-        <>
-          <div className="absolute inset-0 bg-cover bg-center opacity-55"
-            style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/lab-bg.png)` }} />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/70 pointer-events-none" />
-          <div className="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-black/60 to-transparent pointer-events-none" />
-          <div className="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-black/60 to-transparent pointer-events-none" />
-          <div className="absolute inset-0 opacity-20 pointer-events-none"
-            style={{
-              backgroundImage: "linear-gradient(rgba(0,255,255,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,255,0.05) 1px,transparent 1px)",
-              backgroundSize: "60px 60px",
-              maskImage: "radial-gradient(ellipse 70% 70% at 50% 50%,black,transparent)",
-            }} />
-        </>
-      )}
-
-      {/* ── Light mode: scientific hex-molecular SVG background ── */}
-      {!isDark && <LightSceneBg />}
+      {/* Lab background */}
+      <div className={cn("absolute inset-0 bg-cover bg-center", isDark ? "opacity-55" : "opacity-40")}
+        style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/lab-bg.png)` }} />
+      <div className={cn(
+        "absolute inset-0 bg-gradient-to-b pointer-events-none",
+        isDark ? "from-black/30 via-transparent to-black/70" : "from-slate-200/30 via-transparent to-slate-300/60"
+      )} />
+      <div className={cn(
+        "absolute inset-y-0 left-0 w-32 bg-gradient-to-r to-transparent pointer-events-none",
+        isDark ? "from-black/60" : "from-slate-300/70"
+      )} />
+      <div className={cn(
+        "absolute inset-y-0 right-0 w-32 bg-gradient-to-l to-transparent pointer-events-none",
+        isDark ? "from-black/60" : "from-slate-300/70"
+      )} />
+      <div className="absolute inset-0 opacity-20 pointer-events-none"
+        style={{
+          backgroundImage: isDark
+            ? "linear-gradient(rgba(0,255,255,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,255,0.05) 1px,transparent 1px)"
+            : "linear-gradient(rgba(0,100,150,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,100,150,0.04) 1px,transparent 1px)",
+          backgroundSize: "60px 60px",
+          maskImage: "radial-gradient(ellipse 70% 70% at 50% 50%,black,transparent)",
+        }} />
 
       <div className="relative w-full h-full flex items-end justify-center">
-        {/* Bench gradient — blends workspace into the bottom panel edge */}
+        {/* Bench gradient (no hard line) */}
         <div className={cn(
           "absolute bottom-0 w-full h-48 bg-gradient-to-t to-transparent z-20 pointer-events-none",
-          isDark ? "from-[#060a12] via-[#0a1020]/70" : "from-[#0d4a78] via-[#0d4a78]/60"
+          isDark ? "from-[#060a12] via-[#0a1020]/70" : "from-[#c8d8e4] via-[#c8d8e4]/70"
         )} />
 
         {/* Flask vessel */}
