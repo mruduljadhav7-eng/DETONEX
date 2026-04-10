@@ -322,7 +322,6 @@ export function LabScene({ isReacting }: { isReacting: boolean }) {
       {/* Lab background photo */}
       <div className={cn("absolute inset-0 bg-cover bg-center", isDark ? "opacity-100" : "opacity-40")}
         style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/lab-bg.png)` }} />
-
       {/* Dark-mode: tight cinematic framing — top bar + deep bottom fade only */}
       {isDark && <>
         <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/60 to-transparent pointer-events-none" />
@@ -330,14 +329,12 @@ export function LabScene({ isReacting }: { isReacting: boolean }) {
         <div className="absolute inset-y-0 left-0 w-36 bg-gradient-to-r from-black/70 to-transparent pointer-events-none" />
         <div className="absolute inset-y-0 right-0 w-36 bg-gradient-to-l from-black/70 to-transparent pointer-events-none" />
       </>}
-
       {/* Light-mode: gentle top + bottom gradients */}
       {!isDark && <>
         <div className="absolute inset-0 bg-gradient-to-b from-slate-200/30 via-transparent to-slate-300/60 pointer-events-none" />
         <div className="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-slate-300/70 to-transparent pointer-events-none" />
         <div className="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-slate-300/70 to-transparent pointer-events-none" />
       </>}
-
       {/* Subtle tech-grid overlay */}
       <div className="absolute inset-0 pointer-events-none" style={{
         opacity: isDark ? 0.18 : 0.15,
@@ -347,8 +344,7 @@ export function LabScene({ isReacting }: { isReacting: boolean }) {
         backgroundSize: "60px 60px",
         maskImage: "radial-gradient(ellipse 70% 70% at 50% 50%,black,transparent)",
       }} />
-
-      <div className="relative w-full h-full flex items-end justify-center">
+      <div className="relative w-full h-full flex items-end justify-center opacity-[1] bg-[#000000a6] text-[#e7ebef]">
         {/* Bench gradient (no hard line) */}
         <div className={cn(
           "absolute bottom-0 w-full h-48 bg-gradient-to-t to-transparent z-20 pointer-events-none",
