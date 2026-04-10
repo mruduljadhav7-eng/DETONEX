@@ -1,0 +1,105 @@
+Update ONLY the LIGHT THEME workspace background of MJ Labs.
+Do NOT modify dark theme.
+Do NOT change the already improved light-theme results modal styling unless needed for consistency.
+
+REFERENCE
+Use the attached reference image style as the direction for the new light-theme background:
+- soft blue scientific background
+- molecular / hexagonal chemistry pattern
+- clean gradient feel
+- light, modern, technical, and premium
+- not photo-based like the current lab image
+
+IMPORTANT
+Replace the current center workspace background in light theme completely.
+Do NOT keep the current dark laboratory image behind the flask.
+Do NOT simply fade or wash out the existing lab image.
+The new light-theme background should follow the style of the attached blue chemistry background.
+
+GOAL
+Create a light-theme workspace background that:
+- feels scientific and chemistry-related
+- looks clean and premium
+- supports flask visibility
+- works better for white, off-white, pale, or transparent chemicals inside the vessel
+- is attractive without being distracting
+
+DESIGN DIRECTION
+Use a background similar to the attached reference:
+- blue / cyan gradient base
+- subtle molecular, hexagonal, or chemistry-network pattern
+- soft scientific visual language
+- minimal and elegant
+- bright enough for light theme, but not plain white
+- modern interface-friendly background
+
+BACKGROUND REQUIREMENTS
+- must be fully different from the current lab-photo background
+- should not be a realistic lab image
+- should be graphic / scientific / abstract chemistry themed
+- should not be too busy
+- should not overpower the flask or vessel
+- should preserve a clear focal area around the flask
+- should help the flask stand out clearly
+
+VERY IMPORTANT FOR FLASK VISIBILITY
+The flask must remain the main focal point.
+The background should be designed so that:
+- white liquids
+- white precipitates
+- pale suspensions
+- transparent liquids
+- glass vessel edges
+remain clearly visible.
+
+So:
+- avoid pure white directly behind the flask
+- avoid heavy fog or haze
+- avoid too much brightness at the center
+- use a gentle mid-tone blue zone behind the flask
+- keep enough contrast between flask and background
+
+COMPOSITION RULES
+- central area behind flask should be visually calm
+- molecular/hexagonal pattern should be subtle, mostly toward edges or background layers
+- avoid dense pattern exactly behind the flask body
+- use soft gradients and elegant scientific motifs
+- create a premium “chemistry platform” feeling, not a stock wallpaper effect
+
+UI INTEGRATION
+Make sure the new background works well with:
+- left reagent sidebar
+- right reaction setup panel
+- top navigation bar
+- floating labels or overlays
+- initiate reaction button
+- flask glow / vessel outline
+
+The background should feel like part of the app design system, not a pasted image.
+
+STYLE NOTES
+Desired look:
+- clean
+- modern
+- scientific
+- premium
+- light-tech
+- chemistry-inspired
+
+Avoid:
+- dark lab scene
+- washed-out white mist
+- plain white blank area
+- overly saturated neon blue
+- heavy stock-photo look
+- too much detail behind the flask
+
+IMPLEMENTATION
+- apply this change only in light theme
+- preserve dark theme exactly as is
+- use the attached blue molecular background as the visual reference
+- if needed, recreate it as a higher-quality in-app background rather than using it raw
+- keep the results and report sections consistent with the new light-theme visual system
+
+EXPECTED RESULT
+After the update, the light theme center workspace should look like a refined scientific blue chemistry background inspired by the reference image, while keeping the flask and its contents clearly visible and visually dominant.

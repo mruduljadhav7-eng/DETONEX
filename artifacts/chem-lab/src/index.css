@@ -201,9 +201,9 @@ input[type="range"]::-webkit-slider-thumb:hover {
     inset 0 1px 0 0 rgb(255 255 255 / 0.05);
 }
 
-/* Lab scene outer bg — deeper blue in light mode for coherence */
+/* Lab scene outer bg — fallback colour behind the SVG overlay */
 [data-theme="light"] .lab-scene-outer {
-  background-color: hsl(218 35% 9%);
+  background-color: #0d4a78;
 }
 
 /* Lab scene vignette tint in light mode — adds a very subtle cool overlay */
