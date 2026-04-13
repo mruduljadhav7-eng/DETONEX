@@ -201,19 +201,61 @@ input[type="range"]::-webkit-slider-thumb:hover {
     inset 0 1px 0 0 rgb(255 255 255 / 0.05);
 }
 
-/* Lab scene outer bg — deeper blue in light mode for coherence */
+/* ── LIGHT THEME LAB SCENE BACKGROUND ───────────────────────────────────── */
+
+/* Scene outer container — airy sky-blue-white base in light mode */
 [data-theme="light"] .lab-scene-outer {
-  background-color: hsl(218 35% 9%);
+  background-color: hsl(210 55% 94%);
 }
 
-/* Lab scene vignette tint in light mode — adds a very subtle cool overlay */
-[data-theme="light"] .lab-scene-outer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(160deg, hsl(210 60% 18% / 0.08) 0%, transparent 50%);
-  pointer-events: none;
-  z-index: 1;
+/* Same lab-bg image, heavily brightened + desaturated to look daylit */
+[data-theme="light"] .lab-bg-image {
+  opacity: 0.92 !important;
+  filter: brightness(3.0) saturate(0.28) contrast(0.62) hue-rotate(15deg);
+}
+
+/* Top gradient — light foggy haze instead of dark vignette */
+[data-theme="light"] .lab-overlay-top {
+  background: linear-gradient(
+    to bottom,
+    hsl(210 60% 96% / 0.55) 0%,
+    transparent 40%,
+    hsl(210 50% 94% / 0.45) 100%
+  ) !important;
+}
+
+/* Side gradients — soft light fog blending panels into scene */
+[data-theme="light"] .lab-overlay-left {
+  background: linear-gradient(
+    to right,
+    hsl(210 50% 93% / 0.75),
+    transparent
+  ) !important;
+}
+[data-theme="light"] .lab-overlay-right {
+  background: linear-gradient(
+    to left,
+    hsl(210 50% 93% / 0.75),
+    transparent
+  ) !important;
+}
+
+/* Grid overlay — neutral light dots instead of cyan-on-black */
+[data-theme="light"] .lab-grid-overlay {
+  opacity: 0.12 !important;
+  background-image:
+    linear-gradient(hsl(215 30% 50% / 0.15) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(215 30% 50% / 0.15) 1px, transparent 1px) !important;
+}
+
+/* Bench bottom fade — matches light scene base color */
+[data-theme="light"] .lab-bench-gradient {
+  background: linear-gradient(
+    to top,
+    hsl(210 55% 94%) 0%,
+    hsl(210 50% 94% / 0.75) 30%,
+    transparent 100%
+  ) !important;
 }
 
 /* Top header — cleaner look in light mode */

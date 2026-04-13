@@ -314,12 +314,12 @@ export function LabScene({ isReacting }: { isReacting: boolean }) {
   return (
     <div className="absolute inset-0 z-0 overflow-hidden bg-[#060a12] lab-scene-outer flex items-center justify-center">
       {/* Lab background */}
-      <div className="absolute inset-0 bg-cover bg-center opacity-55"
+      <div className="lab-bg-image absolute inset-0 bg-cover bg-center opacity-55"
         style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/lab-bg.png)` }} />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/70 pointer-events-none" />
-      <div className="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-black/60 to-transparent pointer-events-none" />
-      <div className="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-black/60 to-transparent pointer-events-none" />
-      <div className="absolute inset-0 opacity-20 pointer-events-none"
+      <div className="lab-overlay-top absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/70 pointer-events-none" />
+      <div className="lab-overlay-left absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-black/60 to-transparent pointer-events-none" />
+      <div className="lab-overlay-right absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-black/60 to-transparent pointer-events-none" />
+      <div className="lab-grid-overlay absolute inset-0 opacity-20 pointer-events-none"
         style={{
           backgroundImage: "linear-gradient(rgba(0,255,255,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,255,0.05) 1px,transparent 1px)",
           backgroundSize: "60px 60px",
@@ -328,7 +328,7 @@ export function LabScene({ isReacting }: { isReacting: boolean }) {
 
       <div className="relative w-full h-full flex items-end justify-center">
         {/* Bench gradient (no hard line) */}
-        <div className="absolute bottom-0 w-full h-48 bg-gradient-to-t from-[#060a12] via-[#0a1020]/70 to-transparent z-20 pointer-events-none" />
+        <div className="lab-bench-gradient absolute bottom-0 w-full h-48 bg-gradient-to-t from-[#060a12] via-[#0a1020]/70 to-transparent z-20 pointer-events-none" />
 
         {/* Flask vessel */}
         <div className="relative z-30" style={{ marginBottom: "24%", transform: "translateX(15%)" }}>
