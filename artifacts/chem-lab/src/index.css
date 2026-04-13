@@ -83,15 +83,15 @@
 
 /* ── LIGHT THEME ────────────────────────────────────────────────────────── */
 [data-theme="light"] {
-  /* Page canvas — cool blue-white, not pure white */
-  --background: 210 28% 92%;
+  /* Page canvas — warm off-white, not pure white */
+  --background: 210 18% 89%;
   --foreground: 220 24% 10%;
 
-  /* Cards — pure white with strong presence */
-  --card: 0 0% 100%;
+  /* Cards — slightly off-white for warmth */
+  --card: 210 10% 97%;
   --card-foreground: 220 24% 10%;
 
-  --popover: 0 0% 100%;
+  --popover: 210 10% 97%;
   --popover-foreground: 220 24% 10%;
 
   /* MJ Labs teal — darker for WCAG AA on white */
@@ -99,27 +99,27 @@
   --primary-foreground: 0 0% 100%;
 
   /* Secondary — visible tinted blue-gray */
-  --secondary: 210 30% 84%;
+  --secondary: 210 22% 82%;
   --secondary-foreground: 220 22% 18%;
 
   /* Muted — clearly visible, not washed out */
-  --muted: 210 24% 88%;
-  --muted-foreground: 215 20% 34%;
+  --muted: 210 18% 84%;
+  --muted-foreground: 215 20% 32%;
 
   /* Accent — teal-tinted, useful for active states */
-  --accent: 187 42% 86%;
+  --accent: 187 42% 84%;
   --accent-foreground: 187 62% 18%;
 
   --destructive: 0 68% 44%;
   --destructive-foreground: 0 0% 100%;
 
   /* Borders — strong enough to define panel edges */
-  --border: 215 24% 72%;
-  --input: 0 0% 100%;
+  --border: 215 20% 68%;
+  --input: 210 10% 98%;
   --ring: 187 62% 28%;
 
-  --glass: 0 0% 100%;
-  --glass-border: 215 24% 68%;
+  --glass: 210 10% 97%;
+  --glass-border: 215 20% 65%;
 
   color-scheme: light;
 }

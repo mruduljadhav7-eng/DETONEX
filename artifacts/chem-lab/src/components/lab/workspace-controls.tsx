@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLab, type Atmosphere, type Stirring } from "@/hooks/use-lab-state";
+import { useTheme } from "@/hooks/use-theme";
 import { GlassPanel } from "@/components/ui/glass-panel";
 import {
   Thermometer, Beaker, Trash2, Zap, FlaskConical,
@@ -87,6 +88,8 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
     addStep, duplicateStep, deleteStep,
     setStepDuration, setStepLabel,
   } = useLab();
+  const { theme } = useTheme();
+  const isDark = theme !== "light";
 
   const [activeTab, setActiveTab] = useState<Tab>("vessel");
   const [eqFilter, setEqFilter] = useState<string>("all");
@@ -284,7 +287,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                 <div className="flex flex-wrap gap-1">
                   {selectedCharacterizations.map(t => (
                     <span key={t.id} onClick={() => toggleCharacterization(t)}
-                      className="px-1.5 py-0.5 text-[10px] bg-violet-500/10 border border-violet-500/20 text-violet-300 rounded cursor-pointer hover:bg-destructive/10 hover:text-destructive hover:border-destructive/20 transition-colors">
+                      className={cn("px-1.5 py-0.5 text-[10px] bg-violet-500/10 border border-violet-500/20 rounded cursor-pointer hover:bg-destructive/10 hover:text-destructive hover:border-destructive/20 transition-colors", isDark ? "text-violet-300" : "text-violet-700")}>
                       {t.icon} {t.abbr}
                     </span>
                   ))}
@@ -386,7 +389,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                   className={cn(
                     "px-2 py-0.5 rounded-full text-[10px] font-medium border transition-all",
                     charFilter === cat.id
-                      ? "bg-violet-500/20 border-violet-500/50 text-violet-600 dark:text-violet-300"
+                      ? cn("bg-violet-500/20 border-violet-500/50", isDark ? "text-violet-300" : "text-violet-700")
                       : "bg-muted/30 border-border/50 text-muted-foreground hover:border-border/80"
                   )}>
                   {cat.label}
@@ -407,8 +410,8 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                     <span className="text-base flex-shrink-0 mt-0.5">{tech.icon}</span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className={cn("text-[11px] font-bold", active ? "text-violet-300" : "text-foreground")}>{tech.abbr}</p>
-                        {active && <span className="text-[8px] text-violet-400 font-mono">● SELECTED</span>}
+                        <p className={cn("text-[11px] font-bold", active ? (isDark ? "text-violet-300" : "text-violet-700") : "text-foreground")}>{tech.abbr}</p>
+                        {active && <span className={cn("text-[8px] font-mono", isDark ? "text-violet-400" : "text-violet-600")}>● SELECTED</span>}
                       </div>
                       <p className="text-[10px] text-muted-foreground/80 leading-tight truncate">{tech.name}</p>
                       <p className="text-[9px] text-muted-foreground/50 leading-tight mt-0.5">{tech.whatItMeasures}</p>
