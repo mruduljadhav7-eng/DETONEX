@@ -302,6 +302,19 @@ You MUST respond with a single valid JSON object containing EXACTLY these top-le
     "recommended_variant_id": string,
     "selection_reason": string
   }|null,
+  "doe_matrix": [
+    {
+      "experiment_id": "E1",
+      "temperature_c": number,
+      "time_h": number,
+      "solvent": string|null,
+      "catalyst_loading_mol_percent": number|null,
+      "atmosphere": string,
+      "predicted_yield_percent": number,
+      "safety_index": number,
+      "note": string
+    }
+  ],
   "sop_draft": {
     "title": string,
     "steps": [{ "step_number": number, "instruction": string, "equipment": [string], "safety_notes": [string] }],
@@ -334,6 +347,7 @@ RULES:
 - SOP steps must match best_conditions exactly.
 - If mode is EXTERNAL_ROUTE_STEP/DOI_PRESET, note in explanations.summary that this is a virtual replication of the external source.
 - If scenario is too risky or underspecified, set human_escalation.needed=true.
+- doe_matrix: generate 4-6 experiment points varying the 1-2 most sensitive parameters across a safe range; safety_index is 0.0 (safe) to 1.0 (most hazardous).
 - Return ONLY valid JSON. No markdown, no code fences.`;
 
 router.post("/reactions/optimise", async (req, res) => {

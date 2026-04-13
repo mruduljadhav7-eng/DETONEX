@@ -5,6 +5,7 @@ import {
   Sparkles, Microscope, ChevronDown, ChevronUp, ExternalLink,
   Scale, Clock, BookOpen, FileText,
   MessageSquare, Send, Bot, UserCheck, Loader2, Zap,
+  GitBranch, AlertOctagon, Beaker, Shield,
 } from "lucide-react";
 import { OptimiseModal } from "@/components/lab/optimise-modal";
 import type { ReactionResult } from "@workspace/api-client-react";
@@ -36,6 +37,37 @@ interface ReactionReference {
   year: number;
   doi: string;
   url: string;
+}
+
+interface MechanismStep {
+  description: string;
+  type: string;
+  step_index: number;
+}
+
+interface Mechanism {
+  summary: string;
+  key_steps: MechanismStep[];
+}
+
+interface SafetyIssue {
+  description: string;
+  severity: "LOW" | "MEDIUM" | "HIGH";
+  mitigation: string;
+}
+
+interface StructuredSafety {
+  overall_hazard_level: "SAFE" | "LOW" | "MEDIUM" | "HIGH";
+  explosive_risk: "NONE" | "POSSIBLE" | "HIGH";
+  issues: SafetyIssue[];
+  ppe: string[];
+  disposal: string;
+}
+
+interface ArmFlags {
+  restricted_chemistry_detected: boolean;
+  category: string[];
+  note: string;
 }
 
 export interface StepResult {
@@ -729,6 +761,47 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                   </div>
                 )}
 
+                {/* ── ARM FLAGS WARNING ── */}
+                {(() => {
+                  const arm = (result as any).arm_flags as ArmFlags | undefined;
+                  if (!arm?.restricted_chemistry_detected) return null;
+                  return (
+                    <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-4 space-y-1.5">
+                      <p className={cn("text-xs font-semibold flex items-center gap-2", isDark ? "text-red-400" : "text-red-700")}>
+                        <AlertOctagon className="w-3.5 h-3.5 flex-shrink-0" />
+                        Restricted Chemistry Detected
+                        {arm.category.length > 0 && (
+                          <span className="ml-auto font-mono text-[10px] bg-red-500/20 border border-red-500/30 rounded px-1.5 py-0.5">
+                            {arm.category.join(", ")}
+                          </span>
+                        )}
+                      </p>
+                      {arm.note && (
+                        <p className={cn("text-[11px] leading-relaxed", isDark ? "text-red-300/80" : "text-red-800/80")}>{arm.note}</p>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                {/* ── PLAIN LANGUAGE SUMMARY ── */}
+                {(() => {
+                  const summary = (result as any).plain_language_explanation as string | undefined;
+                  if (!summary) return null;
+                  return (
+                    <div className="space-y-2">
+                      <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium flex items-center gap-2">
+                        <Beaker className="w-4 h-4 text-primary/70" /> Quick Summary
+                      </p>
+                      <div className={cn(
+                        "rounded-xl border p-4 text-[13px] leading-relaxed",
+                        isDark ? "bg-primary/5 border-primary/20 text-foreground/90" : "bg-primary/5 border-primary/20 text-foreground/85"
+                      )}>
+                        {summary}
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 {/* ── OBSERVATIONS ── */}
                 {result.observations.length > 0 && (
                   <div className="space-y-3">
@@ -777,22 +850,159 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                   </div>
                 )}
 
-                {/* ── SAFETY ── */}
-                {result.safetyWarnings && result.safetyWarnings.length > 0 && (
-                  <div className="space-y-3">
-                    <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium flex items-center gap-2 text-destructive">
-                      <ShieldAlert className="w-4 h-4" /> Safety Warnings
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {result.safetyWarnings.map((w, i) => (
-                        <div key={i} className="bg-destructive/10 text-destructive text-xs px-3 py-2.5 rounded-lg border border-destructive/20 flex items-start gap-2">
-                          <span className="flex-shrink-0 mt-0.5">⚠️</span>
-                          {typeof w === "string" ? w : String(w)}
+                {/* ── REACTION MECHANISM ── */}
+                {(() => {
+                  const mech = (result as any).mechanism as Mechanism | undefined;
+                  if (!mech?.summary) return null;
+                  return (
+                    <div className="space-y-3">
+                      <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium flex items-center gap-2">
+                        <GitBranch className="w-4 h-4 text-violet-400" /> Reaction Mechanism
+                      </p>
+                      <div className={cn(
+                        "rounded-xl border p-4 text-[13px] leading-relaxed text-foreground/85 mb-2",
+                        isDark ? "bg-violet-500/5 border-violet-500/20" : "bg-violet-50 border-violet-200"
+                      )}>
+                        {mech.summary}
+                      </div>
+                      {mech.key_steps && mech.key_steps.length > 0 && (
+                        <div className="space-y-2">
+                          {mech.key_steps.map((step, i) => (
+                            <div key={i} className={cn(
+                              "flex gap-3 items-start rounded-lg border px-3 py-2.5",
+                              isDark ? "bg-muted/10 border-border/30" : "bg-muted/20 border-border/40"
+                            )}>
+                              <span className={cn(
+                                "flex-shrink-0 text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center mt-0.5",
+                                isDark ? "bg-violet-500/20 text-violet-400" : "bg-violet-100 text-violet-700"
+                              )}>
+                                {step.step_index}
+                              </span>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-[12px] text-foreground/85 leading-snug">{step.description}</p>
+                                <span className={cn(
+                                  "text-[10px] font-mono mt-1 inline-block",
+                                  isDark ? "text-violet-400/60" : "text-violet-600/70"
+                                )}>
+                                  {step.type.replace(/_/g, " ")}
+                                </span>
+                              </div>
+                            </div>
+                          ))}
                         </div>
-                      ))}
+                      )}
                     </div>
-                  </div>
-                )}
+                  );
+                })()}
+
+                {/* ── SAFETY ── */}
+                {(() => {
+                  const structured = (result as any).structuredSafety as StructuredSafety | undefined;
+                  const legacyWarnings = result.safetyWarnings ?? [];
+
+                  if (structured) {
+                    const hazardColour: Record<string, string> = {
+                      SAFE: isDark ? "text-emerald-400" : "text-emerald-700",
+                      LOW: isDark ? "text-amber-400" : "text-amber-700",
+                      MEDIUM: isDark ? "text-orange-400" : "text-orange-700",
+                      HIGH: isDark ? "text-red-400" : "text-red-700",
+                    };
+                    const hazardBg: Record<string, string> = {
+                      SAFE: isDark ? "bg-emerald-500/8 border-emerald-500/30" : "bg-emerald-50 border-emerald-200",
+                      LOW: isDark ? "bg-amber-500/8 border-amber-500/30" : "bg-amber-50 border-amber-200",
+                      MEDIUM: isDark ? "bg-orange-500/8 border-orange-500/30" : "bg-orange-50 border-orange-200",
+                      HIGH: isDark ? "bg-red-500/8 border-red-500/30" : "bg-red-50 border-red-200",
+                    };
+                    const level = structured.overall_hazard_level ?? "LOW";
+                    const expRisk = structured.explosive_risk ?? "NONE";
+
+                    return (
+                      <div className="space-y-3">
+                        <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium flex items-center gap-2">
+                          <Shield className="w-4 h-4 text-destructive" /> Safety Assessment
+                        </p>
+
+                        {/* Header badges */}
+                        <div className="flex flex-wrap gap-2">
+                          <span className={cn("text-[11px] font-semibold px-2.5 py-1 rounded-full border", hazardColour[level], hazardBg[level])}>
+                            {level} HAZARD
+                          </span>
+                          {expRisk !== "NONE" && (
+                            <span className={cn("text-[11px] font-semibold px-2.5 py-1 rounded-full border", isDark ? "text-red-400 bg-red-500/10 border-red-500/30" : "text-red-700 bg-red-50 border-red-200")}>
+                              EXPLOSIVE RISK: {expRisk}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Issues list */}
+                        {structured.issues.length > 0 && (
+                          <div className="grid grid-cols-1 gap-2">
+                            {structured.issues.map((issue, i) => {
+                              const sevColour = issue.severity === "HIGH"
+                                ? (isDark ? "border-red-500/30 bg-red-500/8" : "border-red-200 bg-red-50")
+                                : issue.severity === "MEDIUM"
+                                  ? (isDark ? "border-orange-500/30 bg-orange-500/8" : "border-orange-200 bg-orange-50")
+                                  : (isDark ? "border-amber-500/30 bg-amber-500/8" : "border-amber-200 bg-amber-50");
+                              const sevText = issue.severity === "HIGH"
+                                ? (isDark ? "text-red-400" : "text-red-700")
+                                : issue.severity === "MEDIUM"
+                                  ? (isDark ? "text-orange-400" : "text-orange-700")
+                                  : (isDark ? "text-amber-400" : "text-amber-700");
+                              return (
+                                <div key={i} className={cn("rounded-lg border p-3 space-y-1", sevColour)}>
+                                  <p className={cn("text-[11px] font-semibold flex items-center gap-1.5", sevText)}>
+                                    <ShieldAlert className="w-3 h-3" /> {issue.severity} — {issue.description}
+                                  </p>
+                                  <p className="text-[11px] text-muted-foreground/75 italic">{issue.mitigation}</p>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {/* PPE */}
+                        {structured.ppe.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5">
+                            <span className="text-[10px] text-muted-foreground/60 self-center">PPE required:</span>
+                            {structured.ppe.map((p, i) => (
+                              <span key={i} className={cn(
+                                "text-[11px] font-medium px-2 py-0.5 rounded border",
+                                isDark ? "bg-muted/20 border-border/30 text-foreground/80" : "bg-muted/30 border-border/50 text-foreground/80"
+                              )}>
+                                {p}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Disposal */}
+                        {structured.disposal && (
+                          <div className={cn("rounded-lg border p-3 text-[11px] leading-relaxed", isDark ? "bg-muted/10 border-border/30 text-muted-foreground/75" : "bg-muted/20 border-border/40 text-muted-foreground/80")}>
+                            <span className="font-semibold text-foreground/70 block mb-1">Disposal &amp; Waste Handling</span>
+                            {structured.disposal}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
+
+                  if (legacyWarnings.length === 0) return null;
+                  return (
+                    <div className="space-y-3">
+                      <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium flex items-center gap-2 text-destructive">
+                        <ShieldAlert className="w-4 h-4" /> Safety Warnings
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {legacyWarnings.map((w, i) => (
+                          <div key={i} className="bg-destructive/10 text-destructive text-xs px-3 py-2.5 rounded-lg border border-destructive/20 flex items-start gap-2">
+                            <span className="flex-shrink-0 mt-0.5">⚠️</span>
+                            {typeof w === "string" ? w : String(w)}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* ── FOLLOW-UP QUESTIONS ── */}
                 <FollowUpSection result={result} />

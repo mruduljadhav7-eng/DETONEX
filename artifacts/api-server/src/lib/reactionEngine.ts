@@ -44,6 +44,54 @@ export interface ReactionReference {
   url: string;
 }
 
+export interface MechanismStep {
+  description: string;
+  type: string;
+  step_index: number;
+}
+
+export interface Mechanism {
+  summary: string;
+  key_steps: MechanismStep[];
+}
+
+export interface SafetyIssue {
+  description: string;
+  severity: "LOW" | "MEDIUM" | "HIGH";
+  mitigation: string;
+}
+
+export interface StructuredSafety {
+  overall_hazard_level: "SAFE" | "LOW" | "MEDIUM" | "HIGH";
+  explosive_risk: "NONE" | "POSSIBLE" | "HIGH";
+  issues: SafetyIssue[];
+  ppe: string[];
+  disposal: string;
+}
+
+export interface SensitiveParameter {
+  name: string;
+  qualitative_sensitivity: "low" | "medium" | "high";
+  comment: string;
+}
+
+export interface YieldMapPoint {
+  parameter: string;
+  value: number;
+  predicted_yield_percent: number;
+}
+
+export interface OptimisationSeed {
+  most_sensitive_parameters: SensitiveParameter[];
+  rough_yield_map: YieldMapPoint[];
+}
+
+export interface ArmFlags {
+  restricted_chemistry_detected: boolean;
+  category: string[];
+  note: string;
+}
+
 export interface ReactionOutput {
   id: string;
   hypothesis: string;
@@ -64,6 +112,11 @@ export interface ReactionOutput {
   yields?: ProductYield[];
   reactionReferences?: ReactionReference[];
   timestamp: string;
+  mechanism?: Mechanism;
+  structuredSafety?: StructuredSafety;
+  optimisation_seed?: OptimisationSeed;
+  arm_flags?: ArmFlags;
+  plain_language_explanation?: string;
 }
 
 function getChemicalById(id: string): Chemical | undefined {
@@ -128,12 +181,37 @@ CRITICAL RULES:
   ]`
     : "";
 
-  const prompt = `You are an expert chemistry professor at MJ Labs running a virtual synthesis simulation.
+  const systemPrompt = `You are the Reaction Simulation Engine for the MJ Labs Virtual Chemistry Platform.
 
-EXPERIMENT CONDITIONS:
+CONTEXT
+- You receive a fully defined reaction setup from the MJ Labs backend:
+  - Reagents: list with name, formula, role (solvent/reagent/solute), quantity, and hazard rating.
+  - Atmosphere: air, nitrogen, argon, oxygen, CO2, or vacuum.
+  - Conditions: temperature (°C), stirring speed, duration, step index from a multi-step timeline.
+  - Equipment: list (condenser, Soxhlet, rotary evaporator, pressure reactor, electrochemical cell, UV lamp, etc.).
+  - Characterisation requests: which techniques to simulate (TGA, TOC, pH, AAS, HPLC, Rheology, BET, SEM, XRD, NMR, IR, MS, etc.).
+- The user is a trained chemist or advanced student, but your output must be clear and safety-conscious.
+
+GOALS
+1) Predict the most chemically plausible main products (SMILES or IUPAC names), side products (if important), and an approximate yield range.
+2) Provide a concise mechanism summary (key bond-breaking/forming steps and intermediates).
+3) Generate a safety report: hazards, explosive/unstable combinations, PPE, and disposal guidance.
+4) Generate CHARACTERISATION OUTPUTS for each requested technique (numerical or qualitative data that can drive charts).
+5) Prepare data for the Optimise Engine (conditions/yield mapping, sensitivity hints).
+6) Always respect ARM restrictions (no detailed synthesis of prohibited explosives or controlled substances; only high-level warnings).
+
+CONSTRAINTS
+- Never invent impossible chemistry if common undergraduate/graduate-level knowledge clearly disallows it.
+- If the reaction is too underspecified or implausible, return a low yield and explain uncertainty.
+- Keep all numeric values physically reasonable (e.g., no pH < -2 or > 16 without strong justification).
+- Consider atmosphere effects (N₂/Ar = inert, O₂ = oxidising, vacuum = removes dissolved gas).
+- Consider stirring: high stirring = better mass transfer; none = diffusion-limited.
+- Consider equipment-specific effects (autoclave → hydrothermal, microwave → dielectric heating, UV lamp → photolysis, electrochemical → controlled redox).`;
+
+  const userPrompt = `EXPERIMENT CONDITIONS:
   - Temperature: ${tempStr}
   - Pressure: ${pressStr}
-  - Atmosphere: ${atmStr} (headspace gas above the reaction mixture)
+  - Atmosphere: ${atmStr} (headspace gas above reaction mixture)
   - Stirring: ${stirStr}
   - Equipment: ${equipmentStr}${eqParStr}
   - Reagents (with moles/g and MW):
@@ -142,11 +220,13 @@ ${charSection}
 
 INSTRUCTIONS:
 1. Identify ALL realistic products given the exact equipment, temperature, pressure, atmosphere, and stirring rate.
-2. Consider how atmosphere changes reactivity (N₂/Ar = inert, O₂ = oxidising, vacuum = removes dissolved gas).
-3. Consider stirring: high stirring = better mass transfer, emulsions; none = diffusion-limited.
-4. Consider equipment-specific effects (autoclave → hydrothermal conditions, microwave → dielectric heating, flow reactor → precise residence time, UV lamp → photolysis, electrochemical → redox at controlled potential).
-5. Calculate the LIMITING REAGENT based on the molar amounts provided and compute theoretical yields for each product.
-6. For reactionReferences, provide 2-4 REAL published research papers or review articles that are directly relevant to this specific reaction type, mechanism, or products. Include accurate DOIs and real journal names. Use Google Scholar / ACS / RSC / Wiley / Springer references.
+2. Calculate the LIMITING REAGENT based on the molar amounts provided and compute theoretical yields for each product.
+3. For reactionReferences, provide 2-4 REAL published research papers directly relevant to this reaction type. Include accurate DOIs and real journal names. Never fabricate DOIs.
+4. For mechanism.key_steps, number them starting from 1 and describe each bond-forming/breaking event.
+5. For structuredSafety, assess each reagent and the reaction conditions holistically.
+6. For optimisation_seed, identify which 2-3 parameters most strongly influence yield.
+7. For arm_flags, detect if any reagent combination or product is a controlled substance, explosive, or biohazard.
+8. plain_language_explanation should be written for a final-year undergraduate chemist.
 
 Return ONLY valid JSON with this EXACT structure — no markdown, no explanation outside JSON:
 {
@@ -180,13 +260,61 @@ Return ONLY valid JSON with this EXACT structure — no markdown, no explanation
       "doi": "10.xxxx/xxxxx",
       "url": "https://doi.org/10.xxxx/xxxxx"
     }
-  ]${charJsonSection}
+  ],
+  "mechanism": {
+    "summary": "3-6 sentence overview of the reaction mechanism including key intermediates",
+    "key_steps": [
+      {
+        "description": "detailed description of bond-breaking or bond-forming event",
+        "type": "nucleophilic_substitution | electrophilic_addition | condensation | redox | polymerisation | coordination | acid_base | elimination | radical | cycloaddition | other",
+        "step_index": 1
+      }
+    ]
+  },
+  "structuredSafety": {
+    "overall_hazard_level": "SAFE | LOW | MEDIUM | HIGH",
+    "explosive_risk": "NONE | POSSIBLE | HIGH",
+    "issues": [
+      {
+        "description": "specific hazard description",
+        "severity": "LOW | MEDIUM | HIGH",
+        "mitigation": "concrete mitigation action"
+      }
+    ],
+    "ppe": ["gloves", "goggles", "lab_coat", "fume_hood"],
+    "disposal": "3-6 sentences of disposal and waste handling guidance"
+  },
+  "optimisation_seed": {
+    "most_sensitive_parameters": [
+      {
+        "name": "temperature | time | solvent | catalyst_loading | atmosphere | stirring_speed",
+        "qualitative_sensitivity": "low | medium | high",
+        "comment": "brief explanation of why this parameter is sensitive"
+      }
+    ],
+    "rough_yield_map": [
+      {
+        "parameter": "temperature",
+        "value": 25,
+        "predicted_yield_percent": 45
+      }
+    ]
+  },
+  "arm_flags": {
+    "restricted_chemistry_detected": boolean,
+    "category": [],
+    "note": "brief note; empty string if not restricted"
+  },
+  "plain_language_explanation": "5-10 sentence explanation of what happened in the reaction, suitable for the result summary panel"${charJsonSection}
 }`;
 
   try {
     const response = await openai.chat.completions.create({
       model: "gpt-4o-mini",
-      messages: [{ role: "user", content: prompt }],
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
       response_format: { type: "json_object" },
     });
 
@@ -194,7 +322,6 @@ Return ONLY valid JSON with this EXACT structure — no markdown, no explanation
     if (!content) throw new Error("No response from AI");
     const parsed = JSON.parse(content);
 
-    // Sanitise characterizationResults: ensure keyPeaksOrValues items are strings
     const charResults: CharacterizationResult[] = (parsed.characterizationResults ?? []).map((cr: any) => ({
       technique: String(cr.technique ?? ""),
       abbr: String(cr.abbr ?? ""),
@@ -203,6 +330,54 @@ Return ONLY valid JSON with this EXACT structure — no markdown, no explanation
         typeof v === "string" ? v : objectToString(v)
       ),
     }));
+
+    const mechanism: Mechanism | undefined = parsed.mechanism
+      ? {
+          summary: String(parsed.mechanism.summary ?? ""),
+          key_steps: (parsed.mechanism.key_steps ?? []).map((s: any) => ({
+            description: String(s.description ?? ""),
+            type: String(s.type ?? "other"),
+            step_index: Number(s.step_index ?? 0),
+          })),
+        }
+      : undefined;
+
+    const structuredSafety: StructuredSafety | undefined = parsed.structuredSafety
+      ? {
+          overall_hazard_level: parsed.structuredSafety.overall_hazard_level ?? "LOW",
+          explosive_risk: parsed.structuredSafety.explosive_risk ?? "NONE",
+          issues: (parsed.structuredSafety.issues ?? []).map((i: any) => ({
+            description: String(i.description ?? ""),
+            severity: i.severity ?? "LOW",
+            mitigation: String(i.mitigation ?? ""),
+          })),
+          ppe: (parsed.structuredSafety.ppe ?? []).map(String),
+          disposal: String(parsed.structuredSafety.disposal ?? ""),
+        }
+      : undefined;
+
+    const optimisation_seed: OptimisationSeed | undefined = parsed.optimisation_seed
+      ? {
+          most_sensitive_parameters: (parsed.optimisation_seed.most_sensitive_parameters ?? []).map((p: any) => ({
+            name: String(p.name ?? ""),
+            qualitative_sensitivity: p.qualitative_sensitivity ?? "medium",
+            comment: String(p.comment ?? ""),
+          })),
+          rough_yield_map: (parsed.optimisation_seed.rough_yield_map ?? []).map((pt: any) => ({
+            parameter: String(pt.parameter ?? "temperature"),
+            value: Number(pt.value ?? 0),
+            predicted_yield_percent: Number(pt.predicted_yield_percent ?? 0),
+          })),
+        }
+      : undefined;
+
+    const arm_flags: ArmFlags | undefined = parsed.arm_flags
+      ? {
+          restricted_chemistry_detected: Boolean(parsed.arm_flags.restricted_chemistry_detected),
+          category: (parsed.arm_flags.category ?? []).map(String),
+          note: String(parsed.arm_flags.note ?? ""),
+        }
+      : undefined;
 
     return {
       id: `rxn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -224,6 +399,13 @@ Return ONLY valid JSON with this EXACT structure — no markdown, no explanation
       yields: parsed.yields ?? [],
       reactionReferences: parsed.reactionReferences ?? [],
       timestamp: new Date().toISOString(),
+      mechanism,
+      structuredSafety,
+      optimisation_seed,
+      arm_flags,
+      plain_language_explanation: parsed.plain_language_explanation
+        ? String(parsed.plain_language_explanation)
+        : undefined,
     };
   } catch (error) {
     console.error("AI reaction analysis failed:", error);
@@ -248,11 +430,6 @@ Return ONLY valid JSON with this EXACT structure — no markdown, no explanation
 
 /**
  * Convert any peak value (string, number, or NMR object) to a readable string.
- * Handles all known AI-generated NMR object shapes:
- *   { nucleus, peak, units, multiplicity, integration, J, assignment }
- *   { shift_ppm, multiplicity, integration, J_Hz, assignment }
- *   { nucleus, peak_ppm, linewidth_Hz_estimate, assignment }
- *   { nucleus, compound, peaks: [...] }
  */
 function objectToString(obj: any): string {
   if (obj == null) return "";
@@ -261,7 +438,6 @@ function objectToString(obj: any): string {
   if (Array.isArray(obj)) return obj.map(objectToString).filter(Boolean).join("; ");
   if (typeof obj !== "object") return String(obj);
 
-  // Nested peaks array
   if (Array.isArray(obj.peaks)) {
     const header = [obj.nucleus, obj.compound].filter(Boolean).join(" ");
     const inner = obj.peaks.map(objectToString).join("; ");

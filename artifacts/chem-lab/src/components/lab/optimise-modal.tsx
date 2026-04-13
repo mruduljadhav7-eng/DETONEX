@@ -221,51 +221,125 @@ function DoeTab({ data }: { data: OptimiseResult }) {
   const { isDark } = useTheme();
   const sp = data.sensitivity_preview;
   const sc = data.safety_constraints;
-  if (!sp) return <p className="text-muted-foreground text-sm">No sensitivity data available.</p>;
+  const doeMatrix: any[] | undefined = (data as any).doe_matrix;
+
+  if (!sp && (!doeMatrix || doeMatrix.length === 0)) {
+    return <p className="text-muted-foreground text-sm">No sensitivity data available.</p>;
+  }
 
   return (
     <div className="space-y-5">
-      {/* DoE Grid */}
-      <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          DoE Grid — {sp.parameters_varied?.join(" × ")}
-        </p>
-        <div className="rounded-lg border border-border/40 overflow-hidden">
-          <table className="w-full text-xs">
-            <thead className="bg-muted/10">
-              <tr>
-                <th className="px-3 py-2 text-left text-muted-foreground font-medium">Temp (°C)</th>
-                <th className="px-3 py-2 text-left text-muted-foreground font-medium">Equiv.</th>
-                <th className="px-3 py-2 text-left text-muted-foreground font-medium">Yield (%)</th>
-                <th className="px-3 py-2 text-left text-muted-foreground font-medium">Safety</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sp.grid_points?.map((gp: any, i: number) => (
-                <tr key={i} className={cn("border-t border-border/30", i % 2 === 0 ? "" : "bg-muted/5")}>
-                  <td className="px-3 py-2 font-mono">{gp.temperature_C}</td>
-                  <td className="px-3 py-2 font-mono">{gp.limiting_reagent_equiv}</td>
-                  <td className="px-3 py-2">
-                    <div className="flex items-center gap-2">
-                      <div className={cn("flex-1 h-1.5 rounded-full overflow-hidden", isDark ? "bg-white/8" : "bg-muted/40")}>
-                        <div
-                          className="h-full bg-primary/60 rounded-full"
-                          style={{ width: `${Math.min(100, gp.simulated_yield_percent ?? 0)}%` }}
-                        />
-                      </div>
-                      <span className="font-mono font-semibold text-foreground">{gp.simulated_yield_percent}%</span>
-                    </div>
-                  </td>
-                  <td className="px-3 py-2">{safetyFlagBadge(gp.safety_flag, isDark)}</td>
+      {/* DoE Experiment Matrix (from new prompt) */}
+      {doeMatrix && doeMatrix.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            DoE Experiment Matrix
+          </p>
+          <div className="rounded-lg border border-border/40 overflow-hidden">
+            <table className="w-full text-xs">
+              <thead className="bg-muted/10">
+                <tr>
+                  <th className="px-2 py-2 text-left text-muted-foreground font-medium">ID</th>
+                  <th className="px-2 py-2 text-left text-muted-foreground font-medium">Temp (°C)</th>
+                  <th className="px-2 py-2 text-left text-muted-foreground font-medium">Time (h)</th>
+                  <th className="px-2 py-2 text-left text-muted-foreground font-medium">Atmosphere</th>
+                  <th className="px-2 py-2 text-left text-muted-foreground font-medium">Yield (%)</th>
+                  <th className="px-2 py-2 text-left text-muted-foreground font-medium">Safety</th>
                 </tr>
+              </thead>
+              <tbody>
+                {doeMatrix.map((exp: any, i: number) => {
+                  const safety = typeof exp.safety_index === "number" ? exp.safety_index : null;
+                  const safetyPct = safety !== null ? Math.round(safety * 100) : null;
+                  const safetyColour = safety === null
+                    ? "text-muted-foreground"
+                    : safety >= 0.7
+                      ? (isDark ? "text-red-400" : "text-red-700")
+                      : safety >= 0.4
+                        ? (isDark ? "text-amber-400" : "text-amber-700")
+                        : (isDark ? "text-emerald-400" : "text-emerald-700");
+                  return (
+                    <tr key={i} className={cn("border-t border-border/30", i % 2 === 0 ? "" : "bg-muted/5")}>
+                      <td className={cn("px-2 py-2 font-mono font-semibold", isDark ? "text-primary/70" : "text-primary/80")}>{exp.experiment_id ?? `E${i+1}`}</td>
+                      <td className="px-2 py-2 font-mono">{exp.temperature_c ?? "—"}</td>
+                      <td className="px-2 py-2 font-mono">{exp.time_h ?? "—"}</td>
+                      <td className="px-2 py-2 text-muted-foreground">{exp.atmosphere ?? "—"}</td>
+                      <td className="px-2 py-2">
+                        <div className="flex items-center gap-2">
+                          <div className={cn("flex-1 h-1.5 rounded-full overflow-hidden", isDark ? "bg-white/8" : "bg-muted/40")}>
+                            <div
+                              className="h-full bg-primary/60 rounded-full"
+                              style={{ width: `${Math.min(100, exp.predicted_yield_percent ?? 0)}%` }}
+                            />
+                          </div>
+                          <span className="font-mono font-semibold text-foreground">{exp.predicted_yield_percent ?? "—"}%</span>
+                        </div>
+                      </td>
+                      <td className={cn("px-2 py-2 font-mono font-semibold", safetyColour)}>
+                        {safetyPct !== null ? `${safetyPct}%` : "—"}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {/* Note column shown below table */}
+          {doeMatrix.some((e: any) => e.note) && (
+            <div className="space-y-1 mt-1">
+              {doeMatrix.filter((e: any) => e.note).map((e: any, i: number) => (
+                <p key={i} className="text-[10px] text-muted-foreground/60 italic">
+                  <span className={cn("font-semibold not-italic", isDark ? "text-primary/60" : "text-primary/70")}>{e.experiment_id}:</span> {e.note}
+                </p>
               ))}
-            </tbody>
-          </table>
+            </div>
+          )}
         </div>
-        {sp.interpretation && (
-          <p className="text-[11px] text-muted-foreground/80 italic leading-relaxed mt-2">{sp.interpretation}</p>
-        )}
-      </div>
+      )}
+
+      {/* Sensitivity Grid (legacy from sensitivity_preview) */}
+      {sp && (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Sensitivity Grid — {sp.parameters_varied?.join(" × ")}
+          </p>
+          <div className="rounded-lg border border-border/40 overflow-hidden">
+            <table className="w-full text-xs">
+              <thead className="bg-muted/10">
+                <tr>
+                  <th className="px-3 py-2 text-left text-muted-foreground font-medium">Temp (°C)</th>
+                  <th className="px-3 py-2 text-left text-muted-foreground font-medium">Equiv.</th>
+                  <th className="px-3 py-2 text-left text-muted-foreground font-medium">Yield (%)</th>
+                  <th className="px-3 py-2 text-left text-muted-foreground font-medium">Safety</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sp.grid_points?.map((gp: any, i: number) => (
+                  <tr key={i} className={cn("border-t border-border/30", i % 2 === 0 ? "" : "bg-muted/5")}>
+                    <td className="px-3 py-2 font-mono">{gp.temperature_C}</td>
+                    <td className="px-3 py-2 font-mono">{gp.limiting_reagent_equiv}</td>
+                    <td className="px-3 py-2">
+                      <div className="flex items-center gap-2">
+                        <div className={cn("flex-1 h-1.5 rounded-full overflow-hidden", isDark ? "bg-white/8" : "bg-muted/40")}>
+                          <div
+                            className="h-full bg-primary/60 rounded-full"
+                            style={{ width: `${Math.min(100, gp.simulated_yield_percent ?? 0)}%` }}
+                          />
+                        </div>
+                        <span className="font-mono font-semibold text-foreground">{gp.simulated_yield_percent}%</span>
+                      </div>
+                    </td>
+                    <td className="px-3 py-2">{safetyFlagBadge(gp.safety_flag, isDark)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {sp.interpretation && (
+            <p className="text-[11px] text-muted-foreground/80 italic leading-relaxed mt-2">{sp.interpretation}</p>
+          )}
+        </div>
+      )}
 
       {/* Safety Constraints */}
       {sc && (
