@@ -83,43 +83,43 @@
 
 /* ── LIGHT THEME ────────────────────────────────────────────────────────── */
 [data-theme="light"] {
-  /* Page canvas — warm off-white, not pure white */
-  --background: 210 18% 89%;
-  --foreground: 220 24% 10%;
+  /* Page canvas — neutral light grey, minimal blue tint */
+  --background: 220 6% 91%;
+  --foreground: 220 22% 12%;
 
-  /* Cards — slightly off-white for warmth */
-  --card: 210 10% 97%;
-  --card-foreground: 220 24% 10%;
+  /* Cards — clean near-white off-white */
+  --card: 0 0% 98%;
+  --card-foreground: 220 22% 12%;
 
-  --popover: 210 10% 97%;
-  --popover-foreground: 220 24% 10%;
+  --popover: 0 0% 98%;
+  --popover-foreground: 220 22% 12%;
 
   /* MJ Labs teal — darker for WCAG AA on white */
   --primary: 187 62% 28%;
   --primary-foreground: 0 0% 100%;
 
-  /* Secondary — visible tinted blue-gray */
-  --secondary: 210 22% 82%;
-  --secondary-foreground: 220 22% 18%;
+  /* Secondary — neutral grey */
+  --secondary: 220 6% 86%;
+  --secondary-foreground: 220 18% 20%;
 
-  /* Muted — clearly visible, not washed out */
-  --muted: 210 18% 84%;
-  --muted-foreground: 215 20% 32%;
+  /* Muted — neutral mid grey */
+  --muted: 220 6% 88%;
+  --muted-foreground: 220 12% 36%;
 
-  /* Accent — teal-tinted, useful for active states */
-  --accent: 187 42% 84%;
+  /* Accent — very light teal tint */
+  --accent: 187 30% 88%;
   --accent-foreground: 187 62% 18%;
 
   --destructive: 0 68% 44%;
   --destructive-foreground: 0 0% 100%;
 
-  /* Borders — strong enough to define panel edges */
-  --border: 215 20% 68%;
-  --input: 210 10% 98%;
+  /* Borders — clear enough to define edges */
+  --border: 220 8% 74%;
+  --input: 0 0% 99%;
   --ring: 187 62% 28%;
 
-  --glass: 210 10% 97%;
-  --glass-border: 215 20% 65%;
+  --glass: 0 0% 98%;
+  --glass-border: 220 8% 72%;
 
   color-scheme: light;
 }
@@ -203,9 +203,9 @@ input[type="range"]::-webkit-slider-thumb:hover {
 
 /* ── LIGHT THEME LAB SCENE BACKGROUND ───────────────────────────────────── */
 
-/* Scene outer container — airy sky-blue-white base in light mode */
+/* Scene outer container — neutral light grey base in light mode */
 [data-theme="light"] .lab-scene-outer {
-  background-color: hsl(210 55% 94%);
+  background-color: hsl(220 5% 93%);
 }
 
 /* Hide the dark image, reveal the dedicated light image */
@@ -213,16 +213,15 @@ input[type="range"]::-webkit-slider-thumb:hover {
   opacity: 0 !important;
 }
 [data-theme="light"] .lab-bg-image-light {
-  opacity: 0.88 !important;
+  opacity: 0.95 !important;
 }
 
-/* Top gradient — light foggy haze instead of dark vignette */
+/* Top gradient — very subtle only at the very top, no bottom fade */
 [data-theme="light"] .lab-overlay-top {
   background: linear-gradient(
     to bottom,
-    hsl(210 60% 96% / 0.55) 0%,
-    transparent 40%,
-    hsl(210 50% 94% / 0.45) 100%
+    hsl(220 5% 93% / 0.45) 0%,
+    transparent 25%
   ) !important;
 }
 
@@ -234,35 +233,30 @@ input[type="range"]::-webkit-slider-thumb:hover {
   opacity: 0 !important;
 }
 
-/* Grid overlay — neutral light dots instead of cyan-on-black */
+/* Grid overlay — subtle neutral dots */
 [data-theme="light"] .lab-grid-overlay {
-  opacity: 0.12 !important;
+  opacity: 0.08 !important;
   background-image:
-    linear-gradient(hsl(215 30% 50% / 0.15) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(215 30% 50% / 0.15) 1px, transparent 1px) !important;
+    linear-gradient(hsl(220 10% 40% / 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(220 10% 40% / 0.12) 1px, transparent 1px) !important;
 }
 
-/* Bench bottom fade — matches light scene base color */
+/* Bench bottom fade — completely removed in light mode */
 [data-theme="light"] .lab-bench-gradient {
-  background: linear-gradient(
-    to top,
-    hsl(210 55% 94%) 0%,
-    hsl(210 50% 94% / 0.75) 30%,
-    transparent 100%
-  ) !important;
+  opacity: 0 !important;
 }
 
 /* Top header — cleaner look in light mode */
 [data-theme="light"] header {
-  background-color: hsl(0 0% 100% / 0.97);
-  border-color: hsl(215 24% 74%);
-  box-shadow: 0 1px 4px 0 rgb(0 0 0 / 0.06);
+  background-color: hsl(0 0% 99% / 0.97);
+  border-color: hsl(220 8% 74%);
+  box-shadow: 0 1px 4px 0 rgb(0 0 0 / 0.05);
 }
 
-/* Sidebar + right panel — stronger white card in light mode */
+/* Sidebar + right panel — clean white card in light mode */
 [data-theme="light"] .glass-panel {
-  background-color: hsl(0 0% 100% / 0.98) !important;
-  border-color: hsl(215 24% 72%) !important;
+  background-color: hsl(0 0% 99% / 0.98) !important;
+  border-color: hsl(220 8% 72%) !important;
 }
 
 /* Select elements in light mode */
