@@ -313,9 +313,12 @@ export function LabScene({ isReacting }: { isReacting: boolean }) {
 
   return (
     <div className="absolute inset-0 z-0 overflow-hidden bg-[#060a12] lab-scene-outer flex items-center justify-center">
-      {/* Lab background */}
+      {/* Lab background — dark theme */}
       <div className="lab-bg-image absolute inset-0 bg-cover bg-center opacity-55"
         style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/lab-bg.png)` }} />
+      {/* Lab background — light theme (separate image, toggled via CSS) */}
+      <div className="lab-bg-image-light absolute inset-0 bg-cover bg-center opacity-0"
+        style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/lab-bg-light.png)` }} />
       <div className="lab-overlay-top absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/70 pointer-events-none" />
       <div className="lab-overlay-left absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-black/60 to-transparent pointer-events-none" />
       <div className="lab-overlay-right absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-black/60 to-transparent pointer-events-none" />

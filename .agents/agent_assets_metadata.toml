@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "ntK-abkJ6IAURS3Ywz_DD"
+uri = "file://artifacts/chem-lab/public/images/lab-bg-light.png"
+type = "image"
+title = "bright daylit chemistry lab light theme"

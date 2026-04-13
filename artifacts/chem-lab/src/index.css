@@ -208,10 +208,12 @@ input[type="range"]::-webkit-slider-thumb:hover {
   background-color: hsl(210 55% 94%);
 }
 
-/* Same lab-bg image, heavily brightened + desaturated to look daylit */
+/* Hide the dark image, reveal the dedicated light image */
 [data-theme="light"] .lab-bg-image {
-  opacity: 0.92 !important;
-  filter: brightness(3.0) saturate(0.28) contrast(0.62) hue-rotate(15deg);
+  opacity: 0 !important;
+}
+[data-theme="light"] .lab-bg-image-light {
+  opacity: 0.88 !important;
 }
 
 /* Top gradient — light foggy haze instead of dark vignette */
