@@ -52,7 +52,7 @@ function IndexBar({ label, value, color }: { label: string; value: number; color
         <span className="text-muted-foreground">{label}</span>
         <span className="font-mono font-semibold" style={{ color }}>{value.toFixed(2)}</span>
       </div>
-      <div className="h-1.5 rounded-full bg-muted/50 overflow-hidden">
+      <div className="h-1.5 rounded-full bg-white/8 overflow-hidden">
         <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, backgroundColor: color }} />
       </div>
     </div>
@@ -90,7 +90,7 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {bc.recommended_temperature_profile && (
-            <div className="bg-muted/20 rounded-lg p-3 space-y-0.5">
+            <div className="bg-black/20 rounded-lg p-3 space-y-0.5">
               <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Temperature</p>
               <p className="text-sm font-bold text-foreground">
                 {bc.recommended_temperature_profile.start_C === bc.recommended_temperature_profile.end_C
@@ -100,15 +100,15 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
               <p className="text-[10px] text-muted-foreground/60">{bc.recommended_temperature_profile.type}</p>
             </div>
           )}
-          <div className="bg-muted/20 rounded-lg p-3 space-y-0.5">
+          <div className="bg-black/20 rounded-lg p-3 space-y-0.5">
             <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Time</p>
             <p className="text-sm font-bold text-foreground">{bc.time_h} h</p>
           </div>
-          <div className="bg-muted/20 rounded-lg p-3 space-y-0.5">
+          <div className="bg-black/20 rounded-lg p-3 space-y-0.5">
             <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Atmosphere</p>
             <p className="text-sm font-bold text-foreground">{bc.atmosphere?.type ?? "—"}</p>
           </div>
-          <div className="bg-muted/20 rounded-lg p-3 space-y-0.5">
+          <div className="bg-black/20 rounded-lg p-3 space-y-0.5">
             <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Stirring</p>
             <p className="text-sm font-bold text-foreground capitalize">{bc.stirring ?? "—"}</p>
           </div>
@@ -141,9 +141,9 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
       {bc.reagent_quantities?.length > 0 && (
         <div className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Optimised Reagent Quantities</p>
-          <div className="rounded-lg border border-border overflow-hidden">
+          <div className="rounded-lg border border-white/8 overflow-hidden">
             <table className="w-full text-xs">
-              <thead className="bg-muted/30">
+              <thead className="bg-white/4">
                 <tr>
                   {["Reagent", "Role", "Amount", "Equiv.", "Change"].map(h => (
                     <th key={h} className="px-3 py-2 text-left text-muted-foreground font-medium">{h}</th>
@@ -152,7 +152,7 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
               </thead>
               <tbody>
                 {bc.reagent_quantities.map((rq: any, i: number) => (
-                  <tr key={i} className={cn("border-t border-border/50", i % 2 === 0 ? "" : "bg-muted/10")}>
+                  <tr key={i} className={cn("border-t border-white/5", i % 2 === 0 ? "" : "bg-white/2")}>
                     <td className="px-3 py-2 font-medium">{rq.name}</td>
                     <td className="px-3 py-2 text-muted-foreground capitalize">{rq.role}</td>
                     <td className="px-3 py-2 font-mono">{rq.amount} {rq.unit}</td>
@@ -185,7 +185,7 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
           {ex.per_parameter?.length > 0 && (
             <div className="space-y-2">
               {ex.per_parameter.map((pp: any, i: number) => (
-                <div key={i} className="bg-muted/20 rounded-lg p-3 border border-border/50">
+                <div key={i} className="bg-black/20 rounded-lg p-3 border border-white/5">
                   <div className="flex items-center gap-2 mb-1">
                     <ChevronRight className="w-3 h-3 text-primary/60" />
                     <span className="text-[11px] font-semibold capitalize text-foreground/90">{pp.parameter}</span>
@@ -227,9 +227,9 @@ function DoeTab({ data }: { data: OptimiseResult }) {
         <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           DoE Grid — {sp.parameters_varied?.join(" × ")}
         </p>
-        <div className="rounded-lg border border-border overflow-hidden">
+        <div className="rounded-lg border border-white/8 overflow-hidden">
           <table className="w-full text-xs">
-            <thead className="bg-muted/30">
+            <thead className="bg-white/4">
               <tr>
                 <th className="px-3 py-2 text-left text-muted-foreground font-medium">Temp (°C)</th>
                 <th className="px-3 py-2 text-left text-muted-foreground font-medium">Equiv.</th>
@@ -239,12 +239,12 @@ function DoeTab({ data }: { data: OptimiseResult }) {
             </thead>
             <tbody>
               {sp.grid_points?.map((gp: any, i: number) => (
-                <tr key={i} className={cn("border-t border-border/50", i % 2 === 0 ? "" : "bg-muted/10")}>
+                <tr key={i} className={cn("border-t border-white/5", i % 2 === 0 ? "" : "bg-white/2")}>
                   <td className="px-3 py-2 font-mono">{gp.temperature_C}</td>
                   <td className="px-3 py-2 font-mono">{gp.limiting_reagent_equiv}</td>
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-2">
-                      <div className="flex-1 h-1.5 bg-muted/50 rounded-full overflow-hidden">
+                      <div className="flex-1 h-1.5 bg-white/8 rounded-full overflow-hidden">
                         <div
                           className="h-full bg-primary/60 rounded-full"
                           style={{ width: `${Math.min(100, gp.simulated_yield_percent ?? 0)}%` }}
@@ -269,7 +269,7 @@ function DoeTab({ data }: { data: OptimiseResult }) {
         <div className="space-y-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Safety Constraints</p>
           {sc.temperature_limits && (
-            <div className="bg-muted/20 rounded-lg p-3 border border-border/50 text-[11px] space-y-1">
+            <div className="bg-black/20 rounded-lg p-3 border border-white/5 text-[11px] space-y-1">
               <p className="font-semibold text-foreground/80">Temperature Window</p>
               <p className="text-muted-foreground">
                 Recommended: <span className="text-foreground font-mono">{sc.temperature_limits.recommended_min_C}–{sc.temperature_limits.recommended_max_C} °C</span>
@@ -279,7 +279,7 @@ function DoeTab({ data }: { data: OptimiseResult }) {
             </div>
           )}
           {sc.pressure_limits_bar && (
-            <div className="bg-muted/20 rounded-lg p-3 border border-border/50 text-[11px]">
+            <div className="bg-black/20 rounded-lg p-3 border border-white/5 text-[11px]">
               <p className="font-semibold text-foreground/80">Pressure Limits</p>
               <p className="text-muted-foreground">
                 Recommended max: <span className="text-foreground font-mono">{sc.pressure_limits_bar.recommended_max_bar} bar</span>
@@ -329,10 +329,10 @@ function SafetyTab({ data }: { data: OptimiseResult }) {
   return (
     <div className="space-y-5">
       {/* Overall score ring-like display */}
-      <div className="rounded-xl border border-border bg-muted/20 p-5 flex items-center gap-5">
+      <div className="rounded-xl border border-white/8 bg-black/20 p-5 flex items-center gap-5">
         <div className="relative w-16 h-16 flex-shrink-0">
           <svg viewBox="0 0 64 64" className="w-16 h-16 -rotate-90">
-            <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(128,128,128,0.2)" strokeWidth="8" />
+            <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="8" />
             <circle
               cx="32" cy="32" r="26" fill="none"
               stroke={overallColor} strokeWidth="8"
@@ -371,7 +371,7 @@ function SafetyTab({ data }: { data: OptimiseResult }) {
         <div className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Safety Flags</p>
           {si.flags.map((f: string, i: number) => (
-            <div key={i} className="flex items-start gap-2 bg-muted/20 rounded-lg p-2.5 border border-border/50">
+            <div key={i} className="flex items-start gap-2 bg-black/20 rounded-lg p-2.5 border border-white/5">
               <ShieldAlert className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
               <p className="text-[11px] text-muted-foreground/80">{f}</p>
             </div>
@@ -392,8 +392,8 @@ function SopTab({ data }: { data: OptimiseResult }) {
 
       <div className="space-y-3">
         {sop.steps?.map((step: any) => (
-          <div key={step.step_number} className="rounded-xl border border-border bg-muted/20 overflow-hidden">
-            <div className="flex items-center gap-2 px-3 py-2 bg-muted/30 border-b border-border/50">
+          <div key={step.step_number} className="rounded-xl border border-white/8 bg-black/20 overflow-hidden">
+            <div className="flex items-center gap-2 px-3 py-2 bg-white/4 border-b border-white/5">
               <div className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center flex-shrink-0">
                 {step.step_number}
               </div>
@@ -404,14 +404,14 @@ function SopTab({ data }: { data: OptimiseResult }) {
               {step.equipment?.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                   {step.equipment.map((eq: string, i: number) => (
-                    <span key={i} className="text-[10px] px-1.5 py-0.5 bg-muted/30 border border-border/50 rounded text-muted-foreground">
+                    <span key={i} className="text-[10px] px-1.5 py-0.5 bg-white/6 border border-white/8 rounded text-muted-foreground">
                       {eq.replace(/_/g, " ")}
                     </span>
                   ))}
                 </div>
               )}
               {step.safety_notes?.length > 0 && (
-                <div className="space-y-1 border-t border-border/50 pt-2 mt-2">
+                <div className="space-y-1 border-t border-white/5 pt-2 mt-2">
                   {step.safety_notes.map((note: string, i: number) => (
                     <div key={i} className="flex items-start gap-1.5 text-[10px] text-amber-400/80">
                       <ShieldAlert className="w-3 h-3 flex-shrink-0 mt-0.5" />{note}
@@ -485,14 +485,14 @@ function ExportTab({ data }: { data: OptimiseResult }) {
             ["Best Conditions Applied", eln.best_conditions_applied],
             ["Safety Summary", eln.safety_summary],
           ].map(([label, val]) => val ? (
-            <div key={label as string} className="bg-muted/20 rounded-lg p-3 border border-border/50">
+            <div key={label as string} className="bg-black/20 rounded-lg p-3 border border-white/5">
               <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">{label}</p>
               <p className="text-[11px] text-foreground/80">{val}</p>
             </div>
           ) : null)}
 
           {eln.characterisation_plan?.length > 0 && (
-            <div className="bg-muted/20 rounded-lg p-3 border border-border/50">
+            <div className="bg-black/20 rounded-lg p-3 border border-white/5">
               <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">Characterisation Plan</p>
               <ul className="space-y-1">
                 {eln.characterisation_plan.map((cp: string, i: number) => (
@@ -524,14 +524,14 @@ function ExportTab({ data }: { data: OptimiseResult }) {
               <div className="text-muted-foreground text-sm">/ 100</div>
               <div className="flex gap-1 ml-auto">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className={cn("w-4 h-4", i < Math.round(data.assessment_result.score_0_to_100 / 20) ? "text-amber-400 fill-amber-400" : "text-muted-foreground/20")} />
+                  <Star key={i} className={cn("w-4 h-4", i < Math.round(data.assessment_result.score_0_to_100 / 20) ? "text-amber-400 fill-amber-400" : "text-white/10")} />
                 ))}
               </div>
             </div>
             {data.assessment_result.subscores && (
               <div className="grid grid-cols-2 gap-2">
                 {Object.entries(data.assessment_result.subscores).map(([k, v]) => (
-                  <div key={k} className="bg-muted/20 rounded px-2 py-1.5 text-[10px]">
+                  <div key={k} className="bg-black/20 rounded px-2 py-1.5 text-[10px]">
                     <span className="text-muted-foreground capitalize">{k.replace("_", " ")}: </span>
                     <span className="font-bold text-foreground">{v as number}</span>
                   </div>
@@ -539,7 +539,7 @@ function ExportTab({ data }: { data: OptimiseResult }) {
               </div>
             )}
             {data.assessment_result.feedback?.length > 0 && (
-              <div className="space-y-1.5 border-t border-border/50 pt-3">
+              <div className="space-y-1.5 border-t border-white/5 pt-3">
                 {data.assessment_result.feedback.map((fb: string, i: number) => (
                   <div key={i} className="flex items-start gap-1.5 text-[11px] text-muted-foreground">
                     <CheckCircle2 className="w-3 h-3 text-primary/60 flex-shrink-0 mt-0.5" />{fb}
@@ -638,10 +638,10 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ type: "spring", damping: 28, stiffness: 360 }}
-              className="pointer-events-auto w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl bg-card border border-border shadow-2xl overflow-hidden"
+              className="pointer-events-auto w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl bg-[#0c0e14] border border-white/10 shadow-2xl overflow-hidden"
             >
               {/* Header */}
-              <div className="flex items-center gap-3 px-5 py-4 border-b border-border/60 bg-muted/30 flex-shrink-0">
+              <div className="flex items-center gap-3 px-5 py-4 border-b border-white/8 bg-black/40 flex-shrink-0">
                 <div className="w-8 h-8 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center">
                   <Zap className="w-4 h-4 text-primary" />
                 </div>
@@ -649,14 +649,14 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
                   <h2 className="text-sm font-bold text-foreground tracking-wide">Reaction Optimisation Engine</h2>
                   <p className="text-[10px] text-muted-foreground/60">{result.reactionName}</p>
                 </div>
-                <button onClick={onClose} className="ml-auto w-7 h-7 rounded-lg bg-muted/30 hover:bg-muted/50 flex items-center justify-center transition-colors">
+                <button onClick={onClose} className="ml-auto w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors">
                   <X className="w-3.5 h-3.5 text-muted-foreground" />
                 </button>
               </div>
 
               <div className="flex flex-1 overflow-hidden">
                 {/* Left sidebar — config */}
-                <div className="w-56 flex-shrink-0 border-r border-border/60 bg-muted/20 flex flex-col p-4 gap-4 overflow-y-auto">
+                <div className="w-56 flex-shrink-0 border-r border-white/8 bg-black/20 flex flex-col p-4 gap-4 overflow-y-auto">
                   {/* Mode */}
                   <div className="space-y-2">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Mode</p>
@@ -672,7 +672,7 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
                           "w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[11px] font-medium transition-colors",
                           mode === m
                             ? "bg-primary/15 border border-primary/30 text-primary"
-                            : "bg-muted/20 border border-border/50 text-muted-foreground hover:bg-muted/40"
+                            : "bg-white/3 border border-white/6 text-muted-foreground hover:bg-white/6"
                         )}
                       >
                         <Icon className="w-3.5 h-3.5 flex-shrink-0" />
@@ -695,8 +695,8 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
                         className={cn(
                           "w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[11px] font-medium transition-colors",
                           goal === g
-                            ? "bg-muted/60 border border-border text-foreground"
-                            : "bg-muted/20 border border-border/50 text-muted-foreground hover:bg-muted/40"
+                            ? "bg-white/10 border border-white/20 text-foreground"
+                            : "bg-white/3 border border-white/6 text-muted-foreground hover:bg-white/6"
                         )}
                       >
                         <Icon className={cn("w-3.5 h-3.5 flex-shrink-0", goal === g ? col : "")} />
@@ -713,14 +713,14 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
                         value={externalCitation}
                         onChange={e => setExternalCitation(e.target.value)}
                         placeholder="DOI or citation"
-                        className="w-full px-2 py-1.5 bg-input border border-border/60 rounded-lg text-[11px] text-foreground placeholder:text-muted-foreground/40 outline-none focus:border-primary/40"
+                        className="w-full px-2 py-1.5 bg-black/30 border border-white/10 rounded-lg text-[11px] text-foreground placeholder:text-muted-foreground/40 outline-none focus:border-primary/40"
                       />
                       <textarea
                         value={externalConditions}
                         onChange={e => setExternalConditions(e.target.value)}
                         placeholder="Original conditions text…"
                         rows={3}
-                        className="w-full px-2 py-1.5 bg-input border border-border/60 rounded-lg text-[11px] text-foreground placeholder:text-muted-foreground/40 outline-none focus:border-primary/40 resize-none"
+                        className="w-full px-2 py-1.5 bg-black/30 border border-white/10 rounded-lg text-[11px] text-foreground placeholder:text-muted-foreground/40 outline-none focus:border-primary/40 resize-none"
                       />
                     </div>
                   )}
@@ -774,7 +774,7 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
                   {optimResult && !loading && (
                     <>
                       {/* Tab bar */}
-                      <div className="flex border-b border-border/60 px-4 gap-1 flex-shrink-0 bg-muted/20 overflow-x-auto">
+                      <div className="flex border-b border-white/8 px-4 gap-1 flex-shrink-0 bg-black/20 overflow-x-auto">
                         {tabs.map(tab => {
                           const Icon = tab.icon;
                           return (

@@ -1,8 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { useLab } from "@/hooks/use-lab-state";
-import { useTheme } from "@/hooks/use-theme";
-import { cn } from "@/lib/utils";
 
 /** Blend two hex colours by simple RGB average. */
 function blendColor(a: string, b: string): string {
@@ -279,7 +277,6 @@ function FlaskSVG({
 
 // ── Main LabScene ─────────────────────────────────────────────────────────────
 export function LabScene({ isReacting }: { isReacting: boolean }) {
-  const { isDark } = useTheme();
   const { selectedChemicals } = useLab();
 
   const solids  = selectedChemicals.filter(c => c.chemicalData.state === "solid");
@@ -315,41 +312,23 @@ export function LabScene({ isReacting }: { isReacting: boolean }) {
   }, [selectedChemicals]);
 
   return (
-    <div className={cn(
-      "absolute inset-0 z-0 overflow-hidden lab-scene-outer flex items-center justify-center",
-      isDark ? "bg-[#060a12]" : "bg-[#c8d8e4]"
-    )}>
-      {/* Lab background photo */}
-      <div className={cn("absolute inset-0 bg-cover bg-center", isDark ? "opacity-60" : "opacity-40")}
+    <div className="absolute inset-0 z-0 overflow-hidden bg-[#060a12] lab-scene-outer flex items-center justify-center">
+      {/* Lab background */}
+      <div className="absolute inset-0 bg-cover bg-center opacity-55"
         style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/lab-bg.png)` }} />
-      {/* Dark-mode: tight cinematic framing — top bar + deep bottom fade only */}
-      {isDark && <>
-        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/60 to-transparent pointer-events-none" />
-        <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none" />
-        <div className="absolute inset-y-0 left-0 w-36 bg-gradient-to-r from-black/70 to-transparent pointer-events-none" />
-        <div className="absolute inset-y-0 right-0 w-36 bg-gradient-to-l from-black/70 to-transparent pointer-events-none" />
-      </>}
-      {/* Light-mode: gentle top + bottom gradients */}
-      {!isDark && <>
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-200/30 via-transparent to-slate-300/60 pointer-events-none" />
-        <div className="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-slate-300/70 to-transparent pointer-events-none" />
-        <div className="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-slate-300/70 to-transparent pointer-events-none" />
-      </>}
-      {/* Subtle tech-grid overlay */}
-      <div className="absolute inset-0 pointer-events-none" style={{
-        opacity: isDark ? 0.18 : 0.15,
-        backgroundImage: isDark
-          ? "linear-gradient(rgba(0,255,255,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,255,0.06) 1px,transparent 1px)"
-          : "linear-gradient(rgba(0,100,150,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,100,150,0.04) 1px,transparent 1px)",
-        backgroundSize: "60px 60px",
-        maskImage: "radial-gradient(ellipse 70% 70% at 50% 50%,black,transparent)",
-      }} />
-      <div className="relative w-full h-full flex items-end justify-center bg-[transparent] opacity-[0.95] text-[#e7ebef] rounded-tl-[0px] rounded-tr-[0px] rounded-br-[0px] rounded-bl-[0px] border-t-[0px] border-r-[0px] border-b-[0px] border-l-[0px]">
+      <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/70 pointer-events-none" />
+      <div className="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-black/60 to-transparent pointer-events-none" />
+      <div className="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-black/60 to-transparent pointer-events-none" />
+      <div className="absolute inset-0 opacity-20 pointer-events-none"
+        style={{
+          backgroundImage: "linear-gradient(rgba(0,255,255,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,255,0.05) 1px,transparent 1px)",
+          backgroundSize: "60px 60px",
+          maskImage: "radial-gradient(ellipse 70% 70% at 50% 50%,black,transparent)",
+        }} />
+
+      <div className="relative w-full h-full flex items-end justify-center">
         {/* Bench gradient (no hard line) */}
-        <div className={cn(
-          "absolute bottom-0 w-full h-48 bg-gradient-to-t to-transparent z-20 pointer-events-none",
-          isDark ? "from-[#060a12] via-[#0a1020]/70" : "from-[#c8d8e4] via-[#c8d8e4]/70"
-        )} />
+        <div className="absolute bottom-0 w-full h-48 bg-gradient-to-t from-[#060a12] via-[#0a1020]/70 to-transparent z-20 pointer-events-none" />
 
         {/* Flask vessel */}
         <div className="relative z-30" style={{ marginBottom: "24%", transform: "translateX(15%)" }}>

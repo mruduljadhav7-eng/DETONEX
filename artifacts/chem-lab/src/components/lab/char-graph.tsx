@@ -6,24 +6,6 @@ import {
 import { getGraphSpec } from "@/lib/charGraphs";
 import { peakToString } from "@/lib/charGraphs";
 import { NmrPanel } from "./nmr-panel";
-import { useTheme } from "@/hooks/use-theme";
-
-function useChartStyles() {
-  const { theme } = useTheme();
-  const isDark = theme === "dark";
-  return {
-    gridStroke: isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.08)",
-    tooltipContentStyle: {
-      background: isDark ? "#0d1117" : "#ffffff",
-      border: isDark ? "1px solid rgba(255,255,255,0.08)" : "1px solid rgba(0,0,0,0.10)",
-      borderRadius: 8,
-      padding: "5px 9px",
-      fontSize: 10,
-    },
-    tooltipLabelStyle: { color: isDark ? "#9ca3af" : "#374151" },
-    cursorStroke: isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.12)",
-  };
-}
 
 interface CharGraphProps {
   abbr: string;
@@ -194,7 +176,6 @@ function MorphologySvg({ keyPeaks }: { keyPeaks: any[] }) {
 // ── TGA Dual-Axis Chart (mass% + DTG) ────────────────────────────────────────
 
 function TgaChart({ data, data2, color, color2 }: { data: any[]; data2: any[]; color: string; color2: string }) {
-  const { gridStroke, tooltipContentStyle, tooltipLabelStyle } = useChartStyles();
   const merged = data.map((pt, i) => ({
     x: pt.x,
     mass: parseFloat(pt.y.toFixed(2)),
@@ -209,7 +190,7 @@ function TgaChart({ data, data2, color, color2 }: { data: any[]; data2: any[]; c
       </p>
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={merged} margin={{ top: 4, right: 36, left: 2, bottom: 16 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
           <XAxis dataKey="x" tick={{ fontSize: 8, fill: "#6b7280" }}
             label={{ value: "Temperature (°C)", position: "insideBottom", offset: -6, fontSize: 9, fill: "#9ca3af" }} />
           <YAxis yAxisId="mass" domain={[0, 100]} tick={{ fontSize: 8, fill: color }}
@@ -219,8 +200,7 @@ function TgaChart({ data, data2, color, color2 }: { data: any[]; data2: any[]; c
             tickFormatter={(v: number) => `${v.toFixed(2)}`}
             label={{ value: "%/°C", angle: 90, position: "insideRight", offset: 4, fontSize: 8, fill: color2 }} />
           <Tooltip
-            contentStyle={tooltipContentStyle}
-            labelStyle={tooltipLabelStyle}
+            contentStyle={{ background: "#0d1117", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8, padding: "5px 9px", fontSize: 10 }}
             labelFormatter={(l: number) => `${l}°C`}
             formatter={(v: any, name: string) => [
               name === "mass" ? `${v}%` : `${v} %/°C`,
@@ -243,7 +223,6 @@ function TgaChart({ data, data2, color, color2 }: { data: any[]; data2: any[]; c
 const TOC_LABELS: Record<number, string> = { 0: "TC", 1: "TIC", 2: "TOC" };
 
 function TocChart({ data, color }: { data: any[] }) {
-  const { gridStroke, tooltipContentStyle, tooltipLabelStyle } = useChartStyles();
   const max = Math.max(...data.map(d => d.y)) * 1.2;
   return (
     <div className="w-full h-40">
@@ -252,15 +231,14 @@ function TocChart({ data, color }: { data: any[] }) {
       </p>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 4, right: 8, left: 4, bottom: 8 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
           <XAxis dataKey="x" tick={{ fontSize: 9, fill: "#6b7280" }}
             tickFormatter={(v: number) => TOC_LABELS[v] ?? ""} />
           <YAxis domain={[0, max]} tick={{ fontSize: 8, fill: "#6b7280" }} width={36}
             tickFormatter={(v: number) => `${v.toFixed(1)}`}
             label={{ value: "ppm C", angle: -90, position: "insideLeft", offset: 12, fontSize: 9, fill: "#9ca3af" }} />
           <Tooltip
-            contentStyle={tooltipContentStyle}
-            labelStyle={tooltipLabelStyle}
+            contentStyle={{ background: "#0d1117", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8, padding: "5px 9px", fontSize: 10 }}
             labelFormatter={(l: number) => TOC_LABELS[l] ?? ""}
             formatter={(v: any) => [`${v} ppm C`, "Carbon"]}
           />
@@ -283,7 +261,6 @@ function TocChart({ data, color }: { data: any[] }) {
 // ── pH Dual Chart (Calibration + Time Series) ─────────────────────────────────
 
 function PHChart({ calibData, timeData, color, color2 }: { calibData: any[]; timeData: any[]; color: string; color2: string }) {
-  const { gridStroke, tooltipContentStyle, tooltipLabelStyle } = useChartStyles();
   const slopeRaw = calibData.length >= 2
     ? (calibData[calibData.length - 1].y - calibData[0].y) / (calibData[calibData.length - 1].x - calibData[0].x)
     : -59.16;
@@ -301,11 +278,11 @@ function PHChart({ calibData, timeData, color, color2 }: { calibData: any[]; tim
           <p className="text-[8px] text-muted-foreground/50 text-center mb-0.5">Calibration (mV vs pH)</p>
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={calibData} margin={{ top: 4, right: 4, left: -8, bottom: 4 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
               <XAxis dataKey="x" tick={{ fontSize: 7, fill: "#6b7280" }}
                 ticks={[4, 7, 10]} tickFormatter={(v: number) => `pH ${v}`} />
               <YAxis tick={{ fontSize: 7, fill: "#6b7280" }} width={28} />
-              <Tooltip contentStyle={tooltipContentStyle} labelStyle={tooltipLabelStyle}
+              <Tooltip contentStyle={{ background: "#0d1117", border: "none", fontSize: 9 }}
                 labelFormatter={(l: number) => `pH ${l}`}
                 formatter={(v: any) => [`${v} mV`, "Electrode"]} />
               <Line type="linear" dataKey="y" stroke={color} strokeWidth={1.5} dot={{ r: 3, fill: color }} isAnimationActive={false} />
@@ -323,11 +300,11 @@ function PHChart({ calibData, timeData, color, color2 }: { calibData: any[]; tim
                   <stop offset="95%" stopColor={color2} stopOpacity={0.02} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
               <XAxis dataKey="x" tick={{ fontSize: 7, fill: "#6b7280" }} tickFormatter={(v: number) => `${v}m`} />
               <YAxis tick={{ fontSize: 7, fill: "#6b7280" }} width={28}
                 domain={["auto", "auto"]} tickFormatter={(v: number) => v.toFixed(2)} />
-              <Tooltip contentStyle={tooltipContentStyle} labelStyle={tooltipLabelStyle}
+              <Tooltip contentStyle={{ background: "#0d1117", border: "none", fontSize: 9 }}
                 labelFormatter={(l: number) => `${l} min`}
                 formatter={(v: any) => [`${v}`, "pH"]} />
               <Area type="monotone" dataKey="y" stroke={color2} strokeWidth={1.4}
@@ -343,7 +320,6 @@ function PHChart({ calibData, timeData, color, color2 }: { calibData: any[]; tim
 // ── AAS Calibration Curve ─────────────────────────────────────────────────────
 
 function AasChart({ data, color }: { data: any[] }) {
-  const { gridStroke, tooltipContentStyle, tooltipLabelStyle } = useChartStyles();
   // Compute linear regression
   const n = data.length;
   const sumX = data.reduce((s, d) => s + d.x, 0);
@@ -371,15 +347,14 @@ function AasChart({ data, color }: { data: any[] }) {
       </p>
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart margin={{ top: 4, right: 8, left: 2, bottom: 16 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
           <XAxis dataKey="x" type="number" domain={[0, xMax * 1.05]}
             tick={{ fontSize: 8, fill: "#6b7280" }}
             label={{ value: "Concentration (ppm)", position: "insideBottom", offset: -6, fontSize: 9, fill: "#9ca3af" }} />
           <YAxis tick={{ fontSize: 8, fill: "#6b7280" }} width={32}
             label={{ value: "Absorbance (AU)", angle: -90, position: "insideLeft", offset: 12, fontSize: 9, fill: "#9ca3af" }} />
           <Tooltip
-            contentStyle={tooltipContentStyle}
-            labelStyle={tooltipLabelStyle}
+            contentStyle={{ background: "#0d1117", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8, padding: "5px 9px", fontSize: 10 }}
             labelFormatter={(l: number) => `${l} ppm`}
             formatter={(v: any, name: string) => [
               `${Number(v).toFixed(4)}`,
@@ -401,7 +376,6 @@ function AasChart({ data, color }: { data: any[] }) {
 // ── HPLC Chromatogram ─────────────────────────────────────────────────────────
 
 function HplcChart({ data, color }: { data: any[] }) {
-  const { gridStroke, tooltipContentStyle, tooltipLabelStyle } = useChartStyles();
   const peaks = data.filter((_, i) => {
     const prev = data[i - 1]?.y ?? 0;
     const next = data[i + 1]?.y ?? 0;
@@ -421,15 +395,14 @@ function HplcChart({ data, color }: { data: any[] }) {
               <stop offset="95%" stopColor={color} stopOpacity={0.02} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
           <XAxis dataKey="x" tick={{ fontSize: 8, fill: "#6b7280" }}
             tickFormatter={(v: number) => `${v.toFixed(1)}`}
             label={{ value: "Retention Time (min)", position: "insideBottom", offset: -6, fontSize: 9, fill: "#9ca3af" }} />
           <YAxis tick={{ fontSize: 8, fill: "#6b7280" }} width={32}
             label={{ value: "mAU", angle: -90, position: "insideLeft", offset: 12, fontSize: 9, fill: "#9ca3af" }} />
           <Tooltip
-            contentStyle={tooltipContentStyle}
-            labelStyle={tooltipLabelStyle}
+            contentStyle={{ background: "#0d1117", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8, padding: "5px 9px", fontSize: 10 }}
             labelFormatter={(l: number) => `RT = ${Number(l).toFixed(3)} min`}
             formatter={(v: any) => [`${Number(v).toFixed(1)} mAU`, "Absorbance"]}
           />
@@ -449,7 +422,6 @@ function HplcChart({ data, color }: { data: any[] }) {
 // ── Rheology (log-log viscosity curve) ────────────────────────────────────────
 
 function RheologyChart({ data, color }: { data: any[] }) {
-  const { gridStroke, tooltipContentStyle, tooltipLabelStyle } = useChartStyles();
   const logData = data.map(d => ({
     x: parseFloat(Math.log10(Math.max(d.x, 1e-6)).toFixed(4)),
     y: parseFloat(Math.log10(Math.max(d.y, 1e-9)).toFixed(4)),
@@ -470,7 +442,7 @@ function RheologyChart({ data, color }: { data: any[] }) {
               <stop offset="95%" stopColor={color} stopOpacity={0.02} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
           <XAxis dataKey="x" tick={{ fontSize: 8, fill: "#6b7280" }}
             tickFormatter={(v: number) => `10^${v.toFixed(0)}`}
             label={{ value: "log(γ̇ / s⁻¹)", position: "insideBottom", offset: -6, fontSize: 9, fill: "#9ca3af" }} />
@@ -478,8 +450,7 @@ function RheologyChart({ data, color }: { data: any[] }) {
             tickFormatter={(v: number) => `10^${v.toFixed(0)}`}
             label={{ value: "log(η / Pa·s)", angle: -90, position: "insideLeft", offset: 14, fontSize: 9, fill: "#9ca3af" }} />
           <Tooltip
-            contentStyle={tooltipContentStyle}
-            labelStyle={tooltipLabelStyle}
+            contentStyle={{ background: "#0d1117", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8, padding: "5px 9px", fontSize: 10 }}
             formatter={(v: any, name: string) => [`10^${Number(v).toFixed(2)} Pa·s`, "Viscosity"]}
             labelFormatter={(l: number) => `γ̇ = 10^${Number(l).toFixed(2)} s⁻¹`}
           />
@@ -494,7 +465,6 @@ function RheologyChart({ data, color }: { data: any[] }) {
 // ── Electrodeposition (i-t) Chart ─────────────────────────────────────────────
 
 function ECDepChart({ data, color }: { data: any[] }) {
-  const { gridStroke, tooltipContentStyle, tooltipLabelStyle } = useChartStyles();
   const iSS = data[data.length - 1]?.y ?? 0;
   const iPeak = Math.max(...data.map(d => d.y));
 
@@ -511,14 +481,13 @@ function ECDepChart({ data, color }: { data: any[] }) {
               <stop offset="95%" stopColor={color} stopOpacity={0.03} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
           <XAxis dataKey="x" tick={{ fontSize: 8, fill: "#6b7280" }}
             label={{ value: "Time (s)", position: "insideBottom", offset: -6, fontSize: 9, fill: "#9ca3af" }} />
           <YAxis tick={{ fontSize: 8, fill: "#6b7280" }} width={32}
             label={{ value: "Current (mA)", angle: -90, position: "insideLeft", offset: 12, fontSize: 9, fill: "#9ca3af" }} />
           <Tooltip
-            contentStyle={tooltipContentStyle}
-            labelStyle={tooltipLabelStyle}
+            contentStyle={{ background: "#0d1117", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8, padding: "5px 9px", fontSize: 10 }}
             labelFormatter={(l: number) => `${l} s`}
             formatter={(v: any) => [`${Number(v).toFixed(3)} mA`, "Current"]}
           />
@@ -545,7 +514,6 @@ function isNmrAbbr(abbr: string): boolean {
 }
 
 export function CharGraph({ abbr, keyPeaks }: CharGraphProps) {
-  const { gridStroke, tooltipContentStyle, tooltipLabelStyle, cursorStroke } = useChartStyles();
   const a = abbr.toUpperCase();
 
   // NMR → rich NmrPanel with species, integration, axis, caption
@@ -617,7 +585,7 @@ export function CharGraph({ abbr, keyPeaks }: CharGraphProps) {
         </p>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={merged} margin={{ top: 4, right: 8, left: 2, bottom: 16 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
             <XAxis
               dataKey="x"
               type="number"
@@ -635,11 +603,11 @@ export function CharGraph({ abbr, keyPeaks }: CharGraphProps) {
               label={{ value: "cm³/g", angle: -90, position: "insideLeft", offset: 12, fontSize: 9, fill: "#9ca3af" }}
             />
             <Tooltip
-              contentStyle={tooltipContentStyle}
-              labelStyle={tooltipLabelStyle}
+              contentStyle={{ background: "#0d1117", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8, padding: "5px 9px", fontSize: 10 }}
+              labelStyle={{ color: "#9ca3af", fontSize: 9 }}
               labelFormatter={(l: number) => `P/P₀ = ${Number(l).toFixed(3)}`}
               formatter={(v: any, name: string) => [`${Number(v).toFixed(1)} cm³/g`, name]}
-              cursor={{ stroke: cursorStroke }}
+              cursor={{ stroke: "rgba(255,255,255,0.15)" }}
             />
             <Legend
               wrapperStyle={{ fontSize: 9, paddingTop: 2 }}
@@ -670,10 +638,16 @@ export function CharGraph({ abbr, keyPeaks }: CharGraphProps) {
   const tickProps = { tick: { ...chartStyle, fill: "#6b7280" } };
 
   const tooltipStyle = {
-    contentStyle: tooltipContentStyle,
-    labelStyle: { ...tooltipLabelStyle, marginBottom: 2 },
+    contentStyle: {
+      background: "#0d1117",
+      border: "1px solid rgba(255,255,255,0.08)",
+      borderRadius: 8,
+      padding: "6px 10px",
+      fontSize: 11,
+    },
+    labelStyle: { color: "#9ca3af", marginBottom: 2 },
     itemStyle: { color },
-    cursor: { stroke: cursorStroke },
+    cursor: { stroke: "rgba(255,255,255,0.15)" },
   };
 
   if (useBar || useMS) {
@@ -684,7 +658,7 @@ export function CharGraph({ abbr, keyPeaks }: CharGraphProps) {
         </p>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={displayData} barCategoryGap="10%">
-            <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
             <XAxis dataKey="x" {...tickProps} tickFormatter={formatX} interval="preserveStartEnd" />
             <YAxis {...tickProps} width={30} />
             <Tooltip
@@ -712,7 +686,7 @@ export function CharGraph({ abbr, keyPeaks }: CharGraphProps) {
               <stop offset="95%" stopColor={color} stopOpacity={0.02} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
           <XAxis
             dataKey="x"
             {...tickProps}

@@ -103,10 +103,10 @@ function StepSummaryRow({ sr, index }: { sr: StepResult; index: number }) {
   const stepRefs: ReactionReference[] = (r as any).reactionReferences ?? [];
 
   return (
-    <div className="border border-border rounded-xl overflow-hidden">
+    <div className="border border-white/8 rounded-xl overflow-hidden">
       {/* Collapse header */}
       <button
-        className="w-full flex items-center gap-3 p-3 text-left bg-muted/20 hover:bg-muted/40 transition-colors"
+        className="w-full flex items-center gap-3 p-3 text-left bg-black/20 hover:bg-black/30 transition-colors"
         onClick={() => setOpen(v => !v)}
       >
         <div className={cn(
@@ -129,7 +129,7 @@ function StepSummaryRow({ sr, index }: { sr: StepResult; index: number }) {
 
       {/* Expanded full detail */}
       {open && (
-        <div className="border-t border-border/50 bg-muted/10 p-4 space-y-5">
+        <div className="border-t border-white/5 bg-black/10 p-4 space-y-5">
 
           {/* Products */}
           {r.products.length > 0 && (
@@ -159,11 +159,11 @@ function StepSummaryRow({ sr, index }: { sr: StepResult; index: number }) {
 
           {/* Equation + metrics */}
           {r.equation && (
-            <p className="text-[10px] font-mono text-primary/70 bg-muted/40 rounded px-2.5 py-2">{r.equation}</p>
+            <p className="text-[10px] font-mono text-primary/70 bg-black/30 rounded px-2.5 py-2">{r.equation}</p>
           )}
           <div className="flex flex-wrap gap-2 text-[10px]">
             {r.reactionType && (
-              <span className="px-2 py-1 bg-muted/30 border border-border/50 rounded text-muted-foreground">{r.reactionType}</span>
+              <span className="px-2 py-1 bg-black/30 border border-white/8 rounded text-muted-foreground">{r.reactionType}</span>
             )}
             {r.enthalpyChange != null && (
               <span className={cn("px-2 py-1 rounded border",
@@ -187,9 +187,9 @@ function StepSummaryRow({ sr, index }: { sr: StepResult; index: number }) {
                 {stepCharResults.map((cr, ci) => {
                   const safePeaks = (cr.keyPeaksOrValues ?? []).map(peakToString).filter(Boolean);
                   return (
-                    <div key={ci} className="bg-violet-500/8 border border-violet-500/20 rounded-xl p-3">
+                    <div key={ci} className="bg-violet-950/30 border border-violet-500/20 rounded-xl p-3">
                       <div className="flex items-center gap-2 mb-1.5">
-                        <span className="px-1.5 py-0.5 bg-violet-500/20 text-violet-600 text-[10px] font-bold rounded font-mono border border-violet-500/30">
+                        <span className="px-1.5 py-0.5 bg-violet-500/20 text-violet-300 text-[10px] font-bold rounded font-mono border border-violet-500/30">
                           {cr.abbr}
                         </span>
                         <span className="text-[10px] text-muted-foreground">{cr.technique}</span>
@@ -200,13 +200,13 @@ function StepSummaryRow({ sr, index }: { sr: StepResult; index: number }) {
                       {safePeaks.length > 0 && (
                         <div className="flex flex-wrap gap-1 mb-3">
                           {safePeaks.map((val, j) => (
-                            <span key={j} className="px-1.5 py-0.5 bg-muted/60 border border-violet-500/20 text-violet-600 text-[9px] rounded font-mono">
+                            <span key={j} className="px-1.5 py-0.5 bg-black/40 border border-violet-500/15 text-violet-200 text-[9px] rounded font-mono">
                               {val}
                             </span>
                           ))}
                         </div>
                       )}
-                      <div className="bg-muted/40 rounded-lg p-2 border border-violet-500/15">
+                      <div className="bg-black/40 rounded-lg p-2 border border-violet-500/10">
                         <CharGraph abbr={cr.abbr} keyPeaks={safePeaks} />
                       </div>
                     </div>
@@ -241,11 +241,11 @@ function StepSummaryRow({ sr, index }: { sr: StepResult; index: number }) {
                 {stepRefs.map((ref, ri) => {
                   const href = ref.url?.startsWith("http") ? ref.url : ref.doi ? `https://doi.org/${ref.doi}` : null;
                   return (
-                    <div key={ri} className="flex items-start gap-2 bg-amber-500/8 border border-amber-500/20 rounded-lg p-2">
-                      <FileText className="w-3 h-3 text-amber-500 flex-shrink-0 mt-0.5" />
+                    <div key={ri} className="flex items-start gap-2 bg-amber-950/20 border border-amber-500/15 rounded-lg p-2">
+                      <FileText className="w-3 h-3 text-amber-400 flex-shrink-0 mt-0.5" />
                       <div className="flex-1 min-w-0">
-                        <p className="text-[10px] text-amber-700 leading-snug">{ref.title}</p>
-                        <p className="text-[9px] text-amber-600/70">{ref.authors} · {ref.journal} {ref.year ? `(${ref.year})` : ""}</p>
+                        <p className="text-[10px] text-amber-200 leading-snug">{ref.title}</p>
+                        <p className="text-[9px] text-amber-400/60">{ref.authors} · {ref.journal} {ref.year ? `(${ref.year})` : ""}</p>
                       </div>
                       {href && (
                         <a href={href} target="_blank" rel="noopener noreferrer"
@@ -293,7 +293,7 @@ function ReferenceCard({ ref: r, index }: { ref: ReactionReference; index: numbe
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.06 }}
-      className="bg-amber-500/8 border border-amber-500/20 rounded-xl p-4 flex gap-3"
+      className="bg-amber-950/20 border border-amber-500/20 rounded-xl p-4 flex gap-3"
     >
       <div className="flex-shrink-0 mt-0.5">
         <div className="w-7 h-7 rounded-full bg-amber-500/15 border border-amber-500/25 flex items-center justify-center">
@@ -301,8 +301,8 @@ function ReferenceCard({ ref: r, index }: { ref: ReactionReference; index: numbe
         </div>
       </div>
       <div className="flex-1 min-w-0 space-y-1">
-        <p className="text-sm font-medium text-amber-700 leading-snug">{r.title || "Untitled Reference"}</p>
-        <p className="text-[11px] text-amber-600/70">
+        <p className="text-sm font-medium text-amber-100 leading-snug">{r.title || "Untitled Reference"}</p>
+        <p className="text-[11px] text-amber-400/70">
           {r.authors || "Authors"} · {r.journal || "Journal"}
           {r.year ? ` (${r.year})` : ""}
         </p>
@@ -375,11 +375,11 @@ function FollowUpSection({ result }: { result: ReactionResult }) {
   const isExpert = response?.routing === "NEEDS_EXPERT_REVIEW";
 
   return (
-    <div className="border border-border/50 rounded-xl overflow-hidden bg-muted/10">
+    <div className="border border-white/[0.06] rounded-xl overflow-hidden bg-white/[0.015]">
       {/* Collapsed header — always visible */}
       <button
         onClick={() => setExpanded(v => !v)}
-        className="w-full flex items-center gap-2.5 px-4 py-3 text-left hover:bg-muted/20 transition-colors group"
+        className="w-full flex items-center gap-2.5 px-4 py-3 text-left hover:bg-white/[0.03] transition-colors group"
       >
         <MessageSquare className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0 group-hover:text-primary/60 transition-colors" />
         <div className="flex-1 min-w-0">
@@ -396,7 +396,7 @@ function FollowUpSection({ result }: { result: ReactionResult }) {
           "flex items-center gap-1.5 flex-shrink-0 text-[10px] font-medium border rounded-md px-2 py-0.5 transition-all",
           expanded
             ? "text-primary/60 border-primary/20 bg-primary/5"
-            : "text-muted-foreground/40 border-border/40 group-hover:border-border/60 group-hover:text-muted-foreground/60"
+            : "text-muted-foreground/40 border-white/[0.06] group-hover:border-white/10 group-hover:text-muted-foreground/60"
         )}>
           {expanded ? (
             <><ChevronUp className="w-3 h-3" /> Close</>
@@ -416,7 +416,7 @@ function FollowUpSection({ result }: { result: ReactionResult }) {
             transition={{ duration: 0.2, ease: "easeInOut" }}
             className="overflow-hidden"
           >
-            <div className="px-4 pb-4 space-y-3 border-t border-border/50">
+            <div className="px-4 pb-4 space-y-3 border-t border-white/[0.06]">
               <p className="text-[10px] text-muted-foreground/50 pt-3 leading-relaxed">
                 Describe any doubts, troubleshooting issues, or real-life problems you're facing with this reaction.
                 Our AI will respond first — complex or critical questions may be sent to an MJ Labs consultant for a detailed reply.
@@ -436,7 +436,7 @@ function FollowUpSection({ result }: { result: ReactionResult }) {
                   }}
                   placeholder="e.g. Why is my yield lower than expected? Can I substitute this solvent? Is this safe at higher temperatures?"
                   rows={3}
-                  className="w-full bg-input border border-border/60 rounded-lg px-3 py-2.5 text-xs text-foreground placeholder:text-muted-foreground/40 resize-none focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/10 transition-all pr-10"
+                  className="w-full bg-black/30 border border-white/[0.08] rounded-lg px-3 py-2.5 text-xs text-foreground placeholder:text-muted-foreground/30 resize-none focus:outline-none focus:border-primary/30 focus:ring-1 focus:ring-primary/10 transition-all pr-10"
                   disabled={loading}
                   autoFocus
                 />
@@ -522,11 +522,11 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.93, opacity: 0, y: 24 }}
               transition={{ type: "spring", stiffness: 300, damping: 28 }}
-              className="bg-card border border-border shadow-2xl rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col pointer-events-auto"
+              className="bg-[#080d16] border border-white/10 shadow-[0_0_60px_rgba(0,0,0,0.7)] rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col pointer-events-auto"
             >
               {/* Header */}
-              <div className="p-6 border-b border-border/60 flex items-center justify-between bg-gradient-to-r from-primary/5 to-violet-500/5">
-                <h2 className="text-2xl font-display text-foreground flex items-center gap-3">
+              <div className="p-6 border-b border-white/5 flex items-center justify-between bg-gradient-to-r from-primary/5 to-violet-500/5">
+                <h2 className="text-2xl font-display text-white flex items-center gap-3">
                   {result.success
                     ? <CheckCircle2 className="text-primary w-6 h-6" />
                     : <ShieldAlert className="text-destructive w-6 h-6" />}
@@ -534,7 +534,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                 </h2>
                 <button
                   onClick={onClose}
-                  className="p-2 hover:bg-muted/60 rounded-full transition-colors text-muted-foreground hover:text-foreground"
+                  className="p-2 hover:bg-white/10 rounded-full transition-colors text-muted-foreground hover:text-white"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -603,7 +603,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                       })}
                     </div>
                   ) : (
-                    <div className="bg-muted/30 border border-border/50 rounded-xl p-4 text-center text-sm text-muted-foreground italic">
+                    <div className="bg-black/30 border border-white/5 rounded-xl p-4 text-center text-sm text-muted-foreground italic">
                       No distinct products formed
                     </div>
                   )}
@@ -624,18 +624,18 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Chemical Equation</p>
-                    <div className="bg-muted/50 p-4 rounded-xl border border-primary/20 font-mono text-base text-primary text-center leading-relaxed">
+                    <div className="bg-black/50 p-4 rounded-xl border border-primary/20 font-mono text-base text-primary text-center leading-relaxed">
                       {result.equation || "No net reaction"}
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="bg-muted/20 p-3.5 rounded-xl border border-border/50">
+                    <div className="bg-black/20 p-3.5 rounded-xl border border-white/5">
                       <p className="text-[10px] text-muted-foreground uppercase mb-1.5">Reaction Type</p>
                       <p className="font-medium text-sm text-foreground leading-tight">{result.reactionType || "Unknown"}</p>
                     </div>
                     <div className={cn(
-                      "bg-muted/20 p-3.5 rounded-xl border",
+                      "bg-black/20 p-3.5 rounded-xl border",
                       result.isExothermic ? "border-orange-500/30" : "border-blue-500/30"
                     )}>
                       <p className="text-[10px] text-muted-foreground uppercase mb-1.5 flex items-center gap-1">
@@ -686,10 +686,10 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                             initial={{ opacity: 0, x: -10 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: i * 0.06 }}
-                            className="bg-violet-500/8 border border-violet-500/20 rounded-xl p-4"
+                            className="bg-violet-950/30 border border-violet-500/20 rounded-xl p-4 shadow-[inset_0_0_20px_rgba(0,0,0,0.4)]"
                           >
                             <div className="flex items-center gap-2 mb-2">
-                              <span className="px-2 py-0.5 bg-violet-500/20 text-violet-600 text-xs font-bold rounded font-mono border border-violet-500/30">
+                              <span className="px-2 py-0.5 bg-violet-500/20 text-violet-300 text-xs font-bold rounded font-mono border border-violet-500/30">
                                 {cr.abbr}
                               </span>
                               <span className="text-xs text-muted-foreground">{cr.technique}</span>
@@ -700,14 +700,14 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                             {safePeaks.length > 0 && (
                               <div className="flex flex-wrap gap-1.5 mb-4">
                                 {safePeaks.map((val, j) => (
-                                  <span key={j} className="px-2 py-1 bg-muted/60 border border-violet-500/20 text-violet-600 text-[10px] rounded-lg font-mono">
+                                  <span key={j} className="px-2 py-1 bg-black/40 border border-violet-500/15 text-violet-200 text-[10px] rounded-lg font-mono">
                                     {val}
                                   </span>
                                 ))}
                               </div>
                             )}
                             {/* Synthetic spectrum / morphology graph */}
-                            <div className="bg-muted/40 rounded-lg p-3 border border-violet-500/15">
+                            <div className="bg-black/40 rounded-lg p-3 border border-violet-500/10">
                               <CharGraph abbr={cr.abbr} keyPeaks={safePeaks} />
                             </div>
                           </motion.div>
@@ -723,7 +723,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                     <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Observable Phenomena</p>
                     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {result.observations.map((o, i) => (
-                        <li key={i} className="flex items-start gap-2 bg-muted/20 border border-border/50 rounded-lg px-3 py-2.5 text-sm text-muted-foreground">
+                        <li key={i} className="flex items-start gap-2 bg-black/20 border border-white/5 rounded-lg px-3 py-2.5 text-sm text-muted-foreground">
                           <span className="text-primary/50 mt-0.5 flex-shrink-0">›</span>
                           {typeof o === "string" ? o : String(o)}
                         </li>
@@ -737,7 +737,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                   <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium flex items-center gap-2">
                     <Activity className="w-4 h-4 text-accent" /> Scientific Analysis
                   </p>
-                  <div className="bg-accent/5 border border-accent/20 rounded-xl p-5 text-foreground leading-relaxed text-sm whitespace-pre-wrap">
+                  <div className="bg-accent/5 border border-accent/20 rounded-xl p-5 text-foreground leading-relaxed text-sm shadow-[inset_0_0_20px_rgba(0,0,0,0.5)] whitespace-pre-wrap">
                     {typeof result.explanation === "string" ? result.explanation : String(result.explanation ?? "")}
                   </div>
                 </div>
@@ -786,7 +786,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                 <FollowUpSection result={result} />
               </div>
 
-              <div className="p-5 border-t border-border/60 bg-muted/30 flex items-center justify-between">
+              <div className="p-5 border-t border-white/5 bg-black/40 flex items-center justify-between">
                 <button
                   onClick={() => setOptimiseOpen(true)}
                   className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500/20 transition-colors font-medium text-sm"
