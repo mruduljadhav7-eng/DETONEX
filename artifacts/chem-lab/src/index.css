@@ -226,20 +226,12 @@ input[type="range"]::-webkit-slider-thumb:hover {
   ) !important;
 }
 
-/* Side gradients — soft light fog blending panels into scene */
+/* Side gradients — removed in light mode, no fading on sides */
 [data-theme="light"] .lab-overlay-left {
-  background: linear-gradient(
-    to right,
-    hsl(210 50% 93% / 0.75),
-    transparent
-  ) !important;
+  opacity: 0 !important;
 }
 [data-theme="light"] .lab-overlay-right {
-  background: linear-gradient(
-    to left,
-    hsl(210 50% 93% / 0.75),
-    transparent
-  ) !important;
+  opacity: 0 !important;
 }
 
 /* Grid overlay — neutral light dots instead of cyan-on-black */
