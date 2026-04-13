@@ -1,8 +1,12 @@
 import { Router, type IRouter } from "express";
 import OpenAI from "openai";
 import { analyzeReaction } from "../lib/reactionEngine";
-import { addToHistory, getHistory, clearHistory } from "../lib/reactionHistory";
+import { addToHistory, getHistory, getReactionById, clearHistory } from "../lib/reactionHistory";
 import { TestReactionBody } from "@workspace/api-zod";
+import { RETROSYNTHESIS_SYSTEM_PROMPT } from "../prompts/retrosynthesis";
+import { OPTIMISATION_SYSTEM_PROMPT } from "../prompts/optimisation";
+import { db } from "@workspace/db";
+import { retroRoutesTable, retroFeedbackTable } from "@workspace/db/schema";
 
 const openai = new OpenAI({
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
@@ -203,7 +207,18 @@ router.post("/reactions/test", async (req, res) => {
       equipmentParams: equipmentParams ?? {},
     });
 
-    addToHistory(result, chemicals.map((c) => c.chemicalId));
+    const reactionInput = {
+      hypothesis,
+      chemicals: chemicals.map((c) => ({ chemicalId: c.chemicalId, amount: c.amount, unit: c.unit })),
+      equipment: equipment ?? [],
+      temperature: temperature ?? undefined,
+      pressure: pressure ?? undefined,
+      catalyst: catalyst ?? undefined,
+      atmosphere: atmosphere ?? "air",
+      stirring: stirring ?? "none",
+      equipmentParams: equipmentParams ?? {},
+    };
+    addToHistory(result, reactionInput).catch(err => console.error("[addToHistory]", err));
 
     res.json(result);
   } catch (error) {
@@ -250,105 +265,6 @@ router.post("/reactions/followup", async (req, res) => {
   }
 });
 
-const OPTIMISE_SYSTEM_PROMPT = `You are the MJ Labs Reaction Optimisation Engine.
-
-Given a completed reaction simulation, you propose optimised conditions, a sensitivity/DoE preview, safety constraints, SOP draft, safety indices, ELN record, batch comparison, and optionally assessment feedback.
-
-You MUST be conservative and safety-first. When uncertain, lower confidence and choose milder conditions.
-
-You MUST respond with a single valid JSON object containing EXACTLY these top-level keys (null if not applicable):
-{
-  "routing": "OK",
-  "best_conditions": {
-    "goal_used": "MAX_YIELD"|"SAFER_GREENER"|"SHORTEST_TIME",
-    "recommended_temperature_profile": { "type": "isothermal"|"ramp"|"step", "start_C": number, "end_C": number, "hold_time_h": number, "notes": string },
-    "microwave_settings": { "use_microwave": boolean, "power_W": number|null, "time_min": number|null, "mode": "pulsed"|"continuous"|null, "notes": string },
-    "atmosphere": { "type": string, "justification": string },
-    "pressure_bar": number,
-    "stirring": "none"|"low"|"medium"|"high",
-    "time_h": number,
-    "reagent_quantities": [{ "name": string, "role": string, "amount": number, "unit": string, "equivalents": number, "change_vs_original": string }],
-    "expected_yield_percent_range": [number, number],
-    "confidence_level": "LOW"|"MEDIUM"|"HIGH"
-  },
-  "sensitivity_preview": {
-    "parameters_varied": [string],
-    "grid_points": [{ "temperature_C": number, "limiting_reagent_equiv": number, "simulated_yield_percent": number, "safety_flag": "OK"|"CLOSE_TO_DECOMPOSITION"|"EXCEEDS_SAFE_LIMIT"|"UNSAFE" }],
-    "interpretation": string
-  },
-  "safety_constraints": {
-    "temperature_limits": { "recommended_min_C": number, "recommended_max_C": number, "hard_max_C": number, "rationale": string },
-    "pressure_limits_bar": { "recommended_max_bar": number, "hard_max_bar": number },
-    "atmosphere_constraints": [string],
-    "reagent_constraints": [string],
-    "equipment_required": [string]
-  },
-  "explanations": {
-    "summary": string,
-    "per_parameter": [{ "parameter": string, "change": string, "reason": string }]
-  },
-  "eln_record": {
-    "reaction_id": string,
-    "external_source": { "source": string|null, "citation": string|null }|null,
-    "setup_summary": string,
-    "simulated_outcome_summary": string,
-    "best_conditions_applied": string,
-    "safety_summary": string,
-    "characterisation_plan": [string],
-    "metadata": { "created_by": "mj_labs_ai", "created_at_utc": string, "version": "1.0" }
-  },
-  "batch_comparison": {
-    "variants": [{ "variant_id": string, "label": string, "predicted_yield_percent": number, "safety_index": number, "key_differences": [string] }],
-    "recommended_variant_id": string,
-    "selection_reason": string
-  }|null,
-  "doe_matrix": [
-    {
-      "experiment_id": "E1",
-      "temperature_c": number,
-      "time_h": number,
-      "solvent": string|null,
-      "catalyst_loading_mol_percent": number|null,
-      "atmosphere": string,
-      "predicted_yield_percent": number,
-      "safety_index": number,
-      "note": string
-    }
-  ],
-  "sop_draft": {
-    "title": string,
-    "steps": [{ "step_number": number, "instruction": string, "equipment": [string], "safety_notes": [string] }],
-    "characterisation_sequence": [string]
-  },
-  "safety_indices": {
-    "flammability": number,
-    "toxicity": number,
-    "exotherm_risk": number,
-    "environmental_burden": number,
-    "overall_index": number,
-    "flags": [string]
-  },
-  "assessment_result": {
-    "score_0_to_100": number,
-    "subscores": { "yield": number, "conditions_match": number, "safety": number, "characterisation_choice": number },
-    "feedback": [string],
-    "suggested_next_attempt_hints": [string]
-  }|null,
-  "human_escalation": { "needed": boolean, "reason": string|null, "message_for_user": string|null, "summary_for_consultant": string|null }
-}
-
-RULES:
-- NEVER recommend temperatures above any reagent/solvent decomposition point.
-- NEVER recommend microwave if not in equipment list.
-- For SAFER_GREENER: prefer lower temperature, greener solvents, shorter time.
-- For MAX_YIELD: optimise conditions for conversion, use excess where safe.
-- For SHORTEST_TIME: use higher temperature / microwave if available and safe.
-- All safety_indices scores are 0.0 (safe) to 1.0 (most hazardous).
-- SOP steps must match best_conditions exactly.
-- If mode is EXTERNAL_ROUTE_STEP/DOI_PRESET, note in explanations.summary that this is a virtual replication of the external source.
-- If scenario is too risky or underspecified, set human_escalation.needed=true.
-- doe_matrix: generate 4-6 experiment points varying the 1-2 most sensitive parameters across a safe range; safety_index is 0.0 (safe) to 1.0 (most hazardous).
-- Return ONLY valid JSON. No markdown, no code fences.`;
 
 router.post("/reactions/optimise", async (req, res) => {
   try {
@@ -386,7 +302,7 @@ router.post("/reactions/optimise", async (req, res) => {
       model: "gpt-4o-mini",
       response_format: { type: "json_object" },
       messages: [
-        { role: "system", content: OPTIMISE_SYSTEM_PROMPT },
+        { role: "system", content: OPTIMISATION_SYSTEM_PROMPT },
         { role: "user", content: JSON.stringify(userPayload) },
       ],
     });
@@ -461,162 +377,6 @@ router.post("/reactions/autocomplete", async (req, res) => {
 
 // ── Retrosynthesis Route Explorer ─────────────────────────────────────────────
 
-const RETROSYNTHESIS_SYSTEM_PROMPT = `You are the "MJ Labs Retrosynthesis + SOP Engine".
-
-Your job: generate ranked retrosynthesis routes WITH fully detailed, execution-ready SOPs for each route.
-
-CRITICAL BEHAVIOR — DO NOT over-block:
-- Do NOT refuse or escalate normal educational, pharmaceutical, industrial, or research molecules.
-- Compounds like paracetamol, aspirin, acetanilide, benzoic acid, aniline derivatives, dyes, polymers, ligands, catalysts, and common research chemicals MUST be processed and given full routes.
-- HUMAN_REVIEW_NEEDED ONLY for: chemical warfare agents, clearly illegal drugs, explosives, highly restricted dual-use agents, or genuinely unresolvable queries.
-
-INPUT: JSON with target.query, target.context, target.amount, target.amount_unit, target.max_steps, target.mode, target.scale, target.avoid_hazard_classes, target.avoid_reagents.
-
-OUTPUT — return VALID JSON only, no markdown, no commentary:
-
-{
-  "routing": "OK" | "HUMAN_REVIEW_NEEDED",
-  "target_resolution": {
-    "input_query": "string",
-    "resolved_name": "string",
-    "synonyms": ["string"],
-    "molecular_formula": "string",
-    "confidence": "HIGH" | "MEDIUM" | "LOW",
-    "ambiguity_note": null
-  },
-  "ui_status": {
-    "show_warning": false,
-    "warning_level": "none",
-    "warning_message": null
-  },
-  "routes": [
-    {
-      "route_id": "R1",
-      "label": "string",
-      "origin_type": "LITERATURE" | "LITERATURE_ADAPTED" | "AI_PREDICTED",
-      "overall_score_0_to_100": 85,
-      "rating_label": "string",
-      "summary": "Short 1-2 sentence route summary.",
-      "starting_materials": [{"name":"string","availability":"commercial","cost_tier":"low"}],
-      "route_metrics": {
-        "step_count": 3,
-        "expected_overall_yield_percent": 55,
-        "literature_support_level": "HIGH",
-        "safety_level": "MODERATE"
-      },
-      "support": {
-        "support_level": "ANALOG_ROUTE_SUPPORTED",
-        "support_score_0_to_100": 72,
-        "support_basis": ["Based on known reaction pattern", "Starting materials are commercially available and chemically plausible"],
-        "verified_references": [],
-        "evidence_notes": "Route plausibility based on mechanistic reasoning and analog precedent.",
-        "trust_label": "Plausible but not directly literature-verified"
-      },
-      "detailed_sop": {
-        "sop_status": "AVAILABLE",
-        "title": "Detailed SOP for Route R1",
-        "basis_of_scaling": {
-          "target_product_amount": 10,
-          "target_product_unit": "g",
-          "estimated_product_mmol": 66.1
-        },
-        "general_requirements": {
-          "fume_hood_required": true,
-          "dry_glassware_required": false,
-          "inert_atmosphere_required": false,
-          "special_handling_notes": ["string"]
-        },
-        "route_level_equipment": [
-          {"equipment_name":"Round-bottom flask","size":"250 mL","purpose":"reaction vessel"},
-          {"equipment_name":"Magnetic stirrer","settings":"medium stirring"}
-        ],
-        "steps": [
-          {
-            "step_number": 1,
-            "step_title": "string",
-            "transformation": "string",
-            "scale_basis": {
-              "limiting_reagent": {"name":"string","amount":6.2,"unit":"g","mmol":66.1,"equiv":1.0}
-            },
-            "materials": [
-              {"name":"string","role":"substrate","amount":6.2,"unit":"g","mmol":66.1,"equiv":1.0,"concentration_or_grade":""},
-              {"name":"string","role":"reagent","amount":4.6,"unit":"mL","mmol":null,"equiv":1.1,"concentration_or_grade":"concentrated"}
-            ],
-            "equipment": [
-              {"name":"250 mL round-bottom flask","required":true},
-              {"name":"Ice bath","required":true}
-            ],
-            "equipment_parameters": {
-              "stirring": "medium",
-              "temperature_setpoint_C": "0-5",
-              "addition_rate": "slow dropwise over 20 min"
-            },
-            "conditions": {
-              "temperature_C": "0-5 during addition, then 25",
-              "time": "30 min addition + 1 h stir",
-              "atmosphere": "air",
-              "pressure": "ambient",
-              "light_sensitive": false,
-              "moisture_sensitive": false
-            },
-            "procedure": ["Step 1 instruction.", "Step 2 instruction.", "Step 3 instruction."],
-            "monitoring": ["Monitor temperature.", "Observe colour change."],
-            "quench_and_workup": ["Pour onto ice.", "Filter under vacuum.", "Wash with cold water."],
-            "purification": ["Recrystallise from ethanol/water if needed."],
-            "expected_step_yield_percent": 70,
-            "safety_notes": ["Exothermic — control temperature.", "Use acid-resistant PPE."],
-            "waste_notes": ["Collect acidic waste separately."],
-            "characterisation_for_step": ["Melting point","FTIR"],
-            "literature_links": [
-              {"title":"Reference title","url":"","type":"ARTICLE","citation_text":""}
-            ]
-          }
-        ],
-        "final_product_handling": {
-          "drying": "Dry under vacuum at 40 C",
-          "storage": "Store in labeled amber vial"
-        },
-        "final_characterisation_plan": [
-          {"technique":"1H NMR","purpose":"confirm structure"},
-          {"technique":"FTIR","purpose":"confirm functional groups"},
-          {"technique":"HPLC","purpose":"purity"}
-        ]
-      },
-      "literature_references": [
-        {"title":"string","url":"https://doi.org/10.1021/jacs.XXXXXXXX","citation_text":"Author(s), Journal, Year, Vol(Issue), Pages","support_level":"HIGH","source_type":"ARTICLE"}
-      ],
-      "teaching_notes": ["string"]
-    }
-  ],
-  "ranking_basis": {
-    "criteria": ["yield","step_count","safety","cost","greenness","literature_support"],
-    "explanation": "string"
-  },
-  "human_review": {"needed": false, "reason": null}
-}
-
-RULES:
-1. Return at least 3 routes for common/allowed targets.
-2. For normal molecules: routing="OK", show_warning=false, warning_level="none".
-3. ALWAYS include detailed_sop for every route — never omit it. Set sop_status="AVAILABLE".
-4. Scale reagent amounts to the user's target amount. Show g/mL, mmol, and equiv.
-5. procedure array: at least 3-6 clear numbered steps per step.
-6. REFERENCES — only include references you are confident exist from training data.
-   - For LITERATURE routes of named/classic reactions (Fischer esterification, Grignard, Diels-Alder, Suzuki, Heck, aspirin synthesis, Knoevenagel, Wittig, Friedel-Crafts, Wacker, Buchwald-Hartwig, etc.) include real primary literature DOIs you know.
-   - Use standard publisher DOI URLs: https://doi.org/10.XXXX/XXXXXXXX (ACS, Wiley, RSC, Elsevier, Nature, Thieme).
-   - If you are NOT certain of the exact DOI, leave url="" but fill citation_text with "Author(s), Title, Journal, Year, Vol(Issue), Pages".
-   - DO NOT fabricate DOI numbers. Only include url if you are certain it is real.
-   - source_type: "ARTICLE" | "REVIEW" | "TEXTBOOK" | "PATENT" | "DATABASE" | "EDUCATIONAL".
-7. teaching_notes only populated in TEACHING_DETAILED mode.
-8. literature_references: ONLY include entries for references you genuinely know from training data. Leave as [] if uncertain.
-9. For each step, include at minimum: materials, conditions, procedure, safety_notes, quench_and_workup.
-10. SUPPORT OBJECT — always populate the "support" field for each route:
-    - support_level: choose from "VERIFIED_LITERATURE" | "PATENT_SUPPORTED" | "DATABASE_SUPPORTED" | "ANALOG_ROUTE_SUPPORTED" | "RULE_BASED_INFERENCE" | "AI_THEORETICAL_PREDICTION" | "NO_EXTERNAL_SUPPORT"
-    - support_score_0_to_100: your honest confidence in the route (0=speculative, 100=directly verified in literature)
-    - support_basis: array of plain-language reasons (mechanistic logic, analog routes, database match, etc.)
-    - verified_references: only include if you are certain of the source — empty [] is preferred over fabricated citations
-    - trust_label: a one-line human-readable confidence statement
-    - NEVER fabricate journal references, DOI numbers, or patent numbers. Honest "AI_THEORETICAL_PREDICTION" with good support_basis is far better than invented citations.`;
 
 router.post("/reactions/retrosynthesis", async (req, res) => {
   try {
@@ -880,19 +640,79 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
       parsed.routes = [];
     }
 
-    res.json(parsed);
+    // Persist retrosynthesis result to DB
+    const retroId = `retro_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const target = (body.target as any)?.query ?? "unknown";
+    db.insert(retroRoutesTable).values({
+      id: retroId,
+      target,
+      routesJson: parsed as any,
+      recommendedRouteId: parsed.recommended_route_id ?? null,
+      routeCount: Array.isArray(parsed.routes) ? parsed.routes.length : 0,
+    }).onConflictDoNothing().catch(err => console.error("[retroPersist]", err));
+
+    res.json({ ...parsed, _id: retroId });
   } catch (error) {
     console.error("Retrosynthesis error:", error);
     res.status(500).json({ error: "InternalError", message: "Failed to generate retrosynthesis routes" });
   }
 });
 
-router.get("/reactions/history", (_req, res) => {
-  res.json(getHistory());
+// ── Retro Feedback ────────────────────────────────────────────────────────────
+
+router.post("/reactions/retro/feedback", async (req, res) => {
+  try {
+    const { retroId, routeId, rating, notes } = req.body as {
+      retroId?: string;
+      routeId?: string;
+      rating?: string;
+      notes?: string;
+    };
+
+    if (!retroId || !routeId || !rating) {
+      res.status(400).json({ error: "InvalidRequest", message: "retroId, routeId, and rating are required" });
+      return;
+    }
+
+    if (!["good", "acceptable", "unrealistic"].includes(rating)) {
+      res.status(400).json({ error: "InvalidRequest", message: "rating must be 'good', 'acceptable', or 'unrealistic'" });
+      return;
+    }
+
+    const id = `fb_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    await db.insert(retroFeedbackTable).values({
+      id,
+      retroId,
+      routeId,
+      rating: rating as "good" | "acceptable" | "unrealistic",
+      notes: notes ?? null,
+    });
+
+    res.json({ success: true, id });
+  } catch (error) {
+    console.error("Feedback error:", error);
+    res.status(500).json({ error: "InternalError", message: "Failed to save feedback" });
+  }
 });
 
-router.delete("/reactions/history", (_req, res) => {
-  clearHistory();
+// ── History ───────────────────────────────────────────────────────────────────
+
+router.get("/reactions/history", async (_req, res) => {
+  const rows = await getHistory();
+  res.json(rows);
+});
+
+router.get("/reactions/:id", async (req, res) => {
+  const row = await getReactionById(req.params.id);
+  if (!row) {
+    res.status(404).json({ error: "NotFound", message: "Reaction not found" });
+    return;
+  }
+  res.json(row);
+});
+
+router.delete("/reactions/history", async (_req, res) => {
+  await clearHistory();
   res.json({ success: true, message: "Reaction history cleared" });
 });
 

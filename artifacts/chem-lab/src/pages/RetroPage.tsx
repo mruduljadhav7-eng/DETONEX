@@ -9,6 +9,7 @@ import {
   ExternalLink, Copy, ClipboardCheck, Thermometer, Clock,
   Wind, Wrench, Play, Zap, ArrowRight, Link2, ChevronRight,
   Lock, ShieldAlert, Eye, Building2,
+  ThumbsUp, ThumbsDown, Minus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -210,6 +211,122 @@ function WarningBanner({ level, message }: { level: "info" | "warning" | "critic
     <div className={cn("flex items-start gap-2.5 px-3.5 py-3 rounded-lg border text-xs font-medium leading-relaxed", cfg.cls)}>
       <cfg.Icon className="w-4 h-4 flex-shrink-0 mt-0.5" />
       {message}
+    </div>
+  );
+}
+
+// ── Molecule Image (PubChem 2D structure) ─────────────────────────────────────
+
+function MoleculeImage({ name, size = 120 }: { name: string; size?: number }) {
+  const [status, setStatus] = useState<"loading" | "ok" | "error">("loading");
+  const url = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(name)}/PNG`;
+
+  return (
+    <div
+      className="rounded-lg overflow-hidden bg-muted/20 border border-border/40 flex items-center justify-center flex-shrink-0"
+      style={{ width: size, height: size }}
+    >
+      {status === "loading" && (
+        <Loader2 className="w-4 h-4 text-muted-foreground/30 animate-spin" />
+      )}
+      {status === "error" && (
+        <div className="flex flex-col items-center gap-1 p-2 text-center">
+          <Beaker className="w-4 h-4 text-muted-foreground/25" />
+          <span className="text-[9px] text-muted-foreground/30 font-mono leading-tight">no structure</span>
+        </div>
+      )}
+      <img
+        src={url}
+        alt={`2D structure of ${name}`}
+        width={size}
+        height={size}
+        className={cn("object-contain p-1", status !== "ok" && "hidden")}
+        onLoad={() => setStatus("ok")}
+        onError={() => setStatus("error")}
+      />
+    </div>
+  );
+}
+
+// ── Route Feedback Widget ─────────────────────────────────────────────────────
+
+type FeedbackRating = "good" | "acceptable" | "unrealistic";
+
+function RouteFeedback({ retroId, routeId }: { retroId: string | null; routeId: string }) {
+  const [selected, setSelected] = useState<FeedbackRating | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
+  const [notes, setNotes] = useState("");
+  const [showNotes, setShowNotes] = useState(false);
+
+  if (!retroId) return null;
+
+  const ratings: { id: FeedbackRating; label: string; Icon: React.ElementType; cls: string; activeCls: string }[] = [
+    { id: "good", label: "Good route", Icon: ThumbsUp, cls: "border-border/50 text-muted-foreground/60 hover:border-emerald-500/40 hover:text-emerald-600", activeCls: "border-emerald-500/50 bg-emerald-500/10 text-emerald-600" },
+    { id: "acceptable", label: "Acceptable", Icon: Minus, cls: "border-border/50 text-muted-foreground/60 hover:border-amber-500/40 hover:text-amber-600", activeCls: "border-amber-500/50 bg-amber-500/10 text-amber-600" },
+    { id: "unrealistic", label: "Unrealistic", Icon: ThumbsDown, cls: "border-border/50 text-muted-foreground/60 hover:border-red-500/40 hover:text-red-600", activeCls: "border-red-500/50 bg-red-500/10 text-red-600" },
+  ];
+
+  async function submit() {
+    if (!selected || submitting) return;
+    setSubmitting(true);
+    try {
+      await fetch("/api/reactions/retro/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ retroId, routeId, rating: selected, notes: notes.trim() || undefined }),
+      });
+      setDone(true);
+    } catch {
+      setSubmitting(false);
+    }
+  }
+
+  if (done) {
+    return (
+      <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/50 font-mono pt-2 border-t border-border/30">
+        <CheckCircle2 className="w-3 h-3 text-emerald-500/60" />
+        Feedback recorded — thanks
+      </div>
+    );
+  }
+
+  return (
+    <div className="pt-3 border-t border-border/30 space-y-2">
+      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/55">Rate this route</p>
+      <div className="flex items-center gap-2 flex-wrap">
+        {ratings.map(r => (
+          <button
+            key={r.id}
+            onClick={() => { setSelected(r.id); setShowNotes(true); }}
+            className={cn(
+              "flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-[10px] font-medium transition-all",
+              selected === r.id ? r.activeCls : r.cls
+            )}
+          >
+            <r.Icon className="w-3 h-3" />
+            {r.label}
+          </button>
+        ))}
+        {selected && (
+          <button
+            onClick={submit}
+            disabled={submitting}
+            className="ml-auto px-3 py-1.5 bg-primary/90 hover:bg-primary text-primary-foreground text-[10px] font-semibold rounded-md transition-colors disabled:opacity-50"
+          >
+            {submitting ? "Sending…" : "Submit"}
+          </button>
+        )}
+      </div>
+      {showNotes && (
+        <textarea
+          value={notes}
+          onChange={e => setNotes(e.target.value)}
+          placeholder="Optional notes (e.g. what was wrong, what looks promising)…"
+          rows={2}
+          className="w-full bg-input border border-border/60 rounded-md px-2.5 py-1.5 text-[10px] text-foreground placeholder:text-muted-foreground/35 focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/15 resize-none transition-all"
+        />
+      )}
     </div>
   );
 }
@@ -707,7 +824,7 @@ function SopExportBar({ route, target }: { route: RetroRoute; target: string }) 
 type RouteTab = "overview" | "sop" | "references" | "teaching";
 
 function RouteCard({
-  route, rank, mode, resolvedTarget, onImportToLab, sopPermission, exportPermission,
+  route, rank, mode, resolvedTarget, onImportToLab, sopPermission, exportPermission, retroId,
 }: {
   route: RetroRoute;
   rank: number;
@@ -716,6 +833,7 @@ function RouteCard({
   onImportToLab: (route: RetroRoute) => void;
   sopPermission?: boolean;
   exportPermission?: boolean;
+  retroId?: string | null;
 }) {
   const [open, setOpen] = useState(rank === 0);
   const [tab, setTab] = useState<RouteTab>("overview");
@@ -856,25 +974,33 @@ function RouteCard({
                   {/* ── Overview Tab ── */}
                   {tab === "overview" && (
                     <div className="space-y-4">
-                      {/* Starting materials */}
+                      {/* Starting materials with 2D structure images */}
                       <div>
                         <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Starting Materials</div>
-                        <div className="flex flex-wrap gap-2">
-                          {startingMaterials.length === 0 && (
-                            <span className="text-xs text-muted-foreground/60 italic">No starting materials listed</span>
-                          )}
-                          {startingMaterials.map((sm, i) => (
-                            <div key={i} className="flex items-center gap-2 px-2.5 py-1.5 bg-muted/30 border border-border/60 rounded-md text-xs">
-                              <Beaker className="w-3 h-3 text-primary/60 flex-shrink-0" />
-                              <span className="font-semibold text-foreground">{sm.name ?? "Unknown"}</span>
-                              <span className="text-muted-foreground/70">{sm.availability ?? ""}</span>
-                              <span className={cn("font-mono font-semibold text-[10px]",
-                                sm.cost_tier === "low" ? "text-emerald-600" :
-                                sm.cost_tier === "high" ? "text-red-600" : "text-amber-600"
-                              )}>{sm.cost_tier?.toUpperCase() ?? ""}</span>
-                            </div>
-                          ))}
-                        </div>
+                        {startingMaterials.length === 0 ? (
+                          <span className="text-xs text-muted-foreground/60 italic">No starting materials listed</span>
+                        ) : (
+                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                            {startingMaterials.map((sm, i) => (
+                              <div key={i} className="flex flex-col items-center gap-1.5 px-2 py-2 bg-muted/25 border border-border/50 rounded-lg text-xs">
+                                <MoleculeImage name={sm.name ?? "Unknown"} size={90} />
+                                <span className="font-semibold text-foreground text-center text-[11px] leading-snug line-clamp-2">{sm.name ?? "Unknown"}</span>
+                                <div className="flex items-center gap-1.5 flex-wrap justify-center">
+                                  {sm.availability && (
+                                    <span className="text-[9px] text-muted-foreground/60 font-mono">{sm.availability}</span>
+                                  )}
+                                  {sm.cost_tier && (
+                                    <span className={cn("font-mono font-semibold text-[9px] px-1.5 py-0.5 rounded border",
+                                      sm.cost_tier === "low" ? "text-emerald-600 border-emerald-500/30 bg-emerald-500/8" :
+                                      sm.cost_tier === "high" ? "text-red-600 border-red-500/30 bg-red-500/8" :
+                                      "text-amber-600 border-amber-500/30 bg-amber-500/8"
+                                    )}>{sm.cost_tier?.toUpperCase()}</span>
+                                  )}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
 
                       {/* Route metrics */}
@@ -1146,6 +1272,9 @@ function RouteCard({
                     </div>
                   )}
                 </div>
+
+                {/* ── Route Feedback ── */}
+                <RouteFeedback retroId={retroId ?? null} routeId={route.route_id} />
               </div>
             </div>
         </div>{/* end overflow-hidden min-h-0 */}
@@ -1718,7 +1847,9 @@ export default function RetroPage() {
               {/* Target header */}
               <div className="pb-4 border-b border-border/40">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="space-y-1">
+                  <div className="flex items-start gap-3 flex-1 min-w-0">
+                    <MoleculeImage name={result.target_resolution?.resolved_name ?? resolvedQuery} size={72} />
+                  <div className="space-y-1 flex-1 min-w-0">
                     <div className="flex items-center gap-2.5 flex-wrap">
                       {result.routing === "BLOCKED" && (
                         <Lock className="w-4 h-4 text-red-400 flex-shrink-0" />
@@ -1760,6 +1891,7 @@ export default function RetroPage() {
                     {result.target_resolution?.ambiguity_note && (
                       <p className="text-[10px] text-amber-400/60 italic">{result.target_resolution.ambiguity_note}</p>
                     )}
+                  </div>
                   </div>
                   <div className="text-right flex-shrink-0">
                     {result.routing !== "BLOCKED" && (
@@ -1891,6 +2023,7 @@ export default function RetroPage() {
                       onImportToLab={handleImportToLab}
                       sopPermission={result.access_control?.permissions?.sop ?? true}
                       exportPermission={result.access_control?.permissions?.export ?? true}
+                      retroId={(result as any)._id ?? null}
                     />
                   ))}
                 </div>

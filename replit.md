@@ -2,7 +2,7 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. MJ Labs — Virtual Chemistry Laboratory with AI-powered reaction prediction, 498-chemical + catalyst database (base compounds, polymers/nanomaterials, and 51 catalysts), multi-step reaction timeline, equipment/characterization panels, rich characterization graphs (FTIR, NMR, BET, TGA+DTG, DSC, HPLC, TOC, pH, AAS, CV, Rheology, EC-Dep, etc.), expected yield calculation, product reference links, phase-separated flask visualization, follow-up question system, atmosphere/stirring controls, a full Reaction Optimisation Engine (POST /reactions/optimise) with a 5-tab frontend modal (Best Conditions, DoE Preview, Safety Indices, SOP Draft, Export/ELN), and a Retrosynthesis & Route Explorer (POST /reactions/retrosynthesis) at /retro — generates ≥3 ranked synthetic routes (LITERATURE / LITERATURE_ADAPTED / AI_PREDICTED) with full step tables, SOP drafts, hazard profiles, score breakdowns, and teaching notes. Catalyst database covers: Pd/Ni/Rh/Ru/Cu/Ir/Pt metal catalysts, Grubbs/Hoveyda-Grubbs metathesis, Wilkinson's catalyst, Buchwald phosphine ligands (SPhos/XPhos/BrettPhos/DavePhos/dppf/Xantphos), chiral catalysts (BINAP/Jacobsen Mn-salen/Sharpless Ti-tartrate), organocatalysts (DMAP/L-Proline/TEMPO/DABCO/DBU/NHC), Lewis acids (BF₃·Et₂O/AlCl₃/TiCl₄/ZnCl₂/Sc(OTf)₃/FeCl₃), photocatalysts (Ir(ppy)₃/Ru(bpy)₃), biocatalysts (lipase/transaminase/KRED/P450), and heterogeneous catalysts (Pd/C, Pt/C, Raney Ni, Amberlyst-15, H-ZSM-5).
+pnpm workspace monorepo using TypeScript. MJ Labs — Virtual Chemistry Laboratory with AI-powered reaction prediction, 498-chemical + catalyst database (base compounds, polymers/nanomaterials, and 51 catalysts), multi-step reaction timeline, equipment/characterization panels, rich characterization graphs, expected yield calculation, atmosphere/stirring controls, a full Reaction Optimisation Engine with DoE preview, and a Retrosynthesis & Route Explorer at /retro with persistent DB-backed storage, route feedback, PubChem molecule images, and SOP execution sheets.
 
 ## Stack
 
@@ -11,7 +11,7 @@ pnpm workspace monorepo using TypeScript. MJ Labs — Virtual Chemistry Laborato
 - **Package manager**: pnpm
 - **TypeScript version**: 5.9
 - **API framework**: Express 5
-- **Database**: PostgreSQL + Drizzle ORM
+- **Database**: PostgreSQL + Drizzle ORM (Postgres-backed everything — chemicals, reactions, retro routes, feedback)
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
@@ -23,61 +23,94 @@ pnpm workspace monorepo using TypeScript. MJ Labs — Virtual Chemistry Laborato
 ```text
 artifacts-monorepo/
 ├── artifacts/              # Deployable applications
-│   ├── api-server/         # Express API server
+│   ├── api-server/         # Express API server (port 8080)
+│   │   └── src/
+│   │       ├── data/       # chemicals.ts, chemicals.catalysts.ts, chemicals.materials.ts
+│   │       ├── lib/        # reactionEngine.ts, reactionHistory.ts (DB-backed), chemValidation.ts
+│   │       ├── prompts/    # reactionSimulation.ts, retrosynthesis.ts, optimisation.ts
+│   │       ├── routes/     # reactions.ts (all endpoints)
+│   │       └── scripts/    # seed.ts (populate chemicals to DB)
 │   └── chem-lab/           # Virtual Chemistry Lab (React + Vite)
+│       └── src/
+│           ├── components/lab/  # history-drawer.tsx, result-modal.tsx, etc.
+│           └── pages/       # RetroPage.tsx, LabPage.tsx
 ├── lib/                    # Shared libraries
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
 │   ├── api-zod/            # Generated Zod schemas from OpenAPI
 │   ├── db/                 # Drizzle ORM schema + DB connection
+│   │   └── src/schema/index.ts  # chemicals, reactions, retrosynthesis_routes, retro_feedback, eln_records, sop_docs, arm_permissions tables
 │   └── integrations-openai-ai-server/  # OpenAI AI integration
 ├── scripts/                # Utility scripts
-├── pnpm-workspace.yaml     # pnpm workspace
-├── tsconfig.base.json      # Shared TS options
-├── tsconfig.json           # Root TS project references
-└── package.json            # Root package with hoisted devDeps
+├── pnpm-workspace.yaml
+├── tsconfig.base.json
+├── tsconfig.json
+└── package.json
 ```
 
-## Virtual Chemistry Lab Features
+## Database Schema (Drizzle + PostgreSQL)
 
-### Chemicals Library (60+ chemicals)
-- **Solvents**: Water (H₂O), Ethanol, Methanol, Acetone, Diethyl Ether, Benzene, Toluene
-- **Acids**: HCl, H₂SO₄, HNO₃, Acetic Acid, HF, H₃PO₄, HBr, Carbonic Acid
-- **Bases**: NaOH, KOH, Ca(OH)₂, NH₃, Na₂CO₃, NaHCO₃
-- **Salts**: NaCl, KCl, CuSO₄, FeCl₃, AgNO₃, BaCl₂, Na₂SO₄, CaCO₃, etc.
-- **Metals**: Na, K, Ca, Mg, Fe, Cu, Zn, Al
-- **Gases**: O₂, H₂, CO₂, N₂, Cl₂
-- **Organic**: Glucose, Sucrose, Starch, Phenol, Aniline, Formaldehyde
-- **Indicators**: Phenolphthalein, Litmus, Methyl Orange, Universal Indicator
-- **Oxidizers**: KMnO₄, H₂O₂, K₂Cr₂O₇
-
-### Lab Features
-- 3D-perspective realistic lab scene
-- 6ft tall scientist character proportional to lab benches
-- Animated beaker with liquid color mixing and bubbles
-- Temperature (−20°C to 1500°C) and pressure (0.1–100 atm) controls
-- AI-powered reaction analysis using OpenAI GPT
-- Chemical equation generator with ΔH values
-- Reaction history log (stores up to 50 reactions)
-- Safety warnings for dangerous reactions
+Tables created via `pnpm --filter @workspace/db run push`:
+- `chemicals` — 498 chemicals seeded from TypeScript arrays (seed.ts)
+- `reactions` — DB-backed reaction history (replaces in-memory array)
+- `retrosynthesis_routes` — persisted retro results with routesJson
+- `retro_feedback` — user ratings for retro routes (good/acceptable/unrealistic)
+- `eln_records` — ELN journal entries
+- `sop_docs` — SOP documents
+- `arm_permissions` — ARM granular permission records
 
 ## API Endpoints
 
 - `GET /api/healthz` — Health check
-- `GET /api/chemicals` — All 60+ chemicals with properties
-- `POST /api/reactions/test` — AI-powered reaction analysis
-- `GET /api/reactions/history` — Reaction history
-- `DELETE /api/reactions/history` — Clear history
+- `GET /api/chemicals` — All 498 chemicals from DB
+- `POST /api/reactions/test` — AI-powered reaction analysis (persists to DB)
+- `GET /api/reactions/history` — DB-backed reaction history (50 most recent)
+- `GET /api/reactions/:id` — Single reaction record from DB
+- `DELETE /api/reactions/history` — Clear all history from DB
+- `POST /api/reactions/optimise` — Reaction optimisation with DoE + SOP
+- `POST /api/reactions/retrosynthesis` — Retrosynthesis route generation (persists to DB, returns `_id`)
+- `POST /api/reactions/retro/feedback` — Submit route feedback (good/acceptable/unrealistic)
+- `POST /api/reactions/autocomplete` — Molecule name autocomplete
 
-## Key Files
+## Chemistry Validation Layer
 
-- `artifacts/api-server/src/data/chemicals.ts` — Complete chemicals database
-- `artifacts/api-server/src/lib/reactionEngine.ts` — AI reaction analysis engine
-- `artifacts/api-server/src/lib/reactionHistory.ts` — In-memory reaction log
-- `artifacts/chem-lab/src/components/lab/lab-scene.tsx` — 3D lab scene with scientist
-- `artifacts/chem-lab/src/components/lab/chemical-library.tsx` — Chemicals panel
-- `artifacts/chem-lab/src/components/lab/workspace-controls.tsx` — Reaction controls
-- `artifacts/chem-lab/src/components/lab/result-modal.tsx` — AI result display
+`lib/chemValidation.ts` — Pre-validation before AI:
+- Forbidden combo detection (HNO₃+organics, H₂O₂+acetone, bleach+ammonia, alkali metals+water, aqua regia, etc.)
+- Temperature/time range validation
+- Confidence multiplier applied to AI results
+- Validation warnings injected into AI prompts
+
+## Prompt Modules
+
+All system prompts are in dedicated files in `artifacts/api-server/src/prompts/`:
+- `reactionSimulation.ts` — Main reaction engine prompt (mechanism, structuredSafety, arm_flags, plain_language_explanation)
+- `retrosynthesis.ts` — Retrosynthesis + SOP engine prompt
+- `optimisation.ts` — Optimisation engine prompt (doe_matrix, SOP draft, safety indices)
+
+## RetroPage Features
+
+- Molecule autocomplete (AI-powered) with keyboard navigation
+- PubChem 2D structure images for target molecule and starting materials
+- Route cards with: score bar, SOP execution sheets, literature references, teaching notes, support evidence framework
+- Route feedback widget (thumbs up/acceptable/thumbs down + notes → POST /reactions/retro/feedback)
+- ARM (Authorized Research Mode) with granular permissions (SOP access, export)
+- Explosive detection / access blocking for restricted compounds
+- Retrosynthesis results persisted to `retrosynthesis_routes` table
+
+## AI Model Configuration
+
+- Model: `gpt-4o-mini`
+- Mode: `response_format: { type: "json_object" }` — NO temperature param
+- Base URL: `process.env.AI_INTEGRATIONS_OPENAI_BASE_URL`
+
+## Important Notes
+
+- API server runs on port 8080 (chem-lab proxies via `/api/` prefix)
+- Frontend uses `wouter` for routing; retro page at `/retro`
+- Theme: `data-theme` on `document.documentElement`; use `useTheme()` hook; Tailwind `dark:` prefix does NOT work
+- Do NOT regenerate Zod/api-client schemas (use `(result as any).field` for new fields)
+- Design: Inter font, muted teal primary (187 62% 28% light / 187 55% 42% dark)
+- DB package scripts: `pnpm --filter @workspace/db run push` and `push-force`
 
 ## TypeScript & Composite Projects
 

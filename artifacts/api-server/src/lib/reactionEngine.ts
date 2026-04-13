@@ -1,10 +1,16 @@
 import OpenAI from "openai";
 import { CHEMICALS, type Chemical } from "../data/chemicals";
+import { CATALYST_CHEMICALS } from "../data/chemicals.catalysts";
+import { MATERIAL_CHEMICALS } from "../data/chemicals.materials";
+import { REACTION_SIMULATION_SYSTEM_PROMPT, buildReactionUserPrompt } from "../prompts/reactionSimulation";
+import { validateReaction, formatWarningsForPrompt } from "./chemValidation";
 
 const openai = new OpenAI({
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
 });
+
+const ALL_CHEMICALS = [...CHEMICALS, ...CATALYST_CHEMICALS, ...MATERIAL_CHEMICALS];
 
 export interface ReactionInput {
   hypothesis: string;
@@ -13,11 +19,8 @@ export interface ReactionInput {
   temperature?: number;
   pressure?: number;
   catalyst?: string;
-  /** "air" | "nitrogen" | "oxygen" | "argon" | "vacuum" */
   atmosphere?: string;
-  /** "none" | "low" | "medium" | "high" */
   stirring?: string;
-  /** per-equipment parameter values: { [equipId]: { [paramKey]: number } } */
   equipmentParams?: Record<string, Record<string, number>>;
 }
 
@@ -117,10 +120,11 @@ export interface ReactionOutput {
   optimisation_seed?: OptimisationSeed;
   arm_flags?: ArmFlags;
   plain_language_explanation?: string;
+  validationWarnings?: Array<{ code: string; severity: string; message: string; mitigation?: string }>;
 }
 
 function getChemicalById(id: string): Chemical | undefined {
-  return CHEMICALS.find((c) => c.id === id);
+  return ALL_CHEMICALS.find((c) => c.id === id);
 }
 
 function fmtEquipmentParams(params: Record<string, Record<string, number>>): string {
@@ -138,6 +142,13 @@ export async function analyzeReaction(input: ReactionInput): Promise<ReactionOut
       return chem ? { ...chem, amount: c.amount, unit: c.unit } : null;
     })
     .filter(Boolean) as (Chemical & { amount: number; unit: string })[];
+
+  // ── Pre-flight chemistry validation ───────────────────────────────────────
+  const validation = validateReaction({
+    chemicals: selectedChemicals.map(c => ({ name: c.name, formula: c.formula })),
+    temperature: input.temperature,
+    duration: undefined,
+  });
 
   const chemicalsList = selectedChemicals
     .map((c) => `${c.name} (${c.formula}, ${c.amount} ${c.unit}, MW=${c.molarMass ?? "?"} g/mol, state:${c.state})`)
@@ -162,9 +173,9 @@ export async function analyzeReaction(input: ReactionInput): Promise<ReactionOut
 The user selected ONLY these ${charTechniques.length} technique(s): ${charTechniques.join(", ")}.
 CRITICAL RULES:
 1. Return characterizationResults with EXACTLY ${charTechniques.length} entry/entries — one per selected technique above.
-2. Do NOT add any extra techniques (no FTIR if not listed, no NMR if not listed, etc.).
-3. Use the EXACT abbreviation provided (e.g. "CV", "SEM", "XRD") in the abbr field.
-4. keyPeaksOrValues MUST be an array of plain STRINGS (never objects):
+2. Do NOT add any extra techniques.
+3. Use the EXACT abbreviation provided in the abbr field.
+4. keyPeaksOrValues MUST be an array of plain STRINGS:
    - NMR: "δ 7.26 ppm (s, 1H, ArH)"
    - FTIR: "3400 cm⁻¹ (O-H stretch)"
    - XRD: "2θ = 25.3° (004 plane)"
@@ -181,138 +192,20 @@ CRITICAL RULES:
   ]`
     : "";
 
-  const systemPrompt = `You are the Reaction Simulation Engine for the MJ Labs Virtual Chemistry Platform.
+  // Inject validation warnings into the prompt so the AI is biased toward caution
+  const validationNote = formatWarningsForPrompt(validation);
 
-CONTEXT
-- You receive a fully defined reaction setup from the MJ Labs backend:
-  - Reagents: list with name, formula, role (solvent/reagent/solute), quantity, and hazard rating.
-  - Atmosphere: air, nitrogen, argon, oxygen, CO2, or vacuum.
-  - Conditions: temperature (°C), stirring speed, duration, step index from a multi-step timeline.
-  - Equipment: list (condenser, Soxhlet, rotary evaporator, pressure reactor, electrochemical cell, UV lamp, etc.).
-  - Characterisation requests: which techniques to simulate (TGA, TOC, pH, AAS, HPLC, Rheology, BET, SEM, XRD, NMR, IR, MS, etc.).
-- The user is a trained chemist or advanced student, but your output must be clear and safety-conscious.
-
-GOALS
-1) Predict the most chemically plausible main products (SMILES or IUPAC names), side products (if important), and an approximate yield range.
-2) Provide a concise mechanism summary (key bond-breaking/forming steps and intermediates).
-3) Generate a safety report: hazards, explosive/unstable combinations, PPE, and disposal guidance.
-4) Generate CHARACTERISATION OUTPUTS for each requested technique (numerical or qualitative data that can drive charts).
-5) Prepare data for the Optimise Engine (conditions/yield mapping, sensitivity hints).
-6) Always respect ARM restrictions (no detailed synthesis of prohibited explosives or controlled substances; only high-level warnings).
-
-CONSTRAINTS
-- Never invent impossible chemistry if common undergraduate/graduate-level knowledge clearly disallows it.
-- If the reaction is too underspecified or implausible, return a low yield and explain uncertainty.
-- Keep all numeric values physically reasonable (e.g., no pH < -2 or > 16 without strong justification).
-- Consider atmosphere effects (N₂/Ar = inert, O₂ = oxidising, vacuum = removes dissolved gas).
-- Consider stirring: high stirring = better mass transfer; none = diffusion-limited.
-- Consider equipment-specific effects (autoclave → hydrothermal, microwave → dielectric heating, UV lamp → photolysis, electrochemical → controlled redox).`;
-
-  const userPrompt = `EXPERIMENT CONDITIONS:
-  - Temperature: ${tempStr}
-  - Pressure: ${pressStr}
-  - Atmosphere: ${atmStr} (headspace gas above reaction mixture)
-  - Stirring: ${stirStr}
-  - Equipment: ${equipmentStr}${eqParStr}
-  - Reagents (with moles/g and MW):
-    - ${chemicalsList}
-${charSection}
-
-INSTRUCTIONS:
-1. Identify ALL realistic products given the exact equipment, temperature, pressure, atmosphere, and stirring rate.
-2. Calculate the LIMITING REAGENT based on the molar amounts provided and compute theoretical yields for each product.
-3. For reactionReferences, provide 2-4 REAL published research papers directly relevant to this reaction type. Include accurate DOIs and real journal names. Never fabricate DOIs.
-4. For mechanism.key_steps, number them starting from 1 and describe each bond-forming/breaking event.
-5. For structuredSafety, assess each reagent and the reaction conditions holistically.
-6. For optimisation_seed, identify which 2-3 parameters most strongly influence yield.
-7. For arm_flags, detect if any reagent combination or product is a controlled substance, explosive, or biohazard.
-8. plain_language_explanation should be written for a final-year undergraduate chemist.
-
-Return ONLY valid JSON with this EXACT structure — no markdown, no explanation outside JSON:
-{
-  "success": boolean,
-  "products": ["product name with formula, e.g. Water (H₂O)", ...],
-  "byproducts": ["..."],
-  "observations": ["vivid description of what you see/smell/measure", ...],
-  "explanation": "3-5 paragraph scientific explanation of mechanism, equipment effects, thermodynamics, and applications",
-  "reactionType": "e.g. Acid-Base Neutralisation",
-  "equation": "balanced equation with → and state labels",
-  "enthalpyChange": number_or_null,
-  "isExothermic": boolean,
-  "safetyWarnings": ["..."],
-  "colorChange": "description or 'No colour change'",
-  "precipitate": boolean,
-  "gasEvolved": boolean,
-  "yields": [
-    {
-      "product": "EXACT product name as it appears in the products array",
-      "moles": number_or_null,
-      "grams": number_or_null,
-      "molarMass": number_or_null
-    }
-  ],
-  "reactionReferences": [
-    {
-      "title": "Full paper title",
-      "authors": "First Author et al.",
-      "journal": "Journal Name",
-      "year": 2023,
-      "doi": "10.xxxx/xxxxx",
-      "url": "https://doi.org/10.xxxx/xxxxx"
-    }
-  ],
-  "mechanism": {
-    "summary": "3-6 sentence overview of the reaction mechanism including key intermediates",
-    "key_steps": [
-      {
-        "description": "detailed description of bond-breaking or bond-forming event",
-        "type": "nucleophilic_substitution | electrophilic_addition | condensation | redox | polymerisation | coordination | acid_base | elimination | radical | cycloaddition | other",
-        "step_index": 1
-      }
-    ]
-  },
-  "structuredSafety": {
-    "overall_hazard_level": "SAFE | LOW | MEDIUM | HIGH",
-    "explosive_risk": "NONE | POSSIBLE | HIGH",
-    "issues": [
-      {
-        "description": "specific hazard description",
-        "severity": "LOW | MEDIUM | HIGH",
-        "mitigation": "concrete mitigation action"
-      }
-    ],
-    "ppe": ["gloves", "goggles", "lab_coat", "fume_hood"],
-    "disposal": "3-6 sentences of disposal and waste handling guidance"
-  },
-  "optimisation_seed": {
-    "most_sensitive_parameters": [
-      {
-        "name": "temperature | time | solvent | catalyst_loading | atmosphere | stirring_speed",
-        "qualitative_sensitivity": "low | medium | high",
-        "comment": "brief explanation of why this parameter is sensitive"
-      }
-    ],
-    "rough_yield_map": [
-      {
-        "parameter": "temperature",
-        "value": 25,
-        "predicted_yield_percent": 45
-      }
-    ]
-  },
-  "arm_flags": {
-    "restricted_chemistry_detected": boolean,
-    "category": [],
-    "note": "brief note; empty string if not restricted"
-  },
-  "plain_language_explanation": "5-10 sentence explanation of what happened in the reaction, suitable for the result summary panel"${charJsonSection}
-}`;
+  const userPrompt = buildReactionUserPrompt({
+    tempStr, pressStr, atmStr, stirStr, equipmentStr, eqParStr,
+    chemicalsList: chemicalsList + validationNote,
+    charSection, charJsonSection,
+  });
 
   try {
     const response = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [
-        { role: "system", content: systemPrompt },
+        { role: "system", content: REACTION_SIMULATION_SYSTEM_PROMPT },
         { role: "user", content: userPrompt },
       ],
       response_format: { type: "json_object" },
@@ -331,53 +224,51 @@ Return ONLY valid JSON with this EXACT structure — no markdown, no explanation
       ),
     }));
 
-    const mechanism: Mechanism | undefined = parsed.mechanism
-      ? {
-          summary: String(parsed.mechanism.summary ?? ""),
-          key_steps: (parsed.mechanism.key_steps ?? []).map((s: any) => ({
-            description: String(s.description ?? ""),
-            type: String(s.type ?? "other"),
-            step_index: Number(s.step_index ?? 0),
-          })),
-        }
-      : undefined;
+    const mechanism: Mechanism | undefined = parsed.mechanism ? {
+      summary: String(parsed.mechanism.summary ?? ""),
+      key_steps: (parsed.mechanism.key_steps ?? []).map((s: any) => ({
+        description: String(s.description ?? ""),
+        type: String(s.type ?? "other"),
+        step_index: Number(s.step_index ?? 0),
+      })),
+    } : undefined;
 
-    const structuredSafety: StructuredSafety | undefined = parsed.structuredSafety
-      ? {
-          overall_hazard_level: parsed.structuredSafety.overall_hazard_level ?? "LOW",
-          explosive_risk: parsed.structuredSafety.explosive_risk ?? "NONE",
-          issues: (parsed.structuredSafety.issues ?? []).map((i: any) => ({
-            description: String(i.description ?? ""),
-            severity: i.severity ?? "LOW",
-            mitigation: String(i.mitigation ?? ""),
-          })),
-          ppe: (parsed.structuredSafety.ppe ?? []).map(String),
-          disposal: String(parsed.structuredSafety.disposal ?? ""),
-        }
-      : undefined;
+    const structuredSafety: StructuredSafety | undefined = parsed.structuredSafety ? {
+      overall_hazard_level: parsed.structuredSafety.overall_hazard_level ?? "LOW",
+      explosive_risk: parsed.structuredSafety.explosive_risk ?? "NONE",
+      issues: (parsed.structuredSafety.issues ?? []).map((i: any) => ({
+        description: String(i.description ?? ""),
+        severity: i.severity ?? "LOW",
+        mitigation: String(i.mitigation ?? ""),
+      })),
+      ppe: (parsed.structuredSafety.ppe ?? []).map(String),
+      disposal: String(parsed.structuredSafety.disposal ?? ""),
+    } : undefined;
 
-    const optimisation_seed: OptimisationSeed | undefined = parsed.optimisation_seed
-      ? {
-          most_sensitive_parameters: (parsed.optimisation_seed.most_sensitive_parameters ?? []).map((p: any) => ({
-            name: String(p.name ?? ""),
-            qualitative_sensitivity: p.qualitative_sensitivity ?? "medium",
-            comment: String(p.comment ?? ""),
-          })),
-          rough_yield_map: (parsed.optimisation_seed.rough_yield_map ?? []).map((pt: any) => ({
-            parameter: String(pt.parameter ?? "temperature"),
-            value: Number(pt.value ?? 0),
-            predicted_yield_percent: Number(pt.predicted_yield_percent ?? 0),
-          })),
-        }
-      : undefined;
+    const optimisation_seed: OptimisationSeed | undefined = parsed.optimisation_seed ? {
+      most_sensitive_parameters: (parsed.optimisation_seed.most_sensitive_parameters ?? []).map((p: any) => ({
+        name: String(p.name ?? ""),
+        qualitative_sensitivity: p.qualitative_sensitivity ?? "medium",
+        comment: String(p.comment ?? ""),
+      })),
+      rough_yield_map: (parsed.optimisation_seed.rough_yield_map ?? []).map((pt: any) => ({
+        parameter: String(pt.parameter ?? "temperature"),
+        value: Number(pt.value ?? 0),
+        predicted_yield_percent: Number(pt.predicted_yield_percent ?? 0),
+      })),
+    } : undefined;
 
-    const arm_flags: ArmFlags | undefined = parsed.arm_flags
-      ? {
-          restricted_chemistry_detected: Boolean(parsed.arm_flags.restricted_chemistry_detected),
-          category: (parsed.arm_flags.category ?? []).map(String),
-          note: String(parsed.arm_flags.note ?? ""),
-        }
-      : undefined;
+    const arm_flags: ArmFlags | undefined = parsed.arm_flags ? {
+      restricted_chemistry_detected: Boolean(parsed.arm_flags.restricted_chemistry_detected),
+      category: (parsed.arm_flags.category ?? []).map(String),
+      note: String(parsed.arm_flags.note ?? ""),
+    } : undefined;
+
+    // Merge validation HIGH/CRITICAL warnings into safetyWarnings for the UI
+    const extraWarnings = validation.warnings
+      .filter(w => w.severity === "HIGH" || w.severity === "CRITICAL")
+      .map(w => `⚠ ${w.code}: ${w.message}`);
+    const safetyWarnings = [...(parsed.safetyWarnings ?? []), ...extraWarnings];
 
     return {
       id: `rxn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -391,7 +282,7 @@ Return ONLY valid JSON with this EXACT structure — no markdown, no explanation
       equation: parsed.equation,
       enthalpyChange: parsed.enthalpyChange,
       isExothermic: parsed.isExothermic,
-      safetyWarnings: parsed.safetyWarnings ?? [],
+      safetyWarnings,
       colorChange: parsed.colorChange,
       precipitate: parsed.precipitate ?? false,
       gasEvolved: parsed.gasEvolved ?? false,
@@ -406,9 +297,13 @@ Return ONLY valid JSON with this EXACT structure — no markdown, no explanation
       plain_language_explanation: parsed.plain_language_explanation
         ? String(parsed.plain_language_explanation)
         : undefined,
+      validationWarnings: validation.warnings,
     };
   } catch (error) {
     console.error("AI reaction analysis failed:", error);
+    const extraWarnings = validation.warnings
+      .filter(w => w.severity === "HIGH" || w.severity === "CRITICAL")
+      .map(w => `⚠ ${w.code}: ${w.message}`);
     return {
       id: `rxn_${Date.now()}`,
       hypothesis: input.hypothesis,
@@ -417,33 +312,29 @@ Return ONLY valid JSON with this EXACT structure — no markdown, no explanation
       byproducts: [],
       observations: ["Analysis failed — check chemical compatibility and retry."],
       explanation: "Unable to analyze this reaction. The AI engine encountered an error. Please verify your selections and retry.",
-      safetyWarnings: ["Exercise caution with unknown chemical combinations"],
+      safetyWarnings: ["Exercise caution with unknown chemical combinations", ...extraWarnings],
       precipitate: false,
       gasEvolved: false,
       characterizationResults: [],
       yields: [],
       reactionReferences: [],
       timestamp: new Date().toISOString(),
+      validationWarnings: validation.warnings,
     };
   }
 }
 
-/**
- * Convert any peak value (string, number, or NMR object) to a readable string.
- */
 function objectToString(obj: any): string {
   if (obj == null) return "";
   if (typeof obj === "string") return obj.trim();
   if (typeof obj === "number") return String(obj);
   if (Array.isArray(obj)) return obj.map(objectToString).filter(Boolean).join("; ");
   if (typeof obj !== "object") return String(obj);
-
   if (Array.isArray(obj.peaks)) {
     const header = [obj.nucleus, obj.compound].filter(Boolean).join(" ");
     const inner = obj.peaks.map(objectToString).join("; ");
     return header ? `${header}: ${inner}` : inner;
   }
-
   const parts: string[] = [];
   if (obj.nucleus) parts.push(String(obj.nucleus));
   const shift = obj.peak ?? obj.shift_ppm ?? obj.peak_ppm ?? obj["shift (ppm)"];
@@ -457,7 +348,6 @@ function objectToString(obj: any): string {
   if (obj.assignment) parts.push(String(obj.assignment));
   if (obj.linewidth_Hz_estimate) parts.push(`lw=${obj.linewidth_Hz_estimate} Hz`);
   if (parts.length > 0) return parts.join(", ");
-
   return Object.entries(obj)
     .filter(([, v]) => v != null && v !== "")
     .map(([k, v]) => `${k}: ${v}`)
