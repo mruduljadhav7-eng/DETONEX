@@ -163,12 +163,12 @@ interface RetroResult {
 
 function originBadge(type: RetroRoute["origin_type"]) {
   const cfg = {
-    LITERATURE: { label: "Literature", cls: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" },
-    LITERATURE_ADAPTED: { label: "Literature Adapted", cls: "bg-sky-500/10 text-sky-400 border-sky-500/20" },
-    AI_PREDICTED: { label: "AI Predicted", cls: "bg-violet-500/10 text-violet-400 border-violet-500/20" },
+    LITERATURE: { label: "Literature", cls: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30" },
+    LITERATURE_ADAPTED: { label: "Literature Adapted", cls: "bg-sky-500/15 text-sky-600 border-sky-500/30" },
+    AI_PREDICTED: { label: "AI Predicted", cls: "bg-violet-500/15 text-violet-600 border-violet-500/30" },
   }[type] ?? { label: type, cls: "bg-muted/50 text-muted-foreground border-border" };
   return (
-    <span className={cn("text-[9px] font-mono font-medium tracking-wider uppercase px-1.5 py-0.5 rounded border", cfg.cls)}>
+    <span className={cn("text-[10px] font-mono font-semibold tracking-wider uppercase px-2 py-0.5 rounded border", cfg.cls)}>
       {cfg.label}
     </span>
   );
@@ -176,22 +176,22 @@ function originBadge(type: RetroRoute["origin_type"]) {
 
 function litLevelBadge(level: "HIGH" | "MEDIUM" | "LOW" | string) {
   const cfg = {
-    HIGH: { cls: "text-emerald-400", label: "High literature support" },
-    MEDIUM: { cls: "text-amber-400", label: "Moderate literature support" },
-    LOW: { cls: "text-muted-foreground/60", label: "Limited literature support" },
-  }[level] ?? { cls: "text-muted-foreground/50", label: level };
-  return <span className={cn("text-[9px] font-mono", cfg.cls)}>{cfg.label}</span>;
+    HIGH: { cls: "text-emerald-600", label: "High literature support" },
+    MEDIUM: { cls: "text-amber-600", label: "Moderate literature support" },
+    LOW: { cls: "text-muted-foreground/80", label: "Limited literature support" },
+  }[level] ?? { cls: "text-muted-foreground/70", label: level };
+  return <span className={cn("text-[11px] font-mono font-medium", cfg.cls)}>{cfg.label}</span>;
 }
 
 function ScoreBar({ label, pct }: { label: string; pct: number }) {
   const c = pct >= 70 ? "bg-emerald-500/80" : pct >= 45 ? "bg-amber-500/80" : "bg-red-500/80";
   return (
-    <div className="space-y-0.5">
-      <div className="flex items-center justify-between text-[9px] text-muted-foreground/60">
-        <span>{label}</span>
-        <span className="font-mono text-foreground/60">{pct}</span>
+    <div className="space-y-1">
+      <div className="flex items-center justify-between text-[11px] text-muted-foreground/80">
+        <span className="font-medium">{label}</span>
+        <span className="font-mono font-semibold text-foreground/80">{pct}</span>
       </div>
-      <div className="h-[3px] rounded-full bg-border overflow-hidden">
+      <div className="h-[4px] rounded-full bg-border overflow-hidden">
         <motion.div className={cn("h-full rounded-full", c)} initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.5, ease: "easeOut" }} />
       </div>
     </div>
@@ -202,13 +202,13 @@ function ScoreBar({ label, pct }: { label: string; pct: number }) {
 
 function WarningBanner({ level, message }: { level: "info" | "warning" | "critical"; message: string }) {
   const cfg = {
-    info: { cls: "bg-sky-950/30 border-sky-500/20 text-sky-300/80", Icon: Info },
-    warning: { cls: "bg-amber-950/30 border-amber-500/20 text-amber-300/80", Icon: AlertTriangle },
-    critical: { cls: "bg-red-950/30 border-red-500/20 text-red-300/80", Icon: XCircle },
+    info: { cls: "bg-sky-500/10 border-sky-500/30 text-sky-700", Icon: Info },
+    warning: { cls: "bg-amber-500/10 border-amber-500/30 text-amber-700", Icon: AlertTriangle },
+    critical: { cls: "bg-red-500/10 border-red-500/30 text-red-700", Icon: XCircle },
   }[level];
   return (
-    <div className={cn("flex items-start gap-2 px-3 py-2.5 rounded-lg border text-[11px] leading-relaxed", cfg.cls)}>
-      <cfg.Icon className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+    <div className={cn("flex items-start gap-2.5 px-3.5 py-3 rounded-lg border text-xs font-medium leading-relaxed", cfg.cls)}>
+      <cfg.Icon className="w-4 h-4 flex-shrink-0 mt-0.5" />
       {message}
     </div>
   );
@@ -218,7 +218,7 @@ function WarningBanner({ level, message }: { level: "info" | "warning" | "critic
 
 function SopSectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5 mt-3 first:mt-0">
+    <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5 mt-3 first:mt-0">
       {children}
     </div>
   );
@@ -228,8 +228,8 @@ function CondBadge({ icon: Icon, label, value }: { icon: React.ElementType; labe
   if (value === undefined || value === null || value === "" || value === false) return null;
   const display = typeof value === "boolean" ? label : `${label}: ${value}`;
   return (
-    <div className="flex items-center gap-1 px-2 py-1 bg-muted/25 border border-border/40 rounded text-[9px] font-mono text-foreground/65">
-      <Icon className="w-2.5 h-2.5 text-primary/40 flex-shrink-0" />
+    <div className="flex items-center gap-1 px-2.5 py-1.5 bg-muted/30 border border-border/50 rounded text-[11px] font-mono text-foreground/80">
+      <Icon className="w-3 h-3 text-primary/60 flex-shrink-0" />
       {display}
     </div>
   );
@@ -239,28 +239,28 @@ function MaterialsTable({ materials }: { materials: SopMaterial[] }) {
   if (!materials?.length) return null;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-[10px] border-collapse">
+      <table className="w-full text-[11px] border-collapse">
         <thead>
-          <tr className="border-b border-border/40">
-            <th className="text-left py-1 pr-3 font-mono text-muted-foreground/40 font-normal whitespace-nowrap">Chemical</th>
-            <th className="text-left py-1 pr-3 font-mono text-muted-foreground/40 font-normal whitespace-nowrap">Role</th>
-            <th className="text-right py-1 pr-2 font-mono text-muted-foreground/40 font-normal whitespace-nowrap">Amount</th>
-            <th className="text-left py-1 pr-3 font-mono text-muted-foreground/40 font-normal whitespace-nowrap">Unit</th>
-            <th className="text-right py-1 pr-3 font-mono text-muted-foreground/40 font-normal whitespace-nowrap">mmol</th>
-            <th className="text-right py-1 pr-3 font-mono text-muted-foreground/40 font-normal whitespace-nowrap">Equiv</th>
-            <th className="text-left py-1 font-mono text-muted-foreground/40 font-normal whitespace-nowrap">Grade</th>
+          <tr className="border-b border-border/50">
+            <th className="text-left py-1.5 pr-3 font-semibold text-muted-foreground/75 whitespace-nowrap">Chemical</th>
+            <th className="text-left py-1.5 pr-3 font-semibold text-muted-foreground/75 whitespace-nowrap">Role</th>
+            <th className="text-right py-1.5 pr-2 font-semibold text-muted-foreground/75 whitespace-nowrap">Amount</th>
+            <th className="text-left py-1.5 pr-3 font-semibold text-muted-foreground/75 whitespace-nowrap">Unit</th>
+            <th className="text-right py-1.5 pr-3 font-semibold text-muted-foreground/75 whitespace-nowrap">mmol</th>
+            <th className="text-right py-1.5 pr-3 font-semibold text-muted-foreground/75 whitespace-nowrap">Equiv</th>
+            <th className="text-left py-1.5 font-semibold text-muted-foreground/75 whitespace-nowrap">Grade</th>
           </tr>
         </thead>
         <tbody>
           {materials.map((m, i) => (
-            <tr key={i} className={cn("border-b border-border/20", i % 2 === 0 ? "" : "bg-muted/10")}>
-              <td className="py-1 pr-3 font-medium text-foreground/80 whitespace-nowrap">{m.name}</td>
-              <td className="py-1 pr-3 text-muted-foreground/55 whitespace-nowrap capitalize">{m.role ?? "—"}</td>
-              <td className="py-1 pr-2 text-right font-mono text-foreground/70 whitespace-nowrap">{m.amount != null ? m.amount : "—"}</td>
-              <td className="py-1 pr-3 font-mono text-muted-foreground/55 whitespace-nowrap">{m.unit ?? "—"}</td>
-              <td className="py-1 pr-3 text-right font-mono text-muted-foreground/55 whitespace-nowrap">{m.mmol != null ? m.mmol.toFixed(1) : "—"}</td>
-              <td className="py-1 pr-3 text-right font-mono text-foreground/60 whitespace-nowrap">{m.equiv != null ? m.equiv.toFixed(2) : "—"}</td>
-              <td className="py-1 text-muted-foreground/45 whitespace-nowrap">{m.concentration_or_grade || "—"}</td>
+            <tr key={i} className={cn("border-b border-border/25", i % 2 === 0 ? "" : "bg-muted/15")}>
+              <td className="py-1.5 pr-3 font-semibold text-foreground whitespace-nowrap">{m.name}</td>
+              <td className="py-1.5 pr-3 text-muted-foreground/80 whitespace-nowrap capitalize">{m.role ?? "—"}</td>
+              <td className="py-1.5 pr-2 text-right font-mono text-foreground/90 whitespace-nowrap">{m.amount != null ? m.amount : "—"}</td>
+              <td className="py-1.5 pr-3 font-mono text-muted-foreground/80 whitespace-nowrap">{m.unit ?? "—"}</td>
+              <td className="py-1.5 pr-3 text-right font-mono text-muted-foreground/80 whitespace-nowrap">{m.mmol != null ? m.mmol.toFixed(1) : "—"}</td>
+              <td className="py-1.5 pr-3 text-right font-mono text-foreground/80 whitespace-nowrap">{m.equiv != null ? m.equiv.toFixed(2) : "—"}</td>
+              <td className="py-1.5 text-muted-foreground/70 whitespace-nowrap">{m.concentration_or_grade || "—"}</td>
             </tr>
           ))}
         </tbody>
@@ -273,22 +273,22 @@ function EquipmentTable({ items }: { items: SopEquipmentItem[] }) {
   if (!items?.length) return null;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-[10px] border-collapse">
+      <table className="w-full text-[11px] border-collapse">
         <thead>
-          <tr className="border-b border-border/40">
-            <th className="text-left py-1 pr-4 font-mono text-muted-foreground/40 font-normal">Equipment</th>
-            <th className="text-left py-1 pr-4 font-mono text-muted-foreground/40 font-normal">Size / Settings</th>
-            <th className="text-left py-1 font-mono text-muted-foreground/40 font-normal">Purpose</th>
+          <tr className="border-b border-border/50">
+            <th className="text-left py-1.5 pr-4 font-semibold text-muted-foreground/75">Equipment</th>
+            <th className="text-left py-1.5 pr-4 font-semibold text-muted-foreground/75">Size / Settings</th>
+            <th className="text-left py-1.5 font-semibold text-muted-foreground/75">Purpose</th>
           </tr>
         </thead>
         <tbody>
           {items.map((eq, i) => (
-            <tr key={i} className={cn("border-b border-border/20", i % 2 === 0 ? "" : "bg-muted/10")}>
-              <td className="py-1 pr-4 font-medium text-foreground/75 whitespace-nowrap">
+            <tr key={i} className={cn("border-b border-border/25", i % 2 === 0 ? "" : "bg-muted/15")}>
+              <td className="py-1.5 pr-4 font-semibold text-foreground whitespace-nowrap">
                 {eq.equipment_name ?? eq.name ?? "—"}
               </td>
-              <td className="py-1 pr-4 font-mono text-muted-foreground/55">{eq.size ?? eq.settings ?? "—"}</td>
-              <td className="py-1 text-muted-foreground/55">{eq.purpose ?? "—"}</td>
+              <td className="py-1.5 pr-4 font-mono text-muted-foreground/80">{eq.size ?? eq.settings ?? "—"}</td>
+              <td className="py-1.5 text-muted-foreground/80">{eq.purpose ?? "—"}</td>
             </tr>
           ))}
         </tbody>
@@ -316,7 +316,7 @@ function LiteratureItem({ ref: r }: { ref: LiteratureRef }) {
 
   return (
     <div className="flex items-start gap-2.5">
-      <Link2 className="w-3 h-3 text-primary/30 flex-shrink-0 mt-1" />
+      <Link2 className="w-3.5 h-3.5 text-primary/50 flex-shrink-0 mt-0.5" />
       <div className="flex-1 min-w-0">
         {/* Title row */}
         <div className="flex items-start gap-2 flex-wrap">
@@ -326,38 +326,37 @@ function LiteratureItem({ ref: r }: { ref: LiteratureRef }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Open reference: ${r.title}`}
-              className="text-[11px] text-primary/75 hover:text-primary underline underline-offset-2 decoration-primary/30 hover:decoration-primary transition-colors flex items-center gap-1 font-medium leading-snug"
+              className="text-xs text-primary hover:text-primary/80 underline underline-offset-2 decoration-primary/40 hover:decoration-primary transition-colors flex items-center gap-1 font-semibold leading-snug"
             >
               {r.title || "Reference"}
-              <ExternalLink className="w-2.5 h-2.5 flex-shrink-0 opacity-70" />
+              <ExternalLink className="w-3 h-3 flex-shrink-0 opacity-70" />
             </a>
           ) : (
-            <span className="text-[11px] text-foreground/65 font-medium leading-snug">{r.title || "Reference"}</span>
+            <span className="text-xs text-foreground/85 font-semibold leading-snug">{r.title || "Reference"}</span>
           )}
         </div>
 
         {/* Citation text */}
         {r.citation_text && (
-          <p className="text-[10px] text-muted-foreground/55 mt-0.5 leading-relaxed italic">{r.citation_text}</p>
+          <p className="text-[11px] text-muted-foreground/75 mt-0.5 leading-relaxed italic">{r.citation_text}</p>
         )}
 
         {/* Badges + search fallback */}
-        <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+        <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
           {sourceLabel && (
-            <span className="text-[9px] font-mono text-muted-foreground/40 px-1.5 py-0.5 bg-muted/25 border border-border/30 rounded uppercase tracking-wide">
+            <span className="text-[10px] font-mono font-medium text-muted-foreground/70 px-2 py-0.5 bg-muted/30 border border-border/40 rounded uppercase tracking-wide">
               {sourceLabel}
             </span>
           )}
           {supportLabel && (
-            <span className={cn("text-[9px] font-mono px-1.5 py-0.5 rounded border uppercase tracking-wide",
-              supportLabel === "HIGH" ? "text-emerald-400/70 bg-emerald-500/8 border-emerald-500/15" :
-              supportLabel === "MEDIUM" ? "text-amber-400/70 bg-amber-500/8 border-amber-500/15" :
-              "text-muted-foreground/40 bg-muted/20 border-border/30"
+            <span className={cn("text-[10px] font-mono font-semibold px-2 py-0.5 rounded border uppercase tracking-wide",
+              supportLabel === "HIGH" ? "text-emerald-600 bg-emerald-500/10 border-emerald-500/25" :
+              supportLabel === "MEDIUM" ? "text-amber-600 bg-amber-500/10 border-amber-500/25" :
+              "text-muted-foreground/70 bg-muted/25 border-border/40"
             )}>
               {supportLabel} support
             </span>
           )}
-          {/* Always show a Google Scholar search link so users can find the paper */}
           {(() => {
             const searchQuery = r.citation_text || r.title || "";
             if (!searchQuery) return null;
@@ -367,10 +366,10 @@ function LiteratureItem({ ref: r }: { ref: LiteratureRef }) {
                 href={schUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 text-[9px] text-sky-400/60 hover:text-sky-400 transition-colors font-mono border border-sky-500/20 hover:border-sky-500/40 px-1.5 py-0.5 rounded bg-sky-500/5 hover:bg-sky-500/10"
+                className="flex items-center gap-1 text-[10px] text-sky-600 hover:text-sky-700 transition-colors font-mono font-medium border border-sky-500/30 hover:border-sky-500/50 px-2 py-0.5 rounded bg-sky-500/8 hover:bg-sky-500/15"
                 title="Search Google Scholar"
               >
-                <Search className="w-2.5 h-2.5" />
+                <Search className="w-3 h-3" />
                 Scholar
               </a>
             );
@@ -394,33 +393,33 @@ function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number
         onClick={() => setOpen(v => !v)}
         className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted/15 transition-colors group"
       >
-        <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 border border-primary/25 text-primary text-[9px] font-mono font-bold flex items-center justify-center">
+        <div className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/15 border border-primary/35 text-primary text-[11px] font-mono font-bold flex items-center justify-center">
           {step.step_number}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="text-[11px] font-semibold text-foreground">
+          <div className="text-xs font-semibold text-foreground">
             {step.step_title || step.transformation || `Step ${step.step_number}`}
           </div>
           {step.step_title && step.transformation && step.transformation !== step.step_title && (
-            <div className="text-[9px] text-muted-foreground/50 mt-0.5 truncate">{step.transformation}</div>
+            <div className="text-[10px] text-muted-foreground/70 mt-0.5 truncate">{step.transformation}</div>
           )}
         </div>
         {yieldPct != null && (
           <div className="flex-shrink-0 text-right">
             <div className={cn("text-xs font-bold tabular-nums", yieldColor)}>{yieldPct}%</div>
-            <div className="text-[8px] text-muted-foreground/35 font-mono">yield</div>
+            <div className="text-[9px] text-muted-foreground/60 font-mono">yield</div>
           </div>
         )}
         {onOptimise && (
           <button
             onClick={e => { e.stopPropagation(); onOptimise(step); }}
-            className="flex-shrink-0 flex items-center gap-1 px-2 py-1 bg-primary/8 border border-primary/20 rounded text-[9px] text-primary/70 hover:bg-primary/15 hover:text-primary transition-colors font-mono"
+            className="flex-shrink-0 flex items-center gap-1 px-2.5 py-1 bg-primary/10 border border-primary/25 rounded text-[10px] text-primary/80 hover:bg-primary/20 hover:text-primary transition-colors font-mono font-medium"
           >
-            <Zap className="w-2.5 h-2.5" />Optimise
+            <Zap className="w-3 h-3" />Optimise
           </button>
         )}
-        <div className="flex-shrink-0 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors">
-          {open ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+        <div className="flex-shrink-0 text-muted-foreground/50 group-hover:text-muted-foreground/80 transition-colors">
+          {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </div>
       </button>
 
@@ -438,11 +437,11 @@ function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number
 
               {/* Scale basis */}
               {step.scale_basis?.limiting_reagent && (
-                <div className="px-3 py-2 bg-primary/5 border border-primary/15 rounded-md text-[10px]">
-                  <span className="text-muted-foreground/50 font-mono">Limiting reagent: </span>
-                  <span className="font-semibold text-foreground/80">{step.scale_basis.limiting_reagent.name}</span>
+                <div className="px-3 py-2.5 bg-primary/8 border border-primary/20 rounded-md text-[11px]">
+                  <span className="text-muted-foreground/75 font-mono font-medium">Limiting reagent: </span>
+                  <span className="font-semibold text-foreground">{step.scale_basis.limiting_reagent.name}</span>
                   {step.scale_basis.limiting_reagent.amount != null && (
-                    <span className="text-muted-foreground/60 font-mono ml-1.5">
+                    <span className="text-muted-foreground/80 font-mono ml-1.5">
                       {step.scale_basis.limiting_reagent.amount} {step.scale_basis.limiting_reagent.unit}
                       {step.scale_basis.limiting_reagent.mmol != null && ` (${step.scale_basis.limiting_reagent.mmol.toFixed(1)} mmol)`}
                     </span>
@@ -508,10 +507,10 @@ function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number
               {step.procedure && step.procedure.length > 0 && (
                 <div>
                   <SopSectionLabel>Procedure</SopSectionLabel>
-                  <ol className="space-y-1">
+                  <ol className="space-y-1.5">
                     {step.procedure.map((p, pi) => (
-                      <li key={pi} className="flex items-start gap-2 text-[11px] text-foreground/75 leading-relaxed">
-                        <span className="flex-shrink-0 w-4 h-4 rounded-sm bg-muted/40 text-[8px] font-mono font-bold text-muted-foreground/50 flex items-center justify-center mt-0.5">{pi + 1}</span>
+                      <li key={pi} className="flex items-start gap-2.5 text-xs text-foreground/90 leading-relaxed">
+                        <span className="flex-shrink-0 w-5 h-5 rounded bg-primary/12 text-[10px] font-mono font-bold text-primary/80 flex items-center justify-center mt-0.5">{pi + 1}</span>
                         {p}
                       </li>
                     ))}
@@ -523,10 +522,10 @@ function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number
               {step.monitoring && step.monitoring.length > 0 && (
                 <div>
                   <SopSectionLabel>Monitoring</SopSectionLabel>
-                  <ul className="space-y-0.5">
+                  <ul className="space-y-1">
                     {step.monitoring.map((m, mi) => (
-                      <li key={mi} className="flex items-start gap-1.5 text-[10px] text-muted-foreground/65">
-                        <Microscope className="w-3 h-3 text-primary/30 flex-shrink-0 mt-0.5" />{m}
+                      <li key={mi} className="flex items-start gap-2 text-[11px] text-muted-foreground/85">
+                        <Microscope className="w-3.5 h-3.5 text-primary/50 flex-shrink-0 mt-0.5" />{m}
                       </li>
                     ))}
                   </ul>
@@ -537,10 +536,10 @@ function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number
               {step.quench_and_workup && step.quench_and_workup.length > 0 && (
                 <div>
                   <SopSectionLabel>Quench &amp; Workup</SopSectionLabel>
-                  <ol className="space-y-0.5">
+                  <ol className="space-y-1">
                     {step.quench_and_workup.map((w, wi) => (
-                      <li key={wi} className="flex items-start gap-1.5 text-[10px] text-foreground/65 leading-relaxed">
-                        <ChevronRight className="w-3 h-3 text-muted-foreground/30 flex-shrink-0 mt-0.5" />{w}
+                      <li key={wi} className="flex items-start gap-2 text-xs text-foreground/85 leading-relaxed">
+                        <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0 mt-0.5" />{w}
                       </li>
                     ))}
                   </ol>
@@ -551,10 +550,10 @@ function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number
               {step.purification && step.purification.length > 0 && (
                 <div>
                   <SopSectionLabel>Purification</SopSectionLabel>
-                  <ul className="space-y-0.5">
+                  <ul className="space-y-1">
                     {step.purification.map((p, pi) => (
-                      <li key={pi} className="flex items-start gap-1.5 text-[10px] text-foreground/65">
-                        <ChevronRight className="w-3 h-3 text-muted-foreground/30 flex-shrink-0 mt-0.5" />{p}
+                      <li key={pi} className="flex items-start gap-2 text-xs text-foreground/85">
+                        <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0 mt-0.5" />{p}
                       </li>
                     ))}
                   </ul>
@@ -565,21 +564,21 @@ function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number
               {((step.safety_notes && step.safety_notes.length > 0) || (step.waste_notes && step.waste_notes.length > 0)) && (
                 <div className="grid grid-cols-1 gap-2">
                   {step.safety_notes && step.safety_notes.length > 0 && (
-                    <div className="px-3 py-2 bg-amber-950/20 border border-amber-500/15 rounded-md">
-                      <div className="text-[9px] font-mono uppercase tracking-widest text-amber-400/60 mb-1">Safety</div>
+                    <div className="px-3 py-2.5 bg-amber-500/8 border border-amber-500/25 rounded-md">
+                      <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-700 mb-1.5">Safety</div>
                       {step.safety_notes.map((s, si) => (
-                        <div key={si} className="flex items-start gap-1.5 text-[10px] text-amber-300/70 leading-relaxed">
-                          <AlertTriangle className="w-2.5 h-2.5 flex-shrink-0 mt-0.5 text-amber-400/60" />{s}
+                        <div key={si} className="flex items-start gap-2 text-xs text-amber-800/90 leading-relaxed mb-1">
+                          <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-amber-600" />{s}
                         </div>
                       ))}
                     </div>
                   )}
                   {step.waste_notes && step.waste_notes.length > 0 && (
-                    <div className="px-3 py-2 bg-muted/15 border border-border/40 rounded-md">
-                      <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1">Waste Disposal</div>
+                    <div className="px-3 py-2.5 bg-muted/20 border border-border/50 rounded-md">
+                      <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Waste Disposal</div>
                       {step.waste_notes.map((w, wi) => (
-                        <div key={wi} className="flex items-start gap-1.5 text-[10px] text-muted-foreground/55">
-                          <ChevronRight className="w-3 h-3 flex-shrink-0 mt-0.5" />{w}
+                        <div key={wi} className="flex items-start gap-2 text-xs text-muted-foreground/85 mb-1">
+                          <ChevronRight className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />{w}
                         </div>
                       ))}
                     </div>
@@ -593,7 +592,7 @@ function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number
                   <SopSectionLabel>Characterisation (this step)</SopSectionLabel>
                   <div className="flex flex-wrap gap-1.5">
                     {step.characterisation_for_step.map((c, ci) => (
-                      <span key={ci} className="text-[9px] font-mono px-2 py-1 bg-primary/6 border border-primary/15 rounded text-primary/60">{c}</span>
+                      <span key={ci} className="text-[11px] font-mono font-medium px-2.5 py-1 bg-primary/10 border border-primary/25 rounded text-primary/80">{c}</span>
                     ))}
                   </div>
                 </div>
@@ -776,29 +775,29 @@ function RouteCard({
         onClick={() => setOpen(v => !v)}
         className="w-full flex items-start gap-4 px-4 py-3.5 text-left hover:bg-muted/20 transition-colors group"
       >
-        <div className="flex-shrink-0 flex flex-col items-center pt-0.5 w-11">
-          <div className="text-[9px] font-mono text-muted-foreground/40">#{rank + 1}</div>
+        <div className="flex-shrink-0 flex flex-col items-center pt-0.5 w-12">
+          <div className="text-[10px] font-mono font-semibold text-muted-foreground/60">#{rank + 1}</div>
           <div className={cn("text-2xl font-bold tabular-nums leading-tight", scoreColor)}>{score}</div>
-          <div className="text-[8px] text-muted-foreground/30 font-mono">/100</div>
+          <div className="text-[9px] text-muted-foreground/55 font-mono">/100</div>
         </div>
 
-        <div className="flex-1 min-w-0 space-y-1">
+        <div className="flex-1 min-w-0 space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm font-semibold text-foreground">{route.label}</span>
+            <span className="text-sm font-bold text-foreground">{route.label}</span>
             {originBadge(route.origin_type)}
           </div>
-          <p className="text-[11px] text-muted-foreground/70 leading-relaxed line-clamp-2">{summaryText}</p>
-          <div className="flex items-center gap-2.5 text-[10px] text-muted-foreground/45 font-mono flex-wrap">
-            <span>{stepCount} step{stepCount !== 1 ? "s" : ""}</span>
+          <p className="text-xs text-muted-foreground/85 leading-relaxed line-clamp-2">{summaryText}</p>
+          <div className="flex items-center gap-2.5 text-[11px] text-muted-foreground/70 font-mono flex-wrap">
+            <span className="font-medium">{stepCount} step{stepCount !== 1 ? "s" : ""}</span>
             <span>·</span>
-            <span>{startingMaterials.length} starting material{startingMaterials.length !== 1 ? "s" : ""}</span>
+            <span className="font-medium">{startingMaterials.length} starting material{startingMaterials.length !== 1 ? "s" : ""}</span>
             <span>·</span>
             {litLevelBadge(litLevel)}
-            {route.rating_label && <><span>·</span><span className="text-foreground/40">{route.rating_label}</span></>}
+            {route.rating_label && <><span>·</span><span className="text-foreground/60 font-medium">{route.rating_label}</span></>}
           </div>
         </div>
 
-        <div className="flex-shrink-0 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors mt-1">
+        <div className="flex-shrink-0 text-muted-foreground/50 group-hover:text-muted-foreground/80 transition-colors mt-1">
           {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </div>
       </button>
@@ -812,12 +811,12 @@ function RouteCard({
         <div className="overflow-hidden min-h-0">
           <div className="border-t border-border/40">
               {/* Action bar */}
-              <div className="flex items-center gap-2 px-4 py-2.5 border-b border-border/30 bg-muted/10 flex-wrap">
+              <div className="flex items-center gap-2 px-4 py-2.5 border-b border-border/30 bg-muted/15 flex-wrap">
                 <button
                   onClick={() => onImportToLab(route)}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 bg-primary/10 border border-primary/20 rounded text-[10px] font-mono text-primary/70 hover:bg-primary/18 hover:text-primary transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/12 border border-primary/25 rounded text-xs font-medium text-primary hover:bg-primary/20 transition-colors"
                 >
-                  <Play className="w-3 h-3" />Import to Virtual Lab
+                  <Play className="w-3.5 h-3.5" />Import to Virtual Lab
                 </button>
                 <div className="flex-1" />
                 {hasSop && (exportPermission !== false
@@ -845,11 +844,11 @@ function RouteCard({
                     ] as { id: RouteTab; label: string; icon: React.ElementType }[]).map(t => (
                       <button key={t.id} onClick={() => setTab(t.id)}
                         className={cn(
-                          "flex items-center gap-1 px-3 py-2 text-[10px] font-medium border-b-2 transition-colors -mb-px",
-                          tab === t.id ? "border-primary text-primary" : "border-transparent text-muted-foreground/50 hover:text-muted-foreground"
+                          "flex items-center gap-1.5 px-3 py-2 text-xs font-semibold border-b-2 transition-colors -mb-px",
+                          tab === t.id ? "border-primary text-primary" : "border-transparent text-muted-foreground/65 hover:text-foreground"
                         )}
                       >
-                        <t.icon className="w-3 h-3" />{t.label}
+                        <t.icon className="w-3.5 h-3.5" />{t.label}
                       </button>
                     ))}
                   </div>
@@ -859,19 +858,19 @@ function RouteCard({
                     <div className="space-y-4">
                       {/* Starting materials */}
                       <div>
-                        <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">Starting Materials</div>
-                        <div className="flex flex-wrap gap-1.5">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Starting Materials</div>
+                        <div className="flex flex-wrap gap-2">
                           {startingMaterials.length === 0 && (
-                            <span className="text-[10px] text-muted-foreground/40 italic">No starting materials listed</span>
+                            <span className="text-xs text-muted-foreground/60 italic">No starting materials listed</span>
                           )}
                           {startingMaterials.map((sm, i) => (
-                            <div key={i} className="flex items-center gap-1.5 px-2 py-1 bg-muted/30 border border-border/50 rounded text-[10px]">
-                              <Beaker className="w-2.5 h-2.5 text-primary/50 flex-shrink-0" />
-                              <span className="text-foreground/80">{sm.name ?? "Unknown"}</span>
-                              <span className="text-muted-foreground/40">{sm.availability ?? ""}</span>
-                              <span className={cn("font-mono text-[9px]",
-                                sm.cost_tier === "low" ? "text-emerald-400/60" :
-                                sm.cost_tier === "high" ? "text-red-400/60" : "text-amber-400/60"
+                            <div key={i} className="flex items-center gap-2 px-2.5 py-1.5 bg-muted/30 border border-border/60 rounded-md text-xs">
+                              <Beaker className="w-3 h-3 text-primary/60 flex-shrink-0" />
+                              <span className="font-semibold text-foreground">{sm.name ?? "Unknown"}</span>
+                              <span className="text-muted-foreground/70">{sm.availability ?? ""}</span>
+                              <span className={cn("font-mono font-semibold text-[10px]",
+                                sm.cost_tier === "low" ? "text-emerald-600" :
+                                sm.cost_tier === "high" ? "text-red-600" : "text-amber-600"
                               )}>{sm.cost_tier?.toUpperCase() ?? ""}</span>
                             </div>
                           ))}
@@ -881,36 +880,36 @@ function RouteCard({
                       {/* Route metrics */}
                       {metrics && (
                         <div>
-                          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">Route Metrics</div>
-                          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Route Metrics</div>
+                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                             {metrics.step_count != null && (
-                              <div className="px-3 py-2 bg-muted/20 border border-border/40 rounded-md text-center">
-                                <div className="text-base font-bold text-foreground/80">{metrics.step_count}</div>
-                                <div className="text-[9px] text-muted-foreground/45 font-mono">steps</div>
+                              <div className="px-3 py-2.5 bg-muted/25 border border-border/50 rounded-md text-center">
+                                <div className="text-lg font-bold text-foreground">{metrics.step_count}</div>
+                                <div className="text-[10px] text-muted-foreground/65 font-mono font-medium">steps</div>
                               </div>
                             )}
                             {metrics.expected_overall_yield_percent != null && (
-                              <div className="px-3 py-2 bg-muted/20 border border-border/40 rounded-md text-center">
-                                <div className="text-base font-bold text-foreground/80">{metrics.expected_overall_yield_percent}%</div>
-                                <div className="text-[9px] text-muted-foreground/45 font-mono">overall yield</div>
+                              <div className="px-3 py-2.5 bg-muted/25 border border-border/50 rounded-md text-center">
+                                <div className="text-lg font-bold text-foreground">{metrics.expected_overall_yield_percent}%</div>
+                                <div className="text-[10px] text-muted-foreground/65 font-mono font-medium">overall yield</div>
                               </div>
                             )}
                             {metrics.literature_support_level && (
-                              <div className="px-3 py-2 bg-muted/20 border border-border/40 rounded-md text-center">
-                                <div className={cn("text-xs font-bold",
-                                  metrics.literature_support_level === "HIGH" ? "text-emerald-400" :
-                                  metrics.literature_support_level === "MEDIUM" ? "text-amber-400" : "text-muted-foreground/60"
+                              <div className="px-3 py-2.5 bg-muted/25 border border-border/50 rounded-md text-center">
+                                <div className={cn("text-sm font-bold",
+                                  metrics.literature_support_level === "HIGH" ? "text-emerald-600" :
+                                  metrics.literature_support_level === "MEDIUM" ? "text-amber-600" : "text-muted-foreground/70"
                                 )}>{metrics.literature_support_level}</div>
-                                <div className="text-[9px] text-muted-foreground/45 font-mono">lit. support</div>
+                                <div className="text-[10px] text-muted-foreground/65 font-mono font-medium">lit. support</div>
                               </div>
                             )}
                             {metrics.safety_level && (
-                              <div className="px-3 py-2 bg-muted/20 border border-border/40 rounded-md text-center">
-                                <div className={cn("text-xs font-bold",
-                                  metrics.safety_level === "LOW" ? "text-emerald-400" :
-                                  metrics.safety_level === "HIGH" ? "text-red-400" : "text-amber-400"
+                              <div className="px-3 py-2.5 bg-muted/25 border border-border/50 rounded-md text-center">
+                                <div className={cn("text-sm font-bold",
+                                  metrics.safety_level === "LOW" ? "text-emerald-600" :
+                                  metrics.safety_level === "HIGH" ? "text-red-600" : "text-amber-600"
                                 )}>{metrics.safety_level}</div>
-                                <div className="text-[9px] text-muted-foreground/45 font-mono">hazard level</div>
+                                <div className="text-[10px] text-muted-foreground/65 font-mono font-medium">hazard level</div>
                               </div>
                             )}
                           </div>
@@ -920,27 +919,27 @@ function RouteCard({
                       {/* General requirements */}
                       {sop?.general_requirements && (
                         <div>
-                          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">General Requirements</div>
+                          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">General Requirements</div>
                           <div className="flex flex-wrap gap-1.5 mb-2">
                             {sop.general_requirements.fume_hood_required && (
-                              <span className="flex items-center gap-1 px-2 py-1 bg-amber-500/8 border border-amber-500/15 rounded text-[9px] font-mono text-amber-400/80">
-                                <Shield className="w-2.5 h-2.5" />Fume hood required
+                              <span className="flex items-center gap-1.5 px-2.5 py-1.5 bg-amber-500/10 border border-amber-500/25 rounded text-xs font-semibold text-amber-700">
+                                <Shield className="w-3 h-3" />Fume hood required
                               </span>
                             )}
                             {sop.general_requirements.dry_glassware_required && (
-                              <span className="flex items-center gap-1 px-2 py-1 bg-sky-500/8 border border-sky-500/15 rounded text-[9px] font-mono text-sky-400/80">
-                                <Shield className="w-2.5 h-2.5" />Dry glassware
+                              <span className="flex items-center gap-1.5 px-2.5 py-1.5 bg-sky-500/10 border border-sky-500/25 rounded text-xs font-semibold text-sky-700">
+                                <Shield className="w-3 h-3" />Dry glassware
                               </span>
                             )}
                             {sop.general_requirements.inert_atmosphere_required && (
-                              <span className="flex items-center gap-1 px-2 py-1 bg-violet-500/8 border border-violet-500/15 rounded text-[9px] font-mono text-violet-400/80">
-                                <Wind className="w-2.5 h-2.5" />Inert atmosphere
+                              <span className="flex items-center gap-1.5 px-2.5 py-1.5 bg-violet-500/10 border border-violet-500/25 rounded text-xs font-semibold text-violet-700">
+                                <Wind className="w-3 h-3" />Inert atmosphere
                               </span>
                             )}
                           </div>
                           {sop.general_requirements.special_handling_notes?.map((note, ni) => (
-                            <div key={ni} className="flex items-start gap-1.5 text-[10px] text-muted-foreground/60 mb-0.5">
-                              <AlertTriangle className="w-3 h-3 text-amber-400/50 flex-shrink-0 mt-0.5" />{note}
+                            <div key={ni} className="flex items-start gap-2 text-xs text-muted-foreground/80 mb-1">
+                              <AlertTriangle className="w-3.5 h-3.5 text-amber-600 flex-shrink-0 mt-0.5" />{note}
                             </div>
                           ))}
                         </div>
@@ -949,9 +948,9 @@ function RouteCard({
                       {/* Route-level equipment */}
                       {sop?.route_level_equipment && sop.route_level_equipment.length > 0 && (
                         <div>
-                          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">Route Equipment</div>
-                          <div className="border border-border/40 rounded-md overflow-hidden">
-                            <div className="px-3 py-2 bg-muted/10">
+                          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Route Equipment</div>
+                          <div className="border border-border/50 rounded-md overflow-hidden">
+                            <div className="px-3 py-2 bg-muted/15">
                               <EquipmentTable items={sop.route_level_equipment} />
                             </div>
                           </div>
@@ -961,13 +960,13 @@ function RouteCard({
                       {/* Basis of scaling */}
                       {sop?.basis_of_scaling && (
                         <div>
-                          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">Scale Basis</div>
+                          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Scale Basis</div>
                           <div className="flex flex-wrap gap-1.5">
-                            <span className="text-[10px] font-mono text-foreground/60 px-2 py-1 bg-muted/20 border border-border/40 rounded">
+                            <span className="text-xs font-mono font-medium text-foreground/80 px-2.5 py-1.5 bg-muted/25 border border-border/50 rounded">
                               Target: <strong>{sop.basis_of_scaling.target_product_amount} {sop.basis_of_scaling.target_product_unit}</strong>
                             </span>
                             {sop.basis_of_scaling.estimated_product_mmol != null && (
-                              <span className="text-[10px] font-mono text-foreground/60 px-2 py-1 bg-muted/20 border border-border/40 rounded">
+                              <span className="text-xs font-mono font-medium text-foreground/80 px-2.5 py-1.5 bg-muted/25 border border-border/50 rounded">
                                 ≈ {sop.basis_of_scaling.estimated_product_mmol.toFixed(1)} mmol
                               </span>
                             )}
@@ -1062,16 +1061,16 @@ function RouteCard({
                       {/* Final product handling */}
                       {sopStatus !== "RESTRICTED" && sop!.final_product_handling && (
                         (sop!.final_product_handling.drying || sop!.final_product_handling.storage) && (
-                          <div className="px-3 py-2.5 bg-muted/15 border border-border/40 rounded-lg space-y-1">
-                            <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40">Final Product Handling</div>
+                          <div className="px-3.5 py-3 bg-muted/20 border border-border/55 rounded-lg space-y-1.5">
+                            <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">Final Product Handling</div>
                             {sop!.final_product_handling.drying && (
-                              <div className="text-[10px] text-foreground/65">
-                                <span className="font-mono text-muted-foreground/45">Drying: </span>{sop!.final_product_handling.drying}
+                              <div className="text-xs text-foreground/85">
+                                <span className="font-mono font-medium text-muted-foreground/70">Drying: </span>{sop!.final_product_handling.drying}
                               </div>
                             )}
                             {sop!.final_product_handling.storage && (
-                              <div className="text-[10px] text-foreground/65">
-                                <span className="font-mono text-muted-foreground/45">Storage: </span>{sop!.final_product_handling.storage}
+                              <div className="text-xs text-foreground/85">
+                                <span className="font-mono font-medium text-muted-foreground/70">Storage: </span>{sop!.final_product_handling.storage}
                               </div>
                             )}
                           </div>
@@ -1081,14 +1080,14 @@ function RouteCard({
                       {/* Final characterisation plan */}
                       {sopStatus !== "RESTRICTED" && sop!.final_characterisation_plan && sop!.final_characterisation_plan.length > 0 && (
                         <div>
-                          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">Characterisation Plan</div>
+                          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Characterisation Plan</div>
                           <div className="space-y-1.5">
                             {sop!.final_characterisation_plan.map((c, ci) => (
-                              <div key={ci} className="flex items-start gap-2 px-3 py-1.5 bg-muted/15 border border-border/35 rounded-md">
-                                <Microscope className="w-3 h-3 text-primary/40 flex-shrink-0 mt-0.5" />
+                              <div key={ci} className="flex items-start gap-2.5 px-3 py-2 bg-muted/20 border border-border/50 rounded-md">
+                                <Microscope className="w-3.5 h-3.5 text-primary/60 flex-shrink-0 mt-0.5" />
                                 <div>
-                                  <span className="text-[10px] font-semibold text-foreground/75">{c.technique}</span>
-                                  <span className="text-[10px] text-muted-foreground/50 ml-1.5">— {c.purpose}</span>
+                                  <span className="text-xs font-bold text-foreground/90">{c.technique}</span>
+                                  <span className="text-xs text-muted-foreground/75 ml-1.5">— {c.purpose}</span>
                                 </div>
                               </div>
                             ))}
@@ -1103,7 +1102,7 @@ function RouteCard({
                     <div className="space-y-2">
                       {hasRefs ? (
                         <>
-                          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-2">
+                          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-2">
                             Literature References — {allRefs.length} source{allRefs.length !== 1 ? "s" : ""}
                           </div>
                           {allRefs.map((ref, ri) => (
@@ -1261,7 +1260,7 @@ function MoleculeAutocomplete({
           className="w-full bg-input border border-border/70 rounded-md pl-8 pr-8 py-2 text-xs text-foreground placeholder:text-muted-foreground/35 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/15 transition-all"
         />
       </div>
-      <p className="text-[9px] text-muted-foreground/40 mt-1 font-mono">
+      <p className="text-[10px] text-muted-foreground/65 mt-1 font-mono">
         Search by common name, IUPAC name, or synonym
       </p>
 
@@ -1315,18 +1314,18 @@ function MaxStepsControl({ value, onChange }: { value: number; onChange: (v: num
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <label className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40">Max Steps</label>
+        <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">Max Steps</label>
         <input
           type="number" min={MIN} max={MAX} value={value}
           onChange={e => { const v = parseInt(e.target.value, 10); if (!isNaN(v)) onChange(clamp(v)); }}
           onBlur={e => { const v = parseInt(e.target.value, 10); onChange(isNaN(v) ? value : clamp(v)); }}
-          className="w-12 text-right bg-input border border-border/60 rounded px-1.5 py-0.5 text-xs font-mono text-foreground focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/10 transition-all"
+          className="w-12 text-right bg-input border border-border/60 rounded px-1.5 py-0.5 text-xs font-mono font-semibold text-foreground focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/10 transition-all"
         />
       </div>
       <input type="range" min={MIN} max={MAX} value={value}
         onChange={e => onChange(Number(e.target.value))}
         className="w-full cursor-pointer" />
-      <p className="text-[9px] text-muted-foreground/35 font-mono">Preferred maximum number of synthetic steps</p>
+      <p className="text-[10px] text-muted-foreground/65 font-mono">Preferred maximum number of synthetic steps</p>
     </div>
   );
 }
@@ -1344,18 +1343,18 @@ function AmountControl({
 }) {
   return (
     <div className="space-y-1.5">
-      <label className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40">Target Amount</label>
+      <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">Target Amount</label>
       <div className="flex gap-1.5">
         <input type="number" min={0} step="any" value={amount}
           onChange={e => onAmountChange(e.target.value)} placeholder="optional"
-          className="flex-1 min-w-0 bg-input border border-border/60 rounded px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/30 focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/10 transition-all"
+          className="flex-1 min-w-0 bg-input border border-border/60 rounded px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/45 focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/10 transition-all"
         />
         <select value={unit} onChange={e => onUnitChange(e.target.value as AmountUnit)}
           className="bg-input border border-border/60 rounded px-2 py-1.5 text-xs font-mono text-foreground focus:outline-none focus:border-primary/40 cursor-pointer">
           {AMOUNT_UNITS.map(u => <option key={u} value={u}>{u}</option>)}
         </select>
       </div>
-      <p className="text-[9px] text-muted-foreground/35 font-mono">Used for route practicality, scale, and SOP planning</p>
+      <p className="text-[10px] text-muted-foreground/65 font-mono">Used for route practicality, scale, and SOP planning</p>
     </div>
   );
 }
@@ -1363,7 +1362,7 @@ function AmountControl({
 // ── Sidebar helpers ────────────────────────────────────────────────────────────
 
 function SidebarLabel({ children }: { children: React.ReactNode }) {
-  return <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1.5">{children}</div>;
+  return <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">{children}</div>;
 }
 
 function SidebarSection({ children }: { children: React.ReactNode }) {
@@ -1508,7 +1507,7 @@ export default function RetroPage() {
 
       <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
-        <aside className="w-64 flex-shrink-0 border-r border-border/40 bg-card/40 overflow-y-auto p-4 space-y-4">
+        <aside className="w-64 flex-shrink-0 border-r border-border/60 bg-card overflow-y-auto p-4 space-y-4">
           <SidebarSection>
             <SidebarLabel>Target Molecule</SidebarLabel>
             <MoleculeAutocomplete value={resolvedQuery} onSelect={setResolvedQuery} />
@@ -1527,12 +1526,12 @@ export default function RetroPage() {
 
           <SidebarSection>
             <SidebarLabel>Analysis Mode</SidebarLabel>
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               {(["STANDARD", "TEACHING_DETAILED", "QUICK_OVERVIEW"] as const).map(m => (
                 <button key={m} onClick={() => setMode(m)}
                   className={cn(
-                    "w-full text-left px-2.5 py-1.5 rounded text-[11px] transition-colors",
-                    mode === m ? "bg-primary/12 text-primary border border-primary/20" : "text-muted-foreground/60 hover:bg-muted/30"
+                    "w-full text-left px-3 py-2 rounded text-xs font-medium transition-colors",
+                    mode === m ? "bg-primary/15 text-primary border border-primary/25 shadow-sm" : "text-muted-foreground/75 hover:bg-muted/40 hover:text-foreground border border-transparent"
                   )}>
                   {m === "STANDARD" ? "Standard" : m === "TEACHING_DETAILED" ? "Teaching / Detailed" : "Quick Overview"}
                 </button>
@@ -1542,14 +1541,14 @@ export default function RetroPage() {
 
           <SidebarSection>
             <SidebarLabel>Scale</SidebarLabel>
-            <div className="flex gap-1">
+            <div className="flex gap-1.5">
               {(["lab", "pilot", "production"] as const).map(s => (
                 <button key={s} onClick={() => setScale(s)}
                   className={cn(
-                    "flex-1 py-1.5 text-[10px] font-mono rounded border transition-colors capitalize",
-                    scale === s ? "bg-primary/10 border-primary/30 text-primary" : "border-border/50 text-muted-foreground/50 hover:border-border hover:text-muted-foreground"
+                    "flex-1 py-1.5 text-[11px] font-mono font-medium rounded border transition-colors capitalize",
+                    scale === s ? "bg-primary/15 border-primary/35 text-primary shadow-sm" : "border-border/60 text-muted-foreground/70 hover:border-border hover:text-foreground"
                   )}>
-                  {s === "lab" ? "Lab" : s === "pilot" ? "Pilot" : "Production"}
+                  {s === "lab" ? "Lab" : s === "pilot" ? "Pilot" : "Prod"}
                 </button>
               ))}
             </div>
@@ -1564,8 +1563,8 @@ export default function RetroPage() {
               {AVOID_FLAGS.map(f => (
                 <label key={f.id} className="flex items-center gap-2 cursor-pointer group">
                   <input type="checkbox" checked={avoidFlags.has(f.id)} onChange={() => toggleAvoid(f.id)}
-                    className="w-3 h-3 accent-primary" />
-                  <span className="text-[11px] text-muted-foreground/60 group-hover:text-muted-foreground transition-colors">{f.label}</span>
+                    className="w-3.5 h-3.5 accent-primary" />
+                  <span className="text-xs font-medium text-muted-foreground/80 group-hover:text-foreground transition-colors">{f.label}</span>
                 </label>
               ))}
             </div>
@@ -1653,28 +1652,39 @@ export default function RetroPage() {
         <main className="flex-1 overflow-y-auto p-6 space-y-4">
           {/* Idle state */}
           {!result && !loading && !error && (
-            <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
-              <div className="w-14 h-14 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-                <FlaskConical className="w-6 h-6 text-primary/70" />
+            <div className="flex flex-col items-center justify-center py-20 gap-6 text-center">
+              <div className="relative">
+                <div className="w-20 h-20 rounded-2xl bg-primary/12 border-2 border-primary/25 flex items-center justify-center shadow-md">
+                  <FlaskConical className="w-9 h-9 text-primary/80" />
+                </div>
+                <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center">
+                  <Zap className="w-3 h-3 text-emerald-600" />
+                </div>
               </div>
-              <div>
-                <h2 className="text-base font-semibold text-foreground mb-1">Retrosynthesis &amp; Route Explorer</h2>
-                <p className="text-sm text-muted-foreground max-w-md leading-relaxed">
+              <div className="space-y-2">
+                <h2 className="text-xl font-bold text-foreground">Retrosynthesis &amp; Route Explorer</h2>
+                <p className="text-sm text-muted-foreground/80 max-w-lg leading-relaxed">
                   Search for a target molecule to generate ranked synthetic routes with step-by-step conditions, SOP drafts, literature support, and safety profiles.
                 </p>
               </div>
-              <div className="flex gap-2 mt-2">
+              <div className="flex gap-3 mt-1">
                 {[
-                  { icon: BookOpen, label: "Literature Routes" },
-                  { icon: FlaskConical, label: "AI-Predicted Routes" },
-                  { icon: Shield, label: "Safety Profiles" },
+                  { icon: BookOpen, label: "Literature Routes", desc: "Peer-reviewed paths", color: "text-emerald-600", bg: "bg-emerald-500/8 border-emerald-500/20" },
+                  { icon: FlaskConical, label: "AI-Predicted Routes", desc: "Computationally proposed", color: "text-violet-600", bg: "bg-violet-500/8 border-violet-500/20" },
+                  { icon: Shield, label: "Safety Profiles", desc: "Hazard & access control", color: "text-amber-600", bg: "bg-amber-500/8 border-amber-500/20" },
                 ].map((f, i) => (
-                  <div key={i} className="flex flex-col items-center gap-1.5 px-4 py-3 bg-card border border-border/70 rounded-lg w-36 shadow-sm">
-                    <f.icon className="w-4 h-4 text-muted-foreground/60" />
-                    <span className="text-[10px] text-muted-foreground/70">{f.label}</span>
+                  <div key={i} className={cn("flex flex-col items-center gap-2 px-5 py-4 border rounded-xl w-44 shadow-sm", f.bg)}>
+                    <f.icon className={cn("w-5 h-5", f.color)} />
+                    <div>
+                      <div className="text-xs font-semibold text-foreground/90">{f.label}</div>
+                      <div className="text-[10px] text-muted-foreground/70 mt-0.5">{f.desc}</div>
+                    </div>
                   </div>
                 ))}
               </div>
+              <p className="text-xs text-muted-foreground/60 font-mono mt-2">
+                Enter a molecule name in the sidebar and click <span className="text-primary font-semibold">Generate Routes</span>
+              </p>
             </div>
           )}
 
