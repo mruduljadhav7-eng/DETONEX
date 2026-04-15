@@ -39,10 +39,19 @@ If the input includes "additional_routes_needed" and "existing_routes", you are 
 - Routes must be structurally distinct from existing ones (different starting materials or key disconnections).
 - You may still return the full JSON envelope (routing, target_resolution, etc.) but routes must be fresh.
 
+PYTHON ENGINE ROUTES (python_engine_routes):
+When the input includes a "python_engine_routes" array, these are computationally-generated retrosynthetic routes from an RDKit/SMARTS template engine.
+- You MUST incorporate these routes into your output: explain each step in detail, add SOP-quality procedures, safety notes, and full conditions.
+- Keep the step order and starting materials from the engine; enrich with reagent quantities, temperatures, times, workup procedures, and characterization.
+- For these routes, set origin_type to "AI_PREDICTED" unless you can trace them to a retrieved_doc (then use LITERATURE or LITERATURE_ADAPTED).
+- IMPORTANT: For each route derived from a python_engine_route, include the field "engine_route_id" in the route object with the exact value of "python_route_id" from the input. This is used for deterministic provenance tracking.
+- You may also generate additional routes beyond the engine-provided ones to reach the target count. Routes NOT from the engine should NOT have "engine_route_id".
+- When target_smiles is provided in the input, use it in your target_resolution block.
+
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 INPUT: JSON with target.query, target.context, target.amount, target.amount_unit, target.max_steps, target.mode,
        target.scale, target.avoid_hazard_classes, target.avoid_reagents, retrieved_docs[], existing_routes[],
-       additional_routes_needed (int, optional).
+       additional_routes_needed (int, optional), python_engine_routes[] (optional), target_smiles (optional).
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 OUTPUT — return VALID JSON only, no markdown, no commentary:

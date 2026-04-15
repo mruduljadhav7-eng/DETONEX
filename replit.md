@@ -34,6 +34,11 @@ artifacts-monorepo/
 │       └── src/
 │           ├── components/lab/  # history-drawer.tsx, result-modal.tsx, etc.
 │           └── pages/       # RetroPage.tsx, LabPage.tsx
+├── services/               # Microservices
+│   └── chem-engine/        # Python RDKit chemistry engine (port 8090)
+│       ├── main.py         # FastAPI app with /resolve, /retro, /validate
+│       ├── engine.py       # BFS retrosynthetic search engine
+│       └── templates.py    # 25 SMARTS reaction templates
 ├── lib/                    # Shared libraries
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
@@ -61,31 +66,30 @@ Tables created via `pnpm --filter @workspace/db run push`:
 
 ## Retrosynthesis Pipeline Architecture
 
-`POST /api/reactions/retrosynthesis` runs a 4-stage pipeline (not a single LLM call):
+`POST /api/reactions/retrosynthesis` runs a hybrid Python-engine + LLM pipeline:
 
-### Stage 1 — Literature Retrieval (code, no LLM)
-- `lib/literatureCorpus.ts`: curated corpus of ~25 verified `DocRecord` entries covering common pharma, industrial, dye, polymer, and reagent targets; 3 ARM-only restricted entries (RDX, TNT, PETN)
-- `retrieveDocs(target, armMode)`: keyword/token scoring retrieves the ≤5 most relevant docs
-- ARM mode OFF → `restricted` docs excluded; ON → full corpus
-- Each `DocRecord` has: `doc_id`, `title`, `year`, `journal`, `doi`, `url`, `citation_text`, `text_snippet`
+### Stage 1 — Literature Corpus + Python Chemistry Engine (parallel, no LLM)
+- **Literature corpus** (`lib/literatureCorpus.ts`): ~25 verified `DocRecord` entries; 3 ARM-only restricted entries
+- **Python Chemistry Engine** (`services/chem-engine/`, port 8090): FastAPI + RDKit microservice
+  - `/resolve` — maps compound names → SMILES (40+ common compounds)
+  - `/retro` — BFS retrosynthetic search with 25 SMARTS templates, returns scored routes with steps, starting materials, conditions
+  - `/validate` — checks reaction plausibility (atom balance, MW ratio, substructure match)
+  - Engine: `engine.py` (BFS search, `max_depth=3`, `max_routes=6`), `templates.py` (25 SMARTS templates: acylation, esterification, reductions, etc.)
+- Node calls `/resolve` → `/retro` in sequence; results formatted as `python_engine_routes` context for GPT
 
-### Stage 2 — LLM Loop (deterministic route count)
-- Target: 4 routes (standard mode) or 5 routes (teaching mode)
-- Loop up to 3 attempts; each call receives `retrieved_docs` (doc_ids + snippets)
-- Retry calls pass `existing_routes` + `additional_routes_needed` so the LLM generates only fresh, distinct routes
-- Deduplication by `normaliseRoute(route)` keyed on starting material names + first transformation type
+### Stage 2 — GPT Call with Engine Context
+- GPT receives both `retrieved_docs` and `python_engine_routes` as context
+- GPT explains/decorates Python routes with SOP-quality procedures, safety notes, conditions
+- Additional AI-only routes generated to fill target count (4 standard, 5 teaching mode)
+- Retry loop (up to 3 attempts) with deduplication by `normaliseRoute()`
 
-### Stage 3 — Merge
-- All routes from all attempts merged into a `Map` by dedup key → no duplicates
+### Stage 3 — Merge + Engine Metadata Injection
+- Routes tagged with `engine_source: "RDKIT_TEMPLATE"`, `engine_score`, `engine_yield_pct`, `engine_route_id`
+- `engine_info` block added to response: `python_service_available`, `target_smiles`, `python_routes_found`, engine name
 
 ### Stage 4 — `attachCitations()` (code, no LLM)
-- For each route, validates `source_doc_ids` against `docIndex`
-- Hard-overrides `origin_type`:
-  - `LITERATURE` ↔ at least one valid doc_id from corpus
-  - `LITERATURE_ADAPTED` ↔ modified lit route with parent doc_id
-  - `AI_PREDICTED` ↔ no corpus docs back it (even if LLM claimed LITERATURE)
-- Builds `literature_references` from corpus metadata — **LLM never types DOIs or URLs**
-- `verified: true/false` flag per reference (true only when `doi !== ""` in corpus)
+- Hard-overrides `origin_type` based on verified `source_doc_ids` from corpus
+- `LITERATURE` / `LITERATURE_ADAPTED` / `AI_PREDICTED` — LLM never types DOIs or URLs
 
 ### Key constraint
 The LLM is instructed to return `source_doc_ids: []` and `literature_references: []` — all citation data is injected by the backend from the verified corpus, never from LLM output.

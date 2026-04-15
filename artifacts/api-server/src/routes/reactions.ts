@@ -9,6 +9,70 @@ import { db } from "@workspace/db";
 import { retroRoutesTable, retroFeedbackTable } from "@workspace/db/schema";
 import { retrieveDocs, buildDocIndex, type DocRecord } from "../lib/literatureCorpus";
 
+// ── Chemistry Engine (Python microservice) ────────────────────────────────────
+
+const CHEM_ENGINE_URL = process.env.CHEM_ENGINE_URL ?? "http://localhost:8090";
+const CHEM_ENGINE_TIMEOUT = 15_000;
+
+interface ChemEngineRoute {
+  route_id: string;
+  total_steps: number;
+  estimated_yield_pct: number;
+  score: number;
+  all_commercial: boolean;
+  starting_materials: Array<{ smiles: string; name: string; commercial: boolean }>;
+  steps: Array<{
+    step_index: number;
+    template_id: string;
+    template_name: string;
+    category: string;
+    product_smiles: string;
+    precursor_smiles: string[];
+    typical_yield_pct: number;
+    conditions: string;
+    reliability: string;
+  }>;
+}
+
+async function callChemEngine<T>(path: string, body: Record<string, unknown>): Promise<T | null> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), CHEM_ENGINE_TIMEOUT);
+  try {
+    const resp = await fetch(`${CHEM_ENGINE_URL}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: ctrl.signal,
+    });
+    if (!resp.ok) {
+      console.error(`[ChemEngine] ${path} returned ${resp.status}`);
+      return null;
+    }
+    return (await resp.json()) as T;
+  } catch (err) {
+    const reason = ctrl.signal.aborted ? "timeout" : (err instanceof Error ? err.message : "unknown");
+    console.error(`[ChemEngine] ${path} failed: ${reason}`);
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function resolveTargetSmiles(name: string): Promise<string | null> {
+  const result = await callChemEngine<{ smiles: string | null; resolved: boolean }>("/resolve", { name });
+  return result?.resolved ? result.smiles : null;
+}
+
+async function getChemEngineRoutes(smiles: string, name: string, maxRoutes = 5): Promise<ChemEngineRoute[]> {
+  const result = await callChemEngine<{ routes: ChemEngineRoute[] }>("/retro", {
+    target_smiles: smiles,
+    target_name: name,
+    max_depth: 3,
+    max_routes: maxRoutes,
+  });
+  return result?.routes ?? [];
+}
+
 // ── Retrosynthesis pipeline helpers ───────────────────────────────────────────
 
 /**
@@ -588,8 +652,12 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
       ? RETROSYNTHESIS_SYSTEM_PROMPT + armAddon
       : RETROSYNTHESIS_SYSTEM_PROMPT;
 
-    // ── Stage 1: Literature retrieval (code, no LLM) ──────────────────────────
+    // ── Stage 1: Literature corpus retrieval + Python engine (parallel) ──────
     const armMode = accessMode === "AUTHORIZED_RESEARCH_MODE";
+    const retroMode = (targetBlock.mode as string) ?? "STANDARD";
+    const targetCount = retroMode === "TEACHING_DETAILED" ? 5 : 4;
+
+    // 1a. Retrieve docs from curated corpus
     const retrievedDocs = retrieveDocs(query.trim(), armMode);
     const docIndex = buildDocIndex(retrievedDocs);
     const docSummaries = retrievedDocs.map(d => ({
@@ -600,9 +668,39 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
       text_snippet: d.text_snippet,
     }));
 
-    // ── Stage 2: LLM loop — enforce at least targetCount distinct routes ──────
-    const retroMode = (targetBlock.mode as string) ?? "STANDARD";
-    const targetCount = retroMode === "TEACHING_DETAILED" ? 5 : 4;
+    // 1b. Resolve name → SMILES via Python engine & fetch RDKit-computed routes
+    const smilesPromise = resolveTargetSmiles(query.trim());
+    const targetSmiles = await smilesPromise;
+    let chemEngineRoutes: ChemEngineRoute[] = [];
+    if (targetSmiles) {
+      chemEngineRoutes = await getChemEngineRoutes(targetSmiles, query.trim(), targetCount);
+    }
+
+    // Format Python routes as context for the GPT call
+    const pythonRouteContext = chemEngineRoutes.length > 0
+      ? chemEngineRoutes.map((r, i) => ({
+          python_route_id: r.route_id,
+          route_index: i + 1,
+          total_steps: r.total_steps,
+          estimated_yield_pct: r.estimated_yield_pct,
+          engine_score: r.score,
+          all_starting_materials_commercial: r.all_commercial,
+          starting_materials: r.starting_materials.map(m => m.name),
+          starting_material_smiles: r.starting_materials.map(m => m.smiles),
+          steps: r.steps.map(s => ({
+            step: s.step_index,
+            transform: s.template_name,
+            category: s.category,
+            product: s.product_smiles,
+            precursors: s.precursor_smiles,
+            conditions_hint: s.conditions,
+            yield_pct: s.typical_yield_pct,
+          })),
+        }))
+      : [];
+
+    // ── Stage 2: GPT call with Python routes as context ───────────────────────
+    // GPT explains, decorates SOPs, and fills gaps for the UI.
     const routeMap = new Map<string, Record<string, unknown>>();
     let parsed: Record<string, unknown> = {};
     let attempts = 0;
@@ -614,6 +712,12 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
       const payload: Record<string, unknown> = {
         ...body,
         retrieved_docs: docSummaries,
+        ...(targetSmiles ? { target_smiles: targetSmiles } : {}),
+        // Python engine routes as input — GPT should explain/decorate these
+        ...(pythonRouteContext.length > 0 && !isRetry
+          ? { python_engine_routes: pythonRouteContext }
+          : {}
+        ),
         ...(isRetry ? {
           existing_routes: [...routeMap.values()].map(r => ({
             route_id: r.route_id,
@@ -641,12 +745,10 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
         batchParsed = { routing: "HUMAN_REVIEW_NEEDED", routes: [] };
       }
 
-      // First call captures the full response envelope
       if (attempts === 0) {
         parsed = { ...batchParsed };
       }
 
-      // Dedup incoming routes by normalised key
       const batchRoutes = Array.isArray(batchParsed.routes)
         ? (batchParsed.routes as Record<string, unknown>[])
         : [];
@@ -660,11 +762,35 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
       attempts++;
     }
 
-    // ── Stage 3: Merge collected routes back into parsed ──────────────────────
+    // ── Stage 3: Merge and inject Python engine metadata ──────────────────────
     parsed.routes = [...routeMap.values()];
 
+    // Tag routes that originated from the Python engine using deterministic engine_route_id
+    if (Array.isArray(parsed.routes) && chemEngineRoutes.length > 0) {
+      const pyIndex = new Map(chemEngineRoutes.map(py => [py.route_id, py]));
+      (parsed.routes as Record<string, unknown>[]).forEach(r => {
+        const eid = r.engine_route_id as string | undefined;
+        const pyMatch = eid ? pyIndex.get(eid) : undefined;
+        if (pyMatch) {
+          r.engine_source = "RDKIT_TEMPLATE";
+          r.engine_score = pyMatch.score;
+          r.engine_yield_pct = pyMatch.estimated_yield_pct;
+        } else {
+          delete r.engine_route_id;
+          delete r.engine_source;
+        }
+      });
+    }
+
+    // Inject engine metadata into response
+    parsed.engine_info = {
+      python_service_available: chemEngineRoutes.length > 0 || !!targetSmiles,
+      target_smiles: targetSmiles,
+      python_routes_found: chemEngineRoutes.length,
+      engine: "RDKit + SMARTS template library",
+    };
+
     // ── Stage 4: attachCitations — code maps doc_ids → verified corpus metadata
-    //    The LLM never typed DOIs or URLs; they come from our corpus only.
     if (Array.isArray(parsed.routes)) {
       parsed.routes = (parsed.routes as Record<string, unknown>[]).map(r =>
         attachCitations(r, docIndex)

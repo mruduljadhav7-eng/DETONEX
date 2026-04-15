@@ -121,6 +121,17 @@ interface RetroRoute {
   literature_references?: LiteratureRef[];
   literature_support?: { level: "HIGH" | "MEDIUM" | "LOW"; references: LiteratureRef[] };
   teaching_notes?: string[];
+  engine_source?: "RDKIT_TEMPLATE";
+  engine_score?: number;
+  engine_yield_pct?: number;
+  engine_route_id?: string;
+}
+
+interface EngineInfo {
+  python_service_available: boolean;
+  target_smiles: string | null;
+  python_routes_found: number;
+  engine: string;
 }
 
 interface RetroResult {
@@ -157,6 +168,7 @@ interface RetroResult {
     note: string;
   };
   routes: RetroRoute[];
+  engine_info?: EngineInfo;
   ranking_basis?: { criteria: string[]; explanation: string };
   human_review?: { needed: boolean; reason: string | null };
 }
@@ -172,6 +184,18 @@ function originBadge(type: RetroRoute["origin_type"]) {
   return (
     <span className={cn("text-[10px] font-mono font-semibold tracking-wider uppercase px-2 py-0.5 rounded border", cfg.cls)}>
       {cfg.label}
+    </span>
+  );
+}
+
+function engineBadge(route: RetroRoute) {
+  if (!route.engine_source) return null;
+  return (
+    <span className={cn(
+      "text-[10px] font-mono font-semibold tracking-wider uppercase px-2 py-0.5 rounded border",
+      "bg-amber-500/15 text-amber-600 border-amber-500/30"
+    )}>
+      RDKit Engine
     </span>
   );
 }
@@ -904,6 +928,7 @@ function RouteCard({
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-sm font-bold text-foreground">{route.label}</span>
             {originBadge(route.origin_type)}
+            {engineBadge(route)}
           </div>
           <p className="text-xs text-muted-foreground/85 leading-relaxed line-clamp-2">{summaryText}</p>
           <div className="flex items-center gap-2.5 text-[11px] text-muted-foreground/70 font-mono flex-wrap">
@@ -1894,12 +1919,23 @@ export default function RetroPage() {
                     )}
                   </div>
                   </div>
-                  <div className="text-right flex-shrink-0">
+                  <div className="text-right flex-shrink-0 space-y-1">
                     {result.routing !== "BLOCKED" && (
                       <div className="text-[10px] text-muted-foreground/40 font-mono">{result.routes?.length ?? 0} routes</div>
                     )}
+                    {result.engine_info?.python_service_available && (
+                      <div className="text-[9px] font-mono text-amber-500/60 bg-amber-500/8 px-1.5 py-0.5 rounded border border-amber-500/15 whitespace-nowrap">
+                        {result.engine_info.python_routes_found} RDKit
+                      </div>
+                    )}
                   </div>
                 </div>
+                {result.engine_info?.target_smiles && (
+                  <div className="mt-1.5 flex items-center gap-2 text-[10px] text-muted-foreground/40 font-mono">
+                    <span className="text-muted-foreground/25">SMILES:</span>
+                    <span className="select-all">{result.engine_info.target_smiles}</span>
+                  </div>
+                )}
               </div>
 
               {/* ── BLOCKED state ───────────────────────────────────────────────── */}
