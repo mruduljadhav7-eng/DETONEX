@@ -59,6 +59,22 @@ Tables created via `pnpm --filter @workspace/db run push`:
 - `sop_docs` — SOP documents
 - `arm_permissions` — ARM granular permission records
 
+## In-App Guide Assistant
+
+`POST /api/guide` — AI-powered walkthrough assistant (MJ Labs Guide):
+- Takes user message + optional page context (`currentPage`, `openModal`, `activeTab`)
+- System prompt in `artifacts/api-server/src/prompts/guide.ts`
+- Returns structured JSON: `routing`, `intent`, `message`, `ui_action`, `steps[]`, `follow_up_suggestion`
+- `routing`: "APP_GUIDE" | "NEEDS_EXPERT_REVIEW" | "SAFE_REFUSAL"
+- `ui_action.type`: "navigate" | "open_modal" | "highlight" | "none"
+- Frontend: `GuideChat` component (`artifacts/chem-lab/src/components/lab/guide-chat.tsx`)
+  - Floating `?` button in the bottom-left on all pages
+  - Slides in from the left (history drawer is on the right)
+  - Conversation history with welcome screen + 5 suggested questions
+  - Renders steps as numbered list, shows navigate CTA buttons, follow-up suggestions
+  - Context-aware (knows which page the user is on)
+  - Refusal routing shown with Shield icon + "Restricted Topic" badge
+
 ## API Endpoints
 
 - `GET /api/healthz` — Health check

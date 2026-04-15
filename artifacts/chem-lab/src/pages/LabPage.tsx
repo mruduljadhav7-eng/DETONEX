@@ -6,6 +6,7 @@ import { WorkspaceControls } from "@/components/lab/workspace-controls";
 import { LabScene } from "@/components/lab/lab-scene";
 import { ResultModal, type StepResult } from "@/components/lab/result-modal";
 import { HistoryDrawer } from "@/components/lab/history-drawer";
+import { GuideChat } from "@/components/lab/guide-chat";
 import { useTestReaction } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
 import type { ReactionResult } from "@workspace/api-client-react";
@@ -359,6 +360,7 @@ function LabContent() {
       </div>
 
       <HistoryDrawer />
+      <GuideChat pageContext={{ currentPage: "/" }} />
 
       <ResultModal
         result={result}

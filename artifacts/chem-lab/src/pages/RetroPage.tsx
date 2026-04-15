@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { GuideChat } from "@/components/lab/guide-chat";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -1616,7 +1617,7 @@ export default function RetroPage() {
   const resolvedName = result?.target_resolution?.resolved_name ?? resolvedQuery;
 
   return (
-    <div className="h-screen bg-background flex flex-col">
+    <div className="h-screen bg-background flex flex-col relative">
       {/* Top nav */}
       <header className="h-11 border-b border-border/50 bg-card/80 backdrop-blur-sm flex items-center px-4 gap-3 flex-shrink-0">
         <button onClick={() => navigate("/")} className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors text-xs">
@@ -2032,6 +2033,8 @@ export default function RetroPage() {
           )}
         </main>
       </div>
+
+      <GuideChat pageContext={{ currentPage: "/retro" }} />
     </div>
   );
 }
