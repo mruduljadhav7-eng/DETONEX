@@ -7,6 +7,92 @@ import { RETROSYNTHESIS_SYSTEM_PROMPT } from "../prompts/retrosynthesis";
 import { OPTIMISATION_SYSTEM_PROMPT } from "../prompts/optimisation";
 import { db } from "@workspace/db";
 import { retroRoutesTable, retroFeedbackTable } from "@workspace/db/schema";
+import { retrieveDocs, buildDocIndex, type DocRecord } from "../lib/literatureCorpus";
+
+// ── Retrosynthesis pipeline helpers ───────────────────────────────────────────
+
+/**
+ * Produce a stable dedup key for a route.
+ * Uses the first two starting material names + first step transformation type.
+ */
+function normaliseRoute(route: Record<string, unknown>): string {
+  const mats = Array.isArray(route.starting_materials)
+    ? (route.starting_materials as Array<Record<string, unknown> | string>)
+        .slice(0, 2)
+        .map(m => (typeof m === "string" ? m : (m.name as string) ?? "").toLowerCase().replace(/\s+/g, ""))
+        .sort()
+        .join("|")
+    : "";
+  const firstStep = Array.isArray(route.steps) && route.steps.length > 0
+    ? ((route.steps as Array<Record<string, unknown>>)[0].transformation_type
+        ?? (route.steps as Array<Record<string, unknown>>)[0].transformation
+        ?? "")
+        .toString()
+        .toLowerCase()
+    : "";
+  return `${mats}::${firstStep}` || route.route_id as string || Math.random().toString(36);
+}
+
+/**
+ * Replace source_doc_ids with verified citation metadata from our corpus.
+ * Hard-overrides origin_type: LITERATURE only allowed if at least one doc_id resolves.
+ */
+function attachCitations(
+  route: Record<string, unknown>,
+  docIndex: Map<string, DocRecord>,
+): Record<string, unknown> {
+  const sourceDocIds: string[] = Array.isArray(route.source_doc_ids)
+    ? (route.source_doc_ids as string[]).filter(id => docIndex.has(id))
+    : [];
+
+  // Build verified literature_references from corpus — never from LLM output
+  const verifiedRefs = sourceDocIds
+    .map(id => docIndex.get(id)!)
+    .map(doc => ({
+      title: doc.title,
+      url: doc.url || "",
+      citation_text: doc.citation_text,
+      support_level: "HIGH",
+      source_type: "ARTICLE",
+      doc_id: doc.doc_id,
+      journal: doc.journal,
+      year: doc.year,
+      verified: doc.doi !== "",
+    }));
+
+  // Hard-enforce origin_type based on verified doc presence
+  let origin_type = (route.origin_type as string) ?? "AI_PREDICTED";
+  if (sourceDocIds.length === 0) {
+    if (origin_type === "LITERATURE" || origin_type === "LITERATURE_ADAPTED") {
+      origin_type = "AI_PREDICTED";
+    }
+  } else {
+    // Keep LITERATURE or LITERATURE_ADAPTED if docs back it up
+    if (origin_type !== "LITERATURE" && origin_type !== "LITERATURE_ADAPTED") {
+      origin_type = "LITERATURE";
+    }
+  }
+
+  // Update support trust_label to reflect actual verification status
+  const support = (route.support && typeof route.support === "object")
+    ? { ...(route.support as Record<string, unknown>) }
+    : {};
+
+  if (origin_type === "LITERATURE" && verifiedRefs.length > 0) {
+    support.trust_label = "Literature-verified route (corpus-backed)";
+    support.support_level = (support.support_level as string) || "DIRECTLY_LITERATURE_SUPPORTED";
+  } else if (origin_type === "LITERATURE_ADAPTED" && verifiedRefs.length > 0) {
+    support.trust_label = "Literature-adapted route (modified from corpus source)";
+  }
+
+  return {
+    ...route,
+    origin_type,
+    source_doc_ids: sourceDocIds,
+    literature_references: verifiedRefs,
+    support,
+  };
+}
 
 const openai = new OpenAI({
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
@@ -502,19 +588,87 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
       ? RETROSYNTHESIS_SYSTEM_PROMPT + armAddon
       : RETROSYNTHESIS_SYSTEM_PROMPT;
 
-    const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: JSON.stringify(body) },
-      ],
-    });
+    // ── Stage 1: Literature retrieval (code, no LLM) ──────────────────────────
+    const armMode = accessMode === "AUTHORIZED_RESEARCH_MODE";
+    const retrievedDocs = retrieveDocs(query.trim(), armMode);
+    const docIndex = buildDocIndex(retrievedDocs);
+    const docSummaries = retrievedDocs.map(d => ({
+      doc_id: d.doc_id,
+      title: d.title,
+      year: d.year,
+      journal: d.journal,
+      text_snippet: d.text_snippet,
+    }));
 
-    const raw = completion.choices[0]?.message?.content ?? "{}";
+    // ── Stage 2: LLM loop — enforce at least targetCount distinct routes ──────
+    const retroMode = (targetBlock.mode as string) ?? "STANDARD";
+    const targetCount = retroMode === "TEACHING_DETAILED" ? 5 : 4;
+    const routeMap = new Map<string, Record<string, unknown>>();
     let parsed: Record<string, unknown> = {};
-    try { parsed = JSON.parse(raw); } catch {
-      parsed = { routing: "HUMAN_REVIEW_NEEDED", human_review: { needed: true, reason: "Failed to parse AI response." } };
+    let attempts = 0;
+
+    while (routeMap.size < targetCount && attempts < 3) {
+      const isRetry = attempts > 0;
+      const needMore = targetCount - routeMap.size;
+
+      const payload: Record<string, unknown> = {
+        ...body,
+        retrieved_docs: docSummaries,
+        ...(isRetry ? {
+          existing_routes: [...routeMap.values()].map(r => ({
+            route_id: r.route_id,
+            summary: r.summary,
+            starting_materials_first: Array.isArray(r.starting_materials)
+              ? ((r.starting_materials as Array<Record<string, unknown>>)[0]?.name ?? "")
+              : "",
+          })),
+          additional_routes_needed: needMore,
+        } : {}),
+      };
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: JSON.stringify(payload) },
+        ],
+      });
+
+      const raw = completion.choices[0]?.message?.content ?? "{}";
+      let batchParsed: Record<string, unknown> = {};
+      try { batchParsed = JSON.parse(raw); } catch {
+        batchParsed = { routing: "HUMAN_REVIEW_NEEDED", routes: [] };
+      }
+
+      // First call captures the full response envelope
+      if (attempts === 0) {
+        parsed = { ...batchParsed };
+      }
+
+      // Dedup incoming routes by normalised key
+      const batchRoutes = Array.isArray(batchParsed.routes)
+        ? (batchParsed.routes as Record<string, unknown>[])
+        : [];
+      for (const route of batchRoutes) {
+        const key = normaliseRoute(route);
+        if (!routeMap.has(key)) {
+          routeMap.set(key, route);
+        }
+      }
+
+      attempts++;
+    }
+
+    // ── Stage 3: Merge collected routes back into parsed ──────────────────────
+    parsed.routes = [...routeMap.values()];
+
+    // ── Stage 4: attachCitations — code maps doc_ids → verified corpus metadata
+    //    The LLM never typed DOIs or URLs; they come from our corpus only.
+    if (Array.isArray(parsed.routes)) {
+      parsed.routes = (parsed.routes as Record<string, unknown>[]).map(r =>
+        attachCitations(r, docIndex)
+      );
     }
 
     // Inject access_control and classification into response

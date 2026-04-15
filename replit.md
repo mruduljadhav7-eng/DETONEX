@@ -59,6 +59,39 @@ Tables created via `pnpm --filter @workspace/db run push`:
 - `sop_docs` — SOP documents
 - `arm_permissions` — ARM granular permission records
 
+## Retrosynthesis Pipeline Architecture
+
+`POST /api/reactions/retrosynthesis` runs a 4-stage pipeline (not a single LLM call):
+
+### Stage 1 — Literature Retrieval (code, no LLM)
+- `lib/literatureCorpus.ts`: curated corpus of ~25 verified `DocRecord` entries covering common pharma, industrial, dye, polymer, and reagent targets; 3 ARM-only restricted entries (RDX, TNT, PETN)
+- `retrieveDocs(target, armMode)`: keyword/token scoring retrieves the ≤5 most relevant docs
+- ARM mode OFF → `restricted` docs excluded; ON → full corpus
+- Each `DocRecord` has: `doc_id`, `title`, `year`, `journal`, `doi`, `url`, `citation_text`, `text_snippet`
+
+### Stage 2 — LLM Loop (deterministic route count)
+- Target: 4 routes (standard mode) or 5 routes (teaching mode)
+- Loop up to 3 attempts; each call receives `retrieved_docs` (doc_ids + snippets)
+- Retry calls pass `existing_routes` + `additional_routes_needed` so the LLM generates only fresh, distinct routes
+- Deduplication by `normaliseRoute(route)` keyed on starting material names + first transformation type
+
+### Stage 3 — Merge
+- All routes from all attempts merged into a `Map` by dedup key → no duplicates
+
+### Stage 4 — `attachCitations()` (code, no LLM)
+- For each route, validates `source_doc_ids` against `docIndex`
+- Hard-overrides `origin_type`:
+  - `LITERATURE` ↔ at least one valid doc_id from corpus
+  - `LITERATURE_ADAPTED` ↔ modified lit route with parent doc_id
+  - `AI_PREDICTED` ↔ no corpus docs back it (even if LLM claimed LITERATURE)
+- Builds `literature_references` from corpus metadata — **LLM never types DOIs or URLs**
+- `verified: true/false` flag per reference (true only when `doi !== ""` in corpus)
+
+### Key constraint
+The LLM is instructed to return `source_doc_ids: []` and `literature_references: []` — all citation data is injected by the backend from the verified corpus, never from LLM output.
+
+---
+
 ## In-App Guide Assistant
 
 `POST /api/guide` — AI-powered walkthrough assistant (MJ Labs Guide):

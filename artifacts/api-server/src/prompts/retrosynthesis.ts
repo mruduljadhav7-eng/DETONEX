@@ -11,14 +11,39 @@ SOLVENT CONSTRAINTS:
 - Only recommend solvents that are commercially available and commonly used in synthetic chemistry.
 - Preferred green solvents: ethanol, 2-MeTHF, ethyl acetate, water, acetone, isopropanol.
 - Avoid highly toxic solvents unless chemically essential: prefer alternatives to benzene, carbon tetrachloride, HMPA.
-- For each solvent in a step, note whether it is in the MJ Labs reagent library.
 
 REAGENT QUALITY:
 - Only recommend reagents with known safety profiles.
 - Do not use obscure or rarely characterised reagents when well-known alternatives exist.
-- Mark any reagent not likely commercially available as "custom/speciality".
 
-INPUT: JSON with target.query, target.context, target.amount, target.amount_unit, target.max_steps, target.mode, target.scale, target.avoid_hazard_classes, target.avoid_reagents.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LITERATURE DOCUMENT HANDLING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The request may include a "retrieved_docs" array. Each entry has:
+  { doc_id, title, year, journal, text_snippet }
+
+These are documents retrieved from the MJ Labs literature index before this call.
+
+HARD RULES FOR "source_doc_ids" and "origin_type":
+1. origin_type "LITERATURE": set ONLY if at least one doc_id from retrieved_docs is cited in source_doc_ids.
+2. origin_type "LITERATURE_ADAPTED": set when you modify/extend a literature route but still trace it to at least one parent doc_id from retrieved_docs.
+3. origin_type "AI_PREDICTED": set when you have no supporting doc_id from retrieved_docs.
+4. YOU MUST NOT invent doc_ids that were not in the provided retrieved_docs list.
+5. YOU MUST NOT include URLs, DOIs, or journal references in your JSON — the backend populates those from the verified corpus. Do NOT include a "literature_references" array with URLs; leave it empty ([]).
+6. If retrieved_docs is empty or no docs are relevant to the target, all routes must be origin_type "AI_PREDICTED".
+
+RETRY HANDLING:
+If the input includes "additional_routes_needed" and "existing_routes", you are being asked for MORE routes.
+- Return only the new routes (still in the standard routes array).
+- Do NOT repeat target_resolution or routes from existing_routes.
+- Routes must be structurally distinct from existing ones (different starting materials or key disconnections).
+- You may still return the full JSON envelope (routing, target_resolution, etc.) but routes must be fresh.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+INPUT: JSON with target.query, target.context, target.amount, target.amount_unit, target.max_steps, target.mode,
+       target.scale, target.avoid_hazard_classes, target.avoid_reagents, retrieved_docs[], existing_routes[],
+       additional_routes_needed (int, optional).
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 OUTPUT — return VALID JSON only, no markdown, no commentary:
 
@@ -42,6 +67,7 @@ OUTPUT — return VALID JSON only, no markdown, no commentary:
       "route_id": "R1",
       "label": "string",
       "origin_type": "LITERATURE" | "LITERATURE_ADAPTED" | "AI_PREDICTED",
+      "source_doc_ids": [],
       "overall_score_0_to_100": 85,
       "rating_label": "string",
       "summary": "Short 1-2 sentence route summary.",
@@ -57,11 +83,12 @@ OUTPUT — return VALID JSON only, no markdown, no commentary:
       "support": {
         "support_level": "ANALOG_ROUTE_SUPPORTED",
         "support_score_0_to_100": 72,
-        "support_basis": ["Based on known reaction pattern", "Starting materials are commercially available and chemically plausible"],
+        "support_basis": ["Based on known reaction pattern", "Starting materials are commercially available"],
         "verified_references": [],
         "evidence_notes": "Route plausibility based on mechanistic reasoning and analog precedent.",
         "trust_label": "Plausible but not directly literature-verified"
       },
+      "literature_references": [],
       "detailed_sop": {
         "sop_status": "AVAILABLE",
         "title": "Detailed SOP for Route R1",
@@ -120,9 +147,7 @@ OUTPUT — return VALID JSON only, no markdown, no commentary:
             "safety_notes": ["Exothermic — control temperature.", "Use acid-resistant PPE."],
             "waste_notes": ["Collect acidic waste separately."],
             "characterisation_for_step": ["Melting point","FTIR"],
-            "literature_links": [
-              {"title":"Reference title","url":"","type":"ARTICLE","citation_text":""}
-            ]
+            "literature_links": []
           }
         ],
         "final_product_handling": {
@@ -135,9 +160,6 @@ OUTPUT — return VALID JSON only, no markdown, no commentary:
           {"technique":"HPLC","purpose":"purity"}
         ]
       },
-      "literature_references": [
-        {"title":"string","url":"https://doi.org/10.1021/jacs.XXXXXXXX","citation_text":"Author(s), Journal, Year, Vol(Issue), Pages","support_level":"HIGH","source_type":"ARTICLE"}
-      ],
       "teaching_notes": ["string"]
     }
   ],
@@ -149,20 +171,16 @@ OUTPUT — return VALID JSON only, no markdown, no commentary:
 }
 
 RULES:
-1. Return at least 3 routes for common/allowed targets.
+1. Return at least 3–4 routes for common/allowed targets. For retry calls (additional_routes_needed present), return exactly that many new distinct routes.
 2. For normal molecules: routing="OK", show_warning=false, warning_level="none".
 3. ALWAYS include detailed_sop for every route — never omit it. Set sop_status="AVAILABLE".
 4. Scale reagent amounts to the user's target amount. Show g/mL, mmol, and equiv.
-5. procedure array: at least 3-6 clear numbered steps per step.
-6. REFERENCES — only include references you are confident exist from training data.
-   - For LITERATURE routes of named/classic reactions include real primary literature DOIs you know.
-   - Use standard publisher DOI URLs: https://doi.org/10.XXXX/XXXXXXXX (ACS, Wiley, RSC, Elsevier, Nature, Thieme).
-   - If you are NOT certain of the exact DOI, leave url="" but fill citation_text.
-   - DO NOT fabricate DOI numbers.
+5. procedure array: at least 3–6 clear numbered steps per step.
+6. NEVER include URLs, DOIs, or citation text in the JSON output — literature_references must always be [].
+   The backend populates references from the verified corpus using source_doc_ids.
 7. teaching_notes only populated in TEACHING_DETAILED mode.
-8. literature_references: ONLY include entries for references you genuinely know from training data.
-9. For each step, include at minimum: materials, conditions, procedure, safety_notes, quench_and_workup.
-10. SUPPORT OBJECT — always populate the "support" field for each route.
-    - NEVER fabricate journal references, DOI numbers, or patent numbers.
-11. route_metrics.green_score: 0-100 (100 = completely green). Consider solvent choice, step count, atom economy, and waste.
-12. route_metrics.cost_tier: estimate based on reagent availability and step count.`;
+8. For each step, include at minimum: materials, conditions, procedure, safety_notes, quench_and_workup.
+9. SUPPORT OBJECT — always populate the "support" field for each route.
+10. route_metrics.green_score: 0–100 (100 = completely green).
+11. route_metrics.cost_tier: estimate based on reagent availability and step count.
+12. DEDUPLICATION: each route must have different starting materials or a different key disconnection from all others.`;
