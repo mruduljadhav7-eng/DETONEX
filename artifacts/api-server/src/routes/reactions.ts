@@ -1311,6 +1311,16 @@ function matchChemical(name: string): { id: string; name: string } | null {
   return null;
 }
 
+// Allowed image MIME types for the scan endpoint. Vision-capable models support
+// PNG / JPEG / WebP reliably; other formats (PDF, GIF, SVG, etc.) are rejected
+// with a clear 400 instead of being passed through and producing an opaque
+// vendor error downstream.
+const ALLOWED_SCAN_IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/webp"]);
+// 10 MB cap on the base64 payload string itself (~7.5 MB of binary image data),
+// matching the 8 MB binary cap the UI enforces with some headroom for the
+// base64 expansion factor.
+const MAX_SCAN_IMAGE_BASE64_BYTES = 10 * 1024 * 1024;
+
 router.post("/reactions/scan", async (req, res) => {
   try {
     const { image_base64, text } = (req.body ?? {}) as { image_base64?: string; text?: string };
@@ -1323,9 +1333,33 @@ router.post("/reactions/scan", async (req, res) => {
       userContent.push({ type: "text", text: `Reaction description / page text:\n${text}` });
     }
     if (image_base64) {
-      const dataUrl = image_base64.startsWith("data:")
-        ? image_base64
-        : `data:image/png;base64,${image_base64}`;
+      // Validate length before any further processing.
+      if (image_base64.length > MAX_SCAN_IMAGE_BASE64_BYTES) {
+        return res.status(400).json({
+          error: `Image too large. Maximum is ~7.5 MB of image data (${MAX_SCAN_IMAGE_BASE64_BYTES} base64 chars).`,
+        });
+      }
+
+      // Validate MIME type. Accept either a full data URL with a recognised
+      // image MIME prefix, or raw base64 (which we treat as PNG by convention,
+      // matching what the frontend's <input type=file accept="image/*"> emits
+      // via FileReader.readAsDataURL — it always produces a data URL with the
+      // correct MIME, so a missing "data:" prefix means the caller is using
+      // the raw-base64 fallback documented for PNG).
+      let dataUrl: string;
+      if (image_base64.startsWith("data:")) {
+        const mimeMatch = image_base64.match(/^data:([a-zA-Z0-9.+/-]+);base64,/);
+        const mime = mimeMatch?.[1]?.toLowerCase() ?? "";
+        if (!mime || !ALLOWED_SCAN_IMAGE_MIMES.has(mime)) {
+          return res.status(400).json({
+            error: `Unsupported image type "${mime || "unknown"}". Allowed: PNG, JPEG, WebP.`,
+          });
+        }
+        dataUrl = image_base64;
+      } else {
+        dataUrl = `data:image/png;base64,${image_base64}`;
+      }
+
       userContent.push({ type: "text", text: "Extract the reaction(s) shown in this image:" });
       userContent.push({ type: "image_url", image_url: { url: dataUrl } });
     }

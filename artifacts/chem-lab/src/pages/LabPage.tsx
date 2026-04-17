@@ -151,12 +151,17 @@ function LabContent() {
       `${result.steps.length} step${result.steps.length === 1 ? "" : "s"} loaded`,
       result.unmatchedChemicals.length > 0 ? `${result.unmatchedChemicals.length} chemical${result.unmatchedChemicals.length === 1 ? "" : "s"} unmatched` : null,
       result.unmatchedEquipment.length > 0 ? `${result.unmatchedEquipment.length} equipment unmatched` : null,
+      result.defaultedAmounts.length > 0 ? `${result.defaultedAmounts.length} amount${result.defaultedAmounts.length === 1 ? "" : "s"} defaulted` : null,
     ].filter(Boolean).join(" · ");
     toast({
       title: pending.source === "scan" ? "Scanned reaction loaded" : "Route imported",
       description: `${pending.title}\n${summary}${
         result.unmatchedChemicals.length > 0
           ? `\nNot in DB: ${result.unmatchedChemicals.slice(0, 5).join(", ")}${result.unmatchedChemicals.length > 5 ? "…" : ""}`
+          : ""
+      }${
+        result.defaultedAmounts.length > 0
+          ? `\nVerify quantities: ${result.defaultedAmounts.slice(0, 5).join(", ")}${result.defaultedAmounts.length > 5 ? "…" : ""}`
           : ""
       }`,
     });

@@ -71,8 +71,13 @@ function norm(s: string): string {
     .trim();
 }
 
-export function matchChemical(name: string, smiles: string | null | undefined, all: Chemical[]): Chemical | null {
-  if (!name && !smiles) return null;
+// Note: a `smiles` parameter previously existed here but was dead code — the
+// local Chemical type carries no SMILES field, so there was nothing to match
+// against. Removed to avoid misleading callers. If a SMILES-based fallback is
+// ever wanted, the chemical library would need a `smiles` field on every entry
+// and a separate matching pass added here.
+export function matchChemical(name: string, all: Chemical[]): Chemical | null {
+  if (!name) return null;
   const want = norm(name || "");
   if (!want) return null;
   // 1. exact name / synonym match (case-insensitive)
@@ -185,23 +190,49 @@ export interface ConvertResult {
   unmatchedChemicals: string[];
   unmatchedEquipment: string[];
   unmatchedCharacterization: string[];
+  /** Materials whose amount was missing/zero and a small benign default was
+   *  substituted. Surfaced to the UI so the user knows to verify quantities. */
+  defaultedAmounts: string[];
+}
+
+/** Safe defaults used when the AI returns no amount or 0 for a material.
+ *  Deliberately small / benign — far below any reasonable lab quantity for
+ *  hazardous reagents — so a missing value never silently loads e.g. 1 mol of
+ *  pyridine. The user is warned via `defaultedAmounts` when this triggers. */
+function defaultAmountForUnit(unit: ImportUnit): number {
+  switch (unit) {
+    case "mol": return 0.001;  // 1 mmol
+    case "mL":  return 1;      // 1 mL
+    case "L":   return 0.001;  // 1 mL expressed in L
+    case "g":
+    default:    return 0.1;    // 100 mg
+  }
 }
 
 export function convertImportToSteps(payload: RouteImportPayload, allChemicals: Chemical[]): ConvertResult {
   const unmatchedChemicals: string[] = [];
   const unmatchedEquipment: string[] = [];
   const unmatchedCharacterization: string[] = [];
+  const defaultedAmounts: string[] = [];
 
   const steps: ReactionStep[] = payload.steps.map((s, idx) => {
     const chemicals: SelectedChemical[] = [];
     for (const m of s.materials ?? []) {
-      const chem = matchChemical(m.name, m.smiles, allChemicals);
+      const chem = matchChemical(m.name, allChemicals);
       if (!chem) { unmatchedChemicals.push(m.name); continue; }
       const unit = pickUnit(m.unit);
       const amount = Math.max(0, convertAmount(m.amount, m.unit));
+      let finalAmount: number;
+      if (amount > 0) {
+        finalAmount = amount;
+      } else {
+        // Missing/zero amount from the AI: use a safe small default and warn.
+        finalAmount = defaultAmountForUnit(unit);
+        defaultedAmounts.push(`${chem.name} (${finalAmount} ${unit})`);
+      }
       chemicals.push({
         chemicalId: chem.id,
-        amount: amount > 0 ? amount : 1,
+        amount: finalAmount,
         unit,
         chemicalData: chem,
       });
@@ -236,7 +267,7 @@ export function convertImportToSteps(payload: RouteImportPayload, allChemicals: 
     };
   });
 
-  return { steps, unmatchedChemicals, unmatchedEquipment, unmatchedCharacterization };
+  return { steps, unmatchedChemicals, unmatchedEquipment, unmatchedCharacterization, defaultedAmounts };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -272,12 +303,25 @@ export function buildImportPayloadFromRoute(route: any, targetName: string): Rou
         }
 
         const cond = s?.conditions ?? {};
+        // Equipment entries may arrive as either plain strings ("Round-Bottom Flask")
+        // or objects ({name: "..."} / {equipment_name: "..."}). Handle both shapes;
+        // the previous version only handled objects, so string entries were silently
+        // dropped.
         const eqArr: string[] = Array.isArray(s?.equipment)
-          ? s.equipment.map((e: any) => String(e?.name ?? e?.equipment_name ?? "")).filter(Boolean)
+          ? s.equipment
+              .map((e: any) => {
+                if (typeof e === "string") return e;
+                return String(e?.name ?? e?.equipment_name ?? "");
+              })
+              .filter((n: string) => n && n.trim().length > 0)
           : [];
-        const charArr: string[] = Array.isArray(s?.characterisation_for_step)
-          ? s.characterisation_for_step.map(String)
-          : (Array.isArray(s?.characterization) ? s.characterization.map(String) : []);
+        // Characterization entries may also arrive as strings or objects.
+        const rawChar: any[] = Array.isArray(s?.characterisation_for_step)
+          ? s.characterisation_for_step
+          : (Array.isArray(s?.characterization) ? s.characterization : []);
+        const charArr: string[] = rawChar
+          .map((c: any) => (typeof c === "string" ? c : String(c?.technique ?? c?.name ?? "")))
+          .filter((n: string) => n && n.trim().length > 0);
 
         return {
           label: s?.step_title ?? s?.name ?? `Step ${i + 1}`,
