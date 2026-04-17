@@ -1,0 +1,967 @@
+Architecture
+Use one shared contract across all modules so the same route can move cleanly from retrosynthesis to SOP to virtual lab to ARM review. The biggest issue in your current app is likely that each screen is using a slightly different internal shape for the same route, so summary, SOP, and import are diverging.
+
+Recommended services:
+
+Node.js/TypeScript
+
+API gateway
+
+auth/session/ARM policy
+
+orchestration
+
+cache
+
+document upload
+
+DB writes
+
+frontend-facing DTO shaping
+
+Python
+
+retrosynthesis engine
+
+template search / A* / MCTS
+
+OCR post-processing
+
+chemistry extraction
+
+route enrichment
+
+SOP builder
+
+literature evidence scoring
+
+virtual-lab recipe builder
+
+Core schemas
+Make these your canonical schemas.
+
+1. Molecule schema
+json
+{
+  "$id": "molecule.schema.json",
+  "type": "object",
+  "required": ["id", "name", "smiles"],
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "smiles": { "type": "string" },
+    "inchi": { "type": ["string", "null"] },
+    "inchikey": { "type": ["string", "null"] },
+    "formula": { "type": ["string", "null"] },
+    "mw": { "type": ["number", "null"] },
+    "hazard_classes": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "commercial_availability": {
+      "type": "string",
+      "enum": ["high", "medium", "low", "unknown"]
+    },
+    "restricted": { "type": "boolean" }
+  }
+}
+2. Quantity schema
+json
+{
+  "$id": "quantity.schema.json",
+  "type": "object",
+  "properties": {
+    "value": { "type": ["number", "null"] },
+    "unit": { "type": ["string", "null"] },
+    "normalized_value": { "type": ["number", "null"] },
+    "normalized_unit": { "type": ["string", "null"] },
+    "equivalents": { "type": ["number", "null"] },
+    "mol_percent": { "type": ["number", "null"] },
+    "raw_text": { "type": ["string", "null"] },
+    "confidence": { "type": ["number", "null"] }
+  }
+}
+3. Reaction component schema
+json
+{
+  "$id": "reaction-component.schema.json",
+  "type": "object",
+  "required": ["role", "molecule"],
+  "properties": {
+    "role": {
+      "type": "string",
+      "enum": ["reactant", "reagent", "solvent", "catalyst", "additive", "base", "acid", "product", "intermediate"]
+    },
+    "molecule": { "$ref": "molecule.schema.json" },
+    "quantity": { "$ref": "quantity.schema.json" },
+    "source": {
+      "type": "string",
+      "enum": ["explicit", "inferred_from_template", "inferred_from_literature", "inferred_from_analog", "user_entered"]
+    }
+  }
+}
+4. Evidence/reference schema
+json
+{
+  "$id": "evidence.schema.json",
+  "type": "object",
+  "required": ["id", "title", "support_level", "source_type"],
+  "properties": {
+    "id": { "type": "string" },
+    "title": { "type": "string" },
+    "authors": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "year": { "type": ["integer", "null"] },
+    "journal": { "type": ["string", "null"] },
+    "doi": { "type": ["string", "null"] },
+    "url": { "type": ["string", "null"] },
+    "abstract": { "type": ["string", "null"] },
+    "source_type": {
+      "type": "string",
+      "enum": ["journal", "patent", "book", "internal", "metadata_only", "abstract_only"]
+    },
+    "access_level": {
+      "type": "string",
+      "enum": ["full_text", "abstract_only", "metadata_only", "restricted_internal"]
+    },
+    "support_level": {
+      "type": "string",
+      "enum": ["exact_literature", "close_analog", "class_level_support", "weak_support", "no_support"]
+    },
+    "relevance_score": { "type": ["number", "null"] },
+    "supported_claims": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}
+5. Route step schema
+json
+{
+  "$id": "route-step.schema.json",
+  "type": "object",
+  "required": ["step_id", "step_no", "name", "transformation_type", "inputs", "outputs"],
+  "properties": {
+    "step_id": { "type": "string" },
+    "step_no": { "type": "integer" },
+    "name": { "type": "string" },
+    "transformation_type": { "type": "string" },
+    "inputs": {
+      "type": "array",
+      "items": { "$ref": "reaction-component.schema.json" }
+    },
+    "outputs": {
+      "type": "array",
+      "items": { "$ref": "reaction-component.schema.json" }
+    },
+    "conditions": {
+      "type": "object",
+      "properties": {
+        "temperature_c": { "type": ["number", "null"] },
+        "time_min": { "type": ["number", "null"] },
+        "atmosphere": { "type": ["string", "null"] },
+        "stirring": { "type": ["string", "null"] },
+        "pressure": { "type": ["string", "null"] },
+        "ph": { "type": ["number", "null"] }
+      }
+    },
+    "equipment": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "workup": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "purification": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "characterization": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "hazards": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "evidence.schema.json" }
+    },
+    "missing_fields": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}
+6. Route schema
+json
+{
+  "$id": "route.schema.json",
+  "type": "object",
+  "required": ["route_id", "target", "forward_steps", "summary", "score"],
+  "properties": {
+    "route_id": { "type": "string" },
+    "target": { "$ref": "molecule.schema.json" },
+    "source_type": {
+      "type": "string",
+      "enum": ["literature_exact", "template_grounded", "analog_supported", "ai_speculative"]
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "starting_material_count": { "type": "integer" },
+        "step_count": { "type": "integer" },
+        "overall_yield_percent": { "type": ["number", "null"] },
+        "hazard_level": {
+          "type": "string",
+          "enum": ["low", "moderate", "high", "severe"]
+        },
+        "literature_support_label": { "type": "string" }
+      }
+    },
+    "forward_steps": {
+      "type": "array",
+      "items": { "$ref": "route-step.schema.json" }
+    },
+    "score": {
+      "type": "object",
+      "properties": {
+        "overall": { "type": "number" },
+        "literature_match": { "type": "number" },
+        "template_validity": { "type": "number" },
+        "safety": { "type": "number" },
+        "scalability": { "type": "number" },
+        "condition_support": { "type": "number" },
+        "penalties": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "review_flags": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}
+7. SOP schema
+json
+{
+  "$id": "sop.schema.json",
+  "type": "object",
+  "required": ["sop_id", "route_id", "steps", "validation"],
+  "properties": {
+    "sop_id": { "type": "string" },
+    "route_id": { "type": "string" },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["step_no", "title"],
+        "properties": {
+          "step_no": { "type": "integer" },
+          "title": { "type": "string" },
+          "objective": { "type": ["string", "null"] },
+          "reagents": {
+            "type": "array",
+            "items": { "$ref": "reaction-component.schema.json" }
+          },
+          "equipment": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "setup": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "conditions": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "monitoring": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "workup": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "expected_output": { "type": ["string", "null"] },
+          "hazards": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "characterization": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "review_required": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "properties": {
+        "route_step_count": { "type": "integer" },
+        "sop_step_count": { "type": "integer" },
+        "match": { "type": "boolean" },
+        "telescoped": { "type": "boolean" },
+        "notes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}
+8. Virtual lab recipe schema
+json
+{
+  "$id": "virtual-lab-recipe.schema.json",
+  "type": "object",
+  "required": ["experiment_id", "origin", "steps"],
+  "properties": {
+    "experiment_id": { "type": "string" },
+    "origin": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["manual", "retrosynthesis", "scan_document", "sop_import"]
+        },
+        "route_id": { "type": ["string", "null"] },
+        "source_document_id": { "type": ["string", "null"] }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["step_no", "name", "reagents"],
+        "properties": {
+          "step_no": { "type": "integer" },
+          "name": { "type": "string" },
+          "reagents": {
+            "type": "array",
+            "items": { "$ref": "reaction-component.schema.json" }
+          },
+          "conditions": { "type": "object" },
+          "equipment": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "workup": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "characterization": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "source_map": {
+            "type": "object",
+            "properties": {
+              "route_step_id": { "type": ["string", "null"] },
+              "scan_block_id": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+9. Scan result schema
+json
+{
+  "$id": "scan-result.schema.json",
+  "type": "object",
+  "required": ["document_id", "status", "extracted_recipe"],
+  "properties": {
+    "document_id": { "type": "string" },
+    "status": {
+      "type": "string",
+      "enum": ["queued", "processing", "completed", "failed"]
+    },
+    "ocr_text": { "type": ["string", "null"] },
+    "extracted_recipe": { "$ref": "virtual-lab-recipe.schema.json" },
+    "ambiguities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": { "type": "string" },
+          "reason": { "type": "string" },
+          "confidence": { "type": ["number", "null"] }
+        }
+      }
+    },
+    "missing_fields": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}
+API design
+Use Node as the public API layer and Python as domain compute services. This keeps React simple and lets you version contracts.
+
+Node.js routes
+Retrosynthesis
+ts
+POST /api/retrosynthesis/generate
+POST /api/retrosynthesis/:routeId/enrich
+GET  /api/retrosynthesis/:routeId
+POST /api/retrosynthesis/:routeId/rank
+POST /api/retrosynthesis/:routeId/sop
+POST /api/retrosynthesis/:routeId/import-to-virtual-lab
+Literature / ARM
+ts
+POST /api/evidence/search
+POST /api/evidence/ground-route
+POST /api/arm/evaluate
+GET  /api/arm/policy
+POST /api/arm/reference-pack
+Scan
+ts
+POST /api/scan/upload
+GET  /api/scan/:documentId/status
+GET  /api/scan/:documentId/result
+POST /api/scan/:documentId/load-to-virtual-lab
+Virtual lab
+ts
+POST /api/virtual-lab/create
+GET  /api/virtual-lab/:experimentId
+PATCH /api/virtual-lab/:experimentId
+POST /api/virtual-lab/:experimentId/run
+POST /api/virtual-lab/:experimentId/optimize
+Python internal routes
+python
+POST /internal/retro/search
+POST /internal/retro/enrich-route
+POST /internal/retro/score-route
+POST /internal/retro/build-sop
+POST /internal/retro/route-to-recipe
+
+POST /internal/scan/ocr
+POST /internal/scan/extract-chemistry
+POST /internal/scan/build-recipe
+
+POST /internal/evidence/retrieve
+POST /internal/evidence/score
+POST /internal/arm/evaluate
+
+POST /internal/validation/check-sop-consistency
+Request/response examples
+1. Generate retrosynthesis
+Node request
+
+json
+{
+  "target": {
+    "name": "Paracetamol",
+    "smiles": "CC(=O)NC1=CC=C(O)C=C1"
+  },
+  "analysis_mode": "standard",
+  "scale": "lab",
+  "max_steps": 5,
+  "target_amount": {
+    "value": 50,
+    "unit": "g"
+  },
+  "avoid_hazard_classes": ["explosives", "carcinogenic"],
+  "avoid_specific_reagents": [],
+  "arm_enabled": false
+}
+Node -> Python
+
+calls /internal/retro/search
+
+then /internal/evidence/retrieve
+
+then /internal/retro/score-route
+
+then shapes final Route[]
+
+2. Import route to virtual lab
+Node request
+
+json
+{
+  "route_id": "route_r1",
+  "include_characterization": true,
+  "infer_missing_conditions": true,
+  "scale_basis": {
+    "value": 50,
+    "unit": "g"
+  }
+}
+Response
+
+json
+{
+  "experiment_id": "exp_001",
+  "recipe": {
+    "experiment_id": "exp_001",
+    "origin": {
+      "type": "retrosynthesis",
+      "route_id": "route_r1",
+      "source_document_id": null
+    },
+    "steps": []
+  },
+  "review_required": [
+    "Step 2 solvent inferred from analog literature"
+  ]
+}
+3. Build SOP
+Node
+
+receives route
+
+sends to /internal/retro/build-sop
+
+then /internal/validation/check-sop-consistency
+
+Validation rule
+
+if route_step_count !== sop_step_count and no telescoped=true, reject export
+
+Node.js service design
+Recommended structure:
+
+text
+src/
+  modules/
+    retrosynthesis/
+      retro.controller.ts
+      retro.service.ts
+      retro.types.ts
+      retro.mapper.ts
+      retro.validator.ts
+    evidence/
+      evidence.controller.ts
+      evidence.service.ts
+    arm/
+      arm.controller.ts
+      arm.service.ts
+    scan/
+      scan.controller.ts
+      scan.service.ts
+      scan.storage.ts
+    virtualLab/
+      virtualLab.controller.ts
+      virtualLab.service.ts
+      recipe.mapper.ts
+  shared/
+    http/
+    cache/
+    schemas/
+    auth/
+    errors/
+Example Node controller
+ts
+router.post("/retrosynthesis/:routeId/import-to-virtual-lab", async (req, res) => {
+  const { routeId } = req.params;
+  const payload = req.body;
+
+  const route = await retroService.getRoute(routeId);
+  const recipe = await retroService.importToVirtualLab(route, payload);
+
+  res.json(recipe);
+});
+Example Node service
+ts
+async importToVirtualLab(route: Route, payload: ImportOptions) {
+  const pyRecipe = await this.pythonClient.post("/internal/retro/route-to-recipe", {
+    route,
+    options: payload
+  });
+
+  await this.virtualLabRepo.save(pyRecipe.data);
+  return pyRecipe.data;
+}
+Validation
+Use zod or ajv.
+
+ts
+const ImportRouteSchema = z.object({
+  route_id: z.string(),
+  include_characterization: z.boolean().default(true),
+  infer_missing_conditions: z.boolean().default(true),
+  scale_basis: z.object({
+    value: z.number(),
+    unit: z.string()
+  })
+});
+Python service design
+Recommended structure:
+
+text
+python_service/
+  app.py
+  routes/
+    retro.py
+    scan.py
+    evidence.py
+    arm.py
+    validation.py
+  services/
+    retro_search.py
+    template_engine.py
+    route_enricher.py
+    route_ranker.py
+    sop_builder.py
+    recipe_builder.py
+    ocr_service.py
+    chemistry_extractor.py
+    evidence_retriever.py
+    arm_policy.py
+    consistency_validator.py
+  schemas/
+    route_models.py
+    sop_models.py
+    recipe_models.py
+Example Pydantic models
+python
+from pydantic import BaseModel
+from typing import List, Optional
+
+class Quantity(BaseModel):
+    value: Optional[float] = None
+    unit: Optional[str] = None
+    equivalents: Optional[float] = None
+    mol_percent: Optional[float] = None
+    raw_text: Optional[str] = None
+
+class Molecule(BaseModel):
+    id: str
+    name: str
+    smiles: str
+    restricted: bool = False
+
+class ReactionComponent(BaseModel):
+    role: str
+    molecule: Molecule
+    quantity: Optional[Quantity] = None
+    source: str = "explicit"
+SOP consistency validator
+python
+def validate_sop_consistency(route, sop):
+    route_count = len(route["forward_steps"])
+    sop_count = len(sop["steps"])
+    telescoped = sop.get("validation", {}).get("telescoped", False)
+
+    if route_count != sop_count and not telescoped:
+        return {
+            "match": False,
+            "route_step_count": route_count,
+            "sop_step_count": sop_count,
+            "notes": ["SOP step count does not match route step count"]
+        }
+
+    return {
+        "match": True,
+        "route_step_count": route_count,
+        "sop_step_count": sop_count,
+        "notes": []
+    }
+Route to virtual-lab recipe builder
+python
+def route_to_recipe(route: dict, scale_basis: dict):
+    recipe_steps = []
+    for step in route["forward_steps"]:
+        recipe_steps.append({
+            "step_no": step["step_no"],
+            "name": step["name"],
+            "reagents": step["inputs"],
+            "conditions": step.get("conditions", {}),
+            "equipment": step.get("equipment", []),
+            "workup": step.get("workup", []),
+            "characterization": step.get("characterization", []),
+            "source_map": {
+                "route_step_id": step["step_id"],
+                "scan_block_id": None
+            }
+        })
+
+    return {
+        "experiment_id": "exp_generated",
+        "origin": {
+            "type": "retrosynthesis",
+            "route_id": route["route_id"],
+            "source_document_id": None
+        },
+        "steps": recipe_steps
+    }
+React UI changes
+Your screens should be rebuilt around the canonical route and recipe objects, because right now the UI appears to render summary cards separately from SOP details.
+
+1. Route card changes
+In the screenshots, the card header, overview tab, and SOP tab are already there; now connect them to the same route object.
+
+Add support tier badges
+tsx
+<RouteBadge variant={route.source_type}>
+  {route.source_type === "literature_exact" && "Literature-backed"}
+  {route.source_type === "template_grounded" && "Template-grounded"}
+  {route.source_type === "analog_supported" && "Analog-supported"}
+  {route.source_type === "ai_speculative" && "Speculative AI route"}
+</RouteBadge>
+Replace fake flat counts
+Use:
+
+route.summary.step_count
+
+route.forward_steps.length
+
+validate both match before render
+
+2. Import to Virtual Lab button
+tsx
+<Button
+  onClick={async () => {
+    setImporting(true);
+    const res = await api.post(`/api/retrosynthesis/${route.route_id}/import-to-virtual-lab`, {
+      route_id: route.route_id,
+      include_characterization: true,
+      infer_missing_conditions: true,
+      scale_basis: { value: 50, unit: "g" }
+    });
+    navigate(`/virtual-lab/${res.data.experiment_id}`);
+  }}
+>
+  Import to Virtual Lab
+</Button>
+3. SOP tab fix
+Build SOP UI from sop.steps, not from summary text.
+
+tsx
+{sop.steps.map((step) => (
+  <AccordionItem key={step.step_no} value={`step-${step.step_no}`}>
+    <AccordionTrigger>
+      <div className="flex justify-between w-full">
+        <span>{step.step_no}. {step.title}</span>
+      </div>
+    </AccordionTrigger>
+    <AccordionContent>
+      <Section title="Objective" items={[step.objective]} />
+      <Section title="Setup" items={step.setup} />
+      <Section title="Conditions" items={step.conditions} />
+      <Section title="Monitoring" items={step.monitoring} />
+      <Section title="Workup" items={step.workup} />
+      <Section title="Characterization" items={step.characterization} />
+    </AccordionContent>
+  </AccordionItem>
+))}
+4. SOP mismatch banner
+tsx
+{sop.validation.match === false && (
+  <Alert variant="destructive">
+    SOP step count does not match route step count. Review required before export.
+  </Alert>
+)}
+5. Scan document button in virtual lab
+Add near flask controls:
+
+tsx
+<Button onClick={() => setScanModalOpen(true)}>
+  Scan Document
+</Button>
+Modal flow
+tsx
+<Dialog open={scanModalOpen} onOpenChange={setScanModalOpen}>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Scan Reaction Document</DialogTitle>
+    </DialogHeader>
+
+    <input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={handleFile} />
+    <Select value={docType} onValueChange={setDocType}>
+      <SelectItem value="paper">Research paper</SelectItem>
+      <SelectItem value="handwritten">Handwritten reaction</SelectItem>
+      <SelectItem value="sop">SOP</SelectItem>
+      <SelectItem value="patent">Patent</SelectItem>
+    </Select>
+
+    <Button onClick={handleScan}>Scan</Button>
+  </DialogContent>
+</Dialog>
+6. Scan review drawer
+tsx
+{scanResult && (
+  <Drawer open={true}>
+    <DrawerContent>
+      <h3>Review extracted reaction</h3>
+      <ReagentTable reagents={scanResult.extracted_recipe.steps[0]?.reagents || []} />
+      <AmbiguityList items={scanResult.ambiguities} />
+      <Button
+        onClick={async () => {
+          const res = await api.post(`/api/scan/${scanResult.document_id}/load-to-virtual-lab`);
+          navigate(`/virtual-lab/${res.data.experiment_id}`);
+        }}
+      >
+        Load into Flask
+      </Button>
+    </DrawerContent>
+  </Drawer>
+)}
+7. ARM warning styles
+Your yellow text needs a darker foreground and stronger typography because the current screen is too faint.
+
+tsx
+<div className="rounded-xl border border-amber-300 bg-amber-50 text-amber-900 p-4">
+  <div className="font-semibold text-base">
+    Authorized Research Mode — Restricted Content
+  </div>
+  <p className="mt-2 text-sm leading-6 text-amber-800">
+    Route viewing and export are governed by institution policy. Some references may be abstract-only or metadata-only.
+  </p>
+</div>
+8. References tab
+Instead of showing just (1) reference count, show support quality and access status.
+
+tsx
+{route.forward_steps.flatMap(s => s.evidence).map((ref) => (
+  <div key={ref.id} className="border rounded-lg p-3">
+    <div className="font-medium">{ref.title}</div>
+    <div className="text-sm text-muted-foreground">
+      {ref.journal} · {ref.year} · {ref.doi || "No DOI"}
+    </div>
+    <div className="mt-2 flex gap-2">
+      <Badge>{ref.support_level}</Badge>
+      <Badge variant="outline">{ref.access_level}</Badge>
+      <Badge variant="secondary">{ref.source_type}</Badge>
+    </div>
+  </div>
+))}
+Suggested frontend component tree
+text
+RetrosynthesisPage
+  SidebarFilters
+  TargetSummaryCard
+  RouteList
+    RouteCard
+      RouteHeader
+      RouteMetrics
+      RouteActions
+      RouteTabs
+        OverviewTab
+        SOPTab
+        ReferencesTab
+        TeachingNotesTab
+
+VirtualLabPage
+  FlaskCanvas
+  ReagentPanel
+  EquipmentPanel
+  ConditionsPanel
+  ScanDocumentButton
+  ScanReviewDrawer
+  CharacterizationPanel
+
+ARMPanel
+  ARMWarningBanner
+  PolicySummary
+  AccessLevelBadge
+  EvidenceSupportPanel
+State management
+Use React Query + Zustand or Redux Toolkit.
+
+Suggested slices:
+
+retroStore
+
+target
+
+routes
+
+selectedRouteId
+
+sopByRouteId
+
+virtualLabStore
+
+currentExperiment
+
+selectedStep
+
+pendingScanResult
+
+armStore
+
+modeEnabled
+
+institution
+
+accessPolicy
+
+evidencePack
+
+Important logic rules
+These must be enforced in code, not just prompts:
+
+summary.step_count === forward_steps.length
+
+sop.validation.route_step_count === route.forward_steps.length
+
+no Export SOP if mismatch and not telescoped
+
+no “high confidence” badge for ai_speculative
+
+no direct auto-load from OCR without review screen
+
+no paper citation displayed unless present in evidence object
+
+import-to-virtual-lab must map each route step, not only route header
+
+Minimal database tables
+Suggested relational structure:
+
+molecules
+
+routes
+
+route_steps
+
+route_step_components
+
+evidence_items
+
+route_step_evidence
+
+sops
+
+sop_steps
+
+experiments
+
+experiment_steps
+
+scan_documents
+
+scan_results
+
+arm_audit_logs
+
+Best implementation order
+Canonical schemas
+
+Python route builder + SOP validator
+
+Node API contracts + validators
+
+Import-to-virtual-lab mapper
+
+React route/SOP screens
+
+Scan workflow UI
+
+ARM evidence panel and style fixes

@@ -1,0 +1,713 @@
+UI fixes
+For the yellow ARM text, do not try to solve it only by increasing font weight; first fix contrast tokens, then size, then emphasis. Your current warning palette appears too light against the warning background, especially for small metadata text and permission copy. Use dark amber/brown text on pale warning surfaces, increase minimum small text to 14px, use 600–700 weight for badges and section headers, and reserve yellow only for border/accent, not body text.
+
+Use this token pattern:
+
+css
+:root {
+  --arm-bg: #fff8e6;
+  --arm-border: #f2c14e;
+  --arm-text: #6b4e00;
+  --arm-text-strong: #4a3400;
+  --arm-chip-bg: #ffe7a3;
+  --arm-chip-text: #5a3d00;
+}
+
+.arm-banner,
+.arm-audit-box,
+.arm-permission-box {
+  background: var(--arm-bg);
+  border: 1px solid var(--arm-border);
+  color: var(--arm-text);
+}
+
+.arm-banner h2,
+.arm-banner h3,
+.arm-chip,
+.arm-permission-title {
+  color: var(--arm-text-strong);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.arm-banner p,
+.arm-permission-box li,
+.arm-audit-box p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--arm-text);
+}
+
+.arm-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--arm-chip-bg);
+}
+Also change these UI rules:
+
+Minimum text size: 14px for warning/ARM text, 16px for primary banner headings.
+
+Button label weight: 600 minimum.
+
+Status chips: uppercase only if letter spacing is increased and size is at least 12–13px.
+
+Important warning copy: use icon + bold title + normal body, not one flat yellow paragraph.
+
+Scan button
+The scan feature should be built as a document-to-reaction pipeline, not just OCR. The user uploads a research paper, handwritten reaction, thesis page, notebook image, or PDF; then the system extracts chemicals, quantities, order of addition, conditions, equipment, atmosphere, workup, purification, and characterization; then converts that into your virtual lab JSON and auto-populates the flask.
+
+The correct architecture is:
+
+Upload file.
+
+OCR + layout parsing.
+
+Chemistry entity extraction.
+
+Unit normalization.
+
+Procedure-to-structured-steps conversion.
+
+Confidence scoring + ambiguity flags.
+
+Map to virtual-lab schema.
+
+Show review drawer before auto-loading flask.
+
+Recommended pipeline:
+
+PDFs with text: use direct text extraction first.
+
+Scanned PDFs/images: OCR with Tesseract, PaddleOCR, or cloud OCR.
+
+Handwritten notes: OCR plus LLM post-correction.
+
+Chemistry parser layer:
+
+compound name extraction
+
+SMILES resolution from reagent dictionary/PubChem cache
+
+quantity parsing: g, mg, mL, mmol, mol%, eq
+
+condition parsing: temperature, time, stirring speed, atmosphere, pH
+
+equipment parsing: reflux condenser, microwave vial, autoclave, sonicator, Schlenk line, glovebox
+
+operation parsing: add slowly, cool to 0°C, reflux, filter, wash, dry, recrystallize
+
+characterization parsing: NMR, FTIR, HPLC, MS, XRD, BET, TGA
+
+Suggested schema:
+
+json
+{
+  "source_document_id": "doc_123",
+  "reaction_title": "Acylation of p-aminophenol",
+  "target_product": "Paracetamol",
+  "steps": [
+    {
+      "step_no": 1,
+      "operation": "charge_reactor",
+      "reagents": [
+        {"name": "p-aminophenol", "amount_value": 5, "amount_unit": "g", "mmol": 45.8},
+        {"name": "acetic anhydride", "amount_value": 6.5, "amount_unit": "mL", "equiv": 1.2}
+      ],
+      "solvents": [
+        {"name": "water", "amount_value": 40, "amount_unit": "mL"}
+      ],
+      "conditions": {
+        "temperature_c": 25,
+        "time_min": 30,
+        "atmosphere": "air",
+        "stirring": "medium"
+      },
+      "equipment": ["round-bottom flask", "magnetic stirrer"],
+      "workup": ["cool", "filter", "wash", "dry"],
+      "characterization": ["1H NMR", "FTIR", "HPLC"]
+    }
+  ],
+  "confidence": 0.86,
+  "ambiguities": [
+    {"field": "temperature", "reason": "not explicitly stated; inferred from room temperature"}
+  ]
+}
+Backend flow:
+
+POST /scan-reaction
+
+Save file to storage.
+
+OCR/text parse.
+
+Send parsed blocks to extraction service.
+
+Resolve compounds against reagent DB.
+
+Convert to virtual_lab_recipe.
+
+Return:
+
+recipe
+
+missing_fields
+
+ambiguities
+
+confidence_score
+
+Frontend flow:
+
+Add Scan Document button near “Add Reagent” or near flask controls.
+
+Modal:
+
+upload PDF/image
+
+choose mode: paper / handwritten / SOP / patent
+
+click “Scan”
+
+Results drawer:
+
+extracted reagents
+
+extracted quantities
+
+extracted conditions
+
+missing values highlighted
+
+“Load into Flask” button
+
+After confirmation:
+
+all reagents added to flask
+
+temperature/atmosphere/equipment auto-selected
+
+characterization panel prefilled
+
+Best UX rule: never directly auto-run from OCR; always show a review-and-confirm step first.
+
+ARM strengthening
+Your ARM problem is not only “papers are not open.” The deeper issue is that your reference system is probably mixing open-web snippets, model memory, and weak citation logic. The ARM model must separate three layers: evidence retrieval, authorization policy, and response rendering.
+
+You should strengthen ARM using this flow:
+
+Detect restricted target/reagent/reaction class.
+
+Switch retrieval policy:
+
+prefer patents
+
+prefer open abstracts
+
+prefer publisher metadata
+
+prefer Crossref/PubMed/Semantic Scholar/OpenAlex
+
+Retrieve evidence objects even when full text is closed:
+
+title
+
+authors
+
+year
+
+journal
+
+DOI
+
+abstract
+
+claims/summary
+
+Distinguish:
+
+“full text available”
+
+“abstract only”
+
+“metadata only”
+
+Generate references only from retrieved evidence objects.
+
+Never let GPT invent a paper.
+
+Reference object example:
+
+json
+{
+  "title": "Selective nitration of toluene under controlled conditions",
+  "doi": "10.xxxx/abcd",
+  "year": 2021,
+  "source_type": "journal",
+  "access_level": "abstract_only",
+  "url": "https://doi.org/...",
+  "abstract": "...",
+  "relevance_score": 0.91,
+  "supported_claims": [
+    "multi-step nitration pathway",
+    "temperature-controlled substitution",
+    "hazard mitigation"
+  ]
+}
+ARM output rules:
+
+If full text unavailable, still cite title/DOI/abstract-based evidence.
+
+Show support level:
+
+Full text verified
+
+Abstract-supported
+
+Analog-route evidence
+
+Internal restricted knowledge
+
+For restricted compounds, public UI should show high-level literature support only; stepwise instructions should require authorization.
+
+Strong retrieval sources:
+
+Crossref for DOI metadata
+
+OpenAlex for work graph and open-access status
+
+Semantic Scholar for abstracts/citation graph
+
+PubMed where applicable
+
+Google Scholar-like metadata layer only if license permits
+
+Patent sources for synthesis claims
+
+Do not rank references only by textual similarity. Rank by:
+
+exact target/product match
+
+same reaction class
+
+same transformation template
+
+same restricted-hazard class
+
+recency
+
+access quality
+
+citation quality
+
+Import to virtual lab
+This feature should not pass only title + reagents. It must convert an entire retrosynthesis route into an executable lab recipe. Right now the UI suggests import is available, but your route object is likely too shallow or your transform function is incomplete.
+
+You need a route_to_virtual_lab() mapper.
+
+Route object should contain, per step:
+
+reactants
+
+products
+
+stoichiometry
+
+solvent
+
+catalyst
+
+temperature
+
+time
+
+atmosphere
+
+workup
+
+purification
+
+required equipment
+
+expected intermediate
+
+characterization plan
+
+hazard notes
+
+source support
+
+Target payload:
+
+json
+{
+  "experiment_name": "Imported from Retrosynthesis Route R1",
+  "origin": {
+    "route_id": "R1",
+    "target": "Paracetamol",
+    "source": "retrosynthesis"
+  },
+  "steps": [
+    {
+      "step_no": 1,
+      "name": "Acylation of p-aminophenol",
+      "reagents": [
+        {"name": "p-aminophenol", "amount": 1.0, "unit": "eq"},
+        {"name": "acetic anhydride", "amount": 1.2, "unit": "eq"}
+      ],
+      "solvent": {"name": "water", "amount": 10, "unit": "mL"},
+      "conditions": {
+        "temperature_c": 25,
+        "time_min": 30,
+        "atmosphere": "air"
+      },
+      "equipment": ["round-bottom flask", "magnetic stirrer", "fume hood"],
+      "workup": ["cool", "filter", "wash", "dry"],
+      "characterization": ["1H NMR", "FTIR", "HPLC"]
+    }
+  ]
+}
+Implementation steps:
+
+Expand retrosynthesis result schema.
+
+Add route-step enrichment stage.
+
+Infer missing fields from literature analogs/templates.
+
+Normalize all units.
+
+Build experiment object.
+
+Open virtual lab with this payload.
+
+Auto-add reagents to flask in step order.
+
+Auto-select equipment and default characterization.
+
+Mark inferred fields with badges such as inferred, literature, user required.
+
+Important rule: imported routes must create a stepwise experiment, not a single flat reagent dump.
+
+SOP mismatch
+This is the biggest logic issue in your screenshots. In overview, the route may show 2–5 steps, but the SOP tab collapses everything into one combined sentence, especially for simple or AI-generated routes. That means your SOP generator is summarizing the final route object instead of serializing each route node into a procedural step.
+
+You should separate these layers:
+
+Route graph layer: retrosynthetic disconnections.
+
+Reaction execution layer: forward synthesis steps.
+
+SOP layer: lab actions for each forward step.
+
+A 3-step route must produce:
+
+3 major SOP sections minimum, unless there is a verified telescoped one-pot reaction.
+
+Each step should include charge, conditions, monitoring, workup, expected intermediate, then handoff to next step.
+
+Correct SOP generation logic:
+
+If route has n forward steps, SOP major sections should be n.
+
+Only merge steps if:
+
+same vessel
+
+no isolation
+
+literature explicitly supports one-pot/telescoped procedure
+
+confidence above threshold
+
+Otherwise keep separate.
+
+Pseudo-logic:
+
+python
+def generate_sop(route):
+    sop_steps = []
+    for i, rxn_step in enumerate(route.forward_steps, start=1):
+        sop_steps.append({
+            "step_no": i,
+            "title": rxn_step.name,
+            "charge": build_charge_block(rxn_step),
+            "conditions": build_conditions_block(rxn_step),
+            "monitoring": build_monitoring_block(rxn_step),
+            "workup": build_workup_block(rxn_step),
+            "expected_output": build_output_block(rxn_step),
+            "characterization": build_characterization_block(rxn_step)
+        })
+    return sop_steps
+Add validation:
+
+python
+if route.forward_step_count != len(sop.steps):
+    raise SOPMismatchError("SOP step count does not match route step count")
+Also add UI alert:
+
+“This SOP is telescoped from a multi-step route”
+
+“2 intermediate isolations omitted”
+
+“Review required”
+
+Stronger retrosynthesis
+Your Aspartame screenshot shows routes marked mostly AI predicted, which means literature grounding is weak and route generation is leaning too much on LLM synthesis narration instead of an evidence-backed search engine. This is dangerous for scientific credibility and bad for VC/demo trust.
+
+To strengthen retrosynthesis, split it into four route tiers:
+
+Tier 1: literature-exact
+
+exact or near-exact route from database/paper/patent
+
+Tier 2: template-grounded
+
+generated by template search with analog literature support
+
+Tier 3: analog-guided
+
+route built from known transformations on similar substrates
+
+Tier 4: AI speculative
+
+only shown when nothing stronger exists, clearly labeled
+
+Do not mix all routes together with the same visual confidence. Rank with penalties:
+
+AI-only route penalty
+
+unsupported condition penalty
+
+missing quantity penalty
+
+missing intermediate penalty
+
+no paper/patent support penalty
+
+Route scoring example:
+
+python
+score = (
+    30 * literature_match_score +
+    20 * template_validity_score +
+    15 * stock_availability_score +
+    10 * safety_score +
+    10 * step_count_score +
+    10 * condition_support_score +
+    5  * novelty_bonus
+)
+
+if route.source_type == "ai_only":
+    score -= 25
+if route.has_missing_intermediates:
+    score -= 15
+if route.reference_count == 0:
+    score -= 20
+Add hard acceptance gates:
+
+no route shown as “high confidence” without literature or benchmarked template support
+
+no 3-step route if intermediates are unresolved
+
+no SOP export if required forward conditions are missing beyond threshold
+
+AI prompts
+Below are practical prompts you can directly use.
+
+1. Scan extraction prompt
+text
+You are a chemistry document extraction engine.
+
+Task:
+Extract a structured reaction procedure from the provided paper, patent, SOP, thesis page, or handwritten note.
+
+Return strict JSON only.
+
+You must identify:
+1. reaction title
+2. target product
+3. all reagents
+4. solvent(s)
+5. catalyst(s)
+6. additive(s)
+7. quantities with units
+8. equivalents / mol% when available
+9. temperature
+10. time
+11. atmosphere
+12. equipment
+13. addition order
+14. workup steps
+15. purification steps
+16. characterization methods
+17. yield
+18. missing or ambiguous fields
+
+Rules:
+- Do not invent values.
+- If a value is not explicitly stated, set it to null.
+- If a value is inferred from context, include it under inferred_fields with a confidence score.
+- Preserve stepwise order.
+- Normalize units where possible, but also keep original text.
+- If handwriting or OCR is unclear, include an ambiguity note.
+
+Output schema:
+{
+  "reaction_title": "",
+  "target_product": "",
+  "steps": [],
+  "characterization": [],
+  "yield": null,
+  "inferred_fields": [],
+  "ambiguities": [],
+  "confidence": 0.0
+}
+2. Route-to-virtual-lab conversion prompt
+text
+You are a chemistry execution planner.
+
+Task:
+Convert the provided retrosynthesis route into a structured forward-synthesis virtual lab recipe.
+
+For each route step, generate:
+- step name
+- reactants
+- stoichiometry
+- solvent
+- catalyst/additives
+- temperature
+- time
+- atmosphere
+- equipment
+- safety notes
+- workup
+- purification
+- expected intermediate/product
+- characterization plan
+
+Rules:
+- Preserve the number of steps from the route.
+- Do not merge steps unless the route explicitly indicates a one-pot or telescoped process.
+- If a field is missing, set it to null and add it to review_required.
+- Mark every field as one of: explicit, inferred_from_template, inferred_from_literature, inferred_from_analog.
+
+Return strict JSON only.
+3. SOP generation prompt
+text
+You are a laboratory SOP generator.
+
+Task:
+Generate a stepwise SOP from the provided forward synthesis route.
+
+Requirements:
+- The SOP step count must match the route forward-step count.
+- Each SOP step must include:
+  1. objective
+  2. reagents and quantities
+  3. equipment
+  4. setup instructions
+  5. operating conditions
+  6. monitoring/checkpoints
+  7. workup
+  8. expected output/intermediate
+  9. hazards and precautions
+  10. characterization for that step
+
+Rules:
+- Do not collapse multi-step routes into one summary unless explicit one-pot evidence is provided.
+- If any required field is missing, add a review flag.
+- Keep the language lab-executable, but do not invent unsupported values.
+
+Return JSON only.
+4. Literature support prompt
+text
+You are a chemistry literature-grounding assistant.
+
+Task:
+Given a target molecule, route step, and retrieved evidence objects, determine the actual support level.
+
+Support levels:
+- exact_literature
+- close_analog
+- class_level_support
+- weak_support
+- no_support
+
+You must:
+- use only the provided evidence objects
+- never invent papers, titles, DOIs, or claims
+- explain whether support comes from full text, abstract, metadata, patent, or analog route
+- rank the top references by exactness and experimental usefulness
+
+Return strict JSON:
+{
+  "support_level": "",
+  "top_references": [],
+  "unsupported_claims": [],
+  "notes": ""
+}
+5. Route ranking prompt
+text
+You are a retrosynthesis route ranking engine.
+
+Rank the candidate routes using:
+- literature exactness
+- template validity
+- stock/reagent accessibility
+- safety
+- step count
+- condition support
+- scalability
+- characterization readiness
+
+Rules:
+- Penalize routes that are AI-only.
+- Penalize routes with missing intermediates or unsupported conditions.
+- Penalize routes whose SOP cannot be generated stepwise.
+- Reward routes with exact or strong analog literature support.
+- Return route scores and reasons for ranking.
+
+Output strict JSON only.
+What to implement first
+Do these in this order:
+
+Fix ARM color tokens and typography.
+
+Add SOP-step-count validator.
+
+Expand retrosynthesis route schema.
+
+Build route-to-virtual-lab mapper.
+
+Add literature support tiers and evidence objects.
+
+Add scan-to-reaction pipeline.
+
+Re-rank routes so AI-only routes are fallback, not primary.
+
+Product wording
+Also change the labels in the UI:
+
+Replace “AI Predicted” with:
+
+Literature-backed
+
+Template-grounded
+
+Analog-supported
+
+Speculative AI route
+
+Replace “High literature support” with:
+
+Exact paper support
+
+Analog paper support
+
+Abstract-only support
+
+Patent-supported
+
+That will make the system scientifically more honest and much stronger in front of committee or users.
