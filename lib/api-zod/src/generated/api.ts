@@ -32,9 +32,18 @@ export const TestReactionBody = zod.object({
   temperature: zod.number().optional().describe("Temperature in Celsius"),
   pressure: zod.number().optional().describe("Pressure in atm"),
   catalyst: zod.string().optional().describe("Optional catalyst name"),
-  atmosphere: zod.enum(["air", "nitrogen", "oxygen", "argon", "vacuum"]).optional().describe("Headspace atmosphere"),
-  stirring: zod.enum(["none", "low", "medium", "high"]).optional().describe("Stirring intensity"),
-  equipmentParams: zod.record(zod.record(zod.number())).optional().describe("Per-equipment parameter values"),
+  atmosphere: zod
+    .unknown()
+    .optional()
+    .describe("Atmosphere conditions (free-form, e.g. inert gas, air)"),
+  stirring: zod
+    .unknown()
+    .optional()
+    .describe("Stirring conditions (free-form)"),
+  equipmentParams: zod
+    .record(zod.string(), zod.unknown())
+    .optional()
+    .describe("Optional equipment-specific parameters keyed by equipment name"),
 });
 
 export const TestReactionResponse = zod.object({
@@ -56,6 +65,18 @@ export const TestReactionResponse = zod.object({
   precipitate: zod.boolean().optional(),
   gasEvolved: zod.boolean().optional(),
   timestamp: zod.string(),
+  reactionName: zod
+    .string()
+    .optional()
+    .describe("Optional human-readable reaction name"),
+  mechanismDescription: zod
+    .string()
+    .optional()
+    .describe("Optional mechanism description"),
+  conditions: zod
+    .unknown()
+    .optional()
+    .describe("Optional conditions summary returned with the result"),
 });
 
 /**
@@ -75,6 +96,7 @@ export const GetChemicalsResponseItem = zod.object({
     "solvent",
     "oxidizer",
     "indicator",
+    "catalyst",
     "other",
   ]),
   state: zod.enum(["solid", "liquid", "gas", "aqueous"]),

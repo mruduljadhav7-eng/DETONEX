@@ -19,5 +19,6 @@ export const ChemicalCategory = {
   solvent: "solvent",
   oxidizer: "oxidizer",
   indicator: "indicator",
+  catalyst: "catalyst",
   other: "other",
 } as const;

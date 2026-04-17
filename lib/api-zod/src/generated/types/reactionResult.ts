@@ -26,4 +26,10 @@ export interface ReactionResult {
   precipitate?: boolean;
   gasEvolved?: boolean;
   timestamp: string;
+  /** Optional human-readable reaction name */
+  reactionName?: string;
+  /** Optional mechanism description */
+  mechanismDescription?: string;
+  /** Optional conditions summary returned with the result */
+  conditions?: unknown;
 }

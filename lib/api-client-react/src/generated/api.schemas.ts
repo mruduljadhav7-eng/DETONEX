@@ -22,6 +22,7 @@ export const ChemicalCategory = {
   solvent: "solvent",
   oxidizer: "oxidizer",
   indicator: "indicator",
+  catalyst: "catalyst",
   other: "other",
 } as const;
 
@@ -49,7 +50,7 @@ export interface Chemical {
   id: string;
   name: string;
   formula: string;
-  category: ChemicalCategory | string;
+  category: ChemicalCategory;
   state: ChemicalState;
   color: string;
   description: string;
@@ -58,10 +59,6 @@ export interface Chemical {
   boilingPoint?: number;
   meltingPoint?: number;
   hazardLevel: ChemicalHazardLevel;
-  /** IUPAC systematic name */
-  iupacName?: string;
-  /** Common names, abbreviations and trade names */
-  synonyms?: string[];
 }
 
 export type ReactionRequestChemicalsItemUnit =
@@ -80,6 +77,11 @@ export type ReactionRequestChemicalsItem = {
   unit: ReactionRequestChemicalsItemUnit;
 };
 
+/**
+ * Optional equipment-specific parameters keyed by equipment name
+ */
+export type ReactionRequestEquipmentParams = { [key: string]: unknown };
+
 export interface ReactionRequest {
   /** The hypothesis to test */
   hypothesis: string;
@@ -91,6 +93,12 @@ export interface ReactionRequest {
   pressure?: number;
   /** Optional catalyst name */
   catalyst?: string;
+  /** Atmosphere conditions (free-form, e.g. inert gas, air) */
+  atmosphere?: unknown;
+  /** Stirring conditions (free-form) */
+  stirring?: unknown;
+  /** Optional equipment-specific parameters keyed by equipment name */
+  equipmentParams?: ReactionRequestEquipmentParams;
 }
 
 export interface ReactionResult {
@@ -113,6 +121,12 @@ export interface ReactionResult {
   precipitate?: boolean;
   gasEvolved?: boolean;
   timestamp: string;
+  /** Optional human-readable reaction name */
+  reactionName?: string;
+  /** Optional mechanism description */
+  mechanismDescription?: string;
+  /** Optional conditions summary returned with the result */
+  conditions?: unknown;
 }
 
 export interface ReactionRecord {

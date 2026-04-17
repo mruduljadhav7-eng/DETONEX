@@ -16,5 +16,6 @@ export * from "./reactionRecord";
 export * from "./reactionRequest";
 export * from "./reactionRequestChemicalsItem";
 export * from "./reactionRequestChemicalsItemUnit";
+export * from "./reactionRequestEquipmentParams";
 export * from "./reactionResult";
 export * from "./successResponse";

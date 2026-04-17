@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ReactionRequestChemicalsItem } from "./reactionRequestChemicalsItem";
+import type { ReactionRequestEquipmentParams } from "./reactionRequestEquipmentParams";
 
 export interface ReactionRequest {
   /** The hypothesis to test */
@@ -18,4 +19,10 @@ export interface ReactionRequest {
   pressure?: number;
   /** Optional catalyst name */
   catalyst?: string;
+  /** Atmosphere conditions (free-form, e.g. inert gas, air) */
+  atmosphere?: unknown;
+  /** Stirring conditions (free-form) */
+  stirring?: unknown;
+  /** Optional equipment-specific parameters keyed by equipment name */
+  equipmentParams?: ReactionRequestEquipmentParams;
 }
