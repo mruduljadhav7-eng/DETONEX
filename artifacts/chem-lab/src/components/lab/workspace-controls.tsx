@@ -96,7 +96,14 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
   const [charFilter, setCharFilter] = useState<string>("all");
   const [showAtmHint, setShowAtmHint] = useState(false);
 
-  const isReady = steps.some(s => s.chemicals.length > 0);
+  const hasChemicals = steps.some(s => s.chemicals.length > 0);
+  const defaultedReagents = steps.flatMap((s, stepIdx) =>
+    s.chemicals
+      .filter(c => c.defaulted)
+      .map(c => ({ stepLabel: s.label, stepIdx, name: c.chemicalData.name, amount: c.amount, unit: c.unit }))
+  );
+  const hasDefaulted = defaultedReagents.length > 0;
+  const isReady = hasChemicals && !hasDefaulted;
   const hasHighPressure = selectedEquipment.some(e => HIGH_PRESSURE_EQUIPMENT_IDS.has(e.id));
 
   const filteredEquipment = eqFilter === "all" ? ALL_EQUIPMENT : ALL_EQUIPMENT.filter(e => e.category === eqFilter);
@@ -562,7 +569,44 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
 
       {/* Initiate Reaction */}
       <div className="p-4 border-t border-border/40 bg-muted/20">
-        <button disabled={!isReady} onClick={onReact}
+        {hasDefaulted && (
+          <div
+            data-testid="defaulted-block-warning"
+            className="mb-2 p-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 flex items-start gap-2"
+          >
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-500 dark:text-amber-300 flex-shrink-0 mt-0.5" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-300">
+                Verify {defaultedReagents.length} reagent{defaultedReagents.length === 1 ? "" : " amounts"} before reacting
+              </p>
+              <ul className="mt-1 space-y-0.5">
+                {defaultedReagents.slice(0, 4).map((r, i) => (
+                  <li key={i} className="text-[10px] text-amber-700/90 dark:text-amber-200/80 leading-tight font-mono truncate">
+                    • {steps.length > 1 ? `${r.stepLabel}: ` : ""}{r.name} ({r.amount} {r.unit})
+                  </li>
+                ))}
+                {defaultedReagents.length > 4 && (
+                  <li className="text-[10px] text-amber-700/70 dark:text-amber-200/60 leading-tight italic">
+                    …and {defaultedReagents.length - 4} more
+                  </li>
+                )}
+              </ul>
+              <p className="text-[10px] text-amber-700/80 dark:text-amber-200/70 mt-1 leading-tight">
+                Edit each amount to confirm — the reaction is locked until then.
+              </p>
+            </div>
+          </div>
+        )}
+        <button
+          disabled={!isReady}
+          onClick={onReact}
+          title={
+            !hasChemicals
+              ? "Add at least one chemical to a step"
+              : hasDefaulted
+                ? "Confirm auto-defaulted reagent amounts before reacting"
+                : undefined
+          }
           className={cn(
             "w-full py-3.5 rounded-xl font-display font-bold tracking-wider text-sm flex items-center justify-center gap-2 transition-all duration-300",
             isReady
@@ -572,7 +616,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
           <Zap className={cn("w-4 h-4", isReady && "animate-pulse")} />
           {steps.length > 1 ? `RUN ${steps.filter(s => s.chemicals.length > 0).length} STEPS` : "INITIATE REACTION"}
         </button>
-        {!isReady && (
+        {!hasChemicals && (
           <p className="text-center text-[10px] text-muted-foreground/40 mt-1.5">Add at least one chemical to a step</p>
         )}
       </div>
