@@ -5,6 +5,10 @@ import { EQUIPMENT_PARAMETERS } from '@/lib/equipment';
 
 export interface SelectedChemical extends ReactionRequestChemicalsItem {
   chemicalData: Chemical;
+  /** True when the amount was auto-substituted because the import / scan
+   *  payload had no quantity. Cleared as soon as the user edits the amount.
+   *  Surfaced in the UI as an amber "verify quantity" indicator. */
+  defaulted?: boolean;
 }
 
 export interface LabEquipment {
@@ -75,6 +79,9 @@ interface LabState {
   // Chemical / environment actions – all target the active step
   addChemical: (chem: Chemical, amount: number, unit: "mL" | "g" | "mol" | "L") => void;
   removeChemical: (id: string) => void;
+  /** Set the absolute amount for a chemical in the active step. Clears the
+   *  `defaulted` flag because the user has now confirmed / overridden it. */
+  setChemicalAmount: (chemicalId: string, amount: number) => void;
   toggleEquipment: (eq: LabEquipment) => void;
   toggleCharacterization: (tech: CharacterizationTechnique) => void;
   setTemperature: (t: number) => void;
@@ -125,7 +132,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
       const step = prev[activeStepIndex];
       const existing = step.chemicals.find(c => c.chemicalId === chem.id);
       const newChemicals = existing
-        ? step.chemicals.map(c => c.chemicalId === chem.id ? { ...c, amount: c.amount + amount } : c)
+        ? step.chemicals.map(c => c.chemicalId === chem.id ? { ...c, amount: c.amount + amount, defaulted: false } : c)
         : [...step.chemicals, { chemicalId: chem.id, amount, unit, chemicalData: chem }];
       return updateStep(prev, activeStepIndex, { chemicals: newChemicals });
     });
@@ -134,6 +141,20 @@ export function LabProvider({ children }: { children: ReactNode }) {
   const removeChemical = (id: string) => {
     setSteps(prev => updateStep(prev, activeStepIndex, {
       chemicals: prev[activeStepIndex].chemicals.filter(c => c.chemicalId !== id),
+    }));
+  };
+
+  const setChemicalAmount = (chemicalId: string, amount: number) => {
+    const safe = Number.isFinite(amount) && amount > 0 ? amount : 0;
+    setSteps(prev => updateStep(prev, activeStepIndex, {
+      chemicals: prev[activeStepIndex].chemicals.map(c => {
+        if (c.chemicalId !== chemicalId) return c;
+        // Only clear the "auto-defaulted" warning once the user has entered a
+        // real positive amount — typing through 0 should not silently dismiss
+        // the safety indicator.
+        const clearFlag = safe > 0;
+        return { ...c, amount: safe, defaulted: clearFlag ? false : c.defaulted };
+      }),
     }));
   };
 
@@ -238,7 +259,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
       steps, activeStepIndex,
       selectedChemicals, selectedEquipment, selectedCharacterizations,
       temperature, pressure, atmosphere, stirring, equipmentParams,
-      addChemical, removeChemical, toggleEquipment, toggleCharacterization,
+      addChemical, removeChemical, setChemicalAmount, toggleEquipment, toggleCharacterization,
       setTemperature, setPressure, setAtmosphere, setStirring, setEquipmentParam,
       addStep, duplicateStep, deleteStep, setActiveStepIndex, setStepDuration, setStepLabel,
       clearWorkspace, loadSteps,

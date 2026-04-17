@@ -283,6 +283,7 @@ export function LabScene({ isReacting }: { isReacting: boolean }) {
   const liquids = selectedChemicals.filter(c => c.chemicalData.state === "liquid");
   const gases   = selectedChemicals.filter(c => c.chemicalData.state === "gas");
   const hasAnything = selectedChemicals.length > 0;
+  const defaulted = selectedChemicals.filter(c => c.defaulted);
 
   const blendColors = (chems: typeof selectedChemicals) => {
     if (chems.length === 0) return "#888888";
@@ -368,6 +369,15 @@ export function LabScene({ isReacting }: { isReacting: boolean }) {
                   {solids.length > 0  && <p className="text-amber-400">SOLID: {solids.length} chem.</p>}
                   {gases.length > 0   && <p className="text-green-400">GAS: {gases.length} · sealed</p>}
                   <p className="text-slate-400">TOTAL: {selectedChemicals.length}</p>
+                  {defaulted.length > 0 && (
+                    <p
+                      title={`Auto-defaulted: ${defaulted.map(c => `${c.chemicalData.name} (${c.amount} ${c.unit})`).join(", ")}. Edit each amount in the reagent list to confirm.`}
+                      className="text-amber-400 font-bold flex items-center gap-1 cursor-help"
+                    >
+                      <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                      VERIFY {defaulted.length} AMOUNT{defaulted.length === 1 ? "" : "S"}
+                    </p>
+                  )}
                   {isReacting && <p className="text-yellow-400 animate-pulse">REACTING...</p>}
                 </div>
               </motion.div>

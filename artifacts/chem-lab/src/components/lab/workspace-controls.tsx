@@ -79,7 +79,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
     pressure, setPressure,
     atmosphere, setAtmosphere,
     stirring, setStirring,
-    selectedChemicals, removeChemical,
+    selectedChemicals, removeChemical, setChemicalAmount,
     selectedEquipment, toggleEquipment,
     selectedCharacterizations, toggleCharacterization,
     equipmentParams, setEquipmentParam,
@@ -246,19 +246,53 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                 ) : (
                   selectedChemicals.map((chem, idx) => (
                     <div key={`${chem.chemicalId}-${idx}`}
-                      className="flex items-center justify-between p-2.5 rounded-lg bg-muted/25 border border-border/40 group">
-                      <div className="flex items-center gap-2.5">
+                      className={cn(
+                        "flex items-center justify-between p-2.5 rounded-lg border group",
+                        chem.defaulted
+                          ? "bg-amber-500/10 border-amber-500/40"
+                          : "bg-muted/25 border-border/40"
+                      )}>
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <div className="w-2 h-2 rounded-full flex-shrink-0"
                           style={{ backgroundColor: chem.chemicalData.color, boxShadow: `0 0 6px ${chem.chemicalData.color}` }} />
-                        <div>
-                          <p className="text-xs font-medium leading-tight">{chem.chemicalData.name}</p>
-                          <p className="text-[10px] text-muted-foreground font-mono">
-                            {chem.chemicalData.formula} · {chem.amount.toFixed(4).replace(/\.?0+$/, "")} {chem.unit}
+                        <div className="min-w-0">
+                          <p className="text-xs font-medium leading-tight flex items-center gap-1.5">
+                            <span className="truncate">{chem.chemicalData.name}</span>
+                            {chem.defaulted && (
+                              <span
+                                title="Auto-defaulted amount — please verify before reacting. Edit the amount to clear this warning."
+                                className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-amber-500 dark:text-amber-300 bg-amber-500/15 border border-amber-500/40 rounded-full px-1.5 py-0.5 cursor-help"
+                              >
+                                <AlertTriangle className="w-2.5 h-2.5" />
+                                verify
+                              </span>
+                            )}
                           </p>
+                          <div className="flex items-center gap-1 mt-0.5">
+                            <span className="text-[10px] text-muted-foreground font-mono">{chem.chemicalData.formula} ·</span>
+                            <input
+                              type="number"
+                              min={0}
+                              step="any"
+                              value={chem.amount}
+                              onChange={(e) => {
+                                const v = Number(e.target.value);
+                                if (Number.isFinite(v)) setChemicalAmount(chem.chemicalId, v);
+                              }}
+                              title={chem.defaulted ? "Auto-defaulted — edit to confirm the real amount" : "Edit amount"}
+                              className={cn(
+                                "w-16 bg-input border rounded px-1 py-0 text-[10px] font-mono text-right focus:outline-none",
+                                chem.defaulted
+                                  ? "border-amber-500/50 text-amber-600 dark:text-amber-300 focus:border-amber-500"
+                                  : "border-border text-foreground focus:border-primary/50"
+                              )}
+                            />
+                            <span className="text-[10px] text-muted-foreground font-mono">{chem.unit}</span>
+                          </div>
                         </div>
                       </div>
                       <button onClick={() => removeChemical(chem.chemicalId)}
-                        className="text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity p-1">
+                        className="text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity p-1 flex-shrink-0">
                         <Trash2 className="w-3 h-3" />
                       </button>
                     </div>
@@ -439,6 +473,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
             <div className="space-y-2">
               {steps.map((step, index) => {
                 const isActive = index === activeStepIndex;
+                const defaultedCount = step.chemicals.filter(c => c.defaulted).length;
                 return (
                   <div key={step.id}
                     className={cn("rounded-xl border transition-all duration-200",
@@ -451,7 +486,18 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                         {index + 1}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className={cn("text-xs font-semibold truncate", isActive ? "text-primary" : "")}>{step.label}</p>
+                        <p className={cn("text-xs font-semibold truncate flex items-center gap-1.5", isActive ? "text-primary" : "")}>
+                          <span className="truncate">{step.label}</span>
+                          {defaultedCount > 0 && (
+                            <span
+                              title={`${defaultedCount} reagent${defaultedCount === 1 ? "" : "s"} have auto-defaulted amounts — verify before reacting.`}
+                              className="inline-flex items-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-500 dark:text-amber-300 bg-amber-500/15 border border-amber-500/40 rounded-full px-1.5 py-0.5 cursor-help"
+                            >
+                              <AlertTriangle className="w-2.5 h-2.5" />
+                              {defaultedCount}
+                            </span>
+                          )}
+                        </p>
                         <p className="text-[10px] text-muted-foreground/60 flex items-center gap-1 mt-0.5">
                           <Clock className="w-2.5 h-2.5" />
                           {fmtDuration(step.duration)} · {step.chemicals.length} reagents · {step.temperature}°C

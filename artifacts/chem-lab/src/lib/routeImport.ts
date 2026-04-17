@@ -223,11 +223,13 @@ export function convertImportToSteps(payload: RouteImportPayload, allChemicals: 
       const unit = pickUnit(m.unit);
       const amount = Math.max(0, convertAmount(m.amount, m.unit));
       let finalAmount: number;
+      let wasDefaulted = false;
       if (amount > 0) {
         finalAmount = amount;
       } else {
         // Missing/zero amount from the AI: use a safe small default and warn.
         finalAmount = defaultAmountForUnit(unit);
+        wasDefaulted = true;
         defaultedAmounts.push(`${chem.name} (${finalAmount} ${unit})`);
       }
       chemicals.push({
@@ -235,6 +237,7 @@ export function convertImportToSteps(payload: RouteImportPayload, allChemicals: 
         amount: finalAmount,
         unit,
         chemicalData: chem,
+        defaulted: wasDefaulted,
       });
     }
 
