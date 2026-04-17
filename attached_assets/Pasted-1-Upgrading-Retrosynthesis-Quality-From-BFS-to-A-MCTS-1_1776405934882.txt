@@ -1,0 +1,473 @@
+1. Upgrading Retrosynthesis Quality (From BFS to A*/MCTS)
+1.1 Conceptual model
+Monte Carlo Tree Search (MCTS) and related algorithms (Retro*, EG-MCTS variants) are widely used for multi-step retrosynthesis because they balance exploration and exploitation and can be guided by route-quality heuristics.
+
+Frameworks like PaRoutes demonstrate that MCTS and Retro* outperform simpler depth-first or breadth-first schemes on route quality and diversity.
+
+For MJ Labs you do not need a full research-grade implementation initially, but you should:
+
+Represent a search tree where:
+
+Nodes = synthetic states (target + partial disconnections, remaining intermediates, etc.).
+
+Edges = application of a reaction template producing precursors.
+
+Use a priority function to expand the most promising nodes first.
+
+Use rollouts or limited-depth expansions to estimate the future value of a node.
+
+1.2 Data structures in Python RDKit engine
+Define a State object:
+
+targets: list of current molecules (SMILES) yet to be broken down.
+
+depth: steps from the root.
+
+stock_used: list of stock molecules used.
+
+routes: optional record of applied templates.
+
+Define a Node object for search:
+
+state: the State above.
+
+parent: pointer to parent Node.
+
+children: list of child Nodes.
+
+visits: integer visit count.
+
+value: accumulated reward (e.g., negative of route cost).
+
+Maintain a template library:
+
+List of reaction templates (SMARTS) plus metadata:
+
+template ID, name (reaction class), applicability frequency, typical conditions.
+
+Template frequency and diversity info can be derived from USPTO/USPTO-retro style datasets.
+
+1.3 Implementing A*/MCTS-style search
+Heuristic scoring function h(state):
+
+Components:
+
+Number of remaining non-stock targets.
+
+Penalty for depth (to keep routes short).
+
+Penalty for introducing rare or hazardous intermediates (optional, use hazard tags).
+
+Simple version: 
+h
+=
+α
+∗
+n
+r
+e
+m
+a
+i
+n
+i
+n
+g
++
+β
+∗
+d
+e
+p
+t
+h
+h=α∗n 
+remaining
+​
+ +β∗depth, with tuned weights.
+
+Cost function for A*:
+
+g(node): cost accumulated so far (e.g., sum of penalties for each applied step).
+
+f(node) = g(node) + h(state).
+
+Maintain a priority queue keyed on f for nodes to expand.
+
+MCTS variant (PUCT-style):
+
+For each node, maintain:
+
+Q: mean reward.
+
+N: visit count.
+
+P: prior probability from a heuristic or ML model (optional at first).
+
+Selection uses a bandit formula such as:
+
+U
+C
+T
+=
+Q
++
+c
+p
+u
+c
+t
+∗
+P
+∗
+N
+p
+a
+r
+e
+n
+t
+/
+(
+1
++
+N
+)
+UCT=Q+c 
+puct
+​
+ ∗P∗ 
+N 
+parent
+​
+ 
+​
+ /(1+N).
+
+Initially, P can be uniform or proportional to template frequency.
+
+Expansion:
+
+For a selected node, choose one target molecule from state.targets to disconnect.
+
+Enumerate applicable templates using RDKit reaction application.
+
+For each applicable template:
+
+Generate precursor set.
+
+Create a new State with updated targets.
+
+Add as child node.
+
+Rollout / evaluation:
+
+Either:
+
+Run a shallow greedy rollout until a termination condition (all in stock or max depth) and compute a terminal reward (e.g., negative total cost). Or
+
+Use a heuristic evaluation directly without rollout (faster but less accurate).
+
+Backpropagation:
+
+Propagate reward back up the tree, updating Q and N for each ancestor.
+
+Termination criteria:
+
+Maximum iterations.
+
+Maximum time per search.
+
+Sufficient number of solutions found.
+
+Extracting routes:
+
+From successful leaf nodes (all targets in stock), extract the sequence of applied templates and precursors.
+
+Sort solutions by route score, step count, and stock availability.
+
+1.4 Building a better template set
+Start from your existing 25 hand-written templates.
+
+Add more templates by:
+
+Extracting local reaction templates from open USPTO datasets using tools like LocalTemplate; these datasets provide millions of atom-mapped reactions for template extraction.
+
+Filtering templates by frequency to avoid extremely rare or noisy patterns.
+
+Curate templates relevant to your target chemical domains (organic synthesis, materials, etc.).
+
+Store templates with metadata:
+
+Frequency, typical yields, typical conditions, hazard flags.
+
+Regularly evaluate the template set with the benchmark harness (see Section 4) and iteratively refine templates that cause invalid or low-quality routes.
+
+2. Adding a Chemistry RAG Layer for Grounded AI
+2.1 Goal and scope
+Instead of letting GPT invent literature citations, the goal is to build a small retrieval-augmented generation (RAG) layer where explanations, conditions, and “literature support” come from a local corpus of reaction examples, routes, and possibly open-access papers or patents.
+
+2.2 Build a small chemistry corpus
+Download an open chemistry reaction dataset such as USPTO-50K or USPTO-retro that contains product–reactant pairs and reaction class labels.
+
+Optionally add:
+
+A subset of open-access articles or patents relevant to your focus chemistry.
+
+Internal DIAT/DRDO reaction notes if allowed.
+
+Clean and normalise:
+
+Standardise SMILES.
+
+Remove erroneous or atom-mapping-broken reactions following published cleaning pipelines.
+
+2.3 Indexing for retrieval
+Create a document representation for each reaction:
+
+Fields: product SMILES, reactant SMILES, reaction class, conditions (if available), brief text description.
+
+Generate embeddings for text or structured fields using a chemistry-aware or general embedding model.
+
+Store them in a vector index (e.g., FAISS, Qdrant, or Postgres pgvector).
+
+2.4 RAG in the Node/TypeScript server
+When the user requests an explanation or literature support for a retrosynthesis route or a single step:
+
+Identify key anchors: target SMILES, disconnection pattern (template ID), and reaction class.
+
+Query the vector index:
+
+Retrieve top-k reactions with similar products and/or identical templates.
+
+Construct a RAG prompt:
+
+Provide GPT with:
+
+The reaction step (product and precursors).
+
+Snippets summarising k retrieved reactions (including conditions and outcomes).
+
+Ask GPT to:
+
+Explain the step.
+
+Suggest plausible conditions with reference to the retrieved examples.
+
+Mention which examples are being used as analogies (without fabricating DOIs).
+
+Enforce output format:
+
+Use structured JSON with fields such as explanation, conditions, analog_examples.
+
+Validate on the Node side and discard outputs that do not conform.
+
+2.5 Benefits and considerations
+Grounding explanations in a real corpus reduces hallucination and increases trust.
+
+It also provides a natural bridge to benchmarking since the same datasets can support both training and evaluation.
+
+3. Determinism and Caching of Retrosynthesis Results
+3.1 Deterministic search configuration
+Make the Python engine as deterministic as possible:
+
+Fix random seeds for any sampling operations.
+
+Use deterministic ordering for templates and targets.
+
+Ensure external libraries are configured for deterministic behaviour where possible.
+
+For GPT calls:
+
+Set temperature = 0 or a very low value.
+
+Disable nucleus or top-k sampling when determinism is preferred.
+
+Document where non-determinism can still occur (e.g., floating point ordering) and accept small differences in scores but not in core route structure.
+
+3.2 Caching strategy in the Node API
+Define cache keys:
+
+For retrosynthesis:
+
+key = hash( target_smiles + stock_list_id + search_parameters_version ).
+
+For explanations:
+
+key = hash( route_id + template_sequence + rag_corpus_version ).
+
+Storage options:
+
+In-memory LRU cache for low-latency responses.
+
+Redis or a similar store for cross-instance persistence.
+
+Cache life-cycle:
+
+On retrosynthesis request:
+
+Check cache; if hit, return cached routes.
+
+If miss, run search, store routes and minimal metadata (scores, conditions, route ID) in cache and database.
+
+Invalidate or version cache entries when:
+
+Template library changes.
+
+Search hyperparameters or heuristics change.
+
+RAG corpus changes.
+
+Expose cache metadata:
+
+Include flags in the API response indicating cache hits and the version used; log cache efficiency metrics.
+
+4. Evaluation and Benchmarking Harness (USPTO / PaRoutes)
+4.1 Choose and prepare benchmarks
+USPTO datasets:
+
+Use USPTO-50K or a cleaned USPTO-retro dataset as one-step retrosynthesis ground truth: given product, predict reactant set.
+
+PaRoutes framework:
+
+Use PaRoutes, which provides two sets of 10,000 multi-step synthetic routes with stock lists and scripts to compute route quality and diversity.
+
+4.2 One-step evaluation
+Implement a one-step prediction mode:
+
+Given a product SMILES, enumerate top-N precursor sets using your templates and search logic.
+
+For each reaction in USPTO-50K:
+
+Run one-step prediction.
+
+Compare predicted precursors to ground-truth reactants.
+
+Compute metrics such as top-1 and top-k accuracy.
+
+Use these metrics to:
+
+Identify underperforming reaction classes.
+
+Guide where to improve templates or search heuristics.
+
+4.3 Multi-step route evaluation with PaRoutes
+Install and set up PaRoutes:
+
+Clone the repository and create the environment as per instructions.
+
+Use provided route sets and stock lists:
+
+For each target:
+
+Run MJ Labs retrosynthesis search with compatible stock definitions.
+
+Record whether at least one complete route is found.
+
+Compute metrics:
+
+Success rate: fraction of targets for which a complete route is found.
+
+Route quality: similarity to reference routes, step counts, use of stock compounds.
+
+Route diversity: number of distinct disconnection strategies.
+
+Integrate into CI/dev workflow:
+
+Add a benchmark script in the Python engine.
+
+Run it periodically or on major changes to templates/search.
+
+Track a small dashboard of metrics over time.
+
+5. Tighter Integration Between Retrosynthesis and Virtual Lab
+5.1 Data model alignment
+Ensure that each retrospective step has enough information to seed a virtual experiment:
+
+Product and precursor SMILES.
+
+Template ID and reaction class.
+
+Suggested or typical conditions (from templates or RAG).
+
+Define a shared schema for a "step":
+
+step_id, route_id, product_smiles, reactant_smiles_list, conditions_guess, hazard_flags.
+
+5.2 API design for one-click integration
+In the retrosynthesis route API response, include:
+
+For each step:
+
+Required fields to construct a virtual-lab experiment.
+
+A unique step_token that the frontend can send to the virtual lab endpoint.
+
+Add a new endpoint:
+
+POST /virtual-lab/from-retro-step.
+
+Body includes step_token, optional user overrides (scale, solvent preference, equipment availability).
+
+Backend maps step_token to step data and creates a preconfigured experiment object.
+
+Return a virtual-lab run configuration:
+
+Reagents pre-populated from reactant_smiles_list.
+
+Default temperature, time, and solvent guessed from conditions or RAG.
+
+Equipment suggestions based on template metadata.
+
+5.3 Frontend UX changes
+In the route explorer UI:
+
+Add "Send to Virtual Lab" button on each route step.
+
+On click, call the new endpoint and navigate to the virtual-lab view with pre-loaded configuration.
+
+In the virtual lab:
+
+Clearly tag runs that originated from retrosynthesis.
+
+Allow editing of conditions before running the simulation.
+
+Provide a link back to the parent route to maintain context.
+
+5.4 Optimisation loop
+After the user runs a virtual experiment:
+
+Allow one-click access to the optimisation engine using the same experiment object.
+
+Store the optimisation output (suggested conditions, predicted yield, safety index) linked to:
+
+Route ID.
+
+Step ID.
+
+Experiment ID.
+
+Over time, use these stored results to refine heuristics or even retrain ML models for better condition prediction.
+
+6. Practical Implementation Order
+A sensible incremental implementation order is:
+
+Determinism and caching
+
+Low risk, immediate UX improvement, and required for serious benchmarking.
+
+A*/MCTS-style search over an improved template set
+
+Replace BFS with a heuristic search that gives better and more diverse routes.
+
+Benchmarking harness (USPTO, PaRoutes)
+
+Gives you objective metrics to guide further changes.
+
+RAG layer for grounded explanations and conditions
+
+Improves trust and scientific plausibility of AI outputs.
+
+Tight integration with virtual lab
+
+Turns retrosynthesis from a stand-alone feature into an interactive workflow.
