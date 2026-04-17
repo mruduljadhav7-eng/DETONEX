@@ -192,4 +192,8 @@ RULES:
 9. SUPPORT OBJECT — always populate the "support" field for each route.
 10. route_metrics.green_score: 0–100 (100 = completely green).
 11. route_metrics.cost_tier: estimate based on reagent availability and step count.
-12. DEDUPLICATION: each route must have different starting materials or a different key disconnection from all others.`;
+12. DEDUPLICATION: each route must have different starting materials or a different key disconnection from all others.
+13. SOP STEP-COUNT PARITY (CRITICAL): The number of entries in detailed_sop.steps MUST equal the number of entries in route.steps. Each forward synthesis step in route.steps[] gets its own corresponding SOP step in detailed_sop.steps[] — DO NOT collapse multiple route steps into a single SOP block.
+    - The ONLY exception is a true one-pot/telescoped procedure where the literature explicitly supports running multiple disconnections in the same vessel without intermediate isolation. In that case set detailed_sop.telescoped = true AND detailed_sop.telescoped_reason = "<short rationale, e.g. 'in-situ acylation followed by hydrolysis in the same flask, supported by [analog]'>".
+    - When telescoped=true, detailed_sop.steps.length may be less than route.steps.length, but you MUST list which route step_numbers were merged in detailed_sop.merged_route_steps = [[1,2], ...].
+    - When telescoped is false (the normal case): detailed_sop.steps.length === route.steps.length, period.`;

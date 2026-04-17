@@ -125,6 +125,17 @@ interface RetroRoute {
   engine_score?: number;
   engine_yield_pct?: number;
   engine_route_id?: string;
+  review_flags?: string[];
+  tier?: {
+    level: 1 | 2 | 3 | 4;
+    label: string;
+    description: string;
+    penalties: string[];
+    base_score: number;
+    tier_adjusted_score: number;
+    has_verified_literature: boolean;
+    has_template_match: boolean;
+  };
 }
 
 interface EngineInfo {
@@ -196,6 +207,24 @@ function engineBadge(route: RetroRoute) {
       "bg-amber-500/15 text-amber-600 border-amber-500/30"
     )}>
       RDKit Engine
+    </span>
+  );
+}
+
+function tierBadge(tier?: RetroRoute["tier"]) {
+  if (!tier) return null;
+  const cfg = {
+    1: { label: "Tier 1 · Literature-exact", cls: "bg-emerald-500/15 text-emerald-700 border-emerald-500/40 dark:text-emerald-300" },
+    2: { label: "Tier 2 · Template-grounded", cls: "bg-sky-500/15 text-sky-700 border-sky-500/40 dark:text-sky-300" },
+    3: { label: "Tier 3 · Analog-supported", cls: "bg-violet-500/15 text-violet-700 border-violet-500/40 dark:text-violet-300" },
+    4: { label: "Tier 4 · AI speculative", cls: "bg-orange-500/15 text-orange-700 border-orange-500/40 dark:text-orange-300" },
+  }[tier.level];
+  return (
+    <span
+      className={cn("text-[11px] font-bold tracking-wide px-2 py-0.5 rounded border", cfg.cls)}
+      title={tier.description}
+    >
+      {cfg.label}
     </span>
   );
 }
@@ -927,8 +956,26 @@ function RouteCard({
         <div className="flex-1 min-w-0 space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-sm font-bold text-foreground">{route.label}</span>
+            {tierBadge(route.tier)}
             {originBadge(route.origin_type)}
             {engineBadge(route)}
+            {(route.review_flags ?? []).includes("SOP_STEP_COUNT_MISMATCH") && (
+              <span
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-700/60"
+                title="SOP step count does not match route forward-step count"
+              >
+                <AlertTriangle className="w-2.5 h-2.5" />
+                Review SOP
+              </span>
+            )}
+            {(route.review_flags ?? []).includes("SOP_TELESCOPED") && (
+              <span
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide bg-sky-100 text-sky-900 border border-sky-300 dark:bg-sky-950/40 dark:text-sky-200 dark:border-sky-700/60"
+                title="SOP telescopes multiple route steps into fewer procedures"
+              >
+                Telescoped
+              </span>
+            )}
           </div>
           <p className="text-xs text-muted-foreground/85 leading-relaxed line-clamp-2">{summaryText}</p>
           <div className="flex items-center gap-2.5 text-[11px] text-muted-foreground/70 font-mono flex-wrap">
@@ -966,8 +1013,9 @@ function RouteCard({
                 {hasSop && (exportPermission !== false
                   ? <SopExportBar route={route} target={resolvedTarget} />
                   : (
-                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 border border-amber-500/15 rounded text-[10px] font-mono text-amber-400/40">
-                      <Lock className="w-2.5 h-2.5" />Export restricted — enable Export permission in ARM settings
+                    <div className="arm-permission-box flex items-center gap-2" style={{padding: '0.5rem 0.75rem'}}>
+                      <Lock className="w-3.5 h-3.5 arm-icon" />
+                      <span className="arm-body-strong" style={{fontSize: '13px'}}>Export restricted — enable Export permission in ARM settings</span>
                     </div>
                   )
                 )}
@@ -1141,6 +1189,28 @@ function RouteCard({
                             </div>
                           </div>
                           <div className="px-3 py-2.5 space-y-2">
+                            {/* Tier classification + penalties */}
+                            {route.tier && (
+                              <div className="space-y-1.5 pb-2 mb-1 border-b border-border/30">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  {tierBadge(route.tier)}
+                                  <span className="text-[10px] font-mono text-muted-foreground/70">
+                                    Score {route.tier.tier_adjusted_score}/100 (base {route.tier.base_score})
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-foreground/70 leading-snug">{route.tier.description}</p>
+                                {route.tier.penalties.length > 0 && (
+                                  <ul className="space-y-0.5">
+                                    {route.tier.penalties.map((p, i) => (
+                                      <li key={i} className="flex items-start gap-1.5 text-[10px] text-amber-700 dark:text-amber-400">
+                                        <AlertTriangle className="w-2.5 h-2.5 flex-shrink-0 mt-0.5" />
+                                        <span>{p}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </div>
+                            )}
                             {support.trust_label && (
                               <p className="text-[10px] text-foreground/60 italic">{support.trust_label}</p>
                             )}
@@ -1176,26 +1246,55 @@ function RouteCard({
                     <div className="space-y-3">
                       {/* Restricted SOP card */}
                       {sopStatus === "RESTRICTED" && (
-                        <div className="flex flex-col items-center gap-3 py-10 text-center px-4 border border-amber-500/20 rounded-lg bg-amber-500/5">
-                          <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
-                            <Lock className="w-5 h-5 text-amber-400/70" />
+                        <div className="arm-banner flex flex-col items-center gap-3 py-8 text-center">
+                          <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{background: 'var(--arm-chip-bg)', border: '1px solid var(--arm-border)'}}>
+                            <Lock className="w-6 h-6 arm-icon" />
                           </div>
-                          <div className="space-y-1">
-                            <p className="text-sm font-semibold text-amber-300">SOP Restricted</p>
-                            <p className="text-[11px] text-amber-400/60 leading-relaxed max-w-xs">
+                          <div className="space-y-1.5">
+                            <p className="arm-banner-title">SOP Restricted</p>
+                            <p className="arm-body max-w-sm">
                               {(sop as any).summary ?? "Detailed operating procedure is restricted to authorized users."}
                             </p>
                           </div>
                           {!sopPermission && (
-                            <p className="text-[9px] font-mono text-amber-400/35 border border-amber-500/15 rounded px-2 py-1">
+                            <p className="arm-permission-box arm-body-strong" style={{padding: '0.5rem 0.75rem', fontSize: '13px'}}>
                               Enable SOP Access permission in ARM settings to request full SOP detail.
                             </p>
                           )}
                           {(sop as any).authorization_note && (
-                            <p className="text-[10px] font-mono text-amber-400/40">{(sop as any).authorization_note}</p>
+                            <p className="arm-meta">{(sop as any).authorization_note}</p>
                           )}
                         </div>
                       )}
+
+                      {/* SOP step-count validation alert */}
+                      {sopStatus !== "RESTRICTED" && (sop as any)?.validation && (() => {
+                        const v = (sop as any).validation;
+                        if (v.match && !v.telescoped) return null;
+                        const isMismatch = !v.match;
+                        return (
+                          <div className="arm-banner flex items-start gap-3" style={{padding: '0.75rem 1rem'}}>
+                            <AlertTriangle className="w-5 h-5 arm-icon mt-0.5" />
+                            <div className="flex-1 min-w-0 space-y-1">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <p className="arm-banner-title" style={{fontSize: '14px'}}>
+                                  {isMismatch ? "SOP Step Mismatch — Review Required" : "Telescoped SOP"}
+                                </p>
+                                <span className="arm-chip">
+                                  Route {v.route_step_count} · SOP {v.sop_step_count}
+                                </span>
+                              </div>
+                              {Array.isArray(v.notes) && v.notes.length > 0 && (
+                                <ul className="space-y-0.5">
+                                  {v.notes.map((n: string, i: number) => (
+                                    <li key={i} className="arm-body">{n}</li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })()}
 
                       {sopStatus !== "RESTRICTED" && sop!.title && (
                         <h3 className="text-sm font-semibold text-foreground">{sop!.title}</h3>
@@ -1735,21 +1834,21 @@ export default function RetroPage() {
 
           {/* Authorized Research Mode */}
           <SidebarSection>
-            <div className="border border-amber-500/20 rounded-lg bg-amber-500/4 p-2.5 space-y-2">
+            <div className="arm-banner space-y-2.5" style={{padding: '0.75rem'}}>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" checked={armEnabled} onChange={e => setArmEnabled(e.target.checked)}
-                  className="w-3 h-3 accent-amber-500" />
+                  className="arm-checkbox" />
                 <div className="flex items-center gap-1.5">
-                  <ShieldAlert className="w-3 h-3 text-amber-400/70" />
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-amber-400/80">Authorized Research Mode</span>
+                  <ShieldAlert className="w-4 h-4 arm-icon" />
+                  <span className="arm-permission-title" style={{fontSize: '13px'}}>Authorized Research Mode</span>
                 </div>
               </label>
               {armEnabled && (
-                <div className="space-y-2 pl-0.5">
+                <div className="space-y-2.5">
                   <div className="flex items-center gap-1.5">
-                    <Building2 className="w-2.5 h-2.5 text-amber-400/50 flex-shrink-0" />
+                    <Building2 className="w-3.5 h-3.5 arm-icon flex-shrink-0" />
                     <select value={armInstitution} onChange={e => setArmInstitution(e.target.value)}
-                      className="flex-1 bg-input border border-amber-500/25 rounded px-1.5 py-1 text-[10px] text-foreground focus:outline-none focus:border-amber-500/40">
+                      className="arm-select flex-1">
                       {["DRDO","BARC","ISRO","DSTL","LLNL","LANL","SNL","ANL","PNNL","NRL","ARL","DERA"].map(i => (
                         <option key={i} value={i}>{i}</option>
                       ))}
@@ -1757,27 +1856,27 @@ export default function RetroPage() {
                   </div>
 
                   {/* Granular permissions */}
-                  <div className="space-y-1 border-t border-amber-500/10 pt-1.5">
-                    <p className="text-[8px] font-mono uppercase tracking-widest text-amber-400/40">Permissions</p>
-                    <label className="flex items-start gap-1.5 cursor-pointer group">
+                  <div className="arm-permission-box space-y-1.5">
+                    <p className="arm-section-title" style={{fontSize: '11px'}}>Permissions</p>
+                    <label className="flex items-start gap-2 cursor-pointer">
                       <input type="checkbox" checked={armSopPermission} onChange={e => setArmSopPermission(e.target.checked)}
-                        className="w-2.5 h-2.5 mt-0.5 accent-amber-500 flex-shrink-0" />
+                        className="arm-checkbox mt-0.5 flex-shrink-0" />
                       <div>
-                        <span className="text-[9px] text-amber-400/70 group-hover:text-amber-400 transition-colors">SOP Access</span>
-                        <p className="text-[8px] text-amber-400/35 leading-snug">Allow detailed step-by-step SOP generation for restricted compounds</p>
+                        <span className="arm-body-strong" style={{fontSize: '13px'}}>SOP Access</span>
+                        <p className="arm-meta" style={{fontSize: '12px'}}>Allow detailed step-by-step SOP generation for restricted compounds</p>
                       </div>
                     </label>
-                    <label className="flex items-start gap-1.5 cursor-pointer group">
+                    <label className="flex items-start gap-2 cursor-pointer">
                       <input type="checkbox" checked={armExportPermission} onChange={e => setArmExportPermission(e.target.checked)}
-                        className="w-2.5 h-2.5 mt-0.5 accent-amber-500 flex-shrink-0" />
+                        className="arm-checkbox mt-0.5 flex-shrink-0" />
                       <div>
-                        <span className="text-[9px] text-amber-400/70 group-hover:text-amber-400 transition-colors">Export / Copy</span>
-                        <p className="text-[8px] text-amber-400/35 leading-snug">Enable download and copy controls for restricted route data</p>
+                        <span className="arm-body-strong" style={{fontSize: '13px'}}>Export / Copy</span>
+                        <p className="arm-meta" style={{fontSize: '12px'}}>Enable download and copy controls for restricted route data</p>
                       </div>
                     </label>
                   </div>
 
-                  <p className="text-[8px] text-amber-400/40 leading-relaxed font-mono border-t border-amber-500/10 pt-1">
+                  <p className="arm-meta" style={{fontSize: '12px'}}>
                     All access is audit logged. Backend is the source of truth for authorization.
                   </p>
                 </div>
@@ -1969,36 +2068,39 @@ export default function RetroPage() {
 
               {/* ── AUTHORIZED_RESEARCH_MODE confirmation dialog ────────────────── */}
               {result.routing === "AUTHORIZED_RESEARCH_MODE" && !restrictedConfirmed && (
-                <div className="border border-amber-500/25 rounded-xl bg-amber-500/5 p-5 space-y-4">
+                <div className="arm-banner space-y-4">
                   <div className="flex items-start gap-3">
-                    <ShieldAlert className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
-                    <div className="space-y-1">
-                      <p className="text-sm font-semibold text-amber-300">Authorized Research Mode — Restricted Content</p>
-                      <p className="text-[11px] text-amber-400/70 leading-relaxed">
+                    <ShieldAlert className="w-5 h-5 arm-icon mt-0.5" />
+                    <div className="space-y-1.5 flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="arm-banner-title">Authorized Research Mode</p>
+                        <span className="arm-chip">Restricted</span>
+                      </div>
+                      <p className="arm-body">
                         {result.ui_status?.warning_message ?? "Authorized research mode enabled. Access is logged and controlled."}
                       </p>
                     </div>
                   </div>
-                  <div className="border border-amber-500/15 rounded-lg bg-amber-500/5 px-3 py-2.5 space-y-1">
-                    <p className="text-[10px] font-mono text-amber-400/60 uppercase tracking-wider">Audit Notice</p>
-                    <p className="text-[10px] text-amber-400/55 leading-relaxed">
+                  <div className="arm-audit-box space-y-1">
+                    <p className="arm-section-title">Audit Notice</p>
+                    <p className="arm-body">
                       Your institution ({armInstitution}), user role, target compound, and timestamp have been logged to the audit trail. Route viewing will also be logged.
                     </p>
                   </div>
-                  <p className="text-[10px] text-amber-400/55 leading-relaxed">
+                  <p className="arm-body">
                     Routes for restricted compounds in authorized research mode contain limited procedural detail — no step-by-step synthesis instructions are provided.
                   </p>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setRestrictedConfirmed(true)}
-                      className="flex items-center gap-1.5 px-3 py-2 bg-amber-500/12 border border-amber-500/25 rounded-lg text-xs text-amber-300 hover:bg-amber-500/20 transition-colors font-medium"
+                      className="arm-button-primary"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       I understand — View Restricted Research Data
                     </button>
                     <button
                       onClick={() => { setResult(null); }}
-                      className="px-3 py-2 text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                      className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
                     >
                       Cancel
                     </button>
@@ -2008,16 +2110,19 @@ export default function RetroPage() {
 
               {/* Show ARM active banner once confirmed */}
               {result.routing === "AUTHORIZED_RESEARCH_MODE" && restrictedConfirmed && (
-                <div className="flex items-start gap-2.5 px-4 py-3 bg-amber-500/8 border border-amber-500/20 rounded-lg">
-                  <ShieldAlert className="w-4 h-4 text-amber-400/70 flex-shrink-0 mt-0.5" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[11px] font-medium text-amber-300">Authorized Research Mode — Access Logged &amp; Controlled</p>
-                    <p className="text-[10px] text-amber-400/55 mt-0.5">Route detail is limited. Step-by-step synthesis procedures are not provided for restricted compounds.</p>
+                <div className="arm-banner flex items-start gap-3">
+                  <ShieldAlert className="w-5 h-5 arm-icon mt-0.5" />
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="arm-banner-title" style={{fontSize: '15px'}}>Authorized Research Mode</p>
+                      <span className="arm-chip">Access Logged</span>
+                    </div>
+                    <p className="arm-body">Route detail is limited. Step-by-step synthesis procedures are not provided for restricted compounds.</p>
                     {((result as any).restricted_research?.policy_notes ?? []).length > 0 && (
-                      <ul className="mt-1.5 space-y-0.5">
+                      <ul className="mt-2 space-y-1">
                         {((result as any).restricted_research.policy_notes as string[]).map((note, ni) => (
-                          <li key={ni} className="flex items-start gap-1.5 text-[9px] text-amber-400/40 font-mono">
-                            <span className="text-amber-500/30 mt-0.5">—</span>{note}
+                          <li key={ni} className="flex items-start gap-2 arm-meta">
+                            <span className="arm-icon mt-0.5">—</span><span>{note}</span>
                           </li>
                         ))}
                       </ul>

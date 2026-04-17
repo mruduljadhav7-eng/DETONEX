@@ -955,9 +955,9 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
         };
 
         // Ensure detailed_sop always exists and has sop_status
-        let detailed_sop = r.detailed_sop && typeof r.detailed_sop === "object"
+        let detailed_sop: Record<string, unknown> = r.detailed_sop && typeof r.detailed_sop === "object"
           ? { ...(r.detailed_sop as Record<string, unknown>) }
-          : MISSING_SOP;
+          : { ...MISSING_SOP };
 
         // If the AI returned sop_status: "RESTRICTED" but the user has SOP permission,
         // upgrade to AVAILABLE so the frontend renders steps normally.
@@ -976,8 +976,203 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
           detailed_sop.final_characterisation_plan = [];
         }
 
+        // ── SOP step-count validation: enforce parity between route forward steps
+        //    and SOP steps (unless telescoped is explicitly declared).
+        // Forward step count is taken from route_metrics.step_count (the AI's claim
+        // of how many forward synthesis steps the route comprises), with fallback
+        // to route.steps[].length for older payloads.
+        const routeMetrics = (r.route_metrics && typeof r.route_metrics === "object")
+          ? r.route_metrics as Record<string, unknown>
+          : {};
+        const rawStepCount = typeof routeMetrics.step_count === "number"
+          ? routeMetrics.step_count
+          : (Array.isArray(r.steps) ? (r.steps as unknown[]).length : 0);
+        // Coerce to non-negative integer
+        const routeStepCount = Number.isFinite(rawStepCount) && rawStepCount > 0
+          ? Math.max(0, Math.floor(rawStepCount))
+          : 0;
+        const sopStepCount = Array.isArray(detailed_sop.steps) ? (detailed_sop.steps as unknown[]).length : 0;
+        const telescoped = detailed_sop.telescoped === true;
+        const telescopedReasonRaw = typeof detailed_sop.telescoped_reason === "string"
+          ? detailed_sop.telescoped_reason.trim()
+          : "";
+        const telescopedReason = telescopedReasonRaw.length > 0 ? telescopedReasonRaw : null;
+        const mergedRouteStepsRaw = Array.isArray(detailed_sop.merged_route_steps)
+          ? detailed_sop.merged_route_steps as unknown[]
+          : [];
+        // Validate merged_route_steps: each entry must be an array of positive integers
+        // (the forward-step indices folded into that SOP step).
+        const mergedRouteSteps: number[][] = mergedRouteStepsRaw
+          .map((entry) => {
+            if (!Array.isArray(entry)) return null;
+            const ints = (entry as unknown[])
+              .map((n) => (typeof n === "number" && Number.isFinite(n) ? Math.floor(n) : NaN))
+              .filter((n) => Number.isInteger(n) && n >= 1 && n <= routeStepCount);
+            return ints.length > 0 ? ints : null;
+          })
+          .filter((x): x is number[] => x !== null);
+
+        const validationNotes: string[] = [];
+        let match = true;
+        if (detailed_sop.sop_status === "AVAILABLE" && routeStepCount > 0) {
+          if (telescoped) {
+            // Telescoped requires: (a) SOP < route, (b) non-empty rationale,
+            // (c) merged_route_steps reconciles to routeStepCount with no gaps.
+            if (sopStepCount >= routeStepCount) {
+              match = false;
+              validationNotes.push(
+                `SOP marked telescoped but step count (${sopStepCount}) is not less than route step count (${routeStepCount}).`
+              );
+            } else if (!telescopedReason) {
+              match = false;
+              validationNotes.push(
+                "Telescoped SOP requires a non-empty 'telescoped_reason' explaining which isolations were omitted."
+              );
+            } else if (mergedRouteSteps.length === 0) {
+              match = false;
+              validationNotes.push(
+                "Telescoped SOP requires 'merged_route_steps' (array of arrays of forward-step indices) to map SOP steps to route steps."
+              );
+            } else {
+              // Reconciliation: every forward step 1..routeStepCount must appear
+              // exactly once across merged_route_steps.
+              const covered = new Set<number>();
+              let duplicate = false;
+              for (const grp of mergedRouteSteps) {
+                for (const idx of grp) {
+                  if (covered.has(idx)) { duplicate = true; break; }
+                  covered.add(idx);
+                }
+                if (duplicate) break;
+              }
+              const missing: number[] = [];
+              for (let i = 1; i <= routeStepCount; i++) {
+                if (!covered.has(i)) missing.push(i);
+              }
+              if (duplicate) {
+                match = false;
+                validationNotes.push("merged_route_steps contains duplicate forward-step indices.");
+              } else if (missing.length > 0) {
+                match = false;
+                validationNotes.push(
+                  `merged_route_steps does not cover all forward steps; missing: [${missing.join(", ")}].`
+                );
+              } else {
+                validationNotes.push(
+                  `Telescoped procedure: ${routeStepCount - sopStepCount} intermediate isolation${routeStepCount - sopStepCount === 1 ? "" : "s"} omitted.`
+                );
+                validationNotes.push(`Rationale: ${telescopedReason}`);
+              }
+            }
+          } else {
+            // Strict parity required
+            if (sopStepCount !== routeStepCount) {
+              match = false;
+              validationNotes.push(
+                `SOP step count (${sopStepCount}) does not match route forward-step count (${routeStepCount}). Review required.`
+              );
+            }
+          }
+        }
+
+        detailed_sop.validation = {
+          route_step_count: routeStepCount,
+          sop_step_count: sopStepCount,
+          match,
+          telescoped,
+          telescoped_reason: telescopedReason,
+          merged_route_steps: mergedRouteSteps,
+          notes: validationNotes,
+        };
+
+        // Surface review flag at route level for UI
+        const reviewFlags = Array.isArray((r as any).review_flags)
+          ? [...(r as any).review_flags as unknown[]]
+          : [];
+        if (!match) reviewFlags.push("SOP_STEP_COUNT_MISMATCH");
+        if (telescoped && match) reviewFlags.push("SOP_TELESCOPED");
+
+        // ── Route Tier Classification ─────────────────────────────────────────
+        //   Tier 1: literature-exact   — origin=LITERATURE + verified docs
+        //   Tier 2: template-grounded  — engine_source=RDKIT_TEMPLATE +
+        //                                  (verified docs OR LITERATURE_ADAPTED)
+        //   Tier 3: analog-supported   — engine_source=RDKIT_TEMPLATE without docs,
+        //                                  OR LITERATURE_ADAPTED without engine match
+        //   Tier 4: AI speculative     — neither template nor verified literature
+        // Count only refs explicitly marked verified=true by attachCitations
+        // (corpus-backed with non-empty DOI). Bare reference count is not enough.
+        const verifiedRefCount = Array.isArray(r.literature_references)
+          ? (r.literature_references as unknown[]).filter((ref) => {
+              return ref && typeof ref === "object" && (ref as Record<string, unknown>).verified === true;
+            }).length
+          : 0;
+        const hasVerifiedDocs = verifiedRefCount > 0;
+        const fromTemplate = r.engine_source === "RDKIT_TEMPLATE";
+        const ot = r.origin_type as string;
+
+        let tierLevel: 1 | 2 | 3 | 4;
+        let tierLabel: string;
+        let tierDescription: string;
+        const penalties: string[] = [];
+
+        if (ot === "LITERATURE" && hasVerifiedDocs) {
+          tierLevel = 1;
+          tierLabel = "Literature-exact";
+          tierDescription = "Route matches a published procedure in the verified corpus.";
+        } else if (fromTemplate && (hasVerifiedDocs || ot === "LITERATURE_ADAPTED")) {
+          tierLevel = 2;
+          tierLabel = "Template-grounded";
+          tierDescription = "Route generated by RDKit template search with literature analog support.";
+          if (!hasVerifiedDocs) penalties.push("No exact literature match — analog only");
+        } else if (fromTemplate || ot === "LITERATURE_ADAPTED") {
+          tierLevel = 3;
+          tierLabel = "Analog-supported";
+          tierDescription = "Route built from a known transformation pattern on a similar substrate.";
+          penalties.push("No verified literature for this exact target");
+          if (!fromTemplate) penalties.push("No template match — adapted from literature only");
+        } else {
+          tierLevel = 4;
+          tierLabel = "AI speculative";
+          tierDescription = "Route generated by AI without template or verified literature support. Treat as a starting hypothesis only.";
+          penalties.push("AI-only route — no template or literature backing");
+          penalties.push("Conditions and yields are model estimates");
+        }
+
+        // Add penalties for SOP/safety issues
+        if (!match) penalties.push("SOP step count mismatch — review required");
+        const safetyLevel = routeMetrics.safety_level;
+        if (safetyLevel === "HIGH" || safetyLevel === "EXTREME") {
+          penalties.push(`Elevated safety profile (${safetyLevel})`);
+        }
+        const litSupportLvl = routeMetrics.literature_support_level;
+        if (litSupportLvl === "LOW" || litSupportLvl === "NONE") {
+          penalties.push("Low literature support per route metrics");
+        }
+
+        // Tier-aware adjusted score
+        const baseScore = typeof r.overall_score_0_to_100 === "number" ? r.overall_score_0_to_100 : 50;
+        const tierMultiplier = tierLevel === 1 ? 1.00
+          : tierLevel === 2 ? 0.92
+          : tierLevel === 3 ? 0.80
+          : 0.65;
+        const penaltyDeduction = Math.min(20, penalties.length * 3);
+        const tierAdjustedScore = Math.max(0, Math.round(baseScore * tierMultiplier - penaltyDeduction));
+
+        const tier = {
+          level: tierLevel,
+          label: tierLabel,
+          description: tierDescription,
+          penalties,
+          base_score: baseScore,
+          tier_adjusted_score: tierAdjustedScore,
+          has_verified_literature: hasVerifiedDocs,
+          has_template_match: fromTemplate,
+        };
+
         return {
           ...r,
+          review_flags: reviewFlags,
+          tier,
           route_id: r.route_id ?? `route_${Math.random().toString(36).slice(2, 8)}`,
           label: r.label ?? "Unnamed Route",
           origin_type: r.origin_type ?? "AI_PREDICTED",
