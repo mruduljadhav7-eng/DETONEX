@@ -5,12 +5,14 @@ import router from "./routes";
 const app: Express = express();
 
 app.use(cors());
-// 12 MB JSON limit: the scan endpoint accepts up to ~10.7 MB base64-encoded
-// images (the UI caps uploads at 8 MB binary). Without this, every real
-// image scan fails with HTTP 413 PayloadTooLargeError from body-parser's
-// default 100 KB limit.
-app.use(express.json({ limit: "12mb" }));
-app.use(express.urlencoded({ extended: true, limit: "12mb" }));
+// 16 MB JSON limit: the scan endpoint accepts an 8 MB binary image which
+// expands to ~10.7 MB of base64; the wrapping JSON + data-URL prefix add a
+// little more. We keep the body-parser limit strictly larger than the
+// per-request scan cap (12 MB of base64, enforced inside the route) so that a
+// clean 400 from the route — rather than an opaque 413 from the parser — is
+// what the user sees when they push past the documented limit.
+app.use(express.json({ limit: "16mb" }));
+app.use(express.urlencoded({ extended: true, limit: "16mb" }));
 
 app.use("/api", router);
 

@@ -1316,10 +1316,47 @@ function matchChemical(name: string): { id: string; name: string } | null {
 // with a clear 400 instead of being passed through and producing an opaque
 // vendor error downstream.
 const ALLOWED_SCAN_IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/webp"]);
-// 10 MB cap on the base64 payload string itself (~7.5 MB of binary image data),
-// matching the 8 MB binary cap the UI enforces with some headroom for the
-// base64 expansion factor.
-const MAX_SCAN_IMAGE_BASE64_BYTES = 10 * 1024 * 1024;
+// 12 MB cap on the base64 payload string itself (~9 MB of binary image data),
+// matching the 8 MB binary cap the UI enforces with comfortable headroom for
+// the ~33% base64 expansion plus the optional `data:image/...;base64,` prefix.
+const MAX_SCAN_IMAGE_BASE64_BYTES = 12 * 1024 * 1024;
+
+/** Sniff the first few decoded bytes of a base64 string to confirm it is
+ *  actually a PNG, JPEG, or WebP image. Returns the detected MIME or null.
+ *  This is the gatekeeper for the raw-base64 input path (no `data:` prefix);
+ *  without it, arbitrary non-image bytes would be wrapped as image/png and
+ *  shipped to the model, which produces an opaque vendor-side error. */
+function detectImageMimeFromBase64(b64: string): string | null {
+  // We only need the magic-byte header (12 bytes is enough for PNG/JPEG/WebP);
+  // decode just the first 24 base64 chars (~18 bytes) to keep this O(1).
+  const headB64 = b64.slice(0, 24);
+  let buf: Buffer;
+  try {
+    buf = Buffer.from(headB64, "base64");
+  } catch {
+    return null;
+  }
+  if (buf.length < 4) return null;
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47
+  ) {
+    return "image/png";
+  }
+  // JPEG: FF D8 FF
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return "image/jpeg";
+  }
+  // WebP: "RIFF" .... "WEBP"
+  if (
+    buf.length >= 12 &&
+    buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46 &&
+    buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50
+  ) {
+    return "image/webp";
+  }
+  return null;
+}
 
 router.post("/reactions/scan", async (req, res) => {
   try {
@@ -1336,7 +1373,7 @@ router.post("/reactions/scan", async (req, res) => {
       // Validate length before any further processing.
       if (image_base64.length > MAX_SCAN_IMAGE_BASE64_BYTES) {
         return res.status(400).json({
-          error: `Image too large. Maximum is ~7.5 MB of image data (${MAX_SCAN_IMAGE_BASE64_BYTES} base64 chars).`,
+          error: `Image too large. Maximum is ~9 MB of image data (${MAX_SCAN_IMAGE_BASE64_BYTES} base64 chars).`,
         });
       }
 
@@ -1355,9 +1392,27 @@ router.post("/reactions/scan", async (req, res) => {
             error: `Unsupported image type "${mime || "unknown"}". Allowed: PNG, JPEG, WebP.`,
           });
         }
+        // Even when the caller claims a valid MIME, sniff the actual bytes
+        // to make sure the body isn't e.g. a PDF mislabeled as image/png.
+        const rawB64 = image_base64.slice(image_base64.indexOf(",") + 1);
+        const sniffed = detectImageMimeFromBase64(rawB64);
+        if (!sniffed) {
+          return res.status(400).json({
+            error: `Image data does not look like a valid PNG, JPEG, or WebP file.`,
+          });
+        }
         dataUrl = image_base64;
       } else {
-        dataUrl = `data:image/png;base64,${image_base64}`;
+        // Raw-base64 fallback: require magic-byte detection so non-image
+        // payloads (PDFs, JSON, random bytes) are rejected with a clean 400
+        // instead of being wrapped as image/png and shipped to the model.
+        const sniffed = detectImageMimeFromBase64(image_base64);
+        if (!sniffed) {
+          return res.status(400).json({
+            error: `Image data does not look like a valid PNG, JPEG, or WebP file. Provide a data URL or a base64-encoded PNG/JPEG/WebP image.`,
+          });
+        }
+        dataUrl = `data:${sniffed};base64,${image_base64}`;
       }
 
       userContent.push({ type: "text", text: "Extract the reaction(s) shown in this image:" });
