@@ -193,7 +193,37 @@ RULES:
 10. route_metrics.green_score: 0–100 (100 = completely green).
 11. route_metrics.cost_tier: estimate based on reagent availability and step count.
 12. DEDUPLICATION: each route must have different starting materials or a different key disconnection from all others.
-13. SOP STEP-COUNT PARITY (CRITICAL): The number of entries in detailed_sop.steps MUST equal the number of entries in route.steps. Each forward synthesis step in route.steps[] gets its own corresponding SOP step in detailed_sop.steps[] — DO NOT collapse multiple route steps into a single SOP block.
-    - The ONLY exception is a true one-pot/telescoped procedure where the literature explicitly supports running multiple disconnections in the same vessel without intermediate isolation. In that case set detailed_sop.telescoped = true AND detailed_sop.telescoped_reason = "<short rationale, e.g. 'in-situ acylation followed by hydrolysis in the same flask, supported by [analog]'>".
-    - When telescoped=true, detailed_sop.steps.length may be less than route.steps.length, but you MUST list which route step_numbers were merged in detailed_sop.merged_route_steps = [[1,2], ...].
-    - When telescoped is false (the normal case): detailed_sop.steps.length === route.steps.length, period.`;
+13. SOP STEP-COUNT PARITY (CRITICAL — VIOLATIONS WILL BE REJECTED):
+    Let N = route_metrics.step_count = route.steps.length (the number of forward synthesis steps).
+    detailed_sop.steps.length MUST equal N. Each forward step needs its own SOP block with its own materials/conditions/procedure/workup/characterisation.
+    DO NOT compress a 3-step or 4-step route into a single SOP block. That is the most common mistake — refuse to do it.
+
+    EXAMPLE — CORRECT (3-step paracetamol synthesis):
+      route.steps = [
+        {step_number:1, name:"Nitration of phenol"},
+        {step_number:2, name:"Reduction to 4-aminophenol"},
+        {step_number:3, name:"Acetylation to paracetamol"}
+      ]
+      detailed_sop.steps = [
+        {step_number:1, step_title:"Nitration", materials:[...], conditions:{...}, procedure:[...], workup:[...]},
+        {step_number:2, step_title:"Reduction", materials:[...], conditions:{...}, procedure:[...], workup:[...]},
+        {step_number:3, step_title:"Acetylation", materials:[...], conditions:{...}, procedure:[...], workup:[...]}
+      ]
+      route_metrics.step_count = 3, telescoped not set (or false).
+
+    EXAMPLE — WRONG (do NOT do this):
+      route.steps has 3 entries, detailed_sop.steps has 1 entry, telescoped not declared. → INVALID.
+
+    TELESCOPED EXCEPTION (rare, only with literature backing):
+      If literature explicitly supports running multiple disconnections in the same vessel without intermediate isolation, you MAY set:
+        detailed_sop.telescoped = true
+        detailed_sop.telescoped_reason = "<short rationale citing the analog>"
+        detailed_sop.merged_route_steps = [[1,2], [3]]  ← partition of route step_numbers, every forward step appears exactly once
+      Then detailed_sop.steps.length must equal merged_route_steps.length AND must be < N.
+
+    DEFAULT: telescoped omitted/false → detailed_sop.steps.length === N. No exceptions.
+
+14. ROUTE SOURCE PRIORITY:
+    - When python_engine_routes are provided, treat each one as a HIGHER-CONFIDENCE candidate than any AI-only route. Generate the SOP for every engine route first.
+    - Only generate additional pure-AI routes when needed to reach the requested route count, AND only when no engine route covers a viable disconnection class.
+    - Pure-AI routes (origin_type="AI_PREDICTED" without engine_route_id and without source_doc_ids) should be a minority of the returned routes whenever engine routes or literature are available.`;

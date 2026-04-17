@@ -5,6 +5,8 @@ import { addToHistory, getHistory, getReactionById, clearHistory } from "../lib/
 import { TestReactionBody } from "@workspace/api-zod";
 import { RETROSYNTHESIS_SYSTEM_PROMPT } from "../prompts/retrosynthesis";
 import { OPTIMISATION_SYSTEM_PROMPT } from "../prompts/optimisation";
+import { SCAN_REACTION_SYSTEM_PROMPT } from "../prompts/scan";
+import { CHEMICALS } from "../data/chemicals";
 import { db } from "@workspace/db";
 import { retroRoutesTable, retroFeedbackTable } from "@workspace/db/schema";
 import { retrieveDocs, buildDocIndex, type DocRecord } from "../lib/literatureCorpus";
@@ -1012,10 +1014,62 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
           })
           .filter((x): x is number[] => x !== null);
 
+        // ── AUTO-REPAIR: if AI returned fewer SOP steps than route steps and didn't
+        //    declare telescoped, infer it. This handles the common failure mode where
+        //    the AI compresses a multi-step route into a single SOP block.
+        let autoRepaired = false;
+        if (
+          detailed_sop.sop_status === "AVAILABLE" &&
+          routeStepCount > 1 &&
+          sopStepCount > 0 &&
+          sopStepCount < routeStepCount &&
+          !telescoped
+        ) {
+          autoRepaired = true;
+          // Build a default partition: distribute forward steps as evenly as possible
+          // across SOP step buckets in order.
+          const inferredMerge: number[][] = [];
+          const perBucket = Math.ceil(routeStepCount / sopStepCount);
+          let cursor = 1;
+          for (let b = 0; b < sopStepCount; b++) {
+            const grp: number[] = [];
+            const remaining = routeStepCount - cursor + 1;
+            const bucketsLeft = sopStepCount - b;
+            const take = b === sopStepCount - 1 ? remaining : Math.min(perBucket, remaining - (bucketsLeft - 1));
+            for (let k = 0; k < take && cursor <= routeStepCount; k++, cursor++) grp.push(cursor);
+            if (grp.length > 0) inferredMerge.push(grp);
+          }
+          detailed_sop.telescoped = true;
+          detailed_sop.telescoped_reason =
+            "Auto-inferred: AI compressed multi-step route into fewer SOP blocks. Mapping inferred by even distribution; review and adjust.";
+          detailed_sop.merged_route_steps = inferredMerge;
+        }
+        // Re-read after possible repair
+        const telescopedAfter = detailed_sop.telescoped === true;
+        const telescopedReasonAfter = typeof detailed_sop.telescoped_reason === "string"
+          ? detailed_sop.telescoped_reason.trim() || null
+          : null;
+        const mergedRouteStepsAfter: number[][] = (Array.isArray(detailed_sop.merged_route_steps)
+          ? (detailed_sop.merged_route_steps as unknown[])
+              .map((entry) => {
+                if (!Array.isArray(entry)) return null;
+                const ints = (entry as unknown[])
+                  .map((n) => (typeof n === "number" && Number.isFinite(n) ? Math.floor(n) : NaN))
+                  .filter((n) => Number.isInteger(n) && n >= 1 && n <= routeStepCount);
+                return ints.length > 0 ? ints : null;
+              })
+              .filter((x): x is number[] => x !== null)
+          : []);
+
         const validationNotes: string[] = [];
         let match = true;
+        if (autoRepaired) {
+          validationNotes.push(
+            `Auto-inferred telescoping: ${routeStepCount - sopStepCount} forward step${routeStepCount - sopStepCount === 1 ? "" : "s"} were mapped into ${sopStepCount} SOP block${sopStepCount === 1 ? "" : "s"}. Review the inferred mapping.`
+          );
+        }
         if (detailed_sop.sop_status === "AVAILABLE" && routeStepCount > 0) {
-          if (telescoped) {
+          if (telescopedAfter) {
             // Telescoped requires: (a) SOP < route, (b) non-empty rationale,
             // (c) merged_route_steps reconciles to routeStepCount with no gaps.
             if (sopStepCount >= routeStepCount) {
@@ -1023,12 +1077,12 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
               validationNotes.push(
                 `SOP marked telescoped but step count (${sopStepCount}) is not less than route step count (${routeStepCount}).`
               );
-            } else if (!telescopedReason) {
+            } else if (!telescopedReasonAfter) {
               match = false;
               validationNotes.push(
                 "Telescoped SOP requires a non-empty 'telescoped_reason' explaining which isolations were omitted."
               );
-            } else if (mergedRouteSteps.length === 0) {
+            } else if (mergedRouteStepsAfter.length === 0) {
               match = false;
               validationNotes.push(
                 "Telescoped SOP requires 'merged_route_steps' (array of arrays of forward-step indices) to map SOP steps to route steps."
@@ -1038,7 +1092,7 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
               // exactly once across merged_route_steps.
               const covered = new Set<number>();
               let duplicate = false;
-              for (const grp of mergedRouteSteps) {
+              for (const grp of mergedRouteStepsAfter) {
                 for (const idx of grp) {
                   if (covered.has(idx)) { duplicate = true; break; }
                   covered.add(idx);
@@ -1057,11 +1111,11 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
                 validationNotes.push(
                   `merged_route_steps does not cover all forward steps; missing: [${missing.join(", ")}].`
                 );
-              } else {
+              } else if (!autoRepaired) {
                 validationNotes.push(
                   `Telescoped procedure: ${routeStepCount - sopStepCount} intermediate isolation${routeStepCount - sopStepCount === 1 ? "" : "s"} omitted.`
                 );
-                validationNotes.push(`Rationale: ${telescopedReason}`);
+                validationNotes.push(`Rationale: ${telescopedReasonAfter}`);
               }
             }
           } else {
@@ -1079,9 +1133,10 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
           route_step_count: routeStepCount,
           sop_step_count: sopStepCount,
           match,
-          telescoped,
-          telescoped_reason: telescopedReason,
-          merged_route_steps: mergedRouteSteps,
+          telescoped: telescopedAfter,
+          telescoped_reason: telescopedReasonAfter,
+          merged_route_steps: mergedRouteStepsAfter,
+          auto_repaired: autoRepaired,
           notes: validationNotes,
         };
 
@@ -1090,7 +1145,8 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
           ? [...(r as any).review_flags as unknown[]]
           : [];
         if (!match) reviewFlags.push("SOP_STEP_COUNT_MISMATCH");
-        if (telescoped && match) reviewFlags.push("SOP_TELESCOPED");
+        if (telescopedAfter && match && !autoRepaired) reviewFlags.push("SOP_TELESCOPED");
+        if (autoRepaired) reviewFlags.push("SOP_AUTO_TELESCOPED");
 
         // ── Route Tier Classification ─────────────────────────────────────────
         //   Tier 1: literature-exact   — origin=LITERATURE + verified docs
@@ -1186,6 +1242,18 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
           detailed_sop,
         };
       });
+
+      // ── Route ordering: tier ascending (1 best), then tier_adjusted_score desc.
+      //    This ensures literature-backed and template-grounded routes appear above
+      //    pure AI speculative routes regardless of AI's self-reported score.
+      parsed.routes.sort((a: any, b: any) => {
+        const ta = a?.tier?.level ?? 4;
+        const tb = b?.tier?.level ?? 4;
+        if (ta !== tb) return ta - tb;
+        const sa = a?.tier?.tier_adjusted_score ?? 0;
+        const sb = b?.tier?.tier_adjusted_score ?? 0;
+        return sb - sa;
+      });
     } else {
       parsed.routes = [];
     }
@@ -1214,6 +1282,114 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
   } catch (error) {
     console.error("Retrosynthesis error:", error);
     res.status(500).json({ error: "InternalError", message: "Failed to generate retrosynthesis routes" });
+  }
+});
+
+// ── Scan Reaction (vision / text → structured reaction) ──────────────────────
+
+function normChem(s: string): string {
+  return (s || "").toLowerCase().replace(/[\s\-_,()'"\.]/g, "");
+}
+
+function matchChemical(name: string): { id: string; name: string } | null {
+  if (!name) return null;
+  const n = normChem(name);
+  if (!n) return null;
+  for (const c of CHEMICALS) {
+    if (normChem(c.name) === n) return { id: c.id, name: c.name };
+  }
+  for (const c of CHEMICALS) {
+    if (c.iupacName && normChem(c.iupacName) === n) return { id: c.id, name: c.name };
+    if (c.synonyms?.some(s => normChem(s) === n)) return { id: c.id, name: c.name };
+  }
+  for (const c of CHEMICALS) {
+    const cn = normChem(c.name);
+    if (cn.length >= 4 && (cn.includes(n) || n.includes(cn))) {
+      return { id: c.id, name: c.name };
+    }
+  }
+  return null;
+}
+
+router.post("/reactions/scan", async (req, res) => {
+  try {
+    const { image_base64, text } = (req.body ?? {}) as { image_base64?: string; text?: string };
+    if (!image_base64 && !text) {
+      return res.status(400).json({ error: "Provide image_base64 or text." });
+    }
+
+    const userContent: any[] = [];
+    if (text) {
+      userContent.push({ type: "text", text: `Reaction description / page text:\n${text}` });
+    }
+    if (image_base64) {
+      const dataUrl = image_base64.startsWith("data:")
+        ? image_base64
+        : `data:image/png;base64,${image_base64}`;
+      userContent.push({ type: "text", text: "Extract the reaction(s) shown in this image:" });
+      userContent.push({ type: "image_url", image_url: { url: dataUrl } });
+    }
+
+    const completion = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: SCAN_REACTION_SYSTEM_PROMPT },
+        { role: "user", content: userContent as any },
+      ],
+    });
+
+    const raw = completion.choices[0]?.message?.content ?? "{}";
+    let parsed: any;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return res.status(502).json({ error: "Scanner returned non-JSON output.", raw });
+    }
+
+    if (parsed?.scanned === false) {
+      return res.json({
+        scanned: false,
+        reason: parsed.reason ?? "No reaction detected.",
+      });
+    }
+
+    // Best-effort chemical matching against the database
+    const stepsIn: any[] = Array.isArray(parsed?.steps) ? parsed.steps : [];
+    const unmatched: string[] = [];
+    const enrichedSteps = stepsIn.map((step, idx) => {
+      const materials: any[] = Array.isArray(step?.materials) ? step.materials : [];
+      const enrichedMaterials = materials.map(m => {
+        const match = matchChemical(m?.name ?? "");
+        if (!match) unmatched.push(m?.name ?? "(unnamed)");
+        return {
+          ...m,
+          chemical_id: match?.id ?? null,
+          matched_name: match?.name ?? null,
+        };
+      });
+      return {
+        ...step,
+        step_number: typeof step?.step_number === "number" ? step.step_number : idx + 1,
+        materials: enrichedMaterials,
+      };
+    });
+
+    return res.json({
+      scanned: true,
+      title: parsed?.title ?? "Scanned reaction",
+      summary: parsed?.summary ?? "",
+      target_product: parsed?.target_product ?? null,
+      source_notes: parsed?.source_notes ?? "",
+      hazard_notes: Array.isArray(parsed?.hazard_notes) ? parsed.hazard_notes : [],
+      steps: enrichedSteps,
+      unmatched_chemicals: unmatched,
+    });
+  } catch (err: any) {
+    console.error("[/reactions/scan] error", err);
+    return res.status(500).json({
+      error: err?.message ?? "Scan failed.",
+    });
   }
 });
 

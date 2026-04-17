@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { LabProvider, useLab } from "@/hooks/use-lab-state";
 import { ChemicalLibrary } from "@/components/lab/chemical-library";
@@ -7,7 +7,9 @@ import { LabScene } from "@/components/lab/lab-scene";
 import { ResultModal, type StepResult } from "@/components/lab/result-modal";
 import { HistoryDrawer } from "@/components/lab/history-drawer";
 import { GuideChat } from "@/components/lab/guide-chat";
-import { useTestReaction } from "@workspace/api-client-react";
+import { ScanReactionDialog } from "@/components/lab/scan-reaction-dialog";
+import { useTestReaction, useGetChemicals } from "@workspace/api-client-react";
+import { consumePendingImport, convertImportToSteps } from "@/lib/routeImport";
 import { useToast } from "@/hooks/use-toast";
 import type { ReactionResult } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -111,12 +113,63 @@ function runStep(
 }
 
 function LabContent() {
-  const { steps } = useLab();
+  const { steps, loadSteps } = useLab();
   const testReaction = useTestReaction();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [, navigate] = useLocation();
+  const { data: chemicalsList } = useGetChemicals();
 
+  // Centralized: consume any pending import handoff (from RetroPage or the
+  // Scan dialog) and apply it to the workspace. Returns true when something
+  // was loaded so callers can react accordingly.
+  const tryConsumePendingImport = useCallback((): boolean => {
+    if (!chemicalsList) return false;
+    const pending = consumePendingImport();
+    if (!pending) return false;
+    const chems = (chemicalsList as any).chemicals ?? chemicalsList;
+    const list = Array.isArray(chems) ? chems : [];
+    const result = convertImportToSteps(pending, list);
+
+    // An import is only "usable" if at least one matched chemical was loaded
+    // somewhere in the workspace. Otherwise the lab would be empty / misleading.
+    const matchedTotal = result.steps.reduce((n, s) => n + s.chemicals.length, 0);
+    if (matchedTotal === 0) {
+      toast({
+        title: pending.source === "scan" ? "Scan had no usable chemicals" : "Import had no usable chemicals",
+        description:
+          result.unmatchedChemicals.length > 0
+            ? `None of the chemicals matched the database: ${result.unmatchedChemicals.slice(0, 5).join(", ")}${result.unmatchedChemicals.length > 5 ? "…" : ""}`
+            : "The route did not contain any chemicals.",
+        variant: "destructive",
+      });
+      return false;
+    }
+
+    loadSteps(result.steps);
+    const summary = [
+      `${result.steps.length} step${result.steps.length === 1 ? "" : "s"} loaded`,
+      result.unmatchedChemicals.length > 0 ? `${result.unmatchedChemicals.length} chemical${result.unmatchedChemicals.length === 1 ? "" : "s"} unmatched` : null,
+      result.unmatchedEquipment.length > 0 ? `${result.unmatchedEquipment.length} equipment unmatched` : null,
+    ].filter(Boolean).join(" · ");
+    toast({
+      title: pending.source === "scan" ? "Scanned reaction loaded" : "Route imported",
+      description: `${pending.title}\n${summary}${
+        result.unmatchedChemicals.length > 0
+          ? `\nNot in DB: ${result.unmatchedChemicals.slice(0, 5).join(", ")}${result.unmatchedChemicals.length > 5 ? "…" : ""}`
+          : ""
+      }`,
+    });
+    return true;
+  }, [chemicalsList, loadSteps, toast]);
+
+  // On mount (and once the chemicals list is available), check for a pending
+  // handoff stored by RetroPage's "Import to Virtual Lab" navigation.
+  useEffect(() => {
+    tryConsumePendingImport();
+  }, [tryConsumePendingImport]);
+
+  const [scanOpen, setScanOpen] = useState(false);
   const [isReacting, setIsReacting] = useState(false);
   const [reactingStep, setReactingStep] = useState<{ current: number; total: number } | null>(null);
   const [result, setResult] = useState<ReactionResult | null>(null);
@@ -212,6 +265,15 @@ function LabContent() {
       <header className="absolute top-0 left-0 right-0 h-12 bg-background/95 border-b border-border/60 z-50 flex items-center px-5 pointer-events-none">
         <MJLabsLogo />
         <div className="ml-auto flex items-center gap-3 pointer-events-auto">
+          <button
+            onClick={() => setScanOpen(true)}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-border hover:border-primary/40 bg-transparent hover:bg-primary/8 text-muted-foreground hover:text-primary transition-all text-[11px] font-medium tracking-wide"
+          >
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10" />
+            </svg>
+            Scan Reaction
+          </button>
           <button
             onClick={() => navigate("/retro")}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-border hover:border-primary/40 bg-transparent hover:bg-primary/8 text-muted-foreground hover:text-primary transition-all text-[11px] font-medium tracking-wide"
@@ -361,6 +423,16 @@ function LabContent() {
 
       <HistoryDrawer />
       <GuideChat pageContext={{ currentPage: "/" }} />
+      <ScanReactionDialog
+        open={scanOpen}
+        onOpenChange={setScanOpen}
+        onImport={() => {
+          // The dialog has already called setPendingImport(payload). Drain it
+          // through the same pipeline that handles RetroPage handoffs so toasts,
+          // unmatched-warnings, and "no usable chemicals" handling stay consistent.
+          tryConsumePendingImport();
+        }}
+      />
 
       <ResultModal
         result={result}

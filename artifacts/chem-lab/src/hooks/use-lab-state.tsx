@@ -92,6 +92,9 @@ interface LabState {
   setStepLabel: (index: number, label: string) => void;
 
   clearWorkspace: () => void;
+
+  // Bulk replacement (used by route import and scan flows)
+  loadSteps: (steps: ReactionStep[]) => void;
 }
 
 const LabContext = createContext<LabState | undefined>(undefined);
@@ -224,6 +227,12 @@ export function LabProvider({ children }: { children: ReactNode }) {
 
   const clearWorkspace = () => { setSteps([DEFAULT_STEP()]); setActiveStepIndex(0); };
 
+  const loadSteps = (incoming: ReactionStep[]) => {
+    if (!incoming || incoming.length === 0) return;
+    setSteps(incoming);
+    setActiveStepIndex(0);
+  };
+
   return (
     <LabContext.Provider value={{
       steps, activeStepIndex,
@@ -232,7 +241,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
       addChemical, removeChemical, toggleEquipment, toggleCharacterization,
       setTemperature, setPressure, setAtmosphere, setStirring, setEquipmentParam,
       addStep, duplicateStep, deleteStep, setActiveStepIndex, setStepDuration, setStepLabel,
-      clearWorkspace,
+      clearWorkspace, loadSteps,
     }}>
       {children}
     </LabContext.Provider>

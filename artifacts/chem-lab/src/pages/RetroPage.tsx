@@ -14,6 +14,8 @@ import {
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { GuideChat } from "@/components/lab/guide-chat";
+import { useToast } from "@/hooks/use-toast";
+import { setPendingImport, buildImportPayloadFromRoute } from "@/lib/routeImport";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -1634,6 +1636,7 @@ const AVOID_FLAGS = [
 
 export default function RetroPage() {
   const [, navigate] = useLocation();
+  const { toast } = useToast();
 
   const [resolvedQuery, setResolvedQuery] = useState("");
   const [context, setContext] = useState("");
@@ -1735,6 +1738,23 @@ export default function RetroPage() {
   }
 
   function handleImportToLab(route: RetroRoute) {
+    try {
+      const targetName =
+        result?.target_resolution?.resolved_name ?? resolvedQuery ?? "Imported target";
+      const payload = buildImportPayloadFromRoute(route as any, targetName);
+      setPendingImport(payload);
+      toast({
+        title: "Importing route to Virtual Lab",
+        description: `${payload.steps.length} step${payload.steps.length === 1 ? "" : "s"} from "${route.label}" will be loaded.`,
+      });
+    } catch (e) {
+      console.error("Import to lab failed", e);
+      toast({
+        title: "Import failed",
+        description: "Could not prepare the route for the lab. See console.",
+        variant: "destructive",
+      });
+    }
     navigate("/");
   }
 
