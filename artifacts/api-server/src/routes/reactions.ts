@@ -8,11 +8,25 @@ import { OPTIMISATION_SYSTEM_PROMPT } from "../prompts/optimisation";
 import { db } from "@workspace/db";
 import { retroRoutesTable, retroFeedbackTable } from "@workspace/db/schema";
 import { retrieveDocs, buildDocIndex, type DocRecord } from "../lib/literatureCorpus";
+import { LRUCache, cacheKey } from "../lib/lruCache";
 
 // ── Chemistry Engine (Python microservice) ────────────────────────────────────
 
 const CHEM_ENGINE_URL = process.env.CHEM_ENGINE_URL ?? "http://localhost:8090";
 const CHEM_ENGINE_TIMEOUT = 15_000;
+
+// Cache namespace — initial fallback used until the live Python engine_version
+// is discovered via /health on first call.  Whenever Python's ENGINE_VERSION
+// changes, it propagates here automatically and old cache entries are
+// invalidated because the version is part of the cache key.
+const FALLBACK_ENGINE_VERSION = "1.1.0-bfs-deterministic";
+let liveEngineVersion: string = FALLBACK_ENGINE_VERSION;
+
+// In-process caches.  chem-engine calls are deterministic per
+// (smiles, depth, max_routes, version), so 256 entries gives us thousands
+// of repeat-target cache hits before eviction.
+const resolveCache = new LRUCache<{ smiles: string | null; resolved: boolean }>(512, 24 * 60 * 60 * 1000);
+const retroCache = new LRUCache<ChemEngineRoute[]>(256, 60 * 60 * 1000);
 
 interface ChemEngineRoute {
   route_id: string;
@@ -58,19 +72,80 @@ async function callChemEngine<T>(path: string, body: Record<string, unknown>): P
   }
 }
 
-async function resolveTargetSmiles(name: string): Promise<string | null> {
+interface CacheMeta {
+  resolve_hit: boolean;
+  retro_hit: boolean;
+  version: string;
+}
+
+async function resolveTargetSmiles(
+  name: string,
+  meta?: CacheMeta,
+): Promise<string | null> {
+  const key = cacheKey("resolve", { name: name.toLowerCase().trim(), v: liveEngineVersion });
+  const cached = resolveCache.get(key);
+  if (cached) {
+    if (meta) meta.resolve_hit = true;
+    return cached.resolved ? cached.smiles : null;
+  }
   const result = await callChemEngine<{ smiles: string | null; resolved: boolean }>("/resolve", { name });
+  // Cache deterministic results — both successful resolutions AND
+  // confirmed unknowns (`resolved: false`).  Only network/timeout failures
+  // (`result === null`) skip the cache.
+  if (result) resolveCache.set(key, result);
   return result?.resolved ? result.smiles : null;
 }
 
-async function getChemEngineRoutes(smiles: string, name: string, maxRoutes = 5): Promise<ChemEngineRoute[]> {
-  const result = await callChemEngine<{ routes: ChemEngineRoute[] }>("/retro", {
+async function getChemEngineRoutes(
+  smiles: string,
+  name: string,
+  maxRoutes = 5,
+  meta?: CacheMeta,
+): Promise<ChemEngineRoute[]> {
+  // Key on canonical inputs only — `name` is descriptive metadata, not a
+  // search input, so it's deliberately excluded so two synonyms hit the
+  // same cache entry.
+  const key = cacheKey("retro", {
+    smiles,
+    max_depth: 3,
+    max_routes: maxRoutes,
+    v: liveEngineVersion,
+  });
+  const cached = retroCache.get(key);
+  if (cached) {
+    if (meta) meta.retro_hit = true;
+    return cached;
+  }
+  const result = await callChemEngine<{ routes: ChemEngineRoute[]; engine_version?: string }>("/retro", {
     target_smiles: smiles,
     target_name: name,
     max_depth: 3,
     max_routes: maxRoutes,
   });
+  // result === null only on network/timeout failure → never cache.
+  // Otherwise cache the routes array (including legitimately empty ones,
+  // which are deterministic "no template-derivable route" answers).
+  if (result) {
+    if (result.engine_version && result.engine_version !== liveEngineVersion) {
+      // Python redeployed with a new template/scoring set → adopt new
+      // namespace and drop stale entries from the old version.
+      console.log(`[ChemEngine] Engine version updated: ${liveEngineVersion} → ${result.engine_version}`);
+      liveEngineVersion = result.engine_version;
+      retroCache.clear();
+      resolveCache.clear();
+    }
+    retroCache.set(key, result.routes ?? []);
+  }
   return result?.routes ?? [];
+}
+
+// Exposed so /reactions/_cache_stats can report observability.
+export function getRetroCacheStats() {
+  return {
+    resolve: resolveCache.stats(),
+    retro: retroCache.stats(),
+    engine_version: liveEngineVersion,
+  };
 }
 
 // ── Retrosynthesis pipeline helpers ───────────────────────────────────────────
@@ -669,11 +744,11 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
     }));
 
     // 1b. Resolve name → SMILES via Python engine & fetch RDKit-computed routes
-    const smilesPromise = resolveTargetSmiles(query.trim());
-    const targetSmiles = await smilesPromise;
+    const cacheMeta: CacheMeta = { resolve_hit: false, retro_hit: false, version: liveEngineVersion };
+    const targetSmiles = await resolveTargetSmiles(query.trim(), cacheMeta);
     let chemEngineRoutes: ChemEngineRoute[] = [];
     if (targetSmiles) {
-      chemEngineRoutes = await getChemEngineRoutes(targetSmiles, query.trim(), targetCount);
+      chemEngineRoutes = await getChemEngineRoutes(targetSmiles, query.trim(), targetCount, cacheMeta);
     }
 
     // Format Python routes as context for the GPT call
@@ -931,7 +1006,16 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
       routeCount: Array.isArray(parsed.routes) ? parsed.routes.length : 0,
     }).onConflictDoNothing().catch(err => console.error("[retroPersist]", err));
 
-    res.json({ ...parsed, _id: retroId });
+    res.json({
+      ...parsed,
+      _id: retroId,
+      cache: {
+        resolve_hit: cacheMeta.resolve_hit,
+        retro_hit: cacheMeta.retro_hit,
+        // Use the live version (may have been updated by getChemEngineRoutes)
+        engine_version: liveEngineVersion,
+      },
+    });
   } catch (error) {
     console.error("Retrosynthesis error:", error);
     res.status(500).json({ error: "InternalError", message: "Failed to generate retrosynthesis routes" });
@@ -939,6 +1023,10 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
 });
 
 // ── Retro Feedback ────────────────────────────────────────────────────────────
+
+router.get("/reactions/_cache_stats", (_req, res) => {
+  res.json(getRetroCacheStats());
+});
 
 router.post("/reactions/retro/feedback", async (req, res) => {
   try {

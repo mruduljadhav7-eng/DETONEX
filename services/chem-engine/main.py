@@ -14,7 +14,7 @@ from typing import Optional
 from rdkit import Chem
 from rdkit.Chem import Descriptors
 
-from engine import retro_search, validate_step, canonical, is_commercial
+from engine import retro_search, validate_step, canonical, is_commercial, ENGINE_VERSION
 
 app = FastAPI(
     title="MJ Labs Chemistry Engine",
@@ -48,7 +48,7 @@ class ResolveRequest(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "engine": "rdkit", "version": "1.0.0"}
+    return {"status": "ok", "engine": "rdkit", "version": ENGINE_VERSION}
 
 
 @app.post("/retro")
@@ -72,6 +72,7 @@ def retro(req: RetroRequest):
     )
 
     return {
+        "engine_version": ENGINE_VERSION,
         "target": {
             "smiles": can,
             "name": req.target_name,

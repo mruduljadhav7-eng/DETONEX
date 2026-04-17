@@ -12,6 +12,16 @@ from rdkit import Chem
 from rdkit.Chem import AllChem, Descriptors, rdChemReactions
 from templates import RETRO_TEMPLATES, COMMERCIAL_SMILES, COMMERCIAL_CANONICAL
 
+# ── Engine version: BUMP this whenever templates, scoring, or search
+# hyperparameters change. Used as the cache namespace on the Node side
+# so stale cached routes are auto-invalidated after an upgrade.
+ENGINE_VERSION = "1.1.0-bfs-deterministic"
+
+# Sort templates once, deterministically, so BFS expansion order is stable
+# across processes and Python runs (dict iteration is ordered, but any
+# upstream change to template list ordering would silently change results).
+RETRO_TEMPLATES_SORTED = sorted(RETRO_TEMPLATES, key=lambda t: t["id"])
+
 
 def _init_commercial():
     """Canonicalize all commercial SMILES on first use."""
@@ -148,7 +158,7 @@ def retro_search(
             continue
         visited_states.add(state_key)
 
-        for template in RETRO_TEMPLATES:
+        for template in RETRO_TEMPLATES_SORTED:
             precursor_sets = apply_template(node.smiles, template)
 
             for precursors in precursor_sets[:2]:
@@ -213,7 +223,8 @@ def retro_search(
             if len(routes) >= max_routes:
                 break
 
-    routes.sort(key=lambda r: r.score, reverse=True)
+    # Stable sort: score desc, then route_id asc for deterministic tie-breaking
+    routes.sort(key=lambda r: (-r.score, r.route_id))
     return routes[:max_routes]
 
 

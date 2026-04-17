@@ -73,6 +73,13 @@ Tables created via `pnpm --filter @workspace/db run push`:
 - **Python Chemistry Engine** (`services/chem-engine/`, port 8090): FastAPI + RDKit microservice
   - `/resolve` — maps compound names → SMILES (40+ common compounds)
   - `/retro` — BFS retrosynthetic search with 25 SMARTS templates, returns scored routes with steps, starting materials, conditions
+  - `ENGINE_VERSION` constant — bumped on template/scoring changes; surfaced in `/health` and `/retro` responses, doubles as cache-namespace
+  - Deterministic ordering: templates sorted by ID, routes sorted (score desc, route_id asc)
+- **Retrosynthesis cache** (`artifacts/api-server/src/lib/lruCache.ts`): in-process LRU + TTL
+  - `resolveCache` (512 entries, 24h TTL) — caches name → SMILES
+  - `retroCache` (256 entries, 1h TTL) — caches `/retro` calls keyed on `sha256(smiles + depth + max_routes + ENGINE_VERSION)`
+  - `/api/reactions/_cache_stats` — observability endpoint (hits/misses/size)
+  - `/api/reactions/retrosynthesis` response includes `cache: { resolve_hit, retro_hit, engine_version }`
   - `/validate` — checks reaction plausibility (atom balance, MW ratio, substructure match)
   - Engine: `engine.py` (BFS search, `max_depth=3`, `max_routes=6`), `templates.py` (25 SMARTS templates: acylation, esterification, reductions, etc.)
 - Node calls `/resolve` → `/retro` in sequence; results formatted as `python_engine_routes` context for GPT
