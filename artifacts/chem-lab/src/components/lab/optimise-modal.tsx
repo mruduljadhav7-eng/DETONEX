@@ -69,7 +69,8 @@ function confidenceBadge(level: string, isDark: boolean) {
 // ── Sub-panels ─────────────────────────────────────────────────────────────────
 
 function OverviewTab({ data }: { data: OptimiseResult }) {
-  const { isDark } = useTheme();
+  const { theme } = useTheme();
+  const isDark = theme !== "light";
   const bc = data.best_conditions;
   const ex = data.explanations;
   if (!bc) return <p className="text-muted-foreground text-sm">No optimisation data available.</p>;
@@ -218,7 +219,8 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
 }
 
 function DoeTab({ data }: { data: OptimiseResult }) {
-  const { isDark } = useTheme();
+  const { theme } = useTheme();
+  const isDark = theme !== "light";
   const sp = data.sensitivity_preview;
   const sc = data.safety_constraints;
   const doeMatrix: any[] | undefined = (data as any).doe_matrix;
@@ -398,7 +400,8 @@ function DoeTab({ data }: { data: OptimiseResult }) {
 }
 
 function SafetyTab({ data }: { data: OptimiseResult }) {
-  const { isDark } = useTheme();
+  const { theme } = useTheme();
+  const isDark = theme !== "light";
   const si = data.safety_indices;
   if (!si) return <p className="text-muted-foreground text-sm">No safety index data available.</p>;
 
@@ -461,7 +464,8 @@ function SafetyTab({ data }: { data: OptimiseResult }) {
 }
 
 function SopTab({ data }: { data: OptimiseResult }) {
-  const { isDark } = useTheme();
+  const { theme } = useTheme();
+  const isDark = theme !== "light";
   const sop = data.sop_draft;
   if (!sop) return <p className="text-muted-foreground text-sm">No SOP available.</p>;
 
@@ -520,7 +524,8 @@ function SopTab({ data }: { data: OptimiseResult }) {
 }
 
 function ExportTab({ data }: { data: OptimiseResult }) {
-  const { isDark } = useTheme();
+  const { theme } = useTheme();
+  const isDark = theme !== "light";
   const eln = data.eln_record;
 
   const handleDownload = () => {
@@ -637,7 +642,8 @@ function ExportTab({ data }: { data: OptimiseResult }) {
 // ── Main Modal ─────────────────────────────────────────────────────────────────
 
 export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
-  const { isDark } = useTheme();
+  const { theme } = useTheme();
+  const isDark = theme !== "light";
   const [mode, setMode] = useState<Mode>("STANDARD");
   const [goal, setGoal] = useState<Goal>("MAX_YIELD");
   const [externalCitation, setExternalCitation] = useState("");

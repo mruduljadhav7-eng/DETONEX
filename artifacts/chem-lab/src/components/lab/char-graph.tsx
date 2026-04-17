@@ -222,7 +222,7 @@ function TgaChart({ data, data2, color, color2 }: { data: any[]; data2: any[]; c
 
 const TOC_LABELS: Record<number, string> = { 0: "TC", 1: "TIC", 2: "TOC" };
 
-function TocChart({ data, color }: { data: any[] }) {
+function TocChart({ data, color }: { data: any[]; color: string }) {
   const max = Math.max(...data.map(d => d.y)) * 1.2;
   return (
     <div className="w-full h-40">
@@ -319,7 +319,7 @@ function PHChart({ calibData, timeData, color, color2 }: { calibData: any[]; tim
 
 // ── AAS Calibration Curve ─────────────────────────────────────────────────────
 
-function AasChart({ data, color }: { data: any[] }) {
+function AasChart({ data, color }: { data: any[]; color: string }) {
   // Compute linear regression
   const n = data.length;
   const sumX = data.reduce((s, d) => s + d.x, 0);
@@ -375,7 +375,7 @@ function AasChart({ data, color }: { data: any[] }) {
 
 // ── HPLC Chromatogram ─────────────────────────────────────────────────────────
 
-function HplcChart({ data, color }: { data: any[] }) {
+function HplcChart({ data, color }: { data: any[]; color: string }) {
   const peaks = data.filter((_, i) => {
     const prev = data[i - 1]?.y ?? 0;
     const next = data[i + 1]?.y ?? 0;
@@ -421,7 +421,7 @@ function HplcChart({ data, color }: { data: any[] }) {
 
 // ── Rheology (log-log viscosity curve) ────────────────────────────────────────
 
-function RheologyChart({ data, color }: { data: any[] }) {
+function RheologyChart({ data, color }: { data: any[]; color: string }) {
   const logData = data.map(d => ({
     x: parseFloat(Math.log10(Math.max(d.x, 1e-6)).toFixed(4)),
     y: parseFloat(Math.log10(Math.max(d.y, 1e-9)).toFixed(4)),
@@ -464,7 +464,7 @@ function RheologyChart({ data, color }: { data: any[] }) {
 
 // ── Electrodeposition (i-t) Chart ─────────────────────────────────────────────
 
-function ECDepChart({ data, color }: { data: any[] }) {
+function ECDepChart({ data, color }: { data: any[]; color: string }) {
   const iSS = data[data.length - 1]?.y ?? 0;
   const iPeak = Math.max(...data.map(d => d.y));
 

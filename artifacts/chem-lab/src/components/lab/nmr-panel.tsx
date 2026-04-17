@@ -107,7 +107,7 @@ export function parseNmrFromStrings(rawPeaks: any[]): NmrResult {
   const nucleus = detectNucleus(strings);
 
   // Parse each peak
-  const parsed: Array<Omit<NmrPeak, 'speciesId'> & { rawAssignment: string }> = [];
+  const parsed: Array<Omit<NmrPeak, 'speciesId'> & { rawAssignment: string; speciesId: string }> = [];
   for (const s of strings) {
     const peak = parsePeakString(s);
     if (peak) {

@@ -484,7 +484,7 @@ function isRealUrl(url?: string): boolean {
 
 function LiteratureItem({ ref: r }: { ref: LiteratureRef }) {
   const clickable = isRealUrl(r.url);
-  const sourceLabel = r.source_type ?? r.type ?? r.reference_type;
+  const sourceLabel = r.type ?? r.reference_type;
   const supportLabel = r.support_level;
 
   return (
