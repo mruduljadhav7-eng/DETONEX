@@ -195,3 +195,46 @@ export const insertArmPermissionSchema = createInsertSchema(armPermissionsTable)
 });
 export type InsertArmPermission = z.infer<typeof insertArmPermissionSchema>;
 export type DbArmPermission = typeof armPermissionsTable.$inferSelect;
+
+// ── Reaction Precedents (unified USPTO / CRD / ORD database) ─────────────────
+//
+// Each row is one published/curated reaction with its conditions, yield, and
+// provenance.  The Python chem-engine computes a Morgan fingerprint of the
+// canonical product SMILES at insert time; that fingerprint is the primary
+// handle for real-time similarity search at query time.
+//
+// Columns keep the ORD-inspired schema so rows from the three canonical
+// sources can be loaded by the ETL script without schema changes.
+
+export const reactionPrecedentsTable = pgTable("reaction_precedents", {
+  id:               text("id").primaryKey(),
+  source:           text("source").notNull(),         // 'ORD' | 'USPTO' | 'CRD' | 'curated'
+  reactionType:     text("reaction_type"),            // 'esterification', 'amide_coupling', …
+  reactionSmiles:   text("reaction_smiles"),          // full rxn SMILES  (reactants>>products)
+  productSmiles:    text("product_smiles").notNull(), // canonical product SMILES
+  reactantSmiles:   jsonb("reactant_smiles").$type<string[]>().default([]),
+  reagentSmiles:    jsonb("reagent_smiles").$type<string[]>().default([]),
+  solventSmiles:    jsonb("solvent_smiles").$type<string[]>().default([]),
+  conditions:       jsonb("conditions").$type<{
+    temperature_c?: [number, number] | number | null;
+    time_min?:      [number, number] | number | null;
+    atmosphere?:    string | null;
+    catalyst?:      string | null;
+    base?:          string | null;
+    pressure_atm?:  number | null;
+    scale?:         string | null;
+    notes?:         string | null;
+  }>().default({}),
+  yieldPct:         real("yield_pct"),                // median / typical yield
+  reference:        text("reference"),                // DOI, patent, ORD-id
+  tier:             integer("tier").default(2),       // 1=exact-lit 2=template 3=analog 4=AI
+  notes:            text("notes"),
+  productFp:        text("product_fp"),               // hex-encoded 2048-bit Morgan fp (radius=2)
+  createdAt:        timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertReactionPrecedentSchema = createInsertSchema(reactionPrecedentsTable).omit({
+  createdAt: true,
+});
+export type InsertReactionPrecedent = z.infer<typeof insertReactionPrecedentSchema>;
+export type DbReactionPrecedent    = typeof reactionPrecedentsTable.$inferSelect;

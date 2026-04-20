@@ -194,6 +194,93 @@ def resolve(req: ResolveRequest):
     }
 
 
+# ── Reaction Precedent endpoints ──────────────────────────────────────────────
+
+from precedents import search_precedents, aggregate_conditions, canonical_smiles as _canonical
+from dataclasses import asdict
+
+class PrecedentSearchRequest(BaseModel):
+    product_smiles:    Optional[str]       = Field(None, description="Target product SMILES")
+    reactant_smiles:   list[str]           = Field(default_factory=list, description="Reactant SMILES")
+    top_k:            int                  = Field(10, ge=1, le=50, description="Max results")
+    min_similarity:   float               = Field(0.10, ge=0.0, le=1.0)
+
+
+class ConditionsRequest(BaseModel):
+    product_smiles:  Optional[str]  = Field(None)
+    reactant_smiles: list[str]      = Field(default_factory=list)
+    top_k:           int            = Field(15, ge=1, le=50)
+
+
+@app.post("/precedents")
+def find_precedents(req: PrecedentSearchRequest):
+    """
+    Find similar precedent reactions using Morgan fingerprint Tanimoto similarity.
+    Returns top-k hits sorted by combined product + reactant similarity.
+    """
+    if not req.product_smiles and not req.reactant_smiles:
+        raise HTTPException(400, "Provide at least product_smiles or reactant_smiles.")
+
+    # Canonicalize inputs
+    prod = _canonical(req.product_smiles) if req.product_smiles else None
+    reacts = [s for s in [_canonical(r) for r in req.reactant_smiles] if s]
+
+    try:
+        hits = search_precedents(
+            product_smiles=prod,
+            reactant_smiles_list=reacts,
+            top_k=req.top_k,
+            min_similarity=req.min_similarity,
+        )
+    except Exception as exc:
+        raise HTTPException(500, f"Precedent search failed: {exc}")
+
+    return {
+        "query": {"product_smiles": prod, "reactant_smiles": reacts},
+        "n_hits": len(hits),
+        "hits": [
+            {
+                "id": h.id,
+                "source": h.source,
+                "reaction_type": h.reaction_type,
+                "product_smiles": h.product_smiles,
+                "reactant_smiles": h.reactant_smiles,
+                "reagent_smiles": h.reagent_smiles,
+                "solvent_smiles": h.solvent_smiles,
+                "conditions": h.conditions,
+                "yield_pct": h.yield_pct,
+                "reference": h.reference,
+                "tier": h.tier,
+                "notes": h.notes,
+                "similarity": round(h.similarity, 4),
+                "reactant_sim": round(h.reactant_sim, 4),
+            }
+            for h in hits
+        ],
+    }
+
+
+@app.post("/conditions")
+def suggest_conditions(req: ConditionsRequest):
+    """
+    Aggregate condition statistics across top-k similar precedents.
+    Returns support level, common solvents, temperature range, yield range, etc.
+    """
+    if not req.product_smiles and not req.reactant_smiles:
+        raise HTTPException(400, "Provide at least product_smiles or reactant_smiles.")
+
+    prod = _canonical(req.product_smiles) if req.product_smiles else None
+    reacts = [s for s in [_canonical(r) for r in req.reactant_smiles] if s]
+
+    try:
+        hits = search_precedents(product_smiles=prod, reactant_smiles_list=reacts, top_k=req.top_k)
+        agg  = aggregate_conditions(hits)
+    except Exception as exc:
+        raise HTTPException(500, f"Condition aggregation failed: {exc}")
+
+    return asdict(agg)
+
+
 if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("CHEM_ENGINE_PORT", "8090"))

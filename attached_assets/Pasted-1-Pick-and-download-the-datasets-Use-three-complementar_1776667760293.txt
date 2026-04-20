@@ -1,0 +1,260 @@
+1. Pick and download the datasets
+Use three complementary sources:
+
+USPTO full retrosynthesis dataset (~1.94M reactions) from Therapeutics Data Commons.
+
+Chemical Reaction Database (CRD; 1.37M reactions incl. reagents/solvents) via their Figshare DOIs.
+
+Open Reaction Database (ORD; ~300k+ structured reactions) with an ORD schema and API.
+
+Practical steps:
+
+USPTO via TDC:
+
+python
+from tdc.generation import Reaction
+data = Reaction(name='USPTO')  # ~1.94M reactions
+df = data.get_data()  # returns DataFrame with reaction SMILES, etc.[]
+CRD 1.37M reactions: download the Figshare archive referenced on the CRD site (CSV/JSON) and put in your data lake.
+
+ORD:
+
+Use the documented search interface and Python API to download full snapshots in ORD format (protocol buffers or JSON).
+
+2. Decide a canonical schema (use ORD as the backbone)
+ORD is explicitly designed as a structured schema for reaction data, including inputs, conditions, outcomes, and metadata. ORDerly is a Python package that already converts USPTO data into ORD-conformant datasets and shows how missing cleaning steps can severely distort ML performance.
+
+So:
+
+Take ORD schema (reactants, reagents, solvents, conditions, yields, etc.).
+
+Use ORDerly as a reference/starting point to:
+
+clean USPTO,
+
+convert to ORD format,
+
+prepare benchmark-friendly subsets.
+
+Target unified fields in your DB:
+
+reaction_id
+
+source (USPTO / CRD / ORD / internal)
+
+reaction_smiles (standardized)
+
+product_smiles
+
+reactant_smiles[]
+
+reagent_smiles[]
+
+solvent_smiles[]
+
+conditions (T, time, pressure, atmosphere, pH, catalyst, stoichiometry)
+
+yield, selectivity, scale
+
+hazards (if encoded or derived)
+
+reference (DOI, patent, year)
+
+ord_proto / json_blob for full record
+
+3. Build ETL pipelines for each dataset
+3.1. USPTO → ORD‑like
+Using ORDerly as a guide:
+
+Load USPTO data (via TDC or other wrappers).
+
+Standardize SMILES (RDKit) and split reaction SMILES into roles.
+
+Map fields:
+
+Reactants, reagents, solvents.
+
+Conditions when available (temperature, time, catalyst).
+
+Yields and scale.
+
+Convert into ORD message/JSON (using ord-schema tools).
+
+ORDerly shows exactly how to:
+
+parse patent data,
+
+clean inconsistent records,
+
+store in ORD schema,
+
+and build ML-ready datasets; it even demonstrates that naive cleaning gives inflated metrics.
+
+3.2. CRD (1.37M reactions) → ORD‑like
+CRD already normalizes reagents, solvents, and reaction types. Steps:
+
+Load CSV/Parquet.
+
+Standardize SMILES.
+
+Map CRD’s fields into ORD fields (reactants, reagents, solvents, ratios, conditions).
+
+Attach CRD-specific metadata (reaction type IDs, etc.) in an extension field.
+
+3.3. ORD native
+Use ord-schema Python API to read ORD protocol buffers / JSON directly.
+
+Store them largely unchanged, just add your own index fields (product_smiles, hash keys).
+
+4. Clean, atom‑map, and deduplicate
+To get reliable results, you must invest in cleaning, because ORDerly shows that skipping key steps silently inflates model performance and corrupts downstream predictions.
+
+Key tasks:
+
+Reaction standardization:
+
+Neutralize charges where appropriate.
+
+Remove spectators (salts, solvents that are not reaction participants).
+
+Atom mapping:
+
+Use RDKit or open atom-mapper tools to compute atom mapping for reactions lacking them.
+
+Role assignment:
+
+Distinguish reactants, reagents, solvents; CRD and ORD already help here.
+
+Deduplication:
+
+Hash on canonical reaction_smiles + conditions.
+
+Remove exact duplicates; cluster near-duplicates (same chemistry, slightly different equivalent amounts) but keep representative ones.
+
+5. Store and index for fast queries
+For MJ Labs you need:
+
+fast similar-reaction lookup from a product or transformation,
+
+quick condition statistics (typical T, solvents, catalysts),
+
+quick reference retrieval.
+
+Good tech choices:
+
+PostgreSQL + RDKit cartridge for substructure search, plus btree indexes on hashed SMILES.
+
+Or Parquet files + DuckDB for analytics and offline model training.
+
+Optional: Elasticsearch/OpenSearch index for text + metadata (DOI, journal, keywords).
+
+Core indexes:
+
+product_canonical_smiles (hash / index)
+
+reactant_set_hash (sorted reactant SMILES)
+
+reaction_template_hash (if you extract SMARTS templates)
+
+doi, patent_number, year
+
+reaction_type / CRD_type
+
+6. Wire the data layer into all parts of your app
+You already have:
+
+Virtual Lab,
+
+Scan Reaction,
+
+Retrosynthesis Explorer,
+
+SOP/ELN.
+
+Plug the unified DB in these ways:
+
+6.1. Virtual Lab – “Similar reactions / typical conditions”
+When user configures a reaction or after scan import:
+
+Backend takes:
+
+product SMILES (target),
+
+set of reactant SMILES, optional reagent/solvent guesses.
+
+Query DB:
+
+exact match on product SMILES,
+
+then analog search (same core, different substitutions),
+
+compute histograms of: typical solvent, base, temperature, time, yield.
+
+Present:
+
+“Common solvent: MeOH (42%), EtOH (30%), THF (10%)…”
+
+“Median temperature: 60 °C (IQR 45–80 °C).”
+
+3–5 example reactions with conditions and yields.
+
+Use this only to suggest defaults; keep your VERIFY interlock so user must review.
+
+6.2. Retrosynthesis Explorer – route scoring and evidence
+For each candidate route:
+
+Use DB to check whether each individual transformation:
+
+exists as a precedent (exact or close) in USPTO/CRD/ORD,
+
+has typical yields and conditions.
+
+Add to your scoring metrics:
+
+literature/precedent score,
+
+condition-support score,
+
+data-backed hazard signal.
+
+This is exactly the type of application ORD was designed to support: reaction prediction, synthesis planning, and experiment design.
+
+6.3. Scan Reaction – validation & auto-fill
+After the model extracts a reaction from an image/text:
+
+Normalize to SMILES.
+
+Lookup in DB:
+
+If matching reactions exist, auto-fill missing temperature, solvent, time, or reagents as suggestions with flags (“suggested from precedent X”).
+
+If there is no precedent, still show “No direct precedent; based on analog Y we recommend 0–5 °C and acetonitrile.”
+
+Again, you never silently override; just suggest and ask user to confirm.
+
+7. How to push “as perfect as possible” quality
+Open data will never be literally perfect, but you can get close to “as good as scientifically reasonable” by:
+
+Following ORDerly’s cleaning: replicate their pipeline or reuse code to convert USPTO into ORD with thorough filtering.
+
+Combining sources:
+
+If a step appears in ORD and in CRD and in USPTO, you have strong consensus.
+
+Assigning confidence:
+
+For each suggested condition or route, compute a confidence score from:
+
+number of precedents,
+
+consistency of conditions,
+
+diversity of substrates.
+
+Benchmarking:
+
+Use ORDerly’s benchmark sets for forward, retro, and condition prediction to test your models; they were designed exactly to avoid overoptimistic metrics.
+
+Human-in-the-loop:
+
+Record user overrides in MJ Labs and feed them back as high-quality corrections.

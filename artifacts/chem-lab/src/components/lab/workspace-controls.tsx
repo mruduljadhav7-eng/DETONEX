@@ -5,13 +5,14 @@ import { GlassPanel } from "@/components/ui/glass-panel";
 import {
   Thermometer, Beaker, Trash2, Zap, FlaskConical,
   Plus, Copy, ChevronRight, Clock, ListOrdered, Wind,
-  Settings2, AlertTriangle,
+  Settings2, AlertTriangle, BookOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ALL_EQUIPMENT, EQUIPMENT_CATEGORIES, EQUIPMENT_PARAMETERS, HIGH_PRESSURE_EQUIPMENT_IDS } from "@/lib/equipment";
 import { ALL_CHARACTERIZATION, CHAR_CATEGORIES } from "@/lib/characterization";
+import { PrecedentPanel } from "@/components/lab/precedent-panel";
 
-type Tab = "vessel" | "equipment" | "characterization" | "timeline";
+type Tab = "vessel" | "equipment" | "characterization" | "timeline" | "precedents";
 
 function fmtDuration(minutes: number) {
   if (minutes < 60) return `${minutes}m`;
@@ -109,12 +110,18 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
   const filteredEquipment = eqFilter === "all" ? ALL_EQUIPMENT : ALL_EQUIPMENT.filter(e => e.category === eqFilter);
   const filteredChar = charFilter === "all" ? ALL_CHARACTERIZATION : ALL_CHARACTERIZATION.filter(t => t.category === charFilter);
 
-  const tabs: { id: Tab; label: string; count?: number }[] = [
+  const tabs: { id: Tab; label: string; icon?: React.ReactNode; count?: number }[] = [
     { id: "vessel", label: "Vessel" },
     { id: "equipment", label: "Equipment", count: selectedEquipment.length || undefined },
     { id: "characterization", label: "Char.", count: selectedCharacterizations.length || undefined },
     { id: "timeline", label: "Timeline", count: steps.length > 1 ? steps.length : undefined },
+    { id: "precedents", label: "Precedents", icon: <BookOpen className="w-2.5 h-2.5" /> },
   ];
+
+  // Collect chemical names from ALL steps for the precedent query
+  const allChemicalNames = Array.from(
+    new Set(steps.flatMap(s => s.chemicals.map(c => c.chemicalData.name)))
+  );
 
   return (
     <GlassPanel className="w-96 h-full flex flex-col border-r-0 rounded-r-none z-10 relative">
@@ -136,6 +143,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                 "flex-1 py-2 text-[10px] font-medium tracking-wider uppercase transition-all border-b-2 flex items-center justify-center gap-1",
                 activeTab === tab.id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
               )}>
+              {tab.icon}
               {tab.label}
               {tab.count !== undefined && (
                 <span className="px-1.5 py-0.5 bg-primary/20 text-primary rounded-full text-[9px] leading-none">{tab.count}</span>
@@ -565,6 +573,18 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
             )}
           </div>
         )}
+
+        {/* ── PRECEDENTS TAB ── */}
+        {activeTab === "precedents" && (
+          <div className="p-4">
+            <p className="text-[10px] text-muted-foreground mb-3 leading-relaxed">
+              Condition suggestions pulled from the reaction precedent database, ranked by
+              Morgan fingerprint similarity. All confidence levels are data-backed.
+            </p>
+            <PrecedentPanel chemicalNames={allChemicalNames} />
+          </div>
+        )}
+
       </div>
 
       {/* Initiate Reaction */}

@@ -896,6 +896,26 @@ function RouteCard({
   const score = route.overall_score_0_to_100;
   const scoreColor = score >= 75 ? "text-emerald-400" : score >= 55 ? "text-amber-400" : "text-red-400";
 
+  // ── DB precedent support query ────────────────────────────────────────────────
+  const [dbSupport, setDbSupport] = useState<{ level: string; n: number } | null>(null);
+  const dbFetched = useRef(false);
+  useEffect(() => {
+    if (!open || dbFetched.current || !resolvedTarget) return;
+    dbFetched.current = true;
+    fetch("/api/reactions/conditions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chemical_names: [resolvedTarget], use_llm: false, top_k: 10 }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.aggregated?.support_level) {
+          setDbSupport({ level: d.aggregated.support_level, n: d.aggregated.n_precedents ?? 0 });
+        }
+      })
+      .catch(() => {});
+  }, [open, resolvedTarget]);
+
   const sop = route.detailed_sop;
   const metrics = route.route_metrics;
   const summaryText = route.summary ?? route.route_summary ?? "";
@@ -1103,6 +1123,21 @@ function RouteCard({
                                   metrics.literature_support_level === "MEDIUM" ? "text-amber-600" : "text-muted-foreground/70"
                                 )}>{metrics.literature_support_level}</div>
                                 <div className="text-[10px] text-muted-foreground/65 font-mono font-medium">lit. support</div>
+                              </div>
+                            )}
+                            {/* DB precedent support tile */}
+                            {dbSupport && (
+                              <div className="px-3 py-2.5 bg-muted/25 border border-border/50 rounded-md text-center">
+                                <div className={cn("text-sm font-bold",
+                                  dbSupport.level === "strong"    ? "text-emerald-500" :
+                                  dbSupport.level === "moderate"  ? "text-yellow-500"  :
+                                  dbSupport.level === "weak"      ? "text-orange-400"  : "text-muted-foreground/60"
+                                )}>
+                                  {dbSupport.level.replace("_", " ").toUpperCase()}
+                                </div>
+                                <div className="text-[10px] text-muted-foreground/65 font-mono font-medium">
+                                  DB support ({dbSupport.n})
+                                </div>
                               </div>
                             )}
                             {metrics.safety_level && (

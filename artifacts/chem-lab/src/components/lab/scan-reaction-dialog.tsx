@@ -45,12 +45,16 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
   const [text, setText] = useState("");
   const [scanning, setScanning] = useState(false);
   const [result, setResult] = useState<ScanResult | null>(null);
+  const [validation, setValidation] = useState<any>(null);
+  const [validating, setValidating] = useState(false);
 
   function reset() {
     setImageDataUrl(null);
     setText("");
     setResult(null);
     setScanning(false);
+    setValidation(null);
+    setValidating(false);
     if (fileRef.current) fileRef.current.value = "";
   }
 
@@ -95,6 +99,19 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
           description: json.reason || "The scanner could not extract a reaction.",
           variant: "destructive",
         });
+      } else if (json.scanned && Array.isArray(json.steps) && json.steps.length > 0) {
+        // Fire-and-forget validation against precedent DB
+        setValidating(true);
+        setValidation(null);
+        fetch("/api/reactions/validate-scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ extracted_reaction: { steps: json.steps, title: json.title } }),
+        })
+          .then((r) => r.json())
+          .then((v) => setValidation(v))
+          .catch(() => {})
+          .finally(() => setValidating(false));
       }
     } catch (e: any) {
       toast({ title: "Scan failed", description: e.message ?? "Unknown error", variant: "destructive" });
@@ -237,6 +254,90 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
                 <p className="text-xs text-muted-foreground mt-2 italic">Source: {result.source_notes}</p>
               )}
             </div>
+
+            {/* ── Precedent validation block ── */}
+            {validating && (
+              <div className="flex items-center gap-2 text-xs text-muted-foreground rounded-lg border border-border/50 bg-muted/20 px-3 py-2.5">
+                <Loader2 className="w-3.5 h-3.5 animate-spin flex-shrink-0" />
+                Checking against reaction precedent database…
+              </div>
+            )}
+
+            {!validating && validation?.validation && (
+              <div className={`rounded-lg border px-3 py-2.5 text-xs space-y-2 ${
+                validation.validation.confidence === "high"
+                  ? "border-green-500/30 bg-green-500/5"
+                  : validation.validation.confidence === "medium"
+                  ? "border-yellow-500/30 bg-yellow-500/5"
+                  : validation.validation.confidence === "low"
+                  ? "border-orange-400/30 bg-orange-400/5"
+                  : "border-border/50 bg-muted/10"
+              }`}>
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-foreground">Precedent check</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] text-muted-foreground">{validation.n_precedents} precedent{validation.n_precedents !== 1 ? "s" : ""}</span>
+                    <span className={`text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded border ${
+                      validation.validation.confidence === "high"
+                        ? "text-green-500 border-green-500/30 bg-green-500/10"
+                        : validation.validation.confidence === "medium"
+                        ? "text-yellow-500 border-yellow-500/30 bg-yellow-500/10"
+                        : validation.validation.confidence === "low"
+                        ? "text-orange-400 border-orange-400/30 bg-orange-400/10"
+                        : "text-muted-foreground border-border bg-muted/20"
+                    }`}>
+                      {validation.validation.confidence ?? "no data"}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Comments */}
+                {validation.validation.comments?.length > 0 && (
+                  <ul className="space-y-0.5 text-muted-foreground">
+                    {validation.validation.comments.slice(0, 3).map((c: string, i: number) => (
+                      <li key={i} className="flex items-start gap-1">
+                        <span className="mt-0.5 opacity-40">·</span>
+                        {c}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {/* Suggested fills */}
+                {validation.validation.suggested_fills && Object.keys(validation.validation.suggested_fills).length > 0 && (
+                  <div>
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Suggested from precedents</p>
+                    <div className="rounded border border-border/40 divide-y divide-border/30">
+                      {Object.entries(validation.validation.suggested_fills).map(([field, fill]: [string, any]) => (
+                        <div key={field} className="flex items-center justify-between px-2 py-1.5 gap-2">
+                          <span className="text-[10px] text-muted-foreground capitalize">{field.replace(/_/g, " ")}</span>
+                          <span className="text-[10px] font-mono text-foreground">
+                            {fill.range ? `${fill.range[0]}–${fill.range[1]}` : fill.value ?? "—"}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* References */}
+                {validation.validation.top_references?.length > 0 && (
+                  <div className="flex items-center gap-2 text-[10px] text-muted-foreground flex-wrap">
+                    {validation.validation.top_references.slice(0, 3).map((r: string, i: number) => {
+                      const doi = r.startsWith("doi:") ? r.slice(4) : null;
+                      return doi ? (
+                        <a key={i} href={`https://doi.org/${doi}`} target="_blank" rel="noopener noreferrer"
+                          className="text-blue-400 hover:underline flex items-center gap-0.5">
+                          {r.slice(0, 28)}… <CheckCircle2 className="w-2.5 h-2.5" />
+                        </a>
+                      ) : (
+                        <span key={i}>{r.slice(0, 30)}</span>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
             {result.unmatched_chemicals && result.unmatched_chemicals.length > 0 && (
               <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
