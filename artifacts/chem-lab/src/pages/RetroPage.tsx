@@ -1128,15 +1128,15 @@ function RouteCard({
                             {/* DB precedent support tile */}
                             {dbSupport && (
                               <div className="px-3 py-2.5 bg-muted/25 border border-border/50 rounded-md text-center">
-                                <div className={cn("text-sm font-bold",
+                                <div className={cn("text-sm font-bold capitalize",
                                   dbSupport.level === "strong"    ? "text-emerald-500" :
                                   dbSupport.level === "moderate"  ? "text-yellow-500"  :
                                   dbSupport.level === "weak"      ? "text-orange-400"  : "text-muted-foreground/60"
                                 )}>
-                                  {dbSupport.level.replace("_", " ").toUpperCase()}
+                                  {dbSupport.level.replace(/_/g, " ")}
                                 </div>
                                 <div className="text-[10px] text-muted-foreground/65 font-mono font-medium">
-                                  DB support ({dbSupport.n})
+                                  {dbSupport.n > 0 ? `${dbSupport.n} precedents` : "no precedents"}
                                 </div>
                               </div>
                             )}

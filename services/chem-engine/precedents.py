@@ -171,7 +171,7 @@ _FP_CACHE_LOCK    = threading.Lock()
 _CACHE_WARMING    = False                        # True while a warm is in progress
 _CACHED_ROWS: list[dict] | None = None          # row metadata (no _fp key)
 _CACHED_FPS:  list | None = None                # parallel list of RDKit FP objects
-_CACHE_MAX_PRODUCTION = 100_000                 # load up to this many production rows
+_CACHE_MAX_PRODUCTION = 750_000                 # load up to this many production rows
 
 
 def _warm_cache(conn=None) -> None:

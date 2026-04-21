@@ -562,6 +562,28 @@ def start_load(req: LoadRequest):
             "auto_classify": req.auto_classify, "auto_build_search": req.auto_build_search}
 
 
+_db_count_cache: dict = {"n": 0, "ts": 0.0}
+_db_count_lock = threading.Lock()
+
+
+def _get_db_count() -> int:
+    """Return approximate clean_reactions row count; cached for 30s."""
+    with _db_count_lock:
+        if time.time() - _db_count_cache["ts"] > 30:
+            try:
+                import psycopg2
+                conn = psycopg2.connect(os.environ.get("DATABASE_URL", ""))
+                with conn.cursor() as cur:
+                    cur.execute("SELECT reltuples::bigint FROM pg_class WHERE relname='clean_reactions'")
+                    n = cur.fetchone()[0] or 0
+                conn.close()
+                _db_count_cache["n"] = int(n)
+                _db_count_cache["ts"] = time.time()
+            except Exception:
+                pass
+    return _db_count_cache["n"]
+
+
 @app.get("/admin/load-status")
 def load_status():
     """Return current status of the USPTO load background job + pipeline step."""
@@ -575,6 +597,8 @@ def load_status():
         state["classify"] = dict(_classify_state)
     with _build_lock:
         state["build_search"] = dict(_build_state)
+    # Add live DB row count for progress display
+    state["db_count"] = _get_db_count()
     return state
 
 

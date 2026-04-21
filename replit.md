@@ -162,24 +162,27 @@ The LLM is instructed to return `source_doc_ids: []` and `literature_references:
 - ETL pipeline is resumable; re-running `POST /admin/load-uspto` picks up remaining chunks via manifest
 - After full load auto-chains: classify (~8 min) → build-search-tables (~1 min)
 
-**Fingerprint cache**: 100,085 FPs loaded into process memory at startup (warm in ~30s).
-- Subsequent precedent searches: **~374ms** (down from 60s cold)
-- Cache uses `DataStructs.BulkTanimotoSimilarity` (C-accelerated, one call for all 100k FPs)
+**Fingerprint cache**: 714,102 FPs loaded into process memory at startup (warm in ~60s from DB).
+- `_CACHE_MAX_PRODUCTION = 750_000` covers all current rows
+- Subsequent precedent searches: **~406ms** for full 714k corpus (down from 60s cold, before any cache)
+- Cache uses `DataStructs.BulkTanimotoSimilarity` (C-accelerated, one call for all FPs)
 - `invalidate_fp_cache()` called automatically after build-search-tables completes
 - `GET /admin/cache-status` and `POST /admin/warm-cache` endpoints available
 
-**Populated tables at engine startup**:
-- `clean_reactions`: 714,017 rows (growing)
+**Populated tables at engine startup** (final state, April 2026):
+- `clean_reactions`: 714,017 rows (1.9M CSV → 714k unique after canonical deduplication)
 - `reaction_fingerprints`: 714,017 rows (2048-bit Morgan FP per product)
 - `precedent_by_product`: 667,231 rows (grouped by unique product SMILES)
-- `condition_ranges_by_type`: 17 rows (IQR stats per reaction type; temp/yield NULL for USPTO-only data)
+- `condition_ranges_by_type`: 18 rows (IQR stats per reaction type; temp/yield NULL for USPTO-only data)
 - `reaction_condition_stats`: 1 aggregate row (condition priors; temp/yield NULL until ORD data loaded)
 - `common_reagents_by_type`: 0 rows (empty until ORD/reagent-annotated data loaded)
+- **Load is complete**: all 194 CSV chunks processed; manifest prevents duplicate inserts on re-run
 
-**Reaction type distribution** (306,566 classified out of 410,000 parsed):
-- amide_coupling: 125,702 | reductive_amination: 68,036 | esterification: 44,509
-- nucleophilic_aromatic_substitution: 21,693 | boc_deprotection: 15,968 | michael_addition: 11,973
-- Plus 7 other classified types + ~103k "other"
+**Reaction type distribution** (527,478 classified out of 714,017 total, 18 distinct types):
+- amide_coupling: ~125k | reductive_amination: ~68k | esterification: ~44k
+- nucleophilic_aromatic_substitution: ~22k | boc_deprotection: ~16k | michael_addition: ~12k
+- Plus 12 more types (snar, alkylation, wittig, grignard, heck, suzuki, mitsunobu, etc.)
+- Unclassified (~186k): reactions that don't match any of the 18 SMARTS patterns (fall into "other")
 
 ## Chemistry Validation Layer
 

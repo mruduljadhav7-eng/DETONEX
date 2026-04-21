@@ -113,6 +113,14 @@ function SupportBadge({ level, compact }: SupportBadgeProps) {
   );
 }
 
+// ── Reaction type formatter ────────────────────────────────────────────────────
+
+function fmtReactionType(rt: string): string {
+  return rt
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 // ── Solvent display name ──────────────────────────────────────────────────────
 
 const SOLVENT_NAMES: Record<string, string> = {
@@ -275,11 +283,13 @@ export function PrecedentPanel({ chemicalNames, productSmiles, reactantSmiles }:
     <div className="flex flex-col gap-3 text-xs">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-          <BookOpen className="w-3.5 h-3.5" />
+        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground flex-wrap">
+          <BookOpen className="w-3.5 h-3.5 flex-shrink-0" />
           <span>{agg.n_precedents} precedent{agg.n_precedents !== 1 ? "s" : ""} found</span>
           {agg.reaction_types?.length ? (
-            <span className="opacity-60">· {agg.reaction_types[0]}</span>
+            <span className="opacity-70 truncate max-w-[140px]">
+              · {agg.reaction_types.slice(0, 2).map(fmtReactionType).join(", ")}
+            </span>
           ) : null}
         </div>
         <SupportBadge level={sl} />
@@ -420,28 +430,33 @@ export function PrecedentPanel({ chemicalNames, productSmiles, reactantSmiles }:
           </button>
           {showHits && (
             <div className="mt-2 space-y-2">
-              {hits.map((h: any, i: number) => (
-                <div key={i} className="rounded border border-border/40 bg-muted/10 p-2 space-y-0.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[9px] font-medium text-foreground uppercase tracking-wider">
-                      {h.reaction_type ?? "reaction"}
-                    </span>
-                    <SupportBadge level={h.tier === 1 ? "strong" : h.tier === 2 ? "moderate" : "weak"} compact />
-                  </div>
-                  {h.conditions?.temperature_c != null && (
-                    <p className="text-[9px] text-muted-foreground">
-                      T: {Array.isArray(h.conditions.temperature_c)
-                        ? `${h.conditions.temperature_c[0]}–${h.conditions.temperature_c[1]} °C`
-                        : `${h.conditions.temperature_c} °C`}
-                      {h.yield_pct != null && ` · Yield: ${h.yield_pct}%`}
+              {hits.map((h: any, i: number) => {
+                const simPct = Math.max(h.similarity ?? 0, h.reactant_sim ?? 0);
+                const isExact = simPct >= 0.99 || h.source === "curated";
+                return (
+                  <div key={i} className="rounded border border-border/40 bg-muted/10 p-2 space-y-0.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[9px] font-medium text-foreground">
+                        {h.reaction_type ? fmtReactionType(h.reaction_type) : "Reaction"}
+                      </span>
+                      <SupportBadge level={h.tier === 1 ? "strong" : h.tier === 2 ? "moderate" : "weak"} compact />
+                    </div>
+                    {h.conditions?.temperature_c != null && (
+                      <p className="text-[9px] text-muted-foreground">
+                        T: {Array.isArray(h.conditions.temperature_c)
+                          ? `${h.conditions.temperature_c[0]}–${h.conditions.temperature_c[1]} °C`
+                          : `${h.conditions.temperature_c} °C`}
+                        {h.yield_pct != null && ` · Yield: ${h.yield_pct}%`}
+                      </p>
+                    )}
+                    {h.reference && <Reference ref={h.reference} />}
+                    <p className="text-[9px] text-muted-foreground/50">
+                      {isExact ? "exact match" : `similarity ${(simPct * 100).toFixed(0)}%`}
+                      {h.source === "production" && <span className="ml-1 opacity-60">· USPTO</span>}
                     </p>
-                  )}
-                  {h.reference && <Reference ref={h.reference} />}
-                  <p className="text-[9px] text-muted-foreground/50">
-                    similarity {(h.similarity * 100).toFixed(0)}%
-                  </p>
-                </div>
-              ))}
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
