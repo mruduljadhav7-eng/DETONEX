@@ -1,0 +1,88 @@
+SOP steps
+Your retrosynthesis SOP issue is still a route-to-SOP serialization bug. The screenshot shows a telescoped SOP banner and incomplete step materialization, which means route steps are being summarized into fewer executable blocks than they should be. A robust multi-step retrosynthesis engine should preserve route graph structure and explicitly map forward reaction steps before summarization or ranking.
+
+What to do:
+
+Separate:
+
+retrosynthesis route graph
+
+forward execution plan
+
+SOP rendering
+
+Add a hard validator:
+
+forward_step_count >= sop_step_count
+
+if mismatch and no telescoping evidence, fail generation
+
+Only telescope when:
+
+same vessel,
+
+no intermediate isolation,
+
+literature or explicit rule supports one-pot,
+
+confidence above threshold
+
+Add these fields to each route step:
+
+route_step_id
+
+forward_step_no
+
+intermediate_name
+
+isolation_required
+
+can_telescope
+
+telescope_reason
+
+source_support_level
+
+Then generate SOP only from forward steps, not from the route summary card.
+
+Validation example:
+
+python
+def validate_sop(route, sop):
+    n_route = len(route["forward_steps"])
+    n_sop = len(sop["steps"])
+    telescoped = sop.get("telescoped_pairs", [])
+
+    if n_sop < n_route and not telescoped:
+        raise ValueError("SOP lost route steps without telescoping evidence")
+
+    for step in route["forward_steps"]:
+        if not any(s["route_step_id"] == step["route_step_id"] for s in sop["steps"]):
+            raise ValueError(f"Missing SOP step for {step['route_step_id']}")
+Practical UI fix:
+
+show Route steps: 4
+
+show Executable SOP blocks: 3
+
+show 1 merge: steps 2+3 telescoped
+
+if merge unsupported, block export
+
+Prompt for SOP generation:
+
+text
+You are a chemistry SOP planning engine.
+
+Task:
+Convert the provided forward synthesis route into executable SOP steps.
+
+Rules:
+- Every forward route step must appear in the SOP.
+- Do not merge steps unless explicit telescoping evidence exists.
+- If two route steps are merged, provide a telescoping_reason and confidence.
+- Each SOP step must contain:
+  objective, reagents, quantities, equipment, setup, conditions, monitoring, workup, expected intermediate/product, hazard notes, characterization.
+- If any field is unsupported, set it to null and add review_required.
+
+Return strict JSON only.

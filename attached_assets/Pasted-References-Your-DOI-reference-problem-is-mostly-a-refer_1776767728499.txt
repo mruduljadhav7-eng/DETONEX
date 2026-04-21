@@ -1,0 +1,105 @@
+References
+Your DOI/reference problem is mostly a reference-quality and resolution pipeline issue, not just a UI issue. A DOI NOT FOUND page usually means the DOI is not registered or is malformed in the source string, and Crossref’s own guidance treats that as a registration/resolution issue rather than a browser problem.
+
+What to do:
+
+Never store only a raw DOI string from the model.
+
+Before showing a reference, run a validation pipeline:
+
+normalize DOI text,
+
+verify against Crossref/metadata source,
+
+if DOI fails, search by title + author + year,
+
+if still unresolved, downgrade it to metadata-only or unverified,
+
+do not render it as a clickable DOI link.
+
+In the UI, replace broken links with:
+
+Verified DOI
+
+Title match only
+
+Metadata only
+
+AI analog support
+
+No direct paper
+
+Your current screenshot shows a route labeled “High literature support” while the reference itself fails or the route page says no direct literature link exists, which creates a trust mismatch. So you must make support labels derive from actual validation state, not from model confidence.
+
+Use this backend logic:
+
+python
+def resolve_reference(ref):
+    doi = normalize_doi(ref.get("doi"))
+    if doi:
+        meta = query_crossref(doi)
+        if meta and meta.get("resolved_url"):
+            return {
+                "status": "verified_doi",
+                "doi": doi,
+                "title": meta.get("title"),
+                "url": meta.get("resolved_url"),
+                "source": "crossref"
+            }
+
+    title = ref.get("title")
+    if title:
+        meta = search_by_title(title, ref.get("year"), ref.get("authors"))
+        if meta:
+            return {
+                "status": "title_match_only",
+                "doi": meta.get("doi"),
+                "title": meta.get("title"),
+                "url": meta.get("url"),
+                "source": "title_search"
+            }
+
+    return {
+        "status": "unverified",
+        "doi": doi,
+        "title": ref.get("title"),
+        "url": None,
+        "source": "none"
+    }
+UI rule:
+
+clickable external link only if status in ["verified_doi", "title_match_only"]
+
+otherwise show a muted label and a “Search by title” button
+
+Prompt for reference verification:
+
+text
+You are a chemistry reference verification engine.
+
+Task:
+Given a candidate reference object, verify whether it is a real and resolvable literature reference.
+
+You must:
+1. normalize the DOI if present
+2. check whether the DOI is valid and resolvable
+3. if DOI fails, search by title, year, authors, and journal metadata
+4. classify the reference into one of:
+   - verified_doi
+   - title_match_only
+   - metadata_only
+   - unverified
+5. never invent a DOI, URL, title, journal, or paper
+6. if a route is AI-predicted and no direct paper is found, state that clearly
+
+Return strict JSON:
+{
+  "status": "",
+  "normalized_doi": "",
+  "title": "",
+  "journal": "",
+  "year": null,
+  "url": "",
+  "reason": "",
+  "safe_to_display_as_clickable": false
+}

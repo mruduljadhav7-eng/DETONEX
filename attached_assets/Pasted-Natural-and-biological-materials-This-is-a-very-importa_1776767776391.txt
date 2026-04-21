@@ -1,0 +1,112 @@
+Natural and biological materials
+This is a very important chemistry-data problem. ORD schema explicitly supports reaction inputs as labeled inputs/components with identifiers and amounts, which is flexible enough to represent non-standard materials, not only pure catalog reagents. So for things like egg shell, plant extract, biomass ash, lemon peel extract, yeast, enzymes, cow urine filtrate, or shell-derived CaO, you should not force them into a pure-molecule-only chemical table.
+
+You need a material ontology, not only a chemical ontology.
+
+Create material classes:
+
+pure_chemical
+
+mixture
+
+natural_material
+
+biological_material
+
+mineral_feedstock
+
+waste_derived_material
+
+enzyme_or_biocatalyst
+
+undefined_extract
+
+Example records:
+
+json
+{
+  "material_name": "Egg shell powder",
+  "material_class": "natural_material",
+  "composition_mode": "approximate",
+  "known_components": [
+    {"name": "CaCO3", "fraction_note": "major component"}
+  ],
+  "pretreatment": ["washed", "dried", "calcined"],
+  "source_note": "hen egg shell",
+  "db_status": "custom_material"
+}
+and
+
+json
+{
+  "material_name": "Neem leaf extract",
+  "material_class": "biological_material",
+  "composition_mode": "unknown_mixture",
+  "known_components": [],
+  "pretreatment": ["aqueous extract"],
+  "db_status": "custom_material"
+}
+How to handle them in app:
+
+store as custom_materials table
+
+allow approximate composition
+
+allow preprocessing fields:
+
+washed
+
+dried
+
+calcined
+
+powdered
+
+filtered
+
+fermented
+
+allow linkage to derived active component if known
+
+in SOP and virtual lab, treat them as materials added to vessel, not necessarily exact molecules
+
+Important rule:
+
+if paper uses “egg shells” as catalyst precursor, system should keep both:
+
+raw material: egg shell powder
+
+inferred active chemistry if justified: CaCO3-rich biomaterial
+
+never automatically replace natural material with one pure molecule unless paper explicitly says so
+
+Prompt for natural/biological materials:
+
+text
+You are a chemistry materials interpretation engine.
+
+Task:
+Identify and classify non-standard reaction inputs such as natural substances, biological materials, extracts, biomass, minerals, shells, waste-derived materials, enzymes, and undefined mixtures.
+
+For each material:
+1. preserve the original name
+2. classify the material type
+3. identify whether it is:
+   - pure compound
+   - approximate composition material
+   - complex biological mixture
+   - waste-derived or natural feedstock
+4. extract any pretreatment steps
+5. if the likely major active component is known, include it as a hypothesis, not a replacement
+6. never force an uncertain natural material into a pure-chemical identity
+
+Return strict JSON only:
+{
+  "material_name": "",
+  "material_class": "",
+  "composition_mode": "",
+  "likely_active_components": [],
+  "pretreatment": [],
+  "review_required": false,
+  "notes": ""
+}

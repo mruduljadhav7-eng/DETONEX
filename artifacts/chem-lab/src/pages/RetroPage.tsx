@@ -100,6 +100,13 @@ interface LiteratureRef {
   support_level?: string;
   type?: string;
   reference_type?: string;
+  /** Set by attachCitations: true if doc has a DOI, false if title-only */
+  verified?: boolean;
+  /** Corpus doc_id — present only on corpus-backed refs */
+  doc_id?: string;
+  journal?: string;
+  year?: number;
+  source_type?: string;
 }
 
 interface RouteMetrics {
@@ -482,10 +489,31 @@ function isRealUrl(url?: string): boolean {
   try { new URL(u); return true; } catch { return false; }
 }
 
+// ── Reference validation status ───────────────────────────────────────────────
+
+type RefStatus = "verified_doi" | "title_matched" | "metadata_only" | "unverified_reference";
+
+const REF_STATUS_META: Record<RefStatus, { label: string; cls: string }> = {
+  verified_doi:         { label: "Verified DOI",         cls: "text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/25" },
+  title_matched:        { label: "Title matched",        cls: "text-sky-700 dark:text-sky-400 bg-sky-500/10 border-sky-500/25" },
+  metadata_only:        { label: "Metadata only",        cls: "text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-500/25" },
+  unverified_reference: { label: "Unverified reference", cls: "text-muted-foreground/60 bg-muted/25 border-border/40" },
+};
+
+function getRefStatus(r: LiteratureRef): RefStatus {
+  // Corpus-backed refs carry the `verified` flag from attachCitations
+  if (r.verified === true && isRealUrl(r.url)) return "verified_doi";
+  if (r.verified === true) return "title_matched";
+  // Has a corpus doc_id but no DOI → at least metadata-level confidence
+  if (r.doc_id) return "metadata_only";
+  // AI-generated refs with a plausible DOI URL are still unverified
+  return "unverified_reference";
+}
+
 function LiteratureItem({ ref: r }: { ref: LiteratureRef }) {
   const clickable = isRealUrl(r.url);
-  const sourceLabel = r.type ?? r.reference_type;
-  const supportLabel = r.support_level;
+  const status = getRefStatus(r);
+  const sm = REF_STATUS_META[status];
 
   return (
     <div className="flex items-start gap-2.5">
@@ -507,7 +535,21 @@ function LiteratureItem({ ref: r }: { ref: LiteratureRef }) {
           ) : (
             <span className="text-xs text-foreground/85 font-semibold leading-snug">{r.title || "Reference"}</span>
           )}
+          {/* Validation status badge — always shown */}
+          <span className={cn(
+            "inline-flex items-center text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border uppercase tracking-wider",
+            sm.cls
+          )}>
+            {sm.label}
+          </span>
         </div>
+
+        {/* Journal / year meta line */}
+        {(r.journal || r.year) && (
+          <p className="text-[10px] text-muted-foreground/60 mt-0.5 font-mono">
+            {[r.journal, r.year].filter(Boolean).join(", ")}
+          </p>
+        )}
 
         {/* Citation text */}
         {r.citation_text && (
@@ -516,20 +558,6 @@ function LiteratureItem({ ref: r }: { ref: LiteratureRef }) {
 
         {/* Badges + search fallback */}
         <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
-          {sourceLabel && (
-            <span className="text-[10px] font-mono font-medium text-muted-foreground/70 px-2 py-0.5 bg-muted/30 border border-border/40 rounded uppercase tracking-wide">
-              {sourceLabel}
-            </span>
-          )}
-          {supportLabel && (
-            <span className={cn("text-[10px] font-mono font-semibold px-2 py-0.5 rounded border uppercase tracking-wide",
-              supportLabel === "HIGH" ? "text-emerald-600 bg-emerald-500/10 border-emerald-500/25" :
-              supportLabel === "MEDIUM" ? "text-amber-600 bg-amber-500/10 border-amber-500/25" :
-              "text-muted-foreground/70 bg-muted/25 border-border/40"
-            )}>
-              {supportLabel} support
-            </span>
-          )}
           {(() => {
             const searchQuery = r.citation_text || r.title || "";
             if (!searchQuery) return null;
@@ -792,7 +820,7 @@ function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number
 
 // ── SOP Export Panel ───────────────────────────────────────────────────────────
 
-function SopExportBar({ route, target }: { route: RetroRoute; target: string }) {
+function SopExportBar({ route, target, blocked }: { route: RetroRoute; target: string; blocked?: boolean }) {
   const [copied, setCopied] = useState(false);
 
   function buildPlainText(): string {
@@ -858,17 +886,23 @@ function SopExportBar({ route, target }: { route: RetroRoute; target: string }) 
 
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      <button onClick={copyText}
-        className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/20 border border-border/50 rounded text-[10px] font-mono text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors">
+      {blocked && (
+        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-[10px] font-mono bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400">
+          <AlertTriangle className="w-3 h-3" />
+          Export blocked — step count mismatch
+        </div>
+      )}
+      <button onClick={copyText} disabled={blocked}
+        className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/20 border border-border/50 rounded text-[10px] font-mono text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
         {copied ? <ClipboardCheck className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
         {copied ? "Copied!" : "Copy SOP"}
       </button>
-      <button onClick={downloadText}
-        className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/20 border border-border/50 rounded text-[10px] font-mono text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors">
+      <button onClick={downloadText} disabled={blocked}
+        className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/20 border border-border/50 rounded text-[10px] font-mono text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
         <Download className="w-3 h-3" />Export .txt
       </button>
-      <button onClick={downloadJSON}
-        className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/20 border border-border/50 rounded text-[10px] font-mono text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors">
+      <button onClick={downloadJSON} disabled={blocked}
+        className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/20 border border-border/50 rounded text-[10px] font-mono text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
         <Download className="w-3 h-3" />Export .json
       </button>
     </div>
@@ -919,7 +953,6 @@ function RouteCard({
   const sop = route.detailed_sop;
   const metrics = route.route_metrics;
   const summaryText = route.summary ?? route.route_summary ?? "";
-  const litLevel = (metrics?.literature_support_level ?? route.literature_support?.level ?? "LOW") as "HIGH" | "MEDIUM" | "LOW";
   const stepCount = sop?.steps?.length ?? metrics?.step_count ?? 0;
 
   // ── Safe normalized arrays — never crash on undefined/null from AI ──────────
@@ -929,11 +962,20 @@ function RouteCard({
     ...(Array.isArray(route.literature_references) ? route.literature_references : []),
     ...(Array.isArray(route.literature_support?.references) ? route.literature_support!.references : []),
   ];
+  // Honest lit-support level: AI_PREDICTED routes with no corpus-verified refs
+  // cannot claim HIGH support regardless of what the LLM returned.
+  const verifiedRefCount = allRefs.filter(r => r.verified === true).length;
+  const rawLitLevel = metrics?.literature_support_level ?? route.literature_support?.level ?? "LOW";
+  const litLevel = (
+    route.origin_type === "AI_PREDICTED" && verifiedRefCount === 0 ? "NONE" : rawLitLevel
+  ) as "HIGH" | "MEDIUM" | "LOW" | "NONE";
   const teachingNotes = Array.isArray(route.teaching_notes) ? route.teaching_notes : [];
 
   const sopStatus = (sop as any)?.sop_status as string | undefined;
   const hasSop = !!(sop && (sopStatus === "RESTRICTED" || (Array.isArray(sop.steps) && sop.steps.length > 0)));
   const hasRefs = allRefs.length > 0;
+  const sopValidation = (sop as any)?.validation;
+  const sopMismatchBlocked = !!(sopValidation && !sopValidation.match && !sopValidation.telescoped);
   const hasTeaching = mode === "TEACHING_DETAILED" && teachingNotes.length > 0;
 
   // ── Evidence support ─────────────────────────────────────────────────────────
@@ -1032,13 +1074,14 @@ function RouteCard({
                   <Play className="w-3.5 h-3.5" />Import to Virtual Lab
                 </button>
                 <div className="flex-1" />
-                {hasSop && (exportPermission !== false
-                  ? <SopExportBar route={route} target={resolvedTarget} />
-                  : (
+                {hasSop && (
+                  exportPermission === false ? (
                     <div className="arm-permission-box flex items-center gap-2" style={{padding: '0.5rem 0.75rem'}}>
                       <Lock className="w-3.5 h-3.5 arm-icon" />
                       <span className="arm-body-strong" style={{fontSize: '13px'}}>Export restricted — enable Export permission in ARM settings</span>
                     </div>
+                  ) : (
+                    <SopExportBar route={route} target={resolvedTarget} blocked={sopMismatchBlocked} />
                   )
                 )}
               </div>
@@ -1116,13 +1159,20 @@ function RouteCard({
                                 <div className="text-[10px] text-muted-foreground/65 font-mono font-medium">overall yield</div>
                               </div>
                             )}
-                            {metrics.literature_support_level && (
+                            {(metrics.literature_support_level || route.origin_type === "AI_PREDICTED") && (
                               <div className="px-3 py-2.5 bg-muted/25 border border-border/50 rounded-md text-center">
                                 <div className={cn("text-sm font-bold",
-                                  metrics.literature_support_level === "HIGH" ? "text-emerald-600" :
-                                  metrics.literature_support_level === "MEDIUM" ? "text-amber-600" : "text-muted-foreground/70"
-                                )}>{metrics.literature_support_level}</div>
+                                  litLevel === "HIGH"   ? "text-emerald-600" :
+                                  litLevel === "MEDIUM" ? "text-amber-600" :
+                                  litLevel === "NONE"   ? "text-muted-foreground/40 italic text-xs" :
+                                  "text-muted-foreground/70"
+                                )}>
+                                  {litLevel === "NONE" ? "None" : litLevel}
+                                </div>
                                 <div className="text-[10px] text-muted-foreground/65 font-mono font-medium">lit. support</div>
+                                {litLevel === "NONE" && (
+                                  <div className="text-[9px] text-muted-foreground/40 mt-0.5 leading-tight">AI predicted</div>
+                                )}
                               </div>
                             )}
                             {/* DB precedent support tile */}
@@ -1390,8 +1440,23 @@ function RouteCard({
                     <div className="space-y-2">
                       {hasRefs ? (
                         <>
-                          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-2">
-                            Literature References — {allRefs.length} source{allRefs.length !== 1 ? "s" : ""}
+                          {/* Verification summary header */}
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                              Literature References — {allRefs.length} source{allRefs.length !== 1 ? "s" : ""}
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              {verifiedRefCount > 0 && (
+                                <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/25 uppercase tracking-wide">
+                                  {verifiedRefCount} verified
+                                </span>
+                              )}
+                              {allRefs.length - verifiedRefCount > 0 && (
+                                <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border text-muted-foreground/60 bg-muted/25 border-border/40 uppercase tracking-wide">
+                                  {allRefs.length - verifiedRefCount} unverified
+                                </span>
+                              )}
+                            </div>
                           </div>
                           {allRefs.map((ref, ri) => (
                             <div key={ri} className="px-3 py-2.5 bg-muted/10 border border-border/40 rounded-lg hover:bg-muted/18 transition-colors">

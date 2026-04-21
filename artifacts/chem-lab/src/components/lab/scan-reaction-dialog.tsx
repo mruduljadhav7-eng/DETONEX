@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Upload, ScanLine, FileText, AlertTriangle, X, CheckCircle2 } from "lucide-react";
+import { Loader2, Upload, ScanLine, FileText, AlertTriangle, X, CheckCircle2, AlertCircle, PackagePlus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   setPendingImport,
@@ -47,6 +47,7 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
   const [result, setResult] = useState<ScanResult | null>(null);
   const [validation, setValidation] = useState<any>(null);
   const [validating, setValidating] = useState(false);
+  const [savingCustom, setSavingCustom] = useState(false);
 
   function reset() {
     setImageDataUrl(null);
@@ -130,6 +131,8 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
         amount: typeof m?.amount === "number" ? m.amount : null,
         unit: m?.unit ?? null,
         role: m?.role ?? null,
+        // Preserve placeholder status so virtual lab can flag them
+        status: m?.chemical_id ? "resolved" : "unresolved_placeholder",
       }));
       return {
         label: s.label ?? `Step ${idx + 1}`,
@@ -161,6 +164,30 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
     onImport(payload);
     onOpenChange(false);
     reset();
+  }
+
+  async function handleSaveUnresolvedAsCustom() {
+    if (!result?.unmatched_chemicals?.length) return;
+    setSavingCustom(true);
+    try {
+      let saved = 0;
+      for (const name of result.unmatched_chemicals) {
+        await fetch("/api/custom-materials", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, material_class: "undefined_extract", review_required: true }),
+        });
+        saved++;
+      }
+      toast({
+        title: `${saved} reagent${saved === 1 ? "" : "s"} saved`,
+        description: "Saved to Custom / Unresolved Materials in the Reagent Library.",
+      });
+    } catch (e: any) {
+      toast({ title: "Save failed", description: e.message ?? "Unknown error", variant: "destructive" });
+    } finally {
+      setSavingCustom(false);
+    }
   }
 
   function handleClose(open: boolean) {
@@ -342,12 +369,18 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
             {result.unmatched_chemicals && result.unmatched_chemicals.length > 0 && (
               <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
                 <div className="flex items-center gap-2 font-medium text-amber-700 dark:text-amber-300">
-                  <AlertTriangle className="w-4 h-4" />
-                  {result.unmatched_chemicals.length} chemical{result.unmatched_chemicals.length === 1 ? "" : "s"} not in database
+                  <AlertCircle className="w-4 h-4" />
+                  {result.unmatched_chemicals.length} unresolved reagent{result.unmatched_chemicals.length === 1 ? "" : "s"}
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">
-                  These will be skipped: {result.unmatched_chemicals.slice(0, 8).join(", ")}
-                  {result.unmatched_chemicals.length > 8 ? "…" : ""}
+                  These require resolution; step will still be loaded.
+                </div>
+                <div className="text-xs text-amber-700/80 dark:text-amber-300/80 mt-1 font-mono">
+                  {result.unmatched_chemicals.slice(0, 8).join(" · ")}
+                  {result.unmatched_chemicals.length > 8 ? ` +${result.unmatched_chemicals.length - 8} more` : ""}
+                </div>
+                <div className="text-[10px] text-muted-foreground/60 mt-1.5">
+                  Placeholders are highlighted in the step list below. Resolve them in the Reagent Library after loading.
                 </div>
               </div>
             )}
@@ -381,20 +414,28 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
                   )}
                   {Array.isArray(s.materials) && s.materials.length > 0 && (
                     <div className="text-xs space-y-1">
-                      {s.materials.map((m: any, j: number) => (
-                        <div key={j} className="flex items-center gap-2">
-                          {m.chemical_id ? (
-                            <CheckCircle2 className="w-3 h-3 text-emerald-500 flex-shrink-0" />
-                          ) : (
-                            <X className="w-3 h-3 text-amber-500 flex-shrink-0" />
-                          )}
-                          <span className={m.chemical_id ? "" : "text-muted-foreground line-through"}>
-                            {m.matched_name ?? m.name}
-                          </span>
-                          {m.amount && <span className="text-muted-foreground">— {m.amount} {m.unit}</span>}
-                          {m.role && <Badge variant="secondary" className="text-[10px] py-0 h-4">{m.role}</Badge>}
-                        </div>
-                      ))}
+                      {s.materials.map((m: any, j: number) => {
+                        const resolved = !!m.chemical_id;
+                        return (
+                          <div key={j} className={`flex items-center gap-2 ${resolved ? "" : "bg-amber-500/5 rounded px-1 -mx-1"}`}>
+                            {resolved ? (
+                              <CheckCircle2 className="w-3 h-3 text-emerald-500 flex-shrink-0" />
+                            ) : (
+                              <AlertTriangle className="w-3 h-3 text-amber-500 flex-shrink-0" />
+                            )}
+                            <span className={resolved ? "" : "text-amber-700 dark:text-amber-400 font-medium"}>
+                              {m.matched_name ?? m.name}
+                            </span>
+                            {m.amount && <span className="text-muted-foreground">— {m.amount} {m.unit}</span>}
+                            {m.role && <Badge variant="secondary" className="text-[10px] py-0 h-4">{m.role}</Badge>}
+                            {!resolved && (
+                              <span className="text-[9px] font-mono text-amber-500/80 border border-amber-500/30 rounded px-1 py-0.5 uppercase tracking-wide">
+                                Unresolved reagent
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                   {Array.isArray(s.equipment_names) && s.equipment_names.length > 0 && (
@@ -411,9 +452,22 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
               ))}
             </div>
 
-            <div className="flex justify-between gap-2">
+            <div className="flex justify-between gap-2 flex-wrap">
               <Button variant="outline" onClick={reset}>Scan another</Button>
-              <div className="flex gap-2">
+              <div className="flex gap-2 flex-wrap">
+                {result.unmatched_chemicals && result.unmatched_chemicals.length > 0 && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleSaveUnresolvedAsCustom}
+                    disabled={savingCustom}
+                    className="border-amber-500/40 text-amber-700 dark:text-amber-400 hover:bg-amber-500/10"
+                  >
+                    {savingCustom
+                      ? <><Loader2 className="w-3 h-3 mr-1.5 animate-spin" />Saving…</>
+                      : <><PackagePlus className="w-3 h-3 mr-1.5" />Save unresolved to library</>}
+                  </Button>
+                )}
                 <Button variant="outline" onClick={() => handleClose(false)}>Cancel</Button>
                 <Button onClick={handleConfirmImport}>
                   Load into Virtual Lab

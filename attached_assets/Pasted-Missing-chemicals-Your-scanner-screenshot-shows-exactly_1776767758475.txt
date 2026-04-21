@@ -1,0 +1,90 @@
+Missing chemicals
+Your scanner screenshot shows exactly what is happening: chemicals absent from the reagent library are being marked and skipped, including common aliases and catalyst complexes. That is the wrong strategy for a chemistry platform, because “not in local DB” should not mean “remove from process”; it should mean “create unresolved reagent object and continue.”
+
+You need a three-tier chemical handling model:
+
+Tier 1: Exact DB compound
+already in local chemicals table
+
+use full structured object
+
+Tier 2: Resolved but not stocked
+not in local library, but resolved via synonym/SMILES/CAS external lookup
+
+add as external_resolved_compound
+
+Tier 3: Unresolved placeholder
+no exact resolution found
+
+still keep in process as placeholder text
+
+mark review_required
+
+Do not skip process steps because a reagent is missing locally. Instead:
+
+load step anyway
+
+render unresolved reagents in orange
+
+ask user to confirm/resolve later
+
+Better data structure:
+
+json
+{
+  "name_raw": "Pd2(dba)3/BINAP",
+  "normalized_name": "tris(dibenzylideneacetone)dipalladium(0) with BINAP",
+  "smiles": null,
+  "compound_id": null,
+  "status": "unresolved_placeholder",
+  "role": "catalyst",
+  "amount_value": 0.01,
+  "amount_unit": "mol",
+  "review_required": true
+}
+Fix flow:
+
+Extract reagent text from paper/scan.
+
+Run synonym and abbreviation resolver.
+
+Try local DB.
+
+Try external chemistry resolver.
+
+If still not found, create placeholder.
+
+Keep step in SOP and virtual lab.
+
+Allow user to manually map later.
+
+Your current app already has ~706k indexed reactions and a 498-compound visible reagent library, so the visible library is clearly much smaller than the reaction knowledge layer. That means you should separate:
+
+reaction precedent database
+
+reagent master library
+
+user-stock inventory
+
+Those are not the same thing.
+
+Prompt for missing-chemical resolution:
+
+text
+You are a chemistry reagent normalization engine.
+
+Task:
+Given a list of extracted reagent names from a paper, SOP, or handwritten note, map each one into one of:
+- exact_local_match
+- synonym_match
+- external_resolved_match
+- unresolved_placeholder
+
+Rules:
+- Never drop a reagent because it is absent from the local database.
+- Preserve the original text as name_raw.
+- If exact identity is uncertain, create an unresolved placeholder instead of guessing.
+- Resolve common abbreviations, solvent short forms, catalyst systems, salts, and reagent complexes.
+- Keep role, quantity, and unit if present.
+
+Return strict JSON array only.

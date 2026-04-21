@@ -20,6 +20,8 @@ export interface ImportMaterial {
   amount?: number | null;
   unit?: string | null;
   role?: string | null;
+  /** "resolved" = matched in DB; "unresolved_placeholder" = kept but needs review */
+  status?: "resolved" | "unresolved_placeholder";
 }
 
 export interface ImportStep {

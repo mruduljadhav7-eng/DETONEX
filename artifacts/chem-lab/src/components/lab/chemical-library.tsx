@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { useGetChemicals } from "@workspace/api-client-react";
 import { GlassPanel } from "@/components/ui/glass-panel";
-import { Search, Plus, Globe, Loader2, AlertCircle, X } from "lucide-react";
+import { Search, Plus, Globe, Loader2, AlertCircle, X, PackagePlus, ChevronDown, ChevronRight, Trash2, AlertTriangle } from "lucide-react";
 import { cn, getHazardColorClass } from "@/lib/utils";
 import { useLab } from "@/hooks/use-lab-state";
 import { motion, AnimatePresence } from "framer-motion";
@@ -213,6 +213,44 @@ export function ChemicalLibrary() {
   const [lookupError, setLookupError] = useState<string | null>(null);
   const [onlineResult, setOnlineResult] = useState<Chemical | null>(null);
   const [onlineCache, setOnlineCache] = useState<Record<string, Chemical>>({});
+
+  // Custom / natural / biological materials
+  const [customMaterials, setCustomMaterials] = useState<any[]>([]);
+  const [customExpanded, setCustomExpanded] = useState(false);
+  const [addCustomOpen, setAddCustomOpen] = useState(false);
+  const [newMatName, setNewMatName] = useState("");
+  const [newMatClass, setNewMatClass] = useState("undefined_extract");
+  const [newMatSaving, setNewMatSaving] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/custom-materials")
+      .then(r => r.json())
+      .then(d => Array.isArray(d) && setCustomMaterials(d))
+      .catch(() => {});
+  }, []);
+
+  async function saveCustomMaterial() {
+    if (!newMatName.trim()) return;
+    setNewMatSaving(true);
+    try {
+      const res = await fetch("/api/custom-materials", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newMatName.trim(), material_class: newMatClass, review_required: true }),
+      });
+      const saved = await res.json();
+      setCustomMaterials(prev => [...prev, saved]);
+      setNewMatName("");
+      setAddCustomOpen(false);
+    } finally {
+      setNewMatSaving(false);
+    }
+  }
+
+  async function deleteCustomMaterial(id: string) {
+    await fetch(`/api/custom-materials/${id}`, { method: "DELETE" });
+    setCustomMaterials(prev => prev.filter(m => m.id !== id));
+  }
 
   // Build search index
   const searchIndex_memo = useMemo(() => chemicals ? buildIndex(chemicals) : [], [chemicals]);
@@ -648,6 +686,115 @@ export function ChemicalLibrary() {
             {filteredChemicals.length === 0 && !showLookupButton && !onlineResult && (
               <div className="flex items-center justify-center h-32 text-muted-foreground/40 text-sm italic">
                 No compounds found
+              </div>
+            )}
+
+            {/* ── Custom / Unresolved Materials section ── */}
+            {!search && (
+              <div className="border border-amber-500/25 rounded-xl bg-amber-500/5 overflow-hidden mt-2">
+                {/* Header */}
+                <button
+                  onClick={() => setCustomExpanded(v => !v)}
+                  className="w-full flex items-center gap-2 px-4 py-3 hover:bg-amber-500/8 transition-colors"
+                >
+                  {customExpanded
+                    ? <ChevronDown className="w-3.5 h-3.5 text-amber-500" />
+                    : <ChevronRight className="w-3.5 h-3.5 text-amber-500" />}
+                  <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
+                  <span className="text-xs font-semibold text-amber-700 dark:text-amber-400 flex-1 text-left">
+                    Custom / Unresolved Materials
+                  </span>
+                  <span className="text-[10px] font-mono text-amber-600/70 bg-amber-500/10 border border-amber-500/20 rounded px-1.5 py-0.5">
+                    {customMaterials.length}
+                  </span>
+                </button>
+
+                {customExpanded && (
+                  <div className="px-4 pb-4 space-y-2">
+                    <p className="text-[10px] text-muted-foreground/60 mb-2 leading-relaxed">
+                      Natural substances, plant extracts, biomass, enzymes, or reagents that couldn't be resolved to a catalogue entry. Used as-is in SOP steps.
+                    </p>
+
+                    {/* Existing custom materials */}
+                    {customMaterials.map(m => (
+                      <div key={m.id} className="flex items-center gap-2 py-1.5 px-2 bg-amber-500/5 border border-amber-500/15 rounded-lg">
+                        <PackagePlus className="w-3 h-3 text-amber-500/70 flex-shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-medium text-foreground truncate">{m.name}</div>
+                          <div className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-wide">
+                            {(m.materialClass ?? m.material_class ?? "unknown").replace(/_/g, " ")}
+                            {(m.reviewRequired ?? m.review_required) ? " · review required" : ""}
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => deleteCustomMaterial(m.id)}
+                          className="text-muted-foreground/30 hover:text-destructive transition-colors p-0.5"
+                          title="Remove"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+
+                    {customMaterials.length === 0 && (
+                      <div className="text-[10px] text-muted-foreground/40 italic text-center py-2">
+                        No custom materials yet
+                      </div>
+                    )}
+
+                    {/* Add custom material form */}
+                    {addCustomOpen ? (
+                      <div className="space-y-2 pt-2 border-t border-amber-500/15">
+                        <input
+                          type="text"
+                          value={newMatName}
+                          onChange={e => setNewMatName(e.target.value)}
+                          onKeyDown={e => e.key === "Enter" && saveCustomMaterial()}
+                          placeholder="Material name (e.g. Egg shell powder)"
+                          className="w-full text-xs bg-background border border-border/60 rounded-md px-3 py-1.5 text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-amber-500/40"
+                        />
+                        <select
+                          value={newMatClass}
+                          onChange={e => setNewMatClass(e.target.value)}
+                          className="w-full text-xs bg-background border border-border/60 rounded-md px-3 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-amber-500/40"
+                        >
+                          <option value="pure_chemical">Pure chemical</option>
+                          <option value="natural_material">Natural material</option>
+                          <option value="biological_material">Biological material</option>
+                          <option value="mineral_feedstock">Mineral feedstock</option>
+                          <option value="enzyme_or_biocatalyst">Enzyme / biocatalyst</option>
+                          <option value="waste_derived">Waste-derived material</option>
+                          <option value="mixture">Mixture</option>
+                          <option value="undefined_extract">Undefined extract</option>
+                        </select>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={saveCustomMaterial}
+                            disabled={!newMatName.trim() || newMatSaving}
+                            className="flex-1 flex items-center justify-center gap-1.5 py-1.5 bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-400 rounded text-xs font-medium hover:bg-amber-500/25 transition-colors disabled:opacity-40"
+                          >
+                            {newMatSaving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Plus className="w-3 h-3" />}
+                            Save
+                          </button>
+                          <button
+                            onClick={() => { setAddCustomOpen(false); setNewMatName(""); }}
+                            className="px-3 py-1.5 bg-muted/20 border border-border/50 rounded text-xs text-muted-foreground hover:bg-muted/40 transition-colors"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => setAddCustomOpen(true)}
+                        className="w-full flex items-center justify-center gap-1.5 py-2 bg-amber-500/8 border border-amber-500/20 border-dashed text-amber-600 dark:text-amber-400 rounded-lg text-xs font-medium hover:bg-amber-500/15 transition-colors mt-1"
+                      >
+                        <Plus className="w-3 h-3" />
+                        Add custom material
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </>

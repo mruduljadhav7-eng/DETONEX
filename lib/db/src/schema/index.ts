@@ -406,3 +406,49 @@ export const insertReactionPrecedentSchema = createInsertSchema(reactionPreceden
 });
 export type InsertReactionPrecedent = z.infer<typeof insertReactionPrecedentSchema>;
 export type DbReactionPrecedent    = typeof reactionPrecedentsTable.$inferSelect;
+
+// ── Custom / Natural / Biological Materials ───────────────────────────────────
+// For non-catalogue inputs: egg shell powder, plant extracts, biomass ash, etc.
+// Based on ORD-like component modeling — never forces a natural material into a
+// single pure-molecule identity.
+
+export const materialClassEnum = pgEnum("material_class", [
+  "pure_chemical",
+  "natural_material",
+  "biological_material",
+  "mineral_feedstock",
+  "enzyme_or_biocatalyst",
+  "waste_derived",
+  "undefined_extract",
+  "mixture",
+]);
+
+export const compositionModeEnum = pgEnum("composition_mode", [
+  "exact",
+  "approximate",
+  "unknown_mixture",
+  "undefined",
+]);
+
+export const customMaterialsTable = pgTable("custom_materials", {
+  id:              text("id").primaryKey(),
+  name:            text("name").notNull(),
+  materialClass:   materialClassEnum("material_class").notNull().default("undefined_extract"),
+  compositionMode: compositionModeEnum("composition_mode").notNull().default("undefined"),
+  /** JSON array of { name, fraction_note } — known components with rough fractions */
+  knownComponents: jsonb("known_components").$type<{ name: string; fraction_note?: string }[]>().default([]),
+  /** Preprocessing steps applied before use (washed, dried, calcined, powdered, etc.) */
+  pretreatment:    jsonb("pretreatment").$type<string[]>().default([]),
+  sourceNote:      text("source_note"),
+  dbStatus:        text("db_status").notNull().default("custom_material"),
+  /** If a likely active component is identified (e.g. CaO from egg shell), store hypothesis here */
+  activeHypothesis: text("active_hypothesis"),
+  reviewRequired:  boolean("review_required").notNull().default(true),
+  createdAt:       timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertCustomMaterialSchema = createInsertSchema(customMaterialsTable).omit({
+  createdAt: true,
+});
+export type InsertCustomMaterial = z.infer<typeof insertCustomMaterialSchema>;
+export type DbCustomMaterial     = typeof customMaterialsTable.$inferSelect;
