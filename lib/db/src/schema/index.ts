@@ -206,6 +206,132 @@ export type DbArmPermission = typeof armPermissionsTable.$inferSelect;
 // Columns keep the ORD-inspired schema so rows from the three canonical
 // sources can be loaded by the ETL script without schema changes.
 
+// ── Production Reaction Database (multi-layer ingestion architecture) ─────────
+//
+// raw_uspto_reactions    — raw reaction strings exactly as downloaded, no RDKit processing
+// raw_ord_parquet_manifest — ORD file provenance (which files extracted, checksums)
+// clean_reactions        — canonicalized, deduplicated records from any source
+// reaction_components    — per-role explosion (reactant / product / agent / solvent)
+// reaction_templates     — extracted SMARTS transformation hashes for retrosynthesis ranking
+// reaction_condition_stats — per-(reaction_type, solvent/reagent) aggregated condition priors
+// reaction_fingerprints  — Morgan FP + MinHash keys for fast similarity queries
+//
+// The existing `reaction_precedents` table (88 curated rows) continues to serve as
+// the curated fallback.  Production queries merge both tables.
+
+export const rawUsptoReactionsTable = pgTable("raw_uspto_reactions", {
+  id:              text("id").primaryKey(),                 // sha256 of raw reaction_smiles
+  sourceName:      text("source_name").notNull(),           // 'tdc_uspto' | 'cxsmiles_file' | …
+  sourceRecordId:  text("source_record_id"),               // original row index / patent id
+  reactionSmiles:  text("reaction_smiles").notNull(),
+  rawJson:         jsonb("raw_json"),                       // original row from parquet/CSV
+  loadedAt:        timestamp("loaded_at").defaultNow().notNull(),
+});
+
+export const rawOrdParquetManifestTable = pgTable("raw_ord_parquet_manifest", {
+  id:              text("id").primaryKey(),                 // sha256 of file path + mtime
+  filePath:        text("file_path").notNull(),
+  fileName:        text("file_name").notNull(),
+  sourceSha256:    text("source_sha256"),
+  rowCount:        integer("row_count"),
+  extractedRows:   integer("extracted_rows"),
+  status:          text("status").notNull().default("pending"), // pending|extracted|loaded|error
+  errorMsg:        text("error_msg"),
+  extractedAt:     timestamp("extracted_at"),
+  loadedAt:        timestamp("loaded_at"),
+});
+
+export const cleanReactionsTable = pgTable("clean_reactions", {
+  reactionId:              text("reaction_id").primaryKey(),  // sha256 of canonical rxn smiles
+  sourceName:              text("source_name").notNull(),
+  sourceRecordId:          text("source_record_id"),
+  reactionSmiles:          text("reaction_smiles").notNull(),
+  reactantsSmiles:         text("reactants_smiles"),
+  agentsSmiles:            text("agents_smiles"),
+  productsSmiles:          text("products_smiles"),
+  canonicalReactionSmiles: text("canonical_reaction_smiles"),
+  reactionHash:            text("reaction_hash"),
+  reactionType:            text("reaction_type"),
+  parsedOk:                boolean("parsed_ok").default(false),
+  yieldPct:                real("yield_pct"),
+  temperature:             real("temperature"),
+  solvent:                 text("solvent"),
+  ordJson:                 jsonb("ord_json"),
+  metadata:                jsonb("metadata"),
+  pipelineVersion:         text("pipeline_version"),
+  createdAt:               timestamp("created_at").defaultNow().notNull(),
+});
+
+export const reactionComponentsTable = pgTable("reaction_components", {
+  id:          text("id").primaryKey(),        // sha256(reaction_id + role + smiles)
+  reactionId:  text("reaction_id").notNull(),  // → clean_reactions.reaction_id
+  role:        text("role").notNull(),         // 'reactant' | 'product' | 'agent' | 'solvent' | 'catalyst'
+  smiles:      text("smiles").notNull(),
+  canonSmiles: text("canon_smiles"),
+  amount:      text("amount"),
+  moles:       real("moles"),
+  equivalent:  real("equivalent"),
+  createdAt:   timestamp("created_at").defaultNow().notNull(),
+});
+
+export const reactionTemplatesTable = pgTable("reaction_templates", {
+  id:                text("id").primaryKey(),        // sha256 of template_smarts
+  templateSmarts:    text("template_smarts").notNull(),
+  templateHash:      text("template_hash").notNull(),
+  reactionType:      text("reaction_type"),
+  occurrenceCount:   integer("occurrence_count").default(1),
+  exampleReactionId: text("example_reaction_id"),
+  createdAt:         timestamp("created_at").defaultNow().notNull(),
+});
+
+export const reactionConditionStatsTable = pgTable("reaction_condition_stats", {
+  id:            text("id").primaryKey(),   // sha256(reaction_type + solvent + reagent)
+  reactionType:  text("reaction_type"),
+  solvent:       text("solvent"),
+  reagent:       text("reagent"),
+  catalyst:      text("catalyst"),
+  base:          text("base"),
+  count:         integer("count").default(0),
+  yieldMean:     real("yield_mean"),
+  yieldStd:      real("yield_std"),
+  yieldP25:      real("yield_p25"),
+  yieldMedian:   real("yield_median"),
+  yieldP75:      real("yield_p75"),
+  tempMean:      real("temp_mean"),
+  tempP25:       real("temp_p25"),
+  tempMedian:    real("temp_median"),
+  tempP75:       real("temp_p75"),
+  timeMeanMin:   real("time_mean_min"),
+  createdAt:     timestamp("created_at").defaultNow().notNull(),
+  updatedAt:     timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const reactionFingerprintsTable = pgTable("reaction_fingerprints", {
+  id:             text("id").primaryKey(),        // = clean_reactions.reaction_id
+  reactionId:     text("reaction_id").notNull(),
+  productSmiles:  text("product_smiles"),
+  reactantSmiles: text("reactant_smiles"),        // first/primary reactant
+  productFp:      text("product_fp"),             // hex 2048-bit Morgan FP radius=2 (product)
+  reactantFp:     text("reactant_fp"),            // hex 2048-bit Morgan FP (primary reactant)
+  reactionType:   text("reaction_type"),
+  yieldPct:       real("yield_pct"),
+  temperature:    real("temperature"),
+  solvent:        text("solvent"),
+  sourceName:     text("source_name"),
+  reference:      text("reference"),
+  createdAt:      timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertCleanReactionSchema = createInsertSchema(cleanReactionsTable).omit({ createdAt: true });
+export type InsertCleanReaction = z.infer<typeof insertCleanReactionSchema>;
+export type DbCleanReaction     = typeof cleanReactionsTable.$inferSelect;
+
+export const insertReactionFingerprintSchema = createInsertSchema(reactionFingerprintsTable).omit({ createdAt: true });
+export type InsertReactionFingerprint = z.infer<typeof insertReactionFingerprintSchema>;
+export type DbReactionFingerprint     = typeof reactionFingerprintsTable.$inferSelect;
+
+// ── Reaction Precedents (curated fallback — 88 rows) ──────────────────────────
+//
 export const reactionPrecedentsTable = pgTable("reaction_precedents", {
   id:               text("id").primaryKey(),
   source:           text("source").notNull(),         // 'ORD' | 'USPTO' | 'CRD' | 'curated'

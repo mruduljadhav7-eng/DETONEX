@@ -1,0 +1,247 @@
+Recommended data model
+A production retrosynthesis app should not load 1.9M reactions directly into the same operational tables used by UI features. Instead, create separate layers for raw ingestion, cleaned canonical reaction records, component-level expansion, and app-facing search summaries.
+
+Suggested PostgreSQL tables:
+
+raw_uspto_reactions — raw reaction strings and source metadata.
+
+raw_ord_parquet_manifest — ORD file provenance, checksum, and extraction status.
+
+clean_reactions — canonical reaction records with standardized fields.
+
+reaction_components — exploded reactants, products, solvents, agents, catalysts.
+
+reaction_templates — extracted transformation/template hashes for retrosynthesis ranking.
+
+reaction_condition_stats — solvent, reagent, yield, and condition priors.
+
+reaction_embeddings — optional vector metadata if using dense retrieval.
+
+reaction_fingerprints — RDKit fingerprints or MinHash style keys for fast similarity search.
+
+A simple starter schema for clean_reactions is below:
+
+sql
+create table if not exists clean_reactions (
+    reaction_id text primary key,
+    source_name text not null,
+    source_record_id text,
+    reaction_smiles text not null,
+    reactants_smiles text,
+    agents_smiles text,
+    products_smiles text,
+    canonical_reaction_smiles text,
+    reaction_hash text,
+    reaction_type text,
+    parsed_ok boolean default false,
+    ord_json jsonb,
+    metadata jsonb,
+    created_at timestamptz default now()
+);
+
+create index if not exists idx_clean_reactions_hash on clean_reactions(reaction_hash);
+create index if not exists idx_clean_reactions_type on clean_reactions(reaction_type);
+End-to-end pipeline
+Step 1: download the TDC USPTO dataset
+TDC exposes the USPTO reaction dataset through its Reaction loader, which is the most direct documented route for getting the 1.9M-scale dataset into Python.
+
+python
+from tdc.generation import Reaction
+import pandas as pd
+from pathlib import Path
+
+out = Path("data/tdc_uspto")
+out.mkdir(parents=True, exist_ok=True)
+
+data = Reaction(name="USPTO")
+df = data.get_data()
+
+df.to_parquet(out / "uspto_raw.parquet", index=False)
+Step 2: download ORD source files
+ORDerly instructs users to clone the ORD repository with Git LFS and place the resulting ORD data under /data/ord/.
+
+bash
+git lfs install
+git clone https://github.com/Open-Reaction-Database/ord-data.git data/ord
+git -C data/ord lfs pull
+Step 3: install ORDerly and extract ORD parquet
+ORDerly requires Python 3.10 and is installed with pip install orderly.
+ Its extraction command converts ORD files to parquet, one parquet file per ORD file.
+
+bash
+python3.10 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install orderly
+
+python -m orderly.extract --input_path="data/ord/" --output_path="data/orderly/"
+Step 4: clean ORD for retrosynthesis-oriented outputs
+ORDerly provides specific cleaning commands for orderly_retro, orderly_forward, orderly_yield, and condition datasets.
+ For retrosynthesis benchmarking or precedent retrieval, the documented orderly_retro command is the closest starting point.
+
+bash
+python -m orderly.clean \
+  --output_path="data/orderly_benchmarks/orderly_retro.parquet" \
+  --ord_extraction_path="data/orderly/uspto/extracted_ords" \
+  --molecules_to_remove_path="data/orderly/uspto/all_molecule_names.csv" \
+  --min_frequency_of_occurrence=0 \
+  --map_rare_molecules_to_other=False \
+  --num_product=1 \
+  --num_reactant=2 \
+  --num_solv=-1 \
+  --num_agent=-1 \
+  --num_cat=0 \
+  --num_reag=0 \
+  --consistent_yield=False \
+  --scramble=True \
+  --train_size=0.9 \
+  --remove_reactions_with_no_reactants=True \
+  --remove_reactions_with_no_products=True \
+  --remove_reactions_with_no_solvents=False \
+  --remove_reactions_with_no_agents=False
+Step 5: normalize TDC USPTO into an ORD-like schema
+ORDerly is built around ORD schema workflows rather than the raw TDC dataframe directly, so MJ Labs should normalize TDC rows into a stable internal schema with explicit reactant, agent, and product partitions before database loading.
+ This also makes later cross-source deduplication much easier.
+
+python
+import pandas as pd
+from rdkit import Chem
+from rdkit.Chem import rdChemReactions
+import hashlib
+
+
+def canonicalize_rxn_smiles(rxn_smiles: str):
+    rxn = rdChemReactions.ReactionFromSmarts(rxn_smiles, useSmiles=True)
+    if rxn is None:
+        return None, None
+    can = rdChemReactions.ReactionToSmiles(rxn)
+    h = hashlib.sha256(can.encode("utf-8")).hexdigest()
+    return can, h
+
+
+def split_reaction_smiles(rxn_smiles: str):
+    parts = rxn_smiles.split(">")
+    if len(parts) != 3:
+        return None, None, None
+    return parts[0], parts[1], parts[2]
+
+
+df = pd.read_parquet("data/tdc_uspto/uspto_raw.parquet")
+rows = []
+for row in df.itertuples(index=False):
+    rxn_smiles = getattr(row, "reaction", None) or getattr(row, "reaction_smiles", None)
+    if not rxn_smiles:
+        continue
+    reactants, agents, products = split_reaction_smiles(rxn_smiles)
+    can, rxn_hash = canonicalize_rxn_smiles(rxn_smiles)
+    rows.append({
+        "source_name": "tdc_uspto",
+        "reaction_smiles": rxn_smiles,
+        "reactants_smiles": reactants,
+        "agents_smiles": agents,
+        "products_smiles": products,
+        "canonical_reaction_smiles": can,
+        "reaction_hash": rxn_hash,
+        "parsed_ok": can is not None,
+    })
+
+clean_df = pd.DataFrame(rows)
+clean_df.to_parquet("data/tdc_uspto/uspto_cleaned.parquet", index=False)
+Step 6: bulk load into PostgreSQL
+For 1.9M rows, PostgreSQL should be loaded by chunked CSV or parquet-to-CSV export and COPY, not by row-wise inserts. That minimizes Python overhead and WAL churn.
+
+python
+import pandas as pd
+from pathlib import Path
+
+src = pd.read_parquet("data/tdc_uspto/uspto_cleaned.parquet")
+out_dir = Path("data/tdc_uspto/csv_chunks")
+out_dir.mkdir(parents=True, exist_ok=True)
+chunk_size = 100_000
+
+for i, start in enumerate(range(0, len(src), chunk_size)):
+    chunk = src.iloc[start:start + chunk_size]
+    chunk.to_csv(out_dir / f"clean_reactions_{i:04d}.csv", index=False)
+bash
+psql "$DATABASE_URL" -c "\copy clean_reactions(source_name,reaction_smiles,reactants_smiles,agents_smiles,products_smiles,canonical_reaction_smiles,reaction_hash,parsed_ok) from 'data/tdc_uspto/csv_chunks/clean_reactions_0000.csv' csv header"
+For large batches, turn off secondary indexes during first load, then recreate them after the final chunk. That is usually faster than maintaining indexes while 1.9M rows are streaming in.
+
+Step 7: optional vector or similarity database
+A vector database is useful only for semantic or learned retrieval, while classical reaction retrieval often works better with fingerprints, canonical hashes, template keys, and explicit reaction-role columns. For MJ Labs, the best pattern is a hybrid design: PostgreSQL for canonical reaction records and filters, plus a vector or ANN store only for dense embeddings of reaction text, templates, abstracts, or literature notes.
+
+A simple embedding export workflow could look like this:
+
+python
+import pandas as pd
+
+clean_df = pd.read_parquet("data/tdc_uspto/uspto_cleaned.parquet")
+retrieval_df = clean_df[["reaction_hash", "canonical_reaction_smiles", "reaction_smiles"]].copy()
+retrieval_df["embedding_text"] = retrieval_df["canonical_reaction_smiles"].fillna(retrieval_df["reaction_smiles"])
+retrieval_df.to_parquet("data/tdc_uspto/vector_payload.parquet", index=False)
+Memory-efficient batch processing
+The main operational risk with 1.9M reactions is not storage but Python memory blow-up during parsing and canonicalization. The safest pattern is chunked streaming, parquet checkpoints, and resumable manifests rather than one huge in-memory dataframe.
+
+Use these rules in production:
+
+Read and write in chunks of 25k to 100k rows depending on RDKit workload.
+
+Persist checkpoints after each stage: raw, split, canonicalized, deduplicated, database-ready.
+
+Keep a reject table or parquet for malformed reaction strings.
+
+Store a pipeline_version and source_sha256 for reproducibility.
+
+Prefer parquet over CSV between Python stages because it is smaller and faster.
+
+Use COPY into PostgreSQL instead of ORM inserts for bulk load.
+
+Build materialized summary tables for route support and condition statistics instead of querying the full base table for every app request.
+
+Example streaming pattern:
+
+python
+import pandas as pd
+from pathlib import Path
+
+src = Path("data/tdc_uspto/uspto_raw.parquet")
+out = Path("data/tdc_uspto/staged")
+out.mkdir(parents=True, exist_ok=True)
+
+for i, chunk in enumerate(pd.read_parquet(src).groupby(lambda x: x // 50000)):
+    _, df_chunk = chunk
+    df_chunk.to_parquet(out / f"stage_{i:04d}.parquet", index=False)
+If the host machine has limited RAM, prefer pyarrow dataset scanning or a file-by-file workflow rather than loading the full source table into pandas at once.
+
+Integration into the MJ Labs app
+After ingestion, the app should not query the 1.9M table directly for every retrosynthesis request. Instead, build app-facing services on top of summary tables and caches.
+
+Recommended services:
+
+Precedent retrieval service: exact product or transformation matches from clean_reactions and reaction_templates.
+
+Condition prior service: likely solvents, reagents, and temperature windows from reaction_condition_stats.
+
+Route scorer: literature and precedent-aware ranking for retrosynthesis outputs.
+
+Virtual lab importer: fills flask reagents, typical equivalents, and characterization defaults from precedents.
+
+RAG support layer: retrieves supporting open data records, abstracts, or structured notes linked to reactions.
+
+This is where the commercial value appears: stronger route ranking, fewer AI-only suggestions, grounded condition recommendations, and better one-click import from retrosynthesis into the virtual lab.
+
+Minimal production checklist
+Download USPTO through TDC and save raw parquet snapshots.
+
+Clone ORD with Git LFS and keep a versioned mirror.
+
+Install ORDerly and run extraction plus at least one clean profile.
+
+Canonicalize and hash every reaction before database load.
+
+Bulk load with COPY in chunks.
+
+Create indexes and summary tables after the base ingest finishes.
+
+Keep provenance and license metadata attached to every source version.
+
+Expose only cleaned, ranked, and validated records to the UI.

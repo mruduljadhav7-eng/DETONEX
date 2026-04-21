@@ -63,10 +63,15 @@ Tables created via `pnpm --filter @workspace/db run push`:
 - `eln_records` — ELN journal entries
 - `sop_docs` — SOP documents
 - `arm_permissions` — ARM granular permission records
-- `reaction_precedents` — curated precedent reaction database (88 reactions, 25 classes, real DOIs)
-  - Schema: id (sha256-derived), source, reaction_type, reaction/product/reactant/reagent/solvent SMILES, conditions (JSONB), yield_pct, reference, tier, notes, product_fp (Morgan FP as hex)
-  - Seed: `services/chem-engine/seed_precedents.py` (curated) + extension stubs for ORD/USPTO/CRD data
-  - Search: Morgan FP Tanimoto similarity (radius=2, 2048 bits), weighted 0.7×product + 0.3×reactant
+- `reaction_precedents` — 88 curated reactions (hand-annotated, always-present fallback)
+- **Production-scale ingestion layer** (populated by `services/chem-engine/etl/run_pipeline.sh`):
+  - `raw_uspto_reactions` — raw reaction strings, no processing
+  - `raw_ord_parquet_manifest` — ORD file provenance + extraction status
+  - `clean_reactions` — canonical, deduplicated records from TDC USPTO / ORD / CRD
+  - `reaction_components` — per-role explosion (reactant/product/agent/solvent)
+  - `reaction_templates` — extracted SMARTS transformation hashes
+  - `reaction_condition_stats` — per-(type, solvent) condition priors
+  - `reaction_fingerprints` — Morgan FP index for fast similarity search
 
 ## Retrosynthesis Pipeline Architecture
 

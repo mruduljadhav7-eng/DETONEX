@@ -1,4 +1,4 @@
-modules = ["nodejs-24", "python-3.11"]
+modules = ["nodejs-24", "python-3.11", "python3"]
 
 [[artifacts]]
 id = "artifacts/chem-lab"
@@ -51,3 +51,4 @@ timeoutMs = 20000
 
 [nix]
 channel = "stable-25_05"
+packages = ["arrow-cpp", "glibcLocales", "pkg-config"]

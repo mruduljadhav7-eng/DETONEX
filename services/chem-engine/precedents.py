@@ -1,18 +1,20 @@
 """
 Reaction Precedent Search — RDKit fingerprint-based similarity engine.
 
-Loads all product fingerprints from the reaction_precedents table and
-performs Tanimoto similarity search in-memory using RDKit.  Aggregates
-condition statistics (most common solvent, temperature range, yield
-distribution) across the top-k hits.
+Searches TWO sources and merges results:
+  1. reaction_precedents   — 88 curated reactions (hand-annotated, always present)
+  2. reaction_fingerprints — production-scale fingerprint table populated by the
+                             ETL pipeline (empty until run_pipeline.sh is executed)
 
-This module is deliberately self-contained so it can be tested standalone.
+Both tables are queried in parallel and merged by Tanimoto similarity score before
+returning the top-k hits.  This allows the app to function at any dataset scale.
+
+Similarity formula:  0.7 × product_Tanimoto + 0.3 × mean_reactant_Tanimoto
 """
 
 import os
-import json
 import hashlib
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
 from typing import Optional
 
 import psycopg2
@@ -33,7 +35,6 @@ def _get_conn():
 # ── Fingerprint helpers ───────────────────────────────────────────────────────
 
 def morgan_fp(smiles: str, radius: int = 2, n_bits: int = 2048) -> Optional[DataStructs.ExplicitBitVect]:
-    """Return an RDKit Morgan bit-vector fingerprint, or None for bad SMILES."""
     mol = Chem.MolFromSmiles(smiles)
     if mol is None:
         return None
@@ -41,14 +42,14 @@ def morgan_fp(smiles: str, radius: int = 2, n_bits: int = 2048) -> Optional[Data
 
 
 def fp_to_hex(fp: DataStructs.ExplicitBitVect) -> str:
-    """Encode a bit-vector as a hex string (256 hex chars for 2048 bits)."""
-    return fp.ToBitString()  # '0' / '1' chars — compact, lossless
+    return fp.ToBitString()
 
 
-def hex_to_fp(bits: str) -> DataStructs.ExplicitBitVect:
-    """Decode a bit-string back to an ExplicitBitVect."""
-    fp = DataStructs.CreateFromBitString(bits)
-    return fp
+def hex_to_fp(bits: str) -> Optional[DataStructs.ExplicitBitVect]:
+    try:
+        return DataStructs.CreateFromBitString(bits)
+    except Exception:
+        return None
 
 
 def canonical_smiles(smiles: str) -> Optional[str]:
@@ -56,10 +57,16 @@ def canonical_smiles(smiles: str) -> Optional[str]:
     return Chem.MolToSmiles(mol) if mol else None
 
 
-# ── DB operations ─────────────────────────────────────────────────────────────
+def smiles_to_morgan_fp_hex(smiles: str | None) -> str | None:
+    if not smiles:
+        return None
+    fp = morgan_fp(smiles)
+    return fp_to_hex(fp) if fp else None
+
+
+# ── DB: compute and store fingerprint ────────────────────────────────────────
 
 def compute_and_store_fp(conn, row_id: str, product_smiles: str):
-    """Compute the Morgan fingerprint for a row and update the DB column."""
     fp = morgan_fp(product_smiles)
     if fp is None:
         return
@@ -72,13 +79,10 @@ def compute_and_store_fp(conn, row_id: str, product_smiles: str):
     conn.commit()
 
 
-def load_all_fingerprints(conn) -> list[dict]:
-    """
-    Return all rows that have a product_fp set, as a list of dicts with keys:
-      id, product_fp (decoded ExplicitBitVect), reaction_type, product_smiles,
-      reactant_smiles, reagent_smiles, solvent_smiles, conditions, yield_pct,
-      reference, tier, notes, source.
-    """
+# ── Load fingerprints from curated table ─────────────────────────────────────
+
+def _load_curated_fingerprints(conn) -> list[dict]:
+    """Return curated reaction_precedents rows with decoded fp."""
     with conn.cursor() as cur:
         cur.execute("""
             SELECT id, source, reaction_type, product_smiles,
@@ -92,110 +96,154 @@ def load_all_fingerprints(conn) -> list[dict]:
     result = []
     for row in rows:
         row = dict(row)
-        try:
-            row["_fp"] = hex_to_fp(row["product_fp"])
-        except Exception:
+        fp = hex_to_fp(row["product_fp"])
+        if fp is None:
             continue
+        row["_fp"] = fp
+        row["_table"] = "curated"
+        row["reactant_smiles"] = row.get("reactant_smiles") or []
+        row["reagent_smiles"]  = row.get("reagent_smiles")  or []
+        row["solvent_smiles"]  = row.get("solvent_smiles")  or []
+        row["conditions"]      = row.get("conditions")      or {}
         result.append(row)
     return result
+
+
+# ── Load fingerprints from production table ───────────────────────────────────
+
+def _load_production_fingerprints(conn, limit: int = 50_000) -> list[dict]:
+    """
+    Return rows from reaction_fingerprints (production ETL) with decoded fp.
+    Limits to `limit` rows to keep memory bounded; the table may have 1.9M rows.
+    Ordered by id so results are deterministic.
+    """
+    with conn.cursor() as cur:
+        cur.execute("""
+            SELECT rf.id, rf.reaction_id, rf.product_smiles, rf.reactant_smiles,
+                   rf.product_fp, rf.reactant_fp, rf.reaction_type,
+                   rf.yield_pct, rf.temperature, rf.solvent, rf.source_name, rf.reference,
+                   cr.agents_smiles
+            FROM reaction_fingerprints rf
+            LEFT JOIN clean_reactions cr ON cr.reaction_id = rf.reaction_id
+            WHERE rf.product_fp IS NOT NULL
+            ORDER BY rf.id
+            LIMIT %s
+        """, (limit,))
+        rows = cur.fetchall()
+
+    result = []
+    for row in rows:
+        row = dict(row)
+        fp = hex_to_fp(row["product_fp"])
+        if fp is None:
+            continue
+        row["_fp"]      = fp
+        row["_table"]   = "production"
+        row["source"]   = row.get("source_name") or "tdc_uspto"
+        row["tier"]     = 2
+        row["notes"]    = None
+        # Normalise to same shape as curated rows
+        row["reactant_smiles"] = [row["reactant_smiles"]] if row.get("reactant_smiles") else []
+        row["reagent_smiles"]  = []
+        row["solvent_smiles"]  = [row["solvent"]] if row.get("solvent") else []
+        row["conditions"]      = {
+            "temperature_c": row.get("temperature"),
+        }
+        result.append(row)
+    return result
+
+
+# ── Combined fingerprint loader ───────────────────────────────────────────────
+
+def load_all_fingerprints(conn, max_production: int = 50_000) -> list[dict]:
+    """
+    Merge curated + production fingerprints.  Curated rows take priority (appear
+    first); production rows are appended up to max_production.
+    """
+    curated    = _load_curated_fingerprints(conn)
+    production = _load_production_fingerprints(conn, limit=max_production)
+    return curated + production
 
 
 # ── Similarity search ─────────────────────────────────────────────────────────
 
 @dataclass
 class PrecedentHit:
-    id:            str
-    source:        str
-    reaction_type: Optional[str]
-    product_smiles: str
+    id:              str
+    source:          str
+    reaction_type:   Optional[str]
+    product_smiles:  str
     reactant_smiles: list
     reagent_smiles:  list
     solvent_smiles:  list
-    conditions:    dict
-    yield_pct:     Optional[float]
-    reference:     Optional[str]
-    tier:          int
-    notes:         Optional[str]
-    similarity:    float        # product Tanimoto (0–1)
-    reactant_sim:  float = 0.0  # mean reactant Tanimoto (0–1)
+    conditions:      dict
+    yield_pct:       Optional[float]
+    reference:       Optional[str]
+    tier:            int
+    notes:           Optional[str]
+    similarity:      float          # product Tanimoto (0–1)
+    reactant_sim:    float = 0.0   # mean reactant Tanimoto (0–1)
+    data_source:     str  = "curated"  # "curated" | "production"
 
 
 def search_precedents(
-    product_smiles: Optional[str] = None,
+    product_smiles:       Optional[str]       = None,
     reactant_smiles_list: Optional[list[str]] = None,
-    top_k: int = 10,
-    min_similarity: float = 0.1,
-    conn=None,
+    top_k:                int                 = 10,
+    min_similarity:       float               = 0.1,
+    conn                                      = None,
+    max_production_rows:  int                 = 50_000,
 ) -> list[PrecedentHit]:
     """
-    Find the top-k most similar precedents given a query product (and
-    optionally reactants).  Similarity is a weighted blend:
-      0.7 × product_Tanimoto + 0.3 × mean_reactant_Tanimoto
-    If no product_smiles is supplied, only reactant similarity is used.
+    Find the top-k most similar precedents across curated + production tables.
+    Similarity: 0.7 × product_Tanimoto + 0.3 × mean_reactant_Tanimoto
     """
     close_conn = conn is None
     if conn is None:
         conn = _get_conn()
 
     try:
-        rows = load_all_fingerprints(conn)
+        rows = load_all_fingerprints(conn, max_production=max_production_rows)
         if not rows:
             return []
 
-        # Query fingerprints
-        query_prod_fp = morgan_fp(product_smiles) if product_smiles else None
-        query_react_fps = []
-        for smi in (reactant_smiles_list or []):
-            fp = morgan_fp(smi)
-            if fp:
-                query_react_fps.append(fp)
+        query_prod_fp   = morgan_fp(product_smiles) if product_smiles else None
+        query_react_fps = [fp for smi in (reactant_smiles_list or [])
+                           if (fp := morgan_fp(smi)) is not None]
 
         hits: list[tuple[float, PrecedentHit]] = []
+
         for row in rows:
             row_fp = row["_fp"]
 
-            # Product similarity
-            if query_prod_fp and row_fp:
-                prod_sim = DataStructs.TanimotoSimilarity(query_prod_fp, row_fp)
-            elif query_prod_fp:
-                prod_sim = 0.0
-            else:
-                prod_sim = 0.0
+            prod_sim = (DataStructs.TanimotoSimilarity(query_prod_fp, row_fp)
+                        if query_prod_fp and row_fp else 0.0)
 
-            # Reactant similarity — compare query reactants against stored reactants
-            react_sims = []
             stored_react = row.get("reactant_smiles") or []
-            stored_fps = [morgan_fp(s) for s in stored_react if isinstance(s, str)]
-            stored_fps = [fp for fp in stored_fps if fp is not None]
+            stored_fps   = [fp for s in stored_react
+                            if isinstance(s, str) and (fp := morgan_fp(s)) is not None]
 
-            for qfp in query_react_fps:
-                if stored_fps:
-                    best = max(
-                        DataStructs.TanimotoSimilarity(qfp, sfp)
-                        for sfp in stored_fps
-                    )
-                    react_sims.append(best)
+            react_sims = [
+                max((DataStructs.TanimotoSimilarity(qfp, sfp) for sfp in stored_fps), default=0.0)
+                for qfp in query_react_fps
+            ] if stored_fps else []
 
             mean_react_sim = (sum(react_sims) / len(react_sims)) if react_sims else 0.0
 
-            if query_prod_fp:
-                combined = 0.7 * prod_sim + 0.3 * mean_react_sim
-            elif query_react_fps:
-                combined = mean_react_sim
-            else:
-                combined = 0.0
+            combined = (0.7 * prod_sim + 0.3 * mean_react_sim) if query_prod_fp \
+                else mean_react_sim
 
             if combined < min_similarity:
                 continue
 
             hit = PrecedentHit(
                 id=row["id"],
-                source=row["source"],
+                source=row.get("source", "unknown"),
                 reaction_type=row.get("reaction_type"),
-                product_smiles=row["product_smiles"],
+                product_smiles=row.get("product_smiles", ""),
                 reactant_smiles=row.get("reactant_smiles") or [],
-                reagent_smiles=row.get("reagent_smiles") or [],
-                solvent_smiles=row.get("solvent_smiles") or [],
+                reagent_smiles=row.get("reagent_smiles")  or [],
+                solvent_smiles=row.get("solvent_smiles")  or [],
                 conditions=row.get("conditions") or {},
                 yield_pct=row.get("yield_pct"),
                 reference=row.get("reference"),
@@ -203,6 +251,7 @@ def search_precedents(
                 notes=row.get("notes"),
                 similarity=prod_sim,
                 reactant_sim=mean_react_sim,
+                data_source=row.get("_table", "curated"),
             )
             hits.append((combined, hit))
 
@@ -220,9 +269,11 @@ def search_precedents(
 class AggregatedConditions:
     n_precedents:     int
     support_level:    str           # "strong" | "moderate" | "weak" | "no_support"
+    n_curated:        int           = 0   # hits from curated table
+    n_production:     int           = 0   # hits from production ETL table
     reaction_types:   list[str]     = field(default_factory=list)
-    common_solvents:  list[dict]    = field(default_factory=list)  # [{name, pct}]
-    temperature_c:    Optional[dict] = None   # {min, median, max, iqr_lo, iqr_hi}
+    common_solvents:  list[dict]    = field(default_factory=list)
+    temperature_c:    Optional[dict] = None
     time_min:         Optional[dict] = None
     common_catalysts: list[str]     = field(default_factory=list)
     common_bases:     list[str]     = field(default_factory=list)
@@ -232,7 +283,6 @@ class AggregatedConditions:
 
 
 def _pct(vals: list[float], p: float) -> float:
-    """Return the p-th percentile of a sorted list (0–100)."""
     if not vals:
         return 0.0
     idx = (p / 100) * (len(vals) - 1)
@@ -246,12 +296,13 @@ def aggregate_conditions(hits: list[PrecedentHit]) -> AggregatedConditions:
         return AggregatedConditions(n_precedents=0, support_level="no_support",
                                     warnings=["No precedent reactions found."])
 
+    n_curated    = sum(1 for h in hits if h.data_source == "curated")
+    n_production = sum(1 for h in hits if h.data_source == "production")
+
     support = "strong" if n >= 8 else "moderate" if n >= 3 else "weak"
 
-    # Reaction types
     types = [h.reaction_type for h in hits if h.reaction_type]
 
-    # Solvents — count occurrences
     sol_count: dict[str, int] = {}
     for h in hits:
         for s in h.solvent_smiles:
@@ -264,7 +315,6 @@ def aggregate_conditions(hits: list[PrecedentHit]) -> AggregatedConditions:
         key=lambda x: -x["count"],
     )[:5]
 
-    # Temperature
     temps: list[float] = []
     for h in hits:
         tc = h.conditions.get("temperature_c")
@@ -273,17 +323,12 @@ def aggregate_conditions(hits: list[PrecedentHit]) -> AggregatedConditions:
         elif isinstance(tc, list) and len(tc) == 2:
             temps.append(float((tc[0] + tc[1]) / 2))
     temps_sorted = sorted(temps)
-    temp_stat = None
-    if temps_sorted:
-        temp_stat = {
-            "min": temps_sorted[0],
-            "median": _pct(temps_sorted, 50),
-            "max": temps_sorted[-1],
-            "iqr_lo": _pct(temps_sorted, 25),
-            "iqr_hi": _pct(temps_sorted, 75),
-        }
+    temp_stat = {
+        "min": temps_sorted[0], "median": _pct(temps_sorted, 50),
+        "max": temps_sorted[-1], "iqr_lo": _pct(temps_sorted, 25),
+        "iqr_hi": _pct(temps_sorted, 75),
+    } if temps_sorted else None
 
-    # Time
     times: list[float] = []
     for h in hits:
         tm = h.conditions.get("time_min")
@@ -292,27 +337,18 @@ def aggregate_conditions(hits: list[PrecedentHit]) -> AggregatedConditions:
         elif isinstance(tm, list) and len(tm) == 2:
             times.append(float((tm[0] + tm[1]) / 2))
     times_sorted = sorted(times)
-    time_stat = None
-    if times_sorted:
-        time_stat = {
-            "min": times_sorted[0],
-            "median": _pct(times_sorted, 50),
-            "max": times_sorted[-1],
-            "iqr_lo": _pct(times_sorted, 25),
-            "iqr_hi": _pct(times_sorted, 75),
-        }
+    time_stat = {
+        "min": times_sorted[0], "median": _pct(times_sorted, 50),
+        "max": times_sorted[-1], "iqr_lo": _pct(times_sorted, 25),
+        "iqr_hi": _pct(times_sorted, 75),
+    } if times_sorted else None
 
-    # Catalysts / bases
-    cats = [h.conditions.get("catalyst") for h in hits if h.conditions.get("catalyst")]
-    bases = [h.conditions.get("base") for h in hits if h.conditions.get("base")]
+    cats  = [h.conditions.get("catalyst") for h in hits if h.conditions.get("catalyst")]
+    bases = [h.conditions.get("base")     for h in hits if h.conditions.get("base")]
 
-    # Yield
-    yields = sorted([h.yield_pct for h in hits if h.yield_pct is not None and h.yield_pct > 0])
-    yield_range = None
-    if yields:
-        yield_range = [_pct(yields, 25), _pct(yields, 50), _pct(yields, 75)]
+    yields = sorted([h.yield_pct for h in hits if h.yield_pct and h.yield_pct > 0])
+    yield_range = [_pct(yields, 25), _pct(yields, 50), _pct(yields, 75)] if yields else None
 
-    # Top references
     refs = [h.reference for h in hits[:5] if h.reference]
 
     warnings = []
@@ -323,6 +359,8 @@ def aggregate_conditions(hits: list[PrecedentHit]) -> AggregatedConditions:
 
     return AggregatedConditions(
         n_precedents=n,
+        n_curated=n_curated,
+        n_production=n_production,
         support_level=support,
         reaction_types=list(dict.fromkeys(types))[:5],
         common_solvents=common_solvents,

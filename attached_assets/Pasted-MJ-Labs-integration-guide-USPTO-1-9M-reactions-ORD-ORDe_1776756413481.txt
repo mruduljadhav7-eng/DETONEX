@@ -1,0 +1,17 @@
+MJ Labs integration guide: USPTO 1.9M reactions, ORD, ORDerly, and scalable loading
+Overview
+The Therapeutics Data Commons (TDC) reaction task page lists the USPTO reaction dataset with 1,939,253 reactions, which makes it suitable as a large open source core for a retrosynthesis or precedent search stack.
+ ORDerly is an MIT-licensed Python package that extracts reaction data from Open Reaction Database (ORD) files into parquet and then cleans them into benchmark-ready reaction tables, including retrosynthesis-oriented outputs.
+
+For MJ Labs, the safest architecture is to treat TDC USPTO as the high-volume raw reaction source and ORD as the structured schema and enrichment source, then run both through a reproducible preprocessing pipeline before loading them into PostgreSQL and optionally a vector or fingerprint search store.
+
+Exact sources
+Source	Exact link	Format	Notes
+Source	Exact link	Format	Notes
+TDC USPTO dataset page	https://tdcommons.ai/generation_tasks/reaction/	Web dataset page	Lists USPTO with 1,939,253 reactions.
+TDC Python access	from tdc.generation import Reaction; Reaction(name="USPTO")	Python dataframe workflow	Official access path shown by TDC docs for reaction tasks.
+Open Reaction Database repository	https://github.com/Open-Reaction-Database/ord-data	Git + Git LFS repository	ORD data is downloaded through Git LFS according to ORDerly instructions.
+ORDerly GitHub	https://github.com/sustainable-processes/ORDerly	Python source repository	Includes extract/clean CLI, benchmark generation commands, and MIT license.
+ORDerly PyPI	https://pypi.org/project/orderly/	Python package	Installable with pip install orderly on Python 3.10.
+The ORDerly README says ORD data should be downloaded from the ORD repository with Git LFS and placed in /data/ord/ before running extraction.
+ ORDerly extraction writes one parquet file per ORD file, and python -m orderly.clean produces cleaned train/test parquet outputs along with JSON argument logs and log files.
