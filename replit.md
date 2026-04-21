@@ -67,11 +67,15 @@ Tables created via `pnpm --filter @workspace/db run push`:
 - **Production-scale ingestion layer** (populated by `services/chem-engine/etl/run_pipeline.sh`):
   - `raw_uspto_reactions` — raw reaction strings, no processing
   - `raw_ord_parquet_manifest` — ORD file provenance + extraction status
-  - `clean_reactions` — canonical, deduplicated records from TDC USPTO / ORD / CRD
+  - `clean_reactions` — canonical, deduplicated records from TDC USPTO / ORD / CRD (1.9M rows)
   - `reaction_components` — per-role explosion (reactant/product/agent/solvent)
   - `reaction_templates` — extracted SMARTS transformation hashes
-  - `reaction_condition_stats` — per-(type, solvent) condition priors
-  - `reaction_fingerprints` — Morgan FP index for fast similarity search
+  - `reaction_condition_stats` — per-(type, solvent) condition priors (built at load completion)
+  - `reaction_fingerprints` — Morgan FP 2048-bit index for fast Tanimoto similarity search (1.9M rows)
+- **Derivative search tables** (built by `etl/build_search_tables.py` after load + classify):
+  - `precedent_by_product` — unique product SMILES → reaction type + condition summary
+  - `condition_ranges_by_type` — IQR temperature, yield, time per reaction type (T008 enrichment)
+  - `common_reagents_by_type` — top solvents/reagents per reaction type
 
 ## Retrosynthesis Pipeline Architecture
 
@@ -141,8 +145,41 @@ The LLM is instructed to return `source_doc_ids: []` and `literature_references:
 - `POST /api/reactions/retro/feedback` — Submit route feedback (good/acceptable/unrealistic)
 - `POST /api/reactions/autocomplete` — Molecule name autocomplete
 - `POST /api/reactions/precedents` — Reaction precedent search (Morgan FP similarity via chem-engine)
-- `POST /api/reactions/conditions` — Aggregated condition suggestions + optional LLM recommendation layer
+- `POST /api/reactions/conditions` — Aggregated condition suggestions + optional LLM recommendation layer; T008-enriched with condition_ranges_by_type fallback
 - `POST /api/reactions/validate-scan` — Validate scan-extracted reactions against precedent DB + LLM fill-in
+- **Ingest pipeline admin** (proxy to Chemistry Engine /admin/* endpoints):
+  - `GET  /api/reactions/ingest/status` — Full pipeline status (load + classify + build-search progress)
+  - `POST /api/reactions/ingest/start` — Start USPTO bulk load (auto-triggers classify + build-search)
+  - `POST /api/reactions/ingest/classify` — Start reaction-type classification
+  - `GET  /api/reactions/ingest/classify-status` — Classification job status
+  - `POST /api/reactions/ingest/build-search-tables` — Build derivative search tables
+  - `GET  /api/reactions/ingest/build-search-tables-status` — Build job status
+
+## Production Reaction Database — Current State (April 2026)
+
+**Database population**: 714,017 unique USPTO reactions loaded (deduplicated by canonical SMILES hash).
+- Source: TDC USPTO reaction dataset (1.9M raw → 714k unique after canonicalization)
+- ETL pipeline is resumable; re-running `POST /admin/load-uspto` picks up remaining chunks via manifest
+- After full load auto-chains: classify (~8 min) → build-search-tables (~1 min)
+
+**Fingerprint cache**: 100,085 FPs loaded into process memory at startup (warm in ~30s).
+- Subsequent precedent searches: **~374ms** (down from 60s cold)
+- Cache uses `DataStructs.BulkTanimotoSimilarity` (C-accelerated, one call for all 100k FPs)
+- `invalidate_fp_cache()` called automatically after build-search-tables completes
+- `GET /admin/cache-status` and `POST /admin/warm-cache` endpoints available
+
+**Populated tables at engine startup**:
+- `clean_reactions`: 714,017 rows (growing)
+- `reaction_fingerprints`: 714,017 rows (2048-bit Morgan FP per product)
+- `precedent_by_product`: 667,231 rows (grouped by unique product SMILES)
+- `condition_ranges_by_type`: 17 rows (IQR stats per reaction type; temp/yield NULL for USPTO-only data)
+- `reaction_condition_stats`: 1 aggregate row (condition priors; temp/yield NULL until ORD data loaded)
+- `common_reagents_by_type`: 0 rows (empty until ORD/reagent-annotated data loaded)
+
+**Reaction type distribution** (306,566 classified out of 410,000 parsed):
+- amide_coupling: 125,702 | reductive_amination: 68,036 | esterification: 44,509
+- nucleophilic_aromatic_substitution: 21,693 | boc_deprotection: 15,968 | michael_addition: 11,973
+- Plus 7 other classified types + ~103k "other"
 
 ## Chemistry Validation Layer
 

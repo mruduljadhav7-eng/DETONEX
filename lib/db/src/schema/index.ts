@@ -322,6 +322,48 @@ export const reactionFingerprintsTable = pgTable("reaction_fingerprints", {
   createdAt:      timestamp("created_at").defaultNow().notNull(),
 });
 
+// ── Search-ready derivative tables ───────────────────────────────────────────
+//
+// Built by services/chem-engine/etl/build_search_tables.py after bulk load.
+// The app queries these instead of scanning clean_reactions directly.
+
+export const precedentByProductTable = pgTable("precedent_by_product", {
+  productSmiles:  text("product_smiles").primaryKey(),
+  reactionType:   text("reaction_type"),
+  reactionCount:  integer("reaction_count").default(0),
+  yieldMedian:    real("yield_median"),
+  tempMedian:     real("temp_median"),
+  exampleRxnId:   text("example_rxn_id"),
+  updatedAt:      timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const conditionRangesByTypeTable = pgTable("condition_ranges_by_type", {
+  reactionType:   text("reaction_type").primaryKey(),
+  nReactions:     integer("n_reactions"),
+  tempP10:        real("temp_p10"),
+  tempP25:        real("temp_p25"),
+  tempMedian:     real("temp_median"),
+  tempP75:        real("temp_p75"),
+  tempP90:        real("temp_p90"),
+  timeP25Min:     real("time_p25_min"),
+  timeMedianMin:  real("time_median_min"),
+  timeP75Min:     real("time_p75_min"),
+  yieldP25:       real("yield_p25"),
+  yieldMedian:    real("yield_median"),
+  yieldP75:       real("yield_p75"),
+  updatedAt:      timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const commonReagentsByTypeTable = pgTable("common_reagents_by_type", {
+  id:           text("id").primaryKey(),
+  reactionType: text("reaction_type"),
+  role:         text("role"),    // 'solvent' | 'reagent'
+  name:         text("name"),
+  occurrence:   integer("occurrence"),
+  pctOfType:    real("pct_of_type"),
+  updatedAt:    timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const insertCleanReactionSchema = createInsertSchema(cleanReactionsTable).omit({ createdAt: true });
 export type InsertCleanReaction = z.infer<typeof insertCleanReactionSchema>;
 export type DbCleanReaction     = typeof cleanReactionsTable.$inferSelect;

@@ -353,4 +353,107 @@ router.post("/reactions/validate-scan", async (req, res) => {
   }
 });
 
+// ── Admin: USPTO load status ──────────────────────────────────────────────────
+
+/**
+ * GET /api/reactions/ingest/status
+ * Proxy to the chemistry engine's load status endpoint.
+ * Returns the current status of the 1.9M USPTO background load job.
+ */
+router.get("/reactions/ingest/status", async (_req, res) => {
+  try {
+    const r = await fetch(`${CHEM_ENGINE_URL}/admin/load-status`);
+    const data = await r.json();
+    return res.json(data);
+  } catch (err: any) {
+    return res.status(502).json({ error: "Could not reach chemistry engine", detail: err?.message });
+  }
+});
+
+/**
+ * POST /api/reactions/ingest/start
+ * Trigger the USPTO background load (idempotent — ignores if already running).
+ * Body: { chunk_size?: number, limit?: number, auto_classify?: boolean, auto_build_search?: boolean }
+ */
+router.post("/reactions/ingest/start", async (req, res) => {
+  try {
+    const {
+      chunk_size = 10000,
+      limit = null,
+      auto_classify = true,
+      auto_build_search = true,
+    } = req.body ?? {};
+    const r = await fetch(`${CHEM_ENGINE_URL}/admin/load-uspto`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chunk_size, limit, auto_classify, auto_build_search }),
+    });
+    const data = await r.json();
+    return res.json(data);
+  } catch (err: any) {
+    return res.status(502).json({ error: "Could not reach chemistry engine", detail: err?.message });
+  }
+});
+
+/**
+ * POST /api/reactions/ingest/classify
+ * Trigger reaction-type classification for all unclassified clean_reactions rows.
+ * Body: { batch?: number, limit?: number }
+ */
+router.post("/reactions/ingest/classify", async (req, res) => {
+  try {
+    const { batch = 5000, limit = null } = req.body ?? {};
+    const url = new URL(`${CHEM_ENGINE_URL}/admin/classify`);
+    if (batch) url.searchParams.set("batch", String(batch));
+    if (limit) url.searchParams.set("limit", String(limit));
+    const r = await fetch(url.toString(), { method: "POST" });
+    const data = await r.json();
+    return res.json(data);
+  } catch (err: any) {
+    return res.status(502).json({ error: "Could not reach chemistry engine", detail: err?.message });
+  }
+});
+
+/**
+ * GET /api/reactions/ingest/classify-status
+ * Check progress of the reaction classification job.
+ */
+router.get("/reactions/ingest/classify-status", async (_req, res) => {
+  try {
+    const r = await fetch(`${CHEM_ENGINE_URL}/admin/classify-status`);
+    const data = await r.json();
+    return res.json(data);
+  } catch (err: any) {
+    return res.status(502).json({ error: "Could not reach chemistry engine", detail: err?.message });
+  }
+});
+
+/**
+ * POST /api/reactions/ingest/build-search-tables
+ * Trigger building of derivative search tables (precedent_by_product, condition_ranges_by_type, etc.)
+ */
+router.post("/reactions/ingest/build-search-tables", async (_req, res) => {
+  try {
+    const r = await fetch(`${CHEM_ENGINE_URL}/admin/build-search-tables`, { method: "POST" });
+    const data = await r.json();
+    return res.json(data);
+  } catch (err: any) {
+    return res.status(502).json({ error: "Could not reach chemistry engine", detail: err?.message });
+  }
+});
+
+/**
+ * GET /api/reactions/ingest/build-search-tables-status
+ * Check progress of the build-search-tables job.
+ */
+router.get("/reactions/ingest/build-search-tables-status", async (_req, res) => {
+  try {
+    const r = await fetch(`${CHEM_ENGINE_URL}/admin/build-search-tables-status`);
+    const data = await r.json();
+    return res.json(data);
+  } catch (err: any) {
+    return res.status(502).json({ error: "Could not reach chemistry engine", detail: err?.message });
+  }
+});
+
 export default router;

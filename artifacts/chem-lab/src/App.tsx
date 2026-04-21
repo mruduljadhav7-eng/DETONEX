@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/hooks/use-theme";
 import LabPage from "./pages/LabPage";
 import RetroPage from "./pages/RetroPage";
 import NotFound from "./pages/not-found";
+import { IngestStatusBanner } from "./components/lab/ingest-status-banner";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -36,6 +37,7 @@ function App() {
             <Router />
           </WouterRouter>
           <Toaster />
+          <IngestStatusBanner />
         </TooltipProvider>
       </QueryClientProvider>
     </ThemeProvider>

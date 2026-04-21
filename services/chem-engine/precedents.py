@@ -119,14 +119,12 @@ def _load_production_fingerprints(conn, limit: int = 50_000) -> list[dict]:
     """
     with conn.cursor() as cur:
         cur.execute("""
-            SELECT rf.id, rf.reaction_id, rf.product_smiles, rf.reactant_smiles,
-                   rf.product_fp, rf.reactant_fp, rf.reaction_type,
-                   rf.yield_pct, rf.temperature, rf.solvent, rf.source_name, rf.reference,
-                   cr.agents_smiles
-            FROM reaction_fingerprints rf
-            LEFT JOIN clean_reactions cr ON cr.reaction_id = rf.reaction_id
-            WHERE rf.product_fp IS NOT NULL
-            ORDER BY rf.id
+            SELECT id, reaction_id, product_smiles, reactant_smiles,
+                   product_fp, reaction_type, yield_pct, temperature,
+                   solvent, source_name, reference
+            FROM reaction_fingerprints
+            WHERE product_fp IS NOT NULL
+            ORDER BY id
             LIMIT %s
         """, (limit,))
         rows = cur.fetchall()
@@ -165,6 +163,55 @@ def load_all_fingerprints(conn, max_production: int = 50_000) -> list[dict]:
     return curated + production
 
 
+# ── In-memory fingerprint cache (loaded once at startup) ──────────────────────
+
+import threading
+
+_FP_CACHE_LOCK    = threading.Lock()
+_CACHE_WARMING    = False                        # True while a warm is in progress
+_CACHED_ROWS: list[dict] | None = None          # row metadata (no _fp key)
+_CACHED_FPS:  list | None = None                # parallel list of RDKit FP objects
+_CACHE_MAX_PRODUCTION = 100_000                 # load up to this many production rows
+
+
+def _warm_cache(conn=None) -> None:
+    """Load all fingerprints into module-level cache (idempotent, thread-safe)."""
+    global _CACHED_ROWS, _CACHED_FPS, _CACHE_WARMING
+    with _FP_CACHE_LOCK:
+        if _CACHE_WARMING:
+            return                          # another thread is already warming
+        _CACHE_WARMING = True
+    close_conn = conn is None
+    if conn is None:
+        conn = _get_conn()
+    try:
+        rows = load_all_fingerprints(conn, max_production=_CACHE_MAX_PRODUCTION)
+        fps  = [r.pop("_fp") for r in rows]     # separate FP objects from metadata
+        with _FP_CACHE_LOCK:
+            _CACHED_ROWS = rows
+            _CACHED_FPS  = fps
+    finally:
+        if close_conn:
+            conn.close()
+        with _FP_CACHE_LOCK:
+            _CACHE_WARMING = False
+
+
+def invalidate_fp_cache() -> None:
+    """Force a cache refresh on the next search request."""
+    global _CACHED_ROWS, _CACHED_FPS
+    with _FP_CACHE_LOCK:
+        _CACHED_ROWS = None
+        _CACHED_FPS  = None
+
+
+def _get_cached(conn=None):
+    """Return (rows, fps), warming cache on first call or after invalidation."""
+    if _CACHED_ROWS is None and not _CACHE_WARMING:
+        _warm_cache(conn)
+    return _CACHED_ROWS or [], _CACHED_FPS or []
+
+
 # ── Similarity search ─────────────────────────────────────────────────────────
 
 @dataclass
@@ -195,72 +242,70 @@ def search_precedents(
     max_production_rows:  int                 = 50_000,
 ) -> list[PrecedentHit]:
     """
-    Find the top-k most similar precedents across curated + production tables.
+    Fast similarity search using an in-memory cache + BulkTanimotoSimilarity.
+    Cache is warmed on first call (~30s); all subsequent calls are <1s.
     Similarity: 0.7 × product_Tanimoto + 0.3 × mean_reactant_Tanimoto
     """
-    close_conn = conn is None
-    if conn is None:
-        conn = _get_conn()
+    rows, fps = _get_cached(conn)
+    if not rows:
+        return []
 
-    try:
-        rows = load_all_fingerprints(conn, max_production=max_production_rows)
-        if not rows:
-            return []
+    query_prod_fp   = morgan_fp(product_smiles) if product_smiles else None
+    query_react_fps = [fp for smi in (reactant_smiles_list or [])
+                       if (fp := morgan_fp(smi)) is not None]
 
-        query_prod_fp   = morgan_fp(product_smiles) if product_smiles else None
-        query_react_fps = [fp for smi in (reactant_smiles_list or [])
-                           if (fp := morgan_fp(smi)) is not None]
+    # ── Bulk product Tanimoto (C-accelerated, all rows in one call) ───────────
+    if query_prod_fp is not None:
+        prod_sims = DataStructs.BulkTanimotoSimilarity(query_prod_fp, fps)
+    else:
+        prod_sims = [0.0] * len(fps)
 
-        hits: list[tuple[float, PrecedentHit]] = []
+    hits: list[tuple[float, PrecedentHit]] = []
 
-        for row in rows:
-            row_fp = row["_fp"]
+    for i, (row, prod_sim) in enumerate(zip(rows, prod_sims)):
+        if prod_sim < min_similarity and not query_react_fps:
+            continue
 
-            prod_sim = (DataStructs.TanimotoSimilarity(query_prod_fp, row_fp)
-                        if query_prod_fp and row_fp else 0.0)
-
+        # Reactant similarity — only for curated rows that carry reactant SMILES
+        mean_react_sim = 0.0
+        if query_react_fps and row.get("_table") == "curated":
             stored_react = row.get("reactant_smiles") or []
             stored_fps   = [fp for s in stored_react
                             if isinstance(s, str) and (fp := morgan_fp(s)) is not None]
+            if stored_fps:
+                react_sims = [
+                    max(DataStructs.BulkTanimotoSimilarity(qfp, stored_fps), default=0.0)
+                    for qfp in query_react_fps
+                ]
+                mean_react_sim = sum(react_sims) / len(react_sims)
 
-            react_sims = [
-                max((DataStructs.TanimotoSimilarity(qfp, sfp) for sfp in stored_fps), default=0.0)
-                for qfp in query_react_fps
-            ] if stored_fps else []
+        combined = (0.7 * prod_sim + 0.3 * mean_react_sim) if query_prod_fp \
+            else mean_react_sim
 
-            mean_react_sim = (sum(react_sims) / len(react_sims)) if react_sims else 0.0
+        if combined < min_similarity:
+            continue
 
-            combined = (0.7 * prod_sim + 0.3 * mean_react_sim) if query_prod_fp \
-                else mean_react_sim
+        hit = PrecedentHit(
+            id=row.get("id") or row.get("reaction_id", f"row_{i}"),
+            source=row.get("source", "unknown"),
+            reaction_type=row.get("reaction_type"),
+            product_smiles=row.get("product_smiles", ""),
+            reactant_smiles=row.get("reactant_smiles") or [],
+            reagent_smiles=row.get("reagent_smiles")  or [],
+            solvent_smiles=row.get("solvent_smiles")  or [],
+            conditions=row.get("conditions") or {},
+            yield_pct=row.get("yield_pct"),
+            reference=row.get("reference"),
+            tier=row.get("tier") or 2,
+            notes=row.get("notes"),
+            similarity=round(prod_sim, 4),
+            reactant_sim=round(mean_react_sim, 4),
+            data_source=row.get("_table", "curated"),
+        )
+        hits.append((combined, hit))
 
-            if combined < min_similarity:
-                continue
-
-            hit = PrecedentHit(
-                id=row["id"],
-                source=row.get("source", "unknown"),
-                reaction_type=row.get("reaction_type"),
-                product_smiles=row.get("product_smiles", ""),
-                reactant_smiles=row.get("reactant_smiles") or [],
-                reagent_smiles=row.get("reagent_smiles")  or [],
-                solvent_smiles=row.get("solvent_smiles")  or [],
-                conditions=row.get("conditions") or {},
-                yield_pct=row.get("yield_pct"),
-                reference=row.get("reference"),
-                tier=row.get("tier") or 2,
-                notes=row.get("notes"),
-                similarity=prod_sim,
-                reactant_sim=mean_react_sim,
-                data_source=row.get("_table", "curated"),
-            )
-            hits.append((combined, hit))
-
-        hits.sort(key=lambda x: x[0], reverse=True)
-        return [h for _, h in hits[:top_k]]
-
-    finally:
-        if close_conn:
-            conn.close()
+    hits.sort(key=lambda x: x[0], reverse=True)
+    return [h for _, h in hits[:top_k]]
 
 
 # ── Condition aggregation ─────────────────────────────────────────────────────

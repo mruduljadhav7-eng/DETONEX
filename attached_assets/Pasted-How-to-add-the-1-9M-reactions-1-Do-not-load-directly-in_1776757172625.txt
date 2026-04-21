@@ -1,0 +1,167 @@
+How to add the 1.9M reactions
+1. Do not load directly into your current UI tables first
+Your current table structure appears designed for app features, not bulk scientific data ingestion. If you try to dump 1.9M records directly into reaction_precedents as-is, queries will become slow, inserts may fail, and your app logic will mix raw source data with curated user-facing data.
+
+Instead create new staging tables such as:
+
+raw_uspto_reactions
+
+clean_reactions
+
+reaction_components
+
+reaction_condition_stats
+
+reaction_templates
+
+precedent_search_index
+
+Then keep reaction_precedents as the user-facing subset or ranked retrieval output table.
+
+2. Download the dataset properly
+Use the TDC wrapper or download the underlying archive. TDC explicitly exposes the USPTO full retrosynthesis dataset with 1,939,253 reactions.
+
+Example Python starter:
+
+python
+from tdc.generation import Reaction
+data = Reaction(name="USPTO")
+df = data.get_data()
+That gives you the full source dataset in a dataframe-like structure suitable for export.
+
+3. Save raw files outside the app DB first
+Before inserting into your main database:
+
+save raw data as Parquet or CSV in object storage or local data folder,
+
+split into chunk files of 50k–200k rows,
+
+keep source version and checksum.
+
+This gives you reproducibility. If anything breaks later, you can rebuild without redownloading.
+
+4. Normalize the reaction fields
+USPTO data is not ready for direct app use. ORDerly specifically shows that reaction cleaning and role extraction matter a lot, and naive usage leads to misleading downstream performance.
+
+For each reaction:
+
+parse reaction SMILES,
+
+separate reactants / products / agents,
+
+canonicalize SMILES with RDKit,
+
+compute reaction hash,
+
+remove unusable or malformed reactions,
+
+standardize names if you can resolve them,
+
+attach source = uspto.
+
+5. Convert to a schema closer to ORD
+ORD was created precisely to store structured reaction records with inputs, outcomes, identifiers, and procedures. Even if you do not fully adopt protobuf/ORD natively, you should model your cleaned records in an ORD-like shape:
+
+identifiers
+
+inputs
+
+outcomes
+
+conditions
+
+provenance
+
+free-text notes
+
+structured roles
+
+That makes future integration easier.
+
+6. Load in chunks, not all at once
+For 1.9M rows:
+
+batch size: 10k–50k inserts,
+
+use COPY or bulk loader,
+
+disable nonessential indexes during initial load,
+
+rebuild indexes after ingestion,
+
+log failed records to a reject table.
+
+If you are on Supabase/Postgres, bulk ingestion should be done from backend scripts or server-side SQL using staged CSV/Parquet, not from the dashboard UI.
+
+7. Build the right indexes
+For real app performance you need indexes on:
+
+product_smiles_hash
+
+reaction_hash
+
+reaction_type
+
+source
+
+canonical_product
+
+optional trigram/full-text on names
+
+optional vector/fingerprint search tables
+
+Without this, 1.9M rows will exist but won’t be usable interactively.
+
+8. Create search-ready derivative tables
+Do not query the raw 1.9M table for every UI interaction. Build summarized structures:
+
+precedent_by_product
+
+precedent_by_template
+
+condition_ranges_by_reaction_type
+
+common_reagents_by_template
+
+yield_stats_by_template
+
+This is what actually powers the app.
+
+Recommended database architecture for your app
+Use this split:
+
+Raw/staging layer
+raw_uspto_reactions
+
+raw_ord_reactions
+
+Clean/core layer
+clean_reactions
+
+reaction_inputs
+
+reaction_outputs
+
+reaction_conditions
+
+reaction_provenance
+
+App intelligence layer
+reaction_precedent_candidates
+
+reaction_condition_priors
+
+reaction_templates
+
+reaction_similarity_cache
+
+virtual_lab_condition_suggestions
+
+Existing app layer
+reactions
+
+retrosynthesis_routes
+
+sop_docs
+
+eln_records
