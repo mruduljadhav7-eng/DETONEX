@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import {
   ArrowLeft, Loader2, AlertTriangle, ShieldAlert, ChevronDown, ChevronUp,
-  Zap, FlaskConical, BookOpen, Info, CheckCircle2, Target, Settings2,
-  Crosshair, Flame, Wind, Gauge,
+  Zap, FlaskConical, Info, CheckCircle2, Target, Settings2,
+  Crosshair, Flame, Wind, Gauge, X, BookOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -11,12 +11,12 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 // ── Types ───────────────────────────────────────────────────────────────────────
 
 const PLATFORMS = [
-  { id: "small_arms",    label: "Small Arms",    icon: Target,   desc: "Pistols, rifles, carbines" },
-  { id: "artillery",     label: "Artillery",     icon: Crosshair,desc: "Howitzers, large-calibre guns" },
-  { id: "rocket",        label: "Rocket Motor",  icon: Zap,      desc: "Solid rocket motors" },
-  { id: "missile",       label: "Missile",       icon: Wind,     desc: "Tactical & strategic missiles" },
-  { id: "mortar",        label: "Mortar",        icon: Gauge,    desc: "Low-pressure tube launch" },
-  { id: "gas_generator", label: "Gas Generator", icon: Flame,    desc: "Airbags, ejection seats, actuators" },
+  { id: "small_arms",    label: "Small Arms",    icon: Target,       desc: "Pistols, rifles, carbines" },
+  { id: "artillery",     label: "Artillery",     icon: Crosshair,    desc: "Howitzers, large-calibre guns" },
+  { id: "rocket",        label: "Rocket Motor",  icon: Zap,          desc: "Solid rocket motors" },
+  { id: "missile",       label: "Missile",       icon: Wind,         desc: "Tactical & strategic missiles" },
+  { id: "mortar",        label: "Mortar",        icon: Gauge,        desc: "Low-pressure tube launch" },
+  { id: "gas_generator", label: "Gas Generator", icon: Flame,        desc: "Airbags, ejection seats, actuators" },
   { id: "pyrotechnic",   label: "Pyrotechnic",   icon: FlaskConical, desc: "Flares, igniters, tracers, smoke" },
 ] as const;
 
@@ -101,10 +101,10 @@ interface Formulation {
 
 function confidenceCls(c?: string) {
   if (!c) return "bg-muted/30 text-muted-foreground/60 border-border/40";
-  if (c === "literature_reported") return "bg-emerald-500/15 text-emerald-700 border-emerald-500/30";
-  if (c === "strong_analog_evidence") return "bg-sky-500/15 text-sky-700 border-sky-500/30";
-  if (c === "mechanistic_hypothesis") return "bg-amber-500/15 text-amber-700 border-amber-500/30";
-  return "bg-violet-500/15 text-violet-700 border-violet-500/30";
+  if (c === "literature_reported")    return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30";
+  if (c === "strong_analog_evidence") return "bg-sky-500/15 text-sky-700 dark:text-sky-400 border-sky-500/30";
+  if (c === "mechanistic_hypothesis") return "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30";
+  return "bg-violet-500/15 text-violet-700 dark:text-violet-400 border-violet-500/30";
 }
 
 function fmt(v: number | null | undefined, unit: string, digits = 1) {
@@ -112,7 +112,7 @@ function fmt(v: number | null | undefined, unit: string, digits = 1) {
   return `${v.toFixed(digits)} ${unit}`;
 }
 
-// ── Sub-components ───────────────────────────────────────────────────────────────
+// ── FormulationCard ───────────────────────────────────────────────────────────────
 
 function FormulationCard({ f, idx }: { f: Formulation; idx: number }) {
   const [open, setOpen] = useState(idx === 0);
@@ -219,15 +219,15 @@ function FormulationCard({ f, idx }: { f: Formulation; idx: number }) {
               <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">Predicted Performance</div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {[
-                  { label: "Isp (vac)", v: fmt(perf.specific_impulse_s, "s", 0) },
-                  { label: "Burn rate", v: fmt(perf.burning_rate_mm_s, "mm/s") },
-                  { label: "Ref. pressure", v: fmt(perf.reference_pressure_mpa, "MPa") },
-                  { label: "Pressure exp.", v: perf.pressure_exponent_n != null ? perf.pressure_exponent_n.toFixed(3) : null },
-                  { label: "Flame temp.", v: fmt(perf.flame_temperature_k, "K", 0) },
-                  { label: "Density", v: fmt(perf.density_g_cm3, "g/cm³") },
-                  { label: "Peak pressure", v: fmt(perf.peak_chamber_pressure_mpa, "MPa") },
-                  { label: "Muzzle vel.", v: fmt(perf.muzzle_velocity_m_s, "m/s", 0) },
-                  { label: "Burn time", v: fmt(perf.burn_time_s, "s") },
+                  { label: "Isp (vac)",     v: fmt(perf.specific_impulse_s,       "s",     0) },
+                  { label: "Burn rate",      v: fmt(perf.burning_rate_mm_s,        "mm/s")    },
+                  { label: "Ref. pressure",  v: fmt(perf.reference_pressure_mpa,   "MPa")     },
+                  { label: "Pressure exp.",  v: perf.pressure_exponent_n != null ? perf.pressure_exponent_n.toFixed(3) : null },
+                  { label: "Flame temp.",    v: fmt(perf.flame_temperature_k,      "K",     0) },
+                  { label: "Density",        v: fmt(perf.density_g_cm3,            "g/cm³")   },
+                  { label: "Peak pressure",  v: fmt(perf.peak_chamber_pressure_mpa,"MPa")     },
+                  { label: "Muzzle vel.",    v: fmt(perf.muzzle_velocity_m_s,      "m/s",   0) },
+                  { label: "Burn time",      v: fmt(perf.burn_time_s,              "s")       },
                 ].filter(r => r.v != null).map((r, i) => (
                   <div key={i} className="px-3 py-2 bg-muted/20 border border-border/40 rounded-md text-center">
                     <p className="text-sm font-bold text-foreground font-mono">{r.v}</p>
@@ -334,6 +334,139 @@ function FormulationCard({ f, idx }: { f: Formulation; idx: number }) {
   );
 }
 
+// ── Results Modal ────────────────────────────────────────────────────────────────
+
+function ResultsModal({ result, onClose }: { result: BallisticResult; onClose: () => void }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        onClick={onClose}
+      />
+
+      {/* Panel */}
+      <div className="relative z-10 w-full sm:max-w-3xl sm:mx-4 bg-background border border-border/60 rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
+
+        {/* Modal header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border/40 flex-shrink-0">
+          <div className="flex items-center gap-2.5">
+            <Crosshair className="w-4 h-4 text-primary/70" />
+            <h2 className="text-sm font-bold text-foreground">Ballistics Design Results</h2>
+            {result.formulations && (
+              <span className="text-[10px] font-mono text-muted-foreground/60 bg-muted/30 px-1.5 py-0.5 rounded border border-border/40">
+                {result.formulations.length} candidate{result.formulations.length !== 1 ? "s" : ""}
+              </span>
+            )}
+          </div>
+          <button
+            onClick={onClose}
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground/60 hover:text-foreground hover:bg-muted/20 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Scrollable body */}
+        <div className="overflow-y-auto flex-1 px-5 py-4 space-y-5">
+
+          {/* Design summary */}
+          {result.design_summary && (
+            <div className="flex items-start gap-3 px-4 py-3 bg-primary/5 border border-primary/20 rounded-xl">
+              <Info className="w-4 h-4 text-primary/60 flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-foreground/80 leading-relaxed">{result.design_summary}</p>
+            </div>
+          )}
+
+          {/* Safety warnings */}
+          {(result.safety_warnings?.length ?? 0) > 0 && (
+            <div className="border border-red-500/30 bg-red-500/5 rounded-xl overflow-hidden">
+              <div className="flex items-center gap-2 px-4 py-2.5 border-b border-red-500/20">
+                <ShieldAlert className="w-4 h-4 text-red-600" />
+                <span className="text-xs font-semibold text-red-700 dark:text-red-400 uppercase tracking-wider">Safety Warnings</span>
+              </div>
+              <div className="px-4 py-3 space-y-1.5">
+                {result.safety_warnings!.map((w, i) => (
+                  <div key={i} className="flex items-start gap-2 text-xs text-red-700/90 dark:text-red-300/90">
+                    <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5 text-red-600" />
+                    {w}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Formulation cards */}
+          <div>
+            <h3 className="text-sm font-bold text-foreground mb-3">
+              Candidate Formulations
+            </h3>
+            <div className="space-y-3">
+              {(result.formulations ?? []).map((f, i) => (
+                <FormulationCard key={i} f={f} idx={i} />
+              ))}
+            </div>
+          </div>
+
+          {/* Recommended characterisation */}
+          {(result.recommended_characterisation?.length ?? 0) > 0 && (
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <BookOpen className="w-3.5 h-3.5 text-muted-foreground/50" />
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Recommended Characterisation</div>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {result.recommended_characterisation!.map((c, i) => (
+                  <span key={i} className="text-xs font-mono font-medium px-2.5 py-1 bg-primary/8 border border-primary/20 rounded text-primary/80">
+                    {c}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Next steps */}
+          {(result.next_steps?.length ?? 0) > 0 && (
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">Recommended Next Steps</div>
+              <div className="space-y-1.5">
+                {result.next_steps!.map((step, i) => (
+                  <div key={i} className="flex items-start gap-2.5 px-3 py-2 bg-muted/15 border border-border/40 rounded-md">
+                    <div className="w-5 h-5 rounded-full bg-muted/40 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <span className="text-[10px] font-bold text-muted-foreground/70">{i + 1}</span>
+                    </div>
+                    <p className="text-xs text-foreground/80 leading-relaxed">{step}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Epistemic footer */}
+          <div className="flex items-start gap-2 px-3 py-2.5 bg-muted/8 border border-border/30 rounded-lg">
+            <CheckCircle2 className="w-3.5 h-3.5 text-muted-foreground/30 flex-shrink-0 mt-0.5" />
+            <p className="text-[10px] text-muted-foreground/40 leading-relaxed">
+              Formulations are AI-generated using thermochemical principles and literature analogy.
+              Specific impulse, burn rate, and sensitivity values are model estimates unless marked "literature_reported".
+              Always validate with experimental testing (strand burner, closed bomb, DSC, BAM impact/friction) before use.
+            </p>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="px-5 py-3 border-t border-border/40 flex-shrink-0 flex justify-end">
+          <button
+            onClick={onClose}
+            className="px-4 py-2 text-xs font-semibold rounded-lg border border-border/60 hover:bg-muted/20 transition-colors text-foreground/70"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── Main page ───────────────────────────────────────────────────────────────────
 
 export default function BallisticsPage() {
@@ -350,6 +483,7 @@ export default function BallisticsPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BallisticResult | null>(null);
+  const [showResults, setShowResults] = useState(false);
 
   const addRow = () => setCompositionRows(r => [...r, { component: "", role: "fuel", mass_fraction: "" }]);
   const removeRow = (i: number) => setCompositionRows(r => r.filter((_, j) => j !== i));
@@ -366,6 +500,7 @@ export default function BallisticsPage() {
     setLoading(true);
     setError(null);
     setResult(null);
+    setShowResults(false);
     try {
       const body: Record<string, unknown> = {
         platform,
@@ -391,6 +526,7 @@ export default function BallisticsPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message ?? `HTTP ${res.status}`);
       setResult(data.result as BallisticResult);
+      setShowResults(true);
     } catch (e: any) {
       setError(e.message ?? "Request failed");
     } finally {
@@ -399,9 +535,12 @@ export default function BallisticsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    // h-screen + overflow-y-auto makes this page scroll independently within
+    // the app shell (which has body { overflow: hidden } globally).
+    <div className="h-screen overflow-y-auto bg-background text-foreground">
+
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-border/40 bg-background/95 backdrop-blur-sm">
+      <header className="sticky top-0 z-40 border-b border-border/40 bg-background/95 backdrop-blur-sm">
         <div className="max-w-5xl mx-auto flex items-center gap-3 px-4 py-3">
           <button
             onClick={() => navigate("/")}
@@ -436,7 +575,8 @@ export default function BallisticsPage() {
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
+      <div className="max-w-5xl mx-auto px-4 py-6 space-y-6 pb-12">
+
         {/* ── Input Panel ── */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Platform selector */}
@@ -604,23 +744,33 @@ export default function BallisticsPage() {
           )}
         </div>
 
-        {/* Submit */}
-        <div className="flex items-center gap-3">
+        {/* Submit + status */}
+        <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={handleDesign}
             disabled={!canSubmit || loading}
             className={cn(
               "flex items-center gap-2 px-6 py-2.5 rounded-lg text-sm font-semibold transition-all",
               canSubmit && !loading
-                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
                 : "bg-muted text-muted-foreground/40 cursor-not-allowed"
             )}
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Crosshair className="w-4 h-4" />}
-            {loading ? "Designing…" : "Generate Formulations"}
+            {loading ? "Designing formulations…" : "Generate Formulations"}
           </button>
           {!canSubmit && !loading && (
             <span className="text-[11px] text-muted-foreground/50">Select a platform and objective to continue</span>
+          )}
+          {/* Re-open results button when modal was closed */}
+          {result && !showResults && !loading && (
+            <button
+              onClick={() => setShowResults(true)}
+              className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-primary/30 bg-primary/8 text-primary text-sm font-medium hover:bg-primary/15 transition-colors"
+            >
+              <BookOpen className="w-4 h-4" />
+              View Results
+            </button>
           )}
         </div>
 
@@ -634,94 +784,12 @@ export default function BallisticsPage() {
             </div>
           </div>
         )}
-
-        {/* ── Results ── */}
-        {result && (
-          <div className="space-y-5">
-            <div className="h-px bg-border/40" />
-
-            {/* Design summary */}
-            {result.design_summary && (
-              <div className="flex items-start gap-3 px-4 py-3 bg-primary/5 border border-primary/20 rounded-xl">
-                <Info className="w-4 h-4 text-primary/60 flex-shrink-0 mt-0.5" />
-                <p className="text-sm text-foreground/80 leading-relaxed">{result.design_summary}</p>
-              </div>
-            )}
-
-            {/* Safety warnings */}
-            {(result.safety_warnings?.length ?? 0) > 0 && (
-              <div className="border border-red-500/30 bg-red-500/5 rounded-xl overflow-hidden">
-                <div className="flex items-center gap-2 px-4 py-2.5 border-b border-red-500/20">
-                  <ShieldAlert className="w-4 h-4 text-red-600" />
-                  <span className="text-xs font-semibold text-red-700 dark:text-red-400 uppercase tracking-wider">Safety Warnings</span>
-                </div>
-                <div className="px-4 py-3 space-y-1.5">
-                  {result.safety_warnings!.map((w, i) => (
-                    <div key={i} className="flex items-start gap-2 text-xs text-red-700/90 dark:text-red-300/90">
-                      <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5 text-red-600" />
-                      {w}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Formulation cards */}
-            <div>
-              <h2 className="text-sm font-bold text-foreground mb-3">
-                Candidate Formulations
-                <span className="text-muted-foreground/50 font-normal ml-2 text-xs">({result.formulations?.length ?? 0} generated)</span>
-              </h2>
-              <div className="space-y-3">
-                {(result.formulations ?? []).map((f, i) => (
-                  <FormulationCard key={i} f={f} idx={i} />
-                ))}
-              </div>
-            </div>
-
-            {/* Recommended characterisation */}
-            {(result.recommended_characterisation?.length ?? 0) > 0 && (
-              <div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">Recommended Characterisation</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {result.recommended_characterisation!.map((c, i) => (
-                    <span key={i} className="text-xs font-mono font-medium px-2.5 py-1 bg-primary/8 border border-primary/20 rounded text-primary/80">
-                      {c}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Next steps */}
-            {(result.next_steps?.length ?? 0) > 0 && (
-              <div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">Recommended Next Steps</div>
-                <div className="space-y-1.5">
-                  {result.next_steps!.map((step, i) => (
-                    <div key={i} className="flex items-start gap-2.5 px-3 py-2 bg-muted/15 border border-border/40 rounded-md">
-                      <div className="w-5 h-5 rounded-full bg-muted/40 flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <span className="text-[10px] font-bold text-muted-foreground/70">{i + 1}</span>
-                      </div>
-                      <p className="text-xs text-foreground/80 leading-relaxed">{step}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Epistemic footer */}
-            <div className="flex items-start gap-2 px-3 py-2.5 bg-muted/8 border border-border/30 rounded-lg mt-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-muted-foreground/30 flex-shrink-0 mt-0.5" />
-              <p className="text-[10px] text-muted-foreground/40 leading-relaxed">
-                Formulations are AI-generated using thermochemical principles and literature analogy.
-                Specific impulse, burn rate, and sensitivity values are model estimates unless marked "literature_reported".
-                Always validate with experimental testing (strand burner, closed bomb, DSC, BAM impact/friction) before use.
-              </p>
-            </div>
-          </div>
-        )}
       </div>
+
+      {/* Results Modal */}
+      {result && showResults && (
+        <ResultsModal result={result} onClose={() => setShowResults(false)} />
+      )}
     </div>
   );
 }
