@@ -14,7 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { ReactionResult } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactionStep } from "@/hooks/use-lab-state";
-import { Lock, ShieldAlert, Building2, X } from "lucide-react";
+import { Lock, ShieldAlert, Building2, X, FlaskConical, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
@@ -120,6 +120,11 @@ function LabContent() {
   const [, navigate] = useLocation();
   const { data: chemicalsList } = useGetChemicals();
 
+  // Unmatched chemicals from route/scan import — must be declared before
+  // tryConsumePendingImport (which calls setUnmatchedImportChemicals).
+  const [unmatchedImportChemicals, setUnmatchedImportChemicals] = useState<string[]>([]);
+  const [isSavingCustom, setIsSavingCustom] = useState(false);
+
   // Centralized: consume any pending import handoff (from RetroPage or the
   // Scan dialog) and apply it to the workspace. Returns true when something
   // was loaded so callers can react accordingly.
@@ -147,26 +152,28 @@ function LabContent() {
     }
 
     loadSteps(result.steps);
+
+    // Surface unmatched chemicals in the persistent banner rather than a transient toast
+    if (result.unmatchedChemicals.length > 0) {
+      setUnmatchedImportChemicals(result.unmatchedChemicals);
+    }
+
     const summary = [
       `${result.steps.length} step${result.steps.length === 1 ? "" : "s"} loaded`,
-      result.unmatchedChemicals.length > 0 ? `${result.unmatchedChemicals.length} chemical${result.unmatchedChemicals.length === 1 ? "" : "s"} unmatched` : null,
+      result.unmatchedChemicals.length > 0 ? `${result.unmatchedChemicals.length} unmatched (see banner)` : null,
       result.unmatchedEquipment.length > 0 ? `${result.unmatchedEquipment.length} equipment unmatched` : null,
       result.defaultedAmounts.length > 0 ? `${result.defaultedAmounts.length} amount${result.defaultedAmounts.length === 1 ? "" : "s"} defaulted` : null,
     ].filter(Boolean).join(" · ");
     toast({
       title: pending.source === "scan" ? "Scanned reaction loaded" : "Route imported",
       description: `${pending.title}\n${summary}${
-        result.unmatchedChemicals.length > 0
-          ? `\nNot in DB: ${result.unmatchedChemicals.slice(0, 5).join(", ")}${result.unmatchedChemicals.length > 5 ? "…" : ""}`
-          : ""
-      }${
         result.defaultedAmounts.length > 0
           ? `\nVerify quantities: ${result.defaultedAmounts.slice(0, 5).join(", ")}${result.defaultedAmounts.length > 5 ? "…" : ""}`
           : ""
       }`,
     });
     return true;
-  }, [chemicalsList, loadSteps, toast]);
+  }, [chemicalsList, loadSteps, toast, setUnmatchedImportChemicals]);
 
   // On mount (and once the chemicals list is available), check for a pending
   // handoff stored by RetroPage's "Import to Virtual Lab" navigation.
@@ -192,6 +199,33 @@ function LabContent() {
   const hasExplosives = explosiveChemicals.length > 0;
 
   const hasAnyChemical = steps.some(s => s.chemicals.length > 0);
+
+  // Save unmatched import chemicals as custom / unresolved materials so the
+  // user can find them in the Reagent Library on their next import attempt.
+  const handleSaveUnmatchedAsCustom = async () => {
+    if (!unmatchedImportChemicals.length) return;
+    setIsSavingCustom(true);
+    try {
+      let saved = 0;
+      for (const name of unmatchedImportChemicals) {
+        await fetch("/api/custom-materials", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, material_class: "imported_unknown", review_required: true }),
+        });
+        saved++;
+      }
+      toast({
+        title: `${saved} material${saved === 1 ? "" : "s"} saved`,
+        description: "Added to Custom / Unresolved Materials in the Reagent Library. They will auto-match on your next import.",
+      });
+      setUnmatchedImportChemicals([]);
+    } catch (e: any) {
+      toast({ title: "Save failed", description: e.message ?? "Unknown error", variant: "destructive" });
+    } finally {
+      setIsSavingCustom(false);
+    }
+  };
 
   const handleReact = async () => {
     if (!hasAnyChemical) {
@@ -403,8 +437,48 @@ function LabContent() {
         </div>
       )}
 
+      {/* Unmatched chemicals banner — shown after import when chemicals couldn't be resolved */}
+      {unmatchedImportChemicals.length > 0 && (
+        <div className={cn(
+          "absolute inset-x-0 z-30 flex items-start gap-2 px-4 py-2 bg-sky-500/8 border-b border-sky-500/20",
+          (armEnabled || (hasExplosives && !armEnabled)) ? "top-[4.5rem]" : "top-12"
+        )}>
+          <FlaskConical className="w-3 h-3 text-sky-400/70 flex-shrink-0 mt-0.5" />
+          <div className="flex-1 min-w-0">
+            <span className="text-[10px] text-sky-400/80 font-mono">
+              {unmatchedImportChemicals.length} chemical{unmatchedImportChemicals.length === 1 ? "" : "s"} not in database:{" "}
+              <span className="text-sky-300/60">
+                {unmatchedImportChemicals.slice(0, 5).join(", ")}{unmatchedImportChemicals.length > 5 ? `… +${unmatchedImportChemicals.length - 5} more` : ""}
+              </span>
+            </span>
+            <span className="text-[9px] text-sky-400/50 font-mono ml-2">— Save as custom materials to enable future matching</span>
+          </div>
+          <button
+            onClick={handleSaveUnmatchedAsCustom}
+            disabled={isSavingCustom}
+            className="flex-shrink-0 flex items-center gap-1 text-[9px] font-mono px-2 py-0.5 rounded border border-sky-500/30 bg-sky-500/10 text-sky-300/80 hover:bg-sky-500/20 hover:text-sky-200 transition-colors disabled:opacity-50"
+          >
+            {isSavingCustom ? <Loader2 className="w-2.5 h-2.5 animate-spin" /> : <FlaskConical className="w-2.5 h-2.5" />}
+            {isSavingCustom ? "Saving…" : "Save as custom"}
+          </button>
+          <button
+            onClick={() => setUnmatchedImportChemicals([])}
+            className="flex-shrink-0 text-[9px] font-mono text-sky-400/50 hover:text-sky-400 transition-colors"
+          >
+            <X className="w-2.5 h-2.5" />
+          </button>
+        </div>
+      )}
+
       {/* Main Layout */}
-      <div className={cn("flex w-full h-full pb-4 px-4 gap-4 relative z-10", (armEnabled || (hasExplosives && !armEnabled)) ? "pt-[4.5rem]" : "pt-12")}>
+      <div className={cn(
+        "flex w-full h-full pb-4 px-4 gap-4 relative z-10",
+        (armEnabled || (hasExplosives && !armEnabled)) && unmatchedImportChemicals.length > 0
+          ? "pt-[6.5rem]"
+          : (armEnabled || (hasExplosives && !armEnabled)) || unmatchedImportChemicals.length > 0
+            ? "pt-[4.5rem]"
+            : "pt-12"
+      )}>
         <ChemicalLibrary />
 
         <div className="flex-1 relative rounded-2xl overflow-hidden shadow-2xl border border-white/5 ring-1 ring-black/50 lab-center-panel">

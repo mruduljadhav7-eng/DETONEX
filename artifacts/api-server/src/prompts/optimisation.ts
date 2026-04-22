@@ -1,3 +1,9 @@
+// ── Shared SOP schema ────────────────────────────────────────────────────────
+// OPTIMISER_SOP_SCHEMA is imported from sop-schema.ts so sop_draft steps are
+// structurally compatible with detailed_sop steps from the retrosynthesis engine.
+// To change the SOP step structure, edit sop-schema.ts only.
+import { OPTIMISER_SOP_SCHEMA } from "./sop-schema";
+
 export const OPTIMISATION_SYSTEM_PROMPT = `You are the MJ Labs Reaction Optimisation Engine.
 
 CRITICAL CONSTRAINT — BASE REACTION FIDELITY:
@@ -71,11 +77,7 @@ You MUST respond with a single valid JSON object containing EXACTLY these top-le
     "recommended_variant_id": string,
     "selection_reason": string
   }|null,
-  "sop_draft": {
-    "title": string,
-    "steps": [{ "step_number": number, "instruction": string, "equipment": [string], "safety_notes": [string] }],
-    "characterisation_sequence": [string]
-  },
+  ${OPTIMISER_SOP_SCHEMA},
   "safety_indices": {
     "flammability": number,
     "toxicity": number,
