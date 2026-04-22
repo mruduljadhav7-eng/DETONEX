@@ -94,6 +94,30 @@ export const ALL_EQUIPMENT: LabEquipment[] = [
   // ── Separation ────────────────────────────────────────────────────────────
   { id: "centrifuge", name: "Centrifuge", category: "separator", icon: "🌀", description: "High-speed (up to 15 000 rpm) particle pelleting and density fractionation" },
   { id: "rotary_evaporator", name: "Rotary Evaporator", category: "separator", icon: "💨", description: "Gentle vacuum solvent removal with rotation for thin-film evaporation" },
+  { id: "nutsche_filter", name: "Nutsche Filter", category: "separator", icon: "🧱", description: "Large-scale pressure/vacuum filtration for slurries; used in propellant and API manufacturing" },
+  { id: "freeze_dryer", name: "Freeze Dryer (Lyophiliser)", category: "separator", icon: "❄️", description: "Sublimation drying under high vacuum for heat-sensitive materials and biologics" },
+  { id: "buchner_funnel", name: "Büchner Funnel & Vacuum Flask", category: "separator", icon: "🫙", description: "Vacuum-assisted gravity filtration; standard for isolating crystalline solids" },
+  // ── Glassware (additional) ─────────────────────────────────────────────
+  { id: "schlenk_flask", name: "Schlenk Flask", category: "glassware", icon: "⚗️", description: "Dual-manifold flask for air/moisture-sensitive work under inert atmosphere or vacuum" },
+  { id: "parr_bomb", name: "Parr Bomb (High-Pressure Reactor)", category: "reactor", icon: "💣", description: "Sealed stainless-steel pressure vessel for oxidative digestion and high-pressure reactions up to 200 bar / 350 °C" },
+  { id: "pressure_reactor", name: "Pressure Reactor / Autoclave (SS)", category: "reactor", icon: "🔩", description: "Stainless-steel autoclave for hydrogenation, amination, and other pressurised reactions up to 100 bar" },
+  // ── Instruments (additional) ───────────────────────────────────────────
+  { id: "overhead_stirrer", name: "Overhead Stirrer", category: "instrument", icon: "🌀", description: "Mechanical top-drive stirrer for viscous media, large volumes, or where magnetic stirring fails" },
+  { id: "moisture_analyser", name: "Moisture Analyser (Karl Fischer)", category: "measurement", icon: "💧", description: "Coulometric or volumetric Karl Fischer titrator for trace water determination in energetic materials" },
+  { id: "analytical_balance", name: "Analytical Balance (0.01 mg)", category: "measurement", icon: "⚖️", description: "4-place analytical balance for precise mass measurement; essential for stoichiometry and formulation" },
+  { id: "ph_meter_lab", name: "pH Meter / Ion-Selective Electrode", category: "measurement", icon: "🧪", description: "Calibrated pH electrode with temperature compensation; ISE variants for NH₄⁺, NO₃⁻, F⁻, etc." },
+  { id: "conductivity_meter", name: "Conductivity Meter", category: "measurement", icon: "⚡", description: "Measures ionic conductivity (µS/cm – mS/cm) for purity checks of wash solvents and aqueous products" },
+  // ── Energetics / Defence ────────────────────────────────────────────────
+  { id: "closed_bomb", name: "Closed Bomb Calorimeter", category: "energetics", icon: "💥", description: "Sealed combustion vessel for measuring heat of explosion and propellant burn characteristics; outputs Qv (J/g)" },
+  { id: "strand_burner", name: "Strand Burner", category: "energetics", icon: "🔥", description: "Crawford-type strand burner measures linear burning rate (mm/s) of solid propellant strands at known pressures" },
+  { id: "impact_tester", name: "Impact Sensitivity Tester (BAM/Fall Hammer)", category: "energetics", icon: "🔨", description: "BAM fall-hammer apparatus determines impact sensitivity (J) per UN/BAM protocols for energetic materials" },
+  { id: "friction_tester", name: "Friction Sensitivity Tester (BAM)", category: "energetics", icon: "🔧", description: "BAM friction tester measures sensitivity to sliding friction (N) using a porcelain peg on porcelain plate" },
+  { id: "esd_tester", name: "Electrostatic Discharge (ESD) Sensitivity Tester", category: "energetics", icon: "⚡", description: "Tests ignition threshold (mJ) under controlled electrostatic discharge; STANAG / UN Test Series 3(f) compliant" },
+  { id: "ballistic_gun", name: "Test Barrel / Ballistic Gun System", category: "energetics", icon: "🎯", description: "Instrumented gun barrel with pressure transducer and chronograph for propellant muzzle-velocity and Pmax measurement" },
+  { id: "fragmentation_chamber", name: "Fragmentation Chamber", category: "energetics", icon: "🛡️", description: "Blast-contained chamber for detonation tests; fitted with Arena fragment collectors and high-speed cameras" },
+  { id: "highspeed_camera", name: "High-Speed Camera (≥ 100 000 fps)", category: "energetics", icon: "📷", description: "Ultra-high-speed imaging for detonation front, fragmentation, and deflagration-to-detonation transition studies" },
+  { id: "pressure_transducer", name: "Pressure Transducer System", category: "energetics", icon: "📊", description: "Piezoelectric pressure probes with data acquisition for transient pressure measurement in guns and vessels (0–1 GPa)" },
+  { id: "vod_probe", name: "Velocity of Detonation (VoD) Probe", category: "energetics", icon: "⚡", description: "Fibre-optic or ionisation-pin probe for measuring detonation wave velocity (m/s) in explosive columns" },
 ];
 
 export const EQUIPMENT_CATEGORIES = [
@@ -102,4 +126,6 @@ export const EQUIPMENT_CATEGORIES = [
   { id: "instrument", label: "Instruments" },
   { id: "reactor", label: "Reactors" },
   { id: "separator", label: "Separation" },
+  { id: "energetics", label: "Energetics" },
+  { id: "measurement", label: "Measurement" },
 ] as const;

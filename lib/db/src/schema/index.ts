@@ -452,3 +452,73 @@ export const insertCustomMaterialSchema = createInsertSchema(customMaterialsTabl
 });
 export type InsertCustomMaterial = z.infer<typeof insertCustomMaterialSchema>;
 export type DbCustomMaterial     = typeof customMaterialsTable.$inferSelect;
+
+// ── Defence Research Sources ──────────────────────────────────────────────────
+// Tracks ingested defence journals, books, and institutional reports.
+
+export const defenceSourcesTable = pgTable("defence_sources", {
+  sourceId:       text("source_id").primaryKey(),
+  name:           text("name").notNull(),
+  publisher:      text("publisher"),
+  issn:           text("issn"),
+  country:        text("country"),
+  accessType:     text("access_type").notNull().default("open"),
+  url:            text("url"),
+  /** 1 = highest priority; used when ranking evidence in retrosynthesis */
+  priorityWeight: real("priority_weight").notNull().default(1.0),
+  domain:         text("domain").notNull().default("defence"),
+  createdAt:      timestamp("created_at").defaultNow().notNull(),
+});
+
+export type DbDefenceSource = typeof defenceSourcesTable.$inferSelect;
+
+// ── Defence Articles (article-level metadata, pre-extraction) ──────────────────
+
+export const defenceArticlesTable = pgTable("defence_articles", {
+  articleId:    text("article_id").primaryKey(),
+  sourceId:     text("source_id").notNull().references(() => defenceSourcesTable.sourceId),
+  title:        text("title").notNull(),
+  authors:      jsonb("authors").$type<string[]>().default([]),
+  year:         integer("year"),
+  doi:          text("doi"),
+  abstract:     text("abstract"),
+  keywords:     jsonb("keywords").$type<string[]>().default([]),
+  domain:       text("domain").notNull().default("defence"),
+  extractionStatus: text("extraction_status").notNull().default("pending"),
+  createdAt:    timestamp("created_at").defaultNow().notNull(),
+});
+
+export type DbDefenceArticle = typeof defenceArticlesTable.$inferSelect;
+
+// ── Ballistic Experiments ─────────────────────────────────────────────────────
+// Extracted performance data from defence papers and firing tables.
+
+export const ballisticExperimentsTable = pgTable("ballistic_experiments", {
+  experimentId:  text("experiment_id").primaryKey(),
+  articleId:     text("article_id").references(() => defenceArticlesTable.articleId),
+  /** Platform: small_arms | artillery | rocket | missile | mortar | gas_generator | pyrotechnic */
+  platform:      text("platform"),
+  /** Raw composition as { component: string, mass_fraction: number | null }[] */
+  composition:   jsonb("composition").$type<{ component: string; role: string; mass_fraction: number | null }[]>().default([]),
+  /** Grain geometry family */
+  grainGeometry: text("grain_geometry"),
+  /** Measured burning rate (mm/s) at reference pressure */
+  burningRateMmS: real("burning_rate_mm_s"),
+  /** Reference pressure (MPa) for burning rate */
+  pressureMpa:   real("pressure_mpa"),
+  /** Pressure exponent n from Vieille law */
+  pressureExponent: real("pressure_exponent"),
+  /** Muzzle velocity (m/s) or specific impulse (s) */
+  muzzleVelocityMs: real("muzzle_velocity_ms"),
+  specificImpulseS: real("specific_impulse_s"),
+  /** Peak chamber pressure (MPa) */
+  peakPressureMpa: real("peak_pressure_mpa"),
+  /** Sensitivity data as {test: string, value: number, unit: string}[] */
+  sensitivityData: jsonb("sensitivity_data").$type<{ test: string; value: number; unit: string }[]>().default([]),
+  /** Test setup details */
+  testSetup:     text("test_setup"),
+  notes:         text("notes"),
+  createdAt:     timestamp("created_at").defaultNow().notNull(),
+});
+
+export type DbBallisticExperiment = typeof ballisticExperimentsTable.$inferSelect;

@@ -1,0 +1,61 @@
+3. Ingesting defence journals and using them as references + for the new model
+You have a Word file listing journals/books. That’s metadata of sources, not the data itself. Steps:
+
+Create a defence_sources table
+
+fields: source_id, name, publisher, issn, country, access_type, url, priority_weight.
+
+For each journal, use Crossref or publisher APIs to pull article metadata:
+
+title, authors, year, DOI, abstract, keywords, subject area.
+
+tag as domain = 'defence'.
+
+store in defence_articles.
+
+Pipeline for reaction + ballistics extraction
+
+For each article (PDF):
+
+run text/OCR extraction.
+
+run a reaction‑extraction model to produce reaction steps + composition + equipment.
+
+for ballistics papers, also extract pressure curves, muzzle velocity tables, propellant compositions, test conditions.
+
+Store extracted data
+
+defence_reactions (chemistry).
+
+ballistic_experiments (composition + performance).
+
+keep article_id as foreign key so every route or performance suggestion can point back to its journal.
+
+Use as references
+
+when your retrosynthesis/Virtual Lab route touches explosives/propellants, rank defence‑domain evidence highest in the literature panel.
+
+when Ballistics Designer runs, sample primarily from ballistic_experiments with domain='defence'.
+
+Prompt for article processing
+
+text
+You are a defence chemistry and ballistics extractor.
+
+Input:
+- ARTICLE_METADATA: title, authors, journal, year, DOI.
+- ARTICLE_TEXT: full text of a defence journal article.
+
+Task:
+1. Extract all chemical reactions (synthesis, formulation, processing).
+2. Extract all energetic compositions and structural details (propellants, explosives, pyrotechnics).
+3. Extract all performance measurements relevant to ballistics:
+   - muzzle velocity, chamber pressure, burn rate coefficients, specific impulse, range, sensitivity tests, ageing tests.
+4. For each reaction or composition, link it back to ARTICLE_METADATA.
+
+Return strict JSON:
+{
+  "reactions": [],
+  "energetic_compositions": [],
+  "ballistic_experiments": []
+}

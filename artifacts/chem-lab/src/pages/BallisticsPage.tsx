@@ -1,0 +1,727 @@
+import { useState } from "react";
+import { useLocation } from "wouter";
+import {
+  ArrowLeft, Loader2, AlertTriangle, ShieldAlert, ChevronDown, ChevronUp,
+  Zap, FlaskConical, BookOpen, Info, CheckCircle2, Target, Settings2,
+  Crosshair, Flame, Wind, Gauge,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+
+// ── Types ───────────────────────────────────────────────────────────────────────
+
+const PLATFORMS = [
+  { id: "small_arms",    label: "Small Arms",    icon: Target,   desc: "Pistols, rifles, carbines" },
+  { id: "artillery",     label: "Artillery",     icon: Crosshair,desc: "Howitzers, large-calibre guns" },
+  { id: "rocket",        label: "Rocket Motor",  icon: Zap,      desc: "Solid rocket motors" },
+  { id: "missile",       label: "Missile",       icon: Wind,     desc: "Tactical & strategic missiles" },
+  { id: "mortar",        label: "Mortar",        icon: Gauge,    desc: "Low-pressure tube launch" },
+  { id: "gas_generator", label: "Gas Generator", icon: Flame,    desc: "Airbags, ejection seats, actuators" },
+  { id: "pyrotechnic",   label: "Pyrotechnic",   icon: FlaskConical, desc: "Flares, igniters, tracers, smoke" },
+] as const;
+
+type Platform = (typeof PLATFORMS)[number]["id"];
+
+const OBJECTIVES: { id: string; label: string }[] = [
+  { id: "maximize_specific_impulse",   label: "Maximize Specific Impulse (Isp)" },
+  { id: "maximize_muzzle_velocity",    label: "Maximize Muzzle Velocity" },
+  { id: "minimize_sensitivity",        label: "Minimize Sensitivity / Maximize Safety" },
+  { id: "minimize_erosion",            label: "Minimize Barrel Erosion" },
+  { id: "maximize_burn_time",          label: "Maximize Burn Time (pyrotechnic)" },
+  { id: "optimize_pressure_exponent",  label: "Optimize Pressure Exponent (plateau/mesa)" },
+  { id: "maximize_density",            label: "Maximize Density / Packing Fraction" },
+  { id: "minimize_smoke",              label: "Minimize Smoke Signature" },
+  { id: "custom",                      label: "Custom objective (describe below)" },
+];
+
+interface CompositionRow {
+  component: string;
+  role: string;
+  mass_fraction: string;
+}
+
+const ROLES = [
+  "oxidiser", "fuel", "binder", "plasticiser", "burn_rate_modifier",
+  "stabiliser", "coolant", "ballistic_modifier", "coating", "filler",
+];
+
+interface BallisticResult {
+  design_summary?: string;
+  platform?: string;
+  objective?: string;
+  formulations?: Formulation[];
+  safety_warnings?: string[];
+  recommended_characterisation?: string[];
+  next_steps?: string[];
+}
+
+interface Formulation {
+  label?: string;
+  composition?: Array<{
+    component: string;
+    cas?: string | null;
+    role: string;
+    mass_fraction: number;
+    notes?: string | null;
+  }>;
+  grain_geometry?: string | null;
+  predicted_performance?: {
+    specific_impulse_s?: number | null;
+    burning_rate_mm_s?: number | null;
+    reference_pressure_mpa?: number | null;
+    pressure_exponent_n?: number | null;
+    flame_temperature_k?: number | null;
+    density_g_cm3?: number | null;
+    peak_chamber_pressure_mpa?: number | null;
+    muzzle_velocity_m_s?: number | null;
+    burn_time_s?: number | null;
+    confidence?: string;
+  };
+  sensitivity?: {
+    impact_j?: number | null;
+    friction_n?: number | null;
+    esd_mj?: number | null;
+    notes?: string | null;
+  };
+  stability?: {
+    thermal_onset_c?: number | null;
+    shelf_life_years?: number | null;
+    storage_conditions?: string | null;
+    degradation_notes?: string | null;
+  };
+  manufacturing_considerations?: string | null;
+  regulatory_notes?: string | null;
+  literature_basis?: {
+    confidence?: string;
+    key_references?: Array<{ citation: string; doi?: string | null; relevance: string }>;
+  };
+}
+
+// ── Helpers ─────────────────────────────────────────────────────────────────────
+
+function confidenceCls(c?: string) {
+  if (!c) return "bg-muted/30 text-muted-foreground/60 border-border/40";
+  if (c === "literature_reported") return "bg-emerald-500/15 text-emerald-700 border-emerald-500/30";
+  if (c === "strong_analog_evidence") return "bg-sky-500/15 text-sky-700 border-sky-500/30";
+  if (c === "mechanistic_hypothesis") return "bg-amber-500/15 text-amber-700 border-amber-500/30";
+  return "bg-violet-500/15 text-violet-700 border-violet-500/30";
+}
+
+function fmt(v: number | null | undefined, unit: string, digits = 1) {
+  if (v == null) return null;
+  return `${v.toFixed(digits)} ${unit}`;
+}
+
+// ── Sub-components ───────────────────────────────────────────────────────────────
+
+function FormulationCard({ f, idx }: { f: Formulation; idx: number }) {
+  const [open, setOpen] = useState(idx === 0);
+  const perf = f.predicted_performance;
+  const totalFraction = (f.composition ?? []).reduce((s, c) => s + (c.mass_fraction ?? 0), 0);
+  const fractionOk = Math.abs(totalFraction - 1.0) < 0.015;
+
+  return (
+    <div className={cn(
+      "border rounded-xl overflow-hidden transition-shadow",
+      idx === 0 ? "border-primary/30 bg-primary/3" : "border-border/60 bg-card",
+    )}>
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-muted/10 transition-colors"
+      >
+        <div className="flex items-center gap-3">
+          <div className={cn(
+            "w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0",
+            idx === 0 ? "bg-primary/15 text-primary" : "bg-muted/40 text-muted-foreground"
+          )}>
+            {String.fromCharCode(65 + idx)}
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-foreground leading-snug">{f.label ?? `Candidate ${String.fromCharCode(65 + idx)}`}</p>
+            {perf?.confidence && (
+              <span className={cn("text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border", confidenceCls(perf.confidence))}>
+                {perf.confidence.replace(/_/g, " ")}
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="flex items-center gap-3 flex-shrink-0">
+          {perf?.specific_impulse_s != null && (
+            <div className="text-right hidden sm:block">
+              <p className="text-xs font-mono font-bold text-foreground">{perf.specific_impulse_s.toFixed(0)} s</p>
+              <p className="text-[10px] text-muted-foreground/60">Isp (vac)</p>
+            </div>
+          )}
+          {perf?.muzzle_velocity_m_s != null && (
+            <div className="text-right hidden sm:block">
+              <p className="text-xs font-mono font-bold text-foreground">{perf.muzzle_velocity_m_s.toFixed(0)} m/s</p>
+              <p className="text-[10px] text-muted-foreground/60">Muzzle vel.</p>
+            </div>
+          )}
+          {open ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
+        </div>
+      </button>
+
+      {open && (
+        <div className="border-t border-border/40 px-4 pt-3.5 pb-4 space-y-4">
+
+          {/* Composition table */}
+          {(f.composition?.length ?? 0) > 0 && (
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Composition</div>
+                <span className={cn(
+                  "text-[9px] font-mono px-1.5 py-0.5 rounded border",
+                  fractionOk ? "text-emerald-600 border-emerald-500/30 bg-emerald-500/8" : "text-red-600 border-red-500/30 bg-red-500/8"
+                )}>
+                  Σ = {(totalFraction * 100).toFixed(1)}%
+                </span>
+              </div>
+              <div className="border border-border/50 rounded-lg overflow-hidden">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="bg-muted/20 border-b border-border/40">
+                      <th className="text-left px-3 py-2 text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wide">Component</th>
+                      <th className="text-left px-2 py-2 text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wide hidden sm:table-cell">Role</th>
+                      <th className="text-right px-3 py-2 text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wide">Mass %</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/30">
+                    {f.composition!.map((c, i) => (
+                      <tr key={i} className="hover:bg-muted/8 transition-colors">
+                        <td className="px-3 py-2 font-medium text-foreground">
+                          {c.component}
+                          {c.cas && <span className="ml-1.5 text-[10px] text-muted-foreground/50 font-mono">[{c.cas}]</span>}
+                          {c.notes && <p className="text-[10px] text-muted-foreground/55 mt-0.5 font-normal">{c.notes}</p>}
+                        </td>
+                        <td className="px-2 py-2 hidden sm:table-cell">
+                          <span className="text-[10px] font-mono text-muted-foreground/65 bg-muted/20 px-1.5 py-0.5 rounded">{c.role}</span>
+                        </td>
+                        <td className="px-3 py-2 text-right font-mono font-bold text-foreground">
+                          {((c.mass_fraction ?? 0) * 100).toFixed(1)}%
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {f.grain_geometry && (
+                <p className="text-[10px] text-muted-foreground/60 mt-1.5 font-mono">
+                  Grain geometry: <strong className="text-foreground/70">{f.grain_geometry}</strong>
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Predicted performance */}
+          {perf && (
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">Predicted Performance</div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {[
+                  { label: "Isp (vac)", v: fmt(perf.specific_impulse_s, "s", 0) },
+                  { label: "Burn rate", v: fmt(perf.burning_rate_mm_s, "mm/s") },
+                  { label: "Ref. pressure", v: fmt(perf.reference_pressure_mpa, "MPa") },
+                  { label: "Pressure exp.", v: perf.pressure_exponent_n != null ? perf.pressure_exponent_n.toFixed(3) : null },
+                  { label: "Flame temp.", v: fmt(perf.flame_temperature_k, "K", 0) },
+                  { label: "Density", v: fmt(perf.density_g_cm3, "g/cm³") },
+                  { label: "Peak pressure", v: fmt(perf.peak_chamber_pressure_mpa, "MPa") },
+                  { label: "Muzzle vel.", v: fmt(perf.muzzle_velocity_m_s, "m/s", 0) },
+                  { label: "Burn time", v: fmt(perf.burn_time_s, "s") },
+                ].filter(r => r.v != null).map((r, i) => (
+                  <div key={i} className="px-3 py-2 bg-muted/20 border border-border/40 rounded-md text-center">
+                    <p className="text-sm font-bold text-foreground font-mono">{r.v}</p>
+                    <p className="text-[10px] text-muted-foreground/60">{r.label}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Sensitivity */}
+          {f.sensitivity && (f.sensitivity.impact_j != null || f.sensitivity.friction_n != null || f.sensitivity.esd_mj != null) && (
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">Sensitivity (predicted)</div>
+              <div className="flex flex-wrap gap-2">
+                {f.sensitivity.impact_j != null && (
+                  <div className="px-2.5 py-1.5 bg-muted/15 border border-border/40 rounded text-xs font-mono">
+                    Impact: <strong>{f.sensitivity.impact_j} J</strong>
+                  </div>
+                )}
+                {f.sensitivity.friction_n != null && (
+                  <div className="px-2.5 py-1.5 bg-muted/15 border border-border/40 rounded text-xs font-mono">
+                    Friction: <strong>{f.sensitivity.friction_n} N</strong>
+                  </div>
+                )}
+                {f.sensitivity.esd_mj != null && (
+                  <div className="px-2.5 py-1.5 bg-muted/15 border border-border/40 rounded text-xs font-mono">
+                    ESD: <strong>{f.sensitivity.esd_mj} mJ</strong>
+                  </div>
+                )}
+              </div>
+              {f.sensitivity.notes && (
+                <p className="text-[10px] text-muted-foreground/60 mt-1">{f.sensitivity.notes}</p>
+              )}
+            </div>
+          )}
+
+          {/* Stability */}
+          {f.stability && (f.stability.thermal_onset_c != null || f.stability.shelf_life_years != null || f.stability.storage_conditions) && (
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">Stability</div>
+              <div className="flex flex-wrap gap-2 mb-1.5">
+                {f.stability.thermal_onset_c != null && (
+                  <div className="px-2.5 py-1.5 bg-muted/15 border border-border/40 rounded text-xs font-mono">
+                    DSC onset: <strong>{f.stability.thermal_onset_c} °C</strong>
+                  </div>
+                )}
+                {f.stability.shelf_life_years != null && (
+                  <div className="px-2.5 py-1.5 bg-muted/15 border border-border/40 rounded text-xs font-mono">
+                    Shelf life: <strong>~{f.stability.shelf_life_years} yr</strong>
+                  </div>
+                )}
+              </div>
+              {f.stability.storage_conditions && (
+                <p className="text-[10px] text-muted-foreground/65">Storage: {f.stability.storage_conditions}</p>
+              )}
+              {f.stability.degradation_notes && (
+                <p className="text-[10px] text-amber-700/80 dark:text-amber-400/80 mt-0.5">{f.stability.degradation_notes}</p>
+              )}
+            </div>
+          )}
+
+          {/* Manufacturing + regulatory */}
+          {f.manufacturing_considerations && (
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1">Manufacturing</div>
+              <p className="text-[11px] text-foreground/70 leading-relaxed">{f.manufacturing_considerations}</p>
+            </div>
+          )}
+          {f.regulatory_notes && (
+            <div className="flex items-start gap-2 px-3 py-2 bg-red-500/8 border border-red-500/25 rounded-md">
+              <ShieldAlert className="w-3.5 h-3.5 text-red-600 flex-shrink-0 mt-0.5" />
+              <p className="text-[11px] text-red-700 dark:text-red-400 leading-relaxed">{f.regulatory_notes}</p>
+            </div>
+          )}
+
+          {/* Literature */}
+          {f.literature_basis && (f.literature_basis.key_references?.length ?? 0) > 0 && (
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">Literature Basis</div>
+              <div className="space-y-1.5">
+                {f.literature_basis.key_references!.map((r, i) => (
+                  <div key={i} className="px-3 py-2 bg-muted/12 border border-border/40 rounded-md">
+                    <p className="text-xs font-medium text-foreground">{r.citation}</p>
+                    {r.relevance && <p className="text-[10px] text-muted-foreground/60 mt-0.5">{r.relevance}</p>}
+                    {r.doi && (
+                      <a
+                        href={`https://doi.org/${r.doi}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[10px] text-primary/70 hover:text-primary transition-colors font-mono"
+                      >
+                        doi:{r.doi}
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Main page ───────────────────────────────────────────────────────────────────
+
+export default function BallisticsPage() {
+  const [, navigate] = useLocation();
+  const [platform, setPlatform] = useState<Platform | "">("");
+  const [objective, setObjective] = useState("");
+  const [customObjective, setCustomObjective] = useState("");
+  const [constraints, setConstraints] = useState("");
+  const [notes, setNotes] = useState("");
+  const [compositionRows, setCompositionRows] = useState<CompositionRow[]>([
+    { component: "", role: "oxidiser", mass_fraction: "" },
+  ]);
+  const [useExistingComp, setUseExistingComp] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<BallisticResult | null>(null);
+
+  const addRow = () => setCompositionRows(r => [...r, { component: "", role: "fuel", mass_fraction: "" }]);
+  const removeRow = (i: number) => setCompositionRows(r => r.filter((_, j) => j !== i));
+  const updateRow = (i: number, field: keyof CompositionRow, value: string) =>
+    setCompositionRows(r => r.map((row, j) => j === i ? { ...row, [field]: value } : row));
+
+  const totalFraction = compositionRows.reduce((s, r) => s + (parseFloat(r.mass_fraction) || 0), 0);
+  const fractionOk = Math.abs(totalFraction - 100) < 1.5;
+
+  const canSubmit = platform && (objective === "custom" ? customObjective.trim() : objective);
+
+  async function handleDesign() {
+    if (!canSubmit) return;
+    setLoading(true);
+    setError(null);
+    setResult(null);
+    try {
+      const body: Record<string, unknown> = {
+        platform,
+        objective: objective === "custom" ? customObjective.trim() : objective,
+        constraints: constraints.trim() || undefined,
+        notes: notes.trim() || undefined,
+      };
+      if (useExistingComp) {
+        const validRows = compositionRows.filter(r => r.component.trim());
+        if (validRows.length > 0) {
+          body.existingComposition = validRows.map(r => ({
+            component: r.component.trim(),
+            role: r.role,
+            mass_fraction: r.mass_fraction ? parseFloat(r.mass_fraction) / 100 : null,
+          }));
+        }
+      }
+      const res = await fetch("/api/reactions/ballistics/design", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message ?? `HTTP ${res.status}`);
+      setResult(data.result as BallisticResult);
+    } catch (e: any) {
+      setError(e.message ?? "Request failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Header */}
+      <header className="sticky top-0 z-50 border-b border-border/40 bg-background/95 backdrop-blur-sm">
+        <div className="max-w-5xl mx-auto flex items-center gap-3 px-4 py-3">
+          <button
+            onClick={() => navigate("/")}
+            className="flex items-center gap-1.5 text-muted-foreground/70 hover:text-foreground transition-colors text-sm"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span className="hidden sm:inline">Virtual Lab</span>
+          </button>
+          <div className="h-4 w-px bg-border/50" />
+          <div className="flex items-center gap-2">
+            <Crosshair className="w-4 h-4 text-primary/70" />
+            <h1 className="text-sm font-bold text-foreground tracking-tight">Ballistics Designer</h1>
+            <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border border-orange-500/40 bg-orange-500/10 text-orange-600 uppercase tracking-wide">
+              Research Only
+            </span>
+          </div>
+          <div className="flex-1" />
+          <ThemeToggle />
+        </div>
+      </header>
+
+      {/* Research-use disclaimer banner */}
+      <div className="border-b border-orange-500/25 bg-orange-500/8 px-4 py-2">
+        <div className="max-w-5xl mx-auto flex items-start gap-2">
+          <ShieldAlert className="w-4 h-4 text-orange-600 flex-shrink-0 mt-0.5" />
+          <p className="text-[11px] text-orange-700 dark:text-orange-400 leading-snug">
+            <strong>Research-use only.</strong> This tool assists propellant and energetic formulation research.
+            All output is computationally generated and must be independently verified by qualified experts before
+            any experimental use. Energetic materials carry inherent hazards — consult your institution's safety
+            committee and applicable regulations before laboratory work.
+          </p>
+        </div>
+      </div>
+
+      <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
+        {/* ── Input Panel ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Platform selector */}
+          <div className="space-y-3">
+            <div>
+              <label className="text-xs font-semibold text-foreground/80 uppercase tracking-wider">Platform</label>
+              <p className="text-[10px] text-muted-foreground/60 mt-0.5">Select the delivery / deployment system</p>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {PLATFORMS.map(p => {
+                const Icon = p.icon;
+                const selected = platform === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    onClick={() => setPlatform(p.id)}
+                    className={cn(
+                      "flex items-start gap-2.5 px-3 py-2.5 rounded-lg border text-left transition-all",
+                      selected
+                        ? "border-primary/50 bg-primary/8 text-primary"
+                        : "border-border/60 bg-card hover:border-border hover:bg-muted/10 text-foreground"
+                    )}
+                  >
+                    <Icon className={cn("w-4 h-4 flex-shrink-0 mt-0.5", selected ? "text-primary" : "text-muted-foreground/60")} />
+                    <div>
+                      <p className="text-xs font-semibold leading-snug">{p.label}</p>
+                      <p className={cn("text-[10px] leading-snug", selected ? "text-primary/70" : "text-muted-foreground/50")}>{p.desc}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Objective + constraints */}
+          <div className="space-y-3">
+            <div>
+              <label className="text-xs font-semibold text-foreground/80 uppercase tracking-wider">Design Objective</label>
+              <p className="text-[10px] text-muted-foreground/60 mt-0.5">Primary performance goal</p>
+            </div>
+            <select
+              value={objective}
+              onChange={e => setObjective(e.target.value)}
+              className="w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
+            >
+              <option value="">-- Select objective --</option>
+              {OBJECTIVES.map(o => (
+                <option key={o.id} value={o.id}>{o.label}</option>
+              ))}
+            </select>
+            {objective === "custom" && (
+              <input
+                value={customObjective}
+                onChange={e => setCustomObjective(e.target.value)}
+                placeholder="Describe your custom objective…"
+                className="w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
+              />
+            )}
+
+            <div>
+              <label className="text-xs font-semibold text-foreground/80 uppercase tracking-wider">Constraints</label>
+              <p className="text-[10px] text-muted-foreground/60 mt-0.5">Regulatory, material availability, or process constraints</p>
+              <textarea
+                value={constraints}
+                onChange={e => setConstraints(e.target.value)}
+                rows={3}
+                placeholder="e.g. No lead compounds; must use solvent-cast process; Isp ≥ 250 s; no Schedule 1 precursors…"
+                className="mt-1 w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 resize-none placeholder:text-muted-foreground/40"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-foreground/80 uppercase tracking-wider">Additional Notes</label>
+              <textarea
+                value={notes}
+                onChange={e => setNotes(e.target.value)}
+                rows={2}
+                placeholder="Application context, target specifications, environmental conditions…"
+                className="mt-1 w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 resize-none placeholder:text-muted-foreground/40"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* ── Optional existing composition ── */}
+        <div className="border border-border/50 rounded-xl overflow-hidden">
+          <button
+            onClick={() => setUseExistingComp(v => !v)}
+            className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
+          >
+            <div className="flex items-center gap-2">
+              <Settings2 className="w-4 h-4 text-muted-foreground/60" />
+              <span className="text-sm font-semibold text-foreground">Existing Composition to Optimise</span>
+              <span className="text-[10px] text-muted-foreground/50 font-mono">(optional)</span>
+            </div>
+            {useExistingComp ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
+          </button>
+          {useExistingComp && (
+            <div className="px-4 pb-4 pt-3 space-y-3 border-t border-border/40">
+              <p className="text-[11px] text-muted-foreground/60">
+                Enter an existing formulation for the LLM to optimise. Mass fractions should sum to 100%.
+              </p>
+              <div className="border border-border/50 rounded-lg overflow-hidden">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="bg-muted/20 border-b border-border/40">
+                      <th className="text-left px-3 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase">Component</th>
+                      <th className="text-left px-2 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase">Role</th>
+                      <th className="text-left px-2 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase">Mass %</th>
+                      <th className="px-2 py-2" />
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/30">
+                    {compositionRows.map((row, i) => (
+                      <tr key={i}>
+                        <td className="px-2 py-1.5">
+                          <input
+                            value={row.component}
+                            onChange={e => updateRow(i, "component", e.target.value)}
+                            placeholder="e.g. Ammonium perchlorate"
+                            className="w-full bg-transparent text-foreground focus:outline-none text-xs placeholder:text-muted-foreground/35"
+                          />
+                        </td>
+                        <td className="px-2 py-1.5">
+                          <select
+                            value={row.role}
+                            onChange={e => updateRow(i, "role", e.target.value)}
+                            className="bg-transparent text-foreground focus:outline-none text-xs"
+                          >
+                            {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+                          </select>
+                        </td>
+                        <td className="px-2 py-1.5">
+                          <input
+                            type="number"
+                            min={0}
+                            max={100}
+                            step={0.1}
+                            value={row.mass_fraction}
+                            onChange={e => updateRow(i, "mass_fraction", e.target.value)}
+                            placeholder="0.0"
+                            className="w-16 bg-transparent text-foreground focus:outline-none text-xs font-mono placeholder:text-muted-foreground/35"
+                          />
+                        </td>
+                        <td className="px-2 py-1.5 text-right">
+                          {compositionRows.length > 1 && (
+                            <button onClick={() => removeRow(i)} className="text-muted-foreground/40 hover:text-red-500 transition-colors text-xs">✕</button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="flex items-center gap-3">
+                <button onClick={addRow} className="text-xs text-primary/70 hover:text-primary transition-colors font-medium">+ Add row</button>
+                <span className={cn(
+                  "text-[10px] font-mono px-2 py-0.5 rounded border",
+                  fractionOk ? "text-emerald-600 border-emerald-500/30 bg-emerald-500/8" : "text-amber-600 border-amber-500/30 bg-amber-500/8"
+                )}>
+                  Σ = {totalFraction.toFixed(1)}%
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Submit */}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handleDesign}
+            disabled={!canSubmit || loading}
+            className={cn(
+              "flex items-center gap-2 px-6 py-2.5 rounded-lg text-sm font-semibold transition-all",
+              canSubmit && !loading
+                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                : "bg-muted text-muted-foreground/40 cursor-not-allowed"
+            )}
+          >
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Crosshair className="w-4 h-4" />}
+            {loading ? "Designing…" : "Generate Formulations"}
+          </button>
+          {!canSubmit && !loading && (
+            <span className="text-[11px] text-muted-foreground/50">Select a platform and objective to continue</span>
+          )}
+        </div>
+
+        {/* Error */}
+        {error && (
+          <div className="flex items-start gap-2 px-4 py-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+            <AlertTriangle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-red-700">Design request failed</p>
+              <p className="text-xs text-red-600/80 mt-0.5">{error}</p>
+            </div>
+          </div>
+        )}
+
+        {/* ── Results ── */}
+        {result && (
+          <div className="space-y-5">
+            <div className="h-px bg-border/40" />
+
+            {/* Design summary */}
+            {result.design_summary && (
+              <div className="flex items-start gap-3 px-4 py-3 bg-primary/5 border border-primary/20 rounded-xl">
+                <Info className="w-4 h-4 text-primary/60 flex-shrink-0 mt-0.5" />
+                <p className="text-sm text-foreground/80 leading-relaxed">{result.design_summary}</p>
+              </div>
+            )}
+
+            {/* Safety warnings */}
+            {(result.safety_warnings?.length ?? 0) > 0 && (
+              <div className="border border-red-500/30 bg-red-500/5 rounded-xl overflow-hidden">
+                <div className="flex items-center gap-2 px-4 py-2.5 border-b border-red-500/20">
+                  <ShieldAlert className="w-4 h-4 text-red-600" />
+                  <span className="text-xs font-semibold text-red-700 dark:text-red-400 uppercase tracking-wider">Safety Warnings</span>
+                </div>
+                <div className="px-4 py-3 space-y-1.5">
+                  {result.safety_warnings!.map((w, i) => (
+                    <div key={i} className="flex items-start gap-2 text-xs text-red-700/90 dark:text-red-300/90">
+                      <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5 text-red-600" />
+                      {w}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Formulation cards */}
+            <div>
+              <h2 className="text-sm font-bold text-foreground mb-3">
+                Candidate Formulations
+                <span className="text-muted-foreground/50 font-normal ml-2 text-xs">({result.formulations?.length ?? 0} generated)</span>
+              </h2>
+              <div className="space-y-3">
+                {(result.formulations ?? []).map((f, i) => (
+                  <FormulationCard key={i} f={f} idx={i} />
+                ))}
+              </div>
+            </div>
+
+            {/* Recommended characterisation */}
+            {(result.recommended_characterisation?.length ?? 0) > 0 && (
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">Recommended Characterisation</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {result.recommended_characterisation!.map((c, i) => (
+                    <span key={i} className="text-xs font-mono font-medium px-2.5 py-1 bg-primary/8 border border-primary/20 rounded text-primary/80">
+                      {c}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Next steps */}
+            {(result.next_steps?.length ?? 0) > 0 && (
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">Recommended Next Steps</div>
+                <div className="space-y-1.5">
+                  {result.next_steps!.map((step, i) => (
+                    <div key={i} className="flex items-start gap-2.5 px-3 py-2 bg-muted/15 border border-border/40 rounded-md">
+                      <div className="w-5 h-5 rounded-full bg-muted/40 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <span className="text-[10px] font-bold text-muted-foreground/70">{i + 1}</span>
+                      </div>
+                      <p className="text-xs text-foreground/80 leading-relaxed">{step}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Epistemic footer */}
+            <div className="flex items-start gap-2 px-3 py-2.5 bg-muted/8 border border-border/30 rounded-lg mt-2">
+              <CheckCircle2 className="w-3.5 h-3.5 text-muted-foreground/30 flex-shrink-0 mt-0.5" />
+              <p className="text-[10px] text-muted-foreground/40 leading-relaxed">
+                Formulations are AI-generated using thermochemical principles and literature analogy.
+                Specific impulse, burn rate, and sensitivity values are model estimates unless marked "literature_reported".
+                Always validate with experimental testing (strand burner, closed bomb, DSC, BAM impact/friction) before use.
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

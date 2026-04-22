@@ -2,7 +2,7 @@ export interface CharacterizationTechnique {
   id: string;
   name: string;
   abbr: string;
-  category: "spectroscopy" | "microscopy" | "diffraction" | "thermal" | "other";
+  category: "spectroscopy" | "microscopy" | "diffraction" | "thermal" | "energetics" | "other";
   icon: string;
   description: string;
   whatItMeasures: string;
@@ -302,6 +302,115 @@ export const ALL_CHARACTERIZATION: CharacterizationTechnique[] = [
     description: "Electrodeposition, chronoamperometry (CA), charge-time (Q-t), and CV for deposition monitoring",
     whatItMeasures: "i-t transient, Q-t curve, deposition efficiency, nucleation mode",
   },
+  // ── ENERGETICS / BALLISTICS ────────────────────────────────────────────
+  {
+    id: "bomb_calorimetry",
+    name: "Bomb Calorimetry",
+    abbr: "Bomb Cal.",
+    category: "energetics",
+    icon: "💥",
+    description: "Measures total heat released by complete combustion or detonation",
+    whatItMeasures: "Qv (kJ/mol or kJ/g), calorific value, oxygen balance validation",
+  },
+  {
+    id: "vod_measurement",
+    name: "Velocity of Detonation",
+    abbr: "VoD",
+    category: "energetics",
+    icon: "⚡",
+    description: "Measures detonation wave propagation speed in explosive columns",
+    whatItMeasures: "VoD (m/s), theoretical vs measured comparison, critical diameter",
+  },
+  {
+    id: "impact_sensitivity",
+    name: "Impact Sensitivity (BAM)",
+    abbr: "IS",
+    category: "energetics",
+    icon: "🔨",
+    description: "Determines minimum energy to initiate reaction from mechanical impact",
+    whatItMeasures: "Impact sensitivity (J), initiation probability, BAM class (1–6)",
+  },
+  {
+    id: "friction_sensitivity",
+    name: "Friction Sensitivity (BAM)",
+    abbr: "FS",
+    category: "energetics",
+    icon: "🔧",
+    description: "Determines sensitivity to sliding friction per UN BAM protocol",
+    whatItMeasures: "Friction sensitivity (N), initiating load, BAM class",
+  },
+  {
+    id: "esd_sensitivity",
+    name: "Electrostatic Discharge Sensitivity",
+    abbr: "ESD",
+    category: "energetics",
+    icon: "⚡",
+    description: "Minimum electrostatic discharge energy causing ignition",
+    whatItMeasures: "Threshold energy (mJ), go/no-go at defined energy levels",
+  },
+  {
+    id: "burning_rate",
+    name: "Burning Rate (Strand Burner)",
+    abbr: "Rb",
+    category: "energetics",
+    icon: "🔥",
+    description: "Linear burning rate of solid propellant strands as a function of pressure",
+    whatItMeasures: "Rb (mm/s) at defined pressures; pressure exponent n; Vieille law coefficients a, n",
+  },
+  {
+    id: "dma",
+    name: "Dynamic Mechanical Analysis",
+    abbr: "DMA",
+    category: "thermal",
+    icon: "📈",
+    description: "Measures viscoelastic properties of binders and propellant matrices",
+    whatItMeasures: "Storage modulus E′, loss modulus E″, tan δ, Tg; temperature and frequency sweeps",
+  },
+  {
+    id: "tensile_compression",
+    name: "Tensile / Compression Testing",
+    abbr: "Mech. Test",
+    category: "energetics",
+    icon: "💪",
+    description: "Uniaxial mechanical testing of propellant strands and binder systems",
+    whatItMeasures: "Ultimate tensile strength (MPa), elongation at break (%), Young's modulus (MPa)",
+  },
+  {
+    id: "icp_oes",
+    name: "ICP Optical Emission Spectrometry",
+    abbr: "ICP-OES",
+    category: "spectroscopy",
+    icon: "🌡️",
+    description: "Multi-element trace metal analysis in solution",
+    whatItMeasures: "Elemental concentrations (ppb–ppm), 20–70 elements simultaneously",
+  },
+  {
+    id: "lcms",
+    name: "Liquid Chromatography–Mass Spectrometry",
+    abbr: "LC-MS",
+    category: "spectroscopy",
+    icon: "💧",
+    description: "Identification and quantification of non-volatile and thermally labile compounds",
+    whatItMeasures: "Molecular ion [M+H]⁺, fragmentation pattern, retention time, purity %",
+  },
+  {
+    id: "c13_nmr",
+    name: "13C NMR Spectroscopy",
+    abbr: "¹³C NMR",
+    category: "spectroscopy",
+    icon: "🧲",
+    description: "Carbon skeleton mapping for confirmation of organic structures",
+    whatItMeasures: "13C chemical shifts (ppm), DEPT, HMBC/HSQC 2D correlations",
+  },
+  {
+    id: "plate_dent",
+    name: "Plate Dent Test",
+    abbr: "PDT",
+    category: "energetics",
+    icon: "🛡️",
+    description: "Macroscopic performance test: detonating charge dents a steel witness plate",
+    whatItMeasures: "Dent depth (mm), relative power index vs RDX or PETN reference",
+  },
 ];
 
 export const CHAR_CATEGORIES = [
@@ -310,5 +419,6 @@ export const CHAR_CATEGORIES = [
   { id: "microscopy", label: "Microscopy" },
   { id: "diffraction", label: "Diffraction" },
   { id: "thermal", label: "Thermal" },
+  { id: "energetics", label: "Energetics" },
   { id: "other", label: "Other" },
 ] as const;

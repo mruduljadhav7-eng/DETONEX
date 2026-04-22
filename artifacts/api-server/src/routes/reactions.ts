@@ -6,6 +6,7 @@ import { TestReactionBody } from "@workspace/api-zod";
 import { RETROSYNTHESIS_SYSTEM_PROMPT } from "../prompts/retrosynthesis";
 import { OPTIMISATION_SYSTEM_PROMPT } from "../prompts/optimisation";
 import { SCAN_REACTION_SYSTEM_PROMPT } from "../prompts/scan";
+import { BALLISTICS_DESIGNER_SYSTEM_PROMPT } from "../prompts/ballistics";
 import { CHEMICALS } from "../data/chemicals";
 import { db } from "@workspace/db";
 import { retroRoutesTable, retroFeedbackTable } from "@workspace/db/schema";
@@ -497,6 +498,7 @@ router.post("/reactions/optimise", async (req, res) => {
   try {
     const {
       reactionContext,
+      baseReaction,
       mode = "STANDARD",
       optimisationGoal = "MAX_YIELD",
       externalRouteContext,
@@ -504,6 +506,7 @@ router.post("/reactions/optimise", async (req, res) => {
       assessmentContext,
     } = req.body as {
       reactionContext?: string;
+      baseReaction?: Record<string, unknown>;
       mode?: string;
       optimisationGoal?: string;
       externalRouteContext?: { source: string; citation: string; originalConditionsText: string };
@@ -520,6 +523,8 @@ router.post("/reactions/optimise", async (req, res) => {
       mode,
       optimisation_goal: optimisationGoal,
       reaction_context: reactionContext,
+      // Structured BASE_REACTION — if provided, optimiser must stay faithful to it
+      ...(baseReaction ? { BASE_REACTION: baseReaction } : {}),
       ...(externalRouteContext ? { external_route_context: externalRouteContext } : {}),
       ...(batchVariants ? { batch_variants: batchVariants } : {}),
       ...(assessmentContext ? { assessment_context: assessmentContext } : {}),
@@ -527,6 +532,8 @@ router.post("/reactions/optimise", async (req, res) => {
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
+      temperature: 0,
+      top_p: 1,
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: OPTIMISATION_SYSTEM_PROMPT },
@@ -809,6 +816,8 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
 
       const completion = await openai.chat.completions.create({
         model: "gpt-4o-mini",
+        temperature: 0,
+        top_p: 1,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: systemPrompt },
@@ -1229,7 +1238,7 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
           ...r,
           review_flags: reviewFlags,
           tier,
-          route_id: r.route_id ?? `route_${Math.random().toString(36).slice(2, 8)}`,
+          route_id: r.route_id ?? `route_${Buffer.from(query + (r.label ?? "") + String(r.overall_score_0_to_100 ?? 0)).toString("base64").slice(0, 8).replace(/[^a-z0-9]/gi, "x")}`,
           label: r.label ?? "Unnamed Route",
           origin_type: r.origin_type ?? "AI_PREDICTED",
           overall_score_0_to_100: typeof r.overall_score_0_to_100 === "number" ? r.overall_score_0_to_100 : 50,
@@ -1542,6 +1551,66 @@ router.get("/reactions/:id", async (req, res) => {
 router.delete("/reactions/history", async (_req, res) => {
   await clearHistory();
   res.json({ success: true, message: "Reaction history cleared" });
+});
+
+// ── Ballistics Designer ────────────────────────────────────────────────────────
+
+router.post("/reactions/ballistics/design", async (req, res) => {
+  try {
+    const {
+      platform,
+      objective,
+      constraints,
+      existingComposition,
+      notes,
+    } = req.body as {
+      platform: string;
+      objective: string;
+      constraints?: string;
+      existingComposition?: Array<{ component: string; role: string; mass_fraction: number | null }>;
+      notes?: string;
+    };
+
+    if (!platform || !objective) {
+      res.status(400).json({ error: "InvalidRequest", message: "platform and objective are required" });
+      return;
+    }
+
+    const userMessage = [
+      `PLATFORM: ${platform}`,
+      `OBJECTIVE: ${objective}`,
+      constraints ? `CONSTRAINTS: ${constraints}` : null,
+      existingComposition && existingComposition.length > 0
+        ? `EXISTING COMPOSITION TO OPTIMISE:\n${existingComposition.map(c => `  - ${c.component} (${c.role}): ${c.mass_fraction != null ? `${(c.mass_fraction * 100).toFixed(1)}%` : "TBD"}`).join("\n")}`
+        : null,
+      notes ? `ADDITIONAL NOTES: ${notes}` : null,
+    ].filter(Boolean).join("\n\n");
+
+    const completion = await openai.chat.completions.create({
+      model: "gpt-4o",
+      temperature: 0,
+      top_p: 1,
+      messages: [
+        { role: "system", content: BALLISTICS_DESIGNER_SYSTEM_PROMPT },
+        { role: "user", content: userMessage },
+      ],
+      response_format: { type: "json_object" },
+    });
+
+    const raw = completion.choices[0]?.message?.content ?? "{}";
+    let parsed: any;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      res.status(500).json({ error: "ParseError", message: "LLM returned invalid JSON", raw });
+      return;
+    }
+
+    res.json({ result: parsed, usage: completion.usage });
+  } catch (err: any) {
+    console.error("[ballistics/design]", err);
+    res.status(500).json({ error: "InternalError", message: err?.message ?? "Unknown error" });
+  }
 });
 
 export default router;

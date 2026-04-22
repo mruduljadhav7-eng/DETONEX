@@ -1,0 +1,120 @@
+2. New “ARM+Ballistics” module (fire‑rate / range compositional design)
+What you want is essentially a Ballistics / Performance Designer separate from chemistry retrosynthesis and simple ARM. Defence users care about “What do I put in, in what order, and at what composition & processing profile to hit ballistic targets?”, not about synthetic pathway discovery.
+
+a) New module & button
+Add a new top‑level mode next to Retrosynthesis and Scan:
+
+Name examples:
+
+“Ballistics Designer”
+
+“Propellant & Filling Optimiser”
+
+“Performance Composition Planner”
+
+b) Inputs (parameters)
+Group inputs like this:
+
+Mission profile
+
+Platform: small‑arms, artillery, rocket, missile, mortar, gas‑generator, pyrotechnic.
+
+Objective: max range, max rate of fire, low flash, reduced signature, insensitive munitions, minimum erosion, etc.
+
+Environment: temperature range, humidity, altitude, storage life.
+
+Constraints / safety
+
+Max allowable peak chamber pressure.
+
+Gun system or motor limits (barrel length, calibre, chamber volume, grain geometry envelope).
+
+IM / STANAG / MIL‑STD sensitivity targets.
+
+Banned components (lead‑free, nitramine‑free, etc.).
+
+Current or baseline composition (optional)
+
+Existing propellant / filling formula and its performance (muzzle velocity, range, burn rate curves, V‑T data, thrust curve).
+
+Tunable knobs
+
+Oxidiser/fuel ratio range.
+
+Energetic content target (specific energy, specific impulse).
+
+Allowed binder systems / plasticisers.
+
+Metallic fuels allowed (Al, Mg, etc.).
+
+Grain geometry families (single‑perforated, multi‑perforated, star, slotted, composite grains).
+
+Outputs you want
+
+Fire rate, muzzle velocity, barrel pressure curve, temperature, impulse, expected barrel life, etc.
+
+c) Outputs
+The module should return:
+
+One or more candidate formulations:
+
+ranges for oxidiser, fuel, binder, plasticiser, energetic filler, ballistic modifiers (not exact recipes; those stay controlled).
+
+recommended mixing order and process window (temperature, vacuum level, de‑aeration, cure time).
+
+Approximate ballistic performance:
+
+predicted pressure‑time curve, muzzle velocity / range band, sensitivity band, burning rate trend.
+
+Explicit assumptions + data‑sources:
+
+which defence papers, firing tables, or internal trial data were used.
+
+d) Architecture
+Reuse your reaction database layer for materials and processing, but have a separate propellant/filling schema:
+
+component_type (oxidiser, fuel, binder, plasticiser, metallic_fuel, ballistic_modifier, stabiliser, phlegmatiser, etc.).
+
+mass_fraction_range.
+
+processing_step (premix, slurry, casting, pressing, curing, coating).
+
+performance_metrics (burn rate coefficients, specific impulse, chamber pressure envelopes, muzzle velocity statistics).
+
+Use the defence‑journal ingestion (see point 3) to fill a ballistic_experiments table with:
+
+composition, geometry, test setup, measured pressure/velocity/sensitivity.
+
+e) Prompt for the Ballistics Designer
+Use this ONLY on top of proper data and internal ballistics code; this prompt should not generate recipes from scratch.
+
+text
+You are a defence ballistics composition assistant.
+
+Inputs:
+1. PLATFORM: type of weapon or propulsion system.
+2. OBJECTIVE: primary goal(s) such as max range, rate of fire, reduced flash, lower erosion, safer handling, etc.
+3. CONSTRAINTS: pressure limits, calibre, barrel length, grain geometry limits, sensitivity and safety requirements, banned materials.
+4. BASELINE: existing propellant or explosive composition and performance data, if any.
+5. DATA: structured records from prior defence experiments and literature (ballistic_experiments table).
+
+Task:
+- Analyse prior experiments relevant to this platform and objective.
+- Propose one to three candidate formulation directions as ranges of component types and approximate mass fractions, not exact gram-scale recipes.
+- For each candidate, describe:
+  - changes vs baseline
+  - expected effects on burn rate, pressure curve, muzzle velocity/range, and sensitivity
+  - key process steps (mixing order, temperature windows, curing or pressing conditions).
+- Flag any suggestion that goes outside known safe envelopes.
+
+Rules:
+- Never output exact, ready-to-manufacture explosive or propellant recipes.
+- Always frame compositions as ranges and emphasise that they require experimental validation and safety review.
+- Use only components and ranges supported somewhere in the DATA.
+
+Return strict JSON with:
+{
+  "candidates": [],
+  "tradeoffs": [],
+  "warnings": []
+}

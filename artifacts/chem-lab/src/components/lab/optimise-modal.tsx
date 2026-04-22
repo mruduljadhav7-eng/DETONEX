@@ -669,9 +669,30 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
       conditions: result.conditions,
     });
 
+    // Structured BASE_REACTION: the actual lab reaction the optimiser must stay faithful to.
+    // This prevents the LLM from substituting arbitrary reagents or inventing a different product.
+    const baseReaction = {
+      target_product: Array.isArray(result.products)
+        ? result.products.map((p: any) => p.name ?? p).join(", ")
+        : result.reactionName,
+      reactants: Array.isArray(result.reactants)
+        ? result.reactants
+        : [],
+      reagents: Array.isArray((result as any).reagents)
+        ? (result as any).reagents
+        : [],
+      solvents: Array.isArray((result as any).solvents)
+        ? (result as any).solvents
+        : [],
+      conditions: result.conditions ?? {},
+      reaction_type: result.reactionType ?? "unknown",
+      stoichiometry_constraint: "optimisation must not change the overall transformation or target product",
+    };
+
     try {
       const body: any = {
         reactionContext,
+        baseReaction,
         mode,
         optimisationGoal: goal,
       };

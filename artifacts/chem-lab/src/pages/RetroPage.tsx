@@ -394,6 +394,119 @@ function RouteFeedback({ retroId, routeId }: { retroId: string | null; routeId: 
   );
 }
 
+// ── Degradation / By-products section ──────────────────────────────────────────
+
+function DegradationSection({
+  da,
+  evidenceCls,
+}: {
+  da: {
+    byproducts?: Array<{ name: string; formed_when?: string; evidence_level?: string; risk_note?: string }>;
+    degradation_products?: Array<{ name: string; trigger?: string; timescale?: string; evidence_level?: string; mechanism_rationale?: string; risk_note?: string }>;
+    warnings?: string[];
+  };
+  evidenceCls: (lvl?: string) => string;
+}) {
+  const [collapsed, setCollapsed] = useState(true);
+  const hasContent =
+    (da.byproducts?.length ?? 0) > 0 ||
+    (da.degradation_products?.length ?? 0) > 0 ||
+    (da.warnings?.length ?? 0) > 0;
+  if (!hasContent) return null;
+  return (
+    <div className="border border-amber-500/30 rounded-lg overflow-hidden bg-amber-500/4">
+      <button
+        className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-amber-500/6 transition-colors"
+        onClick={() => setCollapsed(c => !c)}
+      >
+        <div className="flex items-center gap-2">
+          <AlertTriangle className="w-3.5 h-3.5 text-amber-600 flex-shrink-0" />
+          <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+            Degradation &amp; By-products
+          </span>
+          {collapsed && (
+            <span className="text-[9px] text-amber-600/60 font-mono ml-1">
+              {(da.byproducts?.length ?? 0) + (da.degradation_products?.length ?? 0)} item{(da.byproducts?.length ?? 0) + (da.degradation_products?.length ?? 0) !== 1 ? "s" : ""}
+              {(da.warnings?.length ?? 0) > 0 ? `, ${da.warnings!.length} warning${da.warnings!.length !== 1 ? "s" : ""}` : ""}
+            </span>
+          )}
+        </div>
+        {collapsed ? <ChevronDown className="w-3.5 h-3.5 text-amber-600/60" /> : <ChevronUp className="w-3.5 h-3.5 text-amber-600/60" />}
+      </button>
+      {!collapsed && (
+        <div className="px-3 pb-3 space-y-3 border-t border-amber-500/20">
+          {/* Reaction by-products */}
+          {(da.byproducts?.length ?? 0) > 0 && (
+            <div className="pt-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">Reaction By-products</div>
+              <div className="space-y-1.5">
+                {da.byproducts!.map((bp, i) => (
+                  <div key={i} className="flex items-start justify-between gap-2 px-2.5 py-2 bg-muted/15 border border-border/40 rounded-md">
+                    <div className="flex-1 min-w-0">
+                      <span className="text-xs font-semibold text-foreground">{bp.name}</span>
+                      {bp.formed_when && <span className="text-[10px] text-muted-foreground/60 ml-2">· {bp.formed_when}</span>}
+                      {bp.risk_note && <p className="text-[10px] text-amber-700/80 dark:text-amber-400/80 mt-0.5">{bp.risk_note}</p>}
+                    </div>
+                    {bp.evidence_level && (
+                      <span className={cn("text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border flex-shrink-0", evidenceCls(bp.evidence_level))}>
+                        {bp.evidence_level.replace(/_/g, " ")}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {/* Storage degradation products */}
+          {(da.degradation_products?.length ?? 0) > 0 && (
+            <div className={cn((da.byproducts?.length ?? 0) > 0 ? "" : "pt-3")}>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">Storage / Stability Degradation</div>
+              <div className="space-y-1.5">
+                {da.degradation_products!.map((dp, i) => (
+                  <div key={i} className="px-2.5 py-2 bg-muted/15 border border-border/40 rounded-md space-y-0.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-foreground">{dp.name}</span>
+                      {dp.evidence_level && (
+                        <span className={cn("text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border flex-shrink-0", evidenceCls(dp.evidence_level))}>
+                          {dp.evidence_level.replace(/_/g, " ")}
+                        </span>
+                      )}
+                    </div>
+                    {dp.trigger && (
+                      <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/70">
+                        <Zap className="w-2.5 h-2.5 text-amber-500 flex-shrink-0" />
+                        <span>Trigger: <strong>{dp.trigger}</strong></span>
+                        {dp.timescale && <span className="text-muted-foreground/50">· {dp.timescale}</span>}
+                      </div>
+                    )}
+                    {dp.mechanism_rationale && (
+                      <p className="text-[10px] text-muted-foreground/55 leading-snug">{dp.mechanism_rationale}</p>
+                    )}
+                    {dp.risk_note && (
+                      <p className="text-[10px] text-amber-700/80 dark:text-amber-400/80">{dp.risk_note}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {/* Warnings */}
+          {(da.warnings?.length ?? 0) > 0 && (
+            <div className="space-y-1">
+              {da.warnings!.map((w, i) => (
+                <div key={i} className="flex items-start gap-2 px-2.5 py-2 bg-amber-500/8 border border-amber-500/25 rounded-md text-[11px] text-amber-800 dark:text-amber-300 leading-snug">
+                  <ShieldAlert className="w-3 h-3 flex-shrink-0 mt-0.5 text-amber-600" />
+                  {w}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── SOP Sub-components ─────────────────────────────────────────────────────────
 
 function SopSectionLabel({ children }: { children: React.ReactNode }) {
@@ -1086,6 +1199,36 @@ function RouteCard({
                 )}
               </div>
 
+              {/* ── Tier-4 Warning Banner ── hard gate: full-width prominent alert */}
+              {route.tier?.tier === 4 && (
+                <div className="flex items-start gap-3 px-4 py-3 bg-orange-500/10 border-b border-orange-500/30">
+                  <ShieldAlert className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <p className="text-sm font-semibold text-orange-700 dark:text-orange-400">
+                      Tier 4 · AI-Speculative Route — Not Literature-Verified
+                    </p>
+                    <p className="text-[11px] text-orange-700/80 dark:text-orange-300/80 leading-snug">
+                      This route was computationally proposed with no direct literature precedent. It may contain
+                      mechanistic errors, incorrect stoichiometry, or infeasible conditions. <strong>Do not use for
+                      synthetic planning without independent expert verification.</strong>
+                    </p>
+                    {route.tier.penalties.length > 0 && (
+                      <ul className="mt-1.5 space-y-0.5">
+                        {route.tier.penalties.slice(0, 3).map((p, i) => (
+                          <li key={i} className="flex items-center gap-1.5 text-[10px] text-orange-700/70 dark:text-orange-400/70 font-mono">
+                            <span className="w-1 h-1 rounded-full bg-orange-500 flex-shrink-0" />
+                            {p}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                  <span className="flex-shrink-0 text-[9px] font-mono font-bold px-2 py-0.5 rounded border border-orange-500/40 bg-orange-500/15 text-orange-700 dark:text-orange-300 uppercase tracking-wider">
+                    {route.tier.tier_adjusted_score}/100
+                  </span>
+                </div>
+              )}
+
               <div className="px-4 pt-3.5 pb-4 space-y-3.5">
                 {/* Score bar */}
                 <ScoreBar label="Overall Feasibility Score" pct={score} />
@@ -1327,6 +1470,23 @@ function RouteCard({
                       )}
                     </div>
                   )}
+
+                  {/* ── Degradation / By-products Section (Overview tab, below evidence) ── */}
+                  {tab === "overview" && (() => {
+                    const da = (route as any).degradation_analysis as {
+                      byproducts?: Array<{ name: string; formed_when?: string; evidence_level?: string; risk_note?: string }>;
+                      degradation_products?: Array<{ name: string; trigger?: string; timescale?: string; evidence_level?: string; mechanism_rationale?: string; risk_note?: string }>;
+                      warnings?: string[];
+                    } | undefined;
+                    if (!da || (!da.byproducts?.length && !da.degradation_products?.length && !da.warnings?.length)) return null;
+                    const evidenceCls = (lvl?: string) =>
+                      lvl === "literature_reported" ? "text-emerald-600 border-emerald-500/30 bg-emerald-500/8" :
+                      lvl === "strong_analog_evidence" ? "text-sky-600 border-sky-500/30 bg-sky-500/8" :
+                      "text-amber-600 border-amber-500/30 bg-amber-500/8";
+                    return (
+                      <DegradationSection da={da} evidenceCls={evidenceCls} />
+                    );
+                  })()}
 
                   {/* ── SOP Execution Sheet Tab ── */}
                   {tab === "sop" && hasSop && (
@@ -2139,9 +2299,41 @@ export default function RetroPage() {
                   </div>
                   </div>
                   <div className="text-right flex-shrink-0 space-y-1">
-                    {result.routing !== "BLOCKED" && (
-                      <div className="text-[10px] text-muted-foreground/40 font-mono">{result.routes?.length ?? 0} routes</div>
-                    )}
+                    {result.routing !== "BLOCKED" && (() => {
+                      const routes = result.routes ?? [];
+                      const tierCounts = routes.reduce((acc: Record<number, number>, r) => {
+                        const t = r.tier?.tier;
+                        if (t) acc[t] = (acc[t] ?? 0) + 1;
+                        return acc;
+                      }, {} as Record<number, number>);
+                      const tier4Count = tierCounts[4] ?? 0;
+                      return (
+                        <div className="flex flex-col items-end gap-1">
+                          <div className="text-[10px] text-muted-foreground/40 font-mono">{routes.length} route{routes.length !== 1 ? "s" : ""}</div>
+                          {Object.keys(tierCounts).length > 0 && (
+                            <div className="flex items-center gap-1 flex-wrap justify-end">
+                              {([1, 2, 3, 4] as const).map(t => tierCounts[t] ? (
+                                <span key={t} className={cn(
+                                  "text-[8px] font-mono font-bold px-1 py-px rounded border",
+                                  t === 1 ? "text-emerald-600 border-emerald-500/30 bg-emerald-500/8" :
+                                  t === 2 ? "text-sky-600 border-sky-500/30 bg-sky-500/8" :
+                                  t === 3 ? "text-violet-600 border-violet-500/30 bg-violet-500/8" :
+                                  "text-orange-600 border-orange-500/30 bg-orange-500/8"
+                                )}>
+                                  T{t}:{tierCounts[t]}
+                                </span>
+                              ) : null)}
+                            </div>
+                          )}
+                          {tier4Count > 0 && (
+                            <div className="flex items-center gap-1 text-[8px] font-mono text-orange-600/70">
+                              <ShieldAlert className="w-2.5 h-2.5" />
+                              {tier4Count} speculative
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
                     {result.engine_info?.python_service_available && (
                       <div className="text-[9px] font-mono text-amber-500/60 bg-amber-500/8 px-1.5 py-0.5 rounded border border-amber-500/15 whitespace-nowrap">
                         {result.engine_info.python_routes_found} RDKit

@@ -14,7 +14,7 @@ export interface SelectedChemical extends ReactionRequestChemicalsItem {
 export interface LabEquipment {
   id: string;
   name: string;
-  category: "glassware" | "instrument" | "reactor" | "separator";
+  category: "glassware" | "instrument" | "reactor" | "separator" | "energetics" | "measurement";
   icon: string;
   description: string;
 }

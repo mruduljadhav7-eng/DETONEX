@@ -288,6 +288,16 @@ function LabContent() {
             </svg>
             Retrosynthesis
           </button>
+          <button
+            onClick={() => navigate("/ballistics")}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-border hover:border-orange-500/40 bg-transparent hover:bg-orange-500/8 text-muted-foreground hover:text-orange-600 transition-all text-[11px] font-medium tracking-wide"
+          >
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="2" y2="12"/>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10"/>
+            </svg>
+            Ballistics
+          </button>
           <div className="w-px h-4 bg-border" />
           <ThemeToggle />
           <div className="w-px h-4 bg-border" />

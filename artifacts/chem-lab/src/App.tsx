@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/hooks/use-theme";
 import LabPage from "./pages/LabPage";
 import RetroPage from "./pages/RetroPage";
+import BallisticsPage from "./pages/BallisticsPage";
 import NotFound from "./pages/not-found";
 import { IngestStatusBanner } from "./components/lab/ingest-status-banner";
 
@@ -23,6 +24,7 @@ function Router() {
     <Switch>
       <Route path="/" component={LabPage} />
       <Route path="/retro" component={RetroPage} />
+      <Route path="/ballistics" component={BallisticsPage} />
       <Route component={NotFound} />
     </Switch>
   );

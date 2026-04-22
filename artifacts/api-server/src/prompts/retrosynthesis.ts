@@ -169,7 +169,30 @@ OUTPUT — return VALID JSON only, no markdown, no commentary:
           {"technique":"HPLC","purpose":"purity"}
         ]
       },
-      "teaching_notes": ["string"]
+      "teaching_notes": ["string"],
+      "degradation_analysis": {
+        "byproducts": [
+          {
+            "name": "string",
+            "smiles_or_formula": "string or null",
+            "formed_when": "string — e.g. over-oxidation, incomplete reaction",
+            "evidence_level": "literature_reported | strong_analog_evidence | mechanistic_hypothesis",
+            "risk_note": "short note on toxicity, sensitisation, or performance impact"
+          }
+        ],
+        "degradation_products": [
+          {
+            "name": "string",
+            "smiles_or_formula": "string or null",
+            "trigger": "heat | light | moisture | ageing | pH | mechanical_shock | oxidation | other",
+            "timescale": "short_term | medium_term | long_term",
+            "evidence_level": "literature_reported | strong_analog_evidence | mechanistic_hypothesis",
+            "mechanism_rationale": "1-2 sentence mechanistic explanation",
+            "risk_note": "string — hazard, toxicity or performance concern"
+          }
+        ],
+        "warnings": ["string — any general degradation or storage warnings"]
+      }
     }
   ],
   "ranking_basis": {
@@ -222,6 +245,14 @@ RULES:
       Then detailed_sop.steps.length must equal merged_route_steps.length AND must be < N.
 
     DEFAULT: telescoped omitted/false → detailed_sop.steps.length === N. No exceptions.
+
+15. DEGRADATION ANALYSIS (ALWAYS REQUIRED):
+    For every route, populate "degradation_analysis" with:
+    a) byproducts: compounds formed as side-products during the main reaction (incomplete conversion, over-reaction, reagent decomposition).
+    b) degradation_products: compounds the target product or key intermediates would produce during storage or use (heat, light, moisture, pH, ageing, mechanical stress).
+    c) evidence_level: ONLY choose "literature_reported" if you have genuine literature knowledge of this degradation pathway for this compound class; "strong_analog_evidence" for well-known analog pathways; "mechanistic_hypothesis" for inference from functional group chemistry.
+    d) NEVER invent arbitrary structures. Stay within plausible transformations of the given molecules.
+    e) Include at least 1 byproduct and 1-2 degradation products per route. May share across routes for the same target.
 
 14. ROUTE SOURCE PRIORITY:
     - When python_engine_routes are provided, treat each one as a HIGHER-CONFIDENCE candidate than any AI-only route. Generate the SOP for every engine route first.

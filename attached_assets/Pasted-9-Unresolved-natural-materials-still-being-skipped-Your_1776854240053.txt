@@ -1,0 +1,64 @@
+9. Unresolved/natural materials still being skipped
+Your new Scan screenshots show unresolved reagents are now detected and flagged, but this is still not enough – they still don’t end up in the actual reaction in many flows.
+
+You need to:
+
+Guarantee inclusion in step schema
+
+ensure unresolved reagents appear in step.reagents[] with status = 'unresolved_placeholder' instead of being filtered out before saving.
+
+Create a materials / custom_materials table
+
+for eggshell powder, generic “aryl bromide”, “phenylboronic acid (generic)”, etc., store:
+
+name_raw
+
+material_class (natural_material, generic_class, catalyst_system, etc.)
+
+optional known_components (e.g., eggshell → CaCO₃‑rich material).
+
+link them into reactions via material_id even if no SMILES is available, exactly as ORD allows general components/identifiers in its schema.
+
+Automatic analysis step
+
+whenever a new unresolved material appears:
+
+run an analysis prompt to classify it (as in the previous answer),
+
+attempt to associate it with any known pure compounds (e.g., “eggshell powder” → CaCO₃‑rich) without replacing it,
+
+then save it and mark as review_required.
+
+UI behaviour
+
+show them in yellow/orange in the Virtual Lab,
+
+let user open a “Resolve material” panel to fill better info,
+
+but never drop them from SOP or optimisation.
+
+Prompt for unresolved → material ingestion
+
+text
+You are a chemistry material ingestion assistant.
+
+Input:
+- NAME_RAW: unresolved reagent or material string (may be natural or generic).
+- CONTEXT: reaction description and role (reactant, solvent, catalyst, support, filler).
+- OPTIONAL_DATA: safety notes or composition hints if available.
+
+Task:
+1. Classify the material into: pure_chemical, generic_chemical_class, natural_material, biological_material, mineral_feedstock, waste_derived_material, catalyst_system, or unknown.
+2. Suggest any likely major components, but do not replace the material with them.
+3. Provide a clean display_name and short description.
+4. Indicate whether it can be safely used in stoichiometric calculations (pure_chemical or well-defined mixture) or must remain qualitative.
+
+Return strict JSON:
+{
+  "display_name": "",
+  "material_class": "",
+  "composition_mode": "",
+  "likely_components": [],
+  "can_use_as_pure_compound": false,
+  "notes": ""
+}
