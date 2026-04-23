@@ -3,8 +3,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Upload, ScanLine, FileText, AlertTriangle, X, CheckCircle2, AlertCircle, PackagePlus } from "lucide-react";
+import { Loader2, Upload, ScanLine, FileText, AlertTriangle, X, CheckCircle2, AlertCircle, PackagePlus, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 import {
   setPendingImport,
   type RouteImportPayload,
@@ -18,13 +19,34 @@ interface ScanReactionDialogProps {
   onImport: (payload: RouteImportPayload) => void;
 }
 
+/** A field from the new source-tagged schema: { value, source } or a raw number/string. */
+type SourceTagged<T> = { value: T | null; source: "explicit_text" | "explicit_image" | "inferred_common" | "inferred_literature" | "unknown" } | T | null | undefined;
+
+/** Normalise a source-tagged value, returning { value, source } consistently. */
+function unwrap<T>(field: SourceTagged<T>): { value: T | null; source: string } {
+  if (field == null) return { value: null, source: "unknown" };
+  if (typeof field === "object" && !Array.isArray(field) && "value" in (field as object)) {
+    const f = field as { value: T | null; source: string };
+    return { value: f.value, source: f.source ?? "unknown" };
+  }
+  return { value: field as T, source: "explicit_text" };
+}
+
+/** Returns true if the source is an inference (not explicitly stated). */
+function isInferred(source: string) {
+  return source === "inferred_common" || source === "inferred_literature";
+}
+
 interface ScanResult {
   scanned: boolean;
   reason?: string;
+  overall_confidence?: number | null;
   title?: string;
   summary?: string;
   source_notes?: string;
   hazard_notes?: string[];
+  missing_fields?: Array<{ step_number?: number; field: string; reason: string }>;
+  ambiguities?: Array<{ step_number?: number; field: string; description: string; candidates?: string[] }>;
   steps?: any[];
   unmatched_chemicals?: string[];
 }
@@ -125,22 +147,31 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
     if (!result || result.scanned === false || !Array.isArray(result.steps)) return;
 
     const importedSteps: ImportStep[] = result.steps.map((s: any, idx: number) => {
-      const materials: ImportMaterial[] = (Array.isArray(s.materials) ? s.materials : []).map((m: any) => ({
-        name: m?.matched_name ?? m?.name ?? "",
-        smiles: m?.smiles ?? null,
-        amount: typeof m?.amount === "number" ? m.amount : null,
-        unit: m?.unit ?? null,
-        role: m?.role ?? null,
-        // Preserve placeholder status so virtual lab can flag them
-        status: m?.chemical_id ? "resolved" : "unresolved_placeholder",
-      }));
+      const materials: ImportMaterial[] = (Array.isArray(s.materials) ? s.materials : []).map((m: any) => {
+        // Amount may be source-tagged or plain
+        const amt = unwrap<number>(m?.amount);
+        return {
+          name: m?.matched_name ?? m?.name ?? "",
+          smiles: m?.smiles ?? null,
+          amount: typeof amt.value === "number" ? amt.value : null,
+          unit: m?.unit ?? null,
+          role: m?.role ?? null,
+          status: m?.chemical_id ? "resolved" : "unresolved_placeholder",
+        };
+      });
+      // All condition fields may be source-tagged or plain numbers/strings
+      const dur  = unwrap<number>(s.duration_min);
+      const temp = unwrap<number>(s.temperature_C);
+      const pres = unwrap<number>(s.pressure_atm);
+      const atm  = unwrap<string>(s.atmosphere);
+      const stir = unwrap<string>(s.stirring);
       return {
         label: s.label ?? `Step ${idx + 1}`,
-        duration_min: typeof s.duration_min === "number" ? s.duration_min : 30,
-        temperature_C: typeof s.temperature_C === "number" ? s.temperature_C : 25,
-        pressure_atm: typeof s.pressure_atm === "number" ? s.pressure_atm : 1,
-        atmosphere: s.atmosphere ?? "air",
-        stirring: s.stirring ?? "medium",
+        duration_min:  typeof dur.value  === "number" ? dur.value  : 30,
+        temperature_C: typeof temp.value === "number" ? temp.value : 25,
+        pressure_atm:  typeof pres.value === "number" ? pres.value : 1,
+        atmosphere:    atm.value  ?? "air",
+        stirring:      stir.value ?? "medium",
         materials,
         equipment_names: Array.isArray(s.equipment_names) ? s.equipment_names : [],
         characterization: Array.isArray(s.characterization) ? s.characterization : [],
@@ -273,7 +304,24 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
         {result && result.scanned && Array.isArray(result.steps) && (
           <div className="space-y-4">
             <div className="rounded-lg border bg-muted/30 p-4">
-              <div className="font-semibold text-base">{result.title}</div>
+              <div className="flex items-start justify-between gap-3">
+                <div className="font-semibold text-base">{result.title}</div>
+                {typeof result.overall_confidence === "number" && (
+                  <div className={cn(
+                    "flex-shrink-0 flex items-center gap-1.5 text-[10px] font-semibold px-2 py-1 rounded-full border",
+                    result.overall_confidence >= 0.9
+                      ? "text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/8"
+                      : result.overall_confidence >= 0.7
+                      ? "text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/8"
+                      : "text-orange-600 dark:text-orange-400 border-orange-500/30 bg-orange-500/8"
+                  )}>
+                    <span className="text-[11px]">
+                      {result.overall_confidence >= 0.9 ? "●" : result.overall_confidence >= 0.7 ? "◑" : "○"}
+                    </span>
+                    {Math.round(result.overall_confidence * 100)}% confidence
+                  </div>
+                )}
+              </div>
               {result.summary && (
                 <p className="text-sm text-muted-foreground mt-1">{result.summary}</p>
               )}
@@ -281,6 +329,55 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
                 <p className="text-xs text-muted-foreground mt-2 italic">Source: {result.source_notes}</p>
               )}
             </div>
+
+            {/* ── Extraction quality alerts (missing fields + ambiguities) ── */}
+            {((result.missing_fields && result.missing_fields.length > 0) ||
+              (result.ambiguities && result.ambiguities.length > 0)) && (
+              <div className="rounded-lg border border-orange-500/30 bg-orange-500/5 p-3 space-y-1.5 text-xs">
+                <div className="flex items-center gap-1.5 font-medium text-orange-700 dark:text-orange-400">
+                  <Info className="w-3.5 h-3.5 flex-shrink-0" />
+                  Extraction quality notes — review before importing
+                </div>
+                {result.missing_fields && result.missing_fields.length > 0 && (
+                  <div className="space-y-0.5">
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Missing values</p>
+                    {result.missing_fields.slice(0, 6).map((mf, idx) => (
+                      <div key={idx} className="flex items-start gap-1.5 text-muted-foreground">
+                        <span className="text-orange-500 mt-0.5">⚠</span>
+                        <span>
+                          {mf.step_number != null ? `Step ${mf.step_number} · ` : ""}
+                          <span className="font-mono text-orange-600 dark:text-orange-400">{mf.field.replace(/_/g, " ")}</span>
+                          {mf.reason ? ` — ${mf.reason}` : ""}
+                        </span>
+                      </div>
+                    ))}
+                    {result.missing_fields.length > 6 && (
+                      <p className="text-[10px] text-muted-foreground/60 pl-4">+{result.missing_fields.length - 6} more missing fields</p>
+                    )}
+                  </div>
+                )}
+                {result.ambiguities && result.ambiguities.length > 0 && (
+                  <div className="space-y-0.5 border-t border-border/30 pt-1.5">
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Ambiguous values</p>
+                    {result.ambiguities.slice(0, 4).map((amb, idx) => (
+                      <div key={idx} className="flex items-start gap-1.5 text-muted-foreground">
+                        <span className="text-blue-400 mt-0.5">?</span>
+                        <span>
+                          {amb.step_number != null ? `Step ${amb.step_number} · ` : ""}
+                          <span className="font-mono text-blue-500 dark:text-blue-400">{amb.field.replace(/_/g, " ")}</span>
+                          {" — "}{amb.description}
+                          {amb.candidates && amb.candidates.length > 0 && (
+                            <span className="ml-1 text-[10px] font-mono text-blue-400">
+                              [{amb.candidates.join(" or ")}]
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* ── Precedent validation block ── */}
             {validating && (
@@ -397,59 +494,101 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
             )}
 
             <div className="space-y-3">
-              {result.steps.map((s: any, i: number) => (
-                <div key={i} className="rounded-lg border p-3">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="font-medium text-sm">
-                      Step {s.step_number ?? i + 1}: {s.label ?? "—"}
+              {result.steps.map((s: any, i: number) => {
+                const temp  = unwrap<number>(s.temperature_C);
+                const dur   = unwrap<number>(s.duration_min);
+                const atm   = unwrap<string>(s.atmosphere);
+                // Collect missing fields for this step
+                const stepMissing = (result.missing_fields ?? []).filter(
+                  mf => mf.step_number == null || mf.step_number === (s.step_number ?? i + 1)
+                );
+                return (
+                  <div key={i} className="rounded-lg border p-3">
+                    <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
+                      <div className="font-medium text-sm">
+                        Step {s.step_number ?? i + 1}: {s.label ?? "—"}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 text-xs text-muted-foreground">
+                        {temp.value != null && (
+                          <Badge variant="outline" className={cn(isInferred(temp.source) && "border-dashed opacity-70")}>
+                            {temp.value}°C
+                            {isInferred(temp.source) && <span className="ml-1 text-[9px] font-mono opacity-60">~inferred</span>}
+                          </Badge>
+                        )}
+                        {dur.value != null && (
+                          <Badge variant="outline" className={cn(isInferred(dur.source) && "border-dashed opacity-70")}>
+                            {dur.value} min
+                            {isInferred(dur.source) && <span className="ml-1 text-[9px] font-mono opacity-60">~inferred</span>}
+                          </Badge>
+                        )}
+                        {atm.value && (
+                          <Badge variant="outline" className={cn(isInferred(atm.source) && "border-dashed opacity-70")}>
+                            {atm.value}
+                            {isInferred(atm.source) && <span className="ml-1 text-[9px] font-mono opacity-60">~inferred</span>}
+                          </Badge>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex gap-2 text-xs text-muted-foreground">
-                      {typeof s.temperature_C === "number" && <Badge variant="outline">{s.temperature_C}°C</Badge>}
-                      {typeof s.duration_min === "number" && <Badge variant="outline">{s.duration_min} min</Badge>}
-                      {s.atmosphere && <Badge variant="outline">{s.atmosphere}</Badge>}
-                    </div>
-                  </div>
-                  {s.transformation && (
-                    <p className="text-xs text-muted-foreground mb-2">{s.transformation}</p>
-                  )}
-                  {Array.isArray(s.materials) && s.materials.length > 0 && (
-                    <div className="text-xs space-y-1">
-                      {s.materials.map((m: any, j: number) => {
-                        const resolved = !!m.chemical_id;
-                        return (
-                          <div key={j} className={`flex items-center gap-2 ${resolved ? "" : "bg-amber-500/5 rounded px-1 -mx-1"}`}>
-                            {resolved ? (
-                              <CheckCircle2 className="w-3 h-3 text-emerald-500 flex-shrink-0" />
-                            ) : (
-                              <AlertTriangle className="w-3 h-3 text-amber-500 flex-shrink-0" />
-                            )}
-                            <span className={resolved ? "" : "text-amber-700 dark:text-amber-400 font-medium"}>
-                              {m.matched_name ?? m.name}
-                            </span>
-                            {m.amount && <span className="text-muted-foreground">— {m.amount} {m.unit}</span>}
-                            {m.role && <Badge variant="secondary" className="text-[10px] py-0 h-4">{m.role}</Badge>}
-                            {!resolved && (
-                              <span className="text-[9px] font-mono text-amber-500/80 border border-amber-500/30 rounded px-1 py-0.5 uppercase tracking-wide">
-                                Unresolved reagent
+                    {s.transformation && (
+                      <p className="text-xs text-muted-foreground mb-2">{s.transformation}</p>
+                    )}
+                    {Array.isArray(s.materials) && s.materials.length > 0 && (
+                      <div className="text-xs space-y-1">
+                        {s.materials.map((m: any, j: number) => {
+                          const resolved = !!m.chemical_id;
+                          const amt = unwrap<number>(m.amount);
+                          return (
+                            <div key={j} className={`flex items-center gap-2 flex-wrap ${resolved ? "" : "bg-amber-500/5 rounded px-1 -mx-1"}`}>
+                              {resolved ? (
+                                <CheckCircle2 className="w-3 h-3 text-emerald-500 flex-shrink-0" />
+                              ) : (
+                                <AlertTriangle className="w-3 h-3 text-amber-500 flex-shrink-0" />
+                              )}
+                              <span className={resolved ? "" : "text-amber-700 dark:text-amber-400 font-medium"}>
+                                {m.matched_name ?? m.name}
                               </span>
-                            )}
+                              {amt.value != null && (
+                                <span className={cn("text-muted-foreground", isInferred(amt.source) && "opacity-60 line-through decoration-dashed")}>
+                                  — {amt.value} {m.unit}
+                                  {isInferred(amt.source) && <span className="no-underline ml-1 text-[9px] font-mono">~inferred</span>}
+                                </span>
+                              )}
+                              {m.role && <Badge variant="secondary" className="text-[10px] py-0 h-4">{m.role}</Badge>}
+                              {!resolved && (
+                                <span className="text-[9px] font-mono text-amber-500/80 border border-amber-500/30 rounded px-1 py-0.5 uppercase tracking-wide">
+                                  Unresolved reagent
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                    {/* Inline missing fields for this step */}
+                    {stepMissing.length > 0 && (
+                      <div className="mt-2 space-y-0.5">
+                        {stepMissing.map((mf, mi) => (
+                          <div key={mi} className="text-[10px] flex items-center gap-1 text-orange-600 dark:text-orange-400">
+                            <span>⚠</span>
+                            <span className="font-mono">{mf.field.replace(/_/g, " ")}</span>
+                            <span className="text-muted-foreground">— not found in source</span>
                           </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                  {Array.isArray(s.equipment_names) && s.equipment_names.length > 0 && (
-                    <div className="text-xs text-muted-foreground mt-2">
-                      Equipment: {s.equipment_names.join(", ")}
-                    </div>
-                  )}
-                  {Array.isArray(s.characterization) && s.characterization.length > 0 && (
-                    <div className="text-xs text-muted-foreground mt-1">
-                      Characterization: {s.characterization.join(", ")}
-                    </div>
-                  )}
-                </div>
-              ))}
+                        ))}
+                      </div>
+                    )}
+                    {Array.isArray(s.equipment_names) && s.equipment_names.length > 0 && (
+                      <div className="text-xs text-muted-foreground mt-2">
+                        Equipment: {s.equipment_names.join(", ")}
+                      </div>
+                    )}
+                    {Array.isArray(s.characterization) && s.characterization.length > 0 && (
+                      <div className="text-xs text-muted-foreground mt-1">
+                        Characterization: {s.characterization.join(", ")}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
 
             <div className="flex justify-between gap-2 flex-wrap">

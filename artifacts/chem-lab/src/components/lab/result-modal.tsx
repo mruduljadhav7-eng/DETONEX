@@ -19,8 +19,10 @@ import { useTheme } from "@/hooks/use-theme";
 interface CharacterizationResult {
   technique: string;
   abbr: string;
+  char_trust_level?: "reference_backed" | "class_pattern" | "illustrative_only" | string;
   expectedResults: string;
   keyPeaksOrValues: any[];
+  disclaimer_note?: string | null;
 }
 
 interface ProductYield {
@@ -37,6 +39,7 @@ interface ReactionReference {
   year: number;
   doi: string;
   url: string;
+  reference_valid?: boolean;
 }
 
 interface MechanismStep {
@@ -326,30 +329,63 @@ function ReferenceCard({ ref: r, index }: { ref: ReactionReference; index: numbe
     : r.doi ? `https://doi.org/${r.doi}` : null;
   const { theme } = useTheme();
   const isDark = theme !== "light";
+  // reference_valid is true/false/undefined; undefined = not yet validated (older result)
+  const isInvalid = r.reference_valid === false;
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.06 }}
-      className={cn("border border-amber-500/20 rounded-xl p-4 flex gap-3", isDark ? "bg-amber-950/20" : "bg-amber-50")}
+      className={cn(
+        "border rounded-xl p-4 flex gap-3",
+        isInvalid
+          ? (isDark ? "border-red-500/20 bg-red-950/15 opacity-70" : "border-red-300/40 bg-red-50/60 opacity-70")
+          : (isDark ? "border-amber-500/20 bg-amber-950/20" : "border-amber-500/20 bg-amber-50"),
+      )}
     >
       <div className="flex-shrink-0 mt-0.5">
-        <div className="w-7 h-7 rounded-full bg-amber-500/15 border border-amber-500/25 flex items-center justify-center">
-          <FileText className={cn("w-3.5 h-3.5", isDark ? "text-amber-400" : "text-amber-600")} />
+        <div className={cn(
+          "w-7 h-7 rounded-full border flex items-center justify-center",
+          isInvalid
+            ? (isDark ? "bg-red-500/15 border-red-500/25" : "bg-red-100 border-red-300/50")
+            : "bg-amber-500/15 border-amber-500/25"
+        )}>
+          <FileText className={cn("w-3.5 h-3.5", isInvalid ? (isDark ? "text-red-400" : "text-red-500") : (isDark ? "text-amber-400" : "text-amber-600"))} />
         </div>
       </div>
       <div className="flex-1 min-w-0 space-y-1">
-        <p className={cn("text-sm font-medium leading-snug", isDark ? "text-amber-100" : "text-amber-900")}>{r.title || "Untitled Reference"}</p>
+        <div className="flex items-start gap-2">
+          <p className={cn("text-sm font-medium leading-snug flex-1", isDark ? "text-amber-100" : "text-amber-900")}>{r.title || "Untitled Reference"}</p>
+          {isInvalid && (
+            <span className={cn("flex-shrink-0 text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border",
+              isDark ? "text-red-400 border-red-500/30 bg-red-500/10" : "text-red-600 border-red-300 bg-red-50"
+            )}>
+              Unverified DOI
+            </span>
+          )}
+          {r.reference_valid === true && (
+            <span className={cn("flex-shrink-0 text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border",
+              isDark ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10" : "text-emerald-700 border-emerald-300 bg-emerald-50"
+            )}>
+              ✓ DOI valid
+            </span>
+          )}
+        </div>
         <p className={cn("text-[11px]", isDark ? "text-amber-400/70" : "text-amber-700/80")}>
           {r.authors || "Authors"} · {r.journal || "Journal"}
           {r.year ? ` (${r.year})` : ""}
         </p>
         {r.doi && (
-          <p className="text-[10px] text-muted-foreground/50 font-mono">DOI: {r.doi}</p>
+          <p className={cn("text-[10px] font-mono", isInvalid ? "text-red-400/60 line-through decoration-dashed" : "text-muted-foreground/50")}>
+            DOI: {r.doi}
+          </p>
+        )}
+        {isInvalid && (
+          <p className="text-[10px] text-muted-foreground/50 italic">DOI format could not be verified. Treat this reference with caution.</p>
         )}
       </div>
-      {href && (
+      {href && !isInvalid && (
         <a
           href={href}
           target="_blank"
@@ -724,6 +760,13 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                         // Ensure keyPeaksOrValues items are always strings
                         const safePeaks: string[] = (cr.keyPeaksOrValues ?? []).map(peakToString).filter(Boolean);
 
+                        const trustLevel = cr.char_trust_level ?? "illustrative_only";
+                        const trustBadge = trustLevel === "reference_backed"
+                          ? { label: "✓ Reference data", cls: isDark ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10" : "text-emerald-700 border-emerald-300 bg-emerald-50" }
+                          : trustLevel === "class_pattern"
+                          ? { label: "~ Class estimate", cls: isDark ? "text-amber-400 border-amber-500/30 bg-amber-500/10" : "text-amber-700 border-amber-300 bg-amber-50" }
+                          : { label: "Illustrative", cls: isDark ? "text-slate-400 border-slate-500/30 bg-slate-500/10" : "text-slate-600 border-slate-300 bg-slate-100" };
+
                         return (
                           <motion.div
                             key={i}
@@ -732,11 +775,14 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                             transition={{ delay: i * 0.06 }}
                             className={cn("border border-violet-500/20 rounded-xl p-4", isDark ? "bg-violet-950/30" : "bg-violet-50")}
                           >
-                            <div className="flex items-center gap-2 mb-2">
+                            <div className="flex items-center gap-2 mb-2 flex-wrap">
                               <span className={cn("px-2 py-0.5 bg-violet-500/20 text-xs font-bold rounded font-mono border border-violet-500/30", isDark ? "text-violet-300" : "text-violet-700")}>
                                 {cr.abbr}
                               </span>
-                              <span className="text-xs text-muted-foreground">{cr.technique}</span>
+                              <span className="text-xs text-muted-foreground flex-1">{cr.technique}</span>
+                              <span className={cn("text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border", trustBadge.cls)}>
+                                {trustBadge.label}
+                              </span>
                             </div>
                             <p className="text-sm text-foreground/90 leading-relaxed mb-3">
                               {typeof cr.expectedResults === "string" ? cr.expectedResults : String(cr.expectedResults ?? "")}
@@ -749,6 +795,16 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                                   </span>
                                 ))}
                               </div>
+                            )}
+                            {/* Illustrative disclaimer */}
+                            {trustLevel === "illustrative_only" && (
+                              <p className={cn("text-[10px] italic mb-3 leading-relaxed border-l-2 pl-2",
+                                isDark ? "text-slate-400 border-slate-500/30" : "text-slate-500 border-slate-300"
+                              )}>
+                                {cr.disclaimer_note
+                                  ? String(cr.disclaimer_note)
+                                  : "These peaks are illustrative simulations based on the molecular structure. They are not derived from verified reference data and should not be used for direct compound identification."}
+                              </p>
                             )}
                             {/* Synthetic spectrum / morphology graph */}
                             <div className={cn("rounded-lg p-3 border border-violet-500/10", isDark ? "bg-muted/40" : "bg-white/70")}>
