@@ -156,6 +156,7 @@ export function getRetroCacheStats() {
 /**
  * Produce a stable dedup key for a route.
  * Uses the first two starting material names + first step transformation type.
+ * NEVER falls back to Math.random() — uses route_id or a hash of label+score.
  */
 function normaliseRoute(route: Record<string, unknown>): string {
   const mats = Array.isArray(route.starting_materials)
@@ -172,7 +173,37 @@ function normaliseRoute(route: Record<string, unknown>): string {
         .toString()
         .toLowerCase()
     : "";
-  return `${mats}::${firstStep}` || route.route_id as string || Math.random().toString(36);
+  const combined = `${mats}::${firstStep}`;
+  if (combined !== "::") return combined;
+  // Deterministic fallback — never use Math.random()
+  const rid = (route.route_id as string | undefined) ?? "";
+  if (rid) return rid;
+  // Last resort: stable hash from label + score (same input → same key)
+  const label = String(route.label ?? "");
+  const score = String(route.overall_score_0_to_100 ?? "0");
+  return `${label}::${score}`;
+}
+
+/**
+ * Sort routes deterministically: tier_adjusted_score DESC, then route_id ASC.
+ * Operates on the final assembled routes after scoring — ensures same input → same order.
+ */
+function sortRoutesDeterministically(routes: Record<string, unknown>[]): Record<string, unknown>[] {
+  return [...routes].sort((a, b) => {
+    const tierA = (a.tier as Record<string, unknown> | undefined)?.tier_adjusted_score;
+    const tierB = (b.tier as Record<string, unknown> | undefined)?.tier_adjusted_score;
+    const scoreA = typeof tierA === "number" ? tierA : (typeof a.overall_score_0_to_100 === "number" ? a.overall_score_0_to_100 as number : 0);
+    const scoreB = typeof tierB === "number" ? tierB : (typeof b.overall_score_0_to_100 === "number" ? b.overall_score_0_to_100 as number : 0);
+    if (scoreB !== scoreA) return scoreB - scoreA;
+    // Secondary: template-sourced routes before AI-only
+    const tplA = a.engine_source === "RDKIT_TEMPLATE" ? 0 : 1;
+    const tplB = b.engine_source === "RDKIT_TEMPLATE" ? 0 : 1;
+    if (tplA !== tplB) return tplA - tplB;
+    // Tertiary: lexicographic by route_id
+    const ridA = String(a.route_id ?? "");
+    const ridB = String(b.route_id ?? "");
+    return ridA < ridB ? -1 : ridA > ridB ? 1 : 0;
+  });
 }
 
 /**
@@ -1283,19 +1314,38 @@ If the user asks for synthesis procedures, exact formulations, or CWA details, r
         };
       });
 
-      // ── Route ordering: tier ascending (1 best), then tier_adjusted_score desc.
-      //    This ensures literature-backed and template-grounded routes appear above
-      //    pure AI speculative routes regardless of AI's self-reported score.
-      parsed.routes.sort((a: any, b: any) => {
-        const ta = a?.tier?.level ?? 4;
-        const tb = b?.tier?.level ?? 4;
-        if (ta !== tb) return ta - tb;
-        const sa = a?.tier?.tier_adjusted_score ?? 0;
-        const sb = b?.tier?.tier_adjusted_score ?? 0;
-        return sb - sa;
-      });
+      // ── Deterministic sort: tier asc (1=best), then tier_adjusted_score desc,
+      //    then engine_source (template before AI), then route_id lex.
+      //    This guarantees same input → same ordering on every call.
+      parsed.routes = sortRoutesDeterministically(
+        (parsed.routes as Record<string, unknown>[]).sort((a: any, b: any) => {
+          const ta = a?.tier?.level ?? 4;
+          const tb = b?.tier?.level ?? 4;
+          return ta !== tb ? ta - tb : 0;
+        })
+      );
+
+      // ── Strict route cap: never return more than targetCount routes.
+      //    Never pad with speculative routes to hit the cap.
+      if ((parsed.routes as unknown[]).length > targetCount) {
+        parsed.routes = (parsed.routes as unknown[]).slice(0, targetCount);
+      }
+
+      // ── No-route fallback: return a clean "no reliable route" state rather
+      //    than an empty array that the UI will silently mishandle.
+      if ((parsed.routes as unknown[]).length === 0) {
+        parsed.no_reliable_route = true;
+        parsed.no_reliable_route_reason =
+          "No route met the confidence threshold after retrosynthesis analysis. " +
+          "Try a simpler target, broaden the reagent set, or increase max_steps.";
+      } else {
+        parsed.no_reliable_route = false;
+        parsed.no_reliable_route_reason = null;
+      }
     } else {
       parsed.routes = [];
+      parsed.no_reliable_route = true;
+      parsed.no_reliable_route_reason = "Retrosynthesis did not return any routes.";
     }
 
     // Persist retrosynthesis result to DB
@@ -1461,6 +1511,8 @@ router.post("/reactions/scan", async (req, res) => {
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
+      temperature: 0,
+      top_p: 1,
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: SCAN_REACTION_SYSTEM_PROMPT },

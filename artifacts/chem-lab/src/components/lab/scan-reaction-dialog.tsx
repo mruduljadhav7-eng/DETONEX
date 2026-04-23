@@ -8,6 +8,8 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import {
   setPendingImport,
+  validateImportPayload,
+  IMPORT_CONFIDENCE_THRESHOLD,
   type RouteImportPayload,
   type ImportStep,
   type ImportMaterial,
@@ -70,6 +72,7 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
   const [validation, setValidation] = useState<any>(null);
   const [validating, setValidating] = useState(false);
   const [savingCustom, setSavingCustom] = useState(false);
+  const [importApprovedLowConf, setImportApprovedLowConf] = useState(false);
 
   function reset() {
     setImageDataUrl(null);
@@ -78,6 +81,7 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
     setScanning(false);
     setValidation(null);
     setValidating(false);
+    setImportApprovedLowConf(false);
     if (fileRef.current) fileRef.current.value = "";
   }
 
@@ -184,18 +188,53 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
       result.hazard_notes && result.hazard_notes.length > 0 ? `Hazards: ${result.hazard_notes.join("; ")}` : "",
     ].filter(Boolean);
 
+    // Normalise target_product from the backend result
+    const rawProduct = (result as any).target_product as { name?: string | null; smiles?: string | null; inchikey?: string | null } | null | undefined;
+
     const payload: RouteImportPayload = {
       source: "scan",
       title: result.title ?? "Scanned reaction",
       notes: noteParts.join(" · "),
       steps: importedSteps,
+      target_product: rawProduct ?? null,
+      confidence: typeof result.overall_confidence === "number" ? result.overall_confidence : null,
     };
+
+    // ── Pre-import validation ──────────────────────────────────────────────────
+    const validation = validateImportPayload(payload);
+
+    // Hard blocks always abort (regardless of user override)
+    if (validation.hard_blocks.length > 0) {
+      toast({
+        title: "Import blocked",
+        description: validation.hard_blocks[0],
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Low confidence: require explicit user acknowledgement
+    if (validation.low_confidence && !importApprovedLowConf) {
+      toast({
+        title: "Confirm low-confidence import",
+        description: `Confidence is below ${Math.round(IMPORT_CONFIDENCE_THRESHOLD * 100)}%. Check the "I understand" box below the step list to proceed.`,
+        variant: "destructive",
+      });
+      return;
+    }
 
     setPendingImport(payload);
     onImport(payload);
     onOpenChange(false);
     reset();
   }
+
+  /** Whether the current result requires an explicit low-confidence override. */
+  const needsLowConfOverride = !!(
+    result?.scanned &&
+    typeof result.overall_confidence === "number" &&
+    result.overall_confidence < IMPORT_CONFIDENCE_THRESHOLD
+  );
 
   async function handleSaveUnresolvedAsCustom() {
     if (!result?.unmatched_chemicals?.length) return;
@@ -591,6 +630,29 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
               })}
             </div>
 
+            {/* ── Low-confidence import gate ──────────────────────────────── */}
+            {needsLowConfOverride && (
+              <label className={cn(
+                "flex items-start gap-3 rounded-lg border p-3 cursor-pointer transition-colors",
+                importApprovedLowConf
+                  ? "border-amber-500/50 bg-amber-500/8"
+                  : "border-orange-500/30 bg-orange-500/5",
+              )}>
+                <input
+                  type="checkbox"
+                  className="mt-0.5 w-4 h-4 accent-amber-500 cursor-pointer flex-shrink-0"
+                  checked={importApprovedLowConf}
+                  onChange={e => setImportApprovedLowConf(e.target.checked)}
+                />
+                <span className="text-xs leading-relaxed text-muted-foreground">
+                  <span className={cn("font-semibold", importApprovedLowConf ? "text-amber-600 dark:text-amber-400" : "text-orange-700 dark:text-orange-400")}>
+                    I understand this is a low-confidence extraction.&nbsp;
+                  </span>
+                  Confidence is below {Math.round(IMPORT_CONFIDENCE_THRESHOLD * 100)}%. Some reagents, quantities, or conditions may be inferred rather than explicitly stated. I will review all highlighted fields before running the reaction.
+                </span>
+              </label>
+            )}
+
             <div className="flex justify-between gap-2 flex-wrap">
               <Button variant="outline" onClick={reset}>Scan another</Button>
               <div className="flex gap-2 flex-wrap">
@@ -608,7 +670,11 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
                   </Button>
                 )}
                 <Button variant="outline" onClick={() => handleClose(false)}>Cancel</Button>
-                <Button onClick={handleConfirmImport}>
+                <Button
+                  onClick={handleConfirmImport}
+                  disabled={needsLowConfOverride && !importApprovedLowConf}
+                  title={needsLowConfOverride && !importApprovedLowConf ? "Check the acknowledgement box to enable import" : undefined}
+                >
                   Load into Virtual Lab
                 </Button>
               </div>

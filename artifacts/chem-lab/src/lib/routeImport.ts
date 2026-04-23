@@ -41,6 +41,94 @@ export interface RouteImportPayload {
   title: string;
   notes?: string;
   steps: ImportStep[];
+  /** Exact product identity resolved from the scan/retro source. */
+  target_product?: {
+    name?: string | null;
+    smiles?: string | null;
+    inchikey?: string | null;
+  } | null;
+  /** Overall confidence score from the scan backend (0–1). */
+  confidence?: number | null;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Pre-import validation
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** The confidence threshold below which an import is considered low-confidence. */
+export const IMPORT_CONFIDENCE_THRESHOLD = 0.85;
+
+export interface ImportValidationResult {
+  /** True when the import may proceed without any user override. */
+  ok: boolean;
+  /**
+   * Hard blocks — the import MUST NOT proceed unless explicitly overridden.
+   * These represent missing identity or zero steps.
+   */
+  hard_blocks: string[];
+  /**
+   * Warnings — the import CAN proceed but the user should be made aware.
+   * Surfaced as a confirmation gate in the UI.
+   */
+  warnings: string[];
+  /** True when the confidence is below the threshold (but not a hard block). */
+  low_confidence: boolean;
+}
+
+/**
+ * Validate a RouteImportPayload before loading it into Virtual Lab.
+ *
+ * Rules:
+ * 1. Steps array must be non-empty.
+ * 2. Every step must have at least one material.
+ * 3. If target_product is present it must have at least one identity field
+ *    (name, smiles, or inchikey).
+ * 4. confidence (when provided) must be ≥ IMPORT_CONFIDENCE_THRESHOLD,
+ *    otherwise a warning is returned.
+ */
+export function validateImportPayload(payload: RouteImportPayload): ImportValidationResult {
+  const hard_blocks: string[] = [];
+  const warnings: string[] = [];
+
+  // 1. Steps
+  if (!payload.steps || payload.steps.length === 0) {
+    hard_blocks.push("No executable steps found. The import cannot be loaded into Virtual Lab.");
+  } else {
+    const emptySteps = payload.steps.filter(s => !s.materials || s.materials.length === 0).length;
+    if (emptySteps > 0) {
+      warnings.push(`${emptySteps} step${emptySteps === 1 ? "" : "s"} ${emptySteps === 1 ? "has" : "have"} no reagents — check before running.`);
+    }
+  }
+
+  // 2. Product identity
+  const tp = payload.target_product;
+  if (tp !== undefined && tp !== null) {
+    const hasIdentity = !!(tp.smiles || tp.inchikey || tp.name);
+    if (!hasIdentity) {
+      hard_blocks.push("Target product identity is missing (no name, SMILES, or InChIKey). The product may be misidentified after import.");
+    }
+  } else if (payload.source === "scan") {
+    // For scan imports, missing product identity is a warning (not a hard block — older scans may not have it)
+    warnings.push("Target product was not resolved to a known identity. Verify the correct product is loaded in the virtual flask.");
+  }
+
+  // 3. Confidence threshold
+  const low_confidence = typeof payload.confidence === "number" && payload.confidence < IMPORT_CONFIDENCE_THRESHOLD;
+  if (low_confidence) {
+    const pct = Math.round((payload.confidence as number) * 100);
+    warnings.push(
+      `Extraction confidence is ${pct}% (threshold: ${Math.round(IMPORT_CONFIDENCE_THRESHOLD * 100)}%). ` +
+      "Some reagents, quantities, or conditions may have been inferred rather than explicitly stated. " +
+      "Review all highlighted fields before running the reaction."
+    );
+  }
+
+  return {
+    ok: hard_blocks.length === 0 && !low_confidence,
+    hard_blocks,
+    warnings,
+    low_confidence,
+  };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

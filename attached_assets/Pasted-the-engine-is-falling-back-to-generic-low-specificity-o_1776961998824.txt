@@ -1,0 +1,172 @@
+the engine is falling back to generic, low-specificity outputs when the input does not resolve cleanly, so different route counts, wrong products after import, and over-generic scan imports are all symptoms of the same missing guardrails. The current scan flow already flags missing values, unresolved reagents, and source tags, but it is still allowing a low-confidence structural guess to become the final imported reaction, which is why you are seeing the wrong desired products in Virtual Lab after both scan and retrosynthesis import.
+
+Why routes change
+The retrosynthesis output is not truly deterministic yet. Even with the same visible parameters, the engine is still likely sampling from multiple route branches, re-ranking with unstable tie-breaking, or using different evidence subsets depending on retrieval order, which explains why the number of routes and the actual route identities change between runs. The current module inventory also shows that retrosynthesis is complete but still tied to degradation analysis and trust-label downgrading, which means the route generator is already applying secondary logic that can change outcomes if the analysis state changes.
+
+Fix it with a strict “same input → same output” contract:
+
+Canonicalize the full query before search: target, synonyms, scale, hazard class filters, context text, mode, authorized mode, max steps, excluded reagents, and dataset version.
+
+Freeze all decoding randomness: temperature 0, top-p 1, top-k off, fixed seeds.
+
+Sort every candidate list deterministically: by score, then literature tier, then template ID, then canonical SMILES, then route hash.
+
+Cache the final route set by a stable key: target_smiles + context_hash + version + model_id + template_pack + stock_db_version.
+
+Also add a deterministic route cap rule:
+
+If route count limit is 3, always return exactly the same top 3 after reranking.
+
+If fewer than 3 valid routes exist, return fewer, never pad with speculative routes.
+
+If no route meets the threshold, return a “no reliable route found” state instead of inventing one.
+
+Wrong product import
+The import problem is a schema mapping issue, not just a UI issue. Your scan dialog already shows source-tagged schema ({value, source}), confidence badges, inferred labels, unresolved reagents, and missing values, which means the system knows the data is partial, but the import path is not enforcing strict product identity and stoichiometry alignment before loading into Virtual Lab. In the screenshots, the reaction analysis can show NaCl or acetone-like reference behavior and still produce “No distinct products formed,” which is a sign that the product resolver is not requiring an exact product anchor before generating the report.
+
+You need a hard validation layer before import:
+
+target_product must match exactly in canonical SMILES or InChIKey.
+
+If only name text exists, resolve it against a chemical registry first.
+
+If confidence is below threshold, do not auto-create a product in Virtual Lab.
+
+If multiple candidate products exist, show a disambiguation step.
+
+If the imported route lacks a confirmed product, create an intermediate-only draft, not a final experiment.
+
+Add a pre-import validator:
+
+ts
+function validateImport(payload) {
+  if (!payload.target_product?.inchikey && !payload.target_product?.smiles) {
+    return { ok: false, reason: "Missing exact product identity" };
+  }
+  if (payload.confidence < 0.85) {
+    return { ok: false, reason: "Low-confidence import" };
+  }
+  if (!payload.steps?.length) {
+    return { ok: false, reason: "No executable steps" };
+  }
+  return { ok: true };
+}
+Scan import fix
+Your scan module is closer to correct than retrosynthesis because it already exposes missing values and ambiguities, but it still needs a two-stage import process so the user can review before the reaction is loaded. The best fix is to separate “document extraction” from “lab execution.” Extraction should populate a structured draft; only after confirmation should Virtual Lab receive the actual reaction payload.
+
+Recommended scan flow:
+
+Upload.
+
+OCR/text extraction.
+
+Chemistry entity parsing.
+
+Confidence scoring per field.
+
+Review screen with exact product, reagents, quantities, equipment, and notes.
+
+Confirmation click.
+
+Virtual Lab import.
+
+Product reconciliation against registry.
+
+Only then render the final flask state.
+
+If the scan source is a paper or handwritten note, never trust automatic product naming alone. Require:
+
+exact compound identity
+
+stoichiometric totals
+
+unit normalization
+
+whether the reaction is a synthesis, purification, assay, or characterization-only note
+
+explicit field flags for inferred values
+
+SOP mismatch
+The biggest structural issue across the screenshots is that your route summary, SOP, and simulation outputs are not sharing one source of truth. In some views the system says there are 3 steps, but the detailed analysis collapses to a final-state interpretation or shows “No distinct products formed,” which means the execution layer is not actually built from the same step graph as the retrosynthesis layer.
+
+Fix this by defining one canonical route object and deriving everything from it:
+
+retrosynthesis view
+
+SOP view
+
+import payload
+
+virtual lab script
+
+simulation input
+
+characterization plan
+
+Rule set:
+
+One route node = one execution step unless explicitly telescoped.
+
+Each step must have an output intermediate.
+
+If a step has no intermediate, label it as a workup or characterization-only step, not a synthesis step.
+
+Do not auto-merge steps just because the route is short.
+
+What to change in code
+Use three new validators:
+
+1. Deterministic route validator
+ts
+if (queryHash !== cachedHash) return regenerate;
+sortCandidatesDeterministically(candidates);
+freezeRandomSeed(routeSeed);
+2. Import reconciliation validator
+ts
+function reconcileRouteToLab(route, lab) {
+  const exactProduct = resolveExactProduct(route.target);
+  if (!exactProduct) throw new Error("No exact product resolved");
+  return mapRouteToExperiment(route, exactProduct);
+}
+3. Scan confirmation validator
+ts
+function approveScanDraft(draft) {
+  if (draft.confidence < 0.85) return false;
+  if (!draft.product?.smiles && !draft.product?.inchikey) return false;
+  return draft.steps.every(step => step.reagents?.length || step.operation === "characterization");
+}
+Best fix order
+Do these in this order:
+
+Lock retrosynthesis determinism and caching.
+
+Make exact product identity mandatory for any import.
+
+Split scan extraction from import confirmation.
+
+Make SOP derive from the same route object as retrosynthesis.
+
+Add fallback states for unresolved or low-confidence reactions.
+
+Add tests for same-input same-output behavior.
+
+Prompt updates
+Use these prompts inside the engine.
+
+Deterministic retrosynthesis prompt
+text
+Generate routes only from the provided canonical input.
+Do not add any new route beyond the deterministic candidate set.
+Return the same ranked routes for the same input.
+Use only the supplied template pack, stock database version, and corpus version.
+If the confidence threshold is not met, return no route.
+Import guard prompt
+text
+Convert the route into a lab experiment only if the exact product identity is resolved.
+If the route lacks a confirmed product, do not fabricate a final product.
+Preserve each step as a separate executable unit unless the source explicitly states telescoping.
+Scan guard prompt
+text
+Extract a draft only.
+Do not finalize the reaction without explicit user confirmation.
+If any product, reagent, or quantity is ambiguous, mark it as unresolved and keep it editable.
