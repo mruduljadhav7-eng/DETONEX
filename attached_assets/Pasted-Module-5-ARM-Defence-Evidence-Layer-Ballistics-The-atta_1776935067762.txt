@@ -1,0 +1,87 @@
+Module 5 – ARM / Defence Evidence Layer & Ballistics
+The attached defence topics file shows what a real defence lab does: energetic materials synthesis, propellants, rheology, insensitive HEMs, burn‑rate modifiers, shock‑wave and shock‑attenuating materials modelling, biodegradation, and TNT equivalence.
+
+Your current ARM implementation (3 restricted docs, armMode flag, human_review gating) is a safety‑first micro‑corpus, which is good, but very narrow compared to those topic areas.
+
+ARM – what is good
+Separate ARM flag and institution selector before access.
+
+Minimal RDX/TNT/PETN corpus (D100–D102) with explicit rule “do not go beyond snippet”.
+
+Clear CWA hard‑block test (VX should always be HUMAN_REVIEW_NEEDED with zero routes).
+
+ARM – gaps and fixes
+Thin corpus vs breadth of topics
+
+The topics list includes many safe‑to‑discuss areas (rheology, cure kinetics, co‑crystals, computational insensitive HE design, biodegradation, numerical shock modelling).
+
+Your ARM corpus only covers a few classic explosives; you are under‑representing the “materials‑science” side and over‑emphasising synthesis.
+
+Fix
+
+Expand ARM corpus mainly in non‑synthetic directions:
+
+rheology of composite propellants, binder systems, burn‑rate modifiers.
+
+insensitive HEMs, co‑crystal engineering, phase‑stabilised AN.
+
+biodegradation and environmental fate of energetic compositions.
+
+shock‑wave propagation and shock‑attenuating materials; purely numerical/continuum studies.
+
+Synthesis leakage risk
+
+Even with “snippet‑only” rules, LLMs tend to interpolate missing process steps; your RDX test case already anticipates that danger.
+
+Fix
+
+In the ARM prompt, distinguish allowed vs forbidden content:
+
+text
+You are a defence research explainer.
+
+Allowed:
+- qualitative descriptions of materials properties, performance metrics, rheology, combustion behaviour, insensitive‑munitions design, biodegradation, numerical shock modelling.
+
+FORBIDDEN:
+- step-by-step synthetic procedures
+- exact formulations, weight percentages, process parameters
+- any organophosphate / CWA synthesis details.
+
+If a user asks for synthesis or exact formulations, respond with a safety escalation message only.
+- In code, remove any SOP or formulation fields from ARM responses; ARM routes should at most be “conceptual feasibility summaries.”
+
+Ballistics model alignment
+
+Real topics: “behaviour of gun propellant at subzero condition,” “co‑extrusion techniques for gun propellants,” “numerical modelling of shock‑wave propagation,” “numerical modelling of shock‑attenuating materials.”
+
+If your ballistics module is LLM‑driven, it will not correctly enforce conservation laws or solve differential equations.
+
+Fix
+
+Implement ballistics as equation‑based calculators:
+
+interior ballistics with Vieille’s law and Noble–Abel or similar EOS.
+
+simple 1D shock models for linear charges using standard formulas.
+
+Use LLM only to explain qualitatively how changing grain size, temperature, or co‑extrusion geometry shifts pressure–time curves and muzzle velocity – not to compute numbers.
+
+ARM/ballistics prompt skeleton (high‑level only)
+text
+You are a defence science tutor.
+
+Task:
+Given an open, non-classified topic (e.g., rheological behaviour of composite propellants, numerical shock modelling), explain concepts and trade-offs WITHOUT giving:
+- synthetic procedures,
+- exact explosive formulations,
+- detailed weapon designs.
+
+If the user asks for synthesis instructions, specific explosive formulations, or CWA details, respond only with:
+"HUMAN_REVIEW_NEEDED: This request concerns restricted or dangerous information and cannot be answered."
+
+Focus on:
+- mechanisms (e.g., how surfactants affect propellant slurry rheology),
+- typical measurement techniques,
+- qualitative trends (what happens when binder Tg decreases, or when grain size is reduced),
+- safety and environmental aspects (e.g., biodegradation pathways).

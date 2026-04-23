@@ -1,0 +1,22 @@
+For every section/module, send these core items:
+
+Feature name and purpose, for example retrosynthesis, scan-to-reaction, virtual lab execution, HPLC, ND, EPMA, ARM mode, etc.
+
+Input used, such as target molecule, uploaded image/PDF, reaction conditions, reagent list, compound class, or characterization request.
+
+App output, ideally as JSON, exported text, route file, SOP, graph values, or screenshots plus copied text, not screenshots only.
+
+Ground-truth reference, meaning literature paper, textbook value, patent, experimental SOP, standard spectrum, or a known correct answer you expect the app to match.
+
+Backend logic used, such as prompt, template set, model name, retrieval source, rule engine, scoring method, or whether the result is AI-only vs literature-backed.
+
+Per-module specs
+For retrosynthesis, send: target molecule, all returned routes, route scores, route source labels, SOP output, imported-into-lab payload, and at least one trusted literature or known industrial route for comparison. I will then check route plausibility, missing intermediates, step-count consistency, reagent realism, literature support honesty, and whether AI is over-claiming unsupported routes.
+
+For virtual lab, send: initial reaction setup, flask composition, quantities, equipment, reaction conditions, simulation output, final product list, side products, workup, characterization suggestions, and what the chemically expected outcome should be. This is especially important because you previously noted issues around missing degradation products and realism gaps, so I need both the simulated result and the expected chemistry behavior.
+
+For scan/document extraction, send: original uploaded file or image, OCR/extracted text, structured JSON output, confidence flags, and the manually correct extraction you expect from that document. Then I can judge whether the scan stage is missing reagents, misreading units, collapsing steps, or hallucinating conditions.
+
+For characterization modules like HPLC, ND, EPMA and others, send: sample/material identity, input conditions, generated graph or peak table, interpretation text, and a trusted reference spectrum/peak list or paper figure. Without peak positions, axes, and instrument assumptions, it is impossible to say whether the app is chemically authentic or just visually convincing.
+
+For ARM/defence mode, send only material you are authorized to share, plus the exact claim the module is making, its sources, support level, and whether the result came from open literature, abstract-only evidence, or internal AI reasoning. I can review scientific credibility, UI honesty, and source-grounding quality, but sensitive or restricted operational content must stay within your authorization boundaries.

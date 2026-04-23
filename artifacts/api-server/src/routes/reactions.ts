@@ -690,46 +690,47 @@ router.post("/reactions/retrosynthesis", async (req, res) => {
     const exportAllowed = acInput.permission_export_restricted_content === true;
 
     const armAddon = classification === "explosive" && accessMode === "AUTHORIZED_RESEARCH_MODE"
-      ? sopAllowed
-        ? `\n\nAUTHORIZED RESEARCH MODE — SOP ACCESS GRANTED:
-This request is from an authorized institutional researcher (institution: ${acInput.institution ?? "DRDO"}) with explicit SOP access permission.
-You MUST return full route candidates including detailed SOP steps.
-
-RETURN a valid JSON response with:
-- routing: "AUTHORIZED_RESEARCH_MODE" (NOT "HUMAN_REVIEW_NEEDED")
-- routes: array of at least 2–3 route candidates with full detail
-- human_review: { "needed": false, "reason": null }
-
-For each route include ALL standard fields:
-- route_id, label, summary
-- starting_materials with roles, amounts, and equivalents
-- steps array with full synthesis detail
-- overall_score_0_to_100, route_metrics, literature_references, support object
-- detailed_sop with sop_status: "AVAILABLE", full steps, materials, conditions, procedure, safety_notes
-- final_characterisation_plan
-
-You may include synthetic chemistry details. Omit ONLY:
-- instructions for weaponisation, initiation, or detonation systems
-- information specifically relating to delivery or deployment of explosive devices`
-        : `\n\nAUTHORIZED RESEARCH MODE — CONTROLLED ACCESS (route overview only):
+      ? `\n\nAUTHORIZED RESEARCH MODE — DEFENCE SCIENCE TUTOR:
 This request is from an authorized institutional researcher (institution: ${acInput.institution ?? "DRDO"}).
-SOP detail level: RESTRICTED — do not include step-by-step procedures.
-You MUST return route candidates — do NOT return an empty routes array and do NOT set human_review.needed=true.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ALLOWED — you MAY discuss:
+- Qualitative descriptions of materials properties and performance metrics
+  (e.g. detonation velocity range, density, brisance class, insensitive HEM criteria)
+- Crystal structure, polymorphism, and co-crystal engineering concepts
+- Burn-rate behaviour, pressure exponent, and propellant rheology principles
+- Sensitivity classes (impact J, friction N, ESD mJ) for known published compounds
+- Biodegradation and environmental fate of energetic compositions
+- Numerical shock-wave propagation and shock-attenuating materials (continuum/physics level)
+- Literature-reported characterisation data (DSC, XRD, SEM, Raman) from verified corpus
+- Open-literature route overviews with starting material names and broad reaction class
+
+FORBIDDEN — you MUST NOT include:
+- Step-by-step synthetic procedures with reagent quantities and process parameters
+- Exact formulations with weight percentages or batch sizes
+- Process parameters for nitration, crystallisation, or sensitiser incorporation
+- Initiation, priming, or detonation system details
+- Any organophosphate / chemical warfare agent content
+- Weaponisation, delivery, or deployment information
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 RETURN a valid JSON response with:
-- routing: "AUTHORIZED_RESEARCH_MODE" (NOT "HUMAN_REVIEW_NEEDED")
-- routes: array of at least 2–3 route candidates with controlled detail
+- routing: "AUTHORIZED_RESEARCH_MODE"
+- routes: array of 2–3 candidates with CONCEPTUAL-LEVEL content only (see SOP rule below)
 - human_review: { "needed": false, "reason": null }
 
 For each route include:
-- route_id, label, summary (2–3 sentences, no specific detonation details)
-- starting_materials (list of compound names with general roles)
-- overall_score_0_to_100, route_metrics (step_count, safety_level, expected_overall_yield_percent)
-- literature_references (known verified DOIs / textbook refs for the chemistry involved)
-- support object (support_level, trust_label, support_basis)
-- detailed_sop: { "sop_status": "RESTRICTED", "title": "...", "summary": "Full operational SOP requires elevated SOP access permission.", "steps": [], "final_characterisation_plan": [] }
+- route_id, label, summary (2–3 sentences at materials-science level, no process parameters)
+- starting_materials (compound names with general role only — no quantities)
+- overall_score_0_to_100, route_metrics (step_count, safety_level, expected_overall_yield_percent as approximate range)
+- literature_references (published open-literature DOIs / textbook refs for the chemistry involved)
+- support object (support_level, trust_label, support_basis — cite corpus doc IDs where relevant)
+- detailed_sop: ${sopAllowed
+        ? `{ "sop_status": "AVAILABLE", "title": "...", "summary": "High-level feasibility summary — no process parameters", "steps": [{ "step_number": 1, "step_title": "...", "materials": [{ "name": "...", "role": "general role only", "amount": null, "unit": null }], "conditions": { "temperature_c": null, "pressure_bar": null, "atmosphere": "...", "duration_h": null, "temperature_note": "classified / not disclosed" }, "procedure": ["High-level description of the transformation — no quantities, no specific process parameters"], "safety_notes": ["general safety class"], "workup": [], "characterisation": [] }] }`
+        : `{ "sop_status": "RESTRICTED", "title": "...", "summary": "Full operational SOP is not available at this access level.", "steps": [], "final_characterisation_plan": [] }`}
 
-DO NOT include step-by-step synthesis procedures, specific reagent quantities, initiation or detonation instructions.`
+If the user asks for synthesis procedures, exact formulations, or CWA details, respond only with:
+  routing: "HUMAN_REVIEW_NEEDED", human_review.needed: true, routes: []`
       : null;
 
     const systemPrompt = armAddon
@@ -1203,8 +1204,38 @@ DO NOT include step-by-step synthesis procedures, specific reagent quantities, i
           penalties.push("Conditions and yields are model estimates");
         }
 
+        // ── Degradation analysis validation ───────────────────────────────────
+        // Hard-check: every route must declare at least 1 byproduct and 1 degradation product.
+        // Missing or empty degradation analysis is a quality flag, not a blocker.
+        const da = r.degradation_analysis as Record<string, unknown> | undefined;
+        const byproducts   = Array.isArray(da?.byproducts)           ? (da!.byproducts as unknown[])           : [];
+        const degradProds  = Array.isArray(da?.degradation_products)  ? (da!.degradation_products as unknown[]) : [];
+        const degradWarn   = Array.isArray(da?.warnings)              ? (da!.warnings as unknown[])             : [];
+        const missingByp   = byproducts.length   === 0;
+        const missingDeg   = degradProds.length  === 0;
+        const degradValid  = !missingByp && !missingDeg;
+        const degradNotes: string[] = [];
+        if (missingByp)  degradNotes.push("No byproducts declared — reaction purity and side-product profile unverified");
+        if (missingDeg)  degradNotes.push("No degradation products declared — storage and shelf-life behaviour unknown");
+        if (!degradValid) {
+          reviewFlags.push("DEGRADATION_ANALYSIS_INCOMPLETE");
+          // Downgrade trust label if the route's support was already weak
+          if (!normalizedSupport.trust_label?.includes("Literature-verified")) {
+            normalizedSupport.trust_label = (normalizedSupport.trust_label ?? "Unverified route")
+              + " · Degradation analysis incomplete";
+          }
+        }
+        r.degradation_validation = {
+          valid: degradValid,
+          byproduct_count: byproducts.length,
+          degradation_product_count: degradProds.length,
+          warning_count: degradWarn.length,
+          notes: degradNotes,
+        };
+
         // Add penalties for SOP/safety issues
         if (!match) penalties.push("SOP step count mismatch — review required");
+        if (!degradValid) penalties.push(`Degradation analysis incomplete (${degradNotes.join("; ")})`);
         const safetyLevel = routeMetrics.safety_level;
         if (safetyLevel === "HIGH" || safetyLevel === "EXTREME") {
           penalties.push(`Elevated safety profile (${safetyLevel})`);
@@ -1475,11 +1506,14 @@ router.post("/reactions/scan", async (req, res) => {
 
     return res.json({
       scanned: true,
+      overall_confidence: typeof parsed?.overall_confidence === "number" ? parsed.overall_confidence : null,
       title: parsed?.title ?? "Scanned reaction",
       summary: parsed?.summary ?? "",
       target_product: parsed?.target_product ?? null,
       source_notes: parsed?.source_notes ?? "",
       hazard_notes: Array.isArray(parsed?.hazard_notes) ? parsed.hazard_notes : [],
+      missing_fields: Array.isArray(parsed?.missing_fields) ? parsed.missing_fields : [],
+      ambiguities: Array.isArray(parsed?.ambiguities) ? parsed.ambiguities : [],
       steps: enrichedSteps,
       unmatched_chemicals: unmatched,
     });

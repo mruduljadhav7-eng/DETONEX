@@ -1,0 +1,91 @@
+Module 1 – Retrosynthesis & Route Explorer
+What is good
+Clear pipeline: RDKit engine → route graph → GPT‑4o enrichment → citation post‑processor, with origin_type hard rules and a tiny verified corpus (D001–D022, D100–D102).
+
+Step‑count parity, degradation analysis, and trust_label are at least specified as required, which is much better than most apps.
+
+Test cases (aspirin, lidocaine, vanillin from eugenol) are chemically realistic and have explicit red‑flag criteria (1‑step vanillin, wrong yields, missing catalysts etc.).
+
+Likely weaknesses
+Coverage vs corpus size
+
+22 + 3 ARM docs means most real molecules won’t have exact literature routes; you’ll very often fall back to AI_PREDICTED, which is still hallucination‑risk.
+
+Risk: users over‑interpret the green “LITERATURE” label because it appears visually strong; but for many targets that label will never appear.
+
+Fixes
+
+Grow corpus in layers:
+
+Layer 1: teaching‑classics (your current set).
+
+Layer 2: 100–300 additional open‑access reactions across major classes (simple pharma, oxidations, reductions, protecting‑group chemistry, heterocycles).
+
+Layer 3: large USPTO/ORD‑backed library, but always tagged as “template‑derived”, not “exact literature”.
+
+Prompt‑only enforcement
+
+Step‑count parity, origin type rules, and doc‑ID honesty are currently enforced in the prompt; the LLM will still violate them sometimes.
+
+You already outlined red flags (e.g. origin=LITERATURE without D003/D004), so you should implement hard validators that fail a route instead of showing it.
+
+Fixes
+
+In Python, run post‑generation checks:
+
+assert route.step_count == len(detailed_sop.steps)
+
+If origin_type == "LITERATURE" and source_doc_ids not subset of allowed IDs for that target → downgrade to "AI_PREDICTED" and attach a “citation error” note.
+
+If degradation arrays are empty, mark support.trust_label = "Unverified – missing degradation analysis".
+
+Degradation analysis quality
+
+Making degradation “required” doesn’t guarantee it’s chemically correct; the aspirin and vanillin tests show good expectations, but there is no rule‑based backbone yet.
+
+For many functional groups (esters, amides, nitroaromatics, peroxides) you can codify simple rules: hydrolysis, photoxidation, nitration, etc.
+
+Fixes
+
+Build a small rule engine keyed by major functional groups:
+
+If product has ester → add hydrolysis route to acid + alcohol, evidence_level class_literature.
+
+If nitroaromatic HEM → add pathways like denitration, oxidation, etc., again labelled as class_literature.
+
+Use the LLM only to narrate and label those rule‑derived products, not to invent them.
+
+Template/engine supervision
+
+You mention engine_route_id; make sure every displayed route is either:
+
+a direct prettified view of an engine route, or
+
+clearly marked as “engine + AI adaptation”.
+
+Avoid “freehand” GPT routes with no engine backbone.
+
+Retrosynthesis prompt skeleton (improved)
+Use this as the last enrichment step, with engine output and allowed doc IDs injected:
+
+text
+You are a retrosynthesis auditor.
+
+Inputs:
+- engine_routes: array of forward routes with discrete steps.
+- allowed_doc_ids: list of verified literature IDs for this target.
+- mode: STANDARD | TEACHING_DETAILED.
+- degradation_rules: known degradation pathways by functional group.
+
+Tasks:
+1. For each engine_route, create a route summary and SOP steps.
+2. STRICTLY preserve the number of steps: route.step_count == sop.steps.length.
+3. Assign origin_type:
+   - "LITERATURE" ONLY if you actually cite one of allowed_doc_ids.
+   - "LITERATURE_ADAPTED" if route pattern is similar to a cited doc but not identical.
+   - "AI_PREDICTED" for all others.
+4. Never invent new doc IDs. If no allowed_doc_ids match, use "AI_PREDICTED".
+5. Add degradation_analysis using the degradation_rules only. If you need to guess, mark evidence_level = "class_literature" or "speculative".
+6. Do not change reagents or stoichiometry from engine_routes.
+
+Return STRICT JSON; if any constraint is violated, include an "errors" array explaining why.

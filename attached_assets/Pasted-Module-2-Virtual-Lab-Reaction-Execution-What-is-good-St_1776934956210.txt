@@ -1,0 +1,67 @@
+Module 2 – Virtual Lab Reaction Execution
+What is good
+Strong JSON schema: you capture reagents with roles, conditions, products, mechanism steps, safety, and references in one object.
+
+Your test cases (neutralisation, Fischer esterification, Grignard) are exactly the kind of physics/chemistry traps an LLM fails on: enthalpy magnitude, NaCl solubility, equilibrium yields, moisture sensitivity, etc.
+
+Likely weaknesses
+Arithmetic in the LLM
+
+Limiting reagent, theoretical yield, and product masses are done in‑prompt. This will fail silently for more complex stoichiometries.
+
+Fix
+
+Move all stoichiometry to Python:
+
+Pre‑calculate limiting reagent, theoretical mol and mass for each product.
+
+Send those numbers into the prompt (or even better: into the response schema as fixed fields the LLM must not change).
+
+LLM’s job becomes: classify, add side‑products, provide explanations, but not compute molar arithmetic.
+
+Reference DOIs
+
+LLM often fabricates DOIs even when told not to.
+
+You already plan to “verify 1–2 manually” – better is an automatic DOI sanity check (regex + optional Crossref lookup) and downgrade unverified references.
+
+Fix
+
+Post‑process reactionReferences:
+
+Regex‑validate DOI form; if invalid, discard.
+
+Optionally query Crossref/DOI.org; if 404 or mismatch with title, mark reference_valid=false.
+
+In UI, show “Unverified reference” or hide them entirely if not verifiable.
+
+State/phase realism and safety
+
+For NaCl and other simple systems, you’ve defined good expectations (no precipitate, low hazard).
+
+Need similar hard rules for more dangerous chemistries: organolithiums, peroxides, nitrations, Grignards, etc., especially relevant to energetic materials.
+
+Fix
+
+Create a small chemical‑class library with hazard & phase rules:
+e.g., for NaCl at ≤2 M, precipitate=false; for Grignard + water, always quench + benzene/byproducts.
+
+Virtual‑lab prompt skeleton
+text
+You are a physical chemistry engine.
+
+Inputs:
+- balanced_equation with stoichiometric coefficients.
+- reagent list with moles and roles (reactant, solvent, catalyst).
+- precomputed limiting_reagent and theoretical_yields (moles, grams).
+- requested characterisation techniques.
+
+Rules:
+1. DO NOT change the balanced_equation or stoichiometric coefficients.
+2. Use the provided limiting_reagent and theoretical_yields as ground truth.
+3. You may ONLY reduce yields from the theoretical values due to side reactions or equilibrium.
+4. Never invent new chemical species that violate conservation of mass or charge.
+5. For each characterisation output, use realistic literature values for the given compound class.
+6. For references, use only real, verifiable literature; if unsure, omit the reference instead of guessing.
+
+Return strict JSON; if a value is unknown, set it to null and explain in notes.

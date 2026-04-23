@@ -2,7 +2,12 @@ import OpenAI from "openai";
 import { CHEMICALS, type Chemical } from "../data/chemicals";
 import { CATALYST_CHEMICALS } from "../data/chemicals.catalysts";
 import { MATERIAL_CHEMICALS } from "../data/chemicals.materials";
-import { REACTION_SIMULATION_SYSTEM_PROMPT, buildReactionUserPrompt } from "../prompts/reactionSimulation";
+import {
+  REACTION_SIMULATION_SYSTEM_PROMPT,
+  buildReactionUserPrompt,
+  buildCharSections,
+  resolveCharFingerprint,
+} from "../prompts/reactionSimulation";
 import { validateReaction, formatWarningsForPrompt } from "./chemValidation";
 
 const openai = new OpenAI({
@@ -27,8 +32,10 @@ export interface ReactionInput {
 export interface CharacterizationResult {
   technique: string;
   abbr: string;
+  char_trust_level: "reference_backed" | "class_pattern" | "illustrative_only" | string;
   expectedResults: string;
   keyPeaksOrValues: string[];
+  disclaimer_note?: string | null;
 }
 
 export interface ProductYield {
@@ -36,6 +43,8 @@ export interface ProductYield {
   moles: number | null;
   grams: number | null;
   molarMass: number | null;
+  theoretical_grams?: number | null;
+  yield_percent?: number | null;
 }
 
 export interface ReactionReference {
@@ -45,6 +54,7 @@ export interface ReactionReference {
   year: number;
   doi: string;
   url: string;
+  reference_valid?: boolean;
 }
 
 export interface MechanismStep {
@@ -121,7 +131,111 @@ export interface ReactionOutput {
   arm_flags?: ArmFlags;
   plain_language_explanation?: string;
   validationWarnings?: Array<{ code: string; severity: string; message: string; mitigation?: string }>;
+  stoichiometry_precomputed?: StoichiometryResult;
 }
+
+// ── Stoichiometry precomputation ──────────────────────────────────────────────
+
+interface ChemWithMoles {
+  name: string;
+  formula: string;
+  amount: number;
+  unit: string;
+  molarMass: number | null;
+  moles: number | null;
+}
+
+interface StoichiometryResult {
+  chemicals: ChemWithMoles[];
+  limiting_reagent: { name: string; moles: number } | null;
+  note: string;
+}
+
+/** Convert amount+unit to moles using molar mass. Returns null if conversion not possible. */
+function toMoles(amount: number, unit: string, molarMass: number | null): number | null {
+  if (!molarMass || molarMass <= 0) return null;
+  switch (unit.toLowerCase().trim()) {
+    case "g":    return amount / molarMass;
+    case "mg":   return (amount / 1000) / molarMass;
+    case "kg":   return (amount * 1000) / molarMass;
+    case "mol":  return amount;
+    case "mmol": return amount / 1000;
+    case "µmol":
+    case "umol": return amount / 1_000_000;
+    default:     return null; // volume units (mL, L) cannot be converted without density
+  }
+}
+
+function computeStoichiometry(
+  selectedChemicals: (Chemical & { amount: number; unit: string })[],
+): StoichiometryResult {
+  const chemicals: ChemWithMoles[] = selectedChemicals.map(c => {
+    const molarMass = c.molarMass ?? null;
+    const moles = toMoles(c.amount, c.unit, molarMass);
+    return { name: c.name, formula: c.formula, amount: c.amount, unit: c.unit, molarMass, moles };
+  });
+
+  // Find limiting reagent: the non-solvent chemical with the smallest mole count.
+  // Solvents (category "solvent") are excluded from limiting-reagent consideration.
+  const reactants = chemicals.filter(c => {
+    const full = selectedChemicals.find(s => s.name === c.name);
+    return full?.category !== "solvent" && c.moles !== null && c.moles > 0;
+  });
+
+  let limiting: { name: string; moles: number } | null = null;
+  for (const r of reactants) {
+    if (r.moles !== null && (!limiting || r.moles < limiting.moles)) {
+      limiting = { name: r.name, moles: r.moles };
+    }
+  }
+
+  const note = limiting
+    ? `Limiting reagent: ${limiting.name} (${limiting.moles.toFixed(4)} mol). Yields must not exceed what this mole count allows.`
+    : "Moles could not be computed for all reagents (volume units or missing MW). LLM should exercise caution with yield estimates.";
+
+  return { chemicals, limiting_reagent: limiting, note };
+}
+
+function formatStoichiometryBlock(stoich: StoichiometryResult): string {
+  const lines = ["\nPRECOMPUTED_STOICHIOMETRY (use as ground truth — do NOT recompute):"];
+  for (const c of stoich.chemicals) {
+    const molesStr = c.moles !== null ? `${c.moles.toFixed(4)} mol` : "unknown (volume unit or missing MW)";
+    lines.push(`  ${c.name}: ${c.amount} ${c.unit} → ${molesStr}`);
+  }
+  if (stoich.limiting_reagent) {
+    lines.push(`  limiting_reagent: ${stoich.limiting_reagent.name} (${stoich.limiting_reagent.moles.toFixed(4)} mol)`);
+  }
+  lines.push(`  note: ${stoich.note}`);
+  return lines.join("\n") + "\n";
+}
+
+// ── DOI validation ────────────────────────────────────────────────────────────
+
+const DOI_REGEX = /^10\.\d{4,9}\/[^\s]{3,}$/;
+
+function validateDoi(doi: string): boolean {
+  if (!doi || typeof doi !== "string") return false;
+  const cleaned = doi.trim().replace(/^https?:\/\/doi\.org\//i, "");
+  return DOI_REGEX.test(cleaned);
+}
+
+function postProcessReferences(refs: any[]): ReactionReference[] {
+  return refs.map((r: any): ReactionReference => {
+    const doi = typeof r.doi === "string" ? r.doi.trim() : "";
+    const reference_valid = doi.length > 0 ? validateDoi(doi) : false;
+    return {
+      title:           String(r.title   ?? ""),
+      authors:         String(r.authors ?? ""),
+      journal:         String(r.journal ?? ""),
+      year:            Number(r.year    ?? 0),
+      doi,
+      url:             String(r.url     ?? ""),
+      reference_valid,
+    };
+  }).filter(r => r.title.length > 0); // drop empty entries
+}
+
+// ── Helper functions ──────────────────────────────────────────────────────────
 
 function getChemicalById(id: string): Chemical | undefined {
   return ALL_CHEMICALS.find((c) => c.id === id);
@@ -134,6 +248,8 @@ function fmtEquipmentParams(params: Record<string, Record<string, number>>): str
       .map(([eqId, vals]) => `${eqId}(${Object.entries(vals).map(([k, v]) => `${k}=${v}`).join(", ")})`)
       .join("; ");
 }
+
+// ── Main analysis function ────────────────────────────────────────────────────
 
 export async function analyzeReaction(input: ReactionInput): Promise<ReactionOutput> {
   const selectedChemicals = input.chemicals
@@ -150,6 +266,10 @@ export async function analyzeReaction(input: ReactionInput): Promise<ReactionOut
     duration: undefined,
   });
 
+  // ── Stoichiometry precomputation ───────────────────────────────────────────
+  const stoich = computeStoichiometry(selectedChemicals);
+  const stoichiometryBlock = formatStoichiometryBlock(stoich);
+
   const chemicalsList = selectedChemicals
     .map((c) => `${c.name} (${c.formula}, ${c.amount} ${c.unit}, MW=${c.molarMass ?? "?"} g/mol, state:${c.state})`)
     .join("\n    - ");
@@ -162,35 +282,39 @@ export async function analyzeReaction(input: ReactionInput): Promise<ReactionOut
     ? charMatch[1].trim().split(",").map(s => s.trim()).filter(Boolean)
     : [];
 
+  // ── Resolve reference data for known products ──────────────────────────────
+  // Attempt to match the main product name (the first non-solvent chemical, or
+  // the one most likely to be the target based on hypothesis text).
+  const productNameCandidates = [
+    hypothesis.replace(/.*Characterization techniques:[^|]+/i, "").trim(),
+    ...selectedChemicals.map(c => c.name),
+  ].filter(Boolean);
+  const fingerprint = resolveCharFingerprint(productNameCandidates);
+
+  // Build reference data block (only include techniques that were requested)
+  const referenceDataForTechniques: Record<string, string[]> = {};
+  if (fingerprint) {
+    for (const tech of charTechniques) {
+      for (const [k, v] of Object.entries(fingerprint.data)) {
+        const normTech = tech.replace(/[^a-z0-9]/gi, "").toLowerCase();
+        const normKey  = k.replace(/[^a-z0-9]/gi, "").toLowerCase();
+        if (normTech.includes(normKey) || normKey.includes(normTech)) {
+          referenceDataForTechniques[tech] = v;
+        }
+      }
+    }
+  }
+
   const tempStr  = input.temperature  !== undefined ? `${input.temperature}°C` : "25°C";
-  const pressStr = input.pressure     !== undefined ? `${input.pressure} atm` : "1 atm";
+  const pressStr = input.pressure     !== undefined ? `${input.pressure} atm`  : "1 atm";
   const atmStr   = input.atmosphere   ?? "air";
   const stirStr  = input.stirring     ?? "none";
   const eqParStr = fmtEquipmentParams(input.equipmentParams ?? {});
 
-  const charSection = charTechniques.length > 0
-    ? `\nCHARACTERIZATION TECHNIQUES (STRICT):
-The user selected ONLY these ${charTechniques.length} technique(s): ${charTechniques.join(", ")}.
-CRITICAL RULES:
-1. Return characterizationResults with EXACTLY ${charTechniques.length} entry/entries — one per selected technique above.
-2. Do NOT add any extra techniques.
-3. Use the EXACT abbreviation provided in the abbr field.
-4. keyPeaksOrValues MUST be an array of plain STRINGS:
-   - NMR: "δ 7.26 ppm (s, 1H, ArH)"
-   - FTIR: "3400 cm⁻¹ (O-H stretch)"
-   - XRD: "2θ = 25.3° (004 plane)"
-   - UV-Vis: "λmax = 365 nm"
-   - SEM/TEM: "particle size ~50 nm, spherical morphology"
-   - CV: "Epa = 0.35 V, Epc = 0.28 V vs Ag/AgCl"
-   - All others: plain descriptive strings with numeric values.`
-    : "";
-
-  const charJsonSection = charTechniques.length > 0
-    ? `,\n  "characterizationResults": [
-    /* EXACTLY ${charTechniques.length} entry/entries — one for EACH selected technique, NO extras */
-    { "technique": "full technique name", "abbr": "EXACT_ABBR_FROM_LIST", "expectedResults": "...", "keyPeaksOrValues": ["plain string 1", "plain string 2"] }
-  ]`
-    : "";
+  const { charSection, charJsonSection, referenceDataBlock } = buildCharSections(
+    charTechniques,
+    Object.keys(referenceDataForTechniques).length > 0 ? referenceDataForTechniques : undefined,
+  );
 
   // Inject validation warnings into the prompt so the AI is biased toward caution
   const validationNote = formatWarningsForPrompt(validation);
@@ -199,6 +323,8 @@ CRITICAL RULES:
     tempStr, pressStr, atmStr, stirStr, equipmentStr, eqParStr,
     chemicalsList: chemicalsList + validationNote,
     charSection, charJsonSection,
+    stoichiometryBlock,
+    referenceDataBlock,
   });
 
   try {
@@ -216,44 +342,46 @@ CRITICAL RULES:
     const parsed = JSON.parse(content);
 
     const charResults: CharacterizationResult[] = (parsed.characterizationResults ?? []).map((cr: any) => ({
-      technique: String(cr.technique ?? ""),
-      abbr: String(cr.abbr ?? ""),
-      expectedResults: String(cr.expectedResults ?? ""),
+      technique:        String(cr.technique        ?? ""),
+      abbr:             String(cr.abbr             ?? ""),
+      char_trust_level: String(cr.char_trust_level ?? "illustrative_only"),
+      expectedResults:  String(cr.expectedResults  ?? ""),
       keyPeaksOrValues: (cr.keyPeaksOrValues ?? []).map((v: any) =>
         typeof v === "string" ? v : objectToString(v)
       ),
+      disclaimer_note: cr.disclaimer_note ? String(cr.disclaimer_note) : null,
     }));
 
     const mechanism: Mechanism | undefined = parsed.mechanism ? {
       summary: String(parsed.mechanism.summary ?? ""),
       key_steps: (parsed.mechanism.key_steps ?? []).map((s: any) => ({
         description: String(s.description ?? ""),
-        type: String(s.type ?? "other"),
-        step_index: Number(s.step_index ?? 0),
+        type:        String(s.type        ?? "other"),
+        step_index:  Number(s.step_index  ?? 0),
       })),
     } : undefined;
 
     const structuredSafety: StructuredSafety | undefined = parsed.structuredSafety ? {
       overall_hazard_level: parsed.structuredSafety.overall_hazard_level ?? "LOW",
-      explosive_risk: parsed.structuredSafety.explosive_risk ?? "NONE",
+      explosive_risk:       parsed.structuredSafety.explosive_risk       ?? "NONE",
       issues: (parsed.structuredSafety.issues ?? []).map((i: any) => ({
         description: String(i.description ?? ""),
-        severity: i.severity ?? "LOW",
-        mitigation: String(i.mitigation ?? ""),
+        severity:    i.severity           ?? "LOW",
+        mitigation:  String(i.mitigation  ?? ""),
       })),
-      ppe: (parsed.structuredSafety.ppe ?? []).map(String),
+      ppe:      (parsed.structuredSafety.ppe ?? []).map(String),
       disposal: String(parsed.structuredSafety.disposal ?? ""),
     } : undefined;
 
     const optimisation_seed: OptimisationSeed | undefined = parsed.optimisation_seed ? {
       most_sensitive_parameters: (parsed.optimisation_seed.most_sensitive_parameters ?? []).map((p: any) => ({
-        name: String(p.name ?? ""),
-        qualitative_sensitivity: p.qualitative_sensitivity ?? "medium",
-        comment: String(p.comment ?? ""),
+        name:                    String(p.name                    ?? ""),
+        qualitative_sensitivity: p.qualitative_sensitivity        ?? "medium",
+        comment:                 String(p.comment                 ?? ""),
       })),
       rough_yield_map: (parsed.optimisation_seed.rough_yield_map ?? []).map((pt: any) => ({
-        parameter: String(pt.parameter ?? "temperature"),
-        value: Number(pt.value ?? 0),
+        parameter:              String(pt.parameter              ?? "temperature"),
+        value:                  Number(pt.value                  ?? 0),
         predicted_yield_percent: Number(pt.predicted_yield_percent ?? 0),
       })),
     } : undefined;
@@ -261,8 +389,11 @@ CRITICAL RULES:
     const arm_flags: ArmFlags | undefined = parsed.arm_flags ? {
       restricted_chemistry_detected: Boolean(parsed.arm_flags.restricted_chemistry_detected),
       category: (parsed.arm_flags.category ?? []).map(String),
-      note: String(parsed.arm_flags.note ?? ""),
+      note:     String(parsed.arm_flags.note ?? ""),
     } : undefined;
+
+    // ── DOI validation on all references ────────────────────────────────────
+    const reactionReferences = postProcessReferences(parsed.reactionReferences ?? []);
 
     // Merge validation HIGH/CRITICAL warnings into safetyWarnings for the UI
     const extraWarnings = validation.warnings
@@ -273,22 +404,22 @@ CRITICAL RULES:
     return {
       id: `rxn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
       hypothesis: input.hypothesis,
-      success: parsed.success ?? true,
-      products: parsed.products ?? [],
-      byproducts: parsed.byproducts ?? [],
-      observations: parsed.observations ?? [],
-      explanation: parsed.explanation ?? "Reaction analysis completed.",
-      reactionType: parsed.reactionType,
-      equation: parsed.equation,
-      enthalpyChange: parsed.enthalpyChange,
-      isExothermic: parsed.isExothermic,
+      success:         parsed.success         ?? true,
+      products:        parsed.products        ?? [],
+      byproducts:      parsed.byproducts      ?? [],
+      observations:    parsed.observations    ?? [],
+      explanation:     parsed.explanation     ?? "Reaction analysis completed.",
+      reactionType:    parsed.reactionType,
+      equation:        parsed.equation,
+      enthalpyChange:  parsed.enthalpyChange,
+      isExothermic:    parsed.isExothermic,
       safetyWarnings,
-      colorChange: parsed.colorChange,
-      precipitate: parsed.precipitate ?? false,
-      gasEvolved: parsed.gasEvolved ?? false,
+      colorChange:     parsed.colorChange,
+      precipitate:     parsed.precipitate     ?? false,
+      gasEvolved:      parsed.gasEvolved      ?? false,
       characterizationResults: charResults,
-      yields: parsed.yields ?? [],
-      reactionReferences: parsed.reactionReferences ?? [],
+      yields:              parsed.yields              ?? [],
+      reactionReferences,
       timestamp: new Date().toISOString(),
       mechanism,
       structuredSafety,
@@ -298,6 +429,7 @@ CRITICAL RULES:
         ? String(parsed.plain_language_explanation)
         : undefined,
       validationWarnings: validation.warnings,
+      stoichiometry_precomputed: stoich,
     };
   } catch (error) {
     console.error("AI reaction analysis failed:", error);
@@ -320,6 +452,7 @@ CRITICAL RULES:
       reactionReferences: [],
       timestamp: new Date().toISOString(),
       validationWarnings: validation.warnings,
+      stoichiometry_precomputed: stoich,
     };
   }
 }
