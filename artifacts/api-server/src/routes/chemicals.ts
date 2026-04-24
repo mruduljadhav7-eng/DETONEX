@@ -2,20 +2,77 @@ import { Router, type IRouter } from "express";
 import { ALL_CHEMICALS } from "../data/chemicals.index";
 import { db } from "@workspace/db";
 import { customMaterialsTable } from "@workspace/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, asc } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
 const router: IRouter = Router();
 
-router.get("/chemicals", (_req, res) => {
-  res.json(ALL_CHEMICALS);
-});
+// ── Shared helper ─────────────────────────────────────────────────────────────
+
+/** Map a DB row from customMaterialsTable into a Chemical-compatible object. */
+function mapCustomMaterialToChemical(row: typeof customMaterialsTable.$inferSelect) {
+  const synonyms = Array.isArray(row.knownComponents)
+    ? (row.knownComponents as string[]).map(x => String(x).trim()).filter(Boolean)
+    : [];
+
+  return {
+    id: `custom_${row.id}`,
+    name: row.name,
+    iupacName: undefined,
+    formula: "—",
+    category: "custom" as const,
+    state: "solid" as const,
+    color: "#b68a5b",
+    description:
+      row.sourceNote ||
+      `Custom material (${row.materialClass ?? "custom"}; ${row.compositionMode ?? "undefined"})`,
+    molarMass: undefined,
+    hazardLevel: "medium" as const,
+    source: "custom" as const,
+    synonyms,
+    isCustom: true,
+    customMaterialId: row.id,
+    materialClass: row.materialClass,
+    compositionMode: row.compositionMode,
+    reviewRequired: row.reviewRequired,
+  };
+}
+
+// ── Merged chemical list ──────────────────────────────────────────────────────
 
 /**
- * Online lookup via PubChem REST API.
+ * GET /api/chemicals
+ * Returns the full seed library PLUS all user-saved custom materials,
+ * mapped into the same Chemical shape. This ensures matchChemical() on the
+ * front end can find anything the user has ever saved.
+ */
+router.get("/chemicals", async (_req, res) => {
+  try {
+    const customRows = await db
+      .select()
+      .from(customMaterialsTable)
+      .orderBy(asc(customMaterialsTable.createdAt));
+
+    const merged = [
+      ...ALL_CHEMICALS,
+      ...customRows.map(mapCustomMaterialToChemical),
+    ];
+
+    res.json(merged);
+  } catch (err: any) {
+    console.error("[chemicals] GET /chemicals failed:", err?.message ?? err);
+    // Degrade gracefully — return seed list if DB is unavailable
+    res.json(ALL_CHEMICALS);
+  }
+});
+
+// ── PubChem live lookup ───────────────────────────────────────────────────────
+
+/**
  * GET /api/chemicals/lookup?q=<name_or_formula>
- * Returns a minimal Chemical-shaped object or 404.
- * Also extracts PubChem synonyms for richer search.
+ * 1. Checks the local seed + custom materials first
+ * 2. Falls through to PubChem REST API
+ * Returns a Chemical-shaped object or 404.
  */
 router.get("/chemicals/lookup", async (req, res) => {
   const q = (req.query.q as string | undefined)?.trim();
@@ -24,23 +81,38 @@ router.get("/chemicals/lookup", async (req, res) => {
     return;
   }
 
-  // Check local DB first (by name, formula, or synonym)
   const qLower = q.toLowerCase();
+
+  // ── Local seed check ────────────────────────────────────────────────────────
   const localMatch = ALL_CHEMICALS.find(c =>
     c.name.toLowerCase() === qLower ||
     c.formula.toLowerCase() === qLower ||
     c.id.toLowerCase() === qLower ||
     (c as any).iupacName?.toLowerCase() === qLower ||
-    ((c as any).synonyms as string[] | undefined)?.some(s => s.toLowerCase() === qLower)
+    ((c as any).synonyms as string[] | undefined)?.some((s: string) => s.toLowerCase() === qLower)
   );
   if (localMatch) {
     res.json({ source: "local", compound: localMatch });
     return;
   }
 
+  // ── Custom materials check ──────────────────────────────────────────────────
   try {
-    // Try the raw query, then uppercase (for formulae), then as-is
-    const queries = [q, q.toUpperCase(), q.replace(/\s+/g, '-')];
+    const customRows = await db.select().from(customMaterialsTable);
+    const customMatch = customRows.find(r =>
+      String(r.name || "").toLowerCase() === qLower ||
+      (Array.isArray(r.knownComponents) &&
+        (r.knownComponents as string[]).some(s => s.toLowerCase() === qLower))
+    );
+    if (customMatch) {
+      res.json({ source: "custom", compound: mapCustomMaterialToChemical(customMatch) });
+      return;
+    }
+  } catch { /* DB unavailable — fall through to PubChem */ }
+
+  // ── PubChem resolution ──────────────────────────────────────────────────────
+  try {
+    const queries = [q, q.toUpperCase(), q.replace(/\s+/g, "-")];
     let cid: number | null = null;
 
     for (const attempt of queries) {
@@ -59,7 +131,6 @@ router.get("/chemicals/lookup", async (req, res) => {
       return;
     }
 
-    // Fetch compound properties
     const propsUrl = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${cid}/property/MolecularFormula,MolecularWeight,IUPACName,IsomericSMILES/JSON`;
     const propsResp = await fetch(propsUrl, { signal: AbortSignal.timeout(8000) });
     if (!propsResp.ok) throw new Error("Properties fetch failed");
@@ -69,7 +140,6 @@ router.get("/chemicals/lookup", async (req, res) => {
     const props = propsData.PropertyTable?.Properties?.[0];
     if (!props) throw new Error("No properties returned");
 
-    // Fetch synonyms from PubChem (top 20)
     let synonyms: string[] = [];
     try {
       const synUrl = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${cid}/synonyms/JSON`;
@@ -79,17 +149,16 @@ router.get("/chemicals/lookup", async (req, res) => {
           InformationList: { Information: Array<{ Synonym: string[] }> }
         };
         const raw = synData.InformationList?.Information?.[0]?.Synonym ?? [];
-        // Keep short, useful synonyms: abbreviations and common names (skip SMILES, InChI, registry numbers)
         synonyms = raw
-          .filter(s => s.length <= 60 && !/^[0-9-]+$/.test(s) && !/InChI/i.test(s) && !/SMILES/i.test(s))
+          .filter((s: string) => s.length <= 60 && !/^[0-9-]+$/.test(s) && !/InChI/i.test(s) && !/SMILES/i.test(s))
           .slice(0, 20)
-          .map(s => s.toLowerCase());
+          .map((s: string) => s.toLowerCase());
       }
     } catch { /* synonyms are optional */ }
 
     const compound = {
       id: `online_${cid}`,
-      name: q,  // use what the user typed as the display name
+      name: q,
       iupacName: props.IUPACName || undefined,
       formula: props.MolecularFormula || "—",
       category: "organic" as const,
@@ -110,46 +179,79 @@ router.get("/chemicals/lookup", async (req, res) => {
   }
 });
 
-// ── Custom / Natural / Biological Materials ──────────────────────────────────
+// ── Custom / Natural / Biological Materials ───────────────────────────────────
 
-/** GET /api/custom-materials — list all user-saved custom materials */
+/** GET /api/custom-materials — list raw DB rows for the reagent library UI */
 router.get("/custom-materials", async (_req, res) => {
   try {
-    const rows = await db.select().from(customMaterialsTable).orderBy(customMaterialsTable.createdAt);
+    const rows = await db
+      .select()
+      .from(customMaterialsTable)
+      .orderBy(asc(customMaterialsTable.createdAt));
     res.json(rows);
   } catch (err: any) {
     res.status(500).json({ error: err?.message ?? "Failed to fetch custom materials" });
   }
 });
 
-/** POST /api/custom-materials — save a new custom material */
+/**
+ * POST /api/custom-materials
+ * Save a new custom material with deduplication.
+ * Returns both the raw DB row AND a Chemical-shaped object so the front end
+ * can immediately inject it into the live chemical library without a refetch.
+ */
 router.post("/custom-materials", async (req, res) => {
   try {
     const body = req.body ?? {};
-    const name = (body.name ?? "").trim();
+    const name = String(body.name ?? "").trim();
     if (!name) return res.status(400).json({ error: "name is required" });
 
+    // ── Deduplication ─────────────────────────────────────────────────────────
+    const existingRows = await db.select().from(customMaterialsTable);
+    const existing = existingRows.find(
+      r => String(r.name || "").trim().toLowerCase() === name.toLowerCase()
+    );
+    if (existing) {
+      return res.status(200).json({
+        material: existing,
+        chemical: mapCustomMaterialToChemical(existing),
+        deduped: true,
+      });
+    }
+
+    const knownComponents = Array.isArray(body.known_components)
+      ? (body.known_components as unknown[]).filter(x => typeof x === "string" && (x as string).trim())
+      : [];
+    const pretreatment = Array.isArray(body.pretreatment)
+      ? (body.pretreatment as unknown[]).filter(x => typeof x === "string" && (x as string).trim())
+      : [];
+
     const record = {
-      id:              randomUUID(),
+      id: randomUUID(),
       name,
-      materialClass:   body.material_class ?? "undefined_extract",
-      compositionMode: body.composition_mode ?? "undefined",
-      knownComponents: Array.isArray(body.known_components) ? body.known_components : [],
-      pretreatment:    Array.isArray(body.pretreatment) ? body.pretreatment : [],
-      sourceNote:      body.source_note ?? null,
-      dbStatus:        "custom_material",
+      materialClass:    body.material_class    ?? "undefined_extract",
+      compositionMode:  body.composition_mode  ?? "undefined",
+      knownComponents,
+      pretreatment,
+      sourceNote:       body.source_note       ?? null,
+      dbStatus:         "custom_material",
       activeHypothesis: body.active_hypothesis ?? null,
-      reviewRequired:  body.review_required !== false,
+      reviewRequired:   body.review_required   !== false,
     };
 
     const [inserted] = await db.insert(customMaterialsTable).values(record).returning();
-    res.status(201).json(inserted);
+
+    res.status(201).json({
+      material: inserted,
+      chemical: mapCustomMaterialToChemical(inserted),
+      deduped: false,
+    });
   } catch (err: any) {
     res.status(500).json({ error: err?.message ?? "Failed to save custom material" });
   }
 });
 
-/** DELETE /api/custom-materials/:id — remove a custom material */
+/** DELETE /api/custom-materials/:id — hard-delete a single record by UUID */
 router.delete("/custom-materials/:id", async (req, res) => {
   try {
     await db.delete(customMaterialsTable).where(eq(customMaterialsTable.id, req.params.id));

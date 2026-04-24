@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -64,6 +65,7 @@ function readFileAsDataUrl(file: File): Promise<string> {
 
 export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactionDialogProps) {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
   const [imageDataUrl, setImageDataUrl] = useState<string | null>(null);
   const [text, setText] = useState("");
@@ -241,17 +243,25 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
     setSavingCustom(true);
     try {
       let saved = 0;
+      let deduped = 0;
       for (const name of result.unmatched_chemicals) {
-        await fetch("/api/custom-materials", {
+        const resp = await fetch("/api/custom-materials", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name, material_class: "undefined_extract", review_required: true }),
         });
-        saved++;
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.deduped) deduped++;
+          else saved++;
+        }
       }
+      // Invalidate the merged chemicals list so matchChemical() finds the
+      // newly saved entries immediately on the next import attempt.
+      await queryClient.invalidateQueries({ queryKey: ["/api/chemicals"] });
       toast({
-        title: `${saved} reagent${saved === 1 ? "" : "s"} saved`,
-        description: "Saved to Custom / Unresolved Materials in the Reagent Library.",
+        title: `${saved} reagent${saved === 1 ? "" : "s"} saved${deduped > 0 ? ` · ${deduped} already existed` : ""}`,
+        description: 'Saved to Custom Materials. They will now match automatically when you click "Load into Virtual Lab".',
       });
     } catch (e: any) {
       toast({ title: "Save failed", description: e.message ?? "Unknown error", variant: "destructive" });

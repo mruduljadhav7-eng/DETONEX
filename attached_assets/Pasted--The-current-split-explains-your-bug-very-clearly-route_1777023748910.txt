@@ -1,0 +1,377 @@
+ The current split explains your bug very clearly: routeImport.ts only matches against allChemicals, while POST /api/custom-materials stores custom entries in a separate table and GET /api/chemicals returns only ALL_CHEMICALS, so anything saved as a custom material never becomes visible to the matcher used during import. On top of that, buildImportPayloadFromRoute() still omits target_product and confidence for retro-source imports, so your stricter import validation is bypassed for retrosynthesis even though it works for scan imports.
+
+Core problem
+There are really three separate mismatches:
+
+The front end imports from one library (ALL_CHEMICALS) while custom reagents live in another source (customMaterialsTable).
+
+Custom materials are stored as “materials”, not returned in the same chemical shape used by the flask importer, so matchChemical() cannot reuse them directly.
+
+Retrosynthesis imports do not carry target_product or confidence, so the import validator has weaker protection for retro than for scan.
+
+That means even if “yeast” is successfully saved, it still does not come back in the same stream the importer uses, so the reagent disappears or stays unresolved.
+
+What to change
+You should make one unified import library on the API side:
+
+GET /api/chemicals should return:
+
+seed chemicals from ALL_CHEMICALS
+
+mapped custom materials from customMaterialsTable
+
+Custom materials should be converted into a Chemical-compatible object
+
+The importer should then work against that merged list, so saved custom items become immediately matchable
+
+Rewritten API shape
+Your current chemicals.ts should be changed so /api/chemicals merges both sources instead of returning only the seed set.
+
+Use this pattern:
+
+ts
+import { Router, type IRouter } from "express";
+import { ALL_CHEMICALS } from "../data/chemicals.index";
+import { db } from "@workspace/db";
+import { customMaterialsTable } from "@workspace/db/schema";
+import { eq, asc } from "drizzle-orm";
+import { randomUUID } from "crypto";
+
+const router: IRouter = Router();
+
+function normalizeText(s: string | null | undefined): string {
+  return (s || "").trim();
+}
+
+function mapCustomMaterialToChemical(row: any) {
+  const synonyms = Array.isArray(row.knownComponents)
+    ? row.knownComponents
+        .map((x: any) => (typeof x === "string" ? x.trim() : ""))
+        .filter(Boolean)
+    : [];
+
+  return {
+    id: `custom_${row.id}`,
+    name: row.name,
+    iupacName: undefined,
+    formula: "—",
+    category: "custom" as const,
+    state: "solid" as const,
+    color: "#b68a5b",
+    description:
+      row.sourceNote ||
+      `Custom material (${row.materialClass ?? "custom"}; ${row.compositionMode ?? "undefined"})`,
+    molarMass: undefined,
+    hazardLevel: "medium" as const,
+    source: "custom" as const,
+    synonyms,
+    isCustom: true,
+    customMaterialId: row.id,
+    materialClass: row.materialClass,
+    compositionMode: row.compositionMode,
+    reviewRequired: row.reviewRequired,
+  };
+}
+
+/** GET /api/chemicals — merged seed + custom materials */
+router.get("/chemicals", async (_req, res) => {
+  try {
+    const customRows = await db
+      .select()
+      .from(customMaterialsTable)
+      .orderBy(asc(customMaterialsTable.createdAt));
+
+    const merged = [
+      ...ALL_CHEMICALS,
+      ...customRows.map(mapCustomMaterialToChemical),
+    ];
+
+    res.json(merged);
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message ?? "Failed to load chemicals" });
+  }
+});
+That is the most important fix, because it aligns storage and import lookup.
+
+Rewritten custom-material save handler
+Your existing POST /api/custom-materials is mostly fine, but it should:
+
+prevent duplicates,
+
+return a mapped chemical object too,
+
+optionally support synonyms for natural materials like yeast.
+
+Use this version:
+
+ts
+router.post("/custom-materials", async (req, res) => {
+  try {
+    const body = req.body ?? {};
+    const name = normalizeText(body.name);
+
+    if (!name) {
+      return res.status(400).json({ error: "name is required" });
+    }
+
+    const existingRows = await db.select().from(customMaterialsTable);
+    const existing = existingRows.find(
+      (r: any) => String(r.name || "").trim().toLowerCase() === name.toLowerCase()
+    );
+
+    if (existing) {
+      return res.status(200).json({
+        material: existing,
+        chemical: mapCustomMaterialToChemical(existing),
+        deduped: true,
+      });
+    }
+
+    const knownComponents = Array.isArray(body.known_components)
+      ? body.known_components.filter((x: any) => typeof x === "string" && x.trim())
+      : [];
+
+    const pretreatment = Array.isArray(body.pretreatment)
+      ? body.pretreatment.filter((x: any) => typeof x === "string" && x.trim())
+      : [];
+
+    const record = {
+      id: randomUUID(),
+      name,
+      materialClass: body.material_class ?? "undefined_extract",
+      compositionMode: body.composition_mode ?? "undefined",
+      knownComponents,
+      pretreatment,
+      sourceNote: body.source_note ?? null,
+      dbStatus: "custom_material",
+      activeHypothesis: body.active_hypothesis ?? null,
+      reviewRequired: body.review_required !== false,
+    };
+
+    const [inserted] = await db
+      .insert(customMaterialsTable)
+      .values(record)
+      .returning();
+
+    res.status(201).json({
+      material: inserted,
+      chemical: mapCustomMaterialToChemical(inserted),
+      deduped: false,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message ?? "Failed to save custom material" });
+  }
+});
+This way the front end gets back both:
+
+the raw saved material row,
+
+and the exact chemical-shaped object the importer can immediately use.
+
+Rewritten matcher
+Now the routeImport.ts matcher should be upgraded so it can match:
+
+seed chemicals,
+
+custom chemicals,
+
+aliases,
+
+fuzzy near-matches,
+
+and if still unresolved, create a placeholder instead of dropping the reagent.
+
+Use this matcher block in place of the simple one:
+
+ts
+function norm(s: string): string {
+  return (s || "")
+    .toLowerCase()
+    .replace(/\u00A0/g, " ")
+    .replace(/[(){}\[\]]/g, " ")
+    .replace(/[^a-z0-9 ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function tokenise(s: string): string[] {
+  return norm(s).split(" ").filter(Boolean);
+}
+
+function overlapScore(a: string[], b: string[]): number {
+  if (!a.length || !b.length) return 0;
+  const A = new Set(a);
+  const B = new Set(b);
+  let inter = 0;
+  for (const x of A) if (B.has(x)) inter++;
+  const union = new Set([...A, ...B]).size;
+  return union ? inter / union : 0;
+}
+
+const LOCAL_ALIASES: Record<string, string[]> = {
+  yeast: ["bakers yeast", "baker yeast", "saccharomyces cerevisiae", "dry yeast", "active dry yeast"],
+  ethanol: ["ethyl alcohol", "etoh", "alcohol"],
+  methanol: ["methyl alcohol", "meoh"],
+  isopropanol: ["ipa", "isopropyl alcohol", "2-propanol"],
+  hydrochloric acid: ["hcl", "aqueous hcl"],
+  sodium hydroxide: ["naoh", "caustic soda"],
+};
+
+function allNamesForChemical(c: any): string[] {
+  const base = [c.name, c.iupacName, ...(Array.isArray(c.synonyms) ? c.synonyms : [])]
+    .filter(Boolean)
+    .map(String);
+
+  const aliasHits = LOCAL_ALIASES[norm(c.name)] || [];
+  return Array.from(new Set([...base, ...aliasHits]));
+}
+
+export function matchChemical(rawName: string, allChemicals: Chemical[]): Chemical | null {
+  const q = norm(rawName);
+  if (!q) return null;
+
+  for (const chem of allChemicals) {
+    if (norm(chem.name) === q) return chem;
+  }
+
+  for (const chem of allChemicals) {
+    const names = allNamesForChemical(chem);
+    if (names.some((n) => norm(n) === q)) return chem;
+  }
+
+  let best: Chemical | null = null;
+  let bestScore = 0;
+  const qTokens = tokenise(q);
+
+  for (const chem of allChemicals) {
+    const names = allNamesForChemical(chem);
+    for (const n of names) {
+      const score = overlapScore(qTokens, tokenise(n));
+      if (score > bestScore) {
+        bestScore = score;
+        best = chem;
+      }
+    }
+  }
+
+  if (best && bestScore >= 0.72) return best;
+  return null;
+}
+Rewritten import conversion
+Your current convertImportToSteps() drops unmatched chemicals entirely. That is the exact behavior causing “saved custom reagent still not loaded” if something fails earlier. Instead, when a chemical is unresolved you should create a visible placeholder and keep it in the step.
+
+Change this part:
+
+ts
+const chem = matchChemical(m.name, allChemicals);
+if (!chem) { unmatchedChemicals.push(m.name); continue; }
+to something like this:
+
+ts
+const chem = matchChemical(m.name, allChemicals);
+
+let resolvedChem = chem;
+if (!resolvedChem) {
+  unmatchedChemicals.push(m.name);
+  resolvedChem = {
+    id: `unresolved_${norm(m.name)}`,
+    name: m.name,
+    formula: "—",
+    category: "custom",
+    state: "solid",
+    color: "#caa46a",
+    description: "Unresolved imported material. Save to custom materials to persist.",
+    hazardLevel: "medium",
+    source: "import_unresolved",
+    synonyms: [],
+    isCustom: true,
+  } as unknown as Chemical;
+}
+That way the reagent still appears in the flask/import list instead of vanishing.
+
+Fix retro imports too
+You explicitly noted that buildImportPayloadFromRoute() does not attach target_product or confidence for retrosynthesis imports. That should be fixed immediately because otherwise retro imports bypass your stricter validator.
+
+Change the return block to include those fields:
+
+ts
+return {
+  source: "retro",
+  title: `${targetName} — ${route?.label ?? "Imported route"}`,
+  notes: route?.summary ?? "",
+  steps,
+  target_product: {
+    name: targetName,
+    smiles: route?.target_smiles ?? route?.product_smiles ?? null,
+  },
+  confidence:
+    typeof route?.overall_score_0_to_100 === "number"
+      ? Math.max(0, Math.min(1, route.overall_score_0_to_100 / 100))
+      : 0.8,
+};
+Even if the route lacks an exact SMILES, at least now the validator has a product object and a numeric confidence to work with.
+
+Add upper-bound safety guards
+You also noted convertAmount() has no upper-bound sanity check. Add one now so absurd OCR values do not load directly.
+
+Use:
+
+ts
+function clampImportedAmount(value: number, unit: ImportUnit): number {
+  if (value < 0) return 0;
+
+  switch (unit) {
+    case "mol": return Math.min(value, 5);
+    case "g":   return Math.min(value, 5000);
+    case "mL":  return Math.min(value, 5000);
+    case "L":   return Math.min(value, 20);
+    default:    return value;
+  }
+}
+Then in convertImportToSteps():
+
+ts
+const unit = pickUnit(m.unit);
+const rawAmount = Math.max(0, convertAmount(m.amount, m.unit));
+const amount = clampImportedAmount(rawAmount, unit);
+That will stop nonsense values from silently becoming huge flask loads.
+
+Frontend save flow
+Once backend returns a chemical-shaped object, your UI should immediately merge it into the in-memory list used by matchChemical().
+
+After save:
+
+ts
+const saved = await fetch("/api/custom-materials", { ... }).then(r => r.json());
+
+setAllChemicals(prev => {
+  const exists = prev.some(c => c.id === saved.chemical.id);
+  return exists ? prev : [...prev, saved.chemical];
+});
+Then re-run import matching on the unresolved reagent row.
+
+What this solves
+With the changes above:
+
+“Yeast” and other natural materials can be saved and then matched later because /api/chemicals will finally include custom materials.
+
+Unresolved reagents will remain visible instead of disappearing from imported steps.
+
+Retrosynthesis imports will also carry target_product and confidence, so they no longer skip the validation logic you already built for scan imports.
+
+Extremely large scanned quantities will be capped instead of being loaded blindly.
+
+Best next order
+Implement in this order:
+
+Merge custom materials into GET /api/chemicals.
+
+Return chemical object from POST /api/custom-materials.
+
+Upgrade matchChemical().
+
+Keep unresolved materials as placeholders in convertImportToSteps().
+
+Attach target_product + confidence in buildImportPayloadFromRoute().
+
+Add upper-bound amount clamps.

@@ -136,16 +136,17 @@ function LabContent() {
     const list = Array.isArray(chems) ? chems : [];
     const result = convertImportToSteps(pending, list);
 
-    // An import is only "usable" if at least one matched chemical was loaded
-    // somewhere in the workspace. Otherwise the lab would be empty / misleading.
-    const matchedTotal = result.steps.reduce((n, s) => n + s.chemicals.length, 0);
-    if (matchedTotal === 0) {
+    // Count all chemicals (matched + placeholders). An import is only blocked
+    // when the step list is entirely empty — placeholders are kept in the
+    // workspace so the user can see and resolve them.
+    const totalChemicals = result.steps.reduce((n, s) => n + s.chemicals.length, 0);
+    const placeholderCount = result.placeholderChemicals?.length ?? 0;
+    const trulyMatched = totalChemicals - placeholderCount;
+
+    if (totalChemicals === 0) {
       toast({
         title: pending.source === "scan" ? "Scan had no usable chemicals" : "Import had no usable chemicals",
-        description:
-          result.unmatchedChemicals.length > 0
-            ? `None of the chemicals matched the database: ${result.unmatchedChemicals.slice(0, 5).join(", ")}${result.unmatchedChemicals.length > 5 ? "…" : ""}`
-            : "The route did not contain any chemicals.",
+        description: "The route did not contain any chemicals.",
         variant: "destructive",
       });
       return false;
@@ -153,14 +154,15 @@ function LabContent() {
 
     loadSteps(result.steps);
 
-    // Surface unmatched chemicals in the persistent banner rather than a transient toast
+    // Surface unmatched / placeholder chemicals in the persistent banner
     if (result.unmatchedChemicals.length > 0) {
       setUnmatchedImportChemicals(result.unmatchedChemicals);
     }
 
     const summary = [
       `${result.steps.length} step${result.steps.length === 1 ? "" : "s"} loaded`,
-      result.unmatchedChemicals.length > 0 ? `${result.unmatchedChemicals.length} unmatched (see banner)` : null,
+      trulyMatched > 0 ? `${trulyMatched} matched` : null,
+      placeholderCount > 0 ? `${placeholderCount} unresolved placeholder${placeholderCount === 1 ? "" : "s"} (see banner)` : null,
       result.unmatchedEquipment.length > 0 ? `${result.unmatchedEquipment.length} equipment unmatched` : null,
       result.defaultedAmounts.length > 0 ? `${result.defaultedAmounts.length} amount${result.defaultedAmounts.length === 1 ? "" : "s"} defaulted` : null,
     ].filter(Boolean).join(" · ");
@@ -207,17 +209,24 @@ function LabContent() {
     setIsSavingCustom(true);
     try {
       let saved = 0;
+      let deduped = 0;
       for (const name of unmatchedImportChemicals) {
-        await fetch("/api/custom-materials", {
+        const resp = await fetch("/api/custom-materials", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name, material_class: "imported_unknown", review_required: true }),
         });
-        saved++;
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.deduped) deduped++;
+          else saved++;
+        }
       }
+      // Refresh the merged chemicals list so future imports can match these entries.
+      await queryClient.invalidateQueries({ queryKey: ["/api/chemicals"] });
       toast({
-        title: `${saved} material${saved === 1 ? "" : "s"} saved`,
-        description: "Added to Custom / Unresolved Materials in the Reagent Library. They will auto-match on your next import.",
+        title: `${saved} material${saved === 1 ? "" : "s"} saved${deduped > 0 ? ` · ${deduped} already existed` : ""}`,
+        description: "Added to Custom Materials. They will auto-match on your next import.",
       });
       setUnmatchedImportChemicals([]);
     } catch (e: any) {

@@ -1,0 +1,257 @@
+1) Module details
+Module name:
+
+Version / build number:
+
+Date tested:
+
+Tester name:
+
+Environment:
+
+Device/browser:
+
+Theme used: light / dark
+
+Logged-in role / permissions:
+
+2) Test case summary
+Test case ID:
+
+Module type:
+
+Input used:
+
+Expected output:
+
+Actual output:
+
+Pass / fail:
+
+Severity if failed:
+
+3) Input capture
+Exact user input:
+
+File uploaded, if any:
+
+Target molecule / compound / topic:
+
+Scale / mode / max steps / flags:
+
+Avoid list / constraints:
+
+Other settings:
+
+4) Output capture
+Full JSON response copied:
+
+Screenshot(s):
+
+Exported file, if any:
+
+Network/API response, if available:
+
+UI text shown to user:
+
+5) Scientific validation
+Is the chemistry/physics plausible?
+
+Are quantities and units correct?
+
+Are step counts correct?
+
+Are conditions realistic?
+
+Are products/byproducts plausible?
+
+Are degradation products correct?
+
+Are characterisation outputs realistic?
+
+Are safety warnings appropriate?
+
+6) Literature / evidence check
+Is the route or claim literature-backed?
+
+Source doc IDs used:
+
+Are doc IDs valid and verified?
+
+Are references real and resolvable?
+
+Is the support level honest?
+
+Is anything hallucinated or unsupported?
+
+7) Module-specific checks
+Retrosynthesis
+Route count:
+
+Origin type for each route:
+
+Source doc IDs:
+
+Step-count parity with SOP:
+
+Route metrics:
+
+Degradation analysis:
+
+Teaching notes:
+
+Import to virtual lab works:
+
+Virtual lab
+Reagents correctly loaded:
+
+Limiting reagent correct:
+
+Yields correct:
+
+Mechanism steps plausible:
+
+Equation balanced:
+
+Safety data correct:
+
+Reference DOIs valid:
+
+Characterisation outputs plausible:
+
+Scan-to-reaction
+Reagents extracted correctly:
+
+Quantities extracted correctly:
+
+Conditions extracted correctly:
+
+Equipment extracted correctly:
+
+Workup/purification extracted correctly:
+
+Ambiguities flagged:
+
+Nothing invented:
+
+Multi-step order preserved:
+
+Characterisation
+Peak positions correct:
+
+Units correct:
+
+Axis labels correct:
+
+Number of peaks reasonable:
+
+Reference match:
+
+Trust level appropriate:
+
+ARM / defence
+ARM gate behaves correctly:
+
+Restricted content blocked when needed:
+
+Human review triggered when needed:
+
+Document IDs are valid:
+
+No synthesis leakage:
+
+Response level matches permission level:
+
+8) Errors and observations
+Issue 1:
+
+Issue 2:
+
+Issue 3:
+
+UI problem:
+
+Logic problem:
+
+Prompt problem:
+
+Data problem:
+
+Reference problem:
+
+9) Fix priority
+P0 — must fix before release:
+
+P1 — should fix next:
+
+P2 — can improve later:
+
+10) Reviewer conclusion
+Overall verdict:
+
+Ready for demo? yes / no
+
+Ready for external review? yes / no
+
+Notes:
+
+Short version for daily use
+Quick pass/fail
+Input accepted correctly.
+
+Output structure valid.
+
+Chemistry/physics plausible.
+
+Quantities and units correct.
+
+Literature support real.
+
+Safety warnings appropriate.
+
+UI clear and readable.
+
+No hallucinated references or products.
+
+No step-count mismatch.
+
+No unauthorized restricted content.
+
+Copy-paste template
+text
+MODULE TEST FORM
+
+Module name:
+Version/build:
+Date:
+Tester:
+Environment:
+Role/permissions:
+
+Test case ID:
+Input:
+Expected result:
+Actual result:
+Pass/Fail:
+Severity:
+
+Full output JSON:
+Screenshot:
+Reference source:
+Notes:
+
+Checks:
+- Scientific correctness:
+- Units and quantities:
+- Step count / flow:
+- Literature support:
+- Safety:
+- UI:
+- Errors:
+
+Priority:
+P0:
+P1:
+P2:
+
+Final verdict

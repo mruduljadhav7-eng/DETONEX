@@ -47,7 +47,7 @@ export interface RouteImportPayload {
     smiles?: string | null;
     inchikey?: string | null;
   } | null;
-  /** Overall confidence score from the scan backend (0–1). */
+  /** Overall confidence score (0–1). */
   confidence?: number | null;
 }
 
@@ -59,38 +59,25 @@ export interface RouteImportPayload {
 export const IMPORT_CONFIDENCE_THRESHOLD = 0.85;
 
 export interface ImportValidationResult {
-  /** True when the import may proceed without any user override. */
   ok: boolean;
-  /**
-   * Hard blocks — the import MUST NOT proceed unless explicitly overridden.
-   * These represent missing identity or zero steps.
-   */
   hard_blocks: string[];
-  /**
-   * Warnings — the import CAN proceed but the user should be made aware.
-   * Surfaced as a confirmation gate in the UI.
-   */
   warnings: string[];
-  /** True when the confidence is below the threshold (but not a hard block). */
   low_confidence: boolean;
 }
 
 /**
- * Validate a RouteImportPayload before loading it into Virtual Lab.
+ * Validate a RouteImportPayload before loading into Virtual Lab.
  *
  * Rules:
  * 1. Steps array must be non-empty.
  * 2. Every step must have at least one material.
- * 3. If target_product is present it must have at least one identity field
- *    (name, smiles, or inchikey).
- * 4. confidence (when provided) must be ≥ IMPORT_CONFIDENCE_THRESHOLD,
- *    otherwise a warning is returned.
+ * 3. target_product (when present) must have at least one identity field.
+ * 4. confidence (when provided) must be ≥ IMPORT_CONFIDENCE_THRESHOLD.
  */
 export function validateImportPayload(payload: RouteImportPayload): ImportValidationResult {
   const hard_blocks: string[] = [];
   const warnings: string[] = [];
 
-  // 1. Steps
   if (!payload.steps || payload.steps.length === 0) {
     hard_blocks.push("No executable steps found. The import cannot be loaded into Virtual Lab.");
   } else {
@@ -100,7 +87,6 @@ export function validateImportPayload(payload: RouteImportPayload): ImportValida
     }
   }
 
-  // 2. Product identity
   const tp = payload.target_product;
   if (tp !== undefined && tp !== null) {
     const hasIdentity = !!(tp.smiles || tp.inchikey || tp.name);
@@ -108,11 +94,9 @@ export function validateImportPayload(payload: RouteImportPayload): ImportValida
       hard_blocks.push("Target product identity is missing (no name, SMILES, or InChIKey). The product may be misidentified after import.");
     }
   } else if (payload.source === "scan") {
-    // For scan imports, missing product identity is a warning (not a hard block — older scans may not have it)
     warnings.push("Target product was not resolved to a known identity. Verify the correct product is loaded in the virtual flask.");
   }
 
-  // 3. Confidence threshold
   const low_confidence = typeof payload.confidence === "number" && payload.confidence < IMPORT_CONFIDENCE_THRESHOLD;
   if (low_confidence) {
     const pct = Math.round((payload.confidence as number) * 100);
@@ -123,12 +107,7 @@ export function validateImportPayload(payload: RouteImportPayload): ImportValida
     );
   }
 
-  return {
-    ok: hard_blocks.length === 0 && !low_confidence,
-    hard_blocks,
-    warnings,
-    low_confidence,
-  };
+  return { ok: hard_blocks.length === 0 && !low_confidence, hard_blocks, warnings, low_confidence };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -149,53 +128,130 @@ export function consumePendingImport(): RouteImportPayload | null {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Chemical / equipment / characterization matching
+// Tiered chemical matcher
 // ─────────────────────────────────────────────────────────────────────────────
 
 function norm(s: string): string {
-  return s.toLowerCase()
-    .replace(/[\u00A0]/g, " ")
+  return (s || "")
+    .toLowerCase()
+    .replace(/\u00A0/g, " ")
     .replace(/[(){}\[\]]/g, " ")
     .replace(/[^a-z0-9 ]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-// Note: a `smiles` parameter previously existed here but was dead code — the
-// local Chemical type carries no SMILES field, so there was nothing to match
-// against. Removed to avoid misleading callers. If a SMILES-based fallback is
-// ever wanted, the chemical library would need a `smiles` field on every entry
-// and a separate matching pass added here.
-export function matchChemical(name: string, all: Chemical[]): Chemical | null {
-  if (!name) return null;
-  const want = norm(name || "");
-  if (!want) return null;
-  // 1. exact name / synonym match (case-insensitive)
-  for (const c of all) {
-    if (norm(c.name) === want) return c;
-    for (const s of (c as any).synonyms ?? []) {
-      if (norm(String(s)) === want) return c;
+function tokenSet(s: string): Set<string> {
+  return new Set(norm(s).split(" ").filter(Boolean));
+}
+
+/** Jaccard similarity between two token sets. */
+function jaccard(a: Set<string>, b: Set<string>): number {
+  if (!a.size || !b.size) return 0;
+  let inter = 0;
+  for (const x of a) if (b.has(x)) inter++;
+  const union = new Set([...a, ...b]).size;
+  return union ? inter / union : 0;
+}
+
+/**
+ * Alias dictionary for common lab reagents whose names are highly variable.
+ * Key = normalized canonical name; values = additional accepted aliases.
+ */
+const ALIAS_MAP: Record<string, string[]> = {
+  yeast:               ["bakers yeast", "baker yeast", "saccharomyces cerevisiae", "dry yeast", "active dry yeast", "instant yeast"],
+  ethanol:             ["ethyl alcohol", "alcohol", "etoh", "grain alcohol"],
+  methanol:            ["methyl alcohol", "meoh", "wood alcohol"],
+  isopropanol:         ["ipa", "isopropyl alcohol", "2 propanol", "2-propanol", "rubbing alcohol"],
+  water:               ["h2o", "distilled water", "deionized water", "di water", "dh2o"],
+  "hydrochloric acid": ["hcl", "aqueous hcl", "muriatic acid"],
+  "sodium hydroxide":  ["naoh", "caustic soda", "lye"],
+  "acetic acid":       ["ethanoic acid", "glacial acetic acid", "hac"],
+  acetone:             ["propanone", "2 propanone", "dimethyl ketone"],
+  "ethyl acetate":     ["etoac", "ethyl ethanoate", "ea"],
+  "sodium chloride":   ["nacl", "table salt", "salt", "brine"],
+  "hydrogen peroxide": ["h2o2", "peroxide"],
+  "sulfuric acid":     ["h2so4", "oil of vitriol"],
+  "nitric acid":       ["hno3"],
+  ammonia:             ["nh3", "ammonium hydroxide"],
+  "activated carbon":  ["activated charcoal", "charcoal", "ac"],
+  "silica gel":        ["silica", "sio2", "silicon dioxide"],
+};
+
+/** Build an alias-augmented lookup index from a chemical list. */
+function buildAliasIndex(chemicals: Chemical[]): Map<string, Chemical> {
+  const idx = new Map<string, Chemical>();
+
+  for (const chem of chemicals) {
+    idx.set(norm(chem.name), chem);
+    for (const syn of (chem as any).synonyms ?? []) {
+      idx.set(norm(String(syn)), chem);
     }
   }
-  // 2. id contains
-  for (const c of all) {
-    if (c.id && norm(c.id).replace(/[-_]/g, " ") === want) return c;
+
+  // Inject ALIAS_MAP entries pointing at already-indexed canonicals
+  for (const [canonical, aliases] of Object.entries(ALIAS_MAP)) {
+    const chem = idx.get(norm(canonical));
+    if (!chem) continue;
+    for (const alias of aliases) {
+      if (!idx.has(norm(alias))) idx.set(norm(alias), chem);
+    }
   }
-  // 3. substring fuzzy — only if both sides are at least 3 chars to avoid noise
-  if (want.length < 3) return null;
-  for (const c of all) {
-    const cname = norm(c.name);
-    if (cname.length < 3) continue;
-    if (cname.includes(want) || want.includes(cname)) return c;
+
+  return idx;
+}
+
+/**
+ * Match a reagent name against the full chemical library using a 4-tier cascade:
+ *
+ * 1. Exact normalised name match
+ * 2. Exact synonym / alias match (from DB synonyms + ALIAS_MAP)
+ * 3. Fuzzy Jaccard token overlap (threshold 0.72)
+ * 4. Returns null — caller creates a placeholder
+ *
+ * IMPORTANT: The list passed as `all` must include custom materials — call
+ * GET /api/chemicals which now merges seed + custom rows.
+ */
+export function matchChemical(name: string, all: Chemical[]): Chemical | null {
+  const q = norm(name);
+  if (!q) return null;
+
+  const idx = buildAliasIndex(all);
+
+  // Tier 1 & 2: exact name + synonym/alias lookup
+  const exact = idx.get(q);
+  if (exact) return exact;
+
+  // Tier 3: fuzzy Jaccard over all names + synonyms
+  const qTokens = tokenSet(q);
+  let best: Chemical | null = null;
+  let bestScore = 0;
+
+  for (const chem of all) {
+    const names: string[] = [
+      chem.name,
+      ...((chem as any).synonyms ?? []).map(String),
+      ...((ALIAS_MAP[norm(chem.name)] ?? []) as string[]),
+    ];
+    for (const n of names) {
+      const score = jaccard(qTokens, tokenSet(n));
+      if (score > bestScore) { bestScore = score; best = chem; }
+    }
   }
+
+  if (best && bestScore >= 0.72) return best;
   return null;
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Amount helpers
+// ─────────────────────────────────────────────────────────────────────────────
 
 function pickUnit(unit: string | null | undefined): ImportUnit {
   const u = (unit || "").toLowerCase().trim();
   if (u === "ml" || u === "milliliter" || u === "milliliters") return "mL";
-  if (u === "l" || u === "liter" || u === "liters") return "L";
-  if (u === "mol" || u === "moles" || u === "mole") return "mol";
+  if (u === "l"  || u === "liter"      || u === "liters")      return "L";
+  if (u === "mol"|| u === "moles"      || u === "mole")        return "mol";
   if (u === "mmol") return "mol";
   return "g";
 }
@@ -203,11 +259,30 @@ function pickUnit(unit: string | null | undefined): ImportUnit {
 function convertAmount(amount: number | null | undefined, unit: string | null | undefined): number {
   const a = typeof amount === "number" && Number.isFinite(amount) ? amount : 0;
   const u = (unit || "").toLowerCase().trim();
-  if (u === "mmol") return a / 1000;   // mmol → mol
-  if (u === "mg")   return a / 1000;   // mg → g
-  if (u === "ul" || u === "μl") return a / 1000; // μL → mL
+  if (u === "mmol")              return a / 1000;
+  if (u === "mg")                return a / 1000;
+  if (u === "ul" || u === "μl") return a / 1000;
   return a;
 }
+
+/**
+ * Clamp imported amounts to physically plausible lab-scale maxima.
+ * Prevents absurd OCR values from being silently loaded into the virtual flask.
+ */
+export function clampImportedAmount(value: number, unit: ImportUnit): number {
+  if (value < 0) return 0;
+  switch (unit) {
+    case "mol": return Math.min(value, 5);      // 5 mol — generous bench scale
+    case "g":   return Math.min(value, 5000);   // 5 kg
+    case "mL":  return Math.min(value, 5000);   // 5 L
+    case "L":   return Math.min(value, 20);     // 20 L
+    default:    return value;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Equipment and characterisation matchers
+// ─────────────────────────────────────────────────────────────────────────────
 
 function matchEquipment(name: string): LabEquipment | null {
   const w = norm(name);
@@ -240,21 +315,25 @@ function matchCharacterization(name: string): CharacterizationTechnique | null {
   return null;
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Condition normalisation helpers
+// ─────────────────────────────────────────────────────────────────────────────
+
 function pickAtmosphere(s: string | null | undefined): Atmosphere {
   const v = (s || "").toLowerCase();
-  if (v.includes("nitrogen") || v.includes("n2")) return "nitrogen";
-  if (v.includes("argon") || v.includes("ar")) return "argon";
-  if (v.includes("oxygen") || v.includes("o2")) return "oxygen";
-  if (v.includes("vacuum")) return "vacuum";
+  if (v.includes("nitrogen") || v.includes("n2"))  return "nitrogen";
+  if (v.includes("argon")    || v.includes("ar"))  return "argon";
+  if (v.includes("oxygen")   || v.includes("o2"))  return "oxygen";
+  if (v.includes("vacuum"))                         return "vacuum";
   return "air";
 }
 
 function pickStirring(s: string | null | undefined): Stirring {
   const v = (s || "").toLowerCase();
-  if (v.includes("vigorous") || v.includes("high")) return "high";
-  if (v.includes("medium") || v.includes("moderate")) return "medium";
-  if (v.includes("slow") || v.includes("gentle") || v.includes("low")) return "low";
-  if (v.includes("none") || v.includes("no stir")) return "none";
+  if (v.includes("vigorous") || v.includes("high"))                        return "high";
+  if (v.includes("medium")   || v.includes("moderate"))                    return "medium";
+  if (v.includes("slow")     || v.includes("gentle") || v.includes("low")) return "low";
+  if (v.includes("none")     || v.includes("no stir"))                     return "none";
   return "medium";
 }
 
@@ -264,11 +343,26 @@ function parseTemperatureC(v: number | string | null | undefined): number {
   const m = String(v).match(/-?\d+(\.\d+)?/);
   if (!m) {
     const lower = String(v).toLowerCase();
-    if (lower.includes("reflux")) return 80;
+    if (lower.includes("reflux"))                                    return 80;
     if (lower.includes("rt") || lower.includes("ambient") || lower.includes("room")) return 25;
     return 25;
   }
   return parseFloat(m[0]);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Safe defaults for missing amounts
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Deliberately small benign defaults — far below dangerous quantities. */
+function defaultAmountForUnit(unit: ImportUnit): number {
+  switch (unit) {
+    case "mol": return 0.001;
+    case "mL":  return 1;
+    case "L":   return 0.001;
+    case "g":
+    default:    return 0.1;
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -280,54 +374,78 @@ export interface ConvertResult {
   unmatchedChemicals: string[];
   unmatchedEquipment: string[];
   unmatchedCharacterization: string[];
-  /** Materials whose amount was missing/zero and a small benign default was
-   *  substituted. Surfaced to the UI so the user knows to verify quantities. */
+  /**
+   * Names of chemicals that were unmatched in the library and loaded as
+   * unresolved placeholders. These remain in the workspace so the user can see
+   * them, but they are flagged for review.
+   */
+  placeholderChemicals: string[];
+  /** Materials whose amount was missing/zero and a safe default was substituted. */
   defaultedAmounts: string[];
 }
 
-/** Safe defaults used when the AI returns no amount or 0 for a material.
- *  Deliberately small / benign — far below any reasonable lab quantity for
- *  hazardous reagents — so a missing value never silently loads e.g. 1 mol of
- *  pyridine. The user is warned via `defaultedAmounts` when this triggers. */
-function defaultAmountForUnit(unit: ImportUnit): number {
-  switch (unit) {
-    case "mol": return 0.001;  // 1 mmol
-    case "mL":  return 1;      // 1 mL
-    case "L":   return 0.001;  // 1 mL expressed in L
-    case "g":
-    default:    return 0.1;    // 100 mg
-  }
-}
-
 export function convertImportToSteps(payload: RouteImportPayload, allChemicals: Chemical[]): ConvertResult {
-  const unmatchedChemicals: string[] = [];
-  const unmatchedEquipment: string[] = [];
+  const unmatchedChemicals:        string[] = [];
+  const unmatchedEquipment:        string[] = [];
   const unmatchedCharacterization: string[] = [];
-  const defaultedAmounts: string[] = [];
+  const placeholderChemicals:      string[] = [];
+  const defaultedAmounts:          string[] = [];
 
   const steps: ReactionStep[] = payload.steps.map((s, idx) => {
     const chemicals: SelectedChemical[] = [];
+
     for (const m of s.materials ?? []) {
       const chem = matchChemical(m.name, allChemicals);
-      if (!chem) { unmatchedChemicals.push(m.name); continue; }
-      const unit = pickUnit(m.unit);
-      const amount = Math.max(0, convertAmount(m.amount, m.unit));
+
+      let resolvedChem: Chemical;
+
+      if (chem) {
+        resolvedChem = chem;
+      } else {
+        // Record as unmatched, but keep it visible as a placeholder rather
+        // than silently dropping it. The user will see an amber warning.
+        unmatchedChemicals.push(m.name);
+        placeholderChemicals.push(m.name);
+        resolvedChem = {
+          id:          `unresolved_${norm(m.name).replace(/\s+/g, "_")}`,
+          name:        m.name.trim() || "Unknown reagent",
+          formula:     "—",
+          category:    "custom" as any,
+          state:       "solid" as any,
+          color:       "#caa46a",
+          description: "Unresolved import — save to Custom Materials library to persist and match on future imports.",
+          hazardLevel: "medium" as any,
+          source:      "import_unresolved" as any,
+          synonyms:    [],
+          isCustom:    true,
+        } as unknown as Chemical;
+      }
+
+      const unit      = pickUnit(m.unit);
+      const rawAmount = Math.max(0, convertAmount(m.amount, m.unit));
+      const clamped   = clampImportedAmount(rawAmount, unit);
+
       let finalAmount: number;
       let wasDefaulted = false;
-      if (amount > 0) {
-        finalAmount = amount;
+
+      if (clamped > 0) {
+        finalAmount = clamped;
+        // Warn if the value was clamped from a larger number
+        if (rawAmount > clamped) {
+          defaultedAmounts.push(`${resolvedChem.name} (clamped ${rawAmount.toFixed(2)} → ${clamped} ${unit})`);
+        }
       } else {
-        // Missing/zero amount from the AI: use a safe small default and warn.
-        finalAmount = defaultAmountForUnit(unit);
+        finalAmount  = defaultAmountForUnit(unit);
         wasDefaulted = true;
-        defaultedAmounts.push(`${chem.name} (${finalAmount} ${unit})`);
+        defaultedAmounts.push(`${resolvedChem.name} (${finalAmount} ${unit})`);
       }
+
       chemicals.push({
-        chemicalId: chem.id,
-        amount: finalAmount,
+        chemicalId:   resolvedChem.id,
+        amount:       finalAmount,
         unit,
-        chemicalData: chem,
-        defaulted: wasDefaulted,
+        chemicalData: resolvedChem,
+        defaulted:    wasDefaulted,
       });
     }
 
@@ -346,21 +464,21 @@ export function convertImportToSteps(payload: RouteImportPayload, allChemicals: 
     }
 
     return {
-      id: `step_${Date.now()}_${idx}`,
-      label: s.label?.trim() || `Step ${idx + 1}`,
-      duration: typeof s.duration_min === "number" && s.duration_min > 0 ? Math.round(s.duration_min) : 30,
+      id:             `step_${Date.now()}_${idx}`,
+      label:          s.label?.trim() || `Step ${idx + 1}`,
+      duration:       typeof s.duration_min === "number" && s.duration_min > 0 ? Math.round(s.duration_min) : 30,
       chemicals,
       equipment,
       characterizations,
-      temperature: parseTemperatureC(s.temperature_C),
-      pressure: typeof s.pressure_atm === "number" && s.pressure_atm > 0 ? s.pressure_atm : 1,
-      atmosphere: pickAtmosphere(s.atmosphere),
-      stirring: pickStirring(s.stirring),
-      equipmentParams: {},
+      temperature:    parseTemperatureC(s.temperature_C),
+      pressure:       typeof s.pressure_atm === "number" && s.pressure_atm > 0 ? s.pressure_atm : 1,
+      atmosphere:     pickAtmosphere(s.atmosphere),
+      stirring:       pickStirring(s.stirring),
+      equipmentParams:{},
     };
   });
 
-  return { steps, unmatchedChemicals, unmatchedEquipment, unmatchedCharacterization, defaultedAmounts };
+  return { steps, unmatchedChemicals, unmatchedEquipment, unmatchedCharacterization, placeholderChemicals, defaultedAmounts };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -370,36 +488,32 @@ export function convertImportToSteps(payload: RouteImportPayload, allChemicals: 
 export function buildImportPayloadFromRoute(route: any, targetName: string): RouteImportPayload {
   const sopSteps: any[] = Array.isArray(route?.detailed_sop?.steps) ? route.detailed_sop.steps : [];
   const fwdSteps: any[] = Array.isArray(route?.steps) ? route.steps : [];
-
-  // Prefer SOP steps when present (richer materials/equipment), fall back to forward steps.
   const source = sopSteps.length > 0 ? sopSteps : fwdSteps;
 
   const steps: ImportStep[] = source.length > 0
     ? source.map((s: any, i: number): ImportStep => {
         const materials: ImportMaterial[] = Array.isArray(s.materials)
-          ? s.materials.map((m: any) => ({
-              name: String(m?.name ?? ""),
-              smiles: m?.smiles ?? null,
-              amount: typeof m?.amount === "number" ? m.amount : null,
-              unit: m?.unit ?? null,
-              role: m?.role ?? null,
-            })).filter((m: ImportMaterial) => m.name)
+          ? s.materials
+              .map((m: any) => ({
+                name:   String(m?.name ?? ""),
+                smiles: m?.smiles ?? null,
+                amount: typeof m?.amount === "number" ? m.amount : null,
+                unit:   m?.unit ?? null,
+                role:   m?.role ?? null,
+              }))
+              .filter((m: ImportMaterial) => m.name)
           : (Array.isArray(s.reactants) ? s.reactants.map((n: any) => ({ name: String(n) })) : []);
 
-        // For step 1, also seed with starting_materials if materials list is empty
         if (i === 0 && materials.length === 0 && Array.isArray(route?.starting_materials)) {
           for (const sm of route.starting_materials) {
-            const name = typeof sm === "string" ? sm : (sm?.name ?? "");
-            const smiles = typeof sm === "object" ? (sm?.smiles ?? null) : null;
+            const name   = typeof sm === "string" ? sm : (sm?.name ?? "");
+            const smiles = typeof sm === "object"  ? (sm?.smiles ?? null) : null;
             if (name) materials.push({ name, smiles });
           }
         }
 
         const cond = s?.conditions ?? {};
-        // Equipment entries may arrive as either plain strings ("Round-Bottom Flask")
-        // or objects ({name: "..."} / {equipment_name: "..."}). Handle both shapes;
-        // the previous version only handled objects, so string entries were silently
-        // dropped.
+
         const eqArr: string[] = Array.isArray(s?.equipment)
           ? s.equipment
               .map((e: any) => {
@@ -408,7 +522,7 @@ export function buildImportPayloadFromRoute(route: any, targetName: string): Rou
               })
               .filter((n: string) => n && n.trim().length > 0)
           : [];
-        // Characterization entries may also arrive as strings or objects.
+
         const rawChar: any[] = Array.isArray(s?.characterisation_for_step)
           ? s.characterisation_for_step
           : (Array.isArray(s?.characterization) ? s.characterization : []);
@@ -417,54 +531,75 @@ export function buildImportPayloadFromRoute(route: any, targetName: string): Rou
           .filter((n: string) => n && n.trim().length > 0);
 
         return {
-          label: s?.step_title ?? s?.name ?? `Step ${i + 1}`,
-          duration_min: parseDurationMinutes(cond?.time ?? s?.duration ?? null),
+          label:         s?.step_title ?? s?.name ?? `Step ${i + 1}`,
+          duration_min:  parseDurationMinutes(cond?.time ?? s?.duration ?? null),
           temperature_C: cond?.temperature_C ?? cond?.temperature ?? s?.temperature ?? null,
-          pressure_atm: parsePressureAtm(cond?.pressure ?? s?.pressure ?? null),
-          atmosphere: cond?.atmosphere ?? s?.atmosphere ?? null,
-          stirring: s?.equipment_parameters?.stirring ?? cond?.stirring ?? null,
+          pressure_atm:  parsePressureAtm(cond?.pressure ?? s?.pressure ?? null),
+          atmosphere:    cond?.atmosphere ?? s?.atmosphere ?? null,
+          stirring:      s?.equipment_parameters?.stirring ?? cond?.stirring ?? null,
           materials,
-          equipment_names: eqArr,
-          characterization: charArr,
+          equipment_names:   eqArr,
+          characterization:  charArr,
         };
       })
     : [{
-        label: "Imported route",
-        duration_min: 30,
+        label:         "Imported route",
+        duration_min:  30,
         temperature_C: 25,
-        pressure_atm: 1,
-        atmosphere: "air",
-        stirring: "medium",
-        materials: (route?.starting_materials ?? []).map((sm: any) => ({
-          name: typeof sm === "string" ? sm : (sm?.name ?? ""),
-          smiles: typeof sm === "object" ? (sm?.smiles ?? null) : null,
-        })).filter((m: ImportMaterial) => m.name),
-        equipment_names: [],
+        pressure_atm:  1,
+        atmosphere:    "air",
+        stirring:      "medium",
+        materials: (route?.starting_materials ?? [])
+          .map((sm: any) => ({
+            name:   typeof sm === "string" ? sm : (sm?.name ?? ""),
+            smiles: typeof sm === "object"  ? (sm?.smiles ?? null) : null,
+          }))
+          .filter((m: ImportMaterial) => m.name),
+        equipment_names:  [],
         characterization: [],
       }];
 
-  // Append final characterization plan to the last step
   const finalChar = Array.isArray(route?.detailed_sop?.final_characterisation_plan)
-    ? route.detailed_sop.final_characterisation_plan.map((c: any) => String(c?.technique ?? c)).filter(Boolean)
+    ? route.detailed_sop.final_characterisation_plan
+        .map((c: any) => String(c?.technique ?? c))
+        .filter(Boolean)
     : [];
   if (finalChar.length > 0 && steps.length > 0) {
     const last = steps[steps.length - 1];
     last.characterization = Array.from(new Set([...(last.characterization ?? []), ...finalChar]));
   }
 
+  // ── Attach target_product + confidence ────────────────────────────────────
+  // Previously omitted for retro imports, which let them bypass the import
+  // validator's product-identity and confidence checks. Now included so retro
+  // and scan imports receive the same validation treatment.
+  const rawScore = route?.overall_score_0_to_100;
+  const confidence: number =
+    typeof rawScore === "number"
+      ? Math.max(0, Math.min(1, rawScore / 100))
+      : 0.8; // conservative default when the field is absent
+
   return {
     source: "retro",
-    title: `${targetName} — ${route?.label ?? "Imported route"}`,
-    notes: route?.summary ?? "",
+    title:  `${targetName} — ${route?.label ?? "Imported route"}`,
+    notes:  route?.summary ?? "",
     steps,
+    target_product: {
+      name:   targetName,
+      smiles: route?.target_smiles ?? route?.product_smiles ?? null,
+    },
+    confidence,
   };
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Private parse helpers
+// ─────────────────────────────────────────────────────────────────────────────
 
 function parseDurationMinutes(v: any): number {
   if (v == null) return 30;
   if (typeof v === "number") return v;
   const s = String(v).toLowerCase();
-  // crude: pull first number; treat "h"/"hour" → multiply 60
   const m = s.match(/(\d+(\.\d+)?)\s*(h|hr|hour|hours|min|minutes|m|s|sec)/);
   if (m) {
     const n = parseFloat(m[1]);

@@ -1,0 +1,332 @@
+Better matcher
+Replace the current front-end matcher with a tiered matcher:
+
+Exact ID match.
+
+Exact normalized name match.
+
+Exact normalized synonym match.
+
+Alias dictionary match.
+
+Fuzzy token overlap match.
+
+If still unresolved, return a custom placeholder object instead of dropping it.
+
+Use this version in artifacts/chem-lab/src/lib/routeImport.ts:
+
+ts
+type ChemicalLike = {
+  id: string | number;
+  name: string;
+  synonyms?: string[];
+  smiles?: string | null;
+  formula?: string | null;
+  type?: string | null;
+  isCustom?: boolean;
+};
+
+type MatchResult = {
+  chemical: ChemicalLike | null;
+  score: number;
+  reason:
+    | "exact-name"
+    | "exact-synonym"
+    | "alias-map"
+    | "fuzzy"
+    | "custom-placeholder"
+    | "none";
+  matchedName?: string;
+};
+
+function norm(s: string): string {
+  return (s || "")
+    .toLowerCase()
+    .replace(/\u00a0/g, " ")
+    .replace(/[(){}\[\]]/g, " ")
+    .replace(/[^a-z0-9 ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function tokenSet(s: string): Set<string> {
+  return new Set(norm(s).split(" ").filter(Boolean));
+}
+
+function jaccard(a: Set<string>, b: Set<string>): number {
+  if (!a.size || !b.size) return 0;
+  let inter = 0;
+  for (const x of a) if (b.has(x)) inter++;
+  const union = new Set([...a, ...b]).size;
+  return union ? inter / union : 0;
+}
+
+const ALIAS_MAP: Record<string, string[]> = {
+  yeast: ["bakers yeast", "baker yeast", "saccharomyces cerevisiae", "dry yeast", "active dry yeast"],
+  ethanol: ["ethyl alcohol", "alcohol", "etoh"],
+  methanol: ["methyl alcohol", "meoh"],
+  isopropanol: ["ipa", "isopropyl alcohol", "2 propanol", "2-propanol"],
+  water: ["h2o", "distilled water", "deionized water", "di water"],
+  hydrochloric acid: ["hcl", "aqueous hcl"],
+  sodium hydroxide: ["naoh", "caustic soda"],
+  acetic acid: ["ethanoic acid", "glacial acetic acid"],
+  acetone: ["propanone"],
+  ethyl acetate: ["etoac", "ethyl ethanoate"]
+};
+
+function buildAliasIndex(chemicals: ChemicalLike[]) {
+  const idx = new Map<string, ChemicalLike>();
+
+  for (const chem of chemicals) {
+    idx.set(norm(chem.name), chem);
+    for (const syn of chem.synonyms || []) {
+      idx.set(norm(syn), chem);
+    }
+  }
+
+  for (const [canonical, aliases] of Object.entries(ALIAS_MAP)) {
+    const chem = idx.get(norm(canonical));
+    if (!chem) continue;
+    for (const alias of aliases) {
+      idx.set(norm(alias), chem);
+    }
+  }
+
+  return idx;
+}
+
+export function matchChemical(
+  rawName: string,
+  chemicals: ChemicalLike[],
+  opts?: { allowCustomPlaceholder?: boolean; fuzzyThreshold?: number }
+): MatchResult {
+  const allowCustomPlaceholder = opts?.allowCustomPlaceholder ?? true;
+  const fuzzyThreshold = opts?.fuzzyThreshold ?? 0.72;
+
+  const q = norm(rawName);
+  if (!q) return { chemical: null, score: 0, reason: "none" };
+
+  const aliasIndex = buildAliasIndex(chemicals);
+
+  const exact = aliasIndex.get(q);
+  if (exact) {
+    const exactByName = norm(exact.name) === q;
+    return {
+      chemical: exact,
+      score: 1,
+      reason: exactByName ? "exact-name" : "exact-synonym",
+      matchedName: exact.name
+    };
+  }
+
+  let best: ChemicalLike | null = null;
+  let bestScore = 0;
+  const qTokens = tokenSet(q);
+
+  for (const chem of chemicals) {
+    const names = [chem.name, ...(chem.synonyms || [])];
+    for (const name of names) {
+      const score = jaccard(qTokens, tokenSet(name));
+      if (score > bestScore) {
+        bestScore = score;
+        best = chem;
+      }
+    }
+  }
+
+  if (best && bestScore >= fuzzyThreshold) {
+    return {
+      chemical: best,
+      score: bestScore,
+      reason: "fuzzy",
+      matchedName: best.name
+    };
+  }
+
+  if (allowCustomPlaceholder) {
+    return {
+      chemical: {
+        id: `custom:${q}`,
+        name: rawName.trim(),
+        synonyms: [],
+        smiles: null,
+        formula: null,
+        type: "custom",
+        isCustom: true
+      },
+      score: 0,
+      reason: "custom-placeholder",
+      matchedName: rawName.trim()
+    };
+  }
+
+  return { chemical: null, score: 0, reason: "none" };
+}
+Why this helps
+This version fixes three practical problems:
+
+“Yeast” can resolve through alias/synonym mapping instead of being treated as unknown every time.
+
+Near-matches like ethyl alcohol → ethanol or bakers yeast → yeast work through alias normalization.
+
+If no match exists, the reagent is returned as a custom placeholder instead of silently disappearing, which is exactly what you need for scan/retro imports.
+
+Save-to-custom flow
+The matcher alone is not enough. The reason your saved custom chemicals are not showing up is that the front end probably creates a placeholder but never persists it to the backend library, or persists it without reinserting it into the live chemical list used by matchChemical().
+
+Your flow should be:
+
+Import detects unresolved reagent.
+
+matchChemical() returns reason: "custom-placeholder".
+
+User clicks Save to custom.
+
+Front end calls backend POST /api/chemicals/custom.
+
+Backend inserts record and returns created chemical with real id.
+
+Front end replaces placeholder custom:yeast with real backend ID.
+
+Front end updates local chemical library state.
+
+Import continues using the newly created chemical.
+
+Frontend example:
+
+ts
+async function saveCustomChemical(placeholder: ChemicalLike) {
+  const res = await fetch("/api/chemicals/custom", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: placeholder.name,
+      synonyms: placeholder.synonyms || [],
+      smiles: placeholder.smiles || null,
+      formula: placeholder.formula || null,
+      type: placeholder.type || "custom"
+    })
+  });
+
+  if (!res.ok) throw new Error("Failed to save custom chemical");
+  return res.json();
+}
+Then after saving:
+
+ts
+const created = await saveCustomChemical(unresolvedChemical);
+setChemicalLibrary(prev => [...prev, created]);
+
+currentReagent.chemical_id = created.id;
+currentReagent.matched_name = created.name;
+currentReagent.is_custom = true;
+Backend handler you need
+If your API handler is missing or incomplete, use something like this:
+
+ts
+app.post("/api/chemicals/custom", async (req, res) => {
+  const { name, synonyms, smiles, formula, type } = req.body || {};
+
+  if (!name || !String(name).trim()) {
+    return res.status(400).json({ error: "name is required" });
+  }
+
+  const cleanName = String(name).trim();
+
+  const existing = await db.query(
+    `SELECT * FROM chemicals WHERE lower(name) = lower($1) LIMIT 1`,
+    [cleanName]
+  );
+
+  if (existing.rows.length) {
+    return res.json(existing.rows[0]);
+  }
+
+  const result = await db.query(
+    `INSERT INTO chemicals (name, synonyms, smiles, formula, type, is_custom)
+     VALUES ($1, $2, $3, $4, $5, true)
+     RETURNING *`,
+    [
+      cleanName,
+      JSON.stringify(synonyms || []),
+      smiles || null,
+      formula || null,
+      type || "custom"
+    ]
+  );
+
+  res.json(result.rows[0]);
+});
+For natural chemicals like yeast
+You should not force every reagent to have SMILES. Many biologics, mixtures, media components, catalysts, and natural materials are still valid lab inputs even if they are not a single clean molecule.
+
+So allow these rules:
+
+smiles = null is valid.
+
+type = "biological" | "natural" | "mixture" | "custom" is valid.
+
+Such reagents can be loaded into the flask and used in scan/manual imports.
+
+But they should be excluded from:
+
+retrosynthesis stock ranking,
+
+molecular property calculation,
+
+strict equation balancing.
+
+Example entries to pre-seed:
+
+Yeast
+
+Baker’s yeast
+
+Activated carbon
+
+Silica gel
+
+Starch
+
+Cellulose
+
+Brine
+
+Culture medium
+
+Enzyme solution
+
+One more important fix
+Your norm() snippet in the message looks truncated; it ends at .replace(/\s+/g, " ") and does not show .trim();. Without .trim(), you can get annoying leading/trailing-space mismatches that break exact matches. So at minimum, even your current function should end like this:
+
+ts
+function norm(s: string): string {
+  return s.toLowerCase()
+    .replace(/\u00A0/g, " ")
+    .replace(/[(){}\[\]]/g, " ")
+    .replace(/[^a-z0-9 ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+What to do next
+Implement in this order:
+
+Add .trim() to norm().
+
+Replace current matcher with tiered matcher above.
+
+Add backend /api/chemicals/custom persistence.
+
+After saving custom chemical, inject it into local chemical library state.
+
+Re-run import flow for yeast, baker’s yeast, and one unknown reagent.
+
+Add tests:
+
+yeast matches seeded yeast entry,
+
+ethyl alcohol matches ethanol,
+
+unknown reagent becomes custom placeholder,
+
+saved custom chemical is re-matchable immediately.
