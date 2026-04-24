@@ -61,17 +61,40 @@ function MJLabsLogo() {
   );
 }
 
-/** Build the hypothesis string for one step */
+/** Build the hypothesis string for one step.
+ *
+ * Special case — compound_characterization_mode:
+ *   If exactly ONE resolved (non-unresolved) chemical is in the step AND at least one
+ *   characterization technique is selected, the backend should characterize the single
+ *   compound rather than run a reaction analysis.  We signal this with a MODE: prefix
+ *   that the backend detects to switch system prompts.
+ */
 function buildHypothesis(step: ReactionStep, stepIndex: number, totalSteps: number): string {
-  const equipmentNames =
-    step.equipment.length > 0
-      ? step.equipment.map(e => e.name).join(", ")
-      : "Standard glassware (beaker, Erlenmeyer flask)";
+  const resolvedChemicals = step.chemicals.filter(c => !c.chemicalId.startsWith("unresolved_"));
 
   const charNames =
     step.characterizations.length > 0
       ? step.characterizations.map(t => `${t.abbr} (${t.name})`).join(", ")
       : "";
+
+  // ── Single-compound characterization mode ────────────────────────────────
+  if (resolvedChemicals.length === 1 && step.characterizations.length > 0) {
+    const chem = resolvedChemicals[0];
+    const name    = chem.chemicalData?.name    ?? chem.chemicalId;
+    const formula = chem.chemicalData?.formula ?? "";
+    return [
+      "MODE:compound_characterization",
+      `compound: ${name}`,
+      formula ? `formula: ${formula}` : null,
+      charNames ? `characterization_techniques: ${charNames}` : null,
+    ].filter(Boolean).join(" | ");
+  }
+
+  // ── Standard reaction analysis mode ──────────────────────────────────────
+  const equipmentNames =
+    step.equipment.length > 0
+      ? step.equipment.map(e => e.name).join(", ")
+      : "Standard glassware (beaker, Erlenmeyer flask)";
 
   return [
     totalSteps > 1 ? `This is Step ${stepIndex + 1} of ${totalSteps} (${step.label}, ${step.duration} min)` : null,
@@ -136,14 +159,11 @@ function LabContent() {
     const list = Array.isArray(chems) ? chems : [];
     const result = convertImportToSteps(pending, list);
 
-    // Count all chemicals (matched + placeholders). An import is only blocked
-    // when the step list is entirely empty — placeholders are kept in the
-    // workspace so the user can see and resolve them.
-    const totalChemicals = result.steps.reduce((n, s) => n + s.chemicals.length, 0);
-    const placeholderCount = result.placeholderChemicals?.length ?? 0;
-    const trulyMatched = totalChemicals - placeholderCount;
+    const matchedCount  = result.steps.reduce((n, s) => n + s.chemicals.length, 0);
+    const blockedCount  = result.blockedChemicals?.length ?? 0;
+    const totalAttempted = matchedCount + blockedCount;
 
-    if (totalChemicals === 0) {
+    if (totalAttempted === 0) {
       toast({
         title: pending.source === "scan" ? "Scan had no usable chemicals" : "Import had no usable chemicals",
         description: "The route did not contain any chemicals.",
@@ -152,20 +172,26 @@ function LabContent() {
       return false;
     }
 
-    loadSteps(result.steps);
+    // Only load steps that contain at least one matched chemical
+    const usableSteps = result.steps.filter(s => s.chemicals.length > 0);
+    if (usableSteps.length > 0) {
+      loadSteps(usableSteps);
+    }
 
-    // Surface unmatched / placeholder chemicals in the persistent banner
-    if (result.unmatchedChemicals.length > 0) {
-      setUnmatchedImportChemicals(result.unmatchedChemicals);
+    // Surface blocked chemicals in the persistent banner so the user can
+    // save them as custom materials and retry the import.
+    if (blockedCount > 0) {
+      setUnmatchedImportChemicals(result.blockedChemicals.map(b => b.name));
     }
 
     const summary = [
-      `${result.steps.length} step${result.steps.length === 1 ? "" : "s"} loaded`,
-      trulyMatched > 0 ? `${trulyMatched} matched` : null,
-      placeholderCount > 0 ? `${placeholderCount} unresolved placeholder${placeholderCount === 1 ? "" : "s"} (see banner)` : null,
+      usableSteps.length > 0 ? `${usableSteps.length} step${usableSteps.length === 1 ? "" : "s"} loaded` : "No steps loaded",
+      matchedCount > 0 ? `${matchedCount} reagent${matchedCount === 1 ? "" : "s"} matched` : null,
+      blockedCount > 0 ? `${blockedCount} unresolved — see banner below` : null,
       result.unmatchedEquipment.length > 0 ? `${result.unmatchedEquipment.length} equipment unmatched` : null,
       result.defaultedAmounts.length > 0 ? `${result.defaultedAmounts.length} amount${result.defaultedAmounts.length === 1 ? "" : "s"} defaulted` : null,
     ].filter(Boolean).join(" · ");
+
     toast({
       title: pending.source === "scan" ? "Scanned reaction loaded" : "Route imported",
       description: `${pending.title}\n${summary}${
@@ -173,6 +199,7 @@ function LabContent() {
           ? `\nVerify quantities: ${result.defaultedAmounts.slice(0, 5).join(", ")}${result.defaultedAmounts.length > 5 ? "…" : ""}`
           : ""
       }`,
+      variant: blockedCount > 0 && matchedCount === 0 ? "destructive" : "default",
     });
     return true;
   }, [chemicalsList, loadSteps, toast, setUnmatchedImportChemicals]);

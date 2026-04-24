@@ -1,0 +1,381 @@
+
+Root causes
+There are really three separate bugs here, not one. First, import-to-virtual-lab is writing unresolved chemicals into the vessel state before validating them against the database, which should never happen. Second, the analysis engine seems to require a reaction-classified multi-reagent object, so when the imported payload is incomplete or the single-chemical payload lacks a “mode = characterization only” branch, it falls back to generic text like “we cannot determine if a reaction took place” or marks the report as undefined. Third, the characterization workflow is tied too tightly to reaction execution, so adding one molecule and selecting NMR/FTIR does not trigger a single-compound spectrum generation path.
+
+Import validation
+The fix is to make import a two-stage process: resolve first, load second. Right now your UI says “3 steps … will be loaded,” but the vessel is being populated before all chemicals have valid database identities, which is exactly the opposite of what a controlled chemistry workflow should do.
+
+Use this rule set:
+
+If reagent has exact DB match → import normally.
+
+If reagent has synonym/CAS/InChIKey match → map to canonical record, then import.
+
+If no match → do not add to flask; move to “Unresolved Materials” drawer.
+
+Only after all required reagents are resolved should “Load to Vessel” be enabled.
+
+Required import states:
+
+matched
+
+alias_matched
+
+fuzzy_candidate
+
+unresolved_blocked
+
+Suggested flow:
+
+ts
+type ImportChemicalStatus =
+  | "matched"
+  | "alias_matched"
+  | "fuzzy_candidate"
+  | "unresolved_blocked";
+
+interface ImportChemical {
+  raw_name: string;
+  canonical_id: string | null;
+  canonical_name: string | null;
+  smiles: string | null;
+  status: ImportChemicalStatus;
+  candidates?: Array<{ id: string; name: string; score: number }>;
+}
+Hard rule:
+
+unresolved_blocked chemicals never enter vessel.reagents.
+
+Database matching
+Your reagent library clearly contains curated compounds and quantities, but imported materials are still treated like free text instead of normalized chemical entities. That means the matching service probably checks only display name equality or does not run before state insertion.
+
+You need canonicalization in this order:
+
+Exact name.
+
+Lowercased normalized name.
+
+Synonym table.
+
+CAS number.
+
+SMILES/InChIKey.
+
+Fuzzy match with threshold.
+
+Manual review.
+
+Recommended normalization function:
+
+python
+def normalize_name(name: str) -> str:
+    s = name.lower().strip()
+    s = s.replace("α", "alpha").replace("β", "beta")
+    s = s.replace("-", " ").replace(",", " ")
+    s = " ".join(s.split())
+    return s
+Recommended DB schema additions:
+
+chemicals
+
+chemical_synonyms
+
+chemical_identifiers
+
+import_resolution_log
+
+Important logic:
+
+Never create a new chemical automatically during route import.
+
+New chemical creation should happen only through an admin-reviewed “Add Custom Material” workflow.
+
+Imported unresolved reagents should stay pending until user confirms or maps them.
+
+Vessel loading
+The current vessel state shows 2 imported chemicals even though they are not resolved against the main database, which confirms your reducer/store is accepting raw imported items directly. That is the core bug.
+
+Use this guard in frontend and backend:
+
+ts
+function canAddToVessel(chem: ImportChemical) {
+  return chem.status === "matched" || chem.status === "alias_matched";
+}
+Backend must also reject unsafe insertions:
+
+ts
+if (!["matched", "alias_matched"].includes(item.status)) {
+  throw new Error("Cannot load unresolved chemical into vessel");
+}
+Also split imported payload into:
+
+resolved_reagents
+
+unresolved_reagents
+
+missing_conditions
+
+inferred_conditions
+
+Then show a modal:
+
+2 reagents matched
+
+1 reagent needs review
+
+3 conditions inferred
+
+characterization imported: NMR, FTIR
+
+Only then enable Confirm Import.
+
+Analysis bug
+The “Reaction Analysis Report” showing “Unknown,” “Undefined,” and generic filler text means your analysis service is not receiving a fully constructed reaction context object, even when named reagents are visible in the UI. That usually happens when either:
+
+the reaction classifier is reading from a different state tree than the vessel panel, or
+
+the analysis request expects richer fields such as role, equivalents, solvent, or mapped reaction type and gets nulls.
+
+You should build one unified analysis payload:
+
+json
+{
+  "mode": "reaction_analysis",
+  "reagents": [
+    {
+      "chemical_id": "chem_001",
+      "name": "2,6-dimethylaniline",
+      "role": "substrate",
+      "amount_value": 6.2,
+      "amount_unit": "g"
+    },
+    {
+      "chemical_id": "chem_002",
+      "name": "chloroacetyl chloride",
+      "role": "acylating_agent",
+      "amount_value": 4.6,
+      "amount_unit": "mL"
+    }
+  ],
+  "conditions": {
+    "temperature_c": 80,
+    "atmosphere": "air",
+    "stirring": "medium"
+  },
+  "characterization_requested": ["NMR", "FTIR"]
+}
+Then validate before analysis:
+
+at least one resolved reagent for characterization-only mode
+
+at least two compatible reagents for reaction-analysis mode
+
+all reagent entries must have canonical IDs
+
+conditions may be optional, but mode must be explicit
+
+Single compound spectra
+Your last screenshot is the most useful one: it shows one chemical in vessel, NMR and FTIR selected, but the app still behaves like it wants a reaction workflow instead of a compound characterization workflow. So the product needs a separate branch: compound characterization mode.
+
+You need two simulation modes:
+
+reaction_mode
+
+compound_characterization_mode
+
+Trigger logic:
+
+If vessel has one resolved compound and user selected NMR/FTIR → run characterization mode.
+
+Do not ask “did reaction occur?”
+
+Do not generate reaction summary.
+
+Generate predicted/lookup spectrum metadata for the single molecule.
+
+Decision logic:
+
+ts
+if (resolvedReagents.length === 1 && selectedChar.length > 0) {
+  mode = "compound_characterization_mode";
+} else if (resolvedReagents.length >= 2) {
+  mode = "reaction_mode";
+} else {
+  mode = "insufficient_data";
+}
+For single-compound mode, output should be:
+
+compound identity
+
+formula / MW
+
+expected functional groups
+
+predicted FTIR bands
+
+expected NMR shifts by proton/carbon environment
+
+optional structure preview
+
+confidence/source tag: predicted vs library match
+
+Characterization engine
+NMR and FTIR generation should not depend on a successful reaction outcome if the user explicitly wants compound spectra for a selected molecule. Right now your characterization seems to be downstream of reaction analysis, so it fails when no reaction is classified.
+
+Refactor the engine like this:
+
+generate_reaction_analysis(payload)
+
+generate_characterization_for_compound(compound_id, methods)
+
+generate_characterization_for_product(product_id, methods)
+
+Do not use one shared handler for all three.
+
+Suggested API endpoints:
+
+POST /api/virtual-lab/analyze-reaction
+
+POST /api/virtual-lab/characterize-compound
+
+POST /api/virtual-lab/import-route
+
+Example compound characterization response:
+
+json
+{
+  "mode": "compound_characterization_mode",
+  "compound": {
+    "id": "chem_145",
+    "name": "pyrrole-2-carbaldehyde",
+    "formula": "C5H5NO",
+    "mw": 95.08
+  },
+  "methods": {
+    "FTIR": {
+      "status": "ok",
+      "bands_cm_1": [
+        {"assignment": "C=O stretch", "value": 1675},
+        {"assignment": "N-H stretch", "value_range": "3200-3400"}
+      ]
+    },
+    "NMR": {
+      "status": "ok",
+      "solvent": "CDCl3",
+      "signals": [
+        {"shift_ppm": 9.5, "assignment": "aldehyde proton"},
+        {"shift_ppm_range": "6.2-7.1", "assignment": "pyrrole ring protons"}
+      ]
+    }
+  }
+}
+UI changes
+The report UI should not display reaction-centric cards for a single compound request. Your current modal uses the same “Reaction Analysis Report” shell, which is why it ends up showing undefined reaction type and 
+Δ
+H
+ΔH as N/A even when the user only wants spectra.
+
+Change the presentation:
+
+If mode = compound_characterization_mode, title should be Compound Characterization Report.
+
+Hide:
+
+reaction type
+
+reaction summary
+
+Δ
+H
+ΔH
+
+step-by-step reaction outcomes
+
+Show:
+
+compound card
+
+selected methods
+
+predicted peaks
+
+downloadable spectrum or plotted chart
+
+confidence tag: predicted / library / estimated
+
+Prompt and rule fixes
+Your LLM prompt likely overgeneralizes every request as a reaction simulation. Add a strict router prompt before generation.
+
+Use this routing prompt:
+
+text
+You are a chemistry workflow router.
+
+Classify the request into exactly one mode:
+1. reaction_analysis_mode
+2. compound_characterization_mode
+3. insufficient_data_mode
+
+Rules:
+- If exactly one resolved chemical is present and one or more characterization methods are selected, choose compound_characterization_mode.
+- If two or more resolved chemicals are present with plausible reactive roles, choose reaction_analysis_mode.
+- If chemicals are unresolved or essential identity fields are missing, choose insufficient_data_mode.
+- Never generate reaction conclusions for a single-compound characterization request.
+- Never mark reaction type or mechanism unless reaction_analysis_mode is selected.
+
+Return JSON only:
+{
+  "mode": "",
+  "reason": "",
+  "missing_fields": []
+}
+And your characterization prompt:
+
+text
+You are a computational chemistry characterization assistant.
+
+Task:
+Given one resolved compound and selected methods (NMR, FTIR, UV, MS), generate a compound-only characterization report.
+
+Rules:
+- Do not discuss reaction occurrence, yield, or product formation.
+- Focus only on the supplied compound.
+- If the method is FTIR, return major expected bands and assignments.
+- If the method is NMR, return expected proton/carbon environments, approximate shifts, multiplicity if inferable, and notes.
+- Clearly mark output as predicted, library-derived, or estimated.
+- If confidence is low, say so instead of inventing exact peaks.
+
+Return JSON only.
+Immediate fixes to implement
+Do these first, in order:
+
+Block unresolved imported chemicals from entering vessel state.
+
+Add compound characterization mode for one-chemical + NMR/FTIR requests.
+
+Split reaction analysis and compound characterization APIs.
+
+Force canonical chemical resolution before simulation.
+
+Replace “Unknown/Undefined” with explicit validation errors like:
+
+“2 imported chemicals need database mapping”
+
+“Reaction analysis requires at least 2 resolved reagents”
+
+“Running compound characterization for pyrrole-2-carbaldehyde”
+
+Exact product behavior you want
+The correct behavior should be:
+
+Import route → unresolved chemicals shown in review panel, not added to flask.
+
+User maps or confirms aliases.
+
+Only matched chemicals go into vessel.
+
+If user adds one compound and selects NMR + FTIR → app directly opens compound characterization report, not reaction analysis.
+
+If insufficient data → show missing fields, not filler scientific text.
+
+The screenshots strongly suggest your front end is visually advanced, but the state machine underneath is still too loose. The fix is mostly workflow control, validation, and mode routing — not just better prompts.

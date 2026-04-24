@@ -4,7 +4,9 @@ import { CATALYST_CHEMICALS } from "../data/chemicals.catalysts";
 import { MATERIAL_CHEMICALS } from "../data/chemicals.materials";
 import {
   REACTION_SIMULATION_SYSTEM_PROMPT,
+  COMPOUND_CHARACTERIZATION_SYSTEM_PROMPT,
   buildReactionUserPrompt,
+  buildCharacterizationUserPrompt,
   buildCharSections,
   resolveCharFingerprint,
 } from "../prompts/reactionSimulation";
@@ -249,6 +251,157 @@ function fmtEquipmentParams(params: Record<string, Record<string, number>>): str
       .join("; ");
 }
 
+// ── Mode detection helper ─────────────────────────────────────────────────────
+
+function isCompoundCharMode(hypothesis: string): boolean {
+  return hypothesis.trimStart().startsWith("MODE:compound_characterization");
+}
+
+// ── Compound characterization sub-handler ─────────────────────────────────────
+
+async function analyzeCompoundCharacterization(
+  input: ReactionInput,
+  selectedChemicals: (Chemical & { amount: number; unit: string })[],
+): Promise<ReactionOutput> {
+  const hypothesis = input.hypothesis;
+
+  // Parse MODE line: "MODE:compound_characterization | compound: X | formula: Y | ..."
+  const parseField = (label: string) => {
+    const m = hypothesis.match(new RegExp(`${label}:\\s*([^|]+)`));
+    return m ? m[1].trim() : "";
+  };
+
+  const compound = selectedChemicals[0];
+  const compoundName  = compound?.name  ?? parseField("compound") ?? "Unknown compound";
+  const formula       = compound?.formula ?? parseField("formula") ?? "";
+  const molarMass     = compound?.molarMass?.toString() ?? "";
+  const amount        = compound ? `${input.chemicals[0]?.amount} ${input.chemicals[0]?.unit}` : "unknown amount";
+
+  const charMatch = hypothesis.match(/characterization_techniques:\s*([^|]+)/i);
+  const charTechniques = charMatch
+    ? charMatch[1].trim().split(",").map(s => s.trim()).filter(Boolean)
+    : [];
+
+  // Resolve reference fingerprint for this compound
+  const fingerprint = resolveCharFingerprint([compoundName, formula]);
+  const referenceDataForTechniques: Record<string, string[]> = {};
+  if (fingerprint) {
+    for (const tech of charTechniques) {
+      for (const [k, v] of Object.entries(fingerprint.data)) {
+        const normTech = tech.replace(/[^a-z0-9]/gi, "").toLowerCase();
+        const normKey  = k.replace(/[^a-z0-9]/gi, "").toLowerCase();
+        if (normTech.includes(normKey) || normKey.includes(normTech)) {
+          referenceDataForTechniques[tech] = v;
+        }
+      }
+    }
+  }
+
+  const { charSection, charJsonSection, referenceDataBlock } = buildCharSections(
+    charTechniques,
+    Object.keys(referenceDataForTechniques).length > 0 ? referenceDataForTechniques : undefined,
+  );
+
+  const userPrompt = buildCharacterizationUserPrompt({
+    compoundName, formula, molarMass, amount, charTechniques, charSection, charJsonSection, referenceDataBlock,
+  });
+
+  const stoich = computeStoichiometry(selectedChemicals);
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [
+        { role: "system", content: COMPOUND_CHARACTERIZATION_SYSTEM_PROMPT },
+        { role: "user",   content: userPrompt },
+      ],
+      response_format: { type: "json_object" },
+    });
+
+    const content = response.choices[0]?.message?.content;
+    if (!content) throw new Error("No response from AI");
+    const parsed = JSON.parse(content);
+
+    const charResults: CharacterizationResult[] = (parsed.characterizationResults ?? []).map((cr: any) => ({
+      technique:        String(cr.technique        ?? ""),
+      abbr:             String(cr.abbr             ?? ""),
+      char_trust_level: String(cr.char_trust_level ?? "illustrative_only"),
+      expectedResults:  String(cr.expectedResults  ?? ""),
+      keyPeaksOrValues: (cr.keyPeaksOrValues ?? []).map((v: any) =>
+        typeof v === "string" ? v : objectToString(v)
+      ),
+      disclaimer_note: cr.disclaimer_note ? String(cr.disclaimer_note) : null,
+    }));
+
+    const reactionReferences = postProcessReferences(parsed.reactionReferences ?? []);
+
+    const structuredSafety: StructuredSafety | undefined = parsed.structuredSafety ? {
+      overall_hazard_level: parsed.structuredSafety.overall_hazard_level ?? "LOW",
+      explosive_risk:       parsed.structuredSafety.explosive_risk       ?? "NONE",
+      issues: (parsed.structuredSafety.issues ?? []).map((i: any) => ({
+        description: String(i.description ?? ""),
+        severity:    i.severity           ?? "LOW",
+        mitigation:  String(i.mitigation  ?? ""),
+      })),
+      ppe:      (parsed.structuredSafety.ppe ?? []).map(String),
+      disposal: String(parsed.structuredSafety.disposal ?? ""),
+    } : undefined;
+
+    return {
+      id: `rxn_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      hypothesis: input.hypothesis,
+      success:         true,
+      products:        [compoundName],
+      byproducts:      [],
+      observations:    parsed.observations    ?? [],
+      explanation:     parsed.explanation     ?? `Characterization data for ${compoundName}.`,
+      reactionType:    "Compound Characterization",
+      equation:        formula || compoundName,
+      enthalpyChange:  undefined,
+      isExothermic:    undefined,
+      safetyWarnings:  parsed.safetyWarnings  ?? [],
+      colorChange:     parsed.colorChange,
+      precipitate:     false,
+      gasEvolved:      false,
+      characterizationResults: charResults,
+      yields:          parsed.yields          ?? [],
+      reactionReferences,
+      timestamp:       new Date().toISOString(),
+      mechanism:       undefined,
+      structuredSafety,
+      optimisation_seed: undefined,
+      arm_flags:       undefined,
+      plain_language_explanation: parsed.plain_language_explanation
+        ? String(parsed.plain_language_explanation)
+        : undefined,
+      validationWarnings: [],
+      stoichiometry_precomputed: stoich,
+    };
+  } catch (error) {
+    console.error("Compound characterization analysis failed:", error);
+    return {
+      id: `rxn_${Date.now()}`,
+      hypothesis: input.hypothesis,
+      success: false,
+      products: [compoundName],
+      byproducts: [],
+      observations: [`Characterization analysis failed for ${compoundName}.`],
+      explanation: `Unable to generate characterization data. Please retry.`,
+      reactionType: "Compound Characterization",
+      equation: formula || compoundName,
+      safetyWarnings: [],
+      precipitate: false,
+      gasEvolved: false,
+      characterizationResults: [],
+      yields: [],
+      reactionReferences: [],
+      timestamp: new Date().toISOString(),
+      validationWarnings: [],
+      stoichiometry_precomputed: stoich,
+    };
+  }
+}
+
 // ── Main analysis function ────────────────────────────────────────────────────
 
 export async function analyzeReaction(input: ReactionInput): Promise<ReactionOutput> {
@@ -258,6 +411,11 @@ export async function analyzeReaction(input: ReactionInput): Promise<ReactionOut
       return chem ? { ...chem, amount: c.amount, unit: c.unit } : null;
     })
     .filter(Boolean) as (Chemical & { amount: number; unit: string })[];
+
+  // ── Compound characterization mode ────────────────────────────────────────
+  if (isCompoundCharMode(input.hypothesis)) {
+    return analyzeCompoundCharacterization(input, selectedChemicals);
+  }
 
   // ── Pre-flight chemistry validation ───────────────────────────────────────
   const validation = validateReaction({

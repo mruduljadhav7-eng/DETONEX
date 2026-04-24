@@ -580,10 +580,17 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
 
   if (!result) return null;
 
+  const isCompoundCharMode = (result.hypothesis ?? "").trimStart().startsWith("MODE:compound_characterization");
   const isMultiStep = stepResults.length > 1;
   const charResults: CharacterizationResult[] = (result as any).characterizationResults ?? [];
   const yields: ProductYield[] = (result as any).yields ?? [];
   const reactionRefs: ReactionReference[] = (result as any).reactionReferences ?? [];
+
+  // Extract compound name from hypothesis for compound char mode
+  const compoundNameMatch = isCompoundCharMode
+    ? (result.hypothesis ?? "").match(/compound:\s*([^|]+)/)
+    : null;
+  const compoundDisplayName = compoundNameMatch ? compoundNameMatch[1].trim() : (result.products?.[0] ?? "Compound");
 
   return (
     <AnimatePresence>
@@ -605,12 +612,21 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
               className="bg-card border border-border shadow-[0_0_60px_rgba(0,0,0,0.35)] rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col pointer-events-auto"
             >
               {/* Header */}
-              <div className="p-6 border-b border-border/40 flex items-center justify-between bg-gradient-to-r from-primary/5 to-violet-500/5">
+              <div className={cn(
+                "p-6 border-b border-border/40 flex items-center justify-between",
+                isCompoundCharMode
+                  ? "bg-gradient-to-r from-violet-500/5 to-primary/5"
+                  : "bg-gradient-to-r from-primary/5 to-violet-500/5"
+              )}>
                 <h2 className="text-2xl font-display text-foreground flex items-center gap-3">
-                  {result.success
-                    ? <CheckCircle2 className="text-primary w-6 h-6" />
-                    : <ShieldAlert className="text-destructive w-6 h-6" />}
-                  Reaction Analysis Report
+                  {isCompoundCharMode
+                    ? <Microscope className="text-violet-400 w-6 h-6" />
+                    : result.success
+                      ? <CheckCircle2 className="text-primary w-6 h-6" />
+                      : <ShieldAlert className="text-destructive w-6 h-6" />}
+                  {isCompoundCharMode
+                    ? `Compound Characterization: ${compoundDisplayName}`
+                    : "Reaction Analysis Report"}
                 </h2>
                 <button
                   onClick={onClose}
@@ -640,7 +656,29 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                   </div>
                 )}
 
-                {/* ── PRODUCTS ── */}
+                {/* ── COMPOUND IDENTITY CARD (compound char mode only) ── */}
+                {isCompoundCharMode && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="bg-violet-500/8 border border-violet-500/25 rounded-xl p-4 flex items-start gap-4"
+                  >
+                    <Beaker className="w-8 h-8 text-violet-400 flex-shrink-0 mt-0.5" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] text-violet-400/70 uppercase tracking-widest mb-1 font-mono">Sample Compound</p>
+                      <p className="text-lg font-semibold text-foreground leading-tight">{compoundDisplayName}</p>
+                      {result.equation && result.equation !== compoundDisplayName && (
+                        <p className="text-sm font-mono text-muted-foreground mt-0.5">{result.equation}</p>
+                      )}
+                      {result.observations && result.observations.length > 0 && (
+                        <p className="text-xs text-muted-foreground/70 mt-2 leading-relaxed">{result.observations[0]}</p>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+
+                {/* ── PRODUCTS (reaction mode only) ── */}
+                {!isCompoundCharMode && (
                 <div className="space-y-3">
                   <p className="text-sm text-muted-foreground uppercase tracking-wider font-medium flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-primary" />
@@ -699,8 +737,10 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                     </div>
                   )}
                 </div>
+                )}
 
-                {/* ── EQUATION & METRICS ── */}
+                {/* ── EQUATION & METRICS (reaction mode only) ── */}
+                {!isCompoundCharMode && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Chemical Equation</p>
@@ -747,6 +787,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                     </div>
                   </div>
                 </div>
+                )}
 
                 {/* ── CHARACTERIZATION RESULTS (with graphs) ── */}
                 {charResults.length > 0 && (
@@ -906,8 +947,8 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                   </div>
                 )}
 
-                {/* ── REACTION MECHANISM ── */}
-                {(() => {
+                {/* ── REACTION MECHANISM (reaction mode only) ── */}
+                {!isCompoundCharMode && (() => {
                   const mech = (result as any).mechanism as Mechanism | undefined;
                   if (!mech?.summary) return null;
                   return (

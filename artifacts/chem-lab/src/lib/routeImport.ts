@@ -369,17 +369,27 @@ function defaultAmountForUnit(unit: ImportUnit): number {
 // Conversion: payload → ReactionStep[]
 // ─────────────────────────────────────────────────────────────────────────────
 
+export interface BlockedChemical {
+  name: string;
+  reason: "unresolved_no_match";
+}
+
 export interface ConvertResult {
   steps: ReactionStep[];
   unmatchedChemicals: string[];
   unmatchedEquipment: string[];
   unmatchedCharacterization: string[];
   /**
-   * Names of chemicals that were unmatched in the library and loaded as
-   * unresolved placeholders. These remain in the workspace so the user can see
-   * them, but they are flagged for review.
+   * @deprecated Use blockedChemicals instead.
+   * Kept for backward compat — always mirrors blockedChemicals[].map(b=>b.name).
    */
   placeholderChemicals: string[];
+  /**
+   * Chemicals that could not be matched in the library.
+   * These are NEVER added to the flask — they must be resolved by the user
+   * before entering the vessel state.
+   */
+  blockedChemicals: BlockedChemical[];
   /** Materials whose amount was missing/zero and a safe default was substituted. */
   defaultedAmounts: string[];
 }
@@ -388,7 +398,7 @@ export function convertImportToSteps(payload: RouteImportPayload, allChemicals: 
   const unmatchedChemicals:        string[] = [];
   const unmatchedEquipment:        string[] = [];
   const unmatchedCharacterization: string[] = [];
-  const placeholderChemicals:      string[] = [];
+  const blockedChemicals:          BlockedChemical[] = [];
   const defaultedAmounts:          string[] = [];
 
   const steps: ReactionStep[] = payload.steps.map((s, idx) => {
@@ -397,28 +407,13 @@ export function convertImportToSteps(payload: RouteImportPayload, allChemicals: 
     for (const m of s.materials ?? []) {
       const chem = matchChemical(m.name, allChemicals);
 
-      let resolvedChem: Chemical;
-
-      if (chem) {
-        resolvedChem = chem;
-      } else {
-        // Record as unmatched, but keep it visible as a placeholder rather
-        // than silently dropping it. The user will see an amber warning.
+      if (!chem) {
+        // Unresolved chemicals are BLOCKED from the vessel.
+        // They appear in the review banner so the user can save them as
+        // custom materials, which will match on the next import attempt.
         unmatchedChemicals.push(m.name);
-        placeholderChemicals.push(m.name);
-        resolvedChem = {
-          id:          `unresolved_${norm(m.name).replace(/\s+/g, "_")}`,
-          name:        m.name.trim() || "Unknown reagent",
-          formula:     "—",
-          category:    "custom" as any,
-          state:       "solid" as any,
-          color:       "#caa46a",
-          description: "Unresolved import — save to Custom Materials library to persist and match on future imports.",
-          hazardLevel: "medium" as any,
-          source:      "import_unresolved" as any,
-          synonyms:    [],
-          isCustom:    true,
-        } as unknown as Chemical;
+        blockedChemicals.push({ name: m.name.trim() || "Unknown reagent", reason: "unresolved_no_match" });
+        continue; // Do NOT add to step.chemicals
       }
 
       const unit      = pickUnit(m.unit);
@@ -430,21 +425,20 @@ export function convertImportToSteps(payload: RouteImportPayload, allChemicals: 
 
       if (clamped > 0) {
         finalAmount = clamped;
-        // Warn if the value was clamped from a larger number
         if (rawAmount > clamped) {
-          defaultedAmounts.push(`${resolvedChem.name} (clamped ${rawAmount.toFixed(2)} → ${clamped} ${unit})`);
+          defaultedAmounts.push(`${chem.name} (clamped ${rawAmount.toFixed(2)} → ${clamped} ${unit})`);
         }
       } else {
         finalAmount  = defaultAmountForUnit(unit);
         wasDefaulted = true;
-        defaultedAmounts.push(`${resolvedChem.name} (${finalAmount} ${unit})`);
+        defaultedAmounts.push(`${chem.name} (${finalAmount} ${unit})`);
       }
 
       chemicals.push({
-        chemicalId:   resolvedChem.id,
+        chemicalId:   chem.id,
         amount:       finalAmount,
         unit,
-        chemicalData: resolvedChem,
+        chemicalData: chem,
         defaulted:    wasDefaulted,
       });
     }
@@ -478,7 +472,8 @@ export function convertImportToSteps(payload: RouteImportPayload, allChemicals: 
     };
   });
 
-  return { steps, unmatchedChemicals, unmatchedEquipment, unmatchedCharacterization, placeholderChemicals, defaultedAmounts };
+  const placeholderChemicals = blockedChemicals.map(b => b.name); // backward compat alias
+  return { steps, unmatchedChemicals, unmatchedEquipment, unmatchedCharacterization, placeholderChemicals, blockedChemicals, defaultedAmounts };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -238,6 +238,94 @@ Return ONLY valid JSON with this EXACT structure — no markdown, no explanation
 }`;
 }
 
+// ── Compound characterization mode ────────────────────────────────────────────
+
+export const COMPOUND_CHARACTERIZATION_SYSTEM_PROMPT = `You are the Compound Characterization Engine for the MJ Labs Virtual Chemistry Platform.
+
+CONTEXT
+You receive a single resolved compound and a list of characterization techniques selected by the user.
+Your ONLY task is to generate a compound-only characterization report — do NOT discuss reaction occurrence, products formed, yield, or mechanism.
+
+GOALS
+1) Report the compound's physical and chemical identity (formula, MW, functional groups).
+2) For each selected technique, generate realistic, chemically accurate characterization data.
+3) Apply char_trust_level honestly:
+   - "reference_backed":  reference_data was injected — reproduce it exactly.
+   - "class_pattern":     known compound class with well-established spectral rules.
+   - "illustrative_only": complex or unusual compound — note that data is simulated.
+4) Generate a concise safety profile for handling the pure compound.
+
+RULES
+- Never invent impossible spectral peaks. If unsure, say "estimated" and use illustrative_only.
+- NMR: give chemical shifts (δ ppm), multiplicity, integration, and assignment.
+- FTIR: give wavenumber assignments for major functional group bands.
+- If the method is UV-Vis, give λmax and molar absorptivity if known.
+- If the method is MS, give m/z for [M+H]⁺ and major fragments.
+- Do NOT generate reaction analysis fields (products, byproducts, equation, mechanism, enthalpyChange, isExothermic, precipitate, gasEvolved).
+  Set them to safe empty/null values as shown in the JSON schema.
+- plain_language_explanation should describe what the spectra reveal about the compound, not a reaction outcome.`;
+
+export function buildCharacterizationUserPrompt(params: {
+  compoundName: string;
+  formula: string;
+  molarMass: string;
+  amount: string;
+  charTechniques: string[];
+  charSection: string;
+  charJsonSection: string;
+  referenceDataBlock: string;
+}): string {
+  const { compoundName, formula, molarMass, amount, charTechniques, charSection, charJsonSection, referenceDataBlock } = params;
+  return `COMPOUND:
+  Name: ${compoundName}
+  Formula: ${formula || "unknown"}
+  MW: ${molarMass || "unknown"} g/mol
+  Amount in vessel: ${amount}
+  Techniques requested: ${charTechniques.join(", ")}
+${referenceDataBlock}${charSection}
+
+INSTRUCTIONS:
+1. Generate a characterization-only report for the single compound above.
+2. Do NOT discuss any reaction, product formation, or yield.
+3. For each requested technique, return one entry in characterizationResults following char_trust_level rules.
+4. Set reactionType to "Compound Characterization".
+5. Set products to an array containing only the compound name itself (it is a pure sample, not a product of reaction).
+6. Set equation to the compound's molecular formula only (e.g. "C₃H₈O").
+7. Set enthalpyChange to null, isExothermic to null, precipitate to false, gasEvolved to false.
+8. Set yields to an array with one entry for the compound itself (moles from amount if calculable).
+9. For reactionReferences, include real references for spectral data of this compound if confident; otherwise omit.
+
+Return ONLY valid JSON with this EXACT structure:
+{
+  "success": true,
+  "products": ["${compoundName}"],
+  "byproducts": [],
+  "observations": ["Physical description of the pure compound", "Spectral characteristics summary"],
+  "explanation": "3-5 paragraph discussion of what the characterization data reveals about the compound structure, purity, and functional groups",
+  "reactionType": "Compound Characterization",
+  "equation": "${formula || compoundName}",
+  "enthalpyChange": null,
+  "isExothermic": null,
+  "safetyWarnings": ["safety notes for handling pure compound"],
+  "colorChange": "description of compound appearance",
+  "precipitate": false,
+  "gasEvolved": false,
+  "yields": [{"product": "${compoundName}", "moles": null, "grams": null, "molarMass": null, "theoretical_grams": null, "yield_percent": null}],
+  "reactionReferences": [],
+  "mechanism": null,
+  "structuredSafety": {
+    "overall_hazard_level": "LOW",
+    "explosive_risk": "NONE",
+    "issues": [],
+    "ppe": ["gloves", "goggles"],
+    "disposal": "Dispose per institutional chemical waste policy."
+  },
+  "optimisation_seed": null,
+  "arm_flags": {"restricted_chemistry_detected": false, "category": [], "note": ""},
+  "plain_language_explanation": "Summary of what the spectral data reveals about ${compoundName}"${charJsonSection}
+}`;
+}
+
 /** Build the characterisation section strings to inject into the user prompt.
  *  @param charTechniques - list of technique names selected by the user
  *  @param referenceData  - optional map from technique name → known reference peaks
