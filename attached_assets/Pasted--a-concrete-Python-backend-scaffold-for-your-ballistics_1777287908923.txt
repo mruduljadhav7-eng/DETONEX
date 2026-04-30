@@ -1,0 +1,60 @@
+ a concrete Python backend scaffold for your ballistics engine, including exact module structure, API endpoints, regression fitting, a thermochemistry stub ready to swap with RocketCEA/CEA, a 0‑D lumped interior ballistics solver, sensitivity heuristics, SQLAlchemy models, and install/run instructions.
+
+What’s included
+The backend scaffold contains these modules and files:
+
+app/services/regression.py — fits Saint Robert / Vieille burn law 
+r
+=
+a
+p
+n
+r=ap 
+n
+  from pressure–burn-rate data and predicts burn rate at operating pressure.
+
+app/services/interior_ballistics.py — a simple 0‑D lumped internal ballistics time-step solver for artillery/small-arms/mortar style charge evaluation, inspired by open interior ballistics formulations.
+
+app/services/thermochem.py — currently a runnable thermochemistry stub, designed to be replaced with real RocketCEA / NASA CEA calls for Isp, 
+c
+\*
+c 
+\*
+ , flame temperature, and gas properties.
+
+app/services/sensitivity.py — heuristic sensitivity/stability estimates so your UI can stay functional while you build the stronger data-driven model.
+​
+
+app/routers/ballistics.py — FastAPI endpoints:
+
+POST /api/ballistics/fit-regression
+
+POST /api/ballistics/evaluate
+
+app/models/ballistics.py — PostgreSQL-ready SQLAlchemy tables for propellants, components, and regression-law storage.
+
+requirements.txt and README.md — exact dependencies plus setup and curl examples.
+
+Important limitation
+The thermochemistry module is intentionally a stub, not a validated real-life propulsion solver yet. To make it scientifically stronger, replace rocketcea_stub() with real RocketCEA / NASA CEA integration and calibrate the regression/interior-ballistics layers using open and approved experimental data.
+
+How to use it
+Install dependencies from the shared requirements file.
+
+Start the API with uvicorn app.main:app --reload --port 8000.
+
+First fit burn-rate regression from real or literature pressure–burn-rate points.
+
+Then call /api/ballistics/evaluate with candidate composition and platform geometry/charge inputs.
+
+The scaffold is enough for you to wire into your MJ Labs backend immediately, then strengthen step by step with:
+
+real CEA,
+
+dataset ingestion,
+
+uncertainty bands,
+
+provenance tracking,
+
+and better calibration against declassified/open ballistic data.

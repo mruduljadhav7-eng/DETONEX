@@ -1,0 +1,12 @@
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+pydantic==2.11.4
+numpy==2.2.5
+scipy==1.15.2
+pandas==2.2.3
+sqlalchemy==2.0.40
+psycopg[binary]==3.2.6
+python-dotenv==1.1.0
+orjson==3.10.16
+alembic==1.15.2
+rocketcea==1.2.1

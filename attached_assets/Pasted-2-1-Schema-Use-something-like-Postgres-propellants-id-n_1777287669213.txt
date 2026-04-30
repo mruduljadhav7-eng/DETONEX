@@ -1,0 +1,387 @@
+2.1 Schema
+Use something like Postgres:
+
+propellants
+
+id, name, class (composite, double_base, EDB, GAP, etc.)
+
+platform (rocket, gun, gas_generator, pyro)
+
+notes
+
+propellant_components
+
+propellant_id, component_name, role, mass_fraction, particle_size (if known)
+
+performance_data
+
+propellant_id, test_type (strand_burner, closed_bomb, static_fire)
+
+pressure_MPa, burn_rate_mm_s, temp_K, Isp_s, muzzle_velocity_m_s, Tflame_K, density_g_cm3, …
+
+regression_law
+
+propellant_id, a, n, law_form (e.g. 
+r
+=
+a
+p
+n
+r=ap 
+n
+ ), pressure_range
+
+sensitivity_data
+
+propellant_id, impact_J, friction_N, ESD_mJ, DSC_onset_C, IM_remarks
+
+source_refs
+
+id, citation, doi_or_url, country, is_open, file_path
+
+measurement_sources
+
+link tables between each data row and source_refs.
+
+Populate this gradually from:
+
+Rocket/CEA propellant cards and public examples (solid propellants, double‑base charges).
+
+Reviews and papers that tabulate insensitive energetic materials and propellant properties.
+
+Open theses/reports on interior ballistics and burn‑rate data.
+
+3. Thermochemistry: integrate NASA CEA / RocketCEA
+You do not want to hand‑code equilibrium chemistry. Use CEA‑family tools as your thermochemical engine:
+
+NASA’s CEA code and the web wrapper CEARUN give equilibrium combustion products, flame temperature, Isp, characteristic velocity 
+c
+\*
+c 
+\*
+ , etc. for a propellant mixture.
+
+RocketCEA is a Python wrapper around CEA, with built‑in propellant definitions and the ability to define new solids.
+​
+
+3.1 Example integration with RocketCEA
+Install and configure RocketCEA with CEA data files.
+
+For each candidate composite/double‑base formulation, convert your component list into a RocketCEA “propellant card” (mass fractions, element composition).
+
+Call RocketCEA from your backend:
+
+python
+from rocketcea.cea_obj import CEA_Obj
+
+# Example for a solid propellant card you've defined, e.g. 'APHTPB_STD'
+solid = CEA_Obj(propName='APHTPB_STD')
+
+Isp_vac = solid.Isp(
+    Pc=7.0,           # chamber pressure [MPa]
+    At=1.0,           # throat area, arbitrary scaling
+    eps=20.0          # expansion ratio
+)
+
+T_flame = solid.get_Tcomb(Pc=7.0, MR=solid.get_MRforER(1.0))
+rho = solid.get_rho()
+
+# Store these as "CEA-based" predictions
+For your auto‑generated candidate, you can either:
+
+map it to the closest known CEA propellant card, or
+
+build a temporary custom card per candidate.
+
+CEARUN can be driven via command‑line similarly if you prefer to keep RocketCEA out and call NASA CEA directly.
+
+4. Regression law and burn‑rate modelling
+For solid propellants, the classic empirical law is 
+r
+=
+a
+p
+n
+r=ap 
+n
+  (often extended with a temperature term) and similar semi‑empirical laws for hybrids and special cases.
+
+4.1 Use open regression‑rate literature
+Studies on regression/burn rate for solid and hybrid fuels show:
+
+Regression laws of the form 
+r
+˙
+=
+a
+G
+ox
+n
+r
+˙
+ =aG 
+ox
+n
+  or 
+r
+=
+a
+p
+n
+r=ap 
+n
+  where 
+a
+,
+n
+a,n are determined experimentally from strand‑burner or motor tests.
+
+Data + nonlinear regression algorithms are used to fit 
+a
+,
+n
+a,n from measured burn rates vs oxidizer flux or pressure.
+
+You can:
+
+Extract 
+a
+,
+n
+a,n values from open papers for standard classes: AP/HTPB, NC/NG, EDB, GAP/AN, etc.
+
+Store them in your regression_law table with associated composition features.
+
+4.2 Implement regression law in code
+For a simple composite propellant:
+
+python
+def burn_rate(p_MPa, a, n):
+    # p in MPa, r in mm/s
+    return a * (p_MPa ** n)
+
+# Example calibrated for an AP/HTPB propellant:
+a = 5.0   # mm/s at 1 MPa (example)
+n = 0.35  # pressure exponent
+
+r_7MPa = burn_rate(7.0, a, n)
+Add optional temperature dependence 
+r
+∝
+exp
+⁡
+(
+α
+(
+T
+−
+T
+0
+)
+)
+r∝exp(α(T−T 
+0
+ )) if you have data.
+
+4.3 Mapping new candidates to known laws
+For a new formulation:
+
+Represent it as a feature vector (oxidiser %, binder type, plasticiser type, metal %, presence of AN/FOX‑7/etc.).
+
+Find nearest neighbours in your database (k‑NN) with known 
+a
+,
+n
+a,n and interpolate.
+
+Use that estimated 
+a
+,
+n
+a,n in your burn‑rate calculations and show confidence (e.g., neighbour similarity score).
+
+This is where uploading declassified tables from NATO papers, AIAA/ICT proceedings, or theses on burn‑rate modifiers helps a lot.
+
+5. Simplified interior ballistics (especially for guns/artillery)
+For guns/artillery, you want at least a 0‑D interior ballistics model that uses:
+
+Propellant mass, grain geometry (e.g., web/thickness, perforations),
+
+Burn law 
+r
+=
+a
+p
+n
+r=ap 
+n
+ ,
+
+Noble‑Abel or similar real‑gas equation of state,
+
+Chamber volume vs projectile motion.
+
+Open theses and reports describe lumped‑parameter models for interior ballistics: and user‑defined internal ballistics modules integrated into LS‑DYNA.
+
+You can:
+
+Implement the 0‑D formulation from an open thesis like the METU interior ballistics work, which uses lumped parameters and Noble‑Abel EOS to compute pressure, projectile velocity, etc. over time.
+​
+
+Use your regression law to compute burn fraction vs time, then integrate the differential equations for pressure and projectile motion.
+
+In pseudocode:
+
+python
+def simulate_gun_charge(propellant, gun, a, n, dt=1e-5):
+    # state variables: burn fraction z, pressure p, projectile velocity v, position x
+    # implement equations from the chosen 0-D model
+    pass
+Even if approximate, this is hugely more credible than LLM-guess numbers, and the scientist can plug in their own 
+a
+,
+n
+a,n and EOS constants.
+
+For rockets, you may not need full IB; Isp + regression law and rough chamber pressure may be enough initially.
+
+6. Sensitivity, stability and IM surrogates
+You will not get perfect predictions for BAM impact/friction or IM test outcomes, but you can build data‑driven surrogates:
+
+Use reviews like Badgujar’s “Review of Promising Insensitive Energetic Materials” and more recent solid‑propellant reviews to extract tables of compounds and their impact/friction/thermal sensitivity values.
+
+Create a dataset where each row is:
+
+energetic molecule or propellant formulation,
+
+chemical class features (nitramine vs nitrate ester, presence of AN/FOX‑7/NQ/NGu, oxygen balance, density, etc.),
+
+measured impact/fraction/ESD/DSC onset and IM classification.
+
+Train simple models:
+
+regression for impact/friction/DSC onset,
+
+classification for IM rating (e.g., “highly sensitive / conventional / insensitive‑candidate”).
+
+For a new formulation, compute descriptive features and run through the models; display outputs with confidence ranges instead of single deterministic numbers.
+
+7. Using declassified / open documents as training and calibration data
+You explicitly want to ingest declassified docs “from any country.” Practically, that means:
+
+Open NASA, AIAA, ICT, NDIA, NATO, journals, theses, etc., not restricted technical orders.
+
+7.1 How to ingest
+Collect PDFs: NASA CEA examples, RocketCEA propellant cards, ICT Proceedings, NDIA insensitive munitions papers, theses on interior ballistics and regression rates.
+
+Manual pre‑selection: Focus on docs that contain tables of compositions and measured performance (Isp, burn rate vs pressure, impact values, etc.). Many of the PDFs above contain exactly those tables.
+
+Extraction pipeline:
+
+Use a PDF table extraction tool (Tabula, Camelot, or a custom Python pipeline) to pull tables into CSV.
+
+Clean column names and units.
+
+Map each table into your DB schema: link to source_refs.
+
+Model‑building:
+
+From burn‑rate vs pressure tables, fit 
+a
+,
+n
+a,n with non‑linear regression (e.g. SciPy’s curve_fit).
+
+From composition vs performance tables, fit surrogate models mapping composition features to Isp, density, flame temperature offset vs CEA, etc.
+
+From sensitivity tables, fit the sensitivity surrogates described above.
+
+Link every fitted parameter to its source so you can show “this burn‑rate law is fitted to data from [Paper X, Propellant Y].”
+
+7.2 Uploading your own data / DRDO‑supplied data
+For your app:
+
+Implement an “Upload dataset” feature in an admin panel that accepts:
+
+CSV of compositions and measured test results, or
+
+JSON in your normalized schema.
+
+When new data is uploaded:
+
+Run validation (units, sums to 100%, roles).
+
+Either:
+
+incorporate directly as new rows used in nearest‑neighbour search, or
+
+retrain/update your small surrogate models.
+
+Keep a separation between:
+
+global models trained on open + declassified international data, and
+
+DRDO‑local models retrained inside their environment using their proprietary data.
+
+That way, your SaaS instance never needs to see classified numbers; the same code can run on their intranet with extra training data.
+
+8. Wiring it all into your current MJ Labs flow
+8.1 Backend architecture
+Refactor so that all numbers come from the physics/data layer, and the LLM only writes explanations:
+
+Input: platform + objective + constraints + seed composition.
+
+Candidate generation: LLM proposes candidate compositions but does not invent numbers.
+
+For each candidate:
+
+Normalize composition and roles.
+
+Call thermochemistry engine → Isp, Tflame, density.
+
+Call regression law / burn‑rate model → 
+a
+,
+n
+a,n, burn rate at standard pressures.
+
+If gun/artillery: run 0‑D interior ballistics for that charge → muzzle velocity, peak pressure.
+​
+
+Call sensitivity/IM models → impact/friction/DSC and IM category.
+
+Call stability correlation (e.g., shelf‑life vs stabilizer content based on open data).
+
+Combine outputs into a structured result object.
+
+LLM takes this structured object and writes the narrative sections (“Moderate sensitivity typical of double‑base propellants,” “Stabilizer depletion over time; monitor periodically.”) without changing numeric fields.
+
+8.2 UI changes to reflect new rigour
+Show each numeric block with a small provenance tag, e.g.:
+
+“CEA‑based estimate” for Isp/Tflame.
+
+“Regression law (a = X, n = Y) fitted to [Source]” for burn rate.
+
+“0‑D IB model (Noble‑Abel EOS)” for muzzle velocity/pressure.
+
+Confidence bar showing calibration quality (e.g., RMS error vs open data set).
+
+Add a “Details” drawer that, for advanced users, displays:
+
+The actual regression law coefficients.
+
+Key assumptions for IB model (chamber volume, covolume, etc.).
+
+Links/citations to the references used for that candidate.
+
+9. Reality check: “perform exactly in real life”
+Even with all of this, no open model will give you exact real‑life performance for every novel energetic formulation—that always requires experiments.
+
+What this approach does give you is:
+
+Numbers grounded in accepted thermochemistry (NASA CEA/CEARUN).
+
+Burn‑rate and interior ballistics consistent with published laws and any declassified/DRDO data you incorporate.
+
+Sensitivity and IM assessments that are traceable to real published datasets, not pure LLM speculation.
