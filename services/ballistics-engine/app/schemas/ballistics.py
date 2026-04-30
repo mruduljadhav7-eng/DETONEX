@@ -1,0 +1,122 @@
+"""
+Pydantic request/response schemas for the Ballistics Engine API.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+
+class ComponentInput(BaseModel):
+    component: str = Field(..., description="Component name (IUPAC or trade name)")
+    role: str = Field(..., description="Functional role in the formulation")
+    mass_fraction: float = Field(..., ge=0.0, le=1.0, description="Mass fraction 0-1")
+    cas: str | None = None
+    notes: str | None = None
+
+
+class DataPoint(BaseModel):
+    pressure_mpa: float = Field(..., gt=0, description="Chamber pressure (MPa)")
+    burn_rate_mm_s: float = Field(..., gt=0, description="Burn rate (mm/s)")
+
+
+class GunParams(BaseModel):
+    bore_diameter_mm: float = Field(9.0, gt=0, description="Bore diameter (mm)")
+    barrel_length_mm: float = Field(450.0, gt=0, description="Barrel length (mm)")
+    projectile_mass_g: float = Field(8.0, gt=0, description="Projectile mass (g)")
+    initial_volume_cm3: float = Field(5.0, gt=0, description="Initial chamber volume (cm³)")
+    friction_coeff: float = Field(0.02, ge=0.0, le=0.20, description="Gas friction factor")
+
+
+class FitRegressionRequest(BaseModel):
+    name: str = Field(..., description="Propellant name")
+    propellant_class: str = Field("composite", description="ap_htpb_composite | nc_ng_double_base | ...")
+    platform: str = Field("small_arms", description="Platform type")
+    reference: str | None = Field(None, description="Literature reference for the data")
+    data_points: list[DataPoint] = Field(..., min_length=2, description="P/r data pairs")
+
+
+class EvaluateRequest(BaseModel):
+    name: str = Field(..., description="Propellant name / label")
+    platform: str = Field(..., description="small_arms | artillery | rocket | missile | mortar | ...")
+    objective: str = Field(..., description="Design objective")
+    propellant_class: str = Field("composite", description="ap_htpb_composite | nc_ng_double_base")
+    components: list[ComponentInput] = Field(..., min_length=1, description="Formulation components")
+    chamber_pressure_mpa: float = Field(7.0, gt=0, description="Chamber pressure (MPa)")
+    gun_params: GunParams | None = Field(None, description="Gun geometry (for ballistic platforms)")
+    charge_mass_g: float | None = Field(None, gt=0, description="Propellant charge mass (g)")
+
+
+class RegressionResult(BaseModel):
+    a: float
+    n: float
+    r2: float
+    law_form: str
+    reference: str | None = None
+    provenance: str = "regression_fit"
+
+
+class ThermochemResult(BaseModel):
+    Isp_s: float | None = None
+    c_star_m_s: float | None = None
+    T_flame_K: float | None = None
+    density_g_cm3: float | None = None
+    provenance: str
+    note: str | None = None
+
+
+class IBResult(BaseModel):
+    peak_pressure_mpa: float | None = None
+    muzzle_velocity_m_s: float | None = None
+    burn_time_s: float | None = None
+    time_s: list[float] = []
+    pressure_mpa: list[float] = []
+    velocity_m_s: list[float] = []
+    position_m: list[float] = []
+    provenance: str
+    assumptions: list[str] = []
+    error: str | None = None
+
+
+class SensitivityResult(BaseModel):
+    impact_j: float | None = None
+    friction_n: float | None = None
+    esd_mj: float | None = None
+    dsc_onset_c: float | None = None
+    shelf_life_years: float | None = None
+    provenance: str = "open_literature_heuristic"
+    note: str | None = None
+
+
+class ProvenanceTag(BaseModel):
+    metric: str
+    source: str
+    label: str
+    color: str
+
+
+class EvaluateResponse(BaseModel):
+    name: str
+    platform: str
+    objective: str
+    propellant_class: str
+    thermochem: ThermochemResult
+    regression: RegressionResult
+    interior_ballistics: IBResult | None = None
+    sensitivity: SensitivityResult
+    top_metrics: dict[str, Any]
+    provenance_tags: list[ProvenanceTag]
+    details: dict[str, Any]
+    physics_confidence: float = Field(
+        ...,
+        description="Fraction of metrics from physics layer (0-1)",
+    )
+
+
+class FitRegressionResponse(BaseModel):
+    propellant_id: int | None = None
+    name: str
+    regression: RegressionResult
+    message: str

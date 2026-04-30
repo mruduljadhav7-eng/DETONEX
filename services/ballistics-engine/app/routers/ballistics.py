@@ -1,0 +1,419 @@
+"""
+FastAPI router for Ballistics Engine endpoints.
+
+Endpoints:
+  POST /api/ballistics/fit-regression  — fit Vieille a/n, persist to DB
+  POST /api/ballistics/evaluate        — full physics pipeline evaluation
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+from typing import Any
+
+from fastapi import APIRouter, HTTPException
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import Session
+
+from app.schemas.ballistics import (
+    EvaluateRequest,
+    EvaluateResponse,
+    FitRegressionRequest,
+    FitRegressionResponse,
+    IBResult,
+    ProvenanceTag,
+    RegressionResult,
+    SensitivityResult,
+    ThermochemResult,
+)
+from app.services.interior_ballistics import rocket_motor_metrics, simulate_gun_charge
+from app.services.regression import fit_regression, get_reference_law, predict_burn_rate
+from app.services.sensitivity import estimate_sensitivity
+from app.services.thermochem import compute_thermochemistry
+
+logger = logging.getLogger(__name__)
+router = APIRouter(prefix="/api/ballistics", tags=["ballistics"])
+
+_ROCKET_PLATFORMS = {"rocket", "missile", "gas_generator"}
+
+
+def _get_engine():
+    db_url = os.environ.get("DATABASE_URL", "")
+    if not db_url:
+        return None
+    return create_engine(db_url)
+
+
+def _normalize_component_name(name: str) -> str:
+    return name.lower().strip().replace("-", " ").replace("_", " ")
+
+
+def _lookup_regression_knn(
+    engine,
+    components: list[dict],
+    propellant_class: str,
+) -> RegressionResult | None:
+    """
+    Look up closest matching regression law in DB using composition-vector distance.
+
+    Computes an L1 distance between the query composition vector (component_name → mass_fraction)
+    and each stored propellant's composition vector.  The propellant with the smallest total
+    L1 distance is selected; a distance-scaled confidence score is included for transparency.
+
+    Falls back to propellant_class LIKE matching when no composition vectors are stored.
+    Returns None if DB unavailable or no matching row found.
+    """
+    if engine is None:
+        return None
+
+    query_vec: dict[str, float] = {
+        _normalize_component_name(c["component"]): float(c.get("mass_fraction") or 0.0)
+        for c in components
+        if c.get("component")
+    }
+
+    try:
+        with engine.connect() as conn:
+            props_rows = conn.execute(
+                text(
+                    """
+                    SELECT p.id, p.propellant_class
+                    FROM propellants p
+                    JOIN regression_laws rl ON rl.propellant_id = p.id
+                    """
+                )
+            ).fetchall()
+
+            if not props_rows:
+                return None
+
+            best_row_id: int | None = None
+            best_distance: float = float("inf")
+
+            for prop_id, prop_cls in props_rows:
+                comp_rows = conn.execute(
+                    text(
+                        "SELECT component_name, mass_fraction "
+                        "FROM propellant_components WHERE propellant_id = :pid"
+                    ),
+                    {"pid": prop_id},
+                ).fetchall()
+
+                if not comp_rows:
+                    all_names = set(query_vec.keys())
+                    db_vec: dict[str, float] = {}
+                else:
+                    db_vec = {
+                        _normalize_component_name(row[0]): float(row[1])
+                        for row in comp_rows
+                    }
+                    all_names = set(query_vec.keys()) | set(db_vec.keys())
+
+                l1 = sum(
+                    abs(query_vec.get(n, 0.0) - db_vec.get(n, 0.0))
+                    for n in all_names
+                )
+
+                if l1 < best_distance:
+                    best_distance = l1
+                    best_row_id = prop_id
+
+            if best_row_id is None:
+                return None
+
+            law_row = conn.execute(
+                text(
+                    "SELECT rl.a, rl.n, rl.law_form, rl.reference "
+                    "FROM regression_laws rl WHERE rl.propellant_id = :pid"
+                ),
+                {"pid": best_row_id},
+            ).fetchone()
+
+        if law_row is None:
+            return None
+
+        db_confidence = round(1.0 / (1.0 + best_distance), 3)
+        return RegressionResult(
+            a=float(law_row[0]),
+            n=float(law_row[1]),
+            law_form=law_row[2] or "r=a*p^n",
+            r2=db_confidence,
+            reference=law_row[3],
+            provenance="db_calibration",
+        )
+    except Exception as exc:
+        logger.debug("DB composition-vector kNN lookup failed: %s", exc)
+    return None
+
+
+def _build_provenance_tags(
+    thermochem_prov: str,
+    regression_prov: str,
+    ib_prov: str | None,
+    sensitivity_prov: str,
+) -> list[ProvenanceTag]:
+    CEA_COLORS = {
+        "rocketcea": ("CEA-based", "green"),
+        "stub_heuristic": ("Heuristic stub", "gray"),
+    }
+    REG_COLORS = {
+        "regression_fit": ("Vieille fit", "blue"),
+        "db_calibration": ("DB calibration", "blue"),
+        "reference_default": ("Ref. default", "amber"),
+    }
+    IB_COLORS = {
+        "0d_ib_noble_abel": ("0-D IB / Noble-Abel", "amber"),
+        "0d_ib_noble_abel_error": ("IB error (stub)", "gray"),
+    }
+
+    tc_label, tc_color = CEA_COLORS.get(thermochem_prov, (thermochem_prov, "gray"))
+    reg_label, reg_color = REG_COLORS.get(regression_prov, (regression_prov, "blue"))
+
+    tags = [
+        ProvenanceTag(metric="Isp / c* / T_flame", source=thermochem_prov, label=tc_label, color=tc_color),
+        ProvenanceTag(metric="Density", source=thermochem_prov, label=tc_label, color=tc_color),
+        ProvenanceTag(metric="Burn rate / pressure exponent", source=regression_prov, label=reg_label, color=reg_color),
+    ]
+
+    if ib_prov and ib_prov.startswith("0d_ib"):
+        ib_label, ib_color = IB_COLORS.get(ib_prov, (ib_prov, "amber"))
+        tags.append(ProvenanceTag(metric="Peak pressure / muzzle velocity / burn time", source=ib_prov, label=ib_label, color=ib_color))
+
+    tags.append(
+        ProvenanceTag(
+            metric="Impact / friction / ESD / DSC / shelf life",
+            source=sensitivity_prov,
+            label="Open literature",
+            color="gray",
+        )
+    )
+    return tags
+
+
+def _physics_confidence(
+    thermochem_prov: str,
+    regression_prov: str,
+    ib_prov: str | None,
+) -> float:
+    score = 0
+    total = 3
+
+    if thermochem_prov == "rocketcea":
+        score += 1
+    elif thermochem_prov == "stub_heuristic":
+        score += 0.3
+
+    if regression_prov in ("regression_fit", "db_calibration"):
+        score += 1
+    elif regression_prov == "reference_default":
+        score += 0.5
+
+    if ib_prov == "0d_ib_noble_abel":
+        score += 1
+        total += 1
+    elif ib_prov is not None:
+        total += 1
+
+    return round(score / total, 2)
+
+
+@router.post("/fit-regression", response_model=FitRegressionResponse)
+async def fit_regression_endpoint(req: FitRegressionRequest) -> FitRegressionResponse:
+    """
+    Fit Vieille burn-rate law r = a*P^n to supplied pressure/burn-rate data.
+    Persists results to DB if available.
+    """
+    try:
+        points = [{"pressure_mpa": dp.pressure_mpa, "burn_rate_mm_s": dp.burn_rate_mm_s} for dp in req.data_points]
+        fit = fit_regression(points)
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+    propellant_id: int | None = None
+    engine = _get_engine()
+    if engine:
+        try:
+            with engine.begin() as conn:
+                res = conn.execute(
+                    text(
+                        """
+                        INSERT INTO propellants (name, propellant_class, platform, source_note)
+                        VALUES (:name, :cls, :platform, :note)
+                        ON CONFLICT (name) DO UPDATE SET propellant_class=EXCLUDED.propellant_class
+                        RETURNING id
+                        """
+                    ),
+                    {
+                        "name": req.name,
+                        "cls": req.propellant_class,
+                        "platform": req.platform,
+                        "note": req.reference,
+                    },
+                )
+                row = res.fetchone()
+                propellant_id = int(row[0]) if row else None
+
+                if propellant_id:
+                    conn.execute(
+                        text(
+                            """
+                            INSERT INTO regression_laws
+                                (propellant_id, law_form, a, n, reference)
+                            VALUES (:pid, :form, :a, :n, :ref)
+                            ON CONFLICT (propellant_id) DO UPDATE
+                                SET a=EXCLUDED.a, n=EXCLUDED.n, reference=EXCLUDED.reference
+                            """
+                        ),
+                        {
+                            "pid": propellant_id,
+                            "form": fit["law_form"],
+                            "a": fit["a"],
+                            "n": fit["n"],
+                            "ref": req.reference,
+                        },
+                    )
+        except Exception as exc:
+            logger.warning("DB persist failed: %s", exc)
+
+    return FitRegressionResponse(
+        propellant_id=propellant_id,
+        name=req.name,
+        regression=RegressionResult(
+            a=fit["a"],
+            n=fit["n"],
+            r2=fit["r2"],
+            law_form=fit["law_form"],
+            reference=req.reference,
+            provenance="regression_fit",
+        ),
+        message="Regression fit complete" + (" and persisted to DB." if propellant_id else " (DB not available)."),
+    )
+
+
+@router.post("/evaluate", response_model=EvaluateResponse)
+async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
+    """
+    Full physics pipeline: thermochem → regression kNN → IB solver (if applicable) → sensitivity.
+    Returns structured result with per-metric provenance tags.
+    """
+    comps = [c.model_dump() for c in req.components]
+    is_rocket = req.platform.lower() in _ROCKET_PLATFORMS
+
+    tc = compute_thermochemistry(comps, req.propellant_class, req.chamber_pressure_mpa)
+
+    engine = _get_engine()
+    reg_result = _lookup_regression_knn(engine, comps, req.propellant_class)
+    if reg_result is None:
+        ref_law = get_reference_law(req.propellant_class)
+        if ref_law:
+            reg_result = RegressionResult(
+                a=ref_law["a"],
+                n=ref_law["n"],
+                r2=1.0,
+                law_form=ref_law["law_form"],
+                reference=ref_law.get("reference"),
+                provenance="reference_default",
+            )
+        else:
+            reg_result = RegressionResult(
+                a=5.0, n=0.35, r2=1.0, law_form="r=a*p^n",
+                reference=None, provenance="reference_default",
+            )
+
+    ib_result: IBResult | None = None
+    if not is_rocket:
+        gp = req.gun_params
+        if gp is None:
+            from app.schemas.ballistics import GunParams
+            gp = GunParams()
+        prop_params: dict[str, Any] = {
+            "burn_rate_a": reg_result.a,
+            "burn_rate_n": reg_result.n,
+            "T_flame_K": tc.get("T_flame_K", 3000.0),
+            "density_g_cm3": tc.get("density_g_cm3", 1.70),
+            "charge_mass_g": req.charge_mass_g or 5.0,
+            "covolume_m3_kg": 0.001,
+            "molar_mass_g_mol": 25.0,
+        }
+        gun_params_dict: dict[str, Any] = {
+            "bore_diameter_mm": gp.bore_diameter_mm,
+            "barrel_length_mm": gp.barrel_length_mm,
+            "projectile_mass_g": gp.projectile_mass_g,
+            "initial_volume_cm3": gp.initial_volume_cm3,
+            "friction_coeff": gp.friction_coeff,
+        }
+        raw_ib = simulate_gun_charge(prop_params, gun_params_dict)
+        ib_result = IBResult(**raw_ib)
+
+    sens_raw = estimate_sensitivity(comps, req.propellant_class)
+    sens = SensitivityResult(**sens_raw)
+
+    burn_rate_at_ref = predict_burn_rate(req.chamber_pressure_mpa, reg_result.a, reg_result.n)
+
+    top_metrics: dict[str, Any] = {
+        "specific_impulse_s": tc.get("Isp_s"),
+        "c_star_m_s": tc.get("c_star_m_s"),
+        "flame_temperature_k": tc.get("T_flame_K"),
+        "density_g_cm3": tc.get("density_g_cm3"),
+        "burning_rate_mm_s": burn_rate_at_ref,
+        "reference_pressure_mpa": req.chamber_pressure_mpa,
+        "pressure_exponent_n": reg_result.n,
+    }
+
+    if ib_result:
+        top_metrics["peak_chamber_pressure_mpa"] = ib_result.peak_pressure_mpa
+        top_metrics["muzzle_velocity_m_s"] = ib_result.muzzle_velocity_m_s
+        top_metrics["burn_time_s"] = ib_result.burn_time_s
+
+    ib_prov = ib_result.provenance if ib_result else None
+
+    provenance_tags = _build_provenance_tags(
+        tc.get("provenance", "stub_heuristic"),
+        reg_result.provenance,
+        ib_prov,
+        sens.provenance,
+    )
+
+    details: dict[str, Any] = {
+        "regression_coefficients": {
+            "a": reg_result.a,
+            "n": reg_result.n,
+            "r2": reg_result.r2,
+            "law_form": reg_result.law_form,
+            "reference": reg_result.reference,
+        },
+        "ib_assumptions": ib_result.assumptions if ib_result else [],
+        "thermochem_provenance": tc.get("provenance"),
+        "thermochem_note": tc.get("note"),
+        "citations": [
+            "Sutton, G.P. & Biblarz, O. (2016). Rocket Propulsion Elements (9th ed.). Wiley.",
+            "Carlucci, D.E. & Jacobson, S.S. (2018). Ballistics: Theory and Design of Guns and Ammunition (3rd ed.). CRC Press.",
+            "Corner, J. (1950). Theory of the Interior Ballistics of Guns. Wiley.",
+            "Kubota, N. (2015). Propellants and Explosives (3rd ed.). Wiley-VCH.",
+            "Gordon & McBride (1994). NASA RP-1311. Computer Program for Complex Chemical Equilibrium Compositions (CEA).",
+        ],
+        "charge_mass_g": req.charge_mass_g,
+        "chamber_pressure_mpa": req.chamber_pressure_mpa,
+    }
+
+    physics_conf = _physics_confidence(
+        tc.get("provenance", "stub_heuristic"),
+        reg_result.provenance,
+        ib_prov,
+    )
+
+    return EvaluateResponse(
+        name=req.name,
+        platform=req.platform,
+        objective=req.objective,
+        propellant_class=req.propellant_class,
+        thermochem=ThermochemResult(**{k: tc.get(k) for k in ThermochemResult.model_fields}),
+        regression=reg_result,
+        interior_ballistics=ib_result,
+        sensitivity=sens,
+        top_metrics=top_metrics,
+        provenance_tags=provenance_tags,
+        details=details,
+        physics_confidence=physics_conf,
+    )

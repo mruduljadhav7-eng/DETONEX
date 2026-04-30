@@ -1641,6 +1641,227 @@ router.delete("/reactions/history", async (_req, res) => {
 
 // ── Ballistics Designer ────────────────────────────────────────────────────────
 
+const BALLISTICS_PY_URL = process.env.BALLISTICS_PY_URL ?? "http://localhost:8001";
+
+async function fetchPhysicsMetrics(
+  platform: string,
+  objective: string,
+  components: Array<{ component: string; role: string; mass_fraction: number | null }>,
+  propellantClass: string,
+): Promise<{ metrics: Record<string, number | null>; physicsResult: any; confidence: number } | null> {
+  try {
+    const validComps = components
+      .filter(c => c.component?.trim() && c.mass_fraction != null && c.mass_fraction > 0)
+      .map(c => ({
+        component: c.component.trim(),
+        role: c.role,
+        mass_fraction: c.mass_fraction as number,
+      }));
+
+    if (validComps.length === 0) return null;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20_000);
+    let resp: Response;
+    try {
+      resp = await fetch(`${BALLISTICS_PY_URL}/api/ballistics/evaluate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "LLM-pre-compute",
+          platform,
+          objective,
+          propellant_class: propellantClass,
+          components: validComps,
+          chamber_pressure_mpa: 7.0,
+        }),
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+
+    if (!resp.ok) return null;
+    const data: any = await resp.json();
+
+    return {
+      metrics: data.top_metrics ?? {},
+      physicsResult: data,
+      confidence: data.physics_confidence ?? 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function buildPhysicsBlock(
+  metrics: Record<string, number | null>,
+  physicsResult: any,
+  confidence: number,
+): string {
+  const lines: string[] = [
+    "=== PHYSICS_COMPUTED_METRICS ===",
+    `(source: physics engine, confidence: ${(confidence * 100).toFixed(0)}%)`,
+    "",
+  ];
+
+  const metricLabels: Array<[string, string]> = [
+    ["specific_impulse_s",         "specific_impulse_s"],
+    ["c_star_m_s",                 "c_star_m_s (characteristic velocity)"],
+    ["flame_temperature_k",        "flame_temperature_k"],
+    ["density_g_cm3",              "density_g_cm3"],
+    ["burning_rate_mm_s",          "burning_rate_mm_s"],
+    ["reference_pressure_mpa",     "reference_pressure_mpa"],
+    ["pressure_exponent_n",        "pressure_exponent_n"],
+    ["peak_chamber_pressure_mpa",  "peak_chamber_pressure_mpa"],
+    ["muzzle_velocity_m_s",        "muzzle_velocity_m_s"],
+    ["burn_time_s",                "burn_time_s"],
+  ];
+
+  for (const [key, label] of metricLabels) {
+    const v = metrics[key];
+    if (v != null) {
+      lines.push(`  ${label}: ${v}`);
+    }
+  }
+
+  const sens = physicsResult?.sensitivity;
+  if (sens) {
+    lines.push("", "Sensitivity (physics heuristic):");
+    if (sens.impact_j != null)       lines.push(`  impact_j: ${sens.impact_j}`);
+    if (sens.friction_n != null)     lines.push(`  friction_n: ${sens.friction_n}`);
+    if (sens.esd_mj != null)         lines.push(`  esd_mj: ${sens.esd_mj}`);
+    if (sens.dsc_onset_c != null)    lines.push(`  thermal_onset_c: ${sens.dsc_onset_c}`);
+    if (sens.shelf_life_years != null) lines.push(`  shelf_life_years: ${sens.shelf_life_years}`);
+  }
+
+  lines.push(
+    "",
+    "INSTRUCTION: Copy ALL numeric values above verbatim into the first formulation's",
+    "predicted_performance and sensitivity fields. Do NOT invent or alter these numbers.",
+    "Set confidence = \"physics_computed\" for that formulation.",
+    "=== END PHYSICS_COMPUTED_METRICS ===",
+  );
+
+  return lines.join("\n");
+}
+
+function applyPhysicsToFormulation(formulation: any, physicsResult: any): any {
+  if (!physicsResult) return formulation;
+  const tm = physicsResult.top_metrics ?? {};
+  const sens = physicsResult.sensitivity ?? {};
+
+  const f = { ...formulation };
+
+  const pp: Record<string, any> = { ...(f.predicted_performance ?? {}) };
+  const PERF_KEYS: Array<[string, string]> = [
+    ["specific_impulse_s", "specific_impulse_s"],
+    ["c_star_m_s", "c_star_m_s"],
+    ["flame_temperature_k", "flame_temperature_k"],
+    ["density_g_cm3", "density_g_cm3"],
+    ["burning_rate_mm_s", "burning_rate_mm_s"],
+    ["reference_pressure_mpa", "reference_pressure_mpa"],
+    ["pressure_exponent_n", "pressure_exponent_n"],
+    ["peak_chamber_pressure_mpa", "peak_chamber_pressure_mpa"],
+    ["muzzle_velocity_m_s", "muzzle_velocity_m_s"],
+    ["burn_time_s", "burn_time_s"],
+  ];
+  for (const [physKey, llmKey] of PERF_KEYS) {
+    if (tm[physKey] != null) pp[llmKey] = tm[physKey];
+  }
+  if (physicsResult.physics_confidence != null && physicsResult.physics_confidence > 0) {
+    pp["confidence"] = "physics_computed";
+  }
+  f.predicted_performance = pp;
+
+  const sv: Record<string, any> = { ...(f.sensitivity ?? {}) };
+  if (sens.impact_j != null)   sv["impact_j"]  = sens.impact_j;
+  if (sens.friction_n != null) sv["friction_n"] = sens.friction_n;
+  if (sens.esd_mj != null)     sv["esd_mj"]    = sens.esd_mj;
+  if (sens.note && !sv["notes"]) sv["notes"] = sens.note;
+  f.sensitivity = sv;
+
+  if (sens.dsc_onset_c != null || sens.shelf_life_years != null) {
+    const stab: Record<string, any> = { ...(f.stability ?? {}) };
+    if (sens.dsc_onset_c != null && stab["thermal_onset_c"] == null)
+      stab["thermal_onset_c"] = sens.dsc_onset_c;
+    if (sens.shelf_life_years != null && stab["shelf_life_years"] == null)
+      stab["shelf_life_years"] = sens.shelf_life_years;
+    f.stability = stab;
+  }
+
+  return f;
+}
+
+async function evaluateAllFormulations(
+  parsed: any,
+  platform: string,
+  objective: string,
+  preComputedFirst: any | null,
+): Promise<{ result: any; physicsPerFormulation: any[] }> {
+  if (!parsed?.formulations?.length) return { result: parsed, physicsPerFormulation: [] };
+
+  const physicsPerFormulation: any[] = [];
+  const updatedFormulations = await Promise.all(
+    parsed.formulations.map(async (formulation: any, idx: number) => {
+      if (idx === 0 && preComputedFirst) {
+        physicsPerFormulation[0] = preComputedFirst;
+        return applyPhysicsToFormulation(formulation, preComputedFirst);
+      }
+
+      const comps: Array<{ component: string; role: string; mass_fraction: number }> = (
+        formulation.composition ?? []
+      )
+        .filter((c: any) => c.component?.trim() && c.mass_fraction != null && c.mass_fraction > 0)
+        .map((c: any) => ({
+          component: c.component.trim(),
+          role: c.role ?? "fuel",
+          mass_fraction: c.mass_fraction as number,
+        }));
+
+      if (comps.length === 0) {
+        physicsPerFormulation[idx] = null;
+        return formulation;
+      }
+
+      const propellantClass = inferPropellantClass(platform, comps);
+      let physResult: Awaited<ReturnType<typeof fetchPhysicsMetrics>>;
+      try {
+        physResult = await fetchPhysicsMetrics(platform, objective, comps, propellantClass);
+      } catch (err) {
+        console.warn(`[ballistics] physics eval failed for formulation ${idx}:`, err);
+        physResult = null;
+      }
+      if (!physResult) {
+        console.warn(`[ballistics] physics returned null for formulation ${idx}; numeric fields will remain as LLM-generated.`);
+      }
+      physicsPerFormulation[idx] = physResult?.physicsResult ?? null;
+      return applyPhysicsToFormulation(formulation, physResult?.physicsResult ?? null);
+    }),
+  );
+
+  return {
+    result: { ...parsed, formulations: updatedFormulations },
+    physicsPerFormulation,
+  };
+}
+
+function inferPropellantClass(
+  platform: string,
+  components: Array<{ component: string; role: string }>,
+): string {
+  const names = components.map(c => c.component.toLowerCase());
+  const hasNitrocellulose = names.some(n => n.includes("nitrocellulose") || n === "nc");
+  const hasNitroglycerine = names.some(n => n.includes("nitroglycerin") || n === "ng");
+  const hasAP = names.some(n => n.includes("ammonium perchlorate") || n === "ap");
+
+  if (hasNitrocellulose || hasNitroglycerine) return "nc_ng_double_base";
+  if (hasAP) return "ap_htpb_composite";
+
+  if (["rocket", "missile"].includes(platform)) return "ap_htpb_composite";
+  return "nc_ng_double_base";
+}
+
 router.post("/reactions/ballistics/design", async (req, res) => {
   try {
     const {
@@ -1662,15 +1883,28 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       return;
     }
 
+    const comps = existingComposition ?? [];
+    const propellantClass = inferPropellantClass(platform, comps);
+
+    let physicsBlock = "";
+    let physicsMetadata: any = null;
+    if (comps.length > 0) {
+      const physics = await fetchPhysicsMetrics(platform, objective, comps, propellantClass);
+      if (physics) {
+        physicsBlock = "\n\n" + buildPhysicsBlock(physics.metrics, physics.physicsResult, physics.confidence);
+        physicsMetadata = physics.physicsResult;
+      }
+    }
+
     const userMessage = [
       `PLATFORM: ${platform}`,
       `OBJECTIVE: ${objective}`,
       constraints ? `CONSTRAINTS: ${constraints}` : null,
-      existingComposition && existingComposition.length > 0
-        ? `EXISTING COMPOSITION TO OPTIMISE:\n${existingComposition.map(c => `  - ${c.component} (${c.role}): ${c.mass_fraction != null ? `${(c.mass_fraction * 100).toFixed(1)}%` : "TBD"}`).join("\n")}`
+      comps.length > 0
+        ? `EXISTING COMPOSITION TO OPTIMISE:\n${comps.map(c => `  - ${c.component} (${c.role}): ${c.mass_fraction != null ? `${(c.mass_fraction * 100).toFixed(1)}%` : "TBD"}`).join("\n")}`
         : null,
       notes ? `ADDITIONAL NOTES: ${notes}` : null,
-    ].filter(Boolean).join("\n\n");
+    ].filter(Boolean).join("\n\n") + physicsBlock;
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o",
@@ -1692,7 +1926,19 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       return;
     }
 
-    res.json({ result: parsed, usage: completion.usage });
+    const { result: groundedResult, physicsPerFormulation } = await evaluateAllFormulations(
+      parsed,
+      platform,
+      objective,
+      physicsMetadata,
+    );
+
+    res.json({
+      result: groundedResult,
+      usage: completion.usage,
+      physics: physicsMetadata,
+      physics_per_formulation: physicsPerFormulation,
+    });
   } catch (err: any) {
     console.error("[ballistics/design]", err);
     res.status(500).json({ error: "InternalError", message: err?.message ?? "Unknown error" });

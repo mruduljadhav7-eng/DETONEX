@@ -35,10 +35,22 @@ artifacts-monorepo/
 │           ├── components/lab/  # history-drawer.tsx, result-modal.tsx, etc.
 │           └── pages/       # RetroPage.tsx, LabPage.tsx
 ├── services/               # Microservices
-│   └── chem-engine/        # Python RDKit chemistry engine (port 8090)
-│       ├── main.py         # FastAPI app with /resolve, /retro, /validate
-│       ├── engine.py       # BFS retrosynthetic search engine
-│       └── templates.py    # 25 SMARTS reaction templates
+│   ├── chem-engine/        # Python RDKit chemistry engine (port 8090)
+│   │   ├── main.py         # FastAPI app with /resolve, /retro, /validate
+│   │   ├── engine.py       # BFS retrosynthetic search engine
+│   │   └── templates.py    # 25 SMARTS reaction templates
+│   └── ballistics-engine/  # Python FastAPI ballistics physics engine (port 8001)
+│       ├── app/main.py     # FastAPI entrypoint (/health, /api/ballistics/...)
+│       ├── app/routers/ballistics.py  # POST /fit-regression, POST /evaluate
+│       ├── app/services/
+│       │   ├── thermochem.py           # RocketCEA + heuristic stub fallback
+│       │   ├── regression.py           # Vieille burn-rate law fitting (scipy)
+│       │   ├── interior_ballistics.py  # 0-D Noble-Abel ODE time-stepper
+│       │   └── sensitivity.py          # BAM impact/friction/ESD/DSC heuristics
+│       ├── app/models/ballistics.py    # SQLAlchemy: propellants, components, regression_laws
+│       ├── app/schemas/ballistics.py   # Pydantic request/response schemas
+│       ├── seed.py                     # Seed 2 reference propellants (AP/HTPB, NC/NG)
+│       └── migrations/                 # Alembic initial migration
 ├── lib/                    # Shared libraries
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks

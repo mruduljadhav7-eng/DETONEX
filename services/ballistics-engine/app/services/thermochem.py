@@ -1,0 +1,266 @@
+"""
+Thermochemistry module for MJ Labs Ballistics Engine.
+
+Attempts RocketCEA for Isp/c*/T_flame calculations, falls back to
+a calibrated heuristic stub if CEA data files are absent or the
+RocketCEA wrapper raises any exception.
+
+References:
+- Gordon, S. & McBride, B.J. (1994). Computer Program for Calculation of
+  Complex Chemical Equilibrium Compositions and Applications.
+  NASA Reference Publication 1311.
+- Sutton, G.P. & Biblarz, O. (2016). Rocket Propulsion Elements (9th ed.).
+  Wiley. ISBN 978-1-118-75388-0.
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+logger = logging.getLogger(__name__)
+
+COMPONENT_ALIASES: dict[str, str] = {
+    "ammonium perchlorate": "AP",
+    "ap": "AP",
+    "htpb": "HTPB",
+    "hydroxyl-terminated polybutadiene": "HTPB",
+    "aluminum": "AL",
+    "aluminium": "AL",
+    "al": "AL",
+    "nitrocellulose": "NC",
+    "nc": "NC",
+    "nitroglycerin": "NITRGL",
+    "nitroglycerine": "NITRGL",
+    "ng": "NITRGL",
+    "rdx": "RDX",
+    "hmx": "HMX",
+    "adndn": "ADN",
+    "adn": "ADN",
+    "dibutyl phthalate": "DBP",
+    "dbp": "DBP",
+    "dioctyl adipate": "DOA",
+    "doa": "DOA",
+    "diphenylamine": "DPA",
+    "dpa": "DPA",
+    "methyl centralite": "MC",
+    "mc": "MC",
+    "magnesium": "MG",
+    "potassium nitrate": "KNO3",
+    "kno3": "KNO3",
+    "boron": "B",
+    "carbon": "C(gr)",
+    "copper chromite": "CuCr2O4",
+    "lead stearate": "PBSTEA",
+    "iron oxide": "FE2O3",
+    "fe2o3": "FE2O3",
+    "oxamide": "C2H4N2O2",
+    "binder": "HTPB",
+    "fuel": "AL",
+    "oxidiser": "AP",
+    "oxidizer": "AP",
+}
+
+
+def _map_component(name: str) -> str | None:
+    key = name.lower().strip()
+    return COMPONENT_ALIASES.get(key)
+
+
+def _heuristic_stub(
+    components: list[dict[str, Any]],
+    propellant_class: str,
+    chamber_pressure_mpa: float,
+) -> dict[str, Any]:
+    """
+    Calibrated heuristic estimates for composite AP/HTPB and double-base NC/NG.
+
+    Uses oxidiser fraction and metal content to scale Isp.
+    Conservative estimates derived from open literature ranges:
+    - AP/HTPB: Isp 240-270 s (vacuum) depending on Al content
+    - NC/NG double-base: Isp 200-240 s (vacuum) depending on NG/NC ratio
+    """
+    total = sum(c.get("mass_fraction", 0) for c in components)
+    if total <= 0:
+        total = 1.0
+
+    oxidiser_frac = sum(
+        c.get("mass_fraction", 0) / total
+        for c in components
+        if c.get("role", "").lower() in ("oxidiser", "oxidizer")
+    )
+    metal_frac = sum(
+        c.get("mass_fraction", 0) / total
+        for c in components
+        if c.get("component", "").lower() in ("aluminum", "aluminium", "al", "magnesium", "mg", "boron", "b")
+    )
+
+    cls = (propellant_class or "").lower()
+
+    if "double" in cls or "nc" in cls:
+        ng_frac = sum(
+            c.get("mass_fraction", 0) / total
+            for c in components
+            if "nitroglycer" in c.get("component", "").lower() or c.get("component", "").lower() in ("ng", "nitroglycerin", "nitroglycerine")
+        )
+        base_isp = 215.0 + ng_frac * 40.0
+        c_star = base_isp * 0.85 * 9.81 / 1.2
+        t_flame = 2200.0 + ng_frac * 800.0
+        density = 1.62 + ng_frac * 0.05
+    else:
+        base_isp = 240.0 + oxidiser_frac * 20.0 + metal_frac * 30.0
+        c_star = base_isp * 0.85 * 9.81 / 1.2
+        t_flame = 2800.0 + metal_frac * 400.0
+        density = 1.70 + metal_frac * 0.40
+
+    return {
+        "Isp_s": round(min(base_isp, 285.0), 1),
+        "c_star_m_s": round(min(c_star, 1650.0), 1),
+        "T_flame_K": round(min(t_flame, 3600.0), 0),
+        "density_g_cm3": round(density, 3),
+        "provenance": "stub_heuristic",
+        "note": (
+            "Physics stub: RocketCEA unavailable. "
+            "Values are order-of-magnitude estimates derived from component-class heuristics. "
+            "Validate with CEA or Cheetah before use."
+        ),
+    }
+
+
+def compute_thermochemistry(
+    components: list[dict[str, Any]],
+    propellant_class: str = "composite",
+    chamber_pressure_mpa: float = 7.0,
+) -> dict[str, Any]:
+    """
+    Compute thermochemical properties for a propellant formulation.
+
+    Tries RocketCEA first. Falls back to heuristic stub on any exception.
+
+    Args:
+        components: list of {"component": str, "role": str, "mass_fraction": float}
+        propellant_class: "composite" | "double_base" | ...
+        chamber_pressure_mpa: chamber pressure in MPa
+
+    Returns:
+        dict with Isp_s, c_star_m_s, T_flame_K, density_g_cm3, provenance, [note]
+    """
+    try:
+        from rocketcea.cea_obj_w_units import CEA_Obj
+
+        propellant_cards: list[tuple[str, float]] = []
+        for comp in components:
+            cea_name = _map_component(comp.get("component", ""))
+            if cea_name:
+                frac = float(comp.get("mass_fraction", 0))
+                if frac > 0:
+                    propellant_cards.append((cea_name, frac))
+
+        if len(propellant_cards) < 2:
+            raise ValueError("Insufficient mappable components for CEA card")
+
+        fuel_specs = [
+            (name, frac)
+            for name, frac in propellant_cards
+            if name not in ("AP", "KNO3")
+        ]
+        ox_specs = [
+            (name, frac)
+            for name, frac in propellant_cards
+            if name in ("AP", "KNO3")
+        ]
+
+        if not ox_specs:
+            raise ValueError("No oxidiser mapped for CEA")
+        if not fuel_specs:
+            raise ValueError("No fuel mapped for CEA")
+
+        ox_total = sum(f for _, f in ox_specs)
+        fuel_total = sum(f for _, f in fuel_specs)
+
+        fuel_str = "/".join(
+            f"{name} {frac / fuel_total * 100:.1f}" for name, frac in fuel_specs
+        )
+        ox_str = "/".join(
+            f"{name} {frac / ox_total * 100:.1f}" for name, frac in ox_specs
+        )
+
+        c = CEA_Obj(
+            fuelName=fuel_str,
+            oxName=ox_str,
+            pressure_units="MPa",
+            specific_impulse_units="sec",
+            cstar_units="m/s",
+            temperature_units="K",
+        )
+
+        Pc = chamber_pressure_mpa
+        MR = ox_total / fuel_total
+
+        isp_vac = c.get_Isp(Pc=Pc, MR=MR, eps=40.0)
+        c_star = c.get_Cstar(Pc=Pc, MR=MR)
+        t_comb = c.get_Tcomb(Pc=Pc, MR=MR)
+
+        density = _estimate_density(components)
+
+        return {
+            "Isp_s": round(float(isp_vac), 1),
+            "c_star_m_s": round(float(c_star), 1),
+            "T_flame_K": round(float(t_comb), 0),
+            "density_g_cm3": round(density, 3),
+            "provenance": "rocketcea",
+            "chamber_pressure_mpa": Pc,
+        }
+
+    except Exception as exc:
+        logger.warning("RocketCEA failed (%s); using heuristic stub", exc)
+        return _heuristic_stub(components, propellant_class, chamber_pressure_mpa)
+
+
+def _estimate_density(components: list[dict[str, Any]]) -> float:
+    """
+    Rule-of-mixtures density estimate (g/cm³).
+
+    Component densities from standard references:
+    Perry's Chemical Engineers Handbook and NIST CCCBDB.
+    """
+    DENSITIES: dict[str, float] = {
+        "ammonium perchlorate": 1.95,
+        "ap": 1.95,
+        "htpb": 0.93,
+        "hydroxyl-terminated polybutadiene": 0.93,
+        "aluminum": 2.70,
+        "aluminium": 2.70,
+        "al": 2.70,
+        "nitrocellulose": 1.67,
+        "nc": 1.67,
+        "nitroglycerin": 1.593,
+        "nitroglycerine": 1.593,
+        "ng": 1.593,
+        "rdx": 1.82,
+        "hmx": 1.91,
+        "dibutyl phthalate": 1.047,
+        "dbp": 1.047,
+        "dioctyl adipate": 0.924,
+        "doa": 0.924,
+        "diphenylamine": 1.158,
+        "magnesium": 1.738,
+        "mg": 1.738,
+        "boron": 2.34,
+        "b": 2.34,
+        "potassium nitrate": 2.11,
+        "kno3": 2.11,
+    }
+
+    total_frac = 0.0
+    weighted_inv = 0.0
+    for comp in components:
+        key = comp.get("component", "").lower()
+        frac = float(comp.get("mass_fraction", 0))
+        rho = DENSITIES.get(key, 1.5)
+        total_frac += frac
+        weighted_inv += frac / rho
+
+    if weighted_inv <= 0:
+        return 1.70
+    return total_frac / weighted_inv

@@ -4,6 +4,7 @@ import chemicalsRouter from "./chemicals";
 import reactionsRouter from "./reactions";
 import guideRouter from "./guide";
 import precedentsRouter from "./precedents";
+import ballisticsRouter from "./ballistics";
 
 const router: IRouter = Router();
 
@@ -12,5 +13,6 @@ router.use(chemicalsRouter);
 router.use(reactionsRouter);
 router.use(guideRouter);
 router.use(precedentsRouter);
+router.use(ballisticsRouter);
 
 export default router;

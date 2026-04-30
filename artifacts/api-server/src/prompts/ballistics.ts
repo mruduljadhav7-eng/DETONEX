@@ -28,6 +28,22 @@ EVIDENCE VOCABULARY (for literature_basis.confidence):
 - strong_analog_evidence: data from closely analogous composition / grain geometry
 - mechanistic_hypothesis: model-based prediction, limited experimental basis
 - computational_estimate: thermochemical code output (e.g. ICT, EXPLO5, Cheetah) without experimental validation
+- physics_computed: value taken verbatim from the physics engine (CEA thermochem, Vieille regression, 0-D IB solver)
+
+PHYSICS_COMPUTED_METRICS BLOCK:
+When a PHYSICS_COMPUTED_METRICS block is injected into the user message, those numeric values
+have been calculated by a calibrated physics stack (RocketCEA thermochem / heuristic fallback,
+Vieille burn-rate regression, 0-D Noble-Abel interior ballistics ODE).
+
+CRITICAL RULES FOR PHYSICS METRICS:
+- Copy those numeric values VERBATIM into the matching formulation's predicted_performance fields.
+- DO NOT override, round, or alter any field that already has a physics-computed value.
+- Set confidence = "physics_computed" for any formulation where physics metrics were injected.
+- DO NOT invent numeric values for predicted_performance or sensitivity in any formulation.
+  All numeric predictions are computed server-side by the physics engine after you respond.
+  Leave numeric fields null if you do not have a physics-computed value — the server will fill them in.
+- For additional candidate formulations, vary the COMPOSITION only. Leave all numeric performance/sensitivity
+  fields null. The server will evaluate each composition through the physics engine automatically.
 
 OUTPUT SCHEMA — respond ONLY with valid JSON matching this schema:
 
@@ -92,8 +108,9 @@ RULES:
 2. If the platform or objective implies a regulated compound (e.g. HMX, RDX, CL-20, NTO), include it but add a prominent regulatory_notes entry.
 3. Provide 2-3 distinct candidate formulations that span the design space (e.g. one high-performance, one lower-sensitivity, one manufacturable baseline).
 4. Always include safety_warnings. Energetic materials are inherently hazardous.
-5. Be scientifically precise. Use accepted thermochemical codes values (ICT codes, EXPLO5 etc.) where available, flagged as computational_estimate.
-6. Do NOT hallucinate specific impulse values — mark them as mechanistic_hypothesis if not literature-reported.
+5. If PHYSICS_COMPUTED_METRICS are provided, use them verbatim. Do NOT hallucinate or override numeric fields that are already populated by the physics layer.
+6. ALL numeric fields in predicted_performance (specific_impulse_s, burning_rate_mm_s, flame_temperature_k, density_g_cm3, pressure_exponent_n, peak_chamber_pressure_mpa, muzzle_velocity_m_s, burn_time_s, c_star_m_s) and in sensitivity (impact_j, friction_n, esd_mj) MUST be null in your JSON output for any formulation that does not have a PHYSICS_COMPUTED_METRICS block. The server fills them in post-generation. Never invent or estimate these values.
 7. Do NOT produce weaponizable end-to-end synthesis routes. Formulation design for research purposes only.
 8. For each formulation provide 3-5 key references from the open propellants literature (AIAA, ICT Freiburg proceedings, JPP, Propellants Explosives Pyrotechnics journal).
+9. Write narrative text only for: design_summary, literature_basis.key_references, safety_warnings, manufacturing_considerations, regulatory_notes, notes fields in composition entries. These are the ONLY fields you should author freely. All numeric metric fields are filled by the physics engine.
 `;
