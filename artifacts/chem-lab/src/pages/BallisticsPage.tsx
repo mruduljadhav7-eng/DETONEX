@@ -3402,7 +3402,15 @@ function FormulationCard({
           )}
 
           {/* Physics Details drawer (first formulation only, if physics data available) */}
-          {isPhysicsComputed && <DetailsDrawer physics={physics} platform={platform} />}
+          {isPhysicsComputed
+            ? <DetailsDrawer physics={physics} platform={platform} />
+            : idx === 0 && (
+              <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug">
+                <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
+                <span>Detailed physics modeling not available for this query — results are based on literature estimates.</span>
+              </div>
+            )
+          }
 
           {/* Literature */}
           {f.literature_basis && (f.literature_basis.key_references?.length ?? 0) > 0 && (
