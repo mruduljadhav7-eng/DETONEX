@@ -2865,8 +2865,7 @@ function CalibrationLibraryPanel() {
                           <span className={cn(
                             "font-mono",
                             entry.r2 >= 0.99 ? "text-emerald-600 dark:text-emerald-400"
-                              : entry.r2 >= 0.95 ? "text-sky-600 dark:text-sky-400"
-                              : entry.r2 >= 0.90 ? "text-amber-600 dark:text-amber-400"
+                              : entry.r2 >= 0.95 ? "text-amber-600 dark:text-amber-400"
                               : "text-red-600 dark:text-red-400"
                           )}>
                             {entry.r2.toFixed(4)}
