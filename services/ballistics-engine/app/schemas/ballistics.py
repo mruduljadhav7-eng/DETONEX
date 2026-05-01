@@ -222,3 +222,65 @@ class RegressionLawListResponse(BaseModel):
 class DeleteRegressionLawResponse(BaseModel):
     deleted_id: int
     message: str
+
+
+# ── Optimizer schemas ─────────────────────────────────────────────────────────
+
+class OptimizerPoolItem(BaseModel):
+    component: str = Field(..., description="Component name")
+    role: str = Field(..., description="Functional role")
+    min_fraction: float = Field(0.0, ge=0.0, le=1.0, description="Minimum mass fraction")
+    max_fraction: float = Field(1.0, ge=0.0, le=1.0, description="Maximum mass fraction")
+
+
+class OptimizerConstraint(BaseModel):
+    type: str = Field(..., description="max_fraction | min_fraction | min_isp | min_impact_j | min_burn_rate | max_burn_rate")
+    component: str | None = Field(None, description="Component name (for fraction constraints)")
+    value: float = Field(..., description="Constraint bound value")
+    pressure_mpa: float | None = Field(None, description="Reference pressure for burn-rate constraints (MPa)")
+
+
+class OptimizerWeights(BaseModel):
+    isp: float = Field(0.5, ge=0.0, le=1.0)
+    sensitivity: float = Field(0.25, ge=0.0, le=1.0)
+    density: float = Field(0.15, ge=0.0, le=1.0)
+    burn_rate: float = Field(0.10, ge=0.0, le=1.0)
+
+
+class OptimizeRequest(BaseModel):
+    pool: list[OptimizerPoolItem] = Field(..., min_length=2, description="Component pool (2–8 items)")
+    objective: str = Field("maximize_isp", description="maximize_isp | minimize_sensitivity | maximize_burn_rate | maximize_density | weighted_multi")
+    weights: OptimizerWeights | None = Field(None, description="Weights for weighted_multi objective")
+    constraints: list[OptimizerConstraint] = Field(default_factory=list, description="Up to 3 constraints")
+    propellant_class: str = Field("composite", description="Propellant class")
+    chamber_pressure_mpa: float = Field(7.0, gt=0, description="Reference chamber pressure (MPa)")
+    top_n: int = Field(10, ge=1, le=20, description="Number of top candidates to return")
+
+
+class OptimizationCandidateComposition(BaseModel):
+    component: str
+    role: str
+    mass_fraction: float
+
+
+class OptimizationCandidate(BaseModel):
+    rank: int
+    score: float
+    composition: list[OptimizationCandidateComposition]
+    isp_s: float | None = None
+    c_star_m_s: float | None = None
+    t_flame_k: float | None = None
+    density_g_cm3: float | None = None
+    impact_j: float | None = None
+    friction_n: float | None = None
+    burn_rate_mm_s: float | None = None
+    provenance_tc: str = "stub_heuristic"
+
+
+class OptimizeResponse(BaseModel):
+    candidates: list[OptimizationCandidate]
+    n_evaluated: int
+    n_feasible: int
+    objective: str
+    provenance: str = "optimizer_grid_slsqp"
+    note: str | None = None

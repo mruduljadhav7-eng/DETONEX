@@ -4,7 +4,7 @@ import {
   ArrowLeft, Loader2, AlertTriangle, ShieldAlert, ChevronDown, ChevronUp,
   Zap, FlaskConical, Info, CheckCircle2, Target, Settings2,
   Crosshair, Flame, Wind, Gauge, X, BookOpen, Activity,
-  TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Clock,
+  TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Clock, Sliders, Trophy,
 } from "lucide-react";
 import {
   ComposedChart, Scatter, Line, XAxis, YAxis, CartesianGrid,
@@ -112,6 +112,48 @@ interface AgeingResult {
   curves?: AgeingCurveAtTemp[];
   provenance?: string;
   references?: string[];
+  note?: string | null;
+}
+
+interface OptimizerPoolRow {
+  component: string;
+  role: string;
+  min_fraction: string;
+  max_fraction: string;
+}
+
+interface OptimizerConstraintRow {
+  type: string;
+  component: string;
+  value: string;
+}
+
+interface OptimizationCandidateComp {
+  component: string;
+  role: string;
+  mass_fraction: number;
+}
+
+interface OptimizationCandidate {
+  rank: number;
+  score: number;
+  composition: OptimizationCandidateComp[];
+  isp_s: number | null;
+  c_star_m_s: number | null;
+  t_flame_k: number | null;
+  density_g_cm3: number | null;
+  impact_j: number | null;
+  friction_n: number | null;
+  burn_rate_mm_s: number | null;
+  provenance_tc: string;
+}
+
+interface OptimizeResult {
+  candidates: OptimizationCandidate[];
+  n_evaluated: number;
+  n_feasible: number;
+  objective: string;
+  provenance: string;
   note?: string | null;
 }
 
@@ -1371,6 +1413,636 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
             </ul>
           )}
         </>
+      )}
+    </div>
+  );
+}
+
+// ── Parallel Coordinates Chart ────────────────────────────────────────────────
+
+const PARA_AXES = [
+  { key: "isp_s",          label: "Isp (s)",     lo: 180, hi: 320  },
+  { key: "c_star_m_s",     label: "c* (m/s)",    lo: 1200, hi: 1700 },
+  { key: "density_g_cm3",  label: "ρ (g/cm³)",   lo: 1.2, hi: 2.2  },
+  { key: "impact_j",       label: "Impact (J)",  lo: 0,   hi: 100  },
+  { key: "burn_rate_mm_s", label: "r (mm/s)",    lo: 0,   hi: 25   },
+];
+
+const PARA_COLORS = [
+  "hsl(var(--primary))",
+  "hsl(220 75% 60%)",
+  "hsl(160 65% 45%)",
+  "hsl(280 65% 65%)",
+  "hsl(38 90% 50%)",
+  "hsl(0 70% 60%)",
+  "hsl(190 70% 50%)",
+  "hsl(300 55% 60%)",
+  "hsl(100 55% 45%)",
+  "hsl(30 80% 50%)",
+];
+
+function ParallelCoordsChart({
+  candidates,
+  selectedRank,
+  onSelect,
+}: {
+  candidates: OptimizationCandidate[];
+  selectedRank: number | null;
+  onSelect: (rank: number) => void;
+}) {
+  if (!candidates.length) return null;
+
+  const W = 520; const H = 170;
+  const PAD = { top: 18, bottom: 28, left: 32, right: 24 };
+  const innerW = W - PAD.left - PAD.right;
+  const innerH = H - PAD.top - PAD.bottom;
+
+  const activeAxes = PARA_AXES.filter(ax =>
+    candidates.some(c => (c as any)[ax.key] != null && (c as any)[ax.key] > 0),
+  );
+  if (activeAxes.length < 2) return null;
+
+  const axisX = activeAxes.map((_, i) =>
+    PAD.left + (i / (activeAxes.length - 1)) * innerW,
+  );
+
+  function norm(val: number | null, lo: number, hi: number) {
+    if (val == null) return 0.5;
+    return Math.max(0, Math.min(1, (val - lo) / (hi - lo)));
+  }
+
+  function yCoord(val: number | null, ax: typeof PARA_AXES[number]) {
+    return PAD.top + (1 - norm(val, ax.lo, ax.hi)) * innerH;
+  }
+
+  function pointsStr(c: OptimizationCandidate) {
+    return activeAxes
+      .map((ax, i) => `${axisX[i]},${yCoord((c as any)[ax.key], ax)}`)
+      .join(" ");
+  }
+
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      width="100%"
+      style={{ maxHeight: H, display: "block" }}
+    >
+      {/* Axes */}
+      {activeAxes.map((ax, i) => (
+        <g key={ax.key}>
+          <line
+            x1={axisX[i]} y1={PAD.top}
+            x2={axisX[i]} y2={PAD.top + innerH}
+            stroke="hsl(var(--border) / 0.6)" strokeWidth={1}
+          />
+          <text
+            x={axisX[i]} y={H - 4}
+            textAnchor="middle"
+            fontSize={8}
+            fill="hsl(var(--muted-foreground) / 0.6)"
+          >{ax.label}</text>
+          <text x={axisX[i]} y={PAD.top - 4} textAnchor="middle" fontSize={7} fill="hsl(var(--muted-foreground) / 0.4)">↑hi</text>
+        </g>
+      ))}
+      {/* Polylines — render unselected first, then selected on top */}
+      {[...candidates].reverse().map((c, _) => {
+        const isSelected = selectedRank === c.rank;
+        const color = PARA_COLORS[(c.rank - 1) % PARA_COLORS.length];
+        return (
+          <polyline
+            key={c.rank}
+            points={pointsStr(c)}
+            fill="none"
+            stroke={color}
+            strokeWidth={isSelected ? 2.5 : 1.2}
+            opacity={isSelected ? 1.0 : 0.45}
+            style={{ cursor: "pointer" }}
+            onClick={() => onSelect(c.rank)}
+          />
+        );
+      })}
+      {/* Dots at intersections for selected */}
+      {selectedRank != null && (() => {
+        const c = candidates.find(x => x.rank === selectedRank);
+        if (!c) return null;
+        const color = PARA_COLORS[(c.rank - 1) % PARA_COLORS.length];
+        return activeAxes.map((ax, i) => (
+          <circle
+            key={ax.key}
+            cx={axisX[i]}
+            cy={yCoord((c as any)[ax.key], ax)}
+            r={3} fill={color} stroke="hsl(var(--background))" strokeWidth={1}
+          />
+        ));
+      })()}
+    </svg>
+  );
+}
+
+// ── Optimizer Panel ────────────────────────────────────────────────────────────
+
+const OPTIMIZER_OBJECTIVES = [
+  { id: "maximize_isp",         label: "Maximize Specific Impulse (Isp)" },
+  { id: "minimize_sensitivity", label: "Minimize Sensitivity (maximize impact threshold)" },
+  { id: "maximize_burn_rate",   label: "Maximize Burn Rate" },
+  { id: "maximize_density",     label: "Maximize Propellant Density" },
+  { id: "weighted_multi",       label: "Weighted Multi-Objective" },
+];
+
+const CONSTRAINT_TYPES = [
+  { id: "max_fraction",   label: "Max component fraction (%)" },
+  { id: "min_fraction",   label: "Min component fraction (%)" },
+  { id: "min_isp",        label: "Min Isp (s)" },
+  { id: "min_impact_j",   label: "Min impact sensitivity (J)" },
+  { id: "min_burn_rate",  label: "Min burn rate (mm/s @ ref P)" },
+];
+
+function OptimizerPanel({
+  onUseComposition,
+  existingRows,
+}: {
+  onUseComposition: (rows: CompositionRow[]) => void;
+  existingRows: CompositionRow[];
+}) {
+  const initialPool = useMemo<OptimizerPoolRow[]>(() => {
+    const valid = existingRows.filter(r => r.component.trim());
+    if (valid.length >= 2) {
+      return valid.map(r => ({
+        component: r.component,
+        role: r.role,
+        min_fraction: "0",
+        max_fraction: "100",
+      }));
+    }
+    return [
+      { component: "Ammonium perchlorate", role: "oxidiser", min_fraction: "0", max_fraction: "80" },
+      { component: "HTPB",                 role: "binder",   min_fraction: "5", max_fraction: "30" },
+      { component: "Aluminum",             role: "fuel",     min_fraction: "0", max_fraction: "25" },
+    ];
+  }, []);
+
+  const [pool, setPool] = useState<OptimizerPoolRow[]>(initialPool);
+  const [objective, setObjective] = useState("maximize_isp");
+  const [constraints, setConstraints] = useState<OptimizerConstraintRow[]>([]);
+  const [propellantClass, setPropellantClass] = useState("composite");
+  const [chamberPressureMpa, setChamberPressureMpa] = useState("7.0");
+  const [weights, setWeights] = useState({ isp: 50, sensitivity: 25, density: 15, burn_rate: 10 });
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<OptimizeResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedRank, setSelectedRank] = useState<number | null>(null);
+
+  function addPoolRow() {
+    if (pool.length >= 8) return;
+    setPool(p => [...p, { component: "", role: "oxidiser", min_fraction: "0", max_fraction: "100" }]);
+  }
+
+  function removePoolRow(i: number) {
+    setPool(p => p.filter((_, j) => j !== i));
+  }
+
+  function updatePoolRow(i: number, field: keyof OptimizerPoolRow, value: string) {
+    setPool(p => p.map((r, j) => j === i ? { ...r, [field]: value } : r));
+  }
+
+  function addConstraint() {
+    if (constraints.length >= 3) return;
+    setConstraints(c => [...c, { type: "max_fraction", component: "", value: "" }]);
+  }
+
+  function removeConstraint(i: number) {
+    setConstraints(c => c.filter((_, j) => j !== i));
+  }
+
+  function updateConstraint(i: number, field: keyof OptimizerConstraintRow, value: string) {
+    setConstraints(c => c.map((r, j) => j === i ? { ...r, [field]: value } : r));
+  }
+
+  async function handleRun() {
+    const validPool = pool.filter(r => r.component.trim());
+    if (validPool.length < 2) {
+      setError("Add at least 2 components to the pool.");
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    setResult(null);
+    setSelectedRank(null);
+
+    const poolPayload = validPool.map(r => ({
+      component: r.component.trim(),
+      role: r.role,
+      min_fraction: Math.max(0, Math.min(1, parseFloat(r.min_fraction || "0") / 100)),
+      max_fraction: Math.max(0, Math.min(1, parseFloat(r.max_fraction || "100") / 100)),
+    }));
+
+    const constraintsPayload = constraints
+      .filter(c => c.value.trim())
+      .map(c => {
+        const val = parseFloat(c.value);
+        const needsFrac = c.type === "max_fraction" || c.type === "min_fraction";
+        return {
+          type: c.type,
+          component: c.component.trim() || undefined,
+          value: needsFrac ? val / 100 : val,
+        };
+      });
+
+    const weightsPayload = objective === "weighted_multi"
+      ? {
+          isp:         weights.isp / 100,
+          sensitivity: weights.sensitivity / 100,
+          density:     weights.density / 100,
+          burn_rate:   weights.burn_rate / 100,
+        }
+      : undefined;
+
+    const parsedPc = parseFloat(chamberPressureMpa);
+
+    try {
+      const resp = await fetch("/api/ballistics/optimize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(90_000),
+        body: JSON.stringify({
+          pool: poolPayload,
+          objective,
+          weights: weightsPayload,
+          constraints: constraintsPayload,
+          propellant_class: propellantClass,
+          chamber_pressure_mpa: isNaN(parsedPc) || parsedPc <= 0 ? 7.0 : parsedPc,
+          top_n: 10,
+        }),
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error((err as any).detail ?? `HTTP ${resp.status}`);
+      }
+      const data: OptimizeResult = await resp.json();
+      setResult(data);
+      if (data.candidates.length > 0) setSelectedRank(1);
+    } catch (e: any) {
+      setError(e?.message ?? "Optimizer request failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleUse(candidate: OptimizationCandidate) {
+    const rows: CompositionRow[] = candidate.composition.map(c => ({
+      component: c.component,
+      role: c.role,
+      mass_fraction: (c.mass_fraction * 100).toFixed(1),
+    }));
+    onUseComposition(rows);
+  }
+
+  const selectedCandidate = result?.candidates.find(c => c.rank === selectedRank) ?? null;
+
+  return (
+    <div className="space-y-4">
+      {/* Component Pool */}
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/70">
+            Component Pool
+          </label>
+          <button
+            onClick={addPoolRow}
+            disabled={pool.length >= 8}
+            className="text-[10px] text-primary/70 hover:text-primary transition-colors font-medium disabled:opacity-30"
+          >
+            + Add component
+          </button>
+        </div>
+        <div className="border border-border/50 rounded-lg overflow-hidden">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="bg-muted/20 border-b border-border/40">
+                <th className="text-left px-3 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase">Component</th>
+                <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase">Role</th>
+                <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase">Min%</th>
+                <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase">Max%</th>
+                <th className="px-2 py-1.5" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/20">
+              {pool.map((row, i) => (
+                <tr key={i} className="hover:bg-muted/5">
+                  <td className="px-3 py-1">
+                    <input
+                      value={row.component}
+                      onChange={e => updatePoolRow(i, "component", e.target.value)}
+                      placeholder="e.g. Ammonium perchlorate"
+                      className="w-full bg-transparent text-foreground focus:outline-none text-xs placeholder:text-muted-foreground/35"
+                    />
+                  </td>
+                  <td className="px-2 py-1">
+                    <select
+                      value={row.role}
+                      onChange={e => updatePoolRow(i, "role", e.target.value)}
+                      className="bg-transparent text-foreground focus:outline-none text-xs"
+                    >
+                      {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+                    </select>
+                  </td>
+                  <td className="px-2 py-1">
+                    <input
+                      type="number" min={0} max={100} step={1}
+                      value={row.min_fraction}
+                      onChange={e => updatePoolRow(i, "min_fraction", e.target.value)}
+                      className="w-10 bg-transparent font-mono text-foreground focus:outline-none text-xs"
+                    />
+                  </td>
+                  <td className="px-2 py-1">
+                    <input
+                      type="number" min={0} max={100} step={1}
+                      value={row.max_fraction}
+                      onChange={e => updatePoolRow(i, "max_fraction", e.target.value)}
+                      className="w-10 bg-transparent font-mono text-foreground focus:outline-none text-xs"
+                    />
+                  </td>
+                  <td className="px-2 py-1 text-right">
+                    {pool.length > 2 && (
+                      <button onClick={() => removePoolRow(i)} className="text-muted-foreground/40 hover:text-red-500 transition-colors text-xs">✕</button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-[9px] text-muted-foreground/40 mt-1">Min/Max columns are mass-fraction bounds (%). Components below 0.01% are excluded from results.</p>
+      </div>
+
+      {/* Objective */}
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">Objective</label>
+          <select
+            value={objective}
+            onChange={e => setObjective(e.target.value)}
+            className="w-full px-2 py-1.5 bg-background border border-border/60 rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+          >
+            {OPTIMIZER_OBJECTIVES.map(o => (
+              <option key={o.id} value={o.id}>{o.label}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">Propellant Class</label>
+          <select
+            value={propellantClass}
+            onChange={e => setPropellantClass(e.target.value)}
+            className="w-full px-2 py-1.5 bg-background border border-border/60 rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+          >
+            <option value="composite">Composite (AP/HTPB)</option>
+            <option value="double_base">Double-base (NC/NG)</option>
+            <option value="rdx">RDX-based</option>
+            <option value="hmx">HMX-based</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Weighted multi objective weights */}
+      {objective === "weighted_multi" && (
+        <div className="px-3 py-2 bg-muted/5 border border-border/30 rounded-lg space-y-2">
+          <p className="text-[10px] text-muted-foreground/60 font-semibold uppercase tracking-wider">Weight allocation (must sum to 100)</p>
+          <div className="grid grid-cols-4 gap-2">
+            {(["isp", "sensitivity", "density", "burn_rate"] as const).map(k => (
+              <div key={k}>
+                <label className="text-[9px] text-muted-foreground/50 capitalize">{k.replace("_", " ")}</label>
+                <input
+                  type="number" min={0} max={100} step={5}
+                  value={weights[k]}
+                  onChange={e => setWeights(w => ({ ...w, [k]: parseInt(e.target.value) || 0 }))}
+                  className="w-full mt-0.5 px-2 py-1 border border-border/40 bg-background rounded text-xs font-mono text-foreground focus:outline-none"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Chamber Pressure */}
+      <div>
+        <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">
+          Chamber Pressure (MPa)
+        </label>
+        <input
+          type="number" min="0.1" max="500" step="0.5"
+          value={chamberPressureMpa}
+          onChange={e => setChamberPressureMpa(e.target.value)}
+          className="w-32 px-2 py-1.5 bg-background border border-border/60 rounded-lg text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+        />
+      </div>
+
+      {/* Constraints */}
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/70">
+            Constraints <span className="text-muted-foreground/40 font-normal">(up to 3)</span>
+          </label>
+          {constraints.length < 3 && (
+            <button onClick={addConstraint} className="text-[10px] text-primary/70 hover:text-primary transition-colors font-medium">
+              + Add constraint
+            </button>
+          )}
+        </div>
+        {constraints.length === 0 && (
+          <p className="text-[10px] text-muted-foreground/40 italic">No constraints — full composition space explored.</p>
+        )}
+        <div className="space-y-2">
+          {constraints.map((c, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <select
+                value={c.type}
+                onChange={e => updateConstraint(i, "type", e.target.value)}
+                className="flex-1 px-2 py-1 bg-background border border-border/50 rounded text-xs text-foreground focus:outline-none"
+              >
+                {CONSTRAINT_TYPES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
+              </select>
+              {(c.type === "max_fraction" || c.type === "min_fraction") && (
+                <input
+                  value={c.component}
+                  onChange={e => updateConstraint(i, "component", e.target.value)}
+                  placeholder="Component"
+                  className="w-28 px-2 py-1 bg-background border border-border/50 rounded text-xs text-foreground focus:outline-none placeholder:text-muted-foreground/35"
+                />
+              )}
+              <input
+                type="number"
+                value={c.value}
+                onChange={e => updateConstraint(i, "value", e.target.value)}
+                placeholder="Value"
+                className="w-20 px-2 py-1 bg-background border border-border/50 rounded text-xs font-mono text-foreground focus:outline-none placeholder:text-muted-foreground/35"
+              />
+              <button onClick={() => removeConstraint(i)} className="text-muted-foreground/40 hover:text-red-500 transition-colors text-xs">✕</button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Run button */}
+      <button
+        onClick={handleRun}
+        disabled={loading || pool.filter(r => r.component.trim()).length < 2}
+        className={cn(
+          "w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all",
+          !loading && pool.filter(r => r.component.trim()).length >= 2
+            ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
+            : "bg-muted text-muted-foreground/40 cursor-not-allowed",
+        )}
+      >
+        {loading
+          ? <><Loader2 className="w-4 h-4 animate-spin" />Running optimiser…</>
+          : <><Sliders className="w-4 h-4" />Run Composition Optimiser</>}
+      </button>
+
+      {error && (
+        <div className="flex items-start gap-2 px-3 py-2 bg-red-500/10 border border-red-500/30 rounded-lg">
+          <AlertTriangle className="w-3.5 h-3.5 text-red-500 flex-shrink-0 mt-0.5" />
+          <p className="text-xs text-red-600/80">{error}</p>
+        </div>
+      )}
+
+      {/* ── Results ── */}
+      {result && result.candidates.length > 0 && (
+        <div className="space-y-3">
+          {/* Stats badge */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/25 rounded text-[10px] text-emerald-700 dark:text-emerald-400 font-mono">
+              <Trophy className="w-2.5 h-2.5" />
+              {result.candidates.length} candidates
+            </span>
+            <span className="text-[10px] text-muted-foreground/50 font-mono">
+              {result.n_feasible} feasible from grid · objective: {result.objective}
+            </span>
+          </div>
+
+          {/* Parallel coordinates chart */}
+          <div className="bg-muted/5 border border-border/30 rounded-lg p-2 overflow-x-auto">
+            <p className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mb-1">Trade-off view — click a line to select</p>
+            <ParallelCoordsChart
+              candidates={result.candidates}
+              selectedRank={selectedRank}
+              onSelect={setSelectedRank}
+            />
+          </div>
+
+          {/* Ranked table */}
+          <div className="border border-border/50 rounded-lg overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-[10px]">
+                <thead>
+                  <tr className="bg-muted/20 border-b border-border/40">
+                    <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">#</th>
+                    <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Composition (top components)</th>
+                    <th className="text-right px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Isp (s)</th>
+                    <th className="text-right px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">ρ (g/cm³)</th>
+                    <th className="text-right px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Impact (J)</th>
+                    <th className="text-right px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">r (mm/s)</th>
+                    <th className="px-2 py-1.5" />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/20">
+                  {result.candidates.map(c => {
+                    const isSelected = selectedRank === c.rank;
+                    const color = PARA_COLORS[(c.rank - 1) % PARA_COLORS.length];
+                    const topComps = [...c.composition]
+                      .sort((a, b) => b.mass_fraction - a.mass_fraction)
+                      .slice(0, 3);
+                    return (
+                      <tr
+                        key={c.rank}
+                        onClick={() => setSelectedRank(c.rank)}
+                        className={cn(
+                          "cursor-pointer transition-colors",
+                          isSelected ? "bg-primary/8" : "hover:bg-muted/10",
+                        )}
+                      >
+                        <td className="px-2 py-1.5">
+                          <span
+                            className="inline-block w-2 h-2 rounded-full mr-1.5"
+                            style={{ backgroundColor: color }}
+                          />
+                          <span className="font-mono font-bold text-foreground/70">{c.rank}</span>
+                        </td>
+                        <td className="px-2 py-1.5 max-w-[180px]">
+                          <div className="flex flex-wrap gap-1">
+                            {topComps.map((comp, ci) => (
+                              <span key={ci} className="inline-block px-1 py-0.5 bg-muted/20 border border-border/30 rounded text-[8px] font-mono whitespace-nowrap">
+                                {comp.component.split(" ").slice(-1)[0]} {(comp.mass_fraction * 100).toFixed(0)}%
+                              </span>
+                            ))}
+                            {c.composition.length > 3 && (
+                              <span className="text-[8px] text-muted-foreground/40">+{c.composition.length - 3}</span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-2 py-1.5 text-right font-mono text-foreground/70">{c.isp_s?.toFixed(0) ?? "—"}</td>
+                        <td className="px-2 py-1.5 text-right font-mono text-foreground/70">{c.density_g_cm3?.toFixed(2) ?? "—"}</td>
+                        <td className="px-2 py-1.5 text-right font-mono text-foreground/70">{c.impact_j?.toFixed(0) ?? "—"}</td>
+                        <td className="px-2 py-1.5 text-right font-mono text-foreground/70">{c.burn_rate_mm_s?.toFixed(1) ?? "—"}</td>
+                        <td className="px-2 py-1.5">
+                          <button
+                            onClick={e => { e.stopPropagation(); handleUse(c); }}
+                            className="px-2 py-0.5 rounded text-[9px] bg-primary/10 border border-primary/25 text-primary hover:bg-primary/20 transition-colors font-medium whitespace-nowrap"
+                          >
+                            Use ↗
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Selected candidate detail */}
+          {selectedCandidate && (
+            <div className="px-3 py-2.5 bg-muted/5 border border-border/30 rounded-lg space-y-2">
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-semibold text-foreground/70 uppercase tracking-wider">
+                  Rank #{selectedCandidate.rank} — Full Composition
+                </p>
+                <button
+                  onClick={() => handleUse(selectedCandidate)}
+                  className="flex items-center gap-1 px-2 py-0.5 rounded text-[9px] bg-primary/10 border border-primary/25 text-primary hover:bg-primary/20 transition-colors font-semibold"
+                >
+                  <Database className="w-2.5 h-2.5" /> Use this composition
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {selectedCandidate.composition.map((comp, i) => (
+                  <div
+                    key={i}
+                    className="px-2 py-1 bg-background border border-border/40 rounded text-[9px] font-mono whitespace-nowrap"
+                  >
+                    <span className="text-muted-foreground/60">{comp.role}: </span>
+                    <span className="text-foreground/80 font-semibold">{comp.component}</span>
+                    <span className="text-primary ml-1">{(comp.mass_fraction * 100).toFixed(1)}%</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Provenance note */}
+          {result.note && (
+            <p className="text-[8.5px] text-muted-foreground/40 leading-snug border-t border-border/20 pt-2">{result.note}</p>
+          )}
+        </div>
+      )}
+
+      {result && result.candidates.length === 0 && (
+        <div className="flex items-start gap-2 px-3 py-2 bg-amber-500/10 border border-amber-500/25 rounded-lg">
+          <Info className="w-3.5 h-3.5 text-amber-500 flex-shrink-0 mt-0.5" />
+          <p className="text-xs text-amber-700 dark:text-amber-400">
+            No feasible candidates found. Try relaxing your constraints or adding more components to the pool.
+          </p>
+        </div>
       )}
     </div>
   );
@@ -2950,6 +3622,7 @@ export default function BallisticsPage() {
   const [physics, setPhysics] = useState<PhysicsData | undefined>(undefined);
   const [physicsPerFormulation, setPhysicsPerFormulation] = useState<(PhysicsData | null)[]>([]);
   const [showResults, setShowResults] = useState(false);
+  const [showOptimizer, setShowOptimizer] = useState(false);
 
   const canSubmit = platform !== "" && objective !== "" && (objective !== "custom" || customObjective.trim() !== "");
 
@@ -2966,6 +3639,12 @@ export default function BallisticsPage() {
 
   function updateRow(i: number, field: keyof CompositionRow, value: string) {
     setCompositionRows(rows => rows.map((r, j) => j === i ? { ...r, [field]: value } : r));
+  }
+
+  function handleUseComposition(rows: CompositionRow[]) {
+    setCompositionRows(rows);
+    setUseExistingComp(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function handleDesign() {
@@ -3272,6 +3951,33 @@ export default function BallisticsPage() {
         <CalibrateBurnRatePanel platform={platform} />
 
         <CalibrationLibraryPanel />
+
+        {/* ── Composition Optimiser ── */}
+        <div className="border border-border/50 rounded-xl overflow-hidden">
+          <button
+            onClick={() => setShowOptimizer(v => !v)}
+            className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
+          >
+            <div className="flex items-center gap-2">
+              <Sliders className="w-4 h-4 text-muted-foreground/60" />
+              <span className="text-sm font-semibold text-foreground">Composition Optimiser</span>
+              <span className="text-[10px] text-muted-foreground/40">grid sweep + SLSQP refinement</span>
+            </div>
+            {showOptimizer ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
+          </button>
+          {showOptimizer && (
+            <div className="px-4 pb-4 pt-3 border-t border-border/40">
+              <p className="text-[11px] text-muted-foreground/60 mb-3">
+                Systematically sweep the composition space to find blends that maximise (or balance) your chosen objective.
+                Results can be loaded directly into the Existing Composition panel above.
+              </p>
+              <OptimizerPanel
+                onUseComposition={handleUseComposition}
+                existingRows={compositionRows}
+              />
+            </div>
+          )}
+        </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <button

@@ -29,6 +29,10 @@ from app.schemas.ballistics import (
     IspOfCurve,
     IspOfPoint,
     KineticsResult,
+    OptimizationCandidate,
+    OptimizationCandidateComposition,
+    OptimizeRequest,
+    OptimizeResponse,
     ProvenanceTag,
     RegressionLawEntry,
     RegressionLawListResponse,
@@ -40,6 +44,7 @@ from app.schemas.ballistics import (
 from app.services.ageing import compute_ageing
 from app.services.interior_ballistics import rocket_motor_metrics, simulate_gun_charge
 from app.services.kinetics import estimate_blend_kinetics
+from app.services.optimizer import run_optimizer
 from app.services.regression import fit_regression, get_reference_law, predict_burn_rate
 from app.services.sensitivity import estimate_sensitivity
 from app.services.thermochem import compute_thermochemistry, compute_isp_of_sweep
@@ -583,4 +588,71 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         details=details,
         physics_confidence=physics_conf,
         isp_of_curve=isp_of_curve,
+    )
+
+
+@router.post("/optimize", response_model=OptimizeResponse)
+async def optimize_endpoint(req: OptimizeRequest) -> OptimizeResponse:
+    """
+    Composition optimizer: coarse simplex-grid sweep + SLSQP local refinement.
+
+    Returns top-N ranked compositions for the requested objective and constraints.
+    Each candidate includes composition fractions and key physics metrics.
+    """
+    if len(req.pool) < 2 or len(req.pool) > 8:
+        raise HTTPException(
+            status_code=422,
+            detail="pool must contain 2–8 components",
+        )
+    if len(req.constraints) > 3:
+        raise HTTPException(
+            status_code=422,
+            detail="At most 3 constraints are supported",
+        )
+
+    pool_dicts = [item.model_dump() for item in req.pool]
+    constraints_dicts = [c.model_dump() for c in req.constraints]
+    weights_dict = req.weights.model_dump() if req.weights else None
+
+    try:
+        result = run_optimizer(
+            pool=pool_dicts,
+            objective=req.objective,
+            weights=weights_dict,
+            constraints=constraints_dicts,
+            propellant_class=req.propellant_class,
+            chamber_pressure_mpa=req.chamber_pressure_mpa,
+            top_n=req.top_n,
+        )
+    except Exception as exc:
+        logger.exception("Optimizer failed: %s", exc)
+        raise HTTPException(status_code=500, detail=f"Optimizer error: {exc}")
+
+    candidates = [
+        OptimizationCandidate(
+            rank=c["rank"],
+            score=c["score"],
+            composition=[
+                OptimizationCandidateComposition(**comp)
+                for comp in c["composition"]
+            ],
+            isp_s=c.get("isp_s"),
+            c_star_m_s=c.get("c_star_m_s"),
+            t_flame_k=c.get("t_flame_k"),
+            density_g_cm3=c.get("density_g_cm3"),
+            impact_j=c.get("impact_j"),
+            friction_n=c.get("friction_n"),
+            burn_rate_mm_s=c.get("burn_rate_mm_s"),
+            provenance_tc=c.get("provenance_tc", "stub_heuristic"),
+        )
+        for c in result["candidates"]
+    ]
+
+    return OptimizeResponse(
+        candidates=candidates,
+        n_evaluated=result["n_evaluated"],
+        n_feasible=result["n_feasible"],
+        objective=result["objective"],
+        provenance=result["provenance"],
+        note=result.get("note"),
     )

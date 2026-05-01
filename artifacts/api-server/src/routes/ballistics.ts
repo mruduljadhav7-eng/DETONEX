@@ -163,4 +163,14 @@ router.delete("/ballistics/regression-laws/:id", async (req, res) => {
   }
 });
 
+router.post("/ballistics/optimize", async (req, res) => {
+  try {
+    const { data, status } = await proxyToPython("/api/ballistics/optimize", req.body);
+    res.status(status).json(data);
+  } catch (err: any) {
+    const msg = err?.name === "AbortError" ? "Ballistics engine timed out" : (err?.message ?? "Unknown error");
+    res.status(502).json({ error: "BallisticsEngineError", message: msg });
+  }
+});
+
 export default router;
