@@ -2493,6 +2493,13 @@ function DetailsDrawer({ physics }: { physics: PhysicsData }) {
                   )}
                 </div>
                 <div className="border border-border/40 rounded-lg overflow-hidden text-[10px]">
+                  {/* Combustion efficiency factor header row */}
+                  {cb.combustion_efficiency != null && (
+                    <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-border/30 bg-muted/8">
+                      <span className="text-muted-foreground/50 italic">ηc (combustion efficiency factor)</span>
+                      <span className="font-mono text-muted-foreground/60">{cb.combustion_efficiency.toFixed(2)}</span>
+                    </div>
+                  )}
                   {rows.map((r, i) => r.pct != null && r.pct > 0 && (
                     <div key={i} className="flex items-center justify-between px-2.5 py-1.5 border-b border-border/30 last:border-0 hover:bg-muted/8">
                       <span className="text-muted-foreground/70">{r.label}</span>
@@ -2911,15 +2918,20 @@ function FormulationCard({
                     tooltip="Theoretical vacuum Isp from CEA equilibrium flow — assumes perfect combustion, isentropic expansion, and no nozzle losses"
                   />
                 )}
-                {isPhysicsComputed && physics.top_metrics?.isp_delivered_s != null && (
-                  <MetricCell
-                    label="Isp (delivered)"
-                    value={`${(physics.top_metrics.isp_delivered_s as number).toFixed(0)} s`}
-                    badgeLabel="Correction factors (literature)"
-                    badgeColor="amber"
-                    tooltip="Delivered Isp after applying non-equilibrium corrections: combustion efficiency, two-phase Al₂O₃ drag, nozzle divergence, and wall heat loss (Sutton RPE §3)"
-                  />
-                )}
+                {isPhysicsComputed && physics.top_metrics?.isp_delivered_s != null && (() => {
+                  const ispDel   = physics.top_metrics!.isp_delivered_s as number;
+                  const ispTheor = physics.top_metrics?.specific_impulse_s as number | null | undefined;
+                  const delta    = ispTheor != null ? ispDel - ispTheor : null;
+                  return (
+                    <MetricCell
+                      label="Isp (delivered)"
+                      value={`${ispDel.toFixed(0)} s${delta != null ? `  ·  Δ ${delta.toFixed(0)} s` : ""}`}
+                      badgeLabel="Correction factors (literature)"
+                      badgeColor="amber"
+                      tooltip="Delivered Isp after applying non-equilibrium corrections: combustion efficiency, two-phase Al₂O₃ drag, nozzle divergence, and wall heat loss (Sutton RPE §3)"
+                    />
+                  );
+                })()}
                 {perf.c_star_m_s != null && (
                   <MetricCell
                     label="c* (char. vel.)"
