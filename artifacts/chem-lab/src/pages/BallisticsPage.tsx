@@ -911,6 +911,15 @@ function DetailsDrawer({ physics }: { physics: PhysicsData }) {
                 Zone markers: red = sensitive, amber = moderate, green = insensitive.
                 Sources: UN GHS · NATO AOP-7 · MIL-STD-1751A
               </p>
+              <div className="mt-2 px-2.5 py-1.5 bg-amber-500/8 border border-amber-500/20 rounded text-[9px] text-amber-700/80 dark:text-amber-400/70 leading-snug flex items-start gap-1.5">
+                <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5" />
+                <span>
+                  <strong>Screening estimates only — not validated test data.</strong> Values are derived from
+                  open-literature component data (Cooper 1996, Akhavan 2011, NATO AOP-7).
+                  Mandatory laboratory testing is required before any experimental work:
+                  BAM drop-hammer, BAM friction, ESD, and DSC.
+                </span>
+              </div>
             </div>
           )}
 
@@ -1403,12 +1412,14 @@ function FormulationCard({
             </div>
           )}
 
-          {/* Safety Screening Card */}
-          <SafetyScreeningCard
-            formSensitivity={f.sensitivity ?? undefined}
-            physicsSensitivity={isPhysicsComputed ? physics?.sensitivity : undefined}
-            sensTag={sensTag}
-          />
+          {/* Safety Screening Card — only shown when physics evaluation is available */}
+          {isPhysicsComputed && (
+            <SafetyScreeningCard
+              formSensitivity={f.sensitivity ?? undefined}
+              physicsSensitivity={physics?.sensitivity}
+              sensTag={sensTag}
+            />
+          )}
 
           {/* Stability */}
           {f.stability && (f.stability.thermal_onset_c != null || f.stability.shelf_life_years != null || f.stability.storage_conditions) && (
