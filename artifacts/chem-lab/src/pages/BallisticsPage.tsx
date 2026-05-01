@@ -1687,6 +1687,8 @@ function GunPressureChart({
 }) {
   const chartRef = useRef<HTMLDivElement>(null);
 
+  type GunChartRow = { t: number; p: number; v?: number };
+
   const hasVelocity = (ts.velocity_m_s?.length ?? 0) > 0;
 
   const { chartData, peakPressure, peakPressureTime_ms, burnTime_ms, peakVelocity } = useMemo(() => {
@@ -1694,7 +1696,7 @@ function GunPressureChart({
     const pres = ts.pressure_mpa ?? [];
     const vel  = ts.velocity_m_s ?? [];
     const len  = Math.min(time.length, pres.length);
-    if (len === 0) return { chartData: null, peakPressure: null, peakPressureTime_ms: null, burnTime_ms: null, peakVelocity: null };
+    if (len === 0) return { chartData: null as GunChartRow[] | null, peakPressure: null, peakPressureTime_ms: null, burnTime_ms: null, peakVelocity: null };
 
     let maxP = -Infinity, maxPIdx = 0;
     for (let i = 0; i < len; i++) {
@@ -1708,11 +1710,14 @@ function GunPressureChart({
       if (pres[i] > threshold) { lastBurnIdx = i; break; }
     }
 
-    const data = Array.from({ length: len }, (_, i) => ({
-      t: +(time[i] * 1000).toFixed(2),
-      p: +pres[i].toFixed(3),
-      ...(hasVelocity && i < vel.length ? { v: +vel[i].toFixed(1) } : {}),
-    }));
+    const data: GunChartRow[] = Array.from({ length: len }, (_, i) => {
+      const row: GunChartRow = {
+        t: +(time[i] * 1000).toFixed(2),
+        p: +pres[i].toFixed(3),
+      };
+      if (hasVelocity && i < vel.length) row.v = +vel[i].toFixed(1);
+      return row;
+    });
 
     return {
       chartData: data,
@@ -1728,7 +1733,7 @@ function GunPressureChart({
     const header = hasVelocity ? "time_ms,pressure_mpa,velocity_m_s" : "time_ms,pressure_mpa";
     const rows = [
       header,
-      ...chartData.map(r => hasVelocity ? `${r.t},${r.p},${(r as any).v ?? ""}` : `${r.t},${r.p}`),
+      ...chartData.map(r => hasVelocity ? `${r.t},${r.p},${r.v ?? ""}` : `${r.t},${r.p}`),
     ];
     const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
@@ -1819,7 +1824,7 @@ function GunPressureChart({
               }}
               labelFormatter={(l: number) => `t = ${Number(l).toFixed(2)} ms`}
             />
-            {/* Peak-pressure reference line */}
+            {/* Peak-pressure annotation */}
             {peakPressureTime_ms != null && (
               <ReferenceLine
                 yAxisId="pc"
@@ -1828,6 +1833,17 @@ function GunPressureChart({
                 strokeDasharray="4 3"
                 strokeWidth={1}
                 label={{ value: "Peak", position: "top", fontSize: 8, fill: pcColor }}
+              />
+            )}
+            {/* Burn-end annotation */}
+            {burnTime_ms != null && peakPressureTime_ms != null && burnTime_ms > peakPressureTime_ms && (
+              <ReferenceLine
+                yAxisId="pc"
+                x={burnTime_ms}
+                stroke="hsl(var(--muted-foreground) / 0.45)"
+                strokeDasharray="3 3"
+                strokeWidth={1}
+                label={{ value: "Burn end", position: "top", fontSize: 8, fill: "hsl(var(--muted-foreground) / 0.5)" }}
               />
             )}
             <Line
