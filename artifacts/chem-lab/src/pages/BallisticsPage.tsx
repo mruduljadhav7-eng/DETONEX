@@ -1524,12 +1524,22 @@ function impulsToNfpaClass(totalImpulseNs: number): { letter: string; minNs: num
   return { letter: last.letter, minNs: prev.maxNs, maxNs: last.maxNs };
 }
 
+const GRAIN_GEOM_LABELS: Record<string, string> = {
+  bates: "BATES",
+  cylindrical_core: "Cyl. Core",
+  finocyl: "Finocyl",
+  star: "Star",
+  end_burning: "End-Burning",
+};
+
 function MotorPerformanceChart({
   ts,
   perf,
+  grainGeometryType,
 }: {
   ts: NonNullable<NonNullable<PhysicsData["details"]>["rocket_time_series"]>;
   perf?: Formulation["predicted_performance"];
+  grainGeometryType?: string;
 }) {
   const chartRef = useRef<HTMLDivElement>(null);
 
@@ -1589,6 +1599,11 @@ function MotorPerformanceChart({
           <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">
             Motor Performance — Thrust &amp; Pressure vs Time
           </span>
+          {grainGeometryType && (
+            <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded border border-primary/30 bg-primary/8 text-primary/70">
+              {GRAIN_GEOM_LABELS[grainGeometryType] ?? grainGeometryType}
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-1.5">
           <ExportButton
@@ -1680,7 +1695,7 @@ function MotorPerformanceChart({
             value={`${peakThrust.toFixed(0)} N`}
             badgeLabel="0-D QSS"
             badgeColor="amber"
-            tooltip="Peak vacuum thrust from quasi-steady BATES motor model"
+            tooltip={`Peak vacuum thrust from quasi-steady ${grainGeometryType ? (GRAIN_GEOM_LABELS[grainGeometryType] ?? grainGeometryType) : "BATES"} motor model`}
           />
         )}
         {totalImpulse != null && (() => {
@@ -1716,7 +1731,7 @@ function MotorPerformanceChart({
       </div>
 
       <p className="text-[9px] text-muted-foreground/40 leading-snug">
-        Quasi-steady 0-D BATES grain model (L/D=4, ID/OD=0.5 · Vieille law) — screening estimate only.
+        Quasi-steady 0-D {grainGeometryType ? (GRAIN_GEOM_LABELS[grainGeometryType] ?? grainGeometryType) : "solid"} grain model (Vieille law) — screening estimate only.
         Ref: Sutton &amp; Biblarz (2016) Rocket Propulsion Elements.
       </p>
     </div>
@@ -4008,7 +4023,7 @@ function FormulationCard({
                     value={`${perf.peak_thrust_n.toFixed(0)} N`}
                     badgeLabel={isPhysicsComputed ? "0-D QSS" : undefined}
                     badgeColor={isPhysicsComputed ? "amber" : undefined}
-                    tooltip="Peak vacuum thrust from quasi-steady solid motor model (BATES grain, Vieille law)"
+                    tooltip="Peak vacuum thrust from quasi-steady solid rocket motor model (Vieille law)"
                   />
                 )}
                 {perf.total_impulse_ns != null && (() => {
@@ -4090,6 +4105,7 @@ function FormulationCard({
               <MotorPerformanceChart
                 ts={physics.details.rocket_time_series}
                 perf={perf}
+                grainGeometryType={physics?.grain_profile?.geometry_type}
               />
             </div>
           )}
@@ -5243,7 +5259,6 @@ export default function BallisticsPage() {
   const [showResults, setShowResults] = useState(false);
   const [showOptimizer, setShowOptimizer] = useState(false);
   const [grainGeom, setGrainGeom] = useState<GrainGeometryState>(DEFAULT_GRAIN_GEOMETRY);
-  const [showGrainGeom, setShowGrainGeom] = useState(false);
   const [motorPropMassKg, setMotorPropMassKg] = useState<string>("1.0");
   const [libRefreshKey, setLibRefreshKey] = useState<number | undefined>(undefined);
   const [calibrationPrefill, setCalibrationPrefill] = useState<CalibrationPrefill | null>(null);
@@ -5356,17 +5371,15 @@ export default function BallisticsPage() {
         ...(isRocketPlatformLocal ? {
           motor_params: {
             propellant_mass_kg: parseFloat(motorPropMassKg) || 1.0,
-            ...(showGrainGeom ? {
-              grain_geometry: {
-                geometry_type: grainGeom.geometry_type,
-                outer_diameter_mm: parseFloat(grainGeom.outer_diameter_mm) || 50,
-                port_diameter_mm: parseFloat(grainGeom.port_diameter_mm) || 25,
-                segment_length_mm: parseFloat(grainGeom.segment_length_mm) || 200,
-                n_segments: parseInt(grainGeom.n_segments) || 4,
-                n_fins: parseInt(grainGeom.n_fins) || 6,
-                n_star_points: parseInt(grainGeom.n_star_points) || 5,
-              },
-            } : {}),
+            grain_geometry: {
+              geometry_type: grainGeom.geometry_type,
+              outer_diameter_mm: parseFloat(grainGeom.outer_diameter_mm) || 50,
+              port_diameter_mm: parseFloat(grainGeom.port_diameter_mm) || 25,
+              segment_length_mm: parseFloat(grainGeom.segment_length_mm) || 200,
+              n_segments: parseInt(grainGeom.n_segments) || 4,
+              n_fins: parseInt(grainGeom.n_fins) || 6,
+              n_star_points: parseInt(grainGeom.n_star_points) || 5,
+            },
           },
         } : {}),
       };
@@ -5683,23 +5696,17 @@ export default function BallisticsPage() {
         {/* ── Grain Geometry (rocket / missile only) ── */}
         {isRocketPlatform && (
           <div className="border border-border/50 rounded-xl overflow-hidden">
-            <button
-              onClick={() => setShowGrainGeom(v => !v)}
-              className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
-            >
+            <div className="w-full flex items-center justify-between px-4 py-3 bg-muted/10">
               <div className="flex items-center gap-2">
                 <Zap className="w-4 h-4 text-muted-foreground/60" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Advanced Motor Settings</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Grain Geometry</span>
                 <span className="text-[10px] text-muted-foreground/40">burn-back model — rocket / missile</span>
               </div>
-              {showGrainGeom ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
-            </button>
-            {showGrainGeom && (
-              <div className="px-4 py-4 space-y-4 border-t border-border/40">
+            </div>
+            <div className="px-4 py-4 space-y-4 border-t border-border/40">
                 <p className="text-[11px] text-muted-foreground/60">
-                  Select a grain geometry and enter dimensions. When an existing composition is provided, the
-                  burn-back model computes Ab vs web fraction and the burn profile classification, and feeds the
-                  Ab(web) curve into the quasi-steady IB solver to shape the thrust-time profile.
+                  Select a grain geometry and enter dimensions. The burn-back model computes Ab vs web fraction
+                  and feeds the Ab(web) curve into the quasi-steady IB solver to shape the thrust-time profile.
                 </p>
 
                 {/* Geometry type radio with SVG schematics */}
@@ -5845,7 +5852,6 @@ export default function BallisticsPage() {
                   Grain profile (Ab vs web fraction) will appear in Physics Details after evaluation. Requires an existing composition.
                 </p>
               </div>
-            )}
           </div>
         )}
 
