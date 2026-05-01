@@ -633,6 +633,8 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         optimal_isp_s=sweep_raw.get("optimal_isp_s"),
         provenance=sweep_raw.get("provenance", "unavailable"),
         note=sweep_raw.get("note"),
+        of_range=sweep_raw.get("of_range"),
+        propellant_class=sweep_raw.get("propellant_class"),
     )
 
     ref_law_data = get_reference_law(req.propellant_class)

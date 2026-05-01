@@ -188,20 +188,26 @@ def _detect_propellant_class(
 
     _DB_TOKENS  = {"double", "db", "doublebase", "nc", "ncng", "doublebase"}
     _COM_TOKENS = {"composite", "ap", "htpb", "aphtpb"}
+    _RDX_HMX_TOKENS = {"rdx", "hmx", "rdxhmx", "hmxrdx", "cyclonite", "octogen"}
 
     if tokens & _DB_TOKENS:
         return "double_base"
     if tokens & _COM_TOKENS:
         return "composite"
+    if tokens & _RDX_HMX_TOKENS:
+        return "rdx_hmx"
 
     names = {c.get("component", "").lower() for c in components}
     ap_indicators = {"ammonium perchlorate", "ap"}
     db_indicators = {"nitrocellulose", "nc", "nitroglycerin", "nitroglycerine", "ng"}
+    rdx_hmx_indicators = {"rdx", "hmx", "cyclonite", "octogen", "hexogen"}
 
     if names & ap_indicators:
         return "composite"
     if names & db_indicators:
         return "double_base"
+    if names & rdx_hmx_indicators:
+        return "rdx_hmx"
     return None
 
 
@@ -439,12 +445,20 @@ def compute_thermochemistry(
         return _validate_cea_outputs(stub, components, propellant_class)
 
 
+_OF_SWEEP_RANGES: dict[str, tuple[float, float]] = {
+    "composite":   (1.5, 5.0),
+    "rdx_hmx":     (0.5, 3.0),
+    "double_base": (1.0, 4.0),
+}
+_OF_SWEEP_DEFAULT: tuple[float, float] = (1.0, 4.0)
+
+
 def compute_isp_of_sweep(
     components: list[dict[str, Any]],
     propellant_class: str = "composite",
     chamber_pressure_mpa: float = 7.0,
-    of_min: float = 1.0,
-    of_max: float = 4.0,
+    of_min: float | None = None,
+    of_max: float | None = None,
     steps: int = 31,
 ) -> dict[str, Any]:
     """
@@ -453,12 +467,19 @@ def compute_isp_of_sweep(
     Keeps the relative mass fractions of non-oxidiser components fixed while
     scaling the oxidiser fraction across the sweep range.
 
+    The sweep range is automatically selected based on propellant_class:
+    - composite  (AP-based):   1.5 – 5.0
+    - rdx_hmx   (RDX/HMX):    0.5 – 3.0
+    - double_base (NC/NG):     returns a descriptive note without sweeping
+
+    Explicit of_min / of_max values override the automatic selection.
+
     Args:
         components: same list as compute_thermochemistry
         propellant_class: propellant class string
         chamber_pressure_mpa: chamber pressure (MPa)
-        of_min: minimum O/F ratio (default 1.0)
-        of_max: maximum O/F ratio (default 4.0)
+        of_min: minimum O/F ratio (None → auto-selected from propellant class)
+        of_max: maximum O/F ratio (None → auto-selected from propellant class)
         steps: number of evenly-spaced sweep points (default 31 → 0.1 steps)
 
     Returns:
@@ -468,7 +489,30 @@ def compute_isp_of_sweep(
           - "optimal_of": float | None
           - "optimal_isp_s": float | None
           - "provenance": str ("rocketcea" or "unavailable")
+          - "of_range": [float, float]  actual sweep range used
     """
+    detected_class = _detect_propellant_class(components, propellant_class)
+
+    if detected_class == "double_base":
+        return {
+            "curve": [],
+            "current_of": None,
+            "optimal_of": None,
+            "optimal_isp_s": None,
+            "provenance": "unavailable",
+            "propellant_class": "double_base",
+            "note": (
+                "O/F sweep is not applicable for double-base (NC/NG) propellants: "
+                "these formulations contain their own oxidiser and fuel within the same "
+                "molecule and do not have a meaningful external oxidiser-to-fuel ratio."
+            ),
+        }
+
+    if of_min is None or of_max is None:
+        auto_min, auto_max = _OF_SWEEP_RANGES.get(detected_class or "", _OF_SWEEP_DEFAULT)
+        of_min = of_min if of_min is not None else auto_min
+        of_max = of_max if of_max is not None else auto_max
+
     total = sum(float(c.get("mass_fraction", 0)) for c in components)
     if total <= 0:
         total = 1.0
@@ -492,6 +536,8 @@ def compute_isp_of_sweep(
             "optimal_of": None,
             "optimal_isp_s": None,
             "provenance": "unavailable",
+            "propellant_class": detected_class,
+            "of_range": [of_min, of_max],
             "note": "Cannot sweep O/F: formulation has no identifiable oxidiser or fuel components.",
         }
 
@@ -524,6 +570,8 @@ def compute_isp_of_sweep(
                 "optimal_of": None,
                 "optimal_isp_s": None,
                 "provenance": "unavailable",
+                "propellant_class": detected_class,
+                "of_range": [of_min, of_max],
                 "note": "Insufficient CEA-mappable oxidiser or fuel components for O/F sweep.",
             }
 
@@ -570,6 +618,8 @@ def compute_isp_of_sweep(
                 "optimal_of": None,
                 "optimal_isp_s": None,
                 "provenance": "unavailable",
+                "propellant_class": detected_class,
+                "of_range": [of_min, of_max],
                 "note": "CEA returned no valid Isp values across the O/F sweep range.",
             }
 
@@ -580,6 +630,8 @@ def compute_isp_of_sweep(
             "optimal_of": best["of_ratio"],
             "optimal_isp_s": best["isp_s"],
             "provenance": "rocketcea",
+            "propellant_class": detected_class,
+            "of_range": [of_min, of_max],
         }
 
     except Exception as exc:
@@ -590,6 +642,8 @@ def compute_isp_of_sweep(
             "optimal_of": None,
             "optimal_isp_s": None,
             "provenance": "unavailable",
+            "propellant_class": detected_class,
+            "of_range": [of_min, of_max],
             "note": f"CEA sweep unavailable: {exc}",
         }
 

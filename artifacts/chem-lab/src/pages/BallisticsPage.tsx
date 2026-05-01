@@ -70,6 +70,8 @@ interface IspOfCurve {
   optimal_isp_s: number | null;
   provenance: string;
   note?: string | null;
+  of_range?: [number, number] | null;
+  propellant_class?: string | null;
 }
 
 interface TimeToOnsetPoint {
@@ -726,7 +728,7 @@ function IspVsOfChart({
   ispOfCurve: IspOfCurve;
   onApplyOptimalOf?: (optimalOf: number) => void;
 }) {
-  const { curve, current_of, optimal_of, optimal_isp_s, note } = ispOfCurve;
+  const { curve, current_of, optimal_of, optimal_isp_s, note, of_range, propellant_class } = ispOfCurve;
   const chartRef = useRef<HTMLDivElement>(null);
 
   const chartData = useMemo(() => {
@@ -877,7 +879,9 @@ function IspVsOfChart({
       )}
       {!note && (
         <p className="text-[9px] text-muted-foreground/40 mt-1 leading-snug">
-          CEA sweep O/F = 1.0 – 4.0 at constant chamber pressure.
+          {of_range
+            ? `CEA sweep O/F = ${of_range[0].toFixed(1)} – ${of_range[1].toFixed(1)}${propellant_class ? ` (${propellant_class.replace(/_/g, "-")})` : ""} at constant chamber pressure.`
+            : "CEA sweep O/F = 1.0 – 4.0 at constant chamber pressure."}
           {optimal_of != null ? ` Peak Isp at O/F ≈ ${optimal_of.toFixed(1)}.` : ""}
         </p>
       )}

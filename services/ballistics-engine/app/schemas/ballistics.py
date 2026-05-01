@@ -217,6 +217,8 @@ class IspOfCurve(BaseModel):
     optimal_isp_s: float | None = None
     provenance: str = "unavailable"
     note: str | None = None
+    of_range: list[float] | None = None
+    propellant_class: str | None = None
 
 
 class ReferenceLaw(BaseModel):
