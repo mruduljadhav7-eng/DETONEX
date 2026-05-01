@@ -97,6 +97,27 @@ class SensitivityResult(BaseModel):
     note: str | None = None
 
 
+class TimeToOnsetPoint(BaseModel):
+    temp_c: float
+    duration_s: float
+    duration_human: str
+
+
+class KineticsResult(BaseModel):
+    ea_kj_mol: float | None = None
+    ln_a_s: float | None = None
+    dH_decomp_J_g: float | None = None
+    dsc_onset_c: float | None = None
+    dsc_onset_weighted_c: float | None = None
+    time_to_onset: list[TimeToOnsetPoint] = []
+    controlling_component: str | None = None
+    provenance: str = "arrhenius_open_literature"
+    note: str | None = None
+    references: list[str] = []
+    n_components_matched: int = 0
+    n_components_total: int = 0
+
+
 class ProvenanceTag(BaseModel):
     metric: str
     source: str
@@ -127,6 +148,10 @@ class EvaluateResponse(BaseModel):
     regression: RegressionResult
     interior_ballistics: IBResult | None = None
     sensitivity: SensitivityResult
+    kinetics: KineticsResult | None = Field(
+        None,
+        description="Arrhenius kinetics & thermal decomposition estimates",
+    )
     top_metrics: dict[str, Any]
     provenance_tags: list[ProvenanceTag]
     details: dict[str, Any]

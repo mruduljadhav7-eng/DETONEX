@@ -25,14 +25,17 @@ from app.schemas.ballistics import (
     IBResult,
     IspOfCurve,
     IspOfPoint,
+    KineticsResult,
     ProvenanceTag,
     RegressionLawEntry,
     RegressionLawListResponse,
     RegressionResult,
     SensitivityResult,
     ThermochemResult,
+    TimeToOnsetPoint,
 )
 from app.services.interior_ballistics import rocket_motor_metrics, simulate_gun_charge
+from app.services.kinetics import estimate_blend_kinetics
 from app.services.regression import fit_regression, get_reference_law, predict_burn_rate
 from app.services.sensitivity import estimate_sensitivity
 from app.services.thermochem import compute_thermochemistry, compute_isp_of_sweep
@@ -456,6 +459,12 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
     sens_raw = estimate_sensitivity(comps, req.propellant_class)
     sens = SensitivityResult(**sens_raw)
 
+    kin_raw = estimate_blend_kinetics(comps)
+    kin_tto = [
+        TimeToOnsetPoint(**pt) for pt in kin_raw.pop("time_to_onset", [])
+    ]
+    kinetics = KineticsResult(**kin_raw, time_to_onset=kin_tto)
+
     burn_rate_at_ref = predict_burn_rate(req.chamber_pressure_mpa, reg_result.a, reg_result.n)
 
     top_metrics: dict[str, Any] = {
@@ -552,6 +561,7 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         regression=reg_result,
         interior_ballistics=ib_result,
         sensitivity=sens,
+        kinetics=kinetics,
         top_metrics=top_metrics,
         provenance_tags=provenance_tags,
         details=details,

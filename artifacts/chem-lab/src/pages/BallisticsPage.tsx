@@ -71,6 +71,27 @@ interface IspOfCurve {
   note?: string | null;
 }
 
+interface TimeToOnsetPoint {
+  temp_c: number;
+  duration_s: number;
+  duration_human: string;
+}
+
+interface KineticsResult {
+  ea_kj_mol?: number | null;
+  ln_a_s?: number | null;
+  dH_decomp_J_g?: number | null;
+  dsc_onset_c?: number | null;
+  dsc_onset_weighted_c?: number | null;
+  time_to_onset?: TimeToOnsetPoint[];
+  controlling_component?: string | null;
+  provenance?: string;
+  note?: string | null;
+  references?: string[];
+  n_components_matched?: number;
+  n_components_total?: number;
+}
+
 interface PhysicsData {
   propellant_class?: string;
   top_metrics?: Record<string, number | null>;
@@ -83,6 +104,7 @@ interface PhysicsData {
     provenance?: string;
     note?: string;
   };
+  kinetics?: KineticsResult | null;
   provenance_tags?: ProvenanceTag[];
   details?: {
     regression_coefficients?: {
@@ -975,6 +997,116 @@ function MotorPerformanceChart({
 
 // ── Details Drawer ───────────────────────────────────────────────────────────────
 
+// ── Thermal Kinetics Panel ────────────────────────────────────────────────────────
+
+function ThermalKineticsPanel({ kin }: { kin: KineticsResult }) {
+  const hasData = kin.ea_kj_mol != null || kin.dsc_onset_c != null;
+  if (!hasData) return null;
+
+  const ttoRows = kin.time_to_onset ?? [];
+  const matched = kin.n_components_matched ?? 0;
+  const total   = kin.n_components_total   ?? 0;
+
+  return (
+    <div>
+      <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2 flex items-center gap-1.5">
+        <Flame className="w-3 h-3" />
+        Thermal Kinetics — Arrhenius Decomposition
+      </div>
+
+      {/* Key metric chips */}
+      <div className="flex flex-wrap gap-2 mb-3">
+        {kin.ea_kj_mol != null && (
+          <div className="px-2 py-1 bg-orange-500/8 border border-orange-500/20 rounded text-[10px] font-mono">
+            Eₐ = <strong>{kin.ea_kj_mol.toFixed(0)} kJ/mol</strong>
+          </div>
+        )}
+        {kin.dsc_onset_c != null && (
+          <div className="px-2 py-1 bg-red-500/8 border border-red-500/20 rounded text-[10px] font-mono">
+            DSC onset = <strong>{kin.dsc_onset_c.toFixed(0)} °C</strong>
+            <span className="text-[9px] text-muted-foreground/50 ml-1">(weakest component)</span>
+          </div>
+        )}
+        {kin.dsc_onset_weighted_c != null && kin.dsc_onset_weighted_c !== kin.dsc_onset_c && (
+          <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-[10px] font-mono text-muted-foreground/60">
+            DSC weighted = <strong>{kin.dsc_onset_weighted_c.toFixed(0)} °C</strong>
+          </div>
+        )}
+        {kin.dH_decomp_J_g != null && (
+          <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-[10px] font-mono text-muted-foreground/60">
+            ΔH_decomp = <strong>{kin.dH_decomp_J_g.toFixed(0)} J/g</strong>
+          </div>
+        )}
+      </div>
+
+      {/* Controlling component */}
+      {kin.controlling_component && (
+        <p className="text-[9px] text-muted-foreground/50 mb-2 leading-snug">
+          <span className="font-semibold text-foreground/60">Weakest component:</span>{" "}
+          {kin.controlling_component}
+        </p>
+      )}
+
+      {/* Isothermal time-to-onset table */}
+      {ttoRows.length > 0 && (
+        <div className="mb-2">
+          <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1">
+            Isothermal Time-to-Onset (1st-order estimate)
+          </div>
+          <div className="rounded border border-border/30 overflow-hidden">
+            <table className="w-full text-[10px]">
+              <thead>
+                <tr className="bg-muted/20 border-b border-border/30">
+                  <th className="px-2 py-1 text-left font-semibold text-muted-foreground/60">Storage Temp</th>
+                  <th className="px-2 py-1 text-right font-semibold text-muted-foreground/60">Est. Time Constant</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ttoRows.map((row, i) => (
+                  <tr key={i} className={cn("border-b border-border/20", i % 2 === 0 ? "bg-transparent" : "bg-muted/5")}>
+                    <td className="px-2 py-1 font-mono text-foreground/70">{row.temp_c.toFixed(0)} °C</td>
+                    <td className="px-2 py-1 text-right font-mono text-foreground/70">{row.duration_human}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-[8px] text-muted-foreground/40 mt-0.5 leading-snug">
+            τ = 1/k(T), k(T) = A·exp(−Eₐ/RT). Time constant for 63% decomposition.
+          </p>
+        </div>
+      )}
+
+      {/* Coverage note */}
+      {total > 0 && (
+        <p className="text-[9px] text-muted-foreground/40 mb-1.5 leading-snug">
+          {matched}/{total} component{total !== 1 ? "s" : ""} matched to Arrhenius database.
+        </p>
+      )}
+
+      {/* Disclaimer */}
+      <div className="px-2.5 py-1.5 bg-amber-500/8 border border-amber-500/20 rounded text-[9px] text-amber-700/80 dark:text-amber-400/70 leading-snug flex items-start gap-1.5">
+        <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5" />
+        <span>
+          <strong>Screening estimates only.</strong> Single global reaction model per component;
+          real decomposition is multi-step. Mandatory DSC testing required before any storage
+          or experimental decision. Provenance: Arrhenius open literature (Brill 1997, Robertson 1948,
+          Oxley 2002 et al.)
+        </span>
+      </div>
+
+      {/* References */}
+      {(kin.references ?? []).length > 0 && (
+        <ul className="mt-1.5 space-y-0.5">
+          {(kin.references ?? []).map((r, i) => (
+            <li key={i} className="text-[8px] text-muted-foreground/40 leading-snug">• {r}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function DetailsDrawer({ physics }: { physics: PhysicsData }) {
   const [open, setOpen] = useState(false);
   const reg = physics.details?.regression_coefficients;
@@ -1122,6 +1254,11 @@ function DetailsDrawer({ physics }: { physics: PhysicsData }) {
                 </span>
               </div>
             </div>
+          )}
+
+          {/* Thermal kinetics panel */}
+          {physics.kinetics && physics.kinetics.n_components_matched != null && physics.kinetics.n_components_matched > 0 && (
+            <ThermalKineticsPanel kin={physics.kinetics} />
           )}
 
           {/* IB model assumptions */}
