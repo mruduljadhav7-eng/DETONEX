@@ -49,6 +49,7 @@ class EvaluateRequest(BaseModel):
     gun_params: GunParams | None = Field(None, description="Gun geometry (for ballistic platforms)")
     charge_mass_g: float | None = Field(None, gt=0, description="Propellant charge mass (g)")
     include_time_series: bool = Field(False, description="Include full time-series arrays in response")
+    storage_temp_c: float = Field(25.0, description="Nominal storage temperature for shelf-life summary (°C)")
 
 
 class RegressionResult(BaseModel):
@@ -118,6 +119,29 @@ class KineticsResult(BaseModel):
     n_components_total: int = 0
 
 
+class AgeingCurvePoint(BaseModel):
+    year: float
+    stabiliser_pct: float
+
+
+class AgeingCurveAtTemp(BaseModel):
+    temp_c: float
+    service_life_years: float
+    curve: list[AgeingCurvePoint] = []
+
+
+class AgeingResult(BaseModel):
+    stabiliser_detected: bool
+    stabiliser_name: str | None = None
+    stabiliser_mass_fraction: float = 0.0
+    service_life_years: float | None = None
+    service_life_years_50c: float | None = None
+    curves: list[AgeingCurveAtTemp] = []
+    provenance: str = "arrhenius_open_literature"
+    references: list[str] = []
+    note: str | None = None
+
+
 class ProvenanceTag(BaseModel):
     metric: str
     source: str
@@ -151,6 +175,10 @@ class EvaluateResponse(BaseModel):
     kinetics: KineticsResult | None = Field(
         None,
         description="Arrhenius kinetics & thermal decomposition estimates",
+    )
+    ageing: AgeingResult | None = Field(
+        None,
+        description="Shelf life & stabiliser depletion ODE model",
     )
     top_metrics: dict[str, Any]
     provenance_tags: list[ProvenanceTag]

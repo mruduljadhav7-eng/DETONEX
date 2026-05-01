@@ -17,6 +17,9 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
 from app.schemas.ballistics import (
+    AgeingCurveAtTemp,
+    AgeingCurvePoint,
+    AgeingResult,
     DeleteRegressionLawResponse,
     EvaluateRequest,
     EvaluateResponse,
@@ -34,6 +37,7 @@ from app.schemas.ballistics import (
     ThermochemResult,
     TimeToOnsetPoint,
 )
+from app.services.ageing import compute_ageing
 from app.services.interior_ballistics import rocket_motor_metrics, simulate_gun_charge
 from app.services.kinetics import estimate_blend_kinetics
 from app.services.regression import fit_regression, get_reference_law, predict_burn_rate
@@ -465,6 +469,17 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
     ]
     kinetics = KineticsResult(**kin_raw, time_to_onset=kin_tto)
 
+    age_raw = compute_ageing(comps, req.storage_temp_c)
+    age_curves = [
+        AgeingCurveAtTemp(
+            temp_c=c["temp_c"],
+            service_life_years=c["service_life_years"],
+            curve=[AgeingCurvePoint(**pt) for pt in c["curve"]],
+        )
+        for c in age_raw.pop("curves", [])
+    ]
+    ageing = AgeingResult(**age_raw, curves=age_curves)
+
     burn_rate_at_ref = predict_burn_rate(req.chamber_pressure_mpa, reg_result.a, reg_result.n)
 
     top_metrics: dict[str, Any] = {
@@ -562,6 +577,7 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         interior_ballistics=ib_result,
         sensitivity=sens,
         kinetics=kinetics,
+        ageing=ageing,
         top_metrics=top_metrics,
         provenance_tags=provenance_tags,
         details=details,

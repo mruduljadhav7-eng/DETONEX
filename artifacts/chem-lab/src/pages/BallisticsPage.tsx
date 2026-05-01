@@ -4,11 +4,11 @@ import {
   ArrowLeft, Loader2, AlertTriangle, ShieldAlert, ChevronDown, ChevronUp,
   Zap, FlaskConical, Info, CheckCircle2, Target, Settings2,
   Crosshair, Flame, Wind, Gauge, X, BookOpen, Activity,
-  TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download,
+  TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Clock,
 } from "lucide-react";
 import {
   ComposedChart, Scatter, Line, XAxis, YAxis, CartesianGrid,
-  Tooltip as ReTooltip, ResponsiveContainer, Legend, ReferenceDot,
+  Tooltip as ReTooltip, ResponsiveContainer, Legend, ReferenceDot, ReferenceLine,
 } from "recharts";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -92,6 +92,29 @@ interface KineticsResult {
   n_components_total?: number;
 }
 
+interface AgeingCurvePoint {
+  year: number;
+  stabiliser_pct: number;
+}
+
+interface AgeingCurveAtTemp {
+  temp_c: number;
+  service_life_years: number;
+  curve: AgeingCurvePoint[];
+}
+
+interface AgeingResult {
+  stabiliser_detected: boolean;
+  stabiliser_name?: string | null;
+  stabiliser_mass_fraction?: number;
+  service_life_years?: number | null;
+  service_life_years_50c?: number | null;
+  curves?: AgeingCurveAtTemp[];
+  provenance?: string;
+  references?: string[];
+  note?: string | null;
+}
+
 interface PhysicsData {
   propellant_class?: string;
   top_metrics?: Record<string, number | null>;
@@ -105,6 +128,7 @@ interface PhysicsData {
     note?: string;
   };
   kinetics?: KineticsResult | null;
+  ageing?: AgeingResult | null;
   provenance_tags?: ProvenanceTag[];
   details?: {
     regression_coefficients?: {
@@ -1118,6 +1142,211 @@ function ThermalKineticsPanel({ kin }: { kin: KineticsResult }) {
   );
 }
 
+// ── Shelf Life & Ageing Panel ──────────────────────────────────────────────────
+
+const AGEING_AXIS_PROPS = {
+  tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+  tickLine: false as const,
+  axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+};
+
+function _fmtYears(y: number | null | undefined): string {
+  if (y == null) return "—";
+  if (y >= 999) return "> 500 yr";
+  if (y >= 100) return `${Math.round(y)} yr`;
+  if (y >= 10) return `${y.toFixed(1)} yr`;
+  if (y >= 1) return `${y.toFixed(2)} yr`;
+  const months = y * 12;
+  if (months >= 1) return `${months.toFixed(1)} mo`;
+  const days = y * 365.25;
+  return `${Math.round(days)} d`;
+}
+
+function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
+  const curves = ageing.curves ?? [];
+  const availableTemps = curves.map(c => c.temp_c);
+  const defaultTemp = availableTemps.includes(25) ? 25 : (availableTemps[4] ?? availableTemps[0] ?? 25);
+  const [selectedTemp, setSelectedTemp] = useState<number>(defaultTemp);
+
+  const activeCurve = useMemo(
+    () => curves.find(c => c.temp_c === selectedTemp) ?? null,
+    [curves, selectedTemp],
+  );
+
+  const axisProps = AGEING_AXIS_PROPS;
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const tooltipStyle = {
+    backgroundColor: "hsl(var(--popover))",
+    border: "1px solid hsl(var(--border) / 0.6)",
+    borderRadius: 6,
+    fontSize: 10,
+    color: "hsl(var(--foreground))",
+    padding: "4px 8px",
+  };
+
+  return (
+    <div>
+      <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2 flex items-center gap-1.5">
+        <Clock className="w-3 h-3" />
+        Shelf Life &amp; Ageing — Stabiliser Depletion ODE
+        <ProvenanceBadge label="Arrhenius lit." color="amber" />
+      </div>
+
+      {/* No stabiliser detected */}
+      {!ageing.stabiliser_detected && (
+        <div className="flex items-start gap-1.5 px-2.5 py-2 bg-amber-500/8 border border-amber-500/20 rounded text-[10px] text-amber-700/80 dark:text-amber-400/70 leading-snug">
+          <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5" />
+          <span>{ageing.note}</span>
+        </div>
+      )}
+
+      {/* Stabiliser detected — show summary + chart */}
+      {ageing.stabiliser_detected && (
+        <>
+          {/* Detected stabiliser chip */}
+          <div className="flex flex-wrap gap-2 mb-3">
+            {ageing.stabiliser_name && (
+              <div className="px-2 py-1 bg-emerald-500/8 border border-emerald-500/20 rounded text-[10px]">
+                <span className="text-muted-foreground/60">Stabiliser: </span>
+                <strong className="text-emerald-700 dark:text-emerald-400">{ageing.stabiliser_name}</strong>
+              </div>
+            )}
+            {ageing.stabiliser_mass_fraction != null && ageing.stabiliser_mass_fraction > 0 && (
+              <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-[10px] font-mono">
+                {(ageing.stabiliser_mass_fraction * 100).toFixed(1)} wt%
+              </div>
+            )}
+          </div>
+
+          {/* Summary metrics */}
+          <div className="grid grid-cols-2 gap-2 mb-3">
+            <div className="px-2.5 py-2 bg-muted/10 border border-border/30 rounded">
+              <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
+                Service life @ {selectedTemp}°C
+              </div>
+              <div className="text-[13px] font-bold text-foreground/80 font-mono">
+                {_fmtYears(activeCurve?.service_life_years ?? ageing.service_life_years)}
+              </div>
+              <div className="text-[8px] text-muted-foreground/40 mt-0.5">90% depletion threshold</div>
+            </div>
+            <div className="px-2.5 py-2 bg-amber-500/5 border border-amber-500/20 rounded">
+              <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
+                Accelerated @ 50°C
+              </div>
+              <div className="text-[13px] font-bold text-amber-700 dark:text-amber-400 font-mono">
+                {_fmtYears(ageing.service_life_years_50c)}
+              </div>
+              <div className="text-[8px] text-muted-foreground/40 mt-0.5">Accelerated ageing ref.</div>
+            </div>
+          </div>
+
+          {/* Temperature selector */}
+          {availableTemps.length > 1 && (
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-[9px] text-muted-foreground/60 whitespace-nowrap">Storage temp:</span>
+              <div className="flex flex-wrap gap-1">
+                {availableTemps.map(t => (
+                  <button
+                    key={t}
+                    onClick={() => setSelectedTemp(t)}
+                    className={cn(
+                      "px-1.5 py-0.5 rounded text-[9px] font-mono border transition-colors",
+                      selectedTemp === t
+                        ? "bg-primary/15 border-primary/40 text-primary font-semibold"
+                        : "bg-muted/10 border-border/30 text-muted-foreground/60 hover:bg-muted/20",
+                    )}
+                  >
+                    {t}°C
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Depletion chart */}
+          {activeCurve && activeCurve.curve.length > 0 && (
+            <div className="h-44 w-full mb-3">
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart
+                  data={activeCurve.curve}
+                  margin={{ top: 6, right: 12, bottom: 22, left: 2 }}
+                >
+                  <CartesianGrid {...gridProps} />
+                  <XAxis
+                    dataKey="year"
+                    type="number"
+                    domain={[0, 30]}
+                    label={{ value: "Years stored", position: "insideBottom", offset: -12, fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                    {...axisProps}
+                  />
+                  <YAxis
+                    domain={[0, 100]}
+                    label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                    width={42}
+                    {...axisProps}
+                  />
+                  <ReTooltip
+                    contentStyle={tooltipStyle}
+                    formatter={(v: number) => [`${v.toFixed(1)}%`, "Stabiliser remaining"]}
+                    labelFormatter={(l: number) => `Year ${Number(l).toFixed(1)}`}
+                  />
+                  {/* 10% remaining threshold line */}
+                  <ReferenceLine
+                    y={10}
+                    stroke="hsl(0 80% 55%)"
+                    strokeDasharray="4 3"
+                    strokeWidth={1.5}
+                    label={{ value: "10% — end of service life", position: "insideTopRight", fontSize: 8, fill: "hsl(0 80% 55%)", dy: -2 }}
+                  />
+                  {/* Service life vertical marker */}
+                  {activeCurve.service_life_years <= 30 && (
+                    <ReferenceLine
+                      x={+activeCurve.service_life_years.toFixed(2)}
+                      stroke="hsl(0 80% 55%)"
+                      strokeDasharray="4 3"
+                      strokeWidth={1}
+                    />
+                  )}
+                  <Line
+                    type="monotone"
+                    dataKey="stabiliser_pct"
+                    stroke="hsl(var(--primary))"
+                    strokeWidth={2}
+                    dot={false}
+                    isAnimationActive={false}
+                  />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+
+          {/* Disclaimer */}
+          <div className="px-2.5 py-1.5 bg-amber-500/8 border border-amber-500/20 rounded text-[9px] text-amber-700/80 dark:text-amber-400/70 leading-snug flex items-start gap-1.5 mb-2">
+            <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5" />
+            <span>
+              <strong>Screening estimates only.</strong> First-order single-component model;
+              real formulations show multi-step degradation. Does not account for moisture, UV,
+              mechanical stress or acid catalysis. Validate with STANAG 4110 / MIL-PRF-10547
+              thermal ageing tests before any storage decision.
+            </span>
+          </div>
+
+          {/* References */}
+          {(ageing.references ?? []).length > 0 && (
+            <ul className="space-y-0.5">
+              {(ageing.references ?? []).map((r, i) => (
+                <li key={i} className="text-[8px] text-muted-foreground/40 leading-snug">• {r}</li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+// ── Details Drawer ────────────────────────────────────────────────────────────
+
 function DetailsDrawer({ physics }: { physics: PhysicsData }) {
   const [open, setOpen] = useState(false);
   const reg = physics.details?.regression_coefficients;
@@ -1270,6 +1499,11 @@ function DetailsDrawer({ physics }: { physics: PhysicsData }) {
           {/* Thermal kinetics panel — always shown when kinetics object is present */}
           {physics.kinetics && (
             <ThermalKineticsPanel kin={physics.kinetics} />
+          )}
+
+          {/* Shelf life & ageing ODE panel — always shown when ageing object is present */}
+          {physics.ageing && (
+            <ShelfLifePanel ageing={physics.ageing} />
           )}
 
           {/* IB model assumptions */}
