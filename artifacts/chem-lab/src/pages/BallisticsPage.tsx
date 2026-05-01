@@ -1001,8 +1001,6 @@ function MotorPerformanceChart({
 
 function ThermalKineticsPanel({ kin }: { kin: KineticsResult }) {
   const hasData = kin.ea_kj_mol != null || kin.dsc_onset_c != null;
-  if (!hasData) return null;
-
   const ttoRows = kin.time_to_onset ?? [];
   const matched = kin.n_components_matched ?? 0;
   const total   = kin.n_components_total   ?? 0;
@@ -1012,7 +1010,20 @@ function ThermalKineticsPanel({ kin }: { kin: KineticsResult }) {
       <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2 flex items-center gap-1.5">
         <Flame className="w-3 h-3" />
         Thermal Kinetics — Arrhenius Decomposition
+        <ProvenanceBadge label="Arrhenius lit." color="amber" />
       </div>
+
+      {/* Zero-match notice */}
+      {!hasData && (
+        <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug mb-2">
+          <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
+          <span>
+            No components matched the Arrhenius kinetics database ({total} component{total !== 1 ? "s" : ""} evaluated).
+            Kinetics estimates require at least one energetic component with published Arrhenius parameters
+            (NC, NG, RDX, HMX, AP, HTPB, TNT, PETN, ADN, TATB, CL-20, DPA, Al, KNO₃, GAP, DINA/DNDA).
+          </span>
+        </div>
+      )}
 
       {/* Key metric chips */}
       <div className="flex flex-wrap gap-2 mb-3">
@@ -1256,8 +1267,8 @@ function DetailsDrawer({ physics }: { physics: PhysicsData }) {
             </div>
           )}
 
-          {/* Thermal kinetics panel */}
-          {physics.kinetics && physics.kinetics.n_components_matched != null && physics.kinetics.n_components_matched > 0 && (
+          {/* Thermal kinetics panel — always shown when kinetics object is present */}
+          {physics.kinetics && (
             <ThermalKineticsPanel kin={physics.kinetics} />
           )}
 

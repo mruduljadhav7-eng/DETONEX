@@ -221,8 +221,8 @@ KINETICS_NAME_MAP: dict[str, str] = {
     # CL-20
     "cl-20": "cl20", "cl20": "cl20", "hniw": "cl20",
     "hexanitrohexaazaisowurtzitane": "cl20",
-    # DINA
-    "dina": "dina",
+    # DINA / DNDA
+    "dina": "dina", "dnda": "dina", "diethylnitramine dinitrate": "dina",
     # Al
     "al": "al", "aluminum": "al", "aluminium": "al",
     # KNO3
