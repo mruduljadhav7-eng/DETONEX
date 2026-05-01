@@ -5372,7 +5372,7 @@ export default function BallisticsPage() {
             >
               <div className="flex items-center gap-2">
                 <Zap className="w-4 h-4 text-muted-foreground/60" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Grain Geometry</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Advanced Motor Settings</span>
                 <span className="text-[10px] text-muted-foreground/40">burn-back model — rocket / missile</span>
               </div>
               {showGrainGeom ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}

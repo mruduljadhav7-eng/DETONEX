@@ -1653,6 +1653,7 @@ async function fetchPhysicsMetrics(
   grainGeometry?: Record<string, unknown> | null,
   nozzleExpansionRatio?: number | null,
   chargeMassG?: number | null,
+  motorParams?: { propellant_mass_kg?: number; grain_geometry?: Record<string, unknown> } | null,
 ): Promise<{ metrics: Record<string, number | null>; physicsResult: any; confidence: number } | null> {
   try {
     const validComps = components
@@ -1681,7 +1682,7 @@ async function fetchPhysicsMetrics(
           chamber_pressure_mpa: chamberPressureMpa,
           storage_temp_c: storageTempC,
           include_time_series: true,
-          motor_params: {
+          motor_params: motorParams ?? {
             propellant_mass_kg: (chargeMassG != null && chargeMassG > 0) ? chargeMassG / 1000 : 1.0,
             ...(grainGeometry ? { grain_geometry: grainGeometry } : {}),
           },
@@ -1819,6 +1820,7 @@ async function evaluateAllFormulations(
   chamberPressureMpa = 7.0,
   storageTempC = 25.0,
   nozzleExpansionRatio?: number | null,
+  motorParams?: { propellant_mass_kg?: number; grain_geometry?: Record<string, unknown> } | null,
 ): Promise<{ result: any; physicsPerFormulation: any[] }> {
   if (!parsed?.formulations?.length) return { result: parsed, physicsPerFormulation: [] };
 
@@ -1848,7 +1850,7 @@ async function evaluateAllFormulations(
       const propellantClass = inferPropellantClass(platform, comps);
       let physResult: Awaited<ReturnType<typeof fetchPhysicsMetrics>>;
       try {
-        physResult = await fetchPhysicsMetrics(platform, objective, comps, propellantClass, chamberPressureMpa, storageTempC, null, nozzleExpansionRatio);
+        physResult = await fetchPhysicsMetrics(platform, objective, comps, propellantClass, chamberPressureMpa, storageTempC, null, nozzleExpansionRatio, null, motorParams);
       } catch (err) {
         console.warn(`[ballistics] physics eval failed for formulation ${idx}:`, err);
         physResult = null;
@@ -1973,6 +1975,14 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       return;
     }
 
+    const _motor_params_for_all = _req_motor_params ?? (
+      grain_geometry != null || charge_mass_g != null
+        ? {
+            propellant_mass_kg: charge_mass_g != null ? charge_mass_g / 1000 : 1.0,
+            ...(grain_geometry ? { grain_geometry } : {}),
+          }
+        : null
+    );
     const { result: groundedResult, physicsPerFormulation } = await evaluateAllFormulations(
       parsed,
       platform,
@@ -1981,6 +1991,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       chamberPressureMpa,
       storageTempC,
       nozzle_expansion_ratio ?? null,
+      _motor_params_for_all,
     );
 
     res.json({
