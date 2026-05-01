@@ -2455,12 +2455,16 @@ function OptimizerPanel({
 
 // ── Details Drawer ────────────────────────────────────────────────────────────
 
-function DetailsDrawer({ physics }: { physics: PhysicsData }) {
+function DetailsDrawer({ physics, platform }: { physics: PhysicsData; platform?: string }) {
   const [open, setOpen] = useState(false);
   const reg = physics.details?.regression_coefficients;
   const assumptions = physics.details?.ib_assumptions ?? [];
   const citations = physics.details?.citations ?? [];
   const ibTimeSeries = physics.details?.ib_time_series;
+
+  const platformLabel = platform
+    ? (PLATFORMS.find(p => p.id === platform)?.label ?? platform.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()))
+    : null;
 
   return (
     <div className="border border-border/40 rounded-lg overflow-hidden">
@@ -2471,6 +2475,11 @@ function DetailsDrawer({ physics }: { physics: PhysicsData }) {
         <div className="flex items-center gap-2">
           <BookOpen className="w-3.5 h-3.5 text-muted-foreground/50" />
           <span className="text-[11px] font-semibold text-muted-foreground/70">Physics Details</span>
+          {platformLabel && (
+            <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded border bg-primary/8 text-primary/70 border-primary/20">
+              {platformLabel}
+            </span>
+          )}
         </div>
         {open ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/40" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/40" />}
       </button>
@@ -2721,7 +2730,12 @@ function DetailsDrawer({ physics }: { physics: PhysicsData }) {
           ) : (
             <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug">
               <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
-              <span>Time-series ballistic curves are only computed for gun, artillery, and mortar platforms.</span>
+              <span>
+                {platformLabel
+                  ? <>Time-series ballistic curves are not computed for <strong className="text-muted-foreground/70">{platformLabel}</strong> — they are only available for gun, artillery, and mortar platforms.</>
+                  : "Time-series ballistic curves are only computed for gun, artillery, and mortar platforms."
+                }
+              </span>
             </div>
           )}
 
@@ -3388,7 +3402,7 @@ function FormulationCard({
           )}
 
           {/* Physics Details drawer (first formulation only, if physics data available) */}
-          {isPhysicsComputed && <DetailsDrawer physics={physics} />}
+          {isPhysicsComputed && <DetailsDrawer physics={physics} platform={platform} />}
 
           {/* Literature */}
           {f.literature_basis && (f.literature_basis.key_references?.length ?? 0) > 0 && (
