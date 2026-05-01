@@ -643,6 +643,7 @@ async def optimize_endpoint(req: OptimizeRequest) -> OptimizeResponse:
             impact_j=c.get("impact_j"),
             friction_n=c.get("friction_n"),
             burn_rate_mm_s=c.get("burn_rate_mm_s"),
+            burn_time_proxy=c.get("burn_time_proxy"),
             provenance_tc=c.get("provenance_tc", "stub_heuristic"),
         )
         for c in result["candidates"]

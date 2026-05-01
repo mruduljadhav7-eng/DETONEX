@@ -126,6 +126,7 @@ interface OptimizerConstraintRow {
   type: string;
   component: string;
   value: string;
+  pressure_mpa: string;
 }
 
 interface OptimizationCandidateComp {
@@ -145,8 +146,11 @@ interface OptimizationCandidate {
   impact_j: number | null;
   friction_n: number | null;
   burn_rate_mm_s: number | null;
+  burn_time_proxy: number | null;
   provenance_tc: string;
 }
+
+type CandidateMetricKey = "isp_s" | "c_star_m_s" | "density_g_cm3" | "impact_j" | "burn_rate_mm_s";
 
 interface OptimizeResult {
   candidates: OptimizationCandidate[];
@@ -1420,7 +1424,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
 
 // ── Parallel Coordinates Chart ────────────────────────────────────────────────
 
-const PARA_AXES = [
+const PARA_AXES: Array<{ key: CandidateMetricKey; label: string; lo: number; hi: number }> = [
   { key: "isp_s",          label: "Isp (s)",     lo: 180, hi: 320  },
   { key: "c_star_m_s",     label: "c* (m/s)",    lo: 1200, hi: 1700 },
   { key: "density_g_cm3",  label: "ρ (g/cm³)",   lo: 1.2, hi: 2.2  },
@@ -1458,7 +1462,7 @@ function ParallelCoordsChart({
   const innerH = H - PAD.top - PAD.bottom;
 
   const activeAxes = PARA_AXES.filter(ax =>
-    candidates.some(c => (c as any)[ax.key] != null && (c as any)[ax.key] > 0),
+    candidates.some(c => c[ax.key] != null && (c[ax.key] as number) > 0),
   );
   if (activeAxes.length < 2) return null;
 
@@ -1477,7 +1481,7 @@ function ParallelCoordsChart({
 
   function pointsStr(c: OptimizationCandidate) {
     return activeAxes
-      .map((ax, i) => `${axisX[i]},${yCoord((c as any)[ax.key], ax)}`)
+      .map((ax, i) => `${axisX[i]},${yCoord(c[ax.key], ax)}`)
       .join(" ");
   }
 
@@ -1530,7 +1534,7 @@ function ParallelCoordsChart({
           <circle
             key={ax.key}
             cx={axisX[i]}
-            cy={yCoord((c as any)[ax.key], ax)}
+            cy={yCoord(c[ax.key], ax)}
             r={3} fill={color} stroke="hsl(var(--background))" strokeWidth={1}
           />
         ));
@@ -1545,6 +1549,8 @@ const OPTIMIZER_OBJECTIVES = [
   { id: "maximize_isp",         label: "Maximize Specific Impulse (Isp)" },
   { id: "minimize_sensitivity", label: "Minimize Sensitivity (maximize impact threshold)" },
   { id: "maximize_burn_rate",   label: "Maximize Burn Rate" },
+  { id: "maximize_burn_time",   label: "Maximize Burn Time (ρ / r proxy)" },
+  { id: "maximize_c_star",      label: "Maximize Characteristic Velocity (c*)" },
   { id: "maximize_density",     label: "Maximize Propellant Density" },
   { id: "weighted_multi",       label: "Weighted Multi-Objective" },
 ];
@@ -1554,7 +1560,8 @@ const CONSTRAINT_TYPES = [
   { id: "min_fraction",   label: "Min component fraction (%)" },
   { id: "min_isp",        label: "Min Isp (s)" },
   { id: "min_impact_j",   label: "Min impact sensitivity (J)" },
-  { id: "min_burn_rate",  label: "Min burn rate (mm/s @ ref P)" },
+  { id: "min_burn_rate",  label: "Min burn rate (mm/s @ P)" },
+  { id: "max_burn_rate",  label: "Max burn rate (mm/s @ P)" },
 ];
 
 function OptimizerPanel({
@@ -1607,7 +1614,7 @@ function OptimizerPanel({
 
   function addConstraint() {
     if (constraints.length >= 3) return;
-    setConstraints(c => [...c, { type: "max_fraction", component: "", value: "" }]);
+    setConstraints(c => [...c, { type: "max_fraction", component: "", value: "", pressure_mpa: "" }]);
   }
 
   function removeConstraint(i: number) {
@@ -1641,10 +1648,13 @@ function OptimizerPanel({
       .map(c => {
         const val = parseFloat(c.value);
         const needsFrac = c.type === "max_fraction" || c.type === "min_fraction";
+        const hasPressure = c.type === "min_burn_rate" || c.type === "max_burn_rate";
+        const parsedP = parseFloat(c.pressure_mpa);
         return {
           type: c.type,
           component: c.component.trim() || undefined,
           value: needsFrac ? val / 100 : val,
+          ...(hasPressure && !isNaN(parsedP) && parsedP > 0 ? { pressure_mpa: parsedP } : {}),
         };
       });
 
@@ -1676,7 +1686,7 @@ function OptimizerPanel({
       });
       if (!resp.ok) {
         const err = await resp.json().catch(() => ({}));
-        throw new Error((err as any).detail ?? `HTTP ${resp.status}`);
+        throw new Error((err as { detail?: string }).detail ?? `HTTP ${resp.status}`);
       }
       const data: OptimizeResult = await resp.json();
       setResult(data);
@@ -1877,6 +1887,15 @@ function OptimizerPanel({
                 placeholder="Value"
                 className="w-20 px-2 py-1 bg-background border border-border/50 rounded text-xs font-mono text-foreground focus:outline-none placeholder:text-muted-foreground/35"
               />
+              {(c.type === "min_burn_rate" || c.type === "max_burn_rate") && (
+                <input
+                  type="number"
+                  value={c.pressure_mpa}
+                  onChange={e => updateConstraint(i, "pressure_mpa", e.target.value)}
+                  placeholder="P (MPa)"
+                  className="w-20 px-2 py-1 bg-background border border-border/50 rounded text-xs font-mono text-foreground focus:outline-none placeholder:text-muted-foreground/35"
+                />
+              )}
               <button onClick={() => removeConstraint(i)} className="text-muted-foreground/40 hover:text-red-500 transition-colors text-xs">✕</button>
             </div>
           ))}
@@ -1939,6 +1958,7 @@ function OptimizerPanel({
                     <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">#</th>
                     <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Composition (top components)</th>
                     <th className="text-right px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Isp (s)</th>
+                    <th className="text-right px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">c* (m/s)</th>
                     <th className="text-right px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">ρ (g/cm³)</th>
                     <th className="text-right px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Impact (J)</th>
                     <th className="text-right px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">r (mm/s)</th>
@@ -1981,6 +2001,7 @@ function OptimizerPanel({
                           </div>
                         </td>
                         <td className="px-2 py-1.5 text-right font-mono text-foreground/70">{c.isp_s?.toFixed(0) ?? "—"}</td>
+                        <td className="px-2 py-1.5 text-right font-mono text-foreground/70">{c.c_star_m_s?.toFixed(0) ?? "—"}</td>
                         <td className="px-2 py-1.5 text-right font-mono text-foreground/70">{c.density_g_cm3?.toFixed(2) ?? "—"}</td>
                         <td className="px-2 py-1.5 text-right font-mono text-foreground/70">{c.impact_j?.toFixed(0) ?? "—"}</td>
                         <td className="px-2 py-1.5 text-right font-mono text-foreground/70">{c.burn_rate_mm_s?.toFixed(1) ?? "—"}</td>

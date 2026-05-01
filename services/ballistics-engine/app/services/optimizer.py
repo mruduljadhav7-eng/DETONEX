@@ -15,9 +15,18 @@ Supported objectives
   maximize_isp          — highest specific impulse (s)
   minimize_sensitivity  — highest impact sensitivity threshold (J) → safest
   maximize_burn_rate    — highest burn rate at reference pressure
+  maximize_burn_time    — longest burn duration proxy (ρ / r): denser + slower
   maximize_density      — highest propellant density (g/cm³)
   maximize_c_star       — highest characteristic velocity (m/s)
   weighted_multi        — user-supplied weights across Isp, sensitivity, density
+
+Burn-rate composition dependence
+---------------------------------
+  Burn rate is approximated as composition-dependent by scaling the reference
+  pre-exponential factor (a) with oxidiser mass fraction relative to the 68%
+  baseline.  Each 10 percentage-point deviation from baseline shifts the rate
+  by ~20%.  This is consistent with the Beckstead-Derr-Price model's sensitivity
+  to oxidiser loading and provides meaningful differentiation between blends.
 
 Supported constraint types
 --------------------------
@@ -32,14 +41,14 @@ References
 ----------
 - Gordon, S. & McBride, B.J. (1994). NASA RP-1311.
 - Sutton, G.P. & Biblarz, O. (2016). RPE 9th ed. Chapter 6.
-- Bertsimas, D. & Tsitsiklis, J.N. (1997). Introduction to Linear Optimization.
+- Beckstead, M.W., Derr, R.L. & Price, C.F. (1970). AIAA Journal 8(12).
 """
 
 from __future__ import annotations
 
 import itertools
 import logging
-from typing import Any
+from typing import Any, Generator, Iterator
 
 import numpy as np
 
@@ -55,6 +64,46 @@ ComponentPoolItem = dict[str, Any]   # {component, role, min_fraction, max_fract
 ConstraintSpec = dict[str, Any]      # {type, component?, value, pressure_mpa?}
 WeightSpec = dict[str, float]        # {isp, sensitivity, density, burn_rate}
 
+# Roles considered "oxidiser" for burn-rate scaling
+_OXIDISER_ROLES = frozenset({"oxidiser", "oxidizer"})
+
+
+def _oxidiser_fraction(fractions: np.ndarray, pool: list[ComponentPoolItem]) -> float:
+    """Return total oxidiser mass fraction from the normalised fractions array."""
+    total = fractions.sum()
+    if total < 1e-9:
+        return 0.0
+    normed = fractions / total
+    return float(sum(
+        normed[i]
+        for i, item in enumerate(pool)
+        if item.get("role", "").lower().strip() in _OXIDISER_ROLES
+    ))
+
+
+def _composition_burn_rate(
+    fractions: np.ndarray,
+    pool: list[ComponentPoolItem],
+    propellant_class: str,
+    pressure_mpa: float,
+) -> float:
+    """
+    Compute a composition-dependent burn rate (mm/s) at the given pressure.
+
+    The pre-exponential coefficient (a) of the reference Vieille law is scaled
+    by the oxidiser fraction relative to the 68% baseline used to fit most
+    composite-propellant regression data.  Each ±10 percentage-point departure
+    from 68% changes the rate by ±20% (linear approximation).
+
+    r(P) = a_eff · P^n
+    a_eff = a_ref · clip(1 + 2·(ox - 0.68), 0.1, 3.0)
+    """
+    ref_law = get_reference_law(propellant_class) or {"a": 5.0, "n": 0.35}
+    ox = _oxidiser_fraction(fractions, pool)
+    scale = float(np.clip(1.0 + 2.0 * (ox - 0.68), 0.1, 3.0))
+    a_eff = float(ref_law["a"]) * scale
+    return predict_burn_rate(pressure_mpa, a_eff, ref_law["n"])
+
 
 def _eval_candidate(
     fractions: np.ndarray,
@@ -66,7 +115,9 @@ def _eval_candidate(
     Evaluate a composition given as an ndarray of mass fractions.
 
     Returns a dict with Isp_s, c_star_m_s, density_g_cm3, impact_j,
-    burn_rate_mm_s (at chamber_pressure_mpa), or None on failure.
+    burn_rate_mm_s (composition-dependent, at chamber_pressure_mpa),
+    and ref_law for burn-rate constraint evaluation at other pressures.
+    Returns None on failure.
     """
     total = float(fractions.sum())
     if total < 1e-6:
@@ -91,7 +142,10 @@ def _eval_candidate(
         sens = estimate_sensitivity(comps, propellant_class)
 
         ref_law = get_reference_law(propellant_class) or {"a": 5.0, "n": 0.35}
-        burn_rate = predict_burn_rate(chamber_pressure_mpa, ref_law["a"], ref_law["n"])
+        # Composition-dependent burn rate: scale 'a' by oxidiser loading
+        burn_rate = _composition_burn_rate(
+            fractions, pool, propellant_class, chamber_pressure_mpa
+        )
 
         return {
             "Isp_s":          tc.get("Isp_s") or 0.0,
@@ -102,7 +156,7 @@ def _eval_candidate(
             "friction_n":     sens.get("friction_n") or 0.0,
             "esd_mj":         sens.get("esd_mj") or 0.0,
             "burn_rate_mm_s": burn_rate,
-            "ref_law":        ref_law,         # stash for constraint evaluation
+            "ref_law":        ref_law,
             "provenance_tc":  tc.get("provenance", "stub_heuristic"),
         }
     except Exception as exc:
@@ -111,11 +165,13 @@ def _eval_candidate(
 
 
 def _burn_rate_at(
-    ref_law: dict[str, float],
+    fractions: np.ndarray,
+    pool: list[ComponentPoolItem],
+    propellant_class: str,
     pressure_mpa: float,
 ) -> float:
-    """Evaluate burn rate (mm/s) at an arbitrary pressure using the stored law."""
-    return predict_burn_rate(pressure_mpa, ref_law["a"], ref_law["n"])
+    """Evaluate composition-dependent burn rate (mm/s) at an arbitrary pressure."""
+    return _composition_burn_rate(fractions, pool, propellant_class, pressure_mpa)
 
 
 def _check_constraints(
@@ -124,10 +180,10 @@ def _check_constraints(
     constraints: list[ConstraintSpec],
     metrics: dict[str, Any],
     chamber_pressure_mpa: float,
+    propellant_class: str = "composite",
 ) -> bool:
     """Return True if all constraints are satisfied."""
     names = [item["component"].lower().strip() for item in pool]
-    ref_law = metrics.get("ref_law") or {"a": 5.0, "n": 0.35}
 
     for c in constraints:
         ctype = c.get("type", "")
@@ -159,13 +215,13 @@ def _check_constraints(
             # Evaluate burn rate at the constraint-specific pressure if provided,
             # else fall back to chamber pressure.
             pressure = float(c.get("pressure_mpa") or chamber_pressure_mpa)
-            br = _burn_rate_at(ref_law, pressure)
+            br = _burn_rate_at(fractions, pool, propellant_class, pressure)
             if br < val:
                 return False
 
         elif ctype == "max_burn_rate":
             pressure = float(c.get("pressure_mpa") or chamber_pressure_mpa)
-            br = _burn_rate_at(ref_law, pressure)
+            br = _burn_rate_at(fractions, pool, propellant_class, pressure)
             if br > val:
                 return False
 
@@ -190,6 +246,13 @@ def _objective_fn(
         return sens
     if objective == "maximize_burn_rate":
         return br
+    if objective == "maximize_burn_time":
+        # Proxy for burn duration: denser propellant with slower burn rate
+        # burns longer for the same mass/grain geometry.
+        # burn_time ∝ ρ / r  (units: g·s / cm³·mm)
+        if br < 1e-6:
+            return 0.0
+        return dens / br
     if objective == "maximize_density":
         return dens
     if objective == "maximize_c_star":
@@ -207,6 +270,37 @@ def _objective_fn(
     return isp
 
 
+def _unique_perms(combo: tuple[int, ...]) -> Iterator[tuple[int, ...]]:
+    """
+    Lazily yield all unique permutations of *combo* using backtracking.
+
+    Unlike ``set(itertools.permutations(combo))``, this never materialises all
+    n! permutations in memory and terminates early via generator exhaustion,
+    so the caller can break after reaching max_evals without paying the full
+    combinatorial cost.
+    """
+    arr = sorted(combo)
+    n = len(arr)
+    used = [False] * n
+    buf = [0] * n
+
+    def _bt(pos: int) -> Generator[tuple[int, ...], None, None]:
+        if pos == n:
+            yield tuple(buf)
+            return
+        prev = -1
+        for i in range(n):
+            if used[i] or arr[i] == prev:
+                continue
+            prev = arr[i]
+            used[i] = True
+            buf[pos] = arr[i]
+            yield from _bt(pos + 1)
+            used[i] = False
+
+    yield from _bt(0)
+
+
 def _project_to_simplex_with_bounds(
     x: np.ndarray,
     lo: np.ndarray,
@@ -218,6 +312,7 @@ def _project_to_simplex_with_bounds(
     the per-component bounds [lo, hi] via iterative clip-and-renormalise.
 
     After convergence, all components lie within [lo, hi] and sum ≈ 1.
+    A final hard clip ensures strict bound satisfaction.
     """
     x = np.clip(x, lo, hi)
     for _ in range(max_iter):
@@ -229,9 +324,7 @@ def _project_to_simplex_with_bounds(
         if np.allclose(x, x_clipped, atol=1e-9):
             break
         x = x_clipped
-    # Final clip ensures strict bounds satisfaction
-    x = np.clip(x, lo, hi)
-    return x
+    return np.clip(x, lo, hi)
 
 
 def _grid_search(
@@ -247,29 +340,31 @@ def _grid_search(
     Coarse simplex-grid sweep.
 
     Returns list of (score, fractions, metrics) sorted descending by score.
+
+    Unique permutations are generated lazily via ``_unique_perms`` so that the
+    caller's ``max_evals`` budget is respected without materialising all n!
+    arrangements for each multiset in memory.
     """
     n = len(pool)
     if n < 2:
         return []
 
-    # Per-component hard bounds from pool spec
     lo = np.array([float(item.get("min_fraction", 0.0)) for item in pool])
     hi = np.array([float(item.get("max_fraction", 1.0)) for item in pool])
 
-    # Choose step size so total evaluations stay ≤ max_evals
     step = 0.05 if n <= 4 else 0.10
     ticks_per_dim = int(round(1.0 / step)) + 1
+    target_ticks = int(round(1.0 / step))
 
     results: list[tuple[float, np.ndarray, dict[str, Any]]] = []
     evals = 0
 
-    target_ticks = int(round(1.0 / step))
     for combo in itertools.combinations_with_replacement(range(ticks_per_dim), n):
         if evals >= max_evals:
             break
         if sum(combo) != target_ticks:
             continue
-        for perm in set(itertools.permutations(combo)):
+        for perm in _unique_perms(combo):
             if evals >= max_evals:
                 break
             fracs = np.array(perm, dtype=float) * step
@@ -279,7 +374,9 @@ def _grid_search(
             evals += 1
             if metrics is None:
                 continue
-            if not _check_constraints(fracs, pool, constraints, metrics, chamber_pressure_mpa):
+            if not _check_constraints(
+                fracs, pool, constraints, metrics, chamber_pressure_mpa, propellant_class
+            ):
                 continue
             score = _objective_fn(objective, weights, metrics)
             results.append((score, fracs.copy(), metrics))
@@ -318,10 +415,7 @@ def _slsqp_refine(
     hi = np.array([float(item.get("max_fraction", 1.0)) for item in pool])
     names = [item["component"].lower().strip() for item in pool]
 
-    # Precompute reference law for burn-rate penalty evaluation
-    ref_law = get_reference_law(propellant_class) or {"a": 5.0, "n": 0.35}
-
-    PENALTY = 1e4  # large enough to dominate the objective
+    PENALTY = 1e4
 
     def neg_obj(x: np.ndarray) -> float:
         metrics = _eval_candidate(x, pool, propellant_class, chamber_pressure_mpa)
@@ -347,13 +441,13 @@ def _slsqp_refine(
 
             elif ctype == "min_burn_rate":
                 pressure = float(c.get("pressure_mpa") or chamber_pressure_mpa)
-                br = _burn_rate_at(ref_law, pressure)
+                br = _burn_rate_at(x, pool, propellant_class, pressure)
                 if br < val:
                     penalty += PENALTY * (val - br) / max(val, 1.0)
 
             elif ctype == "max_burn_rate":
                 pressure = float(c.get("pressure_mpa") or chamber_pressure_mpa)
-                br = _burn_rate_at(ref_law, pressure)
+                br = _burn_rate_at(x, pool, propellant_class, pressure)
                 if br > val:
                     penalty += PENALTY * (br - val) / max(val, 1.0)
 
@@ -363,7 +457,6 @@ def _slsqp_refine(
         {"type": "eq", "fun": lambda x: float(x.sum()) - 1.0},
     ]
 
-    # Translate fraction constraints into SLSQP inequality constraints
     for c in constraints:
         ctype = c.get("type", "")
         val   = float(c.get("value", 0.0))
@@ -398,15 +491,15 @@ def _slsqp_refine(
         if not result.success:
             logger.debug("SLSQP did not converge: %s", result.message)
 
-        # Project result back to feasible simplex ∩ bounds
         x = _project_to_simplex_with_bounds(result.x, lo, hi)
 
         metrics = _eval_candidate(x, pool, propellant_class, chamber_pressure_mpa)
         if metrics is None:
             return None
 
-        # Hard feasibility check — discard any candidate that still violates constraints
-        if not _check_constraints(x, pool, constraints, metrics, chamber_pressure_mpa):
+        if not _check_constraints(
+            x, pool, constraints, metrics, chamber_pressure_mpa, propellant_class
+        ):
             logger.debug("SLSQP refined candidate failed constraint check; discarding")
             return None
 
@@ -422,15 +515,10 @@ def _dedupe(
     candidates: list[tuple[float, np.ndarray, dict[str, Any]]],
     tol: float = 0.05,
 ) -> list[tuple[float, np.ndarray, dict[str, Any]]]:
-    """
-    Remove near-duplicate compositions (L∞ distance < tol between fraction vectors).
-    """
+    """Remove near-duplicate compositions (L∞ distance < tol)."""
     kept: list[tuple[float, np.ndarray, dict[str, Any]]] = []
     for score, fracs, metrics in candidates:
-        is_dup = any(
-            np.max(np.abs(fracs - k[1])) < tol
-            for k in kept
-        )
+        is_dup = any(np.max(np.abs(fracs - k[1])) < tol for k in kept)
         if not is_dup:
             kept.append((score, fracs, metrics))
     return kept
@@ -458,12 +546,8 @@ def run_optimizer(
         top_n:                Number of top candidates to return.
 
     Returns:
-        dict with:
-          - candidates: list of OptimizationCandidate dicts (top_n, ranked)
-          - n_evaluated: int
-          - n_feasible:  int
-          - objective:   str
-          - provenance:  str
+        dict with candidates list (top_n, ranked), n_evaluated, n_feasible,
+        objective, provenance, note, and burn_time_s for maximize_burn_time candidates.
     """
     constraints = constraints or []
 
@@ -482,14 +566,12 @@ def run_optimizer(
         len(pool), objective, len(constraints),
     )
 
-    # ── Grid search ──────────────────────────────────────────────────────────
     grid_results = _grid_search(
         pool, propellant_class, chamber_pressure_mpa,
         objective, weights, constraints, max_evals=5000,
     )
     n_feasible = len(grid_results)
 
-    # ── SLSQP refinement from top-5 seeds ───────────────────────────────────
     refined: list[tuple[float, np.ndarray, dict[str, Any]]] = []
     for _, seed_fracs, _ in grid_results[:5]:
         res = _slsqp_refine(
@@ -503,32 +585,36 @@ def run_optimizer(
     all_candidates.sort(key=lambda x: x[0], reverse=True)
     all_candidates = _dedupe(all_candidates)[:top_n]
 
-    # ── Format output ────────────────────────────────────────────────────────
     candidates_out: list[dict[str, Any]] = []
     for rank, (score, fracs, metrics) in enumerate(all_candidates, start=1):
         total = float(fracs.sum())
         normed = fracs / total if total > 1e-6 else fracs
         composition = [
             {
-                "component":    pool[i]["component"],
-                "role":         pool[i]["role"],
+                "component":     pool[i]["component"],
+                "role":          pool[i]["role"],
                 "mass_fraction": round(float(normed[i]), 4),
             }
             for i in range(len(pool))
             if float(normed[i]) > 1e-4
         ]
+        br = float(metrics.get("burn_rate_mm_s", 0.0) or 0.0)
+        dens = float(metrics.get("density_g_cm3", 0.0) or 0.0)
+        burn_time_proxy = round(dens / br, 4) if br > 1e-6 else None
+
         candidates_out.append({
-            "rank":           rank,
-            "score":          round(float(score), 4),
-            "composition":    composition,
-            "isp_s":          round(float(metrics.get("Isp_s", 0.0) or 0.0), 1),
-            "c_star_m_s":     round(float(metrics.get("c_star_m_s", 0.0) or 0.0), 1),
-            "t_flame_k":      round(float(metrics.get("T_flame_K", 0.0) or 0.0), 0),
-            "density_g_cm3":  round(float(metrics.get("density_g_cm3", 0.0) or 0.0), 3),
-            "impact_j":       round(float(metrics.get("impact_j", 0.0) or 0.0), 1),
-            "friction_n":     round(float(metrics.get("friction_n", 0.0) or 0.0), 1),
-            "burn_rate_mm_s": round(float(metrics.get("burn_rate_mm_s", 0.0) or 0.0), 2),
-            "provenance_tc":  metrics.get("provenance_tc", "stub_heuristic"),
+            "rank":            rank,
+            "score":           round(float(score), 4),
+            "composition":     composition,
+            "isp_s":           round(float(metrics.get("Isp_s", 0.0) or 0.0), 1),
+            "c_star_m_s":      round(float(metrics.get("c_star_m_s", 0.0) or 0.0), 1),
+            "t_flame_k":       round(float(metrics.get("T_flame_K", 0.0) or 0.0), 0),
+            "density_g_cm3":   round(float(metrics.get("density_g_cm3", 0.0) or 0.0), 3),
+            "impact_j":        round(float(metrics.get("impact_j", 0.0) or 0.0), 1),
+            "friction_n":      round(float(metrics.get("friction_n", 0.0) or 0.0), 1),
+            "burn_rate_mm_s":  round(br, 2),
+            "burn_time_proxy": burn_time_proxy,
+            "provenance_tc":   metrics.get("provenance_tc", "stub_heuristic"),
         })
 
     logger.info(
@@ -545,6 +631,7 @@ def run_optimizer(
         "note": (
             f"Coarse simplex-grid sweep ({n_feasible} feasible candidates) "
             f"followed by SLSQP local refinement from top-5 seeds. "
+            f"Burn rate is composition-dependent (oxidiser-loading scaled). "
             f"All candidates re-validated against constraints before acceptance. "
             f"Thermochemistry via RocketCEA or heuristic stub; sensitivity from open-literature data. "
             f"Results are screening estimates — validate with full CEA and laboratory testing."

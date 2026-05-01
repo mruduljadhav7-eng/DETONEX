@@ -249,7 +249,7 @@ class OptimizerWeights(BaseModel):
 
 class OptimizeRequest(BaseModel):
     pool: list[OptimizerPoolItem] = Field(..., min_length=2, description="Component pool (2–8 items)")
-    objective: str = Field("maximize_isp", description="maximize_isp | minimize_sensitivity | maximize_burn_rate | maximize_density | weighted_multi")
+    objective: str = Field("maximize_isp", description="maximize_isp | minimize_sensitivity | maximize_burn_rate | maximize_burn_time | maximize_density | maximize_c_star | weighted_multi")
     weights: OptimizerWeights | None = Field(None, description="Weights for weighted_multi objective")
     constraints: list[OptimizerConstraint] = Field(default_factory=list, description="Up to 3 constraints")
     propellant_class: str = Field("composite", description="Propellant class")
@@ -274,6 +274,7 @@ class OptimizationCandidate(BaseModel):
     impact_j: float | None = None
     friction_n: float | None = None
     burn_rate_mm_s: float | None = None
+    burn_time_proxy: float | None = None
     provenance_tc: str = "stub_heuristic"
 
 
