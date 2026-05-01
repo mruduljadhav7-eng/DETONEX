@@ -3370,14 +3370,22 @@ function FormulationCard({
   physics,
   platform,
   onApplyOptimalOf,
+  cardId,
+  forceOpen,
 }: {
   f: Formulation;
   idx: number;
   physics?: PhysicsData;
   platform?: string;
   onApplyOptimalOf?: (optimalOf: number) => void;
+  cardId?: string;
+  forceOpenKey?: number;
 }) {
   const [open, setOpen] = useState(idx === 0);
+
+  useEffect(() => {
+    if (forceOpenKey) setOpen(true);
+  }, [forceOpenKey]);
   const perf = f.predicted_performance;
   const totalFraction = (f.composition ?? []).reduce((s, c) => s + (c.mass_fraction ?? 0), 0);
   const fractionOk = Math.abs(totalFraction - 1.0) < 0.015;
@@ -3493,10 +3501,13 @@ function FormulationCard({
   }, [buildCopyText]);
 
   return (
-    <div className={cn(
-      "border rounded-xl overflow-hidden transition-shadow",
-      idx === 0 ? "border-primary/30 bg-primary/3" : "border-border/60 bg-card",
-    )}>
+    <div
+      id={cardId}
+      className={cn(
+        "border rounded-xl overflow-hidden transition-shadow",
+        idx === 0 ? "border-primary/30 bg-primary/3" : "border-border/60 bg-card",
+      )}
+    >
       <button
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-muted/10 transition-colors"
@@ -3851,6 +3862,120 @@ function FormulationCard({
   );
 }
 
+// ── Safety Overview Table ─────────────────────────────────────────────────────────
+
+function SafetyOverviewTable({
+  formulations,
+  physicsPerFormulation,
+  physics,
+  onSelectCard,
+}: {
+  formulations: Formulation[];
+  physicsPerFormulation?: (PhysicsData | null)[];
+  physics?: PhysicsData;
+  onSelectCard: (idx: number) => void;
+}) {
+  if (formulations.length < 2) return null;
+
+  const rows = formulations.map((f, i) => {
+    const phys = physicsPerFormulation?.[i] ?? (i === 0 ? physics : undefined);
+    const merged: Partial<Record<SensMetric, number>> = {};
+    const impact   = phys?.sensitivity?.impact_j   ?? f.sensitivity?.impact_j;
+    const friction = phys?.sensitivity?.friction_n  ?? f.sensitivity?.friction_n;
+    const esd      = phys?.sensitivity?.esd_mj      ?? f.sensitivity?.esd_mj;
+    if (impact   != null) merged.impact_j   = impact;
+    if (friction != null) merged.friction_n = friction;
+    if (esd      != null) merged.esd_mj     = esd;
+    if (phys?.sensitivity?.dsc_onset_c      != null) merged.dsc_onset_c      = phys.sensitivity.dsc_onset_c;
+    if (phys?.sensitivity?.shelf_life_years != null) merged.shelf_life_years = phys.sensitivity.shelf_life_years;
+
+    const entries = Object.entries(merged) as [SensMetric, number][];
+    const hasSafety = entries.length > 0;
+
+    let overallSev: "green" | "amber" | "red" = "green";
+    let worstMetric: { key: SensMetric; value: number } | null = null;
+
+    if (hasSafety) {
+      const sevs = entries.map(([k, v]) => ({ key: k, value: v, sev: getSeverity(k, v) }));
+      const sevOrder: Record<string, number> = { red: 2, amber: 1, green: 0 };
+      overallSev = sevs.reduce(
+        (worst, s) => (sevOrder[s.sev] > sevOrder[worst] ? s.sev : worst),
+        "green" as "green" | "amber" | "red",
+      );
+      const worstSevEntries = sevs.filter(s => s.sev === overallSev);
+      worstMetric = worstSevEntries.reduce(
+        (worst, s) => {
+          const relScore  = s.value / SENSITIVITY_THRESHOLDS[s.key].green;
+          const worstScore = worst ? worst.value / SENSITIVITY_THRESHOLDS[worst.key].green : Infinity;
+          return relScore < worstScore ? { key: s.key, value: s.value } : worst;
+        },
+        null as { key: SensMetric; value: number } | null,
+      );
+    }
+
+    return {
+      idx: i,
+      label: String.fromCharCode(65 + i),
+      overallSev: hasSafety ? overallSev : ("unknown" as const),
+      worstMetric,
+      hasSafety,
+    };
+  });
+
+  const sevBadgeCls = {
+    green:   "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
+    amber:   "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
+    red:     "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/30",
+    unknown: "bg-muted/30 text-muted-foreground/60 border-border/40",
+  };
+  const sevLabel = { green: "Low Risk", amber: "Moderate Risk", red: "Elevated Risk", unknown: "Unknown" };
+
+  return (
+    <div className="border border-border/50 rounded-xl overflow-hidden">
+      <div className="flex items-center gap-2 px-4 py-2.5 bg-muted/15 border-b border-border/40">
+        <ShieldAlert className="w-3.5 h-3.5 text-muted-foreground/50" />
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+          Safety Overview
+        </span>
+        <span className="text-[9px] text-muted-foreground/40 ml-1">— click a row to expand that candidate</span>
+      </div>
+      <div className="divide-y divide-border/30">
+        {rows.map(row => {
+          let worstText = "No safety data";
+          if (row.hasSafety && row.worstMetric) {
+            const t = SENSITIVITY_THRESHOLDS[row.worstMetric.key];
+            const sev = getSeverity(row.worstMetric.key, row.worstMetric.value);
+            const label = sev === "green" ? t.greenLabel : sev === "amber" ? t.amberLabel : t.redLabel;
+            const displayVal = Number.isInteger(row.worstMetric.value)
+              ? row.worstMetric.value
+              : row.worstMetric.value.toFixed(1);
+            worstText = `${t.label}: ${displayVal} ${t.unit} — ${label}`;
+          }
+
+          return (
+            <button
+              key={row.idx}
+              onClick={() => onSelectCard(row.idx)}
+              className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-muted/10 transition-colors text-left"
+            >
+              <div className="w-6 h-6 rounded-md flex items-center justify-center bg-muted/30 text-xs font-bold text-foreground/70 flex-shrink-0">
+                {row.label}
+              </div>
+              <span className={cn("text-[9px] font-semibold px-1.5 py-0.5 rounded border leading-none flex-shrink-0 whitespace-nowrap", sevBadgeCls[row.overallSev])}>
+                {sevLabel[row.overallSev]}
+              </span>
+              <span className="text-[10px] text-muted-foreground/60 flex-1 min-w-0 truncate">
+                {row.hasSafety ? worstText : "No safety data"}
+              </span>
+              <ChevronDown className="w-3 h-3 text-muted-foreground/40 flex-shrink-0 -rotate-90" />
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 // ── Results Modal ────────────────────────────────────────────────────────────────
 
 function ResultsModal({
@@ -3866,6 +3991,17 @@ function ResultsModal({
   onClose: () => void;
   onApplyOptimalOf?: (optimalOf: number) => void;
 }) {
+  const [openCardSeq, setOpenCardSeq] = useState<{ idx: number; seq: number } | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  function handleSelectCard(idx: number) {
+    setOpenCardSeq(prev => ({ idx, seq: (prev?.seq ?? 0) + 1 }));
+    setTimeout(() => {
+      const el = document.getElementById(`formulation-card-${idx}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
@@ -3911,7 +4047,7 @@ function ResultsModal({
           </button>
         </div>
 
-        <div className="overflow-y-auto flex-1 px-5 py-4 space-y-5">
+        <div ref={scrollRef} className="overflow-y-auto flex-1 px-5 py-4 space-y-5">
 
           {result.design_summary && (
             <div className="flex items-start gap-3 px-4 py-3 bg-primary/5 border border-primary/20 rounded-xl">
@@ -3937,6 +4073,15 @@ function ResultsModal({
             </div>
           )}
 
+          {(result.formulations ?? []).length >= 2 && (
+            <SafetyOverviewTable
+              formulations={result.formulations ?? []}
+              physicsPerFormulation={physicsPerFormulation}
+              physics={physics}
+              onSelectCard={handleSelectCard}
+            />
+          )}
+
           <div>
             <h3 className="text-sm font-bold text-foreground mb-3">Candidate Formulations</h3>
             <div className="space-y-3">
@@ -3948,6 +4093,8 @@ function ResultsModal({
                   physics={physicsPerFormulation?.[i] ?? (i === 0 ? physics : undefined)}
                   platform={result.platform}
                   onApplyOptimalOf={onApplyOptimalOf}
+                  cardId={`formulation-card-${i}`}
+                  forceOpenKey={openCardSeq?.idx === i ? openCardSeq.seq : undefined}
                 />
               ))}
             </div>
