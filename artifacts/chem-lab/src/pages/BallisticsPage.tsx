@@ -83,6 +83,12 @@ interface PhysicsData {
     citations?: string[];
     charge_mass_g?: number | null;
     chamber_pressure_mpa?: number | null;
+    ib_time_series?: {
+      time_s?: number[];
+      pressure_mpa?: number[];
+      velocity_m_s?: number[];
+      position_m?: number[];
+    };
   };
   physics_confidence?: number;
 }
@@ -208,6 +214,148 @@ function PhysicsConfidenceBar({ confidence, tags }: { confidence: number; tags?:
   );
 }
 
+// ── IB Time-Series Charts ────────────────────────────────────────────────────────
+
+function IBTimeSeriesCharts({ ts }: {
+  ts: { time_s?: number[]; pressure_mpa?: number[]; velocity_m_s?: number[]; position_m?: number[] };
+}) {
+  const pressureData = useMemo(() => {
+    const t = ts.time_s ?? [];
+    const p = ts.pressure_mpa ?? [];
+    const len = Math.min(t.length, p.length);
+    if (len === 0) return null;
+    return Array.from({ length: len }, (_, i) => ({
+      t: +t[i].toFixed(4),
+      p: +p[i].toFixed(3),
+    }));
+  }, [ts]);
+
+  const velocityData = useMemo(() => {
+    const pos = ts.position_m ?? [];
+    const vel = ts.velocity_m_s ?? [];
+    const len = Math.min(pos.length, vel.length);
+    if (len === 0) return null;
+    return Array.from({ length: len }, (_, i) => ({
+      x: +pos[i].toFixed(4),
+      v: +vel[i].toFixed(2),
+    }));
+  }, [ts]);
+
+  if (!pressureData && !velocityData) return null;
+
+  const axisProps = {
+    tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tickLine: false as const,
+    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+  };
+
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+
+  const tooltipStyle = {
+    backgroundColor: "hsl(var(--popover))",
+    border: "1px solid hsl(var(--border) / 0.6)",
+    borderRadius: 6,
+    fontSize: 10,
+    color: "hsl(var(--foreground))",
+    padding: "4px 8px",
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 flex items-center gap-1.5">
+        <Activity className="w-3 h-3" />
+        Interior Ballistics Time-Series
+      </div>
+
+      {pressureData && (
+        <div>
+          <p className="text-[9px] text-muted-foreground/50 mb-1.5 font-medium uppercase tracking-wide">
+            Chamber Pressure vs Time
+          </p>
+          <div className="h-44 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={pressureData} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
+                <CartesianGrid {...gridProps} />
+                <XAxis
+                  dataKey="t"
+                  type="number"
+                  domain={["auto", "auto"]}
+                  label={{ value: "Time (s)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                  {...axisProps}
+                />
+                <YAxis
+                  dataKey="p"
+                  type="number"
+                  domain={[0, "auto"]}
+                  label={{ value: "Pressure (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                  width={52}
+                  {...axisProps}
+                />
+                <ReTooltip
+                  contentStyle={tooltipStyle}
+                  formatter={(v: number) => [`${v.toFixed(2)} MPa`, "Pressure"]}
+                  labelFormatter={(l: number) => `t = ${l.toFixed(4)} s`}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="p"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth={1.5}
+                  dot={false}
+                  isAnimationActive={false}
+                />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
+
+      {velocityData && (
+        <div>
+          <p className="text-[9px] text-muted-foreground/50 mb-1.5 font-medium uppercase tracking-wide">
+            Projectile Velocity vs Position
+          </p>
+          <div className="h-44 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={velocityData} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
+                <CartesianGrid {...gridProps} />
+                <XAxis
+                  dataKey="x"
+                  type="number"
+                  domain={["auto", "auto"]}
+                  label={{ value: "Position (m)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                  {...axisProps}
+                />
+                <YAxis
+                  dataKey="v"
+                  type="number"
+                  domain={[0, "auto"]}
+                  label={{ value: "Velocity (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                  width={52}
+                  {...axisProps}
+                />
+                <ReTooltip
+                  contentStyle={tooltipStyle}
+                  formatter={(v: number) => [`${v.toFixed(1)} m/s`, "Velocity"]}
+                  labelFormatter={(l: number) => `x = ${l.toFixed(4)} m`}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="v"
+                  stroke="hsl(142 70% 45%)"
+                  strokeWidth={1.5}
+                  dot={false}
+                  isAnimationActive={false}
+                />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Details Drawer ───────────────────────────────────────────────────────────────
 
 function DetailsDrawer({ physics }: { physics: PhysicsData }) {
@@ -215,6 +363,7 @@ function DetailsDrawer({ physics }: { physics: PhysicsData }) {
   const reg = physics.details?.regression_coefficients;
   const assumptions = physics.details?.ib_assumptions ?? [];
   const citations = physics.details?.citations ?? [];
+  const ibTimeSeries = physics.details?.ib_time_series;
 
   return (
     <div className="border border-border/40 rounded-lg overflow-hidden">
@@ -302,6 +451,11 @@ function DetailsDrawer({ physics }: { physics: PhysicsData }) {
                 </div>
               )}
             </div>
+          )}
+
+          {/* IB time-series charts — only renders when at least one dataset has data */}
+          {ibTimeSeries && (
+            <IBTimeSeriesCharts ts={ibTimeSeries} />
           )}
 
           {/* Citations */}
