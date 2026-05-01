@@ -1651,6 +1651,7 @@ async function fetchPhysicsMetrics(
   chamberPressureMpa = 7.0,
   storageTempC = 25.0,
   grainGeometry?: Record<string, unknown> | null,
+  nozzleExpansionRatio?: number | null,
 ): Promise<{ metrics: Record<string, number | null>; physicsResult: any; confidence: number } | null> {
   try {
     const validComps = components
@@ -1680,6 +1681,9 @@ async function fetchPhysicsMetrics(
           storage_temp_c: storageTempC,
           include_time_series: true,
           ...(grainGeometry ? { grain_geometry: grainGeometry } : {}),
+          ...(nozzleExpansionRatio != null && nozzleExpansionRatio > 0
+            ? { nozzle_expansion_ratio: nozzleExpansionRatio }
+            : {}),
         }),
         signal: controller.signal,
       });
@@ -1810,6 +1814,7 @@ async function evaluateAllFormulations(
   preComputedFirst: any | null,
   chamberPressureMpa = 7.0,
   storageTempC = 25.0,
+  nozzleExpansionRatio?: number | null,
 ): Promise<{ result: any; physicsPerFormulation: any[] }> {
   if (!parsed?.formulations?.length) return { result: parsed, physicsPerFormulation: [] };
 
@@ -1839,7 +1844,7 @@ async function evaluateAllFormulations(
       const propellantClass = inferPropellantClass(platform, comps);
       let physResult: Awaited<ReturnType<typeof fetchPhysicsMetrics>>;
       try {
-        physResult = await fetchPhysicsMetrics(platform, objective, comps, propellantClass, chamberPressureMpa, storageTempC);
+        physResult = await fetchPhysicsMetrics(platform, objective, comps, propellantClass, chamberPressureMpa, storageTempC, null, nozzleExpansionRatio);
       } catch (err) {
         console.warn(`[ballistics] physics eval failed for formulation ${idx}:`, err);
         physResult = null;
@@ -1885,6 +1890,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       chamber_pressure_mpa,
       storage_temp_c,
       grain_geometry,
+      nozzle_expansion_ratio,
     } = req.body as {
       platform: string;
       objective: string;
@@ -1894,6 +1900,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       chamber_pressure_mpa?: number;
       storage_temp_c?: number;
       grain_geometry?: Record<string, unknown> | null;
+      nozzle_expansion_ratio?: number | null;
     };
 
     if (!platform || !objective) {
@@ -1914,7 +1921,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
     let physicsBlock = "";
     let physicsMetadata: any = null;
     if (comps.length > 0) {
-      const physics = await fetchPhysicsMetrics(platform, objective, comps, propellantClass, chamberPressureMpa, storageTempC, grain_geometry ?? null);
+      const physics = await fetchPhysicsMetrics(platform, objective, comps, propellantClass, chamberPressureMpa, storageTempC, grain_geometry ?? null, nozzle_expansion_ratio ?? null);
       if (physics) {
         physicsBlock = "\n\n" + buildPhysicsBlock(physics.metrics, physics.physicsResult, physics.confidence);
         physicsMetadata = physics.physicsResult;
@@ -1958,6 +1965,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       physicsMetadata,
       chamberPressureMpa,
       storageTempC,
+      nozzle_expansion_ratio ?? null,
     );
 
     res.json({

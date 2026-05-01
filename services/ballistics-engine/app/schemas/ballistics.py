@@ -85,6 +85,12 @@ class EvaluateRequest(BaseModel):
         None,
         description="Grain geometry for burn-back model (rocket / missile platforms only)",
     )
+    nozzle_expansion_ratio: float | None = Field(
+        10.0,
+        gt=0,
+        description="Nozzle area expansion ratio Ae/At (default 10). Used to compute"
+        " divergence loss in the non-equilibrium Isp correction model.",
+    )
 
 
 class RegressionResult(BaseModel):
@@ -103,6 +109,8 @@ class ThermochemResult(BaseModel):
     density_g_cm3: float | None = None
     provenance: str
     note: str | None = None
+    isp_delivered_s: float | None = None
+    correction_breakdown: dict | None = None
 
 
 class IBResult(BaseModel):

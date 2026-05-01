@@ -77,6 +77,7 @@ function normaliseEvaluateResponse(raw: any): any {
 
     top_metrics: {
       specific_impulse_s: tm.specific_impulse_s ?? null,
+      isp_delivered_s: tm.isp_delivered_s ?? null,
       c_star_m_s: tm.c_star_m_s ?? null,
       flame_temperature_k: tm.flame_temperature_k ?? null,
       density_g_cm3: tm.density_g_cm3 ?? null,
@@ -108,6 +109,7 @@ function normaliseEvaluateResponse(raw: any): any {
       citations: raw.details?.citations ?? [],
       charge_mass_g: raw.details?.charge_mass_g ?? null,
       chamber_pressure_mpa: raw.details?.chamber_pressure_mpa ?? null,
+      correction_breakdown: tc.correction_breakdown ?? raw.details?.correction_breakdown ?? null,
       ib_time_series: {
         time_s: ib.time_s ?? [],
         pressure_mpa: ib.pressure_mpa ?? [],

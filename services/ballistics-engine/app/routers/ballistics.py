@@ -51,6 +51,7 @@ from app.services.optimizer import run_optimizer
 from app.services.regression import fit_regression, get_reference_law, predict_burn_rate
 from app.services.sensitivity import estimate_sensitivity
 from app.services.thermochem import compute_thermochemistry, compute_isp_of_sweep
+from app.services.nozzle_corrections import apply_nozzle_corrections
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/ballistics", tags=["ballistics"])
@@ -409,6 +410,17 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
 
     tc = compute_thermochemistry(comps, req.propellant_class, req.chamber_pressure_mpa)
 
+    # ── Non-equilibrium nozzle corrections (Task #42) ─────────────────────────
+    nozzle_eps = float(req.nozzle_expansion_ratio or 10.0)
+    nc = apply_nozzle_corrections(
+        isp_theoretical_s=tc.get("Isp_s"),
+        components=comps,
+        propellant_class=req.propellant_class,
+        expansion_ratio=nozzle_eps,
+    )
+    tc["isp_delivered_s"]      = nc.get("isp_delivered_s")
+    tc["correction_breakdown"] = nc.get("correction_breakdown")
+
     engine = _get_engine()
     reg_result = _lookup_regression_knn(engine, comps, req.propellant_class)
     if reg_result is None:
@@ -537,6 +549,7 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
 
     top_metrics: dict[str, Any] = {
         "specific_impulse_s": tc.get("Isp_s"),
+        "isp_delivered_s": tc.get("isp_delivered_s"),
         "c_star_m_s": tc.get("c_star_m_s"),
         "flame_temperature_k": tc.get("T_flame_K"),
         "density_g_cm3": tc.get("density_g_cm3"),

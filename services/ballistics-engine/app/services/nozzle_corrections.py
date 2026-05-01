@@ -1,0 +1,208 @@
+"""
+Non-equilibrium nozzle loss corrections applied on top of CEA equilibrium Isp.
+
+Four correction factors are applied sequentially to convert the theoretical
+vacuum Isp (from CEA chemical equilibrium) to a delivered Isp that better
+represents real-world nozzle performance:
+
+  1. Combustion efficiency   — fraction of propellant heat actually released
+  2. Two-phase particle drag — momentum loss from condensed-phase Al₂O₃ particles
+  3. Divergence correction   — non-axial exit momentum in a finite-angle nozzle
+  4. Heat loss               — conductive/convective transfer to chamber and nozzle walls
+
+References
+----------
+- Sutton, G.P. & Biblarz, O. (2016). Rocket Propulsion Elements (9th ed.).
+  John Wiley & Sons. [§3-1, §3-4, eq. 3-30, Table 3-4]
+- Hermsen, R.W. (1981). Aluminum oxide particle size for solid rocket motor
+  performance prediction. J. Spacecraft 18(6), 483-490.
+- NASA SP-8064 (1975). Solid Propellant Multiple Use Nozzle Investigations.
+- Kubota, N. (2015). Propellants and Explosives (3rd ed.). Wiley-VCH. [§2-5]
+"""
+from __future__ import annotations
+
+import math
+from typing import Any
+
+
+# ── Two-phase condensed-phase particle drag ────────────────────────────────────
+# Aluminium combustion produces condensed-phase Al₂O₃ droplets/particles that
+# lag behind the expanding gas flow.  The resulting velocity / temperature
+# disequilibrium reduces effective exhaust velocity.
+#
+# Loss coefficient from Hermsen (1981) Table I: ~1 % Isp penalty per 10 wt-%
+# aluminium loading for a representative 2–5 µm particle size distribution.
+# We cap the correction at 5 % (physically, very high Al loadings >40 % are
+# never used; the cap prevents runaway on pathological inputs).
+
+_TWO_PHASE_LOSS_COEFF = 0.10   # fractional Isp loss per unit Al mass-fraction
+_TWO_PHASE_MAX_LOSS   = 0.05   # absolute cap: 5 %
+
+_AL_ALIASES = frozenset({"aluminum", "aluminium", "al", "aluminum powder",
+                          "aluminium powder", "al powder"})
+
+
+def _two_phase_loss_pct(components: list[dict[str, Any]]) -> float:
+    """Return estimated two-phase Isp loss (%) from condensed Al₂O₃ drag."""
+    total = sum(float(c.get("mass_fraction", 0.0)) for c in components)
+    if total <= 0.0:
+        return 0.0
+    al_frac = sum(
+        float(c.get("mass_fraction", 0.0)) / total
+        for c in components
+        if c.get("component", "").lower().strip() in _AL_ALIASES
+    )
+    loss = min(al_frac * _TWO_PHASE_LOSS_COEFF, _TWO_PHASE_MAX_LOSS)
+    return round(loss * 100.0, 2)
+
+
+# ── Divergence correction ──────────────────────────────────────────────────────
+# For a bell nozzle the effective divergence half-angle α decreases as the
+# expansion ratio ε = Ae/At grows (longer, more gradual expansion).
+# Sutton Table 3-4 gives representative values; we linearly interpolate:
+#   ε =  8  →  α ≈ 15°
+#   ε = 40  →  α ≈  8°
+# The divergence efficiency factor is (Sutton eq. 3-30):
+#   λ = (1 + cos α) / 2
+# For ε < 8 we clamp α ≤ 17°; for ε > 40 we clamp α ≥ 6°.
+
+_EPS_LO = (8.0,  15.0)   # (expansion_ratio, half_angle_deg) low end
+_EPS_HI = (40.0,  8.0)   # (expansion_ratio, half_angle_deg) high end
+
+
+def _divergence_loss_pct(expansion_ratio: float) -> float:
+    """Return divergence Isp loss (%) for a bell nozzle at given ε = Ae/At."""
+    eps = max(1.0, float(expansion_ratio))
+    # Linear interpolation of half-angle between table endpoints
+    slope = (_EPS_HI[1] - _EPS_LO[1]) / (_EPS_HI[0] - _EPS_LO[0])
+    alpha_deg = _EPS_LO[1] + (eps - _EPS_LO[0]) * slope
+    alpha_deg = max(6.0, min(17.0, alpha_deg))          # clamp to physical range
+    alpha_rad = math.radians(alpha_deg)
+    lam = (1.0 + math.cos(alpha_rad)) / 2.0
+    return round((1.0 - lam) * 100.0, 2)
+
+
+# ── Heat loss ──────────────────────────────────────────────────────────────────
+# Conductive and convective heat transfer to chamber walls and nozzle walls
+# reduces the available enthalpy.  Representative values from Sutton RPE §4-6
+# and NASA SP-8064 §5.  Double-base propellants run at slightly lower flame
+# temperatures, leading to lower absolute heat-loss fractions.
+
+_HEAT_LOSS_BY_CLASS: dict[str, float] = {
+    "composite":   2.0,   # AP/HTPB, PBAN, etc.  (typical: 1.5–3 %)
+    "double_base": 1.5,   # NC/NG                 (typical: 1.0–2.5 %)
+}
+_DEFAULT_HEAT_LOSS = 2.0
+
+
+def _heat_loss_pct(propellant_class: str) -> float:
+    cls = (propellant_class or "").lower()
+    if "double" in cls or "nc" in cls or "ng" in cls:
+        return _HEAT_LOSS_BY_CLASS["double_base"]
+    return _HEAT_LOSS_BY_CLASS.get("composite", _DEFAULT_HEAT_LOSS)
+
+
+# ── Combustion efficiency ──────────────────────────────────────────────────────
+# Fraction of the theoretical heat release that is actually realised in the
+# chamber (accounts for incomplete mixing, quench zones, and finite reaction
+# rates).  From Sutton RPE §3-1 and Kubota (2015) §2-5.
+
+_COMB_EFF_BY_CLASS: dict[str, float] = {
+    "composite":   0.95,  # AP/HTPB: 0.94–0.96 (Sutton Table 3-1)
+    "double_base": 0.97,  # NC/NG:   0.96–0.98 (Kubota §2-5)
+}
+_DEFAULT_COMB_EFF = 0.95
+
+
+def _combustion_efficiency(propellant_class: str) -> float:
+    cls = (propellant_class or "").lower()
+    if "double" in cls or "nc" in cls or "ng" in cls:
+        return _COMB_EFF_BY_CLASS["double_base"]
+    return _COMB_EFF_BY_CLASS.get("composite", _DEFAULT_COMB_EFF)
+
+
+# ── Public API ─────────────────────────────────────────────────────────────────
+
+def apply_nozzle_corrections(
+    isp_theoretical_s: float | None,
+    components: list[dict[str, Any]],
+    propellant_class: str = "composite",
+    expansion_ratio: float = 10.0,
+) -> dict[str, Any]:
+    """
+    Apply four non-equilibrium loss corrections to CEA equilibrium Isp.
+
+    The corrections are applied sequentially (each factor operates on the
+    running cumulative efficiency):
+
+      η_total = η_c × (1 − f_tp) × λ_div × (1 − f_ht)
+
+    where:
+      η_c    = combustion efficiency (0.95–0.97)
+      f_tp   = two-phase condensed-phase drag fraction
+      λ_div  = divergence efficiency factor = (1 + cos α) / 2
+      f_ht   = heat-loss fraction (0.015–0.020)
+
+    Parameters
+    ----------
+    isp_theoretical_s : float | None
+        CEA vacuum Isp (s).  Returns a null result when None or ≤ 0.
+    components : list[dict]
+        Propellant components; each dict must have ``mass_fraction`` and
+        ``component`` keys (same format as EvaluateRequest).
+    propellant_class : str
+        ``"composite"`` (default) or ``"double_base"`` / ``"nc_ng_*"`` etc.
+    expansion_ratio : float
+        Nozzle area expansion ratio Ae/At.  Default 10 (typical rocket motor).
+
+    Returns
+    -------
+    dict with keys:
+        isp_delivered_s       : float | None — corrected delivered vacuum Isp
+        total_efficiency      : float | None — overall η (0–1)
+        correction_breakdown  : dict | None  — per-mechanism percentages
+        provenance            : str
+    """
+    if isp_theoretical_s is None or isp_theoretical_s <= 0.0:
+        return {
+            "isp_delivered_s":      None,
+            "total_efficiency":     None,
+            "correction_breakdown": None,
+            "provenance":           "nozzle_corrections_skipped",
+        }
+
+    comb_eff   = _combustion_efficiency(propellant_class)
+    tp_loss    = _two_phase_loss_pct(components)
+    div_loss   = _divergence_loss_pct(expansion_ratio)
+    heat_loss  = _heat_loss_pct(propellant_class)
+
+    comb_loss  = round((1.0 - comb_eff) * 100.0, 2)
+
+    # Sequential multiplicative efficiency
+    eta = (
+        comb_eff
+        * (1.0 - tp_loss   / 100.0)
+        * (1.0 - div_loss  / 100.0)
+        * (1.0 - heat_loss / 100.0)
+    )
+    eta = max(0.50, min(1.0, eta))    # physics sanity clamp
+
+    isp_delivered = round(isp_theoretical_s * eta, 1)
+    delta_isp     = round(isp_delivered - isp_theoretical_s, 1)
+    total_loss    = round((1.0 - eta) * 100.0, 2)
+
+    return {
+        "isp_delivered_s": isp_delivered,
+        "total_efficiency": round(eta, 4),
+        "correction_breakdown": {
+            "combustion_efficiency_loss_pct": comb_loss,
+            "two_phase_drag_loss_pct":        tp_loss,
+            "divergence_loss_pct":            div_loss,
+            "heat_loss_pct":                  heat_loss,
+            "combustion_efficiency":          comb_eff,
+            "nozzle_expansion_ratio":         float(expansion_ratio),
+            "total_loss_pct":                 total_loss,
+            "delta_isp_s":                    delta_isp,
+        },
+        "provenance": "correction_factors_literature",
+    }

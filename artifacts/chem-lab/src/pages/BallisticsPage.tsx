@@ -233,6 +233,16 @@ interface PhysicsData {
     citations?: string[];
     charge_mass_g?: number | null;
     chamber_pressure_mpa?: number | null;
+    correction_breakdown?: {
+      combustion_efficiency_loss_pct?: number;
+      two_phase_drag_loss_pct?: number;
+      divergence_loss_pct?: number;
+      heat_loss_pct?: number;
+      combustion_efficiency?: number;
+      nozzle_expansion_ratio?: number;
+      total_loss_pct?: number;
+      delta_isp_s?: number;
+    } | null;
     ib_time_series?: {
       time_s?: number[];
       pressure_mpa?: number[];
@@ -2460,6 +2470,54 @@ function DetailsDrawer({ physics }: { physics: PhysicsData }) {
             </div>
           )}
 
+          {/* Isp correction loss breakdown */}
+          {physics.details?.correction_breakdown != null && (() => {
+            const cb = physics.details!.correction_breakdown!;
+            const tm = physics.top_metrics ?? {};
+            const ispTheor = tm.specific_impulse_s as number | null | undefined;
+            const ispDel   = tm.isp_delivered_s   as number | null | undefined;
+            const rows: Array<{ label: string; pct: number | undefined; color: string }> = [
+              { label: "Combustion efficiency loss", pct: cb.combustion_efficiency_loss_pct, color: "text-orange-500" },
+              { label: "Two-phase Al₂O₃ drag loss",  pct: cb.two_phase_drag_loss_pct,        color: "text-amber-500" },
+              { label: "Nozzle divergence loss",      pct: cb.divergence_loss_pct,            color: "text-yellow-500" },
+              { label: "Wall heat loss",              pct: cb.heat_loss_pct,                  color: "text-rose-400" },
+            ];
+            return (
+              <div>
+                <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1.5">
+                  Nozzle Loss Breakdown
+                  {cb.nozzle_expansion_ratio != null && (
+                    <span className="ml-1.5 font-mono font-normal text-muted-foreground/40">
+                      ε = {cb.nozzle_expansion_ratio.toFixed(1)}
+                    </span>
+                  )}
+                </div>
+                <div className="border border-border/40 rounded-lg overflow-hidden text-[10px]">
+                  {rows.map((r, i) => r.pct != null && r.pct > 0 && (
+                    <div key={i} className="flex items-center justify-between px-2.5 py-1.5 border-b border-border/30 last:border-0 hover:bg-muted/8">
+                      <span className="text-muted-foreground/70">{r.label}</span>
+                      <span className={`font-mono font-semibold ${r.color}`}>−{r.pct.toFixed(2)} %</span>
+                    </div>
+                  ))}
+                  {cb.total_loss_pct != null && (
+                    <div className="flex items-center justify-between px-2.5 py-1.5 bg-muted/15 font-semibold">
+                      <span className="text-foreground/70">Total Isp reduction</span>
+                      <span className="font-mono text-red-500/80">−{cb.total_loss_pct.toFixed(2)} %</span>
+                    </div>
+                  )}
+                </div>
+                {ispTheor != null && ispDel != null && (
+                  <div className="mt-1.5 flex items-center gap-2 flex-wrap text-[10px] font-mono text-muted-foreground/60">
+                    <span>{ispTheor.toFixed(0)} s <span className="text-muted-foreground/30">(theor.)</span></span>
+                    <span className="text-muted-foreground/30">→</span>
+                    <span className="font-semibold text-foreground/70">{ispDel.toFixed(0)} s <span className="font-normal text-muted-foreground/40">(delivered)</span></span>
+                    <span className="text-red-500/70">{cb.delta_isp_s != null ? `Δ = ${cb.delta_isp_s.toFixed(0)} s` : ""}</span>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
           {/* Charge / pressure info */}
           {(physics.details?.charge_mass_g != null || physics.details?.chamber_pressure_mpa != null) && (
             <div className="flex flex-wrap gap-2">
@@ -2846,10 +2904,20 @@ function FormulationCard({
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {perf.specific_impulse_s != null && (
                   <MetricCell
-                    label="Isp (vac)"
+                    label="Isp (vac, theor.)"
                     value={`${perf.specific_impulse_s.toFixed(0)} s`}
                     badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
                     badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
+                    tooltip="Theoretical vacuum Isp from CEA equilibrium flow — assumes perfect combustion, isentropic expansion, and no nozzle losses"
+                  />
+                )}
+                {isPhysicsComputed && physics.top_metrics?.isp_delivered_s != null && (
+                  <MetricCell
+                    label="Isp (delivered)"
+                    value={`${(physics.top_metrics.isp_delivered_s as number).toFixed(0)} s`}
+                    badgeLabel="corrected"
+                    badgeColor="amber"
+                    tooltip="Delivered Isp after applying non-equilibrium corrections: combustion efficiency, two-phase Al₂O₃ drag, nozzle divergence, and wall heat loss (Sutton RPE §3)"
                   />
                 )}
                 {perf.c_star_m_s != null && (
@@ -3843,6 +3911,7 @@ export default function BallisticsPage() {
   const [useExistingComp, setUseExistingComp] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [chamberPressureMpa, setChamberPressureMpa] = useState<string>("7.0");
+  const [nozzleExpansionRatio, setNozzleExpansionRatio] = useState<string>("10.0");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BallisticResult | null>(null);
@@ -3888,6 +3957,7 @@ export default function BallisticsPage() {
     setShowResults(false);
     try {
       const parsedPc = parseFloat(chamberPressureMpa);
+      const parsedEps = parseFloat(nozzleExpansionRatio);
       const isRocketPlatformLocal = platform === "rocket" || platform === "missile";
       const body: Record<string, unknown> = {
         platform,
@@ -3895,6 +3965,7 @@ export default function BallisticsPage() {
         constraints: constraints.trim() || undefined,
         notes: notes.trim() || undefined,
         chamber_pressure_mpa: !isNaN(parsedPc) && parsedPc > 0 ? parsedPc : 7.0,
+        nozzle_expansion_ratio: !isNaN(parsedEps) && parsedEps > 0 ? parsedEps : 10.0,
         storage_temp_c: 25,
         ...(isRocketPlatformLocal && showGrainGeom ? {
           grain_geometry: {
@@ -4184,9 +4255,37 @@ export default function BallisticsPage() {
                   </div>
                 </div>
               </div>
-              <p className="text-[10px] text-muted-foreground/40 italic">
-                More expert parameters (nozzle expansion ratio, heat-loss fraction, O/F sweep) are coming in future updates.
-              </p>
+              <div className="grid grid-cols-2 gap-4 mt-2">
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                    Nozzle Expansion Ratio (ε)
+                  </label>
+                  <p className="text-[10px] text-muted-foreground/40">Ae/At — area ratio of nozzle exit to throat. Default: 10 (typical rocket motor). Range: 2–100</p>
+                  <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    step="1"
+                    value={nozzleExpansionRatio}
+                    onChange={e => setNozzleExpansionRatio(e.target.value)}
+                    className="w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
+                    placeholder="10"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                    Effect on Delivered Isp
+                  </label>
+                  <p className="text-[10px] text-muted-foreground/40">
+                    Higher ε → smaller bell-nozzle half-angle → lower divergence loss → higher delivered Isp. Typical: ε = 8–40 for solid rockets.
+                  </p>
+                  <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[11px] text-muted-foreground/60 font-mono">
+                    {parseFloat(nozzleExpansionRatio) > 0 && !isNaN(parseFloat(nozzleExpansionRatio))
+                      ? `ε = ${parseFloat(nozzleExpansionRatio).toFixed(1)}`
+                      : "Enter a value above"}
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </div>
