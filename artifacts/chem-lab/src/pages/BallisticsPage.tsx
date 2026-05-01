@@ -849,6 +849,71 @@ function DetailsDrawer({ physics }: { physics: PhysicsData }) {
             </div>
           )}
 
+          {/* Detailed sensitivity section */}
+          {physics.sensitivity && (
+            <div>
+              <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2 flex items-center gap-1.5">
+                <ShieldAlert className="w-3 h-3" />
+                Safety Screening — Threshold Detail
+              </div>
+              <div className="space-y-3">
+                {(Object.keys(SENSITIVITY_THRESHOLDS) as SensMetric[]).map(k => {
+                  const val =
+                    k === "impact_j"         ? physics.sensitivity?.impact_j         :
+                    k === "friction_n"       ? physics.sensitivity?.friction_n       :
+                    k === "esd_mj"           ? physics.sensitivity?.esd_mj           :
+                    k === "dsc_onset_c"      ? physics.sensitivity?.dsc_onset_c      :
+                    k === "shelf_life_years" ? physics.sensitivity?.shelf_life_years : null;
+                  if (val == null) return null;
+                  const t = SENSITIVITY_THRESHOLDS[k];
+                  const sev = getSeverity(k, val);
+                  const thresholdBarPct = Math.min(100, Math.round((val / (t.green * 1.5)) * 100));
+                  const greenPct  = Math.round((t.green  / (t.green * 1.5)) * 100);
+                  const amberPct  = Math.round((t.amber  / (t.green * 1.5)) * 100);
+                  const sevLabel  = sev === "green" ? t.greenLabel : sev === "amber" ? t.amberLabel : t.redLabel;
+                  const sevCls    = { green: "text-emerald-600 dark:text-emerald-400", amber: "text-amber-600 dark:text-amber-400", red: "text-red-600 dark:text-red-400" }[sev];
+                  const barFillCls = { green: "bg-emerald-500", amber: "bg-amber-500", red: "bg-red-500" }[sev];
+                  return (
+                    <div key={k} title={t.tooltip}>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-[10px] font-medium text-foreground/70">{t.label}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-mono font-bold text-foreground/80">
+                            {Number.isInteger(val) ? val : val.toFixed(1)} {t.unit}
+                          </span>
+                          <span className={cn("text-[9px] font-semibold", sevCls)}>{sevLabel}</span>
+                        </div>
+                      </div>
+                      {/* Threshold bar with zone markers */}
+                      <div className="relative w-full h-2 bg-muted/30 rounded-full overflow-hidden">
+                        <div className="absolute inset-0 flex">
+                          <div className="bg-red-500/20" style={{ width: `${amberPct}%` }} />
+                          <div className="bg-amber-500/20" style={{ width: `${greenPct - amberPct}%` }} />
+                          <div className="flex-1 bg-emerald-500/20" />
+                        </div>
+                        <div
+                          className={cn("absolute top-0 left-0 h-full rounded-full", barFillCls)}
+                          style={{ width: `${thresholdBarPct}%` }}
+                        />
+                        <div className="absolute top-0 h-full w-0.5 bg-amber-500/60" style={{ left: `${amberPct}%` }} />
+                        <div className="absolute top-0 h-full w-0.5 bg-emerald-500/60" style={{ left: `${greenPct}%` }} />
+                      </div>
+                      <div className="flex justify-between mt-0.5">
+                        <span className="text-[8px] text-red-500/60">0</span>
+                        <span className="text-[8px] text-amber-500/60">{t.amber} {t.unit}</span>
+                        <span className="text-[8px] text-emerald-500/60">{t.green} {t.unit}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="text-[9px] text-muted-foreground/40 mt-2 leading-snug">
+                Zone markers: red = sensitive, amber = moderate, green = insensitive.
+                Sources: UN GHS · NATO AOP-7 · MIL-STD-1751A
+              </p>
+            </div>
+          )}
+
           {/* IB model assumptions */}
           {assumptions.length > 0 && (
             <div>
@@ -943,6 +1008,179 @@ function MetricCell({
         {label}
         {badgeLabel && <ProvenanceBadge label={badgeLabel} color={badgeColor ?? "gray"} />}
       </p>
+    </div>
+  );
+}
+
+// ── Safety Screening ─────────────────────────────────────────────────────────────
+
+const SENSITIVITY_THRESHOLDS = {
+  impact_j: {
+    label: "Impact (BAM)",
+    unit: "J",
+    tooltip: "BAM drop-hammer impact sensitivity. UN GHS: < 25 J = sensitive; NATO AOP-7 insensitive ≥ 40 J.",
+    green: 40,
+    amber: 10,
+    greenLabel: "Insensitive",
+    amberLabel: "Moderate",
+    redLabel: "Sensitive",
+  },
+  friction_n: {
+    label: "Friction (BAM)",
+    unit: "N",
+    tooltip: "BAM friction sensitivity. NATO AOP-7: insensitive ≥ 160 N; very sensitive < 20 N.",
+    green: 160,
+    amber: 20,
+    greenLabel: "Insensitive",
+    amberLabel: "Moderate",
+    redLabel: "Sensitive",
+  },
+  esd_mj: {
+    label: "ESD",
+    unit: "mJ",
+    tooltip: "Electrostatic discharge sensitivity. Insensitive ≥ 100 mJ; sensitive < 10 mJ (MIL-STD-1751A).",
+    green: 100,
+    amber: 10,
+    greenLabel: "Insensitive",
+    amberLabel: "Moderate",
+    redLabel: "Sensitive",
+  },
+  dsc_onset_c: {
+    label: "DSC Onset",
+    unit: "°C",
+    tooltip: "Differential Scanning Calorimetry thermal onset temperature. < 180 °C = low stability; > 220 °C = good stability.",
+    green: 220,
+    amber: 180,
+    greenLabel: "Stable",
+    amberLabel: "Moderate",
+    redLabel: "Unstable",
+  },
+  shelf_life_years: {
+    label: "Shelf Life",
+    unit: "yr",
+    tooltip: "Estimated useful service life at standard ambient storage. Literature-based screening estimate.",
+    green: 15,
+    amber: 8,
+    greenLabel: "Long",
+    amberLabel: "Medium",
+    redLabel: "Short",
+  },
+} as const;
+
+type SensMetric = keyof typeof SENSITIVITY_THRESHOLDS;
+
+function getSeverity(metric: SensMetric, value: number): "green" | "amber" | "red" {
+  const t = SENSITIVITY_THRESHOLDS[metric];
+  if (value >= t.green) return "green";
+  if (value >= t.amber) return "amber";
+  return "red";
+}
+
+function SensitivityRow({ metric, value }: { metric: SensMetric; value: number }) {
+  const t = SENSITIVITY_THRESHOLDS[metric];
+  const sev = getSeverity(metric, value);
+
+  const sevCls = {
+    green: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
+    amber: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
+    red:   "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/30",
+  }[sev];
+
+  const barCls = {
+    green: "bg-emerald-500",
+    amber: "bg-amber-500",
+    red:   "bg-red-500",
+  }[sev];
+
+  const sevLabel = sev === "green" ? t.greenLabel : sev === "amber" ? t.amberLabel : t.redLabel;
+  const barPct = Math.min(100, Math.round((value / (t.green * 1.5)) * 100));
+  const displayVal = Number.isInteger(value) ? value : value.toFixed(1);
+
+  return (
+    <div className="flex items-center gap-2" title={t.tooltip}>
+      <div className="w-[88px] flex-shrink-0">
+        <span className="text-[10px] text-muted-foreground/70 font-medium">{t.label}</span>
+      </div>
+      <div className="flex-1 h-1.5 bg-muted/30 rounded-full overflow-hidden">
+        <div className={cn("h-full rounded-full transition-all", barCls)} style={{ width: `${barPct}%` }} />
+      </div>
+      <span className="text-[10px] font-mono font-bold text-foreground/80 w-[52px] text-right flex-shrink-0">
+        {displayVal} {t.unit}
+      </span>
+      <span className={cn("text-[8px] font-semibold px-1.5 py-0.5 rounded border leading-none w-[60px] text-center flex-shrink-0", sevCls)}>
+        {sevLabel}
+      </span>
+    </div>
+  );
+}
+
+function SafetyScreeningCard({
+  formSensitivity,
+  physicsSensitivity,
+  sensTag,
+}: {
+  formSensitivity?: Formulation["sensitivity"];
+  physicsSensitivity?: PhysicsData["sensitivity"];
+  sensTag?: ProvenanceTag;
+}) {
+  const merged: Partial<Record<SensMetric, number>> = {};
+  // Physics values preferred (rule-of-mixtures over actual mass fractions); fall back to LLM estimates
+  const impact   = physicsSensitivity?.impact_j          ?? formSensitivity?.impact_j;
+  const friction = physicsSensitivity?.friction_n        ?? formSensitivity?.friction_n;
+  const esd      = physicsSensitivity?.esd_mj            ?? formSensitivity?.esd_mj;
+  if (impact   != null) merged.impact_j          = impact;
+  if (friction != null) merged.friction_n        = friction;
+  if (esd      != null) merged.esd_mj            = esd;
+  if (physicsSensitivity?.dsc_onset_c      != null) merged.dsc_onset_c      = physicsSensitivity.dsc_onset_c;
+  if (physicsSensitivity?.shelf_life_years != null) merged.shelf_life_years = physicsSensitivity.shelf_life_years;
+
+  if (Object.keys(merged).length === 0) return null;
+
+  const sevs = (Object.entries(merged) as [SensMetric, number][]).map(([k, v]) => getSeverity(k, v));
+  const overallSev: "green" | "amber" | "red" =
+    sevs.includes("red") ? "red" : sevs.includes("amber") ? "amber" : "green";
+
+  const headerTextCls = { green: "text-emerald-600 dark:text-emerald-400", amber: "text-amber-600 dark:text-amber-400", red: "text-red-600 dark:text-red-400" }[overallSev];
+  const borderCls     = { green: "border-emerald-500/20", amber: "border-amber-500/20", red: "border-red-500/20" }[overallSev];
+  const bgCls         = { green: "bg-emerald-500/5",      amber: "bg-amber-500/5",      red: "bg-red-500/5"      }[overallSev];
+  const overallLabel  = { green: "Low Risk",              amber: "Moderate Risk",        red: "Elevated Risk"     }[overallSev];
+
+  return (
+    <div className={cn("border rounded-lg overflow-hidden", borderCls)}>
+      {/* Header */}
+      <div className={cn("flex items-center justify-between px-3 py-2", bgCls)}>
+        <div className="flex items-center gap-2">
+          <ShieldAlert className={cn("w-3.5 h-3.5 flex-shrink-0", headerTextCls)} />
+          <span className="text-[11px] font-semibold text-foreground/80">Safety Screening</span>
+          {sensTag
+            ? <ProvenanceBadge label={sensTag.label} color={sensTag.color} />
+            : <ProvenanceBadge label="Lit. heuristic" color="amber" />}
+        </div>
+        <span className={cn("text-[10px] font-bold", headerTextCls)}>{overallLabel}</span>
+      </div>
+
+      {/* Metric rows */}
+      <div className="px-3 py-2.5 space-y-1.5">
+        {(Object.keys(SENSITIVITY_THRESHOLDS) as SensMetric[]).map(k =>
+          merged[k] != null ? <SensitivityRow key={k} metric={k} value={merged[k]!} /> : null
+        )}
+      </div>
+
+      {/* Threshold source */}
+      <div className="px-3 pb-1">
+        <span className="text-[9px] text-muted-foreground/40">
+          Thresholds: UN GHS · NATO AOP-7 · MIL-STD-1751A
+        </span>
+      </div>
+
+      {/* Disclaimer */}
+      <div className="mx-3 mb-2.5 px-2.5 py-1.5 bg-amber-500/8 border border-amber-500/20 rounded text-[9px] text-amber-700/80 dark:text-amber-400/70 leading-snug flex items-start gap-1.5">
+        <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5" />
+        <span>
+          <strong>Screening estimates only.</strong> Derived from open-literature component data (Cooper 1996, Akhavan 2011, NATO AOP-7).
+          Mandatory laboratory testing required — BAM drop-hammer, BAM friction, ESD, DSC — before any experimental work.
+        </span>
+      </div>
     </div>
   );
 }
@@ -1165,55 +1403,12 @@ function FormulationCard({
             </div>
           )}
 
-          {/* Sensitivity */}
-          {(f.sensitivity && (f.sensitivity.impact_j != null || f.sensitivity.friction_n != null || f.sensitivity.esd_mj != null)) && (
-            <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">
-                Sensitivity (predicted)
-                {isPhysicsComputed && sensTag && (
-                  <ProvenanceBadge label={sensTag.label} color={sensTag.color} />
-                )}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {f.sensitivity.impact_j != null && (
-                  <div className="px-2.5 py-1.5 bg-muted/15 border border-border/40 rounded text-xs font-mono">
-                    Impact: <strong>{f.sensitivity.impact_j} J</strong>
-                  </div>
-                )}
-                {f.sensitivity.friction_n != null && (
-                  <div className="px-2.5 py-1.5 bg-muted/15 border border-border/40 rounded text-xs font-mono">
-                    Friction: <strong>{f.sensitivity.friction_n} N</strong>
-                  </div>
-                )}
-                {f.sensitivity.esd_mj != null && (
-                  <div className="px-2.5 py-1.5 bg-muted/15 border border-border/40 rounded text-xs font-mono">
-                    ESD: <strong>{f.sensitivity.esd_mj} mJ</strong>
-                  </div>
-                )}
-              </div>
-              {/* DSC onset + shelf life from physics layer */}
-              {isPhysicsComputed && physics?.sensitivity && (
-                <div className="flex flex-wrap gap-2 mt-1.5">
-                  {physics.sensitivity.dsc_onset_c != null && (
-                    <div className="px-2.5 py-1.5 bg-muted/15 border border-border/40 rounded text-xs font-mono">
-                      DSC onset: <strong>{physics.sensitivity.dsc_onset_c} °C</strong>
-                    </div>
-                  )}
-                  {physics.sensitivity.shelf_life_years != null && (
-                    <div className="px-2.5 py-1.5 bg-muted/15 border border-border/40 rounded text-xs font-mono">
-                      Shelf life: <strong>~{physics.sensitivity.shelf_life_years} yr</strong>
-                    </div>
-                  )}
-                </div>
-              )}
-              {f.sensitivity.notes && (
-                <p className="text-[10px] text-muted-foreground/60 mt-1">{f.sensitivity.notes}</p>
-              )}
-              {isPhysicsComputed && physics?.sensitivity?.note && (
-                <p className="text-[9px] text-amber-600/70 dark:text-amber-400/60 mt-1 leading-snug">{physics.sensitivity.note}</p>
-              )}
-            </div>
-          )}
+          {/* Safety Screening Card */}
+          <SafetyScreeningCard
+            formSensitivity={f.sensitivity ?? undefined}
+            physicsSensitivity={isPhysicsComputed ? physics?.sensitivity : undefined}
+            sensTag={sensTag}
+          />
 
           {/* Stability */}
           {f.stability && (f.stability.thermal_onset_c != null || f.stability.shelf_life_years != null || f.stability.storage_conditions) && (
