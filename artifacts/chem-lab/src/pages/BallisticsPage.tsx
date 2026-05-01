@@ -421,6 +421,7 @@ interface PhysicsData {
     ib_assumptions?: string[];
     thermochem_provenance?: string;
     thermochem_note?: string;
+    thermochem_validation_warnings?: string[] | null;
     citations?: string[];
     charge_mass_g?: number | null;
     chamber_pressure_mpa?: number | null;
@@ -3371,7 +3372,7 @@ function FormulationCard({
   platform,
   onApplyOptimalOf,
   cardId,
-  forceOpen,
+  forceOpenKey,
 }: {
   f: Formulation;
   idx: number;
@@ -3724,6 +3725,33 @@ function FormulationCard({
                   />
                 )}
               </div>
+
+              {/* Validation warnings — shown when CEA outputs deviate >15% from published ranges */}
+              {isPhysicsComputed && (physics.details?.thermochem_validation_warnings ?? []).length > 0 && (
+                <div className="mt-2 rounded-md border border-amber-400/40 bg-amber-50/60 dark:bg-amber-900/15 dark:border-amber-500/30 p-2.5 space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                    <AlertTriangle className="w-3 h-3 flex-shrink-0" />
+                    Out-of-range warnings
+                  </div>
+                  <ul className="space-y-1">
+                    {(physics.details?.thermochem_validation_warnings ?? []).map((w, wi) => {
+                      const humanised = w
+                        .replace(/\bIsp_s\b/g, "Isp")
+                        .replace(/\bc_star_m_s\b/g, "c*")
+                        .replace(/\bT_flame_K\b/g, "T_flame");
+                      return (
+                        <li key={wi} className="flex items-start gap-1.5 text-[10px] text-amber-800 dark:text-amber-300 leading-snug">
+                          <AlertTriangle className="w-2.5 h-2.5 flex-shrink-0 mt-0.5" />
+                          <span>{humanised}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <p className="text-[9px] text-amber-600/70 dark:text-amber-400/60 leading-snug">
+                    These metrics deviate &gt;15 % from published reference data. Check CEA card enthalpies and component formulas before using these results.
+                  </p>
+                </div>
+              )}
 
               {/* Copy summary button */}
               <div className="flex justify-end pt-1">
