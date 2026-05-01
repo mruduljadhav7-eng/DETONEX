@@ -1491,6 +1491,34 @@ function IBTimeSeriesCharts({ ts }: {
 const ROCKET_PLATFORMS = new Set(["rocket", "missile"]);
 const IB_PLATFORMS = new Set(["small_arms", "artillery", "mortar"]);
 
+// ── NFPA 1125 / NAR motor impulse classification ──────────────────────────────
+const NFPA_MOTOR_CLASSES: { letter: string; minNs: number; maxNs: number }[] = [
+  { letter: "1/4A", minNs: 0,        maxNs: 0.3125  },
+  { letter: "1/2A", minNs: 0.3125,   maxNs: 0.625   },
+  { letter: "A",    minNs: 0.625,    maxNs: 1.25    },
+  { letter: "B",    minNs: 1.25,     maxNs: 2.5     },
+  { letter: "C",    minNs: 2.5,      maxNs: 5.0     },
+  { letter: "D",    minNs: 5.0,      maxNs: 10.0    },
+  { letter: "E",    minNs: 10.0,     maxNs: 20.0    },
+  { letter: "F",    minNs: 20.0,     maxNs: 40.0    },
+  { letter: "G",    minNs: 40.0,     maxNs: 80.0    },
+  { letter: "H",    minNs: 80.0,     maxNs: 160.0   },
+  { letter: "I",    minNs: 160.0,    maxNs: 320.0   },
+  { letter: "J",    minNs: 320.0,    maxNs: 640.0   },
+  { letter: "K",    minNs: 640.0,    maxNs: 1280.0  },
+  { letter: "L",    minNs: 1280.0,   maxNs: 2560.0  },
+  { letter: "M",    minNs: 2560.0,   maxNs: 5120.0  },
+  { letter: "N",    minNs: 5120.0,   maxNs: 10240.0 },
+  { letter: "O",    minNs: 10240.0,  maxNs: 20480.0 },
+];
+
+function getNFPAMotorClass(impulseNs: number) {
+  for (const cls of NFPA_MOTOR_CLASSES) {
+    if (impulseNs <= cls.maxNs) return cls;
+  }
+  return NFPA_MOTOR_CLASSES[NFPA_MOTOR_CLASSES.length - 1];
+}
+
 function MotorPerformanceChart({
   ts,
   perf,
@@ -1650,15 +1678,32 @@ function MotorPerformanceChart({
             tooltip="Peak vacuum thrust from quasi-steady BATES motor model"
           />
         )}
-        {totalImpulse != null && (
-          <MetricCell
-            label="Total Impulse"
-            value={`${totalImpulse.toFixed(0)} N·s`}
-            badgeLabel="0-D QSS"
-            badgeColor="amber"
-            tooltip="∫F dt over the full burn — determines ΔV capability"
-          />
-        )}
+        {totalImpulse != null && (() => {
+          const nfpa = getNFPAMotorClass(totalImpulse);
+          const rangeLabel = `${nfpa.minNs}–${nfpa.maxNs} N·s`;
+          return (
+            <div className="flex flex-col gap-1">
+              <MetricCell
+                label="Total Impulse"
+                value={`${totalImpulse.toFixed(0)} N·s`}
+                badgeLabel="0-D QSS"
+                badgeColor="amber"
+                tooltip="∫F dt over the full burn — determines ΔV capability"
+              />
+              <div
+                className="flex items-center justify-center gap-1 px-2 py-1 bg-sky-500/10 border border-sky-500/30 rounded-md"
+                title={`NFPA 1125 / NAR Class ${nfpa.letter}: ${rangeLabel}`}
+              >
+                <span className="text-[9px] font-bold font-mono text-sky-700 dark:text-sky-400 tracking-wide">
+                  Class {nfpa.letter}
+                </span>
+                <span className="text-[8px] text-sky-600/70 dark:text-sky-400/60 font-mono">
+                  {rangeLabel}
+                </span>
+              </div>
+            </div>
+          );
+        })()}
         {burnTime != null && (
           <MetricCell
             label="Burn Time"
