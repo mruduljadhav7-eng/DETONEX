@@ -719,7 +719,13 @@ function BurnRateCurveChart({
 
 // ── Isp vs O/F Ratio Chart ──────────────────────────────────────────────────────
 
-function IspVsOfChart({ ispOfCurve }: { ispOfCurve: IspOfCurve }) {
+function IspVsOfChart({
+  ispOfCurve,
+  onApplyOptimalOf,
+}: {
+  ispOfCurve: IspOfCurve;
+  onApplyOptimalOf?: (optimalOf: number) => void;
+}) {
   const { curve, current_of, optimal_of, optimal_isp_s, note } = ispOfCurve;
 
   const chartData = useMemo(() => {
@@ -771,6 +777,16 @@ function IspVsOfChart({ ispOfCurve }: { ispOfCurve: IspOfCurve }) {
               <span className="inline-block w-2 h-2 rounded-full bg-amber-500" />
               Current O/F = {current_of.toFixed(2)}{currentIsp != null ? ` (${currentIsp.toFixed(0)} s)` : ""}
             </span>
+          )}
+          {optimal_of != null && onApplyOptimalOf && (
+            <button
+              onClick={() => onApplyOptimalOf(optimal_of)}
+              className="flex items-center gap-1 px-2 py-0.5 text-[9px] font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 rounded text-emerald-700 dark:text-emerald-400 transition-colors"
+              title={`Set oxidiser fraction to ${(optimal_of / (1 + optimal_of) * 100).toFixed(1)} wt% and rescale remaining components`}
+            >
+              <Zap className="w-2.5 h-2.5" />
+              Apply optimal O/F
+            </button>
           )}
         </div>
       </div>
@@ -2455,7 +2471,15 @@ function OptimizerPanel({
 
 // ── Details Drawer ────────────────────────────────────────────────────────────
 
-function DetailsDrawer({ physics, platform }: { physics: PhysicsData; platform?: string }) {
+function DetailsDrawer({
+  physics,
+  platform,
+  onApplyOptimalOf,
+}: {
+  physics: PhysicsData;
+  platform?: string;
+  onApplyOptimalOf?: (optimalOf: number) => void;
+}) {
   const [open, setOpen] = useState(false);
   const reg = physics.details?.regression_coefficients;
   const assumptions = physics.details?.ib_assumptions ?? [];
@@ -2531,7 +2555,7 @@ function DetailsDrawer({ physics, platform }: { physics: PhysicsData; platform?:
 
           {/* Isp vs O/F ratio sweep */}
           {physics.isp_of_curve && physics.isp_of_curve.curve.length > 0 && (
-            <IspVsOfChart ispOfCurve={physics.isp_of_curve} />
+            <IspVsOfChart ispOfCurve={physics.isp_of_curve} onApplyOptimalOf={onApplyOptimalOf} />
           )}
           {physics.isp_of_curve && physics.isp_of_curve.curve.length === 0 && physics.isp_of_curve.note && (
             <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug">
@@ -2967,11 +2991,13 @@ function FormulationCard({
   idx,
   physics,
   platform,
+  onApplyOptimalOf,
 }: {
   f: Formulation;
   idx: number;
   physics?: PhysicsData;
   platform?: string;
+  onApplyOptimalOf?: (optimalOf: number) => void;
 }) {
   const [open, setOpen] = useState(idx === 0);
   const perf = f.predicted_performance;
@@ -3403,7 +3429,7 @@ function FormulationCard({
 
           {/* Physics Details drawer (first formulation only, if physics data available) */}
           {isPhysicsComputed
-            ? <DetailsDrawer physics={physics} platform={platform} />
+            ? <DetailsDrawer physics={physics} platform={platform} onApplyOptimalOf={onApplyOptimalOf} />
             : idx === 0 && (
               <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug">
                 <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
@@ -3449,11 +3475,13 @@ function ResultsModal({
   physics,
   physicsPerFormulation,
   onClose,
+  onApplyOptimalOf,
 }: {
   result: BallisticResult;
   physics?: PhysicsData;
   physicsPerFormulation?: (PhysicsData | null)[];
   onClose: () => void;
+  onApplyOptimalOf?: (optimalOf: number) => void;
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
@@ -3536,6 +3564,7 @@ function ResultsModal({
                   idx={i}
                   physics={physicsPerFormulation?.[i] ?? (i === 0 ? physics : undefined)}
                   platform={result.platform}
+                  onApplyOptimalOf={onApplyOptimalOf}
                 />
               ))}
             </div>
@@ -4343,6 +4372,50 @@ export default function BallisticsPage() {
   const [libRefreshKey, setLibRefreshKey] = useState<number | undefined>(undefined);
   const [calibrationPrefill, setCalibrationPrefill] = useState<CalibrationPrefill | null>(null);
   const calibratePanelRef = useRef<HTMLDivElement>(null);
+  const compositionSectionRef = useRef<HTMLDivElement>(null);
+
+  const handleApplyOptimalOf = useCallback((optimalOf: number) => {
+    const oxFrac = optimalOf / (1 + optimalOf);
+    const nonOxFrac = 1 - oxFrac;
+
+    setCompositionRows(prev => {
+      const oxidisers = prev.filter(r => r.role === "oxidiser");
+      const nonOxidisers = prev.filter(r => r.role !== "oxidiser");
+
+      // If there are no oxidiser rows, prepend one with the target fraction
+      if (oxidisers.length === 0) {
+        const newOxRow: CompositionRow = { component: "", role: "oxidiser", mass_fraction: (oxFrac * 100).toFixed(1) };
+        const nonOxTotal = nonOxidisers.reduce((s, r) => s + (r.mass_fraction ? parseFloat(r.mass_fraction) / 100 : 0), 0);
+        const scaledNonOx = prev.map(row => {
+          const currentFrac = row.mass_fraction ? parseFloat(row.mass_fraction) / 100 : 0;
+          const scaled = nonOxTotal > 0 ? (currentFrac / nonOxTotal) * nonOxFrac : nonOxFrac / Math.max(prev.length, 1);
+          return { ...row, mass_fraction: (scaled * 100).toFixed(1) };
+        });
+        return [newOxRow, ...scaledNonOx];
+      }
+
+      const oxTotal = oxidisers.reduce((s, r) => s + (r.mass_fraction ? parseFloat(r.mass_fraction) / 100 : 0), 0);
+      const nonOxTotal = nonOxidisers.reduce((s, r) => s + (r.mass_fraction ? parseFloat(r.mass_fraction) / 100 : 0), 0);
+
+      return prev.map(row => {
+        if (row.role === "oxidiser") {
+          const currentFrac = row.mass_fraction ? parseFloat(row.mass_fraction) / 100 : 0;
+          const scaled = oxTotal > 0 ? (currentFrac / oxTotal) * oxFrac : oxFrac / Math.max(oxidisers.length, 1);
+          return { ...row, mass_fraction: (scaled * 100).toFixed(1) };
+        } else {
+          const currentFrac = row.mass_fraction ? parseFloat(row.mass_fraction) / 100 : 0;
+          const scaled = nonOxTotal > 0 ? (currentFrac / nonOxTotal) * nonOxFrac : nonOxFrac / Math.max(nonOxidisers.length, 1);
+          return { ...row, mass_fraction: (scaled * 100).toFixed(1) };
+        }
+      });
+    });
+
+    setUseExistingComp(true);
+    setShowResults(false);
+    setTimeout(() => {
+      compositionSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+  }, []);
 
   const handleCalibrationSaved = useCallback(() => {
     setLibRefreshKey(k => (k ?? 0) + 1);
@@ -4564,7 +4637,7 @@ export default function BallisticsPage() {
           </div>
         </div>
 
-        <div className="border border-border/50 rounded-xl overflow-hidden">
+        <div ref={compositionSectionRef} className="border border-border/50 rounded-xl overflow-hidden">
           <button
             onClick={() => setUseExistingComp(v => !v)}
             className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
@@ -4950,7 +5023,7 @@ export default function BallisticsPage() {
       </div>
 
       {result && showResults && (
-        <ResultsModal result={result} physics={physics} physicsPerFormulation={physicsPerFormulation} onClose={() => setShowResults(false)} />
+        <ResultsModal result={result} physics={physics} physicsPerFormulation={physicsPerFormulation} onClose={() => setShowResults(false)} onApplyOptimalOf={handleApplyOptimalOf} />
       )}
     </div>
   );
