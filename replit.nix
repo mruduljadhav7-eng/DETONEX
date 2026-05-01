@@ -1,5 +1,6 @@
 {pkgs}: {
   deps = [
+    pkgs.gfortran
     pkgs.libgbm
     pkgs.at-spi2-core
     pkgs.cairo

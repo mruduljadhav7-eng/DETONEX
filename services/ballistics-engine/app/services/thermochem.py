@@ -15,6 +15,7 @@ References:
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from typing import Any
 
@@ -61,10 +62,69 @@ COMPONENT_ALIASES: dict[str, str] = {
     "oxidizer": "AP",
 }
 
+# CEA card data for each mapped component.
+# Format: (cea_species_name, formula_str_or_None, h_cal_or_None, rho_g_cc_or_None)
+# When formula_str is None, the species is found in CEA thermo.lib directly.
+_CEA_CARD_DATA: dict[str, tuple[str, str | None, float | None, float | None]] = {
+    "AP":     ("NH4CLO4(I)", None, None, 1.95),
+    "KNO3":   ("KNO3(a)",    None, None, 2.11),
+    "HTPB":   ("R-45HTPB", "C 7.3165 H 10.3360 O 0.1063", 1200.0, 0.922),
+    "AL":     ("Aluminum",   "AL 1",                         0.0,   2.70),
+    "MG":     ("Magnesium",  "MG 1",                         0.0,   1.738),
+    "B":      ("Boron",      "B 1",                          0.0,   2.34),
+    "NC":     ("NC1250",     "C 6 H 7 N 3 O 11",       -163000.0,   1.67),
+    "NITRGL": ("NITRGL",     "C 3 H 5 N 3 O 9",         -88290.0,   1.593),
+    "RDX":    ("RDX",        "C 1.3506 H 2.7011 O 2.7011 N 2.7011", 6610.0, 1.82),
+    "HMX":    ("HMX",        "C 1 H 2 N 2 O 2",          17190.0,   1.91),
+    "ADN":    ("ADN",        "H 4 N 4 O 4",              -6670.0,   1.82),
+    "DBP":    ("DiButylPhthalate", "C 16 H 22 O 4",    -196200.0,   1.047),
+    "DOA":    ("DiOctylAdipate",   "C 22 H 42 O 4",    -300000.0,   0.924),
+    "DPA":    ("Diphenylamine",    "C 12 H 11 N 1",      21800.0,   1.158),
+    "MC":     ("MethylCentralite", "C 15 H 16 N 2 O 1", -25000.0,   1.18),
+    "C(gr)":  ("C(gr)",      None, None, 2.26),
+    "FE2O3":  ("Fe2O3", "FE 2 O 3", -197700.0, 5.24),
+    "C2H4N2O2": ("Oxamide", "C 2 H 4 N 2 O 2", -87990.0, 1.671),
+}
+
 
 def _map_component(name: str) -> str | None:
     key = name.lower().strip()
     return COMPONENT_ALIASES.get(key)
+
+
+def _build_cea_prop_card(propellant_cards: list[tuple[str, float]]) -> str:
+    """
+    Build a CEA monopropellant card string from a list of (cea_alias, mass_fraction) pairs.
+
+    Each ingredient is emitted as a 'name' line.  Species found in thermo.lib
+    (AP, KNO3, C(gr)) need only the species identifier; custom species also
+    receive an elemental formula and h,cal line.
+    """
+    total = sum(frac for _, frac in propellant_cards)
+    lines: list[str] = []
+    for alias, frac in propellant_cards:
+        card = _CEA_CARD_DATA.get(alias)
+        if card is None:
+            continue
+        species_name, formula, h_cal, rho = card
+        wt_pct = frac / total * 100.0
+        if formula is None:
+            lines.append(f" name {species_name}  wt%={wt_pct:.2f} ")
+        else:
+            rho_str = f"  rho,g/cc={rho:.4f}" if rho is not None else ""
+            lines.append(
+                f" name {species_name}  {formula}  wt%={wt_pct:.2f} "
+            )
+            lines.append(
+                f" h,cal={h_cal:.1f}  t(k)=298.15{rho_str} "
+            )
+    return "\n".join(lines)
+
+
+def _prop_name_from_cards(propellant_cards: list[tuple[str, float]]) -> str:
+    """Generate a short stable propellant name from the composition."""
+    key = "_".join(f"{a}{f:.3f}" for a, f in sorted(propellant_cards))
+    return "MJL_" + hashlib.md5(key.encode()).hexdigest()[:12]
 
 
 def _heuristic_stub(
@@ -135,7 +195,8 @@ def compute_thermochemistry(
     """
     Compute thermochemical properties for a propellant formulation.
 
-    Tries RocketCEA first. Falls back to heuristic stub on any exception.
+    Tries RocketCEA first (monopropellant card approach for solid propellants).
+    Falls back to heuristic stub on any exception.
 
     Args:
         components: list of {"component": str, "role": str, "mass_fraction": float}
@@ -146,60 +207,44 @@ def compute_thermochemistry(
         dict with Isp_s, c_star_m_s, T_flame_K, density_g_cm3, provenance, [note]
     """
     try:
+        from rocketcea.cea_obj import add_new_propellant
         from rocketcea.cea_obj_w_units import CEA_Obj
 
         propellant_cards: list[tuple[str, float]] = []
         for comp in components:
-            cea_name = _map_component(comp.get("component", ""))
-            if cea_name:
+            cea_alias = _map_component(comp.get("component", ""))
+            if cea_alias and cea_alias in _CEA_CARD_DATA:
                 frac = float(comp.get("mass_fraction", 0))
                 if frac > 0:
-                    propellant_cards.append((cea_name, frac))
+                    propellant_cards.append((cea_alias, frac))
 
         if len(propellant_cards) < 2:
             raise ValueError("Insufficient mappable components for CEA card")
 
-        fuel_specs = [
-            (name, frac)
-            for name, frac in propellant_cards
-            if name not in ("AP", "KNO3")
-        ]
-        ox_specs = [
-            (name, frac)
-            for name, frac in propellant_cards
-            if name in ("AP", "KNO3")
-        ]
+        card_str = _build_cea_prop_card(propellant_cards)
+        if not card_str.strip():
+            raise ValueError("Empty CEA card string; no recognized components")
 
-        if not ox_specs:
-            raise ValueError("No oxidiser mapped for CEA")
-        if not fuel_specs:
-            raise ValueError("No fuel mapped for CEA")
-
-        ox_total = sum(f for _, f in ox_specs)
-        fuel_total = sum(f for _, f in fuel_specs)
-
-        fuel_str = "/".join(
-            f"{name} {frac / fuel_total * 100:.1f}" for name, frac in fuel_specs
-        )
-        ox_str = "/".join(
-            f"{name} {frac / ox_total * 100:.1f}" for name, frac in ox_specs
-        )
+        prop_name = _prop_name_from_cards(propellant_cards)
+        add_new_propellant(prop_name, card_str)
 
         c = CEA_Obj(
-            fuelName=fuel_str,
-            oxName=ox_str,
+            propName=prop_name,
             pressure_units="MPa",
-            specific_impulse_units="sec",
+            isp_units="sec",
             cstar_units="m/s",
             temperature_units="K",
         )
 
         Pc = chamber_pressure_mpa
-        MR = ox_total / fuel_total
+        isp_vac = c.get_Isp(Pc=Pc, MR=1.0, eps=40.0)
+        c_star = c.get_Cstar(Pc=Pc, MR=1.0)
+        t_comb = c.get_Tcomb(Pc=Pc, MR=1.0)
 
-        isp_vac = c.get_Isp(Pc=Pc, MR=MR, eps=40.0)
-        c_star = c.get_Cstar(Pc=Pc, MR=MR)
-        t_comb = c.get_Tcomb(Pc=Pc, MR=MR)
+        if isp_vac <= 0.0:
+            raise ValueError(
+                f"CEA returned zero Isp for propellant {prop_name!r}; card may be invalid"
+            )
 
         density = _estimate_density(components)
 
