@@ -1675,6 +1675,7 @@ async function fetchPhysicsMetrics(
           propellant_class: propellantClass,
           components: validComps,
           chamber_pressure_mpa: chamberPressureMpa,
+          include_time_series: true,
         }),
         signal: controller.signal,
       });
@@ -1717,6 +1718,8 @@ function buildPhysicsBlock(
     ["peak_chamber_pressure_mpa",  "peak_chamber_pressure_mpa"],
     ["muzzle_velocity_m_s",        "muzzle_velocity_m_s"],
     ["burn_time_s",                "burn_time_s"],
+    ["peak_thrust_n",              "peak_thrust_n"],
+    ["total_impulse_ns",           "total_impulse_ns"],
   ];
 
   for (const [key, label] of metricLabels) {
@@ -1766,6 +1769,8 @@ function applyPhysicsToFormulation(formulation: any, physicsResult: any): any {
     ["peak_chamber_pressure_mpa", "peak_chamber_pressure_mpa"],
     ["muzzle_velocity_m_s", "muzzle_velocity_m_s"],
     ["burn_time_s", "burn_time_s"],
+    ["peak_thrust_n", "peak_thrust_n"],
+    ["total_impulse_ns", "total_impulse_ns"],
   ];
   for (const [physKey, llmKey] of PERF_KEYS) {
     if (tm[physKey] != null) pp[llmKey] = tm[physKey];

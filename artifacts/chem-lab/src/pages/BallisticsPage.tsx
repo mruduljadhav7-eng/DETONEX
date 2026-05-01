@@ -104,6 +104,14 @@ interface PhysicsData {
       velocity_m_s?: number[];
       position_m?: number[];
     };
+    rocket_time_series?: {
+      t_ms?: number[];
+      pc_mpa?: number[];
+      thrust_n?: number[];
+      peak_thrust_n?: number | null;
+      total_impulse_ns?: number | null;
+      burn_time_s?: number | null;
+    };
   };
   physics_confidence?: number;
   isp_of_curve?: IspOfCurve | null;
@@ -139,6 +147,8 @@ interface Formulation {
     peak_chamber_pressure_mpa?: number | null;
     muzzle_velocity_m_s?: number | null;
     burn_time_s?: number | null;
+    peak_thrust_n?: number | null;
+    total_impulse_ns?: number | null;
     confidence?: string;
   };
   sensitivity?: {
@@ -772,6 +782,188 @@ function IBTimeSeriesCharts({ ts }: {
   );
 }
 
+// ── Motor Performance Chart ───────────────────────────────────────────────────────
+
+const ROCKET_PLATFORMS = new Set(["rocket", "missile"]);
+
+function MotorPerformanceChart({
+  ts,
+  perf,
+}: {
+  ts: NonNullable<NonNullable<PhysicsData["details"]>["rocket_time_series"]>;
+  perf?: Formulation["predicted_performance"];
+}) {
+  const chartRef = useRef<HTMLDivElement>(null);
+
+  const chartData = useMemo(() => {
+    const t = ts.t_ms ?? [];
+    const pc = ts.pc_mpa ?? [];
+    const th = ts.thrust_n ?? [];
+    const len = Math.min(t.length, pc.length, th.length);
+    if (len === 0) return null;
+    return Array.from({ length: len }, (_, i) => ({
+      t: +t[i].toFixed(1),
+      pc: +pc[i].toFixed(3),
+      thrust: +th[i].toFixed(0),
+    }));
+  }, [ts]);
+
+  const handleDownloadCSV = useCallback(() => {
+    if (!chartData) return;
+    const rows = ["time_ms,chamber_pressure_mpa,thrust_n", ...chartData.map(r => `${r.t},${r.pc},${r.thrust}`)];
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "motor_performance.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }, [chartData]);
+
+  if (!chartData) return null;
+
+  const peakThrust = ts.peak_thrust_n ?? perf?.peak_thrust_n;
+  const totalImpulse = ts.total_impulse_ns ?? perf?.total_impulse_ns;
+  const burnTime = ts.burn_time_s ?? perf?.burn_time_s;
+
+  const axisProps = {
+    tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tickLine: false as const,
+    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+  };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const tooltipStyle = {
+    backgroundColor: "hsl(var(--popover))",
+    border: "1px solid hsl(var(--border) / 0.6)",
+    borderRadius: 6,
+    fontSize: 10,
+    color: "hsl(var(--foreground))",
+    padding: "4px 8px",
+  };
+
+  const thrustColor = "hsl(var(--primary))";
+  const pcColor = "hsl(38 92% 50%)";
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          <Zap className="w-3 h-3 text-primary/60" />
+          <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">
+            Motor Performance — Thrust &amp; Pressure vs Time
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <ExportButton
+            onClick={() => chartRef.current && downloadSvgAsPng(chartRef.current, "motor_performance.png")}
+            label="PNG"
+          />
+          <ExportButton onClick={handleDownloadCSV} label="CSV" />
+        </div>
+      </div>
+
+      {/* Legend */}
+      <div className="flex items-center gap-4">
+        <span className="flex items-center gap-1.5 text-[9px] text-muted-foreground/60">
+          <span className="inline-block w-4 h-0.5 rounded" style={{ backgroundColor: thrustColor }} />
+          Thrust (N) — left axis
+        </span>
+        <span className="flex items-center gap-1.5 text-[9px] text-muted-foreground/60">
+          <span className="inline-block w-4 h-0.5 rounded border-t-2 border-dashed" style={{ borderColor: pcColor }} />
+          Pc (MPa) — right axis
+        </span>
+      </div>
+
+      <div ref={chartRef} className="h-52 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={chartData} margin={{ top: 6, right: 44, bottom: 22, left: 2 }}>
+            <CartesianGrid {...gridProps} />
+            <XAxis
+              dataKey="t"
+              type="number"
+              domain={["auto", "auto"]}
+              label={{ value: "Time (ms)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              {...axisProps}
+            />
+            <YAxis
+              yAxisId="thrust"
+              orientation="left"
+              type="number"
+              domain={[0, "auto"]}
+              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              width={52}
+              {...axisProps}
+            />
+            <YAxis
+              yAxisId="pc"
+              orientation="right"
+              type="number"
+              domain={[0, "auto"]}
+              label={{ value: "Pc (MPa)", angle: 90, position: "insideRight", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              width={40}
+              {...axisProps}
+            />
+            <ReTooltip
+              contentStyle={tooltipStyle}
+              formatter={(v: number, name: string) =>
+                name === "thrust" ? [`${Number(v).toFixed(0)} N`, "Thrust"] : [`${Number(v).toFixed(2)} MPa`, "Pc"]
+              }
+              labelFormatter={(l: number) => `t = ${Number(l).toFixed(1)} ms`}
+            />
+            <Line
+              yAxisId="thrust"
+              type="monotone"
+              dataKey="thrust"
+              stroke={thrustColor}
+              strokeWidth={1.8}
+              dot={false}
+              isAnimationActive={false}
+              name="thrust"
+            />
+            <Line
+              yAxisId="pc"
+              type="monotone"
+              dataKey="pc"
+              stroke={pcColor}
+              strokeWidth={1.5}
+              strokeDasharray="5 3"
+              dot={false}
+              isAnimationActive={false}
+              name="pc"
+            />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+
+      {/* Summary metrics row */}
+      <div className="grid grid-cols-3 gap-2">
+        {peakThrust != null && (
+          <div className="px-2.5 py-2 bg-primary/5 border border-primary/20 rounded-lg text-center">
+            <p className="text-xs font-mono font-bold text-foreground">{peakThrust.toFixed(0)} N</p>
+            <p className="text-[9px] text-muted-foreground/60 mt-0.5">Peak Thrust</p>
+          </div>
+        )}
+        {totalImpulse != null && (
+          <div className="px-2.5 py-2 bg-primary/5 border border-primary/20 rounded-lg text-center">
+            <p className="text-xs font-mono font-bold text-foreground">{totalImpulse.toFixed(0)} N·s</p>
+            <p className="text-[9px] text-muted-foreground/60 mt-0.5">Total Impulse</p>
+          </div>
+        )}
+        {burnTime != null && (
+          <div className="px-2.5 py-2 bg-primary/5 border border-primary/20 rounded-lg text-center">
+            <p className="text-xs font-mono font-bold text-foreground">{burnTime.toFixed(2)} s</p>
+            <p className="text-[9px] text-muted-foreground/60 mt-0.5">Burn Time</p>
+          </div>
+        )}
+      </div>
+
+      <p className="text-[9px] text-muted-foreground/40 leading-snug">
+        Quasi-steady 0-D BATES grain model (L/D=4, ID/OD=0.5 · Vieille law) — screening estimate only.
+        Ref: Sutton &amp; Biblarz (2016) Rocket Propulsion Elements.
+      </p>
+    </div>
+  );
+}
+
 // ── Details Drawer ───────────────────────────────────────────────────────────────
 
 function DetailsDrawer({ physics }: { physics: PhysicsData }) {
@@ -1200,10 +1392,12 @@ function FormulationCard({
   f,
   idx,
   physics,
+  platform,
 }: {
   f: Formulation;
   idx: number;
   physics?: PhysicsData;
+  platform?: string;
 }) {
   const [open, setOpen] = useState(idx === 0);
   const perf = f.predicted_performance;
@@ -1408,7 +1602,36 @@ function FormulationCard({
                     badgeColor={ibTag?.color ?? (isPhysicsComputed ? "amber" : undefined)}
                   />
                 )}
+                {perf.peak_thrust_n != null && (
+                  <MetricCell
+                    label="Peak thrust"
+                    value={`${perf.peak_thrust_n.toFixed(0)} N`}
+                    badgeLabel={isPhysicsComputed ? "0-D QSS" : undefined}
+                    badgeColor={isPhysicsComputed ? "amber" : undefined}
+                    tooltip="Peak vacuum thrust from quasi-steady solid motor model (BATES grain, Vieille law)"
+                  />
+                )}
+                {perf.total_impulse_ns != null && (
+                  <MetricCell
+                    label="Total impulse"
+                    value={`${perf.total_impulse_ns.toFixed(0)} N·s`}
+                    badgeLabel={isPhysicsComputed ? "0-D QSS" : undefined}
+                    badgeColor={isPhysicsComputed ? "amber" : undefined}
+                    tooltip="∫F dt over the full burn — determines ΔV capability"
+                  />
+                )}
               </div>
+            </div>
+          )}
+
+          {/* Motor performance chart — rocket/missile platforms only */}
+          {isPhysicsComputed && physics?.details?.rocket_time_series &&
+           ROCKET_PLATFORMS.has((platform ?? "").toLowerCase()) && (
+            <div className="border border-border/40 rounded-lg p-3">
+              <MotorPerformanceChart
+                ts={physics.details.rocket_time_series}
+                perf={perf}
+              />
             </div>
           )}
 
@@ -1597,6 +1820,7 @@ function ResultsModal({
                   f={f}
                   idx={i}
                   physics={physicsPerFormulation?.[i] ?? (i === 0 ? physics : undefined)}
+                  platform={result.platform}
                 />
               ))}
             </div>

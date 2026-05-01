@@ -48,6 +48,7 @@ class EvaluateRequest(BaseModel):
     chamber_pressure_mpa: float = Field(7.0, gt=0, description="Chamber pressure (MPa)")
     gun_params: GunParams | None = Field(None, description="Gun geometry (for ballistic platforms)")
     charge_mass_g: float | None = Field(None, gt=0, description="Propellant charge mass (g)")
+    include_time_series: bool = Field(False, description="Include full time-series arrays in response")
 
 
 class RegressionResult(BaseModel):
@@ -76,6 +77,11 @@ class IBResult(BaseModel):
     pressure_mpa: list[float] = []
     velocity_m_s: list[float] = []
     position_m: list[float] = []
+    # Rocket motor time-series fields
+    t_ms: list[float] = []
+    thrust_n: list[float] = []
+    total_impulse_ns: float | None = None
+    peak_thrust_n: float | None = None
     provenance: str
     assumptions: list[str] = []
     error: str | None = None

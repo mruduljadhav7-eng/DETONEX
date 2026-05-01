@@ -206,3 +206,162 @@ def rocket_motor_metrics(thermochem: dict[str, Any]) -> dict[str, Any]:
         "platform_note": "Rocket/motor platform: IB ODE not applicable. CEA Isp reported.",
         "provenance": thermochem.get("provenance", "stub_heuristic"),
     }
+
+
+def rocket_motor_time_series(
+    propellant_params: dict[str, Any],
+    motor_params: dict[str, Any],
+    dt: float = 5e-3,
+) -> dict[str, Any]:
+    """
+    Quasi-steady 0-D solid rocket motor time integration using a BATES grain model.
+
+    Burn model:
+      - Quasi-steady chamber pressure from Vieille law + nozzle mass balance:
+          Pc = (rho * a_si * c_star * Kn / 1e6)^(1/(1-n))
+          where Kn = Ab/At (Klemmung number, dimensionless)
+      - Thrust: F = Isp * g0 * (Pc_Pa * At / c_star)   [vacuum, N]
+      - Grain: BATES (L/D = 4, ID/OD = 0.5), N segments, inner bore + end faces burn
+
+    Args:
+        propellant_params:
+            - burn_rate_a: Vieille a (mm/s at MPa^n)
+            - burn_rate_n: Vieille n
+            - Isp_s: vacuum specific impulse (s)
+            - c_star_m_s: characteristic velocity (m/s)
+            - density_g_cm3: propellant grain density (g/cm³)
+        motor_params:
+            - propellant_mass_kg: total propellant mass (kg), default 1.0
+            - chamber_pressure_mpa: target operating pressure (MPa), default 7.0
+            - n_segments: number of BATES segments, default 4
+
+    Returns:
+        dict with t_ms, pc_mpa, thrust_n arrays plus scalar summary fields,
+        formatted to be unpacked into IBResult.
+    """
+    try:
+        a_mm = float(propellant_params.get("burn_rate_a", 5.0))
+        n_exp = float(propellant_params.get("burn_rate_n", 0.35))
+        Isp_s = float(propellant_params.get("Isp_s") or 250.0)
+        c_star = float(propellant_params.get("c_star_m_s") or 1500.0)
+        rho = float(propellant_params.get("density_g_cm3", 1.70)) * 1e3  # kg/m³
+
+        m_prop = float(motor_params.get("propellant_mass_kg", 1.0))
+        Pc_target = float(motor_params.get("chamber_pressure_mpa", 7.0))
+        N_seg = max(1, int(motor_params.get("n_segments", 4)))
+
+        G0 = 9.80665  # m/s²
+        # a_si: burn rate coefficient in m/s at MPa^n
+        a_si = a_mm * 1e-3
+        # Clamp n to avoid singularity at n=1
+        n_exp = min(n_exp, 0.98)
+
+        # ── Size BATES grain ─────────────────────────────────────────────────
+        # V_total = N_seg * π/4 * (OD² - ID²) * L_seg  with ID=OD/2, L_seg=4*OD
+        # → V_total = N_seg * 3π/4 * OD³
+        V_prop = m_prop / rho  # m³
+        OD = (4.0 * V_prop / (3.0 * math.pi * N_seg)) ** (1.0 / 3.0)
+        ID = OD / 2.0
+        L_seg = 4.0 * OD
+        max_web = (OD - ID) / 2.0  # inner web thickness (burn limit)
+
+        def compute_ab(id_cur: float) -> float:
+            """Burning surface for N_seg segments at current port diameter."""
+            l_rem = max(L_seg - 2.0 * (id_cur - ID) / 2.0, 0.0)  # end faces recede
+            ab_bore = math.pi * id_cur * l_rem * N_seg
+            ab_ends = 2.0 * (math.pi / 4.0) * max(OD ** 2 - id_cur ** 2, 0.0) * N_seg
+            return max(ab_bore + ab_ends, 0.0)
+
+        Ab_init = compute_ab(ID)
+        if Ab_init <= 0:
+            raise ValueError("Zero initial burn area; check grain sizing inputs")
+
+        # ── Size nozzle throat ───────────────────────────────────────────────
+        # Quasi-steady: rho*a_si*Kn*Pc^n = Pc*1e6*1/c* → At = rho*a_si*c*Ab / (Pc^(1-n)*1e6)
+        At = rho * a_si * c_star * Ab_init / (Pc_target ** (1.0 - n_exp) * 1e6)
+        At = max(At, 1e-9)
+
+        # ── Time march ───────────────────────────────────────────────────────
+        web_burned = 0.0
+        id_cur = ID
+        t = 0.0
+        max_t = 300.0  # safety cap (s)
+
+        t_list: list[float] = []
+        pc_list: list[float] = []
+        thrust_list: list[float] = []
+
+        while web_burned < max_web and t < max_t:
+            Ab = compute_ab(id_cur)
+            if Ab <= 0:
+                break
+
+            Kn = Ab / At
+            # Quasi-steady Pc (MPa)
+            Pc = (rho * a_si * c_star * Kn / 1e6) ** (1.0 / (1.0 - n_exp))
+            Pc = max(Pc, 0.001)
+
+            mdot_out = Pc * 1e6 * At / c_star  # kg/s
+            F = Isp_s * G0 * mdot_out          # N (vacuum)
+
+            t_list.append(t * 1000.0)  # → ms
+            pc_list.append(round(Pc, 4))
+            thrust_list.append(round(F, 2))
+
+            r_ms = a_si * (Pc ** n_exp)   # burn rate m/s
+            dw = r_ms * dt
+            web_burned += dw
+            id_cur = ID + 2.0 * web_burned  # port grows
+            t += dt
+
+        if not t_list:
+            raise ValueError("Time integration produced no steps")
+
+        # ── Summary scalars ──────────────────────────────────────────────────
+        peak_thrust = float(max(thrust_list))
+        burn_time_s = t_list[-1] / 1000.0  # convert back from ms to s
+        total_impulse = float(np.trapz(thrust_list, dx=dt))  # N·s
+
+        # Downsample to ≤ 200 points for the chart
+        step = max(1, len(t_list) // 200)
+
+        return {
+            # Time-series arrays (for IBResult / chart)
+            "t_ms": [round(t_list[i], 3) for i in range(0, len(t_list), step)],
+            "pressure_mpa": [pc_list[i] for i in range(0, len(pc_list), step)],  # reuse IBResult field
+            "thrust_n": [thrust_list[i] for i in range(0, len(thrust_list), step)],
+            # Scalar summaries
+            "peak_thrust_n": round(peak_thrust, 1),
+            "total_impulse_ns": round(total_impulse, 1),
+            "burn_time_s": round(burn_time_s, 4),
+            "peak_pressure_mpa": round(float(max(pc_list)), 2),
+            # IBResult compat (empty / None for non-gun fields)
+            "muzzle_velocity_m_s": None,
+            "time_s": [],
+            "pressure_mpa": pc_list[::step],
+            "velocity_m_s": [],
+            "position_m": [],
+            "provenance": "0d_qss_rocket_motor",
+            "assumptions": [
+                "Quasi-steady 0-D model (spatial gradients neglected)",
+                "BATES grain geometry: L/D = 4, OD:ID = 2:1",
+                f"Grain: {N_seg}× BATES segments, OD = {OD * 1000:.1f} mm",
+                f"Nozzle throat area: {At * 1e4:.3f} cm²  (Kn_init = {Ab_init / At:.0f})",
+                "Vieille burn law r = a·P^n (literature / calibration coefficients)",
+                "Vacuum Isp — no ambient back-pressure correction",
+                "Constant c* and flame temperature (no erosion model)",
+            ],
+        }
+
+    except Exception as exc:
+        logger.error("Rocket motor time series failed: %s", exc)
+        return {
+            "t_ms": [], "thrust_n": [],
+            "peak_thrust_n": None, "total_impulse_ns": None,
+            "burn_time_s": None, "peak_pressure_mpa": None,
+            "muzzle_velocity_m_s": None,
+            "time_s": [], "pressure_mpa": [], "velocity_m_s": [], "position_m": [],
+            "provenance": "0d_qss_rocket_motor_error",
+            "error": str(exc),
+            "assumptions": [],
+        }

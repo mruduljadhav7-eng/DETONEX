@@ -414,16 +414,31 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
             )
 
     ib_result: IBResult | None = None
-    if not is_rocket:
+    prop_params: dict[str, Any] = {
+        "burn_rate_a": reg_result.a,
+        "burn_rate_n": reg_result.n,
+        "T_flame_K": tc.get("T_flame_K", 3000.0),
+        "density_g_cm3": tc.get("density_g_cm3", 1.70),
+        "Isp_s": tc.get("Isp_s"),
+        "c_star_m_s": tc.get("c_star_m_s"),
+    }
+
+    if is_rocket and req.include_time_series:
+        from app.services.interior_ballistics import rocket_motor_time_series
+        motor_params: dict[str, Any] = {
+            "propellant_mass_kg": (req.charge_mass_g or 1000.0) / 1e3,
+            "chamber_pressure_mpa": req.chamber_pressure_mpa,
+            "n_segments": 4,
+        }
+        raw_ib = rocket_motor_time_series(prop_params, motor_params)
+        ib_result = IBResult(**raw_ib)
+    elif not is_rocket:
         gp = req.gun_params
         if gp is None:
             from app.schemas.ballistics import GunParams
             gp = GunParams()
-        prop_params: dict[str, Any] = {
-            "burn_rate_a": reg_result.a,
-            "burn_rate_n": reg_result.n,
-            "T_flame_K": tc.get("T_flame_K", 3000.0),
-            "density_g_cm3": tc.get("density_g_cm3", 1.70),
+        gun_prop_params = {
+            **prop_params,
             "charge_mass_g": req.charge_mass_g or 5.0,
             "covolume_m3_kg": 0.001,
             "molar_mass_g_mol": 25.0,
@@ -435,7 +450,7 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
             "initial_volume_cm3": gp.initial_volume_cm3,
             "friction_coeff": gp.friction_coeff,
         }
-        raw_ib = simulate_gun_charge(prop_params, gun_params_dict)
+        raw_ib = simulate_gun_charge(gun_prop_params, gun_params_dict)
         ib_result = IBResult(**raw_ib)
 
     sens_raw = estimate_sensitivity(comps, req.propellant_class)
@@ -457,6 +472,10 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         top_metrics["peak_chamber_pressure_mpa"] = ib_result.peak_pressure_mpa
         top_metrics["muzzle_velocity_m_s"] = ib_result.muzzle_velocity_m_s
         top_metrics["burn_time_s"] = ib_result.burn_time_s
+        if ib_result.peak_thrust_n is not None:
+            top_metrics["peak_thrust_n"] = ib_result.peak_thrust_n
+        if ib_result.total_impulse_ns is not None:
+            top_metrics["total_impulse_ns"] = ib_result.total_impulse_ns
 
     ib_prov = ib_result.provenance if ib_result else None
 
@@ -488,6 +507,25 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         "charge_mass_g": req.charge_mass_g,
         "chamber_pressure_mpa": req.chamber_pressure_mpa,
     }
+
+    # Attach time-series to details so frontend can render charts
+    if ib_result:
+        if is_rocket and ib_result.t_ms:
+            details["rocket_time_series"] = {
+                "t_ms": ib_result.t_ms,
+                "pc_mpa": ib_result.pressure_mpa,  # pressure_mpa holds Pc for rockets
+                "thrust_n": ib_result.thrust_n,
+                "peak_thrust_n": ib_result.peak_thrust_n,
+                "total_impulse_ns": ib_result.total_impulse_ns,
+                "burn_time_s": ib_result.burn_time_s,
+            }
+        elif not is_rocket and ib_result.time_s:
+            details["ib_time_series"] = {
+                "time_s": ib_result.time_s,
+                "pressure_mpa": ib_result.pressure_mpa,
+                "velocity_m_s": ib_result.velocity_m_s,
+                "position_m": ib_result.position_m,
+            }
 
     physics_conf = _physics_confidence(
         tc.get("provenance", "stub_heuristic"),
