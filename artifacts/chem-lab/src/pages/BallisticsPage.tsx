@@ -58,6 +58,7 @@ interface ProvenanceTag {
 }
 
 interface PhysicsData {
+  propellant_class?: string;
   top_metrics?: Record<string, number | null>;
   sensitivity?: {
     impact_j?: number | null;
@@ -210,6 +211,164 @@ function PhysicsConfidenceBar({ confidence, tags }: { confidence: number; tags?:
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+// ── Burn-Rate Reference Laws (mirrors backend REFERENCE_LAWS) ───────────────────
+
+const BURN_RATE_REFERENCE_LAWS: Record<string, { a: number; n: number; label: string }> = {
+  ap_htpb_composite: { a: 5.0, n: 0.35, label: "AP/HTPB composite" },
+  nc_ng_double_base: { a: 8.0, n: 0.28, label: "NC/NG double-base" },
+};
+const DEFAULT_BURN_RATE_REF = { a: 5.0, n: 0.35, label: "Default reference" };
+
+// ── Burn-Rate Curve Chart ────────────────────────────────────────────────────────
+
+function BurnRateCurveChart({
+  reg,
+  propellantClass,
+  provenanceTags,
+}: {
+  reg?: { a?: number; n?: number; r2?: number; law_form?: string; reference?: string };
+  propellantClass?: string;
+  provenanceTags?: ProvenanceTag[];
+}) {
+  const a = reg?.a;
+  const n = reg?.n;
+
+  const chartData = useMemo(() => {
+    if (a == null || n == null) return null;
+
+    const refLaw =
+      (propellantClass && BURN_RATE_REFERENCE_LAWS[propellantClass]) ??
+      DEFAULT_BURN_RATE_REF;
+
+    const isUserCalibrated =
+      provenanceTags?.some(t => t.source === "db_calibration") ??
+      (Math.abs(a - refLaw.a) > 1e-6 || Math.abs(n - refLaw.n) > 1e-6);
+
+    const NUM_POINTS = 80;
+    const P_MIN = 1;
+    const P_MAX = 400;
+
+    const points = Array.from({ length: NUM_POINTS }, (_, i) => {
+      const P = P_MIN + (i * (P_MAX - P_MIN)) / (NUM_POINTS - 1);
+      const r_calibrated = a * Math.pow(Math.max(P, 1e-9), n);
+      const r_reference = refLaw.a * Math.pow(Math.max(P, 1e-9), refLaw.n);
+      return {
+        p: +P.toFixed(1),
+        r_used: +r_calibrated.toFixed(3),
+        r_ref: isUserCalibrated ? +r_reference.toFixed(3) : undefined,
+      };
+    });
+
+    return { points, isUserCalibrated, refLaw };
+  }, [a, n, propellantClass, provenanceTags]);
+
+  if (!chartData) return null;
+
+  const { points, isUserCalibrated, refLaw } = chartData;
+
+  const axisProps = {
+    tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tickLine: false as const,
+    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+  };
+
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+
+  const tooltipStyle = {
+    backgroundColor: "hsl(var(--popover))",
+    border: "1px solid hsl(var(--border) / 0.6)",
+    borderRadius: 6,
+    fontSize: 10,
+    color: "hsl(var(--foreground))",
+    padding: "4px 8px",
+  };
+
+  const calibratedLabel = isUserCalibrated ? "Calibrated" : "Reference";
+  const calibratedColor = isUserCalibrated ? "hsl(var(--primary))" : "hsl(38 92% 50%)";
+  const referenceColor = "hsl(38 92% 50%)";
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-1.5">
+        <p className="text-[9px] text-muted-foreground/50 font-medium uppercase tracking-wide">
+          Burn Rate vs Chamber Pressure
+        </p>
+        <div className="flex items-center gap-2">
+          {isUserCalibrated && (
+            <span className="flex items-center gap-1 text-[9px] text-muted-foreground/60">
+              <span className="inline-block w-4 h-0.5 bg-amber-500/70 rounded" />
+              {refLaw.label}
+            </span>
+          )}
+          <span className="flex items-center gap-1 text-[9px] text-muted-foreground/60">
+            <span
+              className="inline-block w-4 h-0.5 rounded"
+              style={{ backgroundColor: calibratedColor }}
+            />
+            {calibratedLabel}
+          </span>
+        </div>
+      </div>
+      <div className="h-44 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={points} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
+            <CartesianGrid {...gridProps} />
+            <XAxis
+              dataKey="p"
+              type="number"
+              domain={["auto", "auto"]}
+              label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              {...axisProps}
+            />
+            <YAxis
+              type="number"
+              domain={[0, "auto"]}
+              label={{ value: "Burn rate (mm/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              width={54}
+              {...axisProps}
+            />
+            <ReTooltip
+              contentStyle={tooltipStyle}
+              formatter={(v: number, name: string) => [
+                `${v.toFixed(2)} mm/s`,
+                name === "r_used" ? calibratedLabel : refLaw.label,
+              ]}
+              labelFormatter={(l: number) => `P = ${Number(l).toFixed(1)} MPa`}
+            />
+            {isUserCalibrated && (
+              <Line
+                type="monotone"
+                dataKey="r_ref"
+                stroke={referenceColor}
+                strokeWidth={1.5}
+                strokeDasharray="4 3"
+                dot={false}
+                isAnimationActive={false}
+                name="r_ref"
+              />
+            )}
+            <Line
+              type="monotone"
+              dataKey="r_used"
+              stroke={calibratedColor}
+              strokeWidth={1.5}
+              dot={false}
+              isAnimationActive={false}
+              name="r_used"
+            />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+      <p className="text-[9px] text-muted-foreground/40 mt-1 leading-snug">
+        {isUserCalibrated
+          ? `Calibrated law r = ${a}·P^${n} (solid) vs ${refLaw.label} r = ${refLaw.a}·P^${refLaw.n} (dashed)`
+          : `Reference law r = ${a}·P^${n}`}
+        {reg?.r2 != null ? `  ·  R² = ${reg.r2.toFixed(3)}` : ""}
+      </p>
     </div>
   );
 }
@@ -411,6 +570,15 @@ function DetailsDrawer({ physics }: { physics: PhysicsData }) {
                 <p className="text-[9px] text-muted-foreground/50 mt-1.5 leading-snug">{reg.reference}</p>
               )}
             </div>
+          )}
+
+          {/* Burn-rate curve overlay */}
+          {reg && reg.a != null && reg.n != null && (
+            <BurnRateCurveChart
+              reg={reg}
+              propellantClass={physics.propellant_class}
+              provenanceTags={physics.provenance_tags}
+            />
           )}
 
           {/* IB model assumptions */}
