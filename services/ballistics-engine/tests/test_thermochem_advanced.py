@@ -4,6 +4,9 @@ Unit tests for advanced propellant ingredient support in thermochem.py.
 Covers the new ingredients added in task-17:
   GAP, TMETN, BTTN, DINA, CL-20 (CL20), TAGN
 
+Also covers boron-based igniter ingredients added in task-34:
+  B4C (boron carbide), BN (boron nitride)
+
 Tests verify:
   1. COMPONENT_ALIASES maps every known name variant to the correct CEA key.
   2. Every new CEA key is present in _CEA_CARD_DATA with plausible data.
@@ -107,6 +110,20 @@ class TestComponentAliasesAdvanced(unittest.TestCase):
     def test_tagn_inium(self):
         self.assertEqual(_map_component("triaminoguanidinium nitrate"), "TAGN")
 
+    # B4C (boron carbide)
+    def test_b4c_short(self):
+        self.assertEqual(_map_component("b4c"), "B4C")
+
+    def test_b4c_full_name(self):
+        self.assertEqual(_map_component("boron carbide"), "B4C")
+
+    # BN (boron nitride)
+    def test_bn_short(self):
+        self.assertEqual(_map_component("bn"), "BN")
+
+    def test_bn_full_name(self):
+        self.assertEqual(_map_component("boron nitride"), "BN")
+
     # Existing aliases still work
     def test_rdx_cyclonite(self):
         self.assertEqual(_map_component("cyclonite"), "RDX")
@@ -124,7 +141,7 @@ class TestComponentAliasesAdvanced(unittest.TestCase):
 class TestCEACardDataAdvanced(unittest.TestCase):
     """Every new CEA key must be present in _CEA_CARD_DATA with sensible values."""
 
-    NEW_KEYS = ["GAP", "TMETN", "BTTN", "DINA", "CL20", "TAGN"]
+    NEW_KEYS = ["GAP", "TMETN", "BTTN", "DINA", "CL20", "TAGN", "B4C", "BN"]
 
     def test_all_keys_present(self):
         for key in self.NEW_KEYS:
@@ -150,6 +167,8 @@ class TestCEACardDataAdvanced(unittest.TestCase):
             "DINA":  (1.40, 1.60),
             "CL20":  (1.95, 2.10),
             "TAGN":  (1.50, 1.65),
+            "B4C":   (2.45, 2.60),
+            "BN":    (2.00, 2.30),
         }
         for key, (lo, hi) in expected_ranges.items():
             with self.subTest(key=key):
@@ -260,6 +279,38 @@ class TestComputeThermochemAdvancedWithMock(unittest.TestCase):
         ]
         with self._patch_rocketcea(isp=262.0):
             result = compute_thermochemistry(components, "composite", 7.0)
+        self.assertEqual(result["provenance"], "rocketcea")
+
+    def test_bkno3_b4c_igniter_returns_rocketcea_provenance(self):
+        """Classic BKNO₃-style igniter with B4C fuel returns provenance='rocketcea'."""
+        components = [
+            {"component": "b4c",  "role": "fuel",     "mass_fraction": 0.25},
+            {"component": "kno3", "role": "oxidiser", "mass_fraction": 0.75},
+        ]
+        with self._patch_rocketcea(isp=180.0, cstar=1100.0, tcomb=2600.0):
+            result = compute_thermochemistry(components, "igniter", 7.0)
+        self.assertEqual(result["provenance"], "rocketcea")
+        self.assertAlmostEqual(result["Isp_s"], 180.0, places=0)
+
+    def test_bkno3_b4c_mixed_igniter_returns_rocketcea_provenance(self):
+        """BKNO₃ igniter with both B and B4C as fuel returns provenance='rocketcea'."""
+        components = [
+            {"component": "boron carbide", "role": "fuel",     "mass_fraction": 0.20},
+            {"component": "boron",         "role": "fuel",     "mass_fraction": 0.05},
+            {"component": "potassium nitrate", "role": "oxidiser", "mass_fraction": 0.75},
+        ]
+        with self._patch_rocketcea(isp=175.0, cstar=1080.0, tcomb=2550.0):
+            result = compute_thermochemistry(components, "igniter", 7.0)
+        self.assertEqual(result["provenance"], "rocketcea")
+
+    def test_bn_kno3_igniter_returns_rocketcea_provenance(self):
+        """BN/KNO₃ igniter blend returns provenance='rocketcea'."""
+        components = [
+            {"component": "boron nitride", "role": "fuel",     "mass_fraction": 0.30},
+            {"component": "kno3",          "role": "oxidiser", "mass_fraction": 0.70},
+        ]
+        with self._patch_rocketcea(isp=150.0, cstar=980.0, tcomb=2300.0):
+            result = compute_thermochemistry(components, "igniter", 7.0)
         self.assertEqual(result["provenance"], "rocketcea")
 
     def test_unrecognised_only_falls_back_to_stub(self):

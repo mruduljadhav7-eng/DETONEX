@@ -56,6 +56,10 @@ COMPONENT_ALIASES: dict[str, str] = {
     "potassium nitrate": "KNO3",
     "kno3": "KNO3",
     "boron": "B",
+    "boron carbide": "B4C",
+    "b4c": "B4C",
+    "boron nitride": "BN",
+    "bn": "BN",
     "carbon": "C(gr)",
     "copper chromite": "CuCr2O4",
     "lead stearate": "PBSTEA",
@@ -103,6 +107,14 @@ _CEA_CARD_DATA: dict[str, tuple[str, str | None, float | None, float | None]] = 
     "AL":     ("Aluminum",   "AL 1",                         0.0,   2.70),
     "MG":     ("Magnesium",  "MG 1",                         0.0,   1.738),
     "B":      ("Boron",      "B 1",                          0.0,   2.34),
+    # B4C: boron carbide; B4C (MW=55.25)
+    # Hf = -13.81 kJ/mol = -3301 cal/mol; rho = 2.52 g/cm³
+    # Ref: NIST WebBook CAS 12069-32-8; CRC Handbook 97th ed.
+    "B4C":    ("BoronCarbide",  "B 4 C 1",             -3301.0,   2.52),
+    # BN: boron nitride (hexagonal); BN (MW=24.82)
+    # Hf = -254.4 kJ/mol = -60800 cal/mol; rho = 2.10 g/cm³ (hexagonal form)
+    # Ref: NIST WebBook CAS 10043-11-5; CRC Handbook 97th ed.
+    "BN":     ("BoronNitride",  "B 1 N 1",            -60800.0,   2.10),
     "NC":     ("NC1250",     "C 6 H 7 N 3 O 11",       -163000.0,   1.67),
     "NITRGL": ("NITRGL",     "C 3 H 5 N 3 O 9",         -88290.0,   1.593),
     "RDX":    ("RDX",        "C 1.3506 H 2.7011 O 2.7011 N 2.7011", 6610.0, 1.82),
@@ -679,6 +691,10 @@ def _estimate_density(components: list[dict[str, Any]]) -> float:
         "mg": 1.738,
         "boron": 2.34,
         "b": 2.34,
+        "boron carbide": 2.52,
+        "b4c": 2.52,
+        "boron nitride": 2.10,
+        "bn": 2.10,
         "potassium nitrate": 2.11,
         "kno3": 2.11,
         # Advanced energetic binders
