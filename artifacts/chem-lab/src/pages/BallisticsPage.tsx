@@ -1987,6 +1987,168 @@ function GunPressureChart({
 
 // ── Thermal Kinetics Panel ────────────────────────────────────────────────────────
 
+const R_J_MOL_K = 8.314;
+
+/** Pre-computed 1000/T values at standard temperature labels for the Arrhenius x-axis. */
+const ARRHENIUS_TICKS = [0, 20, 40, 60, 80, 100, 120].map(
+  tc => +(1000 / (tc + 273.15)).toFixed(4),
+);
+
+interface ArrheniusTickProps {
+  x?: number;
+  y?: number;
+  payload?: { value: number };
+}
+
+/** Custom tick that renders °C as primary label and the raw 1000/T value below. */
+function ArrheniusTick({ x = 0, y = 0, payload }: ArrheniusTickProps) {
+  const invT = payload?.value ?? 0;
+  const tc = invT > 0 ? Math.round(1000 / invT - 273.15) : 0;
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text x={0} y={0} dy={11} textAnchor="middle" fontSize={9} fill="hsl(var(--muted-foreground) / 0.6)">
+        {tc}°
+      </text>
+      <text x={0} y={0} dy={21} textAnchor="middle" fontSize={8} fill="hsl(var(--muted-foreground) / 0.4)">
+        {invT.toFixed(2)}
+      </text>
+    </g>
+  );
+}
+
+function ArrheniusPlot({
+  ea_kj_mol,
+  ln_a_s,
+  dsc_onset_c,
+}: {
+  ea_kj_mol: number;
+  ln_a_s: number;
+  dsc_onset_c: number | null;
+}) {
+  /**
+   * Data is keyed on 1000/T (K⁻¹) so the Arrhenius relationship
+   * log₁₀(k) = const − Eₐ/(R·ln10) · (1/T) is a STRAIGHT LINE.
+   * Points are sorted ascending by invT: lowest invT (2.54 K⁻¹ = 120 °C)
+   * appears on the left of the x-axis, highest invT (3.66 K⁻¹ = 0 °C) on
+   * the right — placing high temperature on the left, the conventional
+   * Arrhenius orientation.
+   */
+  const chartData = useMemo(() => {
+    const ea_j = ea_kj_mol * 1000;
+    const points: { invT: number; logk: number }[] = [];
+    for (let tc = 0; tc <= 120; tc += 2) {
+      const T = tc + 273.15;
+      const invT = +(1000 / T).toFixed(5);
+      const lnk = ln_a_s - ea_j / (R_J_MOL_K * T);
+      const logk = +(lnk / Math.LN10).toFixed(4);
+      points.push({ invT, logk });
+    }
+    return points.sort((a, b) => a.invT - b.invT);
+  }, [ea_kj_mol, ln_a_s]);
+
+  const tooltipStyle = {
+    backgroundColor: "hsl(var(--popover))",
+    border: "1px solid hsl(var(--border) / 0.6)",
+    borderRadius: 6,
+    fontSize: 10,
+    color: "hsl(var(--foreground))",
+    padding: "4px 8px",
+  };
+
+  const axisProps = {
+    tickLine: false as const,
+    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+  };
+
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+
+  const dscInvT =
+    dsc_onset_c != null && dsc_onset_c >= 0 && dsc_onset_c <= 120
+      ? 1000 / (dsc_onset_c + 273.15)
+      : null;
+
+  return (
+    <div className="mb-3">
+      <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1">
+        Arrhenius Plot — log₁₀(k) vs 1000/T
+      </div>
+      <div className="h-44 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={chartData} margin={{ top: 4, right: 10, bottom: 32, left: 4 }}>
+            <CartesianGrid {...gridProps} />
+            <XAxis
+              dataKey="invT"
+              type="number"
+              domain={["dataMin", "dataMax"]}
+              ticks={ARRHENIUS_TICKS}
+              tick={<ArrheniusTick />}
+              label={{
+                value: "Temperature (°C)  /  1000·T⁻¹ (K⁻¹)",
+                position: "insideBottom",
+                offset: -26,
+                fontSize: 9,
+                fill: "hsl(var(--muted-foreground) / 0.5)",
+              }}
+              {...axisProps}
+            />
+            <YAxis
+              dataKey="logk"
+              type="number"
+              domain={["auto", "auto"]}
+              label={{
+                value: "log₁₀(k / s⁻¹)",
+                angle: -90,
+                position: "insideLeft",
+                offset: 14,
+                fontSize: 9,
+                fill: "hsl(var(--muted-foreground) / 0.5)",
+              }}
+              width={44}
+              tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              {...axisProps}
+            />
+            <ReTooltip
+              contentStyle={tooltipStyle}
+              formatter={(v: number) => [`${Number(v).toFixed(3)}`, "log₁₀(k)"]}
+              labelFormatter={(invTVal: number) => {
+                const tc = (1000 / invTVal - 273.15).toFixed(1);
+                return `T = ${tc} °C  (1000/T = ${Number(invTVal).toFixed(3)} K⁻¹)`;
+              }}
+            />
+            <Line
+              type="linear"
+              dataKey="logk"
+              stroke="hsl(var(--primary))"
+              strokeWidth={1.5}
+              dot={false}
+              isAnimationActive={false}
+              name="log₁₀(k)"
+            />
+            {dscInvT != null && (
+              <ReferenceLine
+                x={dscInvT}
+                stroke="hsl(0 72% 51%)"
+                strokeDasharray="4 3"
+                strokeWidth={1.2}
+                label={{
+                  value: `DSC ${dsc_onset_c!.toFixed(0)}°C`,
+                  position: "top",
+                  fontSize: 8,
+                  fill: "hsl(0 72% 51%)",
+                }}
+              />
+            )}
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+      <p className="text-[8px] text-muted-foreground/40 mt-0.5 leading-snug">
+        log₁₀(k) = log₁₀(A) − Eₐ/(R·T·ln 10). Straight line confirms Arrhenius behaviour; slope = −Eₐ/(R·ln 10). Dashed red line: DSC onset temperature.
+      </p>
+    </div>
+  );
+}
+
+
 function ThermalKineticsPanel({ kin }: { kin: KineticsResult }) {
   const hasData = kin.ea_kj_mol != null || kin.dsc_onset_c != null;
   const ttoRows = kin.time_to_onset ?? [];
@@ -2074,6 +2236,15 @@ function ThermalKineticsPanel({ kin }: { kin: KineticsResult }) {
             τ = 1/k(T), k(T) = A·exp(−Eₐ/RT). Time constant for 63% decomposition.
           </p>
         </div>
+      )}
+
+      {/* Arrhenius Plot: log₁₀(k) vs T */}
+      {kin.ea_kj_mol != null && kin.ln_a_s != null && (
+        <ArrheniusPlot
+          ea_kj_mol={kin.ea_kj_mol}
+          ln_a_s={kin.ln_a_s}
+          dsc_onset_c={kin.dsc_onset_c ?? null}
+        />
       )}
 
       {/* Coverage note */}
