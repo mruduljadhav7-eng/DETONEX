@@ -162,8 +162,12 @@ _CEA_CARD_DATA: dict[str, tuple[str, str | None, float | None, float | None]] = 
 # Each entry maps a propellant-class keyword (matched against propellant_class
 # or the component list) to inclusive [min, max] ranges for Isp (s),
 # c* (m/s), and T_flame (K).  These come from:
-#   AP/HTPB: Sutton & Biblarz (2016) RPE 9th ed., Table 6-3; NASA SP-8064
+#   AP/HTPB composite: Sutton & Biblarz (2016) RPE 9th ed., Table 6-3; NASA SP-8064
 #   NC/NG double-base: Kubota (2015) Propellants & Explosives 3rd ed., §3
+#   RDX-based:  Kubota (2015) §8.3; Sutton & Biblarz RPE 9th ed., §6
+#   HMX-based:  Kubota (2015) §8.4; Davenas (1993) Solid Rocket Propulsion Technology §5
+#   ADN-based:  Larsson & Wingborg (2011) "Green Propellants Based on ADN";
+#               Wingborg et al. (2019) Propellants Explos. Pyrotech. 44, 1–9
 _REFERENCE_BOUNDS: dict[str, dict[str, tuple[float, float]]] = {
     "composite": {
         "Isp_s":       (250.0, 330.0),
@@ -174,6 +178,28 @@ _REFERENCE_BOUNDS: dict[str, dict[str, tuple[float, float]]] = {
         "Isp_s":       (200.0, 265.0),
         "c_star_m_s":  (1200.0, 1550.0),
         "T_flame_K":   (2000.0, 2700.0),
+    },
+    # RDX (cyclonite / hexogen) as primary energetic filler, typically with HTPB
+    # or GAP binder.  Isp range covers vacuum delivery at 7 MPa chamber pressure.
+    "rdx_based": {
+        "Isp_s":       (255.0, 290.0),
+        "c_star_m_s":  (1550.0, 1750.0),
+        "T_flame_K":   (3100.0, 3500.0),
+    },
+    # HMX (octogen) as primary energetic filler.  Slightly higher energy density
+    # than RDX → upper bounds shifted upward by ~5 s / 30 m/s / 100 K.
+    "hmx_based": {
+        "Isp_s":       (260.0, 295.0),
+        "c_star_m_s":  (1580.0, 1780.0),
+        "T_flame_K":   (3200.0, 3600.0),
+    },
+    # ADN (ammonium dinitramide) as halogen-free oxidiser, often with HTPB or
+    # GAP binder.  Lower flame temperature than AP-composites; wider Isp spread
+    # reflects sensitivity to binder/plasticiser choice.
+    "adn_based": {
+        "Isp_s":       (255.0, 290.0),
+        "c_star_m_s":  (1500.0, 1700.0),
+        "T_flame_K":   (2700.0, 3300.0),
     },
 }
 
@@ -188,38 +214,57 @@ def _detect_propellant_class(
     Return the key into _REFERENCE_BOUNDS that best matches this formulation.
 
     Prefers the explicit propellant_class argument; falls back to sniffing the
-    component list for AP (→ composite) or NC/NG (→ double_base).
+    component list for AP (→ composite), NC/NG (→ double_base), RDX (→ rdx_based),
+    HMX (→ hmx_based), or ADN (→ adn_based).
     Returns None when no recognised class can be determined.
 
     Class-string matching uses whole-token comparison (split on non-alphanumeric
     characters) to avoid false positives from incidental substrings.
+
+    When both RDX and HMX tokens are present (e.g. "rdx-hmx"), hmx_based is
+    returned because HMX has higher energy density and its tighter bounds are
+    more conservative for validation purposes.
     """
     # Tokenise: split on whitespace, underscores, hyphens, slashes
     tokens = set(_re.split(r"[\s_\-/]+", (propellant_class or "").lower()))
     tokens.discard("")
 
-    _DB_TOKENS  = {"double", "db", "doublebase", "nc", "ncng", "doublebase"}
+    _DB_TOKENS  = {"double", "db", "doublebase", "nc", "ncng"}
     _COM_TOKENS = {"composite", "ap", "htpb", "aphtpb"}
-    _RDX_HMX_TOKENS = {"rdx", "hmx", "rdxhmx", "hmxrdx", "cyclonite", "octogen"}
+    _RDX_TOKENS = {"rdx", "cyclonite", "hexogen", "rdxbased"}
+    _HMX_TOKENS = {"hmx", "octogen", "hmxbased"}
+    _ADN_TOKENS = {"adn", "dinitramide", "adnbased"}
 
     if tokens & _DB_TOKENS:
         return "double_base"
     if tokens & _COM_TOKENS:
         return "composite"
-    if tokens & _RDX_HMX_TOKENS:
-        return "rdx_hmx"
+    # HMX takes priority over RDX when both appear (higher energy)
+    if tokens & _HMX_TOKENS:
+        return "hmx_based"
+    if tokens & _RDX_TOKENS:
+        return "rdx_based"
+    if tokens & _ADN_TOKENS:
+        return "adn_based"
 
     names = {c.get("component", "").lower() for c in components}
-    ap_indicators = {"ammonium perchlorate", "ap"}
-    db_indicators = {"nitrocellulose", "nc", "nitroglycerin", "nitroglycerine", "ng"}
-    rdx_hmx_indicators = {"rdx", "hmx", "cyclonite", "octogen", "hexogen"}
+    ap_indicators    = {"ammonium perchlorate", "ap"}
+    db_indicators    = {"nitrocellulose", "nc", "nitroglycerin", "nitroglycerine", "ng"}
+    hmx_indicators   = {"hmx", "octogen", "cyclotetramethylenetetranitramine"}
+    rdx_indicators   = {"rdx", "cyclonite", "hexogen", "cyclotrimethylenetrinitramine"}
+    adn_indicators   = {"adn", "ammonium dinitramide"}
 
     if names & ap_indicators:
         return "composite"
     if names & db_indicators:
         return "double_base"
-    if names & rdx_hmx_indicators:
-        return "rdx_hmx"
+    # HMX checked before RDX; if both present, hmx_based is returned
+    if names & hmx_indicators:
+        return "hmx_based"
+    if names & rdx_indicators:
+        return "rdx_based"
+    if names & adn_indicators:
+        return "adn_based"
     return None
 
 
@@ -459,7 +504,9 @@ def compute_thermochemistry(
 
 _OF_SWEEP_RANGES: dict[str, tuple[float, float]] = {
     "composite":   (1.5, 5.0),
-    "rdx_hmx":     (0.5, 3.0),
+    "rdx_based":   (0.5, 3.0),
+    "hmx_based":   (0.5, 3.0),
+    "adn_based":   (1.0, 4.0),
     "double_base": (1.0, 4.0),
 }
 _OF_SWEEP_DEFAULT: tuple[float, float] = (1.0, 4.0)
@@ -480,9 +527,11 @@ def compute_isp_of_sweep(
     scaling the oxidiser fraction across the sweep range.
 
     The sweep range is automatically selected based on propellant_class:
-    - composite  (AP-based):   1.5 – 5.0
-    - rdx_hmx   (RDX/HMX):    0.5 – 3.0
-    - double_base (NC/NG):     returns a descriptive note without sweeping
+    - composite   (AP-based):       1.5 – 5.0
+    - rdx_based  (RDX/cyclonite):   0.5 – 3.0
+    - hmx_based  (HMX/octogen):     0.5 – 3.0
+    - adn_based  (ADN):             1.0 – 4.0
+    - double_base (NC/NG):          returns a descriptive note without sweeping
 
     Explicit of_min / of_max values override the automatic selection.
 

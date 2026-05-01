@@ -1,18 +1,19 @@
 """
 Regression test suite for _validate_cea_outputs and _detect_propellant_class
-in app/services/thermochem.py  (Task #48).
+in app/services/thermochem.py.
 
 Coverage:
   - Class detection via explicit propellant_class string (composite, double_base,
-    rdx_hmx) using whole-token matching, mixed-case, hyphenated tokens
+    rdx_based, hmx_based, adn_based) using whole-token matching, mixed-case,
+    hyphenated tokens
   - Class detection via component sniffing when propellant_class string gives no match
   - In-range values: no warnings, result dict unchanged
   - Out-of-range warnings for every metric (Isp_s, c_star_m_s, T_flame_K) in
-    every recognised class (composite, double_base)
+    every recognised class (composite, double_base, rdx_based, hmx_based, adn_based)
   - Note concatenation: existing "note" is preserved and warning text is appended
   - Original dict immutability: caller's dict is never mutated when warnings fire
   - Unknown-class bypass: returns the dict untouched when class cannot be determined
-    or is not in _REFERENCE_BOUNDS (e.g. rdx_hmx which has no bounds entry)
+    or is not in _REFERENCE_BOUNDS
 """
 
 import sys
@@ -111,21 +112,48 @@ class TestDetectPropellantClassStringPath(unittest.TestCase):
     def test_double_base_mixed_case(self):
         self.assertEqual(_detect_propellant_class([], "Double-Base"), "double_base")
 
-    # --- rdx_hmx ---
-    def test_rdx_hmx_rdx_token(self):
-        self.assertEqual(_detect_propellant_class([], "rdx"), "rdx_hmx")
+    # --- rdx_based ---
+    def test_rdx_based_rdx_token(self):
+        self.assertEqual(_detect_propellant_class([], "rdx"), "rdx_based")
 
-    def test_rdx_hmx_hmx_token(self):
-        self.assertEqual(_detect_propellant_class([], "HMX"), "rdx_hmx")
+    def test_rdx_based_cyclonite(self):
+        self.assertEqual(_detect_propellant_class([], "cyclonite"), "rdx_based")
 
-    def test_rdx_hmx_cyclonite(self):
-        self.assertEqual(_detect_propellant_class([], "cyclonite"), "rdx_hmx")
+    def test_rdx_based_hexogen(self):
+        self.assertEqual(_detect_propellant_class([], "hexogen"), "rdx_based")
 
-    def test_rdx_hmx_octogen(self):
-        self.assertEqual(_detect_propellant_class([], "octogen"), "rdx_hmx")
+    def test_rdx_based_explicit_key(self):
+        self.assertEqual(_detect_propellant_class([], "rdx_based"), "rdx_based")
 
-    def test_rdx_hmx_hyphenated(self):
-        self.assertEqual(_detect_propellant_class([], "rdx-hmx"), "rdx_hmx")
+    def test_rdx_based_mixed_case(self):
+        self.assertEqual(_detect_propellant_class([], "RDX"), "rdx_based")
+
+    # --- hmx_based ---
+    def test_hmx_based_hmx_token(self):
+        self.assertEqual(_detect_propellant_class([], "HMX"), "hmx_based")
+
+    def test_hmx_based_octogen(self):
+        self.assertEqual(_detect_propellant_class([], "octogen"), "hmx_based")
+
+    def test_hmx_based_explicit_key(self):
+        self.assertEqual(_detect_propellant_class([], "hmx_based"), "hmx_based")
+
+    def test_rdx_hmx_hyphenated_returns_hmx_based(self):
+        """When both rdx and hmx appear, hmx_based wins (higher energy)."""
+        self.assertEqual(_detect_propellant_class([], "rdx-hmx"), "hmx_based")
+
+    # --- adn_based ---
+    def test_adn_based_adn_token(self):
+        self.assertEqual(_detect_propellant_class([], "adn"), "adn_based")
+
+    def test_adn_based_dinitramide_token(self):
+        self.assertEqual(_detect_propellant_class([], "dinitramide"), "adn_based")
+
+    def test_adn_based_explicit_key(self):
+        self.assertEqual(_detect_propellant_class([], "adn_based"), "adn_based")
+
+    def test_adn_based_mixed_case(self):
+        self.assertEqual(_detect_propellant_class([], "ADN"), "adn_based")
 
     # --- unknown ---
     def test_unknown_string_returns_none(self):
@@ -159,17 +187,38 @@ class TestDetectPropellantClassComponentSniff(unittest.TestCase):
         comps = [_comp("ng")]
         self.assertEqual(_detect_propellant_class(comps, ""), "double_base")
 
-    def test_sniff_rdx_hmx_via_rdx(self):
+    def test_sniff_rdx_based_via_rdx(self):
         comps = [_comp("rdx"), _comp("aluminum")]
-        self.assertEqual(_detect_propellant_class(comps, ""), "rdx_hmx")
+        self.assertEqual(_detect_propellant_class(comps, ""), "rdx_based")
 
-    def test_sniff_rdx_hmx_via_hmx(self):
-        comps = [_comp("hmx")]
-        self.assertEqual(_detect_propellant_class(comps, ""), "rdx_hmx")
+    def test_sniff_rdx_based_via_cyclonite(self):
+        comps = [_comp("cyclonite"), _comp("HTPB")]
+        self.assertEqual(_detect_propellant_class(comps, ""), "rdx_based")
 
-    def test_sniff_rdx_hmx_via_hexogen(self):
+    def test_sniff_rdx_based_via_hexogen(self):
         comps = [_comp("hexogen")]
-        self.assertEqual(_detect_propellant_class(comps, ""), "rdx_hmx")
+        self.assertEqual(_detect_propellant_class(comps, ""), "rdx_based")
+
+    def test_sniff_hmx_based_via_hmx(self):
+        comps = [_comp("hmx")]
+        self.assertEqual(_detect_propellant_class(comps, ""), "hmx_based")
+
+    def test_sniff_hmx_based_via_octogen(self):
+        comps = [_comp("octogen"), _comp("HTPB")]
+        self.assertEqual(_detect_propellant_class(comps, ""), "hmx_based")
+
+    def test_sniff_hmx_wins_over_rdx_when_both_present(self):
+        """HMX should win when both RDX and HMX appear in components."""
+        comps = [_comp("rdx"), _comp("hmx"), _comp("HTPB")]
+        self.assertEqual(_detect_propellant_class(comps, ""), "hmx_based")
+
+    def test_sniff_adn_based_via_adn(self):
+        comps = [_comp("adn"), _comp("HTPB")]
+        self.assertEqual(_detect_propellant_class(comps, ""), "adn_based")
+
+    def test_sniff_adn_based_via_ammonium_dinitramide(self):
+        comps = [_comp("ammonium dinitramide"), _comp("GAP")]
+        self.assertEqual(_detect_propellant_class(comps, ""), "adn_based")
 
     def test_sniff_none_for_unknown_components(self):
         comps = [_comp("magnesium"), _comp("PTFE")]
@@ -205,6 +254,15 @@ class TestValidateCeaOutputsInRange(unittest.TestCase):
 
     def test_double_base_nominal_values_pass(self):
         self._assert_passthrough("double_base")
+
+    def test_rdx_based_nominal_values_pass(self):
+        self._assert_passthrough("rdx_based")
+
+    def test_hmx_based_nominal_values_pass(self):
+        self._assert_passthrough("hmx_based")
+
+    def test_adn_based_nominal_values_pass(self):
+        self._assert_passthrough("adn_based")
 
     def test_value_at_tolerance_boundary_lo_passes(self):
         lo, hi = _REFERENCE_BOUNDS["composite"]["Isp_s"]
@@ -359,6 +417,225 @@ class TestValidateCeaOutputsOutOfRangeDoubleBase(unittest.TestCase):
         self.assertIn("above", msg)
 
 
+class TestValidateCeaOutputsOutOfRangeRdxBased(unittest.TestCase):
+    """Out-of-range behaviour for rdx_based propellants."""
+
+    def setUp(self):
+        self.cls = "rdx_based"
+
+    def _out_result(self, field: str, direction: str) -> dict:
+        lo, hi = _REFERENCE_BOUNDS[self.cls][field]
+        val = _value_just_outside_lo(lo) if direction == "lo" else _value_just_outside_hi(hi)
+        nominal = _nominal_result(self.cls)
+        nominal[field] = val
+        return nominal
+
+    def test_isp_below_range_warns(self):
+        result = self._out_result("Isp_s", "lo")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+        self.assertTrue(any("Isp_s" in w for w in out["validation_warnings"]))
+
+    def test_isp_above_range_warns(self):
+        result = self._out_result("Isp_s", "hi")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+
+    def test_c_star_below_range_warns(self):
+        result = self._out_result("c_star_m_s", "lo")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+        self.assertTrue(any("c_star_m_s" in w for w in out["validation_warnings"]))
+
+    def test_c_star_above_range_warns(self):
+        result = self._out_result("c_star_m_s", "hi")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+
+    def test_t_flame_below_range_warns(self):
+        result = self._out_result("T_flame_K", "lo")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+        self.assertTrue(any("T_flame_K" in w for w in out["validation_warnings"]))
+
+    def test_t_flame_above_range_warns(self):
+        result = self._out_result("T_flame_K", "hi")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+
+    def test_nominal_values_pass(self):
+        result = _nominal_result(self.cls)
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertNotIn("validation_warnings", out)
+
+    def test_detected_via_rdx_string(self):
+        """Validation fires when propellant_class='rdx' triggers rdx_based detection."""
+        lo, _ = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_lo(lo)}
+        out = _validate_cea_outputs(result, [], "rdx")
+        self.assertIn("validation_warnings", out)
+
+    def test_detected_via_component_sniff(self):
+        """Out-of-range values on an RDX component blend trigger warnings."""
+        comps = [_comp("rdx"), _comp("HTPB")]
+        lo, _ = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_lo(lo)}
+        out = _validate_cea_outputs(result, comps, "")
+        self.assertIn("validation_warnings", out)
+
+
+class TestValidateCeaOutputsOutOfRangeHmxBased(unittest.TestCase):
+    """Out-of-range behaviour for hmx_based propellants."""
+
+    def setUp(self):
+        self.cls = "hmx_based"
+
+    def _out_result(self, field: str, direction: str) -> dict:
+        lo, hi = _REFERENCE_BOUNDS[self.cls][field]
+        val = _value_just_outside_lo(lo) if direction == "lo" else _value_just_outside_hi(hi)
+        nominal = _nominal_result(self.cls)
+        nominal[field] = val
+        return nominal
+
+    def test_isp_below_range_warns(self):
+        result = self._out_result("Isp_s", "lo")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+        self.assertTrue(any("Isp_s" in w for w in out["validation_warnings"]))
+
+    def test_isp_above_range_warns(self):
+        result = self._out_result("Isp_s", "hi")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+
+    def test_c_star_below_range_warns(self):
+        result = self._out_result("c_star_m_s", "lo")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+        self.assertTrue(any("c_star_m_s" in w for w in out["validation_warnings"]))
+
+    def test_c_star_above_range_warns(self):
+        result = self._out_result("c_star_m_s", "hi")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+
+    def test_t_flame_below_range_warns(self):
+        result = self._out_result("T_flame_K", "lo")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+        self.assertTrue(any("T_flame_K" in w for w in out["validation_warnings"]))
+
+    def test_t_flame_above_range_warns(self):
+        result = self._out_result("T_flame_K", "hi")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+
+    def test_nominal_values_pass(self):
+        result = _nominal_result(self.cls)
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertNotIn("validation_warnings", out)
+
+    def test_detected_via_hmx_string(self):
+        """Validation fires when propellant_class='hmx' triggers hmx_based detection."""
+        lo, _ = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_lo(lo)}
+        out = _validate_cea_outputs(result, [], "hmx")
+        self.assertIn("validation_warnings", out)
+
+    def test_detected_via_octogen_string(self):
+        lo, _ = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_lo(lo)}
+        out = _validate_cea_outputs(result, [], "octogen")
+        self.assertIn("validation_warnings", out)
+
+    def test_detected_via_component_sniff(self):
+        """Out-of-range values on an HMX component blend trigger warnings."""
+        comps = [_comp("hmx"), _comp("HTPB")]
+        lo, _ = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_lo(lo)}
+        out = _validate_cea_outputs(result, comps, "")
+        self.assertIn("validation_warnings", out)
+
+    def test_hmx_bounds_are_tighter_than_rdx(self):
+        """HMX lower Isp bound must be at least as high as RDX lower bound."""
+        rdx_lo, _ = _REFERENCE_BOUNDS["rdx_based"]["Isp_s"]
+        hmx_lo, _ = _REFERENCE_BOUNDS["hmx_based"]["Isp_s"]
+        self.assertGreaterEqual(hmx_lo, rdx_lo)
+
+
+class TestValidateCeaOutputsOutOfRangeAdnBased(unittest.TestCase):
+    """Out-of-range behaviour for adn_based propellants."""
+
+    def setUp(self):
+        self.cls = "adn_based"
+
+    def _out_result(self, field: str, direction: str) -> dict:
+        lo, hi = _REFERENCE_BOUNDS[self.cls][field]
+        val = _value_just_outside_lo(lo) if direction == "lo" else _value_just_outside_hi(hi)
+        nominal = _nominal_result(self.cls)
+        nominal[field] = val
+        return nominal
+
+    def test_isp_below_range_warns(self):
+        result = self._out_result("Isp_s", "lo")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+        self.assertTrue(any("Isp_s" in w for w in out["validation_warnings"]))
+
+    def test_isp_above_range_warns(self):
+        result = self._out_result("Isp_s", "hi")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+
+    def test_c_star_below_range_warns(self):
+        result = self._out_result("c_star_m_s", "lo")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+        self.assertTrue(any("c_star_m_s" in w for w in out["validation_warnings"]))
+
+    def test_c_star_above_range_warns(self):
+        result = self._out_result("c_star_m_s", "hi")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+
+    def test_t_flame_below_range_warns(self):
+        result = self._out_result("T_flame_K", "lo")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+        self.assertTrue(any("T_flame_K" in w for w in out["validation_warnings"]))
+
+    def test_t_flame_above_range_warns(self):
+        result = self._out_result("T_flame_K", "hi")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+
+    def test_nominal_values_pass(self):
+        result = _nominal_result(self.cls)
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertNotIn("validation_warnings", out)
+
+    def test_detected_via_adn_string(self):
+        """Validation fires when propellant_class='adn' triggers adn_based detection."""
+        lo, _ = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_lo(lo)}
+        out = _validate_cea_outputs(result, [], "adn")
+        self.assertIn("validation_warnings", out)
+
+    def test_detected_via_component_sniff(self):
+        """Out-of-range values on an ADN component blend trigger warnings."""
+        comps = [_comp("adn"), _comp("HTPB")]
+        lo, _ = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_lo(lo)}
+        out = _validate_cea_outputs(result, comps, "")
+        self.assertIn("validation_warnings", out)
+
+    def test_warning_contains_class_name(self):
+        lo, _ = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_lo(lo)}
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertTrue(any("adn_based" in w for w in out["validation_warnings"]))
+
+
 # ---------------------------------------------------------------------------
 # 4. Note concatenation tests
 # ---------------------------------------------------------------------------
@@ -465,13 +742,10 @@ class TestValidateCeaOutputsUnknownClassBypass(unittest.TestCase):
         self.assertNotIn("validation_warnings", out)
         self.assertIs(out, result)
 
-    def test_rdx_hmx_bypasses_validation_no_bounds_entry(self):
-        """rdx_hmx is a recognised class key but has no _REFERENCE_BOUNDS entry,
-        so validation should be bypassed entirely."""
-        self.assertNotIn("rdx_hmx", _REFERENCE_BOUNDS,
-                         "rdx_hmx should not yet have a bounds entry — update this test if it does")
+    def test_truly_unknown_class_bypasses_validation(self):
+        """A class string that maps to no known family skips validation entirely."""
         result = self._exotic_result()
-        out = _validate_cea_outputs(result, [], "rdx")
+        out = _validate_cea_outputs(result, [], "exotic_ternary_blend")
         self.assertNotIn("validation_warnings", out)
 
     def test_empty_components_and_empty_class_bypasses(self):
