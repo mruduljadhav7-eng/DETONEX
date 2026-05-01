@@ -4,7 +4,7 @@ import {
   ArrowLeft, Loader2, AlertTriangle, ShieldAlert, ChevronDown, ChevronUp,
   Zap, FlaskConical, Info, CheckCircle2, Target, Settings2,
   Crosshair, Flame, Wind, Gauge, X, BookOpen, Activity,
-  TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Clock, Sliders, Trophy,
+  TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Clock, Sliders, Trophy, Pencil,
 } from "lucide-react";
 import {
   ComposedChart, Scatter, Line, XAxis, YAxis, CartesianGrid,
@@ -3298,6 +3298,12 @@ const PROPELLANT_CLASSES = [
 
 interface DataPointRow { pressure_mpa: string; burn_rate_mm_s: string }
 
+interface CalibrationPrefill {
+  name: string;
+  propellant_class: string;
+  reference: string;
+}
+
 interface RegressionResult {
   a: number;
   n: number;
@@ -3314,7 +3320,17 @@ interface FitRegressionResponse {
   message: string;
 }
 
-function CalibrateBurnRatePanel({ platform, onSaved }: { platform: string; onSaved?: () => void }) {
+function CalibrateBurnRatePanel({
+  platform,
+  onSaved,
+  prefill,
+  onPrefillConsumed,
+}: {
+  platform: string;
+  onSaved?: () => void;
+  prefill?: CalibrationPrefill | null;
+  onPrefillConsumed?: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [propellantClass, setPropellantClass] = useState("composite");
@@ -3327,6 +3343,24 @@ function CalibrateBurnRatePanel({ platform, onSaved }: { platform: string; onSav
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fitResult, setFitResult] = useState<FitRegressionResponse | null>(null);
+  const [isEditMode, setIsEditMode] = useState(false);
+
+  useEffect(() => {
+    if (!prefill) return;
+    setName(prefill.name);
+    setPropellantClass(prefill.propellant_class);
+    setReference(prefill.reference ?? "");
+    setRows([
+      { pressure_mpa: "", burn_rate_mm_s: "" },
+      { pressure_mpa: "", burn_rate_mm_s: "" },
+      { pressure_mpa: "", burn_rate_mm_s: "" },
+    ]);
+    setFitResult(null);
+    setError(null);
+    setIsEditMode(true);
+    setOpen(true);
+    onPrefillConsumed?.();
+  }, [prefill]);
 
   function addRow() {
     setRows(r => [...r, { pressure_mpa: "", burn_rate_mm_s: "" }]);
@@ -3377,6 +3411,7 @@ function CalibrateBurnRatePanel({ platform, onSaved }: { platform: string; onSav
       const data = await res.json();
       if (!res.ok) throw new Error(data.message ?? data.detail ?? `HTTP ${res.status}`);
       setFitResult(data as FitRegressionResponse);
+      setIsEditMode(false);
       if ((data as FitRegressionResponse).propellant_id != null) {
         onSaved?.();
       }
@@ -3422,16 +3457,28 @@ function CalibrateBurnRatePanel({ platform, onSaved }: { platform: string; onSav
           <TrendingUp className="w-4 h-4 text-muted-foreground/60" />
           <span className="text-sm font-semibold text-foreground">Calibrate Burn-Rate Law</span>
           <span className="text-[10px] text-muted-foreground/50 font-mono">(optional — fit r=aP^n from your own data)</span>
+          {isEditMode && (
+            <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded px-1.5 py-0.5 leading-none">
+              <Pencil className="w-2.5 h-2.5" /> Editing existing
+            </span>
+          )}
         </div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
       </button>
 
       {open && (
         <div className="px-4 pb-5 pt-3 space-y-4 border-t border-border/40">
-          <p className="text-[11px] text-muted-foreground/60">
-            Enter pressure / burn-rate pairs from strand-burner or closed-bomb measurements.
-            The engine fits Vieille's law <span className="font-mono">r = a·P^n</span> and persists the calibration for use in future ballistic evaluations.
-          </p>
+          {isEditMode ? (
+            <p className="text-[11px] text-amber-700 dark:text-amber-400 bg-amber-500/8 border border-amber-500/20 rounded-lg px-3 py-2">
+              <span className="font-semibold">Re-running calibration for "{name}".</span>
+              {" "}Enter new measurement data below and submit to overwrite the existing regression law. The name, class, and reference are pre-filled from the library — edit them if needed.
+            </p>
+          ) : (
+            <p className="text-[11px] text-muted-foreground/60">
+              Enter pressure / burn-rate pairs from strand-burner or closed-bomb measurements.
+              The engine fits Vieille's law <span className="font-mono">r = a·P^n</span> and persists the calibration for use in future ballistic evaluations.
+            </p>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -3719,7 +3766,13 @@ interface RegressionLawEntry {
   created_at: string;
 }
 
-function CalibrationLibraryPanel({ refreshKey }: { refreshKey?: number }) {
+function CalibrationLibraryPanel({
+  refreshKey,
+  onEdit,
+}: {
+  refreshKey?: number;
+  onEdit?: (entry: RegressionLawEntry) => void;
+}) {
   const [open, setOpen] = useState(false);
   const [entries, setEntries] = useState<RegressionLawEntry[]>([]);
   const [loading, setLoading] = useState(false);
@@ -3908,13 +3961,23 @@ function CalibrationLibraryPanel({ refreshKey }: { refreshKey?: number }) {
                             </button>
                           </div>
                         ) : (
-                          <button
-                            onClick={() => setConfirmDeleteId(entry.id)}
-                            className="text-muted-foreground/30 hover:text-red-500 transition-colors p-1 rounded hover:bg-red-500/8"
-                            title="Delete this calibration"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          <div className="flex items-center gap-1 justify-end">
+                            <button
+                              onClick={() => onEdit?.(entry)}
+                              className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-primary/8 text-primary/70 hover:bg-primary/15 hover:text-primary border border-primary/20 transition-colors font-medium"
+                              title="Edit or re-run this calibration with new data"
+                            >
+                              <Pencil className="w-2.5 h-2.5" />
+                              Edit / Re-run
+                            </button>
+                            <button
+                              onClick={() => setConfirmDeleteId(entry.id)}
+                              className="text-muted-foreground/30 hover:text-red-500 transition-colors p-1 rounded hover:bg-red-500/8"
+                              title="Delete this calibration"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         )}
                       </td>
                     </tr>
@@ -3964,9 +4027,22 @@ export default function BallisticsPage() {
   const [grainGeom, setGrainGeom] = useState<GrainGeometryState>(DEFAULT_GRAIN_GEOMETRY);
   const [showGrainGeom, setShowGrainGeom] = useState(false);
   const [libRefreshKey, setLibRefreshKey] = useState<number | undefined>(undefined);
+  const [calibrationPrefill, setCalibrationPrefill] = useState<CalibrationPrefill | null>(null);
+  const calibratePanelRef = useRef<HTMLDivElement>(null);
 
   const handleCalibrationSaved = useCallback(() => {
     setLibRefreshKey(k => (k ?? 0) + 1);
+  }, []);
+
+  const handleEditCalibration = useCallback((entry: RegressionLawEntry) => {
+    setCalibrationPrefill({
+      name: entry.name,
+      propellant_class: entry.propellant_class,
+      reference: entry.reference ?? "",
+    });
+    setTimeout(() => {
+      calibratePanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
   }, []);
 
   const isRocketPlatform = platform === "rocket" || platform === "missile";
@@ -4482,9 +4558,16 @@ export default function BallisticsPage() {
           </div>
         )}
 
-        <CalibrateBurnRatePanel platform={platform} onSaved={handleCalibrationSaved} />
+        <div ref={calibratePanelRef}>
+          <CalibrateBurnRatePanel
+            platform={platform}
+            onSaved={handleCalibrationSaved}
+            prefill={calibrationPrefill}
+            onPrefillConsumed={() => setCalibrationPrefill(null)}
+          />
+        </div>
 
-        <CalibrationLibraryPanel refreshKey={libRefreshKey} />
+        <CalibrationLibraryPanel refreshKey={libRefreshKey} onEdit={handleEditCalibration} />
 
         {/* ── Composition Optimiser ── */}
         <div className="border border-border/50 rounded-xl overflow-hidden">
