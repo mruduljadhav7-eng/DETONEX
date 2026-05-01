@@ -2324,6 +2324,40 @@ const AGEING_AXIS_PROPS = {
   axisLine: { stroke: "hsl(var(--border) / 0.5)" },
 };
 
+// Client-side Arrhenius constants mirrored from ageing.py STABILISER_KINETICS
+const _R_GAS = 8.314;
+const _TIME_GRID_YEARS = 30;
+const _N_POINTS = 61;
+
+const COMPARE_STABILISERS = [
+  { key: "dpa",        label: "DPA",        color: "hsl(var(--primary))",  ea: 95_000,  lnA: Math.log(2.5e8) },
+  { key: "ec",         label: "EC",         color: "hsl(142 65% 45%)",     ea: 102_000, lnA: Math.log(8.0e8) },
+  { key: "akardite",   label: "Akardite II", color: "hsl(38 90% 52%)",     ea: 108_000, lnA: Math.log(5.0e9) },
+] as const;
+
+function _clientKAtTemp(ea: number, lnA: number, temp_c: number): number {
+  const T = temp_c + 273.15;
+  return Math.exp(lnA - ea / (_R_GAS * T));
+}
+
+function _clientCurve(ea: number, lnA: number, temp_c: number): { year: number; stabiliser_pct: number }[] {
+  const k = _clientKAtTemp(ea, lnA, temp_c);
+  const dt_yr = _TIME_GRID_YEARS / (_N_POINTS - 1);
+  const dt_s = dt_yr * 365.25 * 24 * 3600;
+  const curve: { year: number; stabiliser_pct: number }[] = [];
+  for (let i = 0; i < _N_POINTS; i++) {
+    const t_s = i * dt_s;
+    curve.push({ year: i * dt_yr, stabiliser_pct: Math.max(100 * Math.exp(-k * t_s), 0) });
+  }
+  return curve;
+}
+
+function _clientServiceLife(ea: number, lnA: number, temp_c: number): number {
+  const k = _clientKAtTemp(ea, lnA, temp_c);
+  if (k <= 0) return 999;
+  return Math.min(-Math.log(0.10) / k / (365.25 * 24 * 3600), 999);
+}
+
 function _fmtYears(y: number | null | undefined): string {
   if (y == null) return "—";
   if (y >= 999) return "> 500 yr";
@@ -2374,6 +2408,7 @@ function _interpolateCurve(
 function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
   const curves = ageing.curves ?? [];
   const [tempInput, setTempInput] = useState<string>("25");
+  const [compareMode, setCompareMode] = useState(false);
 
   const selectedTemp = useMemo(() => {
     const n = parseFloat(tempInput);
@@ -2385,6 +2420,23 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
     () => _interpolateCurve(curves, selectedTemp),
     [curves, selectedTemp],
   );
+
+  // Compare mode: compute all three stabiliser curves client-side
+  const compareData = useMemo(() => {
+    if (!compareMode) return null;
+    const curveSets = COMPARE_STABILISERS.map(s => ({
+      ...s,
+      curve: _clientCurve(s.ea, s.lnA, selectedTemp),
+      serviceLife: _clientServiceLife(s.ea, s.lnA, selectedTemp),
+    }));
+    // Merge by index (all share the same time grid)
+    const merged = curveSets[0].curve.map((pt, i) => {
+      const row: Record<string, number> = { year: pt.year };
+      for (const s of curveSets) row[s.key + "_pct"] = s.curve[i].stabiliser_pct;
+      return row;
+    });
+    return { curveSets, merged };
+  }, [compareMode, selectedTemp]);
 
   const axisProps = AGEING_AXIS_PROPS;
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
@@ -2416,8 +2468,8 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
       {/* Stabiliser detected — show summary + chart */}
       {ageing.stabiliser_detected && (
         <>
-          {/* Detected stabiliser chip */}
-          <div className="flex flex-wrap gap-2 mb-3">
+          {/* Detected stabiliser chip + compare toggle */}
+          <div className="flex flex-wrap items-center gap-2 mb-3">
             {ageing.stabiliser_name && (
               <div className="px-2 py-1 bg-emerald-500/8 border border-emerald-500/20 rounded text-[10px]">
                 <span className="text-muted-foreground/60">Stabiliser: </span>
@@ -2429,6 +2481,19 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                 {(ageing.stabiliser_mass_fraction * 100).toFixed(1)} wt%
               </div>
             )}
+            {/* Compare toggle */}
+            <button
+              onClick={() => setCompareMode(m => !m)}
+              className={cn(
+                "ml-auto flex items-center gap-1 px-2 py-1 rounded border text-[9px] font-medium transition-colors",
+                compareMode
+                  ? "bg-primary/10 border-primary/40 text-primary"
+                  : "bg-muted/10 border-border/40 text-muted-foreground/70 hover:border-primary/30 hover:text-primary/80",
+              )}
+            >
+              <BarChart2 className="w-3 h-3" />
+              Compare stabilisers
+            </button>
           </div>
 
           {/* Storage temperature inline input */}
@@ -2446,83 +2511,192 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
             <span className="text-[9px] text-muted-foreground/50">°C (5–80)</span>
           </div>
 
-          {/* Summary metrics */}
-          <div className="grid grid-cols-2 gap-2 mb-3">
-            <div className="px-2.5 py-2 bg-muted/10 border border-border/30 rounded">
-              <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
-                Service life @ {selectedTemp}°C
+          {/* ── Compare mode: multi-line chart + service-life table ── */}
+          {compareMode && compareData && (
+            <>
+              {/* Service-life summary cards */}
+              <div className="grid grid-cols-3 gap-1.5 mb-3">
+                {compareData.curveSets.map(s => (
+                  <div
+                    key={s.key}
+                    className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded"
+                    style={{ borderLeftColor: s.color, borderLeftWidth: 2 }}
+                  >
+                    <div className="text-[8px] font-semibold mb-0.5" style={{ color: s.color }}>
+                      {s.label}
+                    </div>
+                    <div className="text-[11px] font-bold font-mono text-foreground/80">
+                      {_fmtYears(s.serviceLife)}
+                    </div>
+                    <div className="text-[7px] text-muted-foreground/40 mt-0.5">@ {selectedTemp}°C</div>
+                  </div>
+                ))}
               </div>
-              <div className="text-[13px] font-bold text-foreground/80 font-mono">
-                {_fmtYears(activeCurve.service_life_years)}
-              </div>
-              <div className="text-[8px] text-muted-foreground/40 mt-0.5">90% depletion threshold</div>
-            </div>
-            <div className="px-2.5 py-2 bg-amber-500/5 border border-amber-500/20 rounded">
-              <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
-                Accelerated @ 50°C
-              </div>
-              <div className="text-[13px] font-bold text-amber-700 dark:text-amber-400 font-mono">
-                {_fmtYears(ageing.service_life_years_50c)}
-              </div>
-              <div className="text-[8px] text-muted-foreground/40 mt-0.5">Accelerated ageing ref.</div>
-            </div>
-          </div>
 
-          {/* Depletion chart */}
-          {activeCurve && activeCurve.curve.length > 0 && (
-            <div className="h-44 w-full mb-3">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart
-                  data={activeCurve.curve}
-                  margin={{ top: 6, right: 12, bottom: 22, left: 2 }}
-                >
-                  <CartesianGrid {...gridProps} />
-                  <XAxis
-                    dataKey="year"
-                    type="number"
-                    domain={[0, 30]}
-                    label={{ value: "Years stored", position: "insideBottom", offset: -12, fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.5)" }}
-                    {...axisProps}
-                  />
-                  <YAxis
-                    domain={[0, 100]}
-                    label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.5)" }}
-                    width={42}
-                    {...axisProps}
-                  />
-                  <ReTooltip
-                    contentStyle={tooltipStyle}
-                    formatter={(v: number) => [`${v.toFixed(1)}%`, "Stabiliser remaining"]}
-                    labelFormatter={(l: number) => `Year ${Number(l).toFixed(1)}`}
-                  />
-                  {/* 10% remaining threshold line */}
-                  <ReferenceLine
-                    y={10}
-                    stroke="hsl(0 80% 55%)"
-                    strokeDasharray="4 3"
-                    strokeWidth={1.5}
-                    label={{ value: "10% — end of service life", position: "insideTopRight", fontSize: 8, fill: "hsl(0 80% 55%)", dy: -2 }}
-                  />
-                  {/* Service life vertical marker */}
-                  {activeCurve.service_life_years > 0 && activeCurve.service_life_years <= 30 && (
+              {/* Multi-line chart */}
+              <div className="h-48 w-full mb-3">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart
+                    data={compareData.merged}
+                    margin={{ top: 6, right: 12, bottom: 22, left: 2 }}
+                  >
+                    <CartesianGrid {...gridProps} />
+                    <XAxis
+                      dataKey="year"
+                      type="number"
+                      domain={[0, 30]}
+                      label={{ value: "Years stored", position: "insideBottom", offset: -12, fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                      {...axisProps}
+                    />
+                    <YAxis
+                      domain={[0, 100]}
+                      label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                      width={42}
+                      {...axisProps}
+                    />
+                    <ReTooltip
+                      contentStyle={tooltipStyle}
+                      formatter={(v: number, name: string) => {
+                        const s = COMPARE_STABILISERS.find(x => x.key + "_pct" === name);
+                        return [`${v.toFixed(1)}%`, s?.label ?? name];
+                      }}
+                      labelFormatter={(l: number) => `Year ${Number(l).toFixed(1)}`}
+                    />
+                    {/* 10% threshold */}
                     <ReferenceLine
-                      x={+activeCurve.service_life_years.toFixed(2)}
+                      y={10}
                       stroke="hsl(0 80% 55%)"
                       strokeDasharray="4 3"
-                      strokeWidth={1}
+                      strokeWidth={1.5}
+                      label={{ value: "10% — service life limit", position: "insideTopRight", fontSize: 8, fill: "hsl(0 80% 55%)", dy: -2 }}
                     />
-                  )}
-                  <Line
-                    type="monotone"
-                    dataKey="stabiliser_pct"
-                    stroke="hsl(var(--primary))"
-                    strokeWidth={2}
-                    dot={false}
-                    isAnimationActive={false}
-                  />
-                </ComposedChart>
-              </ResponsiveContainer>
-            </div>
+                    {/* Service-life vertical crossings with labels */}
+                    {compareData.curveSets.map((s, idx) => {
+                      const sl = s.serviceLife;
+                      if (sl <= 0 || sl > 30) return null;
+                      const positions = ["insideBottomLeft", "insideBottom", "insideBottomRight"] as const;
+                      return (
+                        <ReferenceLine
+                          key={s.key}
+                          x={+sl.toFixed(2)}
+                          stroke={s.color}
+                          strokeDasharray="3 3"
+                          strokeWidth={1}
+                          label={{ value: `${s.label} ${_fmtYears(sl)}`, position: positions[idx], fontSize: 7, fill: s.color, dy: -2 }}
+                        />
+                      );
+                    })}
+                    {/* Three depletion lines */}
+                    {COMPARE_STABILISERS.map(s => (
+                      <Line
+                        key={s.key}
+                        type="monotone"
+                        dataKey={s.key + "_pct"}
+                        stroke={s.color}
+                        strokeWidth={2}
+                        dot={false}
+                        isAnimationActive={false}
+                        name={s.key + "_pct"}
+                      />
+                    ))}
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Legend */}
+              <div className="flex flex-wrap gap-3 mb-3">
+                {COMPARE_STABILISERS.map(s => (
+                  <div key={s.key} className="flex items-center gap-1">
+                    <span className="inline-block w-5 h-0.5 rounded" style={{ backgroundColor: s.color }} />
+                    <span className="text-[9px] text-muted-foreground/70">{s.label}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* ── Single stabiliser mode: original layout ── */}
+          {!compareMode && (
+            <>
+              {/* Summary metrics */}
+              <div className="grid grid-cols-2 gap-2 mb-3">
+                <div className="px-2.5 py-2 bg-muted/10 border border-border/30 rounded">
+                  <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
+                    Service life @ {selectedTemp}°C
+                  </div>
+                  <div className="text-[13px] font-bold text-foreground/80 font-mono">
+                    {_fmtYears(activeCurve.service_life_years)}
+                  </div>
+                  <div className="text-[8px] text-muted-foreground/40 mt-0.5">90% depletion threshold</div>
+                </div>
+                <div className="px-2.5 py-2 bg-amber-500/5 border border-amber-500/20 rounded">
+                  <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
+                    Accelerated @ 50°C
+                  </div>
+                  <div className="text-[13px] font-bold text-amber-700 dark:text-amber-400 font-mono">
+                    {_fmtYears(ageing.service_life_years_50c)}
+                  </div>
+                  <div className="text-[8px] text-muted-foreground/40 mt-0.5">Accelerated ageing ref.</div>
+                </div>
+              </div>
+
+              {/* Depletion chart */}
+              {activeCurve && activeCurve.curve.length > 0 && (
+                <div className="h-44 w-full mb-3">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <ComposedChart
+                      data={activeCurve.curve}
+                      margin={{ top: 6, right: 12, bottom: 22, left: 2 }}
+                    >
+                      <CartesianGrid {...gridProps} />
+                      <XAxis
+                        dataKey="year"
+                        type="number"
+                        domain={[0, 30]}
+                        label={{ value: "Years stored", position: "insideBottom", offset: -12, fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                        {...axisProps}
+                      />
+                      <YAxis
+                        domain={[0, 100]}
+                        label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                        width={42}
+                        {...axisProps}
+                      />
+                      <ReTooltip
+                        contentStyle={tooltipStyle}
+                        formatter={(v: number) => [`${v.toFixed(1)}%`, "Stabiliser remaining"]}
+                        labelFormatter={(l: number) => `Year ${Number(l).toFixed(1)}`}
+                      />
+                      {/* 10% remaining threshold line */}
+                      <ReferenceLine
+                        y={10}
+                        stroke="hsl(0 80% 55%)"
+                        strokeDasharray="4 3"
+                        strokeWidth={1.5}
+                        label={{ value: "10% — end of service life", position: "insideTopRight", fontSize: 8, fill: "hsl(0 80% 55%)", dy: -2 }}
+                      />
+                      {/* Service life vertical marker */}
+                      {activeCurve.service_life_years > 0 && activeCurve.service_life_years <= 30 && (
+                        <ReferenceLine
+                          x={+activeCurve.service_life_years.toFixed(2)}
+                          stroke="hsl(0 80% 55%)"
+                          strokeDasharray="4 3"
+                          strokeWidth={1}
+                        />
+                      )}
+                      <Line
+                        type="monotone"
+                        dataKey="stabiliser_pct"
+                        stroke="hsl(var(--primary))"
+                        strokeWidth={2}
+                        dot={false}
+                        isAnimationActive={false}
+                      />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </>
           )}
 
           {/* Disclaimer */}
