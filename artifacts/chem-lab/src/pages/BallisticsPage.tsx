@@ -1,10 +1,10 @@
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useLocation } from "wouter";
 import {
   ArrowLeft, Loader2, AlertTriangle, ShieldAlert, ChevronDown, ChevronUp,
   Zap, FlaskConical, Info, CheckCircle2, Target, Settings2,
   Crosshair, Flame, Wind, Gauge, X, BookOpen, Activity,
-  TrendingUp, Database, Plus, Trash2, BarChart2, Library,
+  TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download,
 } from "lucide-react";
 import {
   ComposedChart, Scatter, Line, XAxis, YAxis, CartesianGrid,
@@ -375,9 +375,78 @@ function BurnRateCurveChart({
 
 // ── IB Time-Series Charts ────────────────────────────────────────────────────────
 
+function downloadSvgAsPng(containerEl: HTMLElement, filename: string) {
+  const svg = containerEl.querySelector("svg");
+  if (!svg) return;
+
+  const { width, height } = containerEl.getBoundingClientRect();
+  const W = Math.round(width) || 600;
+  const H = Math.round(height) || 176;
+
+  const clone = svg.cloneNode(true) as SVGSVGElement;
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  clone.setAttribute("width", String(W));
+  clone.setAttribute("height", String(H));
+
+  const bg = document.createElement("rect");
+  bg.setAttribute("width", "100%");
+  bg.setAttribute("height", "100%");
+  bg.setAttribute("fill", "white");
+  clone.insertBefore(bg, clone.firstChild);
+
+  const svgStr = new XMLSerializer().serializeToString(clone);
+  const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement("canvas");
+    const scale = window.devicePixelRatio || 2;
+    canvas.width = W * scale;
+    canvas.height = H * scale;
+    const ctx = canvas.getContext("2d")!;
+    ctx.scale(scale, scale);
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(img, 0, 0, W, H);
+    URL.revokeObjectURL(url);
+    canvas.toBlob(pngBlob => {
+      if (!pngBlob) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(pngBlob);
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }, "image/png");
+  };
+  img.src = url;
+}
+
+function ExportButton({
+  onClick,
+  label,
+}: {
+  onClick: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="flex items-center gap-1 text-[9px] text-muted-foreground/60 hover:text-muted-foreground/90 transition-colors px-1.5 py-0.5 rounded border border-border/30 hover:border-border/60 hover:bg-muted/20"
+      title={label}
+    >
+      <Download className="w-2.5 h-2.5" />
+      {label}
+    </button>
+  );
+}
+
 function IBTimeSeriesCharts({ ts }: {
   ts: { time_s?: number[]; pressure_mpa?: number[]; velocity_m_s?: number[]; position_m?: number[] };
 }) {
+  const pressureRef = useRef<HTMLDivElement>(null);
+  const velocityRef = useRef<HTMLDivElement>(null);
+
   const pressureData = useMemo(() => {
     const t = ts.time_s ?? [];
     const p = ts.pressure_mpa ?? [];
@@ -398,6 +467,31 @@ function IBTimeSeriesCharts({ ts }: {
       x: +pos[i].toFixed(4),
       v: +vel[i].toFixed(2),
     }));
+  }, [ts]);
+
+  const handleDownloadCSV = useCallback(() => {
+    const t = ts.time_s ?? [];
+    const p = ts.pressure_mpa ?? [];
+    const vel = ts.velocity_m_s ?? [];
+    const pos = ts.position_m ?? [];
+    const len = Math.max(t.length, p.length, pos.length, vel.length);
+
+    const rows: string[] = ["time_s,pressure_mpa,velocity_m_s,position_m"];
+    for (let i = 0; i < len; i++) {
+      const row = [
+        t[i] != null ? t[i] : "",
+        p[i] != null ? p[i] : "",
+        vel[i] != null ? vel[i] : "",
+        pos[i] != null ? pos[i] : "",
+      ];
+      rows.push(row.join(","));
+    }
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ib_time_series.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }, [ts]);
 
   if (!pressureData && !velocityData) return null;
@@ -421,17 +515,26 @@ function IBTimeSeriesCharts({ ts }: {
 
   return (
     <div className="space-y-4">
-      <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 flex items-center gap-1.5">
-        <Activity className="w-3 h-3" />
-        Interior Ballistics Time-Series
+      <div className="flex items-center justify-between">
+        <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 flex items-center gap-1.5">
+          <Activity className="w-3 h-3" />
+          Interior Ballistics Time-Series
+        </div>
+        <ExportButton onClick={handleDownloadCSV} label="Download CSV" />
       </div>
 
       {pressureData && (
         <div>
-          <p className="text-[9px] text-muted-foreground/50 mb-1.5 font-medium uppercase tracking-wide">
-            Chamber Pressure vs Time
-          </p>
-          <div className="h-44 w-full">
+          <div className="flex items-center justify-between mb-1.5">
+            <p className="text-[9px] text-muted-foreground/50 font-medium uppercase tracking-wide">
+              Chamber Pressure vs Time
+            </p>
+            <ExportButton
+              onClick={() => pressureRef.current && downloadSvgAsPng(pressureRef.current, "pressure_vs_time.png")}
+              label="Download PNG"
+            />
+          </div>
+          <div ref={pressureRef} className="h-44 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={pressureData} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
                 <CartesianGrid {...gridProps} />
@@ -471,10 +574,16 @@ function IBTimeSeriesCharts({ ts }: {
 
       {velocityData && (
         <div>
-          <p className="text-[9px] text-muted-foreground/50 mb-1.5 font-medium uppercase tracking-wide">
-            Projectile Velocity vs Position
-          </p>
-          <div className="h-44 w-full">
+          <div className="flex items-center justify-between mb-1.5">
+            <p className="text-[9px] text-muted-foreground/50 font-medium uppercase tracking-wide">
+              Projectile Velocity vs Position
+            </p>
+            <ExportButton
+              onClick={() => velocityRef.current && downloadSvgAsPng(velocityRef.current, "velocity_vs_position.png")}
+              label="Download PNG"
+            />
+          </div>
+          <div ref={velocityRef} className="h-44 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={velocityData} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
                 <CartesianGrid {...gridProps} />
