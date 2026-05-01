@@ -9,7 +9,9 @@ from __future__ import annotations
 
 from typing import Optional
 
-from sqlalchemy import ForeignKey, String, Text, UniqueConstraint
+import datetime
+
+from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -68,8 +70,12 @@ class RegressionLaw(Base):
     law_form: Mapped[str] = mapped_column(String(50), nullable=False, default="r=a*p^n")
     a: Mapped[float] = mapped_column(nullable=False)
     n: Mapped[float] = mapped_column(nullable=False)
+    r2: Mapped[Optional[float]] = mapped_column(nullable=True)
     pressure_min_mpa: Mapped[Optional[float]] = mapped_column(nullable=True)
     pressure_max_mpa: Mapped[Optional[float]] = mapped_column(nullable=True)
     reference: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
 
     propellant: Mapped["Propellant"] = relationship("Propellant", back_populates="regression_law")

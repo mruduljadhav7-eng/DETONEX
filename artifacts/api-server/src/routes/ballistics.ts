@@ -25,6 +25,40 @@ async function proxyToPython(
   }
 }
 
+async function proxyToPythonGet(
+  path: string,
+): Promise<{ data: unknown; status: number }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const resp = await fetch(`${BALLISTICS_PY_URL}${path}`, {
+      method: "GET",
+      signal: controller.signal,
+    });
+    const data = await resp.json();
+    return { data, status: resp.status };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function proxyToPythonDelete(
+  path: string,
+): Promise<{ data: unknown; status: number }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const resp = await fetch(`${BALLISTICS_PY_URL}${path}`, {
+      method: "DELETE",
+      signal: controller.signal,
+    });
+    const data = await resp.json();
+    return { data, status: resp.status };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function normaliseEvaluateResponse(raw: any): any {
   if (!raw || typeof raw !== "object") return raw;
 
@@ -102,6 +136,27 @@ router.post("/ballistics/evaluate", async (req, res) => {
     }
     const normalised = normaliseEvaluateResponse(data);
     res.json(normalised);
+  } catch (err: any) {
+    const msg = err?.name === "AbortError" ? "Ballistics engine timed out" : (err?.message ?? "Unknown error");
+    res.status(502).json({ error: "BallisticsEngineError", message: msg });
+  }
+});
+
+router.get("/ballistics/regression-laws", async (_req, res) => {
+  try {
+    const { data, status } = await proxyToPythonGet("/api/ballistics/regression-laws");
+    res.status(status).json(data);
+  } catch (err: any) {
+    const msg = err?.name === "AbortError" ? "Ballistics engine timed out" : (err?.message ?? "Unknown error");
+    res.status(502).json({ error: "BallisticsEngineError", message: msg });
+  }
+});
+
+router.delete("/ballistics/regression-laws/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { data, status } = await proxyToPythonDelete(`/api/ballistics/regression-laws/${id}`);
+    res.status(status).json(data);
   } catch (err: any) {
     const msg = err?.name === "AbortError" ? "Ballistics engine timed out" : (err?.message ?? "Unknown error");
     res.status(502).json({ error: "BallisticsEngineError", message: msg });

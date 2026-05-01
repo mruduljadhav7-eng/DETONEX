@@ -17,12 +17,15 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
 from app.schemas.ballistics import (
+    DeleteRegressionLawResponse,
     EvaluateRequest,
     EvaluateResponse,
     FitRegressionRequest,
     FitRegressionResponse,
     IBResult,
     ProvenanceTag,
+    RegressionLawEntry,
+    RegressionLawListResponse,
     RegressionResult,
     SensitivityResult,
     ThermochemResult,
@@ -259,10 +262,12 @@ async def fit_regression_endpoint(req: FitRegressionRequest) -> FitRegressionRes
                         text(
                             """
                             INSERT INTO regression_laws
-                                (propellant_id, law_form, a, n, reference)
-                            VALUES (:pid, :form, :a, :n, :ref)
+                                (propellant_id, law_form, a, n, r2, reference)
+                            VALUES (:pid, :form, :a, :n, :r2, :ref)
                             ON CONFLICT (propellant_id) DO UPDATE
-                                SET a=EXCLUDED.a, n=EXCLUDED.n, reference=EXCLUDED.reference
+                                SET a=EXCLUDED.a, n=EXCLUDED.n, r2=EXCLUDED.r2,
+                                    reference=EXCLUDED.reference,
+                                    created_at=NOW()
                             """
                         ),
                         {
@@ -270,6 +275,7 @@ async def fit_regression_endpoint(req: FitRegressionRequest) -> FitRegressionRes
                             "form": fit["law_form"],
                             "a": fit["a"],
                             "n": fit["n"],
+                            "r2": fit.get("r2"),
                             "ref": req.reference,
                         },
                     )
@@ -288,6 +294,90 @@ async def fit_regression_endpoint(req: FitRegressionRequest) -> FitRegressionRes
             provenance="regression_fit",
         ),
         message="Regression fit complete" + (" and persisted to DB." if propellant_id else " (DB not available)."),
+    )
+
+
+@router.get("/regression-laws", response_model=RegressionLawListResponse)
+async def list_regression_laws() -> RegressionLawListResponse:
+    """
+    Return all persisted regression laws joined with their propellant metadata.
+    """
+    engine = _get_engine()
+    if not engine:
+        return RegressionLawListResponse(items=[], total=0)
+
+    try:
+        with engine.connect() as conn:
+            rows = conn.execute(
+                text(
+                    """
+                    SELECT
+                        rl.id,
+                        rl.propellant_id,
+                        p.name,
+                        p.propellant_class,
+                        rl.law_form,
+                        rl.a,
+                        rl.n,
+                        rl.r2,
+                        rl.reference,
+                        rl.created_at
+                    FROM regression_laws rl
+                    JOIN propellants p ON p.id = rl.propellant_id
+                    ORDER BY rl.created_at DESC
+                    """
+                )
+            ).fetchall()
+    except Exception as exc:
+        logger.warning("DB query failed in list_regression_laws: %s", exc)
+        raise HTTPException(status_code=500, detail="Database query failed")
+
+    items = [
+        RegressionLawEntry(
+            id=row[0],
+            propellant_id=row[1],
+            name=row[2],
+            propellant_class=row[3],
+            law_form=row[4],
+            a=row[5],
+            n=row[6],
+            r2=row[7],
+            reference=row[8],
+            created_at=row[9],
+        )
+        for row in rows
+    ]
+    return RegressionLawListResponse(items=items, total=len(items))
+
+
+@router.delete("/regression-laws/{law_id}", response_model=DeleteRegressionLawResponse)
+async def delete_regression_law(law_id: int) -> DeleteRegressionLawResponse:
+    """
+    Delete a single regression law record by its id.
+    The parent propellant row is retained; only the regression_laws row is removed.
+    """
+    engine = _get_engine()
+    if not engine:
+        raise HTTPException(status_code=503, detail="Database not available")
+
+    try:
+        with engine.begin() as conn:
+            result = conn.execute(
+                text("DELETE FROM regression_laws WHERE id = :id RETURNING id"),
+                {"id": law_id},
+            )
+            row = result.fetchone()
+            if row is None:
+                raise HTTPException(status_code=404, detail=f"Regression law {law_id} not found")
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.warning("DB delete failed in delete_regression_law: %s", exc)
+        raise HTTPException(status_code=500, detail="Database delete failed")
+
+    return DeleteRegressionLawResponse(
+        deleted_id=law_id,
+        message=f"Regression law {law_id} has been deleted.",
     )
 
 

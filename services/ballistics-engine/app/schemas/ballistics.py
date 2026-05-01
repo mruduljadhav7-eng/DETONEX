@@ -4,6 +4,7 @@ Pydantic request/response schemas for the Ballistics Engine API.
 
 from __future__ import annotations
 
+import datetime
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -119,4 +120,27 @@ class FitRegressionResponse(BaseModel):
     propellant_id: int | None = None
     name: str
     regression: RegressionResult
+    message: str
+
+
+class RegressionLawEntry(BaseModel):
+    id: int
+    propellant_id: int
+    name: str
+    propellant_class: str
+    law_form: str
+    a: float
+    n: float
+    r2: float | None = None
+    reference: str | None = None
+    created_at: datetime.datetime
+
+
+class RegressionLawListResponse(BaseModel):
+    items: list[RegressionLawEntry]
+    total: int
+
+
+class DeleteRegressionLawResponse(BaseModel):
+    deleted_id: int
     message: str
