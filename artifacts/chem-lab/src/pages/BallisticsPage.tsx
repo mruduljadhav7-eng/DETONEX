@@ -3149,11 +3149,15 @@ function SafetyScreeningCard({
   physicsSensitivity,
   sensTag,
   storageKey,
+  storageConditions,
+  degradationNotes,
 }: {
   formSensitivity?: Formulation["sensitivity"];
   physicsSensitivity?: PhysicsData["sensitivity"];
   sensTag?: ProvenanceTag;
   storageKey: string;
+  storageConditions?: string | null;
+  degradationNotes?: string | null;
 }) {
   const [showInput, setShowInput] = useState(false);
   const [measured, setMeasured] = useState<MeasuredSensValues>(() => {
@@ -3333,6 +3337,18 @@ function SafetyScreeningCard({
           Thresholds: UN GHS · NATO AOP-7 · MIL-STD-1751A
         </span>
       </div>
+
+      {/* Storage conditions / degradation notes (from LLM stability block) */}
+      {(storageConditions || degradationNotes) && (
+        <div className="mx-3 mb-1.5 space-y-0.5">
+          {storageConditions && (
+            <p className="text-[10px] text-muted-foreground/65">Storage: {storageConditions}</p>
+          )}
+          {degradationNotes && (
+            <p className="text-[10px] text-amber-700/80 dark:text-amber-400/80">{degradationNotes}</p>
+          )}
+        </div>
+      )}
 
       {/* Disclaimer */}
       <div className="mx-3 mb-2.5 px-2.5 py-1.5 bg-amber-500/8 border border-amber-500/20 rounded text-[9px] text-amber-700/80 dark:text-amber-400/70 leading-snug flex items-start gap-1.5">
@@ -3737,6 +3753,8 @@ function FormulationCard({
               physicsSensitivity={physics?.sensitivity}
               sensTag={sensTag}
               storageKey={`${idx}-${f.label ?? idx}`}
+              storageConditions={f.stability?.storage_conditions}
+              degradationNotes={f.stability?.degradation_notes}
             />
           )}
           {/* Analyst sensitivity notes (preserved below the card) */}
@@ -3751,8 +3769,10 @@ function FormulationCard({
             </div>
           )}
 
-          {/* Stability */}
-          {f.stability && (f.stability.thermal_onset_c != null || f.stability.shelf_life_years != null || f.stability.storage_conditions) && (
+          {/* Stability — only shown in pure-LLM mode (no physics).
+               When physics is computed, DSC onset and shelf life appear in SafetyScreeningCard
+               and storage conditions / degradation notes are passed into that card's footer. */}
+          {!isPhysicsComputed && f.stability && (f.stability.thermal_onset_c != null || f.stability.shelf_life_years != null || f.stability.storage_conditions) && (
             <div>
               <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">Stability</div>
               <div className="flex flex-wrap gap-2 mb-1.5">
