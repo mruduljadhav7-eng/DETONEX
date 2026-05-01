@@ -1162,14 +1162,53 @@ function _fmtYears(y: number | null | undefined): string {
   return `${Math.round(days)} d`;
 }
 
+/** Linear interpolation between the two bracketing precomputed curves for an arbitrary temperature. */
+function _interpolateCurve(
+  curves: AgeingCurveAtTemp[],
+  targetTemp: number,
+): { curve: AgeingCurvePoint[]; service_life_years: number } {
+  if (curves.length === 0) return { curve: [], service_life_years: 0 };
+  const sorted = [...curves].sort((a, b) => a.temp_c - b.temp_c);
+  const exact = sorted.find(c => c.temp_c === targetTemp);
+  if (exact) return { curve: exact.curve, service_life_years: exact.service_life_years };
+  const loIdx = sorted.reduce((best, c, i) => (c.temp_c <= targetTemp ? i : best), -1);
+  if (loIdx < 0) return { curve: sorted[0].curve, service_life_years: sorted[0].service_life_years };
+  if (loIdx >= sorted.length - 1) {
+    const last = sorted[sorted.length - 1];
+    return { curve: last.curve, service_life_years: last.service_life_years };
+  }
+  const lo = sorted[loIdx];
+  const hi = sorted[loIdx + 1];
+  const t = (targetTemp - lo.temp_c) / (hi.temp_c - lo.temp_c);
+  const interp = lo.curve.map((pt, i) => ({
+    year: pt.year,
+    stabiliser_pct: Math.max(0, pt.stabiliser_pct + t * (hi.curve[i].stabiliser_pct - pt.stabiliser_pct)),
+  }));
+  const crossIdx = interp.findIndex(pt => pt.stabiliser_pct <= 10);
+  let sl = 999;
+  if (crossIdx === 0) {
+    sl = 0.001;
+  } else if (crossIdx > 0) {
+    const prev = interp[crossIdx - 1];
+    const curr = interp[crossIdx];
+    const frac = (10 - prev.stabiliser_pct) / (curr.stabiliser_pct - prev.stabiliser_pct);
+    sl = Math.max(0, prev.year + frac * (curr.year - prev.year));
+  }
+  return { curve: interp, service_life_years: sl };
+}
+
 function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
   const curves = ageing.curves ?? [];
-  const availableTemps = curves.map(c => c.temp_c);
-  const defaultTemp = availableTemps.includes(25) ? 25 : (availableTemps[4] ?? availableTemps[0] ?? 25);
-  const [selectedTemp, setSelectedTemp] = useState<number>(defaultTemp);
+  const [tempInput, setTempInput] = useState<string>("25");
+
+  const selectedTemp = useMemo(() => {
+    const n = parseFloat(tempInput);
+    if (isNaN(n)) return 25;
+    return Math.max(5, Math.min(80, n));
+  }, [tempInput]);
 
   const activeCurve = useMemo(
-    () => curves.find(c => c.temp_c === selectedTemp) ?? null,
+    () => _interpolateCurve(curves, selectedTemp),
     [curves, selectedTemp],
   );
 
@@ -1218,6 +1257,21 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
             )}
           </div>
 
+          {/* Storage temperature inline input */}
+          <div className="flex items-center gap-2 mb-3">
+            <span className="text-[9px] text-muted-foreground/60 whitespace-nowrap">Storage temp:</span>
+            <input
+              type="number"
+              min={5}
+              max={80}
+              step={1}
+              value={tempInput}
+              onChange={e => setTempInput(e.target.value)}
+              className="w-16 px-2 py-0.5 rounded border border-border/40 bg-muted/10 text-[10px] font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
+            />
+            <span className="text-[9px] text-muted-foreground/50">°C (5–80)</span>
+          </div>
+
           {/* Summary metrics */}
           <div className="grid grid-cols-2 gap-2 mb-3">
             <div className="px-2.5 py-2 bg-muted/10 border border-border/30 rounded">
@@ -1225,7 +1279,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                 Service life @ {selectedTemp}°C
               </div>
               <div className="text-[13px] font-bold text-foreground/80 font-mono">
-                {_fmtYears(activeCurve?.service_life_years ?? ageing.service_life_years)}
+                {_fmtYears(activeCurve.service_life_years)}
               </div>
               <div className="text-[8px] text-muted-foreground/40 mt-0.5">90% depletion threshold</div>
             </div>
@@ -1239,29 +1293,6 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
               <div className="text-[8px] text-muted-foreground/40 mt-0.5">Accelerated ageing ref.</div>
             </div>
           </div>
-
-          {/* Temperature selector */}
-          {availableTemps.length > 1 && (
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-[9px] text-muted-foreground/60 whitespace-nowrap">Storage temp:</span>
-              <div className="flex flex-wrap gap-1">
-                {availableTemps.map(t => (
-                  <button
-                    key={t}
-                    onClick={() => setSelectedTemp(t)}
-                    className={cn(
-                      "px-1.5 py-0.5 rounded text-[9px] font-mono border transition-colors",
-                      selectedTemp === t
-                        ? "bg-primary/15 border-primary/40 text-primary font-semibold"
-                        : "bg-muted/10 border-border/30 text-muted-foreground/60 hover:bg-muted/20",
-                    )}
-                  >
-                    {t}°C
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
           {/* Depletion chart */}
           {activeCurve && activeCurve.curve.length > 0 && (
@@ -1299,7 +1330,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                     label={{ value: "10% — end of service life", position: "insideTopRight", fontSize: 8, fill: "hsl(0 80% 55%)", dy: -2 }}
                   />
                   {/* Service life vertical marker */}
-                  {activeCurve.service_life_years <= 30 && (
+                  {activeCurve.service_life_years > 0 && activeCurve.service_life_years <= 30 && (
                     <ReferenceLine
                       x={+activeCurve.service_life_years.toFixed(2)}
                       stroke="hsl(0 80% 55%)"
@@ -2954,6 +2985,7 @@ export default function BallisticsPage() {
         constraints: constraints.trim() || undefined,
         notes: notes.trim() || undefined,
         chamber_pressure_mpa: !isNaN(parsedPc) && parsedPc > 0 ? parsedPc : 7.0,
+        storage_temp_c: 25,
       };
       if (useExistingComp) {
         const validRows = compositionRows.filter(r => r.component.trim());
