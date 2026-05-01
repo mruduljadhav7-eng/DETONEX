@@ -506,6 +506,16 @@ function BurnRateCurveChart({
   const isOpPressureInRange =
     chamberPressureMpa != null && chamberPressureMpa >= pMin && chamberPressureMpa <= pMax;
 
+  const opBurnRate = useMemo(() => {
+    if (a == null || n == null || chamberPressureMpa == null || chamberPressureMpa <= 0) return null;
+    return +(a * Math.pow(chamberPressureMpa, n)).toFixed(3);
+  }, [a, n, chamberPressureMpa]);
+
+  const opScatterData = useMemo(() => {
+    if (!isOpPressureInRange || opBurnRate == null || chamberPressureMpa == null) return [];
+    return [{ p: chamberPressureMpa, r_op: opBurnRate }];
+  }, [isOpPressureInRange, opBurnRate, chamberPressureMpa]);
+
   const isCustomRange = pMin !== autoRange.pMin || pMax !== autoRange.pMax;
 
   return (
@@ -601,11 +611,38 @@ function BurnRateCurveChart({
             />
             <ReTooltip
               contentStyle={tooltipStyle}
-              formatter={(v: number, name: string) => [
-                `${v.toFixed(2)} mm/s`,
-                name === "r_used" ? calibratedLabel : refLaw.label,
-              ]}
-              labelFormatter={(l: number) => `P = ${Number(l).toFixed(2)} MPa`}
+              content={({ active, payload, label }) => {
+                if (!active || !payload || payload.length === 0) return null;
+                const isOp =
+                  opScatterData.length > 0 &&
+                  Math.abs(Number(label) - opScatterData[0].p) < 0.01 &&
+                  payload.some(p => p.name === "r_op");
+                if (isOp) {
+                  const opVal = opScatterData[0].r_op;
+                  return (
+                    <div style={tooltipStyle}>
+                      <p style={{ margin: 0, fontWeight: 600, color: "hsl(var(--destructive))" }}>
+                        {`Operating point: P = ${Number(label).toFixed(2)} MPa, r = ${opVal.toFixed(2)} mm/s`}
+                      </p>
+                    </div>
+                  );
+                }
+                return (
+                  <div style={tooltipStyle}>
+                    <p style={{ margin: "0 0 2px", fontWeight: 600 }}>
+                      {`P = ${Number(label).toFixed(2)} MPa`}
+                    </p>
+                    {payload.map((p, i) => (
+                      <p key={i} style={{ margin: 0, color: p.color }}>
+                        {`${Number(p.value).toFixed(2)} mm/s`}
+                        <span style={{ color: "hsl(var(--muted-foreground) / 0.7)", marginLeft: 4 }}>
+                          {p.name === "r_used" ? calibratedLabel : refLaw.label}
+                        </span>
+                      </p>
+                    ))}
+                  </div>
+                );
+              }}
             />
             {isUserCalibrated && (
               <Line
@@ -631,15 +668,21 @@ function BurnRateCurveChart({
             {isOpPressureInRange && (
               <ReferenceLine
                 x={chamberPressureMpa!}
-                stroke="hsl(var(--destructive) / 0.6)"
+                stroke="hsl(var(--destructive) / 0.4)"
                 strokeDasharray="3 2"
+                strokeWidth={1}
+              />
+            )}
+            {opScatterData.length > 0 && (
+              <Scatter
+                data={opScatterData}
+                dataKey="r_op"
+                name="r_op"
+                fill="hsl(var(--destructive))"
+                stroke="hsl(var(--background))"
                 strokeWidth={1.5}
-                label={{
-                  value: `${chamberPressureMpa!.toFixed(1)} MPa`,
-                  position: "top",
-                  fontSize: 8,
-                  fill: "hsl(var(--destructive) / 0.7)",
-                }}
+                r={5}
+                isAnimationActive={false}
               />
             )}
           </ComposedChart>
