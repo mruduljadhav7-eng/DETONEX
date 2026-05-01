@@ -3314,7 +3314,7 @@ interface FitRegressionResponse {
   message: string;
 }
 
-function CalibrateBurnRatePanel({ platform }: { platform: string }) {
+function CalibrateBurnRatePanel({ platform, onSaved }: { platform: string; onSaved?: () => void }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [propellantClass, setPropellantClass] = useState("composite");
@@ -3377,6 +3377,9 @@ function CalibrateBurnRatePanel({ platform }: { platform: string }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message ?? data.detail ?? `HTTP ${res.status}`);
       setFitResult(data as FitRegressionResponse);
+      if ((data as FitRegressionResponse).propellant_id != null) {
+        onSaved?.();
+      }
     } catch (e: any) {
       setError(e.message ?? "Request failed");
     } finally {
@@ -3716,13 +3719,14 @@ interface RegressionLawEntry {
   created_at: string;
 }
 
-function CalibrationLibraryPanel() {
+function CalibrationLibraryPanel({ refreshKey }: { refreshKey?: number }) {
   const [open, setOpen] = useState(false);
   const [entries, setEntries] = useState<RegressionLawEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [highlight, setHighlight] = useState(false);
 
   const fetchEntries = useCallback(async () => {
     setLoading(true);
@@ -3742,6 +3746,21 @@ function CalibrationLibraryPanel() {
   useEffect(() => {
     if (open) fetchEntries();
   }, [open, fetchEntries]);
+
+  const prevRefreshKey = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (refreshKey == null) return;
+    if (prevRefreshKey.current === refreshKey) return;
+    prevRefreshKey.current = refreshKey;
+    if (open) {
+      fetchEntries();
+    } else {
+      setOpen(true);
+    }
+    setHighlight(true);
+    const t = setTimeout(() => setHighlight(false), 2000);
+    return () => clearTimeout(t);
+  }, [refreshKey, open, fetchEntries]);
 
   async function handleDelete(id: number) {
     setDeletingId(id);
@@ -3772,15 +3791,26 @@ function CalibrationLibraryPanel() {
   }
 
   return (
-    <div className="border border-border/50 rounded-xl overflow-hidden">
+    <div className={cn(
+      "border rounded-xl overflow-hidden transition-all duration-500",
+      highlight ? "border-primary/60 shadow-[0_0_0_2px_hsl(var(--primary)/0.2)]" : "border-border/50",
+    )}>
       <button
         onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
+        className={cn(
+          "w-full flex items-center justify-between px-4 py-3 transition-colors text-left",
+          highlight ? "bg-primary/8 hover:bg-primary/12" : "bg-muted/10 hover:bg-muted/15",
+        )}
       >
         <div className="flex items-center gap-2">
-          <Library className="w-4 h-4 text-muted-foreground/60" />
+          <Library className={cn("w-4 h-4 transition-colors", highlight ? "text-primary/70" : "text-muted-foreground/60")} />
           <span className="text-sm font-semibold text-foreground">Calibration Library</span>
           <span className="text-[10px] text-muted-foreground/50 font-mono">(browse & manage saved regression laws)</span>
+          {highlight && (
+            <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-primary/80 bg-primary/10 border border-primary/30 rounded px-1.5 py-0.5 leading-none">
+              <CheckCircle2 className="w-2.5 h-2.5" /> Saved
+            </span>
+          )}
         </div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
       </button>
@@ -3933,6 +3963,11 @@ export default function BallisticsPage() {
   const [showOptimizer, setShowOptimizer] = useState(false);
   const [grainGeom, setGrainGeom] = useState<GrainGeometryState>(DEFAULT_GRAIN_GEOMETRY);
   const [showGrainGeom, setShowGrainGeom] = useState(false);
+  const [libRefreshKey, setLibRefreshKey] = useState<number | undefined>(undefined);
+
+  const handleCalibrationSaved = useCallback(() => {
+    setLibRefreshKey(k => (k ?? 0) + 1);
+  }, []);
 
   const isRocketPlatform = platform === "rocket" || platform === "missile";
 
@@ -4447,9 +4482,9 @@ export default function BallisticsPage() {
           </div>
         )}
 
-        <CalibrateBurnRatePanel platform={platform} />
+        <CalibrateBurnRatePanel platform={platform} onSaved={handleCalibrationSaved} />
 
-        <CalibrationLibraryPanel />
+        <CalibrationLibraryPanel refreshKey={libRefreshKey} />
 
         {/* ── Composition Optimiser ── */}
         <div className="border border-border/50 rounded-xl overflow-hidden">
