@@ -4,8 +4,11 @@ Design-of-Experiments composition optimizer for MJ Labs Ballistics Engine.
 Strategy:
   1. Coarse simplex grid sweep over composition space (≤5000 evaluations).
   2. Local refinement with scipy.optimize.minimize(method='SLSQP') from the
-     top-5 grid seeds.
-  3. Return top-10 unique candidates ranked by the objective score.
+     top-5 grid seeds; performance constraints enforced via penalty in the
+     objective so SLSQP respects them during search.
+  3. All refined candidates re-validated through _check_constraints() before
+     acceptance — no infeasible result is ever returned.
+  4. Return top-10 unique candidates ranked by the objective score.
 
 Supported objectives
 --------------------
@@ -13,6 +16,7 @@ Supported objectives
   minimize_sensitivity  — highest impact sensitivity threshold (J) → safest
   maximize_burn_rate    — highest burn rate at reference pressure
   maximize_density      — highest propellant density (g/cm³)
+  maximize_c_star       — highest characteristic velocity (m/s)
   weighted_multi        — user-supplied weights across Isp, sensitivity, density
 
 Supported constraint types
@@ -21,8 +25,8 @@ Supported constraint types
   min_fraction   — component mass fraction ≥ value (0-1)
   min_isp        — Isp ≥ value (s)
   min_impact_j   — impact sensitivity ≥ value (J)
-  min_burn_rate  — burn rate at pressure_mpa ≥ value (mm/s)
-  max_burn_rate  — burn rate at pressure_mpa ≤ value (mm/s)
+  min_burn_rate  — burn rate at constraint.pressure_mpa ≥ value (mm/s)
+  max_burn_rate  — burn rate at constraint.pressure_mpa ≤ value (mm/s)
 
 References
 ----------
@@ -61,8 +65,8 @@ def _eval_candidate(
     """
     Evaluate a composition given as an ndarray of mass fractions.
 
-    Returns a dict with Isp_s, c_star_m_s, density_g_cm3, impact_j, burn_rate_mm_s,
-    or None on failure.
+    Returns a dict with Isp_s, c_star_m_s, density_g_cm3, impact_j,
+    burn_rate_mm_s (at chamber_pressure_mpa), or None on failure.
     """
     total = float(fractions.sum())
     if total < 1e-6:
@@ -98,6 +102,7 @@ def _eval_candidate(
             "friction_n":     sens.get("friction_n") or 0.0,
             "esd_mj":         sens.get("esd_mj") or 0.0,
             "burn_rate_mm_s": burn_rate,
+            "ref_law":        ref_law,         # stash for constraint evaluation
             "provenance_tc":  tc.get("provenance", "stub_heuristic"),
         }
     except Exception as exc:
@@ -105,36 +110,12 @@ def _eval_candidate(
         return None
 
 
-def _objective_fn(
-    objective: str,
-    weights: WeightSpec | None,
-    metrics: dict[str, Any],
+def _burn_rate_at(
+    ref_law: dict[str, float],
+    pressure_mpa: float,
 ) -> float:
-    """Return a scalar score (higher = better)."""
-    isp    = metrics.get("Isp_s", 0.0) or 0.0
-    sens   = metrics.get("impact_j", 0.0) or 0.0
-    dens   = metrics.get("density_g_cm3", 1.6) or 1.6
-    br     = metrics.get("burn_rate_mm_s", 0.0) or 0.0
-
-    if objective == "maximize_isp":
-        return isp
-    if objective == "minimize_sensitivity":
-        return sens
-    if objective == "maximize_burn_rate":
-        return br
-    if objective == "maximize_density":
-        return dens
-    if objective == "weighted_multi" and weights:
-        w_isp  = weights.get("isp", 0.5)
-        w_sens = weights.get("sensitivity", 0.25)
-        w_dens = weights.get("density", 0.15)
-        w_br   = weights.get("burn_rate", 0.10)
-        isp_n  = isp / 300.0
-        sens_n = min(sens / 100.0, 1.0)
-        dens_n = dens / 2.0
-        br_n   = min(br / 20.0, 1.0)
-        return w_isp * isp_n + w_sens * sens_n + w_dens * dens_n + w_br * br_n
-    return isp
+    """Evaluate burn rate (mm/s) at an arbitrary pressure using the stored law."""
+    return predict_burn_rate(pressure_mpa, ref_law["a"], ref_law["n"])
 
 
 def _check_constraints(
@@ -146,6 +127,8 @@ def _check_constraints(
 ) -> bool:
     """Return True if all constraints are satisfied."""
     names = [item["component"].lower().strip() for item in pool]
+    ref_law = metrics.get("ref_law") or {"a": 5.0, "n": 0.35}
+
     for c in constraints:
         ctype = c.get("type", "")
         val   = float(c.get("value", 0.0))
@@ -173,14 +156,82 @@ def _check_constraints(
                 return False
 
         elif ctype == "min_burn_rate":
-            if (metrics.get("burn_rate_mm_s") or 0.0) < val:
+            # Evaluate burn rate at the constraint-specific pressure if provided,
+            # else fall back to chamber pressure.
+            pressure = float(c.get("pressure_mpa") or chamber_pressure_mpa)
+            br = _burn_rate_at(ref_law, pressure)
+            if br < val:
                 return False
 
         elif ctype == "max_burn_rate":
-            if (metrics.get("burn_rate_mm_s") or 0.0) > val:
+            pressure = float(c.get("pressure_mpa") or chamber_pressure_mpa)
+            br = _burn_rate_at(ref_law, pressure)
+            if br > val:
                 return False
 
     return True
+
+
+def _objective_fn(
+    objective: str,
+    weights: WeightSpec | None,
+    metrics: dict[str, Any],
+) -> float:
+    """Return a scalar score (higher = better)."""
+    isp    = metrics.get("Isp_s", 0.0) or 0.0
+    sens   = metrics.get("impact_j", 0.0) or 0.0
+    dens   = metrics.get("density_g_cm3", 1.6) or 1.6
+    br     = metrics.get("burn_rate_mm_s", 0.0) or 0.0
+    cstar  = metrics.get("c_star_m_s", 0.0) or 0.0
+
+    if objective == "maximize_isp":
+        return isp
+    if objective == "minimize_sensitivity":
+        return sens
+    if objective == "maximize_burn_rate":
+        return br
+    if objective == "maximize_density":
+        return dens
+    if objective == "maximize_c_star":
+        return cstar
+    if objective == "weighted_multi" and weights:
+        w_isp  = weights.get("isp", 0.5)
+        w_sens = weights.get("sensitivity", 0.25)
+        w_dens = weights.get("density", 0.15)
+        w_br   = weights.get("burn_rate", 0.10)
+        isp_n  = isp / 300.0
+        sens_n = min(sens / 100.0, 1.0)
+        dens_n = dens / 2.0
+        br_n   = min(br / 20.0, 1.0)
+        return w_isp * isp_n + w_sens * sens_n + w_dens * dens_n + w_br * br_n
+    return isp
+
+
+def _project_to_simplex_with_bounds(
+    x: np.ndarray,
+    lo: np.ndarray,
+    hi: np.ndarray,
+    max_iter: int = 20,
+) -> np.ndarray:
+    """
+    Project x onto the intersection of the probability simplex (sum=1) and
+    the per-component bounds [lo, hi] via iterative clip-and-renormalise.
+
+    After convergence, all components lie within [lo, hi] and sum ≈ 1.
+    """
+    x = np.clip(x, lo, hi)
+    for _ in range(max_iter):
+        s = x.sum()
+        if s < 1e-9:
+            break
+        x = x / s
+        x_clipped = np.clip(x, lo, hi)
+        if np.allclose(x, x_clipped, atol=1e-9):
+            break
+        x = x_clipped
+    # Final clip ensures strict bounds satisfaction
+    x = np.clip(x, lo, hi)
+    return x
 
 
 def _grid_search(
@@ -206,27 +257,22 @@ def _grid_search(
     hi = np.array([float(item.get("max_fraction", 1.0)) for item in pool])
 
     # Choose step size so total evaluations stay ≤ max_evals
-    # C(1/δ + n − 1, n − 1) ≤ max_evals
     step = 0.05 if n <= 4 else 0.10
     ticks_per_dim = int(round(1.0 / step)) + 1
 
     results: list[tuple[float, np.ndarray, dict[str, Any]]] = []
     evals = 0
 
-    # Generate all combos of ticks that sum to 1/step
     target_ticks = int(round(1.0 / step))
     for combo in itertools.combinations_with_replacement(range(ticks_per_dim), n):
         if evals >= max_evals:
             break
-        # Only use combinations that sum to target_ticks (simplex)
         if sum(combo) != target_ticks:
             continue
-        # Convert to all orderings for this multiset
         for perm in set(itertools.permutations(combo)):
             if evals >= max_evals:
                 break
             fracs = np.array(perm, dtype=float) * step
-            # Apply hard bounds
             if np.any(fracs < lo - 1e-6) or np.any(fracs > hi + 1e-6):
                 continue
             metrics = _eval_candidate(fracs, pool, propellant_class, chamber_pressure_mpa)
@@ -251,7 +297,16 @@ def _slsqp_refine(
     weights: WeightSpec | None,
     constraints: list[ConstraintSpec],
 ) -> tuple[float, np.ndarray, dict[str, Any]] | None:
-    """Local SLSQP refinement from a seed composition."""
+    """
+    Local SLSQP refinement from a seed composition.
+
+    Fraction constraints are encoded as scipy inequality constraints so SLSQP
+    can satisfy them geometrically. Performance constraints (min_isp,
+    min_impact_j, min/max_burn_rate) are enforced via a large penalty term in
+    the objective. The refined result is always re-validated through
+    _check_constraints() before being returned; infeasible candidates are
+    discarded.
+    """
     try:
         from scipy.optimize import minimize  # type: ignore
     except ImportError:
@@ -261,19 +316,54 @@ def _slsqp_refine(
     n = len(pool)
     lo = np.array([float(item.get("min_fraction", 0.0)) for item in pool])
     hi = np.array([float(item.get("max_fraction", 1.0)) for item in pool])
+    names = [item["component"].lower().strip() for item in pool]
+
+    # Precompute reference law for burn-rate penalty evaluation
+    ref_law = get_reference_law(propellant_class) or {"a": 5.0, "n": 0.35}
+
+    PENALTY = 1e4  # large enough to dominate the objective
 
     def neg_obj(x: np.ndarray) -> float:
         metrics = _eval_candidate(x, pool, propellant_class, chamber_pressure_mpa)
         if metrics is None:
-            return 1e6
-        return -_objective_fn(objective, weights, metrics)
+            return PENALTY
 
-    scipy_constraints = [
+        base = -_objective_fn(objective, weights, metrics)
+        penalty = 0.0
+
+        for c in constraints:
+            ctype = c.get("type", "")
+            val   = float(c.get("value", 0.0))
+
+            if ctype == "min_isp":
+                isp = float(metrics.get("Isp_s") or 0.0)
+                if isp < val:
+                    penalty += PENALTY * (val - isp) / max(val, 1.0)
+
+            elif ctype == "min_impact_j":
+                imp = float(metrics.get("impact_j") or 0.0)
+                if imp < val:
+                    penalty += PENALTY * (val - imp) / max(val, 1.0)
+
+            elif ctype == "min_burn_rate":
+                pressure = float(c.get("pressure_mpa") or chamber_pressure_mpa)
+                br = _burn_rate_at(ref_law, pressure)
+                if br < val:
+                    penalty += PENALTY * (val - br) / max(val, 1.0)
+
+            elif ctype == "max_burn_rate":
+                pressure = float(c.get("pressure_mpa") or chamber_pressure_mpa)
+                br = _burn_rate_at(ref_law, pressure)
+                if br > val:
+                    penalty += PENALTY * (br - val) / max(val, 1.0)
+
+        return base + penalty
+
+    scipy_constraints: list[dict[str, Any]] = [
         {"type": "eq", "fun": lambda x: float(x.sum()) - 1.0},
     ]
 
-    # Translate user constraints into SLSQP inequality constraints
-    names = [item["component"].lower().strip() for item in pool]
+    # Translate fraction constraints into SLSQP inequality constraints
     for c in constraints:
         ctype = c.get("type", "")
         val   = float(c.get("value", 0.0))
@@ -308,16 +398,21 @@ def _slsqp_refine(
         if not result.success:
             logger.debug("SLSQP did not converge: %s", result.message)
 
-        x = np.clip(result.x, lo, hi)
-        # Re-normalise to sum to 1
-        s = x.sum()
-        if s > 1e-6:
-            x = x / s
+        # Project result back to feasible simplex ∩ bounds
+        x = _project_to_simplex_with_bounds(result.x, lo, hi)
+
         metrics = _eval_candidate(x, pool, propellant_class, chamber_pressure_mpa)
         if metrics is None:
             return None
+
+        # Hard feasibility check — discard any candidate that still violates constraints
+        if not _check_constraints(x, pool, constraints, metrics, chamber_pressure_mpa):
+            logger.debug("SLSQP refined candidate failed constraint check; discarding")
+            return None
+
         score = _objective_fn(objective, weights, metrics)
         return score, x, metrics
+
     except Exception as exc:
         logger.debug("SLSQP refinement failed: %s", exc)
         return None
@@ -450,6 +545,7 @@ def run_optimizer(
         "note": (
             f"Coarse simplex-grid sweep ({n_feasible} feasible candidates) "
             f"followed by SLSQP local refinement from top-5 seeds. "
+            f"All candidates re-validated against constraints before acceptance. "
             f"Thermochemistry via RocketCEA or heuristic stub; sensitivity from open-literature data. "
             f"Results are screening estimates — validate with full CEA and laboratory testing."
         ),
