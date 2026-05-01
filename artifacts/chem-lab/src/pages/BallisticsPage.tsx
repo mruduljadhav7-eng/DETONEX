@@ -4927,6 +4927,7 @@ export default function BallisticsPage() {
   const [showOptimizer, setShowOptimizer] = useState(false);
   const [grainGeom, setGrainGeom] = useState<GrainGeometryState>(DEFAULT_GRAIN_GEOMETRY);
   const [showGrainGeom, setShowGrainGeom] = useState(false);
+  const [motorPropMassKg, setMotorPropMassKg] = useState<string>("1.0");
   const [libRefreshKey, setLibRefreshKey] = useState<number | undefined>(undefined);
   const [calibrationPrefill, setCalibrationPrefill] = useState<CalibrationPrefill | null>(null);
   const calibratePanelRef = useRef<HTMLDivElement>(null);
@@ -5045,6 +5046,7 @@ export default function BallisticsPage() {
             n_fins: parseInt(grainGeom.n_fins) || 6,
             n_star_points: parseInt(grainGeom.n_star_points) || 5,
           },
+          charge_mass_g: (parseFloat(motorPropMassKg) || 1.0) * 1000,
         } : {}),
       };
       if (useExistingComp) {
@@ -5445,6 +5447,21 @@ export default function BallisticsPage() {
 
                 {/* Parameter inputs */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {/* Propellant mass — motor-level sizing parameter */}
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-semibold uppercase tracking-wider text-foreground/60">
+                      Propellant Mass <span className="font-normal text-muted-foreground/40">(kg)</span>
+                    </label>
+                    <input
+                      type="number"
+                      min={0.001}
+                      max={10000}
+                      step={0.1}
+                      value={motorPropMassKg}
+                      onChange={e => setMotorPropMassKg(e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
+                    />
+                  </div>
                   {[
                     { key: "outer_diameter_mm", label: "Outer Diameter", unit: "mm", min: 5, max: 1000 },
                     { key: "port_diameter_mm", label: "Port Diameter", unit: "mm", min: 2, max: 900,

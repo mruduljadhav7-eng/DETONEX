@@ -1652,6 +1652,7 @@ async function fetchPhysicsMetrics(
   storageTempC = 25.0,
   grainGeometry?: Record<string, unknown> | null,
   nozzleExpansionRatio?: number | null,
+  chargeMassG?: number | null,
 ): Promise<{ metrics: Record<string, number | null>; physicsResult: any; confidence: number } | null> {
   try {
     const validComps = components
@@ -1684,6 +1685,7 @@ async function fetchPhysicsMetrics(
           ...(nozzleExpansionRatio != null && nozzleExpansionRatio > 0
             ? { nozzle_expansion_ratio: nozzleExpansionRatio }
             : {}),
+          ...(chargeMassG != null && chargeMassG > 0 ? { charge_mass_g: chargeMassG } : {}),
         }),
         signal: controller.signal,
       });
@@ -1891,6 +1893,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       storage_temp_c,
       grain_geometry,
       nozzle_expansion_ratio,
+      charge_mass_g,
     } = req.body as {
       platform: string;
       objective: string;
@@ -1901,6 +1904,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       storage_temp_c?: number;
       grain_geometry?: Record<string, unknown> | null;
       nozzle_expansion_ratio?: number | null;
+      charge_mass_g?: number | null;
     };
 
     if (!platform || !objective) {
@@ -1921,7 +1925,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
     let physicsBlock = "";
     let physicsMetadata: any = null;
     if (comps.length > 0) {
-      const physics = await fetchPhysicsMetrics(platform, objective, comps, propellantClass, chamberPressureMpa, storageTempC, grain_geometry ?? null, nozzle_expansion_ratio ?? null);
+      const physics = await fetchPhysicsMetrics(platform, objective, comps, propellantClass, chamberPressureMpa, storageTempC, grain_geometry ?? null, nozzle_expansion_ratio ?? null, charge_mass_g ?? null);
       if (physics) {
         physicsBlock = "\n\n" + buildPhysicsBlock(physics.metrics, physics.physicsResult, physics.confidence);
         physicsMetadata = physics.physicsResult;
