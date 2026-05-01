@@ -3086,7 +3086,7 @@ function getSeverity(metric: SensMetric, value: number): "green" | "amber" | "re
   return "red";
 }
 
-function SensitivityRow({ metric, value }: { metric: SensMetric; value: number }) {
+function SensitivityRow({ metric, value, rowLabel }: { metric: SensMetric; value: number; rowLabel?: string }) {
   const t = SENSITIVITY_THRESHOLDS[metric];
   const sev = getSeverity(metric, value);
 
@@ -3109,7 +3109,7 @@ function SensitivityRow({ metric, value }: { metric: SensMetric; value: number }
   return (
     <div className="flex items-center gap-2" title={t.tooltip}>
       <div className="w-[88px] flex-shrink-0">
-        <span className="text-[10px] text-muted-foreground/70 font-medium">{t.label}</span>
+        <span className="text-[10px] text-muted-foreground/70 font-medium">{rowLabel ?? t.label}</span>
       </div>
       <div className="flex-1 h-1.5 bg-muted/30 rounded-full overflow-hidden">
         <div className={cn("h-full rounded-full transition-all", barCls)} style={{ width: `${barPct}%` }} />
@@ -3124,20 +3124,59 @@ function SensitivityRow({ metric, value }: { metric: SensMetric; value: number }
   );
 }
 
+interface MeasuredSensValues {
+  impact_j?: string;
+  friction_n?: string;
+  esd_mj?: string;
+  dsc_onset_c?: string;
+}
+
+const MEASURED_INPUT_FIELDS: Array<{
+  key: keyof MeasuredSensValues;
+  metric: SensMetric;
+  label: string;
+  unit: string;
+  placeholder: string;
+}> = [
+  { key: "impact_j",    metric: "impact_j",    label: "Impact (BAM)", unit: "J",   placeholder: "e.g. 35" },
+  { key: "friction_n",  metric: "friction_n",  label: "Friction (BAM)", unit: "N", placeholder: "e.g. 200" },
+  { key: "esd_mj",      metric: "esd_mj",      label: "ESD",          unit: "mJ",  placeholder: "e.g. 150" },
+  { key: "dsc_onset_c", metric: "dsc_onset_c", label: "DSC Onset",    unit: "°C",  placeholder: "e.g. 215" },
+];
+
 function SafetyScreeningCard({
   formSensitivity,
   physicsSensitivity,
   sensTag,
+  storageKey,
 }: {
   formSensitivity?: Formulation["sensitivity"];
   physicsSensitivity?: PhysicsData["sensitivity"];
   sensTag?: ProvenanceTag;
+  storageKey: string;
 }) {
+  const [showInput, setShowInput] = useState(false);
+  const [measured, setMeasured] = useState<MeasuredSensValues>(() => {
+    try {
+      const raw = localStorage.getItem(`safety-measured-${storageKey}`);
+      return raw ? (JSON.parse(raw) as MeasuredSensValues) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  function updateMeasured(key: keyof MeasuredSensValues, val: string) {
+    setMeasured(prev => {
+      const next = { ...prev, [key]: val };
+      try { localStorage.setItem(`safety-measured-${storageKey}`, JSON.stringify(next)); } catch {}
+      return next;
+    });
+  }
+
   const merged: Partial<Record<SensMetric, number>> = {};
-  // Physics values preferred (rule-of-mixtures over actual mass fractions); fall back to LLM estimates
-  const impact   = physicsSensitivity?.impact_j          ?? formSensitivity?.impact_j;
-  const friction = physicsSensitivity?.friction_n        ?? formSensitivity?.friction_n;
-  const esd      = physicsSensitivity?.esd_mj            ?? formSensitivity?.esd_mj;
+  const impact   = physicsSensitivity?.impact_j   ?? formSensitivity?.impact_j;
+  const friction = physicsSensitivity?.friction_n  ?? formSensitivity?.friction_n;
+  const esd      = physicsSensitivity?.esd_mj      ?? formSensitivity?.esd_mj;
   if (impact   != null) merged.impact_j          = impact;
   if (friction != null) merged.friction_n        = friction;
   if (esd      != null) merged.esd_mj            = esd;
@@ -3155,6 +3194,8 @@ function SafetyScreeningCard({
   const bgCls         = { green: "bg-emerald-500/5",      amber: "bg-amber-500/5",      red: "bg-red-500/5"      }[overallSev];
   const overallLabel  = { green: "Low Risk",              amber: "Moderate Risk",        red: "Elevated Risk"     }[overallSev];
 
+  const hasMeasuredEntry = MEASURED_INPUT_FIELDS.some(f => (measured[f.key] ?? "").trim() !== "");
+
   return (
     <div className={cn("border rounded-lg overflow-hidden", borderCls)}>
       {/* Header */}
@@ -3165,15 +3206,125 @@ function SafetyScreeningCard({
           {sensTag
             ? <ProvenanceBadge label={sensTag.label} color={sensTag.color} />
             : <ProvenanceBadge label="Lit. heuristic" color="amber" />}
+          {hasMeasuredEntry && (
+            <ProvenanceBadge label="Lab data" color="green" />
+          )}
         </div>
-        <span className={cn("text-[10px] font-bold", headerTextCls)}>{overallLabel}</span>
+        <div className="flex items-center gap-2">
+          <span className={cn("text-[10px] font-bold", headerTextCls)}>{overallLabel}</span>
+          <button
+            onClick={() => setShowInput(v => !v)}
+            className="text-[9px] font-semibold text-muted-foreground/60 hover:text-foreground/80 border border-border/40 hover:border-border/70 rounded px-1.5 py-0.5 transition-colors whitespace-nowrap"
+          >
+            {showInput ? "Hide inputs" : hasMeasuredEntry ? "Edit measured" : "Add measured values"}
+          </button>
+        </div>
       </div>
 
+      {/* Measured value input form */}
+      {showInput && (
+        <div className="px-3 pt-2.5 pb-2 border-b border-border/30 bg-muted/10">
+          <p className="text-[9px] text-muted-foreground/60 mb-2 leading-snug">
+            Enter your measured lab values below. They will be stored in the browser and displayed alongside the screening estimates.
+          </p>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
+            {MEASURED_INPUT_FIELDS.map(field => (
+              <div key={field.key} className="flex items-center gap-1.5">
+                <label className="text-[9px] text-muted-foreground/70 w-[76px] flex-shrink-0">{field.label}</label>
+                <div className="flex items-center flex-1 border border-border/50 rounded bg-background/60 px-1.5 py-0.5 gap-1 min-w-0">
+                  <input
+                    type="number"
+                    min={0}
+                    step="any"
+                    value={measured[field.key] ?? ""}
+                    onChange={e => updateMeasured(field.key, e.target.value)}
+                    placeholder={field.placeholder}
+                    className="text-[10px] font-mono w-full bg-transparent focus:outline-none text-foreground placeholder:text-muted-foreground/35"
+                  />
+                  <span className="text-[9px] text-muted-foreground/50 flex-shrink-0">{field.unit}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Metric rows */}
-      <div className="px-3 py-2.5 space-y-1.5">
-        {(Object.keys(SENSITIVITY_THRESHOLDS) as SensMetric[]).map(k =>
-          merged[k] != null ? <SensitivityRow key={k} metric={k} value={merged[k]!} /> : null
-        )}
+      <div className="px-3 py-2.5 space-y-2.5">
+        {(Object.keys(SENSITIVITY_THRESHOLDS) as SensMetric[]).map(k => {
+          if (merged[k] == null) return null;
+          const estimatedVal = merged[k]!;
+
+          const inputField = MEASURED_INPUT_FIELDS.find(f => f.metric === k);
+          const rawMeasured = inputField ? (measured[inputField.key] ?? "").trim() : "";
+          const parsedMeasured = rawMeasured !== "" ? parseFloat(rawMeasured) : null;
+          const measuredVal = parsedMeasured != null && Number.isFinite(parsedMeasured) ? parsedMeasured : null;
+
+          if (measuredVal == null) {
+            return <SensitivityRow key={k} metric={k} value={estimatedVal} />;
+          }
+
+          const t = SENSITIVITY_THRESHOLDS[k];
+          const deltaRatio = estimatedVal !== 0 ? measuredVal / estimatedVal : null;
+          const largeDelta = deltaRatio != null && (deltaRatio > 2 || deltaRatio < 0.5);
+          const deltaLabel = deltaRatio != null
+            ? (deltaRatio > 1
+                ? `+${((deltaRatio - 1) * 100).toFixed(0)}%`
+                : `-${((1 - deltaRatio) * 100).toFixed(0)}%`)
+            : null;
+          const measuredSev = getSeverity(k, measuredVal);
+          const measuredBarPct = Math.min(100, Math.round((measuredVal / (t.green * 1.5)) * 100));
+          const measuredDisplay = Number.isInteger(measuredVal) ? measuredVal : measuredVal.toFixed(1);
+
+          return (
+            <div key={k} className="space-y-0.5">
+              {/* Section label */}
+              <span className="text-[9px] font-semibold text-muted-foreground/55 uppercase tracking-wider">{t.label}</span>
+
+              {/* Estimated row */}
+              <SensitivityRow metric={k} value={estimatedVal} rowLabel="Estimated" />
+
+              {/* Measured row */}
+              <div className="flex items-center gap-2" title={`Measured lab value: ${measuredVal} ${t.unit}`}>
+                <div className="w-[88px] flex-shrink-0">
+                  <span className="text-[10px] text-sky-600 dark:text-sky-400 font-semibold">Measured</span>
+                </div>
+                <div className="flex-1 h-1.5 bg-muted/30 rounded-full overflow-hidden">
+                  <div className="h-full rounded-full bg-sky-500 transition-all" style={{ width: `${measuredBarPct}%` }} />
+                </div>
+                <span className="text-[10px] font-mono font-bold text-sky-600 dark:text-sky-400 w-[52px] text-right flex-shrink-0">
+                  {measuredDisplay} {t.unit}
+                </span>
+                <span className={cn(
+                  "text-[8px] font-semibold px-1.5 py-0.5 rounded border leading-none w-[60px] text-center flex-shrink-0",
+                  measuredSev === "green"
+                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
+                    : measuredSev === "amber"
+                    ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30"
+                    : "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/30"
+                )}>
+                  {measuredSev === "green" ? t.greenLabel : measuredSev === "amber" ? t.amberLabel : t.redLabel}
+                </span>
+              </div>
+
+              {/* Delta badge */}
+              {deltaLabel && (
+                <div className="flex items-center gap-1.5 pt-0.5">
+                  <div className="w-[88px] flex-shrink-0" />
+                  <div className={cn(
+                    "flex items-center gap-1 text-[8px] font-semibold px-1.5 py-0.5 rounded border leading-none",
+                    largeDelta
+                      ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30"
+                      : "bg-muted/20 text-muted-foreground/55 border-border/30"
+                  )}>
+                    {largeDelta && <AlertTriangle className="w-2.5 h-2.5 flex-shrink-0" />}
+                    <span>Δ {deltaLabel} vs estimate{largeDelta ? " — large discrepancy" : ""}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {/* Threshold source */}
@@ -3585,6 +3736,7 @@ function FormulationCard({
               formSensitivity={f.sensitivity ?? undefined}
               physicsSensitivity={physics?.sensitivity}
               sensTag={sensTag}
+              storageKey={`${idx}-${f.label ?? idx}`}
             />
           )}
           {/* Analyst sensitivity notes (preserved below the card) */}
