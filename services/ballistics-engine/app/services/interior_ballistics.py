@@ -278,20 +278,26 @@ def rocket_motor_time_series(
             At = max(At_kn, 1e-9)
 
             grain_note = "User grain geometry (burn-back profile supplied)"
-            _get_ab = compute_ab_from_profile
-            _web_state: dict[str, Any] = {"wf": 0.0}
-            _web_step = dt / 300.0  # normalised time step — updated below
 
-            # ── Profile time march (web_fraction as state) ───────────────────
+            # Web thickness (m) supplied by the router from grain_geometry output.
+            # Falls back to 50 mm if absent; used to convert r (m/s) → dwf (1/s).
+            web_m = max(float(motor_params.get("web_thickness_m", 0.05)), 1e-4)
+
+            # ── Profile time march: web_fraction + mass budget as state ───────
+            # Burn stops when either the entire web is consumed (wf ≥ 1) or the
+            # propellant mass budget is exhausted (m_burned ≥ m_prop).  Both
+            # conditions must be honoured to keep thrust-time curves consistent
+            # with the specified charge mass.
             t = 0.0
             max_t = 300.0
             t_list: list[float] = []
             pc_list: list[float] = []
             thrust_list: list[float] = []
             wf = 0.0
+            m_burned = 0.0
 
-            while wf < 1.0 and t < max_t:
-                Ab = _get_ab(wf)
+            while wf < 1.0 and m_burned < m_prop and t < max_t:
+                Ab = compute_ab_from_profile(wf)
                 if Ab <= 0:
                     break
                 Kn = Ab / At
@@ -305,14 +311,11 @@ def rocket_motor_time_series(
                 thrust_list.append(round(F, 2))
 
                 r_ms = a_si * (Pc ** n_exp)
-                # Advance web_fraction: dr/dt in m/s, web thickness in m
-                # For profile mode we don't know absolute web thickness, so derive
-                # from initial Ab and propagate fraction via mass balance:
-                #   wf rate = r_ms / web_thickness_m
-                # Retrieve web_thickness from motor_params (set by router), else 1 m
-                web_m = float(motor_params.get("web_thickness_m", 0.05))
-                dwf = (r_ms * dt) / max(web_m, 1e-4)
+                # Advance web_fraction proportionally to radial regression
+                dwf = (r_ms * dt) / web_m
                 wf = min(wf + dwf, 1.0)
+                # Track mass consumed this step (ρ · Ab · r · dt)
+                m_burned = min(m_burned + rho * Ab * r_ms * dt, m_prop)
                 t += dt
 
             if not t_list:
