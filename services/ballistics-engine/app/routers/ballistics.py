@@ -31,6 +31,7 @@ from app.schemas.ballistics import (
     IspOfCurve,
     IspOfPoint,
     KineticsResult,
+    MotorParams,
     OptimizationCandidate,
     OptimizationCandidateComposition,
     OptimizeRequest,
@@ -451,13 +452,25 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         "c_star_m_s": tc.get("c_star_m_s"),
     }
 
+    # ── Resolve motor parameters (motor_params preferred; grain_geometry legacy) ─
+    # motor_params is the canonical way to send grain geometry + propellant mass.
+    # The legacy top-level grain_geometry field is still accepted for backward compat.
+    _resolved_mp: MotorParams | None = req.motor_params
+    if _resolved_mp is None and (req.grain_geometry is not None or req.charge_mass_g is not None):
+        from app.schemas.ballistics import GrainGeometryInput as _GGI  # noqa: F401
+        _resolved_mp = MotorParams(
+            propellant_mass_kg=(req.charge_mass_g or 1000.0) / 1e3,
+            grain_geometry=req.grain_geometry,
+        )
+
     # ── Grain geometry burn-back profile ─────────────────────────────────────
     grain_profile: GrainProfile | None = None
     ab_profile_for_ib: list[tuple[float, float]] | None = None
 
-    if is_rocket and req.grain_geometry is not None:
-        gparams = req.grain_geometry.model_dump()
-        graw = compute_burn_profile(req.grain_geometry.geometry_type, gparams)
+    _active_grain_geom = (_resolved_mp.grain_geometry if _resolved_mp else None)
+    if is_rocket and _active_grain_geom is not None:
+        gparams = _active_grain_geom.model_dump()
+        graw = compute_burn_profile(_active_grain_geom.geometry_type, gparams)
         if graw.get("Ab_cm2"):
             wf_list = graw["web_fraction"]
             Ab_list = graw["Ab_cm2"]
@@ -479,7 +492,7 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
                 Kn_initial=graw.get("Kn_initial"),
                 Kn_final=graw.get("Kn_final"),
                 throat_area_cm2=graw.get("throat_area_cm2"),
-                geometry_type=graw.get("geometry_type", req.grain_geometry.geometry_type),
+                geometry_type=graw.get("geometry_type", _active_grain_geom.geometry_type),
                 provenance=graw.get("provenance", "analytical_burnback"),
             )
             # Convert Ab from cm² → m² for IB integrator
@@ -496,9 +509,13 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
             else 0.05
         )
         motor_params: dict[str, Any] = {
-            "propellant_mass_kg": (req.charge_mass_g or 1000.0) / 1e3,
+            "propellant_mass_kg": (
+                _resolved_mp.propellant_mass_kg
+                if _resolved_mp is not None
+                else (req.charge_mass_g or 1000.0) / 1e3
+            ),
             "chamber_pressure_mpa": req.chamber_pressure_mpa,
-            "n_segments": req.grain_geometry.n_segments if req.grain_geometry else 4,
+            "n_segments": _active_grain_geom.n_segments if _active_grain_geom else 4,
             "web_thickness_m": web_thickness_m,
         }
         raw_ib = rocket_motor_time_series(

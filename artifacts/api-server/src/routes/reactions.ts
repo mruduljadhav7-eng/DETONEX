@@ -1681,11 +1681,13 @@ async function fetchPhysicsMetrics(
           chamber_pressure_mpa: chamberPressureMpa,
           storage_temp_c: storageTempC,
           include_time_series: true,
-          ...(grainGeometry ? { grain_geometry: grainGeometry } : {}),
+          motor_params: {
+            propellant_mass_kg: (chargeMassG != null && chargeMassG > 0) ? chargeMassG / 1000 : 1.0,
+            ...(grainGeometry ? { grain_geometry: grainGeometry } : {}),
+          },
           ...(nozzleExpansionRatio != null && nozzleExpansionRatio > 0
             ? { nozzle_expansion_ratio: nozzleExpansionRatio }
             : {}),
-          ...(chargeMassG != null && chargeMassG > 0 ? { charge_mass_g: chargeMassG } : {}),
         }),
         signal: controller.signal,
       });
@@ -1891,9 +1893,10 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       notes,
       chamber_pressure_mpa,
       storage_temp_c,
-      grain_geometry,
+      grain_geometry: _req_grain_geometry,
       nozzle_expansion_ratio,
-      charge_mass_g,
+      charge_mass_g: _req_charge_mass_g,
+      motor_params: _req_motor_params,
     } = req.body as {
       platform: string;
       objective: string;
@@ -1905,7 +1908,15 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       grain_geometry?: Record<string, unknown> | null;
       nozzle_expansion_ratio?: number | null;
       charge_mass_g?: number | null;
+      motor_params?: { propellant_mass_kg?: number; grain_geometry?: Record<string, unknown> } | null;
     };
+
+    const grain_geometry: Record<string, unknown> | null =
+      _req_motor_params?.grain_geometry ?? _req_grain_geometry ?? null;
+    const charge_mass_g: number | null =
+      _req_motor_params?.propellant_mass_kg != null
+        ? _req_motor_params.propellant_mass_kg * 1000
+        : (_req_charge_mass_g ?? null);
 
     if (!platform || !objective) {
       res.status(400).json({ error: "InvalidRequest", message: "platform and objective are required" });

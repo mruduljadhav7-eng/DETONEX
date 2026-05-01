@@ -345,7 +345,7 @@ type CandidateMetricKey = "isp_s" | "c_star_m_s" | "density_g_cm3" | "impact_j" 
 
 // ── Grain Geometry ────────────────────────────────────────────────────────────
 
-type GrainType = "bates" | "finocyl" | "star" | "end_burning";
+type GrainType = "bates" | "cylindrical_core" | "finocyl" | "star" | "end_burning";
 
 interface GrainGeometryState {
   geometry_type: GrainType;
@@ -1121,7 +1121,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
 
   const classLabel = burn_classification.charAt(0).toUpperCase() + burn_classification.slice(1);
   const classClr   = CLASSIFICATION_COLOR[burn_classification] ?? CLASSIFICATION_COLOR.neutral;
-  const geomLabel  = { bates: "BATES", finocyl: "Finocyl", star: "Star", end_burning: "End-Burning" }[geometry_type] ?? geometry_type;
+  const geomLabel  = { bates: "BATES", cylindrical_core: "Cyl. Core", finocyl: "Finocyl", star: "Star", end_burning: "End-Burning" }[geometry_type] ?? geometry_type;
 
   return (
     <div className="space-y-2">
@@ -5036,17 +5036,21 @@ export default function BallisticsPage() {
         chamber_pressure_mpa: !isNaN(parsedPc) && parsedPc > 0 ? parsedPc : 7.0,
         nozzle_expansion_ratio: !isNaN(parsedEps) && parsedEps > 0 ? parsedEps : 10.0,
         storage_temp_c: 25,
-        ...(isRocketPlatformLocal && showGrainGeom ? {
-          grain_geometry: {
-            geometry_type: grainGeom.geometry_type,
-            outer_diameter_mm: parseFloat(grainGeom.outer_diameter_mm) || 50,
-            port_diameter_mm: parseFloat(grainGeom.port_diameter_mm) || 25,
-            segment_length_mm: parseFloat(grainGeom.segment_length_mm) || 200,
-            n_segments: parseInt(grainGeom.n_segments) || 4,
-            n_fins: parseInt(grainGeom.n_fins) || 6,
-            n_star_points: parseInt(grainGeom.n_star_points) || 5,
+        ...(isRocketPlatformLocal ? {
+          motor_params: {
+            propellant_mass_kg: parseFloat(motorPropMassKg) || 1.0,
+            ...(showGrainGeom ? {
+              grain_geometry: {
+                geometry_type: grainGeom.geometry_type,
+                outer_diameter_mm: parseFloat(grainGeom.outer_diameter_mm) || 50,
+                port_diameter_mm: parseFloat(grainGeom.port_diameter_mm) || 25,
+                segment_length_mm: parseFloat(grainGeom.segment_length_mm) || 200,
+                n_segments: parseInt(grainGeom.n_segments) || 4,
+                n_fins: parseInt(grainGeom.n_fins) || 6,
+                n_star_points: parseInt(grainGeom.n_star_points) || 5,
+              },
+            } : {}),
           },
-          charge_mass_g: (parseFloat(motorPropMassKg) || 1.0) * 1000,
         } : {}),
       };
       if (useExistingComp) {
@@ -5382,9 +5386,10 @@ export default function BallisticsPage() {
                 </p>
 
                 {/* Geometry type radio with SVG schematics */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                   {([
-                    { type: "bates" as GrainType, label: "BATES", desc: "Cylindrical bore" },
+                    { type: "bates" as GrainType, label: "BATES", desc: "Bore + ends, neutral" },
+                    { type: "cylindrical_core" as GrainType, label: "Cyl. Core", desc: "Bore only, progressive" },
                     { type: "finocyl" as GrainType, label: "Finocyl", desc: "Fins + cylinder" },
                     { type: "star" as GrainType, label: "Star", desc: "Wagon-wheel port" },
                     { type: "end_burning" as GrainType, label: "End-Burning", desc: "Cigarette type" },
@@ -5406,6 +5411,14 @@ export default function BallisticsPage() {
                           {type === "bates" && <>
                             <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
                             <circle cx="22" cy="22" r="8" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="1.5" fill="hsl(var(--background))" />
+                          </>}
+                          {type === "cylindrical_core" && <>
+                            {/* tube cross-section: solid annulus with inhibited ends shown as caps */}
+                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
+                            <circle cx="22" cy="22" r="9" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="1.5" strokeDasharray="3 2" fill="hsl(var(--background))" />
+                            {/* inhibited-end caps (top & bottom) */}
+                            <line x1="10" y1="6" x2="34" y2="6" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="2.5" strokeLinecap="round" />
+                            <line x1="10" y1="38" x2="34" y2="38" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="2.5" strokeLinecap="round" />
                           </>}
                           {type === "finocyl" && <>
                             <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />

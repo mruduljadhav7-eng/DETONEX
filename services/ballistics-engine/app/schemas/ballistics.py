@@ -40,8 +40,16 @@ class FitRegressionRequest(BaseModel):
 
 
 class GrainGeometryInput(BaseModel):
-    geometry_type: Literal["bates", "finocyl", "star", "end_burning"] = Field(
-        "bates", description="Grain geometry: bates | finocyl | star | end_burning"
+    geometry_type: Literal["bates", "cylindrical_core", "finocyl", "star", "end_burning"] = Field(
+        "bates",
+        description=(
+            "Grain geometry: "
+            "bates (multi-segment, bore+end burning, neutral), "
+            "cylindrical_core (tube, bore only, inhibited ends, progressive), "
+            "finocyl (fins+cylinder, progressive-neutral), "
+            "star (wagon-wheel port, quasi-neutral), "
+            "end_burning (cigarette, constant thrust)"
+        ),
     )
     outer_diameter_mm: float = Field(50.0, gt=0, description="Grain outer diameter (mm)")
     port_diameter_mm: float = Field(25.0, gt=0, description="Core / port diameter (mm)")
@@ -49,6 +57,24 @@ class GrainGeometryInput(BaseModel):
     n_segments: int = Field(4, ge=1, le=20, description="Number of grain segments")
     n_fins: int = Field(6, ge=3, le=12, description="Number of fins (finocyl only)")
     n_star_points: int = Field(5, ge=3, le=12, description="Number of star points (star only)")
+
+
+class MotorParams(BaseModel):
+    """
+    Motor-level parameters for the solid rocket motor simulation.
+
+    Groups the grain geometry selection with the propellant mass so that the
+    Interior Ballistics solver always receives a consistent set of inputs.
+    When forwarded from the frontend, `grain_geometry` carries the user's
+    dimension choices and `propellant_mass_kg` replaces the hardcoded 1 kg default.
+    """
+    propellant_mass_kg: float = Field(
+        1.0, gt=0, description="Total propellant grain mass (kg)"
+    )
+    grain_geometry: GrainGeometryInput | None = Field(
+        None,
+        description="Grain geometry and dimensions; None → default BATES auto-sizing",
+    )
 
 
 class GrainProfilePoint(BaseModel):
@@ -83,7 +109,15 @@ class EvaluateRequest(BaseModel):
     storage_temp_c: float = Field(25.0, description="Nominal storage temperature for shelf-life summary (°C)")
     grain_geometry: GrainGeometryInput | None = Field(
         None,
-        description="Grain geometry for burn-back model (rocket / missile platforms only)",
+        description="Grain geometry for burn-back model (rocket / missile platforms only). "
+        "Prefer motor_params.grain_geometry when sending motor_params.",
+    )
+    motor_params: MotorParams | None = Field(
+        None,
+        description=(
+            "Motor parameters (grain geometry + propellant mass) for rocket / missile platforms. "
+            "When provided, takes precedence over the top-level grain_geometry and charge_mass_g fields."
+        ),
     )
     nozzle_expansion_ratio: float | None = Field(
         10.0,

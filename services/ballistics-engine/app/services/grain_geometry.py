@@ -112,6 +112,23 @@ def _end_burning_ab_cm2(OD: float, N_seg: int) -> float:
     return (math.pi / 4.0) * OD**2 * N_seg / 100.0   # mm² → cm²
 
 
+def _cylindrical_core_ab_cm2(web_frac: float, OD: float, port_d: float,
+                              L_seg: float, N_seg: int) -> float:
+    """
+    Cylindrical core (tube) grain: only the inner bore burns; end faces are inhibited.
+
+    This produces a purely progressive burn profile because Ab grows as the port
+    diameter increases.
+
+    Units: OD, port_d, L_seg in mm → result in cm².
+    """
+    web_max = (OD - port_d) / 2.0          # radial web thickness (mm)
+    w = web_frac * web_max                  # burned radial web (mm)
+    id_cur = port_d + 2.0 * w              # current port diameter (mm)
+    Ab_bore = math.pi * id_cur * L_seg * N_seg  # bore only — no end burning
+    return max(Ab_bore / 100.0, 0.0)        # → cm²
+
+
 # ── Classification helper ────────────────────────────────────────────────────
 
 
@@ -204,6 +221,13 @@ def compute_burn_profile(
             Ab_val = _end_burning_ab_cm2(OD, N_seg)
             Ab_list = [Ab_val] * n_points
             web_thickness = L_seg  # entire length is the web
+        elif gtype == "cylindrical_core":
+            # Inhibited-end tube grain: only bore burns → progressive profile
+            Ab_list = [
+                _cylindrical_core_ab_cm2(wf, OD, port_d, L_seg, N_seg)
+                for wf in web_fracs
+            ]
+            web_thickness = (OD - port_d) / 2.0
         elif gtype == "finocyl":
             Ab_list = [
                 _finocyl_ab_cm2(wf, OD, port_d, L_seg, N_seg, n_fins)
