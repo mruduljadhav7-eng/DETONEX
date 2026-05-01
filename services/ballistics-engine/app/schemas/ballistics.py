@@ -134,6 +134,7 @@ class AgeingResult(BaseModel):
     stabiliser_detected: bool
     stabiliser_name: str | None = None
     stabiliser_mass_fraction: float = 0.0
+    storage_temp_c: float = 25.0
     service_life_years: float | None = None
     service_life_years_50c: float | None = None
     curves: list[AgeingCurveAtTemp] = []
