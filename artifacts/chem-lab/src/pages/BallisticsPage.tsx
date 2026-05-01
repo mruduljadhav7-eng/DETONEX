@@ -1067,7 +1067,7 @@ const SENSITIVITY_THRESHOLDS = {
   shelf_life_years: {
     label: "Shelf Life",
     unit: "yr",
-    tooltip: "Estimated useful service life at standard ambient storage. Literature-based screening estimate.",
+    tooltip: "Estimated useful service life at standard ambient storage (~20 °C). > 15 yr = long; 8–15 yr = medium; < 8 yr = short. Derived from propellant class (NATO STANAG 4170 / MIL-HDBK-1907 guidance). Screening estimate only.",
     green: 15,
     amber: 8,
     greenLabel: "Long",
@@ -1419,6 +1419,17 @@ function FormulationCard({
               physicsSensitivity={physics?.sensitivity}
               sensTag={sensTag}
             />
+          )}
+          {/* Analyst sensitivity notes (preserved below the card) */}
+          {(f.sensitivity?.notes || (isPhysicsComputed && physics?.sensitivity?.note)) && (
+            <div className="space-y-0.5">
+              {f.sensitivity?.notes && (
+                <p className="text-[10px] text-muted-foreground/60 leading-snug">{f.sensitivity.notes}</p>
+              )}
+              {isPhysicsComputed && physics?.sensitivity?.note && (
+                <p className="text-[9px] text-amber-600/70 dark:text-amber-400/60 leading-snug">{physics.sensitivity.note}</p>
+              )}
+            </div>
           )}
 
           {/* Stability */}
