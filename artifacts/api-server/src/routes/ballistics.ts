@@ -8,9 +8,10 @@ const TIMEOUT_MS = 30_000;
 async function proxyToPython(
   path: string,
   body: unknown,
+  timeoutMs: number = TIMEOUT_MS,
 ): Promise<{ data: unknown; status: number }> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const resp = await fetch(`${BALLISTICS_PY_URL}${path}`, {
       method: "POST",
@@ -165,7 +166,7 @@ router.delete("/ballistics/regression-laws/:id", async (req, res) => {
 
 router.post("/ballistics/optimize", async (req, res) => {
   try {
-    const { data, status } = await proxyToPython("/api/ballistics/optimize", req.body);
+    const { data, status } = await proxyToPython("/api/ballistics/optimize", req.body, 90_000);
     res.status(status).json(data);
   } catch (err: any) {
     const msg = err?.name === "AbortError" ? "Ballistics engine timed out" : (err?.message ?? "Unknown error");

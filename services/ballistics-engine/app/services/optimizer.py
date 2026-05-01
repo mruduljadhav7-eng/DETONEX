@@ -335,11 +335,14 @@ def _grid_search(
     weights: WeightSpec | None,
     constraints: list[ConstraintSpec],
     max_evals: int = 5000,
-) -> list[tuple[float, np.ndarray, dict[str, Any]]]:
+) -> tuple[list[tuple[float, np.ndarray, dict[str, Any]]], int]:
     """
     Coarse simplex-grid sweep.
 
-    Returns list of (score, fractions, metrics) sorted descending by score.
+    Returns ``(results, total_evals_attempted)`` where results is a list of
+    ``(score, fractions, metrics)`` for feasible candidates sorted descending,
+    and ``total_evals_attempted`` is the actual count of physics evaluations
+    performed (including infeasible compositions), bounded by ``max_evals``.
 
     Unique permutations are generated lazily via ``_unique_perms`` so that the
     caller's ``max_evals`` budget is respected without materialising all n!
@@ -347,7 +350,7 @@ def _grid_search(
     """
     n = len(pool)
     if n < 2:
-        return []
+        return [], 0
 
     lo = np.array([float(item.get("min_fraction", 0.0)) for item in pool])
     hi = np.array([float(item.get("max_fraction", 1.0)) for item in pool])
@@ -382,7 +385,7 @@ def _grid_search(
             results.append((score, fracs.copy(), metrics))
 
     results.sort(key=lambda x: x[0], reverse=True)
-    return results
+    return results, evals
 
 
 def _slsqp_refine(
@@ -566,12 +569,13 @@ def run_optimizer(
         len(pool), objective, len(constraints),
     )
 
-    grid_results = _grid_search(
+    grid_results, grid_evals = _grid_search(
         pool, propellant_class, chamber_pressure_mpa,
         objective, weights, constraints, max_evals=5000,
     )
     n_feasible = len(grid_results)
 
+    n_refinement_attempts = min(5, len(grid_results))
     refined: list[tuple[float, np.ndarray, dict[str, Any]]] = []
     for _, seed_fracs, _ in grid_results[:5]:
         res = _slsqp_refine(
@@ -624,7 +628,7 @@ def run_optimizer(
 
     return {
         "candidates":  candidates_out,
-        "n_evaluated": n_feasible + len(refined),
+        "n_evaluated": grid_evals + n_refinement_attempts,
         "n_feasible":  n_feasible,
         "objective":   objective,
         "provenance":  "optimizer_grid_slsqp",
