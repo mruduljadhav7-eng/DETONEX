@@ -766,14 +766,19 @@ function MetricCell({
   value,
   badgeLabel,
   badgeColor,
+  tooltip,
 }: {
   label: string;
   value: string;
   badgeLabel?: string;
   badgeColor?: string;
+  tooltip?: string;
 }) {
   return (
-    <div className="px-3 py-2 bg-muted/20 border border-border/40 rounded-md text-center">
+    <div
+      className="px-3 py-2 bg-muted/20 border border-border/40 rounded-md text-center"
+      title={tooltip}
+    >
       <p className="text-sm font-bold text-foreground font-mono">{value}</p>
       <p className="text-[10px] text-muted-foreground/60 leading-tight">
         {label}
@@ -924,6 +929,15 @@ function FormulationCard({
                     value={`${perf.specific_impulse_s.toFixed(0)} s`}
                     badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
                     badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
+                  />
+                )}
+                {perf.c_star_m_s != null && (
+                  <MetricCell
+                    label="c* (char. vel.)"
+                    value={`${perf.c_star_m_s.toFixed(0)} m/s`}
+                    badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
+                    badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
+                    tooltip="Characteristic velocity — combustion performance independent of nozzle geometry; use for comparing propellant formulations"
                   />
                 )}
                 {perf.burning_rate_mm_s != null && (
@@ -1907,6 +1921,8 @@ export default function BallisticsPage() {
     { component: "", role: "oxidiser", mass_fraction: "" },
   ]);
   const [useExistingComp, setUseExistingComp] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [chamberPressureMpa, setChamberPressureMpa] = useState<string>("7.0");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BallisticResult | null>(null);
@@ -1940,11 +1956,13 @@ export default function BallisticsPage() {
     setPhysicsPerFormulation([]);
     setShowResults(false);
     try {
+      const parsedPc = parseFloat(chamberPressureMpa);
       const body: Record<string, unknown> = {
         platform,
         objective: objective === "custom" ? customObjective.trim() : objective,
         constraints: constraints.trim() || undefined,
         notes: notes.trim() || undefined,
+        chamber_pressure_mpa: !isNaN(parsedPc) && parsedPc > 0 ? parsedPc : 7.0,
       };
       if (useExistingComp) {
         const validRows = compositionRows.filter(r => r.component.trim());
@@ -2172,6 +2190,59 @@ export default function BallisticsPage() {
                   Σ = {totalFraction.toFixed(1)}%
                 </span>
               </div>
+            </div>
+          )}
+        </div>
+
+        {/* ── Advanced Physics Settings ── */}
+        <div className="border border-border/50 rounded-xl overflow-hidden">
+          <button
+            onClick={() => setShowAdvanced(v => !v)}
+            className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
+          >
+            <div className="flex items-center gap-2">
+              <Settings2 className="w-4 h-4 text-muted-foreground/60" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Advanced Physics Settings</span>
+              <span className="text-[10px] text-muted-foreground/40">optional</span>
+            </div>
+            {showAdvanced ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
+          </button>
+          {showAdvanced && (
+            <div className="px-4 py-4 space-y-4 border-t border-border/40">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                    Chamber Pressure (MPa)
+                  </label>
+                  <p className="text-[10px] text-muted-foreground/40">Reference pressure for burn-rate law (Vieille: r = a·P^n). Default: 7.0 MPa</p>
+                  <input
+                    type="number"
+                    min="0.1"
+                    max="500"
+                    step="0.5"
+                    value={chamberPressureMpa}
+                    onChange={e => setChamberPressureMpa(e.target.value)}
+                    className="w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
+                    placeholder="7.0"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                    Pressure Range
+                  </label>
+                  <p className="text-[10px] text-muted-foreground/40">
+                    Typical ranges: small arms 300–500 MPa · artillery 300–450 MPa · rockets 5–20 MPa · mortars 40–100 MPa
+                  </p>
+                  <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[11px] text-muted-foreground/60 font-mono">
+                    {parseFloat(chamberPressureMpa) > 0 && !isNaN(parseFloat(chamberPressureMpa))
+                      ? `P_c = ${parseFloat(chamberPressureMpa).toFixed(1)} MPa`
+                      : "Enter a value above"}
+                  </div>
+                </div>
+              </div>
+              <p className="text-[10px] text-muted-foreground/40 italic">
+                More expert parameters (nozzle expansion ratio, heat-loss fraction, O/F sweep) are coming in future updates.
+              </p>
             </div>
           )}
         </div>
