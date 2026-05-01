@@ -201,6 +201,15 @@ class KineticsResult(BaseModel):
     dsc_onset_c: float | None = None
     dsc_onset_weighted_c: float | None = None
     time_to_onset: list[TimeToOnsetPoint] = []
+    critical_storage_temp_c: float | None = Field(
+        None,
+        description=(
+            "Temperature (°C) at which the isothermal time constant τ drops below "
+            "30 days (2 592 000 s). Blends stored above this temperature are "
+            "considered at elevated risk of premature decomposition onset. "
+            "Screening guide only — mandatory DSC testing required."
+        ),
+    )
     controlling_component: str | None = None
     provenance: str = "arrhenius_open_literature"
     note: str | None = None

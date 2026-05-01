@@ -275,6 +275,7 @@ interface KineticsResult {
   dsc_onset_c?: number | null;
   dsc_onset_weighted_c?: number | null;
   time_to_onset?: TimeToOnsetPoint[];
+  critical_storage_temp_c?: number | null;
   controlling_component?: string | null;
   provenance?: string;
   note?: string | null;
@@ -2199,6 +2200,44 @@ function ThermalKineticsPanel({ kin }: { kin: KineticsResult }) {
           </div>
         )}
       </div>
+
+      {/* Critical storage temperature badge */}
+      {kin.critical_storage_temp_c != null && (() => {
+        const T = kin.critical_storage_temp_c!;
+        const isHighRisk = T <= 70;
+        return (
+          <div
+            className={cn(
+              "flex items-start gap-1.5 px-2.5 py-2 rounded border mb-3",
+              isHighRisk
+                ? "bg-red-500/10 border-red-500/40"
+                : "bg-amber-500/10 border-amber-500/30",
+            )}
+          >
+            <AlertTriangle
+              className={cn(
+                "w-3.5 h-3.5 flex-shrink-0 mt-0.5",
+                isHighRisk ? "text-red-500" : "text-amber-500",
+              )}
+            />
+            <div>
+              <p
+                className={cn(
+                  "text-[10px] font-semibold leading-snug",
+                  isHighRisk ? "text-red-600 dark:text-red-400" : "text-amber-700 dark:text-amber-400",
+                )}
+              >
+                Critical above {T.toFixed(1)} °C — τ &lt; 30 days
+              </p>
+              <p className="text-[9px] text-muted-foreground/60 mt-0.5 leading-snug">
+                Storage above this temperature reduces the estimated time constant below
+                30 days and is considered unsafe for long-term storage.
+                This threshold is a <em>screening guide</em> — mandatory DSC testing is required.
+              </p>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Controlling component */}
       {kin.controlling_component && (

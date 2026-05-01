@@ -273,6 +273,31 @@ def _time_constant(Ea_kJ_mol: float, ln_A_s: float, T_K: float) -> float:
     return 1.0 / k
 
 
+def critical_temp_c(Ea_kJ_mol: float, ln_A_s: float, threshold_s: float) -> float | None:
+    """
+    Solve for the temperature T_c (°C) at which τ(T) = threshold_s.
+
+    Derivation:
+      τ = 1 / k = 1 / (A·exp(−Ea/(R·T)))
+      Setting τ = threshold_s:
+        A·exp(−Ea/(R·T)) = 1 / threshold_s
+        ln_A − Ea/(R·T) = −ln(threshold_s)
+        T = Ea / (R·(ln_A + ln(threshold_s)))
+
+    Returns None if the denominator is non-positive (blend too stable or
+    threshold_s is unreasonably large/small).
+    """
+    if threshold_s <= 0:
+        return None
+    denom = ln_A_s + math.log(threshold_s)
+    if denom <= 0:
+        return None
+    T_K = (Ea_kJ_mol * 1000.0) / (_R * denom)
+    if T_K <= 0:
+        return None
+    return T_K - 273.15
+
+
 def _resolve_key(name: str) -> str | None:
     """Return kinetics key for a component name, or None if not found."""
     key = name.lower().strip()
@@ -334,6 +359,7 @@ def estimate_blend_kinetics(
             "dH_decomp_J_g": None,
             "dsc_onset_c": None,
             "time_to_onset": [],
+            "critical_storage_temp_c": None,
             "controlling_component": None,
             "provenance": "arrhenius_open_literature",
             "note": (
@@ -359,6 +385,13 @@ def estimate_blend_kinetics(
         significant = matched  # fall back to all if none exceed 5%
     controlling_key, controlling_data, _ = min(significant, key=lambda x: x[1]["dsc_onset_c"])
     dsc_onset = controlling_data["dsc_onset_c"]
+
+    # ── Critical storage temperature (τ < 30 days) ────────────────────────────
+    _THRESHOLD_30_DAYS_S: float = 30.0 * 86_400.0  # 2 592 000 s
+    _crit = critical_temp_c(ea_blend, ln_a_blend, _THRESHOLD_30_DAYS_S)
+    critical_storage_temp_c_val: float | None = (
+        round(_crit, 1) if _crit is not None else None
+    )
 
     # ── Isothermal time-to-onset ──────────────────────────────────────────────
     time_to_onset: list[dict[str, Any]] = []
@@ -399,6 +432,7 @@ def estimate_blend_kinetics(
         "dsc_onset_c": round(dsc_onset, 1),
         "dsc_onset_weighted_c": round(dsc_weighted, 1),
         "time_to_onset": time_to_onset,
+        "critical_storage_temp_c": critical_storage_temp_c_val,
         "controlling_component": controlling_data["label"],
         "provenance": "arrhenius_open_literature",
         "note": (
