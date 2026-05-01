@@ -414,6 +414,7 @@ function BurnRateCurveChart({
 }) {
   const a = reg?.a;
   const n = reg?.n;
+  const chartRef = useRef<HTMLDivElement>(null);
 
   const autoRange = useMemo(() => computeAutoRange(chamberPressureMpa), [chamberPressureMpa]);
 
@@ -514,6 +515,21 @@ function BurnRateCurveChart({
 
   const isCustomRange = pMin !== autoRange.pMin || pMax !== autoRange.pMax;
 
+  const handleDownloadCSV = useCallback(() => {
+    if (!chartData) return;
+    const { points: pts } = chartData;
+    const rows: string[] = ["pressure_mpa,r_used_mm_s,r_ref_mm_s"];
+    for (const pt of pts) {
+      rows.push([pt.p, pt.r_used, pt.r_ref ?? ""].join(","));
+    }
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
+    const anchor = document.createElement("a");
+    anchor.href = URL.createObjectURL(blob);
+    anchor.download = "burn_rate_curve.csv";
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(anchor.href), 5000);
+  }, [chartData]);
+
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
@@ -521,6 +537,11 @@ function BurnRateCurveChart({
           Burn Rate vs Chamber Pressure
         </p>
         <div className="flex items-center gap-2">
+          <ExportButton
+            onClick={() => chartRef.current && downloadSvgAsPng(chartRef.current, "burn_rate_curve.png")}
+            label="Download PNG"
+          />
+          <ExportButton onClick={handleDownloadCSV} label="Download CSV" />
           {chamberPressureMpa != null && (
             <span className="flex items-center gap-1 text-[9px] text-muted-foreground/60">
               <span className="inline-block w-2 h-2 rounded-full bg-rose-500/70" />
@@ -587,7 +608,7 @@ function BurnRateCurveChart({
         )}
       </div>
 
-      <div className="h-44 w-full">
+      <div ref={chartRef} className="h-44 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={points} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
             <CartesianGrid {...gridProps} />
