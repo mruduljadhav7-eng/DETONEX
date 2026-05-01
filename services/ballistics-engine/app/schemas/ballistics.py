@@ -5,7 +5,7 @@ Pydantic request/response schemas for the Ballistics Engine API.
 from __future__ import annotations
 
 import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -40,13 +40,15 @@ class FitRegressionRequest(BaseModel):
 
 
 class GrainGeometryInput(BaseModel):
-    geometry_type: str = Field("bates", description="bates | finocyl | star | end_burning")
+    geometry_type: Literal["bates", "finocyl", "star", "end_burning"] = Field(
+        "bates", description="Grain geometry: bates | finocyl | star | end_burning"
+    )
     outer_diameter_mm: float = Field(50.0, gt=0, description="Grain outer diameter (mm)")
     port_diameter_mm: float = Field(25.0, gt=0, description="Core / port diameter (mm)")
     segment_length_mm: float = Field(200.0, gt=0, description="Segment length (mm)")
     n_segments: int = Field(4, ge=1, le=20, description="Number of grain segments")
     n_fins: int = Field(6, ge=3, le=12, description="Number of fins (finocyl only)")
-    n_points: int = Field(5, ge=3, le=12, description="Number of star points (star only)")
+    n_star_points: int = Field(5, ge=3, le=12, description="Number of star points (star only)")
 
 
 class GrainProfilePoint(BaseModel):

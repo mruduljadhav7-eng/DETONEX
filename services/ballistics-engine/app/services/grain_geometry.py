@@ -83,7 +83,7 @@ def _finocyl_ab_cm2(web_frac: float, OD: float, port_d: float,
 
 
 def _star_ab_cm2(web_frac: float, OD: float, port_d: float,
-                 L_seg: float, N_seg: int, n_points: int) -> float:
+                 L_seg: float, N_seg: int, n_star_points: int) -> float:
     """
     Star / wagon-wheel grain (simplified analytical model).
 
@@ -96,7 +96,7 @@ def _star_ab_cm2(web_frac: float, OD: float, port_d: float,
     w = web_frac * web_max
     id_cur = port_d + 2.0 * w
     # Extra perimeter factor: 5-pt star ≈ 1.15, 7-pt ≈ 1.25, clamped
-    k_max = 1.0 + min((n_points - 3) * 0.055, 0.35)
+    k_max = 1.0 + min((n_star_points - 3) * 0.055, 0.35)
     # Decays from k_max at web=0 to 1.0 at web=1 (points consumed)
     k_cur = k_max + (1.0 - k_max) * web_frac
 
@@ -161,7 +161,7 @@ def compute_burn_profile(
         - segment_length_mm : float  (required for all types, default 200)
         - n_segments        : int    (number of grain segments, default 4)
         - n_fins            : int    (finocyl only, number of fins, default 6)
-        - n_points          : int    (star only, number of star points, default 5)
+        - n_star_points     : int    (star only, number of star points, default 5)
     target_kn : float
         Initial Klemmung ratio used to size the virtual nozzle throat (default 150).
     n_points : int
@@ -191,7 +191,7 @@ def compute_burn_profile(
         L_seg  = float(params.get("segment_length_mm",  200.0))
         N_seg  = max(1, int(params.get("n_segments", 4)))
         n_fins = max(3, int(params.get("n_fins", 6)))
-        n_star = max(3, int(params.get("n_points", 5)))   # star points
+        n_star = max(3, int(params.get("n_star_points", 5)))   # star points
 
         # Clamp port_d to be strictly inside OD
         port_d = min(port_d, OD * 0.85)

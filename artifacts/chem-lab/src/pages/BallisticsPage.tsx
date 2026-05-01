@@ -163,7 +163,7 @@ interface GrainGeometryState {
   segment_length_mm: string;
   n_segments: string;
   n_fins: string;
-  n_points: string;
+  n_star_points: string;
 }
 
 const DEFAULT_GRAIN_GEOMETRY: GrainGeometryState = {
@@ -173,7 +173,7 @@ const DEFAULT_GRAIN_GEOMETRY: GrainGeometryState = {
   segment_length_mm: "200",
   n_segments: "4",
   n_fins: "6",
-  n_points: "5",
+  n_star_points: "5",
 };
 
 interface GrainProfilePoint {
@@ -3904,7 +3904,7 @@ export default function BallisticsPage() {
             segment_length_mm: parseFloat(grainGeom.segment_length_mm) || 200,
             n_segments: parseInt(grainGeom.n_segments) || 4,
             n_fins: parseInt(grainGeom.n_fins) || 6,
-            n_points: parseInt(grainGeom.n_points) || 5,
+            n_star_points: parseInt(grainGeom.n_star_points) || 5,
           },
         } : {}),
       };
@@ -4321,8 +4321,8 @@ export default function BallisticsPage() {
                       </label>
                       <input
                         type="number" min={3} max={12} step={1}
-                        value={grainGeom.n_points}
-                        onChange={e => setGrainGeom(g => ({ ...g, n_points: e.target.value }))}
+                        value={grainGeom.n_star_points}
+                        onChange={e => setGrainGeom(g => ({ ...g, n_star_points: e.target.value }))}
                         className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
                       />
                     </div>
