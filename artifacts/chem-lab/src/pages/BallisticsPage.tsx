@@ -2915,7 +2915,7 @@ function FormulationCard({
                   <MetricCell
                     label="Isp (delivered)"
                     value={`${(physics.top_metrics.isp_delivered_s as number).toFixed(0)} s`}
-                    badgeLabel="corrected"
+                    badgeLabel="Correction factors (literature)"
                     badgeColor="amber"
                     tooltip="Delivered Isp after applying non-equilibrium corrections: combustion efficiency, two-phase Al₂O₃ drag, nozzle divergence, and wall heat loss (Sutton RPE §3)"
                   />

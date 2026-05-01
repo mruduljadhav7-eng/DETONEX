@@ -102,6 +102,18 @@ class RegressionResult(BaseModel):
     provenance: str = "regression_fit"
 
 
+class IspCorrectionBreakdown(BaseModel):
+    """Per-mechanism Isp loss breakdown from non-equilibrium nozzle corrections."""
+    combustion_efficiency_loss_pct: float | None = None
+    two_phase_drag_loss_pct: float | None = None
+    divergence_loss_pct: float | None = None
+    heat_loss_pct: float | None = None
+    combustion_efficiency: float | None = None
+    nozzle_expansion_ratio: float | None = None
+    total_loss_pct: float | None = None
+    delta_isp_s: float | None = None
+
+
 class ThermochemResult(BaseModel):
     Isp_s: float | None = None
     c_star_m_s: float | None = None
@@ -110,7 +122,7 @@ class ThermochemResult(BaseModel):
     provenance: str
     note: str | None = None
     isp_delivered_s: float | None = None
-    correction_breakdown: dict | None = None
+    correction_breakdown: IspCorrectionBreakdown | None = None
 
 
 class IBResult(BaseModel):

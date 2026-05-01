@@ -587,6 +587,7 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         "ib_assumptions": ib_result.assumptions if ib_result else [],
         "thermochem_provenance": tc.get("provenance"),
         "thermochem_note": tc.get("note"),
+        "correction_breakdown": tc.get("correction_breakdown"),
         "citations": [
             "Sutton, G.P. & Biblarz, O. (2016). Rocket Propulsion Elements (9th ed.). Wiley.",
             "Carlucci, D.E. & Jacobson, S.S. (2018). Ballistics: Theory and Design of Guns and Ammunition (3rd ed.). CRC Press.",
