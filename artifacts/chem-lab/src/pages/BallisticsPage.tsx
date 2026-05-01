@@ -51,6 +51,194 @@ const ROLES = [
   "stabiliser", "coolant", "ballistic_modifier", "coating", "filler",
 ];
 
+// ── Propellant ingredient catalogue ──────────────────────────────────────────
+// Covers all components recognised by the CEA engine backend.
+// Each entry includes a canonical display name, role hint, and aliases for
+// freeform-entry matching and autocomplete.
+
+interface PropellantIngredient {
+  name: string;
+  roleHint: string;
+  aliases: string[];
+}
+
+const PROPELLANT_INGREDIENTS: PropellantIngredient[] = [
+  // Oxidisers
+  { name: "Ammonium perchlorate",   roleHint: "Oxidiser",                  aliases: ["AP", "ammonium perchlorate"] },
+  { name: "Potassium nitrate",      roleHint: "Oxidiser",                  aliases: ["KNO3", "KNO₃", "potassium nitrate"] },
+  { name: "ADN",                    roleHint: "Oxidiser (halogen-free)",   aliases: ["ammonium dinitramide", "ADNDN"] },
+  { name: "TAGN",                   roleHint: "Oxidiser salt",             aliases: ["triaminoguanidine nitrate", "triaminoguanidinium nitrate"] },
+  // Fuels / metals
+  { name: "Aluminum",               roleHint: "Metal fuel",                aliases: ["Aluminium", "Al", "AL"] },
+  { name: "Magnesium",              roleHint: "Metal fuel",                aliases: ["Mg", "MG"] },
+  { name: "Boron",                  roleHint: "High-energy metal fuel",    aliases: ["B"] },
+  { name: "Carbon",                 roleHint: "Fuel / inert filler",       aliases: ["C(gr)", "graphite"] },
+  // Binders
+  { name: "HTPB",                   roleHint: "Elastomeric binder",        aliases: ["hydroxyl-terminated polybutadiene", "binder"] },
+  { name: "GAP",                    roleHint: "Energetic binder",          aliases: ["glycidyl azide polymer", "poly(glycidyl azide)", "poly glycidyl azide"] },
+  { name: "Nitrocellulose",         roleHint: "Energetic binder / matrix", aliases: ["NC", "nitrocellulose"] },
+  // Plasticisers
+  { name: "Nitroglycerin",          roleHint: "Energetic plasticiser",     aliases: ["NG", "nitroglycerine", "nitroglycerin"] },
+  { name: "TMETN",                  roleHint: "Nitrate ester plasticiser", aliases: ["trimethylolethane trinitrate", "trimethylol ethane trinitrate"] },
+  { name: "BTTN",                   roleHint: "Nitrate ester plasticiser", aliases: ["1,2,4-butanetriol trinitrate", "butanetriol trinitrate"] },
+  { name: "DINA",                   roleHint: "Energetic plasticiser",     aliases: ["diethylnitramine dinitrate", "dioxyethylnitramine dinitrate", "DNDA"] },
+  { name: "DBP",                    roleHint: "Inert plasticiser",         aliases: ["dibutyl phthalate"] },
+  { name: "DOA",                    roleHint: "Inert plasticiser",         aliases: ["dioctyl adipate"] },
+  // High-energy fillers / secondary explosives
+  { name: "RDX",                    roleHint: "High-energy filler",        aliases: ["cyclonite", "cyclotrimethylenetrinitramine"] },
+  { name: "HMX",                    roleHint: "High-energy filler",        aliases: ["octogen", "cyclotetramethylenetetranitramine"] },
+  { name: "CL-20",                  roleHint: "High-energy filler (HNIW)", aliases: ["CL20", "HNIW", "hexanitrohexaazaisowurtzitane", "epsilon-CL-20"] },
+  // Stabilisers / burn-rate modifiers
+  { name: "DPA",                    roleHint: "Stabiliser",                aliases: ["diphenylamine"] },
+  { name: "Methyl centralite",      roleHint: "Stabiliser / coolant",      aliases: ["MC", "methyl centralite"] },
+  { name: "Iron oxide",             roleHint: "Burn-rate catalyst",        aliases: ["Fe2O3", "FE2O3"] },
+  { name: "Copper chromite",        roleHint: "Burn-rate catalyst",        aliases: ["CuCr2O4"] },
+  { name: "Lead stearate",          roleHint: "Burn-rate modifier",        aliases: ["PBSTEA"] },
+  { name: "Oxamide",                roleHint: "Burn-rate coolant",         aliases: ["oxamide", "C2H4N2O2"] },
+];
+
+// Normalize string for fuzzy matching
+function normIngredient(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+// Search PROPELLANT_INGREDIENTS and return ranked matches
+function searchIngredients(query: string): PropellantIngredient[] {
+  const q = query.trim();
+  if (!q) return PROPELLANT_INGREDIENTS;
+  const qn = normIngredient(q);
+  const scored: Array<{ ing: PropellantIngredient; score: number }> = [];
+  for (const ing of PROPELLANT_INGREDIENTS) {
+    const tokens = [ing.name, ...ing.aliases].map(t => ({
+      raw: t.toLowerCase(),
+      norm: normIngredient(t),
+    }));
+    let best = -1;
+    for (const { raw, norm } of tokens) {
+      if (raw === q.toLowerCase() || norm === qn) { best = 100; break; }
+      if (raw.startsWith(q.toLowerCase()) || norm.startsWith(qn)) { best = Math.max(best, 70); }
+      else if (raw.includes(q.toLowerCase()) || norm.includes(qn)) { best = Math.max(best, 40); }
+    }
+    if (best >= 0) scored.push({ ing, score: best });
+  }
+  return scored.sort((a, b) => b.score - a.score).map(x => x.ing);
+}
+
+// ── IngredientCombobox ────────────────────────────────────────────────────────
+// Replaces the plain <input> in component pool / composition rows.
+
+function IngredientCombobox({
+  value,
+  onChange,
+  placeholder,
+  className,
+  inputClassName,
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  placeholder?: string;
+  className?: string;
+  inputClassName?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [highlighted, setHighlighted] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  const suggestions = useMemo(
+    () => searchIngredients(value).slice(0, value.trim() ? 8 : 12),
+    [value]
+  );
+
+  // Close on outside click
+  useEffect(() => {
+    function handler(e: MouseEvent) {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (!open) { if (e.key === "ArrowDown") { setOpen(true); setHighlighted(0); } return; }
+    if (e.key === "ArrowDown") { e.preventDefault(); setHighlighted(i => Math.min(i + 1, suggestions.length - 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setHighlighted(i => Math.max(i - 1, 0)); }
+    else if (e.key === "Enter" && suggestions[highlighted]) {
+      e.preventDefault();
+      onChange(suggestions[highlighted].name);
+      setOpen(false);
+    }
+    else if (e.key === "Escape") { setOpen(false); }
+  }
+
+  function pick(ing: PropellantIngredient) {
+    onChange(ing.name);
+    setOpen(false);
+    inputRef.current?.focus();
+  }
+
+  return (
+    <div ref={wrapRef} className={cn("relative", className)}>
+      <input
+        ref={inputRef}
+        type="text"
+        value={value}
+        placeholder={placeholder}
+        onChange={e => { onChange(e.target.value); setOpen(true); setHighlighted(0); }}
+        onFocus={() => setOpen(true)}
+        onKeyDown={handleKeyDown}
+        className={inputClassName ?? "w-full bg-transparent text-foreground focus:outline-none text-xs placeholder:text-muted-foreground/35"}
+        autoComplete="off"
+      />
+      {open && suggestions.length > 0 && (
+        <div
+          ref={listRef}
+          className="absolute left-0 top-full mt-1 z-50 w-64 rounded-lg border border-border/60 bg-popover shadow-xl overflow-hidden"
+        >
+          {suggestions.map((ing, i) => {
+            const qn = normIngredient(value);
+            // Find alias matched by the query (if different from the display name)
+            const matchedAlias = value.trim().length > 0 && qn !== normIngredient(ing.name)
+              ? ing.aliases.find(a => normIngredient(a).includes(qn) || normIngredient(a).startsWith(qn))
+              : undefined;
+            // Show short abbreviation aliases as chips (≤ 8 chars, all-caps/alphanumeric)
+            const chipAliases = ing.aliases
+              .filter(a => a.length <= 8 && /^[A-Z0-9₃₂-]+$/.test(a) && normIngredient(a) !== normIngredient(ing.name))
+              .slice(0, 2);
+            return (
+              <div
+                key={ing.name}
+                onMouseDown={e => { e.preventDefault(); pick(ing); }}
+                onMouseEnter={() => setHighlighted(i)}
+                className={cn(
+                  "px-3 py-1.5 cursor-pointer flex items-start justify-between gap-2 transition-colors",
+                  i === highlighted ? "bg-primary/15" : "hover:bg-muted/40"
+                )}
+              >
+                <div className="min-w-0 flex flex-col gap-0.5">
+                  <div className="flex items-center gap-1 flex-wrap">
+                    <span className="text-xs font-medium text-foreground">{ing.name}</span>
+                    {chipAliases.map(a => (
+                      <span key={a} className="px-1 py-0 text-[8px] bg-primary/8 border border-primary/15 text-primary/50 rounded font-mono">{a}</span>
+                    ))}
+                  </div>
+                  {matchedAlias && normIngredient(matchedAlias) !== normIngredient(ing.name) && (
+                    <span className="text-[9px] text-muted-foreground/55 font-mono leading-none">also: {matchedAlias}</span>
+                  )}
+                </div>
+                <span className="text-[9px] text-primary/60 whitespace-nowrap mt-0.5 shrink-0">{ing.roleHint}</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 interface ProvenanceTag {
   metric: string;
   source: string;
@@ -2163,11 +2351,10 @@ function OptimizerPanel({
               {pool.map((row, i) => (
                 <tr key={i} className="hover:bg-muted/5">
                   <td className="px-3 py-1">
-                    <input
+                    <IngredientCombobox
                       value={row.component}
-                      onChange={e => updatePoolRow(i, "component", e.target.value)}
+                      onChange={val => updatePoolRow(i, "component", val)}
                       placeholder="e.g. Ammonium perchlorate"
-                      className="w-full bg-transparent text-foreground focus:outline-none text-xs placeholder:text-muted-foreground/35"
                     />
                   </td>
                   <td className="px-2 py-1">
@@ -2296,11 +2483,12 @@ function OptimizerPanel({
                 {CONSTRAINT_TYPES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
               </select>
               {(c.type === "max_fraction" || c.type === "min_fraction") && (
-                <input
+                <IngredientCombobox
                   value={c.component}
-                  onChange={e => updateConstraint(i, "component", e.target.value)}
+                  onChange={val => updateConstraint(i, "component", val)}
                   placeholder="Component"
-                  className="w-28 px-2 py-1 bg-background border border-border/50 rounded text-xs text-foreground focus:outline-none placeholder:text-muted-foreground/35"
+                  className="w-28"
+                  inputClassName="w-full px-2 py-1 bg-background border border-border/50 rounded text-xs text-foreground focus:outline-none placeholder:text-muted-foreground/35"
                 />
               )}
               <input
@@ -4691,11 +4879,10 @@ export default function BallisticsPage() {
                     {compositionRows.map((row, i) => (
                       <tr key={i}>
                         <td className="px-2 py-1.5">
-                          <input
+                          <IngredientCombobox
                             value={row.component}
-                            onChange={e => updateRow(i, "component", e.target.value)}
+                            onChange={val => updateRow(i, "component", val)}
                             placeholder="e.g. Ammonium perchlorate"
-                            className="w-full bg-transparent text-foreground focus:outline-none text-xs placeholder:text-muted-foreground/35"
                           />
                         </td>
                         <td className="px-2 py-1.5">
