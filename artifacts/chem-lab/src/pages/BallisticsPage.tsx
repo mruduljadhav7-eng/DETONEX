@@ -1491,32 +1491,37 @@ function IBTimeSeriesCharts({ ts }: {
 const ROCKET_PLATFORMS = new Set(["rocket", "missile"]);
 const IB_PLATFORMS = new Set(["small_arms", "artillery", "mortar"]);
 
-// ── NFPA 1125 / NAR motor impulse classification ──────────────────────────────
-const NFPA_MOTOR_CLASSES: { letter: string; minNs: number; maxNs: number }[] = [
-  { letter: "1/4A", minNs: 0,        maxNs: 0.3125  },
-  { letter: "1/2A", minNs: 0.3125,   maxNs: 0.625   },
-  { letter: "A",    minNs: 0.625,    maxNs: 1.25    },
-  { letter: "B",    minNs: 1.25,     maxNs: 2.5     },
-  { letter: "C",    minNs: 2.5,      maxNs: 5.0     },
-  { letter: "D",    minNs: 5.0,      maxNs: 10.0    },
-  { letter: "E",    minNs: 10.0,     maxNs: 20.0    },
-  { letter: "F",    minNs: 20.0,     maxNs: 40.0    },
-  { letter: "G",    minNs: 40.0,     maxNs: 80.0    },
-  { letter: "H",    minNs: 80.0,     maxNs: 160.0   },
-  { letter: "I",    minNs: 160.0,    maxNs: 320.0   },
-  { letter: "J",    minNs: 320.0,    maxNs: 640.0   },
-  { letter: "K",    minNs: 640.0,    maxNs: 1280.0  },
-  { letter: "L",    minNs: 1280.0,   maxNs: 2560.0  },
-  { letter: "M",    minNs: 2560.0,   maxNs: 5120.0  },
-  { letter: "N",    minNs: 5120.0,   maxNs: 10240.0 },
-  { letter: "O",    minNs: 10240.0,  maxNs: 20480.0 },
+// ── NFPA 1125 / NAR motor impulse classification (A–O) ───────────────────────
+// Each letter class doubles the previous. A = 0–1.26 N·s through O = 10 240–20 480 N·s.
+const NFPA_AO_CLASSES: { letter: string; maxNs: number }[] = [
+  { letter: "A", maxNs: 1.26    },
+  { letter: "B", maxNs: 2.5     },
+  { letter: "C", maxNs: 5.0     },
+  { letter: "D", maxNs: 10.0    },
+  { letter: "E", maxNs: 20.0    },
+  { letter: "F", maxNs: 40.0    },
+  { letter: "G", maxNs: 80.0    },
+  { letter: "H", maxNs: 160.0   },
+  { letter: "I", maxNs: 320.0   },
+  { letter: "J", maxNs: 640.0   },
+  { letter: "K", maxNs: 1280.0  },
+  { letter: "L", maxNs: 2560.0  },
+  { letter: "M", maxNs: 5120.0  },
+  { letter: "N", maxNs: 10240.0 },
+  { letter: "O", maxNs: 20480.0 },
 ];
 
-function getNFPAMotorClass(impulseNs: number) {
-  for (const cls of NFPA_MOTOR_CLASSES) {
-    if (impulseNs <= cls.maxNs) return cls;
+/** NFPA 1125 / NAR A–O motor class for a given total impulse (N·s). */
+function impulsToNfpaClass(totalImpulseNs: number): { letter: string; minNs: number; maxNs: number } {
+  for (let i = 0; i < NFPA_AO_CLASSES.length; i++) {
+    if (totalImpulseNs <= NFPA_AO_CLASSES[i].maxNs) {
+      const minNs = i === 0 ? 0 : NFPA_AO_CLASSES[i - 1].maxNs;
+      return { letter: NFPA_AO_CLASSES[i].letter, minNs, maxNs: NFPA_AO_CLASSES[i].maxNs };
+    }
   }
-  return NFPA_MOTOR_CLASSES[NFPA_MOTOR_CLASSES.length - 1];
+  const last = NFPA_AO_CLASSES[NFPA_AO_CLASSES.length - 1];
+  const prev = NFPA_AO_CLASSES[NFPA_AO_CLASSES.length - 2];
+  return { letter: last.letter, minNs: prev.maxNs, maxNs: last.maxNs };
 }
 
 function MotorPerformanceChart({
@@ -1679,29 +1684,24 @@ function MotorPerformanceChart({
           />
         )}
         {totalImpulse != null && (() => {
-          const nfpa = getNFPAMotorClass(totalImpulse);
+          const nfpa = impulsToNfpaClass(totalImpulse);
           const rangeLabel = `${nfpa.minNs}–${nfpa.maxNs} N·s`;
           return (
-            <div className="flex flex-col gap-1">
-              <MetricCell
-                label="Total Impulse"
-                value={`${totalImpulse.toFixed(0)} N·s`}
-                badgeLabel="0-D QSS"
-                badgeColor="amber"
-                tooltip="∫F dt over the full burn — determines ΔV capability"
-              />
-              <div
-                className="flex items-center justify-center gap-1 px-2 py-1 bg-sky-500/10 border border-sky-500/30 rounded-md"
-                title={`NFPA 1125 / NAR Class ${nfpa.letter}: ${rangeLabel}`}
-              >
-                <span className="text-[9px] font-bold font-mono text-sky-700 dark:text-sky-400 tracking-wide">
-                  Class {nfpa.letter}
+            <MetricCell
+              label="Total Impulse"
+              value={`${totalImpulse.toFixed(0)} N·s`}
+              badgeLabel="0-D QSS"
+              badgeColor="amber"
+              tooltip="∫F dt over the full burn — determines ΔV capability"
+              valueExtra={(
+                <span
+                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[8px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none"
+                  title={`NFPA 1125 / NAR Class ${nfpa.letter}: ${rangeLabel}. Each class doubles the previous: A = 0–1.26 N·s, B = 1.26–2.5 N·s … O = 10 240–20 480 N·s.`}
+                >
+                  {nfpa.letter}
                 </span>
-                <span className="text-[8px] text-sky-600/70 dark:text-sky-400/60 font-mono">
-                  {rangeLabel}
-                </span>
-              </div>
-            </div>
+              )}
+            />
           );
         })()}
         {burnTime != null && (
@@ -3293,19 +3293,24 @@ function MetricCell({
   badgeLabel,
   badgeColor,
   tooltip,
+  valueExtra,
 }: {
   label: string;
   value: string;
   badgeLabel?: string;
   badgeColor?: string;
   tooltip?: string;
+  valueExtra?: React.ReactNode;
 }) {
   return (
     <div
       className="px-3 py-2 bg-muted/20 border border-border/40 rounded-md text-center"
       title={tooltip}
     >
-      <p className="text-sm font-bold text-foreground font-mono">{value}</p>
+      <p className="text-sm font-bold text-foreground font-mono flex items-center justify-center gap-1.5 flex-wrap">
+        <span>{value}</span>
+        {valueExtra}
+      </p>
       <p className="text-[10px] text-muted-foreground/60 leading-tight">
         {label}
         {badgeLabel && <ProvenanceBadge label={badgeLabel} color={badgeColor ?? "gray"} />}
@@ -4006,15 +4011,28 @@ function FormulationCard({
                     tooltip="Peak vacuum thrust from quasi-steady solid motor model (BATES grain, Vieille law)"
                   />
                 )}
-                {perf.total_impulse_ns != null && (
-                  <MetricCell
-                    label="Total impulse"
-                    value={`${perf.total_impulse_ns.toFixed(0)} N·s`}
-                    badgeLabel={isPhysicsComputed ? "0-D QSS" : undefined}
-                    badgeColor={isPhysicsComputed ? "amber" : undefined}
-                    tooltip="∫F dt over the full burn — determines ΔV capability"
-                  />
-                )}
+                {perf.total_impulse_ns != null && (() => {
+                  const isRocket = platform === "rocket" || platform === "missile";
+                  const nfpa = isRocket ? impulsToNfpaClass(perf.total_impulse_ns!) : null;
+                  const rangeLabel = nfpa ? `${nfpa.minNs}–${nfpa.maxNs} N·s` : "";
+                  return (
+                    <MetricCell
+                      label="Total impulse"
+                      value={`${perf.total_impulse_ns.toFixed(0)} N·s`}
+                      badgeLabel={isPhysicsComputed ? "0-D QSS" : undefined}
+                      badgeColor={isPhysicsComputed ? "amber" : undefined}
+                      tooltip="∫F dt over the full burn — determines ΔV capability"
+                      valueExtra={nfpa ? (
+                        <span
+                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[8px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none"
+                          title={`NFPA 1125 / NAR Class ${nfpa.letter}: ${rangeLabel}. Each class doubles the previous: A = 0–1.26 N·s, B = 1.26–2.5 N·s … O = 10 240–20 480 N·s.`}
+                        >
+                          {nfpa.letter}
+                        </span>
+                      ) : undefined}
+                    />
+                  );
+                })()}
               </div>
 
               {/* Validation warnings — shown when CEA outputs deviate >15% from published ranges */}
