@@ -727,6 +727,7 @@ function IspVsOfChart({
   onApplyOptimalOf?: (optimalOf: number) => void;
 }) {
   const { curve, current_of, optimal_of, optimal_isp_s, note } = ispOfCurve;
+  const chartRef = useRef<HTMLDivElement>(null);
 
   const chartData = useMemo(() => {
     if (!curve || curve.length === 0) return null;
@@ -735,6 +736,17 @@ function IspVsOfChart({
       isp: pt.isp_s,
     }));
   }, [curve]);
+
+  const handleDownloadCSV = () => {
+    if (!curve || curve.length === 0) return;
+    const rows = ["of_ratio,isp_s", ...curve.map(pt => `${pt.of_ratio},${pt.isp_s}`)];
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "isp_of_sweep.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
 
   if (!chartData) return null;
 
@@ -790,7 +802,7 @@ function IspVsOfChart({
           )}
         </div>
       </div>
-      <div className="h-48 w-full">
+      <div className="h-48 w-full" ref={chartRef}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
             <CartesianGrid {...gridProps} />
@@ -852,6 +864,13 @@ function IspVsOfChart({
             )}
           </ComposedChart>
         </ResponsiveContainer>
+      </div>
+      <div className="flex items-center gap-1.5 mt-1.5">
+        <ExportButton onClick={handleDownloadCSV} label="Download CSV" />
+        <ExportButton
+          onClick={() => chartRef.current && downloadSvgAsPng(chartRef.current, "isp_of_sweep.png")}
+          label="Download PNG"
+        />
       </div>
       {note && (
         <p className="text-[9px] text-amber-600/70 dark:text-amber-400/60 mt-1 leading-snug">{note}</p>
