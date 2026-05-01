@@ -396,17 +396,58 @@ const DEFAULT_BURN_RATE_REF = { a: 5.0, n: 0.35, label: "Default reference" };
 
 // ── Burn-Rate Curve Chart ────────────────────────────────────────────────────────
 
+function computeAutoRange(chamberPressureMpa?: number | null): { pMin: number; pMax: number } {
+  if (chamberPressureMpa != null && chamberPressureMpa > 0) {
+    const pMin = Math.max(0.5, +(chamberPressureMpa / 3).toFixed(1));
+    const pMax = Math.min(2000, +(chamberPressureMpa * 3).toFixed(1));
+    return { pMin, pMax };
+  }
+  return { pMin: 1, pMax: 400 };
+}
+
 function BurnRateCurveChart({
   reg,
   propellantClass,
   provenanceTags,
+  chamberPressureMpa,
 }: {
   reg?: { a?: number; n?: number; r2?: number; law_form?: string; reference?: string };
   propellantClass?: string;
   provenanceTags?: ProvenanceTag[];
+  chamberPressureMpa?: number | null;
 }) {
   const a = reg?.a;
   const n = reg?.n;
+
+  const autoRange = useMemo(() => computeAutoRange(chamberPressureMpa), [chamberPressureMpa]);
+
+  const [pMin, setPMin] = useState(autoRange.pMin);
+  const [pMax, setPMax] = useState(autoRange.pMax);
+  const [inputMin, setInputMin] = useState(String(autoRange.pMin));
+  const [inputMax, setInputMax] = useState(String(autoRange.pMax));
+
+  useEffect(() => {
+    setPMin(autoRange.pMin);
+    setPMax(autoRange.pMax);
+    setInputMin(String(autoRange.pMin));
+    setInputMax(String(autoRange.pMax));
+  }, [autoRange.pMin, autoRange.pMax]);
+
+  const applyRange = () => {
+    const lo = parseFloat(inputMin);
+    const hi = parseFloat(inputMax);
+    if (!isNaN(lo) && !isNaN(hi) && lo >= 0.1 && hi > lo) {
+      setPMin(lo);
+      setPMax(hi);
+    }
+  };
+
+  const resetRange = () => {
+    setPMin(autoRange.pMin);
+    setPMax(autoRange.pMax);
+    setInputMin(String(autoRange.pMin));
+    setInputMax(String(autoRange.pMax));
+  };
 
   const chartData = useMemo(() => {
     if (a == null || n == null) return null;
@@ -420,22 +461,22 @@ function BurnRateCurveChart({
       (Math.abs(a - refLaw.a) > 1e-6 || Math.abs(n - refLaw.n) > 1e-6);
 
     const NUM_POINTS = 80;
-    const P_MIN = 1;
-    const P_MAX = 400;
+    const P_MIN = Math.max(0.1, pMin);
+    const P_MAX = Math.max(P_MIN + 0.1, pMax);
 
     const points = Array.from({ length: NUM_POINTS }, (_, i) => {
       const P = P_MIN + (i * (P_MAX - P_MIN)) / (NUM_POINTS - 1);
       const r_calibrated = a * Math.pow(Math.max(P, 1e-9), n);
       const r_reference = refLaw.a * Math.pow(Math.max(P, 1e-9), refLaw.n);
       return {
-        p: +P.toFixed(1),
+        p: +P.toFixed(2),
         r_used: +r_calibrated.toFixed(3),
         r_ref: isUserCalibrated ? +r_reference.toFixed(3) : undefined,
       };
     });
 
     return { points, isUserCalibrated, refLaw };
-  }, [a, n, propellantClass, provenanceTags]);
+  }, [a, n, propellantClass, provenanceTags, pMin, pMax]);
 
   if (!chartData) return null;
 
@@ -462,6 +503,11 @@ function BurnRateCurveChart({
   const calibratedColor = isUserCalibrated ? "hsl(var(--primary))" : "hsl(38 92% 50%)";
   const referenceColor = "hsl(38 92% 50%)";
 
+  const isOpPressureInRange =
+    chamberPressureMpa != null && chamberPressureMpa >= pMin && chamberPressureMpa <= pMax;
+
+  const isCustomRange = pMin !== autoRange.pMin || pMax !== autoRange.pMax;
+
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
@@ -469,6 +515,12 @@ function BurnRateCurveChart({
           Burn Rate vs Chamber Pressure
         </p>
         <div className="flex items-center gap-2">
+          {chamberPressureMpa != null && (
+            <span className="flex items-center gap-1 text-[9px] text-muted-foreground/60">
+              <span className="inline-block w-2 h-2 rounded-full bg-rose-500/70" />
+              {chamberPressureMpa.toFixed(1)} MPa op.
+            </span>
+          )}
           {isUserCalibrated && (
             <span className="flex items-center gap-1 text-[9px] text-muted-foreground/60">
               <span className="inline-block w-4 h-0.5 bg-amber-500/70 rounded" />
@@ -484,6 +536,51 @@ function BurnRateCurveChart({
           </span>
         </div>
       </div>
+
+      {/* Pressure range controls */}
+      <div className="flex items-center gap-1.5 mb-2">
+        <Sliders className="w-3 h-3 text-muted-foreground/40 shrink-0" />
+        <span className="text-[9px] text-muted-foreground/50 shrink-0">Range:</span>
+        <input
+          type="number"
+          min={0.1}
+          step={1}
+          value={inputMin}
+          onChange={e => setInputMin(e.target.value)}
+          onKeyDown={e => e.key === "Enter" && applyRange()}
+          className="w-16 px-1.5 py-0.5 text-[9px] font-mono bg-muted/20 border border-border/40 rounded focus:outline-none focus:border-primary/50 text-foreground/80"
+          placeholder="min"
+          aria-label="Minimum pressure (MPa)"
+        />
+        <span className="text-[9px] text-muted-foreground/40">–</span>
+        <input
+          type="number"
+          min={0.2}
+          step={1}
+          value={inputMax}
+          onChange={e => setInputMax(e.target.value)}
+          onKeyDown={e => e.key === "Enter" && applyRange()}
+          className="w-16 px-1.5 py-0.5 text-[9px] font-mono bg-muted/20 border border-border/40 rounded focus:outline-none focus:border-primary/50 text-foreground/80"
+          placeholder="max"
+          aria-label="Maximum pressure (MPa)"
+        />
+        <span className="text-[9px] text-muted-foreground/40">MPa</span>
+        <button
+          onClick={applyRange}
+          className="px-1.5 py-0.5 text-[9px] font-medium bg-primary/10 hover:bg-primary/20 border border-primary/30 rounded transition-colors text-primary/80"
+        >
+          Apply
+        </button>
+        {isCustomRange && (
+          <button
+            onClick={resetRange}
+            className="px-1.5 py-0.5 text-[9px] font-medium bg-muted/20 hover:bg-muted/30 border border-border/30 rounded transition-colors text-muted-foreground/60"
+          >
+            Reset
+          </button>
+        )}
+      </div>
+
       <div className="h-44 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={points} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
@@ -491,7 +588,7 @@ function BurnRateCurveChart({
             <XAxis
               dataKey="p"
               type="number"
-              domain={["auto", "auto"]}
+              domain={[pMin, pMax]}
               label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
               {...axisProps}
             />
@@ -508,7 +605,7 @@ function BurnRateCurveChart({
                 `${v.toFixed(2)} mm/s`,
                 name === "r_used" ? calibratedLabel : refLaw.label,
               ]}
-              labelFormatter={(l: number) => `P = ${Number(l).toFixed(1)} MPa`}
+              labelFormatter={(l: number) => `P = ${Number(l).toFixed(2)} MPa`}
             />
             {isUserCalibrated && (
               <Line
@@ -531,6 +628,20 @@ function BurnRateCurveChart({
               isAnimationActive={false}
               name="r_used"
             />
+            {isOpPressureInRange && (
+              <ReferenceLine
+                x={chamberPressureMpa!}
+                stroke="hsl(var(--destructive) / 0.6)"
+                strokeDasharray="3 2"
+                strokeWidth={1.5}
+                label={{
+                  value: `${chamberPressureMpa!.toFixed(1)} MPa`,
+                  position: "top",
+                  fontSize: 8,
+                  fill: "hsl(var(--destructive) / 0.7)",
+                }}
+              />
+            )}
           </ComposedChart>
         </ResponsiveContainer>
       </div>
@@ -539,6 +650,7 @@ function BurnRateCurveChart({
           ? `Calibrated law r = ${a}·P^${n} (solid) vs ${refLaw.label} r = ${refLaw.a}·P^${refLaw.n} (dashed)`
           : `Reference law r = ${a}·P^${n}`}
         {reg?.r2 != null ? `  ·  R² = ${reg.r2.toFixed(3)}` : ""}
+        {chamberPressureMpa != null ? `  ·  op. pressure ${chamberPressureMpa.toFixed(1)} MPa` : ""}
       </p>
     </div>
   );
@@ -2343,6 +2455,7 @@ function DetailsDrawer({ physics }: { physics: PhysicsData }) {
               reg={reg}
               propellantClass={physics.propellant_class}
               provenanceTags={physics.provenance_tags}
+              chamberPressureMpa={physics.details?.chamber_pressure_mpa}
             />
           )}
 
