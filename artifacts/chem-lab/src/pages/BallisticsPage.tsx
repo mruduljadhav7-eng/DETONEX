@@ -1,10 +1,15 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useLocation } from "wouter";
 import {
   ArrowLeft, Loader2, AlertTriangle, ShieldAlert, ChevronDown, ChevronUp,
   Zap, FlaskConical, Info, CheckCircle2, Target, Settings2,
   Crosshair, Flame, Wind, Gauge, X, BookOpen, Activity,
+  TrendingUp, Database, Plus, Trash2, BarChart2,
 } from "lucide-react";
+import {
+  ComposedChart, Scatter, Line, XAxis, YAxis, CartesianGrid,
+  Tooltip as ReTooltip, ResponsiveContainer, Legend,
+} from "recharts";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
@@ -828,6 +833,423 @@ function ResultsModal({
   );
 }
 
+// ── Calibrate Burn-Rate Law Panel ────────────────────────────────────────────────
+
+const PROPELLANT_CLASSES = [
+  { id: "composite",      label: "Composite (AP/fuel/binder)" },
+  { id: "double_base",    label: "Double-Base (NC/NG)" },
+  { id: "single_base",    label: "Single-Base (NC only)" },
+  { id: "triple_base",    label: "Triple-Base (NC/NG/NQ)" },
+  { id: "hmx_rdx",        label: "HMX/RDX-based" },
+  { id: "nitroguanidine", label: "Nitroguanidine" },
+  { id: "other",          label: "Other / Unknown" },
+];
+
+interface DataPointRow { pressure_mpa: string; burn_rate_mm_s: string }
+
+interface RegressionResult {
+  a: number;
+  n: number;
+  r2: number;
+  law_form: string;
+  reference?: string;
+  provenance?: string;
+}
+
+interface FitRegressionResponse {
+  propellant_id?: number | null;
+  name: string;
+  regression: RegressionResult;
+  message: string;
+}
+
+function CalibrateBurnRatePanel({ platform }: { platform: string }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [propellantClass, setPropellantClass] = useState("composite");
+  const [reference, setReference] = useState("");
+  const [rows, setRows] = useState<DataPointRow[]>([
+    { pressure_mpa: "", burn_rate_mm_s: "" },
+    { pressure_mpa: "", burn_rate_mm_s: "" },
+    { pressure_mpa: "", burn_rate_mm_s: "" },
+  ]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [fitResult, setFitResult] = useState<FitRegressionResponse | null>(null);
+
+  function addRow() {
+    setRows(r => [...r, { pressure_mpa: "", burn_rate_mm_s: "" }]);
+    setFitResult(null);
+  }
+
+  function removeRow(i: number) {
+    setRows(r => r.filter((_, j) => j !== i));
+    setFitResult(null);
+  }
+
+  function updateRow(i: number, field: keyof DataPointRow, value: string) {
+    setRows(r => r.map((row, j) => j === i ? { ...row, [field]: value } : row));
+    setFitResult(null);
+  }
+
+  function handleNameChange(v: string) { setName(v); setFitResult(null); }
+  function handleClassChange(v: string) { setPropellantClass(v); setFitResult(null); }
+
+  const validPoints = rows.filter(
+    r => r.pressure_mpa.trim() !== "" && r.burn_rate_mm_s.trim() !== "" &&
+         parseFloat(r.pressure_mpa) > 0 && parseFloat(r.burn_rate_mm_s) > 0
+  );
+
+  const canFit = name.trim() !== "" && validPoints.length >= 2;
+
+  async function handleFit() {
+    if (!canFit) return;
+    setLoading(true);
+    setError(null);
+    setFitResult(null);
+    try {
+      const body = {
+        name: name.trim(),
+        propellant_class: propellantClass,
+        platform: platform || "small_arms",
+        reference: reference.trim() || undefined,
+        data_points: validPoints.map(r => ({
+          pressure_mpa: parseFloat(r.pressure_mpa),
+          burn_rate_mm_s: parseFloat(r.burn_rate_mm_s),
+        })),
+      };
+      const res = await fetch("/api/ballistics/fit-regression", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message ?? data.detail ?? `HTTP ${res.status}`);
+      setFitResult(data as FitRegressionResponse);
+    } catch (e: any) {
+      setError(e.message ?? "Request failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const chartData = useMemo(() => {
+    if (!fitResult) return null;
+    const { a, n } = fitResult.regression;
+    const pts = validPoints.map(r => ({
+      p: parseFloat(r.pressure_mpa),
+      r: parseFloat(r.burn_rate_mm_s),
+    }));
+    const minP = Math.min(...pts.map(p => p.p));
+    const maxP = Math.max(...pts.map(p => p.p));
+    const steps = 60;
+    const curvePoints = Array.from({ length: steps + 1 }, (_, i) => {
+      const p = minP + (maxP - minP) * (i / steps);
+      return { p: parseFloat(p.toFixed(4)), fitted: parseFloat((a * Math.pow(p, n)).toFixed(4)) };
+    });
+    const scatterPoints = pts.map(pt => ({ p: pt.p, measured: pt.r }));
+    return { curvePoints, scatterPoints };
+  }, [fitResult, validPoints]);
+
+  const r2Color = fitResult
+    ? fitResult.regression.r2 >= 0.99 ? "text-emerald-600 dark:text-emerald-400"
+    : fitResult.regression.r2 >= 0.95 ? "text-sky-600 dark:text-sky-400"
+    : fitResult.regression.r2 >= 0.90 ? "text-amber-600 dark:text-amber-400"
+    : "text-red-600 dark:text-red-400"
+    : "";
+
+  return (
+    <div className="border border-border/50 rounded-xl overflow-hidden">
+      <button
+        onClick={() => setOpen(v => !v)}
+        className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
+      >
+        <div className="flex items-center gap-2">
+          <TrendingUp className="w-4 h-4 text-muted-foreground/60" />
+          <span className="text-sm font-semibold text-foreground">Calibrate Burn-Rate Law</span>
+          <span className="text-[10px] text-muted-foreground/50 font-mono">(optional — fit r=aP^n from your own data)</span>
+        </div>
+        {open ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
+      </button>
+
+      {open && (
+        <div className="px-4 pb-5 pt-3 space-y-4 border-t border-border/40">
+          <p className="text-[11px] text-muted-foreground/60">
+            Enter pressure / burn-rate pairs from strand-burner or closed-bomb measurements.
+            The engine fits Vieille's law <span className="font-mono">r = a·P^n</span> and persists the calibration for use in future ballistic evaluations.
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider">Propellant Name *</label>
+              <input
+                value={name}
+                onChange={e => handleNameChange(e.target.value)}
+                placeholder="e.g. AP/HTPB 68/12"
+                className="mt-1 w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 placeholder:text-muted-foreground/40"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider">Propellant Class</label>
+              <select
+                value={propellantClass}
+                onChange={e => handleClassChange(e.target.value)}
+                className="mt-1 w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
+              >
+                {PROPELLANT_CLASSES.map(c => (
+                  <option key={c.id} value={c.id}>{c.label}</option>
+                ))}
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider">Reference / Source</label>
+              <input
+                value={reference}
+                onChange={e => setReference(e.target.value)}
+                placeholder="e.g. Internal test report TM-2024-05, strand-burner run #42"
+                className="mt-1 w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 placeholder:text-muted-foreground/40"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <div>
+                <label className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider">Measurement Data Points</label>
+                <p className="text-[10px] text-muted-foreground/50 mt-0.5">Minimum 2 points; more points produce a more reliable fit</p>
+              </div>
+              <button
+                onClick={addRow}
+                className="flex items-center gap-1 text-[11px] text-primary/70 hover:text-primary transition-colors font-medium px-2 py-1 rounded hover:bg-primary/8"
+              >
+                <Plus className="w-3 h-3" />
+                Add row
+              </button>
+            </div>
+            <div className="border border-border/50 rounded-lg overflow-hidden">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="bg-muted/20 border-b border-border/40">
+                    <th className="text-left px-3 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase">#</th>
+                    <th className="text-left px-3 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase">
+                      Pressure (MPa)
+                    </th>
+                    <th className="text-left px-3 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase">
+                      Burn Rate (mm/s)
+                    </th>
+                    <th className="px-2 py-2 w-8" />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/30">
+                  {rows.map((row, i) => {
+                    const pVal = parseFloat(row.pressure_mpa);
+                    const rVal = parseFloat(row.burn_rate_mm_s);
+                    const valid = row.pressure_mpa.trim() && row.burn_rate_mm_s.trim() && pVal > 0 && rVal > 0;
+                    return (
+                      <tr key={i} className={cn(valid ? "" : "bg-muted/5")}>
+                        <td className="px-3 py-1.5 text-muted-foreground/40 font-mono text-[10px]">{i + 1}</td>
+                        <td className="px-3 py-1.5">
+                          <input
+                            type="number"
+                            min={0}
+                            step="any"
+                            value={row.pressure_mpa}
+                            onChange={e => updateRow(i, "pressure_mpa", e.target.value)}
+                            placeholder="e.g. 5.0"
+                            className="w-full bg-transparent text-foreground focus:outline-none text-xs placeholder:text-muted-foreground/35 font-mono"
+                          />
+                        </td>
+                        <td className="px-3 py-1.5">
+                          <input
+                            type="number"
+                            min={0}
+                            step="any"
+                            value={row.burn_rate_mm_s}
+                            onChange={e => updateRow(i, "burn_rate_mm_s", e.target.value)}
+                            placeholder="e.g. 8.5"
+                            className="w-full bg-transparent text-foreground focus:outline-none text-xs placeholder:text-muted-foreground/35 font-mono"
+                          />
+                        </td>
+                        <td className="px-2 py-1.5 text-right">
+                          {rows.length > 2 && (
+                            <button
+                              onClick={() => removeRow(i)}
+                              className="text-muted-foreground/30 hover:text-red-500 transition-colors"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-[10px] text-muted-foreground/40 mt-1.5">
+              {validPoints.length} valid point{validPoints.length !== 1 ? "s" : ""} entered
+              {validPoints.length > 0 && validPoints.length < 2 && (
+                <span className="text-amber-600 dark:text-amber-400 ml-1">— need at least 2</span>
+              )}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              onClick={handleFit}
+              disabled={!canFit || loading}
+              className={cn(
+                "flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-all",
+                canFit && !loading
+                  ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
+                  : "bg-muted text-muted-foreground/40 cursor-not-allowed"
+              )}
+            >
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <BarChart2 className="w-4 h-4" />}
+              {loading ? "Fitting…" : "Fit Regression"}
+            </button>
+            {!canFit && !loading && (
+              <span className="text-[11px] text-muted-foreground/45">
+                {name.trim() === "" ? "Enter a propellant name" : "Enter at least 2 valid data points"}
+              </span>
+            )}
+          </div>
+
+          {error && (
+            <div className="flex items-start gap-2 px-3 py-2.5 bg-red-500/10 border border-red-500/30 rounded-lg">
+              <AlertTriangle className="w-3.5 h-3.5 text-red-600 flex-shrink-0 mt-0.5" />
+              <p className="text-xs text-red-700 dark:text-red-400">{error}</p>
+            </div>
+          )}
+
+          {fitResult && (
+            <div className="space-y-4 pt-1">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">{fitResult.message}</p>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div className="border border-border/50 rounded-lg px-4 py-3 bg-muted/5 text-center">
+                  <p className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">Coefficient a</p>
+                  <p className="text-lg font-bold font-mono text-foreground mt-1">{fitResult.regression.a.toFixed(5)}</p>
+                  <p className="text-[10px] text-muted-foreground/40">mm·s⁻¹·MPa⁻ⁿ</p>
+                </div>
+                <div className="border border-border/50 rounded-lg px-4 py-3 bg-muted/5 text-center">
+                  <p className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">Exponent n</p>
+                  <p className="text-lg font-bold font-mono text-foreground mt-1">{fitResult.regression.n.toFixed(5)}</p>
+                  <p className="text-[10px] text-muted-foreground/40">pressure exponent</p>
+                </div>
+                <div className="border border-border/50 rounded-lg px-4 py-3 bg-muted/5 text-center">
+                  <p className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">R²</p>
+                  <p className={cn("text-lg font-bold font-mono mt-1", r2Color)}>{fitResult.regression.r2.toFixed(4)}</p>
+                  <p className="text-[10px] text-muted-foreground/40">goodness-of-fit</p>
+                </div>
+              </div>
+
+              <div className="border border-border/40 rounded-lg px-3 py-2 bg-muted/5 font-mono text-sm text-foreground/80 flex items-center gap-2">
+                <TrendingUp className="w-3.5 h-3.5 text-primary/60 flex-shrink-0" />
+                <span>
+                  r = <strong>{fitResult.regression.a.toFixed(4)}</strong> × P
+                  <sup><strong>{fitResult.regression.n.toFixed(4)}</strong></sup>
+                  &nbsp;&nbsp;
+                  <span className="text-muted-foreground/50 text-xs font-sans">(r in mm/s, P in MPa)</span>
+                </span>
+              </div>
+
+              {fitResult.regression.r2 < 0.90 && (
+                <div className="flex items-start gap-2 px-3 py-2.5 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600 flex-shrink-0 mt-0.5" />
+                  <p className="text-xs text-amber-700 dark:text-amber-400">
+                    R² = {fitResult.regression.r2.toFixed(3)} is relatively low. Consider adding more data points
+                    or checking for outliers in your measurements.
+                  </p>
+                </div>
+              )}
+
+              {fitResult.propellant_id != null && (
+                <div className="flex items-center gap-2 text-[11px] text-muted-foreground/60">
+                  <Database className="w-3 h-3" />
+                  <span>Saved to database as propellant #{fitResult.propellant_id} — will be used in future evaluate calls for {fitResult.name}.</span>
+                </div>
+              )}
+
+              {chartData && (
+                <div>
+                  <p className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider mb-2">
+                    Fitted Curve vs. Measured Data
+                  </p>
+                  <div className="h-52 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <ComposedChart margin={{ top: 8, right: 12, bottom: 24, left: 8 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.4)" />
+                        <XAxis
+                          dataKey="p"
+                          type="number"
+                          domain={["auto", "auto"]}
+                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                          tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                          tickLine={false}
+                          axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
+                        />
+                        <YAxis
+                          type="number"
+                          domain={["auto", "auto"]}
+                          label={{ value: "r (mm/s)", angle: -90, position: "insideLeft", offset: 12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                          tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                          tickLine={false}
+                          axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
+                          width={42}
+                        />
+                        <ReTooltip
+                          contentStyle={{
+                            background: "hsl(var(--card))",
+                            border: "1px solid hsl(var(--border) / 0.5)",
+                            borderRadius: "6px",
+                            fontSize: "11px",
+                            color: "hsl(var(--foreground))",
+                          }}
+                          formatter={(v: number, name: string) => [
+                            `${v.toFixed(3)} mm/s`,
+                            name === "fitted" ? "Fitted curve" : "Measured",
+                          ]}
+                          labelFormatter={(p) => `P = ${Number(p).toFixed(3)} MPa`}
+                        />
+                        <Legend
+                          wrapperStyle={{ fontSize: "10px", paddingTop: "8px" }}
+                          formatter={(v) => v === "fitted" ? "Fitted curve" : "Measured data"}
+                        />
+                        <Line
+                          data={chartData.curvePoints}
+                          type="monotone"
+                          dataKey="fitted"
+                          stroke="hsl(var(--primary))"
+                          strokeWidth={2}
+                          dot={false}
+                          isAnimationActive={false}
+                        />
+                        <Scatter
+                          data={chartData.scatterPoints}
+                          dataKey="measured"
+                          fill="hsl(var(--primary) / 0.3)"
+                          stroke="hsl(var(--primary))"
+                          strokeWidth={1.5}
+                          name="measured"
+                          shape="circle"
+                        />
+                      </ComposedChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Main page ───────────────────────────────────────────────────────────────────
 
 export default function BallisticsPage() {
@@ -1109,6 +1531,8 @@ export default function BallisticsPage() {
             </div>
           )}
         </div>
+
+        <CalibrateBurnRatePanel platform={platform} />
 
         <div className="flex flex-wrap items-center gap-3">
           <button
