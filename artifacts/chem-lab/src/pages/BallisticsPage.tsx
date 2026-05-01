@@ -2449,12 +2449,38 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
     padding: "4px 8px",
   };
 
+  const handleDownloadCSV = useCallback(() => {
+    const curve = activeCurve.curve;
+    if (!curve || curve.length === 0) return;
+    const stabSlug = (ageing.stabiliser_name ?? "unknown")
+      .toLowerCase()
+      .replace(/\s+/g, "_")
+      .replace(/[^a-z0-9_]/g, "");
+    const filename = `ageing_${stabSlug}_${selectedTemp}c.csv`;
+    const serviceLife = activeCurve.service_life_years;
+    const lines: string[] = [
+      `# service_life_years,${serviceLife != null ? serviceLife.toFixed(2) : "N/A"}`,
+      "year,stabiliser_pct",
+      ...curve.map(pt => `${pt.year.toFixed(3)},${pt.stabiliser_pct.toFixed(4)}`),
+    ];
+    const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 100);
+  }, [activeCurve, ageing.stabiliser_name, selectedTemp]);
+
   return (
     <div>
       <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2 flex items-center gap-1.5">
         <Clock className="w-3 h-3" />
         Shelf Life &amp; Ageing — Stabiliser Depletion ODE
         <ProvenanceBadge label="Arrhenius lit." color="amber" />
+        <div className="ml-auto">
+          <ExportButton onClick={handleDownloadCSV} label="CSV" />
+        </div>
       </div>
 
       {/* No stabiliser detected */}
