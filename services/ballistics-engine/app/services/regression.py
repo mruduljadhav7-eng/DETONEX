@@ -30,6 +30,7 @@ REFERENCE_LAWS: dict[str, dict[str, Any]] = {
     "ap_htpb_composite": {
         "a": 5.0,
         "n": 0.35,
+        "label": "AP/HTPB composite",
         "pressure_min_mpa": 2.0,
         "pressure_max_mpa": 20.0,
         "law_form": "r=a*p^n",
@@ -41,6 +42,7 @@ REFERENCE_LAWS: dict[str, dict[str, Any]] = {
     "nc_ng_double_base": {
         "a": 8.0,
         "n": 0.28,
+        "label": "NC/NG double-base",
         "pressure_min_mpa": 0.5,
         "pressure_max_mpa": 30.0,
         "law_form": "r=a*p^n",

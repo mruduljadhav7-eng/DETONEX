@@ -261,6 +261,7 @@ interface PhysicsData {
   physics_confidence?: number;
   isp_of_curve?: IspOfCurve | null;
   grain_profile?: GrainProfile | null;
+  reference_law?: { a: number; n: number; label: string } | null;
 }
 
 interface BallisticResult {
@@ -386,13 +387,8 @@ function PhysicsConfidenceBar({ confidence, tags }: { confidence: number; tags?:
   );
 }
 
-// ── Burn-Rate Reference Laws (mirrors backend REFERENCE_LAWS) ───────────────────
-
-const BURN_RATE_REFERENCE_LAWS: Record<string, { a: number; n: number; label: string }> = {
-  ap_htpb_composite: { a: 5.0, n: 0.35, label: "AP/HTPB composite" },
-  nc_ng_double_base: { a: 8.0, n: 0.28, label: "NC/NG double-base" },
-};
-const DEFAULT_BURN_RATE_REF = { a: 5.0, n: 0.35, label: "Default reference" };
+// ── Burn-Rate Reference Law ──────────────────────────────────────────────────────
+// Values are sourced from the backend evaluate response (reference_law field).
 
 // ── Burn-Rate Curve Chart ────────────────────────────────────────────────────────
 
@@ -407,12 +403,12 @@ function computeAutoRange(chamberPressureMpa?: number | null): { pMin: number; p
 
 function BurnRateCurveChart({
   reg,
-  propellantClass,
+  referenceLaw,
   provenanceTags,
   chamberPressureMpa,
 }: {
   reg?: { a?: number; n?: number; r2?: number; law_form?: string; reference?: string };
-  propellantClass?: string;
+  referenceLaw?: { a: number; n: number; label: string } | null;
   provenanceTags?: ProvenanceTag[];
   chamberPressureMpa?: number | null;
 }) {
@@ -452,13 +448,10 @@ function BurnRateCurveChart({
   const chartData = useMemo(() => {
     if (a == null || n == null) return null;
 
-    const refLaw =
-      (propellantClass && BURN_RATE_REFERENCE_LAWS[propellantClass]) ??
-      DEFAULT_BURN_RATE_REF;
-
-    const isUserCalibrated =
+    const isUserCalibrated = referenceLaw != null && (
       provenanceTags?.some(t => t.source === "db_calibration") ??
-      (Math.abs(a - refLaw.a) > 1e-6 || Math.abs(n - refLaw.n) > 1e-6);
+      (Math.abs(a - referenceLaw.a) > 1e-6 || Math.abs(n - referenceLaw.n) > 1e-6)
+    );
 
     const NUM_POINTS = 80;
     const P_MIN = Math.max(0.1, pMin);
@@ -467,16 +460,19 @@ function BurnRateCurveChart({
     const points = Array.from({ length: NUM_POINTS }, (_, i) => {
       const P = P_MIN + (i * (P_MAX - P_MIN)) / (NUM_POINTS - 1);
       const r_calibrated = a * Math.pow(Math.max(P, 1e-9), n);
-      const r_reference = refLaw.a * Math.pow(Math.max(P, 1e-9), refLaw.n);
+      const r_reference =
+        isUserCalibrated && referenceLaw
+          ? +(referenceLaw.a * Math.pow(Math.max(P, 1e-9), referenceLaw.n)).toFixed(3)
+          : undefined;
       return {
         p: +P.toFixed(2),
         r_used: +r_calibrated.toFixed(3),
-        r_ref: isUserCalibrated ? +r_reference.toFixed(3) : undefined,
+        r_ref: r_reference,
       };
     });
 
-    return { points, isUserCalibrated, refLaw };
-  }, [a, n, propellantClass, provenanceTags, pMin, pMax]);
+    return { points, isUserCalibrated, refLaw: referenceLaw };
+  }, [a, n, referenceLaw, provenanceTags, pMin, pMax]);
 
   if (!chartData) return null;
 
@@ -531,7 +527,7 @@ function BurnRateCurveChart({
               {chamberPressureMpa.toFixed(1)} MPa op.
             </span>
           )}
-          {isUserCalibrated && (
+          {isUserCalibrated && refLaw && (
             <span className="flex items-center gap-1 text-[9px] text-muted-foreground/60">
               <span className="inline-block w-4 h-0.5 bg-amber-500/70 rounded" />
               {refLaw.label}
@@ -636,7 +632,7 @@ function BurnRateCurveChart({
                       <p key={i} style={{ margin: 0, color: p.color }}>
                         {`${Number(p.value).toFixed(2)} mm/s`}
                         <span style={{ color: "hsl(var(--muted-foreground) / 0.7)", marginLeft: 4 }}>
-                          {p.name === "r_used" ? calibratedLabel : refLaw.label}
+                          {p.name === "r_used" ? calibratedLabel : refLaw?.label}
                         </span>
                       </p>
                     ))}
@@ -690,7 +686,7 @@ function BurnRateCurveChart({
       </div>
       <p className="text-[9px] text-muted-foreground/40 mt-1 leading-snug">
         {isUserCalibrated
-          ? `Calibrated law r = ${a}·P^${n} (solid) vs ${refLaw.label} r = ${refLaw.a}·P^${refLaw.n} (dashed)`
+          ? `Calibrated law r = ${a}·P^${n} (solid) vs ${refLaw?.label} r = ${refLaw?.a}·P^${refLaw?.n} (dashed)`
           : `Reference law r = ${a}·P^${n}`}
         {reg?.r2 != null ? `  ·  R² = ${reg.r2.toFixed(3)}` : ""}
         {chamberPressureMpa != null ? `  ·  op. pressure ${chamberPressureMpa.toFixed(1)} MPa` : ""}
@@ -2496,7 +2492,7 @@ function DetailsDrawer({ physics }: { physics: PhysicsData }) {
           {reg && reg.a != null && reg.n != null && (
             <BurnRateCurveChart
               reg={reg}
-              propellantClass={physics.propellant_class}
+              referenceLaw={physics.reference_law}
               provenanceTags={physics.provenance_tags}
               chamberPressureMpa={physics.details?.chamber_pressure_mpa}
             />

@@ -219,6 +219,12 @@ class IspOfCurve(BaseModel):
     note: str | None = None
 
 
+class ReferenceLaw(BaseModel):
+    a: float
+    n: float
+    label: str
+
+
 class EvaluateResponse(BaseModel):
     name: str
     platform: str
@@ -250,6 +256,10 @@ class EvaluateResponse(BaseModel):
     grain_profile: GrainProfile | None = Field(
         None,
         description="Burn surface area vs web fraction from analytical burn-back model",
+    )
+    reference_law: ReferenceLaw | None = Field(
+        None,
+        description="Reference burn-rate law (a, n, label) for the propellant class",
     )
 
 

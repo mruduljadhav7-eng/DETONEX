@@ -38,6 +38,7 @@ from app.schemas.ballistics import (
     ProvenanceTag,
     RegressionLawEntry,
     RegressionLawListResponse,
+    ReferenceLaw,
     RegressionResult,
     SensitivityResult,
     ThermochemResult,
@@ -634,6 +635,17 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         note=sweep_raw.get("note"),
     )
 
+    ref_law_data = get_reference_law(req.propellant_class)
+    reference_law = (
+        ReferenceLaw(
+            a=ref_law_data["a"],
+            n=ref_law_data["n"],
+            label=ref_law_data.get("label", req.propellant_class),
+        )
+        if ref_law_data
+        else None
+    )
+
     return EvaluateResponse(
         name=req.name,
         platform=req.platform,
@@ -651,6 +663,7 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         physics_confidence=physics_conf,
         isp_of_curve=isp_of_curve,
         grain_profile=grain_profile,
+        reference_law=reference_law,
     )
 
 
