@@ -212,16 +212,17 @@ def rocket_motor_time_series(
     propellant_params: dict[str, Any],
     motor_params: dict[str, Any],
     dt: float = 5e-3,
+    ab_profile: list[tuple[float, float]] | None = None,
 ) -> dict[str, Any]:
     """
-    Quasi-steady 0-D solid rocket motor time integration using a BATES grain model.
+    Quasi-steady 0-D solid rocket motor time integration.
 
     Burn model:
       - Quasi-steady chamber pressure from Vieille law + nozzle mass balance:
           Pc = (rho * a_si * c_star * Kn / 1e6)^(1/(1-n))
           where Kn = Ab/At (Klemmung number, dimensionless)
       - Thrust: F = Isp * g0 * (Pc_Pa * At / c_star)   [vacuum, N]
-      - Grain: BATES (L/D = 4, ID/OD = 0.5), N segments, inner bore + end faces burn
+      - Grain geometry: either user-supplied Ab(web) profile or default BATES sizing
 
     Args:
         propellant_params:
@@ -233,7 +234,13 @@ def rocket_motor_time_series(
         motor_params:
             - propellant_mass_kg: total propellant mass (kg), default 1.0
             - chamber_pressure_mpa: target operating pressure (MPa), default 7.0
-            - n_segments: number of BATES segments, default 4
+            - n_segments: number of BATES segments, default 4 (used only when
+              ab_profile is None)
+        ab_profile : list of (web_fraction, Ab_m2) tuples (optional).
+            When supplied the integrator interpolates Ab from this curve instead
+            of using the internal BATES formula.  Ab values should be in m²
+            (not cm²) to match SI units used in the integrator.
+        dt: time step (s)
 
     Returns:
         dict with t_ms, pc_mpa, thrust_n arrays plus scalar summary fields,
@@ -251,19 +258,100 @@ def rocket_motor_time_series(
         N_seg = max(1, int(motor_params.get("n_segments", 4)))
 
         G0 = 9.80665  # m/s²
-        # a_si: burn rate coefficient in m/s at MPa^n
-        a_si = a_mm * 1e-3
-        # Clamp n to avoid singularity at n=1
-        n_exp = min(n_exp, 0.98)
+        a_si = a_mm * 1e-3       # burn rate coeff in m/s at MPa^n
+        n_exp = min(n_exp, 0.98) # clamp to avoid singularity at n=1
 
-        # ── Size BATES grain ─────────────────────────────────────────────────
-        # V_total = N_seg * π/4 * (OD² - ID²) * L_seg  with ID=OD/2, L_seg=4*OD
-        # → V_total = N_seg * 3π/4 * OD³
+        # ── Choose burn-area model ────────────────────────────────────────────
+        if ab_profile is not None and len(ab_profile) >= 2:
+            # User-supplied Ab(web_fraction) profile — linear interpolation
+            wf_arr = np.array([p[0] for p in ab_profile], dtype=float)
+            Ab_arr = np.array([p[1] for p in ab_profile], dtype=float)  # m²
+            Ab_init = float(Ab_arr[0])
+            max_web = 1.0   # web_fraction goes 0 → 1
+
+            def compute_ab_from_profile(wf: float) -> float:
+                """Interpolate Ab (m²) from the grain-geometry burn-back profile."""
+                return float(np.interp(wf, wf_arr, Ab_arr))
+
+            # Size nozzle from profile initial area + target Kn
+            At_kn = rho * a_si * c_star * Ab_init / (Pc_target ** (1.0 - n_exp) * 1e6)
+            At = max(At_kn, 1e-9)
+
+            grain_note = "User grain geometry (burn-back profile supplied)"
+            _get_ab = compute_ab_from_profile
+            _web_state: dict[str, Any] = {"wf": 0.0}
+            _web_step = dt / 300.0  # normalised time step — updated below
+
+            # ── Profile time march (web_fraction as state) ───────────────────
+            t = 0.0
+            max_t = 300.0
+            t_list: list[float] = []
+            pc_list: list[float] = []
+            thrust_list: list[float] = []
+            wf = 0.0
+
+            while wf < 1.0 and t < max_t:
+                Ab = _get_ab(wf)
+                if Ab <= 0:
+                    break
+                Kn = Ab / At
+                Pc = (rho * a_si * c_star * Kn / 1e6) ** (1.0 / (1.0 - n_exp))
+                Pc = max(Pc, 0.001)
+                mdot_out = Pc * 1e6 * At / c_star
+                F = Isp_s * G0 * mdot_out
+
+                t_list.append(t * 1000.0)
+                pc_list.append(round(Pc, 4))
+                thrust_list.append(round(F, 2))
+
+                r_ms = a_si * (Pc ** n_exp)
+                # Advance web_fraction: dr/dt in m/s, web thickness in m
+                # For profile mode we don't know absolute web thickness, so derive
+                # from initial Ab and propagate fraction via mass balance:
+                #   wf rate = r_ms / web_thickness_m
+                # Retrieve web_thickness from motor_params (set by router), else 1 m
+                web_m = float(motor_params.get("web_thickness_m", 0.05))
+                dwf = (r_ms * dt) / max(web_m, 1e-4)
+                wf = min(wf + dwf, 1.0)
+                t += dt
+
+            if not t_list:
+                raise ValueError("Time integration (profile mode) produced no steps")
+
+            peak_thrust = float(max(thrust_list))
+            burn_time_s = t_list[-1] / 1000.0
+            total_impulse = float(np.trapz(thrust_list, dx=dt))
+            step = max(1, len(t_list) // 200)
+
+            return {
+                "t_ms": [round(t_list[i], 3) for i in range(0, len(t_list), step)],
+                "pressure_mpa": [pc_list[i] for i in range(0, len(pc_list), step)],
+                "thrust_n": [thrust_list[i] for i in range(0, len(thrust_list), step)],
+                "peak_thrust_n": round(peak_thrust, 1),
+                "total_impulse_ns": round(total_impulse, 1),
+                "burn_time_s": round(burn_time_s, 4),
+                "peak_pressure_mpa": round(float(max(pc_list)), 2),
+                "muzzle_velocity_m_s": None,
+                "time_s": [],
+                "velocity_m_s": [],
+                "position_m": [],
+                "provenance": "0d_qss_rocket_motor_geometry",
+                "assumptions": [
+                    "Quasi-steady 0-D model (spatial gradients neglected)",
+                    grain_note,
+                    f"Nozzle throat area: {At * 1e4:.3f} cm²  (Kn_init = {Ab_init / At:.0f})",
+                    "Vieille burn law r = a·P^n (literature / calibration coefficients)",
+                    "Vacuum Isp — no ambient back-pressure correction",
+                    "Constant c* and flame temperature (no erosion model)",
+                ],
+            }
+
+        # ── Default: internal BATES sizing ────────────────────────────────────
         V_prop = m_prop / rho  # m³
         OD = (4.0 * V_prop / (3.0 * math.pi * N_seg)) ** (1.0 / 3.0)
         ID = OD / 2.0
         L_seg = 4.0 * OD
-        max_web = (OD - ID) / 2.0  # inner web thickness (burn limit)
+        max_web = (OD - ID) / 2.0  # radial web thickness
 
         def compute_ab(id_cur: float) -> float:
             """Burning surface for N_seg segments at current port diameter."""
@@ -276,20 +364,17 @@ def rocket_motor_time_series(
         if Ab_init <= 0:
             raise ValueError("Zero initial burn area; check grain sizing inputs")
 
-        # ── Size nozzle throat ───────────────────────────────────────────────
-        # Quasi-steady: rho*a_si*Kn*Pc^n = Pc*1e6*1/c* → At = rho*a_si*c*Ab / (Pc^(1-n)*1e6)
         At = rho * a_si * c_star * Ab_init / (Pc_target ** (1.0 - n_exp) * 1e6)
         At = max(At, 1e-9)
 
-        # ── Time march ───────────────────────────────────────────────────────
         web_burned = 0.0
         id_cur = ID
         t = 0.0
-        max_t = 300.0  # safety cap (s)
+        max_t = 300.0
 
-        t_list: list[float] = []
-        pc_list: list[float] = []
-        thrust_list: list[float] = []
+        t_list = []
+        pc_list = []
+        thrust_list = []
 
         while web_burned < max_web and t < max_t:
             Ab = compute_ab(id_cur)
@@ -297,45 +382,38 @@ def rocket_motor_time_series(
                 break
 
             Kn = Ab / At
-            # Quasi-steady Pc (MPa)
             Pc = (rho * a_si * c_star * Kn / 1e6) ** (1.0 / (1.0 - n_exp))
             Pc = max(Pc, 0.001)
 
-            mdot_out = Pc * 1e6 * At / c_star  # kg/s
-            F = Isp_s * G0 * mdot_out          # N (vacuum)
+            mdot_out = Pc * 1e6 * At / c_star
+            F = Isp_s * G0 * mdot_out
 
-            t_list.append(t * 1000.0)  # → ms
+            t_list.append(t * 1000.0)
             pc_list.append(round(Pc, 4))
             thrust_list.append(round(F, 2))
 
-            r_ms = a_si * (Pc ** n_exp)   # burn rate m/s
+            r_ms = a_si * (Pc ** n_exp)
             dw = r_ms * dt
             web_burned += dw
-            id_cur = ID + 2.0 * web_burned  # port grows
+            id_cur = ID + 2.0 * web_burned
             t += dt
 
         if not t_list:
             raise ValueError("Time integration produced no steps")
 
-        # ── Summary scalars ──────────────────────────────────────────────────
         peak_thrust = float(max(thrust_list))
-        burn_time_s = t_list[-1] / 1000.0  # convert back from ms to s
-        total_impulse = float(np.trapz(thrust_list, dx=dt))  # N·s
-
-        # Downsample to ≤ 200 points for the chart
+        burn_time_s = t_list[-1] / 1000.0
+        total_impulse = float(np.trapz(thrust_list, dx=dt))
         step = max(1, len(t_list) // 200)
 
         return {
-            # Time-series arrays (for IBResult / chart)
             "t_ms": [round(t_list[i], 3) for i in range(0, len(t_list), step)],
-            "pressure_mpa": [pc_list[i] for i in range(0, len(pc_list), step)],  # reuse IBResult field
+            "pressure_mpa": [pc_list[i] for i in range(0, len(pc_list), step)],
             "thrust_n": [thrust_list[i] for i in range(0, len(thrust_list), step)],
-            # Scalar summaries
             "peak_thrust_n": round(peak_thrust, 1),
             "total_impulse_ns": round(total_impulse, 1),
             "burn_time_s": round(burn_time_s, 4),
             "peak_pressure_mpa": round(float(max(pc_list)), 2),
-            # IBResult compat (empty / None for non-gun fields)
             "muzzle_velocity_m_s": None,
             "time_s": [],
             "velocity_m_s": [],

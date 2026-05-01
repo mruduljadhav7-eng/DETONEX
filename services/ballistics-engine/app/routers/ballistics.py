@@ -25,6 +25,8 @@ from app.schemas.ballistics import (
     EvaluateResponse,
     FitRegressionRequest,
     FitRegressionResponse,
+    GrainProfile,
+    GrainProfilePoint,
     IBResult,
     IspOfCurve,
     IspOfPoint,
@@ -42,6 +44,7 @@ from app.schemas.ballistics import (
     TimeToOnsetPoint,
 )
 from app.services.ageing import compute_ageing
+from app.services.grain_geometry import compute_burn_profile
 from app.services.interior_ballistics import rocket_motor_metrics, simulate_gun_charge
 from app.services.kinetics import estimate_blend_kinetics
 from app.services.optimizer import run_optimizer
@@ -435,14 +438,59 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         "c_star_m_s": tc.get("c_star_m_s"),
     }
 
+    # ── Grain geometry burn-back profile ─────────────────────────────────────
+    grain_profile: GrainProfile | None = None
+    ab_profile_for_ib: list[tuple[float, float]] | None = None
+
+    if is_rocket and req.grain_geometry is not None:
+        gparams = req.grain_geometry.model_dump()
+        graw = compute_burn_profile(req.grain_geometry.geometry_type, gparams)
+        if graw.get("Ab_cm2"):
+            wf_list = graw["web_fraction"]
+            Ab_list = graw["Ab_cm2"]
+            Kn_list = graw.get("Kn") or []
+            points = [
+                GrainProfilePoint(
+                    web_fraction=wf_list[i],
+                    Ab_cm2=Ab_list[i],
+                    Kn=Kn_list[i] if i < len(Kn_list) else None,
+                )
+                for i in range(len(wf_list))
+            ]
+            grain_profile = GrainProfile(
+                points=points,
+                burn_classification=graw.get("burn_classification", "neutral"),
+                web_thickness_mm=graw.get("web_thickness_mm", 0.0),
+                Ab_initial_cm2=graw.get("Ab_initial_cm2", 0.0),
+                Ab_final_cm2=graw.get("Ab_final_cm2", 0.0),
+                Kn_initial=graw.get("Kn_initial"),
+                Kn_final=graw.get("Kn_final"),
+                throat_area_cm2=graw.get("throat_area_cm2"),
+                geometry_type=graw.get("geometry_type", req.grain_geometry.geometry_type),
+                provenance=graw.get("provenance", "analytical_burnback"),
+            )
+            # Convert Ab from cm² → m² for IB integrator
+            ab_profile_for_ib = [
+                (wf_list[i], Ab_list[i] * 1e-4)   # cm² → m²
+                for i in range(len(wf_list))
+            ]
+
     if is_rocket and req.include_time_series:
         from app.services.interior_ballistics import rocket_motor_time_series
+        web_thickness_m = (
+            (grain_profile.web_thickness_mm * 1e-3)
+            if grain_profile and grain_profile.web_thickness_mm > 0
+            else 0.05
+        )
         motor_params: dict[str, Any] = {
             "propellant_mass_kg": (req.charge_mass_g or 1000.0) / 1e3,
             "chamber_pressure_mpa": req.chamber_pressure_mpa,
-            "n_segments": 4,
+            "n_segments": req.grain_geometry.n_segments if req.grain_geometry else 4,
+            "web_thickness_m": web_thickness_m,
         }
-        raw_ib = rocket_motor_time_series(prop_params, motor_params)
+        raw_ib = rocket_motor_time_series(
+            prop_params, motor_params, ab_profile=ab_profile_for_ib
+        )
         ib_result = IBResult(**raw_ib)
     elif not is_rocket:
         gp = req.gun_params
@@ -588,6 +636,7 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         details=details,
         physics_confidence=physics_conf,
         isp_of_curve=isp_of_curve,
+        grain_profile=grain_profile,
     )
 
 

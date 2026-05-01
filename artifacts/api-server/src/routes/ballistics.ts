@@ -115,6 +115,7 @@ function normaliseEvaluateResponse(raw: any): any {
         position_m: ib.position_m ?? [],
       },
     },
+    grain_profile: raw.grain_profile ?? null,
   };
 }
 

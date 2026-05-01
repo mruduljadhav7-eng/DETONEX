@@ -1650,6 +1650,7 @@ async function fetchPhysicsMetrics(
   propellantClass: string,
   chamberPressureMpa = 7.0,
   storageTempC = 25.0,
+  grainGeometry?: Record<string, unknown> | null,
 ): Promise<{ metrics: Record<string, number | null>; physicsResult: any; confidence: number } | null> {
   try {
     const validComps = components
@@ -1678,6 +1679,7 @@ async function fetchPhysicsMetrics(
           chamber_pressure_mpa: chamberPressureMpa,
           storage_temp_c: storageTempC,
           include_time_series: true,
+          ...(grainGeometry ? { grain_geometry: grainGeometry } : {}),
         }),
         signal: controller.signal,
       });
@@ -1882,6 +1884,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       notes,
       chamber_pressure_mpa,
       storage_temp_c,
+      grain_geometry,
     } = req.body as {
       platform: string;
       objective: string;
@@ -1890,6 +1893,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       notes?: string;
       chamber_pressure_mpa?: number;
       storage_temp_c?: number;
+      grain_geometry?: Record<string, unknown> | null;
     };
 
     if (!platform || !objective) {
@@ -1910,7 +1914,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
     let physicsBlock = "";
     let physicsMetadata: any = null;
     if (comps.length > 0) {
-      const physics = await fetchPhysicsMetrics(platform, objective, comps, propellantClass, chamberPressureMpa, storageTempC);
+      const physics = await fetchPhysicsMetrics(platform, objective, comps, propellantClass, chamberPressureMpa, storageTempC, grain_geometry ?? null);
       if (physics) {
         physicsBlock = "\n\n" + buildPhysicsBlock(physics.metrics, physics.physicsResult, physics.confidence);
         physicsMetadata = physics.physicsResult;

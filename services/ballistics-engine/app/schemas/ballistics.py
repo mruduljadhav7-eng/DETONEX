@@ -39,6 +39,35 @@ class FitRegressionRequest(BaseModel):
     data_points: list[DataPoint] = Field(..., min_length=2, description="P/r data pairs")
 
 
+class GrainGeometryInput(BaseModel):
+    geometry_type: str = Field("bates", description="bates | finocyl | star | end_burning")
+    outer_diameter_mm: float = Field(50.0, gt=0, description="Grain outer diameter (mm)")
+    port_diameter_mm: float = Field(25.0, gt=0, description="Core / port diameter (mm)")
+    segment_length_mm: float = Field(200.0, gt=0, description="Segment length (mm)")
+    n_segments: int = Field(4, ge=1, le=20, description="Number of grain segments")
+    n_fins: int = Field(6, ge=3, le=12, description="Number of fins (finocyl only)")
+    n_points: int = Field(5, ge=3, le=12, description="Number of star points (star only)")
+
+
+class GrainProfilePoint(BaseModel):
+    web_fraction: float
+    Ab_cm2: float
+    Kn: float | None = None
+
+
+class GrainProfile(BaseModel):
+    points: list[GrainProfilePoint]
+    burn_classification: str
+    web_thickness_mm: float
+    Ab_initial_cm2: float
+    Ab_final_cm2: float
+    Kn_initial: float | None = None
+    Kn_final: float | None = None
+    throat_area_cm2: float | None = None
+    geometry_type: str
+    provenance: str = "analytical_burnback"
+
+
 class EvaluateRequest(BaseModel):
     name: str = Field(..., description="Propellant name / label")
     platform: str = Field(..., description="small_arms | artillery | rocket | missile | mortar | ...")
@@ -50,6 +79,10 @@ class EvaluateRequest(BaseModel):
     charge_mass_g: float | None = Field(None, gt=0, description="Propellant charge mass (g)")
     include_time_series: bool = Field(False, description="Include full time-series arrays in response")
     storage_temp_c: float = Field(25.0, description="Nominal storage temperature for shelf-life summary (°C)")
+    grain_geometry: GrainGeometryInput | None = Field(
+        None,
+        description="Grain geometry for burn-back model (rocket / missile platforms only)",
+    )
 
 
 class RegressionResult(BaseModel):
@@ -191,6 +224,10 @@ class EvaluateResponse(BaseModel):
     isp_of_curve: IspOfCurve | None = Field(
         None,
         description="Isp vs O/F ratio sweep computed via CEA",
+    )
+    grain_profile: GrainProfile | None = Field(
+        None,
+        description="Burn surface area vs web fraction from analytical burn-back model",
     )
 
 

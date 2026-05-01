@@ -152,6 +152,49 @@ interface OptimizationCandidate {
 
 type CandidateMetricKey = "isp_s" | "c_star_m_s" | "density_g_cm3" | "impact_j" | "burn_rate_mm_s";
 
+// ── Grain Geometry ────────────────────────────────────────────────────────────
+
+type GrainType = "bates" | "finocyl" | "star" | "end_burning";
+
+interface GrainGeometryState {
+  geometry_type: GrainType;
+  outer_diameter_mm: string;
+  port_diameter_mm: string;
+  segment_length_mm: string;
+  n_segments: string;
+  n_fins: string;
+  n_points: string;
+}
+
+const DEFAULT_GRAIN_GEOMETRY: GrainGeometryState = {
+  geometry_type: "bates",
+  outer_diameter_mm: "50",
+  port_diameter_mm: "25",
+  segment_length_mm: "200",
+  n_segments: "4",
+  n_fins: "6",
+  n_points: "5",
+};
+
+interface GrainProfilePoint {
+  web_fraction: number;
+  Ab_cm2: number;
+  Kn: number | null;
+}
+
+interface GrainProfile {
+  points: GrainProfilePoint[];
+  burn_classification: string;
+  web_thickness_mm: number;
+  Ab_initial_cm2: number;
+  Ab_final_cm2: number;
+  Kn_initial: number | null;
+  Kn_final: number | null;
+  throat_area_cm2: number | null;
+  geometry_type: string;
+  provenance: string;
+}
+
 interface OptimizeResult {
   candidates: OptimizationCandidate[];
   n_evaluated: number;
@@ -207,6 +250,7 @@ interface PhysicsData {
   };
   physics_confidence?: number;
   isp_of_curve?: IspOfCurve | null;
+  grain_profile?: GrainProfile | null;
 }
 
 interface BallisticResult {
@@ -619,6 +663,163 @@ function IspVsOfChart({ ispOfCurve }: { ispOfCurve: IspOfCurve }) {
           {optimal_of != null ? ` Peak Isp at O/F ≈ ${optimal_of.toFixed(1)}.` : ""}
         </p>
       )}
+    </div>
+  );
+}
+
+// ── Ab vs Web Fraction Chart (Grain Burn-Back Model) ─────────────────────────────
+
+const CLASSIFICATION_COLOR: Record<string, string> = {
+  neutral:     "text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/30",
+  progressive: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/30",
+  regressive:  "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/30",
+};
+
+function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
+  const { points, burn_classification, Ab_initial_cm2, Ab_final_cm2,
+          Kn_initial, Kn_final, throat_area_cm2, geometry_type } = grainProfile;
+
+  const chartData = useMemo(() => {
+    if (!points || points.length === 0) return null;
+    const step = Math.max(1, Math.floor(points.length / 60));
+    return points
+      .filter((_, i) => i % step === 0 || i === points.length - 1)
+      .map(pt => ({
+        wf:    +pt.web_fraction.toFixed(3),
+        Ab:    +pt.Ab_cm2.toFixed(3),
+        Kn:    pt.Kn != null ? +pt.Kn.toFixed(1) : null,
+      }));
+  }, [points]);
+
+  if (!chartData) return null;
+
+  const axisProps = {
+    tick:     { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tickLine: false as const,
+    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+  };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const tooltipStyle = {
+    backgroundColor: "hsl(var(--popover))",
+    border:          "1px solid hsl(var(--border) / 0.6)",
+    borderRadius:    6,
+    fontSize:        10,
+    color:           "hsl(var(--foreground))",
+    padding:         "4px 8px",
+  };
+
+  const classLabel = burn_classification.charAt(0).toUpperCase() + burn_classification.slice(1);
+  const classClr   = CLASSIFICATION_COLOR[burn_classification] ?? CLASSIFICATION_COLOR.neutral;
+  const geomLabel  = { bates: "BATES", finocyl: "Finocyl", star: "Star", end_burning: "End-Burning" }[geometry_type] ?? geometry_type;
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <p className="text-[9px] text-muted-foreground/50 font-medium uppercase tracking-wide">
+          Burn Profile — {geomLabel} Grain
+        </p>
+        <span className={cn("text-[9px] font-semibold px-1.5 py-0.5 rounded border", classClr)}>
+          {classLabel}
+        </span>
+      </div>
+
+      {/* Ab vs Web Fraction */}
+      <div className="h-40 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={chartData} margin={{ top: 4, right: 10, bottom: 22, left: 2 }}>
+            <CartesianGrid {...gridProps} />
+            <XAxis
+              dataKey="wf"
+              type="number"
+              domain={[0, 1]}
+              label={{ value: "Web Fraction", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              {...axisProps}
+            />
+            <YAxis
+              yAxisId="Ab"
+              type="number"
+              domain={["auto", "auto"]}
+              label={{ value: "Ab (cm²)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              width={52}
+              {...axisProps}
+            />
+            <YAxis
+              yAxisId="Kn"
+              orientation="right"
+              type="number"
+              domain={["auto", "auto"]}
+              label={{ value: "Kn", angle: 90, position: "insideRight", offset: -6, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              width={36}
+              {...axisProps}
+            />
+            <ReTooltip
+              contentStyle={tooltipStyle}
+              formatter={(v: number, name: string) => [
+                name === "Ab" ? `${v.toFixed(2)} cm²` : v.toFixed(0),
+                name === "Ab" ? "Burning area" : "Kn",
+              ]}
+              labelFormatter={(l: number) => `Web = ${Number(l).toFixed(2)}`}
+            />
+            <ReferenceLine
+              yAxisId="Kn"
+              y={150}
+              stroke="hsl(38 92% 50% / 0.7)"
+              strokeDasharray="5 3"
+              label={{ value: "Kn 150", position: "insideTopRight", fontSize: 8, fill: "hsl(38 92% 50% / 0.8)" }}
+            />
+            <Line
+              yAxisId="Kn"
+              type="monotone"
+              dataKey="Kn"
+              stroke="hsl(38 92% 50% / 0.8)"
+              strokeWidth={1.2}
+              strokeDasharray="4 2"
+              dot={false}
+              isAnimationActive={false}
+              name="Kn"
+            />
+            <Line
+              yAxisId="Ab"
+              type="monotone"
+              dataKey="Ab"
+              stroke="hsl(var(--primary))"
+              strokeWidth={1.8}
+              dot={false}
+              isAnimationActive={false}
+              name="Ab"
+            />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+
+      {/* Scalar summary chips */}
+      <div className="flex flex-wrap gap-1.5 text-[9px] font-mono">
+        <span className="px-1.5 py-0.5 bg-primary/8 border border-primary/20 rounded">
+          Ab₀ = {Ab_initial_cm2.toFixed(1)} cm²
+        </span>
+        <span className="px-1.5 py-0.5 bg-muted/20 border border-border/40 rounded">
+          Ab_f = {Ab_final_cm2.toFixed(1)} cm²
+        </span>
+        {Kn_initial != null && (
+          <span className="px-1.5 py-0.5 bg-muted/20 border border-border/40 rounded">
+            Kn₀ = {Kn_initial.toFixed(0)}
+          </span>
+        )}
+        {Kn_final != null && (
+          <span className="px-1.5 py-0.5 bg-muted/20 border border-border/40 rounded">
+            Kn_f = {Kn_final.toFixed(0)}
+          </span>
+        )}
+        {throat_area_cm2 != null && (
+          <span className="px-1.5 py-0.5 bg-muted/20 border border-border/40 rounded">
+            At = {throat_area_cm2.toFixed(4)} cm²
+          </span>
+        )}
+      </div>
+      <p className="text-[9px] text-muted-foreground/40 leading-snug">
+        Kn₀ sized to 150 (AP/HTPB design target). Dashed line = Kn reference. Solid = Ab.
+        Profile sourced from analytical burn-back model.
+      </p>
     </div>
   );
 }
@@ -2146,6 +2347,11 @@ function DetailsDrawer({ physics }: { physics: PhysicsData }) {
             </div>
           )}
 
+          {/* Grain burn-back profile */}
+          {physics.grain_profile && physics.grain_profile.points.length > 0 && (
+            <AbVsWebChart grainProfile={physics.grain_profile} />
+          )}
+
           {/* Detailed sensitivity section */}
           {physics.sensitivity && (
             <div>
@@ -3644,6 +3850,10 @@ export default function BallisticsPage() {
   const [physicsPerFormulation, setPhysicsPerFormulation] = useState<(PhysicsData | null)[]>([]);
   const [showResults, setShowResults] = useState(false);
   const [showOptimizer, setShowOptimizer] = useState(false);
+  const [grainGeom, setGrainGeom] = useState<GrainGeometryState>(DEFAULT_GRAIN_GEOMETRY);
+  const [showGrainGeom, setShowGrainGeom] = useState(false);
+
+  const isRocketPlatform = platform === "rocket" || platform === "missile";
 
   const canSubmit = platform !== "" && objective !== "" && (objective !== "custom" || customObjective.trim() !== "");
 
@@ -3678,6 +3888,7 @@ export default function BallisticsPage() {
     setShowResults(false);
     try {
       const parsedPc = parseFloat(chamberPressureMpa);
+      const isRocketPlatformLocal = platform === "rocket" || platform === "missile";
       const body: Record<string, unknown> = {
         platform,
         objective: objective === "custom" ? customObjective.trim() : objective,
@@ -3685,6 +3896,17 @@ export default function BallisticsPage() {
         notes: notes.trim() || undefined,
         chamber_pressure_mpa: !isNaN(parsedPc) && parsedPc > 0 ? parsedPc : 7.0,
         storage_temp_c: 25,
+        ...(isRocketPlatformLocal && showGrainGeom ? {
+          grain_geometry: {
+            geometry_type: grainGeom.geometry_type,
+            outer_diameter_mm: parseFloat(grainGeom.outer_diameter_mm) || 50,
+            port_diameter_mm: parseFloat(grainGeom.port_diameter_mm) || 25,
+            segment_length_mm: parseFloat(grainGeom.segment_length_mm) || 200,
+            n_segments: parseInt(grainGeom.n_segments) || 4,
+            n_fins: parseInt(grainGeom.n_fins) || 6,
+            n_points: parseInt(grainGeom.n_points) || 5,
+          },
+        } : {}),
       };
       if (useExistingComp) {
         const validRows = compositionRows.filter(r => r.component.trim());
@@ -3968,6 +4190,151 @@ export default function BallisticsPage() {
             </div>
           )}
         </div>
+
+        {/* ── Grain Geometry (rocket / missile only) ── */}
+        {isRocketPlatform && (
+          <div className="border border-border/50 rounded-xl overflow-hidden">
+            <button
+              onClick={() => setShowGrainGeom(v => !v)}
+              className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
+            >
+              <div className="flex items-center gap-2">
+                <Zap className="w-4 h-4 text-muted-foreground/60" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Grain Geometry</span>
+                <span className="text-[10px] text-muted-foreground/40">burn-back model — rocket / missile</span>
+              </div>
+              {showGrainGeom ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
+            </button>
+            {showGrainGeom && (
+              <div className="px-4 py-4 space-y-4 border-t border-border/40">
+                <p className="text-[11px] text-muted-foreground/60">
+                  Select a grain geometry and enter dimensions. When an existing composition is provided, the
+                  burn-back model computes Ab vs web fraction and the burn profile classification, and feeds the
+                  Ab(web) curve into the quasi-steady IB solver to shape the thrust-time profile.
+                </p>
+
+                {/* Geometry type radio with SVG schematics */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {([
+                    { type: "bates" as GrainType, label: "BATES", desc: "Cylindrical bore" },
+                    { type: "finocyl" as GrainType, label: "Finocyl", desc: "Fins + cylinder" },
+                    { type: "star" as GrainType, label: "Star", desc: "Wagon-wheel port" },
+                    { type: "end_burning" as GrainType, label: "End-Burning", desc: "Cigarette type" },
+                  ] as const).map(({ type, label, desc }) => {
+                    const selected = grainGeom.geometry_type === type;
+                    return (
+                      <button
+                        key={type}
+                        onClick={() => setGrainGeom(g => ({ ...g, geometry_type: type }))}
+                        className={cn(
+                          "flex flex-col items-center gap-1.5 px-2 py-3 rounded-lg border text-center transition-all",
+                          selected
+                            ? "border-primary/50 bg-primary/8 text-primary"
+                            : "border-border/60 bg-card hover:border-border hover:bg-muted/10 text-foreground"
+                        )}
+                      >
+                        {/* Inline SVG schematic */}
+                        <svg width="44" height="44" viewBox="0 0 44 44" fill="none" className="flex-shrink-0">
+                          {type === "bates" && <>
+                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
+                            <circle cx="22" cy="22" r="8" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="1.5" fill="hsl(var(--background))" />
+                          </>}
+                          {type === "finocyl" && <>
+                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
+                            <circle cx="22" cy="22" r="8" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="1.5" fill="hsl(var(--background))" />
+                            {[0,60,120,180,240,300].map(a => {
+                              const r0 = 8, r1 = 13;
+                              const x0 = 22 + r0 * Math.cos(a * Math.PI / 180);
+                              const y0 = 22 + r0 * Math.sin(a * Math.PI / 180);
+                              const x1 = 22 + r1 * Math.cos(a * Math.PI / 180);
+                              const y1 = 22 + r1 * Math.sin(a * Math.PI / 180);
+                              return <line key={a} x1={x0} y1={y0} x2={x1} y2={y1} stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="3" />;
+                            })}
+                          </>}
+                          {type === "star" && <>
+                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
+                            <polygon
+                              points={Array.from({ length: 10 }, (_, i) => {
+                                const angle = (i * 36 - 90) * Math.PI / 180;
+                                const r = i % 2 === 0 ? 12 : 6;
+                                return `${22 + r * Math.cos(angle)},${22 + r * Math.sin(angle)}`;
+                              }).join(" ")}
+                              stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"}
+                              strokeWidth="1.2"
+                              fill="hsl(var(--background))"
+                            />
+                          </>}
+                          {type === "end_burning" && <>
+                            <rect x="6" y="10" width="32" height="24" rx="3" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
+                            <line x1="6" y1="22" x2="38" y2="22" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="1" strokeDasharray="3 2" />
+                            <polygon points="34,16 40,22 34,28" fill={selected ? "hsl(var(--primary) / 0.6)" : "hsl(var(--muted-foreground) / 0.4)"} />
+                          </>}
+                        </svg>
+                        <p className="text-[11px] font-semibold leading-none">{label}</p>
+                        <p className={cn("text-[9px] leading-snug", selected ? "text-primary/70" : "text-muted-foreground/50")}>{desc}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Parameter inputs */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {[
+                    { key: "outer_diameter_mm", label: "Outer Diameter", unit: "mm", min: 5, max: 1000 },
+                    { key: "port_diameter_mm", label: "Port Diameter", unit: "mm", min: 2, max: 900,
+                      hidden: grainGeom.geometry_type === "end_burning" },
+                    { key: "segment_length_mm", label: "Segment Length", unit: "mm", min: 10, max: 10000 },
+                    { key: "n_segments", label: "Segments", unit: "#", min: 1, max: 20, isInt: true },
+                  ].filter(f => !f.hidden).map(({ key, label, unit, min, max, isInt }) => (
+                    <div key={key} className="space-y-1">
+                      <label className="text-[10px] font-semibold uppercase tracking-wider text-foreground/60">
+                        {label} <span className="font-normal text-muted-foreground/40">({unit})</span>
+                      </label>
+                      <input
+                        type="number"
+                        min={min}
+                        max={max}
+                        step={isInt ? 1 : 0.5}
+                        value={grainGeom[key as keyof GrainGeometryState]}
+                        onChange={e => setGrainGeom(g => ({ ...g, [key]: e.target.value }))}
+                        className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
+                      />
+                    </div>
+                  ))}
+                  {grainGeom.geometry_type === "finocyl" && (
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-semibold uppercase tracking-wider text-foreground/60">
+                        Fins <span className="font-normal text-muted-foreground/40">(#)</span>
+                      </label>
+                      <input
+                        type="number" min={3} max={12} step={1}
+                        value={grainGeom.n_fins}
+                        onChange={e => setGrainGeom(g => ({ ...g, n_fins: e.target.value }))}
+                        className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
+                      />
+                    </div>
+                  )}
+                  {grainGeom.geometry_type === "star" && (
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-semibold uppercase tracking-wider text-foreground/60">
+                        Star Points <span className="font-normal text-muted-foreground/40">(#)</span>
+                      </label>
+                      <input
+                        type="number" min={3} max={12} step={1}
+                        value={grainGeom.n_points}
+                        onChange={e => setGrainGeom(g => ({ ...g, n_points: e.target.value }))}
+                        className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
+                      />
+                    </div>
+                  )}
+                </div>
+                <p className="text-[10px] text-muted-foreground/40 italic">
+                  Grain profile (Ab vs web fraction) will appear in Physics Details after evaluation. Requires an existing composition.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
 
         <CalibrateBurnRatePanel platform={platform} />
 
