@@ -731,8 +731,13 @@ function DetailsDrawer({ physics }: { physics: PhysicsData }) {
           )}
 
           {/* IB time-series charts — only renders when at least one dataset has data */}
-          {ibTimeSeries && (
+          {ibTimeSeries && (ibTimeSeries.time_s?.length ?? 0) > 0 ? (
             <IBTimeSeriesCharts ts={ibTimeSeries} />
+          ) : (
+            <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug">
+              <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
+              <span>Time-series ballistic curves are only computed for gun, artillery, and mortar platforms.</span>
+            </div>
           )}
 
           {/* Citations */}
