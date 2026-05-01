@@ -934,25 +934,34 @@ function MotorPerformanceChart({
         </ResponsiveContainer>
       </div>
 
-      {/* Summary metrics row */}
+      {/* Summary metrics row — uses MetricCell for UI consistency */}
       <div className="grid grid-cols-3 gap-2">
         {peakThrust != null && (
-          <div className="px-2.5 py-2 bg-primary/5 border border-primary/20 rounded-lg text-center">
-            <p className="text-xs font-mono font-bold text-foreground">{peakThrust.toFixed(0)} N</p>
-            <p className="text-[9px] text-muted-foreground/60 mt-0.5">Peak Thrust</p>
-          </div>
+          <MetricCell
+            label="Peak Thrust"
+            value={`${peakThrust.toFixed(0)} N`}
+            badgeLabel="0-D QSS"
+            badgeColor="amber"
+            tooltip="Peak vacuum thrust from quasi-steady BATES motor model"
+          />
         )}
         {totalImpulse != null && (
-          <div className="px-2.5 py-2 bg-primary/5 border border-primary/20 rounded-lg text-center">
-            <p className="text-xs font-mono font-bold text-foreground">{totalImpulse.toFixed(0)} N·s</p>
-            <p className="text-[9px] text-muted-foreground/60 mt-0.5">Total Impulse</p>
-          </div>
+          <MetricCell
+            label="Total Impulse"
+            value={`${totalImpulse.toFixed(0)} N·s`}
+            badgeLabel="0-D QSS"
+            badgeColor="amber"
+            tooltip="∫F dt over the full burn — determines ΔV capability"
+          />
         )}
         {burnTime != null && (
-          <div className="px-2.5 py-2 bg-primary/5 border border-primary/20 rounded-lg text-center">
-            <p className="text-xs font-mono font-bold text-foreground">{burnTime.toFixed(2)} s</p>
-            <p className="text-[9px] text-muted-foreground/60 mt-0.5">Burn Time</p>
-          </div>
+          <MetricCell
+            label="Burn Time"
+            value={`${burnTime.toFixed(2)} s`}
+            badgeLabel="0-D QSS"
+            badgeColor="amber"
+            tooltip="Time from ignition to propellant exhaustion"
+          />
         )}
       </div>
 

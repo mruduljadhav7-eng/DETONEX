@@ -338,7 +338,6 @@ def rocket_motor_time_series(
             # IBResult compat (empty / None for non-gun fields)
             "muzzle_velocity_m_s": None,
             "time_s": [],
-            "pressure_mpa": pc_list[::step],
             "velocity_m_s": [],
             "position_m": [],
             "provenance": "0d_qss_rocket_motor",
