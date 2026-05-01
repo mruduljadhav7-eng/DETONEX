@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import {
   ComposedChart, Scatter, Line, XAxis, YAxis, CartesianGrid,
-  Tooltip as ReTooltip, ResponsiveContainer, Legend,
+  Tooltip as ReTooltip, ResponsiveContainer, Legend, ReferenceDot,
 } from "recharts";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -57,6 +57,20 @@ interface ProvenanceTag {
   color: string;
 }
 
+interface IspOfPoint {
+  of_ratio: number;
+  isp_s: number;
+}
+
+interface IspOfCurve {
+  curve: IspOfPoint[];
+  current_of: number | null;
+  optimal_of: number | null;
+  optimal_isp_s: number | null;
+  provenance: string;
+  note?: string | null;
+}
+
 interface PhysicsData {
   propellant_class?: string;
   top_metrics?: Record<string, number | null>;
@@ -92,6 +106,7 @@ interface PhysicsData {
     };
   };
   physics_confidence?: number;
+  isp_of_curve?: IspOfCurve | null;
 }
 
 interface BallisticResult {
@@ -369,6 +384,139 @@ function BurnRateCurveChart({
           : `Reference law r = ${a}·P^${n}`}
         {reg?.r2 != null ? `  ·  R² = ${reg.r2.toFixed(3)}` : ""}
       </p>
+    </div>
+  );
+}
+
+// ── Isp vs O/F Ratio Chart ──────────────────────────────────────────────────────
+
+function IspVsOfChart({ ispOfCurve }: { ispOfCurve: IspOfCurve }) {
+  const { curve, current_of, optimal_of, optimal_isp_s, note } = ispOfCurve;
+
+  const chartData = useMemo(() => {
+    if (!curve || curve.length === 0) return null;
+    return curve.map(pt => ({
+      of: pt.of_ratio,
+      isp: pt.isp_s,
+    }));
+  }, [curve]);
+
+  if (!chartData) return null;
+
+  const axisProps = {
+    tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tickLine: false as const,
+    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+  };
+
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+
+  const tooltipStyle = {
+    backgroundColor: "hsl(var(--popover))",
+    border: "1px solid hsl(var(--border) / 0.6)",
+    borderRadius: 6,
+    fontSize: 10,
+    color: "hsl(var(--foreground))",
+    padding: "4px 8px",
+  };
+
+  const currentIsp = current_of != null
+    ? curve.find(p => Math.abs(p.of_ratio - current_of) < 0.051)?.isp_s ?? null
+    : null;
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-1.5">
+        <p className="text-[9px] text-muted-foreground/50 font-medium uppercase tracking-wide">
+          Isp vs O/F Ratio (CEA sweep)
+        </p>
+        <div className="flex items-center gap-2 flex-wrap justify-end">
+          {optimal_of != null && optimal_isp_s != null && (
+            <span className="flex items-center gap-1 text-[9px] text-emerald-600 dark:text-emerald-400 font-mono">
+              <span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />
+              Optimal O/F = {optimal_of.toFixed(1)} ({optimal_isp_s.toFixed(0)} s)
+            </span>
+          )}
+          {current_of != null && (
+            <span className="flex items-center gap-1 text-[9px] text-amber-600 dark:text-amber-400 font-mono">
+              <span className="inline-block w-2 h-2 rounded-full bg-amber-500" />
+              Current O/F = {current_of.toFixed(2)}{currentIsp != null ? ` (${currentIsp.toFixed(0)} s)` : ""}
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="h-48 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
+            <CartesianGrid {...gridProps} />
+            <XAxis
+              dataKey="of"
+              type="number"
+              domain={["dataMin", "dataMax"]}
+              label={{ value: "O/F mass ratio", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              {...axisProps}
+            />
+            <YAxis
+              type="number"
+              domain={["auto", "auto"]}
+              label={{ value: "Isp (s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              width={46}
+              {...axisProps}
+            />
+            <ReTooltip
+              contentStyle={tooltipStyle}
+              formatter={(v: number, name: string) => [
+                `${Number(v).toFixed(1)} s`,
+                name === "Isp" ? "Isp (vacuum)" : name,
+              ]}
+              labelFormatter={(l: number) => `O/F = ${Number(l).toFixed(2)}`}
+            />
+            <Line
+              data={chartData}
+              type="monotone"
+              dataKey="isp"
+              stroke="hsl(var(--primary))"
+              strokeWidth={1.5}
+              dot={false}
+              isAnimationActive={false}
+              name="Isp"
+            />
+            {/* Current O/F marker */}
+            {current_of != null && currentIsp != null && (
+              <ReferenceDot
+                x={current_of}
+                y={currentIsp}
+                r={5}
+                fill="hsl(38 92% 50%)"
+                stroke="white"
+                strokeWidth={1.5}
+                label={undefined}
+              />
+            )}
+            {/* Optimal O/F marker */}
+            {optimal_of != null && optimal_isp_s != null && (
+              <ReferenceDot
+                x={optimal_of}
+                y={optimal_isp_s}
+                r={6}
+                fill="hsl(142 70% 45%)"
+                stroke="white"
+                strokeWidth={1.5}
+                label={undefined}
+              />
+            )}
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+      {note && (
+        <p className="text-[9px] text-amber-600/70 dark:text-amber-400/60 mt-1 leading-snug">{note}</p>
+      )}
+      {!note && (
+        <p className="text-[9px] text-muted-foreground/40 mt-1 leading-snug">
+          CEA sweep O/F = 1.0 – 4.0 at constant chamber pressure.
+          {optimal_of != null ? ` Peak Isp at O/F ≈ ${optimal_of.toFixed(1)}.` : ""}
+        </p>
+      )}
     </div>
   );
 }
@@ -688,6 +836,17 @@ function DetailsDrawer({ physics }: { physics: PhysicsData }) {
               propellantClass={physics.propellant_class}
               provenanceTags={physics.provenance_tags}
             />
+          )}
+
+          {/* Isp vs O/F ratio sweep */}
+          {physics.isp_of_curve && physics.isp_of_curve.curve.length > 0 && (
+            <IspVsOfChart ispOfCurve={physics.isp_of_curve} />
+          )}
+          {physics.isp_of_curve && physics.isp_of_curve.curve.length === 0 && physics.isp_of_curve.note && (
+            <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug">
+              <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
+              <span>{physics.isp_of_curve.note}</span>
+            </div>
           )}
 
           {/* IB model assumptions */}

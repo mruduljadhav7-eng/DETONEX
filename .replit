@@ -67,4 +67,4 @@ timeoutMs = 20000
 
 [nix]
 channel = "stable-25_05"
-packages = ["arrow-cpp", "glibcLocales", "libxcrypt", "pkg-config", "postgresql", "xsimd"]
+packages = ["arrow-cpp", "glibcLocales", "libiconv", "libxcrypt", "pkg-config", "postgresql", "xsimd"]

@@ -262,6 +262,161 @@ def compute_thermochemistry(
         return _heuristic_stub(components, propellant_class, chamber_pressure_mpa)
 
 
+def compute_isp_of_sweep(
+    components: list[dict[str, Any]],
+    propellant_class: str = "composite",
+    chamber_pressure_mpa: float = 7.0,
+    of_min: float = 1.0,
+    of_max: float = 4.0,
+    steps: int = 31,
+) -> dict[str, Any]:
+    """
+    Sweep O/F (oxidiser-to-fuel) mass ratio and compute Isp at each point via CEA.
+
+    Keeps the relative mass fractions of non-oxidiser components fixed while
+    scaling the oxidiser fraction across the sweep range.
+
+    Args:
+        components: same list as compute_thermochemistry
+        propellant_class: propellant class string
+        chamber_pressure_mpa: chamber pressure (MPa)
+        of_min: minimum O/F ratio (default 1.0)
+        of_max: maximum O/F ratio (default 4.0)
+        steps: number of evenly-spaced sweep points (default 31 → 0.1 steps)
+
+    Returns:
+        dict with:
+          - "curve": list of {"of_ratio": float, "isp_s": float}
+          - "current_of": float | None
+          - "optimal_of": float | None
+          - "optimal_isp_s": float | None
+          - "provenance": str ("rocketcea" or "unavailable")
+    """
+    total = sum(float(c.get("mass_fraction", 0)) for c in components)
+    if total <= 0:
+        total = 1.0
+
+    oxidiser_components = [
+        c for c in components
+        if c.get("role", "").lower() in ("oxidiser", "oxidizer")
+    ]
+    non_ox_components = [
+        c for c in components
+        if c.get("role", "").lower() not in ("oxidiser", "oxidizer")
+    ]
+
+    ox_frac_total = sum(float(c.get("mass_fraction", 0)) for c in oxidiser_components) / total
+    non_ox_frac_total = 1.0 - ox_frac_total
+
+    if ox_frac_total <= 0 or non_ox_frac_total <= 0:
+        return {
+            "curve": [],
+            "current_of": None,
+            "optimal_of": None,
+            "optimal_isp_s": None,
+            "provenance": "unavailable",
+            "note": "Cannot sweep O/F: formulation has no identifiable oxidiser or fuel components.",
+        }
+
+    current_of = ox_frac_total / non_ox_frac_total
+
+    try:
+        from rocketcea.cea_obj import add_new_propellant
+        from rocketcea.cea_obj_w_units import CEA_Obj
+
+        non_ox_aliases: list[tuple[str, float]] = []
+        for comp in non_ox_components:
+            alias = _map_component(comp.get("component", ""))
+            if alias and alias in _CEA_CARD_DATA:
+                frac = float(comp.get("mass_fraction", 0))
+                if frac > 0:
+                    non_ox_aliases.append((alias, frac))
+
+        ox_aliases: list[tuple[str, float]] = []
+        for comp in oxidiser_components:
+            alias = _map_component(comp.get("component", ""))
+            if alias and alias in _CEA_CARD_DATA:
+                frac = float(comp.get("mass_fraction", 0))
+                if frac > 0:
+                    ox_aliases.append((alias, frac))
+
+        if not ox_aliases or not non_ox_aliases:
+            return {
+                "curve": [],
+                "current_of": round(current_of, 3),
+                "optimal_of": None,
+                "optimal_isp_s": None,
+                "provenance": "unavailable",
+                "note": "Insufficient CEA-mappable oxidiser or fuel components for O/F sweep.",
+            }
+
+        Pc = chamber_pressure_mpa
+        curve: list[dict[str, float]] = []
+
+        for i in range(steps):
+            of = of_min + i * (of_max - of_min) / max(steps - 1, 1)
+            ox_new = of / (1.0 + of)
+            non_ox_new = 1.0 / (1.0 + of)
+
+            non_ox_total_raw = sum(f for _, f in non_ox_aliases)
+            ox_total_raw = sum(f for _, f in ox_aliases)
+
+            prop_cards: list[tuple[str, float]] = []
+            for alias, frac in non_ox_aliases:
+                prop_cards.append((alias, frac / non_ox_total_raw * non_ox_new))
+            for alias, frac in ox_aliases:
+                prop_cards.append((alias, frac / ox_total_raw * ox_new))
+
+            card_str = _build_cea_prop_card(prop_cards)
+            if not card_str.strip():
+                continue
+
+            prop_name = _prop_name_from_cards(prop_cards)
+            add_new_propellant(prop_name, card_str)
+
+            c = CEA_Obj(
+                propName=prop_name,
+                pressure_units="MPa",
+                isp_units="sec",
+                cstar_units="m/s",
+                temperature_units="K",
+            )
+
+            isp_vac = c.get_Isp(Pc=Pc, MR=1.0, eps=40.0)
+            if isp_vac > 0:
+                curve.append({"of_ratio": round(of, 2), "isp_s": round(float(isp_vac), 1)})
+
+        if not curve:
+            return {
+                "curve": [],
+                "current_of": round(current_of, 3),
+                "optimal_of": None,
+                "optimal_isp_s": None,
+                "provenance": "unavailable",
+                "note": "CEA returned no valid Isp values across the O/F sweep range.",
+            }
+
+        best = max(curve, key=lambda p: p["isp_s"])
+        return {
+            "curve": curve,
+            "current_of": round(current_of, 3),
+            "optimal_of": best["of_ratio"],
+            "optimal_isp_s": best["isp_s"],
+            "provenance": "rocketcea",
+        }
+
+    except Exception as exc:
+        logger.warning("Isp O/F sweep failed (%s); returning empty curve", exc)
+        return {
+            "curve": [],
+            "current_of": round(current_of, 3) if ox_frac_total > 0 and non_ox_frac_total > 0 else None,
+            "optimal_of": None,
+            "optimal_isp_s": None,
+            "provenance": "unavailable",
+            "note": f"CEA sweep unavailable: {exc}",
+        }
+
+
 def _estimate_density(components: list[dict[str, Any]]) -> float:
     """
     Rule-of-mixtures density estimate (g/cm³).

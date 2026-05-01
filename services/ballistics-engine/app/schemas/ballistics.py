@@ -98,6 +98,20 @@ class ProvenanceTag(BaseModel):
     color: str
 
 
+class IspOfPoint(BaseModel):
+    of_ratio: float
+    isp_s: float
+
+
+class IspOfCurve(BaseModel):
+    curve: list[IspOfPoint] = []
+    current_of: float | None = None
+    optimal_of: float | None = None
+    optimal_isp_s: float | None = None
+    provenance: str = "unavailable"
+    note: str | None = None
+
+
 class EvaluateResponse(BaseModel):
     name: str
     platform: str
@@ -113,6 +127,10 @@ class EvaluateResponse(BaseModel):
     physics_confidence: float = Field(
         ...,
         description="Fraction of metrics from physics layer (0-1)",
+    )
+    isp_of_curve: IspOfCurve | None = Field(
+        None,
+        description="Isp vs O/F ratio sweep computed via CEA",
     )
 
 

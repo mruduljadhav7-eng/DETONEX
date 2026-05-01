@@ -23,6 +23,8 @@ from app.schemas.ballistics import (
     FitRegressionRequest,
     FitRegressionResponse,
     IBResult,
+    IspOfCurve,
+    IspOfPoint,
     ProvenanceTag,
     RegressionLawEntry,
     RegressionLawListResponse,
@@ -33,7 +35,7 @@ from app.schemas.ballistics import (
 from app.services.interior_ballistics import rocket_motor_metrics, simulate_gun_charge
 from app.services.regression import fit_regression, get_reference_law, predict_burn_rate
 from app.services.sensitivity import estimate_sensitivity
-from app.services.thermochem import compute_thermochemistry
+from app.services.thermochem import compute_thermochemistry, compute_isp_of_sweep
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/ballistics", tags=["ballistics"])
@@ -493,6 +495,16 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         ib_prov,
     )
 
+    sweep_raw = compute_isp_of_sweep(comps, req.propellant_class, req.chamber_pressure_mpa)
+    isp_of_curve = IspOfCurve(
+        curve=[IspOfPoint(**p) for p in sweep_raw.get("curve", [])],
+        current_of=sweep_raw.get("current_of"),
+        optimal_of=sweep_raw.get("optimal_of"),
+        optimal_isp_s=sweep_raw.get("optimal_isp_s"),
+        provenance=sweep_raw.get("provenance", "unavailable"),
+        note=sweep_raw.get("note"),
+    )
+
     return EvaluateResponse(
         name=req.name,
         platform=req.platform,
@@ -506,4 +518,5 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         provenance_tags=provenance_tags,
         details=details,
         physics_confidence=physics_conf,
+        isp_of_curve=isp_of_curve,
     )
