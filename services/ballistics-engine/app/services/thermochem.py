@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import re as _re
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -143,6 +144,122 @@ _CEA_CARD_DATA: dict[str, tuple[str, str | None, float | None, float | None]] = 
     # Ref: Sikder & Sikder (2004) J. Hazard. Mater. 112, 1-15
     "TAGN":  ("TAGN",  "C 1 H 9 N 7 O 3",  -52580.0, 1.565),
 }
+
+
+# ── Reference bounds for CEA output validation ────────────────────────────────
+# Each entry maps a propellant-class keyword (matched against propellant_class
+# or the component list) to inclusive [min, max] ranges for Isp (s),
+# c* (m/s), and T_flame (K).  These come from:
+#   AP/HTPB: Sutton & Biblarz (2016) RPE 9th ed., Table 6-3; NASA SP-8064
+#   NC/NG double-base: Kubota (2015) Propellants & Explosives 3rd ed., §3
+_REFERENCE_BOUNDS: dict[str, dict[str, tuple[float, float]]] = {
+    "composite": {
+        "Isp_s":       (250.0, 330.0),
+        "c_star_m_s":  (1400.0, 1700.0),
+        "T_flame_K":   (2800.0, 3500.0),
+    },
+    "double_base": {
+        "Isp_s":       (200.0, 265.0),
+        "c_star_m_s":  (1200.0, 1550.0),
+        "T_flame_K":   (2000.0, 2700.0),
+    },
+}
+
+_TOLERANCE = 0.15  # 15 % deviation threshold
+
+
+def _detect_propellant_class(
+    components: list[dict[str, Any]],
+    propellant_class: str,
+) -> str | None:
+    """
+    Return the key into _REFERENCE_BOUNDS that best matches this formulation.
+
+    Prefers the explicit propellant_class argument; falls back to sniffing the
+    component list for AP (→ composite) or NC/NG (→ double_base).
+    Returns None when no recognised class can be determined.
+
+    Class-string matching uses whole-token comparison (split on non-alphanumeric
+    characters) to avoid false positives from incidental substrings.
+    """
+    # Tokenise: split on whitespace, underscores, hyphens, slashes
+    tokens = set(_re.split(r"[\s_\-/]+", (propellant_class or "").lower()))
+    tokens.discard("")
+
+    _DB_TOKENS  = {"double", "db", "doublebase", "nc", "ncng", "doublebase"}
+    _COM_TOKENS = {"composite", "ap", "htpb", "aphtpb"}
+
+    if tokens & _DB_TOKENS:
+        return "double_base"
+    if tokens & _COM_TOKENS:
+        return "composite"
+
+    names = {c.get("component", "").lower() for c in components}
+    ap_indicators = {"ammonium perchlorate", "ap"}
+    db_indicators = {"nitrocellulose", "nc", "nitroglycerin", "nitroglycerine", "ng"}
+
+    if names & ap_indicators:
+        return "composite"
+    if names & db_indicators:
+        return "double_base"
+    return None
+
+
+def _validate_cea_outputs(
+    result: dict[str, Any],
+    components: list[dict[str, Any]],
+    propellant_class: str,
+) -> dict[str, Any]:
+    """
+    Compare Isp, c*, and T_flame against published reference ranges for the
+    detected propellant class.
+
+    If any value deviates by more than _TOLERANCE (15 %) outside the expected
+    range, a warning is logged and a "validation_warnings" list is added to the
+    result dict.  A human-readable "note" field is also appended (or extended).
+
+    The original numeric values are never modified.
+    """
+    detected = _detect_propellant_class(components, propellant_class)
+    if detected is None or detected not in _REFERENCE_BOUNDS:
+        return result
+
+    bounds = _REFERENCE_BOUNDS[detected]
+    warnings: list[str] = []
+
+    for field, (lo, hi) in bounds.items():
+        value = result.get(field)
+        if value is None:
+            continue
+        value = float(value)
+        tol_lo = lo * (1.0 - _TOLERANCE)
+        tol_hi = hi * (1.0 + _TOLERANCE)
+        if value < tol_lo or value > tol_hi:
+            pct = (
+                (value - lo) / lo * 100.0 if value < lo
+                else (value - hi) / hi * 100.0
+            )
+            direction = "below" if value < lo else "above"
+            msg = (
+                f"{field}={value:.1f} is {abs(pct):.1f}% {direction} the "
+                f"expected range [{lo:.0f}, {hi:.0f}] for {detected} propellants"
+            )
+            warnings.append(msg)
+            logger.warning("CEA output out of reference range: %s", msg)
+
+    if warnings:
+        result = dict(result)  # shallow copy — don't mutate caller's dict
+        result["validation_warnings"] = warnings
+        existing_note = result.get("note", "")
+        warning_note = (
+            "Validation: one or more CEA outputs deviate >15 % from published "
+            f"reference data for {detected} propellants. "
+            "Check card enthalpies and formulas. "
+            + "; ".join(warnings)
+        )
+        result["note"] = (existing_note + "  " + warning_note).strip() if existing_note else warning_note
+
+    return result
 
 
 def _map_component(name: str) -> str | None:
@@ -306,7 +423,7 @@ def compute_thermochemistry(
 
         density = _estimate_density(components)
 
-        return {
+        raw = {
             "Isp_s": round(float(isp_vac), 1),
             "c_star_m_s": round(float(c_star), 1),
             "T_flame_K": round(float(t_comb), 0),
@@ -314,10 +431,12 @@ def compute_thermochemistry(
             "provenance": "rocketcea",
             "chamber_pressure_mpa": Pc,
         }
+        return _validate_cea_outputs(raw, components, propellant_class)
 
     except Exception as exc:
         logger.warning("RocketCEA failed (%s); using heuristic stub", exc)
-        return _heuristic_stub(components, propellant_class, chamber_pressure_mpa)
+        stub = _heuristic_stub(components, propellant_class, chamber_pressure_mpa)
+        return _validate_cea_outputs(stub, components, propellant_class)
 
 
 def compute_isp_of_sweep(
