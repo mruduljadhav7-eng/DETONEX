@@ -33,6 +33,12 @@ References:
   [7] Dobratz, B.M. & Crawford, P.C. (1985). LLNL Explosives Handbook.
       UCRL-52997. Lawrence Livermore National Laboratory.
   [8] Kubota, N. (2015). Propellants and Explosives (3rd ed.). Wiley-VCH.
+  [9] Brill, T.B. & Nicolich, S. (1993). Thermal decomposition of energetic
+      materials 53. Decomposition/deflagration of nitroguanidine.
+      Combust. Flame 93(4), 457–467.
+  [10] Korobeinichev, O.P. et al. (2007). Thermal decomposition kinetics of
+       liquid nitrate ester plasticizers. Combust. Explos. Shock Waves
+       43(3), 281–289.
 """
 
 from __future__ import annotations
@@ -187,6 +193,46 @@ COMPONENT_KINETICS: dict[str, dict[str, Any]] = {
         "label":          "GAP (glycidyl azide polymer)",
         "references":     ["[8]"],
     },
+    "tmetn": {
+        "Ea_kJ_mol":     152.0,
+        "ln_A_s":         30.1,   # log₁₀A ≈ 13.1
+        "dH_decomp_J_g": -4200.0,
+        "dsc_onset_c":    175.0,
+        "label":          "TMETN (trimethylolethane trinitrate)",
+        "references":     ["[10]"],
+    },
+    "bttn": {
+        "Ea_kJ_mol":     148.0,
+        "ln_A_s":         29.0,   # log₁₀A ≈ 12.6
+        "dH_decomp_J_g": -4000.0,
+        "dsc_onset_c":    165.0,
+        "label":          "BTTN (1,2,4-butanetriol trinitrate)",
+        "references":     ["[10]"],
+    },
+    "tegdn": {
+        "Ea_kJ_mol":     140.0,
+        "ln_A_s":         26.5,   # log₁₀A ≈ 11.5
+        "dH_decomp_J_g": -2000.0,
+        "dsc_onset_c":    185.0,
+        "label":          "TEGDN (triethyleneglycol dinitrate)",
+        "references":     ["[10]"],
+    },
+    "nq": {
+        "Ea_kJ_mol":     218.0,
+        "ln_A_s":         45.4,   # log₁₀A ≈ 19.7
+        "dH_decomp_J_g": -2600.0,
+        "dsc_onset_c":    232.0,
+        "label":          "NQ (nitroguanidine)",
+        "references":     ["[9]"],
+    },
+    "mc": {
+        "Ea_kJ_mol":     175.0,
+        "ln_A_s":         33.4,   # log₁₀A ≈ 14.5
+        "dH_decomp_J_g":  -750.0,
+        "dsc_onset_c":    290.0,
+        "label":          "Methyl centralite (MC, 1,3-dimethyl-1,3-diphenylurea)",
+        "references":     ["[8]"],
+    },
 }
 
 # ── Name → kinetics key lookup ──────────────────────────────────────────────────
@@ -229,6 +275,30 @@ KINETICS_NAME_MAP: dict[str, str] = {
     "kno3": "kno3", "potassium nitrate": "kno3",
     # GAP
     "gap": "gap", "glycidyl azide polymer": "gap",
+    "poly(glycidyl azide)": "gap", "poly glycidyl azide": "gap",
+    # TMETN
+    "tmetn": "tmetn",
+    "trimethylolethane trinitrate": "tmetn",
+    "trimethylol ethane trinitrate": "tmetn",
+    # BTTN
+    "bttn": "bttn",
+    "1,2,4-butanetriol trinitrate": "bttn",
+    "butanetriol trinitrate": "bttn",
+    # TEGDN
+    "tegdn": "tegdn",
+    "triethyleneglycol dinitrate": "tegdn",
+    "triethylene glycol dinitrate": "tegdn",
+    "glycol dinitrate": "tegdn",
+    # NQ
+    "nq": "nq",
+    "nitroguanidine": "nq",
+    "picrite": "nq",
+    # MC
+    "mc": "mc",
+    "methyl centralite": "mc",
+    "centralite ii": "mc",
+    "1,3-dimethyl-1,3-diphenylurea": "mc",
+    "dimethyldiphenylurea": "mc",
 }
 
 # ── Helpers ─────────────────────────────────────────────────────────────────────
@@ -422,6 +492,8 @@ def estimate_blend_kinetics(
         "[6] Pai Verneker (1981). J. Energetic Mater. 1, 151–174.",
         "[7] Dobratz & Crawford (1985). LLNL Explosives Handbook. UCRL-52997.",
         "[8] Kubota (2015). Propellants and Explosives, 3rd ed. Wiley-VCH.",
+        "[9] Brill & Nicolich (1993). Combust. Flame 93(4), 457–467.",
+        "[10] Korobeinichev et al. (2007). Combust. Explos. Shock Waves 43(3), 281–289.",
     ]
     used_refs = [r for r in ref_list if any(tag in r for tag in refs)]
 

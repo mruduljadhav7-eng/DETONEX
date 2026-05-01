@@ -82,6 +82,13 @@ COMPONENT_ALIASES: dict[str, str] = {
     "bttn": "BTTN",
     "1,2,4-butanetriol trinitrate": "BTTN",
     "butanetriol trinitrate": "BTTN",
+    "tegdn": "TEGDN",
+    "triethyleneglycol dinitrate": "TEGDN",
+    "triethylene glycol dinitrate": "TEGDN",
+    # Nitroguanidine
+    "nq": "NQ",
+    "nitroguanidine": "NQ",
+    "picrite": "NQ",
     # Secondary explosives / high-energy fillers
     "dina": "DINA",
     "diethylnitramine dinitrate": "DINA",
