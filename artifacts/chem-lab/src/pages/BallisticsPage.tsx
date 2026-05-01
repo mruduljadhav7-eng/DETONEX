@@ -1489,6 +1489,7 @@ function IBTimeSeriesCharts({ ts }: {
 // ── Motor Performance Chart ───────────────────────────────────────────────────────
 
 const ROCKET_PLATFORMS = new Set(["rocket", "missile"]);
+const IB_PLATFORMS = new Set(["small_arms", "artillery", "mortar"]);
 
 function MotorPerformanceChart({
   ts,
@@ -1672,6 +1673,132 @@ function MotorPerformanceChart({
       <p className="text-[9px] text-muted-foreground/40 leading-snug">
         Quasi-steady 0-D BATES grain model (L/D=4, ID/OD=0.5 · Vieille law) — screening estimate only.
         Ref: Sutton &amp; Biblarz (2016) Rocket Propulsion Elements.
+      </p>
+    </div>
+  );
+}
+
+// ── Gun / Mortar Pressure-Time Mini-Chart ─────────────────────────────────────────
+
+function GunPressureChart({
+  ts,
+}: {
+  ts: NonNullable<NonNullable<PhysicsData["details"]>["ib_time_series"]>;
+}) {
+  const chartRef = useRef<HTMLDivElement>(null);
+
+  const chartData = useMemo(() => {
+    const time = ts.time_s ?? [];
+    const pres = ts.pressure_mpa ?? [];
+    const len = Math.min(time.length, pres.length);
+    if (len === 0) return null;
+    return Array.from({ length: len }, (_, i) => ({
+      t: +(time[i] * 1000).toFixed(2),
+      p: +pres[i].toFixed(3),
+    }));
+  }, [ts]);
+
+  const handleDownloadCSV = useCallback(() => {
+    if (!chartData) return;
+    const rows = ["time_ms,pressure_mpa", ...chartData.map(r => `${r.t},${r.p}`)];
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "pressure_vs_time.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }, [chartData]);
+
+  if (!chartData) return null;
+
+  const pcColor = "hsl(38 92% 50%)";
+  const axisProps = {
+    tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tickLine: false as const,
+    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+  };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const tooltipStyle = {
+    backgroundColor: "hsl(var(--popover))",
+    border: "1px solid hsl(var(--border) / 0.6)",
+    borderRadius: 6,
+    fontSize: 10,
+    color: "hsl(var(--foreground))",
+    padding: "4px 8px",
+  };
+
+  const peakPressure = ts.pressure_mpa && ts.pressure_mpa.length > 0
+    ? Math.max(...ts.pressure_mpa)
+    : null;
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          <Gauge className="w-3 h-3 text-amber-500/70" />
+          <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">
+            Chamber Pressure vs Time
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <ExportButton
+            onClick={() => chartRef.current && downloadSvgAsPng(chartRef.current, "pressure_vs_time.png")}
+            label="PNG"
+          />
+          <ExportButton onClick={handleDownloadCSV} label="CSV" />
+        </div>
+      </div>
+
+      <div ref={chartRef} style={{ height: 120 }} className="w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={chartData} margin={{ top: 4, right: 8, bottom: 20, left: 2 }}>
+            <CartesianGrid {...gridProps} />
+            <XAxis
+              dataKey="t"
+              type="number"
+              domain={["auto", "auto"]}
+              label={{ value: "Time (ms)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              {...axisProps}
+            />
+            <YAxis
+              type="number"
+              domain={[0, "auto"]}
+              label={{ value: "Pc (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              width={48}
+              {...axisProps}
+            />
+            <ReTooltip
+              contentStyle={tooltipStyle}
+              formatter={(v: number) => [`${Number(v).toFixed(2)} MPa`, "Pc"]}
+              labelFormatter={(l: number) => `t = ${Number(l).toFixed(2)} ms`}
+            />
+            <Line
+              type="monotone"
+              dataKey="p"
+              stroke={pcColor}
+              strokeWidth={1.8}
+              dot={false}
+              isAnimationActive={false}
+              name="pc"
+            />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+
+      {peakPressure != null && (
+        <div className="flex items-center gap-2">
+          <MetricCell
+            label="Peak Pc"
+            value={`${peakPressure.toFixed(1)} MPa`}
+            badgeLabel="IB ODE"
+            badgeColor="amber"
+            tooltip="Peak chamber pressure from interior-ballistics ODE integration"
+          />
+        </div>
+      )}
+
+      <p className="text-[9px] text-muted-foreground/40 leading-snug">
+        Interior-ballistics ODE — Lagrange pressure gradient model. Screening estimate only.
       </p>
     </div>
   );
@@ -3782,6 +3909,14 @@ function FormulationCard({
                 ts={physics.details.rocket_time_series}
                 perf={perf}
               />
+            </div>
+          )}
+
+          {/* Gun/mortar pressure-time mini-chart — gun, artillery, mortar platforms only */}
+          {isPhysicsComputed && physics?.details?.ib_time_series &&
+           IB_PLATFORMS.has((platform ?? "").toLowerCase()) && (
+            <div className="border border-border/40 rounded-lg p-3">
+              <GunPressureChart ts={physics.details.ib_time_series} />
             </div>
           )}
 
