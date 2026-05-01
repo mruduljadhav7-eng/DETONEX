@@ -1,9 +1,13 @@
 """
 Seed script for ballistics-engine reference propellants.
 
-Inserts two calibration reference rows:
+Inserts six calibration reference rows:
   1. AP/HTPB/Al composite (74/14/12 by mass)
   2. NC/NG double-base (57/40/3 by mass)
+  3. CL-20/GAP pressed (75/25 by mass)
+  4. ADN-based aqueous gel (LMP-103S analogue, 63/17/20 ADN/water/methanol)
+  5. GAP/AP composite (20/80 by mass)
+  6. TAGN/Al composite (80/20 by mass)
 
 Run:
   DATABASE_URL=postgresql://... python seed.py
@@ -109,6 +113,115 @@ REFERENCE_PROPELLANTS = [
             "reference": (
                 "Kubota, N. (2015). Propellants and Explosives, 3rd ed., Wiley-VCH, Chapter 3; "
                 "Vandenburg & Stephens (1978), Propellants and Explosives 3(4), 127-135."
+            ),
+        },
+    },
+    {
+        "name": "CL-20/GAP Pressed 75/25 (Reference)",
+        "propellant_class": "cl20_gap_pressed",
+        "platform": "rocket",
+        "source_note": (
+            "Reference calibration row. Pressed mixture of ε-CL-20 (hexanitrohexaazaisowurtzitane) "
+            "and GAP (glycidyl azide polymer) binder at 75/25 mass ratio. "
+            "Represents a high-energy nitramine/azide-binder formulation class. "
+            "Burn rate law: Yan et al. (2012), ICT Annual Conference Proceedings; "
+            "Qin et al. (2009), Prop. Explos. Pyrotech. 34(4), 329-335."
+        ),
+        "components": [
+            {"name": "CL-20", "role": "oxidiser", "mass_fraction": 0.75, "particle_size_um": 100.0},
+            {"name": "GAP", "role": "binder", "mass_fraction": 0.25, "particle_size_um": None},
+        ],
+        "regression_law": {
+            "law_form": "r=a*p^n",
+            "a": 11.0,
+            "n": 0.40,
+            "pressure_min_mpa": 2.0,
+            "pressure_max_mpa": 20.0,
+            "reference": (
+                "Yan et al. (2012), ICT Annual Conference Proceedings; "
+                "Qin et al. (2009), Prop. Explos. Pyrotech. 34(4), 329-335."
+            ),
+        },
+    },
+    {
+        "name": "ADN Aqueous Gel LMP-103S Analogue (Reference)",
+        "propellant_class": "adn_aqueous_gel",
+        "platform": "spacecraft",
+        "source_note": (
+            "Reference calibration row. ADN-based aqueous ionic liquid monopropellant analogous "
+            "to HPGP/LMP-103S (63% ADN / 17% water / 20% methanol by mass). "
+            "Used in green monopropellant thrusters as a hydrazine replacement. "
+            "Burn rate law: Anflo & Möllerberg (2009), Acta Astronautica 65(9-10), 1238-1249; "
+            "Larsson & Wingborg (2011), AIAA 2011-5996."
+        ),
+        "components": [
+            {"name": "Ammonium dinitramide (ADN)", "role": "oxidiser", "mass_fraction": 0.63, "particle_size_um": None},
+            {"name": "Water", "role": "solvent", "mass_fraction": 0.17, "particle_size_um": None},
+            {"name": "Methanol", "role": "fuel", "mass_fraction": 0.20, "particle_size_um": None},
+        ],
+        "regression_law": {
+            "law_form": "r=a*p^n",
+            "a": 3.8,
+            "n": 0.50,
+            "pressure_min_mpa": 0.4,
+            "pressure_max_mpa": 2.5,
+            "reference": (
+                "Anflo & Möllerberg (2009), Acta Astronautica 65(9-10), 1238-1249; "
+                "Larsson & Wingborg (2011), AIAA 2011-5996."
+            ),
+        },
+    },
+    {
+        "name": "GAP/AP Composite 20/80 (Reference)",
+        "propellant_class": "gap_ap_composite",
+        "platform": "rocket",
+        "source_note": (
+            "Reference calibration row. Composite propellant using GAP (glycidyl azide polymer) "
+            "as an energetic binder with ammonium perchlorate oxidiser at 20/80 mass ratio. "
+            "GAP binder increases energy density compared to inert HTPB binders. "
+            "Burn rate law: Kim et al. (2003), Combust. Flame 134(3), 261-272; "
+            "Kubota, N. (2015), Propellants and Explosives, 3rd ed., Wiley-VCH, Chapter 4."
+        ),
+        "components": [
+            {"name": "GAP", "role": "binder", "mass_fraction": 0.20, "particle_size_um": None},
+            {"name": "Ammonium perchlorate", "role": "oxidiser", "mass_fraction": 0.80, "particle_size_um": 200.0},
+        ],
+        "regression_law": {
+            "law_form": "r=a*p^n",
+            "a": 6.5,
+            "n": 0.36,
+            "pressure_min_mpa": 2.0,
+            "pressure_max_mpa": 20.0,
+            "reference": (
+                "Kim et al. (2003), Combust. Flame 134(3), 261-272; "
+                "Kubota, N. (2015). Propellants and Explosives, 3rd ed., Wiley-VCH, Chapter 4."
+            ),
+        },
+    },
+    {
+        "name": "TAGN/Al Composite 80/20 (Reference)",
+        "propellant_class": "tagn_al_composite",
+        "platform": "rocket",
+        "source_note": (
+            "Reference calibration row. Composite propellant using TAGN "
+            "(triaminoguanidinium nitrate) as an energetic oxidiser/fuel with aluminium "
+            "metal fuel at 80/20 mass ratio. TAGN delivers high burn rates and low signature. "
+            "Burn rate law: Ramakrishna et al. (2002), Prop. Explos. Pyrotech. 27(4), 230-236; "
+            "Kubota, N. (2015), Propellants and Explosives, 3rd ed., Wiley-VCH, Chapter 6."
+        ),
+        "components": [
+            {"name": "TAGN", "role": "oxidiser", "mass_fraction": 0.80, "particle_size_um": 150.0},
+            {"name": "Aluminum", "role": "fuel", "mass_fraction": 0.20, "particle_size_um": 30.0},
+        ],
+        "regression_law": {
+            "law_form": "r=a*p^n",
+            "a": 9.5,
+            "n": 0.45,
+            "pressure_min_mpa": 3.0,
+            "pressure_max_mpa": 20.0,
+            "reference": (
+                "Ramakrishna et al. (2002), Prop. Explos. Pyrotech. 27(4), 230-236; "
+                "Kubota, N. (2015). Propellants and Explosives, 3rd ed., Wiley-VCH, Chapter 6."
             ),
         },
     },

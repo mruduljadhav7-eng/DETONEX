@@ -14,6 +14,22 @@ Reference calibration defaults:
     Source: Kubota, N. (2015). Propellants and Explosives (3rd ed.),
     Wiley-VCH, Chapter 3; also Vandenburg & Stephens (1978),
     Propellants and Explosives 3(4), 127-135.
+- CL-20/GAP pressed (75/25):
+    a ≈ 11.0, n ≈ 0.40
+    Source: Yan et al. (2012) ICT Annual Conference Proceedings;
+    Qin et al. (2009) Prop. Explos. Pyrotech. 34(4), 329-335.
+- ADN-based aqueous gel (LMP-103S analogue):
+    a ≈ 3.8, n ≈ 0.50
+    Source: Anflo & Möllerberg (2009) Acta Astronautica 65(9-10), 1238-1249;
+    Larsson & Wingborg (2011) AIAA 2011-5996.
+- GAP/AP composite (20/80):
+    a ≈ 6.5, n ≈ 0.36
+    Source: Kim et al. (2003) Combust. Flame 134(3), 261-272;
+    Kubota, N. (2015) Propellants and Explosives 3rd ed., Chapter 4.
+- TAGN/Al composite (80/20):
+    a ≈ 9.5, n ≈ 0.45
+    Source: Ramakrishna et al. (2002) Prop. Explos. Pyrotech. 27(4), 230-236;
+    Kubota, N. (2015) Propellants and Explosives 3rd ed., Chapter 6.
 """
 
 from __future__ import annotations
@@ -49,6 +65,54 @@ REFERENCE_LAWS: dict[str, dict[str, Any]] = {
         "reference": (
             "Kubota, N. (2015). Propellants and Explosives, 3rd ed., Wiley-VCH, Chapter 3; "
             "Vandenburg & Stephens (1978), Propellants and Explosives 3(4), 127-135."
+        ),
+    },
+    "cl20_gap_pressed": {
+        "a": 11.0,
+        "n": 0.40,
+        "label": "CL-20/GAP pressed",
+        "pressure_min_mpa": 2.0,
+        "pressure_max_mpa": 20.0,
+        "law_form": "r=a*p^n",
+        "reference": (
+            "Yan et al. (2012), ICT Annual Conference Proceedings; "
+            "Qin et al. (2009), Prop. Explos. Pyrotech. 34(4), 329-335."
+        ),
+    },
+    "adn_aqueous_gel": {
+        "a": 3.8,
+        "n": 0.50,
+        "label": "ADN-based aqueous gel",
+        "pressure_min_mpa": 0.4,
+        "pressure_max_mpa": 2.5,
+        "law_form": "r=a*p^n",
+        "reference": (
+            "Anflo & Möllerberg (2009), Acta Astronautica 65(9-10), 1238-1249; "
+            "Larsson & Wingborg (2011), AIAA 2011-5996."
+        ),
+    },
+    "gap_ap_composite": {
+        "a": 6.5,
+        "n": 0.36,
+        "label": "GAP/AP composite",
+        "pressure_min_mpa": 2.0,
+        "pressure_max_mpa": 20.0,
+        "law_form": "r=a*p^n",
+        "reference": (
+            "Kim et al. (2003), Combust. Flame 134(3), 261-272; "
+            "Kubota, N. (2015). Propellants and Explosives, 3rd ed., Wiley-VCH, Chapter 4."
+        ),
+    },
+    "tagn_al_composite": {
+        "a": 9.5,
+        "n": 0.45,
+        "label": "TAGN/Al composite",
+        "pressure_min_mpa": 3.0,
+        "pressure_max_mpa": 20.0,
+        "law_form": "r=a*p^n",
+        "reference": (
+            "Ramakrishna et al. (2002), Prop. Explos. Pyrotech. 27(4), 230-236; "
+            "Kubota, N. (2015). Propellants and Explosives, 3rd ed., Wiley-VCH, Chapter 6."
         ),
     },
 }
@@ -156,8 +220,20 @@ def get_reference_law(propellant_class: str) -> dict[str, Any] | None:
     Return the closest reference calibration law for a given propellant class.
     """
     cls = (propellant_class or "").lower().replace("-", "_").replace(" ", "_")
+    if "cl20" in cls or "cl_20" in cls or "hexanitrohexaaza" in cls:
+        return REFERENCE_LAWS["cl20_gap_pressed"]
+    if "adn" in cls and ("gel" in cls or "aqueous" in cls):
+        return REFERENCE_LAWS["adn_aqueous_gel"]
+    if "tagn" in cls:
+        return REFERENCE_LAWS["tagn_al_composite"]
+    if "gap" in cls and "ap" in cls:
+        return REFERENCE_LAWS["gap_ap_composite"]
     if "double" in cls or "nc" in cls or "nitrocellulose" in cls:
         return REFERENCE_LAWS["nc_ng_double_base"]
     if "composite" in cls or "ap" in cls or "htpb" in cls:
         return REFERENCE_LAWS["ap_htpb_composite"]
+    if "gap" in cls:
+        return REFERENCE_LAWS["gap_ap_composite"]
+    if "adn" in cls:
+        return REFERENCE_LAWS["adn_aqueous_gel"]
     return None
