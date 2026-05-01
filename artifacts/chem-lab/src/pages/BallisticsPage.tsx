@@ -1687,31 +1687,61 @@ function GunPressureChart({
 }) {
   const chartRef = useRef<HTMLDivElement>(null);
 
-  const chartData = useMemo(() => {
+  const hasVelocity = (ts.velocity_m_s?.length ?? 0) > 0;
+
+  const { chartData, peakPressure, peakPressureTime_ms, burnTime_ms, peakVelocity } = useMemo(() => {
     const time = ts.time_s ?? [];
     const pres = ts.pressure_mpa ?? [];
-    const len = Math.min(time.length, pres.length);
-    if (len === 0) return null;
-    return Array.from({ length: len }, (_, i) => ({
+    const vel  = ts.velocity_m_s ?? [];
+    const len  = Math.min(time.length, pres.length);
+    if (len === 0) return { chartData: null, peakPressure: null, peakPressureTime_ms: null, burnTime_ms: null, peakVelocity: null };
+
+    let maxP = -Infinity, maxPIdx = 0;
+    for (let i = 0; i < len; i++) {
+      if (pres[i] > maxP) { maxP = pres[i]; maxPIdx = i; }
+    }
+
+    // burn time = last sample where pressure > 1% of peak
+    const threshold = maxP * 0.01;
+    let lastBurnIdx = 0;
+    for (let i = len - 1; i >= 0; i--) {
+      if (pres[i] > threshold) { lastBurnIdx = i; break; }
+    }
+
+    const data = Array.from({ length: len }, (_, i) => ({
       t: +(time[i] * 1000).toFixed(2),
       p: +pres[i].toFixed(3),
+      ...(hasVelocity && i < vel.length ? { v: +vel[i].toFixed(1) } : {}),
     }));
-  }, [ts]);
+
+    return {
+      chartData: data,
+      peakPressure: maxP,
+      peakPressureTime_ms: +(time[maxPIdx] * 1000).toFixed(2),
+      burnTime_ms: +(time[lastBurnIdx] * 1000).toFixed(2),
+      peakVelocity: hasVelocity && vel.length > 0 ? Math.max(...vel.slice(0, len)) : null,
+    };
+  }, [ts, hasVelocity]);
 
   const handleDownloadCSV = useCallback(() => {
     if (!chartData) return;
-    const rows = ["time_ms,pressure_mpa", ...chartData.map(r => `${r.t},${r.p}`)];
+    const header = hasVelocity ? "time_ms,pressure_mpa,velocity_m_s" : "time_ms,pressure_mpa";
+    const rows = [
+      header,
+      ...chartData.map(r => hasVelocity ? `${r.t},${r.p},${(r as any).v ?? ""}` : `${r.t},${r.p}`),
+    ];
     const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "pressure_vs_time.csv";
+    a.download = "ballistic_pulse.csv";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  }, [chartData]);
+  }, [chartData, hasVelocity]);
 
   if (!chartData) return null;
 
-  const pcColor = "hsl(38 92% 50%)";
+  const pcColor  = "hsl(38 92% 50%)";
+  const velColor = "hsl(217 91% 60%)";
   const axisProps = {
     tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
     tickLine: false as const,
@@ -1727,31 +1757,30 @@ function GunPressureChart({
     padding: "4px 8px",
   };
 
-  const peakPressure = ts.pressure_mpa && ts.pressure_mpa.length > 0
-    ? Math.max(...ts.pressure_mpa)
-    : null;
-
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <Gauge className="w-3 h-3 text-amber-500/70" />
           <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">
-            Chamber Pressure vs Time
+            Ballistic Pressure-Time
           </span>
+          {hasVelocity && (
+            <span className="text-[8px] text-muted-foreground/40">+ velocity</span>
+          )}
         </div>
         <div className="flex items-center gap-1.5">
           <ExportButton
-            onClick={() => chartRef.current && downloadSvgAsPng(chartRef.current, "pressure_vs_time.png")}
+            onClick={() => chartRef.current && downloadSvgAsPng(chartRef.current, "ballistic_pulse.png")}
             label="PNG"
           />
           <ExportButton onClick={handleDownloadCSV} label="CSV" />
         </div>
       </div>
 
-      <div ref={chartRef} style={{ height: 120 }} className="w-full">
+      <div ref={chartRef} style={{ height: 140 }} className="w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 4, right: 8, bottom: 20, left: 2 }}>
+          <ComposedChart data={chartData} margin={{ top: 6, right: hasVelocity ? 52 : 8, bottom: 22, left: 2 }}>
             <CartesianGrid {...gridProps} />
             <XAxis
               dataKey="t"
@@ -1761,32 +1790,75 @@ function GunPressureChart({
               {...axisProps}
             />
             <YAxis
+              yAxisId="pc"
               type="number"
               domain={[0, "auto"]}
               label={{ value: "Pc (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
               width={48}
               {...axisProps}
             />
+            {hasVelocity && (
+              <YAxis
+                yAxisId="vel"
+                orientation="right"
+                type="number"
+                domain={[0, "auto"]}
+                label={{ value: "v (m/s)", angle: 90, position: "insideRight", offset: -4, fontSize: 10, fill: velColor + "99" }}
+                width={44}
+                tick={{ fontSize: 9, fill: velColor + "99" }}
+                tickLine={false}
+                axisLine={{ stroke: velColor + "40" }}
+              />
+            )}
             <ReTooltip
               contentStyle={tooltipStyle}
-              formatter={(v: number) => [`${Number(v).toFixed(2)} MPa`, "Pc"]}
+              formatter={(value: number, name: string) => {
+                if (name === "p") return [`${Number(value).toFixed(2)} MPa`, "Pc"];
+                if (name === "v") return [`${Number(value).toFixed(0)} m/s`, "Velocity"];
+                return [value, name];
+              }}
               labelFormatter={(l: number) => `t = ${Number(l).toFixed(2)} ms`}
             />
+            {/* Peak-pressure reference line */}
+            {peakPressureTime_ms != null && (
+              <ReferenceLine
+                yAxisId="pc"
+                x={peakPressureTime_ms}
+                stroke={pcColor}
+                strokeDasharray="4 3"
+                strokeWidth={1}
+                label={{ value: "Peak", position: "top", fontSize: 8, fill: pcColor }}
+              />
+            )}
             <Line
+              yAxisId="pc"
               type="monotone"
               dataKey="p"
               stroke={pcColor}
               strokeWidth={1.8}
               dot={false}
               isAnimationActive={false}
-              name="pc"
+              name="p"
             />
+            {hasVelocity && (
+              <Line
+                yAxisId="vel"
+                type="monotone"
+                dataKey="v"
+                stroke={velColor}
+                strokeWidth={1.5}
+                strokeDasharray="5 3"
+                dot={false}
+                isAnimationActive={false}
+                name="v"
+              />
+            )}
           </ComposedChart>
         </ResponsiveContainer>
       </div>
 
-      {peakPressure != null && (
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {peakPressure != null && (
           <MetricCell
             label="Peak Pc"
             value={`${peakPressure.toFixed(1)} MPa`}
@@ -1794,6 +1866,37 @@ function GunPressureChart({
             badgeColor="amber"
             tooltip="Peak chamber pressure from interior-ballistics ODE integration"
           />
+        )}
+        {burnTime_ms != null && (
+          <MetricCell
+            label="Burn Time"
+            value={`${burnTime_ms.toFixed(1)} ms`}
+            badgeLabel="IB ODE"
+            badgeColor="amber"
+            tooltip="Propellant burn time (last sample with Pc > 1% of peak)"
+          />
+        )}
+        {peakVelocity != null && (
+          <MetricCell
+            label="Peak Velocity"
+            value={`${peakVelocity.toFixed(0)} m/s`}
+            badgeLabel="IB ODE"
+            badgeColor="blue"
+            tooltip="Peak projectile velocity from interior-ballistics ODE integration"
+          />
+        )}
+      </div>
+
+      {hasVelocity && (
+        <div className="flex items-center gap-3 text-[8px] text-muted-foreground/50">
+          <span className="flex items-center gap-1">
+            <span className="inline-block w-6 h-px bg-amber-400/70" />
+            Pc (MPa)
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="inline-block w-4 border-t border-blue-500/60 border-dashed" />
+            Velocity (m/s)
+          </span>
         </div>
       )}
 
