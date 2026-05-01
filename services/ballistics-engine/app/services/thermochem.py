@@ -35,9 +35,14 @@ COMPONENT_ALIASES: dict[str, str] = {
     "nitroglycerine": "NITRGL",
     "ng": "NITRGL",
     "rdx": "RDX",
+    "cyclonite": "RDX",
+    "cyclotrimethylenetrinitramine": "RDX",
     "hmx": "HMX",
+    "octogen": "HMX",
+    "cyclotetramethylenetetranitramine": "HMX",
     "adndn": "ADN",
     "adn": "ADN",
+    "ammonium dinitramide": "ADN",
     "dibutyl phthalate": "DBP",
     "dbp": "DBP",
     "dioctyl adipate": "DOA",
@@ -60,6 +65,31 @@ COMPONENT_ALIASES: dict[str, str] = {
     "fuel": "AL",
     "oxidiser": "AP",
     "oxidizer": "AP",
+    # Advanced energetic binders
+    "gap": "GAP",
+    "glycidyl azide polymer": "GAP",
+    "poly(glycidyl azide)": "GAP",
+    "poly glycidyl azide": "GAP",
+    # Liquid nitrate ester plasticizers
+    "tmetn": "TMETN",
+    "trimethylolethane trinitrate": "TMETN",
+    "trimethylol ethane trinitrate": "TMETN",
+    "bttn": "BTTN",
+    "1,2,4-butanetriol trinitrate": "BTTN",
+    "butanetriol trinitrate": "BTTN",
+    # Secondary explosives / high-energy fillers
+    "dina": "DINA",
+    "diethylnitramine dinitrate": "DINA",
+    "dioxyethylnitramine dinitrate": "DINA",
+    "cl-20": "CL20",
+    "cl20": "CL20",
+    "hniw": "CL20",
+    "hexanitrohexaazaisowurtzitane": "CL20",
+    "epsilon-cl-20": "CL20",
+    # Oxidizer salts
+    "tagn": "TAGN",
+    "triaminoguanidine nitrate": "TAGN",
+    "triaminoguanidinium nitrate": "TAGN",
 }
 
 # CEA card data for each mapped component.
@@ -84,6 +114,34 @@ _CEA_CARD_DATA: dict[str, tuple[str, str | None, float | None, float | None]] = 
     "C(gr)":  ("C(gr)",      None, None, 2.26),
     "FE2O3":  ("Fe2O3", "FE 2 O 3", -197700.0, 5.24),
     "C2H4N2O2": ("Oxamide", "C 2 H 4 N 2 O 2", -87990.0, 1.671),
+    # ── Advanced energetic binders ────────────────────────────────────────────
+    # GAP: glycidyl azide polymer; repeat unit C3H5N3O (MW=99.09)
+    # Hf = +117 kJ/mol = +27950 cal/mol; rho = 1.30 g/cm³
+    # Ref: Kubota (2015) Propellants and Explosives, 3rd ed., §4.5
+    "GAP":  ("GlycidylAzidePolymer", "C 3 H 5 N 3 O 1",  27950.0,  1.30),
+    # ── Liquid nitrate-ester plasticizers ─────────────────────────────────────
+    # TMETN: trimethylolethane trinitrate; C5H9N3O9 (MW=255.14)
+    # Hf = -768 kJ/mol = -183560 cal/mol; rho = 1.47 g/cm³
+    # Ref: NIST WebBook; Akhavan (2011) The Chemistry of Explosives §5
+    "TMETN": ("TMETN", "C 5 H 9 N 3 O 9", -183560.0, 1.47),
+    # BTTN: 1,2,4-butanetriol trinitrate; C4H7N3O9 (MW=241.11)
+    # Hf = -790 kJ/mol = -188800 cal/mol; rho = 1.52 g/cm³
+    # Ref: Cooper (1996) Explosives Engineering, p. 97
+    "BTTN":  ("BTTN",  "C 4 H 7 N 3 O 9", -188800.0, 1.52),
+    # ── Secondary explosives / high-energy fillers ────────────────────────────
+    # DINA: diethylnitramine dinitrate; C4H8N4O8 (MW=240.13)
+    # Hf = -60 kcal/mol = -60000 cal/mol; rho = 1.49 g/cm³
+    # Ref: Akhavan (2011) §6; Urbanski Vol. 2
+    "DINA":  ("DINA",  "C 4 H 8 N 4 O 8",  -60000.0, 1.49),
+    # CL-20 (HNIW): hexanitrohexaazaisowurtzitane; C6H6N12O12 (MW=438.19)
+    # Hf = +365 kJ/mol = +87240 cal/mol; rho = 2.04 g/cm³
+    # Ref: Nielsen (1997) Chem. Mater. 9, 3, 761-768
+    "CL20":  ("CL-20", "C 6 H 6 N 12 O 12", 87240.0, 2.04),
+    # ── Oxidizer salts ────────────────────────────────────────────────────────
+    # TAGN: triaminoguanidine nitrate; CH9N7O3 (MW=167.14)
+    # Hf = -220 kJ/mol = -52580 cal/mol; rho = 1.565 g/cm³
+    # Ref: Sikder & Sikder (2004) J. Hazard. Mater. 112, 1-15
+    "TAGN":  ("TAGN",  "C 1 H 9 N 7 O 3",  -52580.0, 1.565),
 }
 
 
@@ -450,6 +508,31 @@ def _estimate_density(components: list[dict[str, Any]]) -> float:
         "b": 2.34,
         "potassium nitrate": 2.11,
         "kno3": 2.11,
+        # Advanced energetic binders
+        "gap": 1.30,
+        "glycidyl azide polymer": 1.30,
+        "poly(glycidyl azide)": 1.30,
+        "poly glycidyl azide": 1.30,
+        # Nitrate-ester plasticizers
+        "tmetn": 1.47,
+        "trimethylolethane trinitrate": 1.47,
+        "trimethylol ethane trinitrate": 1.47,
+        "bttn": 1.52,
+        "1,2,4-butanetriol trinitrate": 1.52,
+        "butanetriol trinitrate": 1.52,
+        # High-energy fillers
+        "dina": 1.49,
+        "diethylnitramine dinitrate": 1.49,
+        "dioxyethylnitramine dinitrate": 1.49,
+        "cl-20": 2.04,
+        "cl20": 2.04,
+        "hniw": 2.04,
+        "hexanitrohexaazaisowurtzitane": 2.04,
+        "epsilon-cl-20": 2.04,
+        # Oxidizer salts
+        "tagn": 1.565,
+        "triaminoguanidine nitrate": 1.565,
+        "triaminoguanidinium nitrate": 1.565,
     }
 
     total_frac = 0.0
