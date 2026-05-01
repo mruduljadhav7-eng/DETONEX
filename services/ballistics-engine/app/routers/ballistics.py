@@ -457,7 +457,6 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
     # The legacy top-level grain_geometry field is still accepted for backward compat.
     _resolved_mp: MotorParams | None = req.motor_params
     if _resolved_mp is None and (req.grain_geometry is not None or req.charge_mass_g is not None):
-        from app.schemas.ballistics import GrainGeometryInput as _GGI  # noqa: F401
         _resolved_mp = MotorParams(
             propellant_mass_kg=(req.charge_mass_g or 1000.0) / 1e3,
             grain_geometry=req.grain_geometry,
