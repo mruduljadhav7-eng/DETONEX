@@ -3866,8 +3866,8 @@ const _TIME_GRID_YEARS = 30;
 const _N_POINTS = 61;
 
 const COMPARE_STABILISERS = [
-  { key: "dpa",        label: "DPA",        color: "hsl(var(--primary))",  ea: 95_000,  lnA: Math.log(2.5e8) },
-  { key: "ec",         label: "EC",         color: "hsl(142 65% 45%)",     ea: 102_000, lnA: Math.log(8.0e8) },
+  { key: "ec",         label: "EC",          color: "hsl(142 65% 45%)",    ea: 102_000, lnA: Math.log(8.0e8) },
+  { key: "ndpa",       label: "2-NDPA",      color: "hsl(var(--primary))", ea: 95_000,  lnA: Math.log(2.5e8) },
   { key: "akardite",   label: "Akardite II", color: "hsl(38 90% 52%)",     ea: 108_000, lnA: Math.log(5.0e9) },
 ] as const;
 
@@ -4118,14 +4118,11 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
   const handleDownloadCompareCSV = useCallback(() => {
     if (!compareData) return;
     const filename = `ageing_compare_${selectedTemp}c.csv`;
-    // Map internal key → exported column name (dpa → ndpa per lab naming convention)
-    const csvKeyMap: Record<string, string> = { dpa: "ndpa" };
-    const csvKey = (k: string) => (csvKeyMap[k] ?? k) + "_pct";
     const comments = compareData.curveSets.map(s => {
       const sl = s.serviceLife != null ? s.serviceLife.toFixed(2) : "N/A";
-      return `# ${csvKey(s.key).replace("_pct", "")}_service_life_years,${sl}`;
+      return `# ${s.key}_service_life_years,${sl}`;
     });
-    const header = ["year", ...COMPARE_STABILISERS.map(s => csvKey(s.key))].join(",");
+    const header = ["year", ...COMPARE_STABILISERS.map(s => s.key + "_pct")].join(",");
     const rows = compareData.merged.map(row => {
       const cols = [
         row.year.toFixed(3),
