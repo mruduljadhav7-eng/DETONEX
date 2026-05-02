@@ -142,6 +142,7 @@ function normaliseEvaluateResponse(raw: any): any {
     },
     grain_profile: raw.grain_profile ?? null,
     reference_law: raw.reference_law ?? null,
+    isp_eps_sweep: raw.isp_eps_sweep ?? null,
   };
 }
 

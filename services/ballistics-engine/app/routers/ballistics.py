@@ -32,6 +32,8 @@ from app.schemas.ballistics import (
     GrainProfile,
     GrainProfilePoint,
     IBResult,
+    IspEpsCurve,
+    IspEpsPoint,
     IspOfCurve,
     IspOfPoint,
     KineticsResult,
@@ -59,7 +61,7 @@ from app.services.optimizer import run_optimizer
 from app.services.regression import fit_regression, get_reference_law, predict_burn_rate
 from app.services.sensitivity import estimate_sensitivity
 from app.services.thermochem import compute_thermochemistry, compute_isp_of_sweep
-from app.services.nozzle_corrections import apply_nozzle_corrections
+from app.services.nozzle_corrections import apply_nozzle_corrections, isp_eps_sweep
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/ballistics", tags=["ballistics"])
@@ -790,6 +792,22 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         propellant_class=sweep_raw.get("propellant_class"),
     )
 
+    # ── ε sweep: delivered Isp vs nozzle expansion ratio (rocket/missile only) ─
+    isp_eps_curve: IspEpsCurve | None = None
+    if is_rocket:
+        eps_raw = isp_eps_sweep(
+            isp_theoretical_s=tc.get("Isp_s"),
+            components=comps,
+            propellant_class=req.propellant_class,
+            eps_current=nozzle_eps,
+        )
+        isp_eps_curve = IspEpsCurve(
+            curve=[IspEpsPoint(**p) for p in eps_raw.get("curve", [])],
+            current_eps=eps_raw.get("current_eps", nozzle_eps),
+            current_isp_s=eps_raw.get("current_isp_s"),
+            provenance=eps_raw.get("provenance", "correction_factors_literature"),
+        )
+
     ref_law_data = get_reference_law(req.propellant_class)
     reference_law = (
         ReferenceLaw(
@@ -817,6 +835,7 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         details=details,
         physics_confidence=physics_conf,
         isp_of_curve=isp_of_curve,
+        isp_eps_sweep=isp_eps_curve,
         grain_profile=grain_profile,
         reference_law=reference_law,
     )

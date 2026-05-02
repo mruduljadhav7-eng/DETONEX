@@ -277,6 +277,18 @@ class IspOfCurve(BaseModel):
     propellant_class: str | None = None
 
 
+class IspEpsPoint(BaseModel):
+    eps: float
+    isp_delivered_s: float
+
+
+class IspEpsCurve(BaseModel):
+    curve: list[IspEpsPoint] = []
+    current_eps: float = 10.0
+    current_isp_s: float | None = None
+    provenance: str = "correction_factors_literature"
+
+
 class ReferenceLaw(BaseModel):
     a: float
     n: float
@@ -310,6 +322,10 @@ class EvaluateResponse(BaseModel):
     isp_of_curve: IspOfCurve | None = Field(
         None,
         description="Isp vs O/F ratio sweep computed via CEA",
+    )
+    isp_eps_sweep: IspEpsCurve | None = Field(
+        None,
+        description="Delivered Isp vs nozzle expansion ratio ε sweep (rocket/missile only)",
     )
     grain_profile: GrainProfile | None = Field(
         None,

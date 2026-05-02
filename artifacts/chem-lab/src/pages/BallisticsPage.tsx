@@ -263,6 +263,18 @@ interface IspOfCurve {
   propellant_class?: string | null;
 }
 
+interface IspEpsPoint {
+  eps: number;
+  isp_delivered_s: number;
+}
+
+interface IspEpsCurve {
+  curve: IspEpsPoint[];
+  current_eps: number;
+  current_isp_s: number | null;
+  provenance: string;
+}
+
 interface TimeToOnsetPoint {
   temp_c: number;
   duration_s: number;
@@ -464,6 +476,7 @@ interface PhysicsData {
   };
   physics_confidence?: number;
   isp_of_curve?: IspOfCurve | null;
+  isp_eps_sweep?: IspEpsCurve | null;
   grain_profile?: GrainProfile | null;
   reference_law?: { a: number; n: number; label: string } | null;
 }
@@ -1086,6 +1099,134 @@ function IspVsOfChart({
           {optimal_of != null ? ` Peak Isp at O/F ≈ ${optimal_of.toFixed(1)}.` : ""}
         </p>
       )}
+    </div>
+  );
+}
+
+// ── Isp vs Nozzle Expansion Ratio (ε sweep) Chart ──────────────────────────────
+
+function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
+  const { curve, current_eps, current_isp_s } = ispEpsSweep;
+  const chartRef = useRef<HTMLDivElement>(null);
+
+  const chartData = useMemo(() => {
+    if (!curve || curve.length === 0) return null;
+    return curve.map(pt => ({ eps: pt.eps, isp: pt.isp_delivered_s }));
+  }, [curve]);
+
+  const handleDownloadCSV = () => {
+    if (!curve || curve.length === 0) return;
+    const rows = ["eps,isp_delivered_s", ...curve.map(pt => `${pt.eps},${pt.isp_delivered_s}`)];
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "isp_eps_sweep.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+
+  if (!chartData) return null;
+
+  const axisProps = {
+    tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tickLine: false as const,
+    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+  };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const tooltipStyle = {
+    backgroundColor: "hsl(var(--popover))",
+    border: "1px solid hsl(var(--border) / 0.6)",
+    borderRadius: 6,
+    fontSize: 10,
+    color: "hsl(var(--foreground))",
+    padding: "4px 8px",
+  };
+
+  const currentChartIsp = current_isp_s;
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-1.5">
+        <p className="text-[9px] text-muted-foreground/50 font-medium uppercase tracking-wide">
+          Delivered Isp vs Expansion Ratio (ε sweep)
+        </p>
+        <div className="flex items-center gap-2 flex-wrap justify-end">
+          {current_eps != null && currentChartIsp != null && (
+            <span className="flex items-center gap-1 text-[9px] text-amber-600 dark:text-amber-400 font-mono">
+              <span className="inline-block w-2 h-2 rounded-full bg-amber-500" />
+              Current ε = {current_eps.toFixed(1)} ({currentChartIsp.toFixed(0)} s)
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="h-48 w-full" ref={chartRef}>
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
+            <CartesianGrid {...gridProps} />
+            <XAxis
+              dataKey="eps"
+              type="number"
+              domain={["dataMin", "dataMax"]}
+              label={{ value: "Expansion ratio ε = Ae/At", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              {...axisProps}
+            />
+            <YAxis
+              type="number"
+              domain={["auto", "auto"]}
+              label={{ value: "Isp_del (s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              width={46}
+              {...axisProps}
+            />
+            <ReTooltip
+              contentStyle={tooltipStyle}
+              formatter={(v: number) => [`${Number(v).toFixed(1)} s`, "Isp delivered"]}
+              labelFormatter={(l: number) => `ε = ${Number(l).toFixed(1)}`}
+            />
+            <Line
+              data={chartData}
+              type="monotone"
+              dataKey="isp"
+              stroke="hsl(var(--primary))"
+              strokeWidth={1.5}
+              dot={false}
+              isAnimationActive={false}
+              name="Isp delivered"
+            />
+            {/* Current ε marker */}
+            {current_eps != null && currentChartIsp != null && (
+              <ReferenceDot
+                x={current_eps}
+                y={currentChartIsp}
+                r={5}
+                fill="hsl(38 92% 50%)"
+                stroke="white"
+                strokeWidth={1.5}
+                label={undefined}
+              />
+            )}
+            {/* Vertical reference line at current ε */}
+            {current_eps != null && (
+              <ReferenceLine
+                x={current_eps}
+                stroke="hsl(38 92% 50% / 0.5)"
+                strokeDasharray="4 3"
+                strokeWidth={1}
+              />
+            )}
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+      <div className="flex items-center gap-1.5 mt-1.5">
+        <ExportButton onClick={handleDownloadCSV} label="Download CSV" />
+        <ExportButton
+          onClick={() => chartRef.current && downloadSvgAsPng(chartRef.current, "isp_eps_sweep.png")}
+          label="Download PNG"
+        />
+      </div>
+      <p className="text-[9px] text-muted-foreground/40 mt-1 leading-snug">
+        Non-equilibrium nozzle model (combustion efficiency + two-phase drag + divergence + heat loss).
+        Higher ε increases divergence efficiency but with diminishing returns beyond ε ≈ 20–30.
+      </p>
     </div>
   );
 }
@@ -3998,6 +4139,11 @@ function DetailsDrawer({
               <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
               <span>{physics.isp_of_curve.note}</span>
             </div>
+          )}
+
+          {/* ε sweep: delivered Isp vs nozzle expansion ratio (rocket/missile only) */}
+          {(platform === "rocket" || platform === "missile") && physics.isp_eps_sweep && physics.isp_eps_sweep.curve.length > 0 && (
+            <IspVsEpsChart ispEpsSweep={physics.isp_eps_sweep} />
           )}
 
           {/* Grain burn-back profile */}

@@ -123,6 +123,82 @@ def _combustion_efficiency(propellant_class: str) -> float:
 
 # ── Public API ─────────────────────────────────────────────────────────────────
 
+def isp_eps_sweep(
+    isp_theoretical_s: float | None,
+    components: list[dict],
+    propellant_class: str = "composite",
+    eps_current: float = 10.0,
+    eps_min: float = 2.0,
+    eps_max: float = 60.0,
+    n_points: int = 30,
+) -> dict:
+    """
+    Sweep nozzle expansion ratio ε from eps_min to eps_max and return delivered
+    Isp at each point.  Useful for trade studies: find optimal ε for a given
+    propellant formulation.
+
+    Parameters
+    ----------
+    isp_theoretical_s : float | None
+        CEA vacuum Isp (s).
+    components : list[dict]
+        Propellant components (same format as EvaluateRequest).
+    propellant_class : str
+        Propellant class string.
+    eps_current : float
+        The user's chosen ε — marked in the response as ``current``.
+    eps_min, eps_max : float
+        Sweep range.
+    n_points : int
+        Number of sample points across the range.
+
+    Returns
+    -------
+    dict with keys:
+        curve         : list of {eps, isp_delivered_s}
+        current_eps   : float
+        current_isp_s : float | None
+        provenance    : str
+    """
+    if isp_theoretical_s is None or isp_theoretical_s <= 0.0:
+        return {
+            "curve": [],
+            "current_eps": eps_current,
+            "current_isp_s": None,
+            "provenance": "nozzle_corrections_skipped",
+        }
+
+    step = (eps_max - eps_min) / (n_points - 1)
+    curve = []
+    for i in range(n_points):
+        eps = round(eps_min + i * step, 3)
+        result = apply_nozzle_corrections(
+            isp_theoretical_s=isp_theoretical_s,
+            components=components,
+            propellant_class=propellant_class,
+            expansion_ratio=eps,
+        )
+        isp_del = result.get("isp_delivered_s")
+        if isp_del is not None:
+            curve.append({"eps": eps, "isp_delivered_s": isp_del})
+
+    # Current point (may not land exactly on a grid point)
+    current_result = apply_nozzle_corrections(
+        isp_theoretical_s=isp_theoretical_s,
+        components=components,
+        propellant_class=propellant_class,
+        expansion_ratio=eps_current,
+    )
+    current_isp_s = current_result.get("isp_delivered_s")
+
+    return {
+        "curve": curve,
+        "current_eps": float(eps_current),
+        "current_isp_s": current_isp_s,
+        "provenance": "correction_factors_literature",
+    }
+
+
 def apply_nozzle_corrections(
     isp_theoretical_s: float | None,
     components: list[dict[str, Any]],
