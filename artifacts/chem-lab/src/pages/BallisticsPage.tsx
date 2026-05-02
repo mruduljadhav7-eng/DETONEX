@@ -8179,6 +8179,21 @@ export default function BallisticsPage() {
   const [showOptimizer, setShowOptimizer] = useState(false);
   const [grainGeom, setGrainGeom] = useState<GrainGeometryState>(DEFAULT_GRAIN_GEOMETRY);
   const [motorPropMassKg, setMotorPropMassKg] = useState<string>("1.0");
+
+  const geoMassKg = useMemo(() => {
+    const od   = parseFloat(grainGeom.outer_diameter_mm) || 50;
+    const port = grainGeom.geometry_type === "end_burning"
+      ? 0
+      : (parseFloat(grainGeom.port_diameter_mm) || 25);
+    const l    = parseFloat(grainGeom.segment_length_mm) || 200;
+    const n    = parseInt(grainGeom.n_segments, 10) || 4;
+    const density = (physics as any)?.density_g_cm3 ?? 1.70;
+    const od_cm   = od   / 10;
+    const port_cm = port / 10;
+    const l_cm    = l    / 10;
+    const annulus = (Math.PI / 4) * (od_cm ** 2 - port_cm ** 2);
+    return Math.max((density * annulus * l_cm * n) / 1000, 1e-6);
+  }, [grainGeom, (physics as any)?.density_g_cm3]);
   const [grainPreviewProfile, setGrainPreviewProfile] = useState<GrainProfile | null>(null);
   const [grainPreviewLoading, setGrainPreviewLoading] = useState(false);
   const [grainPreviewError, setGrainPreviewError] = useState<string | null>(null);
@@ -8933,6 +8948,24 @@ export default function BallisticsPage() {
                       onChange={e => setMotorPropMassKg(e.target.value)}
                       className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
                     />
+                    {geoMassKg > 0.001 && (
+                      <p className="flex items-center gap-1.5 text-[9px] text-muted-foreground/60 leading-snug">
+                        <span>
+                          ≈{" "}
+                          {geoMassKg < 1
+                            ? `${(geoMassKg * 1000).toFixed(0)} g`
+                            : `${geoMassKg.toFixed(2)} kg`}{" "}
+                          from geometry
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setMotorPropMassKg(geoMassKg.toFixed(3))}
+                          className="underline text-primary/70 hover:text-primary transition-colors"
+                        >
+                          use
+                        </button>
+                      </p>
+                    )}
                   </div>
                   {[
                     { key: "outer_diameter_mm", label: "Outer Diameter", unit: "mm", min: 5, max: 1000 },

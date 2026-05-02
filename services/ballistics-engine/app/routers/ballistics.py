@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import math
 import os
 from typing import Any, AsyncGenerator
 
@@ -178,6 +179,44 @@ def _lookup_regression_knn(
     except Exception as exc:
         logger.debug("DB composition-vector kNN lookup failed: %s", exc)
     return None
+
+
+def _geo_mass_kg(grain_geom: "GrainGeometryInput", density_g_cm3: float) -> float:
+    """
+    Compute propellant grain mass from cylinder geometry.
+
+    Formula (BATES / cylindrical core / finocyl / star grains):
+        mass = density × π/4 × (OD² − port_d²) × L_seg × N_seg
+
+    For end_burning grains the port area is zero (solid cylinder).
+    All linear dimensions are taken from grain_geom in mm, converted to cm
+    internally, so the result is in kg.
+
+    This value is used when the caller supplies grain_geometry but omits
+    charge_mass_g, ensuring the IB integrator's mass budget is consistent
+    with the geometric web-consumption model.
+
+    Args:
+        grain_geom:     GrainGeometryInput with outer_diameter_mm, port_diameter_mm,
+                        segment_length_mm, n_segments, geometry_type.
+        density_g_cm3:  Propellant bulk density in g/cm³ (from thermochem).
+
+    Returns:
+        Propellant mass in kg (floored at 1 μkg to avoid divide-by-zero).
+    """
+    od_cm  = grain_geom.outer_diameter_mm / 10.0
+    l_cm   = grain_geom.segment_length_mm / 10.0
+    n_seg  = grain_geom.n_segments
+
+    if grain_geom.geometry_type == "end_burning":
+        annulus_cm2 = math.pi / 4.0 * od_cm ** 2
+    else:
+        port_cm     = grain_geom.port_diameter_mm / 10.0
+        annulus_cm2 = math.pi / 4.0 * (od_cm ** 2 - port_cm ** 2)
+
+    vol_cm3 = annulus_cm2 * l_cm * n_seg
+    mass_g  = density_g_cm3 * vol_cm3
+    return max(mass_g / 1000.0, 1e-9)
 
 
 def _build_provenance_tags(
@@ -659,8 +698,25 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
     # The legacy top-level grain_geometry field is still accepted for backward compat.
     _resolved_mp: MotorParams | None = req.motor_params
     if _resolved_mp is None and (req.grain_geometry is not None or req.charge_mass_g is not None):
+        if req.charge_mass_g is None and req.grain_geometry is not None:
+            # No explicit mass supplied — derive it from the grain geometry so the
+            # IB integrator's mass budget is always consistent with geometric
+            # web consumption.  Uses the thermochem density just computed.
+            _auto_mass_kg = _geo_mass_kg(req.grain_geometry, tc.get("density_g_cm3", 1.70))
+            logger.debug(
+                "Auto-computed propellant mass %.3f kg from grain geometry "
+                "(OD=%.1f mm, port=%.1f mm, L=%.1f mm × %d) at density %.3f g/cm³",
+                _auto_mass_kg,
+                req.grain_geometry.outer_diameter_mm,
+                req.grain_geometry.port_diameter_mm,
+                req.grain_geometry.segment_length_mm,
+                req.grain_geometry.n_segments,
+                tc.get("density_g_cm3", 1.70),
+            )
+        else:
+            _auto_mass_kg = (req.charge_mass_g or 1000.0) / 1e3
         _resolved_mp = MotorParams(
-            propellant_mass_kg=(req.charge_mass_g or 1000.0) / 1e3,
+            propellant_mass_kg=_auto_mass_kg,
             grain_geometry=req.grain_geometry,
         )
 
@@ -845,6 +901,11 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         ],
         "charge_mass_g": req.charge_mass_g,
         "chamber_pressure_mpa": req.chamber_pressure_mpa,
+        "geo_mass_kg": (
+            round(_geo_mass_kg(_active_grain_geom, tc.get("density_g_cm3", 1.70)), 4)
+            if _active_grain_geom is not None
+            else None
+        ),
     }
 
     # Attach time-series to details so frontend can render charts
