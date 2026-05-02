@@ -4191,6 +4191,37 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
     });
   }, [activeCurve]);
 
+  const handleDownloadMissionProfileCSV = useCallback(() => {
+    if (!missionResult) return;
+    const stabSlug = (ageing.stabiliser_name ?? "unknown")
+      .toLowerCase()
+      .replace(/\s+/g, "_")
+      .replace(/[^a-z0-9_]/g, "");
+    const regionSlug = selectedRegion
+      .toLowerCase()
+      .replace(/\s+/g, "_")
+      .replace(/[^a-z0-9_]/g, "");
+    const filename = `ageing_${stabSlug}_${regionSlug}_profile.csv`;
+    const lines: string[] = [
+      "month,temperature_c,effective_temp_c,field_profile_service_life_years,constant_25c_service_life_years",
+    ];
+    const effTemp = missionResult.profileSL.effectiveTempC;
+    const profileSL = missionResult.profileSL.serviceLife;
+    const constSL = missionResult.constSL;
+    MONTH_LABELS.forEach((month, i) => {
+      lines.push(
+        `${month},${customMonthlyTemps[i] ?? 0},${effTemp != null ? effTemp.toFixed(2) : ""},${profileSL.toFixed(4)},${constSL.toFixed(4)}`
+      );
+    });
+    const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 100);
+  }, [missionResult, ageing.stabiliser_name, selectedRegion, customMonthlyTemps]);
+
   const handleDownloadCompareCSV = useCallback(() => {
     if (!compareData) return;
     const filename = `ageing_compare_${selectedTemp}c.csv`;
@@ -4388,6 +4419,9 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                       }
                     </div>
                   )}
+                  <div className="flex justify-end">
+                    <ExportButton onClick={handleDownloadMissionProfileCSV} label="CSV" />
+                  </div>
                 </>
               ) : (
                 <div className="px-2 py-1.5 bg-amber-500/8 border border-amber-500/20 rounded text-[9px] text-amber-700/80 dark:text-amber-400/70">
