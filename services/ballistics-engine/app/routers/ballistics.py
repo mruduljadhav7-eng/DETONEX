@@ -906,6 +906,8 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
             a=ref_law_data["a"],
             n=ref_law_data["n"],
             label=ref_law_data.get("label", req.propellant_class),
+            pressure_min_mpa=ref_law_data.get("pressure_min_mpa"),
+            pressure_max_mpa=ref_law_data.get("pressure_max_mpa"),
         )
         if ref_law_data
         else None

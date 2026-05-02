@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import {
   ComposedChart, Scatter, Line, XAxis, YAxis, CartesianGrid,
-  Tooltip as ReTooltip, ResponsiveContainer, Legend, ReferenceDot, ReferenceLine,
+  Tooltip as ReTooltip, ResponsiveContainer, Legend, ReferenceDot, ReferenceLine, ReferenceArea,
 } from "recharts";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -482,7 +482,7 @@ interface PhysicsData {
   isp_of_curve?: IspOfCurve | null;
   isp_eps_sweep?: IspEpsCurve | null;
   grain_profile?: GrainProfile | null;
-  reference_law?: { a: number; n: number; label: string } | null;
+  reference_law?: { a: number; n: number; label: string; pressure_min_mpa?: number | null; pressure_max_mpa?: number | null } | null;
 }
 
 interface BallisticResult {
@@ -652,7 +652,7 @@ function BurnRateCurveChart({
   platform,
 }: {
   reg?: { a?: number; n?: number; r2?: number; law_form?: string; reference?: string };
-  referenceLaw?: { a: number; n: number; label: string } | null;
+  referenceLaw?: { a: number; n: number; label: string; pressure_min_mpa?: number | null; pressure_max_mpa?: number | null } | null;
   provenanceTags?: ProvenanceTag[];
   chamberPressureMpa?: number | null;
   platform?: string;
@@ -888,6 +888,17 @@ function BurnRateCurveChart({
   const isOpPressureInRange =
     chamberPressureMpa != null && chamberPressureMpa >= pMin && chamberPressureMpa <= pMax;
 
+  const calibratedPMin = referenceLaw?.pressure_min_mpa ?? null;
+  const calibratedPMax = referenceLaw?.pressure_max_mpa ?? null;
+
+  const isOpOutsideCalibratedRange =
+    chamberPressureMpa != null &&
+    (calibratedPMin != null || calibratedPMax != null) &&
+    (
+      (calibratedPMin != null && chamberPressureMpa < calibratedPMin) ||
+      (calibratedPMax != null && chamberPressureMpa > calibratedPMax)
+    );
+
   const opBurnRate = useMemo(() => {
     if (a == null || n == null || chamberPressureMpa == null || chamberPressureMpa <= 0) return null;
     return +(a * Math.pow(chamberPressureMpa, n)).toFixed(3);
@@ -1075,6 +1086,29 @@ function BurnRateCurveChart({
               isAnimationActive={false}
               name="r_used"
             />
+            {/* Shade the extrapolated (out-of-calibration) pressure region(s) */}
+            {calibratedPMin != null && calibratedPMin > pMin && (
+              <ReferenceArea
+                x1={pMin}
+                x2={Math.min(calibratedPMin, pMax)}
+                fill="hsl(38 92% 50% / 0.08)"
+                stroke="hsl(38 92% 50% / 0.25)"
+                strokeDasharray="3 2"
+                strokeWidth={1}
+                label={{ value: "extrapolated", position: "insideTopLeft", fontSize: 8, fill: "hsl(38 92% 50% / 0.7)" }}
+              />
+            )}
+            {calibratedPMax != null && calibratedPMax < pMax && (
+              <ReferenceArea
+                x1={Math.max(calibratedPMax, pMin)}
+                x2={pMax}
+                fill="hsl(38 92% 50% / 0.08)"
+                stroke="hsl(38 92% 50% / 0.25)"
+                strokeDasharray="3 2"
+                strokeWidth={1}
+                label={{ value: "extrapolated", position: "insideTopRight", fontSize: 8, fill: "hsl(38 92% 50% / 0.7)" }}
+              />
+            )}
             {isOpPressureInRange && (
               <ReferenceLine
                 x={chamberPressureMpa!}
@@ -1106,6 +1140,20 @@ function BurnRateCurveChart({
         {chamberPressureMpa != null ? `  ·  op. pressure ${chamberPressureMpa.toFixed(1)} MPa` : ""}
         {burnRegime != null && n != null ? `  ·  ${burnRegime.label} regime (n = ${n.toFixed(3)})` : ""}
       </p>
+      {isOpOutsideCalibratedRange && chamberPressureMpa != null && (
+        <div className="flex items-start gap-1.5 mt-1.5 px-2 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded text-[9px] leading-snug">
+          <AlertTriangle className="w-3 h-3 text-amber-500/80 flex-shrink-0 mt-0.5" />
+          <span className="text-amber-600/80 dark:text-amber-400/80">
+            <strong>Extrapolation warning:</strong> operating pressure {chamberPressureMpa.toFixed(1)} MPa is outside the calibrated range
+            {calibratedPMin != null && calibratedPMax != null
+              ? ` (${calibratedPMin}–${calibratedPMax} MPa)`
+              : calibratedPMin != null
+              ? ` (≥ ${calibratedPMin} MPa)`
+              : ` (≤ ${calibratedPMax} MPa)`}.
+            {" "}The burn-rate law r = a·P^n is an extrapolation here and may not be accurate.
+          </span>
+        </div>
+      )}
     </div>
   );
 }
