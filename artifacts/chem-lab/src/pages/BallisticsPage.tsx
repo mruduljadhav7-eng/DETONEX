@@ -59,6 +59,8 @@ const PROPELLANT_CLASS_LABELS: Record<string, string> = {
   rdx_based:     "RDX-based",
   hmx_based:     "HMX-based",
   adn_based:     "ADN-based",
+  cl20_based:    "CL-20-based",
+  tagn_based:    "TAGN-based",
   green_monoprop: "green monoprop (TAGN/BNCP)",
 };
 
@@ -470,6 +472,7 @@ interface PhysicsData {
     thermochem_provenance?: string;
     thermochem_note?: string;
     thermochem_validation_warnings?: string[] | null;
+    detected_propellant_class?: string | null;
     citations?: string[];
     charge_mass_g?: number | null;
     chamber_pressure_mpa?: number | null;
@@ -5613,9 +5616,23 @@ function FormulationCard({
             const warnIsp    = isPhysicsComputed && validationWarnings.some(w => /\bIsp_s\b/.test(w));
             const warnCStar  = isPhysicsComputed && validationWarnings.some(w => /\bc_star_m_s\b/.test(w));
             const warnTFlame = isPhysicsComputed && validationWarnings.some(w => /\bT_flame_K\b/.test(w));
+            const detectedClass = physics.details?.detected_propellant_class;
+            const detectedLabel = detectedClass
+              ? (PROPELLANT_CLASS_LABELS[detectedClass] ?? detectedClass.replace(/_/g, "-"))
+              : null;
             return (
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">Predicted Performance</div>
+              <div className="flex items-center justify-between mb-1.5 gap-2 flex-wrap">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Predicted Performance</div>
+                {detectedLabel && (
+                  <div className="flex items-center gap-1 text-[9px] text-muted-foreground/60">
+                    <span className="text-muted-foreground/40">Detected class:</span>
+                    <span className="px-1.5 py-0.5 rounded bg-primary/8 border border-primary/15 font-mono text-primary/70 font-medium">
+                      {detectedLabel}
+                    </span>
+                  </div>
+                )}
+              </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {perf.specific_impulse_s != null && (
                   <MetricCell

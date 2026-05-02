@@ -682,12 +682,22 @@ def compute_thermochemistry(
             "provenance": "rocketcea",
             "chamber_pressure_mpa": Pc,
         }
-        return _validate_cea_outputs(raw, components, propellant_class)
+        result = _validate_cea_outputs(raw, components, propellant_class)
+        detected = _detect_propellant_class(components, propellant_class)
+        if detected is not None:
+            result = dict(result)
+            result["detected_propellant_class"] = detected
+        return result
 
     except Exception as exc:
         logger.warning("RocketCEA failed (%s); using heuristic stub", exc)
         stub = _heuristic_stub(components, propellant_class, chamber_pressure_mpa)
-        return _validate_cea_outputs(stub, components, propellant_class)
+        result = _validate_cea_outputs(stub, components, propellant_class)
+        detected = _detect_propellant_class(components, propellant_class)
+        if detected is not None:
+            result = dict(result)
+            result["detected_propellant_class"] = detected
+        return result
 
 
 _OF_SWEEP_RANGES: dict[str, tuple[float, float]] = {

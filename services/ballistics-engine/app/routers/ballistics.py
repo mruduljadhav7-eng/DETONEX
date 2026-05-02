@@ -834,6 +834,7 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         "thermochem_provenance": tc.get("provenance"),
         "thermochem_note": tc.get("note"),
         "thermochem_validation_warnings": tc.get("validation_warnings", []),
+        "detected_propellant_class": tc.get("detected_propellant_class"),
         "correction_breakdown": tc.get("correction_breakdown"),
         "citations": [
             "Sutton, G.P. & Biblarz, O. (2016). Rocket Propulsion Elements (9th ed.). Wiley.",
