@@ -482,7 +482,7 @@ interface PhysicsData {
   isp_of_curve?: IspOfCurve | null;
   isp_eps_sweep?: IspEpsCurve | null;
   grain_profile?: GrainProfile | null;
-  reference_law?: { a: number; n: number; label: string; pressure_min_mpa?: number | null; pressure_max_mpa?: number | null } | null;
+  reference_law?: { a: number; n: number; label: string; pressure_min_mpa?: number | null; pressure_max_mpa?: number | null; citation?: string | null } | null;
 }
 
 interface BallisticResult {
@@ -652,7 +652,7 @@ function BurnRateCurveChart({
   platform,
 }: {
   reg?: { a?: number; n?: number; r2?: number; law_form?: string; reference?: string };
-  referenceLaw?: { a: number; n: number; label: string; pressure_min_mpa?: number | null; pressure_max_mpa?: number | null } | null;
+  referenceLaw?: { a: number; n: number; label: string; pressure_min_mpa?: number | null; pressure_max_mpa?: number | null; citation?: string | null } | null;
   provenanceTags?: ProvenanceTag[];
   chamberPressureMpa?: number | null;
   platform?: string;
@@ -1153,6 +1153,11 @@ function BurnRateCurveChart({
             {" "}The burn-rate law r = a·P^n is an extrapolation here and may not be accurate.
           </span>
         </div>
+      )}
+      {refLaw?.citation && (
+        <p className="text-[9px] text-muted-foreground/40 mt-1 leading-snug italic">
+          Ref. source: {refLaw.citation}
+        </p>
       )}
     </div>
   );

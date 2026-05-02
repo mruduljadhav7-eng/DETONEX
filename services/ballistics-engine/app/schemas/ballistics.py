@@ -305,6 +305,7 @@ class ReferenceLaw(BaseModel):
     label: str
     pressure_min_mpa: float | None = None
     pressure_max_mpa: float | None = None
+    citation: str | None = None
 
 
 class EvaluateResponse(BaseModel):
