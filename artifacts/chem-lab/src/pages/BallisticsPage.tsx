@@ -5748,8 +5748,13 @@ function FormulationCard({
         lines.push(`Burn time: ${perf.burn_time_s.toFixed(3)} s`);
       if (perf?.peak_thrust_n != null)
         lines.push(`Peak thrust: ${perf.peak_thrust_n.toFixed(0)} N`);
-      if (perf?.total_impulse_ns != null)
+      if (perf?.total_impulse_ns != null) {
         lines.push(`Total impulse: ${perf.total_impulse_ns.toFixed(0)} N·s`);
+        if (ROCKET_PLATFORMS.has((platform ?? "").toLowerCase())) {
+          const nfpa = impulsToNfpaClass(perf.total_impulse_ns);
+          lines.push(`NFPA Class: ${nfpa.letter} (${nfpa.minNs}–${nfpa.maxNs} N·s)`);
+        }
+      }
     }
 
     const sensImpact  = physics?.sensitivity?.impact_j  ?? f.sensitivity?.impact_j;
