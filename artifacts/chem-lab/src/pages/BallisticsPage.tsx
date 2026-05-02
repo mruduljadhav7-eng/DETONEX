@@ -5269,6 +5269,11 @@ function FormulationCard({
                   {perf.confidence.replace(/_/g, " ")}
                 </span>
               )}
+              {platform && (
+                <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border bg-sky-500/10 text-sky-400 border-sky-500/30">
+                  {PLATFORMS.find(p => p.id === platform)?.label ?? platform.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}
+                </span>
+              )}
             </div>
           </div>
         </div>
