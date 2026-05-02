@@ -1218,6 +1218,7 @@ function IspVsOfChart({
 }) {
   const { curve, current_of, optimal_of, optimal_isp_s, note, of_range, propellant_class } = ispOfCurve;
   const chartRef = useRef<HTMLDivElement>(null);
+  const [csvCopied, setCsvCopied] = useState(false);
 
   const chartData = useMemo(() => {
     if (!curve || curve.length === 0) return null;
@@ -1227,15 +1228,28 @@ function IspVsOfChart({
     }));
   }, [curve]);
 
+  const csvText = useMemo(() => {
+    if (!curve || curve.length === 0) return "";
+    return ["of_ratio,isp_s", ...curve.map(pt => `${pt.of_ratio},${pt.isp_s}`)].join("\n");
+  }, [curve]);
+
   const handleDownloadCSV = () => {
-    if (!curve || curve.length === 0) return;
-    const rows = ["of_ratio,isp_s", ...curve.map(pt => `${pt.of_ratio},${pt.isp_s}`)];
-    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    if (!csvText) return;
+    const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "isp_of_sweep.csv";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+
+  const handleCopyCSV = () => {
+    if (!csvText) return;
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(csvText).then(() => {
+      setCsvCopied(true);
+      setTimeout(() => setCsvCopied(false), 2000);
+    }).catch(() => {});
   };
 
   if (!chartData) return null;
@@ -1357,6 +1371,7 @@ function IspVsOfChart({
       </div>
       <div className="flex items-center gap-1.5 mt-1.5">
         <ExportButton onClick={handleDownloadCSV} label="Download CSV" />
+        <CopyButton onClick={handleCopyCSV} copied={csvCopied} />
         <ExportButton
           onClick={() => chartRef.current && downloadSvgAsPng(chartRef.current, "isp_of_sweep.png")}
           label="Download PNG"
