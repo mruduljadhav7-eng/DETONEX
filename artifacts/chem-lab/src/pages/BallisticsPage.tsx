@@ -3136,6 +3136,29 @@ function ArrheniusPlot({
     return points.sort((a, b) => a.invT - b.invT);
   }, [ea_kj_mol, ln_a_s]);
 
+  const chartRef = useRef<HTMLDivElement>(null);
+
+  const handleDownloadCSV = useCallback(() => {
+    const rows: string[] = [
+      `# Arrhenius Plot — log10(k) vs 1000/T`,
+      `# Ea: ${ea_kj_mol.toFixed(2)} kJ/mol`,
+      `# ln(A): ${ln_a_s.toFixed(4)} s⁻¹`,
+      `# log10(A): ${(ln_a_s / Math.LN10).toFixed(4)} s⁻¹`,
+      ...(dsc_onset_c != null ? [`# DSC onset: ${dsc_onset_c.toFixed(1)} °C`] : []),
+      "temp_c,log10_k,inv_T_per_kK",
+    ];
+    for (const pt of chartData) {
+      const temp_c = +(1000 / pt.invT - 273.15).toFixed(2);
+      rows.push(`${temp_c},${pt.logk},${pt.invT}`);
+    }
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
+    const anchor = document.createElement("a");
+    anchor.href = URL.createObjectURL(blob);
+    anchor.download = "arrhenius_plot.csv";
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(anchor.href), 5000);
+  }, [chartData, ea_kj_mol, ln_a_s, dsc_onset_c]);
+
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
@@ -3159,10 +3182,19 @@ function ArrheniusPlot({
 
   return (
     <div className="mb-3">
-      <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1">
-        Arrhenius Plot — log₁₀(k) vs 1000/T
+      <div className="flex items-center justify-between mb-1">
+        <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">
+          Arrhenius Plot — log₁₀(k) vs 1000/T
+        </div>
+        <div className="flex items-center gap-2">
+          <ExportButton onClick={handleDownloadCSV} label="Download CSV" />
+          <ExportButton
+            onClick={() => chartRef.current && downloadSvgAsPng(chartRef.current, "arrhenius_plot.png")}
+            label="Download PNG"
+          />
+        </div>
       </div>
-      <div className="h-44 w-full">
+      <div ref={chartRef} className="h-44 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={chartData} margin={{ top: 4, right: 10, bottom: 32, left: 4 }}>
             <CartesianGrid {...gridProps} />
