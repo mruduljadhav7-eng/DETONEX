@@ -5861,7 +5861,10 @@ function FormulationCard({
                and storage conditions / degradation notes are passed into that card's footer. */}
           {!isPhysicsComputed && f.stability && (f.stability.thermal_onset_c != null || f.stability.shelf_life_years != null || f.stability.storage_conditions) && (
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">Stability</div>
+              <div className="flex items-center gap-2 mb-1.5">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Stability</div>
+                <ProvenanceBadge label="LLM estimate" color="amber" />
+              </div>
               <div className="flex flex-wrap gap-2 mb-1.5">
                 {f.stability.thermal_onset_c != null && (
                   <div className="px-2.5 py-1.5 bg-muted/15 border border-border/40 rounded text-xs font-mono">
