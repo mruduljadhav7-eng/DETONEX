@@ -627,11 +627,13 @@ function BurnRateCurveChart({
   referenceLaw,
   provenanceTags,
   chamberPressureMpa,
+  platform,
 }: {
   reg?: { a?: number; n?: number; r2?: number; law_form?: string; reference?: string };
   referenceLaw?: { a: number; n: number; label: string } | null;
   provenanceTags?: ProvenanceTag[];
   chamberPressureMpa?: number | null;
+  platform?: string;
 }) {
   const a = reg?.a;
   const n = reg?.n;
@@ -639,17 +641,66 @@ function BurnRateCurveChart({
 
   const autoRange = useMemo(() => computeAutoRange(chamberPressureMpa), [chamberPressureMpa]);
 
-  const [pMin, setPMin] = useState(autoRange.pMin);
-  const [pMax, setPMax] = useState(autoRange.pMax);
-  const [inputMin, setInputMin] = useState(String(autoRange.pMin));
-  const [inputMax, setInputMax] = useState(String(autoRange.pMax));
+  const storageKey = `burnRatePressureRange_${platform ?? "default"}`;
+
+  const readStoredRange = (): { pMin: number; pMax: number } | null => {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (
+        typeof parsed.pMin === "number" &&
+        typeof parsed.pMax === "number" &&
+        parsed.pMin >= 0.1 &&
+        parsed.pMax > parsed.pMin
+      ) {
+        return { pMin: parsed.pMin, pMax: parsed.pMax };
+      }
+    } catch {
+    }
+    return null;
+  };
+
+  const stored = readStoredRange();
+
+  const [isManualRange, setIsManualRange] = useState(() => stored !== null);
+  const [pMin, setPMin] = useState(stored ? stored.pMin : autoRange.pMin);
+  const [pMax, setPMax] = useState(stored ? stored.pMax : autoRange.pMax);
+  const [inputMin, setInputMin] = useState(stored ? String(stored.pMin) : String(autoRange.pMin));
+  const [inputMax, setInputMax] = useState(stored ? String(stored.pMax) : String(autoRange.pMax));
 
   useEffect(() => {
+    if (isManualRange) return;
     setPMin(autoRange.pMin);
     setPMax(autoRange.pMax);
     setInputMin(String(autoRange.pMin));
     setInputMax(String(autoRange.pMax));
-  }, [autoRange.pMin, autoRange.pMax]);
+  }, [autoRange.pMin, autoRange.pMax, isManualRange]);
+
+  useEffect(() => {
+    const rehydrated = readStoredRange();
+    if (rehydrated) {
+      setPMin(rehydrated.pMin);
+      setPMax(rehydrated.pMax);
+      setInputMin(String(rehydrated.pMin));
+      setInputMax(String(rehydrated.pMax));
+      setIsManualRange(true);
+    } else {
+      setPMin(autoRange.pMin);
+      setPMax(autoRange.pMax);
+      setInputMin(String(autoRange.pMin));
+      setInputMax(String(autoRange.pMax));
+      setIsManualRange(false);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey]);
+
+  const saveRangeToStorage = useCallback((lo: number, hi: number) => {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ pMin: lo, pMax: hi }));
+    } catch {
+    }
+  }, [storageKey]);
 
   const applyRange = () => {
     const lo = parseFloat(inputMin);
@@ -657,6 +708,8 @@ function BurnRateCurveChart({
     if (!isNaN(lo) && !isNaN(hi) && lo >= 0.1 && hi > lo) {
       setPMin(lo);
       setPMax(hi);
+      setIsManualRange(true);
+      saveRangeToStorage(lo, hi);
     }
   };
 
@@ -665,6 +718,8 @@ function BurnRateCurveChart({
     setPMax(autoRange.pMax);
     setInputMin(String(autoRange.pMin));
     setInputMax(String(autoRange.pMax));
+    setIsManualRange(false);
+    try { localStorage.removeItem(storageKey); } catch { }
   };
 
   const pMinRef = useRef(pMin);
@@ -682,8 +737,10 @@ function BurnRateCurveChart({
       setPMax(hi);
       setInputMin(lo.toFixed(2));
       setInputMax(hi.toFixed(2));
+      setIsManualRange(true);
+      saveRangeToStorage(lo, hi);
     }
-  }, []);
+  }, [saveRangeToStorage]);
 
   useEffect(() => {
     const el = chartRef.current;
@@ -903,12 +960,12 @@ function BurnRateCurveChart({
         >
           Apply
         </button>
-        {isCustomRange && (
+        {(isManualRange || isCustomRange) && (
           <button
             onClick={resetRange}
             className="px-1.5 py-0.5 text-[9px] font-medium bg-muted/20 hover:bg-muted/30 border border-border/30 rounded transition-colors text-muted-foreground/60"
           >
-            Reset
+            Reset to auto
           </button>
         )}
       </div>
@@ -4215,6 +4272,7 @@ function DetailsDrawer({
               referenceLaw={physics.reference_law}
               provenanceTags={physics.provenance_tags}
               chamberPressureMpa={physics.details?.chamber_pressure_mpa}
+              platform={platform}
             />
           )}
 
