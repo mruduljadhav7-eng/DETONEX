@@ -706,10 +706,11 @@ async def optimize_endpoint(req: OptimizeRequest) -> OptimizeResponse:
     Returns top-N ranked compositions for the requested objective and constraints.
     Each candidate includes composition fractions and key physics metrics.
     """
-    if len(req.pool) < 2 or len(req.pool) > 8:
+    max_pool = 8 if req.method == "grid_slsqp" else 12
+    if len(req.pool) < 2 or len(req.pool) > max_pool:
         raise HTTPException(
             status_code=422,
-            detail="pool must contain 2–8 components",
+            detail=f"pool must contain 2–{max_pool} components for method '{req.method}'",
         )
     if len(req.constraints) > 3:
         raise HTTPException(
@@ -730,6 +731,10 @@ async def optimize_endpoint(req: OptimizeRequest) -> OptimizeResponse:
             propellant_class=req.propellant_class,
             chamber_pressure_mpa=req.chamber_pressure_mpa,
             top_n=req.top_n,
+            method=req.method,
+            n_initial_points=req.n_initial_points,
+            population_size=req.population_size,
+            n_generations=req.n_generations,
         )
     except Exception as exc:
         logger.exception("Optimizer failed: %s", exc)
@@ -779,8 +784,9 @@ async def optimize_stream_endpoint(req: OptimizeRequest) -> StreamingResponse:
         data: {"type": "progress", "evaluated": N, "feasible": M, "top_score": X}\n\n
         data: {"type": "result", ...OptimizeResponse fields...}\n\n
     """
-    if len(req.pool) < 2 or len(req.pool) > 8:
-        raise HTTPException(status_code=422, detail="pool must contain 2–8 components")
+    max_pool_stream = 8 if req.method == "grid_slsqp" else 12
+    if len(req.pool) < 2 or len(req.pool) > max_pool_stream:
+        raise HTTPException(status_code=422, detail=f"pool must contain 2–{max_pool_stream} components for method '{req.method}'")
     if len(req.constraints) > 3:
         raise HTTPException(status_code=422, detail="At most 3 constraints are supported")
 
@@ -806,6 +812,10 @@ async def optimize_stream_endpoint(req: OptimizeRequest) -> StreamingResponse:
             propellant_class=req.propellant_class,
             chamber_pressure_mpa=req.chamber_pressure_mpa,
             top_n=req.top_n,
+            method=req.method,
+            n_initial_points=req.n_initial_points,
+            population_size=req.population_size,
+            n_generations=req.n_generations,
             progress_callback=_progress_cb,
         )
 

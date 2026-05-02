@@ -3148,14 +3148,20 @@ function OptimizerPanel({
   const [propellantClass, setPropellantClass] = useState("composite");
   const [chamberPressureMpa, setChamberPressureMpa] = useState("7.0");
   const [weights, setWeights] = useState({ isp: 50, sensitivity: 25, density: 15, burn_rate: 10 });
+  const [optimizerMethod, setOptimizerMethod] = useState("grid_slsqp");
+  const [nInitialPoints, setNInitialPoints] = useState("50");
+  const [populationSize, setPopulationSize] = useState("60");
+  const [nGenerations, setNGenerations] = useState("40");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<OptimizeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedRank, setSelectedRank] = useState<number | null>(null);
   const [progress, setProgress] = useState<{ evaluated: number; feasible: number; top_score: number | null } | null>(null);
 
+  const maxPoolSize = optimizerMethod === "grid_slsqp" ? 8 : 12;
+
   function addPoolRow() {
-    if (pool.length >= 8) return;
+    if (pool.length >= maxPoolSize) return;
     setPool(p => [...p, { component: "", role: "oxidiser", min_fraction: "0", max_fraction: "100" }]);
   }
 
@@ -3184,6 +3190,14 @@ function OptimizerPanel({
     const validPool = pool.filter(r => r.component.trim());
     if (validPool.length < 2) {
       setError("Add at least 2 components to the pool.");
+      return;
+    }
+    if (validPool.length > maxPoolSize) {
+      setError(
+        optimizerMethod === "grid_slsqp"
+          ? `Grid sweep supports up to 8 components. Switch the Method to Bayesian or Genetic to use up to 12.`
+          : `Too many components (${validPool.length}). Maximum is ${maxPoolSize} for the current method.`
+      );
       return;
     }
     setLoading(true);
@@ -3226,10 +3240,21 @@ function OptimizerPanel({
     const parsedPc = parseFloat(chamberPressureMpa);
 
     try {
+      const parsedNInitial = parseInt(nInitialPoints) || 50;
+      const parsedPopSize  = parseInt(populationSize) || 60;
+      const parsedNGen     = parseInt(nGenerations) || 40;
+
+      const estimatedEvals =
+        optimizerMethod === "grid_slsqp" ? 5000
+        : optimizerMethod === "bayesian" ? Math.max(parsedNInitial + 200, 300)
+        : parsedPopSize * parsedNGen;
+      const msPerEval = optimizerMethod === "bayesian" ? 200 : 20;
+      const timeoutMs = Math.max(60_000, estimatedEvals * msPerEval + 30_000);
+
       const resp = await fetch("/api/ballistics/optimize/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(90_000),
+        signal: AbortSignal.timeout(timeoutMs),
         body: JSON.stringify({
           pool: poolPayload,
           objective,
@@ -3238,6 +3263,10 @@ function OptimizerPanel({
           propellant_class: propellantClass,
           chamber_pressure_mpa: isNaN(parsedPc) || parsedPc <= 0 ? 7.0 : parsedPc,
           top_n: 10,
+          method: optimizerMethod,
+          n_initial_points: Math.max(10, Math.min(500, parsedNInitial)),
+          population_size:  Math.max(10, Math.min(300, parsedPopSize)),
+          n_generations:    Math.max(5,  Math.min(200, parsedNGen)),
         }),
       });
 
@@ -3361,7 +3390,7 @@ function OptimizerPanel({
           </label>
           <button
             onClick={addPoolRow}
-            disabled={pool.length >= 8}
+            disabled={pool.length >= maxPoolSize}
             className="text-[10px] text-primary/70 hover:text-primary transition-colors font-medium disabled:opacity-30"
           >
             + Add component
@@ -3423,8 +3452,69 @@ function OptimizerPanel({
             </tbody>
           </table>
         </div>
-        <p className="text-[9px] text-muted-foreground/40 mt-1">Min/Max columns are mass-fraction bounds (%). Components below 0.01% are excluded from results.</p>
+        <p className="text-[9px] text-muted-foreground/40 mt-1">Min/Max columns are mass-fraction bounds (%). Components below 0.01% are excluded from results. {optimizerMethod !== "grid_slsqp" && <span className="text-primary/60">Up to 12 components with Bayesian / Genetic.</span>}</p>
       </div>
+
+      {/* Method */}
+      <div>
+        <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">Method</label>
+        <select
+          value={optimizerMethod}
+          onChange={e => setOptimizerMethod(e.target.value)}
+          className="w-full px-2 py-1.5 bg-background border border-border/60 rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+        >
+          <option value="grid_slsqp">Grid sweep + SLSQP (up to 8 components)</option>
+          <option value="bayesian">Bayesian GP-UCB (up to 12 components)</option>
+          <option value="genetic">Genetic algorithm (up to 12 components)</option>
+        </select>
+      </div>
+
+      {/* Bayesian parameters */}
+      {optimizerMethod === "bayesian" && (
+        <div className="px-3 py-2 bg-muted/5 border border-border/30 rounded-lg">
+          <p className="text-[10px] text-muted-foreground/60 font-semibold uppercase tracking-wider mb-2">Bayesian Parameters</p>
+          <div className="flex items-center gap-4">
+            <div>
+              <label className="text-[9px] text-muted-foreground/50">Initial random points</label>
+              <input
+                type="number" min={10} max={500} step={10}
+                value={nInitialPoints}
+                onChange={e => setNInitialPoints(e.target.value)}
+                className="w-20 mt-0.5 block px-2 py-1 border border-border/40 bg-background rounded text-xs font-mono text-foreground focus:outline-none"
+              />
+            </div>
+          </div>
+          <p className="text-[9px] text-muted-foreground/40 mt-1.5">GP surrogate with UCB acquisition. Total budget ≈ initial + 200 evaluations.</p>
+        </div>
+      )}
+
+      {/* Genetic parameters */}
+      {optimizerMethod === "genetic" && (
+        <div className="px-3 py-2 bg-muted/5 border border-border/30 rounded-lg">
+          <p className="text-[10px] text-muted-foreground/60 font-semibold uppercase tracking-wider mb-2">Genetic Parameters</p>
+          <div className="flex items-center gap-4">
+            <div>
+              <label className="text-[9px] text-muted-foreground/50">Population size</label>
+              <input
+                type="number" min={10} max={300} step={10}
+                value={populationSize}
+                onChange={e => setPopulationSize(e.target.value)}
+                className="w-20 mt-0.5 block px-2 py-1 border border-border/40 bg-background rounded text-xs font-mono text-foreground focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="text-[9px] text-muted-foreground/50">Generations</label>
+              <input
+                type="number" min={5} max={200} step={5}
+                value={nGenerations}
+                onChange={e => setNGenerations(e.target.value)}
+                className="w-20 mt-0.5 block px-2 py-1 border border-border/40 bg-background rounded text-xs font-mono text-foreground focus:outline-none"
+              />
+            </div>
+          </div>
+          <p className="text-[9px] text-muted-foreground/40 mt-1.5">Tournament selection + simplex crossover + Dirichlet mutation. Total budget ≈ population × generations.</p>
+        </div>
+      )}
 
       {/* Objective */}
       <div className="grid grid-cols-2 gap-3">
@@ -3566,7 +3656,7 @@ function OptimizerPanel({
           <div className="w-full h-1.5 bg-muted/30 rounded-full overflow-hidden">
             <div
               className="h-full bg-primary/70 rounded-full transition-all duration-300"
-              style={{ width: progress ? `${Math.min(100, (progress.evaluated / 5000) * 100).toFixed(1)}%` : "0%" }}
+              style={{ width: progress ? `${Math.min(100, (progress.evaluated / (optimizerMethod === "grid_slsqp" ? 5000 : optimizerMethod === "bayesian" ? Math.max((parseInt(nInitialPoints) || 50) + 200, 300) : (parseInt(populationSize) || 60) * (parseInt(nGenerations) || 40))) * 100).toFixed(1)}%` : "0%" }}
             />
           </div>
           <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground/55">
@@ -3574,7 +3664,7 @@ function OptimizerPanel({
               <>
                 <span>
                   <span className="text-foreground/70 font-semibold">{progress.evaluated.toLocaleString()}</span>
-                  {" / 5 000 evaluated"}
+                  {" evaluated"}
                 </span>
                 <span className="flex items-center gap-2">
                   <span>
@@ -3590,7 +3680,7 @@ function OptimizerPanel({
                 </span>
               </>
             ) : (
-              <span className="text-muted-foreground/40">Starting grid search…</span>
+              <span className="text-muted-foreground/40">Starting {optimizerMethod === "bayesian" ? "Bayesian search" : optimizerMethod === "genetic" ? "genetic search" : "grid search"}…</span>
             )}
           </div>
         </div>
@@ -3613,7 +3703,7 @@ function OptimizerPanel({
               {result.candidates.length} candidates
             </span>
             <span className="text-[10px] text-muted-foreground/50 font-mono">
-              {result.n_feasible} feasible from grid · objective: {result.objective}
+              {result.n_feasible} feasible · objective: {result.objective} · {result.provenance?.replace("optimizer_", "") ?? "grid_slsqp"}
             </span>
           </div>
 
@@ -6658,7 +6748,7 @@ export default function BallisticsPage() {
             <div className="flex items-center gap-2">
               <Sliders className="w-4 h-4 text-muted-foreground/60" />
               <span className="text-sm font-semibold text-foreground">Composition Optimiser</span>
-              <span className="text-[10px] text-muted-foreground/40">grid sweep + SLSQP refinement</span>
+              <span className="text-[10px] text-muted-foreground/40">Bayesian · Genetic · Grid sweep</span>
             </div>
             {showOptimizer ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
           </button>

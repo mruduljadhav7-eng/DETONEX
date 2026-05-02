@@ -366,13 +366,17 @@ class OptimizerWeights(BaseModel):
 
 
 class OptimizeRequest(BaseModel):
-    pool: list[OptimizerPoolItem] = Field(..., min_length=2, description="Component pool (2–8 items)")
+    pool: list[OptimizerPoolItem] = Field(..., min_length=2, description="Component pool (2–12 items)")
     objective: str = Field("maximize_isp", description="maximize_isp | minimize_sensitivity | maximize_burn_rate | maximize_burn_time | maximize_density | maximize_c_star | weighted_multi")
     weights: OptimizerWeights | None = Field(None, description="Weights for weighted_multi objective")
     constraints: list[OptimizerConstraint] = Field(default_factory=list, description="Up to 3 constraints")
     propellant_class: str = Field("composite", description="Propellant class")
     chamber_pressure_mpa: float = Field(7.0, gt=0, description="Reference chamber pressure (MPa)")
     top_n: int = Field(10, ge=1, le=20, description="Number of top candidates to return")
+    method: Literal["grid_slsqp", "bayesian", "genetic"] = Field("grid_slsqp", description="grid_slsqp | bayesian | genetic")
+    n_initial_points: int = Field(50, ge=10, le=500, description="Initial random samples for Bayesian method")
+    population_size: int = Field(60, ge=10, le=300, description="Population size for genetic method")
+    n_generations: int = Field(40, ge=5, le=200, description="Number of generations for genetic method")
 
 
 class OptimizationCandidateComposition(BaseModel):

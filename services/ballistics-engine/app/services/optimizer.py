@@ -529,6 +529,237 @@ def _dedupe(
     return kept
 
 
+def _random_simplex_point(
+    lo: np.ndarray,
+    hi: np.ndarray,
+    rng: np.random.Generator,
+    max_tries: int = 100,
+) -> np.ndarray:
+    """
+    Draw a uniformly random point on the probability simplex intersected with
+    per-component bounds [lo, hi].  Uses Dirichlet sampling with iterative
+    clip-and-renormalise as fallback.
+    """
+    n = len(lo)
+    for _ in range(max_tries):
+        raw = rng.dirichlet(np.ones(n))
+        x = _project_to_simplex_with_bounds(raw, lo, hi)
+        if abs(x.sum() - 1.0) < 1e-4:
+            return x
+    x = np.clip(np.ones(n) / n, lo, hi)
+    s = x.sum()
+    return x / s if s > 1e-9 else x
+
+
+def _bayesian_search(
+    pool: list[ComponentPoolItem],
+    propellant_class: str,
+    chamber_pressure_mpa: float,
+    objective: str,
+    weights: WeightSpec | None,
+    constraints: list[ConstraintSpec],
+    n_initial_points: int = 50,
+    max_evals: int = 300,
+    progress_callback: Any = None,
+    progress_interval: int = 20,
+) -> tuple[list[tuple[float, np.ndarray, dict[str, Any]]], int]:
+    """
+    Bayesian optimisation over the simplex using a GP surrogate with UCB acquisition.
+
+    Phase 1 — explore: evaluate n_initial_points random compositions.
+    Phase 2 — exploit: fit a GP on observed data; repeatedly pick the composition
+    that maximises UCB = mean + kappa * std over a random candidate pool.
+
+    Returns (results, total_evals) for feasible candidates, sorted descending.
+    """
+    try:
+        from sklearn.gaussian_process import GaussianProcessRegressor  # type: ignore
+        from sklearn.gaussian_process.kernels import Matern  # type: ignore
+    except ImportError as exc:
+        raise RuntimeError(
+            "Bayesian optimisation requires scikit-learn (not installed). "
+            "Install it with: pip install scikit-learn"
+        ) from exc
+
+    n = len(pool)
+    lo = np.array([float(item.get("min_fraction", 0.0)) for item in pool])
+    hi = np.array([float(item.get("max_fraction", 1.0)) for item in pool])
+    rng = np.random.default_rng(42)
+
+    results: list[tuple[float, np.ndarray, dict[str, Any]]] = []
+    X_obs: list[np.ndarray] = []
+    y_obs: list[float] = []
+    evals = 0
+
+    kappa = 2.0
+    GP_REFIT_EVERY = 5
+    n_candidates = max(100, n * 30)
+
+    gp = GaussianProcessRegressor(
+        kernel=Matern(nu=2.5),
+        alpha=1e-4,
+        normalize_y=True,
+        n_restarts_optimizer=0,
+    )
+    gp_fitted = False
+
+    def _eval_and_record(x: np.ndarray) -> None:
+        nonlocal evals
+        metrics = _eval_candidate(x, pool, propellant_class, chamber_pressure_mpa)
+        evals += 1
+        if metrics is not None and _check_constraints(
+            x, pool, constraints, metrics, chamber_pressure_mpa, propellant_class
+        ):
+            score = _objective_fn(objective, weights, metrics)
+            results.append((score, x.copy(), metrics))
+            X_obs.append(x.copy())
+            y_obs.append(score)
+        else:
+            X_obs.append(x.copy())
+            y_obs.append(0.0)
+
+        if progress_callback is not None and evals % progress_interval == 0:
+            top_score = max(r[0] for r in results) if results else None
+            progress_callback(evals, len(results), top_score)
+
+    for _ in range(min(n_initial_points, max_evals)):
+        x = _random_simplex_point(lo, hi, rng)
+        _eval_and_record(x)
+
+    step_since_refit = 0
+    while evals < max_evals:
+        if len(X_obs) >= 2 and (not gp_fitted or step_since_refit >= GP_REFIT_EVERY):
+            try:
+                gp.fit(np.array(X_obs), np.array(y_obs))
+                gp_fitted = True
+                step_since_refit = 0
+            except Exception as exc:
+                logger.debug("GP fit failed: %s", exc)
+                gp_fitted = False
+
+        if gp_fitted:
+            try:
+                candidates_pool = np.array([
+                    _random_simplex_point(lo, hi, rng)
+                    for _ in range(n_candidates)
+                ])
+                mu, sigma = gp.predict(candidates_pool, return_std=True)
+                ucb = mu + kappa * sigma
+                best_idx = int(np.argmax(ucb))
+                x_next = candidates_pool[best_idx]
+            except Exception as exc:
+                logger.debug("GP predict failed: %s; sampling randomly", exc)
+                x_next = _random_simplex_point(lo, hi, rng)
+        else:
+            x_next = _random_simplex_point(lo, hi, rng)
+
+        _eval_and_record(x_next)
+        step_since_refit += 1
+
+    results.sort(key=lambda x: x[0], reverse=True)
+    return results, evals
+
+
+def _genetic_search(
+    pool: list[ComponentPoolItem],
+    propellant_class: str,
+    chamber_pressure_mpa: float,
+    objective: str,
+    weights: WeightSpec | None,
+    constraints: list[ConstraintSpec],
+    population_size: int = 60,
+    n_generations: int = 40,
+    progress_callback: Any = None,
+    progress_interval: int = 10,
+) -> tuple[list[tuple[float, np.ndarray, dict[str, Any]]], int]:
+    """
+    Genetic algorithm over the simplex.
+
+    Initialisation: random Dirichlet population.
+    Selection:      2-tournament (individual with higher score wins).
+    Crossover:      convex interpolation of two parents on the simplex.
+    Mutation:       add Dirichlet noise and re-project to simplex bounds.
+    Elitism:        top-1 individual is always carried forward.
+
+    Returns (results, total_evals) for feasible candidates, sorted descending.
+    """
+    n = len(pool)
+    lo = np.array([float(item.get("min_fraction", 0.0)) for item in pool])
+    hi = np.array([float(item.get("max_fraction", 1.0)) for item in pool])
+    rng = np.random.default_rng(0)
+
+    evals = 0
+    all_results: list[tuple[float, np.ndarray, dict[str, Any]]] = []
+    report_interval = max(1, progress_interval)
+
+    def _score(x: np.ndarray) -> tuple[float, dict[str, Any] | None]:
+        metrics = _eval_candidate(x, pool, propellant_class, chamber_pressure_mpa)
+        if metrics is None:
+            return 0.0, None
+        if not _check_constraints(x, pool, constraints, metrics, chamber_pressure_mpa, propellant_class):
+            return 0.0, None
+        return _objective_fn(objective, weights, metrics), metrics
+
+    pop = np.array([_random_simplex_point(lo, hi, rng) for _ in range(population_size)])
+    fitness: list[float] = []
+    metrics_cache: list[dict[str, Any] | None] = []
+    for ind in pop:
+        s, m = _score(ind)
+        fitness.append(s)
+        metrics_cache.append(m)
+        evals += 1
+        if m is not None:
+            all_results.append((s, ind.copy(), m))
+
+    if progress_callback is not None:
+        top_score = max(r[0] for r in all_results) if all_results else None
+        progress_callback(evals, len(all_results), top_score)
+
+    for gen in range(n_generations):
+        new_pop = []
+        new_fitness: list[float] = []
+        new_metrics: list[dict[str, Any] | None] = []
+
+        best_idx = int(np.argmax(fitness))
+        new_pop.append(pop[best_idx].copy())
+        new_fitness.append(fitness[best_idx])
+        new_metrics.append(metrics_cache[best_idx])
+
+        while len(new_pop) < population_size:
+            i1, i2 = rng.choice(population_size, size=2, replace=False)
+            p1 = pop[i1] if fitness[i1] >= fitness[i2] else pop[i2]
+            i3, i4 = rng.choice(population_size, size=2, replace=False)
+            p2 = pop[i3] if fitness[i3] >= fitness[i4] else pop[i4]
+
+            alpha = rng.uniform(0.3, 0.7)
+            child = alpha * p1 + (1 - alpha) * p2
+
+            if rng.random() < 0.2:
+                noise = rng.dirichlet(np.ones(n) * 0.5)
+                mutation_strength = 0.15 * (1.0 - gen / n_generations)
+                child = (1 - mutation_strength) * child + mutation_strength * noise
+
+            child = _project_to_simplex_with_bounds(child, lo, hi)
+            s, m = _score(child)
+            evals += 1
+            new_pop.append(child)
+            new_fitness.append(s)
+            new_metrics.append(m)
+            if m is not None:
+                all_results.append((s, child.copy(), m))
+
+        pop = np.array(new_pop)
+        fitness = new_fitness
+        metrics_cache = new_metrics
+
+        if progress_callback is not None and (gen + 1) % report_interval == 0:
+            top_score = max(r[0] for r in all_results) if all_results else None
+            progress_callback(evals, len(all_results), top_score)
+
+    all_results.sort(key=lambda x: x[0], reverse=True)
+    return all_results, evals
+
+
 def run_optimizer(
     pool: list[ComponentPoolItem],
     objective: str = "maximize_isp",
@@ -537,6 +768,10 @@ def run_optimizer(
     propellant_class: str = "composite",
     chamber_pressure_mpa: float = 7.0,
     top_n: int = 10,
+    method: str = "grid_slsqp",
+    n_initial_points: int = 50,
+    population_size: int = 60,
+    n_generations: int = 40,
     progress_callback: Any = None,
 ) -> dict[str, Any]:
     """
@@ -563,33 +798,89 @@ def run_optimizer(
             "n_evaluated": 0,
             "n_feasible": 0,
             "objective": objective,
-            "provenance": "optimizer_grid_slsqp",
+            "provenance": f"optimizer_{method}",
             "note": "Need at least 2 components in the pool.",
         }
 
     logger.info(
-        "Optimizer start: %d components, objective=%s, constraints=%d",
-        len(pool), objective, len(constraints),
+        "Optimizer start: %d components, objective=%s, constraints=%d, method=%s",
+        len(pool), objective, len(constraints), method,
     )
 
-    grid_results, grid_evals = _grid_search(
-        pool, propellant_class, chamber_pressure_mpa,
-        objective, weights, constraints, max_evals=5000,
-        progress_callback=progress_callback,
-    )
-    n_feasible = len(grid_results)
+    n_refinement_attempts = 0
 
-    n_refinement_attempts = min(5, len(grid_results))
-    refined: list[tuple[float, np.ndarray, dict[str, Any]]] = []
-    for _, seed_fracs, _ in grid_results[:5]:
-        res = _slsqp_refine(
-            seed_fracs, pool, propellant_class, chamber_pressure_mpa,
+    if method == "bayesian":
+        max_evals = max(n_initial_points + 200, 300)
+        search_results, total_evals = _bayesian_search(
+            pool, propellant_class, chamber_pressure_mpa,
             objective, weights, constraints,
+            n_initial_points=n_initial_points,
+            max_evals=max_evals,
+            progress_callback=progress_callback,
         )
-        if res is not None:
-            refined.append(res)
+        n_feasible = len(search_results)
+        refined: list[tuple[float, np.ndarray, dict[str, Any]]] = []
+        for _, seed_fracs, _ in search_results[:5]:
+            res = _slsqp_refine(
+                seed_fracs, pool, propellant_class, chamber_pressure_mpa,
+                objective, weights, constraints,
+            )
+            if res is not None:
+                refined.append(res)
+                n_refinement_attempts += 1
+        all_candidates = search_results + refined
+        provenance = "optimizer_bayesian"
+        note_method = (
+            f"Bayesian GP-UCB optimisation ({n_initial_points} initial random points, "
+            f"{max_evals} total evaluations) followed by SLSQP refinement from top-5 seeds."
+        )
 
-    all_candidates = grid_results + refined
+    elif method == "genetic":
+        search_results, total_evals = _genetic_search(
+            pool, propellant_class, chamber_pressure_mpa,
+            objective, weights, constraints,
+            population_size=population_size,
+            n_generations=n_generations,
+            progress_callback=progress_callback,
+        )
+        n_feasible = len(search_results)
+        refined = []
+        for _, seed_fracs, _ in search_results[:5]:
+            res = _slsqp_refine(
+                seed_fracs, pool, propellant_class, chamber_pressure_mpa,
+                objective, weights, constraints,
+            )
+            if res is not None:
+                refined.append(res)
+                n_refinement_attempts += 1
+        all_candidates = search_results + refined
+        provenance = "optimizer_genetic"
+        note_method = (
+            f"Genetic algorithm ({population_size} individuals × {n_generations} generations, "
+            f"tournament selection + simplex crossover + Dirichlet mutation) "
+            f"followed by SLSQP refinement from top-5 seeds."
+        )
+
+    else:
+        grid_results, total_evals = _grid_search(
+            pool, propellant_class, chamber_pressure_mpa,
+            objective, weights, constraints, max_evals=5000,
+            progress_callback=progress_callback,
+        )
+        n_feasible = len(grid_results)
+        refined = []
+        for _, seed_fracs, _ in grid_results[:5]:
+            res = _slsqp_refine(
+                seed_fracs, pool, propellant_class, chamber_pressure_mpa,
+                objective, weights, constraints,
+            )
+            if res is not None:
+                refined.append(res)
+                n_refinement_attempts += 1
+        all_candidates = grid_results + refined
+        provenance = "optimizer_grid_slsqp"
+        note_method = "Coarse simplex-grid sweep followed by SLSQP local refinement from top-5 seeds."
+
     all_candidates.sort(key=lambda x: x[0], reverse=True)
     all_candidates = _dedupe(all_candidates)[:top_n]
 
@@ -626,19 +917,18 @@ def run_optimizer(
         })
 
     logger.info(
-        "Optimizer done: %d feasible from grid, %d after refinement, top_n=%d",
-        n_feasible, len(all_candidates), len(candidates_out),
+        "Optimizer done: method=%s, %d feasible, %d after refinement, top_n=%d",
+        method, n_feasible, len(all_candidates), len(candidates_out),
     )
 
     return {
         "candidates":  candidates_out,
-        "n_evaluated": grid_evals + n_refinement_attempts,
+        "n_evaluated": total_evals + n_refinement_attempts,
         "n_feasible":  n_feasible,
         "objective":   objective,
-        "provenance":  "optimizer_grid_slsqp",
+        "provenance":  provenance,
         "note": (
-            f"Coarse simplex-grid sweep ({n_feasible} feasible candidates) "
-            f"followed by SLSQP local refinement from top-5 seeds. "
+            f"{note_method} "
             f"Burn rate is composition-dependent (oxidiser-loading scaled). "
             f"All candidates re-validated against constraints before acceptance. "
             f"Thermochemistry via RocketCEA or heuristic stub; sensitivity from open-literature data. "
