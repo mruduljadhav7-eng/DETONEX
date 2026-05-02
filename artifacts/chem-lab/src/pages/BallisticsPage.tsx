@@ -3998,16 +3998,39 @@ function _interpolateCurve(
   return { curve: interp, service_life_years: sl };
 }
 
+const SHELF_LIFE_REGION_LS_KEY = "shelfLife_selectedRegion";
+const SHELF_LIFE_TEMPS_LS_KEY = "shelfLife_customMonthlyTemps";
+
 function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
   const curves = ageing.curves ?? [];
   const [tempInput, setTempInput] = useState<string>("25");
   const [compareMode, setCompareMode] = useState(false);
   const [missionMode, setMissionMode] = useState(false);
-  const [selectedRegion, setSelectedRegion] = useState<string>("Temperate");
+  const [selectedRegion, setSelectedRegion] = useState<string>(() => {
+    try {
+      const raw = localStorage.getItem(SHELF_LIFE_REGION_LS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed === "string" && (MISSION_REGION_PRESETS[parsed] !== undefined || parsed === "Custom")) {
+          return parsed;
+        }
+      }
+    } catch {}
+    return "Temperate";
+  });
   const [csvCopied, setCsvCopied] = useState(false);
-  const [customMonthlyTemps, setCustomMonthlyTemps] = useState<number[]>(
-    () => MISSION_REGION_PRESETS["Temperate"],
-  );
+  const [customMonthlyTemps, setCustomMonthlyTemps] = useState<number[]>(() => {
+    try {
+      const raw = localStorage.getItem(SHELF_LIFE_TEMPS_LS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length === 12 && parsed.every((n: unknown) => typeof n === "number")) {
+          return parsed as number[];
+        }
+      }
+    } catch {}
+    return MISSION_REGION_PRESETS["Temperate"];
+  });
 
   // Resolve kinetics for client-side mission profile computation
   const kinetics = useMemo(() => _resolveKinetics(ageing.stabiliser_name), [ageing.stabiliser_name]);
@@ -4086,6 +4109,15 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
       return next;
     });
   }, []);
+
+  // Persist selectedRegion and customMonthlyTemps to localStorage
+  useEffect(() => {
+    try { localStorage.setItem(SHELF_LIFE_REGION_LS_KEY, JSON.stringify(selectedRegion)); } catch {}
+  }, [selectedRegion]);
+
+  useEffect(() => {
+    try { localStorage.setItem(SHELF_LIFE_TEMPS_LS_KEY, JSON.stringify(customMonthlyTemps)); } catch {}
+  }, [customMonthlyTemps]);
 
   // Handle region preset selection
   const handleRegionSelect = useCallback((region: string) => {
