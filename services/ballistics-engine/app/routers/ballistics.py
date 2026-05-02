@@ -955,6 +955,7 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
 
     top_metrics: dict[str, Any] = {
         "specific_impulse_s": tc.get("Isp_s"),
+        "mission_profile_service_life_years": ageing.mission_profile_service_life_years,
         "isp_delivered_s": tc.get("isp_delivered_s"),
         "isp_sl_s": tc.get("isp_sl_s"),
         "isp_sl_altitude_km": tc.get("isp_sl_altitude_km"),

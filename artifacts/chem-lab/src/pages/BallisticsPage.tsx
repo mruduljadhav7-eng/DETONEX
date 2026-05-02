@@ -6080,7 +6080,7 @@ function getSeverity(metric: SensMetric, value: number): "green" | "amber" | "re
   return "red";
 }
 
-function SensitivityRow({ metric, value, rowLabel }: { metric: SensMetric; value: number; rowLabel?: string }) {
+function SensitivityRow({ metric, value, rowLabel, tooltip }: { metric: SensMetric; value: number; rowLabel?: string; tooltip?: string }) {
   const t = SENSITIVITY_THRESHOLDS[metric];
   const sev = getSeverity(metric, value);
 
@@ -6101,7 +6101,7 @@ function SensitivityRow({ metric, value, rowLabel }: { metric: SensMetric; value
   const displayVal = Number.isInteger(value) ? value : value.toFixed(1);
 
   return (
-    <div className="flex items-center gap-2" title={t.tooltip}>
+    <div className="flex items-center gap-2" title={tooltip ?? t.tooltip}>
       <div className="w-[88px] flex-shrink-0">
         <span className="text-[10px] text-muted-foreground/70 font-medium">{rowLabel ?? t.label}</span>
       </div>
@@ -6159,6 +6159,7 @@ function formulationCompositionHash(
 function SafetyScreeningCard({
   formSensitivity,
   physicsSensitivity,
+  physicsAgeing,
   sensTag,
   storageKey,
   storageConditions,
@@ -6167,6 +6168,7 @@ function SafetyScreeningCard({
 }: {
   formSensitivity?: Formulation["sensitivity"];
   physicsSensitivity?: PhysicsData["sensitivity"];
+  physicsAgeing?: PhysicsData["ageing"];
   sensTag?: ProvenanceTag;
   storageKey: string;
   storageConditions?: string | null;
@@ -6363,6 +6365,24 @@ function SafetyScreeningCard({
           const measuredVal = parsedMeasured != null && Number.isFinite(parsedMeasured) ? parsedMeasured : null;
 
           if (measuredVal == null) {
+            if (k === "shelf_life_years" && physicsAgeing?.mission_profile_service_life_years != null) {
+              return (
+                <div key={k} className="space-y-1">
+                  <SensitivityRow
+                    metric={k}
+                    value={estimatedVal}
+                    rowLabel="Shelf life @ 25°C"
+                    tooltip="Constant-temperature shelf-life estimate at 25 °C storage (Arrhenius ODE model). Screening estimate only."
+                  />
+                  <SensitivityRow
+                    metric={k}
+                    value={physicsAgeing.mission_profile_service_life_years}
+                    rowLabel="Field life (Temperate)"
+                    tooltip="Mission-profile field service life using the Temperate region monthly temperature cycle. Accounts for seasonal variation via Arrhenius ODE averaging. Screening estimate only."
+                  />
+                </div>
+              );
+            }
             return <SensitivityRow key={k} metric={k} value={estimatedVal} />;
           }
 
@@ -6383,8 +6403,8 @@ function SafetyScreeningCard({
               {/* Section label */}
               <span className="text-[9px] font-semibold text-muted-foreground/55 uppercase tracking-wider">{t.label}</span>
 
-              {/* Estimated row */}
-              <SensitivityRow metric={k} value={estimatedVal} rowLabel="Estimated" />
+              {/* Estimated row (storage temp) — labelled explicitly when profile row is also shown */}
+              <SensitivityRow metric={k} value={estimatedVal} rowLabel={k === "shelf_life_years" && physicsAgeing?.mission_profile_service_life_years != null ? "Shelf life @ 25°C" : "Estimated"} />
 
               {/* Measured row */}
               <div className="flex items-center gap-2" title={`Measured lab value: ${measuredVal} ${t.unit}`}>
@@ -6423,6 +6443,16 @@ function SafetyScreeningCard({
                     <span>Δ {deltaLabel} vs estimate{largeDelta ? " — large discrepancy" : ""}</span>
                   </div>
                 </div>
+              )}
+
+              {/* Field service life (profile) — appended under shelf_life_years when ageing profile is available */}
+              {k === "shelf_life_years" && physicsAgeing?.mission_profile_service_life_years != null && (
+                <SensitivityRow
+                  metric={k}
+                  value={physicsAgeing.mission_profile_service_life_years}
+                  rowLabel="Field life (Temperate)"
+                  tooltip="Mission-profile field service life using the Temperate region monthly temperature cycle. Accounts for seasonal variation via Arrhenius ODE averaging. Screening estimate only."
+                />
               )}
             </div>
           );
@@ -7152,6 +7182,7 @@ function FormulationCard({
               <SafetyScreeningCard
                 formSensitivity={f.sensitivity ?? undefined}
                 physicsSensitivity={physics?.sensitivity}
+                physicsAgeing={physics?.ageing}
                 sensTag={effectiveSensTag}
                 storageKey={formulationCompositionHash(f.composition)}
                 storageConditions={f.stability?.storage_conditions}
