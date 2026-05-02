@@ -53,6 +53,15 @@ const ROLES = [
   "stabiliser", "coolant", "ballistic_modifier", "coating", "filler",
 ];
 
+const PROPELLANT_CLASS_LABELS: Record<string, string> = {
+  composite:     "composite (AP/HTPB)",
+  double_base:   "double-base (NC/NG)",
+  rdx_based:     "RDX-based",
+  hmx_based:     "HMX-based",
+  adn_based:     "ADN-based",
+  green_monoprop: "green monoprop (TAGN/BNCP)",
+};
+
 // ── Propellant ingredient catalogue ──────────────────────────────────────────
 // Covers all components recognised by the CEA engine backend.
 // Each entry includes a canonical display name, role hint, and aliases for
@@ -69,7 +78,8 @@ const PROPELLANT_INGREDIENTS: PropellantIngredient[] = [
   { name: "Ammonium perchlorate",   roleHint: "Oxidiser",                  aliases: ["AP", "ammonium perchlorate"] },
   { name: "Potassium nitrate",      roleHint: "Oxidiser",                  aliases: ["KNO3", "KNO₃", "potassium nitrate"] },
   { name: "ADN",                    roleHint: "Oxidiser (halogen-free)",   aliases: ["ammonium dinitramide", "ADNDN"] },
-  { name: "TAGN",                   roleHint: "Oxidiser salt",             aliases: ["triaminoguanidine nitrate", "triaminoguanidinium nitrate"] },
+  { name: "TAGN",                   roleHint: "Oxidiser salt (green)",     aliases: ["triaminoguanidine nitrate", "triaminoguanidinium nitrate"] },
+  { name: "BNCP",                   roleHint: "Oxidiser (green, Co-complex)", aliases: ["bis(5-nitrotetrazolato)tetraammine cobalt perchlorate", "tetraamminebis(5-nitrotetrazolato)cobalt perchlorate", "cobalt perchlorate complex"] },
   // Fuels / metals
   { name: "Aluminum",               roleHint: "Metal fuel",                aliases: ["Aluminium", "Al", "AL"] },
   { name: "Magnesium",              roleHint: "Metal fuel",                aliases: ["Mg", "MG"] },
@@ -1383,7 +1393,7 @@ function IspVsOfChart({
       {!note && (
         <p className="text-[9px] text-muted-foreground/40 mt-1 leading-snug">
           {of_range
-            ? `CEA sweep O/F = ${of_range[0].toFixed(1)} – ${of_range[1].toFixed(1)}${propellant_class ? ` (${propellant_class.replace(/_/g, "-")})` : ""} at constant chamber pressure.`
+            ? `CEA sweep O/F = ${of_range[0].toFixed(1)} – ${of_range[1].toFixed(1)}${propellant_class ? ` (${PROPELLANT_CLASS_LABELS[propellant_class] ?? propellant_class.replace(/_/g, "-")})` : ""} at constant chamber pressure.`
             : "CEA sweep O/F = 1.0 – 4.0 at constant chamber pressure."}
           {optimal_of != null ? ` Peak Isp at O/F ≈ ${optimal_of.toFixed(1)}.` : ""}
         </p>
@@ -7173,20 +7183,22 @@ function CalibrationLibraryPanel({
 // ── Main page ───────────────────────────────────────────────────────────────────
 
 const OF_SWEEP_RANGES: Record<string, [number, number]> = {
-  composite:   [1.5, 5.0],
-  rdx_based:   [0.5, 3.0],
-  hmx_based:   [0.5, 3.0],
-  adn_based:   [1.0, 4.0],
-  double_base: [1.0, 4.0],
+  composite:     [1.5, 5.0],
+  rdx_based:     [0.5, 3.0],
+  hmx_based:     [0.5, 3.0],
+  adn_based:     [0.3, 2.5],
+  green_monoprop: [0.3, 2.5],
+  double_base:   [1.0, 4.0],
 };
 const OF_SWEEP_DEFAULT: [number, number] = [1.0, 4.0];
 
 const PROPELLANT_CLASS_OPTIONS = [
-  { value: "composite",   label: "Composite (AP/HTPB)" },
-  { value: "double_base", label: "Double-Base (NC/NG)" },
-  { value: "rdx_based",   label: "RDX-Based" },
-  { value: "hmx_based",   label: "HMX-Based" },
-  { value: "adn_based",   label: "ADN-Based" },
+  { value: "composite",     label: "Composite (AP/HTPB)" },
+  { value: "double_base",   label: "Double-Base (NC/NG)" },
+  { value: "rdx_based",     label: "RDX-Based" },
+  { value: "hmx_based",     label: "HMX-Based" },
+  { value: "adn_based",     label: "ADN-Based" },
+  { value: "green_monoprop", label: "Green Monoprop (TAGN/BNCP)" },
 ];
 
 export default function BallisticsPage() {

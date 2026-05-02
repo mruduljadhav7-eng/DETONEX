@@ -102,6 +102,11 @@ COMPONENT_ALIASES: dict[str, str] = {
     "tagn": "TAGN",
     "triaminoguanidine nitrate": "TAGN",
     "triaminoguanidinium nitrate": "TAGN",
+    # BNCP: cis-bis(5-nitrotetrazolato)tetraammine cobalt(III) perchlorate
+    "bncp": "BNCP",
+    "bis(5-nitrotetrazolato)tetraammine cobalt perchlorate": "BNCP",
+    "tetraamminebis(5-nitrotetrazolato)cobalt perchlorate": "BNCP",
+    "cobalt perchlorate complex": "BNCP",
 }
 
 # CEA card data for each mapped component.
@@ -162,6 +167,12 @@ _CEA_CARD_DATA: dict[str, tuple[str, str | None, float | None, float | None]] = 
     # Hf = -220 kJ/mol = -52580 cal/mol; rho = 1.565 g/cm³
     # Ref: Sikder & Sikder (2004) J. Hazard. Mater. 112, 1-15
     "TAGN":  ("TAGN",  "C 1 H 9 N 7 O 3",  -52580.0, 1.565),
+    # BNCP: cis-bis(5-nitrotetrazolato)tetraammine cobalt(III) perchlorate
+    # C2H12CoClN14O6 (MW ≈ 424.6 g/mol)
+    # Hf = -503 kJ/mol = -120150 cal/mol; rho = 1.97 g/cm³
+    # Ref: Bottaro et al. (1997) Propellants Explos. Pyrotech. 22, 183–194;
+    #      Hordijk et al. (2012) J. Anal. Appl. Pyrolysis 96, 172–180
+    "BNCP":  ("BNCP",  "C 2 H 12 Co 1 Cl 1 N 14 O 6",  -120150.0, 1.97),
 }
 
 
@@ -208,6 +219,19 @@ _REFERENCE_BOUNDS: dict[str, dict[str, tuple[float, float]]] = {
         "c_star_m_s":  (1500.0, 1700.0),
         "T_flame_K":   (2700.0, 3300.0),
     },
+    # Green monopropellant / ionic-oxidiser formulations containing TAGN
+    # (triaminoguanidine nitrate) or BNCP (cobalt(III) perchlorate complex).
+    # These halogen-free materials combust at lower O/F than AP-composites and
+    # exhibit lower flame temperatures.  Isp range is indicative; actual values
+    # are highly sensitive to binder selection and metal-fuel content.
+    # Refs: Wingborg (2019) Propellants Explos. Pyrotech. 44, 1–9;
+    #       Bottaro et al. (1997) Propellants Explos. Pyrotech. 22, 183–194;
+    #       Larsson & Wingborg (2011) "Green Propellants Based on ADN", InTech
+    "green_monoprop": {
+        "Isp_s":       (220.0, 280.0),
+        "c_star_m_s":  (1300.0, 1650.0),
+        "T_flame_K":   (2200.0, 3100.0),
+    },
 }
 
 _TOLERANCE = 0.15  # 15 % deviation threshold
@@ -222,7 +246,7 @@ def _detect_propellant_class(
 
     Prefers the explicit propellant_class argument; falls back to sniffing the
     component list for AP (→ composite), NC/NG (→ double_base), RDX (→ rdx_based),
-    HMX (→ hmx_based), or ADN (→ adn_based).
+    HMX (→ hmx_based), ADN (→ adn_based), or TAGN/BNCP (→ green_monoprop).
     Returns None when no recognised class can be determined.
 
     Class-string matching uses whole-token comparison (split on non-alphanumeric
@@ -231,16 +255,21 @@ def _detect_propellant_class(
     When both RDX and HMX tokens are present (e.g. "rdx-hmx"), hmx_based is
     returned because HMX has higher energy density and its tighter bounds are
     more conservative for validation purposes.
+
+    TAGN (triaminoguanidine nitrate) and BNCP (bis(5-nitrotetrazolato)tetraammine
+    cobalt(III) perchlorate) are classified as "green_monoprop" — emerging
+    halogen-free oxidisers with optimal O/F ratios in the 0.3–2.5 range.
     """
     # Tokenise: split on whitespace, underscores, hyphens, slashes
     tokens = set(_re.split(r"[\s_\-/]+", (propellant_class or "").lower()))
     tokens.discard("")
 
-    _DB_TOKENS  = {"double", "db", "doublebase", "nc", "ncng"}
-    _COM_TOKENS = {"composite", "ap", "htpb", "aphtpb"}
-    _RDX_TOKENS = {"rdx", "cyclonite", "hexogen", "rdxbased"}
-    _HMX_TOKENS = {"hmx", "octogen", "hmxbased"}
-    _ADN_TOKENS = {"adn", "dinitramide", "adnbased"}
+    _DB_TOKENS    = {"double", "db", "doublebase", "nc", "ncng"}
+    _COM_TOKENS   = {"composite", "ap", "htpb", "aphtpb"}
+    _RDX_TOKENS   = {"rdx", "cyclonite", "hexogen", "rdxbased"}
+    _HMX_TOKENS   = {"hmx", "octogen", "hmxbased"}
+    _ADN_TOKENS   = {"adn", "dinitramide", "adnbased"}
+    _GREEN_TOKENS = {"tagn", "bncp", "greenmonoprop", "green", "monoprop"}
 
     if tokens & _DB_TOKENS:
         return "double_base"
@@ -253,13 +282,21 @@ def _detect_propellant_class(
         return "rdx_based"
     if tokens & _ADN_TOKENS:
         return "adn_based"
+    if tokens & _GREEN_TOKENS:
+        return "green_monoprop"
 
     names = {c.get("component", "").lower() for c in components}
-    ap_indicators    = {"ammonium perchlorate", "ap"}
-    db_indicators    = {"nitrocellulose", "nc", "nitroglycerin", "nitroglycerine", "ng"}
-    hmx_indicators   = {"hmx", "octogen", "cyclotetramethylenetetranitramine"}
-    rdx_indicators   = {"rdx", "cyclonite", "hexogen", "cyclotrimethylenetrinitramine"}
-    adn_indicators   = {"adn", "ammonium dinitramide"}
+    ap_indicators     = {"ammonium perchlorate", "ap"}
+    db_indicators     = {"nitrocellulose", "nc", "nitroglycerin", "nitroglycerine", "ng"}
+    hmx_indicators    = {"hmx", "octogen", "cyclotetramethylenetetranitramine"}
+    rdx_indicators    = {"rdx", "cyclonite", "hexogen", "cyclotrimethylenetrinitramine"}
+    adn_indicators    = {"adn", "ammonium dinitramide"}
+    green_indicators  = {
+        "tagn", "triaminoguanidine nitrate", "triaminoguanidinium nitrate",
+        "bncp", "bis(5-nitrotetrazolato)tetraammine cobalt perchlorate",
+        "tetraamminebis(5-nitrotetrazolato)cobalt perchlorate",
+        "cobalt perchlorate complex",
+    }
 
     if names & ap_indicators:
         return "composite"
@@ -272,6 +309,8 @@ def _detect_propellant_class(
         return "rdx_based"
     if names & adn_indicators:
         return "adn_based"
+    if names & green_indicators:
+        return "green_monoprop"
     return None
 
 
@@ -510,11 +549,12 @@ def compute_thermochemistry(
 
 
 _OF_SWEEP_RANGES: dict[str, tuple[float, float]] = {
-    "composite":   (1.5, 5.0),
-    "rdx_based":   (0.5, 3.0),
-    "hmx_based":   (0.5, 3.0),
-    "adn_based":   (1.0, 4.0),
-    "double_base": (1.0, 4.0),
+    "composite":     (1.5, 5.0),
+    "rdx_based":     (0.5, 3.0),
+    "hmx_based":     (0.5, 3.0),
+    "adn_based":     (0.3, 2.5),
+    "green_monoprop": (0.3, 2.5),
+    "double_base":   (1.0, 4.0),
 }
 _OF_SWEEP_DEFAULT: tuple[float, float] = (1.0, 4.0)
 
@@ -534,11 +574,12 @@ def compute_isp_of_sweep(
     scaling the oxidiser fraction across the sweep range.
 
     The sweep range is automatically selected based on propellant_class:
-    - composite   (AP-based):       1.5 – 5.0
-    - rdx_based  (RDX/cyclonite):   0.5 – 3.0
-    - hmx_based  (HMX/octogen):     0.5 – 3.0
-    - adn_based  (ADN):             1.0 – 4.0
-    - double_base (NC/NG):          returns a descriptive note without sweeping
+    - composite      (AP-based):          1.5 – 5.0
+    - rdx_based      (RDX/cyclonite):     0.5 – 3.0
+    - hmx_based      (HMX/octogen):       0.5 – 3.0
+    - adn_based      (ADN):               0.3 – 2.5
+    - green_monoprop (TAGN/BNCP):         0.3 – 2.5
+    - double_base    (NC/NG):             returns a descriptive note without sweeping
 
     Explicit of_min / of_max values override the automatic selection.
 
