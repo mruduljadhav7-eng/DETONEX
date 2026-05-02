@@ -1,0 +1,35 @@
+id: X1
+title: Numerical verification — manufactured ageing solution
+description: >
+  Manufactured analytical solution for the Arrhenius ODE.
+  DPA kinetics: Ea = 95 000 J/mol, lnA = ln(2.5e8) ≈ 19.337.
+  At 25 °C (T = 298.15 K):
+    k = exp(19.337 - 95000 / (8.314 × 298.15))
+      = exp(19.337 - 38.330)
+      = exp(-18.993) ≈ 5.61e-9 s⁻¹
+  Service life:
+    t_s  = -ln(0.10) / k = 2.3026 / 5.61e-9 ≈ 4.105e8 s
+    t_yr = 4.105e8 / (365.25 × 86400) ≈ 13.0 yr
+  The explicit test_x1_dpa_service_life_25c_analytic computes this analytically
+  and confirms the implementation; this YAML fixture sets bounds around the
+  same reference value with ±10 % tolerance.
+
+function: compute_ageing
+inputs:
+  components:
+    - component: diphenylamine
+      role: stabiliser
+      mass_fraction: 1.0
+  storage_temp_c: 25.0
+
+assertions:
+  # Analytical reference: ~13 yr at 25 °C for DPA (Ea=95 kJ/mol, lnA=ln(2.5e8))
+  # Bounds: ±10 % to allow for floating-point rounding
+  - field: service_life_years
+    min: 11.5
+    max: 14.5
+  - field: stabiliser_key
+    equals: dpa
+  # Curve must span 30 years (61 points) by design
+  - field: curve_length
+    equals: 61

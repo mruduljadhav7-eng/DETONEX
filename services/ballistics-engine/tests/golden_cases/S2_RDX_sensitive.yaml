@@ -1,0 +1,42 @@
+id: S2
+title: RDX-based propellant — sensitive formulation
+description: >
+  RDX (76 %) + HTPB (14 %) + Al (10 %) represents a sensitive high-energy
+  formulation. RDX impact sensitivity (7.5 J) is much lower than AP (30 J),
+  so the mixture rule should return the RDX value.
+  This case verifies the engine correctly identifies the most sensitive
+  component in a mixed formulation and returns an appropriately low
+  impact sensitivity.
+  References: Cooper (1996) Table 13-1; Akhavan (2011) §5.
+
+function: estimate_sensitivity
+inputs:
+  components:
+    - component: rdx
+      role: oxidiser_explosive
+      mass_fraction: 0.76
+    - component: htpb
+      role: binder
+      mass_fraction: 0.14
+    - component: aluminum
+      role: fuel
+      mass_fraction: 0.10
+  propellant_class: rdx_based
+
+assertions:
+  # Impact: RDX at 7.5 J controls (lower than HTPB 100 J, Al 100 J)
+  - field: impact_j
+    equals: 7.5
+  # Friction: RDX 120 N < HTPB 360 N, Al 360 N → 120 N
+  - field: friction_n
+    equals: 120.0
+  # ESD: Al and RDX both 200 mJ, HTPB 1000 mJ → 200 mJ
+  - field: esd_mj
+    equals: 200.0
+  # Shelf life: rdx_based class → 20 yr
+  - field: shelf_life_years
+    equals: 20.0
+  # DSC onset: RDX = 204 °C controls the weighted average downward
+  - field: dsc_onset_c
+    min: 200.0
+    max: 320.0

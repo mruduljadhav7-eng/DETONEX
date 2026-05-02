@@ -1,0 +1,44 @@
+id: R1
+title: AP/HTPB composite rocket — CEA equilibrium baseline
+description: >
+  Standard workhorse composite: 68 % AP oxidiser + 18 % HTPB binder + 14 % Al fuel.
+  Validates that compute_thermochemistry returns Isp, c*, and T_flame within
+  open-literature ranges for this well-characterised propellant class.
+  References: Sutton & Biblarz (2016) §12-2, Davenas (1993) Ch 3.
+
+function: compute_thermochemistry
+inputs:
+  components:
+    - component: ammonium perchlorate
+      role: oxidiser
+      mass_fraction: 0.68
+    - component: htpb
+      role: binder
+      mass_fraction: 0.18
+    - component: aluminum
+      role: fuel
+      mass_fraction: 0.14
+  chamber_pressure_pa: 6_894_757   # 1000 psia — standard motor operating pressure
+  expansion_ratio: 10.0
+
+assertions:
+  # Isp (s): engine returns vacuum Isp; range 255–340 s vacuum for this class
+  # (Sutton 9th ed. Table 12-1; vacuum correction +10–15 % over sea-level)
+  - field: Isp_s
+    min: 230.0
+    max: 360.0
+  # c* (m/s): ~1500–1700 m/s (Davenas 1993, Table 3.3)
+  - field: c_star_m_s
+    min: 1400.0
+    max: 1850.0
+  # T_flame (K): ~3300–3600 K for Al-loaded composite (Gordon & McBride 1994)
+  - field: T_flame_K
+    min: 3000.0
+    max: 3900.0
+  # Provenance must indicate CEA succeeded or heuristic fallback
+  - field: provenance
+    in: [rocketcea, heuristic_fallback]
+  # Density (g/cc): typical ~1.75–1.85 (Sutton Table 12-1)
+  - field: density_g_cm3
+    min: 1.55
+    max: 2.05

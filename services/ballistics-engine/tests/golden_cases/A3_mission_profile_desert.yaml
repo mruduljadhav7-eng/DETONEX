@@ -1,0 +1,37 @@
+id: A3
+title: Mission profile — DPA/NC desert climate (hot summer, mild winter)
+description: >
+  Validates compute_ageing_mission_profile against an analytic reference.
+  Desert profile: Jan=10, Feb=15, Mar=25, Apr=35, May=40, Jun=45,
+  Jul=45, Aug=45, Sep=38, Oct=30, Nov=20, Dec=12 °C.
+  Hot storage accelerates depletion; effective service life should be
+  shorter than the 25 °C reference computed in case A1.
+  The function should also back-calculate an effective temperature that
+  satisfies T_eff > 25 °C (the annual mean is above 25 °C in this profile).
+
+function: compute_ageing_mission_profile
+inputs:
+  components:
+    - component: nitrocellulose
+      role: base_material
+      mass_fraction: 0.60
+    - component: nitroglycerin
+      role: plasticiser
+      mass_fraction: 0.30
+    - component: diphenylamine
+      role: stabiliser
+      mass_fraction: 0.02
+    - component: dibutyl phthalate
+      role: plasticiser
+      mass_fraction: 0.08
+  monthly_temps_c: [10, 15, 25, 35, 40, 45, 45, 45, 38, 30, 20, 12]
+
+assertions:
+  # Service life shorter than cold storage; must be positive
+  - field: service_life_years
+    min: 1.0
+    max: 15.0
+  # Effective temperature must be above annual mean (~30 °C) due to Arrhenius weighting
+  - field: effective_temp_c
+    min: 28.0
+    max: 60.0

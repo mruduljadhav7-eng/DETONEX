@@ -1,0 +1,40 @@
+id: R2
+title: ADN/Al composite — less common oxidiser class
+description: >
+  Ammonium dinitramide (ADN) is a halogen-free next-generation oxidiser.
+  65 % ADN + 20 % HTPB + 15 % Al. Tests heuristic fallback path when CEA
+  has no ADN card. Validates that the engine returns a physically plausible
+  result rather than crashing.
+  References: Wingborg et al. (2006), Ax et al. (2010).
+
+function: compute_thermochemistry
+inputs:
+  components:
+    - component: ammonium dinitramide
+      role: oxidiser
+      mass_fraction: 0.65
+    - component: htpb
+      role: binder
+      mass_fraction: 0.20
+    - component: aluminum
+      role: fuel
+      mass_fraction: 0.15
+  chamber_pressure_pa: 5_000_000
+  expansion_ratio: 8.0
+
+assertions:
+  # ADN/HTPB/Al vacuum Isp expected ~260–330 s (Wingborg 2006; vacuum correction applied)
+  - field: Isp_s
+    min: 180.0
+    max: 360.0
+  # Must not error — provenance field must be present
+  - field: provenance
+    in: [rocketcea, heuristic_fallback]
+  # c* physically cannot be below 900 m/s or above 2000 m/s for solid prop
+  - field: c_star_m_s
+    min: 900.0
+    max: 2100.0
+  # T_flame physically bounded
+  - field: T_flame_K
+    min: 2500.0
+    max: 4200.0

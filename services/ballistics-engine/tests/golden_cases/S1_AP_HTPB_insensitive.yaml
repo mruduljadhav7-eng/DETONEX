@@ -1,0 +1,44 @@
+id: S1
+title: AP/HTPB composite — insensitive baseline sensitivity
+description: >
+  Standard composite propellant (70 % AP + 14 % Al + 16 % HTPB) has no
+  highly sensitive components. BAM drop-hammer impact sensitivity is
+  controlled by AP (30 J) which is the most sensitive component here.
+  This case verifies the mixture-rule min-selector picks AP's threshold
+  and that friction/ESD stay in the insensitive range.
+  References: Cooper (1996) Ch 13; NATO AOP-7.
+
+function: estimate_sensitivity
+inputs:
+  components:
+    - component: ammonium perchlorate
+      role: oxidiser
+      mass_fraction: 0.70
+    - component: aluminum
+      role: fuel
+      mass_fraction: 0.14
+    - component: htpb
+      role: binder
+      mass_fraction: 0.16
+  propellant_class: composite
+
+assertions:
+  # Impact: AP controls → 30 J (Cooper 1996 Table 13-1)
+  - field: impact_j
+    equals: 30.0
+  # Friction: AP at 360 N; Al and HTPB also 360 N
+  - field: friction_n
+    equals: 360.0
+  # ESD: Al is most sensitive at 200 mJ — determines mixture minimum
+  - field: esd_mj
+    equals: 200.0
+  # DSC onset: Al very high (660 °C), HTPB 350 °C, AP 240 °C → weighted
+  - field: dsc_onset_c
+    min: 230.0
+    max: 520.0
+  # Shelf life: composite class → 15 yr
+  - field: shelf_life_years
+    equals: 15.0
+  # Provenance flag
+  - field: provenance
+    equals: open_literature_heuristic

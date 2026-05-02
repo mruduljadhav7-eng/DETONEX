@@ -1,0 +1,43 @@
+id: S3
+title: NC/NG double-base — most sensitive component governs
+description: >
+  Double-base propellant (60 % NC + 30 % NG + 2 % DPA + 8 % DBP).
+  NG is extremely sensitive (impact 0.2 J, friction 0.1 N, ESD 0.1 mJ).
+  Verifies that the min-selector picks up NG's extreme sensitivity and
+  that the formulation-level sensitivity is flagged as highly sensitive.
+  References: Cooper (1996) Table 13-1; Agrawal (2010) Table 1.2.
+
+function: estimate_sensitivity
+inputs:
+  components:
+    - component: nitrocellulose
+      role: base_material
+      mass_fraction: 0.60
+    - component: nitroglycerin
+      role: plasticiser
+      mass_fraction: 0.30
+    - component: diphenylamine
+      role: stabiliser
+      mass_fraction: 0.02
+    - component: dibutyl phthalate
+      role: plasticiser
+      mass_fraction: 0.08
+  propellant_class: double_base
+
+assertions:
+  # NG governs impact: 0.2 J (extremely sensitive)
+  - field: impact_j
+    equals: 0.2
+  # NG governs friction: 0.1 N
+  - field: friction_n
+    equals: 0.1
+  # NG governs ESD: 0.1 mJ
+  - field: esd_mj
+    equals: 0.1
+  # DSC onset: NG = 160 °C is lowest; NC = 185 °C → weighted average in [160, 185]
+  - field: dsc_onset_c
+    min: 155.0
+    max: 190.0
+  # Shelf life: double_base class → 10 yr
+  - field: shelf_life_years
+    equals: 10.0

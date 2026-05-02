@@ -5965,6 +5965,54 @@ function FormulationCard({
   );
 }
 
+// ── Safety Overview Helpers ───────────────────────────────────────────────────────
+
+function computeRecommendedIdx(
+  formulations: Formulation[],
+  physicsPerFormulation?: (PhysicsData | null)[],
+  physics?: PhysicsData,
+): number | null {
+  if (formulations.length < 2) return null;
+  const sevOrd: Record<string, number> = { green: 0, amber: 1, red: 2, unknown: 3 };
+  const candidates = formulations
+    .map((f, i) => {
+      const phys = physicsPerFormulation?.[i] ?? (i === 0 ? physics : undefined);
+      const merged: Partial<Record<SensMetric, number>> = {};
+      const impact   = phys?.sensitivity?.impact_j   ?? f.sensitivity?.impact_j;
+      const friction = phys?.sensitivity?.friction_n  ?? f.sensitivity?.friction_n;
+      const esd      = phys?.sensitivity?.esd_mj      ?? f.sensitivity?.esd_mj;
+      if (impact   != null) merged.impact_j   = impact;
+      if (friction != null) merged.friction_n = friction;
+      if (esd      != null) merged.esd_mj     = esd;
+      if (phys?.sensitivity?.dsc_onset_c      != null) merged.dsc_onset_c      = phys.sensitivity.dsc_onset_c;
+      if (phys?.sensitivity?.shelf_life_years != null) merged.shelf_life_years = phys.sensitivity.shelf_life_years;
+      const entries = Object.entries(merged) as [SensMetric, number][];
+      if (entries.length === 0) return null;
+      const sevs = entries.map(([k, v]) => getSeverity(k, v));
+      const overallSev = sevs.reduce(
+        (w, s) => sevOrd[s] > sevOrd[w] ? s : w,
+        "green" as "green" | "amber" | "red",
+      );
+      const greenCount = sevs.filter(s => s === "green").length;
+      const relWorst = entries.reduce(
+        (w, [k, v]) => {
+          const rel = v / SENSITIVITY_THRESHOLDS[k].green;
+          return rel < w ? rel : w;
+        },
+        Infinity,
+      );
+      return { idx: i, overallSevOrder: sevOrd[overallSev], greenCount, relWorst };
+    })
+    .filter((c): c is NonNullable<typeof c> => c !== null);
+  if (candidates.length < 2) return null;
+  candidates.sort((a, b) => {
+    if (a.overallSevOrder !== b.overallSevOrder) return a.overallSevOrder - b.overallSevOrder;
+    if (a.greenCount !== b.greenCount) return b.greenCount - a.greenCount;
+    return b.relWorst - a.relWorst;
+  });
+  return candidates[0].idx;
+}
+
 // ── Safety Overview Table ─────────────────────────────────────────────────────────
 
 function SafetyOverviewTable({
@@ -5972,13 +6020,13 @@ function SafetyOverviewTable({
   physicsPerFormulation,
   physics,
   onSelectCard,
-  onRecommendedIdx,
+  recommendedIdx,
 }: {
   formulations: Formulation[];
   physicsPerFormulation?: (PhysicsData | null)[];
   physics?: PhysicsData;
   onSelectCard: (idx: number) => void;
-  onRecommendedIdx?: (idx: number | null) => void;
+  recommendedIdx?: number | null;
 }) {
   const [gridOpen, setGridOpen] = React.useState(false);
 
@@ -6029,33 +6077,6 @@ function SafetyOverviewTable({
       merged,
     };
   });
-
-  // Compute recommended index: most green metrics first, then lowest relative worst-metric value
-  const sevOrder: Record<string, number> = { red: 2, amber: 1, green: 0, unknown: 3 };
-  const rowsWithSafety2 = rows.filter(r => r.hasSafety);
-  let recommendedIdx: number | null = null;
-  if (rowsWithSafety2.length >= 2) {
-    const scored = rowsWithSafety2.map(r => {
-      const entries = Object.entries(r.merged) as [SensMetric, number][];
-      const greenCount = entries.filter(([k, v]) => getSeverity(k, v) === "green").length;
-      const relWorst = r.worstMetric
-        ? r.worstMetric.value / SENSITIVITY_THRESHOLDS[r.worstMetric.key].green
-        : Infinity;
-      return { idx: r.idx, greenCount, overallSevOrder: sevOrder[r.overallSev], relWorst };
-    });
-    scored.sort((a, b) => {
-      if (a.overallSevOrder !== b.overallSevOrder) return a.overallSevOrder - b.overallSevOrder;
-      if (a.greenCount !== b.greenCount) return b.greenCount - a.greenCount;
-      return b.relWorst - a.relWorst;
-    });
-    recommendedIdx = scored[0].idx;
-  }
-
-  // Notify parent of the recommended index so FormulationCard can show the badge
-  React.useEffect(() => {
-    onRecommendedIdx?.(recommendedIdx);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recommendedIdx]);
 
   const sevBadgeCls = {
     green:   "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
@@ -6210,7 +6231,10 @@ function ResultsModal({
   onApplyOptimalOf?: (optimalOf: number) => void;
 }) {
   const [openCardSeq, setOpenCardSeq] = useState<{ idx: number; seq: number } | null>(null);
-  const [recommendedIdx, setRecommendedIdx] = useState<number | null>(null);
+  const recommendedIdx = useMemo(
+    () => computeRecommendedIdx(result.formulations ?? [], physicsPerFormulation, physics),
+    [result.formulations, physicsPerFormulation, physics],
+  );
   const scrollRef = useRef<HTMLDivElement>(null);
 
   function handleSelectCard(idx: number) {
@@ -6303,7 +6327,7 @@ function ResultsModal({
               physicsPerFormulation={physicsPerFormulation}
               physics={physics}
               onSelectCard={handleSelectCard}
-              onRecommendedIdx={setRecommendedIdx}
+              recommendedIdx={recommendedIdx}
             />
           )}
 

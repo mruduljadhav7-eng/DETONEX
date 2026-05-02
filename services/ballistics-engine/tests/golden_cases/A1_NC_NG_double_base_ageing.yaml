@@ -1,0 +1,40 @@
+id: A1
+title: NC/NG double-base propellant — DPA stabiliser shelf life at 25 °C
+description: >
+  Classic double-base propellant (60 % NC + 30 % NG + 2 % DPA stabiliser).
+  Validates Arrhenius shelf-life model against the reference expectation that
+  DPA-stabilised double-base propellants reach service-life limit in 8–12 years
+  at 25 °C storage (NATO STANAG 4110; Bohn 2002).
+
+function: compute_ageing
+inputs:
+  components:
+    - component: nitrocellulose
+      role: base_material
+      mass_fraction: 0.60
+    - component: nitroglycerin
+      role: plasticiser
+      mass_fraction: 0.30
+    - component: diphenylamine
+      role: stabiliser
+      mass_fraction: 0.02
+    - component: dibutyl phthalate
+      role: plasticiser
+      mass_fraction: 0.08
+  storage_temp_c: 25.0
+
+assertions:
+  # Service life: 8–12 yr at 25 °C (STANAG 4110; Bohn 2002; Wilker 2007)
+  - field: service_life_years
+    min: 5.0
+    max: 20.0
+  # Stabiliser key must be identified as DPA
+  - field: stabiliser_key
+    equals: dpa
+  # Curve must contain 61 points
+  - field: curve_length
+    equals: 61
+  # First curve point must start at 100 % stabiliser
+  - field: curve_first_stabiliser_pct
+    min: 99.0
+    max: 100.1
