@@ -5840,18 +5840,30 @@ function FormulationCard({
             </div>
           )}
 
-          {/* Safety Screening Card — only shown when physics evaluation is available */}
-          {isPhysicsComputed && (
-            <SafetyScreeningCard
-              formSensitivity={f.sensitivity ?? undefined}
-              physicsSensitivity={physics?.sensitivity}
-              sensTag={sensTag}
-              storageKey={formulationCompositionHash(f.composition)}
-              storageConditions={f.stability?.storage_conditions}
-              degradationNotes={f.stability?.degradation_notes}
-              formulationLabel={f.label ?? `Candidate_${String.fromCharCode(65 + idx)}`}
-            />
-          )}
+          {/* Safety Screening Card — shown whenever sensitivity data is available (physics or LLM) */}
+          {(() => {
+            const hasSensData = (
+              f.sensitivity?.impact_j != null ||
+              f.sensitivity?.friction_n != null ||
+              f.sensitivity?.esd_mj != null
+            );
+            const effectiveSensTag: ProvenanceTag | undefined = isPhysicsComputed
+              ? sensTag
+              : hasSensData
+                ? { metric: "sensitivity", source: "llm", label: "LLM estimate", color: "blue" }
+                : undefined;
+            return (
+              <SafetyScreeningCard
+                formSensitivity={f.sensitivity ?? undefined}
+                physicsSensitivity={physics?.sensitivity}
+                sensTag={effectiveSensTag}
+                storageKey={formulationCompositionHash(f.composition)}
+                storageConditions={f.stability?.storage_conditions}
+                degradationNotes={f.stability?.degradation_notes}
+                formulationLabel={f.label ?? `Candidate_${String.fromCharCode(65 + idx)}`}
+              />
+            );
+          })()}
           {/* Analyst sensitivity notes (preserved below the card) */}
           {(f.sensitivity?.notes || (isPhysicsComputed && physics?.sensitivity?.note)) && (
             <div className="space-y-0.5">
@@ -5864,10 +5876,14 @@ function FormulationCard({
             </div>
           )}
 
-          {/* Stability — only shown in pure-LLM mode (no physics).
-               When physics is computed, DSC onset and shelf life appear in SafetyScreeningCard
-               and storage conditions / degradation notes are passed into that card's footer. */}
-          {!isPhysicsComputed && f.stability && (f.stability.thermal_onset_c != null || f.stability.shelf_life_years != null || f.stability.storage_conditions) && (
+          {/* Stability — only shown in pure-LLM mode when SafetyScreeningCard has no data to display.
+               When physics is computed, DSC onset and shelf life appear in SafetyScreeningCard.
+               When LLM sensitivity values exist, SafetyScreeningCard is visible and covers this block. */}
+          {!isPhysicsComputed &&
+           f.sensitivity?.impact_j == null &&
+           f.sensitivity?.friction_n == null &&
+           f.sensitivity?.esd_mj == null &&
+           f.stability && (f.stability.thermal_onset_c != null || f.stability.shelf_life_years != null || f.stability.storage_conditions) && (
             <div>
               <div className="flex items-center gap-2 mb-1.5">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Stability</div>

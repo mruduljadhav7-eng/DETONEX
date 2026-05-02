@@ -68,3 +68,23 @@ timeoutMs = 20000
 [nix]
 channel = "stable-25_05"
 packages = ["arrow-cpp", "glibcLocales", "libiconv", "libxcrypt", "pkg-config", "postgresql", "xsimd"]
+
+[[ports]]
+localPort = 8001
+externalPort = 3000
+
+[[ports]]
+localPort = 8080
+externalPort = 8080
+
+[[ports]]
+localPort = 8081
+externalPort = 80
+
+[[ports]]
+localPort = 8090
+externalPort = 3001
+
+[[ports]]
+localPort = 20950
+externalPort = 3002
