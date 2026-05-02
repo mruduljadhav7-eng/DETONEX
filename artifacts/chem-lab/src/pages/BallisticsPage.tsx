@@ -5816,6 +5816,11 @@ function ResultsModal({
           <div className="flex items-center gap-2.5">
             <Crosshair className="w-4 h-4 text-primary/70" />
             <h2 className="text-sm font-bold text-foreground">Ballistics Design Results</h2>
+            {result.platform && (
+              <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded border bg-primary/8 text-primary/70 border-primary/20">
+                {PLATFORMS.find(p => p.id === result.platform)?.label ?? result.platform.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}
+              </span>
+            )}
             {result.formulations && (
               <span className="text-[10px] font-mono text-muted-foreground/60 bg-muted/30 px-1.5 py-0.5 rounded border border-border/40">
                 {result.formulations.length} candidate{result.formulations.length !== 1 ? "s" : ""}
