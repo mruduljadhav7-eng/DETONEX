@@ -2001,6 +2001,126 @@ function impulsToNfpaClass(totalImpulseNs: number): { letter: string; minNs: num
   return { letter: last.letter, minNs: prev.maxNs, maxNs: last.maxNs };
 }
 
+/**
+ * Representative commercial motors per NFPA 1125 / NAR class.
+ * Sourced from publicly listed NAR-certified motor catalogs (Estes, Aerotech,
+ * Cesaroni Technology Inc., Loki Research). Used by NfpaClassReferencePanel
+ * to give users an intuitive sense of scale for each impulse class.
+ */
+const NFPA_EXAMPLE_MOTORS: Record<string, string> = {
+  A: "Estes A8-3",
+  B: "Estes B6-4",
+  C: "Estes C6-5",
+  D: "Estes D12-5 / Aerotech D9",
+  E: "Aerotech E15-W",
+  F: "Aerotech F23-FJ",
+  G: "Aerotech G80-T",
+  H: "Aerotech H128-W (HPR L1)",
+  I: "Aerotech I284-W",
+  J: "Aerotech J350-W (HPR L2)",
+  K: "CTI K660-Skidmark",
+  L: "Aerotech L850-W",
+  M: "Aerotech M1315-W (HPR L3)",
+  N: "CTI N3400-IM",
+  O: "CTI O8000-VM",
+};
+
+/**
+ * Collapsible quick-reference panel listing every NFPA 1125 / NAR motor class
+ * with its impulse range and a representative commercial motor.  Highlights
+ * the row matching `totalImpulseNs` so the user can see at a glance where
+ * their motor sits in the class spectrum.
+ *
+ * Reuses NFPA_AO_CLASSES and impulsToNfpaClass — the badge in the metric
+ * cell and this table are guaranteed to agree (single source of truth).
+ */
+function NfpaClassReferencePanel({ totalImpulseNs }: { totalImpulseNs?: number | null }) {
+  const currentLetter = totalImpulseNs != null && totalImpulseNs > 0
+    ? impulsToNfpaClass(totalImpulseNs).letter
+    : null;
+
+  return (
+    <details className="group rounded-lg border border-border/40 bg-card/40 overflow-hidden">
+      <summary className="flex items-center justify-between gap-2 px-3 py-2 cursor-pointer select-none hover:bg-muted/30 transition-colors list-none [&::-webkit-details-marker]:hidden">
+        <div className="flex items-center gap-2">
+          <ChevronDown className="w-3 h-3 text-muted-foreground/50 transition-transform group-open:rotate-180" />
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+            NFPA / NAR Motor Class Reference
+          </span>
+          {currentLetter && (
+            <span className="inline-flex items-center px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[8px] font-bold font-mono text-sky-700 dark:text-sky-400 leading-none">
+              Class {currentLetter}
+            </span>
+          )}
+        </div>
+        <span className="text-[9px] text-muted-foreground/40 font-normal">
+          {NFPA_AO_CLASSES.length} classes · A → O
+        </span>
+      </summary>
+
+      <div className="border-t border-border/40 px-2 py-2">
+        <div className="overflow-x-auto">
+          <table className="w-full text-[10px] font-mono">
+            <thead>
+              <tr className="text-muted-foreground/50 text-[9px] uppercase tracking-wider">
+                <th className="text-left px-2 py-1 font-semibold">Class</th>
+                <th className="text-right px-2 py-1 font-semibold">Min (N·s)</th>
+                <th className="text-right px-2 py-1 font-semibold">Max (N·s)</th>
+                <th className="text-left  px-2 py-1 font-semibold">Example Motor</th>
+              </tr>
+            </thead>
+            <tbody>
+              {NFPA_AO_CLASSES.map((cls, i) => {
+                const minNs = i === 0 ? 0 : NFPA_AO_CLASSES[i - 1].maxNs;
+                const isCurrent = cls.letter === currentLetter;
+                const example  = NFPA_EXAMPLE_MOTORS[cls.letter] ?? "—";
+                return (
+                  <tr
+                    key={cls.letter}
+                    className={cn(
+                      "border-t border-border/20 transition-colors",
+                      isCurrent
+                        ? "bg-sky-500/10 hover:bg-sky-500/15"
+                        : "hover:bg-muted/20",
+                    )}
+                  >
+                    <td className="px-2 py-1">
+                      <span
+                        className={cn(
+                          "inline-flex items-center justify-center w-5 h-5 rounded font-bold text-[10px]",
+                          isCurrent
+                            ? "bg-sky-500/20 border border-sky-500/40 text-sky-700 dark:text-sky-300"
+                            : "bg-muted/30 border border-border/40 text-muted-foreground/80",
+                        )}
+                      >
+                        {cls.letter}
+                      </span>
+                    </td>
+                    <td className={cn("px-2 py-1 text-right tabular-nums", isCurrent ? "text-foreground font-semibold" : "text-muted-foreground/70")}>
+                      {minNs < 1 ? minNs.toFixed(2) : minNs.toLocaleString()}
+                    </td>
+                    <td className={cn("px-2 py-1 text-right tabular-nums", isCurrent ? "text-foreground font-semibold" : "text-muted-foreground/70")}>
+                      {cls.maxNs < 10 ? cls.maxNs.toFixed(2) : cls.maxNs.toLocaleString()}
+                    </td>
+                    <td className={cn("px-2 py-1", isCurrent ? "text-foreground" : "text-muted-foreground/60")}>
+                      {example}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-[9px] text-muted-foreground/40 leading-snug px-2 pt-2">
+          Each class doubles the previous (binary impulse scale).  Classes A–G are model
+          rocket motors, H–O are high-power rocketry (HPR) — Level 1 begins at H, Level 2
+          at J, Level 3 at M.  Reference: NFPA 1125 §A.4.1 / NAR Standards &amp; Testing.
+        </p>
+      </div>
+    </details>
+  );
+}
+
 const GRAIN_GEOM_LABELS: Record<string, string> = {
   bates: "BATES",
   cylindrical_core: "Cyl. Core",
@@ -6079,6 +6199,15 @@ function FormulationCard({
                     : undefined
                 }
               />
+              {/* Quick-reference NFPA / NAR motor class table — collapsed by default */}
+              <div className="mt-3">
+                <NfpaClassReferencePanel
+                  totalImpulseNs={
+                    physics.details.rocket_time_series.total_impulse_ns
+                    ?? perf?.total_impulse_ns
+                  }
+                />
+              </div>
             </div>
           )}
 
