@@ -3261,6 +3261,60 @@ function OptimizerPanel({
     onUseComposition(rows);
   }
 
+  function handleExportCSV() {
+    if (!result || result.candidates.length === 0) return;
+
+    function csvField(value: string | number): string {
+      const s = String(value);
+      if (s.includes(",") || s.includes('"') || s.includes("\n")) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    }
+
+    const allComponents = Array.from(
+      new Set(result.candidates.flatMap(c => c.composition.map(x => x.component)))
+    );
+
+    const header = [
+      "rank",
+      "score",
+      ...allComponents.map(comp => `${comp}_frac`),
+      "isp_s",
+      "c_star_m_s",
+      "density_g_cm3",
+      "impact_j",
+      "burn_rate_mm_s",
+    ];
+
+    const rows = result.candidates.map(c => {
+      const fracMap = Object.fromEntries(c.composition.map(x => [x.component, x.mass_fraction]));
+      return [
+        c.rank,
+        c.score.toFixed(6),
+        ...allComponents.map(comp => (fracMap[comp] ?? 0).toFixed(6)),
+        c.isp_s != null ? c.isp_s.toFixed(2) : "",
+        c.c_star_m_s != null ? c.c_star_m_s.toFixed(2) : "",
+        c.density_g_cm3 != null ? c.density_g_cm3.toFixed(4) : "",
+        c.impact_j != null ? c.impact_j.toFixed(2) : "",
+        c.burn_rate_mm_s != null ? c.burn_rate_mm_s.toFixed(3) : "",
+      ];
+    });
+
+    const csvContent = [header, ...rows]
+      .map(row => row.map(csvField).join(","))
+      .join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    const now = new Date();
+    const dateStr = now.toISOString().slice(0, 10).replace(/-/g, "");
+    const timeStr = now.toTimeString().slice(0, 8).replace(/:/g, "");
+    a.download = `doe_${objective}_${dateStr}_${timeStr}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+
   const selectedCandidate = result?.candidates.find(c => c.rank === selectedRank) ?? null;
 
   return (
@@ -3573,6 +3627,17 @@ function OptimizerPanel({
                 </tbody>
               </table>
             </div>
+          </div>
+
+          {/* Export CSV */}
+          <div className="flex justify-end">
+            <button
+              onClick={handleExportCSV}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-semibold bg-muted/20 border border-border/50 text-foreground/60 hover:bg-muted/40 hover:text-foreground/80 transition-colors"
+            >
+              <Download className="w-3 h-3" />
+              Export CSV
+            </button>
           </div>
 
           {/* Selected candidate detail */}
