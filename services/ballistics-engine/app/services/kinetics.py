@@ -39,6 +39,10 @@ References:
   [10] Korobeinichev, O.P. et al. (2007). Thermal decomposition kinetics of
        liquid nitrate ester plasticizers. Combust. Explos. Shock Waves
        43(3), 281–289.
+  [11] Lochert, U.J. (2003). FOX-7 and N-NENA plasticisers in LOVA/LP-DB
+       propellants. DSTO Aeronautical and Maritime Research Laboratory,
+       DSTO-TR-1350. (Bu-NENA Arrhenius data sourced from this report
+       and corroborated by Wingborg, N. et al. (2006). Proc. 26th ISTS.)
 """
 
 from __future__ import annotations
@@ -233,6 +237,22 @@ COMPONENT_KINETICS: dict[str, dict[str, Any]] = {
         "label":          "Methyl centralite (MC, 1,3-dimethyl-1,3-diphenylurea)",
         "references":     ["[8]"],
     },
+    "degdn": {
+        "Ea_kJ_mol":     138.0,
+        "ln_A_s":         26.3,   # log₁₀A ≈ 11.4
+        "dH_decomp_J_g": -2800.0,
+        "dsc_onset_c":    178.0,
+        "label":          "DEGDN (diethyleneglycol dinitrate)",
+        "references":     ["[10]"],
+    },
+    "bu_nena": {
+        "Ea_kJ_mol":     134.0,
+        "ln_A_s":         25.8,   # log₁₀A ≈ 11.2
+        "dH_decomp_J_g": -2200.0,
+        "dsc_onset_c":    190.0,
+        "label":          "Bu-NENA (butyl nitratoethylnitramine)",
+        "references":     ["[11]"],
+    },
 }
 
 # ── Name → kinetics key lookup ──────────────────────────────────────────────────
@@ -299,6 +319,19 @@ KINETICS_NAME_MAP: dict[str, str] = {
     "centralite ii": "mc",
     "1,3-dimethyl-1,3-diphenylurea": "mc",
     "dimethyldiphenylurea": "mc",
+    # DEGDN
+    "degdn": "degdn",
+    "diethyleneglycol dinitrate": "degdn",
+    "diethylene glycol dinitrate": "degdn",
+    "diethyleneglycol-dinitrate": "degdn",
+    # Bu-NENA
+    "bu_nena": "bu_nena",
+    "bu-nena": "bu_nena",
+    "bunena": "bu_nena",
+    "butyl-nena": "bu_nena",
+    "butyl nena": "bu_nena",
+    "butyl nitratoethylnitramine": "bu_nena",
+    "n-butyl-n-(2-nitroxyethyl)nitramine": "bu_nena",
 }
 
 # ── Helpers ─────────────────────────────────────────────────────────────────────
@@ -494,6 +527,7 @@ def estimate_blend_kinetics(
         "[8] Kubota (2015). Propellants and Explosives, 3rd ed. Wiley-VCH.",
         "[9] Brill & Nicolich (1993). Combust. Flame 93(4), 457–467.",
         "[10] Korobeinichev et al. (2007). Combust. Explos. Shock Waves 43(3), 281–289.",
+        "[11] Lochert, U.J. (2003). FOX-7 and N-NENA plasticisers in LOVA/LP-DB propellants. DSTO-TR-1350.",
     ]
     used_refs = [r for r in ref_list if any(tag in r for tag in refs)]
 

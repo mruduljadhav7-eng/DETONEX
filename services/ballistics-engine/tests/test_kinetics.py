@@ -93,6 +93,7 @@ class TestComponentKineticsIntegrity:
             "rdx", "hmx", "nc", "ng", "ap", "htpb", "tnt", "petn",
             "adn", "dpa", "tatb", "cl20", "dina", "al", "kno3", "gap",
             "nq", "tmetn", "bttn", "tegdn", "ec", "mc",
+            "degdn", "bu_nena",
         }
         missing = required - set(COMPONENT_KINETICS.keys())
         assert not missing, f"Missing COMPONENT_KINETICS entries: {missing}"
@@ -170,6 +171,17 @@ class TestResolveKey:
         ("ethyl centralite",         "ec"),
         ("mc",                       "mc"),
         ("methyl centralite",        "mc"),
+        # DEGDN
+        ("degdn",                                  "degdn"),
+        ("diethyleneglycol dinitrate",             "degdn"),
+        ("diethylene glycol dinitrate",            "degdn"),
+        # Bu-NENA
+        ("bu_nena",                                "bu_nena"),
+        ("bu-nena",                                "bu_nena"),
+        ("bunena",                                 "bu_nena"),
+        ("butyl-nena",                             "bu_nena"),
+        ("butyl nena",                             "bu_nena"),
+        ("butyl nitratoethylnitramine",            "bu_nena"),
     ])
     def test_known_aliases(self, name: str, expected_key: str) -> None:
         result = _resolve_key(name)
