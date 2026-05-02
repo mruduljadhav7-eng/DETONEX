@@ -408,6 +408,21 @@ const DEFAULT_GRAIN_GEOMETRY: GrainGeometryState = {
   star_half_angle_deg: "30",
 };
 
+// ── Gun / Mortar Parameters ────────────────────────────────────────────────────
+
+interface GunParamsState {
+  bore_diameter_mm: string;
+  barrel_length_mm: string;
+  projectile_mass_g: string;
+}
+
+/** Defaults match the ballistics-engine GunParams schema defaults. */
+const DEFAULT_GUN_PARAMS: GunParamsState = {
+  bore_diameter_mm: "9.0",
+  barrel_length_mm: "450.0",
+  projectile_mass_g: "8.0",
+};
+
 interface GrainProfilePoint {
   web_fraction: number;
   Ab_cm2: number;
@@ -8519,6 +8534,7 @@ export default function BallisticsPage() {
   const [showOptimizer, setShowOptimizer] = useState(false);
   const [grainGeom, setGrainGeom] = useState<GrainGeometryState>(DEFAULT_GRAIN_GEOMETRY);
   const [motorPropMassKg, setMotorPropMassKg] = useState<string>("1.0");
+  const [gunParams, setGunParams] = useState<GunParamsState>(DEFAULT_GUN_PARAMS);
 
   const geoMassKg = useMemo(() => {
     const od   = parseFloat(grainGeom.outer_diameter_mm) || 50;
@@ -8686,6 +8702,7 @@ export default function BallisticsPage() {
   }, []);
 
   const isRocketPlatform = platform === "rocket" || platform === "missile";
+  const isGunPlatform    = IB_PLATFORMS.has((platform ?? "").toLowerCase());
 
   const canSubmit = platform !== "" && objective !== "" && (objective !== "custom" || customObjective.trim() !== "");
 
@@ -8722,6 +8739,7 @@ export default function BallisticsPage() {
       const parsedPc = parseFloat(chamberPressureMpa);
       const parsedEps = parseFloat(nozzleExpansionRatio);
       const isRocketPlatformLocal = platform === "rocket" || platform === "missile";
+      const isGunPlatformLocal    = IB_PLATFORMS.has((platform ?? "").toLowerCase());
       const body: Record<string, unknown> = {
         platform,
         objective: objective === "custom" ? customObjective.trim() : objective,
@@ -8752,6 +8770,13 @@ export default function BallisticsPage() {
               n_star_points: parseInt(grainGeom.n_star_points) || 5,
               star_half_angle_deg: parseFloat(grainGeom.star_half_angle_deg) || 30,
             },
+          },
+        } : {}),
+        ...(isGunPlatformLocal ? {
+          gun_params: {
+            bore_diameter_mm:   parseFloat(gunParams.bore_diameter_mm)   || 9.0,
+            barrel_length_mm:   parseFloat(gunParams.barrel_length_mm)   || 450.0,
+            projectile_mass_g:  parseFloat(gunParams.projectile_mass_g)  || 8.0,
           },
         } : {}),
       };
@@ -9423,6 +9448,103 @@ export default function BallisticsPage() {
                   </p>
                 )}
               </div>
+          </div>
+        )}
+
+        {/* ── Advanced Gun Settings (small arms / artillery / mortar only) ── */}
+        {isGunPlatform && (
+          <div className="border border-border/50 rounded-xl overflow-hidden">
+            <div className="w-full flex items-center justify-between px-4 py-3 bg-muted/10">
+              <div className="flex items-center gap-2">
+                <Target className="w-4 h-4 text-muted-foreground/60" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Advanced Gun Settings</span>
+                <span className="text-[10px] text-muted-foreground/40">bore · barrel · projectile</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setGunParams(DEFAULT_GUN_PARAMS)}
+                className="text-[9px] text-muted-foreground/50 hover:text-muted-foreground/80 transition-colors underline"
+                title="Reset to schema defaults"
+              >
+                Reset defaults
+              </button>
+            </div>
+            <div className="px-4 py-4 space-y-4 border-t border-border/40">
+              <p className="text-[11px] text-muted-foreground/60">
+                Barrel and projectile parameters drive the interior-ballistics ODE (projectile equations of
+                motion under chamber gas pressure). Defaults match a 9 mm pistol configuration.
+                Change them to model small arms, rifles, artillery, or mortars.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {([
+                  {
+                    key:   "bore_diameter_mm" as const,
+                    label: "Bore Diameter",
+                    unit:  "mm",
+                    min:   1,
+                    max:   1000,
+                    step:  0.1,
+                    hint:  "Inner barrel diameter. 5.56 mm (rifle), 9 mm (pistol), 105 mm (howitzer).",
+                  },
+                  {
+                    key:   "barrel_length_mm" as const,
+                    label: "Barrel Length",
+                    unit:  "mm",
+                    min:   50,
+                    max:   20000,
+                    step:  10,
+                    hint:  "Muzzle-to-breech distance. Longer barrel → higher muzzle velocity.",
+                  },
+                  {
+                    key:   "projectile_mass_g" as const,
+                    label: "Projectile Mass",
+                    unit:  "g",
+                    min:   0.1,
+                    max:   50000,
+                    step:  0.1,
+                    hint:  "Total projectile mass including jacket. Heavier = slower but more momentum.",
+                  },
+                ]).map(({ key, label, unit, min, max, step, hint }) => (
+                  <div key={key} className="space-y-1.5">
+                    <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                      {label} <span className="font-normal text-muted-foreground/40">({unit})</span>
+                    </label>
+                    <p className="text-[10px] text-muted-foreground/40">{hint}</p>
+                    <input
+                      type="number"
+                      min={min}
+                      max={max}
+                      step={step}
+                      value={gunParams[key]}
+                      onChange={e => setGunParams(p => ({ ...p, [key]: e.target.value }))}
+                      className="w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={handleDesign}
+                  disabled={loading || !canSubmit}
+                  className={cn(
+                    "flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all",
+                    "border-primary/40 bg-primary/8 text-primary hover:bg-primary/15 hover:border-primary/60",
+                    "disabled:opacity-40 disabled:cursor-not-allowed",
+                  )}
+                >
+                  {loading
+                    ? <Loader2 className="w-3 h-3 animate-spin" />
+                    : <Crosshair className="w-3 h-3" />}
+                  {loading ? "Running…" : "Re-run with these settings"}
+                </button>
+                <p className="text-[10px] text-muted-foreground/40">
+                  These values are sent with every evaluation — click Re-run after changing them.
+                </p>
+              </div>
+            </div>
           </div>
         )}
 
