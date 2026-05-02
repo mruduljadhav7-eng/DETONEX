@@ -925,7 +925,9 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         platform=req.platform,
         objective=req.objective,
         propellant_class=req.propellant_class,
-        thermochem=ThermochemResult(**{k: tc.get(k) for k in ThermochemResult.model_fields}),
+        thermochem=ThermochemResult.model_validate(
+            {k: v for k, v in {k: tc.get(k) for k in ThermochemResult.model_fields}.items() if v is not None}
+        ),
         regression=reg_result,
         interior_ballistics=ib_result,
         sensitivity=sens,

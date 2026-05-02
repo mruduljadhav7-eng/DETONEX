@@ -186,7 +186,7 @@ class ThermochemResult(BaseModel):
     note: str | None = None
     isp_delivered_s: float | None = None
     correction_breakdown: IspCorrectionBreakdown | None = None
-    validation_warnings: list[str] | None = None
+    validation_warnings: list[str] = []
 
 
 class IBResult(BaseModel):
