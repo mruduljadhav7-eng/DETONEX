@@ -2353,12 +2353,12 @@ function GunPressureChart({
     const pres = ts.pressure_mpa ?? [];
     const vel  = ts.velocity_m_s ?? [];
     const pos  = ts.position_m ?? [];
-    const len  = Math.min(time.length, pres.length);
+    const len  = Math.max(time.length, pres.length, vel.length, pos.length);
     if (len === 0) return;
     const rows: string[] = ["time_s,pressure_mpa,velocity_m_s,position_m"];
     for (let i = 0; i < len; i++) {
-      const t = time[i] ?? "";
-      const p = pres[i] ?? "";
+      const t = i < time.length ? time[i] : "";
+      const p = i < pres.length ? pres[i] : "";
       const v = i < vel.length ? vel[i] : "";
       const x = i < pos.length ? pos[i] : "";
       rows.push(`${t},${p},${v},${x}`);
