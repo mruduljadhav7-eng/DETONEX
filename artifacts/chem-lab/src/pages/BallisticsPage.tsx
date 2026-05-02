@@ -916,6 +916,8 @@ function BurnRateCurveChart({
 
   const isCustomRange = pMin !== autoRange.pMin || pMax !== autoRange.pMax;
 
+  const [csvCopied, setCsvCopied] = useState(false);
+
   const handleDownloadCSV = useCallback(() => {
     if (!chartData) return;
     const { points: pts } = chartData;
@@ -931,6 +933,26 @@ function BurnRateCurveChart({
     setTimeout(() => URL.revokeObjectURL(anchor.href), 5000);
   }, [chartData]);
 
+  const handleCopyCSV = useCallback(() => {
+    if (!chartData) return;
+    const { points: pts } = chartData;
+    const rows: string[] = ["pressure_mpa,r_used_mm_s,r_ref_mm_s"];
+    for (const pt of pts) {
+      rows.push([pt.p, pt.r_used, pt.r_ref ?? ""].join(","));
+    }
+    const text = rows.join("\n");
+    if (!navigator.clipboard) {
+      toast.error("Clipboard not available in this browser");
+      return;
+    }
+    navigator.clipboard.writeText(text).then(() => {
+      setCsvCopied(true);
+      setTimeout(() => setCsvCopied(false), 2000);
+    }).catch(() => {
+      toast.error("Failed to copy to clipboard");
+    });
+  }, [chartData]);
+
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
@@ -943,6 +965,7 @@ function BurnRateCurveChart({
             label="Download PNG"
           />
           <ExportButton onClick={handleDownloadCSV} label="Download CSV" />
+          <CopyButton onClick={handleCopyCSV} copied={csvCopied} />
           {chamberPressureMpa != null && (
             <span className="flex items-center gap-1 text-[9px] text-muted-foreground/60">
               <span className="inline-block w-2 h-2 rounded-full bg-rose-500/70" />
@@ -1695,6 +1718,19 @@ function ExportButton({
     >
       <Download className="w-2.5 h-2.5" />
       {label}
+    </button>
+  );
+}
+
+function CopyButton({ onClick, copied }: { onClick: () => void; copied: boolean }) {
+  return (
+    <button
+      onClick={onClick}
+      className="flex items-center gap-1 text-[9px] text-muted-foreground/60 hover:text-muted-foreground/90 transition-colors px-1.5 py-0.5 rounded border border-border/30 hover:border-border/60 hover:bg-muted/20"
+      title="Copy CSV to clipboard"
+    >
+      {copied ? <Check className="w-2.5 h-2.5 text-green-500" /> : <Copy className="w-2.5 h-2.5" />}
+      {copied ? "Copied!" : "Copy"}
     </button>
   );
 }
