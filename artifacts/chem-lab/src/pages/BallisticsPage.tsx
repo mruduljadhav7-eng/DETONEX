@@ -5662,6 +5662,7 @@ interface CalibrationPrefill {
   name: string;
   propellant_class: string;
   reference: string;
+  data_points?: { pressure_mpa: number; burn_rate_mm_s: number }[];
 }
 
 interface RegressionResult {
@@ -5710,11 +5711,18 @@ function CalibrateBurnRatePanel({
     setName(prefill.name);
     setPropellantClass(prefill.propellant_class);
     setReference(prefill.reference ?? "");
-    setRows([
-      { pressure_mpa: "", burn_rate_mm_s: "" },
-      { pressure_mpa: "", burn_rate_mm_s: "" },
-      { pressure_mpa: "", burn_rate_mm_s: "" },
-    ]);
+    if (prefill.data_points && prefill.data_points.length > 0) {
+      setRows(prefill.data_points.map(dp => ({
+        pressure_mpa: String(dp.pressure_mpa),
+        burn_rate_mm_s: String(dp.burn_rate_mm_s),
+      })));
+    } else {
+      setRows([
+        { pressure_mpa: "", burn_rate_mm_s: "" },
+        { pressure_mpa: "", burn_rate_mm_s: "" },
+        { pressure_mpa: "", burn_rate_mm_s: "" },
+      ]);
+    }
     setFitResult(null);
     setError(null);
     setIsEditMode(true);
@@ -6786,11 +6794,24 @@ export default function BallisticsPage() {
     });
   }, []);
 
-  const handleEditCalibration = useCallback((entry: RegressionLawEntry) => {
+  const handleEditCalibration = useCallback(async (entry: RegressionLawEntry) => {
+    let dataPoints: { pressure_mpa: number; burn_rate_mm_s: number }[] | undefined;
+    try {
+      const res = await fetch(`/api/ballistics/regression-laws/${entry.id}/data-points`);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.data_points) && data.data_points.length > 0) {
+          dataPoints = data.data_points;
+        }
+      }
+    } catch (err) {
+      console.warn(`[CalibrateBurnRatePanel] Could not fetch data points for law ${entry.id}:`, err);
+    }
     setCalibrationPrefill({
       name: entry.name,
       propellant_class: entry.propellant_class,
       reference: entry.reference ?? "",
+      data_points: dataPoints,
     });
     setTimeout(() => {
       calibratePanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
