@@ -16,8 +16,16 @@ Fixture schema (all fields required unless noted):
     id          str        — unique identifier, used in test IDs
     title       str        — human-readable label
     description str        — rationale and references
-    function    str        — one of: compute_thermochemistry | estimate_sensitivity |
-                             compute_ageing | compute_ageing_mission_profile
+    function    str        — name of the engine function under test, one of:
+                              compute_thermochemistry        (R1, R2)
+                              estimate_sensitivity           (S1, S2, S3)
+                              compute_ageing                 (A1, X1)
+                              compute_ageing_mission_profile (A3)
+                              simulate_gun_charge            (G1)
+                              compute_burn_profile           (R3)
+                              predict_burn_rate              (B1)
+                              compute_altitude_isp           (N1)
+                             See _FUNCTION_REGISTRY and _call_function for adapters.
     inputs      dict       — kwargs forwarded to the function (see per-function docs)
     assertions  list[dict] — list of {field, min/max/equals/in} objects
 
@@ -25,6 +33,11 @@ Special computed fields for compute_ageing:
     curve_length            — len(result["curves"][0]["curve"]) from the 25 °C entry
     curve_first_stabiliser_pct — curves[0]["curve"][0]["stabiliser_pct"]
     stabiliser_key          — result["stabiliser_name"] canonical key (lowercased)
+
+Notes for non-dict-returning functions:
+    predict_burn_rate returns a float; the adapter wraps it into a dict with
+    burn_rate_mm_s plus echoed input_p_mpa / input_a / input_n so the standard
+    {field, min/max/equals} schema works uniformly across all fixtures.
 
 References:
     Gordon & McBride (1994) NASA RP-1311.
@@ -64,6 +77,10 @@ from app.services.ageing import (
     compute_ageing_mission_profile,
     STABILISER_NAME_MAP,
 )
+from app.services.interior_ballistics import simulate_gun_charge
+from app.services.grain_geometry import compute_burn_profile
+from app.services.regression import predict_burn_rate
+from app.services.nozzle_corrections import compute_altitude_isp
 
 # ---------------------------------------------------------------------------
 # Function registry
@@ -73,6 +90,10 @@ _FUNCTION_REGISTRY: dict[str, Any] = {
     "estimate_sensitivity": estimate_sensitivity,
     "compute_ageing": compute_ageing,
     "compute_ageing_mission_profile": compute_ageing_mission_profile,
+    "simulate_gun_charge": simulate_gun_charge,
+    "compute_burn_profile": compute_burn_profile,
+    "predict_burn_rate": predict_burn_rate,
+    "compute_altitude_isp": compute_altitude_isp,
 }
 
 # ---------------------------------------------------------------------------
@@ -222,6 +243,45 @@ def _call_function(fn_name: str, inputs: dict[str, Any]) -> dict[str, Any]:
             monthly_temps_c=inputs["monthly_temps_c"],
         )
 
+    if fn_name == "simulate_gun_charge":
+        return fn(
+            propellant_params=inputs["propellant_params"],
+            gun_params=inputs["gun_params"],
+            dt=float(inputs.get("dt", 1e-5)),
+        )
+
+    if fn_name == "compute_burn_profile":
+        return fn(
+            geometry_type=inputs["geometry_type"],
+            params=inputs.get("params", {}),
+            target_kn=float(inputs.get("target_kn", 150.0)),
+            n_points=int(inputs.get("n_points", 100)),
+        )
+
+    if fn_name == "predict_burn_rate":
+        # predict_burn_rate returns a float; wrap into a dict so the harness
+        # can assert on named fields (and so the input arguments are echoed
+        # back for traceability).
+        p_mpa = float(inputs["p_mpa"])
+        a = float(inputs["a"])
+        n = float(inputs["n"])
+        return {
+            "burn_rate_mm_s": float(fn(p_mpa, a, n)),
+            "input_p_mpa": p_mpa,
+            "input_a": a,
+            "input_n": n,
+        }
+
+    if fn_name == "compute_altitude_isp":
+        return fn(
+            isp_delivered_s=inputs["isp_delivered_s"],
+            altitude_km=float(inputs["altitude_km"]),
+            expansion_ratio=float(inputs["expansion_ratio"]),
+            c_star_m_s=inputs.get("c_star_m_s"),
+            chamber_pressure_mpa=float(inputs["chamber_pressure_mpa"]),
+            platform=str(inputs.get("platform", "")),
+        )
+
     raise ValueError(f"Unknown function: {fn_name!r}")
 
 
@@ -326,6 +386,73 @@ def test_mission_profile_constant_temp_equals_isothermal() -> None:
     assert math.isclose(float(sl_iso), float(sl_prof), rel_tol=0.01), (
         f"Constant-temperature profile ({temp} °C) must equal isothermal: "
         f"isothermal={sl_iso:.4f} yr, profile={sl_prof:.4f} yr"
+    )
+
+
+# ---------------------------------------------------------------------------
+# B1 explicit analytic: predict_burn_rate must match closed-form Vieille law
+# ---------------------------------------------------------------------------
+def test_b1_vieille_burn_rate_matches_analytic() -> None:
+    """
+    Verify predict_burn_rate(p, a, n) reproduces the Vieille / Saint-Robert
+    law r = a · p^n to within floating-point rounding (≤ 0.5 %).
+
+    Tested at three pressure points spanning two decades (1, 10, 100 MPa)
+    with n = 0.35 to ensure the exponent is correctly applied (not, e.g.,
+    silently treated as a linear coefficient).
+    """
+    a = 5.0
+    n = 0.35
+    for p_mpa in (1.0, 10.0, 100.0):
+        analytic = a * (p_mpa ** n)
+        got = predict_burn_rate(p_mpa, a, n)
+        assert math.isclose(float(got), analytic, rel_tol=0.005), (
+            f"Vieille law mismatch at p={p_mpa} MPa: "
+            f"expected {analytic:.6f} mm/s, got {got} mm/s"
+        )
+
+
+# ---------------------------------------------------------------------------
+# N1 explicit analytic: altitude Isp must match Sutton RPE §3-3 closed form
+# ---------------------------------------------------------------------------
+def test_n1_altitude_isp_matches_sutton_analytic() -> None:
+    """
+    Verify compute_altitude_isp() matches the Sutton RPE §3-3 back-pressure
+    correction analytically:
+        Isp(h) = Isp_vac − P_a(h) · ε · c* / (P_c · g₀)
+
+    Sea-level reference numbers:
+        Isp_vac = 320 s, ε = 20, c* = 1500 m/s, P_c = 7 MPa = 7e6 Pa,
+        P_a(0) = 101 325 Pa, g₀ = 9.806 65 m/s²
+
+    Closed-form: correction ≈ 44.27 s → Isp(SL) ≈ 275.73 s.
+    Tolerance ±0.5 s absorbs the function's round(..., 1) output formatting.
+    """
+    isp_vac = 320.0
+    eps = 20.0
+    c_star = 1500.0
+    p_c_mpa = 7.0
+    p_a_pa = 101_325.0
+    g0 = 9.806_65
+
+    analytic_correction = p_a_pa * eps * c_star / (p_c_mpa * 1e6 * g0)
+    analytic_isp_sl = isp_vac - analytic_correction
+
+    result = compute_altitude_isp(
+        isp_delivered_s=isp_vac,
+        altitude_km=0.0,
+        expansion_ratio=eps,
+        c_star_m_s=c_star,
+        chamber_pressure_mpa=p_c_mpa,
+        platform="rocket",
+    )
+
+    got = result["isp_sl_s"]
+    assert got is not None, "isp_sl_s must not be None for rocket platform"
+    assert abs(float(got) - analytic_isp_sl) <= 0.5, (
+        f"Altitude Isp mismatch at h=0 km: "
+        f"expected {analytic_isp_sl:.3f} s, got {got} s "
+        f"(deviation {abs(float(got) - analytic_isp_sl):.3f} s)"
     )
 
 

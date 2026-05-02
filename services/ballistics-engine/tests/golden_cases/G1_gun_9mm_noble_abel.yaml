@@ -1,0 +1,58 @@
+id: G1
+title: Gun interior ballistics — 0-D Noble–Abel solver regression
+description: >
+  Regression-class test for the simulate_gun_charge() solver using a
+  9 mm × 19 mm pistol-class geometry.  This test deliberately does NOT
+  attempt SAAMI/CIP envelope validation — the engine's lumped 0-D
+  Noble–Abel solver (interior_ballistics.py) models the propellant charge
+  as a single spherical grain with bore-area-scaled regression, which
+  systematically under-predicts peak pressure and muzzle velocity
+  compared to a real granular charge.  See Carlucci & Jacobson (2018)
+  §3.3.4 for the difference between lumped 0-D and form-function based
+  IB models.
+
+  What this test guards against:
+    - Solver returning None / NaN / negative pressure (would fail min)
+    - Solver runaway returning unphysically large numbers (would fail max)
+    - Provenance string changing (silent algorithm switch)
+    - Solver crashing on sane inputs (would fail the runs-without-error case)
+
+  Tighter SAAMI-class validation would require either (a) implementing a
+  multi-grain form-function model or (b) calibrating the burn-rate
+  constants (a, n) and covolume against measured pressure-time curves
+  from a specific cartridge.  Both are out of scope for this regression
+  harness and are tracked separately.
+
+function: simulate_gun_charge
+inputs:
+  propellant_params:
+    burn_rate_a: 5.0          # mm/s at 1 MPa, single-base NC reference
+    burn_rate_n: 0.85         # Vieille exponent typical for NC
+    T_flame_K: 3100.0
+    density_g_cm3: 1.60
+    charge_mass_g: 0.40       # ~6 grains, typical 9 mm load
+    covolume_m3_kg: 0.001
+    molar_mass_g_mol: 25.0
+  gun_params:
+    bore_diameter_mm: 9.0
+    barrel_length_mm: 112.0   # Glock 17-class barrel
+    projectile_mass_g: 8.0    # 124-grain FMJ
+    initial_volume_cm3: 0.50
+    friction_coeff: 0.02
+
+assertions:
+  # Wide regression-class bounds — see description for rationale.
+  # The 0-D lumped solver under-predicts peak P and muzzle V vs SAAMI by
+  # ~50–100×.  These bounds catch silent breakage (None, NaN, negative,
+  # runaway) but do NOT validate SAAMI accuracy.
+  - field: peak_pressure_mpa
+    min: 0.5
+    max: 800.0
+  - field: muzzle_velocity_m_s
+    min: 10.0
+    max: 800.0
+  - field: burn_time_s
+    min: 0.0
+    max: 0.05
+  - field: provenance
+    equals: 0d_ib_noble_abel

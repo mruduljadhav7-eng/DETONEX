@@ -1,0 +1,41 @@
+id: N1
+title: Altitude Isp correction — Sutton RPE §3-3 verification
+description: >
+  Verifies compute_altitude_isp() against the closed-form back-pressure
+  correction (Sutton & Biblarz, Rocket Propulsion Elements, 9th ed.,
+  §3-3, eq. 3-30):
+
+      Isp(h) = Isp_vac − P_a(h) · ε · c* / (P_c · g₀)
+
+  Inputs:
+    Isp_vac = 320 s, ε = 20, c* = 1 500 m/s,
+    P_c = 7 MPa = 7·10⁶ Pa, h = 0 km (sea level → P_a = 101 325 Pa)
+
+  Closed-form result:
+    correction = 101 325 · 20 · 1 500 / (7·10⁶ · 9.806 65)
+               ≈ 44.27 s
+    Isp(SL)    ≈ 320.0 − 44.27 ≈ 275.73 s
+
+  The implementation must match this to within ±0.5 s (rounding only).
+
+  This is a verification test — the analytic answer is exact and depends
+  only on the published Sutton equation and ISA pressure model.
+
+function: compute_altitude_isp
+inputs:
+  isp_delivered_s: 320.0
+  altitude_km: 0.0
+  expansion_ratio: 20.0
+  c_star_m_s: 1500.0
+  chamber_pressure_mpa: 7.0
+  platform: rocket
+
+assertions:
+  - field: isp_sl_s
+    min: 275.0
+    max: 276.5
+  - field: ambient_pressure_pa
+    min: 101000.0
+    max: 101500.0
+  - field: provenance
+    equals: sutton_rpe_3_3

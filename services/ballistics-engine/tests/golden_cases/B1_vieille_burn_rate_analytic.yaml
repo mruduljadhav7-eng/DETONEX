@@ -1,0 +1,34 @@
+id: B1
+title: Vieille burn-rate law — manufactured analytic verification
+description: >
+  Pure verification (not validation) of the Vieille / Saint-Robert burn-rate
+  law:  r = a · pⁿ.  This case has no experimental component — it asserts
+  that predict_burn_rate() reproduces the closed-form expression to within
+  floating-point rounding (≤ 0.1 % relative error).
+
+  Test point:
+    a = 5.0 mm/s · MPa⁻ⁿ
+    n = 0.35
+    p = 10.0 MPa
+    r_expected = 5.0 · 10^0.35 = 5.0 · 2.23872… ≈ 11.194 mm/s
+
+  This guards against silent regressions in the Vieille kernel (e.g.
+  unit-conversion mistakes, accidentally swapping a and n, or replacing
+  p^n with exp(n·p)).
+
+function: predict_burn_rate
+inputs:
+  p_mpa: 10.0
+  a: 5.0
+  n: 0.35
+
+assertions:
+  - field: burn_rate_mm_s
+    min: 11.18
+    max: 11.21
+  - field: input_p_mpa
+    equals: 10.0
+  - field: input_a
+    equals: 5.0
+  - field: input_n
+    equals: 0.35
