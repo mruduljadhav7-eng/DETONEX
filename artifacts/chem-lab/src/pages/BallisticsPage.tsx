@@ -6055,7 +6055,7 @@ function FormulationCard({
                   />
                 )}
                 {perf.total_impulse_ns != null && (() => {
-                  const isRocket = platform === "rocket" || platform === "missile";
+                  const isRocket = ROCKET_PLATFORMS.has((platform ?? "").toLowerCase());
                   const nfpa = isRocket ? impulsToNfpaClass(perf.total_impulse_ns!) : null;
                   const rangeLabel = nfpa ? `${nfpa.minNs}–${nfpa.maxNs} N·s` : "";
                   return (
