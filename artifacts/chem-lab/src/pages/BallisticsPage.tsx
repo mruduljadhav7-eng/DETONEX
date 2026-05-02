@@ -1625,6 +1625,14 @@ const CLASSIFICATION_COLOR: Record<string, string> = {
   regressive:  "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/30",
 };
 
+const GRAIN_BURN_CLASSIFICATION: Record<string, { label: string; key: "neutral" | "progressive" | "regressive" }> = {
+  bates:            { label: "Neutral",     key: "neutral" },
+  cylindrical_core: { label: "Progressive", key: "progressive" },
+  finocyl:          { label: "Progressive", key: "progressive" },
+  star:             { label: "Neutral",     key: "neutral" },
+  end_burning:      { label: "Regressive",  key: "regressive" },
+};
+
 function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
   const { points, burn_classification, Ab_initial_cm2, Ab_final_cm2,
           Kn_initial, Kn_final, throat_area_cm2, geometry_type } = grainProfile;
@@ -9682,6 +9690,14 @@ export default function BallisticsPage() {
                         </svg>
                         <p className="text-[11px] font-semibold leading-none">{label}</p>
                         <p className={cn("text-[9px] leading-snug", selected ? "text-primary/70" : "text-muted-foreground/50")}>{desc}</p>
+                        {GRAIN_BURN_CLASSIFICATION[type] && (
+                          <span className={cn(
+                            "inline-flex items-center px-1.5 py-0.5 rounded border text-[8px] font-semibold",
+                            CLASSIFICATION_COLOR[GRAIN_BURN_CLASSIFICATION[type].key]
+                          )}>
+                            {GRAIN_BURN_CLASSIFICATION[type].label}
+                          </span>
+                        )}
                       </button>
                     );
                   })}
