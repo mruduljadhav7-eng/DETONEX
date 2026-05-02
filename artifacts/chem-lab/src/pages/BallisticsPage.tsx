@@ -5509,6 +5509,44 @@ function FormulationCard({
                 })()}
               </div>
 
+              {/* Optimal O/F callout — visible when optimal_of differs from current_of by >10% */}
+              {(() => {
+                const ispOf = physics?.isp_of_curve;
+                if (!ispOf?.optimal_of || !onApplyOptimalOf) return null;
+                const currentOf = ispOf.current_of;
+                if (currentOf == null) return null;
+                const pctDiff = Math.abs((ispOf.optimal_of - currentOf) / currentOf);
+                if (pctDiff <= 0.10) return null;
+                const ispGain = (ispOf.optimal_isp_s != null && ispOf.curve)
+                  ? (() => {
+                      const curIsp = ispOf.curve.find(p => Math.abs(p.of_ratio - currentOf) < 0.051)?.isp_s ?? null;
+                      return curIsp != null ? ispOf.optimal_isp_s! - curIsp : null;
+                    })()
+                  : null;
+                return (
+                  <div className="mt-2 flex items-center justify-between gap-3 px-3 py-2.5 rounded-md border border-amber-400/40 bg-amber-50/60 dark:bg-amber-900/15 dark:border-amber-500/30">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <TrendingUp className="w-3.5 h-3.5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+                          Optimal O/F: <span className="font-mono">{ispOf.optimal_of.toFixed(2)}</span>
+                        </span>
+                        <span className="text-[10px] text-amber-700/70 dark:text-amber-400/60 ml-1.5">
+                          ({Math.round(pctDiff * 100)}% from current {currentOf.toFixed(2)}
+                          {ispGain != null ? `, +${ispGain.toFixed(0)} s Isp` : ""})
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => onApplyOptimalOf(ispOf.optimal_of!)}
+                      className="flex-shrink-0 flex items-center gap-1 px-2.5 py-1 text-[10px] font-semibold rounded border bg-amber-500/15 border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 hover:border-amber-500/60 transition-all whitespace-nowrap"
+                    >
+                      Apply
+                    </button>
+                  </div>
+                );
+              })()}
+
               {/* Validation warnings — shown when CEA outputs deviate >15% from published ranges */}
               {isPhysicsComputed && (physics.details?.thermochem_validation_warnings ?? []).length > 0 && (
                 <div className="mt-2 rounded-md border border-amber-400/40 bg-amber-50/60 dark:bg-amber-900/15 dark:border-amber-500/30 p-2.5 space-y-1.5">
