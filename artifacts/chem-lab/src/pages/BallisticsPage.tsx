@@ -5326,6 +5326,7 @@ function FormulationCard({
   onApplyOptimalOf,
   cardId,
   forceOpenKey,
+  isRecommended,
 }: {
   f: Formulation;
   idx: number;
@@ -5334,6 +5335,7 @@ function FormulationCard({
   onApplyOptimalOf?: (optimalOf: number) => void;
   cardId?: string;
   forceOpenKey?: number;
+  isRecommended?: boolean;
 }) {
   const [open, setOpen] = useState(idx === 0);
 
@@ -5497,6 +5499,12 @@ function FormulationCard({
           <div>
             <p className="text-sm font-semibold text-foreground leading-snug">{f.label ?? `Candidate ${String.fromCharCode(65 + idx)}`}</p>
             <div className="flex items-center gap-1 flex-wrap mt-0.5">
+              {isRecommended && (
+                <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded border bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 flex items-center gap-1">
+                  <Trophy className="w-2.5 h-2.5" />
+                  Recommended
+                </span>
+              )}
               {perf?.confidence && (
                 <span className={cn("text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border", confidenceCls(perf.confidence))}>
                   {perf.confidence.replace(/_/g, " ")}
@@ -5948,11 +5956,13 @@ function SafetyOverviewTable({
   physicsPerFormulation,
   physics,
   onSelectCard,
+  onRecommendedIdx,
 }: {
   formulations: Formulation[];
   physicsPerFormulation?: (PhysicsData | null)[];
   physics?: PhysicsData;
   onSelectCard: (idx: number) => void;
+  onRecommendedIdx?: (idx: number | null) => void;
 }) {
   const [gridOpen, setGridOpen] = React.useState(false);
 
@@ -6004,6 +6014,33 @@ function SafetyOverviewTable({
     };
   });
 
+  // Compute recommended index: most green metrics first, then lowest relative worst-metric value
+  const sevOrder: Record<string, number> = { red: 2, amber: 1, green: 0, unknown: 3 };
+  const rowsWithSafety2 = rows.filter(r => r.hasSafety);
+  let recommendedIdx: number | null = null;
+  if (rowsWithSafety2.length >= 2) {
+    const scored = rowsWithSafety2.map(r => {
+      const entries = Object.entries(r.merged) as [SensMetric, number][];
+      const greenCount = entries.filter(([k, v]) => getSeverity(k, v) === "green").length;
+      const relWorst = r.worstMetric
+        ? r.worstMetric.value / SENSITIVITY_THRESHOLDS[r.worstMetric.key].green
+        : Infinity;
+      return { idx: r.idx, greenCount, overallSevOrder: sevOrder[r.overallSev], relWorst };
+    });
+    scored.sort((a, b) => {
+      if (a.overallSevOrder !== b.overallSevOrder) return a.overallSevOrder - b.overallSevOrder;
+      if (a.greenCount !== b.greenCount) return b.greenCount - a.greenCount;
+      return b.relWorst - a.relWorst;
+    });
+    recommendedIdx = scored[0].idx;
+  }
+
+  // Notify parent of the recommended index so FormulationCard can show the badge
+  React.useEffect(() => {
+    onRecommendedIdx?.(recommendedIdx);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recommendedIdx]);
+
   const sevBadgeCls = {
     green:   "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
     amber:   "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
@@ -6048,6 +6085,7 @@ function SafetyOverviewTable({
             worstText = `${t.label}: ${displayVal} ${t.unit} — ${label}`;
           }
 
+          const isRec = recommendedIdx === row.idx;
           return (
             <button
               key={row.idx}
@@ -6060,6 +6098,12 @@ function SafetyOverviewTable({
               <span className={cn("text-[9px] font-semibold px-1.5 py-0.5 rounded border leading-none flex-shrink-0 whitespace-nowrap", sevBadgeCls[row.overallSev])}>
                 {sevLabel[row.overallSev]}
               </span>
+              {isRec && (
+                <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded border bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 flex-shrink-0 flex items-center gap-1 leading-none whitespace-nowrap">
+                  <Trophy className="w-2.5 h-2.5" />
+                  Recommended
+                </span>
+              )}
               <span className="text-[10px] text-muted-foreground/60 flex-1 min-w-0 truncate">
                 {row.hasSafety ? worstText : "No safety data"}
               </span>
@@ -6150,6 +6194,7 @@ function ResultsModal({
   onApplyOptimalOf?: (optimalOf: number) => void;
 }) {
   const [openCardSeq, setOpenCardSeq] = useState<{ idx: number; seq: number } | null>(null);
+  const [recommendedIdx, setRecommendedIdx] = useState<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   function handleSelectCard(idx: number) {
@@ -6242,6 +6287,7 @@ function ResultsModal({
               physicsPerFormulation={physicsPerFormulation}
               physics={physics}
               onSelectCard={handleSelectCard}
+              onRecommendedIdx={setRecommendedIdx}
             />
           )}
 
@@ -6258,6 +6304,7 @@ function ResultsModal({
                   onApplyOptimalOf={onApplyOptimalOf}
                   cardId={`formulation-card-${i}`}
                   forceOpenKey={openCardSeq?.idx === i ? openCardSeq.seq : undefined}
+                  isRecommended={recommendedIdx === i}
                 />
               ))}
             </div>
