@@ -667,6 +667,90 @@ function BurnRateCurveChart({
     setInputMax(String(autoRange.pMax));
   };
 
+  const pMinRef = useRef(pMin);
+  const pMaxRef = useRef(pMax);
+  useEffect(() => { pMinRef.current = pMin; }, [pMin]);
+  useEffect(() => { pMaxRef.current = pMax; }, [pMax]);
+
+  const touchRef = useRef<{ dist: number; pMin: number; pMax: number } | null>(null);
+
+  const applyZoom = useCallback((newMin: number, newMax: number) => {
+    const lo = Math.max(0.1, newMin);
+    const hi = Math.min(2000, newMax);
+    if (hi > lo + 0.1) {
+      setPMin(lo);
+      setPMax(hi);
+      setInputMin(lo.toFixed(2));
+      setInputMax(hi.toFixed(2));
+    }
+  }, []);
+
+  useEffect(() => {
+    const el = chartRef.current;
+    if (!el) return;
+
+    const ZOOM_FACTOR = 0.85;
+    const LEFT_MARGIN = 56;
+    const RIGHT_MARGIN = 10;
+
+    function onWheel(e: WheelEvent) {
+      e.preventDefault();
+      const rect = el!.getBoundingClientRect();
+      const usableWidth = rect.width - LEFT_MARGIN - RIGHT_MARGIN;
+      const mouseX = e.clientX - rect.left - LEFT_MARGIN;
+      const fraction = Math.max(0, Math.min(1, mouseX / usableWidth));
+      const curMin = pMinRef.current;
+      const curMax = pMaxRef.current;
+      const pivot = curMin + fraction * (curMax - curMin);
+      const factor = e.deltaY > 0 ? 1 / ZOOM_FACTOR : ZOOM_FACTOR;
+      applyZoom(pivot - factor * (pivot - curMin), pivot + factor * (curMax - pivot));
+    }
+
+    function onTouchStart(e: TouchEvent) {
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        touchRef.current = {
+          dist: Math.sqrt(dx * dx + dy * dy),
+          pMin: pMinRef.current,
+          pMax: pMaxRef.current,
+        };
+      }
+    }
+
+    function onTouchMove(e: TouchEvent) {
+      if (e.touches.length === 2 && touchRef.current) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const scale = touchRef.current.dist / dist;
+        const { pMin: initMin, pMax: initMax } = touchRef.current;
+        const mid = (initMin + initMax) / 2;
+        const halfRange = ((initMax - initMin) / 2) * scale;
+        applyZoom(mid - halfRange, mid + halfRange);
+      }
+    }
+
+    function onTouchEnd() {
+      touchRef.current = null;
+    }
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    el.addEventListener("touchend", onTouchEnd);
+    el.addEventListener("touchcancel", onTouchEnd);
+
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+      el.removeEventListener("touchend", onTouchEnd);
+      el.removeEventListener("touchcancel", onTouchEnd);
+    };
+  }, [applyZoom]);
+
   const chartData = useMemo(() => {
     if (a == null || n == null) return null;
 
@@ -829,7 +913,7 @@ function BurnRateCurveChart({
         )}
       </div>
 
-      <div ref={chartRef} className="h-44 w-full">
+      <div ref={chartRef} className="h-44 w-full" style={{ cursor: "zoom-in", touchAction: "pan-x" }}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={points} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
             <CartesianGrid {...gridProps} />
