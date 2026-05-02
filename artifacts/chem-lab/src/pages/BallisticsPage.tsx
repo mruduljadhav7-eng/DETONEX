@@ -5,7 +5,7 @@ import {
   Zap, FlaskConical, Info, CheckCircle2, Target, Settings2,
   Crosshair, Flame, Wind, Gauge, X, BookOpen, Activity,
   TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Clock, Sliders, Trophy, Pencil,
-  Copy, Check,
+  Copy, Check, Thermometer,
 } from "lucide-react";
 import {
   ComposedChart, Scatter, Line, XAxis, YAxis, CartesianGrid,
@@ -305,6 +305,9 @@ interface AgeingResult {
   provenance?: string;
   references?: string[];
   note?: string | null;
+  mission_profile_monthly_temps?: number[] | null;
+  mission_profile_service_life_years?: number | null;
+  mission_profile_effective_temp_c?: number | null;
 }
 
 interface OptimizerPoolRow {
@@ -2335,6 +2338,26 @@ const COMPARE_STABILISERS = [
   { key: "akardite",   label: "Akardite II", color: "hsl(38 90% 52%)",     ea: 108_000, lnA: Math.log(5.0e9) },
 ] as const;
 
+// Full client-side kinetics mirror (matches ageing.py STABILISER_KINETICS)
+const _CLIENT_STAB_KINETICS: Record<string, { ea: number; lnA: number }> = {
+  "dpa":                  { ea: 95_000,  lnA: Math.log(2.5e8) },
+  "ec":                   { ea: 102_000, lnA: Math.log(8.0e8) },
+  "akardite ii":          { ea: 108_000, lnA: Math.log(5.0e9) },
+  "methyl centralite":    { ea: 100_000, lnA: Math.log(6.5e8) },
+  "resorcinol":           { ea: 88_000,  lnA: Math.log(5.0e7) },
+  "2-nitrodiphenylamine": { ea: 98_000,  lnA: Math.log(4.0e8) },
+};
+
+/** Resolve kinetics from stabiliser display name returned by the backend. */
+function _resolveKinetics(stabName: string | null | undefined): { ea: number; lnA: number } | null {
+  if (!stabName) return null;
+  const lower = stabName.toLowerCase();
+  for (const [key, kin] of Object.entries(_CLIENT_STAB_KINETICS)) {
+    if (lower.includes(key)) return kin;
+  }
+  return null;
+}
+
 function _clientKAtTemp(ea: number, lnA: number, temp_c: number): number {
   const T = temp_c + 273.15;
   return Math.exp(lnA - ea / (_R_GAS * T));
@@ -2368,6 +2391,40 @@ function _fmtYears(y: number | null | undefined): string {
   if (months >= 1) return `${months.toFixed(1)} mo`;
   const days = y * 365.25;
   return `${Math.round(days)} d`;
+}
+
+const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+const MISSION_REGION_PRESETS: Record<string, number[]> = {
+  Arctic:        [-30, -28, -20, -10, 0, 8, 12, 10, 2, -8, -20, -28],
+  Temperate:     [2, 3, 7, 12, 17, 21, 23, 22, 18, 12, 6, 3],
+  Mediterranean: [10, 11, 14, 17, 21, 26, 29, 29, 25, 20, 15, 11],
+  Tropical:      [27, 28, 29, 30, 30, 29, 28, 28, 28, 28, 28, 27],
+};
+
+/** Compute mission-profile service life (years) from 12 monthly temps using client-side Arrhenius. */
+function _clientMissionProfileServiceLife(
+  ea: number,
+  lnA: number,
+  monthlyTemps: number[],
+): { serviceLife: number; effectiveTempC: number | null } {
+  const dtMonthS = (365.25 * 24 * 3600) / 12;
+  const tYearS = 365.25 * 24 * 3600;
+  const totalRate = monthlyTemps.reduce((sum, t) => sum + _clientKAtTemp(ea, lnA, t) * dtMonthS, 0);
+  const kEff = totalRate / tYearS;
+  if (kEff <= 0) return { serviceLife: 999, effectiveTempC: null };
+  const sl = Math.min(-Math.log(0.10) / kEff / tYearS, 999);
+  let effectiveTempC: number | null = null;
+  try {
+    const denom = lnA - Math.log(kEff);
+    if (denom > 0) effectiveTempC = Math.round((ea / (_R_GAS * denom) - 273.15) * 10) / 10;
+  } catch { /* ignore */ }
+  return { serviceLife: sl, effectiveTempC };
+}
+
+/** Compute service life at constant temp using client-side Arrhenius. */
+function _clientConstServiceLife(ea: number, lnA: number, tempC: number): number {
+  return _clientServiceLife(ea, lnA, tempC);
 }
 
 /** Linear interpolation between the two bracketing precomputed curves for an arbitrary temperature. */
@@ -2409,6 +2466,14 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
   const curves = ageing.curves ?? [];
   const [tempInput, setTempInput] = useState<string>("25");
   const [compareMode, setCompareMode] = useState(false);
+  const [missionMode, setMissionMode] = useState(false);
+  const [selectedRegion, setSelectedRegion] = useState<string>("Temperate");
+  const [customMonthlyTemps, setCustomMonthlyTemps] = useState<number[]>(
+    () => MISSION_REGION_PRESETS["Temperate"],
+  );
+
+  // Resolve kinetics for client-side mission profile computation
+  const kinetics = useMemo(() => _resolveKinetics(ageing.stabiliser_name), [ageing.stabiliser_name]);
 
   const selectedTemp = useMemo(() => {
     const n = parseFloat(tempInput);
@@ -2437,6 +2502,51 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
     });
     return { curveSets, merged };
   }, [compareMode, selectedTemp]);
+
+  // Mission profile: compute service life from monthly temps.
+  // When region is Temperate and backend pre-computed the value, use it directly
+  // (avoids client/server drift if kinetics constants evolve).
+  const missionResult = useMemo(() => {
+    if (!missionMode) return null;
+
+    // Try to use backend-computed values for the default Temperate preset
+    if (
+      selectedRegion === "Temperate" &&
+      ageing.mission_profile_service_life_years != null
+    ) {
+      const constSL = kinetics
+        ? _clientConstServiceLife(kinetics.ea, kinetics.lnA, 25)
+        : ageing.service_life_years ?? null;
+      return {
+        profileSL: {
+          serviceLife: ageing.mission_profile_service_life_years,
+          effectiveTempC: ageing.mission_profile_effective_temp_c ?? null,
+        },
+        constSL: constSL ?? 0,
+      };
+    }
+
+    if (!kinetics) return null;
+    const profileSL = _clientMissionProfileServiceLife(kinetics.ea, kinetics.lnA, customMonthlyTemps);
+    const constSL = _clientConstServiceLife(kinetics.ea, kinetics.lnA, 25);
+    return { profileSL, constSL };
+  }, [missionMode, kinetics, customMonthlyTemps, selectedRegion, ageing]);
+
+  // Handle region preset selection
+  const handleRegionSelect = useCallback((region: string) => {
+    setSelectedRegion(region);
+    setCustomMonthlyTemps(MISSION_REGION_PRESETS[region] ?? MISSION_REGION_PRESETS["Temperate"]);
+  }, []);
+
+  const handleMonthTempChange = useCallback((idx: number, val: string) => {
+    setSelectedRegion("Custom");
+    setCustomMonthlyTemps(prev => {
+      const next = [...prev];
+      const n = parseFloat(val);
+      next[idx] = isNaN(n) ? prev[idx] : Math.max(-60, Math.min(60, n));
+      return next;
+    });
+  }, []);
 
   const axisProps = AGEING_AXIS_PROPS;
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
@@ -2507,9 +2617,22 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                 {(ageing.stabiliser_mass_fraction * 100).toFixed(1)} wt%
               </div>
             )}
+            {/* Mission profile toggle */}
+            <button
+              onClick={() => { setMissionMode(m => !m); if (compareMode) setCompareMode(false); }}
+              className={cn(
+                "flex items-center gap-1 px-2 py-1 rounded border text-[9px] font-medium transition-colors",
+                missionMode
+                  ? "bg-blue-500/10 border-blue-500/40 text-blue-600 dark:text-blue-400"
+                  : "bg-muted/10 border-border/40 text-muted-foreground/70 hover:border-blue-400/40 hover:text-blue-500/80",
+              )}
+            >
+              <Thermometer className="w-3 h-3" />
+              Mission profile
+            </button>
             {/* Compare toggle */}
             <button
-              onClick={() => setCompareMode(m => !m)}
+              onClick={() => { setCompareMode(m => !m); if (missionMode) setMissionMode(false); }}
               className={cn(
                 "ml-auto flex items-center gap-1 px-2 py-1 rounded border text-[9px] font-medium transition-colors",
                 compareMode
@@ -2522,23 +2645,126 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
             </button>
           </div>
 
-          {/* Storage temperature inline input */}
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-[9px] text-muted-foreground/60 whitespace-nowrap">Storage temp:</span>
-            <input
-              type="number"
-              min={5}
-              max={80}
-              step={1}
-              value={tempInput}
-              onChange={e => setTempInput(e.target.value)}
-              className="w-16 px-2 py-0.5 rounded border border-border/40 bg-muted/10 text-[10px] font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
-            />
-            <span className="text-[9px] text-muted-foreground/50">°C (5–80)</span>
-          </div>
+          {/* Storage temperature inline input — hidden in mission mode */}
+          {!missionMode && (
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-[9px] text-muted-foreground/60 whitespace-nowrap">Storage temp:</span>
+              <input
+                type="number"
+                min={5}
+                max={80}
+                step={1}
+                value={tempInput}
+                onChange={e => setTempInput(e.target.value)}
+                className="w-16 px-2 py-0.5 rounded border border-border/40 bg-muted/10 text-[10px] font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
+              />
+              <span className="text-[9px] text-muted-foreground/50">°C (5–80)</span>
+            </div>
+          )}
+
+          {/* ── Mission profile mode ── */}
+          {missionMode && (
+            <div className="mb-3">
+              {/* Region preset buttons */}
+              <div className="flex items-center gap-1.5 mb-2 flex-wrap">
+                <span className="text-[9px] text-muted-foreground/60 whitespace-nowrap">Region:</span>
+                {Object.keys(MISSION_REGION_PRESETS).map(region => (
+                  <button
+                    key={region}
+                    onClick={() => handleRegionSelect(region)}
+                    className={cn(
+                      "px-2 py-0.5 rounded border text-[9px] font-medium transition-colors",
+                      selectedRegion === region
+                        ? "bg-blue-500/15 border-blue-500/50 text-blue-700 dark:text-blue-300"
+                        : "bg-muted/10 border-border/30 text-muted-foreground/60 hover:border-blue-400/40 hover:text-blue-500/70",
+                    )}
+                  >
+                    {region}
+                  </button>
+                ))}
+                {selectedRegion === "Custom" && (
+                  <span className="px-2 py-0.5 rounded border border-border/30 bg-muted/10 text-[9px] text-muted-foreground/60">
+                    Custom
+                  </span>
+                )}
+              </div>
+
+              {/* Monthly temperature grid */}
+              <div className="grid grid-cols-6 gap-1 mb-3">
+                {MONTH_LABELS.map((month, i) => (
+                  <div key={month} className="flex flex-col items-center gap-0.5">
+                    <span className="text-[8px] text-muted-foreground/50 font-medium">{month}</span>
+                    <input
+                      type="number"
+                      step={1}
+                      value={customMonthlyTemps[i] ?? 0}
+                      onChange={e => handleMonthTempChange(i, e.target.value)}
+                      className={cn(
+                        "w-full px-1 py-0.5 rounded border text-[9px] font-mono text-center focus:outline-none focus:ring-1 focus:ring-blue-400/40",
+                        (customMonthlyTemps[i] ?? 0) >= 25
+                          ? "bg-amber-500/8 border-amber-500/30 text-amber-700 dark:text-amber-400"
+                          : (customMonthlyTemps[i] ?? 0) < 0
+                            ? "bg-blue-500/8 border-blue-500/25 text-blue-700 dark:text-blue-300"
+                            : "bg-muted/10 border-border/30 text-foreground/80",
+                      )}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {/* Side-by-side comparison */}
+              {missionResult ? (
+                <>
+                  <div className="grid grid-cols-2 gap-2 mb-2">
+                    <div className="px-2.5 py-2 bg-blue-500/8 border border-blue-500/25 rounded">
+                      <div className="text-[8px] text-blue-600/70 dark:text-blue-400/70 uppercase tracking-wider mb-0.5">
+                        Field profile ({selectedRegion})
+                      </div>
+                      <div className="text-[13px] font-bold text-blue-700 dark:text-blue-300 font-mono">
+                        {_fmtYears(missionResult.profileSL.serviceLife)}
+                      </div>
+                      {missionResult.profileSL.effectiveTempC != null && (
+                        <div className="text-[8px] text-muted-foreground/40 mt-0.5">
+                          eff. {missionResult.profileSL.effectiveTempC}°C
+                        </div>
+                      )}
+                    </div>
+                    <div className="px-2.5 py-2 bg-muted/10 border border-border/30 rounded">
+                      <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
+                        Constant 25°C
+                      </div>
+                      <div className="text-[13px] font-bold text-foreground/70 font-mono">
+                        {_fmtYears(missionResult.constSL)}
+                      </div>
+                      <div className="text-[8px] text-muted-foreground/40 mt-0.5">baseline reference</div>
+                    </div>
+                  </div>
+
+                  {/* Delta insight */}
+                  {missionResult.constSL > 0 && missionResult.profileSL.serviceLife > 0 && (
+                    <div className={cn(
+                      "px-2.5 py-1.5 rounded border text-[9px] leading-snug mb-2",
+                      missionResult.profileSL.serviceLife > missionResult.constSL
+                        ? "bg-emerald-500/8 border-emerald-500/20 text-emerald-700 dark:text-emerald-400"
+                        : "bg-amber-500/8 border-amber-500/20 text-amber-700 dark:text-amber-400",
+                    )}>
+                      {missionResult.profileSL.serviceLife > missionResult.constSL
+                        ? `The ${selectedRegion} profile extends shelf life by ${_fmtYears(missionResult.profileSL.serviceLife - missionResult.constSL)} vs. constant 25°C storage.`
+                        : `The ${selectedRegion} profile reduces shelf life by ${_fmtYears(missionResult.constSL - missionResult.profileSL.serviceLife)} vs. constant 25°C storage.`
+                      }
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="px-2 py-1.5 bg-amber-500/8 border border-amber-500/20 rounded text-[9px] text-amber-700/80 dark:text-amber-400/70">
+                  Client-side kinetics not available for this stabiliser. Check the constant-temp estimate above.
+                </div>
+              )}
+            </div>
+          )}
 
           {/* ── Compare mode: multi-line chart + service-life table ── */}
-          {compareMode && compareData && (
+          {compareMode && compareData && !missionMode && (
             <>
               {/* Service-life summary cards */}
               <div className="grid grid-cols-3 gap-1.5 mb-3">
@@ -2642,7 +2868,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
           )}
 
           {/* ── Single stabiliser mode: original layout ── */}
-          {!compareMode && (
+          {!compareMode && !missionMode && (
             <>
               {/* Summary metrics */}
               <div className="grid grid-cols-2 gap-2 mb-3">

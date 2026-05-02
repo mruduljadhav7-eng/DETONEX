@@ -45,7 +45,7 @@ from app.schemas.ballistics import (
     ThermochemResult,
     TimeToOnsetPoint,
 )
-from app.services.ageing import compute_ageing
+from app.services.ageing import compute_ageing, compute_ageing_mission_profile, REGION_PRESETS
 from app.services.grain_geometry import compute_burn_profile
 from app.services.interior_ballistics import rocket_motor_metrics, simulate_gun_charge
 from app.services.kinetics import estimate_blend_kinetics
@@ -560,7 +560,16 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         )
         for c in age_raw.pop("curves", [])
     ]
-    ageing = AgeingResult(**age_raw, curves=age_curves)
+    # Pre-compute mission profile with default Temperate preset
+    _temperate = REGION_PRESETS["Temperate"]
+    _mp = compute_ageing_mission_profile(comps, _temperate)
+    ageing = AgeingResult(
+        **age_raw,
+        curves=age_curves,
+        mission_profile_monthly_temps=_temperate,
+        mission_profile_service_life_years=_mp.get("service_life_years"),
+        mission_profile_effective_temp_c=_mp.get("effective_temp_c"),
+    )
 
     burn_rate_at_ref = predict_burn_rate(req.chamber_pressure_mpa, reg_result.a, reg_result.n)
 

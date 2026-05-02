@@ -228,6 +228,78 @@ def _detect_stabiliser(
 # Public API
 # ---------------------------------------------------------------------------
 
+# Region preset monthly temperatures (°C) — representative mid-month averages
+REGION_PRESETS: dict[str, list[float]] = {
+    "Arctic": [-30, -28, -20, -10, 0, 8, 12, 10, 2, -8, -20, -28],
+    "Temperate": [2, 3, 7, 12, 17, 21, 23, 22, 18, 12, 6, 3],
+    "Mediterranean": [10, 11, 14, 17, 21, 26, 29, 29, 25, 20, 15, 11],
+    "Tropical": [27, 28, 29, 30, 30, 29, 28, 28, 28, 28, 28, 27],
+}
+
+
+def compute_ageing_mission_profile(
+    components: list[dict],
+    monthly_temps_c: list[float],
+) -> dict:
+    """
+    Compute effective field shelf-life using a 12-month temperature profile.
+
+    Each month i contributes depletion:  ΔS_i = k(T_i) · Δt_i
+    Total accumulated rate across one year: Σ k(T_i)·Δt_i  (s⁻¹ × s = dimensionless)
+    Effective annual k_eff = Σ k(T_i)·Δt_i / t_year  (s⁻¹)
+    Service life = -ln(DEPLETION_THRESHOLD) / k_eff  (s → yr)
+
+    Args:
+        components: list of {"component": str, "role": str, "mass_fraction": float}
+        monthly_temps_c: exactly 12 temperatures in °C (Jan … Dec)
+
+    Returns:
+        dict with service_life_years (field profile) and effective_temp_c.
+        Returns None for service_life_years when no stabiliser is detected.
+    """
+    if len(monthly_temps_c) != 12:
+        raise ValueError("monthly_temps_c must contain exactly 12 values")
+
+    stab_key, _name, _frac = _detect_stabiliser(components)
+    if stab_key is None:
+        return {"service_life_years": None, "effective_temp_c": None}
+
+    kin = STABILISER_KINETICS[stab_key]
+    ea = kin["ea_j_mol"]
+    ln_a = kin["ln_a_s"]
+
+    # dt for each month (seconds) — use average month length
+    dt_month_s = 365.25 * 24 * 3600 / 12.0
+    t_year_s = 365.25 * 24 * 3600
+
+    # Sum depletion rate contributions over one year
+    total_rate = sum(_k_at_temp(ea, ln_a, t) * dt_month_s for t in monthly_temps_c)
+    k_eff = total_rate / t_year_s  # effective k in s⁻¹
+
+    if k_eff <= 0:
+        return {"service_life_years": 999.0, "effective_temp_c": None}
+
+    sl_s = -math.log(DEPLETION_THRESHOLD) / k_eff
+    sl_yr = min(sl_s / t_year_s, 999.0)
+
+    # Back-calculate an "effective temperature" from k_eff using Arrhenius
+    # k_eff = exp(lnA - Ea/(R·T_eff))  →  T_eff = Ea / (R·(lnA - ln(k_eff)))
+    try:
+        denom = ln_a - math.log(k_eff)
+        if denom > 0:
+            t_eff_k = ea / (R_GAS * denom)
+            t_eff_c = round(t_eff_k - 273.15, 1)
+        else:
+            t_eff_c = None
+    except (ValueError, ZeroDivisionError):
+        t_eff_c = None
+
+    return {
+        "service_life_years": round(sl_yr, 2),
+        "effective_temp_c": t_eff_c,
+    }
+
+
 def compute_ageing(
     components: list[dict[str, Any]],
     storage_temp_c: float = 25.0,

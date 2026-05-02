@@ -240,6 +240,9 @@ class AgeingResult(BaseModel):
     provenance: str = "arrhenius_open_literature"
     references: list[str] = []
     note: str | None = None
+    mission_profile_monthly_temps: list[float] | None = None
+    mission_profile_service_life_years: float | None = None
+    mission_profile_effective_temp_c: float | None = None
 
 
 class ProvenanceTag(BaseModel):
