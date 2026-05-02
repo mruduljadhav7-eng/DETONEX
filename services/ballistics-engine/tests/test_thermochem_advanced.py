@@ -164,7 +164,7 @@ class TestComponentAliasesAdvanced(unittest.TestCase):
 class TestCEACardDataAdvanced(unittest.TestCase):
     """Every new CEA key must be present in _CEA_CARD_DATA with sensible values."""
 
-    NEW_KEYS = ["GAP", "TMETN", "BTTN", "DINA", "CL20", "TAGN", "B4C", "BN", "PTFE", "VITON"]
+    NEW_KEYS = ["GAP", "TMETN", "BTTN", "DINA", "CL20", "TAGN", "B4C", "BN", "PTFE", "VITON", "DEGDN", "BUNENA"]
 
     def test_all_keys_present(self):
         for key in self.NEW_KEYS:
@@ -184,16 +184,18 @@ class TestCEACardDataAdvanced(unittest.TestCase):
 
     def test_densities_plausible(self):
         expected_ranges = {
-            "GAP":   (1.20, 1.40),
-            "TMETN": (1.40, 1.55),
-            "BTTN":  (1.45, 1.60),
-            "DINA":  (1.40, 1.60),
-            "CL20":  (1.95, 2.10),
-            "TAGN":  (1.50, 1.65),
-            "B4C":   (2.45, 2.60),
-            "BN":    (2.00, 2.30),
-            "PTFE":  (2.10, 2.30),
-            "VITON": (1.75, 1.90),
+            "GAP":    (1.20, 1.40),
+            "TMETN":  (1.40, 1.55),
+            "BTTN":   (1.45, 1.60),
+            "DINA":   (1.40, 1.60),
+            "CL20":   (1.95, 2.10),
+            "TAGN":   (1.50, 1.65),
+            "B4C":    (2.45, 2.60),
+            "BN":     (2.00, 2.30),
+            "PTFE":   (2.10, 2.30),
+            "VITON":  (1.75, 1.90),
+            "DEGDN":  (1.30, 1.50),
+            "BUNENA": (1.10, 1.30),
         }
         for key, (lo, hi) in expected_ranges.items():
             with self.subTest(key=key):

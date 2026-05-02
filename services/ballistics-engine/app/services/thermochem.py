@@ -171,6 +171,14 @@ _CEA_CARD_DATA: dict[str, tuple[str, str | None, float | None, float | None]] = 
     # Hf = -790 kJ/mol = -188800 cal/mol; rho = 1.52 g/cm³
     # Ref: Cooper (1996) Explosives Engineering, p. 97
     "BTTN":  ("BTTN",  "C 4 H 7 N 3 O 9", -188800.0, 1.52),
+    # DEGDN: diethyleneglycol dinitrate; C4H8N2O7 (MW=196.12)
+    # Hf ≈ -520 kJ/mol = -124200 cal/mol; rho = 1.38 g/cm³ (liquid at 20 °C)
+    # Ref: Korobeinichev et al. (2007); NIST CAS 693-21-0
+    "DEGDN": ("DEGDN", "C 4 H 8 N 2 O 7", -124200.0, 1.38),
+    # Bu-NENA: N-n-butyl-N-(2-nitroxyethyl)nitramine; C6H13N3O5 (MW=207.19)
+    # Hf ≈ -314 kJ/mol = -75000 cal/mol; rho = 1.18 g/cm³ (liquid at 20 °C)
+    # Ref: Lochert (2003) DSTO-TR-1350; Wingborg et al. (2006) Proc. 26th ISTS
+    "BUNENA": ("BUNENA", "C 6 H 13 N 3 O 5", -75000.0, 1.18),
     # ── Secondary explosives / high-energy fillers ────────────────────────────
     # DINA: diethylnitramine dinitrate; C4H8N4O8 (MW=240.13)
     # Hf = -60 kcal/mol = -60000 cal/mol; rho = 1.49 g/cm³
