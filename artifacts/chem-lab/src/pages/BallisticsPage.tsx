@@ -4986,6 +4986,22 @@ const MEASURED_INPUT_FIELDS: Array<{
   { key: "dsc_onset_c", metric: "dsc_onset_c", label: "DSC Onset",    unit: "°C",  placeholder: "e.g. 215" },
 ];
 
+function formulationCompositionHash(
+  composition: Array<{ component: string; mass_fraction: number }> | undefined
+): string {
+  if (!composition || composition.length === 0) return "empty";
+  const canonical = [...composition]
+    .sort((a, b) => a.component.localeCompare(b.component))
+    .map(c => `${c.component.trim().toLowerCase()}:${c.mass_fraction.toFixed(6)}`)
+    .join("|");
+  let h = 5381;
+  for (let i = 0; i < canonical.length; i++) {
+    h = ((h << 5) + h) ^ canonical.charCodeAt(i);
+    h = h >>> 0;
+  }
+  return h.toString(36);
+}
+
 function SafetyScreeningCard({
   formSensitivity,
   physicsSensitivity,
@@ -5822,7 +5838,7 @@ function FormulationCard({
               formSensitivity={f.sensitivity ?? undefined}
               physicsSensitivity={physics?.sensitivity}
               sensTag={sensTag}
-              storageKey={`${idx}-${f.label ?? idx}`}
+              storageKey={formulationCompositionHash(f.composition)}
               storageConditions={f.stability?.storage_conditions}
               degradationNotes={f.stability?.degradation_notes}
               formulationLabel={f.label ?? `Candidate_${String.fromCharCode(65 + idx)}`}
