@@ -487,3 +487,34 @@ class OptimizeResponse(BaseModel):
     objective: str
     provenance: str = "optimizer_grid_slsqp"
     note: str | None = None
+
+
+# ── Geometry Compare ───────────────────────────────────────────────────────────
+
+class GeometryCompareRequest(BaseModel):
+    components: list[ComponentInput]
+    propellant_class: str = "composite"
+    chamber_pressure_mpa: float = Field(7.0, gt=0, description="Chamber pressure (MPa)")
+    propellant_mass_kg: float = Field(1.0, gt=0, description="Total propellant mass (kg)")
+    outer_diameter_mm: float = Field(50.0, gt=0, description="Grain outer diameter (mm)")
+    port_diameter_mm: float = Field(25.0, gt=0, description="Core / port diameter (mm)")
+    segment_length_mm: float = Field(200.0, gt=0, description="Segment length (mm)")
+    n_segments: int = Field(4, ge=1, le=20, description="Number of grain segments")
+    n_fins: int = Field(6, ge=3, le=12, description="Number of fins (finocyl only)")
+    n_star_points: int = Field(5, ge=3, le=12, description="Number of star points (star only)")
+    star_half_angle_deg: float = Field(30.0, ge=5.0, le=75.0, description="Star fin half-angle (°)")
+
+
+class GeometryCompareCurve(BaseModel):
+    geometry_type: str
+    label: str
+    burn_classification: str
+    t_ms: list[float]
+    thrust_n: list[float]
+    peak_thrust_n: float | None = None
+    total_impulse_ns: float | None = None
+    burn_time_s: float | None = None
+
+
+class GeometryCompareResponse(BaseModel):
+    curves: list[GeometryCompareCurve]

@@ -429,6 +429,25 @@ interface GrainProfilePoint {
   Kn: number | null;
 }
 
+interface GeomCompareCurve {
+  geometry_type: string;
+  label: string;
+  burn_classification: string;
+  t_ms: number[];
+  thrust_n: number[];
+  peak_thrust_n?: number | null;
+  total_impulse_ns?: number | null;
+  burn_time_s?: number | null;
+}
+
+const GEOM_COMPARE_COLORS: Record<string, string> = {
+  bates:            "hsl(var(--primary))",
+  cylindrical_core: "#10b981",
+  finocyl:          "#f59e0b",
+  star:             "#8b5cf6",
+  end_burning:      "#ef4444",
+};
+
 interface GrainProfile {
   points: GrainProfilePoint[];
   burn_classification: string;
@@ -2429,6 +2448,152 @@ function MotorPerformanceChart({
         Quasi-steady 0-D {geomLabel ?? "solid"} grain model (Vieille law) — screening estimate only.
         Ref: Sutton &amp; Biblarz (2016) Rocket Propulsion Elements.
       </p>
+    </div>
+  );
+}
+
+// ── Geometry Comparison Chart ─────────────────────────────────────────────────
+
+function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
+  const chartRef = useRef<HTMLDivElement>(null);
+
+  const { chartData, geomKeys } = useMemo(() => {
+    if (!curves.length) return { chartData: [] as Record<string, number | null>[], geomKeys: [] as string[] };
+    const maxT = Math.max(...curves.map(c => c.t_ms[c.t_ms.length - 1] ?? 0));
+    if (maxT <= 0) return { chartData: [], geomKeys: [] };
+    const N = 250;
+    const step = maxT / N;
+    const grid = Array.from({ length: N + 1 }, (_, i) => +(i * step).toFixed(1));
+
+    function interp(t_ms: number[], thrust_n: number[], t: number): number | null {
+      if (t < t_ms[0] - 1e-6 || t > t_ms[t_ms.length - 1] + 1e-6) return null;
+      let lo = 0, hi = t_ms.length - 1;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (t_ms[mid] <= t) lo = mid; else hi = mid; }
+      const denom = t_ms[hi] - t_ms[lo];
+      if (denom === 0) return thrust_n[lo];
+      const frac = (t - t_ms[lo]) / denom;
+      return +(thrust_n[lo] + frac * (thrust_n[hi] - thrust_n[lo])).toFixed(1);
+    }
+
+    const data: Record<string, number | null>[] = grid.map(t => {
+      const row: Record<string, number | null> = { t };
+      for (const c of curves) row[c.geometry_type] = interp(c.t_ms, c.thrust_n, t);
+      return row;
+    });
+    return { chartData: data, geomKeys: curves.map(c => c.geometry_type) };
+  }, [curves]);
+
+  const axisProps = {
+    tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tickLine: false as const,
+    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+  };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const tooltipStyle = {
+    backgroundColor: "hsl(var(--popover))",
+    border: "1px solid hsl(var(--border) / 0.6)",
+    borderRadius: 6,
+    fontSize: 10,
+    color: "hsl(var(--foreground))",
+    padding: "4px 8px",
+  };
+
+  const burnBadgeCls = (bc: string) =>
+    bc === "progressive" ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+    : bc === "regressive" ? "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+    : "border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-400";
+
+  if (!chartData.length) return null;
+
+  return (
+    <div className="space-y-3">
+      {/* Legend */}
+      <div className="flex flex-wrap gap-3">
+        {curves.map(c => (
+          <div key={c.geometry_type} className="flex items-center gap-1.5">
+            <span className="inline-block w-5 h-0.5 rounded" style={{ backgroundColor: GEOM_COMPARE_COLORS[c.geometry_type] ?? "#888" }} />
+            <span className="text-[9px] font-semibold text-foreground/70">{c.label}</span>
+            <span className={cn("text-[8px] px-1 py-0.5 rounded border font-medium", burnBadgeCls(c.burn_classification))}>
+              {c.burn_classification.charAt(0).toUpperCase() + c.burn_classification.slice(1)}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* Overlaid thrust chart */}
+      <div ref={chartRef} className="h-52 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={chartData} margin={{ top: 6, right: 8, bottom: 22, left: 2 }}>
+            <CartesianGrid {...gridProps} />
+            <XAxis
+              dataKey="t"
+              type="number"
+              domain={["auto", "auto"]}
+              label={{ value: "Time (ms)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              {...axisProps}
+            />
+            <YAxis
+              type="number"
+              domain={[0, "auto"]}
+              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              width={52}
+              {...axisProps}
+            />
+            <ReTooltip
+              contentStyle={tooltipStyle}
+              formatter={(v: number, name: string) => {
+                const c = curves.find(x => x.geometry_type === name);
+                return [`${Number(v).toFixed(0)} N`, c?.label ?? name];
+              }}
+              labelFormatter={(l: number) => `t = ${Number(l).toFixed(1)} ms`}
+            />
+            {geomKeys.map(key => (
+              <Line
+                key={key}
+                type="monotone"
+                dataKey={key}
+                stroke={GEOM_COMPARE_COLORS[key] ?? "#888"}
+                strokeWidth={1.8}
+                dot={false}
+                isAnimationActive={false}
+                connectNulls={false}
+                name={key}
+              />
+            ))}
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+
+      {/* Per-geometry summary cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+        {curves.map(c => (
+          <div key={c.geometry_type} className="p-2 rounded border border-border/40 bg-muted/5 space-y-0.5">
+            <div className="flex items-center gap-1 mb-1">
+              <span className="inline-block w-3 h-0.5 rounded" style={{ backgroundColor: GEOM_COMPARE_COLORS[c.geometry_type] ?? "#888" }} />
+              <span className="text-[9px] font-bold text-foreground/80">{c.label}</span>
+            </div>
+            {c.peak_thrust_n != null && (
+              <p className="text-[9px] font-mono text-muted-foreground/60">Peak: <strong className="text-foreground/80">{c.peak_thrust_n.toFixed(0)} N</strong></p>
+            )}
+            {c.total_impulse_ns != null && (
+              <p className="text-[9px] font-mono text-muted-foreground/60">Imp: <strong className="text-foreground/80">{c.total_impulse_ns.toFixed(0)} N·s</strong></p>
+            )}
+            {c.burn_time_s != null && (
+              <p className="text-[9px] font-mono text-muted-foreground/60">t_b: <strong className="text-foreground/80">{c.burn_time_s.toFixed(2)} s</strong></p>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <p className="text-[9px] text-muted-foreground/40 leading-snug">
+        Same propellant formulation, same grain dimensions (OD/port/length) — only geometry type varies.
+        Quasi-steady 0-D IB solver (Vieille law). Screening estimates only.
+      </p>
+
+      <ExportButton
+        onClick={() => chartRef.current && downloadSvgAsPng(chartRef.current, "geometry_compare.png")}
+        label="PNG"
+      />
     </div>
   );
 }
@@ -5733,6 +5898,53 @@ function FormulationCard({
 
   const [copied, setCopied] = useState(false);
 
+  const [geomCompareData, setGeomCompareData]     = useState<GeomCompareCurve[] | null>(null);
+  const [geomCompareLoading, setGeomCompareLoading] = useState(false);
+  const [geomCompareError, setGeomCompareError]   = useState<string | null>(null);
+  const [geomCompareOpen, setGeomCompareOpen]     = useState(false);
+
+  const handleCompareGeometries = useCallback(async () => {
+    setGeomCompareOpen(true);
+    if (geomCompareData) return;
+    setGeomCompareLoading(true);
+    setGeomCompareError(null);
+    const gp = physics?.grain_profile;
+    const body = {
+      components: (f.composition ?? []).filter(
+        c => c.component?.trim() && c.mass_fraction != null && c.mass_fraction > 0,
+      ),
+      propellant_class:     physics?.propellant_class ?? "composite",
+      chamber_pressure_mpa: physics?.details?.chamber_pressure_mpa ?? 7.0,
+      propellant_mass_kg:   physics?.details?.charge_mass_g != null
+        ? physics.details.charge_mass_g / 1000
+        : 1.0,
+      outer_diameter_mm:  gp?.outer_diameter_mm   ?? 50,
+      port_diameter_mm:   gp?.port_diameter_mm    ?? 25,
+      segment_length_mm:  gp?.segment_length_mm   ?? 200,
+      n_segments:         gp?.n_segments          ?? 4,
+      n_fins:             6,
+      n_star_points:      5,
+      star_half_angle_deg: 30,
+    };
+    try {
+      const res = await fetch("/api/ballistics/geometry-compare", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error((err as any).detail ?? (err as any).message ?? `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      setGeomCompareData(data.curves);
+    } catch (err: any) {
+      setGeomCompareError(err?.message ?? "Comparison failed");
+    } finally {
+      setGeomCompareLoading(false);
+    }
+  }, [f.composition, physics, geomCompareData]);
+
   const buildCopyText = useCallback((): string => {
     const lines: string[] = [];
     const label = f.label ?? `Candidate ${String.fromCharCode(65 + idx)}`;
@@ -6257,6 +6469,45 @@ function FormulationCard({
                     ?? perf?.total_impulse_ns
                   }
                 />
+              </div>
+
+              {/* Compare Geometries — show thrust curves for all 5 grain types side by side */}
+              <div className="mt-3 border-t border-border/30 pt-3">
+                {!geomCompareOpen ? (
+                  <button
+                    onClick={handleCompareGeometries}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all border-primary/30 bg-primary/5 text-primary/70 hover:bg-primary/10 hover:border-primary/50 hover:text-primary"
+                  >
+                    <BarChart2 className="w-3.5 h-3.5" />
+                    Compare grain geometries
+                  </button>
+                ) : (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50">
+                        Grain Geometry Comparison
+                      </span>
+                      <button
+                        onClick={() => setGeomCompareOpen(false)}
+                        className="text-[9px] text-muted-foreground/50 hover:text-muted-foreground/80 underline transition-colors"
+                      >
+                        close
+                      </button>
+                    </div>
+                    {geomCompareLoading && (
+                      <div className="flex items-center gap-2 py-3">
+                        <Loader2 className="w-4 h-4 animate-spin text-primary/50" />
+                        <span className="text-[11px] text-muted-foreground/60">Running 5 geometry configurations…</span>
+                      </div>
+                    )}
+                    {geomCompareError && (
+                      <p className="text-[10px] text-red-500/70">Error: {geomCompareError}</p>
+                    )}
+                    {geomCompareData && !geomCompareLoading && (
+                      <CompareGeometriesChart curves={geomCompareData} />
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           )}

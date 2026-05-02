@@ -31,6 +31,9 @@ from app.schemas.ballistics import (
     EvaluateResponse,
     FitRegressionRequest,
     FitRegressionResponse,
+    GeometryCompareCurve,
+    GeometryCompareRequest,
+    GeometryCompareResponse,
     GrainGeometryInput,
     GrainProfile,
     GrainProfilePoint,
@@ -625,6 +628,110 @@ async def grain_profile_endpoint(req: GrainGeometryInput) -> GrainProfile:
         geometry_type=graw.get("geometry_type", req.geometry_type),
         provenance=graw.get("provenance", "analytical_burnback"),
     )
+
+
+@router.post("/geometry-compare", response_model=GeometryCompareResponse)
+async def geometry_compare_endpoint(req: GeometryCompareRequest) -> GeometryCompareResponse:
+    """
+    Run the quasi-steady IB solver for all five grain geometry types using the same
+    propellant formulation and shared grain dimensions.  Returns a thrust-time curve
+    per geometry so the frontend can overlay them for a side-by-side comparison.
+    """
+    from app.services.interior_ballistics import rocket_motor_time_series
+
+    comps = [c.model_dump() for c in req.components]
+
+    tc = compute_thermochemistry(comps, req.propellant_class, req.chamber_pressure_mpa)
+    engine = _get_engine()
+    reg_result = _lookup_regression_knn(engine, comps, req.propellant_class)
+    if reg_result is None:
+        ref_law = get_reference_law(req.propellant_class)
+        if ref_law:
+            reg_result = RegressionResult(
+                a=ref_law["a"], n=ref_law["n"], r2=1.0,
+                law_form=ref_law["law_form"], reference=ref_law.get("reference"),
+                provenance="reference_default",
+            )
+        else:
+            reg_result = RegressionResult(
+                a=5.0, n=0.35, r2=1.0, law_form="r=a*p^n",
+                reference=None, provenance="reference_default",
+            )
+
+    prop_params: dict[str, Any] = {
+        "burn_rate_a":    reg_result.a,
+        "burn_rate_n":    reg_result.n,
+        "Isp_s":          tc.get("Isp_s"),
+        "c_star_m_s":     tc.get("c_star_m_s"),
+        "density_g_cm3":  tc.get("density_g_cm3", 1.70),
+    }
+
+    _GEOM_LABELS: dict[str, str] = {
+        "bates":            "BATES",
+        "cylindrical_core": "Cyl. Core",
+        "finocyl":          "Finocyl",
+        "star":             "Star",
+        "end_burning":      "End-Burning",
+    }
+
+    curves: list[GeometryCompareCurve] = []
+    for geom_type in ["bates", "cylindrical_core", "finocyl", "star", "end_burning"]:
+        gparams: dict[str, Any] = {
+            "geometry_type":     geom_type,
+            "outer_diameter_mm": req.outer_diameter_mm,
+            "port_diameter_mm":  req.port_diameter_mm,
+            "segment_length_mm": req.segment_length_mm,
+            "n_segments":        req.n_segments,
+            "n_fins":            req.n_fins,
+            "n_star_points":     req.n_star_points,
+            "star_half_angle_deg": req.star_half_angle_deg,
+        }
+        try:
+            graw = compute_burn_profile(geom_type, gparams)
+        except Exception as exc:
+            logger.warning("geometry-compare: burn profile failed for %s: %s", geom_type, exc)
+            continue
+
+        if not graw.get("Ab_cm2"):
+            continue
+
+        wf_list: list[float] = graw["web_fraction"]
+        Ab_list: list[float] = graw["Ab_cm2"]
+        ab_profile = [(wf_list[i], Ab_list[i] * 1e-4) for i in range(len(wf_list))]
+
+        motor_params_d: dict[str, Any] = {
+            "propellant_mass_kg":    req.propellant_mass_kg,
+            "chamber_pressure_mpa":  req.chamber_pressure_mpa,
+            "n_segments":            req.n_segments,
+            "web_thickness_m":       max(float(graw.get("web_thickness_mm", 50.0)) * 1e-3, 1e-4),
+            "geometry_type":         geom_type,
+            "outer_diameter_mm":     req.outer_diameter_mm,
+            "port_diameter_mm":      req.port_diameter_mm,
+            "segment_length_mm":     req.segment_length_mm,
+        }
+        try:
+            raw = rocket_motor_time_series(prop_params, motor_params_d, ab_profile=ab_profile)
+        except Exception as exc:
+            logger.warning("geometry-compare: IB solver failed for %s: %s", geom_type, exc)
+            continue
+
+        t_ms: list[float]    = raw.get("t_ms", [])
+        thrust_n: list[float] = raw.get("thrust_n", [])
+        if not t_ms or not thrust_n:
+            continue
+
+        curves.append(GeometryCompareCurve(
+            geometry_type=geom_type,
+            label=_GEOM_LABELS.get(geom_type, geom_type),
+            burn_classification=graw.get("burn_classification", "neutral"),
+            t_ms=t_ms,
+            thrust_n=thrust_n,
+            peak_thrust_n=raw.get("peak_thrust_n"),
+            total_impulse_ns=raw.get("total_impulse_ns"),
+            burn_time_s=raw.get("burn_time_s"),
+        ))
+
+    return GeometryCompareResponse(curves=curves)
 
 
 @router.post("/evaluate", response_model=EvaluateResponse)
