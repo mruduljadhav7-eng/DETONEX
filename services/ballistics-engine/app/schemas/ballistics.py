@@ -376,6 +376,17 @@ class DeleteRegressionLawResponse(BaseModel):
     message: str
 
 
+class CalibrationDataPointOut(BaseModel):
+    pressure_mpa: float
+    burn_rate_mm_s: float
+
+
+class CalibrationDataPointsResponse(BaseModel):
+    law_id: int
+    data_points: list[CalibrationDataPointOut]
+    total: int
+
+
 class PatchRegressionLawRequest(BaseModel):
     name: str | None = Field(None, description="New propellant name (non-empty after strip)")
     reference: str | None = Field(None, description="New reference/citation")

@@ -216,6 +216,17 @@ router.delete("/ballistics/regression-laws/:id", async (req, res) => {
   }
 });
 
+router.get("/ballistics/regression-laws/:id/data-points", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { data, status } = await proxyToPythonGet(`/api/ballistics/regression-laws/${id}/data-points`);
+    res.status(status).json(data);
+  } catch (err: any) {
+    const msg = err?.name === "AbortError" ? "Ballistics engine timed out" : (err?.message ?? "Unknown error");
+    res.status(502).json({ error: "BallisticsEngineError", message: msg });
+  }
+});
+
 router.post("/ballistics/optimize", async (req, res) => {
   try {
     const { data, status } = await proxyToPython("/api/ballistics/optimize", req.body, 90_000);

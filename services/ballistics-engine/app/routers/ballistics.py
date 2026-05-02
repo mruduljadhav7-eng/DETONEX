@@ -23,6 +23,8 @@ from app.schemas.ballistics import (
     AgeingCurveAtTemp,
     AgeingCurvePoint,
     AgeingResult,
+    CalibrationDataPointOut,
+    CalibrationDataPointsResponse,
     DeleteRegressionLawResponse,
     EvaluateRequest,
     EvaluateResponse,
@@ -286,7 +288,7 @@ async def fit_regression_endpoint(req: FitRegressionRequest) -> FitRegressionRes
                 propellant_id = int(row[0]) if row else None
 
                 if propellant_id:
-                    conn.execute(
+                    law_res = conn.execute(
                         text(
                             """
                             INSERT INTO regression_laws
@@ -296,6 +298,7 @@ async def fit_regression_endpoint(req: FitRegressionRequest) -> FitRegressionRes
                                 SET a=EXCLUDED.a, n=EXCLUDED.n, r2=EXCLUDED.r2,
                                     reference=EXCLUDED.reference,
                                     created_at=NOW()
+                            RETURNING id
                             """
                         ),
                         {
@@ -307,6 +310,31 @@ async def fit_regression_endpoint(req: FitRegressionRequest) -> FitRegressionRes
                             "ref": req.reference,
                         },
                     )
+                    law_row = law_res.fetchone()
+                    law_id: int | None = int(law_row[0]) if law_row else None
+
+                    if law_id:
+                        conn.execute(
+                            text(
+                                "DELETE FROM calibration_data_points WHERE regression_law_id = :lid"
+                            ),
+                            {"lid": law_id},
+                        )
+                        for dp in req.data_points:
+                            conn.execute(
+                                text(
+                                    """
+                                    INSERT INTO calibration_data_points
+                                        (regression_law_id, pressure_mpa, burn_rate_mm_s)
+                                    VALUES (:lid, :p, :r)
+                                    """
+                                ),
+                                {
+                                    "lid": law_id,
+                                    "p": dp.pressure_mpa,
+                                    "r": dp.burn_rate_mm_s,
+                                },
+                            )
         except Exception as exc:
             logger.warning("DB persist failed: %s", exc)
 
@@ -471,6 +499,47 @@ async def delete_regression_law(law_id: int) -> DeleteRegressionLawResponse:
         deleted_id=law_id,
         message=f"Regression law {law_id} has been deleted.",
     )
+
+
+@router.get("/regression-laws/{law_id}/data-points", response_model=CalibrationDataPointsResponse)
+async def get_regression_law_data_points(law_id: int) -> CalibrationDataPointsResponse:
+    """
+    Return the original pressure/burn-rate data points stored for a saved regression law.
+    Returns an empty list when no data points have been stored (e.g. legacy entries).
+    """
+    engine = _get_engine()
+    if not engine:
+        raise HTTPException(status_code=503, detail="Database not available")
+
+    try:
+        with engine.connect() as conn:
+            law_row = conn.execute(
+                text("SELECT id FROM regression_laws WHERE id = :id"),
+                {"id": law_id},
+            ).fetchone()
+            if law_row is None:
+                raise HTTPException(status_code=404, detail=f"Regression law {law_id} not found")
+
+            rows = conn.execute(
+                text(
+                    "SELECT pressure_mpa, burn_rate_mm_s "
+                    "FROM calibration_data_points "
+                    "WHERE regression_law_id = :lid "
+                    "ORDER BY pressure_mpa ASC"
+                ),
+                {"lid": law_id},
+            ).fetchall()
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.warning("DB query failed in get_regression_law_data_points: %s", exc)
+        raise HTTPException(status_code=500, detail="Database query failed")
+
+    points = [
+        CalibrationDataPointOut(pressure_mpa=row[0], burn_rate_mm_s=row[1])
+        for row in rows
+    ]
+    return CalibrationDataPointsResponse(law_id=law_id, data_points=points, total=len(points))
 
 
 @router.post("/grain-profile", response_model=GrainProfile)

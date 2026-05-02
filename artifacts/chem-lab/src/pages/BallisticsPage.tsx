@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useLocation } from "wouter";
 import {
   ArrowLeft, Loader2, AlertTriangle, ShieldAlert, ChevronDown, ChevronUp,
@@ -6127,6 +6127,11 @@ interface RegressionLawEntry {
   created_at: string;
 }
 
+interface CalibrationDataPoint {
+  pressure_mpa: number;
+  burn_rate_mm_s: number;
+}
+
 function CalibrationLibraryPanel({
   refreshKey,
   onEdit,
@@ -6145,6 +6150,10 @@ function CalibrationLibraryPanel({
   const [editName, setEditName] = useState("");
   const [editReference, setEditReference] = useState("");
   const [savingId, setSavingId] = useState<number | null>(null);
+  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [dataPointsCache, setDataPointsCache] = useState<Record<number, CalibrationDataPoint[]>>({});
+  const [dataPointsLoadingIds, setDataPointsLoadingIds] = useState<Set<number>>(new Set());
+  const [dataPointsError, setDataPointsError] = useState<Record<number, string>>({});
 
   const fetchEntries = useCallback(async () => {
     setLoading(true);
@@ -6243,6 +6252,27 @@ function CalibrationLibraryPanel({
     return cls.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
   }
 
+  async function toggleDataPoints(id: number) {
+    if (expandedId === id) {
+      setExpandedId(null);
+      return;
+    }
+    setExpandedId(id);
+    if (dataPointsCache[id] !== undefined) return;
+    setDataPointsLoadingIds(prev => new Set(prev).add(id));
+    setDataPointsError(prev => { const n = { ...prev }; delete n[id]; return n; });
+    try {
+      const res = await fetch(`/api/ballistics/regression-laws/${id}/data-points`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail ?? `HTTP ${res.status}`);
+      setDataPointsCache(prev => ({ ...prev, [id]: (data.data_points ?? []) as CalibrationDataPoint[] }));
+    } catch (e: any) {
+      setDataPointsError(prev => ({ ...prev, [id]: e.message ?? "Failed to load data points" }));
+    } finally {
+      setDataPointsLoadingIds(prev => { const n = new Set(prev); n.delete(id); return n; });
+    }
+  }
+
   return (
     <div className={cn(
       "border rounded-xl overflow-hidden transition-all duration-500",
@@ -6297,6 +6327,7 @@ function CalibrationLibraryPanel({
               <table className="w-full text-xs">
                 <thead>
                   <tr className="bg-muted/20 border-b border-border/40">
+                    <th className="w-6 px-2 py-2" />
                     <th className="text-left px-3 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">Name</th>
                     <th className="text-left px-3 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">Class</th>
                     <th className="text-center px-3 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">a</th>
@@ -6310,140 +6341,289 @@ function CalibrationLibraryPanel({
                 <tbody>
                   {entries.map(entry => {
                     const isEditing = editingId === entry.id;
+                    const isExpanded = expandedId === entry.id;
+                    const isLoadingDp = dataPointsLoadingIds.has(entry.id);
+                    const dpPoints = dataPointsCache[entry.id];
+                    const dpError = dataPointsError[entry.id];
                     return (
-                      <tr key={entry.id} className={cn(
-                        "border-b border-border/30 transition-colors",
-                        isEditing ? "bg-primary/5" : "hover:bg-muted/10",
-                      )}>
-                        <td className="px-3 py-2.5 font-medium text-foreground/80 max-w-[160px]">
-                          {isEditing ? (
-                            <input
-                              className="w-full text-xs bg-background border border-primary/40 rounded px-1.5 py-0.5 focus:outline-none focus:border-primary/70 text-foreground"
-                              value={editName}
-                              onChange={e => setEditName(e.target.value)}
-                              placeholder="Propellant name"
-                              autoFocus
-                            />
-                          ) : (
-                            <span className="truncate block" title={entry.name}>{entry.name}</span>
-                          )}
-                        </td>
-                        <td className="px-3 py-2.5 text-muted-foreground/70 whitespace-nowrap">
-                          {formatClass(entry.propellant_class)}
-                        </td>
-                        <td className="px-3 py-2.5 text-center font-mono text-foreground/70">
-                          {entry.a.toFixed(4)}
-                        </td>
-                        <td className="px-3 py-2.5 text-center font-mono text-foreground/70">
-                          {entry.n.toFixed(4)}
-                        </td>
-                        <td className="px-3 py-2.5 text-center">
-                          {entry.r2 != null ? (
-                            <div className="inline-flex flex-col items-center gap-0.5">
-                              <span className={cn(
-                                "font-mono text-xs",
-                                entry.r2 >= 0.99 ? "text-emerald-600 dark:text-emerald-400"
-                                  : entry.r2 >= 0.95 ? "text-amber-600 dark:text-amber-400"
-                                  : "text-red-600 dark:text-red-400"
-                              )}>
-                                {entry.r2.toFixed(4)}
+                      <React.Fragment key={entry.id}>
+                        <tr className={cn(
+                          "transition-colors",
+                          isExpanded ? "border-b-0" : "border-b border-border/30",
+                          isEditing ? "bg-primary/5" : "hover:bg-muted/10",
+                        )}>
+                          <td className="px-2 py-2.5 text-center">
+                            <button
+                              onClick={() => toggleDataPoints(entry.id)}
+                              className={cn(
+                                "p-0.5 rounded transition-colors",
+                                isExpanded
+                                  ? "text-primary/70 bg-primary/10 hover:bg-primary/15"
+                                  : "text-muted-foreground/40 hover:text-primary/60 hover:bg-muted/30"
+                              )}
+                              title={isExpanded ? "Hide data points" : "Show original data points"}
+                            >
+                              {isLoadingDp
+                                ? <Loader2 className="w-3 h-3 animate-spin" />
+                                : isExpanded
+                                ? <ChevronUp className="w-3 h-3" />
+                                : <ChevronDown className="w-3 h-3" />
+                              }
+                            </button>
+                          </td>
+                          <td className="px-3 py-2.5 font-medium text-foreground/80 max-w-[160px]">
+                            {isEditing ? (
+                              <input
+                                className="w-full text-xs bg-background border border-primary/40 rounded px-1.5 py-0.5 focus:outline-none focus:border-primary/70 text-foreground"
+                                value={editName}
+                                onChange={e => setEditName(e.target.value)}
+                                placeholder="Propellant name"
+                                autoFocus
+                              />
+                            ) : (
+                              <span className="truncate block" title={entry.name}>{entry.name}</span>
+                            )}
+                          </td>
+                          <td className="px-3 py-2.5 text-muted-foreground/70 whitespace-nowrap">
+                            {formatClass(entry.propellant_class)}
+                          </td>
+                          <td className="px-3 py-2.5 text-center font-mono text-foreground/70">
+                            {entry.a.toFixed(4)}
+                          </td>
+                          <td className="px-3 py-2.5 text-center font-mono text-foreground/70">
+                            {entry.n.toFixed(4)}
+                          </td>
+                          <td className="px-3 py-2.5 text-center">
+                            {entry.r2 != null ? (
+                              <div className="inline-flex flex-col items-center gap-0.5">
+                                <span className={cn(
+                                  "font-mono text-xs",
+                                  entry.r2 >= 0.99 ? "text-emerald-600 dark:text-emerald-400"
+                                    : entry.r2 >= 0.95 ? "text-amber-600 dark:text-amber-400"
+                                    : "text-red-600 dark:text-red-400"
+                                )}>
+                                  {entry.r2.toFixed(4)}
+                                </span>
+                                <span className={cn(
+                                  "inline-block px-1.5 py-px rounded text-[9px] font-semibold leading-tight tracking-wide",
+                                  entry.r2 >= 0.99
+                                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
+                                    : entry.r2 >= 0.95
+                                    ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20"
+                                    : "bg-red-500/10 text-red-700 dark:text-red-400 border border-red-500/20"
+                                )}>
+                                  {entry.r2 >= 0.99 ? "Excellent" : entry.r2 >= 0.95 ? "Good" : "Poor"}
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground/30">—</span>
+                            )}
+                          </td>
+                          <td className="px-3 py-2.5 text-muted-foreground/60 max-w-[160px]">
+                            {isEditing ? (
+                              <input
+                                className="w-full text-xs bg-background border border-primary/40 rounded px-1.5 py-0.5 focus:outline-none focus:border-primary/70 text-foreground"
+                                value={editReference}
+                                onChange={e => setEditReference(e.target.value)}
+                                placeholder="Reference / citation"
+                              />
+                            ) : (
+                              <span className="truncate block" title={entry.reference ?? ""}>
+                                {entry.reference || <span className="text-muted-foreground/30 italic">none</span>}
                               </span>
-                              <span className={cn(
-                                "inline-block px-1.5 py-px rounded text-[9px] font-semibold leading-tight tracking-wide",
-                                entry.r2 >= 0.99
-                                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
-                                  : entry.r2 >= 0.95
-                                  ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20"
-                                  : "bg-red-500/10 text-red-700 dark:text-red-400 border border-red-500/20"
-                              )}>
-                                {entry.r2 >= 0.99 ? "Excellent" : entry.r2 >= 0.95 ? "Good" : "Poor"}
-                              </span>
-                            </div>
-                          ) : (
-                            <span className="text-muted-foreground/30">—</span>
-                          )}
-                        </td>
-                        <td className="px-3 py-2.5 text-muted-foreground/60 max-w-[160px]">
-                          {isEditing ? (
-                            <input
-                              className="w-full text-xs bg-background border border-primary/40 rounded px-1.5 py-0.5 focus:outline-none focus:border-primary/70 text-foreground"
-                              value={editReference}
-                              onChange={e => setEditReference(e.target.value)}
-                              placeholder="Reference / citation"
-                            />
-                          ) : (
-                            <span className="truncate block" title={entry.reference ?? ""}>
-                              {entry.reference || <span className="text-muted-foreground/30 italic">none</span>}
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-3 py-2.5 text-muted-foreground/60 whitespace-nowrap">
-                          {formatDate(entry.created_at)}
-                        </td>
-                        <td className="px-3 py-2.5 text-right">
-                          {isEditing ? (
-                            <div className="flex items-center gap-1 justify-end">
-                              <button
-                                onClick={() => handlePatch(entry.id)}
-                                disabled={savingId === entry.id || !editName.trim()}
-                                className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/30 transition-colors font-medium disabled:opacity-50"
-                              >
-                                {savingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3 h-3" />}
-                                Save
-                              </button>
-                              <button
-                                onClick={cancelEditing}
-                                disabled={savingId === entry.id}
-                                className="text-[10px] px-2 py-0.5 rounded bg-muted/30 text-muted-foreground/70 hover:bg-muted/50 border border-border/40 transition-colors"
-                              >
-                                Cancel
-                              </button>
-                            </div>
-                          ) : confirmDeleteId === entry.id ? (
-                            <div className="flex items-center gap-1 justify-end">
-                              <span className="text-[10px] text-red-500/80 mr-1">Delete?</span>
-                              <button
-                                onClick={() => handleDelete(entry.id)}
-                                disabled={deletingId === entry.id}
-                                className="text-[10px] px-2 py-0.5 rounded bg-red-500/15 text-red-600 hover:bg-red-500/25 border border-red-500/30 transition-colors disabled:opacity-50"
-                              >
-                                {deletingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin inline" /> : "Yes"}
-                              </button>
-                              <button
-                                onClick={() => setConfirmDeleteId(null)}
-                                className="text-[10px] px-2 py-0.5 rounded bg-muted/30 text-muted-foreground/70 hover:bg-muted/50 border border-border/40 transition-colors"
-                              >
-                                No
-                              </button>
-                            </div>
-                          ) : (
-                            <div className="flex items-center gap-1 justify-end">
-                              <button
-                                onClick={() => startEditing(entry)}
-                                className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-muted/20 text-muted-foreground/70 hover:bg-muted/40 hover:text-foreground border border-border/40 transition-colors font-medium"
-                                title="Rename or update reference"
-                              >
-                                <Pencil className="w-2.5 h-2.5" />
-                                Rename
-                              </button>
-                              <button
-                                onClick={() => onEdit?.(entry)}
-                                className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-primary/8 text-primary/70 hover:bg-primary/15 hover:text-primary border border-primary/20 transition-colors font-medium"
-                                title="Edit or re-run this calibration with new data"
-                              >
-                                Re-run
-                              </button>
-                              <button
-                                onClick={() => setConfirmDeleteId(entry.id)}
-                                className="text-muted-foreground/30 hover:text-red-500 transition-colors p-1 rounded hover:bg-red-500/8"
-                                title="Delete this calibration"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          )}
-                        </td>
-                      </tr>
+                            )}
+                          </td>
+                          <td className="px-3 py-2.5 text-muted-foreground/60 whitespace-nowrap">
+                            {formatDate(entry.created_at)}
+                          </td>
+                          <td className="px-3 py-2.5 text-right">
+                            {isEditing ? (
+                              <div className="flex items-center gap-1 justify-end">
+                                <button
+                                  onClick={() => handlePatch(entry.id)}
+                                  disabled={savingId === entry.id || !editName.trim()}
+                                  className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/30 transition-colors font-medium disabled:opacity-50"
+                                >
+                                  {savingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3 h-3" />}
+                                  Save
+                                </button>
+                                <button
+                                  onClick={cancelEditing}
+                                  disabled={savingId === entry.id}
+                                  className="text-[10px] px-2 py-0.5 rounded bg-muted/30 text-muted-foreground/70 hover:bg-muted/50 border border-border/40 transition-colors"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            ) : confirmDeleteId === entry.id ? (
+                              <div className="flex items-center gap-1 justify-end">
+                                <span className="text-[10px] text-red-500/80 mr-1">Delete?</span>
+                                <button
+                                  onClick={() => handleDelete(entry.id)}
+                                  disabled={deletingId === entry.id}
+                                  className="text-[10px] px-2 py-0.5 rounded bg-red-500/15 text-red-600 hover:bg-red-500/25 border border-red-500/30 transition-colors disabled:opacity-50"
+                                >
+                                  {deletingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin inline" /> : "Yes"}
+                                </button>
+                                <button
+                                  onClick={() => setConfirmDeleteId(null)}
+                                  className="text-[10px] px-2 py-0.5 rounded bg-muted/30 text-muted-foreground/70 hover:bg-muted/50 border border-border/40 transition-colors"
+                                >
+                                  No
+                                </button>
+                              </div>
+                            ) : (
+                              <div className="flex items-center gap-1 justify-end">
+                                <button
+                                  onClick={() => startEditing(entry)}
+                                  className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-muted/20 text-muted-foreground/70 hover:bg-muted/40 hover:text-foreground border border-border/40 transition-colors font-medium"
+                                  title="Rename or update reference"
+                                >
+                                  <Pencil className="w-2.5 h-2.5" />
+                                  Rename
+                                </button>
+                                <button
+                                  onClick={() => onEdit?.(entry)}
+                                  className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-primary/8 text-primary/70 hover:bg-primary/15 hover:text-primary border border-primary/20 transition-colors font-medium"
+                                  title="Edit or re-run this calibration with new data"
+                                >
+                                  Re-run
+                                </button>
+                                <button
+                                  onClick={() => setConfirmDeleteId(entry.id)}
+                                  className="text-muted-foreground/30 hover:text-red-500 transition-colors p-1 rounded hover:bg-red-500/8"
+                                  title="Delete this calibration"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                        {isExpanded && (
+                          <tr key={`${entry.id}-dp`} className="border-b border-border/30 bg-muted/5">
+                            <td colSpan={9} className="px-4 py-3">
+                              {isLoadingDp && (
+                                <div className="flex items-center gap-2 text-muted-foreground/60 py-2">
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  <span className="text-xs">Loading data points…</span>
+                                </div>
+                              )}
+                              {dpError && (
+                                <div className="flex items-center gap-2 text-red-500/80 text-xs py-1">
+                                  <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
+                                  {dpError}
+                                </div>
+                              )}
+                              {!isLoadingDp && !dpError && dpPoints && dpPoints.length === 0 && (
+                                <p className="text-xs text-muted-foreground/50 italic py-1">
+                                  No data points stored for this calibration (entry predates data-point storage).
+                                </p>
+                              )}
+                              {!isLoadingDp && !dpError && dpPoints && dpPoints.length > 0 && (
+                                <div className="flex flex-col gap-3">
+                                  <div className="flex items-center gap-2">
+                                    <BarChart2 className="w-3.5 h-3.5 text-primary/60" />
+                                    <span className="text-[11px] font-semibold text-foreground/70">
+                                      Original calibration data — {dpPoints.length} point{dpPoints.length !== 1 ? "s" : ""}
+                                    </span>
+                                    <span className="text-[10px] text-muted-foreground/50 font-mono">r = a·P^n</span>
+                                  </div>
+                                  <div className="flex gap-4 flex-wrap">
+                                    {/* Mini scatter chart */}
+                                    <div className="flex-1 min-w-[200px]" style={{ height: 160 }}>
+                                      <ResponsiveContainer width="100%" height="100%">
+                                        <ComposedChart
+                                          margin={{ top: 8, right: 8, bottom: 20, left: 28 }}
+                                          data={dpPoints.map(pt => ({
+                                            pressure_mpa: pt.pressure_mpa,
+                                            burn_rate_mm_s: pt.burn_rate_mm_s,
+                                            fit: entry.a * Math.pow(pt.pressure_mpa, entry.n),
+                                          }))}
+                                        >
+                                          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border)/0.4)" />
+                                          <XAxis
+                                            dataKey="pressure_mpa"
+                                            type="number"
+                                            domain={["auto", "auto"]}
+                                            tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground)/0.6)" }}
+                                            label={{ value: "P (MPa)", position: "insideBottom", offset: -10, fontSize: 9, fill: "hsl(var(--muted-foreground)/0.5)" }}
+                                          />
+                                          <YAxis
+                                            tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground)/0.6)" }}
+                                            label={{ value: "r (mm/s)", angle: -90, position: "insideLeft", offset: 8, fontSize: 9, fill: "hsl(var(--muted-foreground)/0.5)" }}
+                                          />
+                                          <ReTooltip
+                                            contentStyle={{ fontSize: 10, borderRadius: 6 }}
+                                            formatter={(val: number, name: string) =>
+                                              name === "fit"
+                                                ? [`${val.toFixed(3)} mm/s`, "Fit r"]
+                                                : [`${val.toFixed(3)} mm/s`, "Measured r"]
+                                            }
+                                            labelFormatter={(v: number) => `P = ${Number(v).toFixed(3)} MPa`}
+                                          />
+                                          <Scatter
+                                            name="Measured"
+                                            dataKey="burn_rate_mm_s"
+                                            fill="hsl(var(--primary))"
+                                            opacity={0.85}
+                                            r={4}
+                                          />
+                                          <Line
+                                            name="Fit"
+                                            type="monotone"
+                                            dataKey="fit"
+                                            stroke="hsl(var(--primary)/0.45)"
+                                            strokeWidth={1.5}
+                                            dot={false}
+                                            strokeDasharray="4 2"
+                                          />
+                                        </ComposedChart>
+                                      </ResponsiveContainer>
+                                    </div>
+                                    {/* Mini data table */}
+                                    <div className="flex-shrink-0 overflow-auto max-h-[160px]">
+                                      <table className="text-[10px] border border-border/40 rounded-lg overflow-hidden">
+                                        <thead>
+                                          <tr className="bg-muted/30">
+                                            <th className="px-2.5 py-1 font-semibold text-muted-foreground/60 text-right whitespace-nowrap"># </th>
+                                            <th className="px-2.5 py-1 font-semibold text-muted-foreground/60 text-right whitespace-nowrap">P (MPa)</th>
+                                            <th className="px-2.5 py-1 font-semibold text-muted-foreground/60 text-right whitespace-nowrap">r (mm/s)</th>
+                                            <th className="px-2.5 py-1 font-semibold text-muted-foreground/60 text-right whitespace-nowrap">r_fit (mm/s)</th>
+                                            <th className="px-2.5 py-1 font-semibold text-muted-foreground/60 text-right whitespace-nowrap">Δ%</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          {dpPoints.map((pt, i) => {
+                                            const rFit = entry.a * Math.pow(pt.pressure_mpa, entry.n);
+                                            const deltaPct = ((pt.burn_rate_mm_s - rFit) / rFit) * 100;
+                                            return (
+                                              <tr key={i} className={i % 2 === 0 ? "bg-background" : "bg-muted/10"}>
+                                                <td className="px-2.5 py-0.5 text-muted-foreground/50 text-right font-mono">{i + 1}</td>
+                                                <td className="px-2.5 py-0.5 text-right font-mono text-foreground/70">{pt.pressure_mpa.toFixed(3)}</td>
+                                                <td className="px-2.5 py-0.5 text-right font-mono text-foreground/70">{pt.burn_rate_mm_s.toFixed(3)}</td>
+                                                <td className="px-2.5 py-0.5 text-right font-mono text-muted-foreground/60">{rFit.toFixed(3)}</td>
+                                                <td className={cn(
+                                                  "px-2.5 py-0.5 text-right font-mono",
+                                                  Math.abs(deltaPct) <= 2 ? "text-emerald-600 dark:text-emerald-400"
+                                                    : Math.abs(deltaPct) <= 5 ? "text-amber-600 dark:text-amber-400"
+                                                    : "text-red-600 dark:text-red-400"
+                                                )}>
+                                                  {deltaPct > 0 ? "+" : ""}{deltaPct.toFixed(1)}%
+                                                </td>
+                                              </tr>
+                                            );
+                                          })}
+                                        </tbody>
+                                      </table>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
                     );
                   })}
                 </tbody>

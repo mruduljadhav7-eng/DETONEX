@@ -11,7 +11,7 @@ from typing import Optional
 
 import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint, func
+from sqlalchemy import DateTime, ForeignKey, Index, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -79,3 +79,28 @@ class RegressionLaw(Base):
     )
 
     propellant: Mapped["Propellant"] = relationship("Propellant", back_populates="regression_law")
+    data_points: Mapped[list["CalibrationDataPoint"]] = relationship(
+        "CalibrationDataPoint",
+        back_populates="regression_law",
+        cascade="all, delete-orphan",
+        order_by="CalibrationDataPoint.pressure_mpa",
+    )
+
+
+class CalibrationDataPoint(Base):
+    __tablename__ = "calibration_data_points"
+    __table_args__ = (
+        Index("ix_calibration_data_points_regression_law_id", "regression_law_id"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    regression_law_id: Mapped[int] = mapped_column(
+        ForeignKey("regression_laws.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    pressure_mpa: Mapped[float] = mapped_column(nullable=False)
+    burn_rate_mm_s: Mapped[float] = mapped_column(nullable=False)
+
+    regression_law: Mapped["RegressionLaw"] = relationship(
+        "RegressionLaw", back_populates="data_points"
+    )
