@@ -3114,6 +3114,15 @@ function ArrheniusTick({ x = 0, y = 0, payload }: ArrheniusTickProps) {
   );
 }
 
+const SECONDS_PER_YEAR = 365.25 * 24 * 3600;
+
+const SAFE_LIFE_OPTIONS: { label: string; years: number }[] = [
+  { label: "1 yr",  years: 1  },
+  { label: "5 yr",  years: 5  },
+  { label: "10 yr", years: 10 },
+  { label: "25 yr", years: 25 },
+];
+
 function ArrheniusPlot({
   ea_kj_mol,
   ln_a_s,
@@ -3123,6 +3132,7 @@ function ArrheniusPlot({
   ln_a_s: number;
   dsc_onset_c: number | null;
 }) {
+  const [safeLifeYears, setSafeLifeYears] = useState<number>(1);
   /**
    * Data is keyed on 1000/T (K⁻¹) so the Arrhenius relationship
    * log₁₀(k) = const − Eₐ/(R·ln10) · (1/T) is a STRAIGHT LINE.
@@ -3188,6 +3198,24 @@ function ArrheniusPlot({
       ? 1000 / (dsc_onset_c + 273.15)
       : null;
 
+  const safeRateLogk = useMemo(
+    () => Math.log10(1 / (safeLifeYears * SECONDS_PER_YEAR)),
+    [safeLifeYears],
+  );
+
+  const yDomain = useMemo<[number, number]>(() => {
+    if (chartData.length === 0) return [safeRateLogk - 1, safeRateLogk + 1];
+    const dataMin = Math.min(...chartData.map(p => p.logk));
+    const dataMax = Math.max(...chartData.map(p => p.logk));
+    const pad = (dataMax - dataMin) * 0.08 || 0.5;
+    return [
+      Math.min(dataMin, safeRateLogk) - pad,
+      Math.max(dataMax, safeRateLogk) + pad,
+    ];
+  }, [chartData, safeRateLogk]);
+
+  const safeLifeLabel = SAFE_LIFE_OPTIONS.find(o => o.years === safeLifeYears)?.label ?? `${safeLifeYears} yr`;
+
   return (
     <div className="mb-3">
       <div className="flex items-center justify-between mb-1">
@@ -3195,6 +3223,25 @@ function ArrheniusPlot({
           Arrhenius Plot — log₁₀(k) vs 1000/T
         </div>
         <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
+            <span className="text-[8px] text-muted-foreground/50 whitespace-nowrap">τ limit:</span>
+            <div className="flex rounded overflow-hidden border border-border/40">
+              {SAFE_LIFE_OPTIONS.map(opt => (
+                <button
+                  key={opt.years}
+                  onClick={() => setSafeLifeYears(opt.years)}
+                  className={cn(
+                    "px-1.5 py-0.5 text-[8px] leading-none transition-colors",
+                    safeLifeYears === opt.years
+                      ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-semibold"
+                      : "text-muted-foreground/50 hover:bg-muted/30",
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
           <ExportButton onClick={handleDownloadCSV} label="Download CSV" />
           <ExportButton
             onClick={() => chartRef.current && downloadSvgAsPng(chartRef.current, "arrhenius_plot.png")}
@@ -3224,7 +3271,7 @@ function ArrheniusPlot({
             <YAxis
               dataKey="logk"
               type="number"
-              domain={["auto", "auto"]}
+              domain={yDomain}
               label={{
                 value: "log₁₀(k / s⁻¹)",
                 angle: -90,
@@ -3268,11 +3315,23 @@ function ArrheniusPlot({
                 }}
               />
             )}
+            <ReferenceLine
+              y={safeRateLogk}
+              stroke="hsl(142 71% 45%)"
+              strokeDasharray="6 3"
+              strokeWidth={1.2}
+              label={{
+                value: `τ = ${safeLifeLabel}`,
+                position: "insideTopRight",
+                fontSize: 8,
+                fill: "hsl(142 71% 45%)",
+              }}
+            />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
       <p className="text-[8px] text-muted-foreground/40 mt-0.5 leading-snug">
-        log₁₀(k) = log₁₀(A) − Eₐ/(R·T·ln 10). Straight line confirms Arrhenius behaviour; slope = −Eₐ/(R·ln 10). Dashed red line: DSC onset temperature.
+        log₁₀(k) = log₁₀(A) − Eₐ/(R·T·ln 10). Straight line confirms Arrhenius behaviour; slope = −Eₐ/(R·ln 10). Dashed red line: DSC onset. Dashed green line: safe-rate threshold (k = 1/τ); temperatures above the intersection mark where storage life falls below τ.
       </p>
     </div>
   );
