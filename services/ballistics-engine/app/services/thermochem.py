@@ -489,16 +489,19 @@ def _heuristic_stub(
     """
     Calibrated heuristic estimates when RocketCEA is unavailable.
 
-    Supported propellant families — all anchored to the midpoints of
-    _REFERENCE_BOUNDS with small adjustments for metal-fuel content:
+    Supported propellant families — each branch uses a conservative lower-mid
+    estimate anchored within _REFERENCE_BOUNDS, with linear adjustments for
+    metal-fuel content.  Baselines are intentionally below the bound midpoint
+    for safety; metal adjustments scale toward the upper half of each range:
 
     - composite (AP/HTPB):     Isp 240–270 s depending on Al content
-    - double_base (NC/NG):     Isp 200–240 s depending on NG/NC ratio
-    - rdx_based:               Isp 265–285 s ± metal
-    - hmx_based:               Isp 270–290 s ± metal (higher density than RDX)
-    - adn_based:               Isp 265–280 s ± metal (halogen-free, lower T)
-    - cl20_based:              Isp 290–315 s ± metal (highest-energy nitramine)
-    - tagn_based:              Isp 233–250 s ± metal (halogen-free oxidiser salt)
+    - double_base (NC/NG):     Isp 215–255 s depending on NG/NC ratio
+                               c* 1320–1480 m/s (direct formula, decoupled from Isp)
+    - rdx_based:               Isp 265–285 s, c* 1620–1680 m/s ± metal
+    - hmx_based:               Isp 270–290 s, c* 1650–1710 m/s ± metal
+    - adn_based:               Isp 265–280 s, c* 1570–1620 m/s ± metal (halogen-free)
+    - cl20_based:              Isp 290–310 s, c* 1800–1850 m/s ± metal (nitramine)
+    - tagn_based:              Isp 233–250 s, c* 1370–1420 m/s ± metal (oxidiser salt)
 
     For unrecognised classes the composite branch is used as a conservative
     fallback (same behaviour as before this task).
@@ -539,7 +542,11 @@ def _heuristic_stub(
             or c.get("component", "").lower() in ("ng", "nitroglycerin", "nitroglycerine")
         )
         base_isp = 215.0 + ng_frac * 40.0
-        c_star   = base_isp * 0.85 * 9.81 / 1.2
+        # c_star is kept independent of Isp so it remains responsive across
+        # the full NC→NG composition range (the derived formula base_isp*k
+        # saturated at the cap for ng_frac > ~0.16).
+        # Range: 1320 s (pure NC) → 1480 s (pure NG); cap matches ref upper bound.
+        c_star   = 1320.0 + ng_frac * 160.0
         t_flame  = 2200.0 + ng_frac * 800.0
         density  = 1.62 + ng_frac * 0.05
         isp_cap, cstar_cap, t_cap = 255.0, 1540.0, 2700.0

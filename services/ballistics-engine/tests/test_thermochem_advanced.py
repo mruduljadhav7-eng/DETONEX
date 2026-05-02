@@ -830,10 +830,72 @@ class TestHeuristicStubBranches(unittest.TestCase):
             {"component": "rdx",  "role": "oxidiser", "mass_fraction": 0.80},
             {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
         ], "rdx_based", 7.0)
-        # Composite composite branch caps at ~270 s; rdx_based starts at 265 s
+        # Composite branch caps at ~270 s; rdx_based starts at 265 s
         # and produces different c_star/T_flame — the distinguishing assert is T
         self.assertGreater(result["T_flame_K"], 3000.0,
                            "RDX T_flame must be >>3000 K; composite branch gives ~2800 K")
+
+    # ------------------------------------------------------------------
+    # Double-base regression (nc_only, ng_rich, mid-ng, cap behaviour)
+    # ------------------------------------------------------------------
+
+    def test_double_base_nc_only_isp_in_bounds(self):
+        """Pure NC (ng_frac=0) gives base Isp 215 s — within double_base [200,265]."""
+        result = self._stub([
+            {"component": "nc", "role": "binder", "mass_fraction": 1.0},
+        ], "double_base", 7.0)
+        lo, hi = self._bounds["double_base"]["Isp_s"]
+        self.assertGreaterEqual(result["Isp_s"], lo)
+        self.assertLessEqual(   result["Isp_s"], hi)
+
+    def test_double_base_ng_rich_isp_higher_than_nc_only(self):
+        """NG-rich formulation gives higher Isp than NC-only (monotonicity)."""
+        nc_only = self._stub([
+            {"component": "nc", "role": "binder", "mass_fraction": 1.0},
+        ], "double_base", 7.0)
+        ng_rich = self._stub([
+            {"component": "nc",           "role": "binder",      "mass_fraction": 0.50},
+            {"component": "nitroglycerin","role": "plasticizer",  "mass_fraction": 0.50},
+        ], "double_base", 7.0)
+        self.assertGreater(ng_rich["Isp_s"], nc_only["Isp_s"])
+
+    def test_double_base_cstar_responsive_at_high_ng_fraction(self):
+        """c_star must still vary between nc_only and ng_rich (no early saturation)."""
+        nc_only = self._stub([
+            {"component": "nc", "role": "binder", "mass_fraction": 1.0},
+        ], "double_base", 7.0)
+        ng_rich = self._stub([
+            {"component": "nc",           "role": "binder",     "mass_fraction": 0.50},
+            {"component": "nitroglycerin","role": "plasticizer", "mass_fraction": 0.50},
+        ], "double_base", 7.0)
+        self.assertGreater(ng_rich["c_star_m_s"], nc_only["c_star_m_s"],
+                           "c_star must increase with NG fraction; formula should not saturate early")
+
+    def test_double_base_cstar_within_reference_bounds(self):
+        """c_star for mid-NG formulation lies within double_base c_star bounds."""
+        result = self._stub([
+            {"component": "nc",           "role": "binder",     "mass_fraction": 0.70},
+            {"component": "nitroglycerin","role": "plasticizer", "mass_fraction": 0.30},
+        ], "double_base", 7.0)
+        lo, hi = self._bounds["double_base"]["c_star_m_s"]
+        self.assertGreaterEqual(result["c_star_m_s"], lo,
+                                f"double_base c* too low: {result['c_star_m_s']}")
+        self.assertLessEqual(   result["c_star_m_s"], hi,
+                                f"double_base c* too high: {result['c_star_m_s']}")
+
+    def test_double_base_isp_cap_respected(self):
+        """Even with ng_frac = 1.0 the Isp cap of 255 s is not exceeded."""
+        result = self._stub([
+            {"component": "nitroglycerin", "role": "plasticizer", "mass_fraction": 1.0},
+        ], "double_base", 7.0)
+        self.assertLessEqual(result["Isp_s"], 255.0)
+
+    def test_double_base_t_flame_cap_respected(self):
+        """Even with ng_frac = 1.0 the T_flame cap of 2700 K is not exceeded."""
+        result = self._stub([
+            {"component": "nitroglycerin", "role": "plasticizer", "mass_fraction": 1.0},
+        ], "double_base", 7.0)
+        self.assertLessEqual(result["T_flame_K"], 2700.0)
 
 
 if __name__ == "__main__":
