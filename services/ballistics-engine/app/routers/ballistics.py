@@ -533,6 +533,7 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         components=comps,
         propellant_class=req.propellant_class,
         expansion_ratio=nozzle_eps,
+        platform=req.platform,
     )
     tc["isp_delivered_s"]      = nc.get("isp_delivered_s")
     tc["correction_breakdown"] = nc.get("correction_breakdown")
@@ -800,6 +801,7 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
             components=comps,
             propellant_class=req.propellant_class,
             eps_current=nozzle_eps,
+            platform=req.platform,
         )
         isp_eps_curve = IspEpsCurve(
             curve=[IspEpsPoint(**p) for p in eps_raw.get("curve", [])],

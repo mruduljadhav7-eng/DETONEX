@@ -4265,17 +4265,18 @@ function DetailsDrawer({
             const tm = physics.top_metrics ?? {};
             const ispTheor = tm.specific_impulse_s as number | null | undefined;
             const ispDel   = tm.isp_delivered_s   as number | null | undefined;
+            const isRocketOrMissile = platform === "rocket" || platform === "missile";
             const rows: Array<{ label: string; pct: number | undefined; color: string }> = [
               { label: "Combustion efficiency loss", pct: cb.combustion_efficiency_loss_pct, color: "text-orange-500" },
               { label: "Two-phase Al₂O₃ drag loss",  pct: cb.two_phase_drag_loss_pct,        color: "text-amber-500" },
-              { label: "Nozzle divergence loss",      pct: cb.divergence_loss_pct,            color: "text-yellow-500" },
+              ...(isRocketOrMissile ? [{ label: "Nozzle divergence loss", pct: cb.divergence_loss_pct, color: "text-yellow-500" }] : []),
               { label: "Wall heat loss",              pct: cb.heat_loss_pct,                  color: "text-rose-400" },
             ];
             return (
               <div>
                 <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1.5">
                   Nozzle Loss Breakdown
-                  {cb.nozzle_expansion_ratio != null && (
+                  {isRocketOrMissile && cb.nozzle_expansion_ratio != null && (
                     <span className="ml-1.5 font-mono font-normal text-muted-foreground/40">
                       ε = {cb.nozzle_expansion_ratio.toFixed(1)}
                     </span>

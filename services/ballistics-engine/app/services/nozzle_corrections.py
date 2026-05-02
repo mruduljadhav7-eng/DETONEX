@@ -131,6 +131,7 @@ def isp_eps_sweep(
     eps_min: float = 2.0,
     eps_max: float = 60.0,
     n_points: int = 30,
+    platform: str = "",
 ) -> dict:
     """
     Sweep nozzle expansion ratio ε from eps_min to eps_max and return delivered
@@ -151,6 +152,9 @@ def isp_eps_sweep(
         Sweep range.
     n_points : int
         Number of sample points across the range.
+    platform : str
+        Platform identifier forwarded to ``apply_nozzle_corrections`` so that
+        divergence / two-phase losses are correctly gated by platform type.
 
     Returns
     -------
@@ -177,6 +181,7 @@ def isp_eps_sweep(
             components=components,
             propellant_class=propellant_class,
             expansion_ratio=eps,
+            platform=platform,
         )
         isp_del = result.get("isp_delivered_s")
         if isp_del is not None:
@@ -188,6 +193,7 @@ def isp_eps_sweep(
         components=components,
         propellant_class=propellant_class,
         expansion_ratio=eps_current,
+        platform=platform,
     )
     current_isp_s = current_result.get("isp_delivered_s")
 
@@ -199,11 +205,26 @@ def isp_eps_sweep(
     }
 
 
+# ── Platform gating ────────────────────────────────────────────────────────────
+# Divergence loss, two-phase condensed-phase drag, and nozzle expansion ratio
+# are physically meaningful only for convergent-divergent nozzles on rocket and
+# missile platforms.  All other platforms (gun propellants, gas generators,
+# pyrotechnics, etc.) use fundamentally different hardware; these nozzle-specific
+# corrections are not applicable and are zeroed to avoid physically incorrect results.
+
+# Only rocket and missile use convergent-divergent nozzles where divergence loss
+# and expansion ratio are physically meaningful.  gas_generator is intentionally
+# excluded: although it has a nozzle, it drives turbopumps and is not optimised
+# for thrust Isp the way a rocket motor is; keep conservative (no nozzle corrections).
+_NOZZLE_PLATFORMS = frozenset({"rocket", "missile"})
+
+
 def apply_nozzle_corrections(
     isp_theoretical_s: float | None,
     components: list[dict[str, Any]],
     propellant_class: str = "composite",
     expansion_ratio: float = 10.0,
+    platform: str = "",
 ) -> dict[str, Any]:
     """
     Apply four non-equilibrium loss corrections to CEA equilibrium Isp.
@@ -216,7 +237,7 @@ def apply_nozzle_corrections(
     where:
       η_c    = combustion efficiency (0.95–0.97)
       f_tp   = two-phase condensed-phase drag fraction
-      λ_div  = divergence efficiency factor = (1 + cos α) / 2
+      λ_div  = divergence efficiency factor = (1 + cos α) / 2  [rocket/missile only]
       f_ht   = heat-loss fraction (0.015–0.020)
 
     Parameters
@@ -230,6 +251,11 @@ def apply_nozzle_corrections(
         ``"composite"`` (default) or ``"double_base"`` / ``"nc_ng_*"`` etc.
     expansion_ratio : float
         Nozzle area expansion ratio Ae/At.  Default 10 (typical rocket motor).
+        Ignored for gun platforms.
+    platform : str
+        Platform identifier (e.g. ``"rocket"``, ``"missile"``, ``"small_arms"``).
+        Divergence loss and nozzle expansion ratio are zeroed for gun platforms
+        (``"small_arms"``, ``"artillery"``, ``"mortar"``).
 
     Returns
     -------
@@ -247,12 +273,25 @@ def apply_nozzle_corrections(
             "provenance":           "nozzle_corrections_skipped",
         }
 
-    comb_eff   = _combustion_efficiency(propellant_class)
-    tp_loss    = _two_phase_loss_pct(components)
-    div_loss   = _divergence_loss_pct(expansion_ratio)
-    heat_loss  = _heat_loss_pct(propellant_class)
+    is_nozzle_platform = (platform or "").lower().strip() in _NOZZLE_PLATFORMS
 
-    comb_loss  = round((1.0 - comb_eff) * 100.0, 2)
+    comb_eff  = _combustion_efficiency(propellant_class)
+    heat_loss = _heat_loss_pct(propellant_class)
+
+    # Two-phase Al₂O₃ drag and divergence loss are only physically meaningful
+    # for convergent-divergent nozzles on rocket and missile platforms.
+    # All other platforms (gun barrels, gas generators, pyrotechnics, etc.)
+    # receive zero for these corrections to avoid physically incorrect results.
+    if is_nozzle_platform:
+        tp_loss           = _two_phase_loss_pct(components)
+        div_loss          = _divergence_loss_pct(expansion_ratio)
+        reported_eps      = float(expansion_ratio)
+    else:
+        tp_loss           = 0.0
+        div_loss          = 0.0
+        reported_eps      = 0.0
+
+    comb_loss = round((1.0 - comb_eff) * 100.0, 2)
 
     # Sequential multiplicative efficiency
     eta = (
@@ -276,7 +315,7 @@ def apply_nozzle_corrections(
             "divergence_loss_pct":            div_loss,
             "heat_loss_pct":                  heat_loss,
             "combustion_efficiency":          comb_eff,
-            "nozzle_expansion_ratio":         float(expansion_ratio),
+            "nozzle_expansion_ratio":         reported_eps,
             "total_loss_pct":                 total_loss,
             "delta_isp_s":                    delta_isp,
         },
