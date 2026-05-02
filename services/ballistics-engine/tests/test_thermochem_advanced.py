@@ -7,6 +7,9 @@ Covers the new ingredients added in task-17:
 Also covers boron-based igniter ingredients added in task-34:
   B4C (boron carbide), BN (boron nitride)
 
+Also covers MTV igniter components added in task-100:
+  PTFE (polytetrafluoroethylene / Teflon), VITON (FKM fluoroelastomer binder)
+
 Tests verify:
   1. COMPONENT_ALIASES maps every known name variant to the correct CEA key.
   2. Every new CEA key is present in _CEA_CARD_DATA with plausible data.
@@ -124,6 +127,26 @@ class TestComponentAliasesAdvanced(unittest.TestCase):
     def test_bn_full_name(self):
         self.assertEqual(_map_component("boron nitride"), "BN")
 
+    # PTFE (polytetrafluoroethylene / Teflon)
+    def test_ptfe_short(self):
+        self.assertEqual(_map_component("ptfe"), "PTFE")
+
+    def test_ptfe_full_name(self):
+        self.assertEqual(_map_component("polytetrafluoroethylene"), "PTFE")
+
+    def test_ptfe_teflon(self):
+        self.assertEqual(_map_component("teflon"), "PTFE")
+
+    # VITON (FKM fluoroelastomer binder)
+    def test_viton_name(self):
+        self.assertEqual(_map_component("viton"), "VITON")
+
+    def test_viton_fkm(self):
+        self.assertEqual(_map_component("fkm"), "VITON")
+
+    def test_viton_fluoroelastomer(self):
+        self.assertEqual(_map_component("fluoroelastomer"), "VITON")
+
     # Existing aliases still work
     def test_rdx_cyclonite(self):
         self.assertEqual(_map_component("cyclonite"), "RDX")
@@ -141,7 +164,7 @@ class TestComponentAliasesAdvanced(unittest.TestCase):
 class TestCEACardDataAdvanced(unittest.TestCase):
     """Every new CEA key must be present in _CEA_CARD_DATA with sensible values."""
 
-    NEW_KEYS = ["GAP", "TMETN", "BTTN", "DINA", "CL20", "TAGN", "B4C", "BN"]
+    NEW_KEYS = ["GAP", "TMETN", "BTTN", "DINA", "CL20", "TAGN", "B4C", "BN", "PTFE", "VITON"]
 
     def test_all_keys_present(self):
         for key in self.NEW_KEYS:
@@ -169,6 +192,8 @@ class TestCEACardDataAdvanced(unittest.TestCase):
             "TAGN":  (1.50, 1.65),
             "B4C":   (2.45, 2.60),
             "BN":    (2.00, 2.30),
+            "PTFE":  (2.10, 2.30),
+            "VITON": (1.75, 1.90),
         }
         for key, (lo, hi) in expected_ranges.items():
             with self.subTest(key=key):
@@ -310,6 +335,39 @@ class TestComputeThermochemAdvancedWithMock(unittest.TestCase):
             {"component": "kno3",          "role": "oxidiser", "mass_fraction": 0.70},
         ]
         with self._patch_rocketcea(isp=150.0, cstar=980.0, tcomb=2300.0):
+            result = compute_thermochemistry(components, "igniter", 7.0)
+        self.assertEqual(result["provenance"], "rocketcea")
+
+    def test_mtv_mg_ptfe_viton_returns_rocketcea_provenance(self):
+        """Classic MTV igniter (MG + PTFE + Viton binder) returns provenance='rocketcea'."""
+        components = [
+            {"component": "magnesium", "role": "fuel",    "mass_fraction": 0.60},
+            {"component": "ptfe",      "role": "oxidiser","mass_fraction": 0.30},
+            {"component": "viton",     "role": "binder",  "mass_fraction": 0.10},
+        ]
+        with self._patch_rocketcea(isp=190.0, cstar=1150.0, tcomb=2700.0):
+            result = compute_thermochemistry(components, "igniter", 7.0)
+        self.assertEqual(result["provenance"], "rocketcea")
+        self.assertAlmostEqual(result["Isp_s"], 190.0, places=0)
+
+    def test_mtv_alias_variants_resolve(self):
+        """MTV using teflon / fkm name variants still reaches rocketcea path."""
+        components = [
+            {"component": "mg",     "role": "fuel",    "mass_fraction": 0.60},
+            {"component": "teflon", "role": "oxidiser","mass_fraction": 0.30},
+            {"component": "fkm",    "role": "binder",  "mass_fraction": 0.10},
+        ]
+        with self._patch_rocketcea(isp=190.0, cstar=1150.0, tcomb=2700.0):
+            result = compute_thermochemistry(components, "igniter", 7.0)
+        self.assertEqual(result["provenance"], "rocketcea")
+
+    def test_ptfe_only_formulation_with_mg_returns_rocketcea(self):
+        """Binary MG/PTFE (no Viton) also resolves via rocketcea."""
+        components = [
+            {"component": "magnesium",             "role": "fuel",    "mass_fraction": 0.65},
+            {"component": "polytetrafluoroethylene","role": "oxidiser","mass_fraction": 0.35},
+        ]
+        with self._patch_rocketcea(isp=185.0, cstar=1120.0, tcomb=2650.0):
             result = compute_thermochemistry(components, "igniter", 7.0)
         self.assertEqual(result["provenance"], "rocketcea")
 

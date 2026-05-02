@@ -107,6 +107,13 @@ COMPONENT_ALIASES: dict[str, str] = {
     "bis(5-nitrotetrazolato)tetraammine cobalt perchlorate": "BNCP",
     "tetraamminebis(5-nitrotetrazolato)cobalt perchlorate": "BNCP",
     "cobalt perchlorate complex": "BNCP",
+    # MTV igniter components
+    "ptfe": "PTFE",
+    "polytetrafluoroethylene": "PTFE",
+    "teflon": "PTFE",
+    "viton": "VITON",
+    "fkm": "VITON",
+    "fluoroelastomer": "VITON",
 }
 
 # CEA card data for each mapped component.
@@ -173,6 +180,18 @@ _CEA_CARD_DATA: dict[str, tuple[str, str | None, float | None, float | None]] = 
     # Ref: Bottaro et al. (1997) Propellants Explos. Pyrotech. 22, 183–194;
     #      Hordijk et al. (2012) J. Anal. Appl. Pyrolysis 96, 172–180
     "BNCP":  ("BNCP",  "C 2 H 12 Co 1 Cl 1 N 14 O 6",  -120150.0, 1.97),
+    # ── MTV igniter components ────────────────────────────────────────────────
+    # PTFE: polytetrafluoroethylene; repeat unit C2F4 (MW=100.02 g/mol)
+    # Hf = -680 kJ/mol = -162520 cal/mol; rho = 2.20 g/cm³
+    # Ref: NIST WebBook CAS 9002-84-0; Pittman & Rees (1968) Adv. Fluorine Chem.;
+    #      Kubota (2015) Propellants & Explosives 3rd ed., §11 (MTV igniters)
+    "PTFE":  ("PTFE",  "C 2 F 4",                       -162520.0, 2.20),
+    # VITON (FKM binder): vinylidene fluoride / hexafluoropropylene copolymer
+    # Approximate formula C5H3.4F7.4 (MW ≈ 204 g/mol) for ~60:40 VDF:HFP blend
+    # Hf = -1060 kJ/mol = -253210 cal/mol; rho = 1.82 g/cm³
+    # Ref: Koch (2002) Propellants Explos. Pyrotech. 27, 262–270;
+    #      Sabatini & Morales (2017) Propellants Explos. Pyrotech. 42, 818–827
+    "VITON": ("VITON", "C 5 H 3.4 F 7.4",               -253210.0, 1.82),
 }
 
 
@@ -819,6 +838,13 @@ def _estimate_density(components: list[dict[str, Any]]) -> float:
         "tagn": 1.565,
         "triaminoguanidine nitrate": 1.565,
         "triaminoguanidinium nitrate": 1.565,
+        # MTV igniter components
+        "ptfe": 2.20,
+        "polytetrafluoroethylene": 2.20,
+        "teflon": 2.20,
+        "viton": 1.82,
+        "fkm": 1.82,
+        "fluoroelastomer": 1.82,
     }
 
     total_frac = 0.0
