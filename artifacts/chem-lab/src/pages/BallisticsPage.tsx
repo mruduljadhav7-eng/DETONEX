@@ -4969,6 +4969,8 @@ interface MeasuredSensValues {
   friction_n?: string;
   esd_mj?: string;
   dsc_onset_c?: string;
+  testDate?: string;
+  operator?: string;
 }
 
 const MEASURED_INPUT_FIELDS: Array<{
@@ -5151,6 +5153,31 @@ function SafetyScreeningCard({
               </div>
             ))}
           </div>
+          <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5">
+            <div className="flex items-center gap-1.5">
+              <label className="text-[9px] text-muted-foreground/70 w-[76px] flex-shrink-0">Test date</label>
+              <div className="flex items-center flex-1 border border-border/50 rounded bg-background/60 px-1.5 py-0.5 min-w-0">
+                <input
+                  type="date"
+                  value={measured.testDate ?? ""}
+                  onChange={e => updateMeasured("testDate", e.target.value)}
+                  className="text-[10px] font-mono w-full bg-transparent focus:outline-none text-foreground placeholder:text-muted-foreground/35"
+                />
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <label className="text-[9px] text-muted-foreground/70 w-[76px] flex-shrink-0">Operator</label>
+              <div className="flex items-center flex-1 border border-border/50 rounded bg-background/60 px-1.5 py-0.5 min-w-0">
+                <input
+                  type="text"
+                  value={measured.operator ?? ""}
+                  onChange={e => updateMeasured("operator", e.target.value)}
+                  placeholder="e.g. J. Smith"
+                  className="text-[10px] w-full bg-transparent focus:outline-none text-foreground placeholder:text-muted-foreground/35"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
@@ -5231,6 +5258,16 @@ function SafetyScreeningCard({
           );
         })}
       </div>
+
+      {/* Provenance line */}
+      {(measured.testDate?.trim() && measured.operator?.trim()) && (
+        <div className="px-3 pb-1 flex items-center gap-1">
+          <Clock className="w-2.5 h-2.5 text-sky-500/70 flex-shrink-0" />
+          <span className="text-[9px] text-sky-600/80 dark:text-sky-400/70">
+            Tested {measured.testDate} by {measured.operator.trim()}
+          </span>
+        </div>
+      )}
 
       {/* Threshold source */}
       <div className="px-3 pb-1">
