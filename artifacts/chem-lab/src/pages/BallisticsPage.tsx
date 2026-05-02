@@ -2009,16 +2009,28 @@ const GRAIN_GEOM_LABELS: Record<string, string> = {
   end_burning: "End-Burning",
 };
 
+interface ChartGrainGeometry {
+  geometry_type: string;
+  outer_diameter_mm: number;
+  port_diameter_mm: number;
+  n_segments: number;
+  n_fins: number;
+  n_star_points: number;
+  propellant_mass_kg: number;
+}
+
 function MotorPerformanceChart({
   ts,
   perf,
   grainGeometryType,
   grainProfile,
+  grainGeometry,
 }: {
   ts: NonNullable<NonNullable<PhysicsData["details"]>["rocket_time_series"]>;
   perf?: Formulation["predicted_performance"];
   grainGeometryType?: string;
   grainProfile?: GrainProfile | null;
+  grainGeometry?: ChartGrainGeometry;
 }) {
   const chartRef = useRef<HTMLDivElement>(null);
 
@@ -2109,27 +2121,49 @@ function MotorPerformanceChart({
         : "border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-400"
     : null;
 
+  const subLine = (() => {
+    if (!grainGeometry) return null;
+    const { geometry_type, outer_diameter_mm, port_diameter_mm, n_segments, n_fins, n_star_points, propellant_mass_kg: mass } = grainGeometry;
+    const typeLabel = GRAIN_GEOM_LABELS[geometry_type] ?? geometry_type;
+    const parts: string[] = [typeLabel];
+    if (geometry_type === "finocyl") {
+      parts.push(`${n_fins} fins`);
+    } else if (geometry_type === "star") {
+      parts.push(`${n_star_points} pts`);
+    } else if (geometry_type !== "end_burning" && n_segments > 1) {
+      parts.push(`${n_segments} seg`);
+    }
+    const dimParts = [`${outer_diameter_mm.toFixed(0)}`];
+    if (geometry_type !== "end_burning") {
+      dimParts.push(`${port_diameter_mm.toFixed(0)}`);
+    }
+    parts.push(`${dimParts.join(" × ")} mm`);
+    parts.push(`${mass.toFixed(1)} kg`);
+    return parts.join(" · ");
+  })();
+
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <Zap className="w-3 h-3 text-primary/60" />
-          <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">
-            Motor Performance — Thrust &amp; Pressure vs Time
-          </span>
-          {geomLabel && (
-            <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded border border-primary/30 bg-primary/8 text-primary/70">
-              {geomLabel}
-              {grainDimLabel && (
-                <span className="font-mono ml-1 opacity-80">{grainDimLabel}</span>
+      <div className="flex items-start justify-between">
+        <div className="flex items-start gap-1.5">
+          <Zap className="w-3 h-3 text-primary/60 mt-0.5 shrink-0" />
+          <div className="flex flex-col gap-0.5">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">
+                Motor Performance — Thrust &amp; Pressure vs Time
+              </span>
+              {burnClassification && burnClassBadgeStyle && (
+                <span className={cn("text-[9px] font-semibold px-1.5 py-0.5 rounded border", burnClassBadgeStyle)}>
+                  {burnClassification.charAt(0).toUpperCase() + burnClassification.slice(1)}
+                </span>
               )}
-            </span>
-          )}
-          {burnClassification && burnClassBadgeStyle && (
-            <span className={cn("text-[9px] font-semibold px-1.5 py-0.5 rounded border", burnClassBadgeStyle)}>
-              {burnClassification.charAt(0).toUpperCase() + burnClassification.slice(1)}
-            </span>
-          )}
+            </div>
+            {subLine && (
+              <span className="text-[9px] text-muted-foreground/60 font-mono tracking-tight">
+                {subLine}
+              </span>
+            )}
+          </div>
         </div>
         <div className="flex items-center gap-1.5">
           <ExportButton
@@ -5868,6 +5902,23 @@ function FormulationCard({
                 perf={perf}
                 grainGeometryType={physics?.grain_profile?.geometry_type}
                 grainProfile={physics?.grain_profile}
+                grainGeometry={
+                  physics?.grain_profile &&
+                  !physics.grain_profile.auto_sized &&
+                  physics.grain_profile.outer_diameter_mm != null
+                    ? {
+                        geometry_type: physics.grain_profile.geometry_type,
+                        outer_diameter_mm: physics.grain_profile.outer_diameter_mm,
+                        port_diameter_mm: physics.grain_profile.port_diameter_mm ?? (parseFloat(grainGeom.port_diameter_mm) || 25),
+                        n_segments: physics.grain_profile.n_segments ?? (parseInt(grainGeom.n_segments) || 4),
+                        n_fins: parseInt(grainGeom.n_fins) || 6,
+                        n_star_points: parseInt(grainGeom.n_star_points) || 5,
+                        propellant_mass_kg: physics.details?.charge_mass_g != null
+                          ? physics.details.charge_mass_g / 1000
+                          : (parseFloat(motorPropMassKg) || 1.0),
+                      }
+                    : undefined
+                }
               />
             </div>
           )}
