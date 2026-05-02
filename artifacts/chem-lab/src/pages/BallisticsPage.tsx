@@ -409,6 +409,46 @@ const DEFAULT_GRAIN_GEOMETRY: GrainGeometryState = {
   star_half_angle_deg: "30",
 };
 
+const GRAIN_GEOMETRY_LS_KEY    = "mjlabs.ballistics.grain_geometry.v1";
+const MOTOR_PROP_MASS_LS_KEY   = "mjlabs.ballistics.motor_prop_mass_kg.v1";
+const _VALID_GRAIN_TYPES: ReadonlySet<GrainType> = new Set([
+  "bates", "cylindrical_core", "finocyl", "star", "end_burning",
+]);
+
+function loadGrainGeometryFromStorage(): GrainGeometryState {
+  if (typeof window === "undefined") return DEFAULT_GRAIN_GEOMETRY;
+  try {
+    const raw = window.localStorage.getItem(GRAIN_GEOMETRY_LS_KEY);
+    if (!raw) return DEFAULT_GRAIN_GEOMETRY;
+    const parsed = JSON.parse(raw) as Partial<GrainGeometryState>;
+    const gt = parsed.geometry_type as GrainType | undefined;
+    return {
+      geometry_type:        gt && _VALID_GRAIN_TYPES.has(gt) ? gt : DEFAULT_GRAIN_GEOMETRY.geometry_type,
+      outer_diameter_mm:    typeof parsed.outer_diameter_mm    === "string" ? parsed.outer_diameter_mm    : DEFAULT_GRAIN_GEOMETRY.outer_diameter_mm,
+      port_diameter_mm:     typeof parsed.port_diameter_mm     === "string" ? parsed.port_diameter_mm     : DEFAULT_GRAIN_GEOMETRY.port_diameter_mm,
+      segment_length_mm:    typeof parsed.segment_length_mm    === "string" ? parsed.segment_length_mm    : DEFAULT_GRAIN_GEOMETRY.segment_length_mm,
+      n_segments:           typeof parsed.n_segments           === "string" ? parsed.n_segments           : DEFAULT_GRAIN_GEOMETRY.n_segments,
+      n_fins:               typeof parsed.n_fins               === "string" ? parsed.n_fins               : DEFAULT_GRAIN_GEOMETRY.n_fins,
+      n_star_points:        typeof parsed.n_star_points        === "string" ? parsed.n_star_points        : DEFAULT_GRAIN_GEOMETRY.n_star_points,
+      star_half_angle_deg:  typeof parsed.star_half_angle_deg  === "string" ? parsed.star_half_angle_deg  : DEFAULT_GRAIN_GEOMETRY.star_half_angle_deg,
+    };
+  } catch {
+    return DEFAULT_GRAIN_GEOMETRY;
+  }
+}
+
+function loadMotorPropMassFromStorage(): string {
+  if (typeof window === "undefined") return "1.0";
+  try {
+    const raw = window.localStorage.getItem(MOTOR_PROP_MASS_LS_KEY);
+    if (!raw) return "1.0";
+    const parsed = JSON.parse(raw);
+    return typeof parsed === "string" ? parsed : "1.0";
+  } catch {
+    return "1.0";
+  }
+}
+
 // ── Gun / Mortar Parameters ────────────────────────────────────────────────────
 
 interface GunParamsState {
@@ -8831,9 +8871,28 @@ export default function BallisticsPage() {
   const [physicsPerFormulation, setPhysicsPerFormulation] = useState<(PhysicsData | null)[]>([]);
   const [showResults, setShowResults] = useState(false);
   const [showOptimizer, setShowOptimizer] = useState(false);
-  const [grainGeom, setGrainGeom] = useState<GrainGeometryState>(DEFAULT_GRAIN_GEOMETRY);
-  const [motorPropMassKg, setMotorPropMassKg] = useState<string>("1.0");
+  const [grainGeom, setGrainGeom] = useState<GrainGeometryState>(loadGrainGeometryFromStorage);
+  const [motorPropMassKg, setMotorPropMassKg] = useState<string>(loadMotorPropMassFromStorage);
   const [gunParams, setGunParams] = useState<GunParamsState>(DEFAULT_GUN_PARAMS);
+
+  // Persist grain geometry + propellant mass to localStorage so they survive page reloads
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(GRAIN_GEOMETRY_LS_KEY, JSON.stringify(grainGeom));
+    } catch {
+      // ignore quota / private-mode errors
+    }
+  }, [grainGeom]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(MOTOR_PROP_MASS_LS_KEY, JSON.stringify(motorPropMassKg));
+    } catch {
+      // ignore quota / private-mode errors
+    }
+  }, [motorPropMassKg]);
 
   const geoMassKg = useMemo(() => {
     const od   = parseFloat(grainGeom.outer_diameter_mm) || 50;
