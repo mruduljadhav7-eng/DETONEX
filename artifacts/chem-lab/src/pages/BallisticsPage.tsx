@@ -4118,16 +4118,18 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
   const handleDownloadCompareCSV = useCallback(() => {
     if (!compareData) return;
     const filename = `ageing_compare_${selectedTemp}c.csv`;
+    // Map internal key → exported column name (dpa → ndpa per lab naming convention)
+    const csvKeyMap: Record<string, string> = { dpa: "ndpa" };
+    const csvKey = (k: string) => (csvKeyMap[k] ?? k) + "_pct";
     const comments = compareData.curveSets.map(s => {
       const sl = s.serviceLife != null ? s.serviceLife.toFixed(2) : "N/A";
-      return `# ${s.key}_service_life_years,${sl}`;
+      return `# ${csvKey(s.key).replace("_pct", "")}_service_life_years,${sl}`;
     });
-    const header = ["year", ...COMPARE_STABILISERS.map(s => s.key + "_pct"), "temperature_c"].join(",");
+    const header = ["year", ...COMPARE_STABILISERS.map(s => csvKey(s.key))].join(",");
     const rows = compareData.merged.map(row => {
       const cols = [
         row.year.toFixed(3),
         ...COMPARE_STABILISERS.map(s => (row[s.key + "_pct"] as number).toFixed(4)),
-        String(selectedTemp),
       ];
       return cols.join(",");
     });
