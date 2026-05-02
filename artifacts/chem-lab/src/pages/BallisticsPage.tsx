@@ -881,8 +881,13 @@ function BurnRateCurveChart({
     padding: "4px 8px",
   };
 
-  const calibratedLabel = isUserCalibrated ? "Calibrated" : "Reference";
-  const calibratedColor = isUserCalibrated ? "hsl(var(--primary))" : "hsl(38 92% 50%)";
+  const noClassReference = referenceLaw == null;
+  const calibratedLabel = isUserCalibrated ? "Calibrated" : (noClassReference ? "Modeled" : "Reference");
+  const calibratedColor = isUserCalibrated
+    ? "hsl(var(--primary))"
+    : noClassReference
+      ? "hsl(var(--primary))"
+      : "hsl(38 92% 50%)";
   const referenceColor = "hsl(38 92% 50%)";
 
   const isOpPressureInRange =
@@ -967,6 +972,14 @@ function BurnRateCurveChart({
           </span>
         </div>
       </div>
+
+      {/* No class-specific reference notice */}
+      {noClassReference && (
+        <div className="flex items-center gap-1.5 px-2 py-1.5 mb-2 bg-muted/10 border border-border/30 rounded text-[9px] text-muted-foreground/60 leading-snug">
+          <Info className="w-3 h-3 shrink-0 opacity-60" />
+          <span>No class-specific reference curve available — curve shows modeled burn rate only.</span>
+        </div>
+      )}
 
       {/* Pressure range controls */}
       <div className="flex items-center gap-1.5 mb-2">
