@@ -377,6 +377,7 @@ interface OptimizationCandidate {
   friction_n: number | null;
   burn_rate_mm_s: number | null;
   burn_time_proxy: number | null;
+  total_impulse_ns?: number | null;
   provenance_tc: string;
 }
 
@@ -4855,12 +4856,24 @@ function OptimizerPanel({
                           isSelected ? "bg-primary/8" : "hover:bg-muted/10",
                         )}
                       >
-                        <td className="px-2 py-1.5">
+                        <td className="px-2 py-1.5 whitespace-nowrap">
                           <span
                             className="inline-block w-2 h-2 rounded-full mr-1.5"
                             style={{ backgroundColor: color }}
                           />
                           <span className="font-mono font-bold text-foreground/70">{c.rank}</span>
+                          {c.total_impulse_ns != null && c.total_impulse_ns > 0 && (() => {
+                            const nfpa = impulsToNfpaClass(c.total_impulse_ns);
+                            const rangeLabel = `${nfpa.minNs}–${nfpa.maxNs} N·s`;
+                            return (
+                              <span
+                                className="inline-flex items-center px-1 py-0.5 ml-1.5 bg-sky-500/10 border border-sky-500/30 rounded text-[8px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none align-middle"
+                                title={`NFPA 1125 / NAR Class ${nfpa.letter}: ${rangeLabel} (total impulse ${c.total_impulse_ns.toFixed(0)} N·s)`}
+                              >
+                                Class {nfpa.letter}
+                              </span>
+                            );
+                          })()}
                         </td>
                         <td className="px-2 py-1.5 max-w-[180px]">
                           <div className="flex flex-wrap gap-1">
