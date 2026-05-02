@@ -4117,7 +4117,11 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
 
   const handleDownloadCompareCSV = useCallback(() => {
     if (!compareData) return;
-    const filename = `stabiliser-comparison-${selectedTemp}C.csv`;
+    const filename = `ageing_compare_${selectedTemp}c.csv`;
+    const comments = compareData.curveSets.map(s => {
+      const sl = s.serviceLife != null ? s.serviceLife.toFixed(2) : "N/A";
+      return `# ${s.key}_service_life_years,${sl}`;
+    });
     const header = ["year", ...COMPARE_STABILISERS.map(s => s.key + "_pct"), "temperature_c"].join(",");
     const rows = compareData.merged.map(row => {
       const cols = [
@@ -4127,7 +4131,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
       ];
       return cols.join(",");
     });
-    const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv" });
+    const blob = new Blob([[...comments, header, ...rows].join("\n")], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
