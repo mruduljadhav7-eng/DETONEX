@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# ─────────────────────────────────────────────────────────────────────────────
+# run-engine-tests.sh
+#
+# CI-style runner for the ballistics-engine Python test suite. Invoked by:
+#   - scripts/post-merge.sh   (runs after every task merge)
+#   - the registered "engine-tests" validation command
+#     (runs on mark_task_complete)
+#
+# Covers:
+#   - test_thermochem_validation.py   (CEA output bounds + class detection)
+#   - test_thermochem_advanced.py     (ingredient/aliasing coverage)
+#   - test_ageing_mission_profile.py  (Arrhenius mission-profile integration)
+#   - test_reference_laws.py          (regression reference-law lookup)
+#   - test_golden_cases.py            (V&V golden-case harness, 12 fixtures)
+#
+# Exit status is propagated so the calling script can fail-fast on regressions.
+# ─────────────────────────────────────────────────────────────────────────────
+set -euo pipefail
+
+ENGINE_DIR="services/ballistics-engine"
+
+if [[ ! -d "$ENGINE_DIR/tests" ]]; then
+  echo "[run-engine-tests] $ENGINE_DIR/tests not found — skipping." >&2
+  exit 0
+fi
+
+echo "[run-engine-tests] running ballistics-engine pytest suite..."
+cd "$ENGINE_DIR"
+exec python -m pytest tests/ -q --tb=short

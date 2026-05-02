@@ -33,6 +33,10 @@ args = "Chemistry Engine"
 task = "workflow.run"
 args = "Ballistics Engine"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "engine-tests"
+
 [[workflows.workflow]]
 name = "Chemistry Engine"
 author = "agent"
@@ -56,6 +60,17 @@ waitForPort = 8001
 
 [workflows.workflow.metadata]
 outputType = "console"
+
+[[workflows.workflow]]
+name = "engine-tests"
+author = "agent"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/run-engine-tests.sh"
 
 [agent]
 stack = "PNPM_WORKSPACE"
