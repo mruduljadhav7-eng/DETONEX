@@ -429,6 +429,40 @@ class TestRealCEAIntegrationAdvanced(unittest.TestCase):
                          f"Expected rocketcea provenance, got: {result.get('note', result['provenance'])}")
         self.assertGreater(result["Isp_s"], 0.0)
 
+    def test_b4c_kno3_igniter_real_cea_returns_positive_isp(self):
+        """B4C/KNO₃ (BKNO₃-style) igniter: live CEA must parse the B4C card and return Isp > 0."""
+        from app.services.thermochem import compute_thermochemistry
+        result = compute_thermochemistry(
+            [
+                {"component": "b4c",  "role": "fuel",     "mass_fraction": 0.25},
+                {"component": "kno3", "role": "oxidiser", "mass_fraction": 0.75},
+            ],
+            propellant_class="igniter",
+            chamber_pressure_mpa=7.0,
+        )
+        self.assertEqual(
+            result["provenance"], "rocketcea",
+            f"Expected rocketcea provenance, got: {result.get('note', result['provenance'])}",
+        )
+        self.assertGreater(result["Isp_s"], 0.0)
+
+    def test_bn_kno3_igniter_real_cea_returns_positive_isp(self):
+        """BN/KNO₃ igniter: live CEA must parse the BN card and return Isp > 0."""
+        from app.services.thermochem import compute_thermochemistry
+        result = compute_thermochemistry(
+            [
+                {"component": "boron nitride", "role": "fuel",     "mass_fraction": 0.30},
+                {"component": "kno3",          "role": "oxidiser", "mass_fraction": 0.70},
+            ],
+            propellant_class="igniter",
+            chamber_pressure_mpa=7.0,
+        )
+        self.assertEqual(
+            result["provenance"], "rocketcea",
+            f"Expected rocketcea provenance, got: {result.get('note', result['provenance'])}",
+        )
+        self.assertGreater(result["Isp_s"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
