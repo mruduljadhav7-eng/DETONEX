@@ -28,6 +28,7 @@ from app.schemas.ballistics import (
     EvaluateResponse,
     FitRegressionRequest,
     FitRegressionResponse,
+    GrainGeometryInput,
     GrainProfile,
     GrainProfilePoint,
     IBResult,
@@ -401,6 +402,48 @@ async def delete_regression_law(law_id: int) -> DeleteRegressionLawResponse:
     return DeleteRegressionLawResponse(
         deleted_id=law_id,
         message=f"Regression law {law_id} has been deleted.",
+    )
+
+
+@router.post("/grain-profile", response_model=GrainProfile)
+async def grain_profile_endpoint(req: GrainGeometryInput) -> GrainProfile:
+    """
+    Lightweight grain burn-back preview — no thermochemistry or IB solver required.
+    Computes Ab vs web fraction and burn classification directly from geometry parameters.
+    """
+    gparams = req.model_dump()
+    try:
+        graw = compute_burn_profile(req.geometry_type, gparams)
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=f"Grain geometry computation failed: {exc}")
+
+    wf_list = graw.get("web_fraction", [])
+    Ab_list = graw.get("Ab_cm2", [])
+    Kn_list = graw.get("Kn") or []
+
+    if not Ab_list:
+        raise HTTPException(status_code=422, detail="Grain geometry produced no burn profile points")
+
+    points = [
+        GrainProfilePoint(
+            web_fraction=wf_list[i],
+            Ab_cm2=Ab_list[i],
+            Kn=Kn_list[i] if i < len(Kn_list) else None,
+        )
+        for i in range(len(wf_list))
+    ]
+
+    return GrainProfile(
+        points=points,
+        burn_classification=graw.get("burn_classification", "neutral"),
+        web_thickness_mm=graw.get("web_thickness_mm", 0.0),
+        Ab_initial_cm2=graw.get("Ab_initial_cm2", 0.0),
+        Ab_final_cm2=graw.get("Ab_final_cm2", 0.0),
+        Kn_initial=graw.get("Kn_initial"),
+        Kn_final=graw.get("Kn_final"),
+        throat_area_cm2=graw.get("throat_area_cm2"),
+        geometry_type=graw.get("geometry_type", req.geometry_type),
+        provenance=graw.get("provenance", "analytical_burnback"),
     )
 
 

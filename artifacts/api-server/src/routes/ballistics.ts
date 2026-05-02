@@ -125,6 +125,16 @@ function normaliseEvaluateResponse(raw: any): any {
   };
 }
 
+router.post("/ballistics/grain-profile", async (req, res) => {
+  try {
+    const { data, status } = await proxyToPython("/api/ballistics/grain-profile", req.body, 10_000);
+    res.status(status).json(data);
+  } catch (err: any) {
+    const msg = err?.name === "AbortError" ? "Ballistics engine timed out" : (err?.message ?? "Unknown error");
+    res.status(502).json({ error: "BallisticsEngineError", message: msg });
+  }
+});
+
 router.post("/ballistics/fit-regression", async (req, res) => {
   try {
     const { data, status } = await proxyToPython("/api/ballistics/fit-regression", req.body);

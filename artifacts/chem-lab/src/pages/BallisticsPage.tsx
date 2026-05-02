@@ -6133,10 +6133,68 @@ export default function BallisticsPage() {
   const [showOptimizer, setShowOptimizer] = useState(false);
   const [grainGeom, setGrainGeom] = useState<GrainGeometryState>(DEFAULT_GRAIN_GEOMETRY);
   const [motorPropMassKg, setMotorPropMassKg] = useState<string>("1.0");
+  const [grainPreviewProfile, setGrainPreviewProfile] = useState<GrainProfile | null>(null);
+  const [grainPreviewLoading, setGrainPreviewLoading] = useState(false);
+  const [grainPreviewError, setGrainPreviewError] = useState<string | null>(null);
+  const grainPreviewDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const grainPreviewCacheRef = useRef<Map<string, GrainProfile>>(new Map());
   const [libRefreshKey, setLibRefreshKey] = useState<number | undefined>(undefined);
   const [calibrationPrefill, setCalibrationPrefill] = useState<CalibrationPrefill | null>(null);
   const calibratePanelRef = useRef<HTMLDivElement>(null);
   const compositionSectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (grainPreviewDebounceRef.current) clearTimeout(grainPreviewDebounceRef.current);
+    };
+  }, []);
+
+  const fetchGrainPreview = useCallback(async (geom: GrainGeometryState) => {
+    const body = {
+      geometry_type: geom.geometry_type,
+      outer_diameter_mm: parseFloat(geom.outer_diameter_mm) || 50,
+      port_diameter_mm: parseFloat(geom.port_diameter_mm) || 25,
+      segment_length_mm: parseFloat(geom.segment_length_mm) || 200,
+      n_segments: parseInt(geom.n_segments, 10) || 4,
+      n_fins: parseInt(geom.n_fins, 10) || 6,
+      n_star_points: parseInt(geom.n_star_points, 10) || 5,
+    };
+    const cacheKey = JSON.stringify(body);
+    const cached = grainPreviewCacheRef.current.get(cacheKey);
+    if (cached) {
+      setGrainPreviewProfile(cached);
+      setGrainPreviewError(null);
+      return;
+    }
+    setGrainPreviewLoading(true);
+    setGrainPreviewError(null);
+    try {
+      const res = await fetch("/api/ballistics/grain-profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error((err as any).detail ?? (err as any).message ?? `HTTP ${res.status}`);
+      }
+      const data: GrainProfile = await res.json();
+      grainPreviewCacheRef.current.set(cacheKey, data);
+      setGrainPreviewProfile(data);
+    } catch (err: any) {
+      setGrainPreviewError(err?.message ?? "Preview failed");
+      setGrainPreviewProfile(null);
+    } finally {
+      setGrainPreviewLoading(false);
+    }
+  }, []);
+
+  const handlePreviewBurnProfile = useCallback(() => {
+    if (grainPreviewDebounceRef.current) clearTimeout(grainPreviewDebounceRef.current);
+    grainPreviewDebounceRef.current = setTimeout(() => {
+      fetchGrainPreview(grainGeom);
+    }, 300);
+  }, [grainGeom, fetchGrainPreview]);
 
   const handleApplyOptimalOf = useCallback((optimalOf: number) => {
     const oxFrac = optimalOf / (1 + optimalOf);
@@ -6721,9 +6779,49 @@ export default function BallisticsPage() {
                     </div>
                   )}
                 </div>
-                <p className="text-[10px] text-muted-foreground/40 italic">
-                  Grain profile (Ab vs web fraction) will appear in Physics Details after evaluation. Requires an existing composition.
-                </p>
+                {/* Preview Burn Profile button */}
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={handlePreviewBurnProfile}
+                    disabled={grainPreviewLoading}
+                    className={cn(
+                      "flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all",
+                      "border-primary/40 bg-primary/8 text-primary hover:bg-primary/15 hover:border-primary/60",
+                      "disabled:opacity-50 disabled:cursor-not-allowed",
+                    )}
+                  >
+                    {grainPreviewLoading
+                      ? <Loader2 className="w-3 h-3 animate-spin" />
+                      : <BarChart2 className="w-3 h-3" />
+                    }
+                    {grainPreviewLoading ? "Computing…" : "Preview Burn Profile"}
+                  </button>
+                  {grainPreviewProfile && !grainPreviewLoading && (
+                    <span className="text-[10px] text-muted-foreground/50">
+                      No composition required
+                    </span>
+                  )}
+                </div>
+
+                {/* Error */}
+                {grainPreviewError && (
+                  <p className="text-[10px] text-red-500/70">
+                    Preview error: {grainPreviewError}
+                  </p>
+                )}
+
+                {/* Inline burn-profile chart */}
+                {grainPreviewProfile && !grainPreviewLoading && (
+                  <div className="rounded-lg border border-border/40 bg-muted/5 p-3">
+                    <AbVsWebChart grainProfile={grainPreviewProfile} />
+                  </div>
+                )}
+
+                {!grainPreviewProfile && !grainPreviewLoading && !grainPreviewError && (
+                  <p className="text-[10px] text-muted-foreground/40 italic">
+                    Click "Preview Burn Profile" to see the Ab vs web fraction curve without running a full evaluation.
+                  </p>
+                )}
               </div>
           </div>
         )}
