@@ -915,6 +915,11 @@ class TestDetectTagnBasedComponentSniff(unittest.TestCase):
         comps = [_comp("triaminoguanidine nitrate"), _comp("GAP")]
         self.assertEqual(_detect_propellant_class(comps, ""), "tagn_based")
 
+    def test_sniff_tagn_via_triaminoguanidine_base(self):
+        """Base-form name 'triaminoguanidine' (no nitrate) maps to tagn_based."""
+        comps = [_comp("triaminoguanidine"), _comp("HTPB")]
+        self.assertEqual(_detect_propellant_class(comps, ""), "tagn_based")
+
     def test_sniff_tagn_via_triaminoguanidinium_nitrate(self):
         comps = [_comp("triaminoguanidinium nitrate"), _comp("HTPB")]
         self.assertEqual(_detect_propellant_class(comps, ""), "tagn_based")

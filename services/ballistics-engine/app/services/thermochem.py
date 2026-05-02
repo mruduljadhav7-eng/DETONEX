@@ -355,7 +355,7 @@ def _detect_propellant_class(
         "cl20", "cl-20", "hniw", "hexanitrohexaazaisowurtzitane", "epsilon-cl-20",
     }
     tagn_indicators   = {
-        "tagn", "triaminoguanidine nitrate", "triaminoguanidinium nitrate",
+        "tagn", "triaminoguanidine", "triaminoguanidine nitrate", "triaminoguanidinium nitrate",
     }
     green_indicators  = {
         "bncp", "bis(5-nitrotetrazolato)tetraammine cobalt perchlorate",
