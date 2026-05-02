@@ -98,6 +98,9 @@ def _lookup_create_date(revision: str, versions_dir: str | None = None) -> str |
     return None
 
 
+_migration_failed: bool = False
+
+
 def _run_migrations() -> None:
     """Run Alembic migrations to head before accepting requests."""
     service_dir = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
@@ -120,7 +123,17 @@ def _run_migrations() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    _run_migrations()
+    global _migration_failed
+    try:
+        _run_migrations()
+    except Exception as exc:
+        _migration_failed = True
+        logger.error(
+            "Database migration failed — check DATABASE_URL and connectivity. "
+            "Original error: %s",
+            exc,
+        )
+        raise
     yield
 
 
@@ -149,6 +162,13 @@ app.include_router(ballistics_router)
 
 @app.get("/health")
 def health():
+    if _migration_failed:
+        return {
+            "status": "degraded",
+            "service": "ballistics-engine",
+            "version": "1.0.0",
+            "detail": "Database migration failed — check DATABASE_URL and connectivity",
+        }
     return {
         "status": "ok",
         "service": "ballistics-engine",
