@@ -71,42 +71,51 @@ interface PropellantIngredient {
   name: string;
   roleHint: string;
   aliases: string[];
+  category: string;
+  formula?: string;
+  density?: number;
+  mw?: number;
 }
 
 const PROPELLANT_INGREDIENTS: PropellantIngredient[] = [
   // Oxidisers
-  { name: "Ammonium perchlorate",   roleHint: "Oxidiser",                  aliases: ["AP", "ammonium perchlorate"] },
-  { name: "Potassium nitrate",      roleHint: "Oxidiser",                  aliases: ["KNO3", "KNO₃", "potassium nitrate"] },
-  { name: "ADN",                    roleHint: "Oxidiser (halogen-free)",   aliases: ["ammonium dinitramide", "ADNDN"] },
-  { name: "TAGN",                   roleHint: "Oxidiser salt (green)",     aliases: ["triaminoguanidine nitrate", "triaminoguanidinium nitrate"] },
-  { name: "BNCP",                   roleHint: "Oxidiser (green, Co-complex)", aliases: ["bis(5-nitrotetrazolato)tetraammine cobalt perchlorate", "tetraamminebis(5-nitrotetrazolato)cobalt perchlorate", "cobalt perchlorate complex"] },
-  // Fuels / metals
-  { name: "Aluminum",               roleHint: "Metal fuel",                aliases: ["Aluminium", "Al", "AL"] },
-  { name: "Magnesium",              roleHint: "Metal fuel",                aliases: ["Mg", "MG"] },
-  { name: "Boron",                  roleHint: "High-energy metal fuel",    aliases: ["B"] },
-  { name: "Carbon",                 roleHint: "Fuel / inert filler",       aliases: ["C(gr)", "graphite"] },
+  { name: "Ammonium perchlorate",   roleHint: "Oxidiser",                     aliases: ["AP", "ammonium perchlorate"],                                                          category: "Oxidiser",           formula: "NH₄ClO₄",      density: 1.95,  mw: 117.5  },
+  { name: "Potassium nitrate",      roleHint: "Oxidiser",                     aliases: ["KNO3", "KNO₃", "potassium nitrate"],                                                   category: "Oxidiser",           formula: "KNO₃",          density: 2.11,  mw: 101.1  },
+  { name: "ADN",                    roleHint: "Oxidiser (halogen-free)",      aliases: ["ammonium dinitramide", "ADNDN"],                                                        category: "Oxidiser",           formula: "H₄N₄O₄",        density: 1.82,  mw: 124.1  },
+  { name: "TAGN",                   roleHint: "Oxidiser salt (green)",        aliases: ["triaminoguanidine nitrate", "triaminoguanidinium nitrate"],                             category: "Oxidiser",           formula: "CH₉N₇O₃",       density: 1.565, mw: 167.1  },
+  { name: "BNCP",                   roleHint: "Oxidiser (green, Co-complex)", aliases: ["bis(5-nitrotetrazolato)tetraammine cobalt perchlorate", "tetraamminebis(5-nitrotetrazolato)cobalt perchlorate", "cobalt perchlorate complex"], category: "Oxidiser", formula: "C₂H₁₂CoClN₁₄O₆", density: 1.97, mw: 422.6 },
+  // Metal fuels
+  { name: "Aluminum",               roleHint: "Metal fuel",                   aliases: ["Aluminium", "Al", "AL"],                                                               category: "Metal Fuel",         formula: "Al",             density: 2.70,  mw: 26.98  },
+  { name: "Magnesium",              roleHint: "Metal fuel",                   aliases: ["Mg", "MG"],                                                                            category: "Metal Fuel",         formula: "Mg",             density: 1.738, mw: 24.31  },
+  { name: "Boron",                  roleHint: "High-energy metal fuel",       aliases: ["B"],                                                                                   category: "Metal Fuel",         formula: "B",              density: 2.34,  mw: 10.81  },
+  { name: "Boron carbide",          roleHint: "High-energy ceramic fuel",     aliases: ["B4C", "B₄C"],                                                                          category: "Metal Fuel",         formula: "B₄C",            density: 2.52,  mw: 55.25  },
+  { name: "Boron nitride",          roleHint: "Inert ceramic / moderator",    aliases: ["BN"],                                                                                  category: "Metal Fuel",         formula: "BN",             density: 2.10,  mw: 24.82  },
+  { name: "Carbon",                 roleHint: "Fuel / inert filler",          aliases: ["C(gr)", "graphite"],                                                                   category: "Metal Fuel",         formula: "C",              density: 2.26,  mw: 12.01  },
   // Binders
-  { name: "HTPB",                   roleHint: "Elastomeric binder",        aliases: ["hydroxyl-terminated polybutadiene", "binder"] },
-  { name: "GAP",                    roleHint: "Energetic binder",          aliases: ["glycidyl azide polymer", "poly(glycidyl azide)", "poly glycidyl azide"] },
-  { name: "Nitrocellulose",         roleHint: "Energetic binder / matrix", aliases: ["NC", "nitrocellulose"] },
-  // Plasticisers
-  { name: "Nitroglycerin",          roleHint: "Energetic plasticiser",     aliases: ["NG", "nitroglycerine", "nitroglycerin"] },
-  { name: "TMETN",                  roleHint: "Nitrate ester plasticiser", aliases: ["trimethylolethane trinitrate", "trimethylol ethane trinitrate"] },
-  { name: "BTTN",                   roleHint: "Nitrate ester plasticiser", aliases: ["1,2,4-butanetriol trinitrate", "butanetriol trinitrate"] },
-  { name: "DINA",                   roleHint: "Energetic plasticiser",     aliases: ["diethylnitramine dinitrate", "dioxyethylnitramine dinitrate", "DNDA"] },
-  { name: "DBP",                    roleHint: "Inert plasticiser",         aliases: ["dibutyl phthalate"] },
-  { name: "DOA",                    roleHint: "Inert plasticiser",         aliases: ["dioctyl adipate"] },
+  { name: "HTPB",                   roleHint: "Elastomeric binder",           aliases: ["hydroxyl-terminated polybutadiene", "binder"],                                         category: "Binder",             formula: "(C₄H₆)ₙ·diol",  density: 0.922              },
+  { name: "GAP",                    roleHint: "Energetic binder",             aliases: ["glycidyl azide polymer", "poly(glycidyl azide)", "poly glycidyl azide"],               category: "Binder",             formula: "(C₃H₅N₃O)ₙ",   density: 1.30,  mw: 99.09  },
+  { name: "Nitrocellulose",         roleHint: "Energetic binder / matrix",    aliases: ["NC", "nitrocellulose"],                                                                category: "Binder",             formula: "C₆H₇N₃O₁₁",    density: 1.67,  mw: 297.1  },
+  // Energetic plasticisers
+  { name: "Nitroglycerin",          roleHint: "Energetic plasticiser",        aliases: ["NG", "nitroglycerine", "nitroglycerin"],                                               category: "Plasticiser (energetic)", formula: "C₃H₅N₃O₉", density: 1.593, mw: 227.1  },
+  { name: "TMETN",                  roleHint: "Nitrate ester plasticiser",    aliases: ["trimethylolethane trinitrate", "trimethylol ethane trinitrate"],                       category: "Plasticiser (energetic)", formula: "C₅H₉N₃O₉", density: 1.47,  mw: 255.1  },
+  { name: "BTTN",                   roleHint: "Nitrate ester plasticiser",    aliases: ["1,2,4-butanetriol trinitrate", "butanetriol trinitrate"],                              category: "Plasticiser (energetic)", formula: "C₄H₇N₃O₉", density: 1.52,  mw: 241.1  },
+  { name: "TEGDN",                  roleHint: "Nitrate ester plasticiser",    aliases: ["triethyleneglycol dinitrate", "triethylene glycol dinitrate"],                         category: "Plasticiser (energetic)", formula: "C₆H₁₂N₂O₈", density: 1.33,  mw: 240.2  },
+  { name: "DINA",                   roleHint: "Energetic plasticiser",        aliases: ["diethylnitramine dinitrate", "dioxyethylnitramine dinitrate", "DNDA"],                 category: "Plasticiser (energetic)", formula: "C₄H₈N₄O₈", density: 1.49,  mw: 240.1  },
+  // Inert plasticisers
+  { name: "DBP",                    roleHint: "Inert plasticiser",            aliases: ["dibutyl phthalate"],                                                                   category: "Plasticiser (inert)", formula: "C₁₆H₂₂O₄",    density: 1.047, mw: 278.3  },
+  { name: "DOA",                    roleHint: "Inert plasticiser",            aliases: ["dioctyl adipate"],                                                                     category: "Plasticiser (inert)", formula: "C₂₂H₄₂O₄",    density: 0.924, mw: 370.6  },
   // High-energy fillers / secondary explosives
-  { name: "RDX",                    roleHint: "High-energy filler",        aliases: ["cyclonite", "cyclotrimethylenetrinitramine"] },
-  { name: "HMX",                    roleHint: "High-energy filler",        aliases: ["octogen", "cyclotetramethylenetetranitramine"] },
-  { name: "CL-20",                  roleHint: "High-energy filler (HNIW)", aliases: ["CL20", "HNIW", "hexanitrohexaazaisowurtzitane", "epsilon-CL-20"] },
-  // Stabilisers / burn-rate modifiers
-  { name: "DPA",                    roleHint: "Stabiliser",                aliases: ["diphenylamine"] },
-  { name: "Methyl centralite",      roleHint: "Stabiliser / coolant",      aliases: ["MC", "methyl centralite"] },
-  { name: "Iron oxide",             roleHint: "Burn-rate catalyst",        aliases: ["Fe2O3", "FE2O3"] },
-  { name: "Copper chromite",        roleHint: "Burn-rate catalyst",        aliases: ["CuCr2O4"] },
-  { name: "Lead stearate",          roleHint: "Burn-rate modifier",        aliases: ["PBSTEA"] },
-  { name: "Oxamide",                roleHint: "Burn-rate coolant",         aliases: ["oxamide", "C2H4N2O2"] },
+  { name: "RDX",                    roleHint: "High-energy filler",           aliases: ["cyclonite", "cyclotrimethylenetrinitramine"],                                          category: "High-energy Filler", formula: "C₃H₆N₆O₆",     density: 1.82,  mw: 222.1  },
+  { name: "HMX",                    roleHint: "High-energy filler",           aliases: ["octogen", "cyclotetramethylenetetranitramine"],                                        category: "High-energy Filler", formula: "C₄H₈N₈O₈",     density: 1.91,  mw: 296.2  },
+  { name: "CL-20",                  roleHint: "High-energy filler (HNIW)",    aliases: ["CL20", "HNIW", "hexanitrohexaazaisowurtzitane", "epsilon-CL-20"],                    category: "High-energy Filler", formula: "C₆H₆N₁₂O₁₂",   density: 2.04,  mw: 438.2  },
+  { name: "Nitroguanidine",         roleHint: "High-energy filler / coolant", aliases: ["NQ", "picrite"],                                                                      category: "High-energy Filler", formula: "CH₄N₄O₂",       density: 1.77,  mw: 104.1  },
+  // Burn-rate modifiers / stabilisers
+  { name: "DPA",                    roleHint: "Stabiliser",                   aliases: ["diphenylamine"],                                                                       category: "Burn-rate Modifier", formula: "C₁₂H₁₁N",       density: 1.158, mw: 169.2  },
+  { name: "Methyl centralite",      roleHint: "Stabiliser / coolant",         aliases: ["MC", "methyl centralite"],                                                             category: "Burn-rate Modifier", formula: "C₁₅H₁₆N₂O",    density: 1.18,  mw: 240.3  },
+  { name: "Iron oxide",             roleHint: "Burn-rate catalyst",           aliases: ["Fe2O3", "FE2O3"],                                                                      category: "Burn-rate Modifier", formula: "Fe₂O₃",          density: 5.24,  mw: 159.7  },
+  { name: "Copper chromite",        roleHint: "Burn-rate catalyst",           aliases: ["CuCr2O4"],                                                                             category: "Burn-rate Modifier", formula: "CuCr₂O₄",        density: 5.40,  mw: 231.5  },
+  { name: "Lead stearate",          roleHint: "Burn-rate modifier",           aliases: ["PBSTEA"],                                                                              category: "Burn-rate Modifier", formula: "Pb(C₁₈H₃₅O₂)₂", density: 1.40,  mw: 774.2  },
+  { name: "Oxamide",                roleHint: "Burn-rate coolant",            aliases: ["oxamide", "C2H4N2O2"],                                                                 category: "Burn-rate Modifier", formula: "C₂H₄N₂O₂",      density: 1.671, mw: 88.07  },
 ];
 
 // Normalize string for fuzzy matching
@@ -7241,6 +7250,172 @@ function CalibrationLibraryPanel({
   );
 }
 
+// ── Supported Ingredients Reference Panel ────────────────────────────────────────
+
+const INGREDIENT_CATEGORIES = [
+  "Oxidiser",
+  "Metal Fuel",
+  "Binder",
+  "Plasticiser (energetic)",
+  "Plasticiser (inert)",
+  "High-energy Filler",
+  "Burn-rate Modifier",
+] as const;
+
+const CATEGORY_COLORS: Record<string, string> = {
+  "Oxidiser":                "bg-blue-500/10 border-blue-500/30 text-blue-700 dark:text-blue-400",
+  "Metal Fuel":              "bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-400",
+  "Binder":                  "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400",
+  "Plasticiser (energetic)": "bg-orange-500/10 border-orange-500/30 text-orange-700 dark:text-orange-400",
+  "Plasticiser (inert)":     "bg-slate-500/10 border-slate-500/30 text-slate-600 dark:text-slate-400",
+  "High-energy Filler":      "bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-400",
+  "Burn-rate Modifier":      "bg-violet-500/10 border-violet-500/30 text-violet-700 dark:text-violet-400",
+};
+
+function SupportedIngredientsPanel() {
+  const [open, setOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
+
+  const filteredByCategory = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return INGREDIENT_CATEGORIES.map(cat => {
+      const items = PROPELLANT_INGREDIENTS.filter(ing => {
+        if (ing.category !== cat) return false;
+        if (!q) return true;
+        return (
+          ing.name.toLowerCase().includes(q) ||
+          ing.roleHint.toLowerCase().includes(q) ||
+          ing.aliases.some(a => a.toLowerCase().includes(q)) ||
+          (ing.formula ?? "").toLowerCase().includes(q)
+        );
+      });
+      return { cat, items };
+    }).filter(g => g.items.length > 0);
+  }, [searchQuery]);
+
+  function toggleCategory(cat: string) {
+    setExpandedCategories(prev => {
+      const next = new Set(prev);
+      if (next.has(cat)) next.delete(cat); else next.add(cat);
+      return next;
+    });
+  }
+
+  const chipAliases = (ing: PropellantIngredient) =>
+    ing.aliases
+      .filter(a => a.length <= 8 && /^[A-Z0-9₀-₉₃₂·\-_]+$/i.test(a) && normIngredient(a) !== normIngredient(ing.name))
+      .slice(0, 3);
+
+  return (
+    <div className="border border-border/50 rounded-xl overflow-hidden">
+      <button
+        onClick={() => setOpen(v => !v)}
+        className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
+      >
+        <div className="flex items-center gap-2">
+          <Library className="w-4 h-4 text-muted-foreground/60" />
+          <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Supported Ingredients</span>
+          <span className="text-[10px] text-muted-foreground/40">{PROPELLANT_INGREDIENTS.length} components · CEA engine reference</span>
+        </div>
+        {open ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
+      </button>
+
+      {open && (
+        <div className="border-t border-border/40 px-4 py-4 space-y-4">
+          <p className="text-[11px] text-muted-foreground/60 leading-snug">
+            All ingredients recognised by the CEA physics engine, grouped by functional category.
+            Density and molecular weight values are sourced from CEA thermo card data and peer-reviewed literature.
+          </p>
+
+          {/* Search bar */}
+          <div className="relative">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              placeholder="Filter ingredients by name, formula, abbreviation, or role…"
+              className="w-full px-3 py-2 pl-8 bg-background border border-border/60 rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 placeholder:text-muted-foreground/40"
+            />
+            <Database className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground/40 pointer-events-none" />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/40 hover:text-muted-foreground/80 transition-colors"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {filteredByCategory.length === 0 && (
+            <p className="text-[11px] text-muted-foreground/50 italic text-center py-4">No ingredients match your search.</p>
+          )}
+
+          {filteredByCategory.map(({ cat, items }) => {
+            const colorCls = CATEGORY_COLORS[cat] ?? "bg-muted/10 border-border/30 text-foreground/60";
+            const isExpanded = expandedCategories.has(cat) || searchQuery.trim().length > 0;
+            return (
+              <div key={cat} className="rounded-lg border border-border/40 overflow-hidden">
+                <button
+                  onClick={() => toggleCategory(cat)}
+                  className="w-full flex items-center justify-between px-3 py-2 bg-muted/8 hover:bg-muted/15 transition-colors text-left"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className={cn("text-[10px] font-semibold px-2 py-0.5 rounded border", colorCls)}>{cat}</span>
+                    <span className="text-[10px] text-muted-foreground/50">{items.length} ingredient{items.length !== 1 ? "s" : ""}</span>
+                  </div>
+                  {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/40" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/40" />}
+                </button>
+
+                {isExpanded && (
+                  <div className="divide-y divide-border/20">
+                    {items.map(ing => {
+                      const chips = chipAliases(ing);
+                      return (
+                        <div key={ing.name} className="px-3 py-2.5 flex items-start justify-between gap-3 hover:bg-muted/5 transition-colors">
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-xs font-semibold text-foreground leading-snug">{ing.name}</span>
+                              {chips.map(a => (
+                                <span key={a} className="px-1.5 py-0 text-[9px] bg-primary/8 border border-primary/20 text-primary/60 rounded font-mono leading-4">{a}</span>
+                              ))}
+                            </div>
+                            <div className="flex items-center gap-3 flex-wrap">
+                              <span className="text-[10px] text-muted-foreground/60">{ing.roleHint}</span>
+                              {ing.formula && (
+                                <span className="text-[10px] font-mono text-foreground/50">{ing.formula}</span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 shrink-0 text-right">
+                            {ing.density != null && (
+                              <div className="text-right">
+                                <div className="text-[10px] font-mono text-foreground/70 font-semibold">{ing.density.toFixed(3)}</div>
+                                <div className="text-[8px] text-muted-foreground/40 uppercase tracking-wide">g/cm³</div>
+                              </div>
+                            )}
+                            {ing.mw != null && (
+                              <div className="text-right">
+                                <div className="text-[10px] font-mono text-foreground/70 font-semibold">{ing.mw.toFixed(1)}</div>
+                                <div className="text-[8px] text-muted-foreground/40 uppercase tracking-wide">g/mol</div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Main page ───────────────────────────────────────────────────────────────────
 
 const OF_SWEEP_RANGES: Record<string, [number, number]> = {
@@ -8201,6 +8376,8 @@ export default function BallisticsPage() {
             </div>
           )}
         </div>
+
+        <SupportedIngredientsPanel />
 
         <div className="flex flex-wrap items-center gap-3">
           <button
