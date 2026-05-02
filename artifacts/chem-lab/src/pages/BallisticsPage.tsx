@@ -7245,6 +7245,10 @@ export default function BallisticsPage() {
 
     setUseExistingComp(true);
     setShowResults(false);
+    toast.success("Optimal O/F ratio applied", {
+      description: `Oxidiser fraction updated to ${(oxFrac * 100).toFixed(1)}% for O/F = ${optimalOf.toFixed(2)}`,
+      duration: 5000,
+    });
     setTimeout(() => {
       compositionSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 80);

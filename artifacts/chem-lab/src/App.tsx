@@ -40,7 +40,7 @@ function App() {
             <Router />
           </WouterRouter>
           <Toaster />
-          <SonnerToaster position="bottom-right" duration={3000} />
+          <SonnerToaster position="bottom-right" duration={3000} closeButton />
           <IngestStatusBanner />
         </TooltipProvider>
       </QueryClientProvider>
