@@ -4837,6 +4837,7 @@ function MetricCell({
   badgeColor,
   tooltip,
   valueExtra,
+  warn,
 }: {
   label: string;
   value: string;
@@ -4844,10 +4845,16 @@ function MetricCell({
   badgeColor?: string;
   tooltip?: string;
   valueExtra?: React.ReactNode;
+  warn?: boolean;
 }) {
   return (
     <div
-      className="px-3 py-2 bg-muted/20 border border-border/40 rounded-md text-center"
+      className={cn(
+        "px-3 py-2 bg-muted/20 rounded-md text-center relative",
+        warn
+          ? "border-2 border-amber-400 dark:border-amber-500"
+          : "border border-border/40",
+      )}
       title={tooltip}
     >
       <p className="text-sm font-bold text-foreground font-mono flex items-center justify-center gap-1.5 flex-wrap">
@@ -4858,6 +4865,12 @@ function MetricCell({
         {label}
         {badgeLabel && <ProvenanceBadge label={badgeLabel} color={badgeColor ?? "gray"} />}
       </p>
+      {warn && (
+        <span
+          className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-400 dark:bg-amber-500"
+          aria-label="Out-of-range warning"
+        />
+      )}
     </div>
   );
 }
@@ -5595,7 +5608,12 @@ function FormulationCard({
           )}
 
           {/* Predicted performance with provenance badges */}
-          {perf && (
+          {perf && (() => {
+            const validationWarnings: string[] = physics.details?.thermochem_validation_warnings ?? [];
+            const warnIsp    = isPhysicsComputed && validationWarnings.some(w => /\bIsp_s\b/.test(w));
+            const warnCStar  = isPhysicsComputed && validationWarnings.some(w => /\bc_star_m_s\b/.test(w));
+            const warnTFlame = isPhysicsComputed && validationWarnings.some(w => /\bT_flame_K\b/.test(w));
+            return (
             <div>
               <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">Predicted Performance</div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -5606,6 +5624,7 @@ function FormulationCard({
                     badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
                     badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
                     tooltip="Theoretical vacuum Isp from CEA equilibrium flow — assumes perfect combustion, isentropic expansion, and no nozzle losses"
+                    warn={warnIsp}
                   />
                 )}
                 {isPhysicsComputed && physics.top_metrics?.isp_delivered_s != null && (() => {
@@ -5619,6 +5638,7 @@ function FormulationCard({
                       badgeLabel="Correction factors (literature)"
                       badgeColor="amber"
                       tooltip="Delivered Isp after applying non-equilibrium corrections: combustion efficiency, two-phase Al₂O₃ drag, nozzle divergence, and wall heat loss (Sutton RPE §3)"
+                      warn={warnIsp}
                     />
                   );
                 })()}
@@ -5629,6 +5649,7 @@ function FormulationCard({
                     badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
                     badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
                     tooltip="Characteristic velocity — combustion performance independent of nozzle geometry; use for comparing propellant formulations"
+                    warn={warnCStar}
                   />
                 )}
                 {perf.burning_rate_mm_s != null && (
@@ -5659,6 +5680,7 @@ function FormulationCard({
                     value={`${perf.flame_temperature_k.toFixed(0)} K`}
                     badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
                     badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
+                    warn={warnTFlame}
                   />
                 )}
                 {perf.density_g_cm3 != null && (
@@ -5817,7 +5839,8 @@ function FormulationCard({
                 </button>
               </div>
             </div>
-          )}
+            );
+          })()}
 
           {/* Motor performance chart — rocket/missile platforms only */}
           {isPhysicsComputed && physics?.details?.rocket_time_series &&
