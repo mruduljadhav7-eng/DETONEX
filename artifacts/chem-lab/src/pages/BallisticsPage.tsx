@@ -4991,6 +4991,7 @@ function SafetyScreeningCard({
   storageKey,
   storageConditions,
   degradationNotes,
+  formulationLabel,
 }: {
   formSensitivity?: Formulation["sensitivity"];
   physicsSensitivity?: PhysicsData["sensitivity"];
@@ -4998,6 +4999,7 @@ function SafetyScreeningCard({
   storageKey: string;
   storageConditions?: string | null;
   degradationNotes?: string | null;
+  formulationLabel?: string;
 }) {
   const [showInput, setShowInput] = useState(false);
   const [measured, setMeasured] = useState<MeasuredSensValues>(() => {
@@ -5040,6 +5042,55 @@ function SafetyScreeningCard({
 
   const hasMeasuredEntry = MEASURED_INPUT_FIELDS.some(f => (measured[f.key] ?? "").trim() !== "");
 
+  function downloadCSV() {
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const safeName = (formulationLabel ?? "Formulation").replace(/[^a-zA-Z0-9_-]/g, "_");
+    const filename = `Safety_Screening_${safeName}_${dateStr}.csv`;
+
+    const rows: string[][] = [["Metric", "Estimated", "Measured", "Delta (%)", "Status"]];
+
+    for (const field of MEASURED_INPUT_FIELDS) {
+      const t = SENSITIVITY_THRESHOLDS[field.metric];
+      const estimatedVal = merged[field.metric];
+      if (estimatedVal == null) continue;
+
+      const rawMeasured = (measured[field.key] ?? "").trim();
+      const measuredVal = rawMeasured !== "" && Number.isFinite(parseFloat(rawMeasured))
+        ? parseFloat(rawMeasured)
+        : null;
+
+      const deltaPct = measuredVal != null && estimatedVal !== 0
+        ? (((measuredVal - estimatedVal) / estimatedVal) * 100).toFixed(1)
+        : "";
+
+      const statusVal = measuredVal ?? estimatedVal;
+      const sev = getSeverity(field.metric, statusVal);
+      const status = sev === "green" ? t.greenLabel : sev === "amber" ? t.amberLabel : t.redLabel;
+
+      const metricLabel = `${t.label} (${t.unit})`;
+
+      rows.push([
+        metricLabel,
+        estimatedVal.toString(),
+        measuredVal != null ? measuredVal.toString() : "",
+        deltaPct,
+        status,
+      ]);
+    }
+
+    const csvContent = rows
+      .map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+      .join("\r\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className={cn("border rounded-lg overflow-hidden", borderCls)}>
       {/* Header */}
@@ -5056,6 +5107,16 @@ function SafetyScreeningCard({
         </div>
         <div className="flex items-center gap-2">
           <span className={cn("text-[10px] font-bold", headerTextCls)}>{overallLabel}</span>
+          {hasMeasuredEntry && (
+            <button
+              onClick={downloadCSV}
+              title="Download CSV report"
+              className="flex items-center gap-1 text-[9px] font-semibold text-muted-foreground/60 hover:text-foreground/80 border border-border/40 hover:border-border/70 rounded px-1.5 py-0.5 transition-colors whitespace-nowrap"
+            >
+              <Download className="w-2.5 h-2.5" />
+              Export CSV
+            </button>
+          )}
           <button
             onClick={() => setShowInput(v => !v)}
             className="text-[9px] font-semibold text-muted-foreground/60 hover:text-foreground/80 border border-border/40 hover:border-border/70 rounded px-1.5 py-0.5 transition-colors whitespace-nowrap"
@@ -5727,6 +5788,7 @@ function FormulationCard({
               storageKey={`${idx}-${f.label ?? idx}`}
               storageConditions={f.stability?.storage_conditions}
               degradationNotes={f.stability?.degradation_notes}
+              formulationLabel={f.label ?? `Candidate_${String.fromCharCode(65 + idx)}`}
             />
           )}
           {/* Analyst sensitivity notes (preserved below the card) */}
