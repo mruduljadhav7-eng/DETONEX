@@ -4,12 +4,13 @@ in app/services/thermochem.py.
 
 Coverage:
   - Class detection via explicit propellant_class string (composite, double_base,
-    rdx_based, hmx_based, adn_based) using whole-token matching, mixed-case,
-    hyphenated tokens
+    rdx_based, hmx_based, adn_based, cl20_based, tagn_based) using whole-token
+    matching, mixed-case, hyphenated tokens
   - Class detection via component sniffing when propellant_class string gives no match
   - In-range values: no warnings, result dict unchanged
   - Out-of-range warnings for every metric (Isp_s, c_star_m_s, T_flame_K) in
-    every recognised class (composite, double_base, rdx_based, hmx_based, adn_based)
+    every recognised class (composite, double_base, rdx_based, hmx_based, adn_based,
+    cl20_based, tagn_based)
   - Note concatenation: existing "note" is preserved and warning text is appended
   - Original dict immutability: caller's dict is never mutated when warnings fire
   - Unknown-class bypass: returns the dict untouched when class cannot be determined
@@ -788,6 +789,413 @@ class TestValidateCeaOutputsWithComponentSniff(unittest.TestCase):
         result = _nominal_result("composite")
         out = _validate_cea_outputs(result, comps, "")
         self.assertNotIn("validation_warnings", out)
+
+
+# ---------------------------------------------------------------------------
+# 8. CL-20 class detection
+# ---------------------------------------------------------------------------
+
+class TestDetectCl20BasedStringPath(unittest.TestCase):
+    """_detect_propellant_class() returns 'cl20_based' for CL-20 / HNIW tokens
+    passed via the propellant_class string argument."""
+
+    def test_cl20_token_exact(self):
+        self.assertEqual(_detect_propellant_class([], "cl20"), "cl20_based")
+
+    def test_cl20_mixed_case(self):
+        self.assertEqual(_detect_propellant_class([], "CL20"), "cl20_based")
+
+    def test_hniw_token(self):
+        self.assertEqual(_detect_propellant_class([], "hniw"), "cl20_based")
+
+    def test_hniw_mixed_case(self):
+        self.assertEqual(_detect_propellant_class([], "HNIW"), "cl20_based")
+
+    def test_hexanitrohexaazaisowurtzitane_token(self):
+        self.assertEqual(
+            _detect_propellant_class([], "hexanitrohexaazaisowurtzitane"),
+            "cl20_based",
+        )
+
+    def test_cl20_based_explicit_key(self):
+        self.assertEqual(_detect_propellant_class([], "cl20_based"), "cl20_based")
+
+    def test_cl_dash_20_hyphenated(self):
+        """'cl-20' is pre-normalised to 'cl20' before tokenisation."""
+        self.assertEqual(_detect_propellant_class([], "cl-20"), "cl20_based")
+
+    def test_epsilon_cl_20_prefix(self):
+        """'epsilon-cl-20' is pre-normalised to 'cl20' before tokenisation."""
+        self.assertEqual(_detect_propellant_class([], "epsilon-cl-20"), "cl20_based")
+
+    def test_cl20_htpb_mixed_label_wins_over_composite(self):
+        """'cl20-htpb' has both a CL-20 token and an HTPB token.
+        CL-20 is checked before composite so cl20_based is returned
+        (CL-20 is the energetic; HTPB is merely the binder)."""
+        self.assertEqual(_detect_propellant_class([], "cl20-htpb"), "cl20_based")
+
+
+class TestDetectCl20BasedComponentSniff(unittest.TestCase):
+    """_detect_propellant_class() sniffs CL-20 component names when the
+    propellant_class string does not resolve."""
+
+    def test_sniff_cl20_via_cl20_name(self):
+        comps = [_comp("cl20"), _comp("HTPB")]
+        self.assertEqual(_detect_propellant_class(comps, ""), "cl20_based")
+
+    def test_sniff_cl20_via_cl_dash_20(self):
+        comps = [_comp("cl-20"), _comp("GAP")]
+        self.assertEqual(_detect_propellant_class(comps, ""), "cl20_based")
+
+    def test_sniff_cl20_via_hniw(self):
+        comps = [_comp("hniw"), _comp("HTPB")]
+        self.assertEqual(_detect_propellant_class(comps, ""), "cl20_based")
+
+    def test_sniff_cl20_via_hexanitrohexaazaisowurtzitane(self):
+        comps = [_comp("hexanitrohexaazaisowurtzitane"), _comp("HTPB")]
+        self.assertEqual(_detect_propellant_class(comps, ""), "cl20_based")
+
+    def test_sniff_cl20_via_epsilon_cl_20(self):
+        comps = [_comp("epsilon-cl-20"), _comp("GAP")]
+        self.assertEqual(_detect_propellant_class(comps, ""), "cl20_based")
+
+    def test_cl20_string_wins_over_component_sniff(self):
+        """Explicit string takes priority over component names."""
+        comps = [_comp("nitrocellulose"), _comp("nitroglycerin")]
+        self.assertEqual(_detect_propellant_class(comps, "cl20"), "cl20_based")
+
+
+# ---------------------------------------------------------------------------
+# 9. TAGN class detection
+# ---------------------------------------------------------------------------
+
+class TestDetectTagnBasedStringPath(unittest.TestCase):
+    """_detect_propellant_class() returns 'tagn_based' for TAGN tokens
+    passed via the propellant_class string argument."""
+
+    def test_tagn_token_exact(self):
+        self.assertEqual(_detect_propellant_class([], "tagn"), "tagn_based")
+
+    def test_tagn_mixed_case(self):
+        self.assertEqual(_detect_propellant_class([], "TAGN"), "tagn_based")
+
+    def test_triaminoguanidine_token(self):
+        self.assertEqual(_detect_propellant_class([], "triaminoguanidine"), "tagn_based")
+
+    def test_tagn_based_explicit_key(self):
+        self.assertEqual(_detect_propellant_class([], "tagn_based"), "tagn_based")
+
+    def test_triaminoguanidinium_token(self):
+        """'triaminoguanidinium' (the -inium salt form) resolves to tagn_based."""
+        self.assertEqual(_detect_propellant_class([], "triaminoguanidinium"), "tagn_based")
+
+    def test_triaminoguanidinium_nitrate_full_name(self):
+        """Full IUPAC-style salt name resolves to tagn_based via tokenisation."""
+        self.assertEqual(
+            _detect_propellant_class([], "triaminoguanidinium nitrate"),
+            "tagn_based",
+        )
+
+    def test_tagn_not_routed_to_green_monoprop(self):
+        """TAGN must resolve to tagn_based, NOT green_monoprop, after Task #112."""
+        result = _detect_propellant_class([], "tagn")
+        self.assertNotEqual(result, "green_monoprop")
+        self.assertEqual(result, "tagn_based")
+
+
+class TestDetectTagnBasedComponentSniff(unittest.TestCase):
+    """_detect_propellant_class() sniffs TAGN component names when the
+    propellant_class string does not resolve."""
+
+    def test_sniff_tagn_via_tagn_name(self):
+        comps = [_comp("tagn"), _comp("HTPB")]
+        self.assertEqual(_detect_propellant_class(comps, ""), "tagn_based")
+
+    def test_sniff_tagn_via_triaminoguanidine_nitrate(self):
+        comps = [_comp("triaminoguanidine nitrate"), _comp("GAP")]
+        self.assertEqual(_detect_propellant_class(comps, ""), "tagn_based")
+
+    def test_sniff_tagn_via_triaminoguanidinium_nitrate(self):
+        comps = [_comp("triaminoguanidinium nitrate"), _comp("HTPB")]
+        self.assertEqual(_detect_propellant_class(comps, ""), "tagn_based")
+
+    def test_tagn_component_not_routed_to_green_monoprop(self):
+        """A TAGN component must resolve to tagn_based, not green_monoprop."""
+        comps = [_comp("tagn"), _comp("HTPB")]
+        result = _detect_propellant_class(comps, "")
+        self.assertNotEqual(result, "green_monoprop")
+
+    def test_tagn_string_wins_over_component_sniff(self):
+        comps = [_comp("nitrocellulose"), _comp("nitroglycerin")]
+        self.assertEqual(_detect_propellant_class(comps, "tagn"), "tagn_based")
+
+
+# ---------------------------------------------------------------------------
+# 10. In-range pass-through for cl20_based and tagn_based
+# ---------------------------------------------------------------------------
+
+class TestValidateCeaOutputsInRangeCl20Tagn(unittest.TestCase):
+    """Nominal (centre-of-range) values for cl20_based and tagn_based must
+    pass through _validate_cea_outputs() without any warnings."""
+
+    def _assert_passthrough(self, cls: str):
+        result = _nominal_result(cls)
+        original = copy.deepcopy(result)
+        out = _validate_cea_outputs(result, [], cls)
+        self.assertNotIn("validation_warnings", out)
+        self.assertNotIn("note", out)
+        for k, v in original.items():
+            self.assertAlmostEqual(out[k], v)
+
+    def test_cl20_based_nominal_values_pass(self):
+        self._assert_passthrough("cl20_based")
+
+    def test_tagn_based_nominal_values_pass(self):
+        self._assert_passthrough("tagn_based")
+
+    def test_cl20_isp_at_lower_tolerance_boundary_passes(self):
+        lo, _ = _REFERENCE_BOUNDS["cl20_based"]["Isp_s"]
+        result = {"Isp_s": _value_just_inside_lo(lo)}
+        out = _validate_cea_outputs(result, [], "cl20_based")
+        self.assertNotIn("validation_warnings", out)
+
+    def test_cl20_isp_at_upper_tolerance_boundary_passes(self):
+        _, hi = _REFERENCE_BOUNDS["cl20_based"]["Isp_s"]
+        result = {"Isp_s": _value_just_inside_hi(hi)}
+        out = _validate_cea_outputs(result, [], "cl20_based")
+        self.assertNotIn("validation_warnings", out)
+
+    def test_tagn_isp_at_lower_tolerance_boundary_passes(self):
+        lo, _ = _REFERENCE_BOUNDS["tagn_based"]["Isp_s"]
+        result = {"Isp_s": _value_just_inside_lo(lo)}
+        out = _validate_cea_outputs(result, [], "tagn_based")
+        self.assertNotIn("validation_warnings", out)
+
+    def test_tagn_isp_at_upper_tolerance_boundary_passes(self):
+        _, hi = _REFERENCE_BOUNDS["tagn_based"]["Isp_s"]
+        result = {"Isp_s": _value_just_inside_hi(hi)}
+        out = _validate_cea_outputs(result, [], "tagn_based")
+        self.assertNotIn("validation_warnings", out)
+
+
+# ---------------------------------------------------------------------------
+# 11. Out-of-range warning tests — cl20_based
+# ---------------------------------------------------------------------------
+
+class TestValidateCeaOutputsOutOfRangeCl20Based(unittest.TestCase):
+    """Out-of-range behaviour for cl20_based propellants."""
+
+    def setUp(self):
+        self.cls = "cl20_based"
+
+    def _out_result(self, field: str, direction: str) -> dict:
+        lo, hi = _REFERENCE_BOUNDS[self.cls][field]
+        val = _value_just_outside_lo(lo) if direction == "lo" else _value_just_outside_hi(hi)
+        nominal = _nominal_result(self.cls)
+        nominal[field] = val
+        return nominal
+
+    # Isp_s
+    def test_isp_below_range_warns(self):
+        result = self._out_result("Isp_s", "lo")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+        self.assertTrue(any("Isp_s" in w for w in out["validation_warnings"]))
+
+    def test_isp_above_range_warns(self):
+        result = self._out_result("Isp_s", "hi")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+
+    # c_star_m_s
+    def test_c_star_below_range_warns(self):
+        result = self._out_result("c_star_m_s", "lo")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+        self.assertTrue(any("c_star_m_s" in w for w in out["validation_warnings"]))
+
+    def test_c_star_above_range_warns(self):
+        result = self._out_result("c_star_m_s", "hi")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+
+    # T_flame_K
+    def test_t_flame_below_range_warns(self):
+        result = self._out_result("T_flame_K", "lo")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+        self.assertTrue(any("T_flame_K" in w for w in out["validation_warnings"]))
+
+    def test_t_flame_above_range_warns(self):
+        result = self._out_result("T_flame_K", "hi")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+
+    def test_nominal_values_pass(self):
+        result = _nominal_result(self.cls)
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertNotIn("validation_warnings", out)
+
+    def test_warning_contains_class_name(self):
+        lo, _ = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_lo(lo)}
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertTrue(any("cl20_based" in w for w in out["validation_warnings"]))
+
+    def test_warning_contains_below_direction(self):
+        lo, _ = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_lo(lo)}
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertTrue(any("below" in w for w in out["validation_warnings"]))
+
+    def test_warning_contains_above_direction(self):
+        _, hi = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_hi(hi)}
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertTrue(any("above" in w for w in out["validation_warnings"]))
+
+    def test_multiple_metrics_out_of_range_all_warned(self):
+        result = {}
+        for field, (lo, _) in _REFERENCE_BOUNDS[self.cls].items():
+            result[field] = _value_just_outside_lo(lo)
+        out = _validate_cea_outputs(result, [], self.cls)
+        warned_fields = {w.split("=")[0] for w in out["validation_warnings"]}
+        self.assertEqual(warned_fields, set(_REFERENCE_BOUNDS[self.cls].keys()))
+
+    def test_detected_via_cl20_string(self):
+        """Validation fires when propellant_class='cl20' triggers cl20_based detection."""
+        lo, _ = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_lo(lo)}
+        out = _validate_cea_outputs(result, [], "cl20")
+        self.assertIn("validation_warnings", out)
+
+    def test_detected_via_hniw_string(self):
+        lo, _ = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_lo(lo)}
+        out = _validate_cea_outputs(result, [], "hniw")
+        self.assertIn("validation_warnings", out)
+
+    def test_detected_via_component_sniff(self):
+        """Out-of-range values on a CL-20 component blend trigger warnings."""
+        comps = [_comp("cl-20"), _comp("HTPB")]
+        lo, _ = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_lo(lo)}
+        out = _validate_cea_outputs(result, comps, "")
+        self.assertIn("validation_warnings", out)
+
+    def test_cl20_isp_lower_bound_higher_than_hmx(self):
+        """CL-20 lower Isp bound must be at least as high as HMX lower bound
+        (CL-20 is higher energy density)."""
+        cl20_lo, _ = _REFERENCE_BOUNDS["cl20_based"]["Isp_s"]
+        hmx_lo, _ = _REFERENCE_BOUNDS["hmx_based"]["Isp_s"]
+        self.assertGreaterEqual(cl20_lo, hmx_lo)
+
+
+# ---------------------------------------------------------------------------
+# 12. Out-of-range warning tests — tagn_based
+# ---------------------------------------------------------------------------
+
+class TestValidateCeaOutputsOutOfRangeTagNBased(unittest.TestCase):
+    """Out-of-range behaviour for tagn_based propellants."""
+
+    def setUp(self):
+        self.cls = "tagn_based"
+
+    def _out_result(self, field: str, direction: str) -> dict:
+        lo, hi = _REFERENCE_BOUNDS[self.cls][field]
+        val = _value_just_outside_lo(lo) if direction == "lo" else _value_just_outside_hi(hi)
+        nominal = _nominal_result(self.cls)
+        nominal[field] = val
+        return nominal
+
+    # Isp_s
+    def test_isp_below_range_warns(self):
+        result = self._out_result("Isp_s", "lo")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+        self.assertTrue(any("Isp_s" in w for w in out["validation_warnings"]))
+
+    def test_isp_above_range_warns(self):
+        result = self._out_result("Isp_s", "hi")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+
+    # c_star_m_s
+    def test_c_star_below_range_warns(self):
+        result = self._out_result("c_star_m_s", "lo")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+        self.assertTrue(any("c_star_m_s" in w for w in out["validation_warnings"]))
+
+    def test_c_star_above_range_warns(self):
+        result = self._out_result("c_star_m_s", "hi")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+
+    # T_flame_K
+    def test_t_flame_below_range_warns(self):
+        result = self._out_result("T_flame_K", "lo")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+        self.assertTrue(any("T_flame_K" in w for w in out["validation_warnings"]))
+
+    def test_t_flame_above_range_warns(self):
+        result = self._out_result("T_flame_K", "hi")
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertIn("validation_warnings", out)
+
+    def test_nominal_values_pass(self):
+        result = _nominal_result(self.cls)
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertNotIn("validation_warnings", out)
+
+    def test_warning_contains_class_name(self):
+        lo, _ = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_lo(lo)}
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertTrue(any("tagn_based" in w for w in out["validation_warnings"]))
+
+    def test_warning_contains_below_direction(self):
+        lo, _ = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_lo(lo)}
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertTrue(any("below" in w for w in out["validation_warnings"]))
+
+    def test_warning_contains_above_direction(self):
+        _, hi = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_hi(hi)}
+        out = _validate_cea_outputs(result, [], self.cls)
+        self.assertTrue(any("above" in w for w in out["validation_warnings"]))
+
+    def test_multiple_metrics_out_of_range_all_warned(self):
+        result = {}
+        for field, (lo, _) in _REFERENCE_BOUNDS[self.cls].items():
+            result[field] = _value_just_outside_lo(lo)
+        out = _validate_cea_outputs(result, [], self.cls)
+        warned_fields = {w.split("=")[0] for w in out["validation_warnings"]}
+        self.assertEqual(warned_fields, set(_REFERENCE_BOUNDS[self.cls].keys()))
+
+    def test_detected_via_tagn_string(self):
+        """Validation fires when propellant_class='tagn' triggers tagn_based detection."""
+        lo, _ = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_lo(lo)}
+        out = _validate_cea_outputs(result, [], "tagn")
+        self.assertIn("validation_warnings", out)
+
+    def test_detected_via_component_sniff(self):
+        """Out-of-range values on a TAGN component blend trigger warnings."""
+        comps = [_comp("tagn"), _comp("HTPB")]
+        lo, _ = _REFERENCE_BOUNDS[self.cls]["Isp_s"]
+        result = {"Isp_s": _value_just_outside_lo(lo)}
+        out = _validate_cea_outputs(result, comps, "")
+        self.assertIn("validation_warnings", out)
+
+    def test_tagn_upper_isp_lower_than_composite(self):
+        """TAGN is lower energy than AP-composite; its upper Isp bound must be
+        at most as high as the composite upper bound."""
+        _, tagn_hi = _REFERENCE_BOUNDS["tagn_based"]["Isp_s"]
+        _, comp_hi = _REFERENCE_BOUNDS["composite"]["Isp_s"]
+        self.assertLessEqual(tagn_hi, comp_hi)
 
 
 if __name__ == "__main__":

@@ -238,18 +238,39 @@ _REFERENCE_BOUNDS: dict[str, dict[str, tuple[float, float]]] = {
         "c_star_m_s":  (1500.0, 1700.0),
         "T_flame_K":   (2700.0, 3300.0),
     },
-    # Green monopropellant / ionic-oxidiser formulations containing TAGN
-    # (triaminoguanidine nitrate) or BNCP (cobalt(III) perchlorate complex).
-    # These halogen-free materials combust at lower O/F than AP-composites and
-    # exhibit lower flame temperatures.  Isp range is indicative; actual values
-    # are highly sensitive to binder selection and metal-fuel content.
-    # Refs: Wingborg (2019) Propellants Explos. Pyrotech. 44, 1–9;
-    #       Bottaro et al. (1997) Propellants Explos. Pyrotech. 22, 183–194;
+    # Green monopropellant / ionic-oxidiser formulations containing BNCP
+    # (cobalt(III) perchlorate complex).  These halogen-free materials combust
+    # at lower O/F than AP-composites and exhibit lower flame temperatures.
+    # Isp range is indicative; actual values are highly sensitive to binder
+    # selection and metal-fuel content.
+    # Refs: Bottaro et al. (1997) Propellants Explos. Pyrotech. 22, 183–194;
     #       Larsson & Wingborg (2011) "Green Propellants Based on ADN", InTech
     "green_monoprop": {
         "Isp_s":       (220.0, 280.0),
         "c_star_m_s":  (1300.0, 1650.0),
         "T_flame_K":   (2200.0, 3100.0),
+    },
+    # CL-20 (hexanitrohexaazaisowurtzitane / HNIW) as primary energetic filler,
+    # the highest-energy-density nitramine available for propellant use (ρ = 2.04 g/cm³).
+    # Typical binders: HTPB or GAP.  Bounds reflect vacuum Isp at 7 MPa chamber
+    # pressure for CL-20/HTPB and CL-20/GAP formulations.
+    # Refs: Wang et al. (2012) Propellants Explos. Pyrotech. 37, 264–272;
+    #       Nair et al. (2010) Def. Sci. J. 60(2), 155–159;
+    #       Nielsen (1997) Chem. Mater. 9(3), 761–768
+    "cl20_based": {
+        "Isp_s":       (275.0, 320.0),
+        "c_star_m_s":  (1700.0, 1950.0),
+        "T_flame_K":   (3300.0, 4200.0),
+    },
+    # TAGN (triaminoguanidine nitrate) as primary energetic oxidiser — a nitrogen-rich,
+    # halogen-free green propellant ingredient with lower energy density than AP.
+    # Typical binders: HTPB or GAP; lower O/F and flame temperature than AP-composites.
+    # Refs: Sikder & Sikder (2004) J. Hazard. Mater. 112, 1–15;
+    #       Wingborg (2019) Propellants Explos. Pyrotech. 44, 1–9
+    "tagn_based": {
+        "Isp_s":       (215.0, 265.0),
+        "c_star_m_s":  (1250.0, 1550.0),
+        "T_flame_K":   (2200.0, 3000.0),
     },
 }
 
@@ -265,7 +286,8 @@ def _detect_propellant_class(
 
     Prefers the explicit propellant_class argument; falls back to sniffing the
     component list for AP (→ composite), NC/NG (→ double_base), RDX (→ rdx_based),
-    HMX (→ hmx_based), ADN (→ adn_based), or TAGN/BNCP (→ green_monoprop).
+    HMX (→ hmx_based), ADN (→ adn_based), CL-20/HNIW (→ cl20_based),
+    TAGN (→ tagn_based), or BNCP (→ green_monoprop).
     Returns None when no recognised class can be determined.
 
     Class-string matching uses whole-token comparison (split on non-alphanumeric
@@ -275,23 +297,40 @@ def _detect_propellant_class(
     returned because HMX has higher energy density and its tighter bounds are
     more conservative for validation purposes.
 
-    TAGN (triaminoguanidine nitrate) and BNCP (bis(5-nitrotetrazolato)tetraammine
-    cobalt(III) perchlorate) are classified as "green_monoprop" — emerging
-    halogen-free oxidisers with optimal O/F ratios in the 0.3–2.5 range.
+    CL-20 (hexanitrohexaazaisowurtzitane / HNIW) is classified as "cl20_based"
+    — the highest-energy-density nitramine used as a propellant energetic filler.
+
+    TAGN (triaminoguanidine nitrate) is classified as "tagn_based" — a halogen-free
+    green oxidiser with lower energy density than AP.
+
+    BNCP (bis(5-nitrotetrazolato)tetraammine cobalt(III) perchlorate) is classified
+    as "green_monoprop" — an emerging halogen-free oxidiser.
     """
+    # Pre-normalise CL-20 variant spellings so that "cl-20", "epsilon-cl-20",
+    # "cl20", etc. all collapse to the bare token "cl20" before tokenisation.
+    # The tokeniser splits on hyphens, so "cl-20" would otherwise become {"cl","20"}.
+    _class_str = (propellant_class or "").lower()
+    _class_str = _re.sub(r"(?:epsilon\s*[-/]?\s*)?cl[-\s]?20", "cl20", _class_str)
     # Tokenise: split on whitespace, underscores, hyphens, slashes
-    tokens = set(_re.split(r"[\s_\-/]+", (propellant_class or "").lower()))
+    tokens = set(_re.split(r"[\s_\-/]+", _class_str))
     tokens.discard("")
 
     _DB_TOKENS    = {"double", "db", "doublebase", "nc", "ncng"}
+    _CL20_TOKENS  = {"cl20", "hniw", "hexanitrohexaazaisowurtzitane", "cl20based"}
     _COM_TOKENS   = {"composite", "ap", "htpb", "aphtpb"}
     _RDX_TOKENS   = {"rdx", "cyclonite", "hexogen", "rdxbased"}
     _HMX_TOKENS   = {"hmx", "octogen", "hmxbased"}
     _ADN_TOKENS   = {"adn", "dinitramide", "adnbased"}
-    _GREEN_TOKENS = {"tagn", "bncp", "greenmonoprop", "green", "monoprop"}
+    # "triaminoguanidinium" covers the -inium salt form that appears in full names
+    _TAGN_TOKENS  = {"tagn", "triaminoguanidine", "triaminoguanidinium", "tagnbased"}
+    _GREEN_TOKENS = {"bncp", "greenmonoprop", "green", "monoprop"}
 
     if tokens & _DB_TOKENS:
         return "double_base"
+    # CL-20 checked before composite so that mixed labels like "cl20-htpb"
+    # classify as cl20_based (CL-20 is the energetic; HTPB is merely the binder).
+    if tokens & _CL20_TOKENS:
+        return "cl20_based"
     if tokens & _COM_TOKENS:
         return "composite"
     # HMX takes priority over RDX when both appear (higher energy)
@@ -301,6 +340,8 @@ def _detect_propellant_class(
         return "rdx_based"
     if tokens & _ADN_TOKENS:
         return "adn_based"
+    if tokens & _TAGN_TOKENS:
+        return "tagn_based"
     if tokens & _GREEN_TOKENS:
         return "green_monoprop"
 
@@ -310,8 +351,13 @@ def _detect_propellant_class(
     hmx_indicators    = {"hmx", "octogen", "cyclotetramethylenetetranitramine"}
     rdx_indicators    = {"rdx", "cyclonite", "hexogen", "cyclotrimethylenetrinitramine"}
     adn_indicators    = {"adn", "ammonium dinitramide"}
-    green_indicators  = {
+    cl20_indicators   = {
+        "cl20", "cl-20", "hniw", "hexanitrohexaazaisowurtzitane", "epsilon-cl-20",
+    }
+    tagn_indicators   = {
         "tagn", "triaminoguanidine nitrate", "triaminoguanidinium nitrate",
+    }
+    green_indicators  = {
         "bncp", "bis(5-nitrotetrazolato)tetraammine cobalt perchlorate",
         "tetraamminebis(5-nitrotetrazolato)cobalt perchlorate",
         "cobalt perchlorate complex",
@@ -328,6 +374,11 @@ def _detect_propellant_class(
         return "rdx_based"
     if names & adn_indicators:
         return "adn_based"
+    # CL-20 checked before TAGN in component sniff path too
+    if names & cl20_indicators:
+        return "cl20_based"
+    if names & tagn_indicators:
+        return "tagn_based"
     if names & green_indicators:
         return "green_monoprop"
     return None
