@@ -921,7 +921,14 @@ function BurnRateCurveChart({
   const handleDownloadCSV = useCallback(() => {
     if (!chartData) return;
     const { points: pts } = chartData;
-    const rows: string[] = ["pressure_mpa,r_used_mm_s,r_ref_mm_s"];
+    const meta: string[] = [];
+    const lawForm = reg?.law_form ?? "r = a * P^n";
+    meta.push(`# Law form: ${lawForm}`);
+    if (reg?.a != null) meta.push(`# a: ${reg.a}`);
+    if (reg?.n != null) meta.push(`# n: ${reg.n}`);
+    if (reg?.r2 != null) meta.push(`# R²: ${reg.r2}`);
+    if (chamberPressureMpa != null) meta.push(`# Chamber pressure (MPa): ${chamberPressureMpa}`);
+    const rows: string[] = [...meta, "pressure_mpa,r_used_mm_s,r_ref_mm_s"];
     for (const pt of pts) {
       rows.push([pt.p, pt.r_used, pt.r_ref ?? ""].join(","));
     }
@@ -931,7 +938,7 @@ function BurnRateCurveChart({
     anchor.download = "burn_rate_curve.csv";
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(anchor.href), 5000);
-  }, [chartData]);
+  }, [chartData, reg, chamberPressureMpa]);
 
   const handleCopyCSV = useCallback(() => {
     if (!chartData) return;
