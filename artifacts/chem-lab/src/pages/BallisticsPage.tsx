@@ -8187,13 +8187,13 @@ export default function BallisticsPage() {
       : (parseFloat(grainGeom.port_diameter_mm) || 25);
     const l    = parseFloat(grainGeom.segment_length_mm) || 200;
     const n    = parseInt(grainGeom.n_segments, 10) || 4;
-    const density = (physics as any)?.density_g_cm3 ?? 1.70;
+    const density = physics?.top_metrics?.["density_g_cm3"] ?? 1.70;
     const od_cm   = od   / 10;
     const port_cm = port / 10;
     const l_cm    = l    / 10;
     const annulus = (Math.PI / 4) * (od_cm ** 2 - port_cm ** 2);
     return Math.max((density * annulus * l_cm * n) / 1000, 1e-6);
-  }, [grainGeom, (physics as any)?.density_g_cm3]);
+  }, [grainGeom, physics?.top_metrics?.["density_g_cm3"]]);
   const [grainPreviewProfile, setGrainPreviewProfile] = useState<GrainProfile | null>(null);
   const [grainPreviewLoading, setGrainPreviewLoading] = useState(false);
   const [grainPreviewError, setGrainPreviewError] = useState<string | null>(null);
