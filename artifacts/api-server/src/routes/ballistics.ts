@@ -1,4 +1,7 @@
 import { Router } from "express";
+import * as http from "node:http";
+import * as https from "node:https";
+import * as url from "node:url";
 
 const router = Router();
 
@@ -176,6 +179,68 @@ router.post("/ballistics/optimize", async (req, res) => {
     const msg = err?.name === "AbortError" ? "Ballistics engine timed out" : (err?.message ?? "Unknown error");
     res.status(502).json({ error: "BallisticsEngineError", message: msg });
   }
+});
+
+router.post("/ballistics/optimize/stream", (req, res) => {
+  const parsed = url.parse(BALLISTICS_PY_URL);
+  const postBody = JSON.stringify(req.body);
+  const transport = BALLISTICS_PY_URL.startsWith("https://") ? https : http;
+
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("X-Accel-Buffering", "no");
+  res.setHeader("Connection", "keep-alive");
+  res.flushHeaders();
+
+  const upstreamReq = transport.request(
+    {
+      hostname: parsed.hostname ?? "localhost",
+      port: parsed.port ?? 8001,
+      path: "/api/ballistics/optimize/stream",
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Content-Length": Buffer.byteLength(postBody),
+      },
+    },
+    (upstreamRes) => {
+      if ((upstreamRes.statusCode ?? 200) >= 400) {
+        let body = "";
+        upstreamRes.on("data", (chunk: Buffer) => { body += chunk.toString(); });
+        upstreamRes.on("end", () => {
+          res.write(`data: ${JSON.stringify({ type: "error", message: body || `HTTP ${upstreamRes.statusCode}` })}\n\n`);
+          res.end();
+        });
+        return;
+      }
+      upstreamRes.pipe(res);
+      upstreamRes.on("end", () => res.end());
+    },
+  );
+
+  const timer = setTimeout(() => {
+    upstreamReq.destroy();
+    res.write(`data: ${JSON.stringify({ type: "error", message: "Ballistics engine timed out" })}\n\n`);
+    res.end();
+  }, 90_000);
+
+  upstreamReq.on("error", (err: Error) => {
+    clearTimeout(timer);
+    if (!res.writableEnded) {
+      res.write(`data: ${JSON.stringify({ type: "error", message: err.message })}\n\n`);
+      res.end();
+    }
+  });
+
+  res.on("close", () => {
+    clearTimeout(timer);
+    upstreamReq.destroy();
+  });
+
+  upstreamReq.write(postBody);
+  upstreamReq.end();
+
+  upstreamReq.on("response", () => clearTimeout(timer));
 });
 
 export default router;

@@ -3152,6 +3152,7 @@ function OptimizerPanel({
   const [result, setResult] = useState<OptimizeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedRank, setSelectedRank] = useState<number | null>(null);
+  const [progress, setProgress] = useState<{ evaluated: number; feasible: number; top_score: number | null } | null>(null);
 
   function addPoolRow() {
     if (pool.length >= 8) return;
@@ -3189,6 +3190,7 @@ function OptimizerPanel({
     setError(null);
     setResult(null);
     setSelectedRank(null);
+    setProgress(null);
 
     const poolPayload = validPool.map(r => ({
       component: r.component.trim(),
@@ -3224,7 +3226,7 @@ function OptimizerPanel({
     const parsedPc = parseFloat(chamberPressureMpa);
 
     try {
-      const resp = await fetch("/api/ballistics/optimize", {
+      const resp = await fetch("/api/ballistics/optimize/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: AbortSignal.timeout(90_000),
@@ -3238,17 +3240,49 @@ function OptimizerPanel({
           top_n: 10,
         }),
       });
-      if (!resp.ok) {
+
+      if (!resp.ok || !resp.body) {
         const err = await resp.json().catch(() => ({}));
-        throw new Error((err as { detail?: string }).detail ?? `HTTP ${resp.status}`);
+        throw new Error((err as { detail?: string; message?: string }).detail ?? (err as { message?: string }).message ?? `HTTP ${resp.status}`);
       }
-      const data: OptimizeResult = await resp.json();
-      setResult(data);
-      if (data.candidates.length > 0) setSelectedRank(1);
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          let event: any;
+          try { event = JSON.parse(line.slice(6)); } catch { continue; }
+          if (event.type === "progress") {
+            setProgress({ evaluated: event.evaluated, feasible: event.feasible, top_score: event.top_score ?? null });
+          } else if (event.type === "result") {
+            const data: OptimizeResult = {
+              candidates:  event.candidates,
+              n_evaluated: event.n_evaluated,
+              n_feasible:  event.n_feasible,
+              objective:   event.objective,
+              provenance:  event.provenance,
+              note:        event.note ?? null,
+            };
+            setResult(data);
+            if (data.candidates.length > 0) setSelectedRank(1);
+          } else if (event.type === "error") {
+            throw new Error(event.message ?? "Optimizer error");
+          }
+        }
+      }
     } catch (e: any) {
       setError(e?.message ?? "Optimizer request failed");
     } finally {
       setLoading(false);
+      setProgress(null);
     }
   }
 
@@ -3525,6 +3559,42 @@ function OptimizerPanel({
           ? <><Loader2 className="w-4 h-4 animate-spin" />Running optimiser…</>
           : <><Sliders className="w-4 h-4" />Run Composition Optimiser</>}
       </button>
+
+      {/* Live progress while optimiser is running */}
+      {loading && (
+        <div className="space-y-1.5 px-1">
+          <div className="w-full h-1.5 bg-muted/30 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-primary/70 rounded-full transition-all duration-300"
+              style={{ width: progress ? `${Math.min(100, (progress.evaluated / 5000) * 100).toFixed(1)}%` : "0%" }}
+            />
+          </div>
+          <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground/55">
+            {progress ? (
+              <>
+                <span>
+                  <span className="text-foreground/70 font-semibold">{progress.evaluated.toLocaleString()}</span>
+                  {" / 5 000 evaluated"}
+                </span>
+                <span className="flex items-center gap-2">
+                  <span>
+                    <span className="text-emerald-500/80 font-semibold">{progress.feasible.toLocaleString()}</span>
+                    {" feasible"}
+                  </span>
+                  {progress.top_score !== null && (
+                    <span>
+                      {"best "}
+                      <span className="text-primary/80 font-semibold">{progress.top_score.toFixed(2)}</span>
+                    </span>
+                  )}
+                </span>
+              </>
+            ) : (
+              <span className="text-muted-foreground/40">Starting grid search…</span>
+            )}
+          </div>
+        </div>
+      )}
 
       {error && (
         <div className="flex items-start gap-2 px-3 py-2 bg-red-500/10 border border-red-500/30 rounded-lg">

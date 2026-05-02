@@ -8,11 +8,14 @@ Endpoints:
 
 from __future__ import annotations
 
+import asyncio
+import json
 import logging
 import os
-from typing import Any
+from typing import Any, AsyncGenerator
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import StreamingResponse
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
@@ -760,4 +763,107 @@ async def optimize_endpoint(req: OptimizeRequest) -> OptimizeResponse:
         objective=result["objective"],
         provenance=result["provenance"],
         note=result.get("note"),
+    )
+
+
+@router.post("/optimize/stream")
+async def optimize_stream_endpoint(req: OptimizeRequest) -> StreamingResponse:
+    """
+    Streaming SSE variant of the composition optimiser.
+
+    Emits progress events while the grid search runs, then a final 'result'
+    event containing the full OptimizeResponse payload.  No second request
+    is needed — the last SSE message carries the complete candidate list.
+
+    Event format:
+        data: {"type": "progress", "evaluated": N, "feasible": M, "top_score": X}\n\n
+        data: {"type": "result", ...OptimizeResponse fields...}\n\n
+    """
+    if len(req.pool) < 2 or len(req.pool) > 8:
+        raise HTTPException(status_code=422, detail="pool must contain 2–8 components")
+    if len(req.constraints) > 3:
+        raise HTTPException(status_code=422, detail="At most 3 constraints are supported")
+
+    pool_dicts = [item.model_dump() for item in req.pool]
+    constraints_dicts = [c.model_dump() for c in req.constraints]
+    weights_dict = req.weights.model_dump() if req.weights else None
+
+    loop = asyncio.get_event_loop()
+    queue: asyncio.Queue[dict[str, Any] | None] = asyncio.Queue()
+
+    def _progress_cb(evaluated: int, feasible: int, top_score: float | None) -> None:
+        event = {"type": "progress", "evaluated": evaluated, "feasible": feasible}
+        if top_score is not None:
+            event["top_score"] = round(float(top_score), 4)
+        loop.call_soon_threadsafe(queue.put_nowait, event)
+
+    def _run_sync() -> dict[str, Any]:
+        return run_optimizer(
+            pool=pool_dicts,
+            objective=req.objective,
+            weights=weights_dict,
+            constraints=constraints_dicts,
+            propellant_class=req.propellant_class,
+            chamber_pressure_mpa=req.chamber_pressure_mpa,
+            top_n=req.top_n,
+            progress_callback=_progress_cb,
+        )
+
+    async def _event_generator() -> AsyncGenerator[str, None]:
+        future = loop.run_in_executor(None, _run_sync)
+
+        while not future.done():
+            try:
+                event = await asyncio.wait_for(queue.get(), timeout=0.2)
+                yield f"data: {json.dumps(event)}\n\n"
+            except asyncio.TimeoutError:
+                pass
+
+        # Drain any remaining progress events that arrived before future completed
+        while not queue.empty():
+            event = queue.get_nowait()
+            yield f"data: {json.dumps(event)}\n\n"
+
+        try:
+            result = await future
+        except Exception as exc:
+            logger.exception("Optimizer stream failed: %s", exc)
+            yield f"data: {json.dumps({'type': 'error', 'message': str(exc)})}\n\n"
+            return
+
+        candidates_out = []
+        for c in result["candidates"]:
+            candidates_out.append({
+                "rank":            c["rank"],
+                "score":           c["score"],
+                "composition":     c["composition"],
+                "isp_s":           c.get("isp_s"),
+                "c_star_m_s":      c.get("c_star_m_s"),
+                "t_flame_k":       c.get("t_flame_k"),
+                "density_g_cm3":   c.get("density_g_cm3"),
+                "impact_j":        c.get("impact_j"),
+                "friction_n":      c.get("friction_n"),
+                "burn_rate_mm_s":  c.get("burn_rate_mm_s"),
+                "burn_time_proxy": c.get("burn_time_proxy"),
+                "provenance_tc":   c.get("provenance_tc", "stub_heuristic"),
+            })
+
+        final_event = {
+            "type":        "result",
+            "candidates":  candidates_out,
+            "n_evaluated": result["n_evaluated"],
+            "n_feasible":  result["n_feasible"],
+            "objective":   result["objective"],
+            "provenance":  result["provenance"],
+            "note":        result.get("note"),
+        }
+        yield f"data: {json.dumps(final_event)}\n\n"
+
+    return StreamingResponse(
+        _event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
     )

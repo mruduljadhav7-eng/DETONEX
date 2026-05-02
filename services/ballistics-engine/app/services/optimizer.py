@@ -335,6 +335,8 @@ def _grid_search(
     weights: WeightSpec | None,
     constraints: list[ConstraintSpec],
     max_evals: int = 5000,
+    progress_callback: Any = None,
+    progress_interval: int = 100,
 ) -> tuple[list[tuple[float, np.ndarray, dict[str, Any]]], int]:
     """
     Coarse simplex-grid sweep.
@@ -375,14 +377,14 @@ def _grid_search(
                 continue
             metrics = _eval_candidate(fracs, pool, propellant_class, chamber_pressure_mpa)
             evals += 1
-            if metrics is None:
-                continue
-            if not _check_constraints(
+            if metrics is not None and _check_constraints(
                 fracs, pool, constraints, metrics, chamber_pressure_mpa, propellant_class
             ):
-                continue
-            score = _objective_fn(objective, weights, metrics)
-            results.append((score, fracs.copy(), metrics))
+                score = _objective_fn(objective, weights, metrics)
+                results.append((score, fracs.copy(), metrics))
+            if progress_callback is not None and evals % progress_interval == 0:
+                top_score = max(r[0] for r in results) if results else None
+                progress_callback(evals, len(results), top_score)
 
     results.sort(key=lambda x: x[0], reverse=True)
     return results, evals
@@ -535,6 +537,7 @@ def run_optimizer(
     propellant_class: str = "composite",
     chamber_pressure_mpa: float = 7.0,
     top_n: int = 10,
+    progress_callback: Any = None,
 ) -> dict[str, Any]:
     """
     Main entry point for the composition optimizer.
@@ -572,6 +575,7 @@ def run_optimizer(
     grid_results, grid_evals = _grid_search(
         pool, propellant_class, chamber_pressure_mpa,
         objective, weights, constraints, max_evals=5000,
+        progress_callback=progress_callback,
     )
     n_feasible = len(grid_results)
 
