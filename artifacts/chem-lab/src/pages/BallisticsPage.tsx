@@ -4318,6 +4318,14 @@ function OptimizerPanel({
           {result.note && (
             <p className="text-[8.5px] text-muted-foreground/40 leading-snug border-t border-border/20 pt-2">{result.note}</p>
           )}
+
+          {/* Physics placeholder — shown when no candidate has CEA-based thermochemistry */}
+          {result.candidates.every(c => !c.provenance_tc?.toLowerCase().includes("cea")) && (
+            <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug">
+              <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
+              <span>Detailed physics modeling not available for this query — results are based on literature estimates.</span>
+            </div>
+          )}
         </div>
       )}
 
@@ -4422,10 +4430,26 @@ function DetailsDrawer({
           {physics.isp_of_curve && physics.isp_of_curve.curve.length > 0 && (
             <IspVsOfChart ispOfCurve={physics.isp_of_curve} onApplyOptimalOf={onApplyOptimalOf} />
           )}
-          {physics.isp_of_curve && physics.isp_of_curve.curve.length === 0 && physics.isp_of_curve.note && (
+          {physics.isp_of_curve && physics.isp_of_curve.curve.length === 0 && (
             <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug">
               <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
-              <span>{physics.isp_of_curve.note}</span>
+              <span>
+                {physics.isp_of_curve.note
+                  ? physics.isp_of_curve.note
+                  : "Detailed physics modeling not available for this query — results are based on literature estimates."}
+              </span>
+            </div>
+          )}
+          {physics.isp_of_curve && physics.isp_of_curve.curve.length > 0 && !physics.isp_of_curve.provenance?.toLowerCase().includes("cea") && (
+            <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug">
+              <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
+              <span>Detailed physics modeling not available for this query — results are based on literature estimates.</span>
+            </div>
+          )}
+          {!physics.isp_of_curve && (
+            <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug">
+              <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
+              <span>Detailed physics modeling not available for this query — results are based on literature estimates.</span>
             </div>
           )}
 
