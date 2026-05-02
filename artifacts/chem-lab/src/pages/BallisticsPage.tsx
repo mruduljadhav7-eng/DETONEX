@@ -7250,6 +7250,396 @@ function CalibrationLibraryPanel({
   );
 }
 
+// ── Reference Burn-Rate Comparison Panel ─────────────────────────────────────────
+
+const REF_CURVE_COLORS = [
+  "hsl(217 91% 60%)",
+  "hsl(142 71% 45%)",
+  "hsl(38 92% 50%)",
+  "hsl(270 90% 65%)",
+  "hsl(0 84% 60%)",
+  "hsl(180 60% 45%)",
+  "hsl(30 95% 55%)",
+  "hsl(300 60% 55%)",
+];
+
+function ReferenceBurnRatePanel() {
+  const [open, setOpen] = useState(false);
+  const [entries, setEntries] = useState<RegressionLawEntry[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Record<number, boolean>>({});
+  const [pMin, setPMin] = useState(1);
+  const [pMax, setPMax] = useState(400);
+  const [inputMin, setInputMin] = useState("1");
+  const [inputMax, setInputMax] = useState("400");
+
+  const fetchEntries = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/ballistics/regression-laws");
+      const data = await res.json();
+      if (!res.ok) throw new Error((data as any).message ?? (data as any).detail ?? `HTTP ${res.status}`);
+      setEntries(((data as { items: RegressionLawEntry[]; total: number }).items ?? []).slice().reverse());
+    } catch (e: any) {
+      setError(e.message ?? "Failed to load reference formulations");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (open) fetchEntries();
+  }, [open, fetchEntries]);
+
+  function toggleEntry(id: number) {
+    setSelectedIds(prev => ({ ...prev, [id]: !prev[id] }));
+  }
+
+  function selectAll() {
+    const all: Record<number, boolean> = {};
+    entries.forEach(e => { all[e.id] = true; });
+    setSelectedIds(all);
+  }
+
+  function clearAll() {
+    setSelectedIds({});
+  }
+
+  const colorMap = useMemo<Record<number, string>>(() => {
+    const map: Record<number, string> = {};
+    entries.forEach((e, i) => {
+      map[e.id] = REF_CURVE_COLORS[i % REF_CURVE_COLORS.length];
+    });
+    return map;
+  }, [entries]);
+
+  const selectedEntries = useMemo(
+    () => entries.filter(e => selectedIds[e.id]),
+    [entries, selectedIds],
+  );
+
+  const applyRange = () => {
+    const lo = parseFloat(inputMin);
+    const hi = parseFloat(inputMax);
+    if (!isNaN(lo) && !isNaN(hi) && lo >= 0.1 && hi > lo) {
+      setPMin(lo);
+      setPMax(hi);
+    }
+  };
+
+  const NUM_POINTS = 80;
+
+  const chartData = useMemo(() => {
+    if (selectedEntries.length === 0) return [];
+    const P_MIN = Math.max(0.1, pMin);
+    const P_MAX = Math.max(P_MIN + 0.1, pMax);
+    return Array.from({ length: NUM_POINTS }, (_, i) => {
+      const P = P_MIN + (i * (P_MAX - P_MIN)) / (NUM_POINTS - 1);
+      const pt: Record<string, number> = { p: +P.toFixed(2) };
+      for (const entry of selectedEntries) {
+        pt[`r_${entry.id}`] = +(entry.a * Math.pow(Math.max(P, 1e-9), entry.n)).toFixed(3);
+      }
+      return pt;
+    });
+  }, [selectedEntries, pMin, pMax]);
+
+  const axisProps = {
+    tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tickLine: false as const,
+    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+  };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const tooltipStyle = {
+    backgroundColor: "hsl(var(--popover))",
+    border: "1px solid hsl(var(--border) / 0.6)",
+    borderRadius: 6,
+    fontSize: 10,
+    color: "hsl(var(--foreground))",
+    padding: "4px 8px",
+  };
+
+  function formatClass(cls: string) {
+    return cls.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+  }
+
+  return (
+    <div className="border border-border/50 rounded-xl overflow-hidden">
+      <button
+        onClick={() => setOpen(v => !v)}
+        className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
+      >
+        <div className="flex items-center gap-2">
+          <TrendingUp className="w-4 h-4 text-muted-foreground/60" />
+          <span className="text-sm font-semibold text-foreground">Reference Burn-Rate Library</span>
+          <span className="text-[10px] text-muted-foreground/50 font-mono">(browse & compare all reference curves side by side)</span>
+        </div>
+        {open ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
+      </button>
+
+      {open && (
+        <div className="border-t border-border/40 px-4 py-4 space-y-4">
+          <p className="text-[11px] text-muted-foreground/60 leading-snug">
+            Select one or more reference formulations to plot their Vieille burn-rate curves (r = a·P<sup>n</sup>) side by side.
+            No simulation run required.
+          </p>
+
+          {loading && (
+            <div className="flex items-center gap-2 py-4 text-muted-foreground/60">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span className="text-xs">Loading formulations…</span>
+            </div>
+          )}
+
+          {error && !loading && (
+            <div className="flex items-start gap-2 px-3 py-2.5 bg-red-500/10 border border-red-500/30 rounded-lg">
+              <AlertTriangle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
+              <p className="text-xs text-red-600/90">{error}</p>
+            </div>
+          )}
+
+          {!loading && !error && entries.length === 0 && (
+            <div className="flex flex-col items-center gap-1.5 py-8 text-muted-foreground/50">
+              <Database className="w-5 h-5" />
+              <p className="text-xs">No reference formulations found.</p>
+            </div>
+          )}
+
+          {!loading && entries.length > 0 && (
+            <>
+              {/* Formulation list */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50">
+                    {entries.length} formulation{entries.length !== 1 ? "s" : ""} · click to toggle on chart
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={selectAll}
+                      className="text-[10px] text-primary/70 hover:text-primary font-medium transition-colors"
+                    >
+                      Select all
+                    </button>
+                    <span className="text-muted-foreground/30">·</span>
+                    <button
+                      onClick={clearAll}
+                      className="text-[10px] text-muted-foreground/50 hover:text-foreground/70 font-medium transition-colors"
+                    >
+                      Clear
+                    </button>
+                    <button
+                      onClick={fetchEntries}
+                      className="text-[10px] text-muted-foreground/40 hover:text-primary/60 font-medium transition-colors"
+                    >
+                      Refresh
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid gap-1.5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))" }}>
+                  {entries.map(entry => {
+                    const isSelected = !!selectedIds[entry.id];
+                    const color = colorMap[entry.id];
+                    const checkboxId = `ref-curve-${entry.id}`;
+                    return (
+                      <label
+                        key={entry.id}
+                        htmlFor={checkboxId}
+                        className={cn(
+                          "flex items-start gap-2.5 px-3 py-2 rounded-lg border cursor-pointer transition-all",
+                          isSelected
+                            ? "bg-primary/6 border-primary/30 shadow-sm"
+                            : "bg-muted/10 border-border/40 hover:bg-muted/20 hover:border-border/60",
+                        )}
+                      >
+                        <input
+                          id={checkboxId}
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => toggleEntry(entry.id)}
+                          className="sr-only"
+                          aria-label={entry.name}
+                        />
+                        <div
+                          className="flex items-center justify-center w-4 h-4 mt-0.5 rounded border flex-shrink-0 transition-colors"
+                          style={isSelected
+                            ? { backgroundColor: color, borderColor: color }
+                            : { backgroundColor: "transparent", borderColor: "hsl(var(--border) / 0.6)" }
+                          }
+                        >
+                          {isSelected && (
+                            <svg className="w-2.5 h-2.5 text-white" viewBox="0 0 10 10" fill="currentColor">
+                              <path d="M2 5.5 L4 8 L8 2.5" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-[11px] font-semibold text-foreground/85 truncate">{entry.name}</span>
+                            <span className="inline-block px-1.5 py-px rounded text-[9px] font-medium bg-muted/30 text-muted-foreground/60 border border-border/30 whitespace-nowrap">
+                              {formatClass(entry.propellant_class)}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <span className="text-[10px] font-mono text-muted-foreground/60">
+                              a = {entry.a.toFixed(4)}
+                            </span>
+                            <span className="text-[10px] font-mono text-muted-foreground/60">
+                              n = {entry.n.toFixed(4)}
+                            </span>
+                            {entry.r2 != null && (
+                              <span className="text-[10px] font-mono text-muted-foreground/50">
+                                R² = {entry.r2.toFixed(3)}
+                              </span>
+                            )}
+                          </div>
+                          {entry.reference && (
+                            <p className="text-[9px] text-muted-foreground/40 truncate mt-0.5 leading-tight" title={entry.reference}>
+                              {entry.reference}
+                            </p>
+                          )}
+                        </div>
+                        {isSelected && (
+                          <span
+                            className="flex-shrink-0 w-3 h-3 rounded-full mt-1"
+                            style={{ backgroundColor: color }}
+                          />
+                        )}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Chart area */}
+              {selectedEntries.length > 0 ? (
+                <div className="space-y-2 pt-1">
+                  {/* Pressure range controls */}
+                  <div className="flex items-center gap-1.5">
+                    <Sliders className="w-3 h-3 text-muted-foreground/40 shrink-0" />
+                    <span className="text-[9px] text-muted-foreground/50 shrink-0">Range:</span>
+                    <input
+                      type="number"
+                      min={0.1}
+                      step={1}
+                      value={inputMin}
+                      onChange={e => setInputMin(e.target.value)}
+                      onKeyDown={e => e.key === "Enter" && applyRange()}
+                      className="w-16 px-1.5 py-0.5 text-[9px] font-mono bg-muted/20 border border-border/40 rounded focus:outline-none focus:border-primary/50 text-foreground/80"
+                      placeholder="min"
+                      aria-label="Minimum pressure (MPa)"
+                    />
+                    <span className="text-[9px] text-muted-foreground/40">–</span>
+                    <input
+                      type="number"
+                      min={0.2}
+                      step={1}
+                      value={inputMax}
+                      onChange={e => setInputMax(e.target.value)}
+                      onKeyDown={e => e.key === "Enter" && applyRange()}
+                      className="w-16 px-1.5 py-0.5 text-[9px] font-mono bg-muted/20 border border-border/40 rounded focus:outline-none focus:border-primary/50 text-foreground/80"
+                      placeholder="max"
+                      aria-label="Maximum pressure (MPa)"
+                    />
+                    <span className="text-[9px] text-muted-foreground/40">MPa</span>
+                    <button
+                      onClick={applyRange}
+                      className="px-1.5 py-0.5 text-[9px] font-medium bg-primary/10 hover:bg-primary/20 border border-primary/30 rounded transition-colors text-primary/80"
+                    >
+                      Apply
+                    </button>
+                  </div>
+
+                  {/* Legend */}
+                  <div className="flex flex-wrap gap-x-3 gap-y-1">
+                    {selectedEntries.map(entry => (
+                      <span key={entry.id} className="flex items-center gap-1 text-[9px] text-muted-foreground/70">
+                        <span
+                          className="inline-block w-5 h-0.5 rounded flex-shrink-0"
+                          style={{ backgroundColor: colorMap[entry.id] }}
+                        />
+                        {entry.name}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="h-52 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <ComposedChart data={chartData} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
+                        <CartesianGrid {...gridProps} />
+                        <XAxis
+                          dataKey="p"
+                          type="number"
+                          domain={[pMin, pMax]}
+                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                          {...axisProps}
+                        />
+                        <YAxis
+                          type="number"
+                          domain={[0, "auto"]}
+                          label={{ value: "Burn rate (mm/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                          width={54}
+                          {...axisProps}
+                        />
+                        <ReTooltip
+                          contentStyle={tooltipStyle}
+                          content={({ active, payload, label }) => {
+                            if (!active || !payload || payload.length === 0) return null;
+                            return (
+                              <div style={tooltipStyle}>
+                                <p style={{ margin: "0 0 3px", fontWeight: 600 }}>
+                                  {`P = ${Number(label).toFixed(2)} MPa`}
+                                </p>
+                                {payload.map((p, i) => {
+                                  const entryId = Number(String(p.dataKey).replace("r_", ""));
+                                  const entry = entries.find(e => e.id === entryId);
+                                  return (
+                                    <p key={i} style={{ margin: "1px 0", color: p.color as string }}>
+                                      {`${Number(p.value).toFixed(2)} mm/s`}
+                                      <span style={{ color: "hsl(var(--muted-foreground) / 0.6)", marginLeft: 5 }}>
+                                        {entry?.name ?? String(p.dataKey)}
+                                      </span>
+                                    </p>
+                                  );
+                                })}
+                              </div>
+                            );
+                          }}
+                        />
+                        {selectedEntries.map(entry => (
+                          <Line
+                            key={entry.id}
+                            type="monotone"
+                            dataKey={`r_${entry.id}`}
+                            stroke={colorMap[entry.id]}
+                            strokeWidth={1.5}
+                            dot={false}
+                            isAnimationActive={false}
+                            name={entry.name}
+                          />
+                        ))}
+                      </ComposedChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <p className="text-[9px] text-muted-foreground/40 leading-snug">
+                    {selectedEntries.length} curve{selectedEntries.length !== 1 ? "s" : ""} overlaid · Vieille law r = a·P<sup>n</sup> · pressure range {pMin}–{pMax} MPa
+                  </p>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 px-3 py-3 bg-muted/8 border border-border/30 rounded-lg text-[11px] text-muted-foreground/50">
+                  <TrendingUp className="w-4 h-4 flex-shrink-0 opacity-50" />
+                  Select one or more formulations above to plot their burn-rate curves here.
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Supported Ingredients Reference Panel ────────────────────────────────────────
 
 const INGREDIENT_CATEGORIES = [
@@ -8349,6 +8739,8 @@ export default function BallisticsPage() {
         </div>
 
         <CalibrationLibraryPanel refreshKey={libRefreshKey} onEdit={handleEditCalibration} />
+
+        <ReferenceBurnRatePanel />
 
         {/* ── Composition Optimiser ── */}
         <div className="border border-border/50 rounded-xl overflow-hidden">
