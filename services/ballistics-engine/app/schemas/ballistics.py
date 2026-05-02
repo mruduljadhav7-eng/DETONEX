@@ -57,6 +57,10 @@ class GrainGeometryInput(BaseModel):
     n_segments: int = Field(4, ge=1, le=20, description="Number of grain segments")
     n_fins: int = Field(6, ge=3, le=12, description="Number of fins (finocyl only)")
     n_star_points: int = Field(5, ge=3, le=12, description="Number of star points (star only)")
+    star_half_angle_deg: float = Field(
+        30.0, ge=5.0, le=75.0,
+        description="Half-angle α of each star fin tip in degrees (star only, default 30°)",
+    )
 
 
 class MotorParams(BaseModel):

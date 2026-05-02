@@ -359,6 +359,7 @@ interface GrainGeometryState {
   n_segments: string;
   n_fins: string;
   n_star_points: string;
+  star_half_angle_deg: string;
 }
 
 const DEFAULT_GRAIN_GEOMETRY: GrainGeometryState = {
@@ -369,6 +370,7 @@ const DEFAULT_GRAIN_GEOMETRY: GrainGeometryState = {
   n_segments: "4",
   n_fins: "6",
   n_star_points: "5",
+  star_half_angle_deg: "30",
 };
 
 interface GrainProfilePoint {
@@ -6213,6 +6215,7 @@ export default function BallisticsPage() {
       n_segments: parseInt(geom.n_segments, 10) || 4,
       n_fins: parseInt(geom.n_fins, 10) || 6,
       n_star_points: parseInt(geom.n_star_points, 10) || 5,
+      star_half_angle_deg: parseFloat(geom.star_half_angle_deg) || 30,
     };
     const cacheKey = JSON.stringify(body);
     const cached = grainPreviewCacheRef.current.get(cacheKey);
@@ -6365,6 +6368,7 @@ export default function BallisticsPage() {
               n_segments: parseInt(grainGeom.n_segments) || 4,
               n_fins: parseInt(grainGeom.n_fins) || 6,
               n_star_points: parseInt(grainGeom.n_star_points) || 5,
+              star_half_angle_deg: parseFloat(grainGeom.star_half_angle_deg) || 30,
             },
           },
         } : {}),
@@ -6821,17 +6825,40 @@ export default function BallisticsPage() {
                     </div>
                   )}
                   {grainGeom.geometry_type === "star" && (
-                    <div className="space-y-1">
-                      <label className="text-[10px] font-semibold uppercase tracking-wider text-foreground/60">
-                        Star Points <span className="font-normal text-muted-foreground/40">(#)</span>
-                      </label>
-                      <input
-                        type="number" min={3} max={12} step={1}
-                        value={grainGeom.n_star_points}
-                        onChange={e => setGrainGeom(g => ({ ...g, n_star_points: e.target.value }))}
-                        className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
-                      />
-                    </div>
+                    <>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-semibold uppercase tracking-wider text-foreground/60">
+                          Star Points <span className="font-normal text-muted-foreground/40">(#)</span>
+                        </label>
+                        <input
+                          type="number" min={3} max={12} step={1}
+                          value={grainGeom.n_star_points}
+                          onChange={e => setGrainGeom(g => ({ ...g, n_star_points: e.target.value }))}
+                          className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[10px] font-semibold uppercase tracking-wider text-foreground/60">
+                            Fin Half-Angle α <span className="font-normal text-muted-foreground/40">(°)</span>
+                          </label>
+                          <span className="text-[10px] font-mono text-primary/70">
+                            {grainGeom.star_half_angle_deg}°
+                          </span>
+                        </div>
+                        <input
+                          type="range" min={5} max={75} step={1}
+                          value={grainGeom.star_half_angle_deg}
+                          onChange={e => setGrainGeom(g => ({ ...g, star_half_angle_deg: e.target.value }))}
+                          className="w-full accent-primary h-1.5 cursor-pointer"
+                        />
+                        <div className="flex justify-between text-[9px] text-muted-foreground/40 font-mono">
+                          <span>5° narrow</span>
+                          <span>30° typical</span>
+                          <span>75° wide</span>
+                        </div>
+                      </div>
+                    </>
                   )}
                 </div>
                 {/* Preview Burn Profile button */}
