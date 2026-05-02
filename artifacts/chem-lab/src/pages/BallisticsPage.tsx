@@ -5103,9 +5103,12 @@ function OptimizerPanel({
       ...allComponents.map(comp => `${comp}_frac`),
       "isp_s",
       "c_star_m_s",
+      "t_flame_k",
       "density_g_cm3",
       "impact_j",
+      "friction_n",
       "burn_rate_mm_s",
+      "burn_time_proxy",
     ];
 
     const rows = result.candidates.map(c => {
@@ -5116,9 +5119,12 @@ function OptimizerPanel({
         ...allComponents.map(comp => (fracMap[comp] ?? 0).toFixed(6)),
         c.isp_s != null ? c.isp_s.toFixed(2) : "",
         c.c_star_m_s != null ? c.c_star_m_s.toFixed(2) : "",
+        c.t_flame_k != null ? c.t_flame_k.toFixed(1) : "",
         c.density_g_cm3 != null ? c.density_g_cm3.toFixed(4) : "",
         c.impact_j != null ? c.impact_j.toFixed(2) : "",
+        c.friction_n != null ? c.friction_n.toFixed(2) : "",
         c.burn_rate_mm_s != null ? c.burn_rate_mm_s.toFixed(3) : "",
+        c.burn_time_proxy != null ? c.burn_time_proxy.toFixed(4) : "",
       ];
     });
 
