@@ -7172,6 +7172,23 @@ function CalibrationLibraryPanel({
 
 // ── Main page ───────────────────────────────────────────────────────────────────
 
+const OF_SWEEP_RANGES: Record<string, [number, number]> = {
+  composite:   [1.5, 5.0],
+  rdx_based:   [0.5, 3.0],
+  hmx_based:   [0.5, 3.0],
+  adn_based:   [1.0, 4.0],
+  double_base: [1.0, 4.0],
+};
+const OF_SWEEP_DEFAULT: [number, number] = [1.0, 4.0];
+
+const PROPELLANT_CLASS_OPTIONS = [
+  { value: "composite",   label: "Composite (AP/HTPB)" },
+  { value: "double_base", label: "Double-Base (NC/NG)" },
+  { value: "rdx_based",   label: "RDX-Based" },
+  { value: "hmx_based",   label: "HMX-Based" },
+  { value: "adn_based",   label: "ADN-Based" },
+];
+
 export default function BallisticsPage() {
   const [, navigate] = useLocation();
   const [platform, setPlatform] = useState<Platform | "">("");
@@ -7187,6 +7204,10 @@ export default function BallisticsPage() {
   const [chamberPressureMpa, setChamberPressureMpa] = useState<string>("7.0");
   const [nozzleExpansionRatio, setNozzleExpansionRatio] = useState<string>("10.0");
   const [altitudeKm, setAltitudeKm] = useState<string>("0");
+  const [propellantClass, setPropellantClass] = useState<string>("composite");
+  const [ofMin, setOfMin] = useState<string>("1.5");
+  const [ofMax, setOfMax] = useState<string>("5.0");
+  const [ofDirty, setOfDirty] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BallisticResult | null>(null);
@@ -7211,6 +7232,13 @@ export default function BallisticsPage() {
       if (grainPreviewDebounceRef.current) clearTimeout(grainPreviewDebounceRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    const [autoMin, autoMax] = OF_SWEEP_RANGES[propellantClass] ?? OF_SWEEP_DEFAULT;
+    setOfMin(String(autoMin));
+    setOfMax(String(autoMax));
+    setOfDirty(false);
+  }, [propellantClass]);
 
   const fetchGrainPreview = useCallback(async (geom: GrainGeometryState) => {
     const body = {
@@ -7386,6 +7414,14 @@ export default function BallisticsPage() {
         nozzle_expansion_ratio: !isNaN(parsedEps) && parsedEps > 0 ? parsedEps : 10.0,
         altitude_km: (() => { const v = parseFloat(altitudeKm); return !isNaN(v) && v >= 0 ? Math.min(80, v) : 0; })(),
         storage_temp_c: 25,
+        ...(ofDirty ? (() => {
+          const min = parseFloat(ofMin);
+          const max = parseFloat(ofMax);
+          const result: Record<string, number> = {};
+          if (!isNaN(min) && min > 0) result.of_min = min;
+          if (!isNaN(max) && max > 0) result.of_max = max;
+          return result;
+        })() : {}),
         ...(isRocketPlatformLocal ? {
           motor_params: {
             propellant_mass_kg: parseFloat(motorPropMassKg) || 1.0,
@@ -7745,6 +7781,85 @@ export default function BallisticsPage() {
                       return "Enter altitude above";
                     })()}
                   </div>
+                </div>
+              </div>
+
+              {/* ── Propellant Class + O/F Sweep Range ── */}
+              <div className="grid grid-cols-2 gap-4 mt-2">
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                    Propellant Class
+                  </label>
+                  <p className="text-[10px] text-muted-foreground/40">
+                    Sets the default O/F sweep range for the CEA Isp curve. Can be overridden below.
+                  </p>
+                  <select
+                    value={propellantClass}
+                    onChange={e => setPropellantClass(e.target.value)}
+                    className="w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
+                  >
+                    {PROPELLANT_CLASS_OPTIONS.map(o => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                    O/F Sweep Range
+                  </label>
+                  <p className="text-[10px] text-muted-foreground/40">
+                    Min / max oxidiser-to-fuel ratio for the Isp vs O/F curve. Pre-filled from propellant class — edit to override.
+                  </p>
+                  {(() => {
+                    const minVal = parseFloat(ofMin);
+                    const maxVal = parseFloat(ofMax);
+                    const rangeInvalid = !isNaN(minVal) && !isNaN(maxVal) && minVal >= maxVal;
+                    const inputCls = (invalid: boolean) => cn(
+                      "w-full px-2.5 py-1.5 bg-background border rounded-lg text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:border-primary/50",
+                      invalid
+                        ? "border-red-500/60 focus:ring-red-500/30"
+                        : "border-border/60 focus:ring-primary/30",
+                    );
+                    return (
+                      <>
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1">
+                            <label className="text-[9px] font-medium text-muted-foreground/50 uppercase tracking-wide block mb-0.5">Min</label>
+                            <input
+                              type="number"
+                              min="0.1"
+                              max="20"
+                              step="0.1"
+                              value={ofMin}
+                              onChange={e => { setOfMin(e.target.value); setOfDirty(true); }}
+                              className={inputCls(rangeInvalid)}
+                              placeholder="1.0"
+                            />
+                          </div>
+                          <span className="text-muted-foreground/40 text-xs mt-4">–</span>
+                          <div className="flex-1">
+                            <label className="text-[9px] font-medium text-muted-foreground/50 uppercase tracking-wide block mb-0.5">Max</label>
+                            <input
+                              type="number"
+                              min="0.1"
+                              max="20"
+                              step="0.1"
+                              value={ofMax}
+                              onChange={e => { setOfMax(e.target.value); setOfDirty(true); }}
+                              className={inputCls(rangeInvalid)}
+                              placeholder="5.0"
+                            />
+                          </div>
+                        </div>
+                        {rangeInvalid && (
+                          <p className="text-[9px] text-red-600 dark:text-red-400 mt-1">Min must be less than Max.</p>
+                        )}
+                        {ofDirty && !rangeInvalid && (
+                          <p className="text-[9px] text-primary/60 mt-1">Override active — class default ignored.</p>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             </div>

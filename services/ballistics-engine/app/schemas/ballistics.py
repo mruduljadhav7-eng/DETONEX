@@ -144,6 +144,16 @@ class EvaluateRequest(BaseModel):
             "0 = sea level (ISA P = 101.325 kPa). Only meaningful for rocket / missile platforms."
         ),
     )
+    of_min: float | None = Field(
+        None,
+        gt=0,
+        description="Minimum O/F ratio for the Isp sweep. None → auto-selected from propellant class.",
+    )
+    of_max: float | None = Field(
+        None,
+        gt=0,
+        description="Maximum O/F ratio for the Isp sweep. None → auto-selected from propellant class.",
+    )
 
 
 class RegressionResult(BaseModel):

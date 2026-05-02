@@ -871,7 +871,13 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         ib_prov,
     )
 
-    sweep_raw = compute_isp_of_sweep(comps, req.propellant_class, req.chamber_pressure_mpa)
+    sweep_raw = compute_isp_of_sweep(
+        comps,
+        req.propellant_class,
+        req.chamber_pressure_mpa,
+        of_min=req.of_min,
+        of_max=req.of_max,
+    )
     isp_of_curve = IspOfCurve(
         curve=[IspOfPoint(**p) for p in sweep_raw.get("curve", [])],
         current_of=sweep_raw.get("current_of"),
