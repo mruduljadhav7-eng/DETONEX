@@ -51,8 +51,10 @@ def _read_revision_info() -> dict:
             revision = row[0] if row else None
         engine.dispose()
     except Exception as exc:
+        # Log full details (may include connection string) only to the server log.
+        # Return only a generic string so internal DB config is never exposed publicly.
         logger.warning("Could not read alembic_version: %s", exc)
-        return {"revision": None, "migration_created_at": None, "error": str(exc)}
+        return {"revision": None, "migration_created_at": None, "error": "database unavailable"}
 
     create_date: str | None = None
     if revision is not None:

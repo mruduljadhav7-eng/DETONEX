@@ -139,13 +139,15 @@ class TestReadRevisionInfo(unittest.TestCase):
         self.assertIsNone(result["migration_created_at"])
         self.assertNotIn("error", result)
 
-    def test_db_error_returns_error_key(self):
+    def test_db_error_returns_generic_error_key(self):
         with patch.dict(os.environ, {"DATABASE_URL": "postgresql://bad/db"}), \
              patch("app.main.create_engine", side_effect=Exception("conn refused")):
             result = _read_revision_info()
         self.assertIsNone(result["revision"])
         self.assertIn("error", result)
-        self.assertIn("conn refused", result["error"])
+        # Raw exception text must NOT be exposed — only a sanitized string.
+        self.assertNotIn("conn refused", result["error"])
+        self.assertEqual(result["error"], "database unavailable")
 
 
 # ---------------------------------------------------------------------------
