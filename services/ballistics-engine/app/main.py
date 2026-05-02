@@ -9,12 +9,14 @@ Provides physics-grounded ballistics evaluation endpoints:
 
 import logging
 import os
+import re
 from contextlib import asynccontextmanager
 
 from alembic import command
 from alembic.config import Config
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import create_engine, text as sa_text
 
 from app.routers.ballistics import router as ballistics_router
 
@@ -24,6 +26,74 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
+
+# Populated at startup; served verbatim by /health.
+_db_schema_info: dict = {}
+
+
+def _read_revision_info() -> dict:
+    """Query alembic_version and look up the matching migration Create Date.
+
+    Returns a dict with keys: revision, migration_created_at, error (optional).
+    Designed to be called once at startup — not on every request.
+    """
+    db_url = os.environ.get("DATABASE_URL", "")
+    if not db_url:
+        return {"revision": None, "migration_created_at": None}
+
+    revision: str | None = None
+    try:
+        engine = create_engine(db_url, pool_pre_ping=False)
+        with engine.connect() as conn:
+            row = conn.execute(
+                sa_text("SELECT version_num FROM alembic_version LIMIT 1")
+            ).fetchone()
+            revision = row[0] if row else None
+        engine.dispose()
+    except Exception as exc:
+        logger.warning("Could not read alembic_version: %s", exc)
+        return {"revision": None, "migration_created_at": None, "error": str(exc)}
+
+    create_date: str | None = None
+    if revision is not None:
+        create_date = _lookup_create_date(revision)
+
+    return {"revision": revision, "migration_created_at": create_date}
+
+
+def _lookup_create_date(revision: str, versions_dir: str | None = None) -> str | None:
+    """Scan the migrations/versions directory for the matching file and parse its
+    'Create Date' header from the module docstring.
+
+    The optional *versions_dir* argument is used only in tests; production code
+    always relies on the default (derived from __file__).
+    """
+    if versions_dir is None:
+        service_dir = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
+        versions_dir = os.path.join(service_dir, "migrations", "versions")
+    try:
+        filenames = os.listdir(versions_dir)
+    except OSError:
+        return None
+
+    for fname in sorted(filenames):
+        if not fname.endswith(".py") or fname.startswith("__"):
+            continue
+        fpath = os.path.join(versions_dir, fname)
+        try:
+            with open(fpath, encoding="utf-8") as fh:
+                content = fh.read()
+        except OSError:
+            continue
+        # Match  revision: str = "004"  or  revision = "004"  or  revision = '004'
+        if re.search(
+            r"""revision\s*(?::\s*str)?\s*=\s*['"]""" + re.escape(revision) + r"""['"]""",
+            content,
+        ):
+            m = re.search(r"Create Date:\s*(.+)", content)
+            if m:
+                return m.group(1).strip()
+    return None
 
 
 def _run_migrations() -> None:
@@ -35,6 +105,15 @@ def _run_migrations() -> None:
     logger.info("Running database migrations…")
     command.upgrade(alembic_cfg, "head")
     logger.info("Database migrations complete.")
+
+    # Cache schema version for the /health endpoint (one-time DB round-trip).
+    info = _read_revision_info()
+    _db_schema_info.update(info)
+    logger.info(
+        "Schema version: revision=%s created_at=%s",
+        info.get("revision"),
+        info.get("migration_created_at"),
+    )
 
 
 @asynccontextmanager
@@ -72,6 +151,11 @@ def health():
         "status": "ok",
         "service": "ballistics-engine",
         "version": "1.0.0",
+        "db_schema": {
+            "revision": _db_schema_info.get("revision"),
+            "migration_created_at": _db_schema_info.get("migration_created_at"),
+            **({} if "error" not in _db_schema_info else {"error": _db_schema_info["error"]}),
+        },
     }
 
 
