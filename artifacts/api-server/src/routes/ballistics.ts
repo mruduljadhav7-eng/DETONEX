@@ -101,6 +101,9 @@ function normaliseEvaluateResponse(raw: any): any {
     top_metrics: {
       specific_impulse_s: tm.specific_impulse_s ?? null,
       isp_delivered_s: tm.isp_delivered_s ?? null,
+      isp_sl_s: tm.isp_sl_s ?? null,
+      isp_sl_altitude_km: tm.isp_sl_altitude_km ?? null,
+      isp_sl_ambient_pa: tm.isp_sl_ambient_pa ?? null,
       c_star_m_s: tm.c_star_m_s ?? null,
       flame_temperature_k: tm.flame_temperature_k ?? null,
       density_g_cm3: tm.density_g_cm3 ?? null,

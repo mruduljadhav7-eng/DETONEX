@@ -421,7 +421,11 @@ interface OptimizeResult {
 
 interface PhysicsData {
   propellant_class?: string;
-  top_metrics?: Record<string, number | null>;
+  top_metrics?: Record<string, number | null> & {
+    isp_sl_s?: number | null;
+    isp_sl_altitude_km?: number | null;
+    isp_sl_ambient_pa?: number | null;
+  };
   sensitivity?: {
     impact_j?: number | null;
     friction_n?: number | null;
@@ -4307,10 +4311,66 @@ function DetailsDrawer({
                   <div className="mt-1.5 flex items-center gap-2 flex-wrap text-[10px] font-mono text-muted-foreground/60">
                     <span>{ispTheor.toFixed(0)} s <span className="text-muted-foreground/30">(theor.)</span></span>
                     <span className="text-muted-foreground/30">→</span>
-                    <span className="font-semibold text-foreground/70">{ispDel.toFixed(0)} s <span className="font-normal text-muted-foreground/40">(delivered)</span></span>
+                    <span className="font-semibold text-foreground/70">{ispDel.toFixed(0)} s <span className="font-normal text-muted-foreground/40">(delivered vac.)</span></span>
                     <span className="text-red-500/70">{cb.delta_isp_s != null ? `Δ = ${cb.delta_isp_s.toFixed(0)} s` : ""}</span>
                   </div>
                 )}
+                {/* Sea-level / altitude Isp comparison */}
+                {(() => {
+                  const ispSl    = physics.top_metrics?.isp_sl_s;
+                  const altKm    = physics.top_metrics?.isp_sl_altitude_km;
+                  const pAmbPa   = physics.top_metrics?.isp_sl_ambient_pa;
+                  if (ispSl == null || ispDel == null) return null;
+                  const altLabel = altKm == null || altKm === 0
+                    ? "Sea level"
+                    : altKm >= 80 ? "Vacuum" : `h = ${altKm.toFixed(1)} km`;
+                  const pAmbKpa  = pAmbPa != null ? (pAmbPa / 1000).toFixed(1) : null;
+                  const deltaSlVac = ispSl - ispDel;
+                  return (
+                    <div className="mt-2 border border-border/40 rounded-lg overflow-hidden text-[10px]">
+                      <div className="px-2.5 py-1.5 bg-sky-500/5 border-b border-border/30 flex items-center gap-1.5">
+                        <span className="text-[9px] font-semibold uppercase tracking-wider text-sky-600/70 dark:text-sky-400/70">
+                          Isp vs Altitude Comparison
+                        </span>
+                        {pAmbKpa && (
+                          <span className="text-[9px] font-mono text-muted-foreground/40">
+                            (P_a = {pAmbKpa} kPa)
+                          </span>
+                        )}
+                      </div>
+                      <div className="divide-y divide-border/20">
+                        <div className="flex items-center justify-between px-2.5 py-1.5 hover:bg-muted/8">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-muted-foreground/70">Vacuum Isp (delivered)</span>
+                            <span
+                              title="Delivered Isp in vacuum: no ambient back-pressure acts on the nozzle exit. This is the upper-bound performance at high altitude."
+                              className="cursor-help text-[8px] px-1 py-0 rounded border bg-muted/20 border-border/30 text-muted-foreground/40"
+                            >?</span>
+                          </div>
+                          <span className="font-mono font-semibold text-foreground/70">{ispDel.toFixed(0)} s</span>
+                        </div>
+                        <div className="flex items-center justify-between px-2.5 py-1.5 hover:bg-muted/8">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-sky-600/80 dark:text-sky-400/80 font-medium">{altLabel} Isp</span>
+                            <span
+                              title={`Effective Isp at ${altLabel.toLowerCase()} — ambient back-pressure (P_a) acts against the nozzle exit, reducing net thrust. Formula: Isp(h) = Isp_vac − P_a × ε × c* / (P_c × g₀). Source: Sutton RPE §3-3.`}
+                              className="cursor-help text-[8px] px-1 py-0 rounded border bg-sky-500/10 border-sky-500/20 text-sky-600/60 dark:text-sky-400/50"
+                            >?</span>
+                          </div>
+                          <span className="font-mono font-semibold text-sky-600/80 dark:text-sky-400/80">{ispSl.toFixed(0)} s</span>
+                        </div>
+                        {deltaSlVac !== 0 && (
+                          <div className="flex items-center justify-between px-2.5 py-1.5 bg-muted/10">
+                            <span className="text-muted-foreground/50 italic">Back-pressure penalty</span>
+                            <span className="font-mono text-red-500/70">
+                              {deltaSlVac < 0 ? `−${Math.abs(deltaSlVac).toFixed(0)} s` : `+${deltaSlVac.toFixed(0)} s`}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             );
           })()}
@@ -6421,6 +6481,7 @@ export default function BallisticsPage() {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [chamberPressureMpa, setChamberPressureMpa] = useState<string>("7.0");
   const [nozzleExpansionRatio, setNozzleExpansionRatio] = useState<string>("10.0");
+  const [altitudeKm, setAltitudeKm] = useState<string>("0");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BallisticResult | null>(null);
@@ -6600,6 +6661,7 @@ export default function BallisticsPage() {
         notes: notes.trim() || undefined,
         chamber_pressure_mpa: !isNaN(parsedPc) && parsedPc > 0 ? parsedPc : 7.0,
         nozzle_expansion_ratio: !isNaN(parsedEps) && parsedEps > 0 ? parsedEps : 10.0,
+        altitude_km: (() => { const v = parseFloat(altitudeKm); return !isNaN(v) && v >= 0 ? Math.min(80, v) : 0; })(),
         storage_temp_c: 25,
         ...(isRocketPlatformLocal ? {
           motor_params: {
@@ -6920,6 +6982,45 @@ export default function BallisticsPage() {
                     {parseFloat(nozzleExpansionRatio) > 0 && !isNaN(parseFloat(nozzleExpansionRatio))
                       ? `ε = ${parseFloat(nozzleExpansionRatio).toFixed(1)}`
                       : "Enter a value above"}
+                  </div>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4 mt-2">
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                    Altitude (km)
+                  </label>
+                  <p className="text-[10px] text-muted-foreground/40">
+                    Altitude for ambient Isp comparison (rocket / missile only). 0 = sea level (ISA 101.3 kPa). Range: 0–80 km.
+                  </p>
+                  <input
+                    type="number"
+                    min="0"
+                    max="80"
+                    step="0.5"
+                    value={altitudeKm}
+                    onChange={e => setAltitudeKm(e.target.value)}
+                    className="w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
+                    placeholder="0"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                    Isp at Altitude
+                  </label>
+                  <p className="text-[10px] text-muted-foreground/40">
+                    Ambient back-pressure reduces effective Isp at low altitude. Vacuum Isp is the theoretical maximum (no ambient pressure).
+                  </p>
+                  <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[11px] text-muted-foreground/60 font-mono">
+                    {(() => {
+                      const v = parseFloat(altitudeKm);
+                      if (!isNaN(v) && v >= 0) {
+                        if (v === 0) return "Sea level (ISA)";
+                        if (v >= 80) return "Vacuum (P_a ≈ 0)";
+                        return `h = ${v.toFixed(1)} km above MSL`;
+                      }
+                      return "Enter altitude above";
+                    })()}
                   </div>
                 </div>
               </div>

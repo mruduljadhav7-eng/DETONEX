@@ -134,6 +134,15 @@ class EvaluateRequest(BaseModel):
         description="Nozzle area expansion ratio Ae/At (default 10). Used to compute"
         " divergence loss in the non-equilibrium Isp correction model.",
     )
+    altitude_km: float = Field(
+        0.0,
+        ge=0.0,
+        le=80.0,
+        description=(
+            "Altitude above mean sea level (km) at which to compute ambient Isp. "
+            "0 = sea level (ISA P = 101.325 kPa). Only meaningful for rocket / missile platforms."
+        ),
+    )
 
 
 class RegressionResult(BaseModel):

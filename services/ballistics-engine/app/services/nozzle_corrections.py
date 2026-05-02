@@ -10,14 +10,21 @@ represents real-world nozzle performance:
   3. Divergence correction   — non-axial exit momentum in a finite-angle nozzle
   4. Heat loss               — conductive/convective transfer to chamber and nozzle walls
 
+Additionally, a sea-level (or arbitrary-altitude) Isp correction is provided:
+  Isp(h) = Isp_vac_delivered - P_a(h) × ε × c* / (P_c × g0)
+where P_a(h) is the ISA ambient pressure at altitude h, ε is the nozzle
+expansion ratio (Ae/At), c* is the characteristic velocity, P_c is chamber
+pressure, and g0 = 9.80665 m/s².  Reference: Sutton RPE §3-3, eq. 3-30.
+
 References
 ----------
 - Sutton, G.P. & Biblarz, O. (2016). Rocket Propulsion Elements (9th ed.).
-  John Wiley & Sons. [§3-1, §3-4, eq. 3-30, Table 3-4]
+  John Wiley & Sons. [§3-1, §3-3, §3-4, eq. 3-30, Table 3-4]
 - Hermsen, R.W. (1981). Aluminum oxide particle size for solid rocket motor
   performance prediction. J. Spacecraft 18(6), 483-490.
 - NASA SP-8064 (1975). Solid Propellant Multiple Use Nozzle Investigations.
 - Kubota, N. (2015). Propellants and Explosives (3rd ed.). Wiley-VCH. [§2-5]
+- ICAO (1993). Manual of the ICAO Standard Atmosphere (3rd ed.). Doc 7488.
 """
 from __future__ import annotations
 
@@ -119,6 +126,117 @@ def _combustion_efficiency(propellant_class: str) -> float:
     if "double" in cls or "nc" in cls or "ng" in cls:
         return _COMB_EFF_BY_CLASS["double_base"]
     return _COMB_EFF_BY_CLASS.get("composite", _DEFAULT_COMB_EFF)
+
+
+# ── ISA atmosphere & altitude Isp correction ──────────────────────────────────
+# International Standard Atmosphere (ICAO Doc 7488 / ISA 1976).
+# Valid troposphere: 0–11 km  (lapse rate 6.5 K/km)
+# Valid stratosphere: 11–20 km (isothermal at 216.65 K)
+# Above 20 km we apply exponential decay; above 80 km we return 0 (vacuum).
+
+_G0         = 9.80665          # m/s²  — standard gravity
+_P0         = 101_325.0        # Pa    — sea-level pressure ISA
+_T0         = 288.15           # K     — sea-level temperature ISA
+_LAPSE_RATE = 0.0065           # K/m   — tropospheric lapse rate
+_T_TROPO    = 216.65           # K     — tropopause temperature (11 km)
+_P_TROPO    = 22_632.1         # Pa    — pressure at 11 km tropopause
+_T_STRATO   = 216.65           # K     — stratosphere temperature (isothermal)
+_SCALE_H    = 6_341.62         # m     — scale height above tropopause (~R·T/Mg)
+
+
+def isa_pressure_pa(altitude_km: float) -> float:
+    """
+    Return ISA ambient static pressure (Pa) at the given geometric altitude.
+
+    Parameters
+    ----------
+    altitude_km : float
+        Altitude above mean sea level (km).  Negative values are clamped to 0.
+        Values above 80 km return 0 Pa (effectively vacuum).
+
+    Returns
+    -------
+    float
+        Ambient pressure in Pa.
+    """
+    h_m = max(0.0, float(altitude_km) * 1_000.0)
+    if h_m >= 80_000.0:
+        return 0.0
+
+    if h_m <= 11_000.0:
+        # Troposphere: adiabatic lapse
+        return _P0 * (_T0 - _LAPSE_RATE * h_m) ** 5.2561 / (_T0 ** 5.2561)
+    else:
+        # Stratosphere (11–80 km): isothermal exponential decay
+        return _P_TROPO * math.exp(-(h_m - 11_000.0) / _SCALE_H)
+
+
+def compute_altitude_isp(
+    isp_delivered_s: float | None,
+    altitude_km: float,
+    expansion_ratio: float,
+    c_star_m_s: float | None,
+    chamber_pressure_mpa: float,
+    platform: str = "",
+) -> dict[str, Any]:
+    """
+    Compute Isp at a given altitude (or sea level) using the thrust-equation
+    ambient back-pressure correction (Sutton RPE §3-3, eq. 3-30):
+
+        Isp(h) = Isp_vac_delivered − P_a(h) × ε × c* / (P_c × g0)
+
+    The correction is physically meaningful only for convergent-divergent
+    nozzles (rocket / missile platforms).  For other platforms or when required
+    inputs are unavailable, the result returns None with a note.
+
+    Parameters
+    ----------
+    isp_delivered_s : float | None
+        Delivered vacuum Isp (s) — after non-equilibrium corrections.
+    altitude_km : float
+        Altitude (km) at which to evaluate ambient Isp.  0 = sea level.
+    expansion_ratio : float
+        Nozzle area expansion ratio Ae/At.
+    c_star_m_s : float | None
+        Characteristic velocity c* (m/s).  Falls back to 1_500 m/s if None.
+    chamber_pressure_mpa : float
+        Chamber pressure (MPa).
+    platform : str
+        Platform identifier.  Correction applied only to rocket / missile.
+
+    Returns
+    -------
+    dict with keys:
+        isp_sl_s           : float | None — Isp at the requested altitude (s)
+        altitude_km        : float
+        ambient_pressure_pa: float | None
+        provenance         : str
+    """
+    is_nozzle_platform = (platform or "").lower().strip() in _NOZZLE_PLATFORMS
+
+    if not is_nozzle_platform or isp_delivered_s is None or isp_delivered_s <= 0.0:
+        return {
+            "isp_sl_s":            None,
+            "altitude_km":         float(altitude_km),
+            "ambient_pressure_pa": None,
+            "provenance":          "altitude_isp_skipped",
+        }
+
+    p_amb_pa = isa_pressure_pa(altitude_km)
+    p_c_pa   = float(chamber_pressure_mpa) * 1_000_000.0
+    eps      = max(1.0, float(expansion_ratio))
+    cstar    = float(c_star_m_s) if c_star_m_s and c_star_m_s > 0 else 1_500.0
+
+    # Isp correction from ambient back-pressure (Sutton RPE §3-3)
+    correction_s = p_amb_pa * eps * cstar / (p_c_pa * _G0)
+    isp_at_alt   = round(max(0.0, isp_delivered_s - correction_s), 1)
+
+    return {
+        "isp_sl_s":            isp_at_alt,
+        "altitude_km":         float(altitude_km),
+        "ambient_pressure_pa": round(p_amb_pa, 1),
+        "provenance":          "sutton_rpe_3_3",
+    }
 
 
 # ── Public API ─────────────────────────────────────────────────────────────────

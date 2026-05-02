@@ -61,7 +61,7 @@ from app.services.optimizer import run_optimizer
 from app.services.regression import fit_regression, get_reference_law, predict_burn_rate
 from app.services.sensitivity import estimate_sensitivity
 from app.services.thermochem import compute_thermochemistry, compute_isp_of_sweep
-from app.services.nozzle_corrections import apply_nozzle_corrections, isp_eps_sweep
+from app.services.nozzle_corrections import apply_nozzle_corrections, compute_altitude_isp, isp_eps_sweep
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/ballistics", tags=["ballistics"])
@@ -538,6 +538,20 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
     tc["isp_delivered_s"]      = nc.get("isp_delivered_s")
     tc["correction_breakdown"] = nc.get("correction_breakdown")
 
+    # ── Sea-level / altitude Isp correction (Task #73) ───────────────────────
+    altitude_km = float(req.altitude_km) if req.altitude_km is not None else 0.0
+    alt_isp = compute_altitude_isp(
+        isp_delivered_s=nc.get("isp_delivered_s"),
+        altitude_km=altitude_km,
+        expansion_ratio=nozzle_eps,
+        c_star_m_s=tc.get("c_star_m_s"),
+        chamber_pressure_mpa=req.chamber_pressure_mpa,
+        platform=req.platform,
+    )
+    tc["isp_sl_s"]             = alt_isp.get("isp_sl_s")
+    tc["isp_sl_altitude_km"]   = alt_isp.get("altitude_km")
+    tc["isp_sl_ambient_pa"]    = alt_isp.get("ambient_pressure_pa")
+
     engine = _get_engine()
     reg_result = _lookup_regression_knn(engine, comps, req.propellant_class)
     if reg_result is None:
@@ -706,6 +720,9 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
     top_metrics: dict[str, Any] = {
         "specific_impulse_s": tc.get("Isp_s"),
         "isp_delivered_s": tc.get("isp_delivered_s"),
+        "isp_sl_s": tc.get("isp_sl_s"),
+        "isp_sl_altitude_km": tc.get("isp_sl_altitude_km"),
+        "isp_sl_ambient_pa": tc.get("isp_sl_ambient_pa"),
         "c_star_m_s": tc.get("c_star_m_s"),
         "flame_temperature_k": tc.get("T_flame_K"),
         "density_g_cm3": tc.get("density_g_cm3"),
