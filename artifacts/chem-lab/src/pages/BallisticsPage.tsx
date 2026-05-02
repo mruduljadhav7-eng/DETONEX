@@ -5792,16 +5792,28 @@ function CalibrationLibraryPanel({
                       <td className="px-3 py-2.5 text-center font-mono text-foreground/70">
                         {entry.n.toFixed(4)}
                       </td>
-                      <td className="px-3 py-2.5 text-center font-mono">
+                      <td className="px-3 py-2.5 text-center">
                         {entry.r2 != null ? (
-                          <span className={cn(
-                            "font-mono",
-                            entry.r2 >= 0.99 ? "text-emerald-600 dark:text-emerald-400"
-                              : entry.r2 >= 0.95 ? "text-amber-600 dark:text-amber-400"
-                              : "text-red-600 dark:text-red-400"
-                          )}>
-                            {entry.r2.toFixed(4)}
-                          </span>
+                          <div className="inline-flex flex-col items-center gap-0.5">
+                            <span className={cn(
+                              "font-mono text-xs",
+                              entry.r2 >= 0.99 ? "text-emerald-600 dark:text-emerald-400"
+                                : entry.r2 >= 0.95 ? "text-amber-600 dark:text-amber-400"
+                                : "text-red-600 dark:text-red-400"
+                            )}>
+                              {entry.r2.toFixed(4)}
+                            </span>
+                            <span className={cn(
+                              "inline-block px-1.5 py-px rounded text-[9px] font-semibold leading-tight tracking-wide",
+                              entry.r2 >= 0.99
+                                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
+                                : entry.r2 >= 0.95
+                                ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20"
+                                : "bg-red-500/10 text-red-700 dark:text-red-400 border border-red-500/20"
+                            )}>
+                              {entry.r2 >= 0.99 ? "Excellent" : entry.r2 >= 0.95 ? "Good" : "Poor"}
+                            </span>
+                          </div>
                         ) : (
                           <span className="text-muted-foreground/30">—</span>
                         )}
