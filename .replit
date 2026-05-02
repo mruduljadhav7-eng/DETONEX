@@ -72,6 +72,7 @@ isValidation = true
 task = "shell.exec"
 args = "bash scripts/run-engine-tests.sh"
 
+
 [agent]
 stack = "PNPM_WORKSPACE"
 expertMode = true
