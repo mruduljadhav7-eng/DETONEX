@@ -2597,12 +2597,13 @@ function GunPressureChart({
 
   const hasVelocity = (ts.velocity_m_s?.length ?? 0) > 0;
 
-  const { chartData, peakPressure, peakPressureTime_ms, burnTime_ms, peakVelocity } = useMemo(() => {
+  const { chartData, peakPressure, peakPressureTime_ms, burnTime_ms, peakVelocity, boreExitTime_ms } = useMemo(() => {
     const time = ts.time_s ?? [];
     const pres = ts.pressure_mpa ?? [];
     const vel  = ts.velocity_m_s ?? [];
+    const pos  = ts.position_m ?? [];
     const len  = Math.min(time.length, pres.length);
-    if (len === 0) return { chartData: null as GunChartRow[] | null, peakPressure: null, peakPressureTime_ms: null, burnTime_ms: null, peakVelocity: null };
+    if (len === 0) return { chartData: null as GunChartRow[] | null, peakPressure: null, peakPressureTime_ms: null, burnTime_ms: null, peakVelocity: null, boreExitTime_ms: null };
 
     let maxP = -Infinity, maxPIdx = 0;
     for (let i = 0; i < len; i++) {
@@ -2614,6 +2615,23 @@ function GunPressureChart({
     let lastBurnIdx = 0;
     for (let i = len - 1; i >= 0; i--) {
       if (pres[i] > threshold) { lastBurnIdx = i; break; }
+    }
+
+    // bore-exit time: the ODE integrates until the projectile exits the barrel,
+    // so the last sample with position data is the muzzle exit moment.
+    let boreExitTime_ms: number | null = null;
+    if (pos.length > 0) {
+      const barrelLength_m = pos[pos.length - 1];
+      for (let i = 0; i < len; i++) {
+        if (i < pos.length && pos[i] >= barrelLength_m) {
+          boreExitTime_ms = +(time[i] * 1000).toFixed(2);
+          break;
+        }
+      }
+      // fallback: use the last time sample if we never found it above
+      if (boreExitTime_ms === null) {
+        boreExitTime_ms = +(time[len - 1] * 1000).toFixed(2);
+      }
     }
 
     const data: GunChartRow[] = Array.from({ length: len }, (_, i) => {
@@ -2631,6 +2649,7 @@ function GunPressureChart({
       peakPressureTime_ms: +(time[maxPIdx] * 1000).toFixed(2),
       burnTime_ms: +(time[lastBurnIdx] * 1000).toFixed(2),
       peakVelocity: hasVelocity && vel.length > 0 ? Math.max(...vel.slice(0, len)) : null,
+      boreExitTime_ms,
     };
   }, [ts, hasVelocity]);
 
@@ -2758,6 +2777,17 @@ function GunPressureChart({
                 strokeDasharray="3 3"
                 strokeWidth={1}
                 label={{ value: "Burn end", position: "top", fontSize: 8, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+              />
+            )}
+            {/* Bore-exit annotation */}
+            {boreExitTime_ms != null && (
+              <ReferenceLine
+                yAxisId="pc"
+                x={boreExitTime_ms}
+                stroke="hsl(142 71% 45% / 0.7)"
+                strokeDasharray="4 3"
+                strokeWidth={1}
+                label={{ value: "Bore exit", position: "top", fontSize: 8, fill: "hsl(142 71% 45% / 0.8)" }}
               />
             )}
             <Line
