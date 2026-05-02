@@ -9,16 +9,39 @@ Provides physics-grounded ballistics evaluation endpoints:
 
 import logging
 import os
+from contextlib import asynccontextmanager
 
+from alembic import command
+from alembic.config import Config
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers.ballistics import router as ballistics_router
 
+logger = logging.getLogger(__name__)
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
+
+
+def _run_migrations() -> None:
+    """Run Alembic migrations to head before accepting requests."""
+    service_dir = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
+    ini_path = os.path.join(service_dir, "alembic.ini")
+    alembic_cfg = Config(ini_path)
+    alembic_cfg.set_main_option("script_location", os.path.join(service_dir, "migrations"))
+    logger.info("Running database migrations…")
+    command.upgrade(alembic_cfg, "head")
+    logger.info("Database migrations complete.")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    _run_migrations()
+    yield
+
 
 app = FastAPI(
     title="MJ Labs Ballistics Engine",
@@ -30,6 +53,7 @@ app = FastAPI(
         "and sensitivity heuristics."
     ),
     docs_url="/docs",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
