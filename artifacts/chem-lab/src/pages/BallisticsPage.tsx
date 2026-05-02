@@ -3279,11 +3279,36 @@ function ArrheniusPlot({
 }
 
 
+const STORAGE_THRESHOLD_OPTIONS = [7, 14, 30, 60, 90, 180] as const;
+type StorageDays = typeof STORAGE_THRESHOLD_OPTIONS[number];
+
+/** Client-side port of critical_temp_c() from kinetics.py.
+ *  T_c = Ea_J / (R · (ln_A + ln(threshold_s))) − 273.15  */
+function computeCriticalTempC(ea_kj_mol: number, ln_a_s: number, days: number): number | null {
+  const threshold_s = days * 86400;
+  const denom = ln_a_s + Math.log(threshold_s);
+  if (denom <= 0) return null;
+  const T_K = (ea_kj_mol * 1000) / (R_J_MOL_K * denom);
+  if (!isFinite(T_K) || T_K <= 0) return null;
+  return T_K - 273.15;
+}
+
 function ThermalKineticsPanel({ kin }: { kin: KineticsResult }) {
   const hasData = kin.ea_kj_mol != null || kin.dsc_onset_c != null;
   const ttoRows = kin.time_to_onset ?? [];
   const matched = kin.n_components_matched ?? 0;
   const total   = kin.n_components_total   ?? 0;
+
+  const [storageDays, setStorageDays] = useState<StorageDays>(30);
+
+  const criticalTempC = useMemo(() => {
+    if (kin.ea_kj_mol != null && kin.ln_a_s != null) {
+      return computeCriticalTempC(kin.ea_kj_mol, kin.ln_a_s, storageDays);
+    }
+    // Fall back to backend-computed value only when the 30-day preset is selected
+    if (storageDays === 30) return kin.critical_storage_temp_c ?? null;
+    return null;
+  }, [kin.ea_kj_mol, kin.ln_a_s, kin.critical_storage_temp_c, storageDays]);
 
   return (
     <div>
@@ -3330,43 +3355,70 @@ function ThermalKineticsPanel({ kin }: { kin: KineticsResult }) {
         )}
       </div>
 
-      {/* Critical storage temperature badge */}
-      {kin.critical_storage_temp_c != null && (() => {
-        const T = kin.critical_storage_temp_c!;
-        const isHighRisk = T <= 70;
-        return (
-          <div
-            className={cn(
-              "flex items-start gap-1.5 px-2.5 py-2 rounded border mb-3",
-              isHighRisk
-                ? "bg-red-500/10 border-red-500/40"
-                : "bg-amber-500/10 border-amber-500/30",
-            )}
-          >
-            <AlertTriangle
-              className={cn(
-                "w-3.5 h-3.5 flex-shrink-0 mt-0.5",
-                isHighRisk ? "text-red-500" : "text-amber-500",
-              )}
-            />
-            <div>
-              <p
+      {/* Storage threshold selector + critical temperature badge */}
+      {(kin.ea_kj_mol != null && kin.ln_a_s != null) || kin.critical_storage_temp_c != null ? (
+        <div className="mb-3">
+          {/* Threshold selector — only shown when we have Arrhenius params for client-side recompute */}
+          {kin.ea_kj_mol != null && kin.ln_a_s != null && (
+            <div className="flex items-center gap-1.5 mb-1.5">
+              <span className="text-[9px] text-muted-foreground/50 font-medium">Storage threshold:</span>
+              <div className="flex items-center gap-1">
+                {STORAGE_THRESHOLD_OPTIONS.map((d) => (
+                  <button
+                    key={d}
+                    onClick={() => setStorageDays(d)}
+                    className={cn(
+                      "px-1.5 py-0.5 rounded text-[9px] font-medium border transition-colors",
+                      storageDays === d
+                        ? "bg-primary/15 border-primary/40 text-primary"
+                        : "bg-transparent border-border/30 text-muted-foreground/50 hover:border-border/60 hover:text-muted-foreground/70",
+                    )}
+                  >
+                    {d}d
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {/* Reactive critical temperature badge */}
+          {criticalTempC != null && (() => {
+            const T = criticalTempC;
+            const isHighRisk = T <= 70;
+            return (
+              <div
                 className={cn(
-                  "text-[10px] font-semibold leading-snug",
-                  isHighRisk ? "text-red-600 dark:text-red-400" : "text-amber-700 dark:text-amber-400",
+                  "flex items-start gap-1.5 px-2.5 py-2 rounded border",
+                  isHighRisk
+                    ? "bg-red-500/10 border-red-500/40"
+                    : "bg-amber-500/10 border-amber-500/30",
                 )}
               >
-                Critical above {T.toFixed(1)} °C — τ &lt; 30 days
-              </p>
-              <p className="text-[9px] text-muted-foreground/60 mt-0.5 leading-snug">
-                Storage above this temperature reduces the estimated time constant below
-                30 days and is considered unsafe for long-term storage.
-                This threshold is a <em>screening guide</em> — mandatory DSC testing is required.
-              </p>
-            </div>
-          </div>
-        );
-      })()}
+                <AlertTriangle
+                  className={cn(
+                    "w-3.5 h-3.5 flex-shrink-0 mt-0.5",
+                    isHighRisk ? "text-red-500" : "text-amber-500",
+                  )}
+                />
+                <div>
+                  <p
+                    className={cn(
+                      "text-[10px] font-semibold leading-snug",
+                      isHighRisk ? "text-red-600 dark:text-red-400" : "text-amber-700 dark:text-amber-400",
+                    )}
+                  >
+                    Critical above {T.toFixed(1)} °C — τ &lt; {storageDays} days
+                  </p>
+                  <p className="text-[9px] text-muted-foreground/60 mt-0.5 leading-snug">
+                    Storage above this temperature reduces the estimated time constant below{" "}
+                    {storageDays} days and is considered unsafe for long-term storage.
+                    This threshold is a <em>screening guide</em> — mandatory DSC testing is required.
+                  </p>
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+      ) : null}
 
       {/* Controlling component */}
       {kin.controlling_component && (
