@@ -388,6 +388,11 @@ interface GrainProfile {
   throat_area_cm2: number | null;
   geometry_type: string;
   provenance: string;
+  outer_diameter_mm?: number | null;
+  port_diameter_mm?: number | null;
+  segment_length_mm?: number | null;
+  n_segments?: number | null;
+  auto_sized?: boolean;
 }
 
 interface OptimizeResult {
@@ -1540,10 +1545,12 @@ function MotorPerformanceChart({
   ts,
   perf,
   grainGeometryType,
+  grainProfile,
 }: {
   ts: NonNullable<NonNullable<PhysicsData["details"]>["rocket_time_series"]>;
   perf?: Formulation["predicted_performance"];
   grainGeometryType?: string;
+  grainProfile?: GrainProfile | null;
 }) {
   const chartRef = useRef<HTMLDivElement>(null);
 
@@ -1595,17 +1602,64 @@ function MotorPerformanceChart({
   const thrustColor = "hsl(var(--primary))";
   const pcColor = "hsl(38 92% 50%)";
 
+  const ibBadgeLabel = (() => {
+    if (!grainProfile) return "BATES (auto)";
+    const { geometry_type, auto_sized, outer_diameter_mm, port_diameter_mm, segment_length_mm, n_segments } = grainProfile;
+    const typeLabel = GRAIN_GEOM_LABELS[geometry_type] ?? geometry_type;
+    if (auto_sized || outer_diameter_mm == null) return `${typeLabel} (auto-sized)`;
+    const parts: string[] = [`${outer_diameter_mm.toFixed(0)}`];
+    if (port_diameter_mm != null && geometry_type !== "end_burning") parts.push(`${port_diameter_mm.toFixed(0)}`);
+    if (segment_length_mm != null) parts.push(`${segment_length_mm.toFixed(0)}`);
+    const dimStr = parts.join("×");
+    const segStr = n_segments != null && n_segments > 1 ? ` ×${n_segments}` : "";
+    return `${typeLabel} ${dimStr} mm${segStr}`;
+  })();
+
+  const geomLabel = grainProfile?.geometry_type
+    ? (GRAIN_GEOM_LABELS[grainProfile.geometry_type] ?? grainProfile.geometry_type)
+    : grainGeometryType
+      ? (GRAIN_GEOM_LABELS[grainGeometryType] ?? grainGeometryType)
+      : null;
+
+  const grainDimLabel = (() => {
+    if (!grainProfile) return null;
+    const { outer_diameter_mm, port_diameter_mm, segment_length_mm, n_segments, geometry_type, auto_sized } = grainProfile;
+    if (auto_sized || outer_diameter_mm == null) return "(auto-sized)";
+    const parts: string[] = [`${outer_diameter_mm.toFixed(0)}`];
+    if (port_diameter_mm != null && geometry_type !== "end_burning") parts.push(`${port_diameter_mm.toFixed(0)}`);
+    if (segment_length_mm != null) parts.push(`${segment_length_mm.toFixed(0)} mm`);
+    const dimStr = parts.join("×");
+    return n_segments != null && n_segments > 1 ? `${dimStr} ×${n_segments}` : dimStr;
+  })();
+
+  const burnClassification = grainProfile?.burn_classification;
+  const burnClassBadgeStyle = burnClassification
+    ? burnClassification.toLowerCase() === "progressive"
+      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+      : burnClassification.toLowerCase() === "regressive"
+        ? "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+        : "border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-400"
+    : null;
+
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 flex-wrap">
           <Zap className="w-3 h-3 text-primary/60" />
           <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">
             Motor Performance — Thrust &amp; Pressure vs Time
           </span>
-          {grainGeometryType && (
+          {geomLabel && (
             <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded border border-primary/30 bg-primary/8 text-primary/70">
-              {GRAIN_GEOM_LABELS[grainGeometryType] ?? grainGeometryType}
+              {geomLabel}
+              {grainDimLabel && (
+                <span className="font-mono ml-1 opacity-80">{grainDimLabel}</span>
+              )}
+            </span>
+          )}
+          {burnClassification && burnClassBadgeStyle && (
+            <span className={cn("text-[9px] font-semibold px-1.5 py-0.5 rounded border", burnClassBadgeStyle)}>
+              {burnClassification.charAt(0).toUpperCase() + burnClassification.slice(1)}
             </span>
           )}
         </div>
@@ -1697,9 +1751,9 @@ function MotorPerformanceChart({
           <MetricCell
             label="Peak Thrust"
             value={`${peakThrust.toFixed(0)} N`}
-            badgeLabel="0-D QSS"
+            badgeLabel={ibBadgeLabel}
             badgeColor="amber"
-            tooltip={`Peak vacuum thrust from quasi-steady ${grainGeometryType ? (GRAIN_GEOM_LABELS[grainGeometryType] ?? grainGeometryType) : "BATES"} motor model`}
+            tooltip={`Peak vacuum thrust from quasi-steady ${geomLabel ?? "BATES"} motor model`}
           />
         )}
         {totalImpulse != null && (() => {
@@ -1709,7 +1763,7 @@ function MotorPerformanceChart({
             <MetricCell
               label="Total Impulse"
               value={`${totalImpulse.toFixed(0)} N·s`}
-              badgeLabel="0-D QSS"
+              badgeLabel={ibBadgeLabel}
               badgeColor="amber"
               tooltip="∫F dt over the full burn — determines ΔV capability"
               valueExtra={(
@@ -1727,7 +1781,7 @@ function MotorPerformanceChart({
           <MetricCell
             label="Burn Time"
             value={`${burnTime.toFixed(2)} s`}
-            badgeLabel="0-D QSS"
+            badgeLabel={ibBadgeLabel}
             badgeColor="amber"
             tooltip="Time from ignition to propellant exhaustion"
           />
@@ -1735,7 +1789,7 @@ function MotorPerformanceChart({
       </div>
 
       <p className="text-[9px] text-muted-foreground/40 leading-snug">
-        Quasi-steady 0-D {grainGeometryType ? (GRAIN_GEOM_LABELS[grainGeometryType] ?? grainGeometryType) : "solid"} grain model (Vieille law) — screening estimate only.
+        Quasi-steady 0-D {geomLabel ?? "solid"} grain model (Vieille law) — screening estimate only.
         Ref: Sutton &amp; Biblarz (2016) Rocket Propulsion Elements.
       </p>
     </div>
@@ -4967,6 +5021,7 @@ function FormulationCard({
                 ts={physics.details.rocket_time_series}
                 perf={perf}
                 grainGeometryType={physics?.grain_profile?.geometry_type}
+                grainProfile={physics?.grain_profile}
               />
             </div>
           )}

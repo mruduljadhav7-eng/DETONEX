@@ -539,6 +539,11 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
                 throat_area_cm2=graw.get("throat_area_cm2"),
                 geometry_type=graw.get("geometry_type", _active_grain_geom.geometry_type),
                 provenance=graw.get("provenance", "analytical_burnback"),
+                outer_diameter_mm=_active_grain_geom.outer_diameter_mm,
+                port_diameter_mm=_active_grain_geom.port_diameter_mm,
+                segment_length_mm=_active_grain_geom.segment_length_mm,
+                n_segments=_active_grain_geom.n_segments,
+                auto_sized=False,
             )
             # Convert Ab from cm² → m² for IB integrator
             ab_profile_for_ib = [
@@ -562,6 +567,16 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
             "chamber_pressure_mpa": req.chamber_pressure_mpa,
             "n_segments": _active_grain_geom.n_segments if _active_grain_geom else 4,
             "web_thickness_m": web_thickness_m,
+            **(
+                {
+                    "geometry_type": _active_grain_geom.geometry_type,
+                    "outer_diameter_mm": _active_grain_geom.outer_diameter_mm,
+                    "port_diameter_mm": _active_grain_geom.port_diameter_mm,
+                    "segment_length_mm": _active_grain_geom.segment_length_mm,
+                }
+                if _active_grain_geom is not None
+                else {}
+            ),
         }
         raw_ib = rocket_motor_time_series(
             prop_params, motor_params, ab_profile=ab_profile_for_ib

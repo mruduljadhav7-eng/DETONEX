@@ -277,7 +277,26 @@ def rocket_motor_time_series(
             At_kn = rho * a_si * c_star * Ab_init / (Pc_target ** (1.0 - n_exp) * 1e6)
             At = max(At_kn, 1e-9)
 
-            grain_note = "User grain geometry (burn-back profile supplied)"
+            _geom_type = motor_params.get("geometry_type", "")
+            _od = motor_params.get("outer_diameter_mm")
+            _port = motor_params.get("port_diameter_mm")
+            _seg_l = motor_params.get("segment_length_mm")
+            _n_seg = motor_params.get("n_segments")
+            if _geom_type and _od is not None:
+                _label = {
+                    "bates": "BATES", "cylindrical_core": "Cyl. Core",
+                    "finocyl": "Finocyl", "star": "Star", "end_burning": "End-Burning",
+                }.get(str(_geom_type).lower(), str(_geom_type).upper())
+                _dims: list[str] = [f"OD {float(_od):.0f} mm"]
+                if _port is not None and str(_geom_type).lower() != "end_burning":
+                    _dims.append(f"port {float(_port):.0f} mm")
+                if _seg_l is not None:
+                    _dims.append(f"L {float(_seg_l):.0f} mm")
+                if _n_seg is not None:
+                    _dims.append(f"×{int(_n_seg)}")
+                grain_note = f"{_label} grain — {', '.join(_dims)}"
+            else:
+                grain_note = "User grain geometry (burn-back profile supplied)"
 
             # Web thickness (m) supplied by the router from grain_geometry output.
             # Falls back to 50 mm if absent; used to convert r (m/s) → dwf (1/s).

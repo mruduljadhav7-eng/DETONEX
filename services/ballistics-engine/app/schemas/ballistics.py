@@ -94,6 +94,11 @@ class GrainProfile(BaseModel):
     throat_area_cm2: float | None = None
     geometry_type: str
     provenance: str = "analytical_burnback"
+    outer_diameter_mm: float | None = None
+    port_diameter_mm: float | None = None
+    segment_length_mm: float | None = None
+    n_segments: int | None = None
+    auto_sized: bool = False
 
 
 class EvaluateRequest(BaseModel):
