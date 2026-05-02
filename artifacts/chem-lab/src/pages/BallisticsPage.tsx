@@ -8293,7 +8293,16 @@ function CalibrateBurnRatePanel({
                 <div className="border border-border/50 rounded-lg px-4 py-3 bg-muted/5 text-center">
                   <p className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">R²</p>
                   <p className={cn("text-lg font-bold font-mono mt-1", r2Color)}>{fitResult.regression.r2.toFixed(4)}</p>
-                  <p className="text-[10px] text-muted-foreground/40">goodness-of-fit</p>
+                  <span className={cn(
+                    "inline-block mt-1 px-1.5 py-px rounded text-[9px] font-semibold leading-tight tracking-wide",
+                    fitResult.regression.r2 >= 0.99
+                      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
+                      : fitResult.regression.r2 >= 0.95
+                      ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20"
+                      : "bg-red-500/10 text-red-700 dark:text-red-400 border border-red-500/20"
+                  )}>
+                    {fitResult.regression.r2 >= 0.99 ? "Excellent" : fitResult.regression.r2 >= 0.95 ? "Good" : "Poor"}
+                  </span>
                 </div>
               </div>
 
