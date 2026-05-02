@@ -2300,6 +2300,157 @@ function MotorPerformanceChart({
 
 // ── Gun / Mortar Pressure-Time Mini-Chart ─────────────────────────────────────────
 
+function GunVelocityPositionChart({
+  ts,
+}: {
+  ts: NonNullable<NonNullable<PhysicsData["details"]>["ib_time_series"]>;
+}) {
+  const chartRef = useRef<HTMLDivElement>(null);
+
+  type VPRow = { x: number; v: number };
+
+  const { chartData, muzzleVelocity, muzzlePosition } = useMemo(() => {
+    const pos = ts.position_m ?? [];
+    const vel = ts.velocity_m_s ?? [];
+    const len = Math.min(pos.length, vel.length);
+    if (len === 0) return { chartData: null as VPRow[] | null, muzzleVelocity: null, muzzlePosition: null };
+
+    const data: VPRow[] = Array.from({ length: len }, (_, i) => ({
+      x: +pos[i].toFixed(4),
+      v: +vel[i].toFixed(1),
+    }));
+
+    const lastIdx = len - 1;
+    return {
+      chartData: data,
+      muzzleVelocity: vel[lastIdx],
+      muzzlePosition: pos[lastIdx],
+    };
+  }, [ts]);
+
+  const handleDownloadCSV = useCallback(() => {
+    if (!chartData) return;
+    const rows = ["position_m,velocity_m_s", ...chartData.map(r => `${r.x},${r.v}`)];
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "velocity_vs_position.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }, [chartData]);
+
+  if (!chartData) return null;
+
+  const velColor = "hsl(217 91% 60%)";
+  const axisProps = {
+    tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tickLine: false as const,
+    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+  };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const tooltipStyle = {
+    backgroundColor: "hsl(var(--popover))",
+    border: "1px solid hsl(var(--border) / 0.6)",
+    borderRadius: 6,
+    fontSize: 10,
+    color: "hsl(var(--foreground))",
+    padding: "4px 8px",
+  };
+
+  return (
+    <div className="space-y-2 pt-3 border-t border-border/30 mt-1">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          <Zap className="w-3 h-3 text-blue-500/70" />
+          <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">
+            Projectile Velocity vs Position
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <ExportButton
+            onClick={() => chartRef.current && downloadSvgAsPng(chartRef.current, "velocity_vs_position.png")}
+            label="PNG"
+          />
+          <ExportButton onClick={handleDownloadCSV} label="CSV" />
+        </div>
+      </div>
+
+      <div ref={chartRef} style={{ height: 120 }} className="w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={chartData} margin={{ top: 6, right: 8, bottom: 22, left: 2 }}>
+            <CartesianGrid {...gridProps} />
+            <XAxis
+              dataKey="x"
+              type="number"
+              domain={["auto", "auto"]}
+              label={{ value: "Position (m)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              {...axisProps}
+            />
+            <YAxis
+              yAxisId="vel"
+              type="number"
+              domain={[0, "auto"]}
+              label={{ value: "v (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              width={48}
+              {...axisProps}
+            />
+            <ReTooltip
+              contentStyle={tooltipStyle}
+              formatter={(value: number) => [`${Number(value).toFixed(0)} m/s`, "Velocity"]}
+              labelFormatter={(l: number) => `pos = ${Number(l).toFixed(3)} m`}
+            />
+            {muzzlePosition != null && (
+              <ReferenceLine
+                yAxisId="vel"
+                x={+muzzlePosition.toFixed(4)}
+                stroke={velColor}
+                strokeDasharray="4 3"
+                strokeWidth={1}
+                label={{ value: "Muzzle", position: "top", fontSize: 8, fill: velColor }}
+              />
+            )}
+            <Line
+              yAxisId="vel"
+              type="monotone"
+              dataKey="v"
+              stroke={velColor}
+              strokeWidth={1.8}
+              dot={false}
+              isAnimationActive={false}
+              name="v"
+            />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {muzzleVelocity != null && (
+          <MetricCell
+            label="Muzzle Velocity"
+            value={`${muzzleVelocity.toFixed(0)} m/s`}
+            badgeLabel="IB ODE"
+            badgeColor="blue"
+            tooltip="Projectile velocity at muzzle exit (last IB ODE sample)"
+          />
+        )}
+        {muzzlePosition != null && (
+          <MetricCell
+            label="Barrel Length"
+            value={`${muzzlePosition.toFixed(3)} m`}
+            badgeLabel="IB ODE"
+            badgeColor="blue"
+            tooltip="Projectile travel distance (barrel length) from IB ODE"
+          />
+        )}
+      </div>
+
+      <p className="text-[9px] text-muted-foreground/40 leading-snug">
+        Velocity profile along barrel — interior-ballistics ODE integration.
+      </p>
+    </div>
+  );
+}
+
 function GunPressureChart({
   ts,
 }: {
@@ -5931,11 +6082,12 @@ function FormulationCard({
             </div>
           )}
 
-          {/* Gun/mortar pressure-time mini-chart — gun, artillery, mortar platforms only */}
+          {/* Gun/mortar pressure-time + velocity-position mini-charts — gun, artillery, mortar platforms only */}
           {isPhysicsComputed && physics?.details?.ib_time_series &&
            IB_PLATFORMS.has((platform ?? "").toLowerCase()) && (
-            <div className="border border-border/40 rounded-lg p-3">
+            <div className="border border-border/40 rounded-lg p-3 space-y-0">
               <GunPressureChart ts={physics.details.ib_time_series} />
+              <GunVelocityPositionChart ts={physics.details.ib_time_series} />
             </div>
           )}
 
