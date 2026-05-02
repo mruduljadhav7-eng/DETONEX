@@ -1,0 +1,779 @@
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+
+interface CompositionEntry {
+  component: string;
+  cas?: string | null;
+  role: string;
+  mass_fraction: number;
+  notes?: string | null;
+}
+
+interface PredictedPerformance {
+  specific_impulse_s?: number | null;
+  burning_rate_mm_s?: number | null;
+  reference_pressure_mpa?: number | null;
+  pressure_exponent_n?: number | null;
+  flame_temperature_k?: number | null;
+  density_g_cm3?: number | null;
+  peak_chamber_pressure_mpa?: number | null;
+  muzzle_velocity_m_s?: number | null;
+  burn_time_s?: number | null;
+  peak_thrust_n?: number | null;
+  total_impulse_ns?: number | null;
+  c_star_m_s?: number | null;
+  confidence?: string;
+}
+
+interface SensitivityData {
+  impact_j?: number | null;
+  friction_n?: number | null;
+  esd_mj?: number | null;
+  dsc_onset_c?: number | null;
+  shelf_life_years?: number | null;
+  provenance?: string;
+  note?: string | null;
+  notes?: string | null;
+}
+
+interface PhysicsMetrics {
+  isp_delivered_s?: number | null;
+  [key: string]: number | null | undefined;
+}
+
+interface CorrectionBreakdown {
+  combustion_efficiency_loss_pct?: number;
+  two_phase_drag_loss_pct?: number;
+  divergence_loss_pct?: number;
+  heat_loss_pct?: number;
+  total_loss_pct?: number;
+  delta_isp_s?: number;
+}
+
+interface RocketTimeSeries {
+  t_ms?: number[];
+  pc_mpa?: number[];
+  thrust_n?: number[];
+  peak_thrust_n?: number | null;
+  total_impulse_ns?: number | null;
+  burn_time_s?: number | null;
+}
+
+interface IbTimeSeries {
+  time_s?: number[];
+  pressure_mpa?: number[];
+  velocity_m_s?: number[];
+  position_m?: number[];
+}
+
+interface PhysicsDetails {
+  thermochem_provenance?: string;
+  thermochem_note?: string;
+  thermochem_validation_warnings?: string[] | null;
+  citations?: string[];
+  correction_breakdown?: CorrectionBreakdown | null;
+  charge_mass_g?: number | null;
+  chamber_pressure_mpa?: number | null;
+  rocket_time_series?: RocketTimeSeries;
+  ib_time_series?: IbTimeSeries;
+}
+
+interface ReportFormulation {
+  label?: string;
+  composition?: CompositionEntry[];
+  grain_geometry?: string | null;
+  predicted_performance?: PredictedPerformance;
+  sensitivity?: { impact_j?: number | null; friction_n?: number | null; esd_mj?: number | null; notes?: string | null };
+  stability?: { thermal_onset_c?: number | null; shelf_life_years?: number | null; storage_conditions?: string | null; degradation_notes?: string | null };
+  manufacturing_considerations?: string | null;
+  regulatory_notes?: string | null;
+  literature_basis?: { key_references?: Array<{ citation: string; doi?: string | null; relevance: string }> };
+}
+
+interface ReportPhysicsData {
+  top_metrics?: PhysicsMetrics;
+  sensitivity?: SensitivityData;
+  physics_confidence?: number;
+  details?: PhysicsDetails;
+  propellant_class?: string;
+}
+
+interface ChartSeries {
+  values: number[];
+  label: string;
+  color: [number, number, number];
+  yAxisLabel: string;
+}
+
+const BRAND_COLOR: [number, number, number] = [37, 99, 235];
+const SECTION_BG: [number, number, number] = [241, 245, 249];
+const SECTION_TEXT: [number, number, number] = [71, 85, 105];
+const TABLE_HEAD_BG: [number, number, number] = [226, 232, 240];
+const TABLE_HEAD_TEXT: [number, number, number] = [51, 65, 85];
+const WARNING_COLOR: [number, number, number] = [180, 83, 9];
+const DANGER_COLOR: [number, number, number] = [185, 28, 28];
+const BODY_TEXT: [number, number, number] = [30, 41, 59];
+const GRID_COLOR: [number, number, number] = [203, 213, 225];
+const CHART_LINE_1: [number, number, number] = [37, 99, 235];
+const CHART_LINE_2: [number, number, number] = [234, 88, 12];
+
+function addSectionHeader(doc: jsPDF, label: string, y: number, pageW: number): number {
+  doc.setFillColor(...SECTION_BG);
+  doc.rect(14, y, pageW - 28, 7, "F");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7.5);
+  doc.setTextColor(...SECTION_TEXT);
+  doc.text(label.toUpperCase(), 17, y + 4.8);
+  return y + 10;
+}
+
+function checkPageBreak(doc: jsPDF, y: number, needed: number, pageH: number, margin = 14): number {
+  if (y + needed > pageH - margin) {
+    doc.addPage();
+    return margin + 4;
+  }
+  return y;
+}
+
+function fmtAxis(v: number, decimals = 1): string {
+  if (Math.abs(v) >= 10000) return `${(v / 1000).toFixed(0)}k`;
+  if (Math.abs(v) >= 1000)  return `${(v / 1000).toFixed(1)}k`;
+  return v.toFixed(decimals);
+}
+
+/**
+ * Draw a simple two-series line chart using jsPDF drawing primitives.
+ * Returns the new y position after the chart.
+ */
+function drawLineChart(doc: jsPDF, opts: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  xValues: number[];
+  series: ChartSeries[];
+  xLabel: string;
+  title: string;
+}): number {
+  const { x, y, w, h, xValues, series, xLabel, title } = opts;
+
+  const padL = 18;
+  const padR = series.length > 1 ? 20 : 8;
+  const padT = 6;
+  const padB = 14;
+
+  const plotX = x + padL;
+  const plotY = y + padT;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+
+  // Chart background
+  doc.setFillColor(248, 250, 252);
+  doc.rect(x, y, w, h, "F");
+  doc.setDrawColor(...GRID_COLOR);
+  doc.setLineWidth(0.1);
+  doc.rect(x, y, w, h, "S");
+
+  // Title
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7);
+  doc.setTextColor(...SECTION_TEXT);
+  doc.text(title, x + w / 2, y + 4, { align: "center" });
+
+  // Filter to only series that have data
+  const activeSeries = series.filter(s => s.values.length > 0);
+  if (!xValues.length || activeSeries.length === 0) return y + h + 4;
+
+  const xMin = xValues[0];
+  const xMax = xValues[xValues.length - 1];
+  const xRange = xMax - xMin || 1;
+
+  // Compute per-series y range (for active series only)
+  const ranges = activeSeries.map(s => {
+    const min = Math.min(...s.values);
+    const max = Math.max(...s.values);
+    return { min, max, range: (max - min) || 1 };
+  });
+
+  const toPlotX = (xv: number) => plotX + ((xv - xMin) / xRange) * plotW;
+  const toPlotY = (yv: number, idx: number) => {
+    const r = ranges[idx] ?? ranges[0];
+    return plotY + plotH - ((yv - r.min) / r.range) * plotH;
+  };
+
+  // Grid lines (horizontal, 4 lines)
+  const gridCount = 4;
+  doc.setDrawColor(...GRID_COLOR);
+  doc.setLineWidth(0.15);
+  for (let g = 0; g <= gridCount; g++) {
+    const gy = plotY + (g / gridCount) * plotH;
+    doc.line(plotX, gy, plotX + plotW, gy);
+  }
+
+  // X axis gridlines (4)
+  for (let g = 0; g <= 4; g++) {
+    const gx = plotX + (g / 4) * plotW;
+    doc.line(gx, plotY, gx, plotY + plotH);
+  }
+
+  // Draw axes
+  doc.setDrawColor(100, 116, 139);
+  doc.setLineWidth(0.3);
+  doc.line(plotX, plotY, plotX, plotY + plotH);
+  doc.line(plotX, plotY + plotH, plotX + plotW, plotY + plotH);
+
+  // Left Y-axis labels & label (first active series)
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(5.5);
+  doc.setTextColor(...SECTION_TEXT);
+  const s0Range = ranges[0];
+  for (let g = 0; g <= gridCount; g++) {
+    const val = s0Range.max - (g / gridCount) * s0Range.range;
+    const gy = plotY + (g / gridCount) * plotH;
+    doc.text(fmtAxis(val), plotX - 1, gy + 1, { align: "right" });
+  }
+  // Left axis label (rotated — jsPDF supports angle)
+  doc.setFontSize(5);
+  doc.setTextColor(...activeSeries[0].color);
+  doc.text(activeSeries[0].yAxisLabel, x + 2, plotY + plotH / 2, { angle: 90, align: "center" });
+
+  // Right Y-axis labels & label (second active series if present)
+  if (activeSeries.length > 1 && ranges[1]) {
+    const s1Range = ranges[1];
+    doc.setFontSize(5.5);
+    doc.setTextColor(...SECTION_TEXT);
+    for (let g = 0; g <= gridCount; g++) {
+      const val = s1Range.max - (g / gridCount) * s1Range.range;
+      const gy = plotY + (g / gridCount) * plotH;
+      doc.text(fmtAxis(val), plotX + plotW + 1, gy + 1, { align: "left" });
+    }
+    doc.setFontSize(5);
+    doc.setTextColor(...activeSeries[1].color);
+    doc.text(activeSeries[1].yAxisLabel, x + w - 2, plotY + plotH / 2, { angle: -90, align: "center" });
+  }
+
+  // X-axis labels
+  doc.setFontSize(5.5);
+  doc.setTextColor(...SECTION_TEXT);
+  for (let g = 0; g <= 4; g++) {
+    const xv = xMin + (g / 4) * xRange;
+    const gx = plotX + (g / 4) * plotW;
+    doc.text(fmtAxis(xv, xv < 1 ? 3 : 1), gx, plotY + plotH + 3.5, { align: "center" });
+  }
+  doc.setFontSize(6);
+  doc.text(xLabel, plotX + plotW / 2, plotY + plotH + 8, { align: "center" });
+
+  // Draw series lines (only active/non-empty series)
+  for (let si = 0; si < activeSeries.length; si++) {
+    const s = activeSeries[si];
+    doc.setDrawColor(...s.color);
+    doc.setLineWidth(0.5);
+
+    for (let i = 1; i < xValues.length; i++) {
+      if (i >= s.values.length) break;
+      const x0 = toPlotX(xValues[i - 1]);
+      const y0 = toPlotY(s.values[i - 1], si);
+      const x1 = toPlotX(xValues[i]);
+      const y1 = toPlotY(s.values[i], si);
+      // Clamp to plot area
+      if (
+        x0 >= plotX && x0 <= plotX + plotW &&
+        x1 >= plotX && x1 <= plotX + plotW
+      ) {
+        doc.line(x0, y0, x1, y1);
+      }
+    }
+  }
+
+  // Legend (active series only)
+  const legendY = y + h - 5;
+  let legendX = plotX;
+  for (const s of activeSeries) {
+    doc.setFillColor(...s.color);
+    doc.rect(legendX, legendY - 2, 6, 2, "F");
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(5.5);
+    doc.setTextColor(...SECTION_TEXT);
+    doc.text(s.label, legendX + 7.5, legendY - 0.5);
+    legendX += doc.getTextWidth(s.label) + 14;
+  }
+
+  return y + h + 4;
+}
+
+export function downloadFormulationPDF(opts: {
+  formulation: ReportFormulation;
+  idx: number;
+  platform?: string;
+  physics?: ReportPhysicsData | null;
+}): void {
+  const { formulation: f, idx, platform, physics } = opts;
+  const label = f.label ?? `Candidate ${String.fromCharCode(65 + idx)}`;
+  const perf = f.predicted_performance;
+  const isPhysics = physics != null;
+
+  const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+
+  const timestamp = new Date().toLocaleString("en-GB", {
+    day: "2-digit", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit",
+  });
+
+  // ── Header banner ────────────────────────────────────────────────────────────
+  doc.setFillColor(...BRAND_COLOR);
+  doc.rect(0, 0, pageW, 22, "F");
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.setTextColor(255, 255, 255);
+  doc.text("Virtual Chemistry Lab", 14, 10);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(186, 210, 255);
+  doc.text("Simulation Report", 14, 16);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(7.5);
+  doc.setTextColor(186, 210, 255);
+  doc.text(timestamp, pageW - 14, 16, { align: "right" });
+
+  // ── Formulation title ────────────────────────────────────────────────────────
+  let y = 30;
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(14);
+  doc.setTextColor(...BODY_TEXT);
+  doc.text(label, 14, y);
+  y += 5;
+
+  const meta: string[] = [];
+  if (platform) meta.push(`Platform: ${platform}`);
+  if (perf?.confidence) meta.push(`Confidence: ${perf.confidence.replace(/_/g, " ")}`);
+  if (physics?.propellant_class) meta.push(`Class: ${physics.propellant_class}`);
+
+  if (meta.length > 0) {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    doc.setTextColor(...SECTION_TEXT);
+    doc.text(meta.join("   ·   "), 14, y);
+    y += 6;
+  }
+
+  if (isPhysics && physics.physics_confidence != null) {
+    const pct = Math.round(physics.physics_confidence * 100);
+    const barW = Math.min(60, pageW - 28);
+    doc.setDrawColor(...GRID_COLOR);
+    doc.setFillColor(...GRID_COLOR);
+    doc.roundedRect(14, y, barW, 3, 1, 1, "FD");
+    const fillColor: [number, number, number] = pct >= 70 ? [34, 197, 94] : pct >= 40 ? [234, 179, 8] : [239, 68, 68];
+    doc.setFillColor(...fillColor);
+    doc.roundedRect(14, y, barW * (pct / 100), 3, 1, 1, "F");
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.5);
+    doc.setTextColor(...SECTION_TEXT);
+    doc.text(`Physics confidence: ${pct}%`, 14 + barW + 3, y + 2.5);
+    y += 8;
+  }
+
+  y += 2;
+
+  // ── Composition table ────────────────────────────────────────────────────────
+  if ((f.composition ?? []).length > 0) {
+    y = checkPageBreak(doc, y, 20, pageH);
+    y = addSectionHeader(doc, "Composition", y, pageW);
+
+    const totalFraction = (f.composition ?? []).reduce((s, c) => s + (c.mass_fraction ?? 0), 0);
+    const fractionOk = Math.abs(totalFraction - 1.0) < 0.015;
+
+    autoTable(doc, {
+      startY: y,
+      head: [["Component", "CAS", "Role", "Mass %"]],
+      body: (f.composition ?? []).map(c => [
+        c.component + (c.notes ? `\n${c.notes}` : ""),
+        c.cas ?? "—",
+        c.role,
+        `${((c.mass_fraction ?? 0) * 100).toFixed(1)}%`,
+      ]),
+      foot: [[
+        { content: `Total`, colSpan: 3, styles: { fontStyle: "bold" } },
+        { content: `${(totalFraction * 100).toFixed(1)}%${fractionOk ? "" : " ⚠"}`, styles: { fontStyle: "bold", textColor: fractionOk ? TABLE_HEAD_TEXT : [185, 28, 28] as [number, number, number] } },
+      ]],
+      headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontStyle: "bold", fontSize: 7.5 },
+      footStyles: { fillColor: SECTION_BG, textColor: TABLE_HEAD_TEXT, fontSize: 7.5 },
+      bodyStyles: { textColor: BODY_TEXT, fontSize: 8 },
+      alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
+      margin: { left: 14, right: 14 },
+      columnStyles: { 0: { cellWidth: "auto" }, 1: { cellWidth: 28, fontStyle: "italic" }, 2: { cellWidth: 32 }, 3: { cellWidth: 20, halign: "right" } },
+      theme: "grid",
+    });
+
+    y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
+
+    if (f.grain_geometry) {
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(7.5);
+      doc.setTextColor(...SECTION_TEXT);
+      doc.text(`Grain geometry: ${f.grain_geometry}`, 14, y);
+      y += 5;
+    }
+  }
+
+  // ── Predicted performance ────────────────────────────────────────────────────
+  const tm = physics?.top_metrics ?? {};
+  const hasPerfData = perf != null || Object.keys(tm).length > 0;
+
+  if (hasPerfData) {
+    y = checkPageBreak(doc, y, 20, pageH);
+    y = addSectionHeader(doc, "Predicted Performance", y, pageW);
+
+    const perfRows: [string, string, string][] = [];
+
+    if (perf?.specific_impulse_s != null)
+      perfRows.push(["Isp (vacuum, theoretical)", `${perf.specific_impulse_s.toFixed(0)} s`, isPhysics ? "CEA equilibrium flow" : "LLM estimate"]);
+    const ispDel = tm.isp_delivered_s as number | null | undefined;
+    if (ispDel != null)
+      perfRows.push(["Isp (delivered)", `${ispDel.toFixed(0)} s`, "Sutton corrections applied"]);
+    if (perf?.c_star_m_s != null)
+      perfRows.push(["c* (characteristic velocity)", `${perf.c_star_m_s.toFixed(0)} m/s`, isPhysics ? "CEA-based" : "estimate"]);
+    if (perf?.flame_temperature_k != null)
+      perfRows.push(["Flame temperature", `${perf.flame_temperature_k.toFixed(0)} K`, isPhysics ? "CEA-based" : "estimate"]);
+    if (perf?.burning_rate_mm_s != null)
+      perfRows.push(["Burn rate", `${perf.burning_rate_mm_s.toFixed(1)} mm/s`, isPhysics ? "Vieille's law" : "estimate"]);
+    if (perf?.reference_pressure_mpa != null)
+      perfRows.push(["Reference pressure", `${perf.reference_pressure_mpa.toFixed(1)} MPa`, ""]);
+    if (perf?.pressure_exponent_n != null)
+      perfRows.push(["Pressure exponent n", perf.pressure_exponent_n.toFixed(3), isPhysics ? "Vieille's law" : "estimate"]);
+    if (perf?.density_g_cm3 != null)
+      perfRows.push(["Density", `${perf.density_g_cm3.toFixed(3)} g/cm³`, isPhysics ? "CEA-based" : "estimate"]);
+    if (perf?.peak_chamber_pressure_mpa != null)
+      perfRows.push(["Peak chamber pressure", `${perf.peak_chamber_pressure_mpa.toFixed(1)} MPa`, isPhysics ? "0-D interior ballistics" : "estimate"]);
+    if (perf?.muzzle_velocity_m_s != null)
+      perfRows.push(["Muzzle velocity", `${perf.muzzle_velocity_m_s.toFixed(0)} m/s`, isPhysics ? "0-D interior ballistics" : "estimate"]);
+    if (perf?.burn_time_s != null)
+      perfRows.push(["Burn time", `${perf.burn_time_s.toFixed(3)} s`, isPhysics ? "0-D interior ballistics" : "estimate"]);
+    if (perf?.peak_thrust_n != null)
+      perfRows.push(["Peak thrust", `${perf.peak_thrust_n.toFixed(0)} N`, isPhysics ? "0-D quasi-steady" : "estimate"]);
+    if (perf?.total_impulse_ns != null)
+      perfRows.push(["Total impulse", `${perf.total_impulse_ns.toFixed(0)} N·s`, isPhysics ? "0-D quasi-steady" : "estimate"]);
+
+    autoTable(doc, {
+      startY: y,
+      head: [["Metric", "Value", "Method / Source"]],
+      body: perfRows,
+      headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontStyle: "bold", fontSize: 7.5 },
+      bodyStyles: { textColor: BODY_TEXT, fontSize: 8 },
+      alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
+      margin: { left: 14, right: 14 },
+      columnStyles: { 0: { cellWidth: "auto" }, 1: { cellWidth: 35, halign: "right", fontStyle: "bold" }, 2: { cellWidth: 50, fontStyle: "italic", fontSize: 7 } },
+      theme: "grid",
+    });
+
+    y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
+  }
+
+  // ── Rocket motor performance chart ───────────────────────────────────────────
+  const rts = physics?.details?.rocket_time_series;
+  if (rts && (rts.t_ms?.length ?? 0) > 1) {
+    const chartH = 52;
+    y = checkPageBreak(doc, y, chartH + 14, pageH);
+    y = addSectionHeader(doc, "Motor Performance Chart", y, pageW);
+
+    const tSec = (rts.t_ms ?? []).map(t => t / 1000);
+    const thrustVals = rts.thrust_n ?? [];
+    const pressVals  = rts.pc_mpa   ?? [];
+
+    const seriesArr: ChartSeries[] = [
+      {
+        values: thrustVals,
+        label: "Thrust (N)",
+        color: CHART_LINE_1,
+        yAxisLabel: "Thrust (N)",
+      },
+    ];
+    if (pressVals.length) {
+      seriesArr.push({
+        values: pressVals,
+        label: "Chamber Pressure (MPa)",
+        color: CHART_LINE_2,
+        yAxisLabel: "Pc (MPa)",
+      });
+    }
+
+    y = drawLineChart(doc, {
+      x: 14,
+      y,
+      w: pageW - 28,
+      h: chartH,
+      xValues: tSec,
+      series: seriesArr,
+      xLabel: "Time (s)",
+      title: "Thrust & Chamber Pressure vs. Time",
+    });
+  }
+
+  // ── Interior ballistics chart (gun / mortar) ─────────────────────────────────
+  const ibts = physics?.details?.ib_time_series;
+  if (ibts && (ibts.time_s?.length ?? 0) > 1) {
+    const chartH = 52;
+    y = checkPageBreak(doc, y, chartH + 14, pageH);
+    y = addSectionHeader(doc, "Interior Ballistics Chart", y, pageW);
+
+    const timeVals = ibts.time_s ?? [];
+    const presVals = ibts.pressure_mpa  ?? [];
+    const velVals  = ibts.velocity_m_s  ?? [];
+
+    const seriesArr: ChartSeries[] = [];
+    if (presVals.length) {
+      seriesArr.push({
+        values: presVals,
+        label: "Chamber Pressure (MPa)",
+        color: CHART_LINE_1,
+        yAxisLabel: "Pc (MPa)",
+      });
+    }
+    if (velVals.length) {
+      seriesArr.push({
+        values: velVals,
+        label: "Projectile Velocity (m/s)",
+        color: CHART_LINE_2,
+        yAxisLabel: "v (m/s)",
+      });
+    }
+
+    if (seriesArr.length) {
+      y = drawLineChart(doc, {
+        x: 14,
+        y,
+        w: pageW - 28,
+        h: chartH,
+        xValues: timeVals,
+        series: seriesArr,
+        xLabel: "Time (s)",
+        title: "Chamber Pressure & Velocity vs. Time",
+      });
+    }
+  }
+
+  // ── Sensitivity & Safety ─────────────────────────────────────────────────────
+  const sensImpact  = physics?.sensitivity?.impact_j  ?? f.sensitivity?.impact_j;
+  const sensFrict   = physics?.sensitivity?.friction_n ?? f.sensitivity?.friction_n;
+  const sensEsd     = physics?.sensitivity?.esd_mj     ?? f.sensitivity?.esd_mj;
+  const sensDsc     = physics?.sensitivity?.dsc_onset_c;
+  const sensShelf   = physics?.sensitivity?.shelf_life_years;
+
+  if (sensImpact != null || sensFrict != null || sensEsd != null || sensDsc != null || sensShelf != null) {
+    y = checkPageBreak(doc, y, 20, pageH);
+    y = addSectionHeader(doc, "Sensitivity Screening", y, pageW);
+
+    const sensRows: [string, string, string][] = [];
+    if (sensImpact != null) sensRows.push(["Impact sensitivity", `${sensImpact} J`, sensImpact < 2 ? "HIGH SENSITIVITY" : sensImpact < 10 ? "Moderate" : "Low"]);
+    if (sensFrict  != null) sensRows.push(["Friction sensitivity", `${sensFrict} N`, sensFrict < 10 ? "HIGH SENSITIVITY" : sensFrict < 80 ? "Moderate" : "Low"]);
+    if (sensEsd    != null) sensRows.push(["ESD sensitivity", `${sensEsd} mJ`, sensEsd < 0.1 ? "HIGH SENSITIVITY" : sensEsd < 4 ? "Moderate" : "Low"]);
+    if (sensDsc    != null) sensRows.push(["DSC onset temperature", `${sensDsc} °C`, ""]);
+    if (sensShelf  != null) sensRows.push(["Estimated shelf life", `${sensShelf} yr`, ""]);
+
+    autoTable(doc, {
+      startY: y,
+      head: [["Parameter", "Value", "Risk Level"]],
+      body: sensRows,
+      headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontStyle: "bold", fontSize: 7.5 },
+      bodyStyles: { textColor: BODY_TEXT, fontSize: 8 },
+      alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
+      didDrawCell: (data) => {
+        if (data.column.index === 2 && data.section === "body") {
+          const text = String(data.cell.raw ?? "");
+          if (text.includes("HIGH")) {
+            data.doc.setTextColor(...DANGER_COLOR);
+          } else if (text === "Moderate") {
+            data.doc.setTextColor(...WARNING_COLOR);
+          }
+        }
+      },
+      margin: { left: 14, right: 14 },
+      columnStyles: { 0: { cellWidth: "auto" }, 1: { cellWidth: 35, halign: "right", fontStyle: "bold" }, 2: { cellWidth: 45 } },
+      theme: "grid",
+    });
+
+    y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
+
+    const sensNote = physics?.sensitivity?.note ?? f.sensitivity?.notes;
+    if (sensNote) {
+      y = checkPageBreak(doc, y, 10, pageH);
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(7.5);
+      doc.setTextColor(...WARNING_COLOR);
+      const noteLines = doc.splitTextToSize(`Note: ${sensNote}`, pageW - 28);
+      doc.text(noteLines, 14, y);
+      y += noteLines.length * 4 + 3;
+    }
+  }
+
+  // ── Stability ────────────────────────────────────────────────────────────────
+  const stab = f.stability;
+  if (stab && (stab.thermal_onset_c != null || stab.shelf_life_years != null || stab.storage_conditions || stab.degradation_notes)) {
+    y = checkPageBreak(doc, y, 15, pageH);
+    y = addSectionHeader(doc, "Chemical Stability", y, pageW);
+
+    const stabRows: [string, string][] = [];
+    if (stab.thermal_onset_c != null) stabRows.push(["DSC onset temperature", `${stab.thermal_onset_c} °C`]);
+    if (stab.shelf_life_years != null) stabRows.push(["Estimated shelf life", `~${stab.shelf_life_years} yr`]);
+    if (stab.storage_conditions) stabRows.push(["Storage conditions", stab.storage_conditions]);
+
+    if (stabRows.length > 0) {
+      autoTable(doc, {
+        startY: y,
+        body: stabRows,
+        bodyStyles: { textColor: BODY_TEXT, fontSize: 8 },
+        alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
+        margin: { left: 14, right: 14 },
+        columnStyles: { 0: { cellWidth: 60, fontStyle: "bold" }, 1: { cellWidth: "auto" } },
+        theme: "plain",
+      });
+      y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 2;
+    }
+
+    if (stab.degradation_notes) {
+      y = checkPageBreak(doc, y, 10, pageH);
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(7.5);
+      doc.setTextColor(...WARNING_COLOR);
+      const lines = doc.splitTextToSize(`Degradation: ${stab.degradation_notes}`, pageW - 28);
+      doc.text(lines, 14, y);
+      y += lines.length * 4 + 3;
+    }
+  }
+
+  // ── Manufacturing / Regulatory ────────────────────────────────────────────────
+  if (f.manufacturing_considerations) {
+    y = checkPageBreak(doc, y, 15, pageH);
+    y = addSectionHeader(doc, "Manufacturing Considerations", y, pageW);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.setTextColor(...BODY_TEXT);
+    const mfgLines = doc.splitTextToSize(f.manufacturing_considerations, pageW - 28);
+    y = checkPageBreak(doc, y, mfgLines.length * 4.5, pageH);
+    doc.text(mfgLines, 14, y);
+    y += mfgLines.length * 4.5 + 4;
+  }
+
+  if (f.regulatory_notes) {
+    y = checkPageBreak(doc, y, 12, pageH);
+    y = addSectionHeader(doc, "Regulatory Notes", y, pageW);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    doc.setTextColor(...DANGER_COLOR);
+    const regLines = doc.splitTextToSize(f.regulatory_notes, pageW - 28);
+    y = checkPageBreak(doc, y, regLines.length * 4.5, pageH);
+    doc.text(regLines, 14, y);
+    y += regLines.length * 4.5 + 4;
+  }
+
+  // ── Physics details / provenance ──────────────────────────────────────────────
+  if (isPhysics && physics.details) {
+    const d = physics.details;
+    const hasProvenance = d.thermochem_provenance || d.thermochem_note || (d.citations ?? []).length > 0;
+
+    if (hasProvenance) {
+      y = checkPageBreak(doc, y, 15, pageH);
+      y = addSectionHeader(doc, "Physics & Provenance", y, pageW);
+
+      if (d.thermochem_provenance) {
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(7.5);
+        doc.setTextColor(...SECTION_TEXT);
+        doc.text("Thermochemistry source:", 14, y);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(...BODY_TEXT);
+        doc.text(d.thermochem_provenance, 60, y);
+        y += 5;
+      }
+
+      if (d.thermochem_note) {
+        const noteLines = doc.splitTextToSize(d.thermochem_note, pageW - 28);
+        y = checkPageBreak(doc, y, noteLines.length * 4, pageH);
+        doc.setFont("helvetica", "italic");
+        doc.setFontSize(7.5);
+        doc.setTextColor(...SECTION_TEXT);
+        doc.text(noteLines, 14, y);
+        y += noteLines.length * 4 + 2;
+      }
+
+      if ((d.citations ?? []).length > 0) {
+        y = checkPageBreak(doc, y, 8, pageH);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(7.5);
+        doc.setTextColor(...SECTION_TEXT);
+        doc.text("Citations:", 14, y);
+        y += 4;
+        for (const cite of d.citations!) {
+          const citeLines = doc.splitTextToSize(`• ${cite}`, pageW - 30);
+          y = checkPageBreak(doc, y, citeLines.length * 4, pageH);
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(7.5);
+          doc.setTextColor(...BODY_TEXT);
+          doc.text(citeLines, 16, y);
+          y += citeLines.length * 4 + 1;
+        }
+        y += 2;
+      }
+    }
+  }
+
+  // ── Literature basis ──────────────────────────────────────────────────────────
+  const refs = f.literature_basis?.key_references ?? [];
+  if (refs.length > 0) {
+    y = checkPageBreak(doc, y, 15, pageH);
+    y = addSectionHeader(doc, "Literature Basis", y, pageW);
+
+    for (const ref of refs) {
+      y = checkPageBreak(doc, y, 14, pageH);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(...BODY_TEXT);
+      const citLines = doc.splitTextToSize(ref.citation, pageW - 28);
+      doc.text(citLines, 14, y);
+      y += citLines.length * 4;
+
+      if (ref.relevance) {
+        doc.setFont("helvetica", "italic");
+        doc.setFontSize(7.5);
+        doc.setTextColor(...SECTION_TEXT);
+        const relLines = doc.splitTextToSize(ref.relevance, pageW - 28);
+        doc.text(relLines, 14, y);
+        y += relLines.length * 4;
+      }
+
+      if (ref.doi) {
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(7.5);
+        doc.setTextColor(...BRAND_COLOR);
+        doc.text(`DOI: ${ref.doi}`, 14, y);
+        y += 4;
+      }
+
+      y += 2;
+    }
+  }
+
+  // ── Footer on every page ──────────────────────────────────────────────────────
+  const totalPages = doc.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setDrawColor(...GRID_COLOR);
+    doc.line(14, pageH - 10, pageW - 14, pageH - 10);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7);
+    doc.setTextColor(148, 163, 184);
+    doc.text("Generated by Virtual Chemistry Lab — for research purposes only", 14, pageH - 6);
+    doc.text(`Page ${p} of ${totalPages}`, pageW - 14, pageH - 6, { align: "right" });
+  }
+
+  // ── Save ──────────────────────────────────────────────────────────────────────
+  const slug = label.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+  const dateStr = new Date().toISOString().slice(0, 10);
+  doc.save(`vcl-report-${slug}-${dateStr}.pdf`);
+}

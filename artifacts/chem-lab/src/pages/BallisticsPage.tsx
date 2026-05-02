@@ -14,6 +14,7 @@ import {
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { toast } from "sonner";
+import { downloadFormulationPDF } from "@/lib/reportExport";
 
 // ── Types ───────────────────────────────────────────────────────────────────────
 
@@ -5485,8 +5486,8 @@ function FormulationCard({
                 </div>
               )}
 
-              {/* Copy summary button */}
-              <div className="flex justify-end pt-1">
+              {/* Action buttons: Copy summary + Download report */}
+              <div className="flex items-center justify-end gap-2 pt-1">
                 <button
                   onClick={handleCopy}
                   className={cn(
@@ -5501,6 +5502,13 @@ function FormulationCard({
                     ? <><Check className="w-3 h-3" /> Copied!</>
                     : <><Copy className="w-3 h-3" /> Copy summary</>
                   }
+                </button>
+                <button
+                  onClick={() => downloadFormulationPDF({ formulation: f, idx, platform, physics: physics ?? null })}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 text-[10px] font-medium rounded-md border transition-all bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-primary/10 hover:border-primary/40 hover:text-primary/80"
+                  title="Download a formatted PDF report of this formulation"
+                >
+                  <Download className="w-3 h-3" /> Download report
                 </button>
               </div>
             </div>
