@@ -3352,7 +3352,181 @@ function computeCriticalTempC(ea_kj_mol: number, ln_a_s: number, days: number): 
   return T_K - 273.15;
 }
 
-function ThermalKineticsPanel({ kin }: { kin: KineticsResult }) {
+// ── Client-side mirror of services/ballistics-engine/app/services/kinetics.py ──
+// Kept in sync with COMPONENT_KINETICS / KINETICS_NAME_MAP. Used only for the
+// T_crit sensitivity mini-chart (no backend round-trip needed).
+type ClientKineticsEntry = {
+  ea: number;        // Ea_kJ_mol
+  lnA: number;       // ln(A_s)
+  dscOnset: number;  // °C, used to pick the controlling component
+  short: string;     // short label for chart axes / titles
+};
+
+const CLIENT_COMPONENT_KINETICS: Record<string, ClientKineticsEntry> = {
+  rdx:   { ea: 197.0, lnA: 42.6, dscOnset: 204.0, short: "RDX"   },
+  hmx:   { ea: 220.0, lnA: 47.2, dscOnset: 280.0, short: "HMX"   },
+  nc:    { ea: 183.0, lnA: 38.0, dscOnset: 185.0, short: "NC"    },
+  ng:    { ea: 146.0, lnA: 28.8, dscOnset: 160.0, short: "NG"    },
+  ap:    { ea: 120.0, lnA: 21.9, dscOnset: 240.0, short: "AP"    },
+  htpb:  { ea: 130.0, lnA: 25.3, dscOnset: 350.0, short: "HTPB"  },
+  tnt:   { ea: 152.0, lnA: 32.2, dscOnset: 295.0, short: "TNT"   },
+  petn:  { ea: 196.0, lnA: 41.4, dscOnset: 165.0, short: "PETN"  },
+  adn:   { ea: 133.0, lnA: 27.6, dscOnset: 130.0, short: "ADN"   },
+  dpa:   { ea: 180.0, lnA: 34.5, dscOnset: 300.0, short: "DPA"   },
+  ec:    { ea: 170.0, lnA: 32.2, dscOnset: 290.0, short: "EC"    },
+  tatb:  { ea: 236.0, lnA: 46.1, dscOnset: 360.0, short: "TATB"  },
+  cl20:  { ea: 220.0, lnA: 43.7, dscOnset: 217.0, short: "CL-20" },
+  dina:  { ea: 143.0, lnA: 27.6, dscOnset: 140.0, short: "DINA"  },
+  al:    { ea: 460.0, lnA: 69.1, dscOnset: 660.0, short: "Al"    },
+  kno3:  { ea: 150.0, lnA: 27.6, dscOnset: 400.0, short: "KNO₃"  },
+  gap:   { ea: 160.0, lnA: 32.0, dscOnset: 220.0, short: "GAP"   },
+  tmetn: { ea: 152.0, lnA: 30.1, dscOnset: 175.0, short: "TMETN" },
+  bttn:  { ea: 148.0, lnA: 29.0, dscOnset: 165.0, short: "BTTN"  },
+  tegdn: { ea: 140.0, lnA: 26.5, dscOnset: 185.0, short: "TEGDN" },
+  nq:    { ea: 218.0, lnA: 45.4, dscOnset: 232.0, short: "NQ"      },
+  mc:    { ea: 175.0, lnA: 33.4, dscOnset: 290.0, short: "MC"      },
+  degdn: { ea: 138.0, lnA: 26.3, dscOnset: 178.0, short: "DEGDN"   },
+  bu_nena: { ea: 134.0, lnA: 25.8, dscOnset: 190.0, short: "Bu-NENA" },
+};
+
+const CLIENT_KINETICS_NAME_MAP: Record<string, string> = {
+  "rdx": "rdx", "cyclonite": "rdx", "hexogen": "rdx",
+  "cyclotrimethylenetrinitramine": "rdx",
+  "hmx": "hmx", "octogen": "hmx", "cyclotetramethylenetetranitramine": "hmx",
+  "nc": "nc", "nitrocellulose": "nc", "guncotton": "nc", "cellulose nitrate": "nc",
+  "ng": "ng", "nitroglycerin": "ng", "nitroglycerine": "ng",
+  "glyceryl trinitrate": "ng",
+  "ap": "ap", "ammonium perchlorate": "ap",
+  "htpb": "htpb", "hydroxyl-terminated polybutadiene": "htpb",
+  "hydroxyl terminated polybutadiene": "htpb", "binder": "htpb",
+  "tnt": "tnt", "trinitrotoluene": "tnt", "2,4,6-trinitrotoluene": "tnt",
+  "petn": "petn", "pentaerythritol tetranitrate": "petn",
+  "adn": "adn", "adndn": "adn", "ammonium dinitramide": "adn",
+  "dpa": "dpa", "diphenylamine": "dpa",
+  "ec": "ec", "ethyl centralite": "ec", "centralite i": "ec",
+  "tatb": "tatb", "triaminotrinitrobenzene": "tatb",
+  "cl-20": "cl20", "cl20": "cl20", "hniw": "cl20",
+  "hexanitrohexaazaisowurtzitane": "cl20",
+  "dina": "dina", "dnda": "dina", "diethylnitramine dinitrate": "dina",
+  "al": "al", "aluminum": "al", "aluminium": "al",
+  "kno3": "kno3", "potassium nitrate": "kno3",
+  "gap": "gap", "glycidyl azide polymer": "gap",
+  "poly(glycidyl azide)": "gap", "poly glycidyl azide": "gap",
+  "tmetn": "tmetn", "trimethylolethane trinitrate": "tmetn",
+  "trimethylol ethane trinitrate": "tmetn",
+  "bttn": "bttn", "1,2,4-butanetriol trinitrate": "bttn",
+  "butanetriol trinitrate": "bttn",
+  "tegdn": "tegdn", "triethyleneglycol dinitrate": "tegdn",
+  "triethylene glycol dinitrate": "tegdn", "glycol dinitrate": "tegdn",
+  "nq": "nq", "nitroguanidine": "nq", "picrite": "nq",
+  "mc": "mc", "methyl centralite": "mc", "centralite ii": "mc",
+  "1,3-dimethyl-1,3-diphenylurea": "mc", "dimethyldiphenylurea": "mc",
+  "degdn": "degdn", "diethyleneglycol dinitrate": "degdn",
+  "diethylene glycol dinitrate": "degdn", "diethyleneglycol-dinitrate": "degdn",
+  "bu_nena": "bu_nena", "bu-nena": "bu_nena", "bunena": "bu_nena",
+  "butyl-nena": "bu_nena", "butyl nena": "bu_nena",
+  "butyl nitratoethylnitramine": "bu_nena",
+  "n-butyl-n-(2-nitroxyethyl)nitramine": "bu_nena",
+};
+
+/** Mirror of _resolve_key() from kinetics.py. Returns CLIENT_COMPONENT_KINETICS key. */
+function resolveKineticsKey(name: string): string | null {
+  if (!name) return null;
+  const k = name.toLowerCase().trim();
+  if (k in CLIENT_KINETICS_NAME_MAP) return CLIENT_KINETICS_NAME_MAP[k];
+  const k2 = k.replace(/[-_]/g, " ");
+  if (k2 in CLIENT_KINETICS_NAME_MAP) return CLIENT_KINETICS_NAME_MAP[k2];
+  let best: string | null = null;
+  let bestLen = 0;
+  for (const [alias, mapped] of Object.entries(CLIENT_KINETICS_NAME_MAP)) {
+    if (k.includes(alias) && alias.length > bestLen) {
+      best = mapped;
+      bestLen = alias.length;
+    }
+  }
+  return best;
+}
+
+interface CompFrac { component: string; mass_fraction: number }
+
+interface SensitivityCtx {
+  matched: Array<{ key: string; frac: number }>; // mass_fraction as provided
+  totalAll: number;                                // sum of all input fractions
+  controllingKey: string;
+  controllingFrac: number;                         // current mass fraction (input units)
+}
+
+/** Identify the controlling (weakest) component using the same criteria as the
+ *  backend: among matched components with normalized fraction ≥ 5 %, pick the
+ *  lowest DSC onset. Returns null if no components are matched. */
+function buildSensitivityContext(composition: CompFrac[]): SensitivityCtx | null {
+  if (!composition || composition.length === 0) return null;
+  const totalAll = composition.reduce((s, c) => s + (c.mass_fraction || 0), 0);
+  if (totalAll <= 0) return null;
+  const matched: Array<{ key: string; frac: number }> = [];
+  for (const c of composition) {
+    if (!c.component || c.mass_fraction == null || c.mass_fraction <= 0) continue;
+    const key = resolveKineticsKey(c.component);
+    if (key && key in CLIENT_COMPONENT_KINETICS) {
+      matched.push({ key, frac: c.mass_fraction });
+    }
+  }
+  if (matched.length === 0) return null;
+  const significant = matched.filter(m => (m.frac / totalAll) >= 0.05);
+  const pool = significant.length > 0 ? significant : matched;
+  const sorted = [...pool].sort(
+    (a, b) => CLIENT_COMPONENT_KINETICS[a.key].dscOnset - CLIENT_COMPONENT_KINETICS[b.key].dscOnset,
+  );
+  const ctrl = sorted[0];
+  return {
+    matched,
+    totalAll,
+    controllingKey: ctrl.key,
+    controllingFrac: ctrl.frac,
+  };
+}
+
+/** Sweep the controlling component's mass fraction over ±20 % (relative) and
+ *  recompute T_crit at the selected storage threshold. Other components are
+ *  rescaled proportionally so the original total mass is preserved. */
+function computeTcSensitivity(
+  ctx: SensitivityCtx,
+  storageDays: number,
+): Array<{ fracPct: number; tc: number | null }> {
+  const { matched, totalAll, controllingKey, controllingFrac } = ctx;
+  const restAll = totalAll - controllingFrac;
+  const points: Array<{ fracPct: number; tc: number | null }> = [];
+  // 21 sample points: -20%, -18%, …, +18%, +20% (relative)
+  for (let pct = -20; pct <= 20; pct += 2) {
+    const newCtrl = controllingFrac * (1 + pct / 100);
+    if (newCtrl <= 0 || newCtrl >= totalAll) {
+      points.push({ fracPct: (newCtrl / totalAll) * 100, tc: null });
+      continue;
+    }
+    const restScale = restAll > 0 ? (totalAll - newCtrl) / restAll : 0;
+    let eaBlend = 0;
+    let lnABlend = 0;
+    for (const m of matched) {
+      const massFrac = m.key === controllingKey ? newCtrl : m.frac * restScale;
+      const data = CLIENT_COMPONENT_KINETICS[m.key];
+      // Match backend rule-of-mixtures: weight by fraction / total_input_frac
+      const w = massFrac / totalAll;
+      eaBlend += data.ea * w;
+      lnABlend += data.lnA * w;
+    }
+    const tc = computeCriticalTempC(eaBlend, lnABlend, storageDays);
+    points.push({ fracPct: (newCtrl / totalAll) * 100, tc });
+  }
+  return points;
+}
+
+function ThermalKineticsPanel({
+  kin,
+  composition,
+}: {
+  kin: KineticsResult;
+  composition?: Array<{ component: string; mass_fraction: number }>;
+}) {
   const hasData = kin.ea_kj_mol != null || kin.dsc_onset_c != null;
   const ttoRows = kin.time_to_onset ?? [];
   const matched = kin.n_components_matched ?? 0;
@@ -3368,6 +3542,34 @@ function ThermalKineticsPanel({ kin }: { kin: KineticsResult }) {
     if (storageDays === 30) return kin.critical_storage_temp_c ?? null;
     return null;
   }, [kin.ea_kj_mol, kin.ln_a_s, kin.critical_storage_temp_c, storageDays]);
+
+  const sensitivityCtx = useMemo(
+    () => buildSensitivityContext(composition ?? []),
+    [composition],
+  );
+
+  const sensitivityChart = useMemo(() => {
+    if (!sensitivityCtx) return null;
+    const points = computeTcSensitivity(sensitivityCtx, storageDays);
+    const valid = points.filter(p => p.tc != null && isFinite(p.tc));
+    if (valid.length < 2) return null;
+    const currentFracPct = (sensitivityCtx.controllingFrac / sensitivityCtx.totalAll) * 100;
+    // Recompute T_crit exactly at the current composition (no nearest-sample
+    // approximation) so the marker sits precisely on the curve.
+    let eaCur = 0, lnACur = 0;
+    for (const m of sensitivityCtx.matched) {
+      const w = m.frac / sensitivityCtx.totalAll;
+      eaCur += CLIENT_COMPONENT_KINETICS[m.key].ea * w;
+      lnACur += CLIENT_COMPONENT_KINETICS[m.key].lnA * w;
+    }
+    const currentTc = computeCriticalTempC(eaCur, lnACur, storageDays);
+    return {
+      data: points.map(p => ({ fracPct: +p.fracPct.toFixed(3), tc: p.tc })),
+      currentFracPct: +currentFracPct.toFixed(3),
+      currentTc: currentTc != null && isFinite(currentTc) ? +currentTc.toFixed(2) : null,
+      shortName: CLIENT_COMPONENT_KINETICS[sensitivityCtx.controllingKey].short,
+    };
+  }, [sensitivityCtx, storageDays]);
 
   return (
     <div>
@@ -3485,6 +3687,100 @@ function ThermalKineticsPanel({ kin }: { kin: KineticsResult }) {
           <span className="font-semibold text-foreground/60">Weakest component:</span>{" "}
           {kin.controlling_component}
         </p>
+      )}
+
+      {/* T_crit sensitivity mini-chart vs controlling component mass fraction */}
+      {sensitivityChart && (
+        <div className="mb-3">
+          <div className="flex items-center gap-1.5 mb-1">
+            <Sliders className="w-3 h-3 text-muted-foreground/50" />
+            <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">
+              T_crit Sensitivity — {sensitivityChart.shortName} mass fraction (±20 %)
+            </div>
+          </div>
+          <div className="h-32 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart
+                data={sensitivityChart.data}
+                margin={{ top: 4, right: 8, bottom: 22, left: 4 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.35)" />
+                <XAxis
+                  dataKey="fracPct"
+                  type="number"
+                  domain={["dataMin", "dataMax"]}
+                  tickFormatter={(v: number) => `${Number(v).toFixed(0)}%`}
+                  tickLine={false}
+                  axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
+                  tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                  label={{
+                    value: `${sensitivityChart.shortName} mass fraction`,
+                    position: "insideBottom",
+                    offset: -10,
+                    fontSize: 9,
+                    fill: "hsl(var(--muted-foreground) / 0.5)",
+                  }}
+                />
+                <YAxis
+                  dataKey="tc"
+                  type="number"
+                  domain={["auto", "auto"]}
+                  tickFormatter={(v: number) => `${Number(v).toFixed(0)}`}
+                  tickLine={false}
+                  axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
+                  tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                  width={36}
+                  label={{
+                    value: "T_crit (°C)",
+                    angle: -90,
+                    position: "insideLeft",
+                    offset: 12,
+                    fontSize: 9,
+                    fill: "hsl(var(--muted-foreground) / 0.5)",
+                  }}
+                />
+                <ReTooltip
+                  contentStyle={{
+                    backgroundColor: "hsl(var(--popover))",
+                    border: "1px solid hsl(var(--border) / 0.6)",
+                    borderRadius: 6,
+                    fontSize: 10,
+                    color: "hsl(var(--foreground))",
+                    padding: "4px 8px",
+                  }}
+                  formatter={(v: number) => [`${Number(v).toFixed(1)} °C`, "T_crit"]}
+                  labelFormatter={(p: number) =>
+                    `${sensitivityChart.shortName} = ${Number(p).toFixed(1)}%`
+                  }
+                />
+                <Line
+                  type="monotone"
+                  dataKey="tc"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth={1.5}
+                  dot={false}
+                  isAnimationActive={false}
+                  connectNulls
+                />
+                {sensitivityChart.currentTc != null && (
+                  <ReferenceDot
+                    x={sensitivityChart.currentFracPct}
+                    y={sensitivityChart.currentTc}
+                    r={3.5}
+                    fill="hsl(var(--primary))"
+                    stroke="hsl(var(--background))"
+                    strokeWidth={1.5}
+                    ifOverflow="extendDomain"
+                  />
+                )}
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+          <p className="text-[8px] text-muted-foreground/40 mt-0.5 leading-snug">
+            Marker = current composition. Other components are rescaled
+            proportionally so total mass is preserved. Threshold τ = {storageDays} d.
+          </p>
+        </div>
       )}
 
       {/* Isothermal time-to-onset table */}
@@ -5172,10 +5468,12 @@ function DetailsDrawer({
   physics,
   platform,
   onApplyOptimalOf,
+  composition,
 }: {
   physics: PhysicsData;
   platform?: string;
   onApplyOptimalOf?: (optimalOf: number) => void;
+  composition?: Array<{ component: string; mass_fraction: number }>;
 }) {
   const [open, setOpen] = useState(false);
   const reg = physics.details?.regression_coefficients;
@@ -5364,7 +5662,7 @@ function DetailsDrawer({
 
           {/* Thermal kinetics panel — always shown when kinetics object is present */}
           {physics.kinetics && (
-            <ThermalKineticsPanel kin={physics.kinetics} />
+            <ThermalKineticsPanel kin={physics.kinetics} composition={composition} />
           )}
 
           {/* Shelf life & ageing ODE panel — always shown when ageing object is present */}
@@ -6811,7 +7109,7 @@ function FormulationCard({
 
           {/* Physics Details drawer (first formulation only, if physics data available) */}
           {isPhysicsComputed
-            ? <DetailsDrawer physics={physics} platform={platform} onApplyOptimalOf={onApplyOptimalOf} />
+            ? <DetailsDrawer physics={physics} platform={platform} onApplyOptimalOf={onApplyOptimalOf} composition={f.composition} />
             : idx === 0 && (
               <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug">
                 <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
