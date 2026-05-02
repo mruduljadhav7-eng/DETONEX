@@ -4001,6 +4001,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
   const [compareMode, setCompareMode] = useState(false);
   const [missionMode, setMissionMode] = useState(false);
   const [selectedRegion, setSelectedRegion] = useState<string>("Temperate");
+  const [csvCopied, setCsvCopied] = useState(false);
   const [customMonthlyTemps, setCustomMonthlyTemps] = useState<number[]>(
     () => MISSION_REGION_PRESETS["Temperate"],
   );
@@ -4115,6 +4116,28 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
     setTimeout(() => URL.revokeObjectURL(url), 100);
   }, [activeCurve, ageing.stabiliser_name, selectedTemp]);
 
+  const handleCopyCSV = useCallback(() => {
+    const curve = activeCurve.curve;
+    if (!curve || curve.length === 0) return;
+    const serviceLife = activeCurve.service_life_years;
+    const lines: string[] = [
+      `# service_life_years,${serviceLife != null ? serviceLife.toFixed(2) : "N/A"}`,
+      "year,stabiliser_pct",
+      ...curve.map(pt => `${pt.year.toFixed(3)},${pt.stabiliser_pct.toFixed(4)}`),
+    ];
+    const text = lines.join("\n");
+    if (!navigator.clipboard) {
+      toast.error("Clipboard not available in this browser");
+      return;
+    }
+    navigator.clipboard.writeText(text).then(() => {
+      setCsvCopied(true);
+      setTimeout(() => setCsvCopied(false), 1500);
+    }).catch(() => {
+      toast.error("Failed to copy to clipboard");
+    });
+  }, [activeCurve]);
+
   const handleDownloadCompareCSV = useCallback(() => {
     if (!compareData) return;
     const filename = `ageing_compare_${selectedTemp}c.csv`;
@@ -4145,7 +4168,8 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
         <Clock className="w-3 h-3" />
         Shelf Life &amp; Ageing — Stabiliser Depletion ODE
         <ProvenanceBadge label="Arrhenius lit." color="amber" />
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-1">
+          <CopyButton onClick={handleCopyCSV} copied={csvCopied} />
           <ExportButton onClick={handleDownloadCSV} label="CSV" />
         </div>
       </div>
