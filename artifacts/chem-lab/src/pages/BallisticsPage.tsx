@@ -5934,6 +5934,10 @@ function CalibrationLibraryPanel({
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [highlight, setHighlight] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editReference, setEditReference] = useState("");
+  const [savingId, setSavingId] = useState<number | null>(null);
 
   const fetchEntries = useCallback(async () => {
     setLoading(true);
@@ -5982,6 +5986,41 @@ function CalibrationLibraryPanel({
     } finally {
       setDeletingId(null);
       setConfirmDeleteId(null);
+    }
+  }
+
+  function startEditing(entry: RegressionLawEntry) {
+    setEditingId(entry.id);
+    setEditName(entry.name);
+    setEditReference(entry.reference ?? "");
+    setConfirmDeleteId(null);
+  }
+
+  function cancelEditing() {
+    setEditingId(null);
+    setEditName("");
+    setEditReference("");
+  }
+
+  async function handlePatch(id: number) {
+    setSavingId(id);
+    setError(null);
+    try {
+      const res = await fetch(`/api/ballistics/regression-laws/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: editName.trim() || undefined, reference: editReference.trim() || null }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error((data as any).message ?? (data as any).detail ?? `HTTP ${res.status}`);
+      setEntries(prev => prev.map(e =>
+        e.id === id ? { ...e, name: (data as any).name, reference: (data as any).reference ?? null } : e
+      ));
+      cancelEditing();
+    } catch (e: any) {
+      setError(e.message ?? "Save failed");
+    } finally {
+      setSavingId(null);
     }
   }
 
@@ -6062,92 +6101,144 @@ function CalibrationLibraryPanel({
                   </tr>
                 </thead>
                 <tbody>
-                  {entries.map(entry => (
-                    <tr key={entry.id} className="border-b border-border/30 hover:bg-muted/10 transition-colors">
-                      <td className="px-3 py-2.5 font-medium text-foreground/80 max-w-[160px] truncate" title={entry.name}>
-                        {entry.name}
-                      </td>
-                      <td className="px-3 py-2.5 text-muted-foreground/70 whitespace-nowrap">
-                        {formatClass(entry.propellant_class)}
-                      </td>
-                      <td className="px-3 py-2.5 text-center font-mono text-foreground/70">
-                        {entry.a.toFixed(4)}
-                      </td>
-                      <td className="px-3 py-2.5 text-center font-mono text-foreground/70">
-                        {entry.n.toFixed(4)}
-                      </td>
-                      <td className="px-3 py-2.5 text-center">
-                        {entry.r2 != null ? (
-                          <div className="inline-flex flex-col items-center gap-0.5">
-                            <span className={cn(
-                              "font-mono text-xs",
-                              entry.r2 >= 0.99 ? "text-emerald-600 dark:text-emerald-400"
-                                : entry.r2 >= 0.95 ? "text-amber-600 dark:text-amber-400"
-                                : "text-red-600 dark:text-red-400"
-                            )}>
-                              {entry.r2.toFixed(4)}
+                  {entries.map(entry => {
+                    const isEditing = editingId === entry.id;
+                    return (
+                      <tr key={entry.id} className={cn(
+                        "border-b border-border/30 transition-colors",
+                        isEditing ? "bg-primary/5" : "hover:bg-muted/10",
+                      )}>
+                        <td className="px-3 py-2.5 font-medium text-foreground/80 max-w-[160px]">
+                          {isEditing ? (
+                            <input
+                              className="w-full text-xs bg-background border border-primary/40 rounded px-1.5 py-0.5 focus:outline-none focus:border-primary/70 text-foreground"
+                              value={editName}
+                              onChange={e => setEditName(e.target.value)}
+                              placeholder="Propellant name"
+                              autoFocus
+                            />
+                          ) : (
+                            <span className="truncate block" title={entry.name}>{entry.name}</span>
+                          )}
+                        </td>
+                        <td className="px-3 py-2.5 text-muted-foreground/70 whitespace-nowrap">
+                          {formatClass(entry.propellant_class)}
+                        </td>
+                        <td className="px-3 py-2.5 text-center font-mono text-foreground/70">
+                          {entry.a.toFixed(4)}
+                        </td>
+                        <td className="px-3 py-2.5 text-center font-mono text-foreground/70">
+                          {entry.n.toFixed(4)}
+                        </td>
+                        <td className="px-3 py-2.5 text-center">
+                          {entry.r2 != null ? (
+                            <div className="inline-flex flex-col items-center gap-0.5">
+                              <span className={cn(
+                                "font-mono text-xs",
+                                entry.r2 >= 0.99 ? "text-emerald-600 dark:text-emerald-400"
+                                  : entry.r2 >= 0.95 ? "text-amber-600 dark:text-amber-400"
+                                  : "text-red-600 dark:text-red-400"
+                              )}>
+                                {entry.r2.toFixed(4)}
+                              </span>
+                              <span className={cn(
+                                "inline-block px-1.5 py-px rounded text-[9px] font-semibold leading-tight tracking-wide",
+                                entry.r2 >= 0.99
+                                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
+                                  : entry.r2 >= 0.95
+                                  ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20"
+                                  : "bg-red-500/10 text-red-700 dark:text-red-400 border border-red-500/20"
+                              )}>
+                                {entry.r2 >= 0.99 ? "Excellent" : entry.r2 >= 0.95 ? "Good" : "Poor"}
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground/30">—</span>
+                          )}
+                        </td>
+                        <td className="px-3 py-2.5 text-muted-foreground/60 max-w-[160px]">
+                          {isEditing ? (
+                            <input
+                              className="w-full text-xs bg-background border border-primary/40 rounded px-1.5 py-0.5 focus:outline-none focus:border-primary/70 text-foreground"
+                              value={editReference}
+                              onChange={e => setEditReference(e.target.value)}
+                              placeholder="Reference / citation"
+                            />
+                          ) : (
+                            <span className="truncate block" title={entry.reference ?? ""}>
+                              {entry.reference || <span className="text-muted-foreground/30 italic">none</span>}
                             </span>
-                            <span className={cn(
-                              "inline-block px-1.5 py-px rounded text-[9px] font-semibold leading-tight tracking-wide",
-                              entry.r2 >= 0.99
-                                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
-                                : entry.r2 >= 0.95
-                                ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20"
-                                : "bg-red-500/10 text-red-700 dark:text-red-400 border border-red-500/20"
-                            )}>
-                              {entry.r2 >= 0.99 ? "Excellent" : entry.r2 >= 0.95 ? "Good" : "Poor"}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-muted-foreground/30">—</span>
-                        )}
-                      </td>
-                      <td className="px-3 py-2.5 text-muted-foreground/60 max-w-[160px] truncate" title={entry.reference ?? ""}>
-                        {entry.reference || <span className="text-muted-foreground/30 italic">none</span>}
-                      </td>
-                      <td className="px-3 py-2.5 text-muted-foreground/60 whitespace-nowrap">
-                        {formatDate(entry.created_at)}
-                      </td>
-                      <td className="px-3 py-2.5 text-right">
-                        {confirmDeleteId === entry.id ? (
-                          <div className="flex items-center gap-1 justify-end">
-                            <span className="text-[10px] text-red-500/80 mr-1">Delete?</span>
-                            <button
-                              onClick={() => handleDelete(entry.id)}
-                              disabled={deletingId === entry.id}
-                              className="text-[10px] px-2 py-0.5 rounded bg-red-500/15 text-red-600 hover:bg-red-500/25 border border-red-500/30 transition-colors disabled:opacity-50"
-                            >
-                              {deletingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin inline" /> : "Yes"}
-                            </button>
-                            <button
-                              onClick={() => setConfirmDeleteId(null)}
-                              className="text-[10px] px-2 py-0.5 rounded bg-muted/30 text-muted-foreground/70 hover:bg-muted/50 border border-border/40 transition-colors"
-                            >
-                              No
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-1 justify-end">
-                            <button
-                              onClick={() => onEdit?.(entry)}
-                              className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-primary/8 text-primary/70 hover:bg-primary/15 hover:text-primary border border-primary/20 transition-colors font-medium"
-                              title="Edit or re-run this calibration with new data"
-                            >
-                              <Pencil className="w-2.5 h-2.5" />
-                              Edit / Re-run
-                            </button>
-                            <button
-                              onClick={() => setConfirmDeleteId(entry.id)}
-                              className="text-muted-foreground/30 hover:text-red-500 transition-colors p-1 rounded hover:bg-red-500/8"
-                              title="Delete this calibration"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
+                          )}
+                        </td>
+                        <td className="px-3 py-2.5 text-muted-foreground/60 whitespace-nowrap">
+                          {formatDate(entry.created_at)}
+                        </td>
+                        <td className="px-3 py-2.5 text-right">
+                          {isEditing ? (
+                            <div className="flex items-center gap-1 justify-end">
+                              <button
+                                onClick={() => handlePatch(entry.id)}
+                                disabled={savingId === entry.id || !editName.trim()}
+                                className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/30 transition-colors font-medium disabled:opacity-50"
+                              >
+                                {savingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3 h-3" />}
+                                Save
+                              </button>
+                              <button
+                                onClick={cancelEditing}
+                                disabled={savingId === entry.id}
+                                className="text-[10px] px-2 py-0.5 rounded bg-muted/30 text-muted-foreground/70 hover:bg-muted/50 border border-border/40 transition-colors"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : confirmDeleteId === entry.id ? (
+                            <div className="flex items-center gap-1 justify-end">
+                              <span className="text-[10px] text-red-500/80 mr-1">Delete?</span>
+                              <button
+                                onClick={() => handleDelete(entry.id)}
+                                disabled={deletingId === entry.id}
+                                className="text-[10px] px-2 py-0.5 rounded bg-red-500/15 text-red-600 hover:bg-red-500/25 border border-red-500/30 transition-colors disabled:opacity-50"
+                              >
+                                {deletingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin inline" /> : "Yes"}
+                              </button>
+                              <button
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="text-[10px] px-2 py-0.5 rounded bg-muted/30 text-muted-foreground/70 hover:bg-muted/50 border border-border/40 transition-colors"
+                              >
+                                No
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-1 justify-end">
+                              <button
+                                onClick={() => startEditing(entry)}
+                                className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-muted/20 text-muted-foreground/70 hover:bg-muted/40 hover:text-foreground border border-border/40 transition-colors font-medium"
+                                title="Rename or update reference"
+                              >
+                                <Pencil className="w-2.5 h-2.5" />
+                                Rename
+                              </button>
+                              <button
+                                onClick={() => onEdit?.(entry)}
+                                className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-primary/8 text-primary/70 hover:bg-primary/15 hover:text-primary border border-primary/20 transition-colors font-medium"
+                                title="Edit or re-run this calibration with new data"
+                              >
+                                Re-run
+                              </button>
+                              <button
+                                onClick={() => setConfirmDeleteId(entry.id)}
+                                className="text-muted-foreground/30 hover:text-red-500 transition-colors p-1 rounded hover:bg-red-500/8"
+                                title="Delete this calibration"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
               <div className="px-4 py-2 border-t border-border/30 flex items-center justify-between">

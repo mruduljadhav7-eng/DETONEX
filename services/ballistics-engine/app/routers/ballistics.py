@@ -40,6 +40,8 @@ from app.schemas.ballistics import (
     OptimizationCandidateComposition,
     OptimizeRequest,
     OptimizeResponse,
+    PatchRegressionLawRequest,
+    PatchRegressionLawResponse,
     ProvenanceTag,
     RegressionLawEntry,
     RegressionLawListResponse,
@@ -372,6 +374,70 @@ async def list_regression_laws() -> RegressionLawListResponse:
         for row in rows
     ]
     return RegressionLawListResponse(items=items, total=len(items))
+
+
+@router.patch("/regression-laws/{law_id}", response_model=PatchRegressionLawResponse)
+async def patch_regression_law(law_id: int, req: PatchRegressionLawRequest) -> PatchRegressionLawResponse:
+    """
+    Update the name and/or reference of a saved regression law entry.
+    Updates both the regression_laws.reference and the parent propellants.name.
+    """
+    engine = _get_engine()
+    if not engine:
+        raise HTTPException(status_code=503, detail="Database not available")
+
+    if req.name is None and req.reference is None:
+        raise HTTPException(status_code=422, detail="At least one of 'name' or 'reference' must be provided")
+
+    try:
+        with engine.begin() as conn:
+            row = conn.execute(
+                text(
+                    "SELECT rl.id, rl.propellant_id, p.name, rl.reference "
+                    "FROM regression_laws rl "
+                    "JOIN propellants p ON p.id = rl.propellant_id "
+                    "WHERE rl.id = :id"
+                ),
+                {"id": law_id},
+            ).fetchone()
+
+            if row is None:
+                raise HTTPException(status_code=404, detail=f"Regression law {law_id} not found")
+
+            current_propellant_id = row[1]
+            new_name = req.name if req.name is not None else row[2]
+            new_reference = req.reference if req.reference is not None else row[3]
+
+            if req.name is not None:
+                conn.execute(
+                    text("UPDATE propellants SET name = :name WHERE id = :pid"),
+                    {"name": new_name, "pid": current_propellant_id},
+                )
+
+            if req.reference is not None:
+                conn.execute(
+                    text("UPDATE regression_laws SET reference = :ref WHERE id = :id"),
+                    {"ref": new_reference, "id": law_id},
+                )
+
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.warning("DB update failed in patch_regression_law: %s", exc)
+        exc_str = str(exc).lower()
+        if "unique" in exc_str or "duplicate" in exc_str:
+            raise HTTPException(
+                status_code=409,
+                detail=f"A propellant named '{req.name}' already exists. Choose a different name.",
+            )
+        raise HTTPException(status_code=500, detail="Database update failed")
+
+    return PatchRegressionLawResponse(
+        id=law_id,
+        name=new_name,
+        reference=new_reference,
+        message=f"Regression law {law_id} updated.",
+    )
 
 
 @router.delete("/regression-laws/{law_id}", response_model=DeleteRegressionLawResponse)

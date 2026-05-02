@@ -7,7 +7,7 @@ from __future__ import annotations
 import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class ComponentInput(BaseModel):
@@ -348,6 +348,27 @@ class RegressionLawListResponse(BaseModel):
 
 class DeleteRegressionLawResponse(BaseModel):
     deleted_id: int
+    message: str
+
+
+class PatchRegressionLawRequest(BaseModel):
+    name: str | None = Field(None, description="New propellant name (non-empty after strip)")
+    reference: str | None = Field(None, description="New reference/citation")
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def _strip_name(cls, v: object) -> object:
+        if isinstance(v, str):
+            v = v.strip()
+            if not v:
+                raise ValueError("name must not be blank")
+        return v
+
+
+class PatchRegressionLawResponse(BaseModel):
+    id: int
+    name: str
+    reference: str | None = None
     message: str
 
 
