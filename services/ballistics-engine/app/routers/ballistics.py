@@ -255,7 +255,7 @@ def _physics_confidence(
 async def fit_regression_endpoint(req: FitRegressionRequest) -> FitRegressionResponse:
     """
     Fit Vieille burn-rate law r = a*P^n to supplied pressure/burn-rate data.
-    Persists results to DB if available.
+    Persists results to DB if available and dry_run is False.
     """
     try:
         points = [{"pressure_mpa": dp.pressure_mpa, "burn_rate_mm_s": dp.burn_rate_mm_s} for dp in req.data_points]
@@ -265,7 +265,7 @@ async def fit_regression_endpoint(req: FitRegressionRequest) -> FitRegressionRes
 
     propellant_id: int | None = None
     engine = _get_engine()
-    if engine:
+    if engine and not req.dry_run:
         try:
             with engine.begin() as conn:
                 res = conn.execute(
@@ -349,7 +349,11 @@ async def fit_regression_endpoint(req: FitRegressionRequest) -> FitRegressionRes
             reference=req.reference,
             provenance="regression_fit",
         ),
-        message="Regression fit complete" + (" and persisted to DB." if propellant_id else " (DB not available)."),
+        message=(
+            "Regression fit computed (dry run — not persisted to DB)."
+            if req.dry_run
+            else "Regression fit complete" + (" and persisted to DB." if propellant_id else " (DB not available).")
+        ),
     )
 
 

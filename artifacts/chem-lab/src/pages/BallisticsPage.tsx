@@ -5663,6 +5663,7 @@ interface CalibrationPrefill {
   propellant_class: string;
   reference: string;
   data_points?: { pressure_mpa: number; burn_rate_mm_s: number }[];
+  existingR2?: number | null;
 }
 
 interface RegressionResult {
@@ -5705,6 +5706,9 @@ function CalibrateBurnRatePanel({
   const [error, setError] = useState<string | null>(null);
   const [fitResult, setFitResult] = useState<FitRegressionResponse | null>(null);
   const [isEditMode, setIsEditMode] = useState(false);
+  const [existingR2, setExistingR2] = useState<number | null>(null);
+  const [pendingFitResult, setPendingFitResult] = useState<FitRegressionResponse | null>(null);
+  const [showR2Warning, setShowR2Warning] = useState(false);
 
   useEffect(() => {
     if (!prefill) return;
@@ -5726,6 +5730,9 @@ function CalibrateBurnRatePanel({
     setFitResult(null);
     setError(null);
     setIsEditMode(true);
+    setExistingR2(prefill.existingR2 ?? null);
+    setPendingFitResult(null);
+    setShowR2Warning(false);
     setOpen(true);
     onPrefillConsumed?.();
   }, [prefill]);
@@ -5755,40 +5762,80 @@ function CalibrateBurnRatePanel({
 
   const canFit = name.trim() !== "" && validPoints.length >= 2;
 
+  async function callFitApi(dryRun: boolean): Promise<FitRegressionResponse> {
+    const body = {
+      name: name.trim(),
+      propellant_class: propellantClass,
+      platform: platform || "small_arms",
+      reference: reference.trim() || undefined,
+      data_points: validPoints.map(r => ({
+        pressure_mpa: parseFloat(r.pressure_mpa),
+        burn_rate_mm_s: parseFloat(r.burn_rate_mm_s),
+      })),
+      dry_run: dryRun,
+    };
+    const res = await fetch("/api/ballistics/fit-regression", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message ?? data.detail ?? `HTTP ${res.status}`);
+    return data as FitRegressionResponse;
+  }
+
   async function handleFit() {
     if (!canFit) return;
     setLoading(true);
     setError(null);
     setFitResult(null);
+    setPendingFitResult(null);
+    setShowR2Warning(false);
     try {
-      const body = {
-        name: name.trim(),
-        propellant_class: propellantClass,
-        platform: platform || "small_arms",
-        reference: reference.trim() || undefined,
-        data_points: validPoints.map(r => ({
-          pressure_mpa: parseFloat(r.pressure_mpa),
-          burn_rate_mm_s: parseFloat(r.burn_rate_mm_s),
-        })),
-      };
-      const res = await fetch("/api/ballistics/fit-regression", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message ?? data.detail ?? `HTTP ${res.status}`);
-      setFitResult(data as FitRegressionResponse);
+      if (isEditMode && existingR2 != null) {
+        const dryResult = await callFitApi(true);
+        if (dryResult.regression.r2 < existingR2) {
+          setPendingFitResult(dryResult);
+          setShowR2Warning(true);
+          return;
+        }
+      }
+      const data = await callFitApi(false);
+      setFitResult(data);
       setIsEditMode(false);
-      if ((data as FitRegressionResponse).propellant_id != null) {
-        const reg = (data as FitRegressionResponse).regression;
-        onSaved?.((data as FitRegressionResponse).name, reg.a, reg.n);
+      if (data.propellant_id != null) {
+        onSaved?.(data.name, data.regression.a, data.regression.n);
       }
     } catch (e: any) {
       setError(e.message ?? "Request failed");
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleConfirmSave() {
+    if (!pendingFitResult) return;
+    setLoading(true);
+    setError(null);
+    setShowR2Warning(false);
+    try {
+      const data = await callFitApi(false);
+      setFitResult(data);
+      setIsEditMode(false);
+      setPendingFitResult(null);
+      if (data.propellant_id != null) {
+        onSaved?.(data.name, data.regression.a, data.regression.n);
+      }
+    } catch (e: any) {
+      setError(e.message ?? "Request failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleCancelSave() {
+    setPendingFitResult(null);
+    setShowR2Warning(false);
   }
 
   const chartData = useMemo(() => {
@@ -5849,14 +5896,15 @@ function CalibrateBurnRatePanel({
             </p>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className={cn("grid grid-cols-1 sm:grid-cols-2 gap-3", showR2Warning && "pointer-events-none opacity-50")}>
             <div>
               <label className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider">Propellant Name *</label>
               <input
                 value={name}
                 onChange={e => handleNameChange(e.target.value)}
                 placeholder="e.g. AP/HTPB 68/12"
-                className="mt-1 w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 placeholder:text-muted-foreground/40"
+                disabled={showR2Warning}
+                className="mt-1 w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 placeholder:text-muted-foreground/40 disabled:cursor-not-allowed"
               />
             </div>
             <div>
@@ -5864,7 +5912,8 @@ function CalibrateBurnRatePanel({
               <select
                 value={propellantClass}
                 onChange={e => handleClassChange(e.target.value)}
-                className="mt-1 w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
+                disabled={showR2Warning}
+                className="mt-1 w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 disabled:cursor-not-allowed"
               >
                 {PROPELLANT_CLASSES.map(c => (
                   <option key={c.id} value={c.id}>{c.label}</option>
@@ -5877,12 +5926,13 @@ function CalibrateBurnRatePanel({
                 value={reference}
                 onChange={e => setReference(e.target.value)}
                 placeholder="e.g. Internal test report TM-2024-05, strand-burner run #42"
-                className="mt-1 w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 placeholder:text-muted-foreground/40"
+                disabled={showR2Warning}
+                className="mt-1 w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 placeholder:text-muted-foreground/40 disabled:cursor-not-allowed"
               />
             </div>
           </div>
 
-          <div>
+          <div className={cn(showR2Warning && "pointer-events-none opacity-50")}>
             <div className="flex items-center justify-between mb-2">
               <div>
                 <label className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider">Measurement Data Points</label>
@@ -5890,7 +5940,8 @@ function CalibrateBurnRatePanel({
               </div>
               <button
                 onClick={addRow}
-                className="flex items-center gap-1 text-[11px] text-primary/70 hover:text-primary transition-colors font-medium px-2 py-1 rounded hover:bg-primary/8"
+                disabled={showR2Warning}
+                className="flex items-center gap-1 text-[11px] text-primary/70 hover:text-primary transition-colors font-medium px-2 py-1 rounded hover:bg-primary/8 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Plus className="w-3 h-3" />
                 Add row
@@ -5926,7 +5977,8 @@ function CalibrateBurnRatePanel({
                             value={row.pressure_mpa}
                             onChange={e => updateRow(i, "pressure_mpa", e.target.value)}
                             placeholder="e.g. 5.0"
-                            className="w-full bg-transparent text-foreground focus:outline-none text-xs placeholder:text-muted-foreground/35 font-mono"
+                            disabled={showR2Warning}
+                            className="w-full bg-transparent text-foreground focus:outline-none text-xs placeholder:text-muted-foreground/35 font-mono disabled:cursor-not-allowed"
                           />
                         </td>
                         <td className="px-3 py-1.5">
@@ -5937,14 +5989,16 @@ function CalibrateBurnRatePanel({
                             value={row.burn_rate_mm_s}
                             onChange={e => updateRow(i, "burn_rate_mm_s", e.target.value)}
                             placeholder="e.g. 8.5"
-                            className="w-full bg-transparent text-foreground focus:outline-none text-xs placeholder:text-muted-foreground/35 font-mono"
+                            disabled={showR2Warning}
+                            className="w-full bg-transparent text-foreground focus:outline-none text-xs placeholder:text-muted-foreground/35 font-mono disabled:cursor-not-allowed"
                           />
                         </td>
                         <td className="px-2 py-1.5 text-right">
                           {rows.length > 2 && (
                             <button
                               onClick={() => removeRow(i)}
-                              className="text-muted-foreground/30 hover:text-red-500 transition-colors"
+                              disabled={showR2Warning}
+                              className="text-muted-foreground/30 hover:text-red-500 transition-colors disabled:cursor-not-allowed disabled:opacity-0"
                             >
                               <Trash2 className="w-3 h-3" />
                             </button>
@@ -5967,10 +6021,10 @@ function CalibrateBurnRatePanel({
           <div className="flex items-center gap-3">
             <button
               onClick={handleFit}
-              disabled={!canFit || loading}
+              disabled={!canFit || loading || showR2Warning}
               className={cn(
                 "flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold transition-all",
-                canFit && !loading
+                canFit && !loading && !showR2Warning
                   ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
                   : "bg-muted text-muted-foreground/40 cursor-not-allowed"
               )}
@@ -5989,6 +6043,70 @@ function CalibrateBurnRatePanel({
             <div className="flex items-start gap-2 px-3 py-2.5 bg-red-500/10 border border-red-500/30 rounded-lg">
               <AlertTriangle className="w-3.5 h-3.5 text-red-600 flex-shrink-0 mt-0.5" />
               <p className="text-xs text-red-700 dark:text-red-400">{error}</p>
+            </div>
+          )}
+
+          {showR2Warning && pendingFitResult && (
+            <div className="border border-amber-500/40 rounded-xl bg-amber-500/8 px-4 py-4 space-y-3">
+              <div className="flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">Fit quality has decreased</p>
+                  <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
+                    The new calibration produces a worse goodness-of-fit than the currently saved law. Overwriting will replace the stored regression with a less accurate model.
+                  </p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-lg border border-border/50 bg-background px-3 py-2 text-center">
+                  <p className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">Current (saved) R²</p>
+                  <p className={cn(
+                    "text-lg font-bold font-mono mt-0.5",
+                    existingR2 != null && existingR2 >= 0.99 ? "text-emerald-600 dark:text-emerald-400"
+                      : existingR2 != null && existingR2 >= 0.95 ? "text-sky-600 dark:text-sky-400"
+                      : existingR2 != null && existingR2 >= 0.90 ? "text-amber-600 dark:text-amber-400"
+                      : "text-red-600 dark:text-red-400"
+                  )}>
+                    {existingR2 != null ? existingR2.toFixed(4) : "—"}
+                  </p>
+                </div>
+                <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-center">
+                  <p className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">New fit R²</p>
+                  <p className={cn(
+                    "text-lg font-bold font-mono mt-0.5",
+                    pendingFitResult.regression.r2 >= 0.99 ? "text-emerald-600 dark:text-emerald-400"
+                      : pendingFitResult.regression.r2 >= 0.95 ? "text-sky-600 dark:text-sky-400"
+                      : pendingFitResult.regression.r2 >= 0.90 ? "text-amber-600 dark:text-amber-400"
+                      : "text-red-600 dark:text-red-400"
+                  )}>
+                    {pendingFitResult.regression.r2.toFixed(4)}
+                  </p>
+                  <p className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5">
+                    ▼ {(existingR2! - pendingFitResult.regression.r2).toFixed(4)} worse
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  onClick={handleConfirmSave}
+                  disabled={loading}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white transition-colors disabled:opacity-50"
+                >
+                  {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <AlertTriangle className="w-3.5 h-3.5" />}
+                  Save anyway
+                </button>
+                <button
+                  onClick={handleCancelSave}
+                  disabled={loading}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold border border-border/60 hover:bg-muted/20 text-foreground transition-colors disabled:opacity-50"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  Cancel
+                </button>
+                <span className="text-[10px] text-muted-foreground/50 ml-1">
+                  Cancel keeps the existing calibration intact.
+                </span>
+              </div>
             </div>
           )}
 
@@ -6812,6 +6930,7 @@ export default function BallisticsPage() {
       propellant_class: entry.propellant_class,
       reference: entry.reference ?? "",
       data_points: dataPoints,
+      existingR2: entry.r2 ?? null,
     });
     setTimeout(() => {
       calibratePanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });

@@ -37,6 +37,7 @@ class FitRegressionRequest(BaseModel):
     platform: str = Field("small_arms", description="Platform type")
     reference: str | None = Field(None, description="Literature reference for the data")
     data_points: list[DataPoint] = Field(..., min_length=2, description="P/r data pairs")
+    dry_run: bool = Field(False, description="If true, compute the fit but do not persist to the database")
 
 
 class GrainGeometryInput(BaseModel):
