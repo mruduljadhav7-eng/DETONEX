@@ -4115,6 +4115,27 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
     setTimeout(() => URL.revokeObjectURL(url), 100);
   }, [activeCurve, ageing.stabiliser_name, selectedTemp]);
 
+  const handleDownloadCompareCSV = useCallback(() => {
+    if (!compareData) return;
+    const filename = `stabiliser-comparison-${selectedTemp}C.csv`;
+    const header = ["year", ...COMPARE_STABILISERS.map(s => s.key + "_pct"), "temperature_c"].join(",");
+    const rows = compareData.merged.map(row => {
+      const cols = [
+        row.year.toFixed(3),
+        ...COMPARE_STABILISERS.map(s => (row[s.key + "_pct"] as number).toFixed(4)),
+        String(selectedTemp),
+      ];
+      return cols.join(",");
+    });
+    const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 100);
+  }, [compareData, selectedTemp]);
+
   return (
     <div>
       <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2 flex items-center gap-1.5">
@@ -4389,7 +4410,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
               </div>
 
               {/* Legend */}
-              <div className="flex flex-wrap gap-3 mb-3">
+              <div className="flex flex-wrap gap-3 mb-2">
                 {COMPARE_STABILISERS.map(s => (
                   <div key={s.key} className="flex items-center gap-1">
                     <span className="inline-block w-5 h-0.5 rounded" style={{ backgroundColor: s.color }} />
@@ -4397,6 +4418,15 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                   </div>
                 ))}
               </div>
+
+              {/* Download CSV */}
+              <button
+                onClick={handleDownloadCompareCSV}
+                className="flex items-center gap-1 px-2 py-1 text-[9px] font-medium rounded border border-border/40 bg-muted/10 hover:bg-muted/20 text-muted-foreground/70 hover:text-foreground/80 transition-colors"
+              >
+                <Download className="w-3 h-3" />
+                Download CSV
+              </button>
             </>
           )}
 
