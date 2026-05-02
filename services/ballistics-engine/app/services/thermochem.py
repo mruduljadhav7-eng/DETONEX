@@ -487,12 +487,28 @@ def _heuristic_stub(
     chamber_pressure_mpa: float,
 ) -> dict[str, Any]:
     """
-    Calibrated heuristic estimates for composite AP/HTPB and double-base NC/NG.
+    Calibrated heuristic estimates when RocketCEA is unavailable.
 
-    Uses oxidiser fraction and metal content to scale Isp.
-    Conservative estimates derived from open literature ranges:
-    - AP/HTPB: Isp 240-270 s (vacuum) depending on Al content
-    - NC/NG double-base: Isp 200-240 s (vacuum) depending on NG/NC ratio
+    Supported propellant families — all anchored to the midpoints of
+    _REFERENCE_BOUNDS with small adjustments for metal-fuel content:
+
+    - composite (AP/HTPB):     Isp 240–270 s depending on Al content
+    - double_base (NC/NG):     Isp 200–240 s depending on NG/NC ratio
+    - rdx_based:               Isp 265–285 s ± metal
+    - hmx_based:               Isp 270–290 s ± metal (higher density than RDX)
+    - adn_based:               Isp 265–280 s ± metal (halogen-free, lower T)
+    - cl20_based:              Isp 290–315 s ± metal (highest-energy nitramine)
+    - tagn_based:              Isp 233–250 s ± metal (halogen-free oxidiser salt)
+
+    For unrecognised classes the composite branch is used as a conservative
+    fallback (same behaviour as before this task).
+
+    References:
+    - Kubota (2015) Propellants and Explosives 3rd ed. §§3, 8
+    - Sutton & Biblarz (2016) RPE 9th ed. Tables 6-1, 6-3
+    - Wang et al. (2012) Propellants Explos. Pyrotech. 37, 264-272 (CL-20)
+    - Sikder & Sikder (2004) J. Hazard. Mater. 112, 1-15 (TAGN)
+    - Larsson & Wingborg (2011) Green Propellants Based on ADN, InTech
     """
     total = sum(c.get("mass_fraction", 0) for c in components)
     if total <= 0:
@@ -506,31 +522,80 @@ def _heuristic_stub(
     metal_frac = sum(
         c.get("mass_fraction", 0) / total
         for c in components
-        if c.get("component", "").lower() in ("aluminum", "aluminium", "al", "magnesium", "mg", "boron", "b")
+        if c.get("component", "").lower() in (
+            "aluminum", "aluminium", "al", "magnesium", "mg", "boron", "b"
+        )
     )
 
-    cls = (propellant_class or "").lower()
+    # Use the same class-detection logic as the validator so the heuristic
+    # branch selection is always consistent with reference-bounds validation.
+    detected = _detect_propellant_class(components, propellant_class)
 
-    if "double" in cls or "nc" in cls:
+    if detected == "double_base":
         ng_frac = sum(
             c.get("mass_fraction", 0) / total
             for c in components
-            if "nitroglycer" in c.get("component", "").lower() or c.get("component", "").lower() in ("ng", "nitroglycerin", "nitroglycerine")
+            if "nitroglycer" in c.get("component", "").lower()
+            or c.get("component", "").lower() in ("ng", "nitroglycerin", "nitroglycerine")
         )
         base_isp = 215.0 + ng_frac * 40.0
-        c_star = base_isp * 0.85 * 9.81 / 1.2
-        t_flame = 2200.0 + ng_frac * 800.0
-        density = 1.62 + ng_frac * 0.05
+        c_star   = base_isp * 0.85 * 9.81 / 1.2
+        t_flame  = 2200.0 + ng_frac * 800.0
+        density  = 1.62 + ng_frac * 0.05
+        isp_cap, cstar_cap, t_cap = 255.0, 1540.0, 2700.0
+
+    elif detected == "rdx_based":
+        # Midpoints: Isp 272 s, c* 1650 m/s, T 3300 K  (bounds [255,290] etc.)
+        base_isp = 265.0 + metal_frac * 12.0
+        c_star   = 1620.0 + metal_frac * 60.0
+        t_flame  = 3250.0 + metal_frac * 200.0
+        density  = 1.50 + metal_frac * 0.35
+        isp_cap, cstar_cap, t_cap = 290.0, 1750.0, 3500.0
+
+    elif detected == "hmx_based":
+        # Midpoints: Isp 277 s, c* 1680 m/s, T 3400 K  (bounds [260,295] etc.)
+        base_isp = 270.0 + metal_frac * 12.0
+        c_star   = 1650.0 + metal_frac * 60.0
+        t_flame  = 3350.0 + metal_frac * 200.0
+        density  = 1.55 + metal_frac * 0.35
+        isp_cap, cstar_cap, t_cap = 295.0, 1780.0, 3600.0
+
+    elif detected == "adn_based":
+        # Midpoints: Isp 272 s, c* 1600 m/s, T 3000 K  (bounds [255,290] etc.)
+        base_isp = 265.0 + metal_frac * 10.0
+        c_star   = 1570.0 + metal_frac * 50.0
+        t_flame  = 2950.0 + metal_frac * 200.0
+        density  = 1.45 + metal_frac * 0.35
+        isp_cap, cstar_cap, t_cap = 290.0, 1700.0, 3300.0
+
+    elif detected == "cl20_based":
+        # Midpoints: Isp 297 s, c* 1825 m/s, T 3750 K  (bounds [275,320] etc.)
+        base_isp = 290.0 + metal_frac * 10.0
+        c_star   = 1800.0 + metal_frac * 50.0
+        t_flame  = 3700.0 + metal_frac * 250.0
+        density  = 1.65 + metal_frac * 0.30
+        isp_cap, cstar_cap, t_cap = 320.0, 1950.0, 4200.0
+
+    elif detected == "tagn_based":
+        # Midpoints: Isp 240 s, c* 1400 m/s, T 2600 K  (bounds [215,265] etc.)
+        base_isp = 233.0 + metal_frac * 10.0
+        c_star   = 1370.0 + metal_frac * 50.0
+        t_flame  = 2500.0 + metal_frac * 200.0
+        density  = 1.35 + metal_frac * 0.35
+        isp_cap, cstar_cap, t_cap = 265.0, 1550.0, 3000.0
+
     else:
+        # composite or unrecognised — conservative AP/HTPB fallback
         base_isp = 240.0 + oxidiser_frac * 20.0 + metal_frac * 30.0
-        c_star = base_isp * 0.85 * 9.81 / 1.2
-        t_flame = 2800.0 + metal_frac * 400.0
-        density = 1.70 + metal_frac * 0.40
+        c_star   = base_isp * 0.85 * 9.81 / 1.2
+        t_flame  = 2800.0 + metal_frac * 400.0
+        density  = 1.70 + metal_frac * 0.40
+        isp_cap, cstar_cap, t_cap = 285.0, 1650.0, 3600.0
 
     return {
-        "Isp_s": round(min(base_isp, 285.0), 1),
-        "c_star_m_s": round(min(c_star, 1650.0), 1),
-        "T_flame_K": round(min(t_flame, 3600.0), 0),
+        "Isp_s":        round(min(base_isp, isp_cap), 1),
+        "c_star_m_s":   round(min(c_star, cstar_cap), 1),
+        "T_flame_K":    round(min(t_flame, t_cap), 0),
         "density_g_cm3": round(density, 3),
         "provenance": "stub_heuristic",
         "note": (

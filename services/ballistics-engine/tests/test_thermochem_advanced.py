@@ -522,5 +522,319 @@ class TestRealCEAIntegrationAdvanced(unittest.TestCase):
         self.assertGreater(result["Isp_s"], 0.0)
 
 
+class TestHeuristicStubBranches(unittest.TestCase):
+    """
+    _heuristic_stub() routes to the correct propellant-class branch for every
+    family added in task-114 (rdx_based, hmx_based, adn_based) and the two
+    families added in task-112 (cl20_based, tagn_based).
+
+    All tests force the CEA import to fail so that compute_thermochemistry()
+    falls through to the stub.  Values are checked to be within the published
+    reference bounds stored in _REFERENCE_BOUNDS (±2 % tolerance to allow for
+    metal-fraction adjustments that legitimately push estimates toward the cap).
+
+    Literature anchors used for each branch:
+      RDX-based:  Kubota (2015) §8; Sutton & Biblarz (2016) Table 6-3
+      HMX-based:  Kubota (2015) §8; slightly higher than RDX
+      ADN-based:  Larsson & Wingborg (2011) InTech ch.5
+      CL-20:      Wang et al. (2012) Propell. Explos. Pyrotech. 37, 264-272
+      TAGN:       Sikder & Sikder (2004) J. Hazard. Mater. 112, 1-15
+    """
+
+    def setUp(self):
+        from app.services.thermochem import _heuristic_stub, _REFERENCE_BOUNDS
+        self._stub = _heuristic_stub
+        self._bounds = _REFERENCE_BOUNDS
+
+    def _no_cea_result(self, components, propellant_class):
+        """Run compute_thermochemistry with CEA import blocked."""
+        import importlib, sys
+        with patch.dict("sys.modules", {"rocketcea": None,
+                                         "rocketcea.cea_obj": None,
+                                         "rocketcea.cea_obj_w_units": None}):
+            from app.services.thermochem import compute_thermochemistry
+            return compute_thermochemistry(components, propellant_class, 7.0)
+
+    def _assert_in_bounds(self, result, family, tolerance=0.02):
+        """Check Isp, c*, T_flame all lie within reference bounds ± tolerance."""
+        bounds = self._bounds[family]
+        lo_isp, hi_isp = bounds["Isp_s"]
+        lo_cs,  hi_cs  = bounds["c_star_m_s"]
+        lo_t,   hi_t   = bounds["T_flame_K"]
+        margin_isp = (hi_isp - lo_isp) * tolerance
+        margin_cs  = (hi_cs  - lo_cs)  * tolerance
+        margin_t   = (hi_t   - lo_t)   * tolerance
+        self.assertGreaterEqual(result["Isp_s"],      lo_isp - margin_isp,
+                                f"{family} Isp too low: {result['Isp_s']}")
+        self.assertLessEqual(   result["Isp_s"],      hi_isp + margin_isp,
+                                f"{family} Isp too high: {result['Isp_s']}")
+        self.assertGreaterEqual(result["c_star_m_s"], lo_cs  - margin_cs,
+                                f"{family} c* too low: {result['c_star_m_s']}")
+        self.assertLessEqual(   result["c_star_m_s"], hi_cs  + margin_cs,
+                                f"{family} c* too high: {result['c_star_m_s']}")
+        self.assertGreaterEqual(result["T_flame_K"],  lo_t   - margin_t,
+                                f"{family} T too low: {result['T_flame_K']}")
+        self.assertLessEqual(   result["T_flame_K"],  hi_t   + margin_t,
+                                f"{family} T too high: {result['T_flame_K']}")
+
+    # ------------------------------------------------------------------
+    # RDX-based
+    # ------------------------------------------------------------------
+
+    def test_rdx_stub_returns_stub_heuristic_provenance(self):
+        """Pure RDX/HTPB blend falls back to stub when CEA is absent."""
+        result = self._no_cea_result([
+            {"component": "rdx",  "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+        ], "rdx_based")
+        self.assertEqual(result["provenance"], "stub_heuristic")
+
+    def test_rdx_stub_values_within_reference_bounds(self):
+        """RDX/HTPB stub Isp, c*, T_flame all lie within rdx_based bounds."""
+        result = self._no_cea_result([
+            {"component": "rdx",  "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+        ], "rdx_based")
+        self._assert_in_bounds(result, "rdx_based")
+
+    def test_rdx_stub_metal_raises_isp(self):
+        """Adding Al to an RDX blend increases the stub Isp estimate."""
+        base = self._stub([
+            {"component": "rdx",  "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+        ], "rdx_based", 7.0)
+        with_metal = self._stub([
+            {"component": "rdx",  "role": "oxidiser", "mass_fraction": 0.70},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.15},
+            {"component": "al",   "role": "fuel",     "mass_fraction": 0.15},
+        ], "rdx_based", 7.0)
+        self.assertGreater(with_metal["Isp_s"], base["Isp_s"])
+        self.assertGreater(with_metal["T_flame_K"], base["T_flame_K"])
+
+    def test_rdx_stub_density_is_plausible(self):
+        """RDX/HTPB stub density lies between HTPB (0.93) and RDX (1.82) g/cm³."""
+        result = self._stub([
+            {"component": "rdx",  "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+        ], "rdx_based", 7.0)
+        self.assertGreater(result["density_g_cm3"], 0.92)
+        self.assertLess(   result["density_g_cm3"], 1.90)
+
+    # ------------------------------------------------------------------
+    # HMX-based
+    # ------------------------------------------------------------------
+
+    def test_hmx_stub_returns_stub_heuristic_provenance(self):
+        """HMX/HTPB blend falls back to stub when CEA is absent."""
+        result = self._no_cea_result([
+            {"component": "hmx",  "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+        ], "hmx_based")
+        self.assertEqual(result["provenance"], "stub_heuristic")
+
+    def test_hmx_stub_values_within_reference_bounds(self):
+        """HMX/HTPB stub values lie within hmx_based reference bounds."""
+        result = self._no_cea_result([
+            {"component": "hmx",  "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+        ], "hmx_based")
+        self._assert_in_bounds(result, "hmx_based")
+
+    def test_hmx_stub_isp_exceeds_rdx_stub_isp(self):
+        """HMX base Isp should be higher than equivalent RDX formulation."""
+        rdx = self._stub([
+            {"component": "rdx",  "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+        ], "rdx_based", 7.0)
+        hmx = self._stub([
+            {"component": "hmx",  "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+        ], "hmx_based", 7.0)
+        self.assertGreater(hmx["Isp_s"], rdx["Isp_s"])
+
+    def test_hmx_stub_metal_raises_isp(self):
+        """Adding Al to an HMX blend increases the stub Isp estimate."""
+        base = self._stub([
+            {"component": "hmx",  "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+        ], "hmx_based", 7.0)
+        with_metal = self._stub([
+            {"component": "hmx",  "role": "oxidiser", "mass_fraction": 0.70},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.15},
+            {"component": "al",   "role": "fuel",     "mass_fraction": 0.15},
+        ], "hmx_based", 7.0)
+        self.assertGreater(with_metal["Isp_s"], base["Isp_s"])
+
+    # ------------------------------------------------------------------
+    # ADN-based
+    # ------------------------------------------------------------------
+
+    def test_adn_stub_returns_stub_heuristic_provenance(self):
+        """ADN/HTPB blend falls back to stub when CEA is absent."""
+        result = self._no_cea_result([
+            {"component": "adn",  "role": "oxidiser", "mass_fraction": 0.65},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+            {"component": "al",   "role": "fuel",     "mass_fraction": 0.15},
+        ], "adn_based")
+        self.assertEqual(result["provenance"], "stub_heuristic")
+
+    def test_adn_stub_values_within_reference_bounds(self):
+        """ADN/HTPB/Al stub values lie within adn_based reference bounds."""
+        result = self._no_cea_result([
+            {"component": "adn",  "role": "oxidiser", "mass_fraction": 0.65},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+            {"component": "al",   "role": "fuel",     "mass_fraction": 0.15},
+        ], "adn_based")
+        self._assert_in_bounds(result, "adn_based")
+
+    def test_adn_stub_metal_raises_isp(self):
+        """Adding Al to an ADN blend increases the stub Isp estimate."""
+        base = self._stub([
+            {"component": "adn",  "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+        ], "adn_based", 7.0)
+        with_metal = self._stub([
+            {"component": "adn",  "role": "oxidiser", "mass_fraction": 0.65},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+            {"component": "al",   "role": "fuel",     "mass_fraction": 0.15},
+        ], "adn_based", 7.0)
+        self.assertGreater(with_metal["Isp_s"], base["Isp_s"])
+
+    def test_adn_stub_t_flame_lower_than_hmx(self):
+        """ADN flame temperature should be lower than HMX (halogen-free, lower energy)."""
+        adn = self._stub([
+            {"component": "adn",  "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+        ], "adn_based", 7.0)
+        hmx = self._stub([
+            {"component": "hmx",  "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+        ], "hmx_based", 7.0)
+        self.assertLess(adn["T_flame_K"], hmx["T_flame_K"])
+
+    # ------------------------------------------------------------------
+    # CL-20-based (class added task-112, stub branch added task-114)
+    # ------------------------------------------------------------------
+
+    def test_cl20_stub_returns_stub_heuristic_provenance(self):
+        """CL-20/GAP blend falls back to stub when CEA is absent."""
+        result = self._no_cea_result([
+            {"component": "cl-20", "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "gap",   "role": "binder",   "mass_fraction": 0.20},
+        ], "cl20_based")
+        self.assertEqual(result["provenance"], "stub_heuristic")
+
+    def test_cl20_stub_values_within_reference_bounds(self):
+        """CL-20/GAP stub values lie within cl20_based reference bounds."""
+        result = self._no_cea_result([
+            {"component": "cl-20", "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "gap",   "role": "binder",   "mass_fraction": 0.20},
+        ], "cl20_based")
+        self._assert_in_bounds(result, "cl20_based")
+
+    def test_cl20_stub_isp_exceeds_hmx_stub_isp(self):
+        """CL-20 base Isp should exceed equivalent HMX formulation (higher energy density)."""
+        hmx = self._stub([
+            {"component": "hmx",  "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+        ], "hmx_based", 7.0)
+        cl20 = self._stub([
+            {"component": "cl-20", "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "gap",   "role": "binder",   "mass_fraction": 0.20},
+        ], "cl20_based", 7.0)
+        self.assertGreater(cl20["Isp_s"], hmx["Isp_s"])
+
+    # ------------------------------------------------------------------
+    # TAGN-based (class added task-112, stub branch added task-114)
+    # ------------------------------------------------------------------
+
+    def test_tagn_stub_returns_stub_heuristic_provenance(self):
+        """TAGN/HTPB blend falls back to stub when CEA is absent."""
+        result = self._no_cea_result([
+            {"component": "tagn", "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+        ], "tagn_based")
+        self.assertEqual(result["provenance"], "stub_heuristic")
+
+    def test_tagn_stub_values_within_reference_bounds(self):
+        """TAGN/HTPB stub values lie within tagn_based reference bounds."""
+        result = self._no_cea_result([
+            {"component": "tagn", "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+        ], "tagn_based")
+        self._assert_in_bounds(result, "tagn_based")
+
+    def test_tagn_stub_isp_lower_than_adn(self):
+        """TAGN Isp should be lower than ADN (lower oxygen balance)."""
+        adn  = self._stub([
+            {"component": "adn",  "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+        ], "adn_based", 7.0)
+        tagn = self._stub([
+            {"component": "tagn", "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+        ], "tagn_based", 7.0)
+        self.assertLess(tagn["Isp_s"], adn["Isp_s"])
+
+    # ------------------------------------------------------------------
+    # Cross-class monotonicity invariants
+    # ------------------------------------------------------------------
+
+    def test_energy_ranking_isp_cl20_gt_hmx_gt_rdx_gt_adn_gt_tagn(self):
+        """
+        Known Isp energy ranking (no metal, baseline binder only):
+        CL-20 > HMX > RDX ≈ ADN > TAGN
+        """
+        make = lambda comp, cls: self._stub(
+            [{"component": comp, "role": "oxidiser", "mass_fraction": 0.80},
+             {"component": "htpb", "role": "binder", "mass_fraction": 0.20}],
+            cls, 7.0
+        )["Isp_s"]
+        isp_cl20 = make("cl-20", "cl20_based")
+        isp_hmx  = make("hmx",   "hmx_based")
+        isp_rdx  = make("rdx",   "rdx_based")
+        isp_adn  = make("adn",   "adn_based")
+        isp_tagn = make("tagn",  "tagn_based")
+        self.assertGreater(isp_cl20, isp_hmx,  "CL-20 must beat HMX")
+        self.assertGreater(isp_hmx,  isp_rdx,  "HMX must beat RDX")
+        self.assertGreater(isp_rdx,  isp_tagn, "RDX must beat TAGN")
+        self.assertGreater(isp_adn,  isp_tagn, "ADN must beat TAGN")
+
+    def test_stub_always_returns_required_keys(self):
+        """Every branch must return all five required output keys."""
+        cases = [
+            ([{"component": "rdx",   "role": "oxidiser", "mass_fraction": 0.80},
+              {"component": "htpb",  "role": "binder",   "mass_fraction": 0.20}], "rdx_based"),
+            ([{"component": "hmx",   "role": "oxidiser", "mass_fraction": 0.80},
+              {"component": "htpb",  "role": "binder",   "mass_fraction": 0.20}], "hmx_based"),
+            ([{"component": "adn",   "role": "oxidiser", "mass_fraction": 0.80},
+              {"component": "htpb",  "role": "binder",   "mass_fraction": 0.20}], "adn_based"),
+            ([{"component": "cl-20", "role": "oxidiser", "mass_fraction": 0.80},
+              {"component": "gap",   "role": "binder",   "mass_fraction": 0.20}], "cl20_based"),
+            ([{"component": "tagn",  "role": "oxidiser", "mass_fraction": 0.80},
+              {"component": "htpb",  "role": "binder",   "mass_fraction": 0.20}], "tagn_based"),
+        ]
+        required_keys = {"Isp_s", "c_star_m_s", "T_flame_K", "density_g_cm3", "provenance"}
+        for components, cls in cases:
+            with self.subTest(cls=cls):
+                result = self._stub(components, cls, 7.0)
+                self.assertTrue(required_keys.issubset(result.keys()),
+                                f"{cls}: missing keys — got {set(result.keys())}")
+
+    def test_rdx_class_not_silently_routed_to_composite(self):
+        """
+        Before task-114 RDX blends fell through to the composite branch,
+        giving Isp ~255 s (AP/HTPB range).  Now they must be in rdx_based range.
+        """
+        result = self._stub([
+            {"component": "rdx",  "role": "oxidiser", "mass_fraction": 0.80},
+            {"component": "htpb", "role": "binder",   "mass_fraction": 0.20},
+        ], "rdx_based", 7.0)
+        # Composite composite branch caps at ~270 s; rdx_based starts at 265 s
+        # and produces different c_star/T_flame — the distinguishing assert is T
+        self.assertGreater(result["T_flame_K"], 3000.0,
+                           "RDX T_flame must be >>3000 K; composite branch gives ~2800 K")
+
+
 if __name__ == "__main__":
     unittest.main()
