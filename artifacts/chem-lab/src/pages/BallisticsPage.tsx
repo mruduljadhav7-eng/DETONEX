@@ -3866,10 +3866,13 @@ const _TIME_GRID_YEARS = 30;
 const _N_POINTS = 61;
 
 const COMPARE_STABILISERS = [
-  { key: "ec",         label: "EC",          color: "hsl(142 65% 45%)",    ea: 102_000, lnA: Math.log(8.0e8) },
-  { key: "ndpa",       label: "2-NDPA",      color: "hsl(var(--primary))", ea: 95_000,  lnA: Math.log(2.5e8) },
-  { key: "akardite",   label: "Akardite II", color: "hsl(38 90% 52%)",     ea: 108_000, lnA: Math.log(5.0e9) },
-] as const;
+  { key: "dpa",        label: "DPA",          color: "hsl(var(--primary))",  ea: 95_000,  lnA: Math.log(2.5e8) },
+  { key: "ec",         label: "EC",           color: "hsl(142 65% 45%)",     ea: 102_000, lnA: Math.log(8.0e8) },
+  { key: "akardite",   label: "Akardite II",  color: "hsl(38 90% 52%)",      ea: 108_000, lnA: Math.log(5.0e9) },
+  { key: "mc",         label: "MC",           color: "hsl(262 65% 58%)",     ea: 100_000, lnA: Math.log(6.5e8) },
+  { key: "resorcinol", label: "Resorcinol",   color: "hsl(196 75% 48%)",     ea: 88_000,  lnA: Math.log(5.0e7) },
+  { key: "ndpa",       label: "2-NDPA",       color: "hsl(348 75% 55%)",     ea: 98_000,  lnA: Math.log(4.0e8) },
+];
 
 // Full client-side kinetics mirror (matches ageing.py STABILISER_KINETICS)
 const _CLIENT_STAB_KINETICS: Record<string, { ea: number; lnA: number }> = {
@@ -4020,22 +4023,23 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
     [curves, selectedTemp],
   );
 
-  // Compare mode: compute all three stabiliser curves client-side
+  // Compare mode: compute curves for all stabilisers, filter by selection client-side
   const compareData = useMemo(() => {
     if (!compareMode) return null;
-    const curveSets = COMPARE_STABILISERS.map(s => ({
+    const activeSets = COMPARE_STABILISERS.filter(s => selectedStabKeys.has(s.key)).map(s => ({
       ...s,
       curve: _clientCurve(s.ea, s.lnA, selectedTemp),
       serviceLife: _clientServiceLife(s.ea, s.lnA, selectedTemp),
     }));
+    if (activeSets.length === 0) return null;
     // Merge by index (all share the same time grid)
-    const merged = curveSets[0].curve.map((pt, i) => {
+    const merged = activeSets[0].curve.map((pt, i) => {
       const row: Record<string, number> = { year: pt.year };
-      for (const s of curveSets) row[s.key + "_pct"] = s.curve[i].stabiliser_pct;
+      for (const s of activeSets) row[s.key + "_pct"] = s.curve[i].stabiliser_pct;
       return row;
     });
-    return { curveSets, merged };
-  }, [compareMode, selectedTemp]);
+    return { curveSets: activeSets, merged };
+  }, [compareMode, selectedTemp, selectedStabKeys]);
 
   // Mission profile: compute service life from monthly temps.
   // When region is Temperate and backend pre-computed the value, use it directly
@@ -4065,6 +4069,23 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
     const constSL = _clientConstServiceLife(kinetics.ea, kinetics.lnA, 25);
     return { profileSL, constSL };
   }, [missionMode, kinetics, customMonthlyTemps, selectedRegion, ageing]);
+
+  const [selectedStabKeys, setSelectedStabKeys] = useState<Set<string>>(
+    () => new Set(["dpa", "ec", "akardite"]),
+  );
+
+  const toggleStab = useCallback((key: string) => {
+    setSelectedStabKeys(prev => {
+      const next = new Set(prev);
+      if (next.has(key)) {
+        if (next.size <= 1) return prev;
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  }, []);
 
   // Handle region preset selection
   const handleRegionSelect = useCallback((region: string) => {
@@ -4345,10 +4366,42 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
           )}
 
           {/* ── Compare mode: multi-line chart + service-life table ── */}
+          {compareMode && !missionMode && (
+            <>
+              {/* Stabiliser selector checkboxes */}
+              <div className="flex flex-wrap gap-1.5 mb-3">
+                {COMPARE_STABILISERS.map(s => {
+                  const active = selectedStabKeys.has(s.key);
+                  return (
+                    <button
+                      key={s.key}
+                      onClick={() => toggleStab(s.key)}
+                      className={cn(
+                        "flex items-center gap-1 px-2 py-0.5 rounded border text-[9px] font-medium transition-colors",
+                        active
+                          ? "border-current/60"
+                          : "bg-muted/10 border-border/30 text-muted-foreground/50 hover:border-border/60",
+                      )}
+                      style={active ? { color: s.color, borderColor: s.color, backgroundColor: s.color + "18" } : undefined}
+                    >
+                      <span
+                        className="inline-block w-2 h-2 rounded-sm border"
+                        style={active ? { backgroundColor: s.color, borderColor: s.color } : { borderColor: "currentColor" }}
+                      />
+                      {s.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
           {compareMode && compareData && !missionMode && (
             <>
               {/* Service-life summary cards */}
-              <div className="grid grid-cols-3 gap-1.5 mb-3">
+              <div
+                className="gap-1.5 mb-3"
+                style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(compareData.curveSets.length, 3)}, minmax(0,1fr))` }}
+              >
                 {compareData.curveSets.map(s => (
                   <div
                     key={s.key}
@@ -4407,7 +4460,10 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                     {compareData.curveSets.map((s, idx) => {
                       const sl = s.serviceLife;
                       if (sl <= 0 || sl > 30) return null;
-                      const positions = ["insideBottomLeft", "insideBottom", "insideBottomRight"] as const;
+                      const positions = [
+                        "insideBottomLeft", "insideBottom", "insideBottomRight",
+                        "insideTopLeft",    "insideTop",    "insideTopRight",
+                      ] as const;
                       return (
                         <ReferenceLine
                           key={s.key}
@@ -4415,12 +4471,12 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                           stroke={s.color}
                           strokeDasharray="3 3"
                           strokeWidth={1}
-                          label={{ value: `${s.label} ${_fmtYears(sl)}`, position: positions[idx], fontSize: 7, fill: s.color, dy: -2 }}
+                          label={{ value: `${s.label} ${_fmtYears(sl)}`, position: positions[idx % positions.length], fontSize: 7, fill: s.color, dy: -2 }}
                         />
                       );
                     })}
-                    {/* Three depletion lines */}
-                    {COMPARE_STABILISERS.map(s => (
+                    {/* Depletion lines — one per active stabiliser */}
+                    {compareData.curveSets.map(s => (
                       <Line
                         key={s.key}
                         type="monotone"
@@ -4438,7 +4494,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
 
               {/* Legend */}
               <div className="flex flex-wrap gap-3 mb-2">
-                {COMPARE_STABILISERS.map(s => (
+                {compareData.curveSets.map(s => (
                   <div key={s.key} className="flex items-center gap-1">
                     <span className="inline-block w-5 h-0.5 rounded" style={{ backgroundColor: s.color }} />
                     <span className="text-[9px] text-muted-foreground/70">{s.label}</span>
