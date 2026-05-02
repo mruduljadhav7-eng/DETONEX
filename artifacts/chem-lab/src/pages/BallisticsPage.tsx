@@ -5,7 +5,7 @@ import {
   Zap, FlaskConical, Info, CheckCircle2, Target, Settings2,
   Crosshair, Flame, Wind, Gauge, X, BookOpen, Activity,
   TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Clock, Sliders, Trophy, Pencil,
-  Copy, Check, Thermometer,
+  Copy, Check, Thermometer, LayoutGrid,
 } from "lucide-react";
 import {
   ComposedChart, Scatter, Line, XAxis, YAxis, CartesianGrid,
@@ -5954,6 +5954,8 @@ function SafetyOverviewTable({
   physics?: PhysicsData;
   onSelectCard: (idx: number) => void;
 }) {
+  const [gridOpen, setGridOpen] = React.useState(false);
+
   if (formulations.length < 2) return null;
 
   const rows = formulations.map((f, i) => {
@@ -5998,6 +6000,7 @@ function SafetyOverviewTable({
       overallSev: hasSafety ? overallSev : ("unknown" as const),
       worstMetric,
       hasSafety,
+      merged,
     };
   });
 
@@ -6009,6 +6012,10 @@ function SafetyOverviewTable({
   };
   const sevLabel = { green: "Low Risk", amber: "Moderate Risk", red: "Elevated Risk", unknown: "Unknown" };
 
+  const allMetrics = Object.keys(SENSITIVITY_THRESHOLDS) as SensMetric[];
+  const rowsWithSafety = rows.filter(r => r.hasSafety);
+  const showGridToggle = rowsWithSafety.length >= 2;
+
   return (
     <div className="border border-border/50 rounded-xl overflow-hidden">
       <div className="flex items-center gap-2 px-4 py-2.5 bg-muted/15 border-b border-border/40">
@@ -6017,6 +6024,16 @@ function SafetyOverviewTable({
           Safety Overview
         </span>
         <span className="text-[9px] text-muted-foreground/40 ml-1">— click a row to expand that candidate</span>
+        {showGridToggle && (
+          <button
+            onClick={() => setGridOpen(o => !o)}
+            className="ml-auto flex items-center gap-1 text-[9px] font-semibold text-muted-foreground/60 hover:text-foreground/70 transition-colors"
+          >
+            <LayoutGrid className="w-3 h-3" />
+            Full grid
+            <ChevronDown className={cn("w-3 h-3 transition-transform", gridOpen && "rotate-180")} />
+          </button>
+        )}
       </div>
       <div className="divide-y divide-border/30">
         {rows.map(row => {
@@ -6051,6 +6068,68 @@ function SafetyOverviewTable({
           );
         })}
       </div>
+
+      {showGridToggle && gridOpen && (
+        <div className="border-t border-border/40 overflow-x-auto">
+          <table className="w-full text-[10px] border-collapse">
+            <thead>
+              <tr className="bg-muted/20">
+                <th className="text-left px-3 py-2 font-semibold text-muted-foreground/60 whitespace-nowrap border-r border-border/30">
+                  Metric
+                </th>
+                {rows.map(row => (
+                  <th key={row.idx} className="px-3 py-2 font-bold text-foreground/70 text-center whitespace-nowrap border-r border-border/20 last:border-r-0">
+                    {row.label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/20">
+              {allMetrics.map(metric => {
+                const t = SENSITIVITY_THRESHOLDS[metric];
+                const anyHasMetric = rows.some(r => r.merged[metric] != null);
+                if (!anyHasMetric) return null;
+                return (
+                  <tr key={metric} className="hover:bg-muted/5">
+                    <td className="px-3 py-2 font-medium text-muted-foreground/70 whitespace-nowrap border-r border-border/30">
+                      {t.label}
+                      <span className="ml-1 text-muted-foreground/40">({t.unit})</span>
+                    </td>
+                    {rows.map(row => {
+                      const val = row.merged[metric];
+                      if (val == null) {
+                        return (
+                          <td key={row.idx} className="px-3 py-2 text-center border-r border-border/20 last:border-r-0">
+                            <span className="text-muted-foreground/30">—</span>
+                          </td>
+                        );
+                      }
+                      const sev = getSeverity(metric, val);
+                      const cellCls = {
+                        green: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
+                        amber: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
+                        red:   "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/30",
+                      }[sev];
+                      const sevText = sev === "green" ? t.greenLabel : sev === "amber" ? t.amberLabel : t.redLabel;
+                      const displayVal = Number.isInteger(val) ? val : val.toFixed(1);
+                      return (
+                        <td key={row.idx} className="px-3 py-2 text-center border-r border-border/20 last:border-r-0">
+                          <div className="flex flex-col items-center gap-0.5">
+                            <span className="font-mono font-semibold text-foreground/80">{displayVal}</span>
+                            <span className={cn("text-[8px] font-semibold px-1 py-0.5 rounded border leading-none whitespace-nowrap", cellCls)}>
+                              {sevText}
+                            </span>
+                          </div>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
