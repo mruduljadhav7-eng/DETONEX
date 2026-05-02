@@ -4876,6 +4876,39 @@ const POOL_PRESETS: PoolPreset[] = [
   },
 ];
 
+const OPTIMIZER_EXPORT_COL_SESSION_KEY = "optimizer_export_cols_v1";
+
+const STATIC_EXPORT_COLS: { key: string; label: string }[] = [
+  { key: "rank",            label: "Rank" },
+  { key: "score",           label: "Score" },
+  { key: "isp_s",           label: "Isp (s)" },
+  { key: "c_star_m_s",      label: "c* (m/s)" },
+  { key: "t_flame_k",       label: "Flame Temp (K)" },
+  { key: "density_g_cm3",   label: "Density (g/cm³)" },
+  { key: "impact_j",        label: "Impact (J)" },
+  { key: "friction_n",      label: "Friction (N)" },
+  { key: "burn_rate_mm_s",  label: "Burn Rate (mm/s)" },
+  { key: "burn_time_proxy", label: "Burn Time Proxy" },
+];
+
+const DEFAULT_EXPORT_COLS = new Set([
+  "rank", "score", "isp_s", "c_star_m_s", "density_g_cm3", "impact_j", "burn_rate_mm_s",
+]);
+
+function loadExportCols(): Set<string> {
+  try {
+    const raw = sessionStorage.getItem(OPTIMIZER_EXPORT_COL_SESSION_KEY);
+    if (raw) return new Set(JSON.parse(raw) as string[]);
+  } catch {}
+  return new Set(DEFAULT_EXPORT_COLS);
+}
+
+function saveExportCols(cols: Set<string>) {
+  try {
+    sessionStorage.setItem(OPTIMIZER_EXPORT_COL_SESSION_KEY, JSON.stringify(Array.from(cols)));
+  } catch {}
+}
+
 function OptimizerPanel({
   onUseComposition,
   existingRows,
@@ -4915,6 +4948,8 @@ function OptimizerPanel({
   const [error, setError] = useState<string | null>(null);
   const [selectedRank, setSelectedRank] = useState<number | null>(null);
   const [progress, setProgress] = useState<{ evaluated: number; feasible: number; top_score: number | null } | null>(null);
+  const [selectedExportCols, setSelectedExportCols] = useState<Set<string>>(loadExportCols);
+  const [showColPicker, setShowColPicker] = useState(false);
 
   const maxPoolSize = optimizerMethod === "grid_slsqp" ? 8 : 12;
 
@@ -5082,8 +5117,22 @@ function OptimizerPanel({
     onUseComposition(rows);
   }
 
+  function toggleExportCol(key: string) {
+    setSelectedExportCols(prev => {
+      const next = new Set(prev);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      saveExportCols(next);
+      return next;
+    });
+  }
+
   function handleExportCSV() {
     if (!result || result.candidates.length === 0) return;
+    setShowColPicker(false);
 
     function csvField(value: string | number): string {
       const s = String(value);
@@ -5097,35 +5146,37 @@ function OptimizerPanel({
       new Set(result.candidates.flatMap(c => c.composition.map(x => x.component)))
     );
 
-    const header = [
-      "rank",
-      "score",
-      ...allComponents.map(comp => `${comp}_frac`),
-      "isp_s",
-      "c_star_m_s",
-      "t_flame_k",
-      "density_g_cm3",
-      "impact_j",
-      "friction_n",
-      "burn_rate_mm_s",
-      "burn_time_proxy",
+    type ColDef = { key: string; header: string; getValue: (c: typeof result.candidates[0], fracMap: Record<string, number>) => string | number };
+
+    const allColDefs: ColDef[] = [
+      { key: "rank",            header: "rank",            getValue: c => c.rank },
+      { key: "score",           header: "score",           getValue: c => c.score.toFixed(6) },
+      ...allComponents.map(comp => ({
+        key: `${comp}_frac`,
+        header: `${comp}_frac`,
+        getValue: (_c: typeof result.candidates[0], fracMap: Record<string, number>) => (fracMap[comp] ?? 0).toFixed(6),
+      })),
+      { key: "isp_s",           header: "isp_s",           getValue: c => c.isp_s != null ? c.isp_s.toFixed(2) : "" },
+      { key: "c_star_m_s",      header: "c_star_m_s",      getValue: c => c.c_star_m_s != null ? c.c_star_m_s.toFixed(2) : "" },
+      { key: "t_flame_k",       header: "t_flame_k",       getValue: c => c.t_flame_k != null ? c.t_flame_k.toFixed(1) : "" },
+      { key: "density_g_cm3",   header: "density_g_cm3",   getValue: c => c.density_g_cm3 != null ? c.density_g_cm3.toFixed(4) : "" },
+      { key: "impact_j",        header: "impact_j",        getValue: c => c.impact_j != null ? c.impact_j.toFixed(2) : "" },
+      { key: "friction_n",      header: "friction_n",      getValue: c => c.friction_n != null ? c.friction_n.toFixed(2) : "" },
+      { key: "burn_rate_mm_s",  header: "burn_rate_mm_s",  getValue: c => c.burn_rate_mm_s != null ? c.burn_rate_mm_s.toFixed(3) : "" },
+      { key: "burn_time_proxy", header: "burn_time_proxy", getValue: c => c.burn_time_proxy != null ? c.burn_time_proxy.toFixed(4) : "" },
     ];
 
+    const activeCols = allColDefs.filter(col => selectedExportCols.has(col.key));
+    if (activeCols.length === 0) {
+      toast.warning("No columns selected. Use the Columns picker to choose at least one column to export.");
+      setShowColPicker(true);
+      return;
+    }
+
+    const header = activeCols.map(col => col.header);
     const rows = result.candidates.map(c => {
       const fracMap = Object.fromEntries(c.composition.map(x => [x.component, x.mass_fraction]));
-      return [
-        c.rank,
-        c.score.toFixed(6),
-        ...allComponents.map(comp => (fracMap[comp] ?? 0).toFixed(6)),
-        c.isp_s != null ? c.isp_s.toFixed(2) : "",
-        c.c_star_m_s != null ? c.c_star_m_s.toFixed(2) : "",
-        c.t_flame_k != null ? c.t_flame_k.toFixed(1) : "",
-        c.density_g_cm3 != null ? c.density_g_cm3.toFixed(4) : "",
-        c.impact_j != null ? c.impact_j.toFixed(2) : "",
-        c.friction_n != null ? c.friction_n.toFixed(2) : "",
-        c.burn_rate_mm_s != null ? c.burn_rate_mm_s.toFixed(3) : "",
-        c.burn_time_proxy != null ? c.burn_time_proxy.toFixed(4) : "",
-      ];
+      return activeCols.map(col => col.getValue(c, fracMap));
     });
 
     const csvContent = [header, ...rows]
@@ -5581,14 +5632,113 @@ function OptimizerPanel({
           </div>
 
           {/* Export CSV */}
-          <div className="flex justify-end">
-            <button
-              onClick={handleExportCSV}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-semibold bg-muted/20 border border-border/50 text-foreground/60 hover:bg-muted/40 hover:text-foreground/80 transition-colors"
-            >
-              <Download className="w-3 h-3" />
-              Export CSV
-            </button>
+          <div className="space-y-2">
+            <div className="flex items-center justify-end gap-2">
+              <button
+                onClick={() => setShowColPicker(v => !v)}
+                className={cn(
+                  "flex items-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-semibold border transition-colors",
+                  showColPicker
+                    ? "bg-primary/10 border-primary/30 text-primary"
+                    : "bg-muted/20 border-border/50 text-foreground/50 hover:bg-muted/40 hover:text-foreground/70"
+                )}
+                title="Choose which columns to include in the export"
+              >
+                <Sliders className="w-3 h-3" />
+                Columns
+                <span className={cn(
+                  "inline-flex items-center justify-center min-w-[14px] h-[14px] px-1 rounded-full text-[7.5px] font-bold leading-none",
+                  showColPicker ? "bg-primary/20 text-primary" : "bg-muted/50 text-foreground/50"
+                )}>
+                  {selectedExportCols.size}
+                </span>
+                {showColPicker ? <ChevronUp className="w-2.5 h-2.5" /> : <ChevronDown className="w-2.5 h-2.5" />}
+              </button>
+              <button
+                onClick={handleExportCSV}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-semibold bg-muted/20 border border-border/50 text-foreground/60 hover:bg-muted/40 hover:text-foreground/80 transition-colors"
+              >
+                <Download className="w-3 h-3" />
+                Export CSV
+              </button>
+            </div>
+
+            {/* Column picker */}
+            {showColPicker && result && result.candidates.length > 0 && (
+              <div className="p-3 bg-muted/10 border border-border/40 rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[9px] font-semibold uppercase tracking-wider text-foreground/50">
+                    Columns to export
+                  </span>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => {
+                        const allComponents = Array.from(
+                          new Set(result.candidates.flatMap(c => c.composition.map(x => x.component)))
+                        );
+                        const allKeys = new Set([
+                          ...STATIC_EXPORT_COLS.map(c => c.key),
+                          ...allComponents.map(comp => `${comp}_frac`),
+                        ]);
+                        setSelectedExportCols(allKeys);
+                        saveExportCols(allKeys);
+                      }}
+                      className="text-[8.5px] text-primary/70 hover:text-primary transition-colors font-medium"
+                    >
+                      All
+                    </button>
+                    <button
+                      onClick={() => {
+                        const none = new Set<string>();
+                        setSelectedExportCols(none);
+                        saveExportCols(none);
+                      }}
+                      className="text-[8.5px] text-muted-foreground/50 hover:text-foreground/70 transition-colors font-medium"
+                    >
+                      None
+                    </button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+                  {/* Static metric columns */}
+                  {STATIC_EXPORT_COLS.map(col => (
+                    <label key={col.key} className="flex items-center gap-1.5 cursor-pointer group">
+                      <input
+                        type="checkbox"
+                        checked={selectedExportCols.has(col.key)}
+                        onChange={() => toggleExportCol(col.key)}
+                        className="w-3 h-3 rounded accent-primary"
+                      />
+                      <span className="text-[9px] text-foreground/70 group-hover:text-foreground/90 transition-colors select-none">
+                        {col.label}
+                      </span>
+                    </label>
+                  ))}
+                  {/* Dynamic composition fraction columns */}
+                  {Array.from(
+                    new Set(result.candidates.flatMap(c => c.composition.map(x => x.component)))
+                  ).map(comp => {
+                    const key = `${comp}_frac`;
+                    return (
+                      <label key={key} className="flex items-center gap-1.5 cursor-pointer group">
+                        <input
+                          type="checkbox"
+                          checked={selectedExportCols.has(key)}
+                          onChange={() => toggleExportCol(key)}
+                          className="w-3 h-3 rounded accent-primary"
+                        />
+                        <span className="text-[9px] text-foreground/70 group-hover:text-foreground/90 transition-colors select-none font-mono">
+                          {comp} (frac)
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+                {selectedExportCols.size === 0 && (
+                  <p className="text-[8.5px] text-amber-500/80 mt-1.5">Select at least one column to export.</p>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Selected candidate detail */}
