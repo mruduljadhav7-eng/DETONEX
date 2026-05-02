@@ -2349,19 +2349,27 @@ function GunPressureChart({
   }, [ts, hasVelocity]);
 
   const handleDownloadCSV = useCallback(() => {
-    if (!chartData) return;
-    const header = hasVelocity ? "time_ms,pressure_mpa,velocity_m_s" : "time_ms,pressure_mpa";
-    const rows = [
-      header,
-      ...chartData.map(r => hasVelocity ? `${r.t},${r.p},${r.v ?? ""}` : `${r.t},${r.p}`),
-    ];
+    const time = ts.time_s ?? [];
+    const pres = ts.pressure_mpa ?? [];
+    const vel  = ts.velocity_m_s ?? [];
+    const pos  = ts.position_m ?? [];
+    const len  = Math.min(time.length, pres.length);
+    if (len === 0) return;
+    const rows: string[] = ["time_s,pressure_mpa,velocity_m_s,position_m"];
+    for (let i = 0; i < len; i++) {
+      const t = time[i] ?? "";
+      const p = pres[i] ?? "";
+      const v = i < vel.length ? vel[i] : "";
+      const x = i < pos.length ? pos[i] : "";
+      rows.push(`${t},${p},${v},${x}`);
+    }
     const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "ballistic_pulse.csv";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  }, [chartData, hasVelocity]);
+  }, [ts]);
 
   if (!chartData) return null;
 
