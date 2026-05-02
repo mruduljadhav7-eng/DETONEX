@@ -3628,6 +3628,52 @@ const CONSTRAINT_TYPES = [
   { id: "max_burn_rate",  label: "Max burn rate (mm/s @ P)" },
 ];
 
+// ── Optimizer component pool presets ─────────────────────────────────────────
+interface PoolPreset {
+  id: string;
+  label: string;
+  description: string;
+  rows: OptimizerPoolRow[];
+}
+
+const POOL_PRESETS: PoolPreset[] = [
+  {
+    id: "composite",
+    label: "Composite (AP/HTPB)",
+    description: "Standard composite solid propellant — AP oxidiser, HTPB binder, aluminium fuel",
+    rows: [
+      { component: "Ammonium perchlorate", role: "oxidiser",   min_fraction: "60", max_fraction: "80" },
+      { component: "HTPB",                 role: "binder",     min_fraction: "8",  max_fraction: "20" },
+      { component: "Aluminum",             role: "fuel",       min_fraction: "10", max_fraction: "22" },
+      { component: "Iron oxide",           role: "burn_rate_modifier", min_fraction: "0", max_fraction: "2" },
+    ],
+  },
+  {
+    id: "double_base",
+    label: "Double-Base (NC/NG)",
+    description: "Classic double-base propellant — nitrocellulose matrix with nitroglycerin plasticiser",
+    rows: [
+      { component: "Nitrocellulose",  role: "binder",       min_fraction: "40", max_fraction: "75" },
+      { component: "Nitroglycerin",   role: "plasticiser",  min_fraction: "20", max_fraction: "45" },
+      { component: "DPA",             role: "stabiliser",   min_fraction: "0",  max_fraction: "3"  },
+      { component: "DBP",             role: "plasticiser",  min_fraction: "0",  max_fraction: "10" },
+    ],
+  },
+  {
+    id: "advanced",
+    label: "Advanced Energetic (GAP/CL-20)",
+    description: "High-performance formulation — GAP energetic binder, CL-20 filler, TMETN/BTTN plasticisers",
+    rows: [
+      { component: "GAP",    role: "binder",       min_fraction: "15", max_fraction: "35" },
+      { component: "CL-20",  role: "filler",       min_fraction: "40", max_fraction: "65" },
+      { component: "TMETN",  role: "plasticiser",  min_fraction: "5",  max_fraction: "20" },
+      { component: "BTTN",   role: "plasticiser",  min_fraction: "0",  max_fraction: "15" },
+      { component: "DINA",   role: "plasticiser",  min_fraction: "0",  max_fraction: "10" },
+      { component: "TAGN",   role: "oxidiser",     min_fraction: "0",  max_fraction: "15" },
+    ],
+  },
+];
+
 function OptimizerPanel({
   onUseComposition,
   existingRows,
@@ -3905,6 +3951,21 @@ function OptimizerPanel({
           >
             + Add component
           </button>
+        </div>
+
+        {/* Preset selector */}
+        <div className="flex flex-wrap items-center gap-1.5 mb-2">
+          <span className="text-[9px] text-muted-foreground/50 mr-0.5">Presets:</span>
+          {POOL_PRESETS.map(preset => (
+            <button
+              key={preset.id}
+              title={preset.description}
+              onClick={() => setPool(preset.rows.map(r => ({ ...r })))}
+              className="text-[10px] px-2 py-0.5 rounded-full border border-border/50 bg-muted/20 hover:bg-primary/10 hover:border-primary/40 hover:text-primary transition-colors font-medium text-foreground/60"
+            >
+              {preset.label}
+            </button>
+          ))}
         </div>
         <div className="border border-border/50 rounded-lg overflow-hidden">
           <table className="w-full text-xs">
