@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { toast } from "sonner";
 
 // ── Types ───────────────────────────────────────────────────────────────────────
 
@@ -5479,7 +5480,7 @@ function CalibrateBurnRatePanel({
   onPrefillConsumed,
 }: {
   platform: string;
-  onSaved?: () => void;
+  onSaved?: (name: string, a: number, n: number) => void;
   prefill?: CalibrationPrefill | null;
   onPrefillConsumed?: () => void;
 }) {
@@ -5565,7 +5566,8 @@ function CalibrateBurnRatePanel({
       setFitResult(data as FitRegressionResponse);
       setIsEditMode(false);
       if ((data as FitRegressionResponse).propellant_id != null) {
-        onSaved?.();
+        const reg = (data as FitRegressionResponse).regression;
+        onSaved?.((data as FitRegressionResponse).name, reg.a, reg.n);
       }
     } catch (e: any) {
       setError(e.message ?? "Request failed");
@@ -6297,8 +6299,12 @@ export default function BallisticsPage() {
     }, 80);
   }, []);
 
-  const handleCalibrationSaved = useCallback(() => {
+  const handleCalibrationSaved = useCallback((name: string, a: number, n: number) => {
     setLibRefreshKey(k => (k ?? 0) + 1);
+    toast.success(`Calibration saved`, {
+      description: `${name} — r = ${a.toFixed(4)}·P^${n.toFixed(4)}`,
+      duration: 3000,
+    });
   }, []);
 
   const handleEditCalibration = useCallback((entry: RegressionLawEntry) => {
