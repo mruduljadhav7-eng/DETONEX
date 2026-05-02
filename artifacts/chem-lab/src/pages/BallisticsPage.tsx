@@ -622,6 +622,28 @@ function computeAutoRange(chamberPressureMpa?: number | null): { pMin: number; p
   return { pMin: 1, pMax: 400 };
 }
 
+function getBurnRegime(n: number): { label: string; colorClass: string; title: string } {
+  if (n < 0.2) {
+    return {
+      label: "Plateau",
+      colorClass: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30",
+      title: `n = ${n.toFixed(3)} — plateau regime (n < 0.2): burn rate is nearly pressure-insensitive`,
+    };
+  }
+  if (n <= 0.5) {
+    return {
+      label: "Mesa",
+      colorClass: "bg-sky-500/15 text-sky-600 border-sky-500/30",
+      title: `n = ${n.toFixed(3)} — mesa regime (0.2 ≤ n ≤ 0.5): moderate pressure sensitivity`,
+    };
+  }
+  return {
+    label: "Cliff – unstable",
+    colorClass: "bg-rose-500/15 text-rose-600 border-rose-500/30",
+    title: `n = ${n.toFixed(3)} — cliff regime (n > 0.5): high pressure sensitivity, potentially unstable`,
+  };
+}
+
 function BurnRateCurveChart({
   reg,
   referenceLaw,
@@ -637,6 +659,7 @@ function BurnRateCurveChart({
 }) {
   const a = reg?.a;
   const n = reg?.n;
+  const burnRegime = n != null ? getBurnRegime(n) : null;
   const chartRef = useRef<HTMLDivElement>(null);
 
   const autoRange = useMemo(() => computeAutoRange(chamberPressureMpa), [chamberPressureMpa]);
@@ -910,6 +933,14 @@ function BurnRateCurveChart({
               {chamberPressureMpa.toFixed(1)} MPa op.
             </span>
           )}
+          {burnRegime != null && (
+            <span
+              className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[9px] font-semibold ${burnRegime.colorClass}`}
+              title={burnRegime.title}
+            >
+              {burnRegime.label}
+            </span>
+          )}
           {isUserCalibrated && refLaw && (
             <span className="flex items-center gap-1 text-[9px] text-muted-foreground/60">
               <span className="inline-block w-4 h-0.5 bg-amber-500/70 rounded" />
@@ -1073,6 +1104,7 @@ function BurnRateCurveChart({
           : `Reference law r = ${a}·P^${n}`}
         {reg?.r2 != null ? `  ·  R² = ${reg.r2.toFixed(3)}` : ""}
         {chamberPressureMpa != null ? `  ·  op. pressure ${chamberPressureMpa.toFixed(1)} MPa` : ""}
+        {burnRegime != null && n != null ? `  ·  ${burnRegime.label} regime (n = ${n.toFixed(3)})` : ""}
       </p>
     </div>
   );
