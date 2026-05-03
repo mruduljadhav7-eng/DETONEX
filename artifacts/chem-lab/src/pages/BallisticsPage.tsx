@@ -7317,10 +7317,10 @@ function FormulationCard({
                     ? {
                         geometry_type: physics.grain_profile.geometry_type,
                         outer_diameter_mm: physics.grain_profile.outer_diameter_mm,
-                        port_diameter_mm: physics.grain_profile.port_diameter_mm ?? (parseFloat(grainGeom.port_diameter_mm) || 25),
-                        n_segments: physics.grain_profile.n_segments ?? (parseInt(grainGeom.n_segments) || 4),
-                        n_fins: parseInt(grainGeom.n_fins) || 6,
-                        n_star_points: parseInt(grainGeom.n_star_points) || 5,
+                        port_diameter_mm: physics.grain_profile.port_diameter_mm ?? 25,
+                        n_segments: physics.grain_profile.n_segments ?? 4,
+                        n_fins: physics.grain_profile.n_fins ?? 6,
+                        n_star_points: physics.grain_profile.n_star_points ?? 5,
                         propellant_mass_kg: physics.details?.charge_mass_g != null
                           ? physics.details.charge_mass_g / 1000
                           : (parseFloat(motorPropMassKg) || 1.0),
