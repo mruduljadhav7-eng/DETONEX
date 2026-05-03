@@ -7323,7 +7323,7 @@ function FormulationCard({
                         n_star_points: physics.grain_profile.n_star_points ?? 5,
                         propellant_mass_kg: physics.details?.charge_mass_g != null
                           ? physics.details.charge_mass_g / 1000
-                          : (parseFloat(motorPropMassKg) || 1.0),
+                          : 1.0,
                       }
                     : undefined
                 }
