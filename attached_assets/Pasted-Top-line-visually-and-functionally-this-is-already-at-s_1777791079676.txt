@@ -1,0 +1,99 @@
+Top line: visually and functionally this is already at “serious internal code” level; the numbers are clearly separated from LLM text and you’re exposing a lot of physics detail. What’s missing is: (1) making the five solver models explicit in the UI, (2) tightening a few UX cues so experts instantly see what’s physics vs heuristic vs LLM, and (3) wiring those solver modes into the Ballistics Designer system prompt.
+I’ll go in three parts: what’s good, what I’d fix/improve, then exactly how to surface the five models (UI + prompt).
+________________________________________
+1. What is already very good
+These comments are based on the screenshots you just shared.
+•	Clear separation of physics vs AI.
+The “physics computed” badge on each candidate, the physics confidence bar, and per metric provenance chips (“CEA based”, “Ref. default”, “0 D IB”, “Open literature”) are exactly what you want in a safety critical UI. This matches UX guidance for safety critical tools: make the source and reliability of each value obvious, not hidden.
+•	Strong Safety & Sensitivity presentation.
+The Safety Overview table with a Recommended badge on the safest candidate plus the full Safety Screening card (impact, friction, ESD, DSC onset, shelf life, each with colour pills and clear “screening estimates only” banner) is excellent. It already embodies the “full metric grid” idea we discussed.
+•	Interior ballistics & geometry UX.
+The grain geometry picker + Ab(web) preview chart, followed by thrust & Pc vs time charts with geometry labels and NFPA motor class, is textbook interior ballistics UX. Experts will immediately recognise how geometry choice reshapes the thrust curve.
+•	Optimiser & exports.
+The composition optimiser table, parallel coordinates plot, column picker, and CSV export will make the scale up/DoE division very happy. It’s obvious they can pull this straight into their own analysis.
+•	Literature and test recommendation links.
+Literature basis cards (Sutton, Kubota, etc.) and Recommended Characterisation panel (DSC, strand burner, closed bomb, impact/friction) give COMPANY scientists confidence that the engine’s outputs are anchored in real methods.
+From a scientist UX point of view, you’re already well above typical commercial tools.
+________________________________________
+2. What I would tighten / fix
+2.1 Physics confidence & provenance
+•	“38% physics” is too opaque.
+That bar at the top right of the modal (“38% physics”) doesn’t tell an expert why it’s 38%. I’d either:
+•	Show a mini tooltip breakdown, e.g. “Thermochem: 100%, IB: 100%, Sensitivity: 0% (heuristic), Ageing: 0% (LLM).”
+•	Or replace the single % with a row of small ticks: “Thermochem ✓ · IB ✓ · CJ – · Ageing – · Sensitivity Δ” (Δ = heuristic only).
+•	“Ref. default” chips need an explanation & nudge.
+For burn rate and pressure exponent you label them as “Ref. default”, which is good, but there’s no CTA telling the user to calibrate. I’d:
+•	Make the chip clickable → opens a tooltip: “Using literature Vieille law for composite AP/HTPB (Kubota 2015). Calibrate with your own strand burner data for higher accuracy.”
+•	Add a subtle “Calibrate now” button in the Physics Details drawer when any “Ref. default” is present.
+2.2 Safety & ageing
+•	Explicit uncertainty bands.
+Right now, sensitivity and shelf life are single numbers (e.g. 30 J, 15 years) with “screening estimate” text. These are inherently uncertain; you could:
+•	Show ranges, e.g. “Shelf life: 15 ± 3 yr (Arrhenius, 95% CI)” when enough data exist.
+•	Or show qualitative confidence tags (“Data rich class”, “Sparse data”).
+This is exactly what V&V guidance recommends: pair predictions with uncertainty and validity ranges.
+•	Ageing / mission profile tab is not visible in these shots.
+For the stability division at COMPANY it should be on the same level as Safety Screening. Add a “Stability & Ageing” section right under Safety Screening that always appears for propellants, showing:
+•	Current shelf life estimate at default storage,
+•	Mission profile comparison if a profile was chosen,
+•	Link to “Open ageing view” where they can adjust temperature profiles.
+2.3 Modes are there, but implicit
+Right now, each solver mode is present but buried:
+•	Equilibrium thermochem/rocket performance → Isp, c*, flame temperature, density cards + Isp vs O/F and vs ε sweeps (not in all screenshots but in your earlier ones).
+•	Interior ballistics → thrust & Pc vs time, burn time, total impulse, Kn, grain geometry comparison.
+•	CJ detonation → not visible in this set; presumably another section/modality.
+•	Ageing/shelf life → mission profile / Arrhenius view (not visible here).
+•	Sensitivity screening → Safety Overview + Safety Screening card.
+To an expert, this looks like “one big results modal with many sections” rather than five clearly named models. Verification/validation best practice is to make each model and its validity range explicit.
+________________________________________
+3. How to surface the 5 separate models
+3.1 UI layout changes
+At the top of Ballistics Design Results (inside the modal), under the platform/objective line, add a mode tab bar:
+Overview · Rocket Performance · Interior Ballistics · Detonation · Stability & Shelf-Life · Sensitivity
+•	Overview tab (default)
+What you already show: goal text, safety warnings, Safety Overview table, candidate cards collapsed.
+•	Rocket Performance tab
+Contains, for the selected candidate:
+•	Isp (vac + SL), c*, flame T, density, O/F, delivered Isp with non equilibrium corrections.
+•	Isp vs O/F and Isp vs ε charts (with copy/export).
+•	NFPA/NAR motor class for rockets.
+Label the section header: “Equilibrium Thermochemistry & Rocket Performance (CEA based).”
+•	Interior Ballistics tab
+Contains:
+•	Thrust and Pc vs time chart for chosen geometry.
+•	Peak Pc, burn time, total impulse, Kn range.
+•	Link to “Compare grain geometries” view (your existing grain comparison chart).
+•	Short explanatory text: “Quasi steady 0 D interior ballistics model using Noble–Abel EOS and Vieille regression.”
+•	Detonation tab
+Appears only when explosive/warhead mode is relevant:
+•	CJ D, Pcj, ρ, reaction zone width (if available), TNT equivalence, JWL fit summary.
+•	Stability & Shelf Life tab
+Shows:
+•	Arrhenius plot, stabiliser depletion curves, mission profile shelf life comparison.
+•	Field service life number surfaced prominently (“Field mission profile: 7.5 yr at class II storage”).
+•	Sensitivity tab
+Essentially your current Safety Screening, but with more structure:
+•	“Screening model used: open literature component class sensitivity correlations.”
+•	Full metric grid + recommendation for next tests (DSC, BAM, etc.).
+In the top right badge area of the modal, replace “38% physics” with a pill showing which modes ran, for example:
+Solvers: Rocket ✓ · IB ✓ · Detonation – · Ageing Δ · Sensitivity Δ
+Hover tooltip explains: ✓ fully physics based; Δ heuristic/partial; – not run.
+3.2 Wiring this into the GPT “Ballistics Designer” prompt
+You already have a system prompt like BALLISTICS_DESIGNER_SYSTEM_PROMPT. Update it along these lines (you can mostly paste this with minor edits):
+System prompt skeleton
+You are the Ballistics Designer assistant inside MJ Labs.
+You NEVER invent numerical results. All physics comes from the engine payload passed in physicsMetrics. Your job is to:
+1.	Propose candidate compositions that respect the user’s platform, design objective, constraints, and supported ingredient list.
+2.	When the engine returns metrics, structure the narrative strictly into the following model sections:
+•	Overview — restate the goal, summarise main trade offs between candidates.
+•	Rocket Performance (Equilibrium Thermochemistry) — discuss Isp, c*, flame temperature, density, O/F, and nozzle effects. Use only thermochem fields.
+•	Interior Ballistics — describe thrust time and pressure time behaviour, burn time, total impulse, grain regression trends, NFPA motor class, using only interiorBallistics fields.
+•	Detonation — only if detonation block is present; describe CJ D, Pcj, TNT equivalence. Never mention this section for pure propellants.
+•	Stability & Shelf Life — summarise Arrhenius/ageing results (critical temperature, shelf life, mission profile comparison) from ageing.
+•	Sensitivity & Safety Screening — summarise impact, friction, ESD, DSC onset, shelf life, NFPA hazard class and overall risk, using only sensitivity fields.
+3.	At the top of every response, output a one line summary:
+Solvers used: Rocket [{rocket_flag}], Interior ballistics [{ib_flag}], Detonation [{det_flag}], Ageing [{age_flag}], Sensitivity [{sens_flag}]
+where each flag is physics, heuristic, or not_run depending on which sections are present in the JSON payload.
+4.	If any solver block is missing, explicitly say “Detonation model was not run for this scenario” or “Stability results are LLM estimates only — run DSC/ageing tests before use.”
+5.	NEVER guess or extrapolate beyond the engine. If a value is absent, say “not computed” or “no data”; do not interpolate, estimate, or copy patterns from other candidates.
+6.	Always highlight mandatory lab validation (DSC, strand burner, closed bomb, BAM tests) before experimental work.
+This will force the LLM narrative to line up with the five solver models and make them visible textually, even before you adjust the UI.
