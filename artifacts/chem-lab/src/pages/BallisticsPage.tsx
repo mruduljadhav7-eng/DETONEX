@@ -4046,6 +4046,10 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
     [curves, selectedTemp],
   );
 
+  const [selectedStabKeys, setSelectedStabKeys] = useState<Set<string>>(
+    () => new Set(["dpa", "ec", "akardite"]),
+  );
+
   // Compare mode: compute curves for all stabilisers, filter by selection client-side
   const compareData = useMemo(() => {
     if (!compareMode) return null;
@@ -4092,10 +4096,6 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
     const constSL = _clientConstServiceLife(kinetics.ea, kinetics.lnA, 25);
     return { profileSL, constSL };
   }, [missionMode, kinetics, customMonthlyTemps, selectedRegion, ageing]);
-
-  const [selectedStabKeys, setSelectedStabKeys] = useState<Set<string>>(
-    () => new Set(["dpa", "ec", "akardite"]),
-  );
 
   const toggleStab = useCallback((key: string) => {
     setSelectedStabKeys(prev => {
@@ -7764,6 +7764,137 @@ function SafetyOverviewTable({
   );
 }
 
+// ── Solver Flags ─────────────────────────────────────────────────────────────────
+
+type SolverFlag = "physics" | "heuristic" | "not_run";
+
+interface SolverFlags {
+  rocket: SolverFlag;
+  ib: SolverFlag;
+  detonation: SolverFlag;
+  ageing: SolverFlag;
+  sensitivity: SolverFlag;
+}
+
+function computeSolverFlags(
+  physicsArr: (PhysicsData | null)[] | undefined,
+  physics: PhysicsData | undefined,
+): SolverFlags {
+  const all = [...(physicsArr ?? []), physics].filter((p): p is PhysicsData => p != null);
+  if (all.length === 0) return { rocket: "not_run", ib: "not_run", detonation: "not_run", ageing: "not_run", sensitivity: "not_run" };
+  const hasRocketMetrics = all.some(p => p.isp_of_curve != null || p.top_metrics?.specific_impulse_s != null);
+  const hasIbTimeSeries  = all.some(p => p.details?.rocket_time_series != null || p.details?.ib_time_series != null);
+  const hasAgeingData    = all.some(p => p.ageing != null);
+  const hasSensData      = all.some(p => p.sensitivity != null);
+  return {
+    rocket:      hasRocketMetrics ? "physics"   : "heuristic",
+    ib:          hasIbTimeSeries  ? "physics"   : "heuristic",
+    detonation:  "not_run",
+    ageing:      hasAgeingData    ? "heuristic" : "not_run",
+    sensitivity: hasSensData      ? "heuristic" : "not_run",
+  };
+}
+
+function SolverStatusPill({ flags }: { flags: SolverFlags }) {
+  const items: { key: string; flag: SolverFlag }[] = [
+    { key: "Rocket", flag: flags.rocket },
+    { key: "IB",     flag: flags.ib },
+    { key: "Detn",   flag: flags.detonation },
+    { key: "Ageing", flag: flags.ageing },
+    { key: "Sens",   flag: flags.sensitivity },
+  ];
+  const symbol = (f: SolverFlag) => f === "physics" ? "✓" : f === "heuristic" ? "Δ" : "–";
+  const cls    = (f: SolverFlag) =>
+    f === "physics"   ? "text-emerald-600 dark:text-emerald-400" :
+    f === "heuristic" ? "text-amber-600 dark:text-amber-400" :
+    "text-muted-foreground/35";
+  return (
+    <span
+      className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border bg-muted/20 border-border/40 text-muted-foreground/60 cursor-default whitespace-nowrap hidden sm:inline-flex items-center gap-0"
+      title="Solvers: ✓ fully physics-based · Δ heuristic/partial · – not run for this scenario"
+    >
+      <span className="text-muted-foreground/50 mr-0.5">Solvers:</span>
+      {items.map((item, i) => (
+        <React.Fragment key={item.key}>
+          {i > 0 && <span className="text-muted-foreground/25 mx-0.5">·</span>}
+          <span className={cls(item.flag)}>{item.key} {symbol(item.flag)}</span>
+        </React.Fragment>
+      ))}
+    </span>
+  );
+}
+
+function CandidatePicker({
+  formulations,
+  selectedIdx,
+  onSelect,
+}: {
+  formulations: Formulation[];
+  selectedIdx: number;
+  onSelect: (i: number) => void;
+}) {
+  if (formulations.length < 2) return null;
+  return (
+    <div className="flex items-center gap-1.5 mb-3">
+      <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mr-1">Candidate:</span>
+      {formulations.map((_f, i) => (
+        <button
+          key={i}
+          onClick={() => onSelect(i)}
+          className={cn(
+            "w-6 h-6 rounded-md text-xs font-bold transition-colors",
+            selectedIdx === i
+              ? "bg-primary/20 text-primary border border-primary/40"
+              : "bg-muted/20 text-muted-foreground/60 border border-border/40 hover:bg-muted/35",
+          )}
+        >
+          {String.fromCharCode(65 + i)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ModelSectionHeader({
+  title,
+  subtitle,
+  flag,
+}: {
+  title: string;
+  subtitle?: string;
+  flag?: SolverFlag;
+}) {
+  const flagCls =
+    flag === "physics"   ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" :
+    flag === "heuristic" ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30" :
+    "bg-muted/20 text-muted-foreground/40 border-border/40";
+  const flagLabel = flag === "physics" ? "physics" : flag === "heuristic" ? "heuristic" : "not run";
+  return (
+    <div className="mb-3">
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="text-sm font-bold text-foreground">{title}</span>
+        {flag && (
+          <span className={cn("text-[9px] font-semibold px-1.5 py-0.5 rounded border", flagCls)}>{flagLabel}</span>
+        )}
+      </div>
+      {subtitle && (
+        <p className="text-[10px] text-muted-foreground/60 mt-0.5 leading-snug">{subtitle}</p>
+      )}
+    </div>
+  );
+}
+
+type ModalTab = "overview" | "rocket" | "ib" | "detonation" | "stability" | "sensitivity";
+
+const MODAL_TABS: { id: ModalTab; label: string }[] = [
+  { id: "overview",    label: "Overview" },
+  { id: "rocket",      label: "Rocket Performance" },
+  { id: "ib",          label: "Interior Ballistics" },
+  { id: "detonation",  label: "Detonation" },
+  { id: "stability",   label: "Stability & Shelf-Life" },
+  { id: "sensitivity", label: "Sensitivity" },
+];
+
 // ── Results Modal ────────────────────────────────────────────────────────────────
 
 function ResultsModal({
@@ -7780,11 +7911,30 @@ function ResultsModal({
   onApplyOptimalOf?: (optimalOf: number) => void;
 }) {
   const [openCardSeq, setOpenCardSeq] = useState<{ idx: number; seq: number } | null>(null);
+  const [activeTab, setActiveTab] = useState<ModalTab>("overview");
+  const [tabCandidateIdx, setTabCandidateIdx] = useState(0);
+
   const recommendedIdx = useMemo(
     () => computeRecommendedIdx(result.formulations ?? [], physicsPerFormulation, physics),
     [result.formulations, physicsPerFormulation, physics],
   );
+
+  useEffect(() => {
+    if (recommendedIdx != null) setTabCandidateIdx(recommendedIdx);
+  }, [recommendedIdx]);
+
+  const solverFlags = useMemo(
+    () => computeSolverFlags(physicsPerFormulation, physics),
+    [physicsPerFormulation, physics],
+  );
+
   const scrollRef = useRef<HTMLDivElement>(null);
+  const formulations = result.formulations ?? [];
+  const platform = result.platform ?? "";
+
+  const tabPhysics = physicsPerFormulation?.[tabCandidateIdx] ?? (tabCandidateIdx === 0 ? physics : undefined);
+  const tabFormulation = formulations[tabCandidateIdx];
+  const tabPerf = tabFormulation?.predicted_performance;
 
   function handleSelectCard(idx: number) {
     setOpenCardSeq(prev => ({ idx, seq: (prev?.seq ?? 0) + 1 }));
@@ -7794,155 +7944,629 @@ function ResultsModal({
     }, 50);
   }
 
+  function switchTab(tab: ModalTab) {
+    setActiveTab(tab);
+    scrollRef.current?.scrollTo({ top: 0 });
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
 
       <div className="relative z-10 w-full sm:max-w-3xl sm:mx-4 bg-background border border-border/60 rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
 
+        {/* ── Header ─────────────────────────────────────────────────────── */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border/40 flex-shrink-0">
-          <div className="flex items-center gap-2.5">
-            <Crosshair className="w-4 h-4 text-primary/70" />
+          <div className="flex items-center gap-2 flex-wrap">
+            <Crosshair className="w-4 h-4 text-primary/70 flex-shrink-0" />
             <h2 className="text-sm font-bold text-foreground">Ballistics Design Results</h2>
             {result.platform && (
               <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded border bg-primary/8 text-primary/70 border-primary/20">
                 {PLATFORMS.find(p => p.id === result.platform)?.label ?? result.platform.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}
               </span>
             )}
-            {result.formulations && (
+            {formulations.length > 0 && (
               <span className="text-[10px] font-mono text-muted-foreground/60 bg-muted/30 px-1.5 py-0.5 rounded border border-border/40">
-                {result.formulations.length} candidate{result.formulations.length !== 1 ? "s" : ""}
+                {formulations.length} candidate{formulations.length !== 1 ? "s" : ""}
               </span>
             )}
-            {(() => {
-              const perConf = (physicsPerFormulation ?? [])
-                .map(p => p?.physics_confidence ?? null)
-                .filter((c): c is number => c != null);
-              const conf = perConf.length > 0
-                ? perConf.reduce((a, b) => a + b, 0) / perConf.length
-                : physics?.physics_confidence ?? null;
-              if (conf == null) return null;
-              return (
-                <span className={cn(
-                  "text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border",
-                  conf >= 0.7
-                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
-                    : conf >= 0.4
-                      ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30"
-                      : "bg-muted/30 text-muted-foreground/60 border-border/40"
-                )}>
-                  {Math.round(conf * 100)}% physics
-                </span>
-              );
-            })()}
+            <SolverStatusPill flags={solverFlags} />
           </div>
           <button
             onClick={onClose}
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground/60 hover:text-foreground hover:bg-muted/20 transition-colors"
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground/60 hover:text-foreground hover:bg-muted/20 transition-colors flex-shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div ref={scrollRef} className="overflow-y-auto flex-1 px-5 py-4 space-y-5">
-
-          {result.design_summary && (
-            <div className="flex items-start gap-3 px-4 py-3 bg-primary/5 border border-primary/20 rounded-xl">
-              <Info className="w-4 h-4 text-primary/60 flex-shrink-0 mt-0.5" />
-              <p className="text-sm text-foreground/80 leading-relaxed">{result.design_summary}</p>
-            </div>
-          )}
-
-          {(result.safety_warnings?.length ?? 0) > 0 && (
-            <div className="border border-red-500/30 bg-red-500/5 rounded-xl overflow-hidden">
-              <div className="flex items-center gap-2 px-4 py-2.5 border-b border-red-500/20">
-                <ShieldAlert className="w-4 h-4 text-red-600" />
-                <span className="text-xs font-semibold text-red-700 dark:text-red-400 uppercase tracking-wider">Safety Warnings</span>
-              </div>
-              <div className="px-4 py-3 space-y-1.5">
-                {result.safety_warnings!.map((w, i) => (
-                  <div key={i} className="flex items-start gap-2 text-xs text-red-700/90 dark:text-red-300/90">
-                    <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5 text-red-600" />
-                    {w}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {(result.formulations ?? []).length >= 2 && (
-            <SafetyOverviewTable
-              formulations={result.formulations ?? []}
-              physicsPerFormulation={physicsPerFormulation}
-              physics={physics}
-              onSelectCard={handleSelectCard}
-              recommendedIdx={recommendedIdx}
-            />
-          )}
-
-          <div>
-            <h3 className="text-sm font-bold text-foreground mb-3">Candidate Formulations</h3>
-            <div className="space-y-3">
-              {(result.formulations ?? []).map((f, i) => (
-                <FormulationCard
-                  key={i}
-                  f={f}
-                  idx={i}
-                  physics={physicsPerFormulation?.[i] ?? (i === 0 ? physics : undefined)}
-                  platform={result.platform}
-                  onApplyOptimalOf={onApplyOptimalOf}
-                  cardId={`formulation-card-${i}`}
-                  forceOpenKey={openCardSeq?.idx === i ? openCardSeq.seq : undefined}
-                  isRecommended={recommendedIdx === i}
-                />
-              ))}
-            </div>
-          </div>
-
-          {(result.recommended_characterisation?.length ?? 0) > 0 && (
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <BookOpen className="w-3.5 h-3.5 text-muted-foreground/50" />
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Recommended Characterisation</div>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {result.recommended_characterisation!.map((c, i) => (
-                  <span key={i} className="text-xs font-mono font-medium px-2.5 py-1 bg-primary/8 border border-primary/20 rounded text-primary/80">
-                    {c}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {(result.next_steps?.length ?? 0) > 0 && (
-            <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">Recommended Next Steps</div>
-              <div className="space-y-1.5">
-                {result.next_steps!.map((step, i) => (
-                  <div key={i} className="flex items-start gap-2.5 px-3 py-2 bg-muted/15 border border-border/40 rounded-md">
-                    <div className="w-5 h-5 rounded-full bg-muted/40 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <span className="text-[10px] font-bold text-muted-foreground/70">{i + 1}</span>
-                    </div>
-                    <p className="text-xs text-foreground/80 leading-relaxed">{step}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="flex items-start gap-2 px-3 py-2.5 bg-muted/8 border border-border/30 rounded-lg">
-            <CheckCircle2 className="w-3.5 h-3.5 text-muted-foreground/30 flex-shrink-0 mt-0.5" />
-            <p className="text-[10px] text-muted-foreground/40 leading-relaxed">
-              {physics?.physics_confidence != null && physics.physics_confidence > 0
-                ? `${Math.round(physics.physics_confidence * 100)}% of numeric metrics are physics-derived (thermochem, Vieille regression, 0-D IB solver). `
-                : ""}
-              Sensitivity values are open-literature screening estimates.
-              Always validate with experimental testing (strand burner, closed bomb, DSC, BAM impact/friction) before use.
-            </p>
-          </div>
+        {/* ── Tab bar ────────────────────────────────────────────────────── */}
+        <div className="flex items-center px-2 border-b border-border/40 flex-shrink-0 overflow-x-auto">
+          {MODAL_TABS.map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => switchTab(tab.id)}
+              className={cn(
+                "px-3 py-2.5 text-[11px] font-semibold whitespace-nowrap border-b-2 transition-colors",
+                activeTab === tab.id
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground/60 hover:text-foreground/80 hover:border-border/50",
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
+        {/* ── Scrollable content ─────────────────────────────────────────── */}
+        <div ref={scrollRef} className="overflow-y-auto flex-1 px-5 py-4 space-y-5">
+
+          {/* ── Overview tab ─────────────────────────────────────────────── */}
+          {activeTab === "overview" && (
+            <>
+              {result.design_summary && (
+                <div className="flex items-start gap-3 px-4 py-3 bg-primary/5 border border-primary/20 rounded-xl">
+                  <Info className="w-4 h-4 text-primary/60 flex-shrink-0 mt-0.5" />
+                  <p className="text-sm text-foreground/80 leading-relaxed">{result.design_summary}</p>
+                </div>
+              )}
+
+              {(result.safety_warnings?.length ?? 0) > 0 && (
+                <div className="border border-red-500/30 bg-red-500/5 rounded-xl overflow-hidden">
+                  <div className="flex items-center gap-2 px-4 py-2.5 border-b border-red-500/20">
+                    <ShieldAlert className="w-4 h-4 text-red-600" />
+                    <span className="text-xs font-semibold text-red-700 dark:text-red-400 uppercase tracking-wider">Safety Warnings</span>
+                  </div>
+                  <div className="px-4 py-3 space-y-1.5">
+                    {result.safety_warnings!.map((w, i) => (
+                      <div key={i} className="flex items-start gap-2 text-xs text-red-700/90 dark:text-red-300/90">
+                        <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5 text-red-600" />
+                        {w}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {formulations.length >= 2 && (
+                <SafetyOverviewTable
+                  formulations={formulations}
+                  physicsPerFormulation={physicsPerFormulation}
+                  physics={physics}
+                  onSelectCard={handleSelectCard}
+                  recommendedIdx={recommendedIdx}
+                />
+              )}
+
+              <div>
+                <h3 className="text-sm font-bold text-foreground mb-3">Candidate Formulations</h3>
+                <div className="space-y-3">
+                  {formulations.map((f, i) => (
+                    <FormulationCard
+                      key={i}
+                      f={f}
+                      idx={i}
+                      physics={physicsPerFormulation?.[i] ?? (i === 0 ? physics : undefined)}
+                      platform={result.platform}
+                      onApplyOptimalOf={onApplyOptimalOf}
+                      cardId={`formulation-card-${i}`}
+                      forceOpenKey={openCardSeq?.idx === i ? openCardSeq.seq : undefined}
+                      isRecommended={recommendedIdx === i}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {(result.recommended_characterisation?.length ?? 0) > 0 && (
+                <div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <BookOpen className="w-3.5 h-3.5 text-muted-foreground/50" />
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Recommended Characterisation</div>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {result.recommended_characterisation!.map((c, i) => (
+                      <span key={i} className="text-xs font-mono font-medium px-2.5 py-1 bg-primary/8 border border-primary/20 rounded text-primary/80">
+                        {c}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {(result.next_steps?.length ?? 0) > 0 && (
+                <div>
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">Recommended Next Steps</div>
+                  <div className="space-y-1.5">
+                    {result.next_steps!.map((step, i) => (
+                      <div key={i} className="flex items-start gap-2.5 px-3 py-2 bg-muted/15 border border-border/40 rounded-md">
+                        <div className="w-5 h-5 rounded-full bg-muted/40 flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <span className="text-[10px] font-bold text-muted-foreground/70">{i + 1}</span>
+                        </div>
+                        <p className="text-xs text-foreground/80 leading-relaxed">{step}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-start gap-2 px-3 py-2.5 bg-muted/8 border border-border/30 rounded-lg">
+                <CheckCircle2 className="w-3.5 h-3.5 text-muted-foreground/30 flex-shrink-0 mt-0.5" />
+                <p className="text-[10px] text-muted-foreground/40 leading-relaxed">
+                  {physics?.physics_confidence != null && physics.physics_confidence > 0
+                    ? `${Math.round(physics.physics_confidence * 100)}% of numeric metrics are physics-derived (thermochem, Vieille regression, 0-D IB solver). `
+                    : ""}
+                  Sensitivity values are open-literature screening estimates.
+                  Always validate with experimental testing (strand burner, closed bomb, DSC, BAM impact/friction) before use.
+                </p>
+              </div>
+            </>
+          )}
+
+          {/* ── Rocket Performance tab ───────────────────────────────────── */}
+          {activeTab === "rocket" && (
+            <>
+              <ModelSectionHeader
+                title="Equilibrium Thermochemistry & Rocket Performance (CEA-based)"
+                subtitle="Validity: single-phase equilibrium flow, P_c 0.1–20 MPa, O/F 0.5–12. Non-equilibrium delivered-Isp corrections applied separately (combustion efficiency, two-phase Al₂O₃ drag, nozzle divergence, wall heat loss — Sutton RPE §3)."
+                flag={solverFlags.rocket}
+              />
+              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} />
+
+              {tabPhysics ? (
+                <div className="space-y-4">
+                  {tabPerf && (() => {
+                    const validationWarnings = tabPhysics.details?.thermochem_validation_warnings ?? [];
+                    const warnIsp    = validationWarnings.some(w => /\bIsp_s\b/.test(w));
+                    const warnCStar  = validationWarnings.some(w => /\bc_star_m_s\b/.test(w));
+                    const warnTFlame = validationWarnings.some(w => /\bT_flame_K\b/.test(w));
+                    const tags = tabPhysics.provenance_tags ?? [];
+                    const ispTag = tags.find(t => t.metric.toLowerCase().includes("isp"));
+                    return (
+                      <>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                          {tabPerf.specific_impulse_s != null && (
+                            <MetricCell
+                              label="Isp (vac, theor.)"
+                              value={`${tabPerf.specific_impulse_s.toFixed(0)} s`}
+                              badgeLabel={ispTag?.label ?? "CEA-based"}
+                              badgeColor={ispTag?.color ?? "green"}
+                              tooltip="Theoretical vacuum Isp from CEA equilibrium flow — assumes perfect combustion, isentropic expansion, no nozzle losses"
+                              warn={warnIsp}
+                            />
+                          )}
+                          {tabPhysics.top_metrics?.isp_delivered_s != null && (() => {
+                            const ispDel   = tabPhysics.top_metrics!.isp_delivered_s as number;
+                            const ispTheor = tabPerf.specific_impulse_s;
+                            const delta    = ispTheor != null ? ispDel - ispTheor : null;
+                            return (
+                              <MetricCell
+                                label="Isp (delivered)"
+                                value={`${ispDel.toFixed(0)} s${delta != null ? `  ·  Δ ${delta.toFixed(0)} s` : ""}`}
+                                badgeLabel="Correction factors (literature)"
+                                badgeColor="amber"
+                                tooltip="Delivered Isp after non-equilibrium corrections: combustion efficiency, two-phase Al₂O₃ drag, nozzle divergence, wall heat loss"
+                                warn={warnIsp}
+                              />
+                            );
+                          })()}
+                          {(tabPhysics.top_metrics?.isp_sl_s as number | null | undefined) != null && (
+                            <MetricCell
+                              label="Isp (sea-level)"
+                              value={`${(tabPhysics.top_metrics!.isp_sl_s as number).toFixed(0)} s`}
+                              badgeLabel="Ambient expansion"
+                              badgeColor="amber"
+                              tooltip="Sea-level Isp accounting for ambient back-pressure on nozzle exit"
+                            />
+                          )}
+                          {tabPerf.c_star_m_s != null && (
+                            <MetricCell
+                              label="c* (char. vel.)"
+                              value={`${tabPerf.c_star_m_s.toFixed(0)} m/s`}
+                              badgeLabel={ispTag?.label ?? "CEA-based"}
+                              badgeColor={ispTag?.color ?? "green"}
+                              tooltip="Characteristic velocity — combustion performance independent of nozzle geometry; use for comparing formulations"
+                              warn={warnCStar}
+                            />
+                          )}
+                          {tabPerf.flame_temperature_k != null && (
+                            <MetricCell
+                              label="Flame temp."
+                              value={`${tabPerf.flame_temperature_k.toFixed(0)} K`}
+                              badgeLabel={ispTag?.label ?? "CEA-based"}
+                              badgeColor={ispTag?.color ?? "green"}
+                              tooltip="Adiabatic flame temperature at chamber conditions (equilibrium)"
+                              warn={warnTFlame}
+                            />
+                          )}
+                          {tabPerf.density_g_cm3 != null && (
+                            <MetricCell
+                              label="Density"
+                              value={`${tabPerf.density_g_cm3.toFixed(3)} g/cm³`}
+                              badgeLabel={ispTag?.label ?? "CEA-based"}
+                              badgeColor={ispTag?.color ?? "green"}
+                            />
+                          )}
+                          {tabPerf.total_impulse_ns != null && (() => {
+                            const isRocket = ROCKET_PLATFORMS.has(platform.toLowerCase());
+                            const nfpa = isRocket ? impulsToNfpaClass(tabPerf.total_impulse_ns!) : null;
+                            return (
+                              <MetricCell
+                                label="Total impulse"
+                                value={`${tabPerf.total_impulse_ns.toFixed(0)} N·s`}
+                                badgeLabel="0-D QSS"
+                                badgeColor="amber"
+                                tooltip="∫F dt over the full burn — determines ΔV capability"
+                                valueExtra={nfpa ? (
+                                  <span
+                                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[8px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none"
+                                    title={`NFPA 1125 / NAR Class ${nfpa.letter}: ${nfpa.minNs}–${nfpa.maxNs} N·s`}
+                                  >
+                                    {nfpa.letter}
+                                  </span>
+                                ) : undefined}
+                              />
+                            );
+                          })()}
+                        </div>
+
+                        {validationWarnings.length > 0 && (
+                          <div className="rounded-md border border-amber-400/40 bg-amber-50/60 dark:bg-amber-900/15 dark:border-amber-500/30 p-2.5 space-y-1">
+                            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                              <AlertTriangle className="w-3 h-3 flex-shrink-0" />
+                              Out-of-range warnings
+                            </div>
+                            {validationWarnings.map((w, wi) => (
+                              <div key={wi} className="text-[10px] text-amber-800 dark:text-amber-300 leading-snug pl-4">
+                                {w.replace(/\bIsp_s\b/g, "Isp").replace(/\bc_star_m_s\b/g, "c*").replace(/\bT_flame_K\b/g, "T_flame")}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
+
+                  {/* Optimal O/F callout */}
+                  {(() => {
+                    const ispOf = tabPhysics.isp_of_curve;
+                    if (!ispOf?.optimal_of || !onApplyOptimalOf) return null;
+                    const currentOf = ispOf.current_of;
+                    if (currentOf == null) return null;
+                    const pctDiff = Math.abs((ispOf.optimal_of - currentOf) / currentOf);
+                    if (pctDiff <= 0.10) return null;
+                    return (
+                      <div className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-md border border-amber-400/40 bg-amber-50/60 dark:bg-amber-900/15 dark:border-amber-500/30">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <TrendingUp className="w-3.5 h-3.5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
+                          <span className="text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+                            Optimal O/F: <span className="font-mono">{ispOf.optimal_of.toFixed(2)}</span>
+                            <span className="text-amber-700/70 dark:text-amber-400/60 ml-1.5 font-normal">
+                              ({Math.round(pctDiff * 100)}% from current {currentOf.toFixed(2)})
+                            </span>
+                          </span>
+                        </div>
+                        <button
+                          onClick={() => onApplyOptimalOf(ispOf.optimal_of!)}
+                          className="flex-shrink-0 px-2.5 py-1 text-[10px] font-semibold rounded border bg-amber-500/15 border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 transition-all whitespace-nowrap"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Isp vs O/F sweep */}
+                  {tabPhysics.isp_of_curve && tabPhysics.isp_of_curve.curve.length > 0 && (
+                    <IspVsOfChart ispOfCurve={tabPhysics.isp_of_curve} onApplyOptimalOf={onApplyOptimalOf} />
+                  )}
+
+                  {/* Isp vs ε sweep (rocket/missile) */}
+                  {(platform === "rocket" || platform === "missile") && tabPhysics.isp_eps_sweep && tabPhysics.isp_eps_sweep.curve.length > 0 && (
+                    <IspVsEpsChart ispEpsSweep={tabPhysics.isp_eps_sweep} />
+                  )}
+
+                  {/* NFPA motor class panel */}
+                  {tabPerf?.total_impulse_ns != null && ROCKET_PLATFORMS.has(platform.toLowerCase()) && (
+                    <NfpaClassReferencePanel totalImpulseNs={tabPerf.total_impulse_ns} />
+                  )}
+
+                  {/* Non-equilibrium correction breakdown */}
+                  {tabPhysics.details?.correction_breakdown && (() => {
+                    const cb = tabPhysics.details.correction_breakdown!;
+                    return (
+                      <div className="px-3 py-2.5 bg-muted/10 border border-border/30 rounded-lg space-y-1">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">
+                          Non-equilibrium Correction Breakdown (Sutton RPE §3)
+                        </div>
+                        {cb.combustion_efficiency_loss_pct != null && (
+                          <div className="flex justify-between text-[10px]">
+                            <span className="text-muted-foreground/60">Combustion efficiency loss</span>
+                            <span className="font-mono text-foreground/70">{cb.combustion_efficiency_loss_pct.toFixed(1)} %</span>
+                          </div>
+                        )}
+                        {cb.two_phase_drag_loss_pct != null && (
+                          <div className="flex justify-between text-[10px]">
+                            <span className="text-muted-foreground/60">Two-phase drag (Al₂O₃)</span>
+                            <span className="font-mono text-foreground/70">{cb.two_phase_drag_loss_pct.toFixed(1)} %</span>
+                          </div>
+                        )}
+                        {cb.divergence_loss_pct != null && (
+                          <div className="flex justify-between text-[10px]">
+                            <span className="text-muted-foreground/60">Nozzle divergence loss</span>
+                            <span className="font-mono text-foreground/70">{cb.divergence_loss_pct.toFixed(1)} %</span>
+                          </div>
+                        )}
+                        {cb.heat_loss_pct != null && (
+                          <div className="flex justify-between text-[10px]">
+                            <span className="text-muted-foreground/60">Wall heat loss</span>
+                            <span className="font-mono text-foreground/70">{cb.heat_loss_pct.toFixed(1)} %</span>
+                          </div>
+                        )}
+                        {cb.total_loss_pct != null && (
+                          <div className="flex justify-between text-[10px] border-t border-border/30 pt-1 mt-1">
+                            <span className="text-muted-foreground/80 font-semibold">Total loss</span>
+                            <span className="font-mono font-bold text-foreground/80">{cb.total_loss_pct.toFixed(1)} %</span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+                </div>
+              ) : (
+                <div className="flex items-start gap-2 px-3 py-3 bg-muted/10 border border-border/30 rounded-lg">
+                  <Info className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
+                  <p className="text-[11px] text-muted-foreground/60 leading-relaxed">
+                    Physics engine data not available for this candidate. Generate results with the ballistics engine to see CEA thermochemistry metrics here.
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* ── Interior Ballistics tab ──────────────────────────────────── */}
+          {activeTab === "ib" && (
+            <>
+              <ModelSectionHeader
+                title="Interior Ballistics (Noble–Abel EOS · Vieille Regression)"
+                subtitle="Quasi-steady 0-D model. Valid for steady-state burn; does not capture ignition transient, erosive burning > ~15 %, or combustion instability. Validate with closed-bomb and strand-burner tests before use."
+                flag={solverFlags.ib}
+              />
+              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} />
+
+              {tabPhysics ? (
+                <div className="space-y-4">
+                  {/* Key IB metrics */}
+                  {tabPerf && (() => {
+                    const tags = tabPhysics.provenance_tags ?? [];
+                    const ibTag   = tags.find(t => t.metric.toLowerCase().includes("peak pressure"));
+                    const burnTag = tags.find(t => t.metric.toLowerCase().includes("burn rate"));
+                    return (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        {tabPerf.burning_rate_mm_s != null && (
+                          <MetricCell label="Burn rate" value={`${tabPerf.burning_rate_mm_s.toFixed(1)} mm/s`}
+                            badgeLabel={burnTag?.label ?? "Vieille law"} badgeColor={burnTag?.color ?? "blue"} />
+                        )}
+                        {tabPerf.pressure_exponent_n != null && (
+                          <MetricCell label="Pressure exp. (n)" value={tabPerf.pressure_exponent_n.toFixed(3)}
+                            badgeLabel={burnTag?.label ?? "Vieille law"} badgeColor={burnTag?.color ?? "blue"}
+                            tooltip="Exponent in Vieille law r = a·P^n; n < 0.4 preferred for pressure stability" />
+                        )}
+                        {tabPerf.peak_chamber_pressure_mpa != null && (
+                          <MetricCell label="Peak Pc" value={`${tabPerf.peak_chamber_pressure_mpa.toFixed(1)} MPa`}
+                            badgeLabel={ibTag?.label ?? "0-D IB"} badgeColor={ibTag?.color ?? "amber"} />
+                        )}
+                        {tabPerf.burn_time_s != null && (
+                          <MetricCell label="Burn time" value={`${tabPerf.burn_time_s.toFixed(3)} s`}
+                            badgeLabel={ibTag?.label ?? "0-D IB"} badgeColor={ibTag?.color ?? "amber"} />
+                        )}
+                        {tabPerf.peak_thrust_n != null && (
+                          <MetricCell label="Peak thrust" value={`${tabPerf.peak_thrust_n.toFixed(0)} N`}
+                            badgeLabel="0-D QSS" badgeColor="amber"
+                            tooltip="Peak vacuum thrust from quasi-steady solid motor model (Vieille law)" />
+                        )}
+                        {tabPerf.total_impulse_ns != null && (
+                          <MetricCell label="Total impulse" value={`${tabPerf.total_impulse_ns.toFixed(0)} N·s`}
+                            badgeLabel="0-D QSS" badgeColor="amber" tooltip="∫F dt over the full burn" />
+                        )}
+                        {tabPerf.muzzle_velocity_m_s != null && (
+                          <MetricCell label="Muzzle vel." value={`${tabPerf.muzzle_velocity_m_s.toFixed(0)} m/s`}
+                            badgeLabel={ibTag?.label ?? "0-D IB"} badgeColor={ibTag?.color ?? "amber"} />
+                        )}
+                      </div>
+                    );
+                  })()}
+
+                  {/* Rocket time-series */}
+                  {tabPhysics.details?.rocket_time_series && ROCKET_PLATFORMS.has(platform.toLowerCase()) && (
+                    <div className="border border-border/40 rounded-lg p-3">
+                      <MotorPerformanceChart
+                        ts={tabPhysics.details.rocket_time_series}
+                        perf={tabPerf}
+                        grainGeometryType={tabPhysics.grain_profile?.geometry_type}
+                        grainProfile={tabPhysics.grain_profile}
+                        grainGeometry={
+                          tabPhysics.grain_profile &&
+                          !tabPhysics.grain_profile.auto_sized &&
+                          tabPhysics.grain_profile.outer_diameter_mm != null
+                            ? {
+                                geometry_type: tabPhysics.grain_profile.geometry_type,
+                                outer_diameter_mm: tabPhysics.grain_profile.outer_diameter_mm,
+                                port_diameter_mm: tabPhysics.grain_profile.port_diameter_mm ?? 25,
+                                n_segments: tabPhysics.grain_profile.n_segments ?? 4,
+                                n_fins: tabPhysics.grain_profile.n_fins ?? 6,
+                                n_star_points: tabPhysics.grain_profile.n_star_points ?? 5,
+                                propellant_mass_kg: tabPhysics.details?.charge_mass_g != null
+                                  ? tabPhysics.details.charge_mass_g / 1000
+                                  : 1.0,
+                              }
+                            : undefined
+                        }
+                      />
+                    </div>
+                  )}
+
+                  {/* Gun IB charts */}
+                  {tabPhysics.details?.ib_time_series && IB_PLATFORMS.has(platform.toLowerCase()) && (
+                    <div className="border border-border/40 rounded-lg p-3 space-y-0">
+                      <GunPressureChart ts={tabPhysics.details.ib_time_series} />
+                      <GunVelocityPositionChart ts={tabPhysics.details.ib_time_series} />
+                    </div>
+                  )}
+
+                  {/* Grain burn-back profile */}
+                  {tabPhysics.grain_profile && tabPhysics.grain_profile.points.length > 0 && (
+                    <AbVsWebChart grainProfile={tabPhysics.grain_profile} />
+                  )}
+
+                  {/* Vieille law coefficients */}
+                  {tabPhysics.details?.regression_coefficients && (() => {
+                    const reg = tabPhysics.details.regression_coefficients!;
+                    return (
+                      <div className="px-3 py-2.5 bg-sky-500/5 border border-sky-500/20 rounded-lg">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">Vieille Burn-Rate Law: r = a · P^n</div>
+                        <div className="flex flex-wrap gap-2">
+                          {reg.a != null && <div className="px-2 py-1 bg-sky-500/8 border border-sky-500/20 rounded text-[10px] font-mono">a = <strong>{reg.a}</strong></div>}
+                          {reg.n != null && <div className="px-2 py-1 bg-sky-500/8 border border-sky-500/20 rounded text-[10px] font-mono">n = <strong>{reg.n}</strong></div>}
+                          {reg.r2 != null && <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-[10px] font-mono">R² = <strong>{reg.r2.toFixed(3)}</strong></div>}
+                          {reg.law_form && <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-[10px] font-mono text-muted-foreground/60">{reg.law_form}</div>}
+                        </div>
+                        {reg.reference && <p className="text-[9px] text-muted-foreground/50 mt-1.5 leading-snug">{reg.reference}</p>}
+                      </div>
+                    );
+                  })()}
+
+                  {/* Burn-rate overlay chart */}
+                  {tabPhysics.details?.regression_coefficients?.a != null &&
+                   tabPhysics.details.regression_coefficients.n != null && (
+                    <BurnRateCurveChart
+                      reg={tabPhysics.details.regression_coefficients}
+                      referenceLaw={tabPhysics.reference_law}
+                      provenanceTags={tabPhysics.provenance_tags}
+                      chamberPressureMpa={tabPhysics.details.chamber_pressure_mpa}
+                      platform={platform}
+                    />
+                  )}
+
+                  {/* NFPA motor class */}
+                  {tabPhysics.details?.rocket_time_series && ROCKET_PLATFORMS.has(platform.toLowerCase()) && (
+                    <NfpaClassReferencePanel
+                      totalImpulseNs={tabPhysics.details.rocket_time_series.total_impulse_ns ?? tabPerf?.total_impulse_ns}
+                    />
+                  )}
+                </div>
+              ) : (
+                <div className="flex items-start gap-2 px-3 py-3 bg-muted/10 border border-border/30 rounded-lg">
+                  <Info className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
+                  <p className="text-[11px] text-muted-foreground/60 leading-relaxed">
+                    Interior ballistics data not available for this candidate. Generate results with the ballistics engine to see thrust and pressure profiles here.
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* ── Detonation tab ───────────────────────────────────────────── */}
+          {activeTab === "detonation" && (
+            <>
+              <ModelSectionHeader
+                title="Chapman–Jouguet Detonation Model"
+                subtitle="Applies only when a high-performance / warhead scenario is selected. Outputs when available: CJ detonation velocity, CJ pressure, TNT equivalence, reaction zone width, JWL fit summary."
+                flag={solverFlags.detonation}
+              />
+              <div className="flex items-start gap-3 px-4 py-4 bg-muted/8 border border-border/30 rounded-xl">
+                <Info className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <p className="text-sm text-muted-foreground/70 font-medium">Detonation model was not run for this scenario.</p>
+                  <p className="text-[11px] text-muted-foreground/50 leading-relaxed">
+                    The Chapman–Jouguet solver engages only when a detonation/warhead scenario is selected. For the current platform and objective, only the thermochemistry, interior ballistics, ageing, and sensitivity models were engaged. To access detonation outputs, select an appropriate platform and objective that requires detonation analysis.
+                  </p>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* ── Stability & Shelf-Life tab ───────────────────────────────── */}
+          {activeTab === "stability" && (
+            <>
+              <ModelSectionHeader
+                title="Stability & Shelf-Life (Arrhenius / Eyring–van't Hoff Kinetics)"
+                subtitle="First-order Arrhenius depletion model for stabiliser concentration. Uncertainty ±30 % typical for extrapolation beyond calibration data. Validate with isothermal storage trials or accelerated ageing per NATO STANAG 4527 / AOP-48."
+                flag={solverFlags.ageing}
+              />
+              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} />
+
+              {tabPhysics?.ageing ? (
+                <div className="space-y-4">
+                  {tabPhysics.ageing.mission_profile_service_life_years != null && (
+                    <div className="flex items-center justify-between px-4 py-3 bg-emerald-500/8 border border-emerald-500/25 rounded-xl">
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400/80">Field mission profile service life</p>
+                        <p className="text-[10px] text-muted-foreground/60 mt-0.5">Temperate climate · Arrhenius weighted mean temperature</p>
+                      </div>
+                      <span className="text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-400">
+                        {tabPhysics.ageing.mission_profile_service_life_years.toFixed(1)} yr
+                      </span>
+                    </div>
+                  )}
+                  <ShelfLifePanel ageing={tabPhysics.ageing} />
+                </div>
+              ) : (
+                <div className="flex items-start gap-2 px-3 py-3 bg-muted/10 border border-border/30 rounded-lg">
+                  <Info className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
+                  <p className="text-[11px] text-muted-foreground/60 leading-relaxed">
+                    Stability & shelf-life results not available for this candidate. Run the ballistics engine with a stabiliser-containing composition to see Arrhenius ageing curves and mission profile service life here.
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* ── Sensitivity tab ──────────────────────────────────────────── */}
+          {activeTab === "sensitivity" && (
+            <>
+              <ModelSectionHeader
+                title="Sensitivity Screening (Open-Literature Component Correlations)"
+                subtitle="Screening model: open literature component class sensitivity correlations (LLNL Dobratz LLNL-PD, Meyer–Köhler–Homburg, UN GHS). Not a substitute for BAM drop-hammer, BAM friction, ESD spark, or DSC onset measurements. Mandatory lab testing required before any experimental work."
+                flag={solverFlags.sensitivity}
+              />
+              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} />
+
+              {tabFormulation ? (() => {
+                const hasSensData = (
+                  tabFormulation.sensitivity?.impact_j    != null ||
+                  tabFormulation.sensitivity?.friction_n  != null ||
+                  tabFormulation.sensitivity?.esd_mj      != null ||
+                  tabPhysics?.sensitivity != null
+                );
+                if (!hasSensData) return (
+                  <div className="flex items-start gap-2 px-3 py-3 bg-muted/10 border border-border/30 rounded-lg">
+                    <Info className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
+                    <p className="text-[11px] text-muted-foreground/60 leading-relaxed">No sensitivity screening data available for this candidate.</p>
+                  </div>
+                );
+                const sensTag = tabPhysics?.provenance_tags?.find(t => t.metric.toLowerCase().includes("impact"));
+                const effectiveSensTag: ProvenanceTag | undefined = tabPhysics
+                  ? sensTag
+                  : { metric: "sensitivity", source: "llm", label: "LLM estimate", color: "blue" };
+                return (
+                  <SafetyScreeningCard
+                    formSensitivity={tabFormulation.sensitivity ?? undefined}
+                    physicsSensitivity={tabPhysics?.sensitivity}
+                    physicsAgeing={tabPhysics?.ageing}
+                    sensTag={effectiveSensTag}
+                    storageKey={formulationCompositionHash(tabFormulation.composition)}
+                    storageConditions={tabFormulation.stability?.storage_conditions}
+                    degradationNotes={tabFormulation.stability?.degradation_notes}
+                    formulationLabel={tabFormulation.label ?? `Candidate_${String.fromCharCode(65 + tabCandidateIdx)}`}
+                  />
+                );
+              })() : null}
+            </>
+          )}
+
+        </div>
+
+        {/* ── Footer ─────────────────────────────────────────────────────── */}
         <div className="px-5 py-3 border-t border-border/40 flex-shrink-0 flex justify-end">
           <button
             onClick={onClose}
