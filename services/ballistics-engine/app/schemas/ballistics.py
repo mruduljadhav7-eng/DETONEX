@@ -318,6 +318,23 @@ class ReferenceLaw(BaseModel):
     citation: str | None = None
 
 
+class SolverBlock(BaseModel):
+    available: bool
+    provenance: str
+    valid_in_range: bool = True
+    validity_notes: list[str] = []
+    metrics: dict[str, Any] = {}
+    curves: dict[str, Any] = {}
+
+
+class SolverBlocks(BaseModel):
+    rocket_performance: SolverBlock
+    interior_ballistics: SolverBlock
+    detonation: SolverBlock
+    stability: SolverBlock
+    sensitivity: SolverBlock
+
+
 class EvaluateResponse(BaseModel):
     name: str
     platform: str
@@ -357,6 +374,10 @@ class EvaluateResponse(BaseModel):
     reference_law: ReferenceLaw | None = Field(
         None,
         description="Reference burn-rate law (a, n, label) for the propellant class",
+    )
+    solver_blocks: SolverBlocks | None = Field(
+        None,
+        description="Structured 5-mode solver blocks: rocketPerformance, interiorBallistics, detonation, stability, sensitivity",
     )
 
 

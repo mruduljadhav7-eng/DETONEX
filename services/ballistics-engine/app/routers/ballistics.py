@@ -56,6 +56,8 @@ from app.schemas.ballistics import (
     ReferenceLaw,
     RegressionResult,
     SensitivityResult,
+    SolverBlock,
+    SolverBlocks,
     ThermochemResult,
     TimeToOnsetPoint,
 )
@@ -264,6 +266,127 @@ def _build_provenance_tags(
         )
     )
     return tags
+
+
+def _build_solver_blocks(
+    tc: dict[str, Any],
+    ib_result: "IBResult | None",
+    sens: "SensitivityResult | None",
+    ageing: "AgeingResult | None",
+    is_rocket: bool,
+    top_metrics: dict[str, Any],
+    isp_of_curve: "IspOfCurve | None",
+    isp_eps_curve: "IspEpsCurve | None",
+) -> SolverBlocks:
+    tc_prov = tc.get("provenance", "stub_heuristic")
+    rocket_prov = "physics" if tc_prov == "rocketcea" else "heuristic"
+    validity_notes = tc.get("validation_warnings", [])
+    rocket_valid = len(validity_notes) == 0
+
+    rocket_metrics: dict[str, Any] = {
+        "isp_vac_s": tc.get("Isp_s"),
+        "isp_delivered_s": tc.get("isp_delivered_s"),
+        "isp_sl_s": top_metrics.get("isp_sl_s"),
+        "c_star_m_s": tc.get("c_star_m_s"),
+        "flame_temperature_k": tc.get("T_flame_K"),
+        "density_g_cm3": tc.get("density_g_cm3"),
+    }
+    rocket_curves: dict[str, Any] = {}
+    if isp_of_curve:
+        rocket_curves["isp_vs_of"] = [{"of_ratio": p.of_ratio, "isp_s": p.isp_s} for p in isp_of_curve.curve]
+        rocket_curves["current_of"] = isp_of_curve.current_of
+        rocket_curves["optimal_of"] = isp_of_curve.optimal_of
+        rocket_curves["optimal_isp_s"] = isp_of_curve.optimal_isp_s
+    if isp_eps_curve:
+        rocket_curves["isp_vs_eps"] = [{"eps": p.eps, "isp_delivered_s": p.isp_delivered_s} for p in isp_eps_curve.curve]
+        rocket_curves["current_eps"] = isp_eps_curve.current_eps
+
+    ib_has_timeseries = ib_result is not None and (
+        (is_rocket and bool(ib_result.t_ms)) or (not is_rocket and bool(ib_result.time_s))
+    )
+    ib_prov_str = "physics" if ib_has_timeseries else ("heuristic" if ib_result else "not_run")
+    ib_available = ib_result is not None
+    ib_metrics: dict[str, Any] = {}
+    ib_curves: dict[str, Any] = {}
+    if ib_result:
+        ib_metrics = {
+            "burn_time_s": ib_result.burn_time_s,
+            "peak_chamber_pressure_mpa": ib_result.peak_pressure_mpa,
+            "peak_thrust_n": ib_result.peak_thrust_n,
+            "total_impulse_ns": ib_result.total_impulse_ns,
+            "muzzle_velocity_m_s": ib_result.muzzle_velocity_m_s,
+        }
+        if is_rocket and ib_result.t_ms:
+            ib_curves["thrust_vs_time"] = [
+                {"t_ms": t, "thrust_n": f} for t, f in zip(ib_result.t_ms, ib_result.thrust_n)
+            ]
+            ib_curves["pressure_vs_time"] = [
+                {"t_ms": t, "pc_mpa": p} for t, p in zip(ib_result.t_ms, ib_result.pressure_mpa)
+            ]
+        elif not is_rocket and ib_result.time_s:
+            ib_curves["pressure_vs_time"] = [
+                {"time_s": t, "pressure_mpa": p} for t, p in zip(ib_result.time_s, ib_result.pressure_mpa)
+            ]
+            ib_curves["velocity_vs_time"] = [
+                {"time_s": t, "velocity_m_s": v} for t, v in zip(ib_result.time_s, ib_result.velocity_m_s)
+            ]
+
+    ageing_available = ageing is not None and ageing.service_life_years is not None
+    ageing_metrics: dict[str, Any] = {}
+    if ageing:
+        ageing_metrics = {
+            "stabiliser_detected": ageing.stabiliser_detected,
+            "stabiliser_name": ageing.stabiliser_name,
+            "shelf_life_years": ageing.service_life_years,
+            "shelf_life_years_50c": ageing.service_life_years_50c,
+            "mission_profile_service_life_years": ageing.mission_profile_service_life_years,
+            "mission_profile_effective_temp_c": ageing.mission_profile_effective_temp_c,
+            "storage_temp_c": ageing.storage_temp_c,
+        }
+
+    sens_available = sens is not None and any(
+        v is not None for v in [getattr(sens, "impact_j", None), getattr(sens, "friction_n", None), getattr(sens, "esd_mj", None)]
+    )
+    sens_metrics: dict[str, Any] = {}
+    if sens:
+        sens_metrics = {
+            "impact_j": sens.impact_j,
+            "friction_n": sens.friction_n,
+            "esd_mj": sens.esd_mj,
+            "dsc_onset_c": sens.dsc_onset_c,
+            "shelf_life_years": sens.shelf_life_years,
+        }
+
+    return SolverBlocks(
+        rocket_performance=SolverBlock(
+            available=True,
+            provenance=rocket_prov,
+            valid_in_range=rocket_valid,
+            validity_notes=validity_notes,
+            metrics=rocket_metrics,
+            curves=rocket_curves,
+        ),
+        interior_ballistics=SolverBlock(
+            available=ib_available,
+            provenance=ib_prov_str,
+            metrics=ib_metrics,
+            curves=ib_curves,
+        ),
+        detonation=SolverBlock(
+            available=False,
+            provenance="not_run",
+        ),
+        stability=SolverBlock(
+            available=ageing_available,
+            provenance="heuristic" if ageing_available else "not_run",
+            metrics=ageing_metrics,
+        ),
+        sensitivity=SolverBlock(
+            available=sens_available,
+            provenance="heuristic" if sens_available else "not_run",
+            metrics=sens_metrics,
+        ),
+    )
 
 
 def _physics_confidence(
@@ -1090,6 +1213,17 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         else None
     )
 
+    solver_blocks = _build_solver_blocks(
+        tc=tc,
+        ib_result=ib_result,
+        sens=sens,
+        ageing=ageing,
+        is_rocket=is_rocket,
+        top_metrics=top_metrics,
+        isp_of_curve=isp_of_curve,
+        isp_eps_curve=isp_eps_curve,
+    )
+
     return EvaluateResponse(
         name=req.name,
         platform=req.platform,
@@ -1111,6 +1245,7 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         isp_eps_sweep=isp_eps_curve,
         grain_profile=grain_profile,
         reference_law=reference_law,
+        solver_blocks=solver_blocks,
     )
 
 

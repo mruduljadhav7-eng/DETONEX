@@ -83,6 +83,29 @@ async function proxyToPythonPatch(
   }
 }
 
+function camelCaseSolverBlock(b: any) {
+  if (!b) return { available: false, provenance: "not_run", validInRange: true, validityNotes: [], metrics: {}, curves: {} };
+  return {
+    available: b.available ?? false,
+    provenance: b.provenance ?? "not_run",
+    validInRange: b.valid_in_range ?? true,
+    validityNotes: b.validity_notes ?? [],
+    metrics: b.metrics ?? {},
+    curves: b.curves ?? {},
+  };
+}
+
+function camelCaseSolverBlocks(raw: any) {
+  if (!raw) return null;
+  return {
+    rocketPerformance: camelCaseSolverBlock(raw.rocket_performance),
+    interiorBallistics: camelCaseSolverBlock(raw.interior_ballistics),
+    detonation: camelCaseSolverBlock(raw.detonation),
+    stability: camelCaseSolverBlock(raw.stability),
+    sensitivity: camelCaseSolverBlock(raw.sensitivity),
+  };
+}
+
 function normaliseEvaluateResponse(raw: any): any {
   if (!raw || typeof raw !== "object") return raw;
 
@@ -146,6 +169,7 @@ function normaliseEvaluateResponse(raw: any): any {
     grain_profile: raw.grain_profile ?? null,
     reference_law: raw.reference_law ?? null,
     isp_eps_sweep: raw.isp_eps_sweep ?? null,
+    solverBlocks: raw.solver_blocks ? camelCaseSolverBlocks(raw.solver_blocks) : null,
   };
 }
 

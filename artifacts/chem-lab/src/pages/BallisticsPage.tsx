@@ -581,6 +581,26 @@ interface PhysicsData {
   isp_eps_sweep?: IspEpsCurve | null;
   grain_profile?: GrainProfile | null;
   reference_law?: { a: number; n: number; label: string; pressure_min_mpa?: number | null; pressure_max_mpa?: number | null; citation?: string | null } | null;
+  solverBlocks?: SolverBlocks | null;
+}
+
+type SolverProvenance = "physics" | "heuristic" | "not_run";
+
+interface SolverBlock {
+  available: boolean;
+  provenance: SolverProvenance;
+  validInRange?: boolean;
+  validityNotes?: string[];
+  metrics: Record<string, number | string | boolean | null>;
+  curves?: Record<string, unknown>;
+}
+
+interface SolverBlocks {
+  rocketPerformance: SolverBlock;
+  interiorBallistics: SolverBlock;
+  detonation: SolverBlock;
+  stability: SolverBlock;
+  sensitivity: SolverBlock;
 }
 
 interface BallisticResult {
@@ -7782,6 +7802,19 @@ function computeSolverFlags(
 ): SolverFlags {
   const all = [...(physicsArr ?? []), physics].filter((p): p is PhysicsData => p != null);
   if (all.length === 0) return { rocket: "not_run", ib: "not_run", detonation: "not_run", ageing: "not_run", sensitivity: "not_run" };
+
+  const firstWithBlocks = all.find(p => p.solverBlocks != null);
+  if (firstWithBlocks?.solverBlocks) {
+    const sb = firstWithBlocks.solverBlocks;
+    return {
+      rocket:      sb.rocketPerformance.provenance as SolverFlag,
+      ib:          sb.interiorBallistics.provenance as SolverFlag,
+      detonation:  sb.detonation.provenance as SolverFlag,
+      ageing:      sb.stability.provenance as SolverFlag,
+      sensitivity: sb.sensitivity.provenance as SolverFlag,
+    };
+  }
+
   const hasRocketMetrics = all.some(p => p.isp_of_curve != null || p.top_metrics?.specific_impulse_s != null);
   const hasIbTimeSeries  = all.some(p => p.details?.rocket_time_series != null || p.details?.ib_time_series != null);
   const hasAgeingData    = all.some(p => p.ageing != null);
@@ -7884,6 +7917,30 @@ function ModelSectionHeader({
   );
 }
 
+function SolverProvenanceBanner({ block }: { block: SolverBlock | undefined }) {
+  if (!block || block.provenance === "physics") return null;
+  if (block.provenance === "not_run") return (
+    <div className="flex items-start gap-2 px-3 py-2.5 bg-muted/8 border border-border/30 rounded-lg mb-1">
+      <Info className="w-3.5 h-3.5 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
+      <p className="text-[10px] text-muted-foreground/50 leading-relaxed">This solver was not run for the current scenario.</p>
+    </div>
+  );
+  return (
+    <div className="flex items-start gap-2 px-3 py-2.5 bg-amber-500/8 border border-amber-400/30 rounded-lg mb-1">
+      <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+      <div className="space-y-0.5">
+        <p className="text-[10px] font-semibold text-amber-800 dark:text-amber-300">Screening estimate — heuristic mode</p>
+        <p className="text-[10px] text-amber-700/70 dark:text-amber-400/60 leading-relaxed">
+          Not all inputs are fully supported by the validated solver database. Results are open-literature estimates; validate with experimental testing before use.
+          {(block.validityNotes?.length ?? 0) > 0 && (
+            <span> ({block.validityNotes!.join("; ")})</span>
+          )}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 type ModalTab = "overview" | "rocket" | "ib" | "detonation" | "stability" | "sensitivity";
 
 const MODAL_TABS: { id: ModalTab; label: string }[] = [
@@ -7936,6 +7993,18 @@ function ResultsModal({
   const tabFormulation = formulations[tabCandidateIdx];
   const tabPerf = tabFormulation?.predicted_performance;
 
+  const tabAvailability = useMemo<Record<ModalTab, boolean>>(() => {
+    const sb = tabPhysics?.solverBlocks;
+    return {
+      overview:    true,
+      rocket:      sb ? sb.rocketPerformance.available : (tabPhysics != null),
+      ib:          sb ? sb.interiorBallistics.available : (tabPhysics?.details?.rocket_time_series != null || tabPhysics?.details?.ib_time_series != null),
+      detonation:  sb ? sb.detonation.available : false,
+      stability:   sb ? sb.stability.available : (tabPhysics?.ageing != null),
+      sensitivity: sb ? sb.sensitivity.available : (tabFormulation?.sensitivity != null || tabPhysics?.sensitivity != null),
+    };
+  }, [tabPhysics, tabFormulation]);
+
   function handleSelectCard(idx: number) {
     setOpenCardSeq(prev => ({ idx, seq: (prev?.seq ?? 0) + 1 }));
     setTimeout(() => {
@@ -7982,20 +8051,40 @@ function ResultsModal({
 
         {/* ── Tab bar ────────────────────────────────────────────────────── */}
         <div className="flex items-center px-2 border-b border-border/40 flex-shrink-0 overflow-x-auto">
-          {MODAL_TABS.map(tab => (
-            <button
-              key={tab.id}
-              onClick={() => switchTab(tab.id)}
-              className={cn(
-                "px-3 py-2.5 text-[11px] font-semibold whitespace-nowrap border-b-2 transition-colors",
-                activeTab === tab.id
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground/60 hover:text-foreground/80 hover:border-border/50",
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
+          {MODAL_TABS.map(tab => {
+            const available = tabAvailability[tab.id];
+            const btn = (
+              <button
+                onClick={() => available ? switchTab(tab.id) : undefined}
+                className={cn(
+                  "px-3 py-2.5 text-[11px] font-semibold whitespace-nowrap border-b-2 transition-colors",
+                  !available
+                    ? "opacity-35 cursor-not-allowed text-muted-foreground/40 border-transparent"
+                    : activeTab === tab.id
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-foreground/60 hover:text-foreground/80 hover:border-border/50",
+                )}
+              >
+                {tab.label}
+              </button>
+            );
+            if (!available) {
+              return (
+                <div key={tab.id} className="relative group/tabtip">
+                  {btn}
+                  <div
+                    role="tooltip"
+                    className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-50 opacity-0 group-hover/tabtip:opacity-100 transition-opacity duration-150 whitespace-nowrap"
+                  >
+                    <div className="bg-popover text-popover-foreground text-[10px] px-2 py-1 rounded shadow-md border border-border/40">
+                      Not computed for this scenario
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+            return <React.Fragment key={tab.id}>{btn}</React.Fragment>;
+          })}
         </div>
 
         {/* ── Scrollable content ─────────────────────────────────────────── */}
@@ -8110,6 +8199,7 @@ function ResultsModal({
                 subtitle="Validity: single-phase equilibrium flow, P_c 0.1–20 MPa, O/F 0.5–12. Non-equilibrium delivered-Isp corrections applied separately (combustion efficiency, two-phase Al₂O₃ drag, nozzle divergence, wall heat loss — Sutton RPE §3)."
                 flag={solverFlags.rocket}
               />
+              <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.rocketPerformance} />
               <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} />
 
               {tabPhysics ? (
@@ -8331,6 +8421,7 @@ function ResultsModal({
                 subtitle="Quasi-steady 0-D model. Valid for steady-state burn; does not capture ignition transient, erosive burning > ~15 %, or combustion instability. Validate with closed-bomb and strand-burner tests before use."
                 flag={solverFlags.ib}
               />
+              <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.interiorBallistics} />
               <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} />
 
               {tabPhysics ? (
@@ -8493,6 +8584,7 @@ function ResultsModal({
                 subtitle="First-order Arrhenius depletion model for stabiliser concentration. Uncertainty ±30 % typical for extrapolation beyond calibration data. Validate with isothermal storage trials or accelerated ageing per NATO STANAG 4527 / AOP-48."
                 flag={solverFlags.ageing}
               />
+              <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.stability} />
               <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} />
 
               {tabPhysics?.ageing ? (
@@ -8529,6 +8621,7 @@ function ResultsModal({
                 subtitle="Screening model: open literature component class sensitivity correlations (LLNL Dobratz LLNL-PD, Meyer–Köhler–Homburg, UN GHS). Not a substitute for BAM drop-hammer, BAM friction, ESD spark, or DSC onset measurements. Mandatory lab testing required before any experimental work."
                 flag={solverFlags.sensitivity}
               />
+              <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.sensitivity} />
               <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} />
 
               {tabFormulation ? (() => {

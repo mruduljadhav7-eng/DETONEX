@@ -38,3 +38,25 @@ The project is structured as a pnpm workspace monorepo utilizing Node.js 24 and 
 -   **PubChem**: Integrated for molecule 2D structure images.
 -   **Scipy**: Python library used in `ballistics-engine` for regression fitting.
 -   **RocketCEA**: Python library used in `ballistics-engine` for thermochemistry calculations.
+
+## Ballistics Designer — Solver-Mode Blocks
+
+The Ballistics Designer `ResultsModal` implements 5 explicit solver-mode blocks driven end-to-end from engine → API → UI:
+
+| Block | Key | Provenance values |
+|---|---|---|
+| Rocket Performance | `rocketPerformance` | `physics` (RocketCEA) or `heuristic` |
+| Interior Ballistics | `interiorBallistics` | `physics` (time-series), `heuristic`, or `not_run` |
+| Detonation | `detonation` | always `not_run` / unavailable |
+| Stability & Shelf-Life | `stability` | `heuristic` or `not_run` |
+| Sensitivity Screening | `sensitivity` | `heuristic` or `not_run` |
+
+**Python engine** (`services/ballistics-engine/app/schemas/ballistics.py`): `SolverBlock` and `SolverBlocks` Pydantic models; `EvaluateResponse.solver_blocks` field.
+**Python router** (`services/ballistics-engine/app/routers/ballistics.py`): `_build_solver_blocks()` helper populates all 5 blocks after the evaluate pipeline runs.
+**Node API layer** (`artifacts/api-server/src/routes/ballistics.ts`): `camelCaseSolverBlocks()` converts snake_case → camelCase for the frontend.
+**Frontend** (`artifacts/chem-lab/src/pages/BallisticsPage.tsx`):
+- `SolverBlock` / `SolverBlocks` TS interfaces; `solverBlocks` added to `PhysicsData`
+- `tabAvailability` useMemo drives tab dimming (`opacity-35 cursor-not-allowed`) for unavailable tabs
+- Custom CSS tooltip (`role="tooltip"`, `group/tabtip`) on unavailable tabs: "Not computed for this scenario"
+- `SolverProvenanceBanner` component: amber banner for `heuristic` provenance, muted banner for `not_run`
+- Banner placed in each of the 4 solver tabs (Rocket, IB, Stability, Sensitivity)

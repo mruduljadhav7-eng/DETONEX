@@ -1,0 +1,459 @@
+Right now your engine is already computing almost everything we discussed; the “modes” are missing because your data contract and UI don’t explicitly separate solver blocks – you just pour all metrics into one results modal and lay them out in sections. To get real modes you need:
+
+A structured response from the engine with 5 named solver blocks.
+
+A tab/navigation component that reads those blocks and shows/hides tabs.
+
+Per‑tab components that only consume their own block.
+
+A few extra validation/UX rules to tighten correctness and trust.
+
+Below is how to do that, step by step, at implementation level.
+
+1. Change the engine → API response into 5 solver blocks
+Right now /api/ballistics/evaluate returns a flat object of metrics per candidate (Isp, c*, thrust curve, sensitivity, etc.). You want it to return something like this per candidate:
+
+text
+{
+  "id": "candidateA",
+  "label": "Baseline Composition",
+  "composition": { /* ... */ },
+  "solverBlocks": {
+    "rocketPerformance": {
+      "available": true,
+      "provenance": "physics",   // "heuristic" | "not_run"
+      "metrics": {
+        "ispVac_s": 344,
+        "ispSeaLevel_s": 312,
+        "cStar_mps": 1709,
+        "flameTemperature_K": 3831,
+        "density_gcc": 1.802,
+        "ofRatio": 6.0
+      },
+      "curves": {
+        "ispVsOF": [ /* x,y pairs */ ],
+        "ispVsExpansionRatio": [ /* x,y pairs */ ]
+      }
+    },
+    "interiorBallistics": {
+      "available": true,
+      "provenance": "physics",
+      "metrics": {
+        "burnTime_s": 0.435,
+        "peakChamberPressure_MPa": 18.2,
+        "peakThrust_N": 11677,
+        "totalImpulse_Ns": 3380,
+        "knMin": 150,
+        "knMax": 327
+      },
+      "curves": {
+        "thrustVsTime": [ /* ... */],
+        "pressureVsTime": [ /* ... */]
+      },
+      "grain": {
+        "geometryType": "finocyl",
+        "classification": "progressive"
+      }
+    },
+    "detonation": {
+      "available": false,
+      "provenance": "not_run",
+      "metrics": {}
+    },
+    "stability": {
+      "available": true,
+      "provenance": "heuristic",   // e.g. limited data
+      "metrics": {
+        "shelfLife_years": 15,
+        "criticalStorageTemp_C": 65
+      },
+      "curves": {
+        "arrhenius": [ /* 1/T vs log k */],
+        "stabiliserVsTime": [ /* time vs % */],
+        "missionProfile": [ /* time vs T effective */]
+      }
+    },
+    "sensitivity": {
+      "available": true,
+      "provenance": "heuristic",
+      "metrics": {
+        "impact_J": 30,
+        "friction_N": 360,
+        "esd_mJ": 200,
+        "dscOnset_C": 293,
+        "safetyClass": "moderate"
+      }
+    }
+  }
+}
+Backend steps
+
+In Python, where you currently compute metrics, refactor into functions that populate these nested dicts instead of a flat response.
+
+In the Node adapter (api-server/routes/ballistics.ts), just forward this structure (convert snake_case keys to camelCase if needed).
+
+When a solver doesn’t run (e.g. detonation for pure rocket motors), set available: false and provenance: "not_run".
+
+This one change is what makes mode tabs trivial on the frontend.
+
+2. Frontend tab/navigation design
+In your React results modal, introduce a mode tab bar driven entirely by solverBlocks.
+
+2.1 Data model in TypeScript
+Define types:
+
+ts
+type Provenance = 'physics' | 'heuristic' | 'not_run';
+
+interface SolverBlockBase {
+  available: boolean;
+  provenance: Provenance;
+}
+
+interface RocketPerformanceBlock extends SolverBlockBase {
+  metrics: {
+    ispVac_s: number | null;
+    ispSeaLevel_s: number | null;
+    cStar_mps: number | null;
+    flameTemperature_K: number | null;
+    density_gcc: number | null;
+    ofRatio: number | null;
+  };
+  curves: {
+    ispVsOF: Array<[number, number]>;
+    ispVsExpansionRatio: Array<[number, number]>;
+  };
+}
+
+interface InteriorBallisticsBlock extends SolverBlockBase {
+  metrics: {
+    burnTime_s: number | null;
+    peakChamberPressure_MPa: number | null;
+    peakThrust_N: number | null;
+    totalImpulse_Ns: number | null;
+    knMin: number | null;
+    knMax: number | null;
+  };
+  curves: {
+    thrustVsTime: Array<[number, number]>;
+    pressureVsTime: Array<[number, number]>;
+  };
+  grain: {
+    geometryType: string;
+    classification: 'progressive' | 'neutral' | 'regressive';
+  };
+}
+
+// Similar interfaces for DetonationBlock, StabilityBlock, SensitivityBlock
+
+interface CandidateResult {
+  id: string;
+  label: string;
+  composition: /* ... */;
+  solverBlocks: {
+    rocketPerformance: RocketPerformanceBlock;
+    interiorBallistics: InteriorBallisticsBlock;
+    detonation: DetonationBlock;
+    stability: StabilityBlock;
+    sensitivity: SensitivityBlock;
+  };
+}
+2.2 Tab bar component
+Inside BallisticsResultsModal.tsx:
+
+tsx
+const MODE_TABS = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'rocketPerformance', label: 'Rocket Performance' },
+  { id: 'interiorBallistics', label: 'Interior Ballistics' },
+  { id: 'detonation', label: 'Detonation' },
+  { id: 'stability', label: 'Stability & Shelf-Life' },
+  { id: 'sensitivity', label: 'Sensitivity' }
+] as const;
+
+type ModeId = (typeof MODE_TABS)[number]['id'];
+
+function BallisticsResultsModal({ candidates, selectedCandidateId, ...props }) {
+  const [activeMode, setActiveMode] = useState<ModeId>('overview');
+  const selected = candidates.find(c => c.id === selectedCandidateId)!;
+  const blocks = selected.solverBlocks;
+
+  const availableModes: ModeId[] = MODE_TABS.filter(tab => {
+    if (tab.id === 'overview') return true;
+    const block = (blocks as any)[tab.id];
+    return block && block.available;
+  }).map(t => t.id as ModeId);
+
+  const handleTabClick = (mode: ModeId) => {
+    if (!availableModes.includes(mode)) return;
+    setActiveMode(mode);
+  };
+
+  return (
+    <Modal /* ... */>
+      <Header /* includes platform, physics summary badges */ />
+
+      <ModeTabs
+        modes={MODE_TABS}
+        available={availableModes}
+        activeMode={activeMode}
+        onChange={handleTabClick}
+      />
+
+      {activeMode === 'overview' && (
+        <OverviewPanel candidates={candidates} selectedCandidateId={selectedCandidateId} />
+      )}
+      {activeMode === 'rocketPerformance' && (
+        <RocketPerformancePanel block={blocks.rocketPerformance} />
+      )}
+      {activeMode === 'interiorBallistics' && (
+        <InteriorBallisticsPanel block={blocks.interiorBallistics} />
+      )}
+      {activeMode === 'detonation' && (
+        <DetonationPanel block={blocks.detonation} />
+      )}
+      {activeMode === 'stability' && (
+        <StabilityPanel block={blocks.stability} />
+      )}
+      {activeMode === 'sensitivity' && (
+        <SensitivityPanel block={blocks.sensitivity} />
+      )}
+    </Modal>
+  );
+}
+ModeTabs component
+
+Render as pill buttons.
+
+If a mode is not available, show it greyed‑out with a tooltip like “Not computed for this scenario”.
+
+3. Per‑mode panel designs (minute details)
+3.1 OverviewPanel
+Purpose: quick triage + safety before any deep dive.
+
+Content:
+
+Goal sentence (“Optimise Isp for missile propellant …”).
+
+Safety Warnings (your existing red block).
+
+Safety Overview table with Recommended badge.
+
+List of candidate cards (collapsed) with: label, Isp(vac), risk pill, platform badge.
+
+Footer text: “Use tabs above to explore performance, interior ballistics, stability, and sensitivity in detail.”
+
+No physics charts here; keep this clean.
+
+3.2 RocketPerformancePanel
+Header:
+
+“Equilibrium Thermochemistry & Rocket Performance (CEA‑based)”
+
+Layout (for selected candidate):
+
+Metric grid (top row; you already have this):
+
+Isp (vac, theoretical) – chip “CEA‑based”.
+
+Isp (delivered) – chip “Non‑equilibrium corrected”.
+
+c* – chip “CEA‑based”.
+
+Flame temperature, density, O/F.
+
+Isp vs O/F chart.
+
+X‑axis O/F ratio, Y‑axis Isp.
+
+Vertical line at candidate O/F.
+
+Copy/CSV/PNG buttons (already implemented).
+
+Isp vs expansion ratio chart.
+
+X‑axis ε, Y‑axis delivered Isp at selected Pc & altitude.
+
+Mark current ε with a dot.
+
+NFPA / motor class line.
+
+“Motor class: M (NFPA 1125)”, linked to reference accordion (you already have).
+
+Helper copy.
+
+One sentence: “Values computed using NASA CEA equilibrium chemistry; delivered Isp includes nozzle divergence and non‑equilibrium corrections within validated ranges.”
+
+Behaviour:
+
+If rocketPerformance.provenance === 'heuristic', overlay a subtle amber banner: “Screening estimate only — not all inputs are supported by the CEA database.”
+
+If available === false, show a blank‑state: “Rocket performance model not run for this platform.”
+
+3.3 InteriorBallisticsPanel
+Header:
+
+“Interior Ballistics — Thrust & Chamber Pressure vs Time (Quasi‑steady 0‑D model)”
+
+Layout:
+
+Metric cards:
+
+Burn time, peak Pc, peak thrust, total impulse, Kn range, grain geometry type & classification (progressive/neutral/regressive).
+
+Thrust + Pc vs time chart (your existing chart):
+
+Left Y = thrust, right Y = Pc, X = time; overlay one or two candidate curves depending on context.
+
+Buttons:
+
+“Compare grain geometries” → opens your Grain Geometry Comparison view.
+
+“Export Pc–t as CSV/PNG” (already done).
+
+Grain summary:
+
+A small panel: “Finocyl · 6 fins · 50×25×200 mm · 1.0 kg propellant · Progressive profile.”
+
+Helper copy:
+
+Text under chart:
+“Model assumptions: quasi‑steady 0‑D interior ballistics, Noble–Abel EOS, Kn‑scaled Vieille burn‑rate law. Valid within the calibrated pressure range for this propellant.”
+
+Behaviour:
+
+If the burn‑rate block indicates “Ref. default” (uncalibrated), show a caution chip: “Using reference burn law — calibrate with strand‑burner data for higher accuracy.”
+
+If any computed peak Pc is outside the validated range for that propellant class, highlight the peak Pc card with an amber border.
+
+3.4 DetonationPanel
+Only render when detonation.available.
+
+Layout:
+
+Detonation metrics:
+
+Detonation velocity 
+D
+D,
+
+CJ pressure 
+P
+C
+J
+P 
+CJ
+​
+ ,
+
+Initial density,
+
+TNT equivalence factor.
+
+EOS summary:
+
+“EOS: BKWC, fit from cylinder‑test database (version X.Y).”
+
+Optional plot:
+
+D vs charge diameter curve if your solver supports non‑ideal behaviour.
+
+If unavailable, show: “Detonation solver not run — this scenario is treated as a propellant only.”
+
+3.5 StabilityPanel
+Header:
+
+“Stability & Shelf‑Life (Arrhenius ageing + mission profile)”
+
+Content:
+
+Top number:
+
+Large “Field service life: 15 yr (mission profile: Pune depot)” + “Critical storage temperature: 65 °C”.
+
+Arrhenius plot:
+
+1/T vs log k; line of best fit and “safe‑rate” line.
+
+Stabiliser depletion curve:
+
+Time vs stabiliser % remaining for default storage and mission profile.
+
+Controls:
+
+Selector for mission profile (Default, Region A, Custom CSV upload).
+
+Storage threshold slider (e.g. “alert if remaining life < 90 days”).
+
+Uncertainty:
+
+Display: “Shelf‑life estimate ± X % (based on N experimental points).”
+
+3.6 SensitivityPanel
+This is essentially your current Safety Screening, just isolated as a tab:
+
+Risk summary:
+
+“Overall screening: Moderate risk (based on worst metric: Impact 30 J).”
+
+Metric grid:
+
+Impact, friction, ESD, DSC onset, shelf life, each with value + pill, plus label of method (“open literature correlations”, “lab measurement on date X”).
+
+Measured‑vs‑estimated table:
+
+If lab data exist, show Estimated, Measured, Δ%.
+
+Next‑tests panel:
+
+Bulleted recommendations: “Run BAM impact test; confirm DSC onset; run friction test,” etc.
+
+Warning banner:
+
+Your existing “SCREENING ESTIMATES ONLY” block.
+
+4. Tightening the overall model
+Beyond UI, a few architectural tweaks improve reliability:
+
+Explicit validity flags per block
+In each solver block in Python, populate:
+
+python
+block["validInRange"] = True/False
+block["validityNotes"] = ["Pc above calibrated range", "O/F extrapolated"]
+Show these as small warning chips under each tab, and fail CI if new engine changes cause previously valid golden cases to flip validity.
+
+Mode‑level confidence, not just global “38% physics”
+Instead of one % at the top, compute a simple tri‑state per block:
+
+physics: all metrics from validated solvers,
+
+heuristic: partial or out‑of‑range,
+
+not_run.
+
+Display them as “Solvers: Rocket [physics] · IB [physics] · Detonation [not_run] · Stability [heuristic] · Sensitivity [heuristic]”.
+
+Hard gates for invalid regions
+
+If IB solver detects Pc above redline or operation far outside calibrated pressure, require explicit acknowledgement to continue (warning modal).
+
+If sensitivity or stability are heuristic only, show an amber “Screening only — laboratory validation required” label pinned to the bottom of the modal.
+
+Golden‑case tests per block
+Use the V&V matrix from earlier: for each solver block, have unit tests comparing to known reference cases; CI fails if error > tolerance.
+
+5. Why you don’t see modes yet
+Right now, your layout is still the “accordion” style main page (Existing Composition, Advanced Physics, Calibrate Burn‑Rate, Optimiser, Ingredients) and a single results modal where everything is in one long scroll. The code probably:
+
+Renders all sections directly inside BallisticsResultsModal.tsx.
+
+Takes a flat metrics object instead of solverBlocks.
+
+So until you:
+
+Change the engine response shape (Section 1), and
+
+Refactor BallisticsResultsModal to render via activeMode + per‑tab panels (Section 2 & 3),
+
+you’ll keep seeing one big “results” view, not clearly separated Rocket/IB/Detonation/Stability/Sensitivity modes.
