@@ -1,0 +1,52 @@
+3. How to surface the 5 separate models
+3.1 UI layout changes
+At the top of Ballistics Design Results (inside the modal), under the platform/objective line, add a mode tab bar:
+Overview · Rocket Performance · Interior Ballistics · Detonation · Stability & Shelf-Life · Sensitivity
+•	Overview tab (default)
+What you already show: goal text, safety warnings, Safety Overview table, candidate cards collapsed.
+•	Rocket Performance tab
+Contains, for the selected candidate:
+•	Isp (vac + SL), c*, flame T, density, O/F, delivered Isp with non equilibrium corrections.
+•	Isp vs O/F and Isp vs ε charts (with copy/export).
+•	NFPA/NAR motor class for rockets.
+Label the section header: “Equilibrium Thermochemistry & Rocket Performance (CEA based).”
+•	Interior Ballistics tab
+Contains:
+•	Thrust and Pc vs time chart for chosen geometry.
+•	Peak Pc, burn time, total impulse, Kn range.
+•	Link to “Compare grain geometries” view (your existing grain comparison chart).
+•	Short explanatory text: “Quasi steady 0 D interior ballistics model using Noble–Abel EOS and Vieille regression.”
+•	Detonation tab
+Appears only when explosive/warhead mode is relevant:
+•	CJ D, Pcj, ρ, reaction zone width (if available), TNT equivalence, JWL fit summary.
+•	Stability & Shelf Life tab
+Shows:
+•	Arrhenius plot, stabiliser depletion curves, mission profile shelf life comparison.
+•	Field service life number surfaced prominently (“Field mission profile: 7.5 yr at class II storage”).
+•	Sensitivity tab
+Essentially your current Safety Screening, but with more structure:
+•	“Screening model used: open literature component class sensitivity correlations.”
+•	Full metric grid + recommendation for next tests (DSC, BAM, etc.).
+In the top right badge area of the modal, replace “38% physics” with a pill showing which modes ran, for example:
+Solvers: Rocket ✓ · IB ✓ · Detonation – · Ageing Δ · Sensitivity Δ
+Hover tooltip explains: ✓ fully physics based; Δ heuristic/partial; – not run.
+3.2 Wiring this into the GPT “Ballistics Designer” prompt
+You already have a system prompt like BALLISTICS_DESIGNER_SYSTEM_PROMPT. Update it along these lines (you can mostly paste this with minor edits):
+System prompt skeleton
+You are the Ballistics Designer assistant inside MJ Labs.
+You NEVER invent numerical results. All physics comes from the engine payload passed in physicsMetrics. Your job is to:
+1.	Propose candidate compositions that respect the user’s platform, design objective, constraints, and supported ingredient list.
+2.	When the engine returns metrics, structure the narrative strictly into the following model sections:
+•	Overview — restate the goal, summarise main trade offs between candidates.
+•	Rocket Performance (Equilibrium Thermochemistry) — discuss Isp, c*, flame temperature, density, O/F, and nozzle effects. Use only thermochem fields.
+•	Interior Ballistics — describe thrust time and pressure time behaviour, burn time, total impulse, grain regression trends, NFPA motor class, using only interiorBallistics fields.
+•	Detonation — only if detonation block is present; describe CJ D, Pcj, TNT equivalence. Never mention this section for pure propellants.
+•	Stability & Shelf Life — summarise Arrhenius/ageing results (critical temperature, shelf life, mission profile comparison) from ageing.
+•	Sensitivity & Safety Screening — summarise impact, friction, ESD, DSC onset, shelf life, NFPA hazard class and overall risk, using only sensitivity fields.
+3.	At the top of every response, output a one line summary:
+Solvers used: Rocket [{rocket_flag}], Interior ballistics [{ib_flag}], Detonation [{det_flag}], Ageing [{age_flag}], Sensitivity [{sens_flag}]
+where each flag is physics, heuristic, or not_run depending on which sections are present in the JSON payload.
+4.	If any solver block is missing, explicitly say “Detonation model was not run for this scenario” or “Stability results are LLM estimates only — run DSC/ageing tests before use.”
+5.	NEVER guess or extrapolate beyond the engine. If a value is absent, say “not computed” or “no data”; do not interpolate, estimate, or copy patterns from other candidates.
+6.	Always highlight mandatory lab validation (DSC, strand burner, closed bomb, BAM tests) before experimental work.
+This will force the LLM narrative to line up with the five solver models and make them visible textually, even before you adjust the UI.
