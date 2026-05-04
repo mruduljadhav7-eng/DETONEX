@@ -110,9 +110,19 @@ const PROPELLANT_INGREDIENTS: PropellantIngredient[] = [
   { name: "RDX",                    roleHint: "High-energy filler",           aliases: ["cyclonite", "cyclotrimethylenetrinitramine"],                                          category: "High-energy Filler", formula: "C₃H₆N₆O₆",     density: 1.82,  mw: 222.1  },
   { name: "HMX",                    roleHint: "High-energy filler",           aliases: ["octogen", "cyclotetramethylenetetranitramine"],                                        category: "High-energy Filler", formula: "C₄H₈N₈O₈",     density: 1.91,  mw: 296.2  },
   { name: "CL-20",                  roleHint: "High-energy filler (HNIW)",    aliases: ["CL20", "HNIW", "hexanitrohexaazaisowurtzitane", "epsilon-CL-20"],                    category: "High-energy Filler", formula: "C₆H₆N₁₂O₁₂",   density: 2.04,  mw: 438.2  },
+  { name: "PETN",                   roleHint: "High-energy filler / initiator", aliases: ["pentaerythritol tetranitrate", "penthrite"],                                        category: "High-energy Filler", formula: "C₅H₈N₄O₁₂",    density: 1.78,  mw: 316.1  },
+  { name: "TATB",                   roleHint: "Insensitive high-energy filler", aliases: ["triaminotrinitrobenzene", "1,3,5-triamino-2,4,6-trinitrobenzene"],                  category: "High-energy Filler", formula: "C₆H₆N₆O₆",     density: 1.94,  mw: 258.2  },
+  { name: "NTO",                    roleHint: "Insensitive high-energy filler", aliases: ["3-nitro-1,2,4-triazol-5-one", "3-nitrotriazolone"],                                 category: "High-energy Filler", formula: "C₂H₂N₄O₃",     density: 1.93,  mw: 130.1  },
+  { name: "FOX-7",                  roleHint: "Insensitive high-energy filler", aliases: ["DADNE", "1,1-diamino-2,2-dinitroethylene", "diaminodinitroethylene"],               category: "High-energy Filler", formula: "C₂H₄N₄O₄",     density: 1.89,  mw: 148.1  },
+  { name: "DNAN",                   roleHint: "Melt-cast matrix / desensitiser", aliases: ["dinitroanisole", "2,4-dinitroanisole", "DNAN"],                                    category: "High-energy Filler", formula: "C₇H₆N₂O₅",     density: 1.34,  mw: 198.1  },
   { name: "Nitroguanidine",         roleHint: "High-energy filler / coolant", aliases: ["NQ", "picrite"],                                                                      category: "High-energy Filler", formula: "CH₄N₄O₂",       density: 1.77,  mw: 104.1  },
+  // Energetic binders / plasticisers (additional)
+  { name: "polyNIMMO",              roleHint: "Energetic binder",             aliases: ["poly(3-nitratomethyl-3-methyloxetane)", "poly NIMMO"],                                 category: "Binder",             formula: "(C₅H₉NO₄)ₙ",   density: 1.26               },
+  { name: "BDNPA/F",                roleHint: "Energetic plasticiser",        aliases: ["bis(2,2-dinitropropyl) acetal/formal", "BDNPA", "BDNPF"],                              category: "Plasticiser (energetic)", formula: "C₇H₁₂N₄O₁₀", density: 1.39, mw: 328.2  },
+  { name: "Bu-NENA",                roleHint: "Energetic plasticiser",        aliases: ["n-butyl-N-(2-nitroxyethyl)nitramine", "butyl NENA"],                                  category: "Plasticiser (energetic)", formula: "C₆H₁₃N₃O₅", density: 1.22,  mw: 195.2  },
   // Burn-rate modifiers / stabilisers
   { name: "DPA",                    roleHint: "Stabiliser",                   aliases: ["diphenylamine"],                                                                       category: "Burn-rate Modifier", formula: "C₁₂H₁₁N",       density: 1.158, mw: 169.2  },
+  { name: "Ethyl centralite",       roleHint: "Stabiliser (EC)",              aliases: ["EC", "centralite I", "diethyldiphenylurea", "sym-diethyldiphenylurea"],                category: "Burn-rate Modifier", formula: "C₁₇H₂₀N₂O",    density: 1.14,  mw: 268.4  },
   { name: "Methyl centralite",      roleHint: "Stabiliser / coolant",         aliases: ["MC", "methyl centralite"],                                                             category: "Burn-rate Modifier", formula: "C₁₅H₁₆N₂O",    density: 1.18,  mw: 240.3  },
   { name: "Iron oxide",             roleHint: "Burn-rate catalyst",           aliases: ["Fe2O3", "FE2O3"],                                                                      category: "Burn-rate Modifier", formula: "Fe₂O₃",          density: 5.24,  mw: 159.7  },
   { name: "Copper chromite",        roleHint: "Burn-rate catalyst",           aliases: ["CuCr2O4"],                                                                             category: "Burn-rate Modifier", formula: "CuCr₂O₄",        density: 5.40,  mw: 231.5  },
@@ -333,12 +343,18 @@ interface AgeingCurveAtTemp {
 interface CompositeTgPoint  { year: number; tg_c: number; }
 interface CompositeModulusPoint { year: number; modulus_pct: number; }
 
+interface TempVsLifePoint {
+  temp_c: number;
+  service_life_years: number;
+}
+
 interface AgeingResult {
   stabiliser_detected: boolean;
   stabiliser_name?: string | null;
   stabiliser_mass_fraction?: number;
   service_life_years?: number | null;
   service_life_years_50c?: number | null;
+  service_life_years_40c?: number | null;
   curves?: AgeingCurveAtTemp[];
   provenance?: string;
   references?: string[];
@@ -346,6 +362,8 @@ interface AgeingResult {
   mission_profile_monthly_temps?: number[] | null;
   mission_profile_service_life_years?: number | null;
   mission_profile_effective_temp_c?: number | null;
+  mode?: string | null;
+  temp_vs_life_curve?: TempVsLifePoint[] | null;
   is_composite?: boolean;
   composite_shelf_life_range_years?: [number, number] | null;
   tg_initial_c?: number | null;
@@ -529,6 +547,22 @@ interface OptimizeResult {
   note?: string | null;
 }
 
+interface DetonationResult {
+  D_m_per_s: number;
+  P_GPa: number;
+  rho_charge_g_cm3: number;
+  tnt_equiv_pct: number;
+  explosive_mass_frac: number;
+  phi?: number | null;
+  N_blend?: number | null;
+  M_blend?: number | null;
+  Q_blend_cal_g?: number | null;
+  n_det_components?: number;
+  notes?: string | null;
+  provenance?: string;
+  references?: string[];
+}
+
 interface PhysicsData {
   propellant_class?: string;
   top_metrics?: Record<string, number | null> & {
@@ -547,6 +581,7 @@ interface PhysicsData {
   };
   kinetics?: KineticsResult | null;
   ageing?: AgeingResult | null;
+  detonation?: DetonationResult | null;
   provenance_tags?: ProvenanceTag[];
   details?: {
     regression_coefficients?: {
@@ -4463,8 +4498,41 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
         <CompositeAgeingCard ageing={ageing} />
       )}
 
-      {/* No stabiliser detected — generic warning (non-composite) */}
-      {!ageing.stabiliser_detected && !ageing.is_composite && (
+      {/* No stabiliser detected — fallback_kinetics estimate */}
+      {!ageing.stabiliser_detected && !ageing.is_composite && ageing.mode === "fallback_kinetics" && (
+        <div className="space-y-3">
+          <div className="flex items-start gap-1.5 px-2.5 py-2.5 bg-amber-500/8 border border-amber-500/20 rounded-lg text-[10px] text-amber-700/80 dark:text-amber-400/70 leading-snug">
+            <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5 shrink-0" />
+            <span>{ageing.note}</span>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {ageing.service_life_years != null && (
+              <div className="flex flex-col gap-0.5 px-3 py-2.5 bg-muted/10 border border-border/40 rounded-xl">
+                <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">Est. Service Life @ 25 °C</span>
+                <span className="text-xl font-bold font-mono text-amber-600 dark:text-amber-400">{ageing.service_life_years.toFixed(1)} yr</span>
+                <span className="text-[9px] text-muted-foreground/40">Screening estimate — fallback kinetics</span>
+              </div>
+            )}
+            {ageing.service_life_years_40c != null && (
+              <div className="flex flex-col gap-0.5 px-3 py-2.5 bg-muted/10 border border-border/40 rounded-xl">
+                <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">Est. Service Life @ 40 °C</span>
+                <span className="text-xl font-bold font-mono text-rose-600 dark:text-rose-400">{ageing.service_life_years_40c.toFixed(1)} yr</span>
+                <span className="text-[9px] text-muted-foreground/40">Accelerated storage condition</span>
+              </div>
+            )}
+          </div>
+          {(ageing.references ?? []).length > 0 && (
+            <div className="space-y-0.5 px-2.5">
+              {(ageing.references ?? []).map((ref, i) => (
+                <p key={i} className="text-[9px] text-muted-foreground/40">• {ref}</p>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* No stabiliser detected — generic warning (non-composite, no kinetics) */}
+      {!ageing.stabiliser_detected && !ageing.is_composite && ageing.mode !== "fallback_kinetics" && (
         <div className="flex items-start gap-1.5 px-2.5 py-2 bg-amber-500/8 border border-amber-500/20 rounded text-[10px] text-amber-700/80 dark:text-amber-400/70 leading-snug">
           <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5" />
           <span>{ageing.note}</span>
@@ -4866,6 +4934,62 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                 </div>
               )}
             </>
+          )}
+
+          {/* ── Temp vs service-life chart (stabiliser_depletion path) ── */}
+          {ageing.temp_vs_life_curve && ageing.temp_vs_life_curve.length > 1 && (
+            <div className="mt-3 mb-2">
+              <div className="text-[8px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1.5 flex items-center gap-1">
+                <Thermometer className="w-3 h-3" />
+                Storage Temperature vs Service Life (Arrhenius)
+              </div>
+              <div className="h-40 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart data={ageing.temp_vs_life_curve} margin={{ top: 6, right: 12, bottom: 22, left: 2 }}>
+                    <CartesianGrid {...gridProps} />
+                    <XAxis
+                      dataKey="temp_c"
+                      type="number"
+                      domain={["dataMin", "dataMax"]}
+                      label={{ value: "Storage temp (°C)", position: "insideBottom", offset: -12, fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                      {...axisProps}
+                    />
+                    <YAxis
+                      label={{ value: "Service life (yr)", angle: -90, position: "insideLeft", offset: 14, fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                      width={42}
+                      {...axisProps}
+                    />
+                    <ReTooltip
+                      contentStyle={tooltipStyle}
+                      formatter={(v: number) => [`${v.toFixed(1)} yr`, "Service life"]}
+                      labelFormatter={(l: number) => `${Number(l).toFixed(0)} °C`}
+                    />
+                    {ageing.service_life_years_40c != null && (
+                      <ReferenceLine
+                        x={40}
+                        stroke="hsl(30 90% 55%)"
+                        strokeDasharray="3 3"
+                        strokeWidth={1}
+                        label={{ value: "40°C", position: "insideTopRight", fontSize: 8, fill: "hsl(30 90% 55%)" }}
+                      />
+                    )}
+                    <Line
+                      type="monotone"
+                      dataKey="service_life_years"
+                      stroke="hsl(var(--primary))"
+                      strokeWidth={2}
+                      dot={false}
+                      isAnimationActive={false}
+                    />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+              {ageing.service_life_years_40c != null && (
+                <div className="mt-1 text-[9px] text-muted-foreground/50 text-center">
+                  Service life @ 40 °C: <strong className="text-amber-600 dark:text-amber-400">{ageing.service_life_years_40c.toFixed(1)} yr</strong>
+                </div>
+              )}
+            </div>
           )}
 
           {/* Disclaimer */}
@@ -8746,18 +8870,97 @@ function ResultsModal({
             <>
               <ModelSectionHeader
                 title="Chapman–Jouguet Detonation Model"
-                subtitle="Applies only when a high-performance / warhead scenario is selected. Outputs when available: CJ detonation velocity, CJ pressure, TNT equivalence, reaction zone width, JWL fit summary."
+                subtitle="Kamlet-Jacobs empirical equations for CJ detonation velocity and pressure. Engages automatically when the formulation contains a high-energy filler (RDX, HMX, CL-20, PETN, TATB, NTO, FOX-7, DNAN, NQ). Mixing rule: mass-fraction-weighted N·M^0.5·Q^0.5 blend parameter."
                 flag={solverFlags.detonation}
               />
-              <div className="flex items-start gap-3 px-4 py-4 bg-muted/8 border border-border/30 rounded-xl">
-                <Info className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground/70 font-medium">Detonation model was not run for this scenario.</p>
-                  <p className="text-[11px] text-muted-foreground/50 leading-relaxed">
-                    The Chapman–Jouguet solver engages only when a detonation/warhead scenario is selected. For the current platform and objective, only the thermochemistry, interior ballistics, ageing, and sensitivity models were engaged. To access detonation outputs, select an appropriate platform and objective that requires detonation analysis.
-                  </p>
+              <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.detonation} />
+              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} />
+
+              {tabPhysics?.detonation ? (() => {
+                const det = tabPhysics.detonation;
+                const D_km_s = (det.D_m_per_s / 1000).toFixed(3);
+                const tntColor = det.tnt_equiv_pct >= 100 ? "text-rose-600 dark:text-rose-400" : det.tnt_equiv_pct >= 60 ? "text-amber-600 dark:text-amber-400" : "text-sky-600 dark:text-sky-400";
+                return (
+                  <div className="space-y-4">
+                    {/* Primary metrics row */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {([
+                        { label: "CJ Velocity", value: D_km_s, unit: "km/s", hint: "Chapman-Jouguet detonation front velocity" },
+                        { label: "CJ Pressure", value: det.P_GPa.toFixed(2), unit: "GPa", hint: "Chapman-Jouguet pressure at detonation front" },
+                        { label: "TNT Equiv.", value: det.tnt_equiv_pct.toFixed(1), unit: "%", hint: "Pressure-basis TNT equivalence (P_CJ / P_CJ,TNT × 100). TNT ref: 21.0 GPa" },
+                        { label: "Charge Density", value: det.rho_charge_g_cm3.toFixed(3), unit: "g/cm³", hint: "Harmonic-mean theoretical maximum density of blend" },
+                      ] as const).map(({ label, value, unit, hint }) => (
+                        <div key={label} className="flex flex-col gap-0.5 px-3 py-2.5 bg-muted/10 border border-border/40 rounded-xl" title={hint}>
+                          <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">{label}</span>
+                          <span className={cn("text-xl font-bold font-mono", label === "TNT Equiv." ? tntColor : "text-foreground/80")}>{value}</span>
+                          <span className="text-[9px] text-muted-foreground/50">{unit}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Secondary parameters */}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-[11px]">
+                      <div className="px-3 py-2 bg-muted/8 border border-border/30 rounded-lg space-y-0.5">
+                        <p className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">HE Mass Fraction</p>
+                        <p className="font-mono text-foreground/70">{(det.explosive_mass_frac * 100).toFixed(1)} wt%</p>
+                        <p className="text-[9px] text-muted-foreground/40">Fraction of blend that is high-energy filler</p>
+                      </div>
+                      {det.phi != null && (
+                        <div className="px-3 py-2 bg-muted/8 border border-border/30 rounded-lg space-y-0.5">
+                          <p className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">K-J φ Parameter</p>
+                          <p className="font-mono text-foreground/70">{det.phi.toFixed(4)}</p>
+                          <p className="text-[9px] text-muted-foreground/40">φ = N·M^0.5·Q^0.5 (blend)</p>
+                        </div>
+                      )}
+                      {det.Q_blend_cal_g != null && (
+                        <div className="px-3 py-2 bg-muted/8 border border-border/30 rounded-lg space-y-0.5">
+                          <p className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">Heat of Explosion</p>
+                          <p className="font-mono text-foreground/70">{det.Q_blend_cal_g.toFixed(0)} cal/g</p>
+                          <p className="text-[9px] text-muted-foreground/40">Mass-fraction weighted Q (HE fraction)</p>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Notes */}
+                    {det.notes && (
+                      <div className="flex items-start gap-2 px-3 py-2.5 bg-amber-500/8 border border-amber-500/20 rounded-lg">
+                        <AlertTriangle className="w-3.5 h-3.5 text-amber-600/80 flex-shrink-0 mt-0.5" />
+                        <p className="text-[11px] text-amber-700/80 dark:text-amber-400/70 leading-snug">{det.notes}</p>
+                      </div>
+                    )}
+
+                    {/* Method + references */}
+                    <div className="px-3 py-2.5 bg-muted/8 border border-border/30 rounded-lg space-y-1.5">
+                      <p className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">Method</p>
+                      <p className="text-[11px] text-muted-foreground/60 leading-relaxed">
+                        Kamlet-Jacobs (1968) empirical equations: D (km/s) = 1.01 × φ<sup>0.5</sup> × (1 + 1.30ρ₀),
+                        P<sub>CJ</sub> (GPa) = ρ₀D²/4. Blend mixing: mass-fraction-weighted N, Q; mole-weighted M.
+                        Inert components dilute Q. Aluminium included via empirical afterburning correction (Urbelis 2001).
+                        Uncertainty: ±5 % on D, ±10 % on P<sub>CJ</sub>.
+                      </p>
+                      {(det.references ?? []).length > 0 && (
+                        <div className="space-y-0.5 pt-1">
+                          {(det.references ?? []).map((ref, i) => (
+                            <p key={i} className="text-[9px] text-muted-foreground/40 leading-snug">• {ref}</p>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })() : (
+                <div className="flex items-start gap-3 px-4 py-4 bg-muted/8 border border-border/30 rounded-xl">
+                  <Info className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="text-sm text-muted-foreground/70 font-medium">No high-energy filler detected in this formulation.</p>
+                    <p className="text-[11px] text-muted-foreground/50 leading-relaxed">
+                      The Chapman–Jouguet solver engages automatically when the composition contains a recognised
+                      high-energy filler (RDX, HMX, CL-20, PETN, TATB, NTO, FOX-7, DNAN, or nitroguanidine) with role
+                      "high_energy_filler". Add one of these components and re-run the evaluation to see CJ detonation outputs.
+                    </p>
+                  </div>
                 </div>
-              </div>
+              )}
             </>
           )}
 
@@ -10571,8 +10774,11 @@ const PROPELLANT_CLASS_OPTIONS = [
   { value: "green_monoprop", label: "Green Monoprop (TAGN/BNCP)" },
 ];
 
+type DesignerMode = "simple" | "advanced" | "expert";
+
 export default function BallisticsPage() {
   const [, navigate] = useLocation();
+  const [designerMode, setDesignerMode] = useState<DesignerMode>("advanced");
   const [platform, setPlatform] = useState<Platform | "">("");
   const [objective, setObjective] = useState("");
   const [customObjective, setCustomObjective] = useState("");
@@ -10931,6 +11137,33 @@ export default function BallisticsPage() {
 
       <div className="max-w-5xl mx-auto px-4 py-6 space-y-6 pb-12">
 
+        {/* ── Designer mode toggle ─────────────────────────────────────────────── */}
+        <div className="flex items-center gap-3">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50">Mode</span>
+          <div className="flex items-center border border-border/50 rounded-lg overflow-hidden text-[10px] font-semibold">
+            {(["simple", "advanced", "expert"] as DesignerMode[]).map((m, i) => (
+              <button
+                key={m}
+                onClick={() => setDesignerMode(m)}
+                className={cn(
+                  "px-3 py-1.5 capitalize transition-colors",
+                  i > 0 && "border-l border-border/50",
+                  designerMode === m
+                    ? "bg-primary/10 text-primary border-primary/30"
+                    : "text-muted-foreground/60 hover:bg-muted/15 hover:text-foreground/70"
+                )}
+              >
+                {m}
+              </button>
+            ))}
+          </div>
+          <span className="text-[9px] text-muted-foreground/40">
+            {designerMode === "simple"   && "Platform + objective only — physics inputs hidden"}
+            {designerMode === "advanced" && "Full physics settings — calibration tools hidden"}
+            {designerMode === "expert"   && "All panels enabled — calibration, library, optimiser"}
+          </span>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="space-y-3">
             <div>
@@ -11094,6 +11327,7 @@ export default function BallisticsPage() {
         </div>
 
         {/* ── Advanced Physics Settings ── */}
+        {designerMode !== "simple" && (
         <div className="border border-border/50 rounded-xl overflow-hidden">
           <button
             onClick={() => setShowAdvanced(v => !v)}
@@ -11291,6 +11525,7 @@ export default function BallisticsPage() {
             </div>
           )}
         </div>
+        )}
 
         {/* ── Grain Geometry (rocket / missile only) ── */}
         {isRocketPlatform && (
@@ -11640,6 +11875,9 @@ export default function BallisticsPage() {
           </div>
         )}
 
+        {/* ── Expert-only panels ─────────────────────────────────────────────── */}
+        {designerMode === "expert" && (
+          <>
         <div ref={calibratePanelRef}>
           <CalibrateBurnRatePanel
             platform={platform}
@@ -11652,8 +11890,11 @@ export default function BallisticsPage() {
         <CalibrationLibraryPanel refreshKey={libRefreshKey} onEdit={handleEditCalibration} />
 
         <ReferenceBurnRatePanel />
+          </>
+        )}
 
-        {/* ── Composition Optimiser ── */}
+        {/* ── Composition Optimiser (expert only) ── */}
+        {designerMode === "expert" && (
         <div className="border border-border/50 rounded-xl overflow-hidden">
           <button
             onClick={() => setShowOptimizer(v => !v)}
@@ -11679,6 +11920,7 @@ export default function BallisticsPage() {
             </div>
           )}
         </div>
+        )}
 
         <SupportedIngredientsPanel />
 

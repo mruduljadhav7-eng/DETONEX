@@ -268,6 +268,11 @@ class CompositeModulusPoint(BaseModel):
     modulus_pct: float
 
 
+class TempVsLifePoint(BaseModel):
+    temp_c: float
+    service_life_years: float
+
+
 class AgeingResult(BaseModel):
     stabiliser_detected: bool
     stabiliser_name: str | None = None
@@ -275,6 +280,7 @@ class AgeingResult(BaseModel):
     storage_temp_c: float = 25.0
     service_life_years: float | None = None
     service_life_years_50c: float | None = None
+    service_life_years_40c: float | None = None
     curves: list[AgeingCurveAtTemp] = []
     provenance: str = "arrhenius_open_literature"
     references: list[str] = []
@@ -282,6 +288,16 @@ class AgeingResult(BaseModel):
     mission_profile_monthly_temps: list[float] | None = None
     mission_profile_service_life_years: float | None = None
     mission_profile_effective_temp_c: float | None = None
+    # Ageing model path identifier
+    mode: str = Field(
+        "none",
+        description=(
+            "Ageing model path: "
+            "stabiliser_depletion | composite_binder | fallback_kinetics | none"
+        ),
+    )
+    # Temperature vs service-life curve (stabiliser depletion path)
+    temp_vs_life_curve: list[TempVsLifePoint] | None = None
     # Composite propellant binder ageing fields
     is_composite: bool = False
     composite_shelf_life_range_years: list[float] | None = None
@@ -356,6 +372,22 @@ class SolverBlocks(BaseModel):
     sensitivity: SolverBlock
 
 
+class DetonationResult(BaseModel):
+    D_m_per_s: float = Field(..., description="CJ detonation velocity (m/s)")
+    P_GPa: float = Field(..., description="CJ detonation pressure (GPa)")
+    rho_charge_g_cm3: float = Field(..., description="Blend charge density used (g/cm³)")
+    tnt_equiv_pct: float = Field(..., description="TNT equivalence on pressure basis (%)")
+    explosive_mass_frac: float = Field(..., description="Fraction of blend that is high-energy filler")
+    phi: float | None = Field(None, description="Kamlet-Jacobs φ parameter = N·M^0.5·Q^0.5")
+    N_blend: float | None = None
+    M_blend: float | None = None
+    Q_blend_cal_g: float | None = None
+    n_det_components: int = 0
+    notes: str | None = None
+    provenance: str = "kamlet_jacobs_empirical"
+    references: list[str] = []
+
+
 class EvaluateResponse(BaseModel):
     name: str
     platform: str
@@ -372,6 +404,10 @@ class EvaluateResponse(BaseModel):
     ageing: AgeingResult | None = Field(
         None,
         description="Shelf life & stabiliser depletion ODE model",
+    )
+    detonation: DetonationResult | None = Field(
+        None,
+        description="CJ detonation model results (high-energy formulations only; Kamlet-Jacobs)",
     )
     top_metrics: dict[str, Any]
     provenance_tags: list[ProvenanceTag]

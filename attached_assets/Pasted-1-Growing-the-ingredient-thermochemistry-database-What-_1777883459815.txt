@@ -1,0 +1,257 @@
+1. Growing the ingredient / thermochemistry database
+What you actually need vs NASA’s 2000+ species
+NASA’s Glenn CEA database has ~1900–2000+ gaseous and condensed species and is distributed via CEA/CEARUN and the CAP/CAP4 thermo files. That’s species (CO, H₂O, Al₂O₃, RDX decomposition products, etc.), not necessarily “formulation ingredients” like “HTPB binder”.
+For your app you really have two layers:
+	Formulation level ingredients (AP, HTPB, RDX, DOA, etc.) — users choose these; you already have ~31.
+	Thermochemical species used internally by NASA CEA (thousands) — you should not expose these directly; you map each ingredient to one or more CEA species.
+So “matching NASA’s database” means:
+	Integrating the full NASA thermodynamic database for species,
+	While keeping a manageable curated ingredient list for UI.
+Practical ways to expand
+a local JSON thermo DB
+If you eventually want your own thermochem solver:
+	Use ThermoBuild / CEARUN to export subsets of the NASA Glenn database as tables.
+	Convert those into JSON:
+json
+{
+  "H2O(L)": {
+    "state": "liquid",
+    "elements": {"H": 2, "O": 1},
+    "Cp_coeffs": [...],
+    "Hf": -285.8,
+    "S0": 69.9,
+    "T_low": 273.15,
+    "T_high": 6000
+  },
+  ...
+}
+	Load this JSON in thermochem.py and use it to assemble Gibbs free energies, then perform equilibrium via your own solver or an open library.
+This is a big project; for your near term COMPANY demo I’d keep CEA as the thermochem backend and scale via RocketCEA.
+Expanding the UI ingredient catalogue
+Add more ingredients in PLATFORMS/ROLES/PROPELLANT_INGREDIENT near the top of BallisticsPage.tsx:
+	Pull roles, formulas, density, MW from NASA CEA cards or credible tables.
+	Group them: oxidisers, binders (GAP, HTPB, NC, polyNIMMO, etc.), energetic plasticisers (NG, TMETN, BTTN, NENA family), fillers (RDX, HMX, CL 20, NTO), coolants, ballistic modifiers, stabilisers.
+Prompt you can paste into your model when building the list:
+“Using open literature data (Kubota, Agrawal & Hodgson, AOP 7), generate a JSON array of common energetic formulation ingredients with fields: name, aliases, formula, density_g_cm3, mw_g_mol, role (one of oxidiser, fuel, binder, plasticiser_energetic, plasticiser_inert, high_energy_filler, burn_rate_modifier, stabiliser, coolant, filler), and short notes for ballistics use.”
+You can then drop that JSON into BallisticsPage.tsx and massage types.
+________________________________________
+2. Shelf life: precision, “no stabiliser” cases, and graph correctness
+You’ve already wired the composite ageing card (screenshot shows it working for RDX/HTPB/DOA rockets). Remaining issues are:
+	Rounding/precision of service life.
+	Behaviour when no stabiliser is present.
+	Graph semantics (temperature vs shelf life).
+	Trust / validation of the numbers.
+2.1 Precision: show decimals instead of integer years
+Look in ageing.py and ShelfLifePanel for any rounding:
+	In Python:
+python
+service_life_years = float(t_90 / SECONDS_PER_YEAR)
+# avoid int(), round(), floor() here
+	In TSX (ShelfLifePanel and any metric tags):
+ts
+const formatYears = (years: number) =>
+  years < 1
+    ? `${(years * 12).toFixed(1)} mo`
+    : `${years.toFixed(1)} yr`;   // or toFixed(2) if you want
+
+<Metric value={formatYears(ageing.serviceLife25C)} ... />
+Make sure the chart tooltips use the raw floating value, e.g.:
+ts
+<Line dataKey="years" name="Years" unit=" yr" dot={false}
+      stroke="#0b7285"
+      isAnimationActive={false} />
+<Tooltip formatter={(val: number) => `${val.toFixed(2)} yr`} />
+2.2 Always show results, even without stabiliser
+You now have three cases:
+	Nitrate ester propellant + stabiliser (NC/NG + DPA/MC) → stabiliser depletion ODE (already works; see >500 yr example screenshot).
+	Composite AP/HTPB (no stabiliser needed) → binder oxidation model (your new blue info banner).
+	Other formulations without stabiliser (e.g., exotic energetic plasticiser, unusual binder) → currently only the amber banner and no numbers.
+You want (3) to still show a quantitative but clearly labelled rough estimate.
+Implementation pattern in services/ageing.py:
+python
+def compute_ageing(formulation: Formulation) -> AgeingResult:
+    if has_stabiliser(formulation):
+        return stabiliser_depletion_model(formulation)
+
+    if is_composite_ap_htpb(formulation):
+        return composite_binder_ageing(formulation)
+
+    # Fallback: use kinetics time-to-onset as conservative shelf-life proxy
+    kinetics = compute_kinetics(formulation)
+    life_25 = kinetics.time_to_onset_days_at(25) / 365.25
+    life_40 = kinetics.time_to_onset_days_at(40) / 365.25
+
+    return AgeingResult(
+        mode="fallback_kinetics",
+        service_life_25C=life_25,
+        service_life_40C=life_40,
+        notes="Approximate shelf-life based on decomposition onset; conservatively treat time-to-onset as end-of-life."
+    )
+Then in ShelfLifePanel:
+ts
+if (ageing.mode === 'fallback_kinetics') {
+  return <FallbackAgeingCard ageing={ageing} kinetics={kinetics} />;
+}
+FallbackAgeingCard can display:
+	Service life at 25/40 °C with decimals.
+	A big red/orange warning: “Based on decomposition onset; true shelf life may be shorter. Use this only as a screening number; do DSC / stabiliser testing.”
+That satisfies your requirement: never blank; even if life is in days, show it (the formatter above handles months/days).
+2.3 Temperature vs shelf-life graph
+Right now your stabiliser path is “% stabiliser remaining vs time” at a single storage temperature; you probably want an explicit “storage temperature vs service life” curve to sanity check intuitively.
+Implementation inside ShelfLifePanel:
+ts
+const temps = [5, 15, 25, 40, 50, 60]; // °C
+const tvsData = temps.map((T) => ({
+  T,
+  years: arrheniusServiceLifeYears(ageing.Ea_kJmol, ageing.A, T),
+}));
+Where arrheniusServiceLifeYears uses the same Arrhenius equation you already use for stabiliser depletion or binder oxidation, just solving for t at which stabiliser falls to threshold:
+ln⁡t=ln⁡t_"ref" +E_a/R ( 1/Tⓜ-1/T_"ref"  )
+
+This is standard in ageing/accelerated life analysis.
+Then render a second chart “Service life vs storage temperature” with T on the x axis and years on y axis; tooltip uses toFixed(2).
+2.4 How sure are these numbers?
+Your current models (Celina 2005, Dunn & Wilson 1994, NATO AOP 48) are based on Arrhenius fits to polymer/propellant degradation; typical uncertainty for extrapolation is ±30 % or worse, exactly what your header warns.
+To push towards “as accurate as realistically possible”:
+	Treat literature Eₐ and ln A as priors. Once COMPANY gives you real isothermal ageing data, re fit Eₐ and A for each formulation or class.
+	Expose an expert override in the UI to input their own fitted Eₐ / ln A / ΔH and see how shelf life curves change.
+	Add a confidence indicator (low/medium/high) based on:
+	Whether your Eₐ came from direct match vs nearest neighbour lookup.
+	Whether real lab ageing data has been ingested for that formulation.
+Prompt to help you validate the shapes:
+“Given an Arrhenius ageing model with Eₐ = 80 kJ/mol and service life of 20 yr at 25 °C, plot service life vs temperature at 5, 15, 25, 40, 50, 60 °C and summarise whether the curve is smooth and monotonic. Check that timescales are physically reasonable compared to double base propellant ageing literature.”
+You can use that output as a regression target when testing your temperature–life chart.
+________________________________________
+3. Detonation tab still inaccessible (even for RDX/HTPB/Al)
+Given:
+	Solver status shows Detn – and Overview text says “Detonation [not_run]”.
+	You tested with 100 % RDX and RDX/HTPB/Al; still no detonation tab.
+	Your feature reference says “Detonation — Shown when detonation solver has been run (e.g., for RDX/HMX based formulations)”.
+That almost certainly means:
+	The FastAPI ballistics pipeline is not actually calling detonation_service, or is discarding its result.
+	Or BallisticsPage.tsx’s tabAvailability.Detn flag is wrong, so the tab is hidden even when the backend sends data.
+3.1 Backend: make sure detonation is computed
+In services/ballistics-engine/app/routers/ballistics.py look for the main evaluate endpoint; you should see something like:
+python
+def evaluate(request: BallisticsRequest) -> BallisticsResponse:
+    # ...
+    thermochem = thermochem_service.compute(...)
+    rocket = interior_ballistics.compute(...)
+    ageing = ageing_service.compute(...)
+    sensitivity = sensitivity_service.compute(...)
+    # maybe missing:
+    # detonation = detonation_service.compute(...)
+You want something like:
+python
+from .services import detonation as detn_service
+
+def evaluate(request: BallisticsRequest) -> BallisticsResponse:
+    ...
+    detonation_result = None
+    if any(c.role in ["high_energy_filler", "explosive"] for c in request.composition):
+        detonation_result = detn_service.compute_cj(request)
+
+    return BallisticsResponse(
+        ...,
+        detonation=detonation_result,
+    )
+Double check the Pydantic schema in schemas/ballistics.py:
+python
+class DetonationResult(BaseModel):
+    D_m_per_s: float
+    P_GPa: float
+    rho_CJ_g_cm3: float
+    notes: str | None = None
+
+class EvaluationResult(BaseModel):
+    ...
+    detonation: DetonationResult | None = None
+If detonation is missing or mis typed (e.g., detn), the frontend will never see it.
+3.2 Frontend: tab availability logic
+Around 8,100–8,600 in BallisticsPage.tsx you have ResultsModal and tabAvailability. Ensure:
+ts
+const hasDetonation = !!selectedResult.detonation;  // not based on platform
+const tabAvailability = {
+  overview: true,
+  rocket: !!selectedResult.rocket,
+  interior: !!selectedResult.interiorBallistics,
+  detonation: hasDetonation,
+  ageing: !!selectedResult.ageing,
+  sensitivity: !!selectedResult.sensitivity,
+};
+If today it reads like:
+ts
+detonation: selectedResult.propellantClass === 'RDX_based' && !!selectedResult.detonation
+then your propellant class inference may be mislabelling 100 % RDX as something else (e.g., generic “composite”), keeping the tab off. I’d base visibility solely on detonation != null.
+Also confirm the tab header click handler doesn’t have extra gating, e.g.:
+ts
+if (!tabAvailability.detonation) return; // good
+but avoid any platform check like if (platform === 'Rocket Motor') that might accidentally gate RDX rockets only to certain platforms.
+3.3 Quick way to debug
+Use the API directly:
+bash
+curl -X POST http://localhost:8001/api/ballistics/evaluate \
+  -H "Content-Type: application/json" \
+  -d '{
+        "platform": "Rocket Motor",
+        "composition": [{"name": "RDX", "role": "high_energy_filler", "mass_fraction": 1.0}],
+        "advancedSettings": {...}
+      }'
+Look in the JSON response:
+	If you see "detonation": {...}, backend is fine → bug is in tabAvailability.
+	If "detonation": null or missing, fix the backend gating as above.
+Prompt to help you generate tests:
+“Write Python pytest tests for a CJ detonation solver that, given 100% RDX with density 1.8 g/cm³, must return D ≈ 8.5 km/s and Pcj ≈ 34 GPa within ±5%. Use NASA CEA CJ detonation outputs as reference.”
+Use those tests as part of the golden V&V matrix we discussed earlier.
+________________________________________
+4. “Modes” on the main Ballistics page
+Right now the Results modal is cleanly sectioned (tabs), but the main Ballistics form is an 11k line monolith with many collapsible panels. You want clearer “modes” so the page isn’t overwhelming.
+Two complementary ideas:
+4.1 Simple / Advanced / Expert mode toggle
+At the top of BallisticsPage add a mode switch:
+ts
+type Mode = 'simple' | 'advanced' | 'expert';
+const [mode, setMode] = useState<Mode>('simple');
+Render only relevant sections:
+tsx
+{/* Always visible */}
+<PlatformSelector ... />
+<DesignObjectiveSelect ... />
+<ExistingCompositionPanel ... />
+
+{/* Only in advanced & expert */}
+{mode !== 'simple' && <AdvancedPhysicsSettings ... />}
+
+/* Only in expert */
+{mode === 'expert' && (
+  <>
+    <CalibrateBurnRateLaw ... />
+    <CalibrationLibraryPanel ... />
+    <CompositionOptimizerPanel ... />
+  </>
+)}
+UI wise, use a segmented control near the top:
+	Simple – “Just give me candidates & safety”
+	Advanced – “Show physics controls (pressure, altitude, grain geometry)”
+	Expert – “Enable calibration, optimiser, detailed library tools”
+4.2 Primary solver sections
+You can also mirror the results tabs directly on the main page:
+	A horizontal nav: Formulation | Rocket Physics | Interior Ballistics | Detonation | Stability & Shelf-Life | Sensitivity
+	Clicking each scrolls to the corresponding section (or switches a vertical tab layout), using id anchors or local state.
+At minimum, add id="section-ageing", id="section-sensitivity", etc., and a sticky sub nav that scrolls to them.
+This keeps the mental model consistent: same major sections on both the main page and results modal.
+________________________________________
+5. Quick product / code feedback
+What’s already very strong
+	Physics pipeline design is excellent — CEA → regression → IB → sensitivity → kinetics → ageing is exactly how industry codes are structured.
+	Provenance badges and solver status strip (“Rocket ✓ · IB ✓ · Detn – · Ageing ▲ · Sens ▲”) are a big trust win; reviewers immediately see which parts are physics vs heuristic.
+	Results modal UX (candidate picker, safety overview, multiple tabs) is clear and COMPANY friendly.
+	Sensitivity + kinetics combo is rare in tools; having BAM/ESD plus activation energy and time to onset in one place is very valuable.
+Weak spots / things to improve
+	Single 11.7k line TSX file: hard to maintain and debug. Start extracting logical components (ShelfLifePanel, DetonationPanel, SafetyScreeningCard, etc.) into separate files; this will also make it easier to reuse panels elsewhere (e.g., a standalone ageing tool).
+	Detonation pipeline is incomplete from user POV: it’s documented but not reachable; this will be a red flag if you promise detonation in your abstract. Fixing the backend + tab gating should be high priority.
+	Ageing messaging: you correctly show “heuristic, ±30 % typical” but users may still over trust single numbers. Add:
+	Confidence badges (low/medium/high),
+	Explicit “validated by lab data: yes/no”.
+	Limited ingredient list: fine for an MVP but reviewers familiar with NASA CEA’s 1900+ species will question coverage. Expanding via RocketCEA cards and adding key explosives (NTO, FOX 7, NQ, DNAN, etc.) will help.
+	No golden case validation visible: when pitching to COMPANY, add a small “Validated vs CEA / CHEETAH / static tests” strip under critical numbers (Isp, CJ D, Pcj, service life) once you have that V&V matrix in place.

@@ -27,6 +27,7 @@ from app.schemas.ballistics import (
     CalibrationDataPointOut,
     CalibrationDataPointsResponse,
     DeleteRegressionLawResponse,
+    DetonationResult,
     EvaluateRequest,
     EvaluateResponse,
     FitRegressionRequest,
@@ -62,6 +63,7 @@ from app.schemas.ballistics import (
     TimeToOnsetPoint,
 )
 from app.services.ageing import compute_ageing, compute_ageing_mission_profile, REGION_PRESETS
+from app.services.detonation import compute_cj, has_detonating_components
 from app.services.grain_geometry import compute_burn_profile
 from app.services.interior_ballistics import rocket_motor_metrics, simulate_gun_charge
 from app.services.kinetics import estimate_blend_kinetics
@@ -277,6 +279,7 @@ def _build_solver_blocks(
     top_metrics: dict[str, Any],
     isp_of_curve: "IspOfCurve | None",
     isp_eps_curve: "IspEpsCurve | None",
+    detonation: "DetonationResult | None" = None,
 ) -> SolverBlocks:
     tc_prov = tc.get("provenance", "stub_heuristic")
     rocket_prov = "physics" if tc_prov == "rocketcea" else "heuristic"
@@ -384,8 +387,15 @@ def _build_solver_blocks(
             curves=ib_curves,
         ),
         detonation=SolverBlock(
-            available=False,
-            provenance="not_run",
+            available=detonation is not None,
+            provenance="physics" if detonation is not None else "not_run",
+            metrics={
+                "D_m_per_s": detonation.D_m_per_s,
+                "P_GPa": detonation.P_GPa,
+                "tnt_equiv_pct": detonation.tnt_equiv_pct,
+                "rho_charge_g_cm3": detonation.rho_charge_g_cm3,
+                "explosive_mass_frac": detonation.explosive_mass_frac,
+            } if detonation else {},
         ),
         stability=SolverBlock(
             available=ageing_available,
@@ -1224,6 +1234,15 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         else None
     )
 
+    # ── CJ detonation model (Kamlet-Jacobs, high-energy formulations only) ─
+    detonation: DetonationResult | None = None
+    try:
+        det_raw = compute_cj(comps)
+        if det_raw is not None:
+            detonation = DetonationResult(**det_raw)
+    except Exception as _det_exc:
+        logger.warning("Detonation CJ model failed (non-fatal): %s", _det_exc)
+
     solver_blocks = _build_solver_blocks(
         tc=tc,
         ib_result=ib_result,
@@ -1233,6 +1252,7 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         top_metrics=top_metrics,
         isp_of_curve=isp_of_curve,
         isp_eps_curve=isp_eps_curve,
+        detonation=detonation,
     )
 
     return EvaluateResponse(
@@ -1248,6 +1268,7 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         sensitivity=sens,
         kinetics=kinetics,
         ageing=ageing,
+        detonation=detonation,
         top_metrics=top_metrics,
         provenance_tags=provenance_tags,
         details=details,

@@ -47,12 +47,12 @@ The Ballistics Designer `ResultsModal` implements 5 explicit solver-mode blocks 
 |---|---|---|
 | Rocket Performance | `rocketPerformance` | `physics` (RocketCEA) or `heuristic` |
 | Interior Ballistics | `interiorBallistics` | `physics` (time-series), `heuristic`, or `not_run` |
-| Detonation | `detonation` | always `not_run` / unavailable |
+| Detonation | `detonation` | `physics` (Kamlet-Jacobs), `not_run`, or `not_applicable` |
 | Stability & Shelf-Life | `stability` | `heuristic` or `not_run` |
 | Sensitivity Screening | `sensitivity` | `heuristic` or `not_run` |
 
-**Python engine** (`services/ballistics-engine/app/schemas/ballistics.py`): `SolverBlock` and `SolverBlocks` Pydantic models; `EvaluateResponse.solver_blocks` field.
-**Python router** (`services/ballistics-engine/app/routers/ballistics.py`): `_build_solver_blocks()` helper populates all 5 blocks after the evaluate pipeline runs.
+**Python engine** (`services/ballistics-engine/app/schemas/ballistics.py`): `SolverBlock` and `SolverBlocks` Pydantic models; `EvaluateResponse.solver_blocks` field. Also: `TempVsLifePoint`, `DetonationResult` Pydantic models; `AgeingResult.mode`, `AgeingResult.temp_vs_life_curve`, `AgeingResult.service_life_years_40c` fields.
+**Python router** (`services/ballistics-engine/app/routers/ballistics.py`): `_build_solver_blocks()` helper populates all 5 blocks after the evaluate pipeline runs. Now wires CJ detonation solver (`compute_cj`) if `has_detonating_components()`.
 **Node API layer** (`artifacts/api-server/src/routes/ballistics.ts`): `camelCaseSolverBlocks()` converts snake_case → camelCase for the frontend.
 **Frontend** (`artifacts/chem-lab/src/pages/BallisticsPage.tsx`):
 - `SolverBlock` / `SolverBlocks` TS interfaces; `solverBlocks` added to `PhysicsData`
@@ -60,3 +60,29 @@ The Ballistics Designer `ResultsModal` implements 5 explicit solver-mode blocks 
 - Custom CSS tooltip (`role="tooltip"`, `group/tabtip`) on unavailable tabs: "Not computed for this scenario"
 - `SolverProvenanceBanner` component: amber banner for `heuristic` provenance, muted banner for `not_run`
 - Banner placed in each of the 4 solver tabs (Rocket, IB, Stability, Sensitivity)
+
+## Ballistics Designer — Phase 2 Enhancements (2026-05-04)
+
+### 1. Expanded Ingredient Database
+Added 8 new propellant/explosive ingredients to `PROPELLANT_INGREDIENTS`:
+- **Secondary explosives**: PETN, TATB, NTO, FOX-7, DNAN (melt-cast matrix)
+- **Energetic binders/plasticisers**: polyNIMMO, BDNPA/F, Bu-NENA
+- **Stabiliser**: Ethyl centralite (EC)
+
+### 2. Shelf-Life Improvements
+- `services/ballistics-engine/app/services/ageing.py`: Three-path model — `stabiliser_depletion` (DPA/MC with Arrhenius ODE), `composite_binder` (HTPB-class range estimate), `fallback_kinetics` (generic CHNO kinetics for non-stabiliser non-composite propellants, returns service life at 25 °C and 40 °C).
+- `TempVsLifePoint` list returned on stabiliser-depletion path; displayed as a Recharts line chart in `ShelfLifePanel` showing service life vs storage temperature.
+- Fallback kinetics branch now renders dual service-life cards (25 °C / 40 °C) instead of a plain warning.
+- `service_life_years_40c` field added to schema.
+
+### 3. Detonation Tab — Kamlet-Jacobs CJ Solver
+- `services/ballistics-engine/app/services/detonation.py`: Full Kamlet-Jacobs empirical solver. Per-compound N/M/Q/ρ database for RDX, HMX, CL-20, PETN, TATB, NTO, FOX-7, DNAN, NQ, Tetryl. Mass-fraction blend mixing. Al afterburning correction. P_CJ = ρ₀D²/4. TNT equivalence (ref 21.0 GPa).
+- Detonation tab now shows real data: CJ velocity (km/s), CJ pressure (GPa), charge density, TNT equivalence, HE mass fraction, φ parameter, heat of explosion.
+- Falls back to "No HE filler detected" placeholder if no detonating components present.
+
+### 4. Simple / Advanced / Expert Mode Toggle
+- `DesignerMode = "simple" | "advanced" | "expert"` state in the main `BallisticsPage` component.
+- Segmented control displayed at top of the form (defaults to `advanced`).
+- **Simple**: Platform + objective only — Advanced Physics Settings hidden.
+- **Advanced**: Full physics settings — calibration/library/optimiser panels hidden.
+- **Expert**: All panels enabled (CalibrateBurnRatePanel, CalibrationLibraryPanel, ReferenceBurnRatePanel, OptimizerPanel).

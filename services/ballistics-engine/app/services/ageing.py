@@ -481,12 +481,32 @@ def compute_ageing_mission_profile(
     }
 
 
+def _temp_vs_life_curve(ea_j_mol: float, ln_a_s: float) -> list[dict[str, float]]:
+    """
+    Compute service-life (years) at a fixed set of storage temperatures.
+    Used to render the Temperature vs Shelf-Life chart in the UI.
+    """
+    temps = [5.0, 15.0, 25.0, 40.0, 50.0, 60.0]
+    return [
+        {"temp_c": t, "service_life_years": round(_service_life_years(ea_j_mol, ln_a_s, t), 2)}
+        for t in temps
+    ]
+
+
 def compute_ageing(
     components: list[dict[str, Any]],
     storage_temp_c: float = 25.0,
 ) -> dict[str, Any]:
     """
     Compute the Arrhenius shelf-life ODE model for a propellant formulation.
+
+    Three model paths:
+      1. Nitrate-ester propellant + recognised stabiliser
+         → first-order Arrhenius stabiliser-depletion ODE
+      2. AP/HTPB composite (no stabiliser needed)
+         → binder oxidation / Tg-shift model
+      3. Fallback: no stabiliser, not composite
+         → conservative estimate from decomposition onset kinetics
 
     Args:
         components: list of {"component": str, "role": str, "mass_fraction": float}
@@ -498,27 +518,61 @@ def compute_ageing(
     stab_key, stab_name, stab_frac = _detect_stabiliser(components)
 
     if stab_key is None:
-        # Check for composite (AP/HTPB) before returning a generic "no data" result
+        # Check for composite (AP/HTPB) before falling through
         composite_info = _detect_composite(components)
         if composite_info["is_composite"]:
-            return composite_binder_ageing(components, storage_temp_c)
+            result = composite_binder_ageing(components, storage_temp_c)
+            result["mode"] = "composite_binder"
+            return result
+
+        # ── Fallback: use kinetics time-to-onset as a conservative shelf-life proxy ──
+        # Import here to avoid circular at module load time
+        try:
+            from app.services.kinetics import estimate_blend_kinetics
+            kin_raw = estimate_blend_kinetics(components)
+        except Exception:
+            kin_raw = {}
+
+        life_25: float | None = None
+        life_40: float | None = None
+
+        tto: list[dict] = kin_raw.get("time_to_onset", [])
+        for pt in tto:
+            t = pt.get("temp_c")
+            d = pt.get("duration_s")
+            if d is None or d <= 0:
+                continue
+            years = d / (365.25 * 24 * 3600)
+            if t is not None and abs(t - 25.0) < 0.1:
+                life_25 = round(years, 2)
+            if t is not None and abs(t - 40.0) < 0.1:
+                life_40 = round(years, 2)
+
         return {
             "stabiliser_detected": False,
             "stabiliser_name": None,
             "stabiliser_mass_fraction": 0.0,
             "storage_temp_c": storage_temp_c,
-            "service_life_years": None,
+            "service_life_years": life_25,
             "service_life_years_50c": None,
+            "service_life_years_40c": life_40,
             "curves": [],
             "provenance": "arrhenius_open_literature",
-            "references": [],
+            "references": [
+                "Brill T.B. & Gongwer P.E. (1997). Thermal decomposition of energetic materials 66. "
+                "Propellants Explos. Pyrotech. 22:38-44.",
+                "Dobratz B.M. & Crawford P.C. (1985). LLNL Explosives Handbook. UCRL-52997.",
+            ],
             "is_composite": False,
+            "mode": "fallback_kinetics",
             "note": (
-                "No recognised stabiliser detected in this formulation. "
-                "Shelf-life modelling requires a stabiliser component "
-                "(DPA, EC, Akardite II, or methyl centralite). "
-                "Consider adding a stabiliser at 0.5–2 % to suppress "
-                "auto-decomposition of nitrate-ester base."
+                "No recognised stabiliser detected. "
+                "Shelf-life estimate is based on isothermal decomposition-onset kinetics "
+                "(time-to-onset at 25 °C and 40 °C). "
+                "This is a conservative screening value: true service life may be shorter if "
+                "self-catalysis occurs before the onset temperature is reached. "
+                "Treat as a screening estimate only — DSC testing and stabiliser addition "
+                "are strongly recommended."
             ),
         }
 
@@ -528,6 +582,7 @@ def compute_ageing(
 
     sl_at_req = _service_life_years(ea, ln_a, storage_temp_c)
     sl_50c = _service_life_years(ea, ln_a, 50.0)
+    sl_40c = _service_life_years(ea, ln_a, 40.0)
 
     curves_out: list[dict[str, Any]] = []
     for t_c in PRECOMPUTE_TEMPS:
@@ -539,6 +594,8 @@ def compute_ageing(
             "curve": curve,
         })
 
+    tvl = _temp_vs_life_curve(ea, ln_a)
+
     return {
         "stabiliser_detected": True,
         "stabiliser_name": stab_name,
@@ -546,9 +603,12 @@ def compute_ageing(
         "storage_temp_c": storage_temp_c,
         "service_life_years": round(sl_at_req, 2),
         "service_life_years_50c": round(sl_50c, 2),
+        "service_life_years_40c": round(sl_40c, 2),
         "curves": curves_out,
         "provenance": "arrhenius_open_literature",
         "references": kin["refs"],
+        "mode": "stabiliser_depletion",
+        "temp_vs_life_curve": tvl,
         "note": (
             f"First-order depletion ODE solved analytically. "
             f"Eₐ = {ea / 1000:.0f} kJ mol⁻¹ for {stab_name}. "
