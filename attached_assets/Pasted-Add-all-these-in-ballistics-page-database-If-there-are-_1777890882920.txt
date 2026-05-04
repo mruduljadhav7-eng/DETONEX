@@ -1,0 +1,449 @@
+Add all these in ballistics page database. If there are any duplicates then remove that and add overall remaining database 
+Part 1: Expanded Ingredient Database — Complete List
+________________________________________
+Complete Energetic Materials Ingredient Database
+________________________________________
+Category 1: Primary High Explosives (Initiating)
+Compound	CAS	Formula	MW (g/mol)	Crystal density (g/cm³)	Melting point (°C)	Decomp. temp (°C)	Detonation velocity (m/s)	CJ pressure (GPa)	Impact sensitivity (J)	Friction (N)	OB (%)	Notes
+Lead azide	13424-46-9	PbN₆	291.2	4.71	—	315 (exp.)	4630 @ 3.0 g/cm³	34	2.5–7.5	—	—	Standard primary; toxic; phased out 
+Lead styphnate	15245-44-0	C₆HN₃O₈Pb	468.3	3.1	—	280	5200 @ 2.9 g/cm³	—	2.5–5	—	−41.6	Flash primer compositions 
+Mercury fulminate	628-86-4	Hg(CNO)₂	284.6	4.43	—	165	4250 @ 3.0 g/cm³	—	1–2	—	—	Historic; toxic; banned
+DDNP	4682-03-5	C₆H₂N₄O₅	210.1	1.63	157	176	7100 @ 1.63 g/cm³	—	1.5	—	−30.5	Lead-free primary 
+Silver azide	13863-88-2	AgN₃	149.9	5.1	—	250	4000 @ 4.0 g/cm³	—	0.5	—	—	Research/specialty primary 
+Tetrazene	31330-63-9	C₂H₈N₁₀O	188.1	1.65	—	140	—	—	1–3	—	—	Sensitiser in primers; moisture-sensitive
+________________________________________
+Category 2: Secondary High Explosives — Nitramines
+Compound	CAS	Formula	MW (g/mol)	Crystal density (g/cm³)	Melting point (°C)	Decomp. temp (°C)	Detonation velocity (m/s)	CJ pressure (GPa)	Impact (J)	Friction (N)	OB (%)	ΔHf (kJ/mol)	Notes
+RDX	121-82-4	C₃H₆N₆O₆	222.1	1.806	204	170 (onset)	8750 @ 1.80 g/cm³	34.7	7.5	120	−21.6	+92.6	Military standard nitramine 
+HMX (β)	2691-41-0	C₄H₈N₈O₈	296.2	1.905	278	250 (onset)	9100 @ 1.89 g/cm³	39.5	7	112	−21.7	+102.4	Highest performing; four polymorphs 
+HNIW (CL-20)	135285-90-4	C₆H₆N₁₂O₁₂	438.2	2.044	210 (dec.)	230	9400–9500 @ 2.04 g/cm³	42	4	54	−10.9	+365	Highest density practical HE 
+TNAZ	97645-24-4	C₃H₄N₄O₈	212.1	1.838	101	200	9597 @ 1.84 g/cm³	38	5	72	−16.6	—	Melt-castable nitramine 
+DINGU	55510-04-8	C₄H₄N₆O₈	268.1	1.94	224	270	8450 @ 1.94 g/cm³	—	—	—	−26.0	—	Research nitramine
+MEDINA	5836-73-7	CH₄N₄O₄	136.1	1.65	103	—	8700 @ 1.65 g/cm³	—	—	—	−11.8	—	Methylene dinitramine 
+________________________________________
+Category 3: Secondary High Explosives — Nitroaromatics
+Compound	CAS	Formula	MW (g/mol)	Crystal density (g/cm³)	Melting point (°C)	Decomp. temp (°C)	Detonation velocity (m/s)	CJ pressure (GPa)	Impact (J)	Friction (N)	OB (%)	TNT equiv. (%)	Notes
+TNT	118-96-7	C₇H₅N₃O₆	227.1	1.654	80.35	300	6900 @ 1.60 g/cm³	21.0	15	353	−73.9	100 (reference)	Benchmark explosive; melt-castable 
+Tetryl	479-45-8	C₇H₅N₅O₈	287.1	1.73	129	186	7570 @ 1.71 g/cm³	26	3–4	60	−47.4	120	Being phased out (legacy booster) 
+Picric acid (TNP)	88-89-1	C₆H₃N₃O₇	229.1	1.763	122	300	7350 @ 1.70 g/cm³	26.5	7.4	353	−45.4	107	Corrosive; forms sensitive picrates 
+DATB	1630-08-6	C₆H₅N₅O₆	243.1	1.84	286	320	7520 @ 1.79 g/cm³	25	>100	>360	−56.0	87	Insensitive; thermally stable
+TATB	3058-38-6	C₆H₆N₆O₆	258.1	1.938	350 (dec.)	360	7350 @ 1.80 g/cm³	29.4	>120	>360	−55.8	88	IHE; used in nuclear weapon pits 
+HNS	20062-22-0	C₁₄H₆N₆O₁₂	450.2	1.745	316 (dec.)	330	7130 @ 1.65 g/cm³	22	5	240	−67.6	90	High-temp stable (>200 °C service) 
+DIPAM	17215-44-0	C₁₂H₈N₆O₈	380.2	1.84	>300	310	7100 @ 1.74 g/cm³	—	—	>360	−55.4	—	MIL-STD-1316 explosive; insensitive
+TNB (1,3,5-trinitrobenzene)	99-35-4	C₆H₃N₃O₆	213.1	1.69	122	250	7450 @ 1.60 g/cm³	—	15	>360	−56.3	97	Less powerful than TNT; more stable 
+Ammonium picrate (Dunnite)	131-74-8	C₆H₆N₄O₇	246.1	1.72	dec.	270	7150 @ 1.60 g/cm³	—	7.5	>360	−52.0	100	Bursting charges; WWI/II era
+TNA (trinitroaniline)	489-98-5	C₆H₄N₄O₆	228.1	1.72	188	220	7300 @ 1.72 g/cm³	—	—	—	−44.7	—	Picric acid derivative
+________________________________________
+Category 4: Insensitive High Explosives (IHE)
+Compound	CAS	Formula	MW (g/mol)	Crystal density (g/cm³)	Melting / dec. (°C)	Detonation velocity (m/s)	CJ pressure (GPa)	Impact (J)	Friction (N)	OB (%)	Notes	
+TATB	3058-38-6	C₆H₆N₆O₆	258.1	1.938	360 dec.	7350 @ 1.80	29.4	>120	>360	−55.8	Best-known IHE; very low sensitivity 	
+NTO	932-64-9	C₂H₂N₄O₃	130.1	1.928	273 dec.	8564 @ 1.93	34.5	71	>360	−16.8	IHE replacement for RDX; low sensitivity 	
+FOX-7 (DADNE)	145250-81-3	C₂H₄N₄O₄	148.1	1.885	230 dec.	8335 @ 1.76	32.5	>100	>360	−21.6	Ultra-insensitive; good performance 	
+DNAN	119-27-7	C₇H₆N₂O₅	198.1	1.341	93	~7300 @ 1.55	—	>100	>360	−56.5	Melt-cast matrix replacing TNT; non-explosive alone 	
+TNAZ	97645-24-4	C₃H₄N₄O₈	212.1	1.838	101	9597	38	5	72	−16.6	Melt-castable nitramine (above)	
+PETN	78-11-5	C₅H₈N₄O₁₂	316.1	1.778	141.3	8300 @ 1.76	33.5	3	60	−10.1	High sensitivity — not truly IHE; detonator filler 	
+________________________________________
+Category 5: Nitrate Ester Explosives / Plasticisers
+Compound	CAS	Formula	MW (g/mol)	Density (g/cm³)	Melting point (°C)	Detonation velocity (m/s)	OB (%)	Vapour pressure (Pa, 20 °C)	Notes
+Nitroglycerin (NG)	55-63-0	C₃H₅N₃O₉	227.1	1.591	13.2	7700 @ 1.59	+3.5	0.035	DB propellant base; shock sensitive liquid 
+PETN	78-11-5	C₅H₈N₄O₁₂	316.1	1.778	141.3	8300 @ 1.76	−10.1	very low	Detonating cord filler 
+EGDN (nitroglycol)	628-96-6	C₂H₄N₂O₆	152.1	1.491	−22.3	8300 @ 1.49	0	0.48	Freezing-point depressant for NG blends 
+Bu-NENA	82486-82-6	C₆H₁₃N₃O₅	207.2	1.22	−20	—	−72	low	Energetic plasticiser; low migration
+BDNPA/F	85954-27-4	mixture	~280	1.39	−40	—	−46	very low	50/50 BDNPA/BDNPF binary; energetic plasticiser
+TEGDN	111-22-8	C₆H₁₂N₂O₈	240.2	1.34	−19.7	—	−73.6	low	Triethylene glycol dinitrate
+TMETN	3032-55-1	C₅H₉N₃O₉	255.1	1.47	−35	—	−47.0	very low	Trimethylolethane trinitrate
+DEGDN	693-21-0	C₄H₈N₂O₇	196.1	1.38	−11.5	—	−52.0	low	Diethylene glycol dinitrate
+Nitrocellulose (NC)	9004-70-0	[C₆H₇(NO₂)ₓO₃]ₙ	~594 (dimer)	1.66	— (dec. ~170)	7050 @ 1.20	−28 (13.4%N)	—	Gun/rocket propellant base; nitrogen content 12–13.5% determines energy 
+Nitroguanidine (NQ)	556-88-7	CH₄N₄O₂	104.1	1.715	232	8200 @ 1.70	−30.7	—	Triple-base propellant ingredient; flash suppressor 
+DINA (DMNA)	4164-28-7	C₄H₈N₄O₈	240.1	1.49	51	7300 @ 1.49	−28.0	moderate	Plasticiser/explosive
+________________________________________
+Category 6: Melt-Cast Explosive Compositions
+Formulation	Base explosive	Matrix	Density (g/cm³)	Detonation velocity (m/s)	CJ pressure (GPa)	TNT equiv. (%)	Notes
+TNT	TNT	—	1.654 cast	6900	21.0	100	Reference melt-cast 
+Comp B	RDX 60/TNT 40	—	1.72	7980	29.0	127–130	Standard bursting charge
+Comp B-3	RDX 59.5/TNT 39.5/wax 1.0	Wax	1.72	7920	28.5	127	MIL spec variant 
+Cyclotol 75/25	RDX 75/TNT 25	—	1.754	8300	32.0	135	Higher RDX content 
+Octol 70/30	HMX 70/TNT 30	—	1.821	8480	34.5	147	HMX-based bursting charge 
+IMX-101	NTO/DNAN/NQ	DNAN	1.75	~8200	—	~90	IM replacement for Comp B
+IMX-104	RDX/NTO/DNAN	DNAN	1.80	~8400	—	~105	Low sensitivity warhead fill
+________________________________________
+Category 7: Plastic-Bonded Explosives (PBX)
+Formulation	HE content	Binder	TMD (g/cm³)	Loaded density (g/cm³)	Detonation velocity (m/s)	CJ pressure (kbar)	Notes
+Comp A-3	RDX 91/wax 9	Wax	1.672	1.63	—	—	MIL-STD-1316 
+Comp A-4	RDX 97/VAAR 3	VAAR	1.68	1.65	—	—	
+Comp A-5	RDX 98.5/stearate 1.5	Stearate	1.68	—	—	—	Pressed charges 
+Comp CH-6	RDX 97/Ca stearate/graphite/PIB	PIB	1.67	1.64	—	—	
+PBXN-5	HMX 95/Viton A 5	Viton A	1.809	1.65	8100 @ 1.60	287	Navy IHE 
+PBXN-6	HMX/BDNPA-F/binder	BDNPA/F	1.80	—	—	—	MIL-STD-1316 
+PBXN-109	RDX 64/Al 5/HTPB	HTPB	1.68	—	~7800	—	Aluminised naval warhead
+XTX-8003	PETN 80/Sylgard 20	Silicone	1.53	—	—	—	Extrudable sheet 
+LX-14	HMX 95.5/Estane 4.5	Estane	1.833	—	8800	—	LLNL formulation
+PBX-9407	PETN/Exon	Exon 461	1.60	—	—	—	MIL-STD-1316 
+________________________________________
+Category 8: Oxidisers (for Propellants)
+Compound	CAS	Formula	MW	Density (g/cm³)	Decomp. onset (°C)	OB (%)	Hygroscopic	Notes
+AP (ammonium perchlorate)	7790-98-9	NH₄ClO₄	117.5	1.950	240	+34.0	low	Composite propellant std. oxidiser
+ADN	140456-78-6	NH₄N(NO₂)₂	124.1	1.810	130	+25.8	moderate	Chlorine-free; smokeless
+AN (ammonium nitrate)	6484-52-2	NH₄NO₃	80.0	1.725	200	+20.0	high	Low cost; multiple polymorphs
+KN (potassium nitrate)	7757-79-1	KNO₃	101.1	2.11	400	+39.6	low	Black powder oxidiser; pyrotechnics
+KP (potassium perchlorate)	7778-74-7	KClO₄	138.6	2.524	610	+46.2	very low	Pyrotechnic oxidiser; high density
+HAN	13465-08-2	NH₃OHNO₃	96.1	1.84	120	+8.8	very high	Gun propellant liquid oxidiser
+TAGN	4000-16-2	C₂H₈N₆O₃	164.1	1.568	214	−24.3	low	Energetic fuel-oxidiser component
+SrN (strontium nitrate)	10042-76-9	Sr(NO₃)₂	211.6	2.986	570	—	low	Red signal/flare oxidiser
+BaN (barium nitrate)	10022-31-8	Ba(NO₃)₂	261.3	3.24	592	—	low	Green signal/delay oxidiser
+NaNO₃ (sodium nitrate)	7631-99-4	NaNO₃	85.0	2.261	380	+47.0	moderate	Smoke/pyrotechnic oxidiser
+________________________________________
+Category 9: Inert Binders
+Compound	CAS	Density (g/cm³)	Tg (°C)	Functionality	Tpour (°C)	Tensile strength (MPa)	Notes
+HTPB R-45M	69102-90-5	0.905	−74	Diol	−70	0.5–1.5	Industry standard; isocyanate-cured
+HTPE	—	0.95	−70	Triol	−60	0.8–1.8	Low-smoke replacement for HTPB
+PBAN	25265-85-4	0.98	−55	COOH	−45	1.0–2.0	Space Shuttle SRM binder
+CTPB	69011-70-7	0.91	−68	COOH	−65	0.5–1.2	Legacy carboxyl PB
+PEG 400/1000	25322-68-3	1.13	−67	Diol	varies	—	Gun propellant binder extender
+PCP (polycaprolactone)	24980-41-4	1.07	−60	Diol	−40	—	Good cold temp flexibility
+________________________________________
+Category 10: Energetic Binders / Polymers
+Compound	CAS	Density (g/cm³)	Tg (°C)	OB (%)	Nitrogen (%)	Notes
+GAP	143178-24-9	1.30	−45	+95 equiv.	42.0	Most widely used energetic binder
+polyNIMMO	130666-98-7	1.26	−25	−116	8.3	Nitrate-ester energetic binder
+polyGLYN	27814-48-8	1.39	−35	−66	12.6	Glycidyl nitrate polymer
+polyAMMO	83949-75-1	1.04	−41	—	25.2	Azidomethyl oxetane polymer
+BAMO	82714-64-5	1.30	−39	—	39.0	Bis-azidomethyl oxetane homopolymer
+AMMO	86903-67-5	1.04	−41	—	25.2	Azidomethyl methyl oxetane
+polyNIMMO/BAMO copolymer	—	1.33	−30	varies	—	Copolymer for IHE
+________________________________________
+Category 11: Metallic Fuels & High-Energy Additives
+Compound	CAS	Density (g/cm³)	Melting point (°C)	Ignition temp (°C)	Particle size range	ΔHcombustion (kJ/g)	Notes
+Al (aluminium)	7429-90-5	2.70	660	~2000 (ignition)	5–200 µm	31.1	Standard fuel additive; most common
+Mg (magnesium)	7439-95-4	1.74	650	473	10–100 µm	24.7	Flare/incendiary additive
+B (boron)	7440-42-8	2.34	2075	450 (onset)	0.5–5 µm	58.9	Highest gravimetric energy
+Ti (titanium)	7440-32-6	4.51	1668	1200	10–75 µm	19.7	Delay / pyrotechnic
+Zr (zirconium)	7440-67-7	6.51	1855	870	5–50 µm	12.0	Very sensitive; squib fuels
+Mg/Al alloy	—	1.78	510	430	15–100 µm	27.5	Pyrotechnic: better burn rate than Mg
+Si (silicon)	7440-21-3	2.33	1414	900	1–50 µm	32.4	Pyrotechnic delay fuel
+W (tungsten)	7440-33-7	19.3	3422	600 (oxide)	1–10 µm	4.5	High-density fragmenting additive
+Sb₂S₃ (antimony trisulfide)	1345-04-6	4.56	550	280	1–20 µm	—	Friction-sensitive pyrotechnic fuel
+Red phosphorus	7723-14-0	2.34	590	260	5–50 µm	24.3	Pyrotechnic; smoke compositions
+________________________________________
+Category 12: Burn Rate Catalysts & Modifiers
+Compound	CAS	Density (g/cm³)	Role	Typical loading (%)	Notes
+Fe₂O₃ (iron oxide)	1309-37-1	5.24	Burn rate accelerator	0.1–2.0	Very effective for AP/HTPB
+CuO	1317-38-0	6.31	Burn rate accelerator	0.1–1.0	Strong catalyst; more reactive than Fe₂O₃
+Cu chromite	12018-10-9	5.0	Burn rate modifier	0.5–2.0	Wide use in HTPB composites
+Ferrocene (and derivatives)	102-54-5	1.49	Burn rate accelerator	0.1–0.5	Liquid; migrates over time
+Catocene / n-BuFe	—	1.50	Stabilised ferrocene	0.5–2.0	Lower migration than ferrocene
+Ammonium dichromate	7789-09-5	2.115	Burn rate modifier	0.1–0.5	Toxic; minimise use
+MnO₂	1313-13-9	5.03	Catalyst	0.1–1.0	Pyrotechnic burning rate
+Copper phthalocyanine	147-14-8	1.63	Burn rate suppressor	0.1–0.5	Reduces burn rate in polysulfide propellants 
+________________________________________
+Category 13: Gun Propellant Base Compounds
+Compound	CAS	Formula	Density (g/cm³)	Flame temp (K)	Force constant (J/g)	Vivacity	Notes
+NC (13.4% N)	9004-70-0	—	1.66	~3200	950–1050	—	Single-base gun propellant base 
+NC/NG (double-base)	—	—	1.60–1.62	2600–3500	1050–1250	—	DB powder; high energy, hot
+NC/NG/NQ (triple-base)	—	—	1.64–1.68	2400–2800	1000–1150	—	Flash-reduced gun propellant 
+NC/RDX/NQ	—	—	1.65–1.70	2500–3000	1100–1300	—	Tank gun propellant DRDO 
+LOVA (low vulnerability)	—	—	~1.65	<2500	950–1050	—	NQ-rich; insensitive to bullet impact
+Ball powder	—	—	~0.95 (bulk)	2800–3200	1000–1100	—	Spherical; used in small arms
+Flake powder	—	—	~0.85 (bulk)	2700–3100	950–1050	—	Artillery propellants
+________________________________________
+Category 14: Rocket Propellant Ingredients (Composite / XLDB)
+Compound	Role	Density (g/cm³)	OB (%)	Tg (°C)	Specific impulse contribution	Notes
+AP (oxidiser)	Oxidiser	1.950	+34	—	High Isp composite	Most common
+ADN (oxidiser)	Oxidiser	1.810	+26	—	Higher Isp than AP; smokeless	Missile applications
+HTPB (binder)	Binder/fuel	0.905	—	−74	—	Standard
+Al 5–100 µm (fuel)	Metal fuel	2.70	—	—	+10–20 s Isp vs no Al	Standard additive
+RDX/HMX (energetic filler)	HE filler	1.80–1.91	−21	—	Increases energy density	XLDB use
+GAP (binder)	Energetic binder	1.30	+95	−45	Increases Isp 5–10 s	Replaces HTPB
+BDNPA/F (plasticiser)	Energetic plasticiser	1.39	−46	—	Increases energy	XLDB
+Bu-NENA (plasticiser)	Energetic plasticiser	1.22	−72	—	Moderate energy	Reduces Tg
+________________________________________
+Category 15: Pyrotechnic Compositions & Specialty
+Composition	Components	Burn temp (°C)	Burn rate (mm/s)	Application	Notes
+Black powder	KNO₃ 75/C 15/S 10	900–1100	10–50	Propellant, igniter	Historic; very hygroscopic
+BKNO₃	B 24/KNO₃ 71/binder 5	1500–2000	8–20	Igniter, delay	Standard igniter for rocket motors
+Mg/NaNO₃	Mg 35/NaNO₃ 65	1500	5–15	Flare, illuminant	White/bright flame
+Sr/KNO₃	Sr salts/KNO₃/binder	1200	4–12	Red signal	690 nm emission
+Ba/KNO₃	Ba salts/KNO₃/binder	1400	5–15	Green signal	515 nm emission
+Flash powder	KClO₄/Al 70/30	>3000	>5000	Report/salute	Very sensitive
+Thermite	Fe₂O₃/Al 77/23	2500	1–3	Incendiary/delay	No gas; very hot
+Delay comp.	MnO₂/Pb₃O₄/Si/Sb₂S₃	900–1200	0.5–5	Fuze delay	Controlled timing
+Smoke (HC)	Hexachloroethane/Zn/Al	400–600	varies	Screening smoke	ZnCl₂ aerosol
+________________________________________
+Category 16: Stabilisers & Antioxidants
+Compound	CAS	Density (g/cm³)	Applicable propellant	Initial conc. (wt%)	Ea (kJ/mol)	End-of-life criterion	Notes
+DPA (diphenylamine)	122-39-4	1.158	NC/NG-based (DB, CMDB)	0.5–2.0	~130	<5% initial conc.	Primary depletion marker for Arrhenius model
+EC (ethyl centralite)	85-98-3	1.140	NC/NG, XLDB	0.5–2.0	~138	<5% initial conc.	More thermally stable than DPA
+MC (methyl centralite)	607-02-9	1.150	NC/NG	0.5–1.5	~132	<5% initial conc.	Slightly faster depletion than EC
+Akardite II	6285-57-0	1.170	XLDB, gun	0.5–2.0	~140	<5% initial conc.	High-temperature propellants
+2-NDPA	836-30-6	1.180	DB, gun	0.5–2.0	~128	<5% initial conc.	Alternative to DPA
+Resorcinol	108-46-3	1.285	HTPB composite	0.1–0.5	—	Binder colour change	Antioxidant
+MgO	1309-48-4	3.58	Polysulfide/PBAN	0.2–1.0	—	—	Thermal stability aid 
+________________________________________
+Category 17: Bonding Agents & Crosslinkers
+Compound	Role	Typical loading (%)	Applicable binder	Notes
+HX-752	AP–binder bonding agent	0.1–0.3	HTPB	Bis-isophthal oxazolidine
+TEPAN	AP bonding agent	0.1–0.2	HTPB	Modern replacement
+MAPO	Bonding agent + crosslinker	0.1–0.5	CTPB, legacy	Trifunctional; legacy
+MT-4	Multifunctional bonding agent	0.1–0.3	HTPB	Good AP interface
+IPDI (isophorone diisocyanate)	Crosslinker (curing agent)	1–5	HTPB	Controlled cure; lower reactivity
+MDI (methylene diphenyl diisocyanate)	Crosslinker	1–5	HTPB	Faster cure; stiffer product
+TDI (toluene diisocyanate)	Crosslinker	1–5	HTPB, GAP	Legacy; volatile/toxic
+HMDI	Crosslinker	1–5	GAP, polyNIMMO	Non-yellowing
+DEZ (diethyl zinc)	Catalyst	0.001–0.01	HTPB/IPDI	Cure rate control
+DOA (dioctyl adipate)	Inert plasticiser	2–8	HTPB	Flexibility at low T; reduces Tg by 5–15 °C
+DOP (dioctyl phthalate)	Inert plasticiser	2–6	HTPB	Legacy; some toxicity concern
+________________________________________
+Category 18: Nanomaterials & Advanced Additives
+Compound	CAS	Density (g/cm³)	Particle size	Notes
+nAl (nano-aluminium)	7429-90-5	2.70	20–100 nm	2–4× higher burn rate than micron Al; oxide layer important
+ALEX (nAl passivated)	7429-90-5	2.70	50–100 nm	Passivated with fluoropolymer; more stable
+CuO nanopowder	1317-38-0	6.31	10–50 nm	Enhanced catalytic activity vs micron
+MnO₂ nanowires	1313-13-9	5.03	10 nm dia.	Higher surface area catalyst
+Graphene oxide	—	~1.8	1–10 nm thick	Potential sensitiser/burn rate modifier; research stage
+CNTs (carbon nanotubes)	308068-56-6	1.3–1.4	1–50 nm dia.	Mechanical reinforcement + conductivity modifier
+BNCP	68413-80-9	2.2	—	Lead-free primary: tetra-aminebis(5-nitrotetrazolato)cobalt perchlorate
+
+Insensitive High Explosives (IHE)
+Compound	CAS	Crystal density (g/cm³)	Tmelt (°C)	Oxygen balance (%)	CJ velocity (m/s)	Notes
+PETN	78-11-5	1.778	141	−10.1	8300	Secondary HE, detonator filler
+TATB	3058-38-6	1.938	350 (dec.)	−55.8	7350	Extremely insensitive, IHE
+NTO (3-nitro-1,2,4-triazol-5-one)	932-64-9	1.928	273 (dec.)	−16.8	8130	Low sensitivity, high density
+FOX-7 (DADNE)	145250-81-3	1.885	230 (dec.)	−21.6	8870	Ultra-insensitive, good performance
+DNAN (dinitroanisole)	119-27-7	1.341	93	−56.5	~7300	Melt-cast matrix, replaces TNT
+TNAZ	97645-24-4	1.838	101	−16.6	8750	High performance, melt-castable
+HNS (hexanitrostilbene)	20062-22-0	1.745	316 (dec.)	−67.6	7130	High temp stable, detonator use
+HNIW (CL-20)	135285-90-4	2.044	210 (dec.)	−10.9	9400	Highest density/performance HE
+________________________________________
+Primary Explosives
+Compound	CAS	Density (g/cm³)	Initiation energy (J)	Notes
+Lead azide	13424-46-9	4.8	0.007	Standard primary, toxic
+Lead styphnate	15245-44-0	3.1	0.005	Flash compositions, primers
+DDNP (diazodinitrophenol)	4682-03-5	1.63	0.018	Lead-free primary alternative
+Tetrazene	31330-63-9	1.65	—	Sensitiser in primers
+Silver azide	13863-88-2	5.1	0.001	Research grade primary
+________________________________________
+Nitrate-Ester Energetic Plasticisers
+Compound	CAS	Density (g/cm³)	Pour point (°C)	Oxygen balance (%)	Notes
+Bu-NENA (n-butyl-NENA)	82486-82-6	1.22	−20	−72	Low-migration plasticiser
+BDNPA/F	85954-27-4	1.39	−40	−46	Binary mixture (50/50), energetic plasticiser
+TEGDN	111-22-8	1.34	−19.7	−73.6	Triethylene glycol dinitrate
+TMETN	3032-55-1	1.47	−35	−47	Trimethylolethane trinitrate
+DEGDN	693-21-0	1.38	−11.5	−52	Diethylene glycol dinitrate
+________________________________________
+Energetic Binders / Polymers
+Compound	CAS	Density (g/cm³)	Tg (°C)	Oxygen balance (%)	Notes
+polyNIMMO	130666-98-7	1.26	−25	−116	Energetic binder, good Tg
+polyGLYN (poly-glycidyl nitrate)	27814-48-8	1.39	−35	−66	High nitrogen, energetic binder
+polyAMMO	83949-75-1	1.04	−41	—	Azide binder, burns well
+GAP (glycidyl azide polymer)	143178-24-9	1.30	−45	+95 (pseudo)	Positive OB equivalent, wide use
+polyNIMMO/BAMO copolymer	—	1.33	−30	—	Copolymer binder for IHE
+polyBIMO	—	1.35	−32	—	Bis-azidomethyl oxetane polymer
+________________________________________
+Inert / Hydroxyl-Terminated Binders
+Compound	CAS	Density (g/cm³)	Functionality	Tg (°C)	Notes
+HTPB (R-45M)	69102-90-5	0.905	Diol	−74	Industry standard binder
+HTPE	—	0.95	Triol	−70	Low smoke replacement for HTPB
+PBAN (polybutadiene acrylonitrile)	25265-85-4	0.98	Carboxyl	−55	Space Shuttle SRM binder
+CTPB	69011-70-7	0.91	Carboxyl	−68	Legacy carboxyl-terminated PB
+PEG (polyethylene glycol)	25322-68-3	1.13	Diol	−67	Gun/mortar binder extender
+PCP (polycaprolactone polyol)	24980-41-4	1.07	Diol	−60	Low-temp flexibility
+________________________________________
+Oxidisers
+Compound	CAS	Density (g/cm³)	Oxygen balance (%)	Decomp. onset (°C)	Notes
+AP (ammonium perchlorate)	7790-98-9	1.950	+34.0	240	Industry standard composite oxidiser
+ADN (ammonium dinitramide)	140456-78-6	1.810	+25.8	130	Smokeless, chlorine-free
+AN (ammonium nitrate)	6484-52-2	1.725	+20.0	200	Low cost, hygroscopic
+KP (potassium perchlorate)	7778-74-7	2.524	+46.2	610	High density, pyro use
+HAN (hydroxylammonium nitrate)	13465-08-2	1.84	+8.8	120	Liquid oxidiser, gun propellants
+SrN (strontium nitrate)	10042-76-9	2.986	—	570	Red signal, pyrotechnic oxidiser
+TAGN	4000-16-2	1.568	−24.3	214	Fuel-oxidiser balance
+________________________________________
+Metallic Fuels & Additives
+Compound	CAS	Density (g/cm³)	Particle size range	Ignition temp (°C)	Notes
+Al (aluminium)	7429-90-5	2.70	5–200 µm	660 (melt), ~2000 (ignition)	Standard fuel additive
+Mg (magnesium)	7439-95-4	1.74	10–100 µm	473	Flare/incendiary additive
+B (boron)	7440-42-8	2.34	0.5–5 µm	450	High energy density fuel
+Ti (titanium)	7440-32-6	4.51	10–75 µm	1660	High impulse additive
+Zr (zirconium)	7440-67-7	6.51	5–50 µm	870	Ignition sensitive, primer use
+Fe₂O₃ (iron oxide)	1309-37-1	5.24	0.1–5 µm	—	Burn rate catalyst for AP composites
+CuO	1317-38-0	6.31	0.1–1 µm	—	Catalyst, BP accelerant
+Cu chromite	12018-10-9	5.0	1–10 µm	—	Burn rate modifier
+________________________________________
+Chemical Stabilisers (Critical for Shelf-Life Model)
+Compound	CAS	Density (g/cm³)	Applicable propellant	Initial conc. range (wt%)	Notes
+DPA (diphenylamine)	122-39-4	1.158	NC/NG-based (DB, CMDB)	0.5–2.0	Standard stabiliser, primary depletion marker
+EC (ethyl centralite)	85-98-3	1.14	NC/NG, XLDB	0.5–2.0	Better thermal stability than DPA
+MC (methyl centralite)	607-02-9	1.15	NC/NG	0.5–1.5	Slightly more reactive than EC
+Akardite II	6285-57-0	1.17	XLDB, gun propellants	0.5–2.0	High-temp applications
+Resorcinol	108-46-3	1.285	HTPB composite	0.1–0.5	Antioxidant for binder
+AOX (alkylated diphenylamine)	—	1.1	Composite, XLDB	0.1–1.0	Antioxidant for HTPB ageing
+2-NDPA	836-30-6	1.18	DB, gun	0.5–2.0	2-nitrodiphenylamine, alternative
+________________________________________
+Bonding Agents
+Compound	Notes
+HX-752 (bis-isophthal oxazolidine)	AP–HTPB interface improvement
+MAPO (tris-1-(2-methyl)aziridinyl phosphine oxide)	Legacy bonding agent
+TEPAN	Modern bonding agent for AP
+MT-4	Multifunctional bonding agent
+________________________________________
+Part 2: Shelf-Life Bug — Precise Diagnosis & Fix
+Why It Always Returns 15 Years
+The likely cause: your shelf-life output is a hardcoded fallback value instead of a computed result. When the stabiliser depletion model can't run (no stabiliser found), it falls through to a default_shelf_life = 15 constant and renders that. This is why it looks the same for everything — it's not actually computing anything.
+Fix — 4-layer shelf-life engine:
+python
+def compute_shelf_life(formulation, storage_profile):
+    
+    # Layer 1: Stabiliser depletion (NC/NG-based propellants)
+    stabilisers = [c for c in formulation if c.role == "stabiliser"]
+    if stabilisers and formulation.has_nitrate_ester():
+        t_critical = arrhenius_depletion(
+            stabiliser=stabilisers[0],
+            initial_conc=stabilisers[0].mass_fraction,
+            Ea_kJ_mol=130.0,  # DPA: ~130 kJ/mol; EC: ~138 kJ/mol
+            A=1e13,
+            critical_fraction=0.05,  # 5% of initial = end-of-life
+            temp_profile=storage_profile
+        )
+        return {"model": "arrhenius_stabiliser", "life_years": t_critical / 3.15e7}
+    
+    # Layer 2: Composite binder oxidation (AP/HTPB)
+    elif formulation.has_htpb() and formulation.has_AP():
+        return composite_ageing_model(formulation, storage_profile)
+    
+    # Layer 3: Inorganic/pyrotechnic — no chemical ageing model
+    elif formulation.is_pyrotechnic():
+        return {"model": "N/A", "message": "Mechanical/moisture ageing only. No kinetic model.",
+                "estimated_life_yr": None}
+    
+    # Layer 4: Genuine unknown — show this, never a fake number
+    else:
+        return {"model": "insufficient_data",
+                "message": "Add a stabiliser or specify propellant class for shelf-life analysis.",
+                "estimated_life_yr": None}
+For composite binder ageing, use this Arrhenius approach for HTPB:
+t_life=A_binder/k_0 ⋅e^(E_a/RT)
+
+Where:
+	E_a≈80"-" 100 kJ/mol for HTPB oxidation
+	T = mean storage temperature (K)
+	Critical endpoint = 20–30% reduction in elongation at break
+________________________________________
+Why Sensitivity Gives Same Results for Everything
+Your sensitivity model is using component-class lookup (e.g., "AP/HTPB = moderate impact") rather than a mixture rule. Fix using a weighted linear mixing model:
+python
+def compute_sensitivity_mixture(formulation):
+    # Impact sensitivity — inverse weighted average (Keshavarz correlation)
+    impact_H50 = sum(
+        c.mass_fraction * lookup_component_H50_impact(c.name)
+        for c in formulation
+    )
+    # Friction — similarly weighted
+    friction_F50 = sum(
+        c.mass_fraction * lookup_component_F50_friction(c.name)
+        for c in formulation
+    )
+    # Most sensitive single component dominates ESD
+    esd_critical = min(
+        lookup_component_ESD(c.name)
+        for c in formulation
+        if lookup_component_ESD(c.name) is not None
+    )
+    return {"impact_J": impact_H50, "friction_N": friction_F50, "ESD_mJ": esd_critical}
+This way, adding RDX to a formulation will shift the result toward RDX's sensitivity, not lock to the AP/HTPB class average.
+________________________________________
+Part 3: Detonation Tab — Complete Fix
+What's Actually Happening
+The tab is gated correctly — AP/HTPB can't detonate in the conventional sense. The issue is two separate problems:
+	UI gating is too strict — it disables the tab even when you explicitly select "Warhead" or "Detonation" mode
+	No "mixed formulation" handling — a formulation with RDX + HTPB binder should unlock detonation, but your parser may only check if the primary ingredient is an HE
+Fix 1 — Ingredient-Based Gate (Replace Class-Based Gate)
+python
+# WRONG — class-based gating (current likely implementation)
+def can_run_detonation(formulation):
+    return formulation.propellant_class in ["HE", "booster", "burster"]
+
+# RIGHT — ingredient-based gating
+DETONATION_CAPABLE_INGREDIENTS = {
+    "TNT", "RDX", "HMX", "PETN", "TATB", "NTO", "FOX-7",
+    "TNAZ", "HNS", "CL-20", "Tetryl", "DNAN", "Comp-B",
+    "Octol", "PBXN-109", "PBXN-110"
+}
+
+def can_run_detonation(formulation):
+    return any(
+        c.name in DETONATION_CAPABLE_INGREDIENTS or c.role == "explosive"
+        for c in formulation.components
+    )
+Fix 2 — CJ State Calculation
+For the detonation engine itself, if you're using an EOS-based CJ solver:
+python
+def compute_cj_state(composition, density_g_cm3):
+    """
+    BKW EOS-based CJ calculation
+    Parameters calibrated to CHEETAH BKWC set
+    """
+    # Step 1: Compute detonation energy from thermochem
+    delta_H_det = thermochem_engine.compute_detonation_enthalpy(composition)
+    
+    # Step 2: Initial CJ estimate (Kamlet-Jacobs for first guess)
+    N = moles_gaseous_products_per_gram(composition)
+    M_avg = avg_molecular_weight_products(composition)
+    Q = heat_of_detonation_cal_g(composition)
+    
+    D_KJ = 1.01 * (N**0.5 * M_avg**(-0.25) * Q**0.5 + 1.30) * density_g_cm3  # km/s approx
+    
+    # Step 3: BKW EOS refinement (iterate to CJ point)
+    D_cj, P_cj, rho_cj = bkw_eos_cj_solver(composition, density_g_cm3, D_KJ)
+    
+    return {
+        "D_cj_ms": D_cj * 1000,
+        "P_cj_GPa": P_cj,
+        "rho_cj_g_cm3": rho_cj,
+        "energy_kJ_g": abs(delta_H_det),
+        "TNT_equivalent": compute_tnt_equivalent(delta_H_det)
+    }
+Fix 3 — UI Tab Behaviour
+jsx
+// DetonationTab.jsx
+const DetonationTab = ({ solvers, results }) => {
+  if (solvers.detonation === "disabled_no_he") {
+    return (
+      <EmptyState
+        icon="zap-off"
+        title="Detonation analysis not applicable"
+        message="This formulation contains no recognised explosive ingredient (RDX, HMX, TNT, PETN, TATB, NTO, FOX-7, CL-20...). Add an HE filler to enable CJ detonation analysis."
+        action={<Button onClick={openIngredientSearch}>Add explosive ingredient</Button>}
+      />
+    );
+  }
+  
+  if (solvers.detonation === "running") return <Skeleton />;
+  
+  if (solvers.detonation === "error") {
+    return <ErrorState message={results.detonation.error} />;
+  }
+  
+  // Normal render
+  return <DetonationResults data={results.detonation} />;
+};
+________________________________________
+Immediate Test Protocol for Detonation
+To verify your CJ engine works right now without UI changes, run this directly in your Python backend:
+python
+# Quick validation — should match published values
+test_cases = [
+    {"name": "TNT", "composition": {"TNT": 1.0}, "density": 1.64,
+     "expected_D": 6950, "expected_P": 21.0},
+    {"name": "RDX neat", "composition": {"RDX": 1.0}, "density": 1.82,
+     "expected_D": 8750, "expected_P": 34.0},
+    {"name": "Comp B", "composition": {"RDX": 0.60, "TNT": 0.40}, "density": 1.72,
+     "expected_D": 7980, "expected_P": 29.0},
+]
+
+for tc in test_cases:
+    result = compute_cj_state(tc["composition"], tc["density"])
+    D_err = abs(result["D_cj_ms"] - tc["expected_D"]) / tc["expected_D"] * 100
+    P_err = abs(result["P_cj_GPa"] - tc["expected_P"]) / tc["expected_P"] * 100
+    print(f"{tc['name']}: D error = {D_err:.1f}%, P error = {P_err:.1f}%")
+    # Accept: D within ±3%, P within ±5%
+These three cases cover the TNT benchmark, pure nitramine, and a binary mixture — exactly the golden cases D1, D2 from the V&V matrix we designed.

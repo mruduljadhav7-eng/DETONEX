@@ -1,0 +1,296 @@
+Part 1: Expanded Ingredient Database — Complete List
+Insensitive High Explosives (IHE)
+Compound	CAS	Crystal density (g/cm³)	Tmelt (°C)	Oxygen balance (%)	CJ velocity (m/s)	Notes
+PETN	78-11-5	1.778	141	−10.1	8300	Secondary HE, detonator filler
+TATB	3058-38-6	1.938	350 (dec.)	−55.8	7350	Extremely insensitive, IHE
+NTO (3-nitro-1,2,4-triazol-5-one)	932-64-9	1.928	273 (dec.)	−16.8	8130	Low sensitivity, high density
+FOX-7 (DADNE)	145250-81-3	1.885	230 (dec.)	−21.6	8870	Ultra-insensitive, good performance
+DNAN (dinitroanisole)	119-27-7	1.341	93	−56.5	~7300	Melt-cast matrix, replaces TNT
+TNAZ	97645-24-4	1.838	101	−16.6	8750	High performance, melt-castable
+HNS (hexanitrostilbene)	20062-22-0	1.745	316 (dec.)	−67.6	7130	High temp stable, detonator use
+HNIW (CL-20)	135285-90-4	2.044	210 (dec.)	−10.9	9400	Highest density/performance HE
+Primary Explosives
+Compound	CAS	Density (g/cm³)	Initiation energy (J)	Notes
+Lead azide	13424-46-9	4.8	0.007	Standard primary, toxic
+Lead styphnate	15245-44-0	3.1	0.005	Flash compositions, primers
+DDNP (diazodinitrophenol)	4682-03-5	1.63	0.018	Lead-free primary alternative
+Tetrazene	31330-63-9	1.65	—	Sensitiser in primers
+Silver azide	13863-88-2	5.1	0.001	Research grade primary
+Nitrate-Ester Energetic Plasticisers
+Compound	CAS	Density (g/cm³)	Pour point (°C)	Oxygen balance (%)	Notes
+Bu-NENA (n-butyl-NENA)	82486-82-6	1.22	−20	−72	Low-migration plasticiser
+BDNPA/F	85954-27-4	1.39	−40	−46	Binary mixture (50/50), energetic plasticiser
+TEGDN	111-22-8	1.34	−19.7	−73.6	Triethylene glycol dinitrate
+TMETN	3032-55-1	1.47	−35	−47	Trimethylolethane trinitrate
+DEGDN	693-21-0	1.38	−11.5	−52	Diethylene glycol dinitrate
+Energetic Binders / Polymers
+Compound	CAS	Density (g/cm³)	Tg (°C)	Oxygen balance (%)	Notes
+polyNIMMO	130666-98-7	1.26	−25	−116	Energetic binder, good Tg
+polyGLYN (poly-glycidyl nitrate)	27814-48-8	1.39	−35	−66	High nitrogen, energetic binder
+polyAMMO	83949-75-1	1.04	−41	—	Azide binder, burns well
+GAP (glycidyl azide polymer)	143178-24-9	1.30	−45	+95 (pseudo)	Positive OB equivalent, wide use
+polyNIMMO/BAMO copolymer	—	1.33	−30	—	Copolymer binder for IHE
+polyBIMO	—	1.35	−32	—	Bis-azidomethyl oxetane polymer
+Inert / Hydroxyl-Terminated Binders
+Compound	CAS	Density (g/cm³)	Functionality	Tg (°C)	Notes
+HTPB (R-45M)	69102-90-5	0.905	Diol	−74	Industry standard binder
+HTPE	—	0.95	Triol	−70	Low smoke replacement for HTPB
+PBAN (polybutadiene acrylonitrile)	25265-85-4	0.98	Carboxyl	−55	Space Shuttle SRM binder
+CTPB	69011-70-7	0.91	Carboxyl	−68	Legacy carboxyl-terminated PB
+PEG (polyethylene glycol)	25322-68-3	1.13	Diol	−67	Gun/mortar binder extender
+PCP (polycaprolactone polyol)	24980-41-4	1.07	Diol	−60	Low-temp flexibility
+Oxidisers
+Compound	CAS	Density (g/cm³)	Oxygen balance (%)	Decomp. onset (°C)	Notes
+AP (ammonium perchlorate)	7790-98-9	1.950	+34.0	240	Industry standard composite oxidiser
+ADN (ammonium dinitramide)	140456-78-6	1.810	+25.8	130	Smokeless, chlorine-free
+AN (ammonium nitrate)	6484-52-2	1.725	+20.0	200	Low cost, hygroscopic
+KP (potassium perchlorate)	7778-74-7	2.524	+46.2	610	High density, pyro use
+HAN (hydroxylammonium nitrate)	13465-08-2	1.84	+8.8	120	Liquid oxidiser, gun propellants
+SrN (strontium nitrate)	10042-76-9	2.986	—	570	Red signal, pyrotechnic oxidiser
+TAGN	4000-16-2	1.568	−24.3	214	Fuel-oxidiser balance
+Metallic Fuels & Additives
+Compound	CAS	Density (g/cm³)	Particle size range	Ignition temp (°C)	Notes
+Al (aluminium)	7429-90-5	2.70	5–200 µm	660 (melt), ~2000 (ignition)	Standard fuel additive
+Mg (magnesium)	7439-95-4	1.74	10–100 µm	473	Flare/incendiary additive
+B (boron)	7440-42-8	2.34	0.5–5 µm	450	High energy density fuel
+Ti (titanium)	7440-32-6	4.51	10–75 µm	1660	High impulse additive
+Zr (zirconium)	7440-67-7	6.51	5–50 µm	870	Ignition sensitive, primer use
+Fe₂O₃ (iron oxide)	1309-37-1	5.24	0.1–5 µm	—	Burn rate catalyst for AP composites
+CuO	1317-38-0	6.31	0.1–1 µm	—	Catalyst, BP accelerant
+Cu chromite	12018-10-9	5.0	1–10 µm	—	Burn rate modifier
+Chemical Stabilisers (Critical for Shelf-Life Model)
+Compound	CAS	Density (g/cm³)	Applicable propellant	Initial conc. range (wt%)	Notes
+DPA (diphenylamine)	122-39-4	1.158	NC/NG-based (DB, CMDB)	0.5–2.0	Standard stabiliser, primary depletion marker
+EC (ethyl centralite)	85-98-3	1.14	NC/NG, XLDB	0.5–2.0	Better thermal stability than DPA
+MC (methyl centralite)	607-02-9	1.15	NC/NG	0.5–1.5	Slightly more reactive than EC
+Akardite II	6285-57-0	1.17	XLDB, gun propellants	0.5–2.0	High-temp applications
+Resorcinol	108-46-3	1.285	HTPB composite	0.1–0.5	Antioxidant for binder
+AOX (alkylated diphenylamine)	—	1.1	Composite, XLDB	0.1–1.0	Antioxidant for HTPB ageing
+2-NDPA	836-30-6	1.18	DB, gun	0.5–2.0	2-nitrodiphenylamine, alternative
+Bonding Agents
+Compound	Notes
+HX-752 (bis-isophthal oxazolidine)	AP–HTPB interface improvement
+MAPO (tris-1-(2-methyl)aziridinyl phosphine oxide)	Legacy bonding agent
+TEPAN	Modern bonding agent for AP
+MT-4	Multifunctional bonding agent
+Part 2: Shelf-Life Bug — Precise Diagnosis & Fix
+Why It Always Returns 15 Years
+The likely cause: your shelf-life output is a hardcoded fallback value instead of a computed result. When the stabiliser depletion model can't run (no stabiliser found), it falls through to a default_shelf_life = 15 constant and renders that. This is why it looks the same for everything — it's not actually computing anything.
+
+Fix — 4-layer shelf-life engine:
+
+python
+def compute_shelf_life(formulation, storage_profile):
+    
+    # Layer 1: Stabiliser depletion (NC/NG-based propellants)
+    stabilisers = [c for c in formulation if c.role == "stabiliser"]
+    if stabilisers and formulation.has_nitrate_ester():
+        t_critical = arrhenius_depletion(
+            stabiliser=stabilisers[0],
+            initial_conc=stabilisers[0].mass_fraction,
+            Ea_kJ_mol=130.0,  # DPA: ~130 kJ/mol; EC: ~138 kJ/mol
+            A=1e13,
+            critical_fraction=0.05,  # 5% of initial = end-of-life
+            temp_profile=storage_profile
+        )
+        return {"model": "arrhenius_stabiliser", "life_years": t_critical / 3.15e7}
+    
+    # Layer 2: Composite binder oxidation (AP/HTPB)
+    elif formulation.has_htpb() and formulation.has_AP():
+        return composite_ageing_model(formulation, storage_profile)
+    
+    # Layer 3: Inorganic/pyrotechnic — no chemical ageing model
+    elif formulation.is_pyrotechnic():
+        return {"model": "N/A", "message": "Mechanical/moisture ageing only. No kinetic model.",
+                "estimated_life_yr": None}
+    
+    # Layer 4: Genuine unknown — show this, never a fake number
+    else:
+        return {"model": "insufficient_data",
+                "message": "Add a stabiliser or specify propellant class for shelf-life analysis.",
+                "estimated_life_yr": None}
+For composite binder ageing, use this Arrhenius approach for HTPB:
+
+t
+l
+i
+f
+e
+=
+A
+b
+i
+n
+d
+e
+r
+k
+0
+⋅
+e
+E
+a
+/
+R
+T
+t 
+life
+​
+ = 
+k 
+0
+​
+ 
+A 
+binder
+​
+ 
+​
+ ⋅e 
+E 
+a
+​
+ /RT
+ 
+Where:
+
+E
+a
+≈
+80
+–
+100
+E 
+a
+​
+ ≈80–100 kJ/mol for HTPB oxidation
+
+T
+T = mean storage temperature (K)
+
+Critical endpoint = 20–30% reduction in elongation at break
+
+Why Sensitivity Gives Same Results for Everything
+Your sensitivity model is using component-class lookup (e.g., "AP/HTPB = moderate impact") rather than a mixture rule. Fix using a weighted linear mixing model:
+
+python
+def compute_sensitivity_mixture(formulation):
+    # Impact sensitivity — inverse weighted average (Keshavarz correlation)
+    impact_H50 = sum(
+        c.mass_fraction * lookup_component_H50_impact(c.name)
+        for c in formulation
+    )
+    # Friction — similarly weighted
+    friction_F50 = sum(
+        c.mass_fraction * lookup_component_F50_friction(c.name)
+        for c in formulation
+    )
+    # Most sensitive single component dominates ESD
+    esd_critical = min(
+        lookup_component_ESD(c.name)
+        for c in formulation
+        if lookup_component_ESD(c.name) is not None
+    )
+    return {"impact_J": impact_H50, "friction_N": friction_F50, "ESD_mJ": esd_critical}
+This way, adding RDX to a formulation will shift the result toward RDX's sensitivity, not lock to the AP/HTPB class average.
+
+Part 3: Detonation Tab — Complete Fix
+What's Actually Happening
+The tab is gated correctly — AP/HTPB can't detonate in the conventional sense. The issue is two separate problems:
+
+UI gating is too strict — it disables the tab even when you explicitly select "Warhead" or "Detonation" mode
+
+No "mixed formulation" handling — a formulation with RDX + HTPB binder should unlock detonation, but your parser may only check if the primary ingredient is an HE
+
+Fix 1 — Ingredient-Based Gate (Replace Class-Based Gate)
+python
+# WRONG — class-based gating (current likely implementation)
+def can_run_detonation(formulation):
+    return formulation.propellant_class in ["HE", "booster", "burster"]
+
+# RIGHT — ingredient-based gating
+DETONATION_CAPABLE_INGREDIENTS = {
+    "TNT", "RDX", "HMX", "PETN", "TATB", "NTO", "FOX-7",
+    "TNAZ", "HNS", "CL-20", "Tetryl", "DNAN", "Comp-B",
+    "Octol", "PBXN-109", "PBXN-110"
+}
+
+def can_run_detonation(formulation):
+    return any(
+        c.name in DETONATION_CAPABLE_INGREDIENTS or c.role == "explosive"
+        for c in formulation.components
+    )
+Fix 2 — CJ State Calculation
+For the detonation engine itself, if you're using an EOS-based CJ solver:
+
+python
+def compute_cj_state(composition, density_g_cm3):
+    """
+    BKW EOS-based CJ calculation
+    Parameters calibrated to CHEETAH BKWC set
+    """
+    # Step 1: Compute detonation energy from thermochem
+    delta_H_det = thermochem_engine.compute_detonation_enthalpy(composition)
+    
+    # Step 2: Initial CJ estimate (Kamlet-Jacobs for first guess)
+    N = moles_gaseous_products_per_gram(composition)
+    M_avg = avg_molecular_weight_products(composition)
+    Q = heat_of_detonation_cal_g(composition)
+    
+    D_KJ = 1.01 * (N**0.5 * M_avg**(-0.25) * Q**0.5 + 1.30) * density_g_cm3  # km/s approx
+    
+    # Step 3: BKW EOS refinement (iterate to CJ point)
+    D_cj, P_cj, rho_cj = bkw_eos_cj_solver(composition, density_g_cm3, D_KJ)
+    
+    return {
+        "D_cj_ms": D_cj * 1000,
+        "P_cj_GPa": P_cj,
+        "rho_cj_g_cm3": rho_cj,
+        "energy_kJ_g": abs(delta_H_det),
+        "TNT_equivalent": compute_tnt_equivalent(delta_H_det)
+    }
+Fix 3 — UI Tab Behaviour
+jsx
+// DetonationTab.jsx
+const DetonationTab = ({ solvers, results }) => {
+  if (solvers.detonation === "disabled_no_he") {
+    return (
+      <EmptyState
+        icon="zap-off"
+        title="Detonation analysis not applicable"
+        message="This formulation contains no recognised explosive ingredient (RDX, HMX, TNT, PETN, TATB, NTO, FOX-7, CL-20...). Add an HE filler to enable CJ detonation analysis."
+        action={<Button onClick={openIngredientSearch}>Add explosive ingredient</Button>}
+      />
+    );
+  }
+  
+  if (solvers.detonation === "running") return <Skeleton />;
+  
+  if (solvers.detonation === "error") {
+    return <ErrorState message={results.detonation.error} />;
+  }
+  
+  // Normal render
+  return <DetonationResults data={results.detonation} />;
+};
+Immediate Test Protocol for Detonation
+To verify your CJ engine works right now without UI changes, run this directly in your Python backend:
+
+python
+# Quick validation — should match published values
+test_cases = [
+    {"name": "TNT", "composition": {"TNT": 1.0}, "density": 1.64,
+     "expected_D": 6950, "expected_P": 21.0},
+    {"name": "RDX neat", "composition": {"RDX": 1.0}, "density": 1.82,
+     "expected_D": 8750, "expected_P": 34.0},
+    {"name": "Comp B", "composition": {"RDX": 0.60, "TNT": 0.40}, "density": 1.72,
+     "expected_D": 7980, "expected_P": 29.0},
+]
+
+for tc in test_cases:
+    result = compute_cj_state(tc["composition"], tc["density"])
+    D_err = abs(result["D_cj_ms"] - tc["expected_D"]) / tc["expected_D"] * 100
+    P_err = abs(result["P_cj_GPa"] - tc["expected_P"]) / tc["expected_P"] * 100
+    print(f"{tc['name']}: D error = {D_err:.1f}%, P error = {P_err:.1f}%")
+    # Accept: D within ±3%, P within ±5%
+These three cases cover the TNT benchmark, pure nitramine, and a binary mixture — exactly the golden cases D1, D2 from the V&V matrix we designed.
