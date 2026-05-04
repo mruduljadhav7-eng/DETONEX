@@ -37,6 +37,52 @@ TIME_GRID_YEARS = 30
 N_POINTS = 61          # one point per ~6 months (30 yr × 2 + 1)
 
 # ---------------------------------------------------------------------------
+# Composite HTPB binder ageing constants (open literature / Arrhenius)
+# Ea values calibrated to HTPB R-45 crosslink density / Tg shift data
+#
+# References:
+#   Celina M. et al. (2005). Polymer Degradation & Stability 88:480-488.
+#   Dunn P.F. & Wilson P.G. (1994). AIAA Paper 94-3092.
+#   Muthiah R. et al. (1992). Polym. Test. 11:369-378.
+#   NATO AOP-48 Ed.3 (2017). Explosives — Aged Munition Management.
+#   Sutton G.P. & Biblarz O. (2017). Rocket Propulsion Elements 9th ed. §16.
+# ---------------------------------------------------------------------------
+COMPOSITE_KINETICS: dict[str, Any] = {
+    "tg_initial_c": -73.0,          # HTPB R-45 uncured Tg (Muthiah 1992)
+    "ea_tg_j_mol": 80_000.0,        # Tg-shift activation energy (Celina 2005)
+    "ln_a_tg_rate": math.log(420.0),  # pre-exponential for ΔTg/yr at ref T
+    "tg_saturation_delta": 18.0,    # max Tg rise before saturation (°C)
+    "ea_mod_j_mol": 75_000.0,       # modulus evolution Ea (Dunn & Wilson 1994)
+    "ln_a_mod": math.log(0.14),     # modulus pre-exponential
+    "service_life_min_yr": 15.0,    # conservative bound (NATO AOP-48)
+    "service_life_max_yr": 20.0,    # optimistic bound (good storage conditions)
+    "max_service_temp_c": 60.0,     # above this AP/binder interface degrades rapidly
+    "max_storage_rh_pct": 65.0,     # RH limit to avoid AP moisture absorption
+    "refs": [
+        "Celina M. et al. (2005). Oxidative degradation and physical changes of "
+        "HTPB-based propellants. Polym. Degrad. Stab. 88:480-488.",
+        "Dunn P.F. & Wilson P.G. (1994). Degradation of HTPB binder in composite "
+        "propellants. AIAA Paper 94-3092.",
+        "Muthiah R. et al. (1992). Viscoelastic characterisation of HTPB propellant. "
+        "Polym. Test. 11:369-378.",
+        "NATO AOP-48 Ed.3 (2017). Explosives — Assessment and Management of Aged "
+        "Munitions.",
+        "Sutton G.P. & Biblarz O. (2017). Rocket Propulsion Elements, 9th ed. §16.",
+    ],
+}
+
+# Component name patterns for composite detection (case-insensitive)
+_AP_ALIASES: frozenset[str] = frozenset({
+    "ammonium perchlorate", "ammonium-perchlorate", "ap", "nh4clo4",
+})
+_HTPB_ALIASES: frozenset[str] = frozenset({
+    "htpb", "hydroxyl-terminated polybutadiene", "hydroxy-terminated polybutadiene",
+    "r-45", "r45", "hydroxyl terminated polybutadiene",
+})
+_AP_ROLES: frozenset[str] = frozenset({"oxidiser", "oxidizer"})
+_HTPB_ROLES: frozenset[str] = frozenset({"binder", "polymer_binder", "fuel_binder"})
+
+# ---------------------------------------------------------------------------
 # Stabiliser kinetics database
 # Ea calibrated to effective depletion rate in propellant matrices
 # (not pure-compound decomposition; see Bohn 2002, Wilker 2007)
@@ -154,6 +200,141 @@ def _k_at_temp(ea_j_mol: float, ln_a_s: float, temp_c: float) -> float:
     """First-order rate constant k(T) in s⁻¹ (Arrhenius)."""
     T = temp_c + 273.15
     return math.exp(ln_a_s - ea_j_mol / (R_GAS * T))
+
+
+# ---------------------------------------------------------------------------
+# Composite propellant helpers
+# ---------------------------------------------------------------------------
+
+def _detect_composite(components: list[dict[str, Any]]) -> dict[str, Any]:
+    """
+    Return composite detection info dict.
+    is_composite=True when ≥ 30 % AP (by name or role) and ≥ 5 % HTPB-family
+    binder are both present.
+    """
+    ap_frac = htpb_frac = 0.0
+    for comp in components:
+        raw = (comp.get("component") or "").strip().lower()
+        role = (comp.get("role") or "").strip().lower()
+        frac = float(comp.get("mass_fraction") or 0.0)
+        if any(alias in raw for alias in _AP_ALIASES) or role in _AP_ROLES:
+            ap_frac += frac
+        if any(alias in raw for alias in _HTPB_ALIASES) or role in _HTPB_ROLES:
+            htpb_frac += frac
+    return {
+        "is_composite": ap_frac >= 0.30 and htpb_frac >= 0.05,
+        "ap_frac": ap_frac,
+        "htpb_frac": htpb_frac,
+    }
+
+
+def _composite_tg_shift_curve(storage_temp_c: float) -> list[dict[str, float]]:
+    """
+    Estimate Tg (°C) vs time (years) for HTPB binder under constant storage.
+
+    Model: ΔTg(t) = ΔTg_max · (1 − exp(−r·t))   with saturation at ΔTg_max.
+    Annual rate r = A_tg · exp(−Ea_tg / RT) (Celina 2005).
+    """
+    ck = COMPOSITE_KINETICS
+    T = storage_temp_c + 273.15
+    rate_per_yr = math.exp(ck["ln_a_tg_rate"] - ck["ea_tg_j_mol"] / (R_GAS * T))
+    rate_per_yr = min(rate_per_yr, 3.0)
+    dtg_max = ck["tg_saturation_delta"]
+    tg0 = ck["tg_initial_c"]
+    curve = []
+    for yr in range(0, 21):
+        delta = dtg_max * (1.0 - math.exp(-rate_per_yr * yr))
+        curve.append({"year": yr, "tg_c": round(tg0 + delta, 1)})
+    return curve
+
+
+def _composite_modulus_curve(storage_temp_c: float) -> list[dict[str, float]]:
+    """
+    Normalised tensile modulus (% of initial) vs time at storage_temp_c.
+
+    Phase 1 (0–~8 yr): oxidative crosslinking raises modulus.
+    Phase 2 (8+ yr): chain scission and debonding lower modulus.
+    Ea from Dunn & Wilson (1994).
+    """
+    ck = COMPOSITE_KINETICS
+    T = storage_temp_c + 273.15
+    k_ox = min(math.exp(ck["ln_a_mod"] - ck["ea_mod_j_mol"] / (R_GAS * T)), 0.10)
+    curve = []
+    for yr in range(0, 21):
+        crosslink_gain = 0.28 * (1.0 - math.exp(-k_ox * 10.0 * yr))
+        degradation = 0.20 * (1.0 - math.exp(-0.022 * max(0.0, yr - 4.0)))
+        pct = 100.0 * (1.0 + crosslink_gain - degradation)
+        pct = max(60.0, min(132.0, pct))
+        curve.append({"year": yr, "modulus_pct": round(pct, 1)})
+    return curve
+
+
+def _composite_debonding_risk(ap_frac: float, storage_temp_c: float) -> str:
+    """
+    Qualitative AP–binder interface debonding risk.
+    Based on AP volume fraction and storage temperature.
+    """
+    if ap_frac >= 0.75 or storage_temp_c > 50.0:
+        return "high"
+    if ap_frac >= 0.60 or storage_temp_c > 35.0:
+        return "moderate"
+    return "low"
+
+
+def composite_binder_ageing(
+    components: list[dict[str, Any]],
+    storage_temp_c: float = 25.0,
+) -> dict[str, Any]:
+    """
+    Composite propellant binder ageing model (HTPB-based).
+
+    Used when no nitrate-ester stabiliser is found but an AP/HTPB composite
+    is detected.  Outputs Tg shift curve, normalised modulus curve, AP–binder
+    debonding risk, and service-life range from open literature.
+
+    Returns a dict ready for AgeingResult schema hydration.
+    """
+    info = _detect_composite(components)
+    ck = COMPOSITE_KINETICS
+    tg_curve = _composite_tg_shift_curve(storage_temp_c)
+    mod_curve = _composite_modulus_curve(storage_temp_c)
+    debonding = _composite_debonding_risk(info["ap_frac"], storage_temp_c)
+
+    return {
+        "stabiliser_detected": False,
+        "stabiliser_name": None,
+        "stabiliser_mass_fraction": 0.0,
+        "storage_temp_c": storage_temp_c,
+        "service_life_years": None,
+        "service_life_years_50c": None,
+        "curves": [],
+        "provenance": "composite_binder_arrhenius",
+        "references": ck["refs"],
+        "note": (
+            "HTPB composite propellant: no nitrate-ester stabiliser required. "
+            "Ageing is governed by binder oxidation and AP–binder interface degradation."
+        ),
+        # Composite-specific fields
+        "is_composite": True,
+        "composite_shelf_life_range_years": [
+            ck["service_life_min_yr"],
+            ck["service_life_max_yr"],
+        ],
+        "tg_initial_c": ck["tg_initial_c"],
+        "tg_shift_curve": tg_curve,
+        "modulus_degradation_curve": mod_curve,
+        "debonding_risk": debonding,
+        "max_service_temp_c": ck["max_service_temp_c"],
+        "max_storage_rh_pct": ck["max_storage_rh_pct"],
+        "composite_note": (
+            f"Binder Tg shift: empirical Arrhenius saturation model "
+            f"(Eₐ ≈ {ck['ea_tg_j_mol'] / 1000:.0f} kJ mol⁻¹, Celina 2005). "
+            f"Modulus curve: oxidative crosslinking → chain scission "
+            f"(Eₐ ≈ {ck['ea_mod_j_mol'] / 1000:.0f} kJ mol⁻¹, Dunn & Wilson 1994). "
+            "Full material characterisation requires DSC, DMA, and mandrel peel test."
+        ),
+        "composite_references": ck["refs"],
+    }
 
 
 def _service_life_years(ea_j_mol: float, ln_a_s: float, temp_c: float) -> float:
@@ -317,6 +498,10 @@ def compute_ageing(
     stab_key, stab_name, stab_frac = _detect_stabiliser(components)
 
     if stab_key is None:
+        # Check for composite (AP/HTPB) before returning a generic "no data" result
+        composite_info = _detect_composite(components)
+        if composite_info["is_composite"]:
+            return composite_binder_ageing(components, storage_temp_c)
         return {
             "stabiliser_detected": False,
             "stabiliser_name": None,
@@ -327,6 +512,7 @@ def compute_ageing(
             "curves": [],
             "provenance": "arrhenius_open_literature",
             "references": [],
+            "is_composite": False,
             "note": (
                 "No recognised stabiliser detected in this formulation. "
                 "Shelf-life modelling requires a stabiliser component "

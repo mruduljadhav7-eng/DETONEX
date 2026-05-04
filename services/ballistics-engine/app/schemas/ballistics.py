@@ -258,6 +258,16 @@ class AgeingCurveAtTemp(BaseModel):
     curve: list[AgeingCurvePoint] = []
 
 
+class CompositeTgPoint(BaseModel):
+    year: int
+    tg_c: float
+
+
+class CompositeModulusPoint(BaseModel):
+    year: int
+    modulus_pct: float
+
+
 class AgeingResult(BaseModel):
     stabiliser_detected: bool
     stabiliser_name: str | None = None
@@ -272,6 +282,17 @@ class AgeingResult(BaseModel):
     mission_profile_monthly_temps: list[float] | None = None
     mission_profile_service_life_years: float | None = None
     mission_profile_effective_temp_c: float | None = None
+    # Composite propellant binder ageing fields
+    is_composite: bool = False
+    composite_shelf_life_range_years: list[float] | None = None
+    tg_initial_c: float | None = None
+    tg_shift_curve: list[CompositeTgPoint] | None = None
+    modulus_degradation_curve: list[CompositeModulusPoint] | None = None
+    debonding_risk: str | None = None
+    max_service_temp_c: float | None = None
+    max_storage_rh_pct: float | None = None
+    composite_note: str | None = None
+    composite_references: list[str] = []
 
 
 class ProvenanceTag(BaseModel):

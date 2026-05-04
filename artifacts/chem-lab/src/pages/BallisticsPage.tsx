@@ -330,6 +330,9 @@ interface AgeingCurveAtTemp {
   curve: AgeingCurvePoint[];
 }
 
+interface CompositeTgPoint  { year: number; tg_c: number; }
+interface CompositeModulusPoint { year: number; modulus_pct: number; }
+
 interface AgeingResult {
   stabiliser_detected: boolean;
   stabiliser_name?: string | null;
@@ -343,6 +346,16 @@ interface AgeingResult {
   mission_profile_monthly_temps?: number[] | null;
   mission_profile_service_life_years?: number | null;
   mission_profile_effective_temp_c?: number | null;
+  is_composite?: boolean;
+  composite_shelf_life_range_years?: [number, number] | null;
+  tg_initial_c?: number | null;
+  tg_shift_curve?: CompositeTgPoint[] | null;
+  modulus_degradation_curve?: CompositeModulusPoint[] | null;
+  debonding_risk?: "low" | "moderate" | "high" | null;
+  max_service_temp_c?: number | null;
+  max_storage_rh_pct?: number | null;
+  composite_note?: string | null;
+  composite_references?: string[];
 }
 
 interface OptimizerPoolRow {
@@ -4018,6 +4031,173 @@ function _interpolateCurve(
   return { curve: interp, service_life_years: sl };
 }
 
+// ---------------------------------------------------------------------------
+// Composite Propellant Ageing Card
+// ---------------------------------------------------------------------------
+function _svgSparkline(
+  pts: { x: number; y: number }[],
+  w: number,
+  h: number,
+  color: string,
+): string {
+  if (pts.length < 2) return "";
+  const xs = pts.map(p => p.x);
+  const ys = pts.map(p => p.y);
+  const minX = Math.min(...xs); const maxX = Math.max(...xs);
+  const minY = Math.min(...ys); const maxY = Math.max(...ys);
+  const px = (x: number) => ((x - minX) / (maxX - minX || 1)) * w;
+  const py = (y: number) => h - ((y - minY) / (maxY - minY || 1)) * h;
+  const d = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${px(p.x).toFixed(1)} ${py(p.y).toFixed(1)}`).join(" ");
+  return `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
+  const tgCurve = ageing.tg_shift_curve ?? [];
+  const modCurve = ageing.modulus_degradation_curve ?? [];
+  const slRange = ageing.composite_shelf_life_range_years;
+  const risk = ageing.debonding_risk ?? "moderate";
+  const riskColor =
+    risk === "high"
+      ? "text-red-600 dark:text-red-400 bg-red-500/8 border-red-400/30"
+      : risk === "moderate"
+        ? "text-amber-700 dark:text-amber-400 bg-amber-500/8 border-amber-400/30"
+        : "text-emerald-700 dark:text-emerald-400 bg-emerald-500/8 border-emerald-400/30";
+
+  const tgSvg = _svgSparkline(
+    tgCurve.map(p => ({ x: p.year, y: p.tg_c })),
+    160, 36, "#60a5fa",
+  );
+  const modSvg = _svgSparkline(
+    modCurve.map(p => ({ x: p.year, y: p.modulus_pct })),
+    160, 36, "#a78bfa",
+  );
+
+  const refTg = tgCurve[0]?.tg_c;
+  const endTg = tgCurve[tgCurve.length - 1]?.tg_c;
+  const refMod = modCurve[0]?.modulus_pct;
+  const endMod = modCurve[modCurve.length - 1]?.modulus_pct;
+
+  return (
+    <div className="space-y-3">
+      {/* Header */}
+      <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 flex items-center gap-1.5">
+        <Clock className="w-3 h-3" />
+        Shelf Life &amp; Ageing — Composite Propellant (HTPB Binder)
+        <ProvenanceBadge label="Arrhenius lit." color="amber" />
+      </div>
+
+      {/* Mechanism info banner */}
+      <div className="flex items-start gap-2 px-3 py-2.5 bg-blue-500/6 border border-blue-400/25 rounded-lg">
+        <Info className="w-3.5 h-3.5 text-blue-500 flex-shrink-0 mt-0.5" />
+        <p className="text-[10px] text-blue-800/70 dark:text-blue-300/70 leading-relaxed">
+          HTPB-based composite propellants do <strong>not</strong> require a nitrate-ester stabiliser.
+          Ageing is governed by <strong>binder oxidation</strong> (crosslink density / chain scission) and
+          <strong> AP–binder interface degradation</strong>, not stabiliser depletion.
+        </p>
+      </div>
+
+      {/* Key metrics grid */}
+      <div className="grid grid-cols-2 gap-2">
+        {/* Shelf life range */}
+        <div className="px-3 py-2.5 bg-muted/10 border border-border/40 rounded-lg">
+          <div className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mb-1">Estimated shelf life</div>
+          <div className="text-[13px] font-semibold text-foreground/90">
+            {slRange ? `${slRange[0]}–${slRange[1]} yr` : "15–20 yr"}
+          </div>
+          <div className="text-[9px] text-muted-foreground/40 mt-0.5">NATO AOP-48 / Sutton RPE §16</div>
+        </div>
+        {/* Tg initial */}
+        <div className="px-3 py-2.5 bg-muted/10 border border-border/40 rounded-lg">
+          <div className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mb-1">Binder Tg (initial)</div>
+          <div className="text-[13px] font-semibold text-foreground/90">
+            {ageing.tg_initial_c != null ? `${ageing.tg_initial_c.toFixed(0)} °C` : "−73 °C"}
+          </div>
+          <div className="text-[9px] text-muted-foreground/40 mt-0.5">HTPB R-45 as-cast (Muthiah 1992)</div>
+        </div>
+        {/* AP–binder debonding risk */}
+        <div className="px-3 py-2.5 bg-muted/10 border border-border/40 rounded-lg">
+          <div className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mb-1">AP–binder debonding</div>
+          <div className={cn("inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-semibold mt-0.5", riskColor)}>
+            {risk === "high" ? "HIGH risk" : risk === "moderate" ? "MODERATE risk" : "LOW risk"}
+          </div>
+          <div className="text-[9px] text-muted-foreground/40 mt-1">Based on AP loading & storage temp</div>
+        </div>
+        {/* Storage limits */}
+        <div className="px-3 py-2.5 bg-muted/10 border border-border/40 rounded-lg">
+          <div className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mb-1">Storage limits</div>
+          <div className="text-[10px] text-foreground/80 font-medium">
+            T &lt; {ageing.max_service_temp_c ?? 60} °C
+          </div>
+          <div className="text-[10px] text-foreground/80 font-medium">
+            RH &lt; {ageing.max_storage_rh_pct ?? 65} %
+          </div>
+          <div className="text-[9px] text-muted-foreground/40 mt-0.5">AP hygroscopicity limit</div>
+        </div>
+      </div>
+
+      {/* Sparkline charts */}
+      <div className="grid grid-cols-2 gap-2">
+        {/* Tg shift sparkline */}
+        {tgCurve.length >= 2 && (
+          <div className="px-3 py-2.5 bg-muted/10 border border-border/40 rounded-lg">
+            <div className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mb-1.5">
+              Tg shift vs age (25 °C)
+            </div>
+            <svg width="100%" viewBox={`0 0 160 36`} className="overflow-visible" dangerouslySetInnerHTML={{ __html: tgSvg }} />
+            <div className="flex justify-between text-[8px] text-muted-foreground/40 mt-1">
+              <span>{refTg != null ? `${refTg.toFixed(0)} °C` : "—"} at t=0</span>
+              <span>{endTg != null ? `${endTg.toFixed(0)} °C` : "—"} at 20 yr</span>
+            </div>
+            <div className="text-[8px] text-muted-foreground/35 mt-0.5">Eₐ ≈ 80 kJ mol⁻¹ (Celina 2005)</div>
+          </div>
+        )}
+        {/* Modulus degradation sparkline */}
+        {modCurve.length >= 2 && (
+          <div className="px-3 py-2.5 bg-muted/10 border border-border/40 rounded-lg">
+            <div className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mb-1.5">
+              Modulus vs age (% of initial)
+            </div>
+            <svg width="100%" viewBox={`0 0 160 36`} className="overflow-visible" dangerouslySetInnerHTML={{ __html: modSvg }} />
+            <div className="flex justify-between text-[8px] text-muted-foreground/40 mt-1">
+              <span>{refMod != null ? `${refMod.toFixed(0)} %` : "—"} at t=0</span>
+              <span>{endMod != null ? `${endMod.toFixed(0)} %` : "—"} at 20 yr</span>
+            </div>
+            <div className="text-[8px] text-muted-foreground/35 mt-0.5">Eₐ ≈ 75 kJ mol⁻¹ (Dunn & Wilson 1994)</div>
+          </div>
+        )}
+      </div>
+
+      {/* Coming-soon: full binder oxidation model */}
+      <div className="flex items-start gap-2 px-3 py-2 bg-muted/6 border border-border/25 rounded-lg">
+        <Info className="w-3 h-3 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
+        <div className="text-[9px] text-muted-foreground/50 leading-relaxed">
+          <span className="font-semibold text-muted-foreground/60">Ageing model:</span>{" "}
+          Binder oxidation (Arrhenius, open literature).{" "}
+          Full material-specific model requires DSC, DMA, and mandrel peel test.
+          Validate against isothermal storage trials per NATO STANAG 4527 / AOP-48.
+        </div>
+      </div>
+
+      {/* Technical note */}
+      {ageing.composite_note && (
+        <div className="text-[8.5px] text-muted-foreground/40 leading-relaxed px-1">
+          {ageing.composite_note}
+        </div>
+      )}
+
+      {/* References */}
+      {(ageing.composite_references ?? []).length > 0 && (
+        <div className="border-t border-border/20 pt-2 space-y-0.5">
+          <div className="text-[8px] font-semibold uppercase tracking-wider text-muted-foreground/30 mb-1">References</div>
+          {(ageing.composite_references ?? []).map((r, i) => (
+            <div key={i} className="text-[8px] text-muted-foreground/40 leading-snug">[{i + 1}] {r}</div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 const SHELF_LIFE_REGION_LS_KEY = "shelfLife_selectedRegion";
 const SHELF_LIFE_TEMPS_LS_KEY = "shelfLife_customMonthlyTemps";
 
@@ -4278,8 +4458,13 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
         </div>
       </div>
 
-      {/* No stabiliser detected */}
-      {!ageing.stabiliser_detected && (
+      {/* No stabiliser detected — composite branch */}
+      {!ageing.stabiliser_detected && ageing.is_composite && (
+        <CompositeAgeingCard ageing={ageing} />
+      )}
+
+      {/* No stabiliser detected — generic warning (non-composite) */}
+      {!ageing.stabiliser_detected && !ageing.is_composite && (
         <div className="flex items-start gap-1.5 px-2.5 py-2 bg-amber-500/8 border border-amber-500/20 rounded text-[10px] text-amber-700/80 dark:text-amber-400/70 leading-snug">
           <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5" />
           <span>{ageing.note}</span>

@@ -331,7 +331,15 @@ def _build_solver_blocks(
                 {"time_s": t, "velocity_m_s": v} for t, v in zip(ib_result.time_s, ib_result.velocity_m_s)
             ]
 
-    ageing_available = ageing is not None and ageing.service_life_years is not None
+    ageing_available = ageing is not None and (
+        ageing.service_life_years is not None or ageing.is_composite
+    )
+    ageing_prov = "not_run"
+    if ageing_available:
+        if ageing and ageing.is_composite:
+            ageing_prov = "heuristic"
+        else:
+            ageing_prov = "heuristic"
     ageing_metrics: dict[str, Any] = {}
     if ageing:
         ageing_metrics = {
@@ -342,6 +350,9 @@ def _build_solver_blocks(
             "mission_profile_service_life_years": ageing.mission_profile_service_life_years,
             "mission_profile_effective_temp_c": ageing.mission_profile_effective_temp_c,
             "storage_temp_c": ageing.storage_temp_c,
+            "is_composite": ageing.is_composite,
+            "composite_shelf_life_range_years": ageing.composite_shelf_life_range_years,
+            "debonding_risk": ageing.debonding_risk,
         }
 
     sens_available = sens is not None and any(
@@ -378,7 +389,7 @@ def _build_solver_blocks(
         ),
         stability=SolverBlock(
             available=ageing_available,
-            provenance="heuristic" if ageing_available else "not_run",
+            provenance=ageing_prov,
             metrics=ageing_metrics,
         ),
         sensitivity=SolverBlock(
