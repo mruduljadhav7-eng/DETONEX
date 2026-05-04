@@ -334,9 +334,11 @@ def _build_solver_blocks(
                 {"time_s": t, "velocity_m_s": v} for t, v in zip(ib_result.time_s, ib_result.velocity_m_s)
             ]
 
-    ageing_available = ageing is not None and (
-        ageing.service_life_years is not None or ageing.is_composite
-    )
+    # Stability tab is available whenever the ageing model ran successfully.
+    # This covers all three paths: stabiliser Arrhenius, composite binder,
+    # and fallback kinetics (which may or may not produce a service_life_years
+    # value, but always produces meaningful ageing data to display).
+    ageing_available = ageing is not None
     ageing_prov = "not_run"
     if ageing_available:
         if ageing and ageing.is_composite:

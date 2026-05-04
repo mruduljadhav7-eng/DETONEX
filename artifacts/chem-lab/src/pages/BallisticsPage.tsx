@@ -4592,11 +4592,15 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
       const sl = s.serviceLife != null ? s.serviceLife.toFixed(2) : "N/A";
       return `# ${s.key}_service_life_years,${sl}`;
     });
-    const header = ["year", ...COMPARE_STABILISERS.map(s => s.key + "_pct")].join(",");
+    const activeKeys = compareData.curveSets.map(s => s.key);
+    const header = ["year", ...activeKeys.map(k => k + "_pct")].join(",");
     const rows = compareData.merged.map(row => {
       const cols = [
         row.year.toFixed(3),
-        ...COMPARE_STABILISERS.map(s => (row[s.key + "_pct"] as number).toFixed(4)),
+        ...activeKeys.map(k => {
+          const v = row[k + "_pct"] as number | undefined;
+          return v != null ? v.toFixed(4) : "N/A";
+        }),
       ];
       return cols.join(",");
     });

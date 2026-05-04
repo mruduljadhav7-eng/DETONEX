@@ -1,0 +1,453 @@
+
+Shelf life problem still exists sometimes it doesn't give right result. And detailed results. In sensitivity section it is may be giving same result for everything it gives 15 year shelf life. When stabilizers are not added then this blank results are shown. 
+Detonation problem also still exists it is not accessable and not showing any results. Give me solutions for this.
+Detonation Tab — Complete Fix
+What's Actually Happening
+The tab is gated correctly — AP/HTPB can't detonate in the conventional sense. The issue is two separate problems:
+	UI gating is too strict — it disables the tab even when you explicitly select "Warhead" or "Detonation" mode
+	No "mixed formulation" handling — a formulation with RDX + HTPB binder should unlock detonation, but your parser may only check if the primary ingredient is an HE
+Fix 1 — Ingredient-Based Gate (Replace Class-Based Gate)
+python
+# WRONG — class-based gating (current likely implementation)
+def can_run_detonation(formulation):
+    return formulation.propellant_class in ["HE", "booster", "burster"]
+
+# RIGHT — ingredient-based gating
+DETONATION_CAPABLE_INGREDIENTS = {
+    "TNT", "RDX", "HMX", "PETN", "TATB", "NTO", "FOX-7",
+    "TNAZ", "HNS", "CL-20", "Tetryl", "DNAN", "Comp-B",
+    "Octol", "PBXN-109", "PBXN-110"
+}
+
+def can_run_detonation(formulation):
+    return any(
+        c.name in DETONATION_CAPABLE_INGREDIENTS or c.role == "explosive"
+        for c in formulation.components
+    )
+Fix 2 — CJ State Calculation
+For the detonation engine itself, if you're using an EOS-based CJ solver:
+python
+def compute_cj_state(composition, density_g_cm3):
+    """
+    BKW EOS-based CJ calculation
+    Parameters calibrated to CHEETAH BKWC set
+    """
+    # Step 1: Compute detonation energy from thermochem
+    delta_H_det = thermochem_engine.compute_detonation_enthalpy(composition)
+    
+    # Step 2: Initial CJ estimate (Kamlet-Jacobs for first guess)
+    N = moles_gaseous_products_per_gram(composition)
+    M_avg = avg_molecular_weight_products(composition)
+    Q = heat_of_detonation_cal_g(composition)
+    
+    D_KJ = 1.01 * (N**0.5 * M_avg**(-0.25) * Q**0.5 + 1.30) * density_g_cm3  # km/s approx
+    
+    # Step 3: BKW EOS refinement (iterate to CJ point)
+    D_cj, P_cj, rho_cj = bkw_eos_cj_solver(composition, density_g_cm3, D_KJ)
+    
+    return {
+        "D_cj_ms": D_cj * 1000,
+        "P_cj_GPa": P_cj,
+        "rho_cj_g_cm3": rho_cj,
+        "energy_kJ_g": abs(delta_H_det),
+        "TNT_equivalent": compute_tnt_equivalent(delta_H_det)
+    }
+Fix 3 — UI Tab Behaviour
+jsx
+// DetonationTab.jsx
+const DetonationTab = ({ solvers, results }) => {
+  if (solvers.detonation === "disabled_no_he") {
+    return (
+      <EmptyState
+        icon="zap-off"
+        title="Detonation analysis not applicable"
+        message="This formulation contains no recognised explosive ingredient (RDX, HMX, TNT, PETN, TATB, NTO, FOX-7, CL-20...). Add an HE filler to enable CJ detonation analysis."
+        action={<Button onClick={openIngredientSearch}>Add explosive ingredient</Button>}
+      />
+    );
+  }
+  
+  if (solvers.detonation === "running") return <Skeleton />;
+  
+  if (solvers.detonation === "error") {
+    return <ErrorState message={results.detonation.error} />;
+  }
+  
+  // Normal render
+  return <DetonationResults data={results.detonation} />;
+};
+________________________________________
+Immediate Test Protocol for Detonation
+To verify your CJ engine works right now without UI changes, run this directly in your Python backend:
+python
+# Quick validation — should match published values
+test_cases = [
+    {"name": "TNT", "composition": {"TNT": 1.0}, "density": 1.64,
+     "expected_D": 6950, "expected_P": 21.0},
+    {"name": "RDX neat", "composition": {"RDX": 1.0}, "density": 1.82,
+     "expected_D": 8750, "expected_P": 34.0},
+    {"name": "Comp B", "composition": {"RDX": 0.60, "TNT": 0.40}, "density": 1.72,
+     "expected_D": 7980, "expected_P": 29.0},
+]
+
+for tc in test_cases:
+    result = compute_cj_state(tc["composition"], tc["density"])
+    D_err = abs(result["D_cj_ms"] - tc["expected_D"]) / tc["expected_D"] * 100
+    P_err = abs(result["P_cj_GPa"] - tc["expected_P"]) / tc["expected_P"] * 100
+    print(f"{tc['name']}: D error = {D_err:.1f}%, P error = {P_err:.1f}%")
+    # Accept: D within ±3%, P within ±5%
+These three cases cover the TNT benchmark, pure nitramine, and a binary mixture — exactly the golden cases D1, D2 from the V&V matrix we designed.
+Shelf-Life Bug — Precise Diagnosis & Fix
+Why It Always Returns 15 Years
+The likely cause: your shelf-life output is a hardcoded fallback value instead of a computed result. When the stabiliser depletion model can't run (no stabiliser found), it falls through to a default_shelf_life = 15 constant and renders that. This is why it looks the same for everything — it's not actually computing anything.
+Fix — 4-layer shelf-life engine:
+python
+def compute_shelf_life(formulation, storage_profile):
+    
+    # Layer 1: Stabiliser depletion (NC/NG-based propellants)
+    stabilisers = [c for c in formulation if c.role == "stabiliser"]
+    if stabilisers and formulation.has_nitrate_ester():
+        t_critical = arrhenius_depletion(
+            stabiliser=stabilisers[0],
+            initial_conc=stabilisers[0].mass_fraction,
+            Ea_kJ_mol=130.0,  # DPA: ~130 kJ/mol; EC: ~138 kJ/mol
+            A=1e13,
+            critical_fraction=0.05,  # 5% of initial = end-of-life
+            temp_profile=storage_profile
+        )
+        return {"model": "arrhenius_stabiliser", "life_years": t_critical / 3.15e7}
+    
+    # Layer 2: Composite binder oxidation (AP/HTPB)
+    elif formulation.has_htpb() and formulation.has_AP():
+        return composite_ageing_model(formulation, storage_profile)
+    
+    # Layer 3: Inorganic/pyrotechnic — no chemical ageing model
+    elif formulation.is_pyrotechnic():
+        return {"model": "N/A", "message": "Mechanical/moisture ageing only. No kinetic model.",
+                "estimated_life_yr": None}
+    
+    # Layer 4: Genuine unknown — show this, never a fake number
+    else:
+        return {"model": "insufficient_data",
+                "message": "Add a stabiliser or specify propellant class for shelf-life analysis.",
+                "estimated_life_yr": None}
+For composite binder ageing, use this Arrhenius approach for HTPB:
+t_life=A_binder/k_0 ⋅e^(E_a/RT)
+
+Where:
+	E_a≈80"-" 100 kJ/mol for HTPB oxidation
+	T = mean storage temperature (K)
+	Critical endpoint = 20–30% reduction in elongation at break
+________________________________________
+Why Sensitivity Gives Same Results for Everything
+Your sensitivity model is using component-class lookup (e.g., "AP/HTPB = moderate impact") rather than a mixture rule. Fix using a weighted linear mixing model:
+python
+def compute_sensitivity_mixture(formulation):
+    # Impact sensitivity — inverse weighted average (Keshavarz correlation)
+    impact_H50 = sum(
+        c.mass_fraction * lookup_component_H50_impact(c.name)
+        for c in formulation
+    )
+    # Friction — similarly weighted
+    friction_F50 = sum(
+        c.mass_fraction * lookup_component_F50_friction(c.name)
+        for c in formulation
+    )
+    # Most sensitive single component dominates ESD
+    esd_critical = min(
+        lookup_component_ESD(c.name)
+        for c in formulation
+        if lookup_component_ESD(c.name) is not None
+    )
+    return {"impact_J": impact_H50, "friction_N": friction_F50, "ESD_mJ": esd_critical}
+This way, adding RDX to a formulation will shift the result toward RDX's sensitivity, not lock to the AP/HTPB class average.
+How the Shelf-Life Section Should Work — Complete Engine Design
+________________________________________
+Architecture: 4 Parallel Model Branches
+The engine must detect propellant class and route to the correct physical model. Never use a single equation for all propellants.
+text
+Formulation Input
+      │
+      ▼
+┌─────────────────────────────────────────────────┐
+│           Propellant Class Detector              │
+│  Does it have NC/NG + stabiliser?                │
+│  → Branch A: Stabiliser Depletion (Arrhenius)    │
+│  Does it have HTPB/AP composite?                 │
+│  → Branch B: Binder Oxidation (Arrhenius)        │
+│  Is it a DB/XLDB with both?                      │
+│  → Branch A + C: Depletion + Mass Loss           │
+│  No recognised ageing ingredients?               │
+│  → Branch D: Informative fallback                │
+└─────────────────────────────────────────────────┘
+________________________________________
+Branch A: Stabiliser Depletion Model (NC/NG-based — DB, SB, XLDB, Triple-base)
+This is the NATO standard model per AOP-48 Ed.2 and STANAG 4527.
+Step 1 — Choose Reaction Kinetic Order
+The stabiliser depletion rate must be fitted to experimental HPLC data at 3+ temperatures. The best-fit order is selected by comparing R^2 for each:
+Zero-order (linear depletion — most common for DPA, EC):
+C(t)=C_0-k⋅t
+
+First-order (exponential — common for 2-NDPA, some EC cases):
+C(t)=C_0⋅e^(-k⋅t)
+
+Second-order:
+C(t)=C_0/(1+C_0⋅k⋅t)
+
+Shifting-order (Prout-Tompkins / sigmoidal — for autocatalytic cases):
+ln⁡" ⁣" (α/(1-α))=k⋅t+B
+
+where α=(C_0-C(t))/C_0 is the fractional depletion.
+In your code: run all four fits and pick by lowest residual sum. Store the winning order in the result so users can see it.
+________________________________________
+Step 2 — Arrhenius Temperature Extrapolation
+At each ageing temperature T_i (run at 40, 55, 70, 80 °C per AOP-48), you obtain rate constant k_i. Then fit:
+k(T)=A⋅e^(-E_a/RT)
+
+Taking the log:
+ln⁡k=ln⁡A-E_a/R⋅1/T
+
+A linear regression of ln⁡k vs 1/T gives slope =-E_a/R and intercept =ln⁡A.
+Activation energy reference values (use as defaults when user has no lab data):
+Stabiliser	E_a (kJ/mol)	ln⁡A	Source
+DPA	125–132	~29–31	
+EC (ethyl centralite)	134–140	~31–33	
+MC (methyl centralite)	128–135	~30–32	
+2-NDPA	122–130	~28–30	
+Akardite II	136–142	~32–34	
+Then compute k_(25°C) by extrapolating to storage temperature.
+________________________________________
+Step 3 — Shelf Life Calculation
+Critical endpoint criterion (NATO AOP-48):
+The propellant is "end-of-life" when stabiliser concentration falls to the critical depletion fraction, typically 5% of the initial concentration (i.e., 95% consumed) OR when it falls below the absolute critical threshold (typically 0.1–0.2 wt%):
+t_life=(C_0-C_crit)/(k(T_storage)) "(zero-order)" 
+
+t_life=(-ln⁡(C_crit/C_0))/(k(T_storage)) "(first-order)" 
+
+For the SF-3 double-base propellant, the published validated formula is:
+t_d=1.44×10^(-13)⋅exp⁡" ⁣" (11428.38/T_K )
+
+where t_d is shelf life in days and T_K is storage temperature in Kelvin. This is a direct plug-in for double-base propellants.
+________________________________________
+Step 4 — Temperature Profile Integration (Van't Hoff / Seasonal Storage)
+For realistic storage with a time-varying temperature profile T(t) (not constant 25 °C), use the integrated Arrhenius:
+t_(life,effective)=(C_0-C_crit)/(∫_0^(t_life)▒〖k(T(t))" " dt〗)
+
+which for a discretised seasonal profile becomes:
+∑_(i=1)^N▒Δ t_i⋅k(T_i)=C_0-C_crit
+
+This means a propellant stored in a hot-climate bunker (Indian subcontinent summer 40 °C, winter 15 °C) will have a significantly shorter life than one stored at 25 °C constant — your app should ask for storage location/conditions and apply this accordingly.
+Van't Hoff approximation (fast estimate, less accurate):
+t_2=t_1⋅2^((T_1-T_2)/10)
+
+"Every 10 °C rise in temperature halves the shelf life." Useful for a quick rough estimate badge in the UI.
+________________________________________
+Step 5 — Mass Loss Kinetics (Secondary indicator)
+A secondary ageing indicator is total mass loss (gas evolution). For SF-3 at end-of-life:
+x_w [%]=53.93⋅exp⁡" ⁣" ((-446.97)/T_K )
+
+This gives the mass loss % at the point where the propellant is at end-of-life. You can cross-check the stabiliser-depletion life prediction by checking if mass loss is also at expected levels.
+________________________________________
+Branch B: HTPB Composite Propellant Binder Oxidation
+This is the correct model for AP/HTPB/Al composites — the branch currently missing from your app.
+The dominant ageing mechanism is oxidative crosslinking of HTPB double bonds, which hardens the propellant grain, increases tensile modulus, and reduces elongation at break until the grain cracks.
+Step 1 — Mechanical Property Evolution (First-Order Arrhenius)
+The change in mechanical property P(t) (modulus E or elongation ε) follows:
+P(t)=P_0⋅e^(k_ox⋅t) "(modulus hardening)" 
+
+P(t)=P_0⋅e^(-k_ox⋅t) "(elongation softening)" 
+
+Rate constant k_ox from Arrhenius with E_a=71"-" 88 kJ/mol for HTPB oxidation:
+k_ox (T)=A_ox⋅e^(-E_a/RT)
+
+Reference values from literature:
+Property tracked	E_a (kJ/mol)	End-of-life criterion
+Tensile modulus	59–88	Modulus increases >200% of initial
+Maximum tension strength	48–71	Drops below 0.4 MPa
+Elongation at break	71–74	Falls below 20% (grain cracking risk)
+Predicted shelf life (modulus criterion):
+t_life=(ln⁡(P_crit/P_0))/(k_ox (T_(25°C)))
+
+The published result for AP/Al/HTPB at 25 °C using modulus criterion is 13 years. This is where your hardcoded "15 years" was probably coming from — use the actual formula instead.
+Step 2 — Plasticiser Loss (Secondary Mechanism)
+For unconfined samples, plasticiser (DOA, DOP) evaporation also contributes:
+m_plas (t)=m_0⋅e^(-k_plas⋅t)
+
+This is only significant when propellant is unconfined (open storage). For sealed motor cases, dominant mechanism remains binder oxidation.
+________________________________________
+Branch C: Combined Depletion + Decomposition (XLDB Propellants)
+XLDB propellants have both NC/NG (stabiliser depletion) and HTPB binder (oxidation). Run both Branch A and Branch B, then report the minimum as the governing shelf life:
+t_(life,XLDB)=min⁡(t_stabiliser,t_binder)
+
+________________________________________
+Branch D: Fallback — No Kinetic Data Available
+When no stabiliser and no recognised organic binder is present (e.g., inorganic pyrotechnic, KNO₃/Al):
+	Do not show "15 years"
+	Show: "No kinetic ageing model applicable for this formulation class. Shelf life governed by moisture absorption, oxidiser phase transitions (AN polymorphism), and mechanical stability. Estimated service life: 5–20 years depending on packaging and storage humidity."
+	Show hygroscopicity risk indicator based on oxidiser (AN = high risk, AP = low risk, KNO₃ = moderate)
+________________________________________
+What the UI Should Display (Full Shelf-Life Tab)
+Panel 1 — Stability Classification
+text
+┌────────────────────────────────────────────────────────┐
+│  CHEMICAL STABILITY CLASSIFICATION                     │
+│  Model: Arrhenius / Stabiliser Depletion (Zero-order)  │
+│  Standard: NATO AOP-48 Ed.2 / STANAG 4527              │
+│                                                        │
+│  Stabiliser:        DPA      Initial conc: 1.5 wt%     │
+│  Critical threshold:          0.075 wt% (5% of init.)  │
+│  Ea:                          130 kJ/mol (literature)  │
+│  k at 25 °C:                  4.2 × 10⁻⁴ wt%/day       │
+└────────────────────────────────────────────────────────┘
+Panel 2 — Shelf-Life Prediction (Temperature Sweep)
+Show predicted shelf life at multiple storage temperatures as a table AND a chart:
+Storage T (°C)	k (wt%/day)	Predicted shelf life	Risk class
+15	1.1 × 10⁻⁴	37 years	Long
+25	4.2 × 10⁻⁴	13.8 years	Long
+35	1.4 × 10⁻³	4.6 years	Medium
+45	4.2 × 10⁻³	1.5 years	Short
+55	1.1 × 10⁻²	0.5 years	Critical
+This is the Van't Hoff doubling rule visualised as a proper Arrhenius sweep — this is what was missing from your current tab.
+Panel 3 — Stabiliser Concentration vs Time Chart
+A time-series plot of C(t) from C_0 down to C_crit, with:
+	Green zone: safe (C > 50% initial)
+	Amber zone: monitor (10–50% initial)
+	Red zone: end-of-life (< 10% initial)
+	Vertical dashed line at t_life
+Panel 4 — Mission Profile Integration
+Let the user input or select a storage profile (e.g., India tropical: Jan–Mar 20 °C, Apr–Jun 38 °C, Jul–Sep 32 °C, Oct–Dec 22 °C) and compute the accumulated thermal damage fraction:
+D(t)=1/(C_0-C_crit ) ∑_i▒Δ t_i⋅k(T_i)
+
+When D=1.0, the propellant is at end-of-life. Show as a progress bar labeled "Accumulated Thermal Age."
+Panel 5 — STANAG 4527 Compliance Badge
+Display automatically:
+	✅ Stable — predicted life > 10 years at 25 °C AND meets single-temperature ageing criterion (AOP-48 §5.1)
+	⚠️ Monitor — predicted life 5–10 years
+	❌ Unstable — predicted life < 5 years or Ea < 100 kJ/mol (autocatalytic risk)
+________________________________________
+Implementation Code Sketch
+python
+import numpy as np
+from scipy.optimize import curve_fit
+from scipy.integrate import quad
+
+R = 8.314  # J/mol·K
+
+class ShelfLifeEngine:
+
+    # ── Branch A: Stabiliser depletion ──────────────────────────
+    def arrhenius_k(self, T_celsius, Ea_kJ_mol, ln_A):
+        T_K = T_celsius + 273.15
+        return np.exp(ln_A) * np.exp(-Ea_kJ_mol * 1000 / (R * T_K))
+
+    def fit_arrhenius(self, temps_C, k_values):
+        """Fit Ea and ln_A from 3+ temperature experiments."""
+        inv_T = [1 / (T + 273.15) for T in temps_C]
+        ln_k  = [np.log(k) for k in k_values]
+        slope, intercept = np.polyfit(inv_T, ln_k, 1)
+        Ea_kJ_mol = -slope * R / 1000
+        ln_A      = intercept
+        return Ea_kJ_mol, ln_A
+
+    def shelf_life_zero_order(self, C0, C_crit, k):
+        return (C0 - C_crit) / k  # days
+
+    def shelf_life_first_order(self, C0, C_crit, k):
+        return -np.log(C_crit / C0) / k  # days
+
+    def shelf_life_temperature_profile(self, C0, C_crit, Ea, ln_A, 
+                                        monthly_temps_C):
+        """Integrate over a 12-month repeating storage temperature profile."""
+        days_per_month = 365.25 / 12
+        accumulated = 0.0
+        month = 0
+        target = C0 - C_crit
+        while accumulated < target:
+            T = monthly_temps_C[month % 12]
+            k = self.arrhenius_k(T, Ea, ln_A)
+            accumulated += k * days_per_month
+            month += 1
+            if month > 12 * 100:  # safety cap 100 years
+                break
+        return month * days_per_month / 365.25  # years
+
+    # ── Branch B: HTPB binder oxidation ─────────────────────────
+    def htpb_shelf_life(self, E0, E_crit, T_storage_C,
+                         Ea_kJ_mol=80.0, ln_A=22.5):
+        """
+        E0: initial elongation at break (%)
+        E_crit: end-of-life elongation (%) — typically 20%
+        """
+        k_ox = self.arrhenius_k(T_storage_C, Ea_kJ_mol, ln_A)
+        t_days = np.log(E0 / E_crit) / k_ox
+        return t_days / 365.25  # years
+
+    # ── Van't Hoff quick estimate ────────────────────────────────
+    def vant_hoff_estimate(self, t_ref_years, T_ref_C, T_storage_C):
+        delta_T = T_ref_C - T_storage_C
+        return t_ref_years * (2 ** (delta_T / 10))
+
+    # ── Master dispatcher ────────────────────────────────────────
+    def compute(self, formulation, storage_profile):
+        stabiliser = formulation.get_stabiliser()
+        has_nc_ng  = formulation.has_nitrate_ester()
+        has_htpb   = formulation.has_htpb()
+
+        results = {}
+
+        if stabiliser and has_nc_ng:
+            # Branch A — use literature Ea if no lab data
+            Ea    = stabiliser.Ea_kJ_mol or EA_DEFAULTS[stabiliser.name]
+            ln_A  = stabiliser.ln_A     or LN_A_DEFAULTS[stabiliser.name]
+            C0    = stabiliser.mass_fraction
+            C_crit = C0 * 0.05  # 5% of initial = end-of-life per AOP-48
+            k_25  = self.arrhenius_k(25, Ea, ln_A)
+            t_const = self.shelf_life_zero_order(C0, C_crit, k_25)
+            t_profile = self.shelf_life_temperature_profile(
+                            C0, C_crit, Ea, ln_A, storage_profile)
+            results["branch"] = "stabiliser_depletion"
+            results["life_constant_25C_yr"] = t_const / 365.25
+            results["life_profile_yr"] = t_profile
+            results["k_25C"] = k_25
+            results["Ea_kJ_mol"] = Ea
+            results["C_vs_time"] = self._generate_depletion_curve(
+                                        C0, C_crit, k_25)
+
+        if has_htpb:
+            # Branch B
+            t_htpb = self.htpb_shelf_life(E0=500, E_crit=20, 
+                                           T_storage_C=25)
+            results["htpb_life_yr"] = t_htpb
+
+        if not stabiliser and not has_htpb:
+            results["branch"] = "insufficient_data"
+            results["message"] = (
+                "No kinetic ageing model available. "
+                "Add a stabiliser (DPA, EC, MC, Akardite II) "
+                "or a recognised binder (HTPB) for quantitative analysis."
+            )
+
+        # Governing life = minimum of all active models
+        active_lives = [v for k, v in results.items() 
+                        if k.endswith("_yr") and isinstance(v, float)]
+        if active_lives:
+            results["governing_life_yr"] = min(active_lives)
+            results["governing_mechanism"] = (
+                "stabiliser_depletion" 
+                if results.get("life_constant_25C_yr") == results["governing_life_yr"] 
+                else "binder_oxidation"
+            )
+
+        return results
+________________________________________
+Summary of Key Equations
+Model	Equation	When to use
+Arrhenius rate constant	k=A⋅e^(-E_a/RT)	All temperature extrapolation
+Zero-order depletion	t=(C_0-C_crit)/k	DPA, EC — most DB propellants 
+First-order depletion	t=-ln⁡(C_crit/C_0)/k	2-NDPA, some XLDB 
+SF-3 validated formula	t_d=1.44×10^(-13)⋅e^(11428/T_K )	Direct DB propellant 
+HTPB binder oxidation	t=ln⁡(E_0/E_crit)/k_ox, E_a=71"-" 88 kJ/mol	AP/HTPB composites 
+Van't Hoff estimate	t_2=t_1⋅2^((T_1-T_2)/10)	Quick screening, UI badge 
+Seasonal integration	∑Δt_i⋅k(T_i)=C_0-C_crit	Realistic tropical/cold storage 
+Mass loss (DB check)	x_w=53.93⋅e^(-446.97/T_K )	Cross-validation for DB 
+The most important thing to fix immediately: replace the hardcoded 15-year fallback with the Branch B HTPB binder oxidation equation, and make the temperature sweep table (Panel 2) the default view — that alone will make your shelf-life section dramatically more useful and technically credible to COMPANY reviewers.

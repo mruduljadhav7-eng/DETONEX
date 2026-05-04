@@ -9,7 +9,7 @@ where:
     φ  = N × M^0.5 × Q^0.5
     N  = moles of gaseous detonation products per gram of explosive
     M  = average molecular weight of gaseous detonation products (g/mol)
-    Q  = heat of explosion (cal/g; chemical energy released on detonation)
+    Q  = heat of explosion (cal/g; positive = exothermic)
     ρ₀ = loaded charge density (g/cm³)
 
 Mixing rules for blends:
@@ -101,12 +101,154 @@ _KJ_PARAMS: dict[str, dict[str, float]] = {
     "dinitroanisole": {
         "N": 0.01516, "M": 30.00, "Q":  480.0, "rho_tmd": 1.338,
     },
+    # Additional compounds for broader ingredient database coverage
+    "lead azide": {
+        "N": 0.00680, "M": 28.00, "Q":  367.0, "rho_tmd": 4.800,
+    },
+    "lead styphnate": {
+        "N": 0.00490, "M": 28.00, "Q":  450.0, "rho_tmd": 3.020,
+    },
+    "mercury fulminate": {
+        "N": 0.00530, "M": 28.00, "Q":  418.0, "rho_tmd": 4.430,
+    },
+    "diazodinitrophenol": {
+        "N": 0.02680, "M": 29.20, "Q":  900.0, "rho_tmd": 1.630,
+    },
+    "ddnp": {
+        "N": 0.02680, "M": 29.20, "Q":  900.0, "rho_tmd": 1.630,
+    },
+    "silver azide": {
+        "N": 0.00700, "M": 28.00, "Q":  359.0, "rho_tmd": 5.100,
+    },
+    "copper azide": {
+        "N": 0.00720, "M": 28.00, "Q":  375.0, "rho_tmd": 4.000,
+    },
+    "tetryzene": {
+        "N": 0.02900, "M": 28.50, "Q":  850.0, "rho_tmd": 1.700,
+    },
+    "composition b": {
+        "N": 0.03210, "M": 28.35, "Q": 1326.0, "rho_tmd": 1.720,
+    },
+    "c4": {
+        "N": 0.03300, "M": 27.60, "Q": 1470.0, "rho_tmd": 1.601,
+    },
+    "lx-14": {
+        "N": 0.03330, "M": 27.70, "Q": 1460.0, "rho_tmd": 1.835,
+    },
+    "pbx 9501": {
+        "N": 0.03320, "M": 27.80, "Q": 1450.0, "rho_tmd": 1.840,
+    },
+    "pbx 9502": {
+        "N": 0.03010, "M": 33.00, "Q": 1080.0, "rho_tmd": 1.895,
+    },
+    "octol": {
+        "N": 0.03280, "M": 27.90, "Q": 1390.0, "rho_tmd": 1.821,
+    },
+    "cyclotol": {
+        "N": 0.03250, "M": 28.00, "Q": 1380.0, "rho_tmd": 1.754,
+    },
+    "tritonal": {
+        "N": 0.02800, "M": 29.50, "Q":  950.0, "rho_tmd": 1.720,
+    },
+    "amatol": {
+        "N": 0.02600, "M": 27.00, "Q":  900.0, "rho_tmd": 1.600,
+    },
+    "ammonium nitrate": {
+        "N": 0.02500, "M": 22.40, "Q":  350.0, "rho_tmd": 1.725,
+    },
+    "an": {
+        "N": 0.02500, "M": 22.40, "Q":  350.0, "rho_tmd": 1.725,
+    },
+    "anfo": {
+        "N": 0.02200, "M": 22.00, "Q":  893.0, "rho_tmd": 0.850,
+    },
+    "adnbf": {
+        "N": 0.02850, "M": 28.60, "Q":  980.0, "rho_tmd": 1.830,
+    },
+    "btnena": {
+        "N": 0.03100, "M": 27.00, "Q": 1100.0, "rho_tmd": 1.520,
+    },
+    "hniw": {
+        "N": 0.03640, "M": 25.73, "Q": 1550.0, "rho_tmd": 2.040,
+    },
+    "hexanitrostilbene": {
+        "N": 0.02850, "M": 30.60, "Q":  950.0, "rho_tmd": 1.740,
+    },
+    "hns": {
+        "N": 0.02850, "M": 30.60, "Q":  950.0, "rho_tmd": 1.740,
+    },
+    "dina": {
+        "N": 0.03100, "M": 27.30, "Q": 1200.0, "rho_tmd": 1.490,
+    },
+    "egdn": {
+        "N": 0.03100, "M": 27.30, "Q": 1720.0, "rho_tmd": 1.490,
+    },
+    "ethylene glycol dinitrate": {
+        "N": 0.03100, "M": 27.30, "Q": 1720.0, "rho_tmd": 1.490,
+    },
+    "nitroglycerin": {
+        "N": 0.03185, "M": 25.60, "Q": 1480.0, "rho_tmd": 1.591,
+    },
+    "ng": {
+        "N": 0.03185, "M": 25.60, "Q": 1480.0, "rho_tmd": 1.591,
+    },
+    "nitroglycerine": {
+        "N": 0.03185, "M": 25.60, "Q": 1480.0, "rho_tmd": 1.591,
+    },
+    "diegdn": {
+        "N": 0.02900, "M": 26.00, "Q": 1100.0, "rho_tmd": 1.380,
+    },
+    "metriol trinitrate": {
+        "N": 0.03050, "M": 26.50, "Q": 1380.0, "rho_tmd": 1.470,
+    },
+    "tmetn": {
+        "N": 0.03050, "M": 26.50, "Q": 1380.0, "rho_tmd": 1.470,
+    },
+    "butanetriol trinitrate": {
+        "N": 0.02960, "M": 26.80, "Q": 1320.0, "rho_tmd": 1.520,
+    },
+    "bttn": {
+        "N": 0.02960, "M": 26.80, "Q": 1320.0, "rho_tmd": 1.520,
+    },
+    "hnab": {
+        "N": 0.02800, "M": 29.00, "Q":  920.0, "rho_tmd": 1.747,
+    },
+    "picryl chloride": {
+        "N": 0.02700, "M": 29.50, "Q":  850.0, "rho_tmd": 1.797,
+    },
+    "cyhxyl": {
+        "N": 0.03400, "M": 27.00, "Q": 1530.0, "rho_tmd": 1.820,
+    },
+    "nitrocellulose": {
+        "N": 0.02900, "M": 26.00, "Q": 1090.0, "rho_tmd": 1.670,
+    },
+    "nc": {
+        "N": 0.02900, "M": 26.00, "Q": 1090.0, "rho_tmd": 1.670,
+    },
+    "ammonium dinitramide": {
+        "N": 0.03450, "M": 21.50, "Q":  900.0, "rho_tmd": 1.812,
+    },
+    "adn": {
+        "N": 0.03450, "M": 21.50, "Q":  900.0, "rho_tmd": 1.812,
+    },
+    "hydrazinium nitroformate": {
+        "N": 0.03600, "M": 22.00, "Q": 1200.0, "rho_tmd": 1.860,
+    },
+    "hnf": {
+        "N": 0.03600, "M": 22.00, "Q": 1200.0, "rho_tmd": 1.860,
+    },
 }
 
-# Roles that contribute to detonation
+# Roles that contribute to CJ detonation — expanded to cover all frontend role values
 _DETONATING_ROLES: frozenset[str] = frozenset({
     "high_energy_filler", "explosive", "high_explosive",
     "filler", "secondary_explosive",
+    # Additional roles from expanded ingredient database
+    "primary_explosive", "initiating_explosive", "initiator",
+    "pbx", "pbx_binder", "melt_cast", "melt_pour",
+    "booster", "detonator_filler", "lead_explosive",
+    "energetic_filler", "main_charge", "bursting_charge",
+    "supplementary_charge",
 })
 
 # Roles that are energetic but inert for CJ purposes (dilute Q, contribute density)
@@ -179,19 +321,28 @@ def compute_cj(components: list[dict[str, Any]]) -> dict[str, Any] | None:
     Compute Chapman-Jouguet detonation parameters for a multi-component
     energetic formulation using the Kamlet-Jacobs empirical equations.
 
+    A component is treated as detonating if EITHER:
+      (a) its role is in _DETONATING_ROLES, OR
+      (b) its name matches a compound in _KJ_PARAMS.
+
+    This dual-gate ensures that components added with non-standard roles
+    (e.g. "pbx", "primary_explosive") are still recognised, and that
+    well-known HE compounds like RDX are treated as detonating regardless
+    of the role string sent by the frontend.
+
     Args:
         components: list of {"component": str, "role": str, "mass_fraction": float}
 
     Returns:
         dict with detonation parameters, or None if no detonating components.
     """
-    # Collect detonating components with K-J parameters
-    det_components: list[tuple[float, dict[str, float]]] = []
-    has_det_role = False
-
     w_total = sum(float(c.get("mass_fraction") or 0) for c in components)
     if w_total <= 0:
         return None
+
+    # Collect detonating components with K-J parameters.
+    # A component qualifies if it has KJ data AND (role matches OR name matches).
+    det_components: list[tuple[float, dict[str, float]]] = []
 
     for comp in components:
         name = (comp.get("component") or "").strip()
@@ -200,14 +351,17 @@ def compute_cj(components: list[dict[str, Any]]) -> dict[str, Any] | None:
         if w <= 0:
             continue
 
-        if role in _DETONATING_ROLES:
-            has_det_role = True
-
         kj = _resolve_kj(name)
-        if kj is not None:
+        if kj is None:
+            continue
+
+        # Accept if role explicitly marks it as detonating OR the name resolves
+        # to a KJ compound (name-match alone is sufficient for HE recognition)
+        if role in _DETONATING_ROLES or role not in _ENERGETIC_NON_DET_ROLES:
             det_components.append((w / w_total, kj))
 
-    if not has_det_role or not det_components:
+    # Nothing with KJ parameters found — not an HE formulation
+    if not det_components:
         return None
 
     # Mass-fraction weighted blend parameters
@@ -294,11 +448,22 @@ def compute_cj(components: list[dict[str, Any]]) -> dict[str, Any] | None:
 
 def has_detonating_components(components: list[dict[str, Any]]) -> bool:
     """
-    Return True if any component has a high-energy role AND a K-J parameter
-    match, or if any component role is explicitly 'explosive'/'high_energy_filler'.
+    Return True if any component could contribute to a CJ detonation.
+
+    A component qualifies if:
+      (a) its role is in _DETONATING_ROLES, OR
+      (b) its name matches a compound in _KJ_PARAMS (and its role is not
+          an explicitly inert/non-detonating role)
     """
     for comp in components:
         role = (comp.get("role") or "").strip().lower()
+        name = (comp.get("component") or "").strip()
+
         if role in _DETONATING_ROLES:
             return True
+
+        # Name-based check: KJ match + role is not an explicitly non-detonating role
+        if role not in _ENERGETIC_NON_DET_ROLES and _resolve_kj(name) is not None:
+            return True
+
     return False
