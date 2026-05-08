@@ -10748,6 +10748,9 @@ const INGREDIENT_CATEGORIES = [
   "Plasticiser (inert)",
   "High-energy Filler",
   "Burn-rate Modifier",
+  "Stabiliser",
+  "Bonding Agent",
+  "Nanomaterial",
 ] as const;
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -10758,6 +10761,9 @@ const CATEGORY_COLORS: Record<string, string> = {
   "Plasticiser (inert)":     "bg-slate-500/10 border-slate-500/30 text-slate-600 dark:text-slate-400",
   "High-energy Filler":      "bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-400",
   "Burn-rate Modifier":      "bg-violet-500/10 border-violet-500/30 text-violet-700 dark:text-violet-400",
+  "Stabiliser":              "bg-teal-500/10 border-teal-500/30 text-teal-700 dark:text-teal-400",
+  "Bonding Agent":           "bg-pink-500/10 border-pink-500/30 text-pink-700 dark:text-pink-400",
+  "Nanomaterial":            "bg-cyan-500/10 border-cyan-500/30 text-cyan-700 dark:text-cyan-400",
 };
 
 function SupportedIngredientsPanel() {
