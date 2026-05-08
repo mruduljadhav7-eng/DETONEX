@@ -52,6 +52,22 @@ COMPONENT_ALIASES: dict[str, str] = {
     "dpa": "DPA",
     "methyl centralite": "MC",
     "mc": "MC",
+    # Extended stabilisers
+    "4-nitrodiphenylamine": "4NDPA",
+    "4-ndpa": "4NDPA",
+    "4ndpa": "4NDPA",
+    "para-nitrodiphenylamine": "4NDPA",
+    "mna": "MNA",
+    "n-methyl-p-nitroaniline": "MNA",
+    "n-methyl-4-nitroaniline": "MNA",
+    "pbn": "PBN",
+    "phenyl-beta-naphthylamine": "PBN",
+    "n-phenyl-2-naphthylamine": "PBN",
+    "dpg": "DPG",
+    "diphenylguanidine": "DPG",
+    "1,3-diphenylguanidine": "DPG",
+    "phenothiazine": "PHENOTHIAZINE",
+    "thiodiphenylamine": "PHENOTHIAZINE",
     "magnesium": "MG",
     "potassium nitrate": "KNO3",
     "kno3": "KNO3",
@@ -154,6 +170,22 @@ _CEA_CARD_DATA: dict[str, tuple[str, str | None, float | None, float | None]] = 
     "DOA":    ("DiOctylAdipate",   "C 22 H 42 O 4",    -300000.0,   0.924),
     "DPA":    ("Diphenylamine",    "C 12 H 11 N 1",      21800.0,   1.158),
     "MC":     ("MethylCentralite", "C 15 H 16 N 2 O 1", -25000.0,   1.18),
+    # ── Extended stabiliser database ─────────────────────────────────────────
+    # 4-NDPA: 4-nitrodiphenylamine; CAS 836-30-6; MW=214.22; rho=1.38 g/cm³
+    # Hf ≈ -5800 cal/mol (estimated by group contribution; NIST CAS 836-30-6)
+    "4NDPA":  ("4-NitroDiphenylamine", "C 12 H 10 N 2 O 2",  -5800.0,   1.38),
+    # MNA: N-methyl-p-nitroaniline; CAS 100-15-2; MW=152.15; rho=1.21 g/cm³
+    # Hf ≈ -27000 cal/mol (NIST WebBook CAS 100-15-2; Dorofeeva et al. 2012)
+    "MNA":    ("MethylNitroaniline",   "C 7 H 8 N 2 O 2",  -27000.0,   1.21),
+    # PBN: N-phenyl-2-naphthylamine; CAS 135-88-6; MW=219.28; rho=1.22 g/cm³
+    # Hf ≈ +15000 cal/mol (aromatic amine, Pedley et al. 1986 Thermochemical Data)
+    "PBN":    ("PhenylNaphthylamine",  "C 16 H 13 N 1",     15000.0,   1.22),
+    # DPG: N,N'-diphenylguanidine; CAS 102-06-7; MW=211.26; rho=1.13 g/cm³
+    # Hf ≈ -6500 cal/mol (estimated; guanidine derivative, Dorofeeva 2012)
+    "DPG":    ("Diphenylguanidine",    "C 13 H 13 N 3",     -6500.0,   1.13),
+    # Phenothiazine; CAS 92-84-2; MW=199.27; rho=1.36 g/cm³; contains S
+    # Hf ≈ +4000 cal/mol (estimated; thioether–aromatic, Afeefy et al. NIST 2021)
+    "PHENOTHIAZINE": ("Phenothiazine", "C 12 H 9 N 1 S 1",   4000.0,   1.36),
     "C(gr)":  ("C(gr)",      None, None, 2.26),
     "FE2O3":  ("Fe2O3", "FE 2 O 3", -197700.0, 5.24),
     "C2H4N2O2": ("Oxamide", "C 2 H 4 N 2 O 2", -87990.0, 1.671),

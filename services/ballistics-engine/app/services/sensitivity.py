@@ -485,6 +485,51 @@ COMPONENT_SENSITIVITY: dict[str, dict[str, Any]] = {
         "impact_j": 100.0, "friction_n": 360.0, "esd_mj": 1000.0, "dsc_onset_c": 295.0,
         "class": "stabiliser",
     },
+    # ── Extended stabiliser database ──────────────────────────────────────────
+    "4-nitrodiphenylamine": {
+        "impact_j": 100.0, "friction_n": 360.0, "esd_mj": 1000.0, "dsc_onset_c": 295.0,
+        "class": "stabiliser",
+    },
+    "4-ndpa": {
+        "impact_j": 100.0, "friction_n": 360.0, "esd_mj": 1000.0, "dsc_onset_c": 295.0,
+        "class": "stabiliser",
+    },
+    "mna": {
+        "impact_j": 100.0, "friction_n": 360.0, "esd_mj": 1000.0, "dsc_onset_c": 270.0,
+        "class": "stabiliser",
+    },
+    "n-methyl-p-nitroaniline": {
+        "impact_j": 100.0, "friction_n": 360.0, "esd_mj": 1000.0, "dsc_onset_c": 270.0,
+        "class": "stabiliser",
+    },
+    "pbn": {
+        "impact_j": 100.0, "friction_n": 360.0, "esd_mj": 1000.0, "dsc_onset_c": 280.0,
+        "class": "stabiliser",
+    },
+    "phenyl-beta-naphthylamine": {
+        "impact_j": 100.0, "friction_n": 360.0, "esd_mj": 1000.0, "dsc_onset_c": 280.0,
+        "class": "stabiliser",
+    },
+    "n-phenyl-2-naphthylamine": {
+        "impact_j": 100.0, "friction_n": 360.0, "esd_mj": 1000.0, "dsc_onset_c": 280.0,
+        "class": "stabiliser",
+    },
+    "dpg": {
+        "impact_j": 100.0, "friction_n": 360.0, "esd_mj": 1000.0, "dsc_onset_c": 285.0,
+        "class": "stabiliser",
+    },
+    "diphenylguanidine": {
+        "impact_j": 100.0, "friction_n": 360.0, "esd_mj": 1000.0, "dsc_onset_c": 285.0,
+        "class": "stabiliser",
+    },
+    "phenothiazine": {
+        "impact_j": 100.0, "friction_n": 360.0, "esd_mj": 1000.0, "dsc_onset_c": 290.0,
+        "class": "stabiliser",
+    },
+    "thiodiphenylamine": {
+        "impact_j": 100.0, "friction_n": 360.0, "esd_mj": 1000.0, "dsc_onset_c": 290.0,
+        "class": "stabiliser",
+    },
 }
 
 

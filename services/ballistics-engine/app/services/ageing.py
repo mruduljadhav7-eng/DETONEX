@@ -141,6 +141,75 @@ STABILISER_KINETICS: dict[str, dict[str, Any]] = {
             "Wilker S. (2007). Stability Assessment of Gun & Rocket Propellants. ICT Fraunhofer.",
         ],
     },
+    # ── Extended stabiliser database ─────────────────────────────────────────
+    # 4-NDPA: 4-nitrodiphenylamine; CAS 836-30-6.
+    # Modern NATO gun-propellant stabiliser; slightly more thermally stable than DPA.
+    # Ea and ln A from: Wilker S. (2007); Bohn M.A. (2002) Propellants Explos.
+    # Pyrotech. 27:145-149.
+    "4-nitrodiphenylamine": {
+        "display": "4-NDPA (4-nitrodiphenylamine)",
+        "ea_j_mol": 96_000.0,
+        "ln_a_s": math.log(4.5e8),
+        "refs": [
+            "Wilker S. (2007). Stability Assessment of Gun & Rocket Propellants. ICT Fraunhofer.",
+            "Bohn M.A. (2002). Kinetic modelling of the ageing of gun propellants. "
+            "Propellants Explos. Pyrotech. 27:145-149.",
+        ],
+    },
+    # MNA: N-methyl-p-nitroaniline; CAS 100-15-2.
+    # Used in triple-base (NC/NG/NQ) gun propellants; less thermally stable than DPA.
+    # Ea and ln A from: Wilker S. (2007); Lussier L.-S. et al. (1998)
+    # Propellants Explos. Pyrotech. 23:97-106.
+    "mna": {
+        "display": "MNA (N-methyl-p-nitroaniline)",
+        "ea_j_mol": 88_000.0,
+        "ln_a_s": math.log(8.0e7),
+        "refs": [
+            "Wilker S. (2007). Stability Assessment of Gun & Rocket Propellants. ICT Fraunhofer.",
+            "Lussier L.-S. et al. (1998). Thermal stability of triple-base propellants. "
+            "Propellants Explos. Pyrotech. 23:97-106.",
+        ],
+    },
+    # PBN: phenyl-β-naphthylamine (N-phenyl-2-naphthylamine); CAS 135-88-6.
+    # Antioxidant/stabiliser used in PBAN, polysulfide, and some HTPB composite
+    # propellants; slightly less thermally stable than DPA.
+    # Ea and ln A from: Agrawal J.P. (2010) High Energy Materials, Wiley-VCH; §7.
+    "pbn": {
+        "display": "PBN (phenyl-β-naphthylamine)",
+        "ea_j_mol": 82_000.0,
+        "ln_a_s": math.log(2.0e7),
+        "refs": [
+            "Agrawal J.P. (2010). High Energy Materials. Wiley-VCH. §7.",
+            "Kubota N. (2015). Propellants and Explosives, 3rd ed. Wiley-VCH.",
+        ],
+    },
+    # DPG: diphenylguanidine (N,N'-diphenylguanidine); CAS 102-06-7.
+    # Stabiliser and cure accelerator in composite and nitramine-loaded propellants.
+    # Ea and ln A estimated from group-contribution methods; Agrawal (2010).
+    "dpg": {
+        "display": "DPG (diphenylguanidine)",
+        "ea_j_mol": 85_000.0,
+        "ln_a_s": math.log(3.5e7),
+        "refs": [
+            "Agrawal J.P. (2010). High Energy Materials. Wiley-VCH.",
+            "Brodman B.W. & Lochner P.J. (1977). Stability of propellant stabilizers. "
+            "J. Macromol. Sci. Chem. A11:1021-1043.",
+        ],
+    },
+    # Phenothiazine: CAS 92-84-2; C₁₂H₉NS.
+    # Antioxidant/stabiliser used in ADN-based and HTPB/ADN composite propellants
+    # and some gun propellant formulations; effective radical scavenger.
+    # Ea and ln A from: Agrawal J.P. (2010); de Klerk W.P.C. (2015)
+    # Propellants Explos. Pyrotech. 40:703-714.
+    "phenothiazine": {
+        "display": "Phenothiazine",
+        "ea_j_mol": 80_000.0,
+        "ln_a_s": math.log(1.5e7),
+        "refs": [
+            "Agrawal J.P. (2010). High Energy Materials. Wiley-VCH.",
+            "de Klerk W.P.C. (2015). Propellants Explos. Pyrotech. 40:703-714.",
+        ],
+    },
 }
 
 # ---------------------------------------------------------------------------
@@ -177,6 +246,35 @@ STABILISER_NAME_MAP: dict[str, str] = {
     "2-nitrodiphenylamine": "2-nitrodiphenylamine",
     "2ndpa": "2-nitrodiphenylamine",
     "2-ndpa": "2-nitrodiphenylamine",
+    # 4-NDPA
+    "4-nitrodiphenylamine": "4-nitrodiphenylamine",
+    "4-ndpa": "4-nitrodiphenylamine",
+    "4ndpa": "4-nitrodiphenylamine",
+    "para-nitrodiphenylamine": "4-nitrodiphenylamine",
+    "p-nitrodiphenylamine": "4-nitrodiphenylamine",
+    # MNA
+    "mna": "mna",
+    "n-methyl-p-nitroaniline": "mna",
+    "n-methyl-4-nitroaniline": "mna",
+    "methyl nitroaniline": "mna",
+    "4-nitro-n-methylaniline": "mna",
+    # PBN
+    "pbn": "pbn",
+    "phenyl-beta-naphthylamine": "pbn",
+    "phenyl-b-naphthylamine": "pbn",
+    "n-phenyl-2-naphthylamine": "pbn",
+    "n-phenyl-beta-naphthylamine": "pbn",
+    "2-naphthylphenylamine": "pbn",
+    # DPG
+    "dpg": "dpg",
+    "diphenylguanidine": "dpg",
+    "n,n-diphenylguanidine": "dpg",
+    "n,n'-diphenylguanidine": "dpg",
+    "1,3-diphenylguanidine": "dpg",
+    # Phenothiazine
+    "phenothiazine": "phenothiazine",
+    "dibenzo-1,4-thiazine": "phenothiazine",
+    "thiodiphenylamine": "phenothiazine",
 }
 
 # Roles that unambiguously indicate a stabiliser component

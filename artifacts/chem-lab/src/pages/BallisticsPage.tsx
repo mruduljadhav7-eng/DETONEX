@@ -238,6 +238,11 @@ const PROPELLANT_INGREDIENTS: PropellantIngredient[] = [
   { name: "Resorcinol",             roleHint: "Antioxidant (HTPB composite binder)", aliases: ["resorcinol", "1,3-dihydroxybenzene"],                                               category: "Stabiliser",         formula: "C₆H₆O₂",          density: 1.285, mw: 110.1  },
   { name: "MgO",                    roleHint: "Thermal stabiliser (polysulfide/PBAN)", aliases: ["magnesium oxide", "magnesia"],                                                    category: "Stabiliser",         formula: "MgO",              density: 3.58,  mw: 40.30  },
   { name: "AOX",                    roleHint: "Antioxidant (HTPB ageing)",           aliases: ["alkylated diphenylamine", "alkyl diphenylamine antioxidant"],                        category: "Stabiliser",         formula: "C₁₂H₁₁N·alkyl",  density: 1.10              },
+  { name: "4-NDPA",                 roleHint: "Stabiliser (modern NATO gun propellant, more stable than DPA)", aliases: ["4-nitrodiphenylamine", "para-nitrodiphenylamine", "p-nitrodiphenylamine"],  category: "Stabiliser",         formula: "C₁₂H₁₀N₂O₂",     density: 1.38,  mw: 214.2  },
+  { name: "MNA",                    roleHint: "Stabiliser (triple-base NC/NG/NQ gun propellants)",            aliases: ["N-methyl-p-nitroaniline", "N-methyl-4-nitroaniline", "methyl nitroaniline"],  category: "Stabiliser",         formula: "C₇H₈N₂O₂",        density: 1.21,  mw: 152.2  },
+  { name: "PBN",                    roleHint: "Antioxidant/stabiliser (PBAN, polysulfide, HTPB composites)",  aliases: ["phenyl-beta-naphthylamine", "N-phenyl-2-naphthylamine", "phenyl naphthylamine"], category: "Stabiliser",        formula: "C₁₆H₁₃N",         density: 1.22,  mw: 219.3  },
+  { name: "DPG",                    roleHint: "Stabiliser / cure accelerator (composite & nitramine propellants)", aliases: ["diphenylguanidine", "N,N'-diphenylguanidine", "1,3-diphenylguanidine"],  category: "Stabiliser",         formula: "C₁₃H₁₃N₃",        density: 1.13,  mw: 211.3  },
+  { name: "Phenothiazine",          roleHint: "Radical-scavenger stabiliser (ADN-based / HTPB composite)",   aliases: ["thiodiphenylamine", "dibenzo-1,4-thiazine"],                                   category: "Stabiliser",         formula: "C₁₂H₉NS",          density: 1.36,  mw: 199.3  },
 
   // ── Bonding Agents & Crosslinkers ─────────────────────────────────────────
   { name: "HX-752",                 roleHint: "AP–binder bonding agent (HTPB)",      aliases: ["HX752", "bis-isophthal oxazolidine"],                                                category: "Bonding Agent",      formula: "—",               density: 1.10              },
@@ -4062,12 +4067,17 @@ const _TIME_GRID_YEARS = 30;
 const _N_POINTS = 61;
 
 const COMPARE_STABILISERS = [
-  { key: "dpa",        label: "DPA",          color: "hsl(var(--primary))",  ea: 95_000,  lnA: Math.log(2.5e8) },
-  { key: "ec",         label: "EC",           color: "hsl(142 65% 45%)",     ea: 102_000, lnA: Math.log(8.0e8) },
-  { key: "akardite",   label: "Akardite II",  color: "hsl(38 90% 52%)",      ea: 108_000, lnA: Math.log(5.0e9) },
-  { key: "mc",         label: "MC",           color: "hsl(262 65% 58%)",     ea: 100_000, lnA: Math.log(6.5e8) },
-  { key: "resorcinol", label: "Resorcinol",   color: "hsl(196 75% 48%)",     ea: 88_000,  lnA: Math.log(5.0e7) },
-  { key: "ndpa",       label: "2-NDPA",       color: "hsl(348 75% 55%)",     ea: 98_000,  lnA: Math.log(4.0e8) },
+  { key: "dpa",          label: "DPA",          color: "hsl(var(--primary))",  ea: 95_000,  lnA: Math.log(2.5e8) },
+  { key: "ec",           label: "EC",           color: "hsl(142 65% 45%)",     ea: 102_000, lnA: Math.log(8.0e8) },
+  { key: "akardite",     label: "Akardite II",  color: "hsl(38 90% 52%)",      ea: 108_000, lnA: Math.log(5.0e9) },
+  { key: "mc",           label: "MC",           color: "hsl(262 65% 58%)",     ea: 100_000, lnA: Math.log(6.5e8) },
+  { key: "resorcinol",   label: "Resorcinol",   color: "hsl(196 75% 48%)",     ea: 88_000,  lnA: Math.log(5.0e7) },
+  { key: "ndpa",         label: "2-NDPA",       color: "hsl(348 75% 55%)",     ea: 98_000,  lnA: Math.log(4.0e8) },
+  { key: "4ndpa",        label: "4-NDPA",       color: "hsl(24 85% 52%)",      ea: 96_000,  lnA: Math.log(4.5e8) },
+  { key: "mna",          label: "MNA",          color: "hsl(168 60% 42%)",     ea: 88_000,  lnA: Math.log(8.0e7) },
+  { key: "pbn",          label: "PBN",          color: "hsl(290 55% 55%)",     ea: 82_000,  lnA: Math.log(2.0e7) },
+  { key: "dpg",          label: "DPG",          color: "hsl(52 80% 45%)",      ea: 85_000,  lnA: Math.log(3.5e7) },
+  { key: "phenothiazine",label: "Phenothiazine",color: "hsl(210 60% 50%)",     ea: 80_000,  lnA: Math.log(1.5e7) },
 ];
 
 // Full client-side kinetics mirror (matches ageing.py STABILISER_KINETICS)
@@ -4078,6 +4088,15 @@ const _CLIENT_STAB_KINETICS: Record<string, { ea: number; lnA: number }> = {
   "methyl centralite":    { ea: 100_000, lnA: Math.log(6.5e8) },
   "resorcinol":           { ea: 88_000,  lnA: Math.log(5.0e7) },
   "2-nitrodiphenylamine": { ea: 98_000,  lnA: Math.log(4.0e8) },
+  "4-nitrodiphenylamine": { ea: 96_000,  lnA: Math.log(4.5e8) },
+  "4-ndpa":               { ea: 96_000,  lnA: Math.log(4.5e8) },
+  "mna":                  { ea: 88_000,  lnA: Math.log(8.0e7) },
+  "n-methyl-p-nitroaniline": { ea: 88_000, lnA: Math.log(8.0e7) },
+  "pbn":                  { ea: 82_000,  lnA: Math.log(2.0e7) },
+  "phenyl-beta-naphthylamine": { ea: 82_000, lnA: Math.log(2.0e7) },
+  "dpg":                  { ea: 85_000,  lnA: Math.log(3.5e7) },
+  "diphenylguanidine":    { ea: 85_000,  lnA: Math.log(3.5e7) },
+  "phenothiazine":        { ea: 80_000,  lnA: Math.log(1.5e7) },
 };
 
 /** Resolve kinetics from stabiliser display name returned by the backend. */
