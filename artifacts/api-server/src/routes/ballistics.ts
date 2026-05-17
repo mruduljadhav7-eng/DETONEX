@@ -173,6 +173,29 @@ function normaliseEvaluateResponse(raw: any): any {
   };
 }
 
+router.get("/ballistics/components", async (req, res) => {
+  try {
+    const qs = new URLSearchParams(req.query as Record<string, string>).toString();
+    const path = `/api/ballistics/components${qs ? `?${qs}` : ""}`;
+    const { data, status } = await proxyToPythonGet(path);
+    res.status(status).json(data);
+  } catch (err: any) {
+    const msg = err?.name === "AbortError" ? "Ballistics engine timed out" : (err?.message ?? "Unknown error");
+    res.status(502).json({ error: "BallisticsEngineError", message: msg });
+  }
+});
+
+router.get("/ballistics/components/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { data, status } = await proxyToPythonGet(`/api/ballistics/components/${id}`);
+    res.status(status).json(data);
+  } catch (err: any) {
+    const msg = err?.name === "AbortError" ? "Ballistics engine timed out" : (err?.message ?? "Unknown error");
+    res.status(502).json({ error: "BallisticsEngineError", message: msg });
+  }
+});
+
 router.post("/ballistics/grain-profile", async (req, res) => {
   try {
     const { data, status } = await proxyToPython("/api/ballistics/grain-profile", req.body, 10_000);

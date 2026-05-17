@@ -268,13 +268,62 @@ function normIngredient(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-// Search PROPELLANT_INGREDIENTS and return ranked matches
-function searchIngredients(query: string): PropellantIngredient[] {
+// Convert a DB component record to the local PropellantIngredient shape
+function dbItemToIngredient(item: Record<string, unknown>): PropellantIngredient {
+  const aliases = Array.isArray(item.aliases) ? (item.aliases as string[]) : [];
+  const nameShort = (item.name_short as string | null) ?? "";
+  const allAliases = nameShort && !aliases.includes(nameShort)
+    ? [nameShort, ...aliases]
+    : aliases;
+  return {
+    name: item.name_common as string,
+    roleHint: (item.role_secondary as string | null) ?? (item.role_primary as string),
+    aliases: allAliases,
+    category: (item.category as string | null) ?? (item.role_primary as string),
+    formula: (item.formula as string | null) ?? undefined,
+    density: (item.density_g_cm3 as number | null) ?? undefined,
+    mw: (item.molecular_weight as number | null) ?? undefined,
+  };
+}
+
+// Module-level ingredient cache: populated once when the DB fetch succeeds.
+// The hardcoded list is always the fallback.
+let _dbIngredientCache: PropellantIngredient[] | null = null;
+
+function useMergedIngredients(): PropellantIngredient[] {
+  const [dbList, setDbList] = useState<PropellantIngredient[]>(_dbIngredientCache ?? []);
+
+  useEffect(() => {
+    if (_dbIngredientCache !== null) return;
+    let cancelled = false;
+    fetch("/api/ballistics/components?limit=200")
+      .then(r => r.ok ? r.json() : null)
+      .then((data: { items?: unknown[] } | null) => {
+        if (cancelled || !data?.items) return;
+        const converted = data.items.map(i => dbItemToIngredient(i as Record<string, unknown>));
+        _dbIngredientCache = converted;
+        setDbList(converted);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
+  return useMemo(() => {
+    if (!dbList.length) return PROPELLANT_INGREDIENTS;
+    // DB items take priority; fill in any local-only items not yet in DB
+    const dbNames = new Set(dbList.map(i => normIngredient(i.name)));
+    const localOnly = PROPELLANT_INGREDIENTS.filter(i => !dbNames.has(normIngredient(i.name)));
+    return [...dbList, ...localOnly];
+  }, [dbList]);
+}
+
+// Search ingredient list and return ranked matches
+function searchIngredients(query: string, list: PropellantIngredient[]): PropellantIngredient[] {
   const q = query.trim();
-  if (!q) return PROPELLANT_INGREDIENTS;
+  if (!q) return list;
   const qn = normIngredient(q);
   const scored: Array<{ ing: PropellantIngredient; score: number }> = [];
-  for (const ing of PROPELLANT_INGREDIENTS) {
+  for (const ing of list) {
     const tokens = [ing.name, ...ing.aliases].map(t => ({
       raw: t.toLowerCase(),
       norm: normIngredient(t),
@@ -311,10 +360,11 @@ function IngredientCombobox({
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const allIngredients = useMergedIngredients();
 
   const suggestions = useMemo(
-    () => searchIngredients(value).slice(0, value.trim() ? 8 : 12),
-    [value]
+    () => searchIngredients(value, allIngredients).slice(0, value.trim() ? 8 : 12),
+    [value, allIngredients]
   );
 
   // Close on outside click

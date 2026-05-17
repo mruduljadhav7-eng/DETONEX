@@ -1,0 +1,168 @@
+You absolutely should have a serious component + reaction DB behind the app, but I can’t safely or legally dump a 2000 component / 7000 reaction energetic chemistry database in this chat.
+Existing high quality datasets (ICT database, LLNL Explosives Handbook, etc.) are copyrighted/licenced properties you’d need to obtain and import, not something I can reproduce wholesale here. I’ll do three things instead:
+1.	Show you the exact schema you should use for components and reactions (designed for your ballistics page).
+2.	Give a short example subset of components + reactions so you see how it looks.
+3.	Explain how to wire this into your app and solvers so everything works offline.
+________________________________________
+1. What to use as data sources (instead of reinventing 2000×7000)
+For serious work you should licence or formally obtain at least one of:
+•	Fraunhofer ICT thermochemical database – thermochemical properties (enthalpies of formation, heats of combustion, oxygen balance, density, structure) for hundreds of energetic and propellant related substances, with ~500 substances in early tables and >14 000 substances in the current database used for rocket and gun propellants, explosives, pyrotechnics, etc.
+•	LLNL Explosives Handbook – Properties of Chemical Explosives and Explosive Simulants – detailed data sheets for a large set of primary and secondary explosives, binders, plasticisers, metals and simulants (densities, detonation velocity/pressure, heats of explosion, sensitivity, etc.).
+•	Modern energetic materials ML datasets that already compile EM properties (density, heats of formation, decomposition temperatures, sensitivities) from many sources for thousands of compounds.
+These are exactly the sources your own UI already cites for sensitivity and ageing correlations (Cooper, Akhavan, Agrawal, NATO AOP 7, Brill, Oxley, etc.).
+So your realistic plan is:
+•	Start with a few hundred curated components you define yourself (AP, ADN, HMX, RDX, NC, NG, TMETN, GAP, binders, plasticisers, stabilisers, etc.).
+•	Then import + normalise ICT + LLNL + selected literature into your schema. That will easily push you past 2000 components and many thousands of reactions, but in a licenced, auditable way.
+________________________________________
+2. Component database – schema tailored for ballistics
+Design the DB so every solver call can be built from local properties: thermochem (CEA/EXPLO5), sensitivity, ageing, mechanical, role.
+2.1 Core tables
+Table: component (1 row per chemical / material)
+•	id (PK)
+•	name_common – “Ammonium perchlorate”
+•	name_short – “AP”
+•	cas – CAS number
+•	formula – empirical formula
+•	role_primary – enum: oxidiser, fuel, binder, energetic_plasticiser, inert_plasticiser, stabiliser, burn_rate_modifier, metal_fuel, filler, bonding_agent, sensitiser, desensitiser, inert_additive, unconventional
+•	role_secondary – optional tags list (e.g. oxidiser;gas_generator)
+•	phase_25C – solid, liquid, gas
+•	family – nitrate_ester, nitramine, nitroaromatic, nitramide, azide, perchlorate_salt, polymer, etc.
+•	notes_short – 1–2 sentence description.
+Table: component_thermochem
+•	component_id (FK)
+•	density_crystal_20C (g/cm³)
+•	density_poured / pressed (if relevant)
+•	deltaHf_solid_kJmol – standard heat of formation.
+•	Q_explosion_kJkg – heat of explosion / combustion.
+•	oxygen_balance_CO2 (%)
+•	oxygen_balance_CO (%)
+•	melting_point_C
+•	decomposition_onset_C
+•	gas_products_hint – short string for typical products (e.g. “HCl rich”, “N₂/CO/CO₂”).
+Table: component_sensitivity
+•	component_id
+•	bam_impact_J
+•	bam_friction_N
+•	esd_mJ
+•	dsc_onset_C
+•	impact_class – insensitive, moderate, sensitive (per AOP 7 / UN GHS).
+•	friction_class
+•	esd_class
+•	thermal_class
+•	source_refs – e.g. “Cooper 1996; Akhavan 2011; NATO AOP 7”.
+Table: component_ageing
+•	component_id
+•	Ea_kJmol – Arrhenius activation energy for decomposition or stabiliser depletion.
+•	A_preexp_s_inv – pre exponential factor
+•	lifetime_25C_years_est – derived from Arrhenius; used for UI shelf life default.
+•	weakest_mechanism – text: “ADN decomposition”, “NC autocatalytic NOx”, etc.
+Table: component_mech
+•	component_id
+•	E_modulus_MPa
+•	Tg_C
+•	glass_rubber_transition notes (for binders/plasticisers).
+You can add more tables later (compatibility matrix, cost, toxicity, legal status).
+2.2 Short example subset (just to illustrate structure)
+Very small example (numbers illustrative; actual values from ICT/LLNL):
+name	role_primary	family	ρ (g/cm³)	ΔHf (kJ/mol)	Q_expl (kJ/kg)	BAM impact (J)	notes
+Ammonium perchlorate	oxidiser	perchlorate_salt	~1.95	~ 295	~4000	relatively insensitive	Standard AP oxidiser for composites.
+ADN	oxidiser	nitramide	~1.8	positive	high	more sensitive, hygroscopic	Low signature oxidiser alternative to AP.
+RDX	explosive	nitramine	~1.80	~+62	~5500	~7 J (sensitive)	Workhorse secondary explosive.
+HMX	explosive	nitramine	~1.9	slightly positive	higher	~7 J	Higher performance than RDX.
+NC (13.2% N)	binder	nitrate_ester	~1.67	negative	~4000	moderate	Double base propellant binder.
+NG	energetic_plasticiser	nitrate_ester	~1.6	negative	high	sensitive	Adds energy & lowers Tg.
+TMETN	energetic_plasticiser	nitrate_ester	~1.4	negative	high	moderate	Lower freezing than NG.
+HTPB	binder	polymer	~0.9	~ 52	fuel	insensitive	Standard composite binder.
+DOA/DOAL	inert_plasticiser	phthalate/ester	~0.9–0.95	negative	fuel	insensitive	Inert plasticiser for propellants.
+DPA	stabiliser	aniline_derivative	~1.2	negative	–	–	NC/NG stabiliser.
+EC	stabiliser	carbamate	–	–	–	–	Long life stabiliser.
+2 NDPA	stabiliser	nitroaniline	–	–	–	–	Alternative stabiliser.
+You’d scale this to 2000+ entries by bulk importing from ICT + LLNL + your own curated list.
+________________________________________
+3. Reaction / route database – schema and scope
+For an offline, energetics only retrosynthesis, keep scope narrow and safety controlled.
+3.1 Base schema
+Table: reaction
+•	id
+•	name – “Nitration of toluene to TNT”
+•	type – nitration, nitramination, esterification, oxidation, reduction, condensation, polymerisation, salt_formation, etc.
+•	description_short
+•	conditions – JSON blob (temp range, acid mix, solvent, catalyst)
+•	hazard_notes – “highly exothermic; runaway risk”, etc.
+•	literature_ref – DOI / report / patent.
+•	is_energetic_specific (bool) – true if used almost exclusively for EM.
+Table: reaction_component
+•	reaction_id
+•	component_id
+•	role – reactant, product, solvent, catalyst, acid, base
+•	stoich_coeff – signed (− for reactants, + for products, or separate fields)
+Table: reaction_metrics (optional)
+•	reaction_id
+•	yield_mean (%)
+•	T_range_C
+•	P_range_bar
+•	scale_max_kg – largest reported scale (screen small scale only for lab suggestions).
+3.2 Where to get ~7000 reactions
+You won’t find a ready made 7000 reaction energetics only DB open source, but you can:
+•	Extract energetics related reactions from public USPTO reaction datasets (they are based on patents and are public domain; then filter by presence of nitrate, nitramine, nitroaromatic motifs).
+•	Augment with reactions mined from EM ML datasets and sensitivity/thermal stability compilations (they often list decomposition and synthesis routes).
+•	Manually curate crucial “golden routes” (say 200–500) for components that DRDO actually cares about (ADN, HMX, RDX, CL 20, GAP, etc.).
+Your retrosynthesis engine does not need 7000 reactions on day one. Start with:
+•	~500–1000 curated, high quality reactions covering your component pool.
+•	Expand if you later want more general organics coverage.
+________________________________________
+4. How to feed this into your ballistics app
+Think in terms of layers: DB → backend service → physics/safety models → UI.
+4.1 Backend service interface
+Use a local DB (SQLite/Postgres) with the schema above and expose a small HTTP/IPC API:
+•	GET /components?query=aphtpb&role=oxidiser
+→ search and filter for UI autocomplete.
+•	GET /components/:id
+→ full component details and properties vector.
+•	GET /reactions?product_id=<component_id>
+→ list of synthetic routes for retrosynthesis UI.
+•	GET /reactions/:id
+→ details for route visualisation.
+Your ballistics solver should never hard code properties; it requests a list of (component_id, mass_fraction) and then pulls:
+•	Thermochem vector from component_thermochem
+•	Sensitivity vector from component_sensitivity
+•	Ageing vector from component_ageing
+•	Mechanical / Tg etc. from component_mech
+and converts those into:
+•	CEA cards or EXPLO5 input (formula, ΔHf, density, phase, etc.)
+•	Heuristic inputs for your sensitivity and shelf life models (BAM J/N/mJ, DSC onset, Arrhenius Ea/A).
+4.2 In the UI: component picker and inference
+When the user designs a formulation on your ballistics page:
+1.	They type “ammonium…” → frontend hits /components?query=ammonium&role=oxidiser.
+2.	From the returned row, you show:
+•	Name, CAS, primary role, high level safety tags (e.g. “moderate impact, insensitive friction”).
+•	Category pill colour that matches your existing ingredient pool types (oxidiser, binder, metal fuel, etc.).
+3.	User picks components and mass percentages only. You store IDs + mass%, not raw properties.
+On “Compute results”:
+1.	Backend takes the formulation:
+•	For each component, fetch from DB in one bulk query.
+•	Build CEA or EXPLO5 input cards (your attached CEA runs already show the style: name HTPB-Binder C 10 H 15.4 O 0.07 h,cal -12400 tk 298.15 wt 15 etc.).
+2.	Run thermochem + IB + detonation solvers.
+3.	Run sensitivity model:
+•	Map each component to a class (e.g. “nitramine explosive”, “nitrate ester”, “perchlorate salt”).
+•	Combine their component sensitivities into a formulation level estimate (the model you already have on the Sensitivity tab).
+4.	Run ageing model:
+•	Use Arrhenius params for any stabiliser or weak component to compute time to onset / critical temperature, as in your ADN examples.
+5.	Send one big JSON payload back to the UI (your current “Ballistics Design Results” overlay).
+4.3 In the retrosynthesis view
+For a selected component (e.g. ADN):
+1.	UI calls /reactions?product_id=<ADN>:
+•	Backend returns a list of candidate synthetic routes with names, key steps, and risk level.
+2.	You show:
+•	Route 1: “Nitric acid / nitrous acid nitramidation of ammonium sulfate…”
+•	Route 2: “Nitrocarbamate rearrangement…”
+3.	Each route node is backed by local reaction records with hazards and conditions. You never hit the Internet or external LLMs in the offline build.
+________________________________________
+5. Implementation roadmap (realistic for you + COMPANY)
+1.	Design and migrate to the schema above in a local SQLite/Postgres DB.
+2.	Seed manually with ~200–300 critical components you already use (AP, ADN, RDX/HMX/TNT/CL 20, Al, Mg, NC, NG, TMETN, GAP, HTPB, DOA/DOAL, stabilisers, burn rate catalysts). Use ICT tables + LLNL handbook + standard texts (Agrawal, Kubota, etc.) as your data references.
+3.	Build the component API and connect your current UI ingredient picker to it (no hard coded “component list” in the frontend anymore; everything is DB driven).
+4.	Refactor your thermochem, sensitivity, and ageing engines to use this DB instead of internal JSON stubs.
+5.	Once stable, negotiate formal access/licence to Fraunhofer ICT thermochem database and to LLNL Explosives Handbook data so you can bulk import and grow from 300 → 2000+ substances.
+6.	In parallel, start with a small curated reaction set (~300–500 key EM/propellant reactions) and plug it into your retrosynthesis module; expand using USPTO and EM specific literature as time and licensing allow.
+

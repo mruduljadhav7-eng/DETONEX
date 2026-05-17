@@ -19,6 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import create_engine, text as sa_text
 
 from app.routers.ballistics import router as ballistics_router
+from app.routers.components import router as components_router
 
 logger = logging.getLogger(__name__)
 
@@ -121,6 +122,30 @@ def _run_migrations() -> None:
     )
 
 
+def _seed_components() -> None:
+    """Seed the component library if empty. Runs once after migrations."""
+    db_url = os.environ.get("DATABASE_URL", "")
+    if not db_url:
+        logger.warning("DATABASE_URL not set — skipping component seed.")
+        return
+    from sqlalchemy.orm import sessionmaker
+    # Import models so they are registered with Base before we query
+    import app.models.component_library  # noqa: F401
+    engine = create_engine(db_url, pool_pre_ping=True)
+    SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
+    db = SessionLocal()
+    try:
+        from app.services.component_db import seed_if_empty
+        n = seed_if_empty(db)
+        if n:
+            logger.info("Component library: seeded %d components.", n)
+    except Exception as exc:
+        logger.error("Component seed failed (non-fatal): %s", exc)
+    finally:
+        db.close()
+        engine.dispose()
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global _migration_failed
@@ -134,6 +159,7 @@ async def lifespan(app: FastAPI):
             exc,
         )
         raise
+    _seed_components()
     yield
 
 
@@ -158,6 +184,7 @@ app.add_middleware(
 )
 
 app.include_router(ballistics_router)
+app.include_router(components_router)
 
 
 @app.get("/health")
