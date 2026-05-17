@@ -1,0 +1,448 @@
+CEA → MJ-Engine Mapping Table
+Every CEA Output Row → Exact Formula + Code Snippet + Codebase Location
+Purpose: This document is a systematic implementation checklist. Every row in the NASA CEA rocket output (thermodynamic properties, performance parameters, transport properties, composition, and derived quantities) is mapped to: the exact physical formula, the RocketCEA Python call to retrieve it, SI unit conversion where needed, the variable name to use in your engine, and which file/module in the MJ Labs codebase it belongs to.
+
+Work through the table top-to-bottom, implement each row, and tick it off.
+
+How to Read This Document
+Each table row contains six columns:
+
+Column	Meaning
+CEA Label	Exact symbol as it appears in CEA .out file output
+Physical meaning	What the quantity is
+Formula / relation	The governing equation or definition
+RocketCEA call (SI units)	Python method call using CEA_Obj with SI units
+MJ engine variable	Suggested Python variable name in your engine
+Codebase location	File path + function to implement it in
+All code snippets assume the following boilerplate at the top of thermochem.py:
+
+python
+from rocketcea.cea_obj_w_units import CEA_Obj
+
+cea = CEA_Obj(
+    oxName='AP',           # replace as needed
+    fuelName='HTPB',
+    isp_units='sec',
+    cstar_units='m/s',
+    pressure_units='MPa',
+    temperature_units='K',
+    sonic_velocity_units='m/s',
+    density_units='kg/m^3',
+    specific_heat_units='kJ/kg-K',
+)
+Pc   = 7.0    # MPa
+MR   = 4.0    # O/F mass ratio (for monopropellants/composites this is 1.0)
+eps  = 20.0   # area expansion ratio Ae/At
+For monopropellant / composite propellant blends (AP/HTPB type), use a fuelName that maps to the blended card in the CEA deck; MR = 1.0 and set oxName = propellant card name.
+
+Part 1 — Thermodynamic State Properties (Chamber, Throat, Exit)
+CEA reports these for three stations: CHAMBER (c), THROAT (t), EXIT (e).
+
+1.1 Pressure
+CEA Label	Physical meaning	Formula	RocketCEA call	MJ engine variable	Codebase location
+P, MPa (chamber)	Chamber stagnation pressure	Input; returned as-is	Pc (your input)	Pc_MPa	engines/thermochem.py → run_cea()
+P, MPa (throat)	Throat pressure	Pt = Pc / ((γ+1)/2)^(γ/(γ-1)) — isentropic, approx.	cea.get_Throat_Isp_Cstar_Tcomb(Pc, MR) — throat Pc from full output	Pt_MPa	engines/thermochem.py → _throat_state()
+P, MPa (exit)	Nozzle-exit static pressure	Pe = Pc / (P_c/P_e) — from CEA PcOvPe	PcOvPe = cea.get_PcOvPe(Pc=Pc, MR=MR, eps=eps) → Pe = Pc / PcOvPe	Pe_MPa	engines/thermochem.py → _exit_state()
+python
+# engines/thermochem.py
+def _exit_state(Pc, MR, eps):
+    PcOvPe = cea.get_PcOvPe(Pc=Pc, MR=MR, eps=eps)
+    Pe_MPa = Pc / PcOvPe
+    return Pe_MPa
+1.2 Temperature
+CEA Label	Physical meaning	Formula	RocketCEA call	MJ engine variable	Codebase location
+T, K (chamber)	Adiabatic flame temperature	Gibbs minimisation result	Tc_K = cea.get_Tcomb(Pc=Pc, MR=MR)	Tc_K	engines/thermochem.py → run_cea()
+T, K (throat)	Throat static temperature	Tt = Tc * 2/(γ+1) approx; exact from CEA	_, _, Tc_K = cea.get_IvacCstrTc(Pc, MR, eps) — throat T from full output	Tt_K	engines/thermochem.py → _throat_state()
+T, K (exit)	Exit static temperature	Isentropic: Te = Tc*(Pe/Pc)^((γ-1)/γ)	Available via cea.get_full_cea_output() text parse, or estimate from above	Te_K	engines/thermochem.py → _exit_state()
+python
+# engines/thermochem.py
+def run_cea(Pc, MR, eps):
+    Isp_vac, Cstar, Tc_K = cea.get_IvacCstrTc(Pc=Pc, MR=MR, eps=eps)
+    return {"Tc_K": Tc_K, "Isp_vac_s": Isp_vac, "Cstar_ms": Cstar}
+1.3 Density
+CEA Label	Physical meaning	Formula	RocketCEA call	MJ engine variable	Codebase location
+RHO, KG/M^3 (chamber)	Chamber gas density	ρ = P / (R_specific * T) — from CEA equilibrium	(rho_c, rho_t, rho_e) = cea.get_Densities(Pc=Pc, MR=MR, eps=eps)	rho_c	engines/thermochem.py → _gas_properties()
+RHO, KG/M^3 (throat)	Throat gas density	Same EOS	Same call, index 1	rho_t	Same
+RHO, KG/M^3 (exit)	Exit gas density	Same EOS	Same call, index 2	rho_e	Same
+python
+# engines/thermochem.py
+def _gas_properties(Pc, MR, eps):
+    rho_c, rho_t, rho_e = cea.get_Densities(Pc=Pc, MR=MR, eps=eps)
+    return {"rho_c": rho_c, "rho_t": rho_t, "rho_e": rho_e}
+1.4 Enthalpy, Internal Energy, Gibbs Energy, Entropy
+CEA reports these as mass-specific quantities.
+
+CEA Label	Physical meaning	Formula	RocketCEA call	MJ engine variable	Codebase location
+H, KJ/KG	Specific enthalpy	h = u + P/ρ	cea.get_full_cea_output() → parse H, KJ/KG line	h_c_kJkg, h_t_kJkg, h_e_kJkg	engines/thermochem.py → _parse_full_output()
+U, KJ/KG	Specific internal energy	u = h - P/ρ	Same full output parse	u_c_kJkg	Same
+G, KJ/KG	Specific Gibbs free energy	g = h - T*s	Same full output parse	g_c_kJkg	Same
+S, KJ/(KG)(K)	Specific entropy	Gibbs minimisation output	Same full output parse	s_c_kJkgK	Same
+python
+# engines/thermochem.py
+import re
+
+def _parse_full_output(Pc, MR, eps):
+    raw = cea.get_full_cea_output(Pc=Pc, MR=MR, eps=eps, frozen=0)
+    # Parse H, U, G, S for each station from raw text
+    # Pattern example: r"H, KJ/KG\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)"
+    h_vals = re.findall(r"H, KJ/KG\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)", raw)
+    # h_vals[0] = [chamber, throat, exit]
+    return h_vals
+1.5 Molecular Weight
+CEA Label	Physical meaning	Formula	RocketCEA call	MJ engine variable	Codebase location
+M, (1/n)	Mean molecular weight of gas mixture	Mole-fraction-weighted sum: Mw = Σ(xᵢ * Mwᵢ)	Isp, Cstar, Tc, Mw, gam = cea.get_IvacCstrTc_ChmMwGam(Pc, MR, eps)	Mw_c (chamber)	engines/thermochem.py → run_cea()
+For throat and exit molecular weight:
+
+python
+# Chamber Mw and gamma
+_, _, _, Mw_c, gam_c = cea.get_IvacCstrTc_ChmMwGam(Pc=Pc, MR=MR, eps=eps)
+
+# Throat Mw and gamma
+_, _, _, Mw_t, gam_t = cea.get_IvacCstrTc_ThtMwGam(Pc=Pc, MR=MR, eps=eps)
+
+# Exit Mw and gamma
+_, _, _, Mw_e, gam_e = cea.get_IvacCstrTc_ExMwGam(Pc=Pc, MR=MR, eps=eps, frozen=0)
+1.6 Specific Heat Ratio and Isentropic Exponent
+CEA Label	Physical meaning	Formula / note	RocketCEA call	MJ engine variable	Codebase location
+GAMMAs	Isentropic exponent (frozen)	γ_s = -V/P * (∂P/∂V)_s — equal to Cp/Cv only for ideal gas	From get_IvacCstrTc_ChmMwGam, _ThtMwGam, _ExMwGam	gam_c, gam_t, gam_e	engines/thermochem.py → run_cea()
+Cp, KJ/(KG)(K)	Specific heat at constant pressure	From equilibrium or frozen assumption	(Cp_c, visc_c, cond_c, Pr_c) = cea.get_Chamber_Transport(Pc, MR, eps)	Cp_c	engines/thermochem.py → _transport()
+Critical note for your engine: GAMMAs (isentropic exponent) ≠ Cp/Cv in real reacting gases. CEA defines GAMMAs as the actual isentropic exponent accounting for chemical reactions. Use GAMMAs for nozzle area-ratio and thrust-coefficient calculations. Use Cp/Cv only for simplified hand-checks.
+
+1.7 Partial Derivative Terms
+These appear in the CEA output as (dLV/dLP)t and (dLV/dLT)p. They measure the departure from ideal-gas behaviour and drive condensed-phase corrections.
+
+CEA Label	Physical meaning	Formula	How to get	MJ engine variable	Codebase location
+(dLV/dLP)t	(∂lnV/∂lnP)_T	For ideal gas = -1; for real gas < -1	Parse from get_full_cea_output()	dlnV_dlnP	engines/thermochem.py → _parse_full_output()
+(dLV/dLT)p	(∂lnV/∂lnT)_P	For ideal gas = 1; for real gas > 1	Same	dlnV_dlnT	Same
+python
+# engines/thermochem.py
+pattern_dlvdlp = r"\(dLV/dLP\)t\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)"
+# index 0=chamber, 1=throat, 2=exit
+dlnV_dlnP_vals = re.findall(pattern_dlvdlp, raw)
+Use these to compute non-ideal corrections to Cp and Cv:
+
+text
+Cp_nondim = Cp_ideal - T * (dlnV/dlnT)_P^2 / (dlnV/dlnP)_T
+Part 2 — Performance Parameters
+2.1 Characteristic Velocity (c*)
+CEA Label	Physical meaning	Formula	RocketCEA call	MJ engine variable	Codebase location
+CSTAR, M/SEC	Characteristic velocity; measure of combustion efficiency	c* = Pc * At / ṁ — or thermodynamically: c* = sqrt(R_u * Tc / Mw) * Γ(γ)^{-1} where Γ = sqrt(γ) * (2/(γ+1))^((γ+1)/(2(γ-1)))	Cstar = cea.get_Cstar(Pc=Pc, MR=MR)	Cstar_ms	engines/thermochem.py → run_cea()
+python
+# engines/thermochem.py
+import math
+
+def compute_Cstar_theoretical(Tc_K, Mw_c, gam_c):
+    """Analytical formula for verification against CEA c* value."""
+    Ru = 8314.46  # J/(kmol·K)
+    R_spec = Ru / Mw_c  # J/(kg·K)
+    Gamma = math.sqrt(gam_c) * (2 / (gam_c + 1)) ** ((gam_c + 1) / (2 * (gam_c - 1)))
+    Cstar = math.sqrt(R_spec * Tc_K) / Gamma
+    return Cstar  # m/s
+2.2 Thrust Coefficient
+CEA Label	Physical meaning	Formula	RocketCEA call	MJ engine variable	Codebase location
+CF	Thrust coefficient (delivered / at ambient Pa)	CF = F / (Pc * At) — full form: CF = Γ * sqrt(2γ/(γ-1) * [1-(Pe/Pc)^((γ-1)/γ)]) + (Pe-Pa)/Pc * ε	CF = cea.get_PambCf(Pc=Pc, MR=MR, eps=eps, Pamb_atm=0.0)[1] (vacuum)	CF_vac	engines/thermochem.py → _performance()
+python
+# engines/thermochem.py
+def compute_CF_analytical(gam_t, Pe_MPa, Pc_MPa, Pa_MPa, eps):
+    """Ideal thrust coefficient at given ambient pressure."""
+    # isentropic Cf
+    t1 = (2*gam_t**2 / (gam_t - 1))
+    t2 = (2 / (gam_t + 1)) ** ((gam_t + 1) / (gam_t - 1))
+    t3 = 1 - (Pe_MPa / Pc_MPa) ** ((gam_t - 1) / gam_t)
+    CF_th = math.sqrt(t1 * t2 * t3)
+    CF_pa = (Pe_MPa - Pa_MPa) / Pc_MPa * eps  # pressure thrust term
+    return CF_th + CF_pa
+2.3 Specific Impulse (Isp)
+This is the central performance metric. MJ engine must store all four variants.
+
+CEA Label	Physical meaning	Formula	RocketCEA call	MJ engine variable	Codebase location
+Isp, SEC (vacuum)	Vacuum specific impulse (theoretical)	Isp_vac = CF_vac * c* / g₀ where g₀ = 9.80665 m/s²	Isp_vac, Cstar, Tc = cea.get_IvacCstrTc(Pc, MR, eps)	Isp_vac_s	engines/thermochem.py → run_cea()
+Isp, SEC (sea-level)	Sea-level specific impulse	Isp_SL = Isp_vac - Pa * ε / (ṁ * g₀)	Isp_SL, mode = cea.estimate_Ambient_Isp(Pc, MR, eps, Pamb=0.10132)	Isp_SL_s	engines/thermochem.py → run_cea()
+Ivac, M/SEC	Vacuum effective exhaust velocity	Isp_vac * g₀ (in m/s)	Multiply Isp_vac_s * 9.80665	ve_vac_ms	engines/thermochem.py → run_cea()
+Delivered Isp	Real delivered Isp	Isp_del = η_Isp * Isp_vac where η_Isp ≈ 0.94–0.98 (use your efficiency model)	Isp_del = Isp_vac * eta_Isp	Isp_delivered_s	engines/performance.py → apply_efficiencies()
+python
+# engines/performance.py
+def apply_efficiencies(cea_result, eta_cstar=0.97, eta_CF=0.98):
+    """
+    Apply empirical efficiency factors to theoretical CEA performance.
+    eta_cstar: combustion efficiency (0.90-0.99 typical)
+    eta_CF: nozzle efficiency (divergence loss, boundary layer, etc.)
+    """
+    Isp_vac_del = cea_result["Isp_vac_s"] * eta_cstar * eta_CF
+    Cstar_del   = cea_result["Cstar_ms"]  * eta_cstar
+    return {
+        "Isp_vac_delivered_s": Isp_vac_del,
+        "Cstar_delivered_ms":  Cstar_del,
+        "delta_Isp_s": cea_result["Isp_vac_s"] - Isp_vac_del,
+    }
+2.4 Area Ratio (Ae/At)
+CEA Label	Physical meaning	Formula	RocketCEA call	MJ engine variable	Codebase location
+Ae/At	Nozzle exit-to-throat area ratio (expansion ratio)	ε = Ae/At = (At * ρt * at) / (Ae * ρe * ae) — continuity; or given directly as input/output	Input eps; or from cea.get_eps_at_PcOvPe(Pc, MR, PcOvPe) to sweep	eps	engines/thermochem.py → run_cea()
+Ac/At	Chamber-to-throat area ratio (contraction ratio)	Reported for finite-area combustor runs	Parse from get_full_cea_output()	ac_at	engines/thermochem.py → _parse_full_output()
+python
+# Sweep expansion ratio to find optimum
+def sweep_eps(Pc, MR, eps_list):
+    results = []
+    for eps in eps_list:
+        Isp_vac, _, _ = cea.get_IvacCstrTc(Pc=Pc, MR=MR, eps=eps)
+        results.append({"eps": eps, "Isp_vac_s": Isp_vac})
+    return results
+2.5 Mach Number at Exit
+CEA Label	Physical meaning	Formula	RocketCEA call	MJ engine variable	Codebase location
+MACH NUMBER	Nozzle-exit Mach number	From isentropic relation: ε = (1/M) * [(2/(γ+1))*(1+((γ-1)/2)*M²)]^((γ+1)/(2(γ-1)))	Me = cea.get_MachNumber(Pc=Pc, MR=MR, eps=eps)	Me	engines/thermochem.py → _exit_state()
+python
+# engines/thermochem.py
+Me = cea.get_MachNumber(Pc=Pc, MR=MR, eps=eps)
+2.6 Sonic Velocity at Each Station
+CEA Label	Physical meaning	Formula	RocketCEA call	MJ engine variable	Codebase location
+SON VEL, M/SEC (chamber)	Speed of sound in chamber gas	a = sqrt(γ * R_spec * T) for ideal; CEA uses real-gas γs	Cc, Ct, Ce = cea.get_SonicVelocities(Pc, MR, eps)	a_c, a_t, a_e	engines/thermochem.py → _gas_properties()
+python
+# engines/thermochem.py
+a_c, a_t, a_e = cea.get_SonicVelocities(Pc=Pc, MR=MR, eps=eps, frozen=0)
+2.7 Pressure Ratio P_chamber / P_exit
+CEA Label	Physical meaning	Formula	RocketCEA call	MJ engine variable	Codebase location
+Pc/Pe	Stagnation-to-exit pressure ratio	Pc/Pe = (1 + (γ-1)/2 * M²)^(γ/(γ-1)) — isentropic	PcOvPe = cea.get_PcOvPe(Pc=Pc, MR=MR, eps=eps)	Pc_over_Pe	engines/thermochem.py → _exit_state()
+Part 3 — Transport Properties
+Transport properties are needed for: (a) nozzle wall heat-flux calculation (Bartz equation), (b) film cooling sizing, (c) combustion instability damping estimates.
+
+3.1 Viscosity
+CEA Label	Physical meaning	Formula	RocketCEA call	MJ engine variable	Codebase location
+VISC, MILLIPOISE (chamber)	Dynamic viscosity of combustion gas	Wilke mixing rule from species viscosities	Cp_c, visc_c, cond_c, Pr_c = cea.get_Chamber_Transport(Pc, MR, eps)	mu_c_Pa_s	engines/thermochem.py → _transport()
+VISC, MILLIPOISE (throat)	Same at throat	Same method	Cp_t, visc_t, cond_t, Pr_t = cea.get_Throat_Transport(Pc, MR, eps)	mu_t_Pa_s	Same
+VISC, MILLIPOISE (exit)	Same at exit	Same method	Cp_e, visc_e, cond_e, Pr_e = cea.get_Exit_Transport(Pc, MR, eps)	mu_e_Pa_s	Same
+Unit conversion: 1 millipoise = 1e-4 Pa·s
+
+python
+# engines/thermochem.py
+def _transport(Pc, MR, eps):
+    Cp_c, visc_c, cond_c, Pr_c = cea.get_Chamber_Transport(Pc=Pc, MR=MR, eps=eps)
+    Cp_t, visc_t, cond_t, Pr_t = cea.get_Throat_Transport(Pc=Pc, MR=MR, eps=eps)
+    Cp_e, visc_e, cond_e, Pr_e = cea.get_Exit_Transport(Pc=Pc, MR=MR, eps=eps)
+    # Convert units
+    # visc: millipoise -> Pa·s: multiply by 1e-4
+    # cond: millical/(cm·K·s) -> W/(m·K): multiply by 0.4184
+    # Cp:   cal/(g·K) -> kJ/(kg·K): multiply by 4.184
+    return {
+        "Cp_c_kJkgK": Cp_c * 4.184,
+        "mu_c_Pas": visc_c * 1e-4,
+        "k_c_WmK": cond_c * 0.4184,
+        "Pr_c": Pr_c,
+        "Cp_t_kJkgK": Cp_t * 4.184,
+        "mu_t_Pas": visc_t * 1e-4,
+        "k_t_WmK": cond_t * 0.4184,
+        "Pr_t": Pr_t,
+        "Cp_e_kJkgK": Cp_e * 4.184,
+        "mu_e_Pas": visc_e * 1e-4,
+        "k_e_WmK": cond_e * 0.4184,
+        "Pr_e": Pr_e,
+    }
+3.2 Thermal Conductivity
+CEA Label	Physical meaning	Formula	Notes	MJ engine variable	Codebase location
+COND, MILLICAL/(CM)(K)(S) (equilibrium)	Equilibrium thermal conductivity	Includes reaction contribution	From get_Chamber_Transport(), index 2	k_eq_c_WmK	engines/thermochem.py → _transport()
+COND, (frozen)	Frozen thermal conductivity	No reaction contribution	Separate CEA call with frozen=1	k_fz_c_WmK	Same
+python
+# Frozen transport (no chemistry contribution)
+Cp_cf, visc_cf, cond_cf, Pr_cf = cea.get_Chamber_Transport(Pc=Pc, MR=MR, eps=eps, frozen=1)
+3.3 Prandtl Number
+CEA Label	Physical meaning	Formula	RocketCEA call	MJ engine variable	Codebase location
+PRANDTL NUMBER (equilibrium)	Prandtl number with reactions	Pr = μ * Cp / k	From get_Chamber_Transport(), index 3	Pr_c	engines/thermochem.py → _transport()
+PRANDTL NUMBER (frozen)	Prandtl number without reactions	Same definition, frozen k	From frozen=1 call	Pr_fz_c	Same
+Use in Bartz equation:
+
+python
+# engines/heat_transfer.py
+def bartz_heat_flux(Pc_Pa, Dt_m, mu_t, Pr_t, Cp_t, Cstar, T_wall_K, Tc_K, sigma=1.0):
+    """
+    Bartz correlation for convective heat flux at nozzle throat.
+    Returns q_dot in W/m^2.
+    """
+    g = 0.026 * (mu_t**0.2 * Cp_t) / (Pr_t**0.6 * Dt_m**0.2) * \
+        (Pc_Pa / Cstar)**0.8 * (Dt_m / 2)**0.1
+    q = g * sigma * (Tc_K - T_wall_K)
+    return q
+Part 4 — Combustion Product Composition
+4.1 Mass Fractions / Mole Fractions
+CEA Label	Physical meaning	Formula	RocketCEA call	MJ engine variable	Codebase location
+MASS FRACTIONS block	Species mass fractions at equilibrium	Gibbs minimisation output: Σ Yᵢ = 1.0	mole_fracs = cea.get_SpeciesMoleFractions(Pc, MR, eps)	species_mole_fracs	engines/thermochem.py → _composition()
+MOLE FRACTIONS block	Species mole fractions	Xᵢ = nᵢ / Σnᵢ	Same call, or parse from get_full_cea_output()	species_mass_fracs	Same
+python
+# engines/thermochem.py
+def _composition(Pc, MR, eps):
+    # Returns dict: {"H2O": 0.35, "CO2": 0.20, "CO": 0.12, ...}
+    mf = cea.get_SpeciesMoleFractions(Pc=Pc, MR=MR, eps=eps)
+    return mf
+Use for:
+
+Determining combustion product toxicity / smoke analysis.
+
+Ageing: tracking HCl release from AP-based propellants.
+
+CJ solver input: passing equilibrium product composition as initial guess.
+
+4.2 Condensed Phase Species
+When CEA detects condensed-phase products (e.g., Al₂O₃(l), C(gr)), it marks them with * in the output. These affect performance via two-phase flow losses.
+
+CEA Label	Physical meaning	How to get	MJ engine variable	Codebase location
+AL2O3(L) etc.	Condensed-phase mass fraction	Parse starred species from get_full_cea_output()	condensed_species	engines/thermochem.py → _composition()
+python
+# Two-phase flow correction (Sutton & Biblarz approach)
+# engines/performance.py
+def two_phase_Isp_correction(Isp_ideal, Al_mass_fraction):
+    """
+    Approximate two-phase loss from Al2O3 condensation.
+    Dp: particle drag loss.  Ht: heat-transfer loss.
+    """
+    eta_2ph = 1.0 - 0.012 * (Al_mass_fraction / 0.18)  # empirical; refine with your test data
+    return Isp_ideal * eta_2ph
+Part 5 — Equivalence Ratio and O/F
+CEA Label	Physical meaning	Formula	RocketCEA call	MJ engine variable	Codebase location
+O/F	Oxidiser-to-fuel mass ratio	MR = ṁ_ox / ṁ_fuel	Input MR; cea.get_eqratio(Pc, MR) returns (ERr, ERphi)	MR, phi	engines/thermochem.py → run_cea()
+φ (equivalence ratio)	φ = (F/O)_actual / (F/O)_stoich	φ < 1 → fuel-lean; φ > 1 → fuel-rich	ERr, ERphi = cea.get_eqratio(Pc=Pc, MR=MR)	phi	Same
+python
+# engines/thermochem.py
+ERr, ERphi = cea.get_eqratio(Pc=Pc, MR=MR)
+# ERr  = valence-based equivalence ratio
+# ERphi = mass-based equivalence ratio (phi)
+Part 6 — Derived Engine Design Quantities
+These are not direct CEA outputs but are computed by your engine from CEA results. Each formula is derived from standard rocket propulsion theory.
+
+6.1 Throat Area and Mass Flow Rate
+python
+# engines/design.py
+import math
+
+def throat_area(F_N, Pc_Pa, CF):
+    """Throat area from desired thrust."""
+    At_m2 = F_N / (CF * Pc_Pa)
+    return At_m2
+
+def mass_flow_rate(Pc_Pa, At_m2, Cstar_ms):
+    """Propellant mass flow rate."""
+    mdot_kgs = Pc_Pa * At_m2 / Cstar_ms
+    return mdot_kgs
+
+def exit_area(At_m2, eps):
+    """Nozzle exit area."""
+    return At_m2 * eps
+Formula	Variable	Codebase location
+At = F / (CF * Pc)	At_m2	engines/design.py → throat_area()
+ṁ = Pc * At / c*	mdot_kgs	engines/design.py → mass_flow_rate()
+Ae = ε * At	Ae_m2	engines/design.py → exit_area()
+6.2 Thrust at Any Altitude
+python
+# engines/performance.py
+def thrust_at_altitude(Pc_Pa, At_m2, CF_vac, Isp_vac_s, Pa_MPa, eps):
+    """
+    Delivered thrust at ambient pressure Pa (MPa).
+    CF_amb = CF_vac - Pa/Pc * eps
+    """
+    Pc_MPa = Pc_Pa / 1e6
+    CF_amb = CF_vac - (Pa_MPa / Pc_MPa) * eps
+    F = CF_amb * Pc_Pa * At_m2
+    return F  # Newtons
+6.3 Total Impulse, Burn Time, Propellant Mass
+python
+# engines/design.py
+def propulsion_sizing(F_N, Isp_vac_s, burn_time_s, g0=9.80665):
+    mdot = F_N / (Isp_vac_s * g0)
+    mp   = mdot * burn_time_s
+    It   = F_N * burn_time_s
+    return {"mdot_kgs": mdot, "mp_kg": mp, "total_impulse_Ns": It}
+Formula	Variable	Codebase location
+ṁ = F / (Isp * g₀)	mdot_kgs	engines/design.py → propulsion_sizing()
+mp = ṁ * t_burn	mp_kg	Same
+It = F * t_burn	total_impulse_Ns	Same
+6.4 Nozzle Divergence Efficiency
+python
+# engines/performance.py
+def divergence_efficiency(half_angle_deg):
+    """
+    Lambda factor for conical nozzle.
+    For bell nozzle, use lambda = 0.985–0.99 as constant.
+    """
+    import math
+    alpha_rad = math.radians(half_angle_deg)
+    lambda_div = 0.5 * (1 + math.cos(alpha_rad))
+    return lambda_div  # multiply onto CF to get delivered CF
+Formula	Variable	Codebase location
+λ = 0.5*(1 + cos α)	lambda_div	engines/performance.py → divergence_efficiency()
+Part 7 — Frozen vs. Equilibrium Flow: When to Use Which
+Location	Use equilibrium	Use frozen
+Chamber (c)	Yes — reactions complete	Not applicable
+Throat (t)	Yes — default for performance	Yes — conservative lower bound
+Nozzle mid-section	Equilibrium over-predicts performance	Frozen under-predicts
+Exit (e)	Real performance between the two	Conservative bound
+Transport (Bartz)	Use frozen for wall heat flux	—
+python
+# engines/thermochem.py — run both and store for comparison
+def run_cea_both(Pc, MR, eps):
+    Isp_eq,  Cstar_eq,  Tc_eq  = cea.get_IvacCstrTc(Pc, MR, eps, frozen=0)
+    Isp_fz,  Cstar_fz,  Tc_fz  = cea.get_IvacCstrTc(Pc, MR, eps, frozen=1)
+    return {
+        "Isp_vac_equil_s":  Isp_eq,
+        "Isp_vac_frozen_s": Isp_fz,
+        "Isp_expected_s":   0.5 * (Isp_eq + Isp_fz),  # rough midpoint estimate
+    }
+Part 8 — O/F Optimisation Sweep
+This is the "Optimal O/F: 2.98 → +1 s Isp" feature visible in your UI. Implementation:
+
+python
+# engines/optimiser.py
+import numpy as np
+
+def optimise_OF(Pc, eps, MR_min=1.0, MR_max=8.0, n_pts=50):
+    """
+    Sweep O/F ratio to find vacuum-Isp maximum.
+    Returns (MR_opt, Isp_opt, sweep_data).
+    """
+    MR_arr   = np.linspace(MR_min, MR_max, n_pts)
+    Isp_arr  = []
+    for mr in MR_arr:
+        try:
+            isp, _, _ = cea.get_IvacCstrTc(Pc=Pc, MR=mr, eps=eps)
+            Isp_arr.append(isp)
+        except Exception:
+            Isp_arr.append(0.0)
+    Isp_arr = np.array(Isp_arr)
+    idx_opt  = np.argmax(Isp_arr)
+    return {
+        "MR_opt": float(MR_arr[idx_opt]),
+        "Isp_opt_s": float(Isp_arr[idx_opt]),
+        "sweep": [{"MR": float(mr), "Isp_vac_s": float(isp)}
+                  for mr, isp in zip(MR_arr, Isp_arr)],
+    }
+Part 9 — Complete Run Function (Putting It All Together)
+python
+# engines/thermochem.py — master function called by API layer
+def run_full_cea_analysis(Pc_MPa, MR, eps, Pa_MPa=0.0, frozen_transport=1):
+    """
+    Master CEA call: returns all CEA outputs mapped to MJ engine variables.
+    Pc_MPa : chamber pressure in MPa
+    MR     : O/F ratio (use 1.0 for pre-mixed composite cards)
+    eps    : nozzle expansion ratio Ae/At
+    Pa_MPa : ambient pressure (0.0 = vacuum; 0.10132 = sea level)
+    """
+    # --- Core performance ---
+    Isp_vac, Cstar, Tc = cea.get_IvacCstrTc(Pc=Pc_MPa, MR=MR, eps=eps)
+
+    # --- Molecular weight and gamma (chamber / throat / exit) ---
+    _, _, _, Mw_c, gam_c = cea.get_IvacCstrTc_ChmMwGam(Pc=Pc_MPa, MR=MR, eps=eps)
+    _, _, _, Mw_t, gam_t = cea.get_IvacCstrTc_ThtMwGam(Pc=Pc_MPa, MR=MR, eps=eps)
+    _, _, _, Mw_e, gam_e = cea.get_IvacCstrTc_ExMwGam(Pc=Pc_MPa, MR=MR, eps=eps, frozen=0)
+
+    # --- Pressure ratio, exit Mach ---
+    PcOvPe = cea.get_PcOvPe(Pc=Pc_MPa, MR=MR, eps=eps)
+    Pe_MPa = Pc_MPa / PcOvPe
+    Me     = cea.get_MachNumber(Pc=Pc_MPa, MR=MR, eps=eps)
+
+    # --- Sonic velocities and densities ---
+    a_c, a_t, a_e = cea.get_SonicVelocities(Pc=Pc_MPa, MR=MR, eps=eps)
+    rho_c, rho_t, rho_e = cea.get_Densities(Pc=Pc_MPa, MR=MR, eps=eps)
+
+    # --- Transport properties ---
+    Cp_c, mu_c, k_c, Pr_c = cea.get_Chamber_Transport(Pc=Pc_MPa, MR=MR, eps=eps, frozen=frozen_transport)
+    Cp_t, mu_t, k_t, Pr_t = cea.get_Throat_Transport(Pc=Pc_MPa, MR=MR, eps=eps, frozen=frozen_transport)
+    Cp_e, mu_e, k_e, Pr_e = cea.get_Exit_Transport(Pc=Pc_MPa, MR=MR, eps=eps, frozen=frozen_transport)
+
+    # --- Thrust coefficient and ambient Isp ---
+    CF_vac  = cea.get_PambCf(Pc=Pc_MPa, MR=MR, eps=eps, Pamb_atm=0.0)[1]

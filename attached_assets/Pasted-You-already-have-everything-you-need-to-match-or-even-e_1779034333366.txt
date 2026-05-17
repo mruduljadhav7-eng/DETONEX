@@ -1,0 +1,243 @@
+You already have everything you need to match or even exceed CEA; you mainly need (a) a richer ingredient thermo database, (b) a “thermo state” object that mirrors CEA’s columns, and (c) a composition optimiser wrapper around your existing physics.
+I’ll go through your five points one by one, using your CEA inputs/outputs and your Ballistics Designer spec as the reference.
+________________________________________
+1. Inputs: how to handle h,cal and t(K)
+What h,cal and t(K) mean in your CEA files
+In both of your CEA decks, each reactant line looks like:
+text
+name HTPB-Binder C 10 H 15.4 O 0.07 h,cal=-12400 t(k)=298.15 wt%=15
+	C 10 H 15.4 O 0.07 is the empirical formula used to build the NASA thermo entry for that “pseudo species”.
+	h,cal is the molar enthalpy at the reference temperature (almost always 298.15 K) in cal/mol relative to elements in their standard states, i.e. effectively the heat of formation.
+	t(K) is the temperature at which that enthalpy is specified (again 298.15 K in your runs).
+CEA then converts these into the polynomial coefficients it uses internally to compute h_i (T),C_(p,i) (T),s_i (T) for each species.
+What you should accept from the user vs derive from the DB
+For accuracy and usability, the right split is:
+	Ingredient database (engine side, not user)
+For every propellant/explosive component you support (AP, Al, RDX, HTPB, DOA, ADN, etc.), store:
+	Empirical formula (C,H,N,O,Cl,Al, etc.).
+	Phase (solid/liquid/gas).
+	Standard enthalpy of formation ΔH_f^∘ (298" K") in kJ/mol (convert from cal/mol if needed).
+	Molecular weight and reference density.
+	Optionally full NASA polynomial coefficients (then you don’t need raw h,cal in inputs).
+	UI inputs (user side)
+	Component name (linked to DB entry).
+	Mass % and role (oxidiser, binder, metal fuel, etc.) — exactly what you already do.
+	Chamber pressure, expansion ratio or p_c/p_e, grain geometry, etc. (already present).
+	Expert overrides (only when necessary)
+Provide an Expert mode dialog per ingredient with:
+	“Override ΔH_f(298 K)” (the h,cal equivalent).
+	“Override elemental formula” for strange binders.
+This covers cases where COMPANY gives you proprietary thermochemistry for a classified ingredient.
+With this design, you don’t need the user to type h,cal and t(K) at all; you merely store the same data CEA expects in your DB and pass standard species names to RocketCEA/CEA.
+If you ever ship your own CEA like solver offline, you can still accept ΔH_f(298 K) as an Expert input and generate NASA coefficients from it, but that’s an implementation detail.
+________________________________________
+2. Parameters CEA prints – how you compute each one
+Using your 70/90 bar CEA outputs as an example, here is a mapping table.
+Assume that for each state (chamber, throat, exit) you already have:
+	Pressure P (Pa), temperature T (K).
+	Species mole fractions y_i.
+	For each species: molecular weight M_i and thermo functions C_(p,i) (T),h_i (T),s_i (T) from NASA polynomials.
+2.1 Mixture gas constant, MW, cp, h, u, s, g
+Inputs needed: T,y_i,M_i,C_(p,i) (T),h_i (T),s_i (T).
+	Mixture molecular weight:
+MW=∑_i▒y_i  M_i
+
+	Gas constant:
+R=R_u/MW
+
+	Mixture specific heat (mass basis):
+C_p=∑_i▒y_i  C_(p,i) (T)
+
+	Mixture enthalpy:
+h=∑_i▒y_i  h_i (T)
+
+	Internal energy:
+u=h-RT
+
+	Entropy:
+s=∑_i▒y_i  s_i (T)-R∑_i▒y_i  ln⁡y_i
+
+	Gibbs free energy:
+g=h-Ts
+
+These exactly correspond to MW, Cp, H, U, S, G columns in your CEA printout.
+2.2 Density, gamma, sound speed, Mach
+Inputs needed: pressure P, temperature T, mixture gas constant R, specific heat C_p.
+	Density:
+ρ=P/RT
+
+	Heat capacity ratio:
+γ=C_p/(C_p-R)
+
+	Sound speed:
+a=√γRT
+
+	Mach number:
+M=V/a
+
+where V is local flow velocity; CEA sets M=0 in the chamber, 1 at the throat, and computes the exit Mach from area/pressure relations.
+These give you RHO, GAMMAs, SON VEL, and MACH NUMBER like in your outputs.
+2.3 Thermodynamic derivatives
+For an ideal gas mixture with v=RT/P per unit mass:
+	(∂v/∂P)_T=-RT/P^2=-v/P┤
+	(∂v/∂T)_Pⓜ=R/Pⓜ=v/T┤
+CEA’s printed (dLV/dLP)t and (dLV/dLT)p differ slightly because it uses the exact equilibrium EOS, but these relations give you sensible values and are trivial to code.
+2.4 Transport coefficients and Prandtl number
+CEA computes viscosity and thermal conductivity for the gas mixture and prints both equilibrium and frozen chemistry values.
+To match that:
+	Short term: just ask RocketCEA/CEA for μ and k and surface the numbers directly.
+	Longer term, if you implement your own:
+	Use Wilke’s method for mixture viscosity and an analogous rule for conductivity.
+	Compute the Prandtl number as:
+Pr=(μC_p)/k
+
+Then your block:
+text
+VISC, MILLIPOISE   μ
+CONDUCTIVITY       k (mW/cm·K)
+PRANDTL NUMBER     Pr
+will match CEA’s.
+2.5 Rocket performance: c^*, C_F, I_sp, I_vac
+NASA RP 1311 and RocketCEA follow the same definitions.
+Inputs needed: chamber pressure p_c, throat area A_t, mass flow m ̇, thrust F for each nozzle condition.
+	Characteristic velocity:
+c^*=(p_c A_t)/m ̇ 
+
+	Thrust coefficient:
+C_F=F/(p_c A_t )
+
+	Specific impulse (for that condition):
+I_sp=(C_F c^*)/g_0 
+
+	Vacuum I_sp is the same formula with thrust computed at p_e=0; CEA prints Ivac and Isp in m/s (multiply by 1/g_0 to get seconds).
+You already compute I_sp and total impulse; just add C_F and perhaps show both the m/s and s versions.
+________________________________________
+3. Chamber / throat / exit properties: how to generate and wire them
+CEA is effectively doing: equilibrium composition at chamber, then isentropic nozzle flow to throat and exit, with equilibrium (or frozen) chemistry.
+3.1 States you want
+For each run, compute three (or four) states like CEA does:
+	Chamber – M=0, P=P_c.
+	Throat – M=1, sonic plane.
+	Exit 1 – specified P_e or area ratio (e.g. for 70 bar case).
+	Exit 2 – optional second pressure or area ratio (e.g. 90 bar case in your file).
+These become the columns in your per station table: P, T, ρ, h, u, g, s, MW, Cp, γ, a, Mach, μ, k, Pr.
+3.2 How to get throat and exit from chamber
+Given chamber state (T_c, P_c, γ_c, composition), you can use isentropic relations:
+	Temperature ratio:
+T/T_c =(1ⓜ+(γ_c-1)/2 M^2 )^(-1)
+
+	Pressure ratio:
+P/P_c =(T/T_c )^(γ_c/(γ_c-1))
+
+	Density ratio:
+ρ/ρ_c =(T/T_c )^(1/(γ_c-1))
+
+	Throat: set M_t=1; compute T_t,P_t,ρ_t, then recompute mixture thermo at T_t to get Cp, γ, etc.
+	Exit (by pressure ratio) – when user (or CEA input) gives π/p_e=P_c/P_e:
+	Set P_e=P_c/(π/p_e).
+	Solve for Mach number M_e that satisfies:
+P_e/P_c =(1ⓜ+(γ_c-1)/2 M_e^2 )^(γ_c/(1-γ_c))
+
+	Use a 1 D root finder in M_e.
+	Then compute T_e, ρ_e, etc. from the relations above, and redo thermo at T_e.
+	Exit (by area ratio) – when user specifies ε=A_e/A_t:
+	Use the standard area Mach relation:
+A/A^* =1/M [2/(γ+1) (1ⓜ+(γ-1)/2 M^2 )]^((γ+1)/(2(γ-1)))
+
+	Solve for the supersonic root M_e given A/A^*=ε.
+	Then compute T_e,P_e,ρ_e from the isentropic formulas and redo thermo.
+Wrap this into a helper:
+python
+def nozzle_states(chamber_state, pi_over_pe=None, eps=None):
+    ch = chamber_state    # contains Pc, Tc, gamma_c, composition, etc.
+    throat = state_from_M(ch, M=1.0)
+    if pi_over_pe is not None:
+        exit1 = state_from_pressure_ratio(ch, pi_over_pe)
+        return ch, throat, exit1
+    elif eps is not None:
+        exit1 = state_from_area_ratio(ch, eps)
+        return ch, throat, exit1
+    else:
+        return ch, throat
+Then your Rocket Performance tab can display a CEA style table per state at the top, with your existing Isp and loss breakdown UI below.
+________________________________________
+4. Generating a CEA like text output format
+CEA’s rocket print has a consistent layout:
+	Header block – program, case name, Pin (PSIA).
+	REACTANT table – NAME, wt fraction, energy, temp.
+	State table – columns = CHAMBER / THROAT / EXIT(1) / EXIT(2), rows = Pinf/P, P, T, ρ, h, u, g, s, MW, cp, γ, a, Mach.
+	TRANSPORT PROPERTIES block.
+	PERFORMANCE PARAMETERS block (Ae/At, Cstar, CF, Ivac, Isp).
+	MOLE FRACTIONS block.
+To support “output in this type of format”:
+	Add a “Export CEA style report” button that:
+	Takes your internal Reactants list and states = [chamber, throat, exit1, exit2].
+	Fills a multi line Python f string to reproduce that layout with your calculated numbers.
+	Offers it as:
+	A .txt download.
+	A monospaced <pre> block in an “Advanced” drawer in the UI.
+Implementation sketch:
+python
+def cea_style_report(case, reactants, states, performance, mole_fracs):
+    # states: list of dicts for chamber/throat/exit; performance: dict with Cstar, Cf, Isp...
+    lines = []
+    lines.append("THEORETICAL ROCKET PERFORMANCE ASSUMING EQUILIBRIUM")
+    lines.append("COMPOSITION DURING EXPANSION FROM INFINITE AREA COMBUSTOR")
+    lines.append(f"Pin = {case.Pc_psia:8.1f} PSIA")
+    lines.append(f"CASE = {case.name}")
+    lines.append("")
+    lines.append("REACTANT   WT FRACTION   ENERGY   TEMP")
+    for r in reactants:
+        lines.append(f"NAME {r.name:<12s} {r.wt:8.7f} {r.h_kjmol:10.3f} {r.T_ref:7.3f}")
+    # then one big formatted table for states & performance
+    return "\n".join(lines)
+You don’t have to clone the banner exactly; just keep field names and columns identical so COMPANY can eyeball compare to their own CEA runs.
+________________________________________
+5. Composition optimiser: from “user gives wt%” to “engine chooses wt%”
+You already have an optimiser and a clear list of objectives; you mainly need to:
+	Expose mass fractions w_i as decision variables.
+	Wrap all your existing physics in an evaluate(w) function.
+	Let the user choose “maximise Isp”, “minimise sensitivity”, etc., and you optimise w.r.t that function.
+5.1 Decision variables and constraints
+Given user selected ingredients i=1…N with roles, define:
+	Decision variables: w_i (mass fraction of each ingredient).
+	Normalisation: ∑_i▒w_i =1.
+	Bounds: w_i^min≤w_i≤w_i^max (e.g. HTPB 10–20%, Al 10–18%).
+	Additional linear constraints for role totals, e.g.:
+	Min/max oxidiser fraction.
+	Max stabiliser %.
+	Bounds on sum of high energy fillers.
+5.2 Objective functions backed by your physics
+For each candidate composition w:
+	Run thermochem (RocketCEA) → Isp, c^*, flame T, density.
+	Run interior ballistics → Pc, burn rate, burn time, etc.
+	Run sensitivity model → impact, friction, ESD.
+	Optionally run ageing model → service life at 25 and 40 °C.
+Then define objectives:
+	Max Isp:
+f(w)=I_(sp,"delivered" ) (w).
+	Min sensitivity:
+f(w)="ImpactEnergy"(w) (or a weighted function of impact/friction/ESD classes).
+	Max density, Max c^*, etc., similarly.
+	Multi objective: normalise each metric and combine as a weighted sum:
+f(w)=α_1 I ̃_sp+α_2 ρ ̃-α_3 ("SensitivityPenalty" ) ̃+...
+
+Your optimiser then searches in w-space subject to constraints, using SLSQP, GA, or Bayesian search exactly as you already listed.
+5.3 User flow
+	User ticks “Optimise composition”.
+	They select:
+	Ingredients and roles (like now, but weight fields become optional).
+	Objective (Max Isp, Min Sensitivity, etc.).
+	Any hard bounds per ingredient or role.
+	You:
+	Initialise at either their baseline wt% or a sensible guess (e.g. AP 65%, HTPB 15%, Al 18% for AP/HTPB/Al).
+	Run optimiser, calling the full physics at each candidate.
+	Return:
+	Best wt% vector.
+	Key metrics at optimum.
+	Maybe a 2D trade off plot if they choose a bi objective mode.
+	UI shows:
+	A table “Before vs After optimisation”.
+	An “Apply” button that writes the optimised wt% back into the normal composition fields and re runs all tabs.
+This will give you exactly the “we only give component names + goals, optimiser picks wt%” experience you described, grounded in your existing physics stack.
+

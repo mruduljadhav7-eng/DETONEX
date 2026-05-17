@@ -388,6 +388,48 @@ class DetonationResult(BaseModel):
     references: list[str] = []
 
 
+class NozzleStation(BaseModel):
+    P_MPa: float | None = None
+    T_K: float | None = None
+    rho_kg_m3: float | None = None
+    h_kJ_kg: float | None = None
+    u_kJ_kg: float | None = None
+    g_kJ_kg: float | None = None
+    s_kJ_kgK: float | None = None
+    MW: float | None = None
+    Cp_kJ_kgK: float | None = None
+    gamma: float | None = None
+    sonic_vel_m_s: float | None = None
+    mach: float | None = None
+    mu_Pa_s: float | None = None
+    k_W_mK: float | None = None
+    Pr: float | None = None
+    dlnV_dlnP: float | None = None
+    dlnV_dlnT: float | None = None
+
+
+class NozzlePerformance(BaseModel):
+    c_star_m_s: float | None = None
+    CF_vac: float | None = None
+    CF_sl: float | None = None
+    Isp_vac_s: float | None = None
+    Isp_sl_s: float | None = None
+    ve_vac_m_s: float | None = None
+    Pc_over_Pe: float | None = None
+    expansion_ratio: float | None = None
+
+
+class NozzleStations(BaseModel):
+    chamber: NozzleStation
+    throat: NozzleStation
+    exit: NozzleStation
+    performance: NozzlePerformance
+    mole_fractions: dict[str, float] = {}
+    provenance: str = "rocketcea"
+    note: str | None = None
+    report_text: str | None = None
+
+
 class EvaluateResponse(BaseModel):
     name: str
     platform: str
@@ -435,6 +477,10 @@ class EvaluateResponse(BaseModel):
     solver_blocks: SolverBlocks | None = Field(
         None,
         description="Structured 5-mode solver blocks: rocketPerformance, interiorBallistics, detonation, stability, sensitivity",
+    )
+    nozzle_stations: NozzleStations | None = Field(
+        None,
+        description="Full CEA-equivalent station properties at chamber, throat, and exit (P, T, ρ, h, u, g, s, MW, Cp, γ, sonic vel, Mach, transport, mole fractions)",
     )
 
 
@@ -505,8 +551,9 @@ class PatchRegressionLawResponse(BaseModel):
 class OptimizerPoolItem(BaseModel):
     component: str = Field(..., description="Component name")
     role: str = Field(..., description="Functional role")
-    min_fraction: float = Field(0.0, ge=0.0, le=1.0, description="Minimum mass fraction")
-    max_fraction: float = Field(1.0, ge=0.0, le=1.0, description="Maximum mass fraction")
+    mass_fraction: float | None = Field(None, ge=0.0, le=1.0, description="Pinned mass fraction — holds this component fixed and excludes it from optimisation. Leave None to let the optimiser decide.")
+    min_fraction: float = Field(0.0, ge=0.0, le=1.0, description="Minimum mass fraction (ignored when mass_fraction is set)")
+    max_fraction: float = Field(1.0, ge=0.0, le=1.0, description="Maximum mass fraction (ignored when mass_fraction is set)")
 
 
 class OptimizerConstraint(BaseModel):
@@ -558,6 +605,13 @@ class OptimizationCandidate(BaseModel):
     provenance_tc: str = "stub_heuristic"
 
 
+class BeforeAfterRow(BaseModel):
+    component: str
+    role: str
+    before_fraction: float
+    after_fraction: float
+
+
 class OptimizeResponse(BaseModel):
     candidates: list[OptimizationCandidate]
     n_evaluated: int
@@ -565,6 +619,7 @@ class OptimizeResponse(BaseModel):
     objective: str
     provenance: str = "optimizer_grid_slsqp"
     note: str | None = None
+    before_after: list[BeforeAfterRow] | None = None
 
 
 # ── Geometry Compare ───────────────────────────────────────────────────────────

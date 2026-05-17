@@ -57,6 +57,7 @@ from app.schemas.ballistics import (
     ReferenceLaw,
     RegressionResult,
     SensitivityResult,
+    NozzleStations,
     SolverBlock,
     SolverBlocks,
     ThermochemResult,
@@ -70,7 +71,7 @@ from app.services.kinetics import estimate_blend_kinetics
 from app.services.optimizer import run_optimizer
 from app.services.regression import fit_regression, get_reference_law, predict_burn_rate
 from app.services.sensitivity import estimate_sensitivity
-from app.services.thermochem import compute_thermochemistry, compute_isp_of_sweep
+from app.services.thermochem import compute_thermochemistry, compute_isp_of_sweep, compute_nozzle_stations, generate_cea_report
 from app.services.nozzle_corrections import apply_nozzle_corrections, compute_altitude_isp, isp_eps_sweep
 
 logger = logging.getLogger(__name__)
@@ -917,6 +918,20 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
     tc["isp_sl_altitude_km"]   = alt_isp.get("altitude_km")
     tc["isp_sl_ambient_pa"]    = alt_isp.get("ambient_pressure_pa")
 
+    # ── CEA station properties (rocket/missile only) ──────────────────────────
+    nozzle_stations_raw: dict[str, Any] = {}
+    if is_rocket:
+        try:
+            nozzle_stations_raw = compute_nozzle_stations(
+                comps,
+                req.propellant_class,
+                req.chamber_pressure_mpa,
+                expansion_ratio=nozzle_eps,
+                case_name=req.name or "MJ-Engine",
+            )
+        except Exception as _ns_exc:
+            logger.warning("compute_nozzle_stations failed (non-fatal): %s", _ns_exc)
+
     engine = _get_engine()
     reg_result = _lookup_regression_knn(engine, comps, req.propellant_class)
     if reg_result is None:
@@ -1257,6 +1272,13 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         detonation=detonation,
     )
 
+    nozzle_stations: NozzleStations | None = None
+    if nozzle_stations_raw:
+        try:
+            nozzle_stations = NozzleStations.model_validate(nozzle_stations_raw)
+        except Exception as _nse:
+            logger.warning("NozzleStations validation failed (non-fatal): %s", _nse)
+
     return EvaluateResponse(
         name=req.name,
         platform=req.platform,
@@ -1280,6 +1302,39 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         grain_profile=grain_profile,
         reference_law=reference_law,
         solver_blocks=solver_blocks,
+        nozzle_stations=nozzle_stations,
+    )
+
+
+@router.post("/cea-report")
+async def cea_report_endpoint(req: EvaluateRequest) -> StreamingResponse:
+    """
+    Generate and return a NASA CEA-equivalent formatted text report for the given
+    propellant formulation.  The response is a plain-text file attachment.
+    """
+    comps     = [c.model_dump() for c in req.components]
+    nozzle_eps = float(req.nozzle_expansion_ratio or 10.0)
+    try:
+        raw = compute_nozzle_stations(
+            comps,
+            req.propellant_class,
+            req.chamber_pressure_mpa,
+            expansion_ratio=nozzle_eps,
+            case_name=req.name or "MJ-Engine",
+        )
+        report = raw.get("report_text") or generate_cea_report(
+            raw, comps, req.name or "MJ-Engine", req.chamber_pressure_mpa
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"CEA report generation failed: {exc}")
+
+    safe_name = (req.name or "cea_report").replace(" ", "_").replace("/", "-")[:60]
+    return StreamingResponse(
+        iter([report]),
+        media_type="text/plain; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="{safe_name}_cea_report.txt"',
+        },
     )
 
 
@@ -1346,6 +1401,13 @@ async def optimize_endpoint(req: OptimizeRequest) -> OptimizeResponse:
         for c in result["candidates"]
     ]
 
+    from app.schemas.ballistics import BeforeAfterRow as _BAR
+    ba_raw = result.get("before_after")
+    before_after_out = (
+        [_BAR(**row) for row in ba_raw]
+        if ba_raw else None
+    )
+
     return OptimizeResponse(
         candidates=candidates,
         n_evaluated=result["n_evaluated"],
@@ -1353,6 +1415,7 @@ async def optimize_endpoint(req: OptimizeRequest) -> OptimizeResponse:
         objective=result["objective"],
         provenance=result["provenance"],
         note=result.get("note"),
+        before_after=before_after_out,
     )
 
 
@@ -1444,13 +1507,14 @@ async def optimize_stream_endpoint(req: OptimizeRequest) -> StreamingResponse:
             })
 
         final_event = {
-            "type":        "result",
-            "candidates":  candidates_out,
-            "n_evaluated": result["n_evaluated"],
-            "n_feasible":  result["n_feasible"],
-            "objective":   result["objective"],
-            "provenance":  result["provenance"],
-            "note":        result.get("note"),
+            "type":         "result",
+            "candidates":   candidates_out,
+            "n_evaluated":  result["n_evaluated"],
+            "n_feasible":   result["n_feasible"],
+            "objective":    result["objective"],
+            "provenance":   result["provenance"],
+            "note":         result.get("note"),
+            "before_after": result.get("before_after"),
         }
         yield f"data: {json.dumps(final_event)}\n\n"
 

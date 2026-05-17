@@ -760,6 +760,76 @@ def _genetic_search(
     return all_results, evals
 
 
+def _pinned_random_search(
+    pool: list[ComponentPoolItem],
+    propellant_class: str,
+    chamber_pressure_mpa: float,
+    objective: str,
+    weights: WeightSpec | None,
+    constraints: list[ConstraintSpec],
+    n_samples: int = 500,
+    progress_callback: Any = None,
+) -> tuple[list[tuple[float, np.ndarray, dict[str, Any]]], int]:
+    """
+    Dirichlet random search for compositions that contain one or more *pinned*
+    components (items with a ``mass_fraction`` value set).  Pinned components
+    are held fixed at their declared fractions; the remaining 'free' components
+    are sampled with a Dirichlet distribution over the leftover budget.
+
+    Returns ``(results, n_evals)`` in the same format as the other search
+    functions.
+    """
+    n = len(pool)
+    pinned_idxs = [i for i in range(n) if pool[i].get("mass_fraction") is not None]
+    free_idxs   = [i for i in range(n) if pool[i].get("mass_fraction") is None]
+
+    if not free_idxs:
+        return [], 0
+
+    pinned_total = sum(float(pool[i]["mass_fraction"]) for i in pinned_idxs)
+    free_budget  = max(0.0, 1.0 - pinned_total)
+
+    lo_free = np.array([float(pool[i].get("min_fraction", 0.0)) for i in free_idxs])
+    hi_free = np.array([min(float(pool[i].get("max_fraction", 1.0)), free_budget) for i in free_idxs])
+    n_free  = len(free_idxs)
+
+    rng = np.random.default_rng(42)
+    results: list[tuple[float, np.ndarray, dict[str, Any]]] = []
+    evals = 0
+    attempts = 0
+    max_attempts = n_samples * 20
+
+    while evals < n_samples and attempts < max_attempts:
+        attempts += 1
+        raw = rng.dirichlet(np.ones(n_free)) * free_budget
+        raw = np.clip(raw, lo_free, hi_free)
+        raw_sum = float(raw.sum())
+        if raw_sum < 1e-9:
+            continue
+        raw = raw / raw_sum * free_budget
+
+        full = np.zeros(n)
+        for j, i in enumerate(free_idxs):
+            full[i] = raw[j]
+        for i in pinned_idxs:
+            full[i] = float(pool[i]["mass_fraction"])
+
+        metrics = _eval_candidate(full, pool, propellant_class, chamber_pressure_mpa)
+        evals += 1
+        if metrics is not None and _check_constraints(
+            full, pool, constraints, metrics, chamber_pressure_mpa, propellant_class
+        ):
+            score = _objective_fn(objective, weights, metrics)
+            results.append((score, full.copy(), metrics))
+
+        if progress_callback is not None and evals % 50 == 0:
+            top_score = max(r[0] for r in results) if results else None
+            progress_callback(evals, len(results), top_score)
+
+    results.sort(key=lambda x: x[0], reverse=True)
+    return results, evals
+
+
 def run_optimizer(
     pool: list[ComponentPoolItem],
     objective: str = "maximize_isp",
@@ -809,7 +879,45 @@ def run_optimizer(
 
     n_refinement_attempts = 0
 
-    if method == "bayesian":
+    # ── Pin detection: components with a fixed mass_fraction bypass grid/bayesian/genetic ──
+    has_pins = any(item.get("mass_fraction") is not None for item in pool)
+
+    if has_pins:
+        n_pinned = sum(1 for item in pool if item.get("mass_fraction") is not None)
+        search_results, total_evals = _pinned_random_search(
+            pool, propellant_class, chamber_pressure_mpa,
+            objective, weights, constraints,
+            n_samples=500,
+            progress_callback=progress_callback,
+        )
+        n_feasible = len(search_results)
+        # SLSQP refinement: clamp pinned bounds tightly so scipy respects the pin
+        pinned_pool: list[ComponentPoolItem] = []
+        for item in pool:
+            d = dict(item)
+            if d.get("mass_fraction") is not None:
+                pf = float(d["mass_fraction"])
+                d["min_fraction"] = pf
+                d["max_fraction"] = pf
+            pinned_pool.append(d)
+        refined: list[tuple[float, np.ndarray, dict[str, Any]]] = []
+        for _, seed_fracs, _ in search_results[:5]:
+            res = _slsqp_refine(
+                seed_fracs, pinned_pool, propellant_class, chamber_pressure_mpa,
+                objective, weights, constraints,
+            )
+            if res is not None:
+                refined.append(res)
+                n_refinement_attempts += 1
+        all_candidates = search_results + refined
+        provenance = f"optimizer_{method}_pinned"
+        note_method = (
+            f"Pin-constrained search ({n_pinned} component(s) fixed, {len(pool) - n_pinned} free). "
+            f"Dirichlet random sampling (500 evaluations) over free components "
+            f"followed by SLSQP refinement from top-5 seeds."
+        )
+
+    elif method == "bayesian":
         max_evals = max(n_initial_points + 200, 300)
         search_results, total_evals = _bayesian_search(
             pool, propellant_class, chamber_pressure_mpa,
@@ -921,12 +1029,44 @@ def run_optimizer(
         method, n_feasible, len(all_candidates), len(candidates_out),
     )
 
+    # ── before_after comparison: baseline (equal-split / pinned) vs rank-1 ──────
+    before_after: list[dict[str, Any]] | None = None
+    if all_candidates:
+        best_fracs = all_candidates[0][1]
+        best_total = float(best_fracs.sum())
+        best_normed = best_fracs / best_total if best_total > 1e-6 else best_fracs
+
+        pinned_idxs = [i for i, item in enumerate(pool) if item.get("mass_fraction") is not None]
+        free_idxs   = [i for i, item in enumerate(pool) if item.get("mass_fraction") is None]
+        pinned_total_ba = sum(float(pool[i]["mass_fraction"]) for i in pinned_idxs) if pinned_idxs else 0.0
+        free_budget_ba  = max(0.0, 1.0 - pinned_total_ba)
+        n_free_ba = len(free_idxs)
+
+        before_fracs = np.zeros(len(pool))
+        for i in pinned_idxs:
+            before_fracs[i] = float(pool[i]["mass_fraction"])
+        if n_free_ba > 0:
+            equal_split = free_budget_ba / n_free_ba
+            for i in free_idxs:
+                before_fracs[i] = equal_split
+
+        before_after = [
+            {
+                "component":       pool[i]["component"],
+                "role":            pool[i]["role"],
+                "before_fraction": round(float(before_fracs[i]), 4),
+                "after_fraction":  round(float(best_normed[i]), 4),
+            }
+            for i in range(len(pool))
+        ]
+
     return {
-        "candidates":  candidates_out,
-        "n_evaluated": total_evals + n_refinement_attempts,
-        "n_feasible":  n_feasible,
-        "objective":   objective,
-        "provenance":  provenance,
+        "candidates":   candidates_out,
+        "n_evaluated":  total_evals + n_refinement_attempts,
+        "n_feasible":   n_feasible,
+        "objective":    objective,
+        "provenance":   provenance,
+        "before_after": before_after,
         "note": (
             f"{note_method} "
             f"Burn rate is composition-dependent (oxidiser-loading scaled). "

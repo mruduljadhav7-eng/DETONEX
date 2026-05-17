@@ -514,6 +514,14 @@ interface OptimizerPoolRow {
   role: string;
   min_fraction: string;
   max_fraction: string;
+  mass_fraction?: string;
+}
+
+interface BeforeAfterRow {
+  component: string;
+  role: string;
+  before_fraction: number;
+  after_fraction: number;
 }
 
 interface OptimizerConstraintRow {
@@ -678,6 +686,7 @@ interface OptimizeResult {
   objective: string;
   provenance: string;
   note?: string | null;
+  before_after?: BeforeAfterRow[] | null;
 }
 
 interface DetonationResult {
@@ -763,6 +772,49 @@ interface PhysicsData {
   grain_profile?: GrainProfile | null;
   reference_law?: { a: number; n: number; label: string; pressure_min_mpa?: number | null; pressure_max_mpa?: number | null; citation?: string | null } | null;
   solverBlocks?: SolverBlocks | null;
+  nozzle_stations?: NozzleStations | null;
+}
+
+interface NozzleStation {
+  P_MPa?: number | null;
+  T_K?: number | null;
+  rho_kg_m3?: number | null;
+  h_kJ_kg?: number | null;
+  u_kJ_kg?: number | null;
+  g_kJ_kg?: number | null;
+  s_kJ_kgK?: number | null;
+  MW?: number | null;
+  Cp_kJ_kgK?: number | null;
+  gamma?: number | null;
+  sonic_vel_m_s?: number | null;
+  mach?: number | null;
+  mu_Pa_s?: number | null;
+  k_W_mK?: number | null;
+  Pr?: number | null;
+  dlnV_dlnP?: number | null;
+  dlnV_dlnT?: number | null;
+}
+
+interface NozzlePerformance {
+  c_star_m_s?: number | null;
+  CF_vac?: number | null;
+  CF_sl?: number | null;
+  Isp_vac_s?: number | null;
+  Isp_sl_s?: number | null;
+  ve_vac_m_s?: number | null;
+  Pc_over_Pe?: number | null;
+  expansion_ratio?: number | null;
+}
+
+interface NozzleStations {
+  chamber: NozzleStation;
+  throat: NozzleStation;
+  exit: NozzleStation;
+  performance: NozzlePerformance;
+  mole_fractions?: Record<string, number>;
+  provenance?: string;
+  note?: string | null;
+  report_text?: string | null;
 }
 
 type SolverProvenance = "physics" | "heuristic" | "not_run";
@@ -5324,10 +5376,10 @@ const POOL_PRESETS: PoolPreset[] = [
     label: "Composite (AP/HTPB)",
     description: "Standard composite solid propellant — AP oxidiser, HTPB binder, aluminium fuel",
     rows: [
-      { component: "Ammonium perchlorate", role: "oxidiser",   min_fraction: "60", max_fraction: "80" },
-      { component: "HTPB",                 role: "binder",     min_fraction: "8",  max_fraction: "20" },
-      { component: "Aluminum",             role: "fuel",       min_fraction: "10", max_fraction: "22" },
-      { component: "Iron oxide",           role: "burn_rate_modifier", min_fraction: "0", max_fraction: "2" },
+      { component: "Ammonium perchlorate", role: "oxidiser",   min_fraction: "60", max_fraction: "80", mass_fraction: "" },
+      { component: "HTPB",                 role: "binder",     min_fraction: "8",  max_fraction: "20", mass_fraction: "" },
+      { component: "Aluminum",             role: "fuel",       min_fraction: "10", max_fraction: "22", mass_fraction: "" },
+      { component: "Iron oxide",           role: "burn_rate_modifier", min_fraction: "0", max_fraction: "2", mass_fraction: "" },
     ],
   },
   {
@@ -5335,10 +5387,10 @@ const POOL_PRESETS: PoolPreset[] = [
     label: "Double-Base (NC/NG)",
     description: "Classic double-base propellant — nitrocellulose matrix with nitroglycerin plasticiser",
     rows: [
-      { component: "Nitrocellulose",  role: "binder",       min_fraction: "40", max_fraction: "75" },
-      { component: "Nitroglycerin",   role: "plasticiser",  min_fraction: "20", max_fraction: "45" },
-      { component: "DPA",             role: "stabiliser",   min_fraction: "0",  max_fraction: "3"  },
-      { component: "DBP",             role: "plasticiser",  min_fraction: "0",  max_fraction: "10" },
+      { component: "Nitrocellulose",  role: "binder",       min_fraction: "40", max_fraction: "75", mass_fraction: "" },
+      { component: "Nitroglycerin",   role: "plasticiser",  min_fraction: "20", max_fraction: "45", mass_fraction: "" },
+      { component: "DPA",             role: "stabiliser",   min_fraction: "0",  max_fraction: "3",  mass_fraction: "" },
+      { component: "DBP",             role: "plasticiser",  min_fraction: "0",  max_fraction: "10", mass_fraction: "" },
     ],
   },
   {
@@ -5346,12 +5398,12 @@ const POOL_PRESETS: PoolPreset[] = [
     label: "Advanced Energetic (GAP/CL-20)",
     description: "High-performance formulation — GAP energetic binder, CL-20 filler, TMETN/BTTN plasticisers",
     rows: [
-      { component: "GAP",    role: "binder",       min_fraction: "15", max_fraction: "35" },
-      { component: "CL-20",  role: "filler",       min_fraction: "40", max_fraction: "65" },
-      { component: "TMETN",  role: "plasticiser",  min_fraction: "5",  max_fraction: "20" },
-      { component: "BTTN",   role: "plasticiser",  min_fraction: "0",  max_fraction: "15" },
-      { component: "DINA",   role: "plasticiser",  min_fraction: "0",  max_fraction: "10" },
-      { component: "TAGN",   role: "oxidiser",     min_fraction: "0",  max_fraction: "15" },
+      { component: "GAP",    role: "binder",       min_fraction: "15", max_fraction: "35", mass_fraction: "" },
+      { component: "CL-20",  role: "filler",       min_fraction: "40", max_fraction: "65", mass_fraction: "" },
+      { component: "TMETN",  role: "plasticiser",  min_fraction: "5",  max_fraction: "20", mass_fraction: "" },
+      { component: "BTTN",   role: "plasticiser",  min_fraction: "0",  max_fraction: "15", mass_fraction: "" },
+      { component: "DINA",   role: "plasticiser",  min_fraction: "0",  max_fraction: "10", mass_fraction: "" },
+      { component: "TAGN",   role: "oxidiser",     min_fraction: "0",  max_fraction: "15", mass_fraction: "" },
     ],
   },
 ];
@@ -5404,12 +5456,13 @@ function OptimizerPanel({
         role: r.role,
         min_fraction: "0",
         max_fraction: "100",
+        mass_fraction: "",
       }));
     }
     return [
-      { component: "Ammonium perchlorate", role: "oxidiser", min_fraction: "0", max_fraction: "80" },
-      { component: "HTPB",                 role: "binder",   min_fraction: "5", max_fraction: "30" },
-      { component: "Aluminum",             role: "fuel",     min_fraction: "0", max_fraction: "25" },
+      { component: "Ammonium perchlorate", role: "oxidiser", min_fraction: "0", max_fraction: "80", mass_fraction: "" },
+      { component: "HTPB",                 role: "binder",   min_fraction: "5", max_fraction: "30", mass_fraction: "" },
+      { component: "Aluminum",             role: "fuel",     min_fraction: "0", max_fraction: "25", mass_fraction: "" },
     ];
   }, []);
 
@@ -5435,7 +5488,7 @@ function OptimizerPanel({
 
   function addPoolRow() {
     if (pool.length >= maxPoolSize) return;
-    setPool(p => [...p, { component: "", role: "oxidiser", min_fraction: "0", max_fraction: "100" }]);
+    setPool(p => [...p, { component: "", role: "oxidiser", min_fraction: "0", max_fraction: "100", mass_fraction: "" }]);
   }
 
   function removePoolRow(i: number) {
@@ -5479,12 +5532,18 @@ function OptimizerPanel({
     setSelectedRank(null);
     setProgress(null);
 
-    const poolPayload = validPool.map(r => ({
-      component: r.component.trim(),
-      role: r.role,
-      min_fraction: Math.max(0, Math.min(1, parseFloat(r.min_fraction || "0") / 100)),
-      max_fraction: Math.max(0, Math.min(1, parseFloat(r.max_fraction || "100") / 100)),
-    }));
+    const poolPayload = validPool.map(r => {
+      const pinRaw = (r.mass_fraction ?? "").trim();
+      const pinVal = pinRaw !== "" ? parseFloat(pinRaw) : NaN;
+      const hasPinVal = !isNaN(pinVal) && pinVal >= 0 && pinVal <= 100;
+      return {
+        component: r.component.trim(),
+        role: r.role,
+        min_fraction: Math.max(0, Math.min(1, parseFloat(r.min_fraction || "0") / 100)),
+        max_fraction: Math.max(0, Math.min(1, parseFloat(r.max_fraction || "100") / 100)),
+        ...(hasPinVal ? { mass_fraction: Math.max(0, Math.min(1, pinVal / 100)) } : {}),
+      };
+    });
 
     const constraintsPayload = constraints
       .filter(c => c.value.trim())
@@ -5566,12 +5625,13 @@ function OptimizerPanel({
             setProgress({ evaluated: event.evaluated, feasible: event.feasible, top_score: event.top_score ?? null });
           } else if (event.type === "result") {
             const data: OptimizeResult = {
-              candidates:  event.candidates,
-              n_evaluated: event.n_evaluated,
-              n_feasible:  event.n_feasible,
-              objective:   event.objective,
-              provenance:  event.provenance,
-              note:        event.note ?? null,
+              candidates:   event.candidates,
+              n_evaluated:  event.n_evaluated,
+              n_feasible:   event.n_feasible,
+              objective:    event.objective,
+              provenance:   event.provenance,
+              note:         event.note ?? null,
+              before_after: event.before_after ?? null,
             };
             setResult(data);
             if (data.candidates.length > 0) setSelectedRank(1);
@@ -5714,6 +5774,7 @@ function OptimizerPanel({
                 <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase">Role</th>
                 <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase">Min%</th>
                 <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase">Max%</th>
+                <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-amber-500/70 uppercase" title="Pin this component to an exact mass fraction (%). Leave blank to let the optimiser decide.">Pin%</th>
                 <th className="px-2 py-1.5" />
               </tr>
             </thead>
@@ -5752,6 +5813,15 @@ function OptimizerPanel({
                       className="w-10 bg-transparent font-mono text-foreground focus:outline-none text-xs"
                     />
                   </td>
+                  <td className="px-2 py-1">
+                    <input
+                      type="number" min={0} max={100} step={0.1}
+                      value={row.mass_fraction ?? ""}
+                      placeholder="—"
+                      onChange={e => updatePoolRow(i, "mass_fraction", e.target.value)}
+                      className={`w-12 bg-transparent font-mono focus:outline-none text-xs ${(row.mass_fraction ?? "").trim() !== "" ? "text-amber-400 font-semibold" : "text-muted-foreground/40"}`}
+                    />
+                  </td>
                   <td className="px-2 py-1 text-right">
                     {pool.length > 2 && (
                       <button onClick={() => removePoolRow(i)} className="text-muted-foreground/40 hover:text-red-500 transition-colors text-xs">✕</button>
@@ -5762,7 +5832,7 @@ function OptimizerPanel({
             </tbody>
           </table>
         </div>
-        <p className="text-[9px] text-muted-foreground/40 mt-1">Min/Max columns are mass-fraction bounds (%). Components below 0.01% are excluded from results. {optimizerMethod !== "grid_slsqp" && <span className="text-primary/60">Up to 12 components with Bayesian / Genetic.</span>}</p>
+        <p className="text-[9px] text-muted-foreground/40 mt-1">Min/Max are search bounds (%). <span className="text-amber-500/60 font-medium">Pin%</span> fixes a component at an exact fraction — leave blank to let the optimiser decide. Components below 0.01% are excluded from results. {optimizerMethod !== "grid_slsqp" && <span className="text-primary/60">Up to 12 components with Bayesian / Genetic.</span>}</p>
       </div>
 
       {/* Method */}
@@ -6016,6 +6086,46 @@ function OptimizerPanel({
               {result.n_feasible} feasible · objective: {result.objective} · {result.provenance?.replace("optimizer_", "") ?? "grid_slsqp"}
             </span>
           </div>
+
+          {/* Before / After comparison (shown when any component was pinned) */}
+          {result.before_after && result.before_after.length > 0 && (
+            <div className="border border-amber-500/25 bg-amber-500/5 rounded-lg overflow-hidden">
+              <div className="px-3 py-1.5 border-b border-amber-500/20 flex items-center gap-1.5">
+                <span className="text-[9px] font-semibold uppercase tracking-wider text-amber-500/80">Before / After — Equal-split baseline vs Rank-1 result</span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-[10px]">
+                  <thead>
+                    <tr className="border-b border-amber-500/15">
+                      <th className="text-left px-3 py-1 text-[9px] font-semibold text-muted-foreground/50 uppercase">Component</th>
+                      <th className="text-left px-2 py-1 text-[9px] font-semibold text-muted-foreground/50 uppercase">Role</th>
+                      <th className="text-right px-3 py-1 text-[9px] font-semibold text-muted-foreground/50 uppercase">Before %</th>
+                      <th className="text-right px-3 py-1 text-[9px] font-semibold text-amber-500/70 uppercase">After %</th>
+                      <th className="text-right px-3 py-1 text-[9px] font-semibold text-muted-foreground/50 uppercase">Δ pp</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/15">
+                    {result.before_after.map((row, i) => {
+                      const beforePct = (row.before_fraction * 100);
+                      const afterPct  = (row.after_fraction  * 100);
+                      const delta     = afterPct - beforePct;
+                      return (
+                        <tr key={i} className="hover:bg-muted/5">
+                          <td className="px-3 py-1 font-medium text-foreground/80">{row.component}</td>
+                          <td className="px-2 py-1 text-muted-foreground/50">{row.role}</td>
+                          <td className="px-3 py-1 text-right font-mono text-muted-foreground/60">{beforePct.toFixed(1)}</td>
+                          <td className="px-3 py-1 text-right font-mono font-semibold text-amber-400">{afterPct.toFixed(1)}</td>
+                          <td className={`px-3 py-1 text-right font-mono text-[9px] ${Math.abs(delta) < 0.05 ? "text-muted-foreground/30" : delta > 0 ? "text-emerald-400" : "text-red-400"}`}>
+                            {delta > 0.005 ? "+" : ""}{delta.toFixed(1)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
 
           {/* Parallel coordinates chart */}
           <div className="bg-muted/5 border border-border/30 rounded-lg p-2 overflow-x-auto">
@@ -8377,6 +8487,157 @@ function ModelSectionHeader({
   );
 }
 
+function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: string }) {
+  const [mfExpanded, setMfExpanded] = React.useState(false);
+  const pf = ns.performance;
+  const isCEA = ns.provenance === "rocketcea";
+  const cols: { label: string; stn: NozzleStation }[] = [
+    { label: "Chamber", stn: ns.chamber },
+    { label: "Throat",  stn: ns.throat  },
+    { label: "Exit",    stn: ns.exit    },
+  ];
+  const fv = (v: number | null | undefined, dec = 4) =>
+    v != null ? v.toFixed(dec) : "—";
+  type PropRow = { label: string; key: keyof NozzleStation; dec?: number; unit?: string };
+  const rows: PropRow[] = [
+    { label: "P",                key: "P_MPa",        dec: 4, unit: "MPa"      },
+    { label: "T",                key: "T_K",          dec: 1, unit: "K"        },
+    { label: "ρ",                key: "rho_kg_m3",    dec: 3, unit: "kg/m³"   },
+    { label: "h",                key: "h_kJ_kg",      dec: 1, unit: "kJ/kg"   },
+    { label: "u",                key: "u_kJ_kg",      dec: 1, unit: "kJ/kg"   },
+    { label: "g",                key: "g_kJ_kg",      dec: 0, unit: "kJ/kg"   },
+    { label: "s",                key: "s_kJ_kgK",     dec: 4, unit: "kJ/kg·K" },
+    { label: "MW",               key: "MW",           dec: 3, unit: "g/mol"   },
+    { label: "Cp",               key: "Cp_kJ_kgK",    dec: 4, unit: "kJ/kg·K" },
+    { label: "γ",                key: "gamma",        dec: 4                  },
+    { label: "Sonic vel",        key: "sonic_vel_m_s",dec: 1, unit: "m/s"     },
+    { label: "Mach",             key: "mach",         dec: 3                  },
+    { label: "μ",                key: "mu_Pa_s",      dec: 6, unit: "Pa·s"    },
+    { label: "k",                key: "k_W_mK",       dec: 4, unit: "W/m·K"  },
+    { label: "Pr",               key: "Pr",           dec: 4                  },
+    { label: "(∂lnV/∂lnP)ₜ",    key: "dlnV_dlnP",    dec: 5                  },
+    { label: "(∂lnV/∂lnT)ₚ",    key: "dlnV_dlnT",    dec: 5                  },
+  ];
+  const mf = ns.mole_fractions ?? {};
+
+  return (
+    <div className="space-y-3">
+      {/* Header row */}
+      <div className="flex items-center justify-between">
+        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+          Station Properties&nbsp;
+          <span className={`px-1 py-px rounded text-[8px] font-bold ${isCEA ? "bg-green-500/15 text-green-700 dark:text-green-400" : "bg-amber-500/15 text-amber-700 dark:text-amber-400"}`}>
+            {isCEA ? "RocketCEA equilibrium" : "Isentropic estimate"}
+          </span>
+        </div>
+        {ns.report_text && (
+          <button
+            onClick={() => {
+              const blob = new Blob([ns.report_text!], { type: "text/plain" });
+              const url  = URL.createObjectURL(blob);
+              const a    = document.createElement("a");
+              a.href     = url;
+              a.download = `${(caseName || "cea_report").replace(/\s+/g, "_")}_cea_report.txt`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            className="flex items-center gap-1 px-2 py-1 text-[9px] font-semibold rounded border bg-sky-500/10 border-sky-500/30 text-sky-700 dark:text-sky-400 hover:bg-sky-500/20 transition-all whitespace-nowrap"
+          >
+            ↓ Export CEA Report
+          </button>
+        )}
+      </div>
+
+      {/* Station table */}
+      <div className="overflow-x-auto rounded-md border border-border/30">
+        <table className="w-full text-[10px] font-mono">
+          <thead>
+            <tr className="bg-muted/20 border-b border-border/30">
+              <th className="text-left px-2 py-1.5 font-semibold text-muted-foreground/70 w-40 font-sans">Property</th>
+              {cols.map(({ label }) => (
+                <th key={label} className="text-right px-2 py-1.5 font-semibold text-muted-foreground/80">{label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ label, key, dec = 4, unit }, ri) => {
+              const vals = cols.map(({ stn }) => stn[key]);
+              if (vals.every(v => v == null)) return null;
+              return (
+                <tr key={key} className={ri % 2 === 0 ? "bg-background/40" : "bg-muted/10"}>
+                  <td className="px-2 py-1 text-muted-foreground/70 font-sans text-[9px] whitespace-nowrap">
+                    {label}{unit ? <span className="text-muted-foreground/40 ml-0.5">({unit})</span> : ""}
+                  </td>
+                  {cols.map(({ label: cl, stn }) => (
+                    <td key={cl} className="px-2 py-1 text-right tabular-nums text-foreground/80">
+                      {fv(stn[key] as number | null, dec)}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Performance mini-cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {pf.c_star_m_s  != null && (
+          <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
+            <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wide">c*</div>
+            <div className="text-[11px] font-mono font-bold text-foreground/80">{pf.c_star_m_s.toFixed(1)} <span className="text-[8px] font-normal">m/s</span></div>
+          </div>
+        )}
+        {pf.CF_vac != null && (
+          <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
+            <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wide">C_F (vac)</div>
+            <div className="text-[11px] font-mono font-bold text-foreground/80">{pf.CF_vac.toFixed(4)}</div>
+          </div>
+        )}
+        {pf.Pc_over_Pe != null && (
+          <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
+            <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wide">Pc / Pe</div>
+            <div className="text-[11px] font-mono font-bold text-foreground/80">{pf.Pc_over_Pe.toFixed(2)}</div>
+          </div>
+        )}
+        {pf.ve_vac_m_s != null && (
+          <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
+            <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wide">v_e (vac)</div>
+            <div className="text-[11px] font-mono font-bold text-foreground/80">{pf.ve_vac_m_s.toFixed(0)} <span className="text-[8px] font-normal">m/s</span></div>
+          </div>
+        )}
+      </div>
+
+      {/* Mole fractions collapsible */}
+      {Object.keys(mf).length > 0 && (
+        <div className="rounded-md border border-border/30">
+          <button
+            onClick={() => setMfExpanded(x => !x)}
+            className="w-full flex items-center justify-between px-3 py-2 text-[10px] font-semibold text-muted-foreground/70 hover:text-foreground/80 transition-colors"
+          >
+            <span>Mole Fractions — {Object.keys(mf).length} species</span>
+            <span className="text-[9px]">{mfExpanded ? "▲" : "▼"}</span>
+          </button>
+          {mfExpanded && (
+            <div className="px-3 pb-2 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-0.5 border-t border-border/20">
+              {Object.entries(mf).sort((a, b) => b[1] - a[1]).map(([sp, frac]) => (
+                <div key={sp} className="flex justify-between text-[9px] font-mono py-0.5">
+                  <span className="text-foreground/70">{sp}</span>
+                  <span className="text-muted-foreground/60">{frac.toFixed(5)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {ns.note && (
+        <p className="text-[9px] text-amber-700 dark:text-amber-400 italic">{ns.note}</p>
+      )}
+    </div>
+  );
+}
+
 function SolverProvenanceBanner({ block }: { block: SolverBlock | undefined }) {
   if (!block || block.provenance === "physics") return null;
   if (block.provenance === "not_run") return (
@@ -8861,6 +9122,14 @@ function ResultsModal({
                       </div>
                     );
                   })()}
+
+                  {/* ── CEA Station Properties table ───────────────────── */}
+                  {tabPhysics.nozzle_stations && (
+                    <NozzleStationsPanel
+                      ns={tabPhysics.nozzle_stations}
+                      caseName={tabPhysics.name}
+                    />
+                  )}
                 </div>
               ) : (
                 <div className="flex items-start gap-2 px-3 py-3 bg-muted/10 border border-border/30 rounded-lg">

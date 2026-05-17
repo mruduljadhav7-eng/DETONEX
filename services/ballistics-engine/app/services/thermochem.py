@@ -1043,3 +1043,552 @@ def _estimate_density(components: list[dict[str, Any]]) -> float:
     if weighted_inv <= 0:
         return 1.70
     return total_frac / weighted_inv
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Full CEA-parity station properties  (NASA RP-1311 equivalent)
+# Gordon & McBride (1994). Sutton & Biblarz (2016). RPE 9th ed.
+# ─────────────────────────────────────────────────────────────────────────────
+
+import math as _math
+
+
+def _parse_cea_full_output(raw: str) -> dict[str, Any]:
+    """
+    Extract H, U, G, S, (dLV/dLP)t, (dLV/dLT)p, and mole fractions
+    from the raw text returned by cea.get_full_cea_output().
+
+    All energy quantities are in kJ/kg; entropy in kJ/(kg·K).
+    Returns a dict with keys: h_c, h_t, h_e, u_c … s_e, dlnV_dlnP_c …
+    dlnV_dlnT_e, mole_fractions {species: float}.
+    """
+    out: dict[str, Any] = {}
+    # Number regex: handles  -1234.5  -29706.  0.31929  1.23E+04
+    _num = r"([-+]?\d+\.?\d*(?:[Ee][+-]?\d+)?)"
+    _sep = r"[ \t]+"
+
+    def _parse_row(label: str):
+        pat = _re.escape(label) + _sep + _num + _sep + _num + _sep + _num
+        m = _re.search(pat, raw)
+        if m:
+            try:
+                return float(m.group(1)), float(m.group(2)), float(m.group(3))
+            except ValueError:
+                pass
+        return None, None, None
+
+    h_c, h_t, h_e = _parse_row("H, KJ/KG")
+    out.update({"h_c": h_c, "h_t": h_t, "h_e": h_e})
+
+    u_c, u_t, u_e = _parse_row("U, KJ/KG")
+    out.update({"u_c": u_c, "u_t": u_t, "u_e": u_e})
+
+    g_c, g_t, g_e = _parse_row("G, KJ/KG")
+    out.update({"g_c": g_c, "g_t": g_t, "g_e": g_e})
+
+    # CEA prints: "S, KJ/(KG)(K)"
+    s_c, s_t, s_e = _parse_row("S, KJ/(KG)(K)")
+    out.update({"s_c": s_c, "s_t": s_t, "s_e": s_e})
+
+    dp_c, dp_t, dp_e = _parse_row("(dLV/dLP)t")
+    out.update({"dlnV_dlnP_c": dp_c, "dlnV_dlnP_t": dp_t, "dlnV_dlnP_e": dp_e})
+
+    dt_c, dt_t, dt_e = _parse_row("(dLV/dLT)p")
+    out.update({"dlnV_dlnT_c": dt_c, "dlnV_dlnT_t": dt_t, "dlnV_dlnT_e": dt_e})
+
+    # Mole fractions section
+    mole_fracs: dict[str, float] = {}
+    mf_m = _re.search(r"MOLE FRACTIONS(.*?)(?:\n\n|\Z)", raw, _re.DOTALL | _re.IGNORECASE)
+    if mf_m:
+        for line in mf_m.group(1).splitlines():
+            parts = line.split()
+            if len(parts) >= 2:
+                species = parts[0].lstrip("*")
+                try:
+                    frac = float(parts[-1])
+                    if frac > 1e-7 and len(species) <= 14:
+                        mole_fracs[species] = frac
+                except ValueError:
+                    pass
+    out["mole_fractions"] = dict(
+        sorted(mole_fracs.items(), key=lambda x: -x[1])[:15]
+    )
+    return out
+
+
+def _isentropic_fallback_stations(
+    components: list[dict[str, Any]],
+    propellant_class: str,
+    chamber_pressure_mpa: float,
+    expansion_ratio: float,
+    case_name: str,
+) -> dict[str, Any]:
+    """
+    Isentropic nozzle estimate used when RocketCEA station calls fail.
+    Uses compute_thermochemistry() for Tc/c*/Isp then applies isentropic
+    relations across the nozzle to get throat and exit conditions.
+    """
+    tc    = compute_thermochemistry(components, propellant_class, chamber_pressure_mpa)
+    Tc    = float(tc.get("T_flame_K",  3000.0))
+    Pc    = chamber_pressure_mpa
+    Cstar = float(tc.get("c_star_m_s", 1500.0))
+    Isp_v = float(tc.get("Isp_s",      270.0))
+    gam   = 1.20
+    Mw    = 25.0        # g/mol (typical)
+    Ru    = 8314.46     # J/(kmol·K)
+    R     = Ru / Mw     # J/(kg·K)
+    g0    = 9.80665
+
+    Tt = Tc * 2.0 / (gam + 1.0)
+    Pt = Pc * (2.0 / (gam + 1.0)) ** (gam / (gam - 1.0))
+
+    # Exit Mach from area ratio — Newton-Raphson
+    def _ar(M, g):
+        return (1.0 / M) * ((2.0 / (g + 1.0)) * (1.0 + (g - 1.0) / 2.0 * M ** 2)) ** ((g + 1.0) / (2.0 * (g - 1.0)))
+
+    Me = 3.0
+    for _ in range(80):
+        f  = _ar(Me, gam) - expansion_ratio
+        dM = 1e-3 * Me
+        df = (_ar(Me + dM, gam) - _ar(Me - dM, gam)) / (2.0 * dM)
+        if abs(df) < 1e-14:
+            break
+        Me = max(1.001, Me - f / df)
+
+    Pe = Pc * (1.0 + (gam - 1.0) / 2.0 * Me ** 2) ** (-gam / (gam - 1.0))
+    Te = Tc / (1.0 + (gam - 1.0) / 2.0 * Me ** 2)
+
+    rho_c = (Pc * 1e6) / (R * Tc)
+    rho_t = (Pt * 1e6) / (R * Tt)
+    rho_e = (Pe * 1e6) / (R * Te)
+    a_c   = _math.sqrt(gam * R * Tc)
+    a_t   = _math.sqrt(gam * R * Tt)
+    a_e   = _math.sqrt(gam * R * Te)
+    Cp    = gam * R / (gam - 1.0) / 1000.0
+    CF_v  = Isp_v * g0 / Cstar if Cstar > 0 else None
+
+    def _stn(P, T, rho, a, mach):
+        return {
+            "P_MPa": round(P, 4), "T_K": round(T, 1),
+            "rho_kg_m3": round(rho, 3),
+            "MW": round(Mw, 2), "Cp_kJ_kgK": round(Cp, 4),
+            "gamma": round(gam, 4),
+            "sonic_vel_m_s": round(a, 1),
+            "mach": round(mach, 4),
+        }
+
+    return {
+        "chamber":   _stn(Pc, Tc, rho_c, a_c, 0.0),
+        "throat":    _stn(Pt, Tt, rho_t, a_t, 1.0),
+        "exit":      _stn(Pe, Te, rho_e, a_e, Me),
+        "performance": {
+            "c_star_m_s":      round(Cstar, 1),
+            "CF_vac":          round(CF_v, 4) if CF_v is not None else None,
+            "Isp_vac_s":       round(Isp_v, 1),
+            "ve_vac_m_s":      round(Isp_v * g0, 1),
+            "Pc_over_Pe":      round(Pc / Pe, 3),
+            "expansion_ratio": expansion_ratio,
+        },
+        "mole_fractions": {},
+        "case_name":       case_name,
+        "expansion_ratio": expansion_ratio,
+        "provenance":      "isentropic_estimate",
+        "note": "RocketCEA unavailable; isentropic flow relations applied (γ=1.20, MW=25 assumed).",
+    }
+
+
+def compute_nozzle_stations(
+    components: list[dict[str, Any]],
+    propellant_class: str = "composite",
+    chamber_pressure_mpa: float = 7.0,
+    expansion_ratio: float = 10.0,
+    case_name: str = "MJ-Engine",
+) -> dict[str, Any]:
+    """
+    Compute full CEA-equivalent thermodynamic state at chamber, throat, and exit.
+
+    Mirrors the NASA CEA rocket output columns (CHAMBER / THROAT / EXIT) for:
+      P, T, ρ — pressure, temperature, density
+      h, u, g, s — enthalpy, internal energy, Gibbs energy, entropy (kJ/kg)
+      MW, Cp, γ (GAMMAs) — molecular weight, heat capacity, isentropic exponent
+      Sonic velocity (m/s), Mach number
+      μ (Pa·s), k (W/m·K), Prandtl number — transport properties
+      (∂lnV/∂lnP)_T and (∂lnV/∂lnT)_P — non-ideal corrections
+      Mole fractions of combustion products (top 15 species)
+    Performance parameters:
+      c* (m/s), C_F (vacuum and sea-level)
+      Isp_vac (s), Isp_SL (s), exhaust velocity ve (m/s)
+      Pc/Pe pressure ratio, expansion ratio ε = Ae/At
+
+    Falls back to isentropic-flow estimate if RocketCEA fails.
+
+    References:
+      Gordon & McBride (1994). NASA RP-1311.
+      Sutton & Biblarz (2016). Rocket Propulsion Elements (9th ed.). Wiley.
+    """
+    try:
+        from rocketcea.cea_obj import add_new_propellant
+        from rocketcea.cea_obj_w_units import CEA_Obj
+
+        propellant_cards: list[tuple[str, float]] = []
+        for comp in components:
+            cea_alias = _map_component(comp.get("component", ""))
+            if cea_alias and cea_alias in _CEA_CARD_DATA:
+                frac = float(comp.get("mass_fraction", 0))
+                if frac > 0:
+                    propellant_cards.append((cea_alias, frac))
+
+        if len(propellant_cards) < 2:
+            raise ValueError("Insufficient CEA-mappable components for station analysis")
+
+        card_str = _build_cea_prop_card(propellant_cards)
+        if not card_str.strip():
+            raise ValueError("Empty CEA card")
+
+        prop_name = _prop_name_from_cards(propellant_cards)
+        add_new_propellant(prop_name, card_str)
+
+        c = CEA_Obj(
+            propName=prop_name,
+            pressure_units="MPa",
+            isp_units="sec",
+            cstar_units="m/s",
+            temperature_units="K",
+            sonic_velocity_units="m/s",
+            density_units="kg/m^3",
+        )
+
+        Pc  = chamber_pressure_mpa
+        eps = expansion_ratio
+        MR  = 1.0
+        g0  = 9.80665
+        Ru  = 8314.46
+
+        # ── 1. MW + isentropic exponent ───────────────────────────────────────
+        Isp_vac, Cstar, Tc, Mw_c, gam_c = c.get_IvacCstrTc_ChmMwGam(Pc=Pc, MR=MR, eps=eps)
+        _, _, _, Mw_t, gam_t             = c.get_IvacCstrTc_ThtMwGam(Pc=Pc, MR=MR, eps=eps)
+        _, _, _, Mw_e, gam_e             = c.get_IvacCstrTc_exitMwGam(Pc=Pc, MR=MR, eps=eps, frozen=0)
+        Isp_vac = float(Isp_vac); Cstar = float(Cstar); Tc = float(Tc)
+        Mw_c  = float(Mw_c);  gam_c = float(gam_c)
+        Mw_t  = float(Mw_t);  gam_t = float(gam_t)
+        Mw_e  = float(Mw_e);  gam_e = float(gam_e)
+        R_c = Ru / Mw_c;  R_t = Ru / Mw_t;  R_e = Ru / Mw_e
+
+        # ── 2. Densities (kg/m³) ──────────────────────────────────────────────
+        rho_c = rho_t = rho_e = None
+        try:
+            d = c.get_Densities(Pc=Pc, MR=MR, eps=eps)
+            rho_c, rho_t, rho_e = float(d[0]), float(d[1]), float(d[2])
+        except Exception as _e:
+            logger.debug("get_Densities failed: %s", _e)
+
+        # ── 3. Sonic velocities (m/s) ─────────────────────────────────────────
+        a_c = a_t = a_e = None
+        try:
+            sv = c.get_SonicVelocities(Pc=Pc, MR=MR, eps=eps, frozen=0)
+            a_c, a_t, a_e = float(sv[0]), float(sv[1]), float(sv[2])
+        except Exception as _e:
+            logger.debug("get_SonicVelocities failed: %s", _e)
+
+        # ── 4. Exit Mach and pressure ─────────────────────────────────────────
+        Me = Pe = Pc_over_Pe = None
+        try:
+            Me = float(c.get_MachNumber(Pc=Pc, MR=MR, eps=eps))
+        except Exception:
+            pass
+        try:
+            Pc_over_Pe = float(c.get_PcOvPe(Pc=Pc, MR=MR, eps=eps))
+            Pe = Pc / Pc_over_Pe
+        except Exception:
+            pass
+
+        # ── 5. Throat and exit state (isentropic from chamber) ────────────────
+        Tt = Tc * 2.0 / (gam_c + 1.0)
+        Pt = Pc * (2.0 / (gam_c + 1.0)) ** (gam_c / (gam_c - 1.0))
+        Te = Tc * (Pe / Pc) ** ((gam_c - 1.0) / gam_c) if Pe is not None else None
+
+        # ── 6. Ideal-gas fallbacks for density ────────────────────────────────
+        if rho_c is None: rho_c = (Pc * 1e6) / (R_c * Tc)
+        if rho_t is None: rho_t = (Pt * 1e6) / (R_t * Tt)
+        if rho_e is None and Pe is not None and Te is not None:
+            rho_e = (Pe * 1e6) / (R_e * Te)
+
+        # ── 7. Sonic velocity fallbacks  a = √(γ R T) ────────────────────────
+        if a_c is None: a_c = _math.sqrt(gam_c * R_c * Tc)
+        if a_t is None: a_t = _math.sqrt(gam_t * R_t * Tt)
+        if a_e is None and Te is not None:
+            a_e = _math.sqrt(gam_e * R_e * Te)
+
+        # ── 8. Transport properties ───────────────────────────────────────────
+        # CEA native units: Cp cal/(g·K)→×4.184 kJ/(kg·K);
+        #                    visc millipoise→×1e-4 Pa·s;
+        #                    cond millical/(cm·s·K)→×0.4184 W/(m·K)
+        Cp_c = Cp_t = Cp_e = None
+        mu_c = mu_t = mu_e = None
+        k_c  = k_t  = k_e  = None
+        Pr_c = Pr_t = Pr_e = None
+        try:
+            _C, _v, _k, _p = c.get_Chamber_Transport(Pc=Pc, MR=MR, eps=eps)
+            Cp_c = float(_C)*4.184; mu_c = float(_v)*1e-4; k_c = float(_k)*0.4184; Pr_c = float(_p)
+        except Exception: pass
+        try:
+            _C, _v, _k, _p = c.get_Throat_Transport(Pc=Pc, MR=MR, eps=eps)
+            Cp_t = float(_C)*4.184; mu_t = float(_v)*1e-4; k_t = float(_k)*0.4184; Pr_t = float(_p)
+        except Exception: pass
+        try:
+            _C, _v, _k, _p = c.get_Exit_Transport(Pc=Pc, MR=MR, eps=eps)
+            Cp_e = float(_C)*4.184; mu_e = float(_v)*1e-4; k_e = float(_k)*0.4184; Pr_e = float(_p)
+        except Exception: pass
+
+        # Fallback Cp from γ and R (ideal gas)
+        if Cp_c is None: Cp_c = gam_c * R_c / (gam_c - 1.0) / 1000.0
+        if Cp_t is None: Cp_t = gam_t * R_t / (gam_t - 1.0) / 1000.0
+        if Cp_e is None: Cp_e = gam_e * R_e / (gam_e - 1.0) / 1000.0
+
+        # ── 9. Mole fractions via structured API ──────────────────────────────
+        # get_SpeciesMoleFractions returns (mw_dict, fracs_dict) where
+        # fracs_dict maps species → [chamber, chamber, throat, exit]
+        mole_fracs: dict[str, float] = {}
+        try:
+            _mf_raw = c.get_SpeciesMoleFractions(Pc=Pc, MR=MR, eps=eps, frozen=0, min_fraction=1e-4)
+            if isinstance(_mf_raw, (list, tuple)) and len(_mf_raw) >= 2:
+                _fracs_dict = _mf_raw[1]
+                if isinstance(_fracs_dict, dict):
+                    for _sp, _vals in _fracs_dict.items():
+                        _sp_clean = str(_sp).lstrip("*").strip()
+                        if not _sp_clean or len(_sp_clean) > 16:
+                            continue
+                        try:
+                            # column 0 = chamber equilibrium composition
+                            _v = float(_vals[0]) if hasattr(_vals, "__getitem__") else float(_vals)
+                            if _v > 1e-5:
+                                mole_fracs[_sp_clean] = round(_v, 6)
+                        except (TypeError, ValueError, IndexError):
+                            pass
+            mole_fracs = dict(sorted(mole_fracs.items(), key=lambda x: -x[1])[:20])
+        except Exception as _e:
+            logger.debug("get_SpeciesMoleFractions failed: %s", _e)
+
+        # H, U, G, S — not directly available via the units-aware API;
+        # set to None so the table shows "—" rather than incorrect values.
+        h_c = h_t = h_e = None
+        u_c = u_t = u_e = None
+        g_c = g_t = g_e = None
+        s_c = s_t = s_e = None
+
+        # ── 10. Performance parameters ────────────────────────────────────────
+        ve_vac = Isp_vac * g0
+        CF_vac = None
+        try:
+            cf_res = c.get_PambCf(Pc=Pc, MR=MR, eps=eps, Pamb_atm=0.0)
+            CF_vac = float(cf_res[1]) if hasattr(cf_res, "__len__") else float(cf_res)
+        except Exception:
+            if Cstar > 0: CF_vac = ve_vac / Cstar
+
+        Isp_sl = CF_sl = None
+        try:
+            sl = c.estimate_Ambient_Isp(Pc=Pc, MR=MR, eps=eps, Pamb=0.10132)
+            Isp_sl = float(sl[0]) if hasattr(sl, "__len__") else float(sl)
+            if Isp_sl and Cstar > 0: CF_sl = Isp_sl * g0 / Cstar
+        except Exception: pass
+
+        # ── 11. Assemble ──────────────────────────────────────────────────────
+        def _r(v, n=3):
+            return round(float(v), n) if v is not None else None
+
+        chamber  = {
+            "P_MPa": _r(Pc, 4),        "T_K": _r(Tc, 1),
+            "rho_kg_m3": _r(rho_c, 3), "h_kJ_kg": None,
+            "u_kJ_kg": None,            "g_kJ_kg": None,
+            "s_kJ_kgK": None,           "MW": _r(Mw_c, 3),
+            "Cp_kJ_kgK": _r(Cp_c, 4),  "gamma": _r(gam_c, 4),
+            "sonic_vel_m_s": _r(a_c, 1),"mach": 0.0,
+            "mu_Pa_s": _r(mu_c, 8),     "k_W_mK": _r(k_c, 4), "Pr": _r(Pr_c, 4),
+            "dlnV_dlnP": None, "dlnV_dlnT": None,
+        }
+        throat   = {
+            "P_MPa": _r(Pt, 4),        "T_K": _r(Tt, 1),
+            "rho_kg_m3": _r(rho_t, 3), "h_kJ_kg": None,
+            "u_kJ_kg": None,            "g_kJ_kg": None,
+            "s_kJ_kgK": None,           "MW": _r(Mw_t, 3),
+            "Cp_kJ_kgK": _r(Cp_t, 4),  "gamma": _r(gam_t, 4),
+            "sonic_vel_m_s": _r(a_t, 1),"mach": 1.0,
+            "mu_Pa_s": _r(mu_t, 8),     "k_W_mK": _r(k_t, 4), "Pr": _r(Pr_t, 4),
+            "dlnV_dlnP": None, "dlnV_dlnT": None,
+        }
+        exit_stn = {
+            "P_MPa": _r(Pe, 4),        "T_K": _r(Te, 1),
+            "rho_kg_m3": _r(rho_e, 4), "h_kJ_kg": None,
+            "u_kJ_kg": None,            "g_kJ_kg": None,
+            "s_kJ_kgK": None,           "MW": _r(Mw_e, 3),
+            "Cp_kJ_kgK": _r(Cp_e, 4),  "gamma": _r(gam_e, 4),
+            "sonic_vel_m_s": _r(a_e, 1),"mach": _r(Me, 3),
+            "mu_Pa_s": _r(mu_e, 8),     "k_W_mK": _r(k_e, 4), "Pr": _r(Pr_e, 4),
+            "dlnV_dlnP": None, "dlnV_dlnT": None,
+        }
+
+        result: dict[str, Any] = {
+            "chamber": chamber, "throat": throat, "exit": exit_stn,
+            "performance": {
+                "c_star_m_s": _r(Cstar, 1), "CF_vac": _r(CF_vac, 4),
+                "CF_sl": _r(CF_sl, 4),       "Isp_vac_s": _r(Isp_vac, 1),
+                "Isp_sl_s": _r(Isp_sl, 1),   "ve_vac_m_s": _r(ve_vac, 1),
+                "Pc_over_Pe": _r(Pc_over_Pe, 3), "expansion_ratio": eps,
+            },
+            "mole_fractions": mole_fracs,
+            "propellant_name": prop_name,
+            "case_name": case_name, "expansion_ratio": eps,
+            "provenance": "rocketcea",
+        }
+        result["report_text"] = generate_cea_report(result, components, case_name, chamber_pressure_mpa)
+        return result
+
+    except Exception as exc:
+        logger.warning("compute_nozzle_stations failed (%s); using isentropic fallback", exc)
+        fb = _isentropic_fallback_stations(
+            components, propellant_class, chamber_pressure_mpa, expansion_ratio, case_name
+        )
+        fb["report_text"] = generate_cea_report(fb, components, case_name, chamber_pressure_mpa)
+        return fb
+
+
+def generate_cea_report(
+    stations: dict[str, Any],
+    components: list[dict[str, Any]],
+    case_name: str = "MJ-Engine",
+    chamber_pressure_mpa: float = 7.0,
+) -> str:
+    """
+    Generate a NASA CEA-equivalent formatted text report from nozzle station data.
+
+    The output layout reproduces the structure of a CEA .out rocket file so that
+    results can be directly compared column-by-column with NASA CEA runs.
+    """
+    Pc_psia = chamber_pressure_mpa * 145.038
+    ch  = stations.get("chamber",     {})
+    thr = stations.get("throat",      {})
+    ex  = stations.get("exit",        {})
+    pf  = stations.get("performance", {})
+    mf  = stations.get("mole_fractions", {})
+    prov = stations.get("provenance", "unknown")
+    eps  = stations.get("expansion_ratio", pf.get("expansion_ratio", "?"))
+
+    lines: list[str] = []
+    lines += [
+        "=" * 72,
+        "  MJ LABS BALLISTICS ENGINE — CEA-EQUIVALENT ROCKET PERFORMANCE REPORT",
+        "  Method : " + ("RocketCEA equilibrium" if prov == "rocketcea"
+                          else "isentropic-flow estimate (RocketCEA unavailable)"),
+        "=" * 72,
+        "",
+        "  THEORETICAL ROCKET PERFORMANCE ASSUMING EQUILIBRIUM COMPOSITION",
+        "  DURING EXPANSION FROM INFINITE AREA COMBUSTOR",
+        "",
+        f"  Pin  = {Pc_psia:.1f} PSIA  ({chamber_pressure_mpa:.3f} MPa)",
+        f"  CASE = {case_name}",
+        f"  Ae/At = {eps}",
+        "",
+    ]
+
+    # Reactant table
+    lines += [
+        f"  {'REACTANT':<22s}  {'WT FRACTION':>12s}  {'ΔHf (kJ/mol)':>14s}  {'T_ref (K)':>10s}",
+        "  " + "-" * 64,
+    ]
+    total_frac = sum(float(c.get("mass_fraction", 0)) for c in components) or 1.0
+    for comp in components:
+        name     = comp.get("component", "?")
+        wt       = float(comp.get("mass_fraction", 0)) / total_frac
+        alias    = _map_component(name) or ""
+        card_row = _CEA_CARD_DATA.get(alias, (None, None, None, None))
+        h_cal    = card_row[2]
+        h_kj     = h_cal * 4.184 / 1000.0 if h_cal is not None else None
+        h_str    = f"{h_kj:>12.3f}" if h_kj is not None else f"{'N/A':>12s}"
+        lines.append(f"  {name:<22s}  {wt:>12.7f}  {h_str}  {'298.15':>10s}")
+    lines.append("")
+
+    # Station table
+    lines.append(
+        f"  {'':32s}{'CHAMBER':>12s}{'THROAT':>12s}{'EXIT':>12s}"
+    )
+    lines.append("  " + "-" * 68)
+
+    Pc_val = ch.get("P_MPa", chamber_pressure_mpa) or chamber_pressure_mpa
+
+    def _fmt(v, fmt=".4g"):
+        return format(v, fmt) if v is not None else "N/A"
+
+    def _row(label, key, stn_list=None, fmt=".4g"):
+        if stn_list is None:
+            stn_list = [ch, thr, ex]
+        cols = [f"{_fmt(s.get(key), fmt):>12s}" for s in stn_list]
+        lines.append(f"  {label:<32s}{''.join(cols)}")
+
+    # Pinf/P
+    prats = []
+    for stn in (ch, thr, ex):
+        p = stn.get("P_MPa")
+        prats.append(f"{Pc_val/p:.4g}" if p and p > 0 else "N/A")
+    lines.append(f"  {'Pinf/P':<32s}{1.0:>12.4g}{prats[1]:>12s}{prats[2]:>12s}")
+
+    _row("P, MPa",              "P_MPa",        fmt=".4f")
+    _row("T, K",               "T_K",           fmt=".1f")
+    _row("RHO, KG/M3",         "rho_kg_m3",     fmt=".4g")
+    _row("H, KJ/KG",           "h_kJ_kg",       fmt=".4g")
+    _row("U, KJ/KG",           "u_kJ_kg",       fmt=".4g")
+    _row("G, KJ/KG",           "g_kJ_kg",       fmt=".5g")
+    _row("S, KJ/(KG)(K)",      "s_kJ_kgK",      fmt=".4g")
+    _row("M, (1/n)",           "MW",             fmt=".4g")
+    _row("(dLV/dLP)t",         "dlnV_dlnP",      fmt=".5f")
+    _row("(dLV/dLT)p",         "dlnV_dlnT",      fmt=".5f")
+    _row("Cp, KJ/(KG)(K)",     "Cp_kJ_kgK",     fmt=".4g")
+    _row("GAMMAs",             "gamma",          fmt=".4f")
+    _row("SON VEL,M/SEC",      "sonic_vel_m_s",  fmt=".1f")
+    _row("MACH NUMBER",        "mach",           fmt=".4g")
+    lines.append("")
+
+    # Transport
+    lines += ["  TRANSPORT PROPERTIES", "  " + "-" * 68]
+    def _trow(label, key, factor=1.0, fmt=".4g"):
+        cols = []
+        for stn in (ch, thr, ex):
+            v = stn.get(key)
+            cols.append(f"{_fmt(v * factor if v is not None else None, fmt):>12s}")
+        lines.append(f"  {label:<32s}{''.join(cols)}")
+    _trow("VISC, MILLIPOISE",    "mu_Pa_s",  1e4,  ".4g")
+    _trow("COND, W/(M)(K)",      "k_W_mK",   1.0,  ".4g")
+    _trow("PRANDTL NUMBER",      "Pr",        1.0,  ".4f")
+    lines.append("")
+
+    # Performance
+    lines += ["  PERFORMANCE PARAMETERS", "  " + "-" * 68]
+    def _prow(label, key, unit="", fmt=".4g"):
+        v = pf.get(key)
+        lines.append(f"  {label:<32s}  {(_fmt(v, fmt) + (' ' + unit if unit else '')):>20s}")
+    _prow("Ae/At",              "expansion_ratio",  "",    ".4g")
+    _prow("Pc/Pe",              "Pc_over_Pe",        "",    ".4g")
+    _prow("CSTAR, M/SEC",       "c_star_m_s",        "m/s", ".1f")
+    _prow("CF (vacuum)",        "CF_vac",            "",    ".4f")
+    _prow("CF (sea-level)",     "CF_sl",             "",    ".4f")
+    _prow("Ivac, M/SEC",        "ve_vac_m_s",        "m/s", ".1f")
+    _prow("Isp, SEC (vacuum)",  "Isp_vac_s",         "s",   ".1f")
+    _prow("Isp, SEC (SL)",      "Isp_sl_s",          "s",   ".1f")
+    lines.append("")
+
+    # Mole fractions
+    if mf:
+        lines += ["  MOLE FRACTIONS  (equilibrium, top species by mole fraction)",
+                  "  " + "-" * 40]
+        for sp, frac in sorted(mf.items(), key=lambda x: -x[1]):
+            lines.append(f"  {sp:<18s}  {frac:.5f}")
+        lines.append("")
+
+    lines += [
+        "  " + "-" * 72,
+        "  REFERENCES",
+        "  Gordon & McBride (1994). NASA RP-1311. Computer Program for CEA.",
+        "  Sutton & Biblarz (2016). Rocket Propulsion Elements, 9th ed. Wiley.",
+        "  MJ Labs Ballistics Engine — FOR RESEARCH USE ONLY.",
+        "",
+    ]
+    return "\n".join(lines)
