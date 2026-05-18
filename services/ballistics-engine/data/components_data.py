@@ -1648,7 +1648,16 @@ _INERT_PLASTICISERS = [
        "Plasticiser (inert)","adipate_ester","fuel",0.928,370.57,None,-1706.0,None,-67.8,None,
        None,None,None,None,"liquid",
        note="DOA/DEHA. Primary plasticiser for HTPB and rubber propellants. Good low-T properties.",
-       al=["DOA","DEHA","di-2-ethylhexyl adipate","dioctyl adipate"],refs="",
+       al=["DOA","DEHA","di-2-ethylhexyl adipate","2-ethylhexyl adipate"],refs="",
+       mech=(None,-70.0,"glass-forming plasticiser")),
+    _c("Dioctyl adipate","DOA-n","123-79-5","C22H42O4",
+       "Plasticiser (inert)","adipate_ester","fuel",0.924,370.57,None,-1710.0,None,-70.0,None,
+       None,None,None,None,"liquid",
+       note="Di-n-octyl adipate. Structural isomer of DEHA (CAS 103-23-1); straight n-octyl chains "
+            "give marginally higher density (0.924 g cm⁻³) and slightly better thermal stability. "
+            "Used as low-temperature inert plasticiser in HTPB and polyurethane propellants. "
+            "Tg depression ~−70 °C. Bp ~215 °C (5 mmHg). Low volatility; good oxidative stability.",
+       al=["dioctyl adipate","di-n-octyl adipate","DOA-n","n-octyl adipate","DOA"],refs="",
        mech=(None,-70.0,"glass-forming plasticiser")),
     _c("Di-2-ethylhexyl phthalate","DOP","117-81-7","C24H38O4",
        "Plasticiser (inert)","phthalate_ester","fuel",0.985,390.56,None,None,None,-50.0,None,
@@ -2639,6 +2648,13 @@ _SOLVENTS = [
        "Solvent","alcohol","solvent",0.810,74.12,None,-327.0,None,-89.5,None,
        None,None,None,None,"liquid",
        note="n-Butanol. Higher-boiling alcohol solvent.",al=["n-BuOH","n-butanol","1-butanol"],refs=""),
+    _c("Neobutanol","NeoButOH","78-83-1","C4H10O",
+       "Solvent","alcohol","solvent",0.802,74.12,None,-334.7,None,-108.0,None,
+       None,None,None,None,"liquid",
+       note="Neobutanol (isobutanol / 2-methyl-1-propanol). Branched C4 alcohol used as "
+            "a processing solvent and phlegmatiser. Lower toxicity than n-butanol. "
+            "Bp 107.9 °C; Hf(liq) −334.7 kJ mol⁻¹.",
+       al=["neobutanol","isobutanol","2-methyl-1-propanol","iBuOH","isobutyl alcohol"],refs=""),
     _c("n-Hexane","Hex","110-54-3","C6H14",
        "Solvent","alkane","solvent",0.659,86.18,None,-198.7,None,-95.3,None,
        None,None,None,None,"liquid",
