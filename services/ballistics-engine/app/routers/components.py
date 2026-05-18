@@ -48,7 +48,7 @@ def list_components(
     q: str = Query("", description="Free-text search across name, formula, aliases"),
     role: str | None = Query(None, description="Filter by role_primary (e.g. oxidiser, fuel, binder)"),
     category: str | None = Query(None, description="Filter by category label"),
-    limit: int = Query(50, ge=1, le=200),
+    limit: int = Query(50, ge=1, le=1000),
     db: Session = Depends(_get_session),
 ) -> dict[str, Any]:
     from app.services.component_db import search_components, count_components

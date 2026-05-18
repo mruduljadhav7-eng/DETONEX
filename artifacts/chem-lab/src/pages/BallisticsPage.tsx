@@ -11059,19 +11059,6 @@ function ReferenceBurnRatePanel() {
 
 // ── Supported Ingredients Reference Panel ────────────────────────────────────────
 
-const INGREDIENT_CATEGORIES = [
-  "Oxidiser",
-  "Metal Fuel",
-  "Binder",
-  "Plasticiser (energetic)",
-  "Plasticiser (inert)",
-  "High-energy Filler",
-  "Burn-rate Modifier",
-  "Stabiliser",
-  "Bonding Agent",
-  "Nanomaterial",
-] as const;
-
 const CATEGORY_COLORS: Record<string, string> = {
   "Oxidiser":                "bg-blue-500/10 border-blue-500/30 text-blue-700 dark:text-blue-400",
   "Metal Fuel":              "bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-400",
@@ -11083,20 +11070,42 @@ const CATEGORY_COLORS: Record<string, string> = {
   "Stabiliser":              "bg-teal-500/10 border-teal-500/30 text-teal-700 dark:text-teal-400",
   "Bonding Agent":           "bg-pink-500/10 border-pink-500/30 text-pink-700 dark:text-pink-400",
   "Nanomaterial":            "bg-cyan-500/10 border-cyan-500/30 text-cyan-700 dark:text-cyan-400",
+  "Primary Explosive":       "bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-400",
+  "Pyrotechnic":             "bg-yellow-500/10 border-yellow-500/30 text-yellow-700 dark:text-yellow-500",
+  "Solvent":                 "bg-sky-500/10 border-sky-500/30 text-sky-700 dark:text-sky-400",
+  "Curing Agent":            "bg-lime-500/10 border-lime-500/30 text-lime-700 dark:text-lime-400",
+  "Gas Generator":           "bg-indigo-500/10 border-indigo-500/30 text-indigo-700 dark:text-indigo-400",
+  "Specialty":               "bg-purple-500/10 border-purple-500/30 text-purple-700 dark:text-purple-400",
 };
+
+// Category display order — the 16 DB categories sorted by role importance
+const CATEGORY_ORDER = [
+  "Oxidiser", "High-energy Filler", "Metal Fuel", "Binder",
+  "Plasticiser (energetic)", "Plasticiser (inert)", "Burn-rate Modifier",
+  "Stabiliser", "Bonding Agent", "Curing Agent", "Nanomaterial",
+  "Pyrotechnic", "Primary Explosive", "Gas Generator", "Solvent", "Specialty",
+];
+
+// Module-level cache for all DB components (populated once on first panel open)
+let _allDbComponentsCache: PropellantIngredient[] | null = null;
 
 function SupportedIngredientsPanel() {
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
-  const [dbComponentCount, setDbComponentCount] = useState<number | null>(null);
+  const [allComponents, setAllComponents] = useState<PropellantIngredient[]>(_allDbComponentsCache ?? []);
+  const [loading, setLoading] = useState(false);
+  const [dbComponentTotal, setDbComponentTotal] = useState<number | null>(
+    _allDbComponentsCache ? _allDbComponentsCache.length : null
+  );
   const [dbReactionCount, setDbReactionCount] = useState<number | null>(null);
 
+  // Eager lightweight fetches for the header badge counts
   useEffect(() => {
     const base = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
     fetch(`${base}/api/ballistics/components?limit=1`)
       .then(r => r.ok ? r.json() : null)
-      .then(d => { if (d?.total != null) setDbComponentCount(d.total); })
+      .then(d => { if (d?.total != null) setDbComponentTotal(d.total); })
       .catch(() => {});
     fetch(`${base}/api/ballistics/reactions/stats`)
       .then(r => r.ok ? r.json() : null)
@@ -11104,8 +11113,32 @@ function SupportedIngredientsPanel() {
       .catch(() => {});
   }, []);
 
-  const componentLabel = dbComponentCount != null
-    ? `${dbComponentCount.toLocaleString()} components`
+  // Lazy full-list fetch — only fires when the panel is opened
+  useEffect(() => {
+    if (!open) return;
+    if (_allDbComponentsCache !== null) {
+      setAllComponents(_allDbComponentsCache);
+      return;
+    }
+    setLoading(true);
+    const base = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
+    fetch(`${base}/api/ballistics/components?limit=1000`)
+      .then(r => r.ok ? r.json() : null)
+      .then((data: { items?: unknown[]; total?: number } | null) => {
+        if (!data?.items) return;
+        const converted = data.items.map(i => dbItemToIngredient(i as Record<string, unknown>));
+        _allDbComponentsCache = converted;
+        setAllComponents(converted);
+        if (data.total != null) setDbComponentTotal(data.total);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [open]);
+
+  const displayList = allComponents.length > 0 ? allComponents : PROPELLANT_INGREDIENTS;
+
+  const componentLabel = dbComponentTotal != null
+    ? `${dbComponentTotal.toLocaleString()} components`
     : `${PROPELLANT_INGREDIENTS.length} components`;
   const reactionLabel = dbReactionCount != null
     ? `${dbReactionCount.toLocaleString()} reactions`
@@ -11113,8 +11146,14 @@ function SupportedIngredientsPanel() {
 
   const filteredByCategory = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return INGREDIENT_CATEGORIES.map(cat => {
-      const items = PROPELLANT_INGREDIENTS.filter(ing => {
+    // Collect all unique categories from the live data
+    const catSet = new Set(displayList.map(i => i.category));
+    const orderedCats = [
+      ...CATEGORY_ORDER.filter(c => catSet.has(c)),
+      ...[...catSet].filter(c => !CATEGORY_ORDER.includes(c)).sort(),
+    ];
+    return orderedCats.map(cat => {
+      const items = displayList.filter(ing => {
         if (ing.category !== cat) return false;
         if (!q) return true;
         return (
@@ -11126,7 +11165,7 @@ function SupportedIngredientsPanel() {
       });
       return { cat, items };
     }).filter(g => g.items.length > 0);
-  }, [searchQuery]);
+  }, [searchQuery, displayList]);
 
   function toggleCategory(cat: string) {
     setExpandedCategories(prev => {
@@ -11160,7 +11199,7 @@ function SupportedIngredientsPanel() {
       {open && (
         <div className="border-t border-border/40 px-4 py-4 space-y-4">
           <p className="text-[11px] text-muted-foreground/60 leading-snug">
-            All ingredients recognised by the CEA physics engine, grouped by functional category.
+            All ingredients in the component database, grouped by functional category.
             Density and molecular weight values are sourced from CEA thermo card data and peer-reviewed literature.
           </p>
 
@@ -11170,7 +11209,7 @@ function SupportedIngredientsPanel() {
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Filter ingredients by name, formula, abbreviation, or role…"
+              placeholder="Filter by name, formula, abbreviation, or role…"
               className="w-full px-3 py-2 pl-8 bg-background border border-border/60 rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 placeholder:text-muted-foreground/40"
             />
             <Database className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground/40 pointer-events-none" />
@@ -11184,11 +11223,18 @@ function SupportedIngredientsPanel() {
             )}
           </div>
 
-          {filteredByCategory.length === 0 && (
+          {loading && (
+            <div className="flex items-center justify-center gap-2 py-6 text-muted-foreground/50">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span className="text-[11px]">Loading component database…</span>
+            </div>
+          )}
+
+          {!loading && filteredByCategory.length === 0 && (
             <p className="text-[11px] text-muted-foreground/50 italic text-center py-4">No ingredients match your search.</p>
           )}
 
-          {filteredByCategory.map(({ cat, items }) => {
+          {!loading && filteredByCategory.map(({ cat, items }) => {
             const colorCls = CATEGORY_COLORS[cat] ?? "bg-muted/10 border-border/30 text-foreground/60";
             const isExpanded = expandedCategories.has(cat) || searchQuery.trim().length > 0;
             return (
