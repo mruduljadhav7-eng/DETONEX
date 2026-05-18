@@ -49,9 +49,68 @@ interface CompositionRow {
 }
 
 const ROLES = [
-  "oxidiser", "fuel", "binder", "plasticiser", "burn_rate_modifier",
-  "stabiliser", "coolant", "ballistic_modifier", "coating", "filler",
+  "oxidiser",
+  "fuel",
+  "binder",
+  "plasticiser",
+  "burn_rate_modifier",
+  "stabiliser",
+  "bonding_agent",
+  "curing_agent",
+  "solvent",
+  "nanomaterial",
+  "pyrotechnic",
+  "primary_explosive",
+  "gas_generator",
+  "specialty",
+  "coolant",
+  "ballistic_modifier",
+  "coating",
+  "filler",
 ];
+
+const ROLE_LABELS: Record<string, string> = {
+  oxidiser:          "oxidiser",
+  fuel:              "fuel",
+  binder:            "binder",
+  plasticiser:       "plasticiser",
+  burn_rate_modifier:"burn-rate modifier",
+  stabiliser:        "stabiliser",
+  bonding_agent:     "bonding agent",
+  curing_agent:      "curing agent",
+  solvent:           "solvent",
+  nanomaterial:      "nanomaterial",
+  pyrotechnic:       "pyrotechnic",
+  primary_explosive: "primary explosive",
+  gas_generator:     "gas generator",
+  specialty:         "specialty",
+  coolant:           "coolant",
+  ballistic_modifier:"ballistic modifier",
+  coating:           "coating",
+  filler:            "filler",
+};
+
+function categoryToRole(category: string): string {
+  const map: Record<string, string> = {
+    "Oxidiser":               "oxidiser",
+    "High-energy Filler":     "filler",
+    "Metal Fuel":             "fuel",
+    "Binder":                 "binder",
+    "Plasticiser (energetic)":"plasticiser",
+    "Plasticiser (inert)":    "plasticiser",
+    "Burn-rate Modifier":     "burn_rate_modifier",
+    "Stabiliser":             "stabiliser",
+    "Bonding Agent":          "bonding_agent",
+    "Curing Agent":           "curing_agent",
+    "Nanomaterial":           "nanomaterial",
+    "Pyrotechnic":            "pyrotechnic",
+    "Primary Explosive":      "primary_explosive",
+    "Gas Generator":          "gas_generator",
+    "Solvent":                "solvent",
+    "Specialty":              "specialty",
+  };
+  return map[category] ?? "fuel";
+}
 
 const PROPELLANT_CLASS_LABELS: Record<string, string> = {
   composite:     "composite (AP/HTPB)",
@@ -345,12 +404,14 @@ function searchIngredients(query: string, list: PropellantIngredient[]): Propell
 function IngredientCombobox({
   value,
   onChange,
+  onPick,
   placeholder,
   className,
   inputClassName,
 }: {
   value: string;
   onChange: (val: string) => void;
+  onPick?: (ing: PropellantIngredient) => void;
   placeholder?: string;
   className?: string;
   inputClassName?: string;
@@ -384,14 +445,14 @@ function IngredientCombobox({
     else if (e.key === "ArrowUp") { e.preventDefault(); setHighlighted(i => Math.max(i - 1, 0)); }
     else if (e.key === "Enter" && suggestions[highlighted]) {
       e.preventDefault();
-      onChange(suggestions[highlighted].name);
-      setOpen(false);
+      pick(suggestions[highlighted]);
     }
     else if (e.key === "Escape") { setOpen(false); }
   }
 
   function pick(ing: PropellantIngredient) {
     onChange(ing.name);
+    onPick?.(ing);
     setOpen(false);
     inputRef.current?.focus();
   }
@@ -5835,6 +5896,10 @@ function OptimizerPanel({
                     <IngredientCombobox
                       value={row.component}
                       onChange={val => updatePoolRow(i, "component", val)}
+                      onPick={ing => {
+                        const role = categoryToRole(ing.category);
+                        setPool(p => p.map((r, j) => j === i ? { ...r, component: ing.name, role } : r));
+                      }}
                       placeholder="e.g. Ammonium perchlorate"
                     />
                   </td>
@@ -5844,7 +5909,7 @@ function OptimizerPanel({
                       onChange={e => updatePoolRow(i, "role", e.target.value)}
                       className="bg-transparent text-foreground focus:outline-none text-xs"
                     >
-                      {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+                      {ROLES.map(r => <option key={r} value={r}>{ROLE_LABELS[r] ?? r}</option>)}
                     </select>
                   </td>
                   <td className="px-2 py-1">
@@ -11824,6 +11889,10 @@ export default function BallisticsPage() {
                           <IngredientCombobox
                             value={row.component}
                             onChange={val => updateRow(i, "component", val)}
+                            onPick={ing => {
+                              const role = categoryToRole(ing.category);
+                              setCompositionRows(rows => rows.map((r, j) => j === i ? { ...r, component: ing.name, role } : r));
+                            }}
                             placeholder="e.g. Ammonium perchlorate"
                           />
                         </td>
@@ -11833,7 +11902,7 @@ export default function BallisticsPage() {
                             onChange={e => updateRow(i, "role", e.target.value)}
                             className="bg-transparent text-foreground focus:outline-none text-xs"
                           >
-                            {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+                            {ROLES.map(r => <option key={r} value={r}>{ROLE_LABELS[r] ?? r}</option>)}
                           </select>
                         </td>
                         <td className="px-2 py-1.5">
