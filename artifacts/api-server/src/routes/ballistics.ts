@@ -294,6 +294,39 @@ router.post("/ballistics/optimize", async (req, res) => {
   }
 });
 
+router.get("/ballistics/reactions", async (req, res) => {
+  try {
+    const qs = new URLSearchParams(req.query as Record<string, string>).toString();
+    const path = `/api/ballistics/reactions${qs ? `?${qs}` : ""}`;
+    const { data, status } = await proxyToPythonGet(path);
+    res.status(status).json(data);
+  } catch (err: any) {
+    const msg = err?.name === "AbortError" ? "Ballistics engine timed out" : (err?.message ?? "Unknown error");
+    res.status(502).json({ error: "BallisticsEngineError", message: msg });
+  }
+});
+
+router.get("/ballistics/reactions/stats", async (_req, res) => {
+  try {
+    const { data, status } = await proxyToPythonGet("/api/ballistics/reactions/stats");
+    res.status(status).json(data);
+  } catch (err: any) {
+    const msg = err?.name === "AbortError" ? "Ballistics engine timed out" : (err?.message ?? "Unknown error");
+    res.status(502).json({ error: "BallisticsEngineError", message: msg });
+  }
+});
+
+router.get("/ballistics/reactions/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { data, status } = await proxyToPythonGet(`/api/ballistics/reactions/${id}`);
+    res.status(status).json(data);
+  } catch (err: any) {
+    const msg = err?.name === "AbortError" ? "Ballistics engine timed out" : (err?.message ?? "Unknown error");
+    res.status(502).json({ error: "BallisticsEngineError", message: msg });
+  }
+});
+
 router.post("/ballistics/optimize/stream", (req, res) => {
   const parsed = url.parse(BALLISTICS_PY_URL);
   const postBody = JSON.stringify(req.body);

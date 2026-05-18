@@ -11089,6 +11089,27 @@ function SupportedIngredientsPanel() {
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
+  const [dbComponentCount, setDbComponentCount] = useState<number | null>(null);
+  const [dbReactionCount, setDbReactionCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    const base = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
+    fetch(`${base}/api/ballistics/components?limit=1`)
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d?.total != null) setDbComponentCount(d.total); })
+      .catch(() => {});
+    fetch(`${base}/api/ballistics/reactions/stats`)
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d?.total != null) setDbReactionCount(d.total); })
+      .catch(() => {});
+  }, []);
+
+  const componentLabel = dbComponentCount != null
+    ? `${dbComponentCount.toLocaleString()} components`
+    : `${PROPELLANT_INGREDIENTS.length} components`;
+  const reactionLabel = dbReactionCount != null
+    ? `${dbReactionCount.toLocaleString()} reactions`
+    : null;
 
   const filteredByCategory = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -11129,7 +11150,9 @@ function SupportedIngredientsPanel() {
         <div className="flex items-center gap-2">
           <Library className="w-4 h-4 text-muted-foreground/60" />
           <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Supported Ingredients</span>
-          <span className="text-[10px] text-muted-foreground/40">{PROPELLANT_INGREDIENTS.length} components · CEA engine reference</span>
+          <span className="text-[10px] text-muted-foreground/40">
+            {componentLabel}{reactionLabel ? ` · ${reactionLabel}` : ""} · CEA engine reference
+          </span>
         </div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
       </button>

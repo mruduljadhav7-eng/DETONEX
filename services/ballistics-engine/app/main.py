@@ -20,6 +20,7 @@ from sqlalchemy import create_engine, text as sa_text
 
 from app.routers.ballistics import router as ballistics_router
 from app.routers.components import router as components_router
+from app.routers.reactions import router as reactions_router
 
 logger = logging.getLogger(__name__)
 
@@ -123,13 +124,12 @@ def _run_migrations() -> None:
 
 
 def _seed_components() -> None:
-    """Seed the component library if empty. Runs once after migrations."""
+    """Seed the component library if empty or below expected count. Runs once after migrations."""
     db_url = os.environ.get("DATABASE_URL", "")
     if not db_url:
         logger.warning("DATABASE_URL not set — skipping component seed.")
         return
     from sqlalchemy.orm import sessionmaker
-    # Import models so they are registered with Base before we query
     import app.models.component_library  # noqa: F401
     engine = create_engine(db_url, pool_pre_ping=True)
     SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
@@ -141,6 +141,29 @@ def _seed_components() -> None:
             logger.info("Component library: seeded %d components.", n)
     except Exception as exc:
         logger.error("Component seed failed (non-fatal): %s", exc)
+    finally:
+        db.close()
+        engine.dispose()
+
+
+def _seed_reactions() -> None:
+    """Seed the reactions library if empty or below expected count. Runs once after migrations."""
+    db_url = os.environ.get("DATABASE_URL", "")
+    if not db_url:
+        logger.warning("DATABASE_URL not set — skipping reactions seed.")
+        return
+    from sqlalchemy.orm import sessionmaker
+    import app.models.reactions  # noqa: F401
+    engine = create_engine(db_url, pool_pre_ping=True)
+    SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
+    db = SessionLocal()
+    try:
+        from app.services.reactions_db import seed_reactions_if_needed
+        n = seed_reactions_if_needed(db)
+        if n:
+            logger.info("Reactions library: seeded %d reactions.", n)
+    except Exception as exc:
+        logger.error("Reactions seed failed (non-fatal): %s", exc)
     finally:
         db.close()
         engine.dispose()
@@ -160,6 +183,7 @@ async def lifespan(app: FastAPI):
         )
         raise
     _seed_components()
+    _seed_reactions()
     yield
 
 
@@ -185,6 +209,7 @@ app.add_middleware(
 
 app.include_router(ballistics_router)
 app.include_router(components_router)
+app.include_router(reactions_router)
 
 
 @app.get("/health")

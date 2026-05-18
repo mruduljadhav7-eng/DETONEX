@@ -20,42 +20,55 @@ logger = logging.getLogger(__name__)
 
 # ── Canonical sensitivity classification helpers ──────────────────────────────
 
-def _impact_class(j: float | None) -> str:
-    if j is None:
+def _to_float(v: object) -> float | None:
+    if v is None:
+        return None
+    try:
+        return float(v)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+
+
+def _impact_class(j: object) -> str:
+    v = _to_float(j)
+    if v is None:
         return "unknown"
-    if j >= 20:
+    if v >= 20:
         return "insensitive"
-    if j >= 5:
+    if v >= 5:
         return "moderate"
     return "sensitive"
 
 
-def _friction_class(n: float | None) -> str:
-    if n is None:
+def _friction_class(n: object) -> str:
+    v = _to_float(n)
+    if v is None:
         return "unknown"
-    if n >= 360:
+    if v >= 360:
         return "insensitive"
-    if n >= 80:
+    if v >= 80:
         return "moderate"
     return "sensitive"
 
 
-def _esd_class(mj: float | None) -> str:
-    if mj is None:
+def _esd_class(mj: object) -> str:
+    v = _to_float(mj)
+    if v is None:
         return "unknown"
-    if mj >= 500:
+    if v >= 500:
         return "insensitive"
-    if mj >= 100:
+    if v >= 100:
         return "moderate"
     return "sensitive"
 
 
-def _thermal_class(c: float | None) -> str:
-    if c is None:
+def _thermal_class(c: object) -> str:
+    v = _to_float(c)
+    if v is None:
         return "unknown"
-    if c >= 250:
+    if v >= 250:
         return "stable"
-    if c >= 170:
+    if v >= 170:
         return "moderate"
     return "sensitive"
 
@@ -1541,6 +1554,33 @@ def _to_dict(row: Any) -> dict[str, Any]:
     return d
 
 
+def count_components(
+    db: Session,
+    query: str = "",
+    role: str | None = None,
+    category: str | None = None,
+) -> int:
+    """Return total count of components matching the given filters."""
+    from app.models.component_library import Component
+    from sqlalchemy import func, or_
+    q = db.query(func.count(Component.id)).filter(Component.is_active == True)  # noqa: E712
+    if role:
+        q = q.filter(Component.role_primary == role)
+    if category:
+        q = q.filter(Component.category.ilike(f"%{category}%"))
+    if query and query.strip():
+        pat = f"%{query.strip().lower()}%"
+        q = q.filter(
+            or_(
+                func.lower(Component.name_common).like(pat),
+                func.lower(Component.name_short).like(pat),
+                func.lower(Component.aliases).like(pat),
+                func.lower(Component.formula).like(pat),
+            )
+        )
+    return q.scalar() or 0
+
+
 def search_components(
     db: Session,
     query: str = "",
@@ -1592,20 +1632,34 @@ def get_component_by_name(db: Session, name: str) -> dict[str, Any] | None:
 
 
 def seed_if_empty(db: Session) -> int:
-    """Insert seed data when the components table is empty. Returns count inserted."""
+    """Insert seed data when the components table is empty or below expected count. Returns count inserted."""
     from app.models.component_library import (
         Component, ComponentThermochem, ComponentSensitivity,
         ComponentAgeing, ComponentMech,
     )
+    from data.components_data import get_all_components, EXPECTED_COMPONENT_COUNT
 
     count = db.query(Component).count()
-    if count > 0:
+    if count >= EXPECTED_COMPONENT_COUNT:
         logger.info("Component library already seeded (%d rows) — skipping.", count)
         return 0
 
-    logger.info("Seeding component library with %d entries…", len(_SEED))
+    if count > 0:
+        logger.info(
+            "Component library has %d rows but expected %d — clearing and reseeding…",
+            count, EXPECTED_COMPONENT_COUNT,
+        )
+        db.query(ComponentMech).delete()
+        db.query(ComponentAgeing).delete()
+        db.query(ComponentSensitivity).delete()
+        db.query(ComponentThermochem).delete()
+        db.query(Component).delete()
+        db.flush()
+
+    all_entries = get_all_components()
+    logger.info("Seeding component library with %d entries…", len(all_entries))
     inserted = 0
-    for entry in _SEED:
+    for entry in all_entries:
         comp = Component(
             name_common=entry["name_common"],
             name_short=entry.get("name_short"),
@@ -1643,10 +1697,10 @@ def seed_if_empty(db: Session) -> int:
 
         s_data = entry.get("sensitivity")
         if s_data:
-            impact_j = s_data.get("bam_impact_j")
-            friction_n = s_data.get("bam_friction_n")
-            esd_mj = s_data.get("esd_mj")
-            dsc_c = s_data.get("dsc_onset_c")
+            impact_j = _to_float(s_data.get("bam_impact_j"))
+            friction_n = _to_float(s_data.get("bam_friction_n"))
+            esd_mj = _to_float(s_data.get("esd_mj"))
+            dsc_c = _to_float(s_data.get("dsc_onset_c"))
             db.add(ComponentSensitivity(
                 component_id=comp.id,
                 bam_impact_j=impact_j,

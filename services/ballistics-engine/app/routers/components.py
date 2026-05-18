@@ -51,9 +51,10 @@ def list_components(
     limit: int = Query(50, ge=1, le=200),
     db: Session = Depends(_get_session),
 ) -> dict[str, Any]:
-    from app.services.component_db import search_components
+    from app.services.component_db import search_components, count_components
+    total = count_components(db, query=q, role=role, category=category)
     results = search_components(db, query=q, role=role, category=category, limit=limit)
-    return {"count": len(results), "items": results}
+    return {"total": total, "count": len(results), "items": results}
 
 
 @router.get("/components/{component_id}", summary="Get one component by ID")
