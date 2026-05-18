@@ -5594,6 +5594,7 @@ function OptimizerPanel({
   const [progress, setProgress] = useState<{ evaluated: number; feasible: number; top_score: number | null } | null>(null);
   const [selectedExportCols, setSelectedExportCols] = useState<Set<string>>(loadExportCols);
   const [showColPicker, setShowColPicker] = useState(false);
+  const [allowPinnedFractions, setAllowPinnedFractions] = useState(false);
 
   const maxPoolSize = optimizerMethod === "grid_slsqp" ? 8 : 12;
 
@@ -5854,13 +5855,22 @@ function OptimizerPanel({
           <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/70">
             Component Pool
           </label>
-          <button
-            onClick={addPoolRow}
-            disabled={pool.length >= maxPoolSize}
-            className="text-[10px] text-primary/70 hover:text-primary transition-colors font-medium disabled:opacity-30"
-          >
-            + Add component
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setAllowPinnedFractions(v => !v)}
+              title={allowPinnedFractions ? "Hide pin-fraction controls" : "Show pin-fraction controls (fix a component at an exact wt%)"}
+              className={`text-[10px] px-2 py-0.5 rounded border font-medium transition-all ${allowPinnedFractions ? "bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-400" : "border-border/50 text-muted-foreground/50 hover:text-muted-foreground/80"}`}
+            >
+              Pin%
+            </button>
+            <button
+              onClick={addPoolRow}
+              disabled={pool.length >= maxPoolSize}
+              className="text-[10px] text-primary/70 hover:text-primary transition-colors font-medium disabled:opacity-30"
+            >
+              + Add component
+            </button>
+          </div>
         </div>
 
         {/* Preset selector */}
@@ -5885,7 +5895,9 @@ function OptimizerPanel({
                 <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase">Role</th>
                 <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase">Min%</th>
                 <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase">Max%</th>
-                <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-amber-500/70 uppercase" title="Pin this component to an exact mass fraction (%). Leave blank to let the optimiser decide.">Pin%</th>
+                {allowPinnedFractions && (
+                  <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-amber-500/70 uppercase" title="Pin this component to an exact mass fraction (%). Leave blank to let the optimiser decide freely.">Pin%</th>
+                )}
                 <th className="px-2 py-1.5" />
               </tr>
             </thead>
@@ -5928,15 +5940,17 @@ function OptimizerPanel({
                       className="w-10 bg-transparent font-mono text-foreground focus:outline-none text-xs"
                     />
                   </td>
-                  <td className="px-2 py-1">
-                    <input
-                      type="number" min={0} max={100} step={0.1}
-                      value={row.mass_fraction ?? ""}
-                      placeholder="—"
-                      onChange={e => updatePoolRow(i, "mass_fraction", e.target.value)}
-                      className={`w-12 bg-transparent font-mono focus:outline-none text-xs ${(row.mass_fraction ?? "").trim() !== "" ? "text-amber-400 font-semibold" : "text-muted-foreground/40"}`}
-                    />
-                  </td>
+                  {allowPinnedFractions && (
+                    <td className="px-2 py-1">
+                      <input
+                        type="number" min={0} max={100} step={0.1}
+                        value={row.mass_fraction ?? ""}
+                        placeholder="—"
+                        onChange={e => updatePoolRow(i, "mass_fraction", e.target.value)}
+                        className={`w-12 bg-transparent font-mono focus:outline-none text-xs ${(row.mass_fraction ?? "").trim() !== "" ? "text-amber-400 font-semibold" : "text-muted-foreground/40"}`}
+                      />
+                    </td>
+                  )}
                   <td className="px-2 py-1 text-right">
                     {pool.length > 2 && (
                       <button onClick={() => removePoolRow(i)} className="text-muted-foreground/40 hover:text-red-500 transition-colors text-xs">✕</button>
@@ -5947,7 +5961,7 @@ function OptimizerPanel({
             </tbody>
           </table>
         </div>
-        <p className="text-[9px] text-muted-foreground/40 mt-1">Min/Max are search bounds (%). <span className="text-amber-500/60 font-medium">Pin%</span> fixes a component at an exact fraction — leave blank to let the optimiser decide. Components below 0.01% are excluded from results. {optimizerMethod !== "grid_slsqp" && <span className="text-primary/60">Up to 12 components with Bayesian / Genetic.</span>}</p>
+        <p className="text-[9px] text-muted-foreground/40 mt-1">Min/Max are search bounds (%). {allowPinnedFractions && <><span className="text-amber-500/60 font-medium">Pin%</span> fixes a component at an exact fraction — leave blank to let the optimiser decide freely. </>}Toggle <span className="text-amber-500/60 font-medium">Pin%</span> above to enable per-component fraction pinning. Components below 0.01% are excluded from results. {optimizerMethod !== "grid_slsqp" && <span className="text-primary/60">Up to 12 components with Bayesian / Genetic.</span>}</p>
       </div>
 
       {/* Method */}

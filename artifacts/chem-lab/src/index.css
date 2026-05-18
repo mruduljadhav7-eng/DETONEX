@@ -63,7 +63,7 @@
   --secondary-foreground: 210 15% 80%;
   
   --muted: 220 15% 14%;
-  --muted-foreground: 215 12% 55%;
+  --muted-foreground: 215 14% 70%;
   
   --accent: 220 15% 20%;
   --accent-foreground: 210 20% 92%;
@@ -104,7 +104,7 @@
 
   /* Muted — neutral mid grey */
   --muted: 220 6% 88%;
-  --muted-foreground: 220 12% 36%;
+  --muted-foreground: 220 14% 22%;
 
   /* Accent — very light teal tint */
   --accent: 187 30% 88%;

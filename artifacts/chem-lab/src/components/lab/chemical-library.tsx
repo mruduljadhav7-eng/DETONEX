@@ -405,17 +405,17 @@ export function ChemicalLibrary() {
               style={{ color: chem.color, backgroundColor: chem.color }} />
           </div>
           <div className="flex items-center gap-2 mt-3">
-            <span className={cn("text-[10px] px-2 py-0.5 rounded-sm border uppercase tracking-wider", getHazardColorClass(chem.hazardLevel))}>
+            <span className={cn("text-xs px-2 py-0.5 rounded-sm border uppercase tracking-wider", getHazardColorClass(chem.hazardLevel))}>
               {chem.hazardLevel}
             </span>
             {chem.category === "catalyst" ? (
-              <span className="text-[10px] px-2 py-0.5 rounded-sm border uppercase tracking-wider text-amber-300/70 border-amber-500/30 bg-amber-500/8">
+              <span className="text-xs px-2 py-0.5 rounded-sm border uppercase tracking-wider text-amber-300/70 border-amber-500/30 bg-amber-500/8">
                 catalyst
               </span>
             ) : (
-              <span className="text-[10px] text-muted-foreground uppercase">{chem.state}</span>
+              <span className="text-xs text-muted-foreground uppercase">{chem.state}</span>
             )}
-            {mm && <span className="text-[10px] text-muted-foreground/50 font-mono ml-auto">{mm} g/mol</span>}
+            {mm && <span className="text-xs text-muted-foreground/50 font-mono ml-auto">{mm} g/mol</span>}
           </div>
           {/* Abbreviation chips */}
           {syns && syns.length > 0 && (
@@ -507,7 +507,7 @@ export function ChemicalLibrary() {
                 }
                 if (!hints.length) return null;
                 return (
-                  <p className="text-[10px] text-muted-foreground/50 leading-tight">
+                  <p className="text-xs text-muted-foreground/50 leading-tight">
                     ≈ {hints.join(" · ")}
                   </p>
                 );
