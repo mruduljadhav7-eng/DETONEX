@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useLocation } from "wouter";
 import {
-  ArrowLeft, Loader2, AlertTriangle, ShieldAlert, ChevronDown, ChevronUp,
+  Loader2, AlertTriangle, ShieldAlert, ChevronDown, ChevronUp,
   Zap, FlaskConical, Info, CheckCircle2, Target, Settings2,
   Crosshair, Flame, Wind, Gauge, X, BookOpen, Activity,
   TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Clock, Sliders, Trophy, Pencil,
@@ -11727,14 +11727,6 @@ export default function BallisticsPage() {
 
       <header className="sticky top-0 z-40 border-b border-border/40 bg-background/95 backdrop-blur-sm">
         <div className="max-w-5xl mx-auto flex items-center gap-3 px-4 py-3">
-          <button
-            onClick={() => navigate("/")}
-            className="flex items-center gap-1.5 text-muted-foreground/70 hover:text-foreground transition-colors text-sm"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Virtual Lab</span>
-          </button>
-          <div className="h-4 w-px bg-border/50" />
           <div className="flex items-center gap-2">
             <Crosshair className="w-4 h-4 text-primary/70" />
             <h1 className="text-sm font-bold text-foreground tracking-tight">Ballistics Designer</h1>
@@ -11743,7 +11735,28 @@ export default function BallisticsPage() {
             </span>
           </div>
           <div className="flex-1" />
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => navigate("/lab")}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-border hover:border-primary/40 bg-transparent hover:bg-primary/8 text-muted-foreground hover:text-primary transition-all text-[11px] font-medium tracking-wide"
+            >
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18" />
+              </svg>
+              Virtual Lab
+            </button>
+            <button
+              onClick={() => navigate("/retro")}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-border hover:border-primary/40 bg-transparent hover:bg-primary/8 text-muted-foreground hover:text-primary transition-all text-[11px] font-medium tracking-wide"
+            >
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 12h18M3 6l9-3 9 3M3 18l9 3 9-3" />
+              </svg>
+              Retrosynthesis
+            </button>
+            <div className="w-px h-4 bg-border/60" />
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 

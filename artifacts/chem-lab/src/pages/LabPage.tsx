@@ -359,7 +359,7 @@ function LabContent() {
             Retrosynthesis
           </button>
           <button
-            onClick={() => navigate("/ballistics")}
+            onClick={() => navigate("/")}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-border hover:border-orange-500/40 bg-transparent hover:bg-orange-500/8 text-muted-foreground hover:text-orange-600 transition-all text-[11px] font-medium tracking-wide"
           >
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

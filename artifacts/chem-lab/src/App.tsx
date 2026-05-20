@@ -23,9 +23,10 @@ const queryClient = new QueryClient({
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={LabPage} />
-      <Route path="/retro" component={RetroPage} />
+      <Route path="/" component={BallisticsPage} />
       <Route path="/ballistics" component={BallisticsPage} />
+      <Route path="/lab" component={LabPage} />
+      <Route path="/retro" component={RetroPage} />
       <Route component={NotFound} />
     </Switch>
   );
