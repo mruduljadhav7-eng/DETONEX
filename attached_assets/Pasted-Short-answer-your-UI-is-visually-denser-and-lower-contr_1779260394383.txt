@@ -1,0 +1,259 @@
+Short answer: your UI is visually denser and lower‑contrast than the FTIR/TGA/EIS tools; you’ll get a much clearer, more “instrument‑grade” feel by (1) defaulting to a light lab‑style theme, (2) increasing font sizes and spacing, (3) simplifying layout into a big central results panel with sidebars, and (4) making graphs and numeric panels bolder and less decorative.
+
+Below I’ll translate that into specific, actionable changes.
+
+1. What the reference UIs are doing that works
+From the FTIR (Spectrum IR), TGA (Pyris), and EIS (IviumSoft) screenshots:
+
+Light, neutral background with dark text → high readability; no “trendy” gradients.
+
+Large central plot with thick lines and clear axes; controls are around the edges, not over the plot.
+
+Parameters shown as a simple table: “Setting / Value / Unit”, with plenty of whitespace.
+
+Consistent type scale: titles larger, table text medium, status bar small, but nothing tiny.
+
+Limited color: graphs use 1–3 strong colors; rest of UI is grey/white.
+
+Your Ballistics Designer UI is more modern and dark, but text is relatively small and dense and some sections (ingredient lists, warnings, badges) compete for attention.
+
+Goal: keep your modern structure, but render it more like “PerkinElmer lab software” in terms of contrast and clarity.
+
+2. Global visual changes you should make
+2.1 Typography (most important)
+Target desktop app / web app:
+
+Base body text: 16 px minimum for all labels and values.
+
+Section headings: 18–20 px, semibold.
+
+Top‑level page titles (“Ballistics Designer RESEARCH ONLY”): 22–24 px, but no bigger; you don’t need huge hero text in a tool.
+
+Implementation (CSS):
+
+css
+:root {
+  --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+}
+
+h1 { font-size: var(--text-xl); font-weight: 600; }
+h2 { font-size: var(--text-lg); font-weight: 600; }
+.label { font-size: var(--text-sm); text-transform: none; }
+.value { font-size: var(--text-md); font-weight: 500; }
+Design rule: no text below 13–14 px anywhere, including badges and pills.
+
+2.2 Color scheme: from “dark stylish” to “lab console”
+Your current dark mode looks good but hides some low‑contrast text and tiny labels. The reference tools use light themes almost exclusively.
+
+What to do:
+
+Default theme: light, with:
+
+Background: very light grey or soft white (e.g. #f5f5f7).
+
+Panels/cards: white (#ffffff) with subtle borders.
+
+Text: dark grey (#222) for main text, medium grey (#555) for secondary.
+
+Accent color: keep one accent (e.g. teal or blue) for active tabs, selected candidate, and primary buttons; remove extra colored badges where not essential.
+
+Example:
+
+css
+:root {
+  --bg: #f6f6f9;
+  --panel: #ffffff;
+  --border-subtle: #d9d9e0;
+  --text-main: #222428;
+  --text-muted: #5b5e66;
+  --accent: #0b6cff;   /* for buttons, active tabs */
+}
+
+body { background: var(--bg); color: var(--text-main); }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+You can keep dark mode, but treat it as optional; just ensure contrast ratios are high (no grey on grey).
+
+3. Layout: make parameters and results feel like “instruments”
+Right now, a lot of content in Ballistics Designer is stacked vertically: big intro warning, platform buttons, design objective, advanced physics, then grain geometry, etc.
+
+Borrow the PerkinElmer/Ivium split‑view layout:
+
+Left sidebar (fixed width): mode selector, platform (Small Arms / Rocket / Missile…), and “Design Objective”.
+
+Main center area: large results/graph area (thrust vs time, Pc vs time, Isp, etc.).
+
+Right sidebar: Parameters panel with key numeric inputs/outputs in a table.
+
+Example React layout:
+
+jsx
+<div className="app-shell">
+  <aside className="sidebar-left"> ... mode + platform ... </aside>
+
+  <main className="main-content">
+    <section className="results-panel">
+      {/* Big graphs and summary tiles */}
+    </section>
+    <section className="secondary-panel">
+      {/* e.g. ingredient table or grain geometry */}
+    </section>
+  </main>
+
+  <aside className="sidebar-right">
+    {/* Parameters table + quick toggles */}
+  </aside>
+</div>
+CSS (flex):
+
+css
+.app-shell {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 320px;
+  gap: 16px;
+  height: 100vh;
+  padding: 16px;
+}
+This does three things:
+
+Gives much more width to the result window / graphs.
+
+Keeps parameters always visible in the right panel.
+
+Moves initial setup (mode, platform) into a narrow left rail so it doesn’t dominate.
+
+4. Make graphs clearer and more “instrument‑like”
+Compare your finocyl burn profile plot (thin lines, dark background) with PerkinElmer’s IR/TGA plots (white background, dark axes, strong lines).
+
+Changes to make:
+
+White or very light plot background; light grey gridlines.
+
+Thicker line width (2–3 px) for main curves.
+
+Axis labels large: 14–16 px; tick labels 12–13 px.
+
+Minimal legend: position outside or top‑right, larger text.
+
+If you are using Chart.js / Plotly:
+
+js
+layout: {
+  paper_bgcolor: '#ffffff',
+  plot_bgcolor: '#ffffff',
+  xaxis: {
+    title: 'Web Fraction',
+    titlefont: { size: 16 },
+    tickfont: { size: 12 },
+    gridcolor: '#e3e4eb',
+  },
+  yaxis: {
+    title: 'Ab (cm²)',
+    titlefont: { size: 16 },
+    tickfont: { size: 12 },
+    gridcolor: '#e3e4eb',
+  },
+}
+Also:
+
+Provide a “Maximise graph” button (full‑screen dialog) so they can view thrust/Pc plots on projector/large monitor.
+
+Disable unnecessary visual effects (gradients, drop‑shadows on lines).
+
+5. Improve parameter visibility
+In IviumSoft, TGA, FTIR UIs, all acquisition parameters and current values are in a single table with name / value / unit columns, not scattered captions.
+
+Do the same:
+
+In the right sidebar, include a “Run Summary” card:
+
+xml
+<div class="panel">
+  <h2>Run Summary</h2>
+  <table class="param-table">
+    <tr><th>Parameter</th><th>Value</th><th>Unit</th></tr>
+    <tr><td>Propellant</td><td>AP/HTPB/Al (80/10/10)</td><td>-</td></tr>
+    <tr><td>Pc, ref</td><td>7.0</td><td>MPa</td></tr>
+    <tr><td>Isp (vac)</td><td>344</td><td>s</td></tr>
+    <tr><td>Burn time</td><td>0.615</td><td>s</td></tr>
+    <tr><td>Peak thrust</td><td>7.5</td><td>kN</td></tr>
+    <tr><td>L/D</td><td>5.0</td><td>-</td></tr>
+  </table>
+</div>
+CSS:
+
+css
+.param-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.param-table th,
+.param-table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid #ececf1;
+}
+
+.param-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+Use bold or highlighted rows for the most important KPIs (Isp, Pc,max, thrust, burn time).
+
+For safety results (impact, friction, ESD, shelf life), use horizontal bars with color but keep text large and clear.
+
+6. Clean up “chrome” and micro‑elements
+Your PDFs show many badges (“RESEARCH ONLY”, “723k reactions indexed”, mode chips etc.) that eat visual bandwidth.
+
+Recommended:
+
+Keep one discrete “Research‑use only” banner at the top; make it slim and non‑repeated.
+
+Show “723k reactions indexed” only in the retrosynthesis/ingredient view, not on every panel.
+
+Reduce outline borders around every card; prefer subtle panel background difference instead.
+
+And for controls:
+
+Buttons: medium size, high‑contrast text, clear labels (“Run Ballistics”, “Compare Candidates”).
+
+Tabs: larger click area, clear active color, all caps not necessary; use Sentence case.
+
+7. Quick “to‑do” checklist for you
+You can literally go through in order:
+
+Increase base font size to 16 px, ensure no text < 13 px.
+
+Switch default theme to light, similar to PerkinElmer / Ivium, but keep dark as optional.
+
+Refactor layout to 3‑column grid: left (mode/platform), center (results/graphs), right (parameters).
+
+Redesign graphs: light background, thicker lines, bigger labels, a “Maximise” button.
+
+Add a “Run Summary” parameter table in the right sidebar.
+
+Tone down extra badges / decorative elements, so numbers and plots are the star.
+
+Test on:
+
+1080p monitor,
+
+projector (stand back 3–4 m),
+
+small laptop screen.
+If you can read all key numbers comfortably in those three, ARDE/HEMRL users will too.

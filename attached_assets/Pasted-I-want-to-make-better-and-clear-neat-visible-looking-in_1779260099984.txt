@@ -1,0 +1,101 @@
+I want to make better and clear neat visible looking interface. I would need the following details from you.
+Tech stack
+Front-end framework: React, Next.js, Vue, plain HTML/CSS/JS, Electron, Qt, etc.
+Styling system: Tailwind, CSS modules, SCSS, styled-components, Chakra, MUI, Ant, Bootstrap, custom CSS.
+Chart library: Plotly, Recharts, Chart.js, ECharts, D3, ApexCharts, Highcharts, something custom.
+Desktop or web:
+Browser app only,
+Electron desktop app,
+Python desktop UI,
+hybrid.
+Project structure
+Main UI files for the current screen:
+result modal/dialog component,
+tabs component,
+graph component,
+metric cards component,
+theme/colors file,
+global CSS or Tailwind config.
+Screenshot or code path of the current results window component.
+Whether you have a design system already, or everything is local component styling.
+What you want changed
+Tell me exactly which screens need redesign first:
+Main input screen,
+results modal,
+rocket performance tab,
+interior ballistics tab,
+stability/shelf-life tab,
+sensitivity tab,
+ingredient browser,
+grain geometry page.
+Also tell me priority:
+readability only,
+readability + attractiveness,
+readability + professionalism for DRDO/HEMRL demos,
+dark mode + light mode both,
+projector/meeting readability.
+Current pain points
+Please list what is bothering you most, for example:
+Font too small,
+too much grey / low contrast,
+result modal too narrow,
+too many cards in one row,
+graphs too small,
+tab labels unclear,
+badges too distracting,
+warnings too dominant,
+too much scrolling,
+mobile not important, desktop is main target.
+This helps me solve the right problem first.
+Display context
+Very important for lab/defence software:
+Main target screen size:
+laptop 14",
+1080p desktop,
+2K/4K monitor,
+projector / meeting room screen.
+Main usage style:
+one user at desk,
+presentation to 5–10 scientists,
+touch screen,
+keyboard/mouse only.
+Do you need offline desktop look similar to instrument software, or modern SaaS-like look?
+Constraints
+Tell me what I should not break:
+Need to keep existing component structure?
+Need to keep dark theme?
+Need to keep current branding/colors?
+Need to avoid large refactor?
+Need quick CSS-only fix first?
+Need responsive design, or desktop-first is enough?
+Need print/export friendly result pages?
+Best files to send
+If you want the most accurate help, send these:
+package.json
+tailwind.config.js or tailwind.config.ts if using Tailwind
+global stylesheet (globals.css, app.css, etc.)
+result modal component
+graph component
+one metric card component
+tab navigation component
+screenshot of current full result window at 100% zoom
+Easiest way to send
+You can send either:
+Option A — Quick summary
+Just reply with:
+framework,
+styling library,
+chart library,
+desktop/web,
+top 5 UI problems.
+Option B — Better
+Paste:
+folder structure,
+relevant file names,
+code for results modal + graph + theme.
+Option C — Best
+Upload:
+zipped frontend folder or key files,
+plus 2–3 screenshots of the current results screen.
+For fastest progress, send:
+framework + styling system + chart library + result component code + one screenshot of full result window.

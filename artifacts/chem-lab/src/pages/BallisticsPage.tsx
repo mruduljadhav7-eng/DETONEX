@@ -1327,18 +1327,18 @@ function BurnRateCurveChart({
   const { points, isUserCalibrated, refLaw } = chartData;
 
   const axisProps = {
-    tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
     tickLine: false as const,
     axisLine: { stroke: "hsl(var(--border) / 0.5)" },
   };
 
-  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
 
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 10,
+    fontSize: 12,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -1517,7 +1517,7 @@ function BurnRateCurveChart({
         )}
       </div>
 
-      <div ref={chartRef} className="h-44 w-full" style={{ cursor: "zoom-in", touchAction: "pan-x" }}>
+      <div ref={chartRef} className="h-56 w-full" style={{ cursor: "zoom-in", touchAction: "pan-x" }}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={points} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
             <CartesianGrid {...gridProps} />
@@ -1525,13 +1525,13 @@ function BurnRateCurveChart({
               dataKey="p"
               type="number"
               domain={[pMin, pMax]}
-              label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
               type="number"
               domain={[0, "auto"]}
-              label={{ value: "Burn rate (mm/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              label={{ value: "Burn rate (mm/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               width={54}
               {...axisProps}
             />
@@ -1575,7 +1575,7 @@ function BurnRateCurveChart({
                 type="monotone"
                 dataKey="r_ref"
                 stroke={referenceColor}
-                strokeWidth={1.5}
+                strokeWidth={2.2}
                 strokeDasharray="4 3"
                 dot={false}
                 isAnimationActive={false}
@@ -1586,7 +1586,7 @@ function BurnRateCurveChart({
               type="monotone"
               dataKey="r_used"
               stroke={calibratedColor}
-              strokeWidth={1.5}
+              strokeWidth={2.2}
               dot={false}
               isAnimationActive={false}
               name="r_used"
@@ -1629,7 +1629,7 @@ function BurnRateCurveChart({
                 name="r_op"
                 fill="hsl(var(--destructive))"
                 stroke="hsl(var(--background))"
-                strokeWidth={1.5}
+                strokeWidth={2.2}
                 r={5}
                 isAnimationActive={false}
               />
@@ -1716,18 +1716,18 @@ function IspVsOfChart({
   if (!chartData) return null;
 
   const axisProps = {
-    tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
     tickLine: false as const,
     axisLine: { stroke: "hsl(var(--border) / 0.5)" },
   };
 
-  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
 
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 10,
+    fontSize: 12,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -1767,7 +1767,7 @@ function IspVsOfChart({
           )}
         </div>
       </div>
-      <div className="h-48 w-full" ref={chartRef}>
+      <div className="h-60 w-full" ref={chartRef}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
             <CartesianGrid {...gridProps} />
@@ -1775,13 +1775,13 @@ function IspVsOfChart({
               dataKey="of"
               type="number"
               domain={["dataMin", "dataMax"]}
-              label={{ value: "O/F mass ratio", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              label={{ value: "O/F mass ratio", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Isp (s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              label={{ value: "Isp (s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               width={46}
               {...axisProps}
             />
@@ -1798,7 +1798,7 @@ function IspVsOfChart({
               type="monotone"
               dataKey="isp"
               stroke="hsl(var(--primary))"
-              strokeWidth={1.5}
+              strokeWidth={2.2}
               dot={false}
               isAnimationActive={false}
               name="Isp"
@@ -1811,7 +1811,7 @@ function IspVsOfChart({
                 r={5}
                 fill="hsl(38 92% 50%)"
                 stroke="white"
-                strokeWidth={1.5}
+                strokeWidth={2.2}
                 label={undefined}
               />
             )}
@@ -1823,7 +1823,7 @@ function IspVsOfChart({
                 r={6}
                 fill="hsl(142 70% 45%)"
                 stroke="white"
-                strokeWidth={1.5}
+                strokeWidth={2.2}
                 label={undefined}
               />
             )}
@@ -1878,16 +1878,16 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
   if (!chartData) return null;
 
   const axisProps = {
-    tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
     tickLine: false as const,
     axisLine: { stroke: "hsl(var(--border) / 0.5)" },
   };
-  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 10,
+    fontSize: 12,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -1909,7 +1909,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
           )}
         </div>
       </div>
-      <div className="h-48 w-full" ref={chartRef}>
+      <div className="h-60 w-full" ref={chartRef}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
             <CartesianGrid {...gridProps} />
@@ -1917,13 +1917,13 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
               dataKey="eps"
               type="number"
               domain={["dataMin", "dataMax"]}
-              label={{ value: "Expansion ratio ε = Ae/At", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              label={{ value: "Expansion ratio ε = Ae/At", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Isp_del (s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              label={{ value: "Isp_del (s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               width={46}
               {...axisProps}
             />
@@ -1937,7 +1937,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
               type="monotone"
               dataKey="isp"
               stroke="hsl(var(--primary))"
-              strokeWidth={1.5}
+              strokeWidth={2.2}
               dot={false}
               isAnimationActive={false}
               name="Isp delivered"
@@ -1950,7 +1950,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
                 r={5}
                 fill="hsl(38 92% 50%)"
                 stroke="white"
-                strokeWidth={1.5}
+                strokeWidth={2.2}
                 label={undefined}
               />
             )}
@@ -2020,7 +2020,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
     tickLine: false as const,
     axisLine: { stroke: "hsl(var(--border) / 0.5)" },
   };
-  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border:          "1px solid hsl(var(--border) / 0.6)",
@@ -2046,7 +2046,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
       </div>
 
       {/* Ab vs Web Fraction */}
-      <div className="h-40 w-full">
+      <div className="h-52 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={chartData} margin={{ top: 4, right: 10, bottom: 22, left: 2 }}>
             <CartesianGrid {...gridProps} />
@@ -2054,14 +2054,14 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
               dataKey="wf"
               type="number"
               domain={[0, 1]}
-              label={{ value: "Web Fraction", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              label={{ value: "Web Fraction", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
               yAxisId="Ab"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Ab (cm²)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              label={{ value: "Ab (cm²)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               width={52}
               {...axisProps}
             />
@@ -2070,7 +2070,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
               orientation="right"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Kn", angle: 90, position: "insideRight", offset: -6, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              label={{ value: "Kn", angle: 90, position: "insideRight", offset: -6, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               width={36}
               {...axisProps}
             />
@@ -2094,7 +2094,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
               type="monotone"
               dataKey="Kn"
               stroke="hsl(38 92% 50% / 0.8)"
-              strokeWidth={1.2}
+              strokeWidth={2.0}
               strokeDasharray="4 2"
               dot={false}
               isAnimationActive={false}
@@ -2105,7 +2105,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
               type="monotone"
               dataKey="Ab"
               stroke="hsl(var(--primary))"
-              strokeWidth={1.8}
+              strokeWidth={2.2}
               dot={false}
               isAnimationActive={false}
               name="Ab"
@@ -2283,18 +2283,18 @@ function IBTimeSeriesCharts({ ts }: {
   if (!pressureData && !velocityData) return null;
 
   const axisProps = {
-    tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
     tickLine: false as const,
     axisLine: { stroke: "hsl(var(--border) / 0.5)" },
   };
 
-  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
 
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 10,
+    fontSize: 12,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -2320,7 +2320,7 @@ function IBTimeSeriesCharts({ ts }: {
               label="Download PNG"
             />
           </div>
-          <div ref={pressureRef} className="h-44 w-full">
+          <div ref={pressureRef} className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={pressureData} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
                 <CartesianGrid {...gridProps} />
@@ -2328,14 +2328,14 @@ function IBTimeSeriesCharts({ ts }: {
                   dataKey="t"
                   type="number"
                   domain={["auto", "auto"]}
-                  label={{ value: "Time (s)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                  label={{ value: "Time (s)", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
                   {...axisProps}
                 />
                 <YAxis
                   dataKey="p"
                   type="number"
                   domain={[0, "auto"]}
-                  label={{ value: "Pressure (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                  label={{ value: "Pressure (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
                   width={52}
                   {...axisProps}
                 />
@@ -2348,7 +2348,7 @@ function IBTimeSeriesCharts({ ts }: {
                   type="monotone"
                   dataKey="p"
                   stroke="hsl(var(--primary))"
-                  strokeWidth={1.5}
+                  strokeWidth={2.2}
                   dot={false}
                   isAnimationActive={false}
                 />
@@ -2369,7 +2369,7 @@ function IBTimeSeriesCharts({ ts }: {
               label="Download PNG"
             />
           </div>
-          <div ref={velocityRef} className="h-44 w-full">
+          <div ref={velocityRef} className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={velocityData} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
                 <CartesianGrid {...gridProps} />
@@ -2377,14 +2377,14 @@ function IBTimeSeriesCharts({ ts }: {
                   dataKey="x"
                   type="number"
                   domain={["auto", "auto"]}
-                  label={{ value: "Position (m)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                  label={{ value: "Position (m)", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
                   {...axisProps}
                 />
                 <YAxis
                   dataKey="v"
                   type="number"
                   domain={[0, "auto"]}
-                  label={{ value: "Velocity (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                  label={{ value: "Velocity (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
                   width={52}
                   {...axisProps}
                 />
@@ -2397,7 +2397,7 @@ function IBTimeSeriesCharts({ ts }: {
                   type="monotone"
                   dataKey="v"
                   stroke="hsl(142 70% 45%)"
-                  strokeWidth={1.5}
+                  strokeWidth={2.2}
                   dot={false}
                   isAnimationActive={false}
                 />
@@ -2632,16 +2632,16 @@ function MotorPerformanceChart({
   const burnTime = ts.burn_time_s ?? perf?.burn_time_s;
 
   const axisProps = {
-    tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
     tickLine: false as const,
     axisLine: { stroke: "hsl(var(--border) / 0.5)" },
   };
-  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 10,
+    fontSize: 12,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -2753,7 +2753,7 @@ function MotorPerformanceChart({
         </span>
       </div>
 
-      <div ref={chartRef} className="h-52 w-full">
+      <div ref={chartRef} className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={chartData} margin={{ top: 6, right: 44, bottom: 22, left: 2 }}>
             <CartesianGrid {...gridProps} />
@@ -2761,7 +2761,7 @@ function MotorPerformanceChart({
               dataKey="t"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Time (ms)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              label={{ value: "Time (ms)", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
@@ -2769,7 +2769,7 @@ function MotorPerformanceChart({
               orientation="left"
               type="number"
               domain={[0, "auto"]}
-              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               width={52}
               {...axisProps}
             />
@@ -2778,7 +2778,7 @@ function MotorPerformanceChart({
               orientation="right"
               type="number"
               domain={[0, "auto"]}
-              label={{ value: "Pc (MPa)", angle: 90, position: "insideRight", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              label={{ value: "Pc (MPa)", angle: 90, position: "insideRight", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               width={40}
               {...axisProps}
             />
@@ -2794,7 +2794,7 @@ function MotorPerformanceChart({
               type="monotone"
               dataKey="thrust"
               stroke={thrustColor}
-              strokeWidth={1.8}
+              strokeWidth={2.2}
               dot={false}
               isAnimationActive={false}
               name="thrust"
@@ -2804,7 +2804,7 @@ function MotorPerformanceChart({
               type="monotone"
               dataKey="pc"
               stroke={pcColor}
-              strokeWidth={1.5}
+              strokeWidth={2.2}
               strokeDasharray="5 3"
               dot={false}
               isAnimationActive={false}
@@ -2897,16 +2897,16 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
   }, [curves]);
 
   const axisProps = {
-    tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
     tickLine: false as const,
     axisLine: { stroke: "hsl(var(--border) / 0.5)" },
   };
-  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 10,
+    fontSize: 12,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -2934,7 +2934,7 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
       </div>
 
       {/* Overlaid thrust chart */}
-      <div ref={chartRef} className="h-52 w-full">
+      <div ref={chartRef} className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={chartData} margin={{ top: 6, right: 8, bottom: 22, left: 2 }}>
             <CartesianGrid {...gridProps} />
@@ -2942,13 +2942,13 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
               dataKey="t"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Time (ms)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              label={{ value: "Time (ms)", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
               type="number"
               domain={[0, "auto"]}
-              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               width={52}
               {...axisProps}
             />
@@ -2966,7 +2966,7 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
                 type="monotone"
                 dataKey={key}
                 stroke={GEOM_COMPARE_COLORS[key] ?? "#888"}
-                strokeWidth={1.8}
+                strokeWidth={2.2}
                 dot={false}
                 isAnimationActive={false}
                 connectNulls={false}
@@ -3056,16 +3056,16 @@ function GunVelocityPositionChart({
 
   const velColor = "hsl(217 91% 60%)";
   const axisProps = {
-    tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
     tickLine: false as const,
     axisLine: { stroke: "hsl(var(--border) / 0.5)" },
   };
-  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 10,
+    fontSize: 12,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -3096,14 +3096,14 @@ function GunVelocityPositionChart({
               dataKey="x"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Position (m)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              label={{ value: "Position (m)", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
               yAxisId="vel"
               type="number"
               domain={[0, "auto"]}
-              label={{ value: "v (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              label={{ value: "v (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               width={48}
               {...axisProps}
             />
@@ -3127,7 +3127,7 @@ function GunVelocityPositionChart({
               type="monotone"
               dataKey="v"
               stroke={velColor}
-              strokeWidth={1.8}
+              strokeWidth={2.2}
               dot={false}
               isAnimationActive={false}
               name="v"
@@ -3259,16 +3259,16 @@ function GunPressureChart({
   const pcColor  = "hsl(38 92% 50%)";
   const velColor = "hsl(217 91% 60%)";
   const axisProps = {
-    tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
     tickLine: false as const,
     axisLine: { stroke: "hsl(var(--border) / 0.5)" },
   };
-  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 10,
+    fontSize: 12,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -3302,14 +3302,14 @@ function GunPressureChart({
               dataKey="t"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Time (ms)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              label={{ value: "Time (ms)", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
               yAxisId="pc"
               type="number"
               domain={[0, "auto"]}
-              label={{ value: "Pc (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              label={{ value: "Pc (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               width={48}
               {...axisProps}
             />
@@ -3373,7 +3373,7 @@ function GunPressureChart({
               type="monotone"
               dataKey="p"
               stroke={pcColor}
-              strokeWidth={1.8}
+              strokeWidth={2.2}
               dot={false}
               isAnimationActive={false}
               name="p"
@@ -3384,7 +3384,7 @@ function GunPressureChart({
                 type="monotone"
                 dataKey="v"
                 stroke={velColor}
-                strokeWidth={1.5}
+                strokeWidth={2.2}
                 strokeDasharray="5 3"
                 dot={false}
                 isAnimationActive={false}
@@ -3545,7 +3545,7 @@ function ArrheniusPlot({
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 10,
+    fontSize: 12,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -3555,7 +3555,7 @@ function ArrheniusPlot({
     axisLine: { stroke: "hsl(var(--border) / 0.5)" },
   };
 
-  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
 
   const dscInvT =
     dsc_onset_c != null && dsc_onset_c >= 0 && dsc_onset_c <= 120
@@ -3613,7 +3613,7 @@ function ArrheniusPlot({
           />
         </div>
       </div>
-      <div ref={chartRef} className="h-44 w-full">
+      <div ref={chartRef} className="h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={chartData} margin={{ top: 4, right: 10, bottom: 32, left: 4 }}>
             <CartesianGrid {...gridProps} />
@@ -3645,7 +3645,7 @@ function ArrheniusPlot({
                 fill: "hsl(var(--muted-foreground) / 0.5)",
               }}
               width={44}
-              tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+              tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               {...axisProps}
             />
             <ReTooltip
@@ -3660,7 +3660,7 @@ function ArrheniusPlot({
               type="linear"
               dataKey="logk"
               stroke="hsl(var(--primary))"
-              strokeWidth={1.5}
+              strokeWidth={2.2}
               dot={false}
               isAnimationActive={false}
               name="log₁₀(k)"
@@ -3670,7 +3670,7 @@ function ArrheniusPlot({
                 x={dscInvT}
                 stroke="hsl(0 72% 51%)"
                 strokeDasharray="4 3"
-                strokeWidth={1.2}
+                strokeWidth={2.0}
                 label={{
                   value: `DSC ${dsc_onset_c!.toFixed(0)}°C`,
                   position: "top",
@@ -3683,7 +3683,7 @@ function ArrheniusPlot({
               y={safeRateLogk}
               stroke="hsl(142 71% 45%)"
               strokeDasharray="6 3"
-              strokeWidth={1.2}
+              strokeWidth={2.0}
               label={{
                 value: `τ = ${safeLifeLabel}`,
                 position: "insideTopRight",
@@ -4076,7 +4076,7 @@ function ThermalKineticsPanel({
                   tickFormatter={(v: number) => `${Number(v).toFixed(0)}%`}
                   tickLine={false}
                   axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
-                  tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                  tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.85)" }}
                   label={{
                     value: `${sensitivityChart.shortName} mass fraction`,
                     position: "insideBottom",
@@ -4092,7 +4092,7 @@ function ThermalKineticsPanel({
                   tickFormatter={(v: number) => `${Number(v).toFixed(0)}`}
                   tickLine={false}
                   axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
-                  tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                  tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.85)" }}
                   width={36}
                   label={{
                     value: "T_crit (°C)",
@@ -4108,7 +4108,7 @@ function ThermalKineticsPanel({
                     backgroundColor: "hsl(var(--popover))",
                     border: "1px solid hsl(var(--border) / 0.6)",
                     borderRadius: 6,
-                    fontSize: 10,
+                    fontSize: 12,
                     color: "hsl(var(--foreground))",
                     padding: "4px 8px",
                   }}
@@ -4121,7 +4121,7 @@ function ThermalKineticsPanel({
                   type="monotone"
                   dataKey="tc"
                   stroke="hsl(var(--primary))"
-                  strokeWidth={1.5}
+                  strokeWidth={2.2}
                   dot={false}
                   isAnimationActive={false}
                   connectNulls
@@ -4133,7 +4133,7 @@ function ThermalKineticsPanel({
                     r={3.5}
                     fill="hsl(var(--primary))"
                     stroke="hsl(var(--background))"
-                    strokeWidth={1.5}
+                    strokeWidth={2.2}
                     ifOverflow="extendDomain"
                   />
                 )}
@@ -4681,12 +4681,12 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
   }, []);
 
   const axisProps = AGEING_AXIS_PROPS;
-  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 10,
+    fontSize: 12,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -5106,7 +5106,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                       y={10}
                       stroke="hsl(0 80% 55%)"
                       strokeDasharray="4 3"
-                      strokeWidth={1.5}
+                      strokeWidth={2.2}
                       label={{ value: "10% — service life limit", position: "insideTopRight", fontSize: 8, fill: "hsl(0 80% 55%)", dy: -2 }}
                     />
                     {/* Service-life vertical crossings with labels */}
@@ -5223,7 +5223,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                         y={10}
                         stroke="hsl(0 80% 55%)"
                         strokeDasharray="4 3"
-                        strokeWidth={1.5}
+                        strokeWidth={2.2}
                         label={{ value: "10% — end of service life", position: "insideTopRight", fontSize: 8, fill: "hsl(0 80% 55%)", dy: -2 }}
                       />
                       {/* Service life vertical marker */}
@@ -6932,18 +6932,18 @@ function MetricCell({
   return (
     <div
       className={cn(
-        "px-3 py-2 bg-muted/20 rounded-md text-center relative",
+        "px-3 py-2.5 bg-muted/20 rounded-md text-center relative",
         warn
           ? "border-2 border-amber-400 dark:border-amber-500"
-          : "border border-border/40",
+          : "border border-border/50",
       )}
       title={tooltip}
     >
-      <p className="text-sm font-bold text-foreground font-mono flex items-center justify-center gap-1.5 flex-wrap">
+      <p className="metric-value flex items-center justify-center gap-1.5 flex-wrap">
         <span>{value}</span>
         {valueExtra}
       </p>
-      <p className="text-[10px] text-muted-foreground/60 leading-tight">
+      <p className="metric-label mt-0.5">
         {label}
         {badgeLabel && <ProvenanceBadge label={badgeLabel} color={badgeColor ?? "gray"} />}
       </p>
@@ -7042,17 +7042,17 @@ function SensitivityRow({ metric, value, rowLabel, tooltip }: { metric: SensMetr
   const displayVal = Number.isInteger(value) ? value : value.toFixed(1);
 
   return (
-    <div className="flex items-center gap-2" title={tooltip ?? t.tooltip}>
-      <div className="w-[88px] flex-shrink-0">
-        <span className="text-[10px] text-muted-foreground/70 font-medium">{rowLabel ?? t.label}</span>
+    <div className="flex items-center gap-2.5 py-0.5" title={tooltip ?? t.tooltip}>
+      <div className="w-[96px] flex-shrink-0">
+        <span className="text-xs text-muted-foreground/80 font-medium">{rowLabel ?? t.label}</span>
       </div>
-      <div className="flex-1 h-1.5 bg-muted/30 rounded-full overflow-hidden">
+      <div className="flex-1 h-2 bg-muted/30 rounded-full overflow-hidden">
         <div className={cn("h-full rounded-full transition-all", barCls)} style={{ width: `${barPct}%` }} />
       </div>
-      <span className="text-[10px] font-mono font-bold text-foreground/80 w-[52px] text-right flex-shrink-0">
-        {displayVal} {t.unit}
+      <span className="text-sm font-mono font-bold text-foreground w-[60px] text-right flex-shrink-0">
+        {displayVal} <span className="text-xs font-normal text-muted-foreground/70">{t.unit}</span>
       </span>
-      <span className={cn("text-[8px] font-semibold px-1.5 py-0.5 rounded border leading-none w-[60px] text-center flex-shrink-0", sevCls)}>
+      <span className={cn("text-[10px] font-semibold px-2 py-0.5 rounded border leading-none w-[68px] text-center flex-shrink-0", sevCls)}>
         {sevLabel}
       </span>
     </div>
@@ -7212,7 +7212,7 @@ function SafetyScreeningCard({
       <div className={cn("flex items-center justify-between px-3 py-2", bgCls)}>
         <div className="flex items-center gap-2">
           <ShieldAlert className={cn("w-3.5 h-3.5 flex-shrink-0", headerTextCls)} />
-          <span className="text-[11px] font-semibold text-foreground/80">Safety Screening</span>
+          <span className="text-sm font-semibold text-foreground">Safety Screening</span>
           {sensTag
             ? <ProvenanceBadge label={sensTag.label} color={sensTag.color} />
             : <ProvenanceBadge label="Lit. heuristic" color="amber" />}
@@ -7221,7 +7221,7 @@ function SafetyScreeningCard({
           )}
         </div>
         <div className="flex items-center gap-2">
-          <span className={cn("text-[10px] font-bold", headerTextCls)}>{overallLabel}</span>
+          <span className={cn("text-xs font-bold tracking-wide", headerTextCls)}>{overallLabel}</span>
           {hasMeasuredEntry && (
             <button
               onClick={downloadCSV}
@@ -8872,20 +8872,20 @@ function ResultsModal({
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
 
-      <div className="relative z-10 w-full sm:max-w-3xl sm:mx-4 bg-background border border-border/60 rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
+      <div className="ballistics-results relative z-10 w-full sm:max-w-[1100px] sm:mx-4 bg-background border border-border/60 rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
 
         {/* ── Header ─────────────────────────────────────────────────────── */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border/40 flex-shrink-0">
           <div className="flex items-center gap-2 flex-wrap">
             <Crosshair className="w-4 h-4 text-primary/70 flex-shrink-0" />
-            <h2 className="text-sm font-bold text-foreground">Ballistics Design Results</h2>
+            <h2 className="text-base font-bold text-foreground">Ballistics Design Results</h2>
             {result.platform && (
-              <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded border bg-primary/8 text-primary/70 border-primary/20">
+              <span className="text-xs font-semibold px-1.5 py-0.5 rounded border bg-primary/8 text-primary/70 border-primary/20">
                 {PLATFORMS.find(p => p.id === result.platform)?.label ?? result.platform.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}
               </span>
             )}
             {formulations.length > 0 && (
-              <span className="text-[10px] font-mono text-muted-foreground/60 bg-muted/30 px-1.5 py-0.5 rounded border border-border/40">
+              <span className="text-xs font-mono text-muted-foreground/80 bg-muted/30 px-1.5 py-0.5 rounded border border-border/40">
                 {formulations.length} candidate{formulations.length !== 1 ? "s" : ""}
               </span>
             )}
@@ -8907,12 +8907,12 @@ function ResultsModal({
               <button
                 onClick={() => available ? switchTab(tab.id) : undefined}
                 className={cn(
-                  "px-3 py-2.5 text-[11px] font-semibold whitespace-nowrap border-b-2 transition-colors",
+                  "px-3 py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors",
                   !available
-                    ? "opacity-35 cursor-not-allowed text-muted-foreground/40 border-transparent"
+                    ? "opacity-35 cursor-not-allowed text-muted-foreground/50 border-transparent"
                     : activeTab === tab.id
                       ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground/60 hover:text-foreground/80 hover:border-border/50",
+                      : "border-transparent text-muted-foreground/70 hover:text-foreground/90 hover:border-border/60",
                 )}
               >
                 {tab.label}
@@ -8926,7 +8926,7 @@ function ResultsModal({
                     role="tooltip"
                     className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-50 opacity-0 group-hover/tabtip:opacity-100 transition-opacity duration-150 whitespace-nowrap"
                   >
-                    <div className="bg-popover text-popover-foreground text-[10px] px-2 py-1 rounded shadow-md border border-border/40">
+                    <div className="bg-popover text-popover-foreground text-xs px-2 py-1 rounded shadow-md border border-border/40">
                       Not computed for this scenario
                     </div>
                   </div>
@@ -10150,16 +10150,16 @@ function CalibrateBurnRatePanel({
                           dataKey="p"
                           type="number"
                           domain={["auto", "auto"]}
-                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
-                          tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+                          tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.85)" }}
                           tickLine={false}
                           axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
                         />
                         <YAxis
                           type="number"
                           domain={["auto", "auto"]}
-                          label={{ value: "r (mm/s)", angle: -90, position: "insideLeft", offset: 12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
-                          tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                          label={{ value: "r (mm/s)", angle: -90, position: "insideLeft", offset: 12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+                          tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.85)" }}
                           tickLine={false}
                           axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
                           width={42}
@@ -10196,7 +10196,7 @@ function CalibrateBurnRatePanel({
                           dataKey="measured"
                           fill="hsl(var(--primary) / 0.3)"
                           stroke="hsl(var(--primary))"
-                          strokeWidth={1.5}
+                          strokeWidth={2.2}
                           name="measured"
                           shape="circle"
                         />
@@ -10675,7 +10675,7 @@ function CalibrationLibraryPanel({
                                             type="monotone"
                                             dataKey="fit"
                                             stroke="hsl(var(--primary)/0.45)"
-                                            strokeWidth={1.5}
+                                            strokeWidth={2.2}
                                             dot={false}
                                             strokeDasharray="4 2"
                                           />
@@ -10842,16 +10842,16 @@ function ReferenceBurnRatePanel() {
   }, [selectedEntries, pMin, pMax]);
 
   const axisProps = {
-    tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
     tickLine: false as const,
     axisLine: { stroke: "hsl(var(--border) / 0.5)" },
   };
-  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.35)" };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 10,
+    fontSize: 12,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -11068,13 +11068,13 @@ function ReferenceBurnRatePanel() {
                           dataKey="p"
                           type="number"
                           domain={[pMin, pMax]}
-                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
                           {...axisProps}
                         />
                         <YAxis
                           type="number"
                           domain={[0, "auto"]}
-                          label={{ value: "Burn rate (mm/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.6)" }}
+                          label={{ value: "Burn rate (mm/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
                           width={54}
                           {...axisProps}
                         />
@@ -11109,7 +11109,7 @@ function ReferenceBurnRatePanel() {
                             type="monotone"
                             dataKey={`r_${entry.id}`}
                             stroke={colorMap[entry.id]}
-                            strokeWidth={1.5}
+                            strokeWidth={2.2}
                             dot={false}
                             isAnimationActive={false}
                             name={entry.name}

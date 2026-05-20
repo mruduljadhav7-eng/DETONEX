@@ -1,0 +1,321 @@
+Perfect, this is exactly the detail needed. Below is a concrete change list you can implement directly, following the execution order you outlined. I’ll keep it scoped to:
+
+index.css token tweaks (no refactor).
+
+Tailwind class edits inside BallisticsPage.tsx only.
+
+Recharts config changes for clarity.
+
+All of this respects: dark default, light toggle, teal brand, shadcn, Recharts, desktop‑first.
+
+1. index.css – global token + typography fixes
+1.1 Fix muted‑foreground contrast (dark + light)
+Right now --muted-foreground on dark is too close to the card background; bump contrast so secondary text is still clearly readable in a projector.
+
+In index.css, find your dark theme block (something like):
+
+css
+:root[data-theme="dark"] {
+  --background: hsl(220 20% 7%);
+  --card: hsl(220 18% 10%);
+  --foreground: hsl(210 20% 92%);
+  --muted-foreground: hsl(215 14% 70%);
+  /* ... */
+}
+Change to:
+
+css
+:root[data-theme="dark"] {
+  --background: hsl(220 20% 7%);
+  --card: hsl(220 18% 10%);
+  --foreground: hsl(210 20% 94%);
+  --muted-foreground: hsl(215 18% 82%);  /* brighter + slightly higher saturation */
+  /* optional: slightly lighter border as well */
+  --border: hsl(220 16% 22%);
+}
+For light theme:
+
+css
+:root[data-theme="light"] {
+  --background: hsl(220 6% 91%);
+  --card: hsl(0 0% 98%);
+  --foreground: hsl(222 20% 16%);
+  --muted-foreground: hsl(220 8% 35%);   /* darker, so it contrasts against pale bg */
+  --border: hsl(220 8% 80%);
+}
+Effect: all “muted” labels, hints, and subtitles instantly become clearer in both themes without touching components.
+
+1.2 Scoped font size for the results modal
+Create a wrapper class you can apply only inside the Ballistics Results dialog so you don’t blow up fonts everywhere.
+
+In index.css:
+
+css
+/* Larger, denser UI scale specifically for ballistics results dialog */
+.ballistics-results {
+  font-size: 15px;        /* base – roughly Tailwind text-[15px] */
+}
+
+.ballistics-results h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.ballistics-results .metric-label {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.ballistics-results .metric-value {
+  font-size: 16px;
+  font-weight: 600;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+Then, on your DialogContent for ballistics results, add this class (see section 2).
+
+2. BallisticsPage.tsx – dialog, metrics, tabs
+2.1 Widen the results dialog and apply the scope class
+Locate the shadcn DialogContent for “Ballistics Design Results” (the one that shows Overview / Rocket Performance / Interior Ballistics / Detonation / Stability & Shelf‑Life / Sensitivity).
+
+It probably looks roughly like:
+
+tsx
+<DialogContent className="max-w-4xl w-full ...">
+  {/* content */}
+</DialogContent>
+Change to:
+
+tsx
+<DialogContent
+  className="ballistics-results max-w-6xl w-[90vw] h-[90vh] flex flex-col gap-4"
+>
+  {/* content */}
+</DialogContent>
+max-w-6xl w-[90vw] → much wider on 1080p.
+
+h-[90vh] flex flex-col → lets you have a scrollable body inside while header stays visible (see 2.2 if you want to pin header).
+
+Inside DialogContent, ensure you have something like:
+
+tsx
+<div className="flex flex-col h-full overflow-hidden">
+  <header className="shrink-0 ...">...</header>
+  <Tabs ... className="flex-1 flex flex-col overflow-hidden">...</Tabs>
+</div>
+So that only the tab panels scroll, not the entire dialog.
+
+2.2 Increase metric font sizes & spacing
+Search in BallisticsPage.tsx for the KPI cards in Overview (Isp, burn rate, Pc, thrust, etc.). In your PDF they look like small pills with values in text-[10px] / text-xs.
+
+You’ll see patterns like:
+
+tsx
+<div className="text-[10px] uppercase tracking-wide text-muted-foreground">
+  Isp (vac, theo.)
+</div>
+<div className="text-sm font-semibold">
+  344 s
+</div>
+Change globally:
+
+text-[10px] → text-xs
+
+text-xs → text-sm
+
+text-sm for values → text-base or text-[15px]
+
+Suggested pattern:
+
+tsx
+<div className="metric-label uppercase tracking-wide text-xs text-muted-foreground">
+  Isp (vac, theo.)
+</div>
+<div className="metric-value">
+  344 s
+</div>
+Because we defined .metric-label and .metric-value in CSS, you won’t need to tune every single card again.
+
+If you don’t want to add the custom classes, just bump the Tailwind utilities:
+
+tsx
+<div className="uppercase tracking-wide text-xs text-muted-foreground">
+  Isp (vac, theo.)
+</div>
+<div className="text-[15px] font-semibold font-mono">
+  344 s
+</div>
+Do similar replacements anywhere you find text-[10px] or text-[11px] in the results dialog.
+
+2.3 Make tab labels larger and easier to hit
+In the results modal, your tabs likely use shadcn’s TabsList + TabsTrigger with small text. Example:
+
+tsx
+<TabsList className="...">
+  <TabsTrigger value="overview" className="text-xs ...">
+    Overview
+  </TabsTrigger>
+  <TabsTrigger value="rocket" className="text-xs ...">
+    Rocket Performance
+  </TabsTrigger>
+  {/* ... */}
+</TabsList>
+Change to:
+
+tsx
+<TabsList className="w-full justify-start gap-1 border-b border-border bg-transparent">
+  <TabsTrigger
+    value="overview"
+    className="px-3 py-2 text-sm font-medium data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none"
+  >
+    Overview
+  </TabsTrigger>
+  <TabsTrigger
+    value="rocket"
+    className="px-3 py-2 text-sm font-medium data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none"
+  >
+    Rocket Performance
+  </TabsTrigger>
+  {/* ... */}
+</TabsList>
+Key changes:
+
+text-xs → text-sm font-medium
+
+Increased px-3 py-2 hit area
+
+A clear active underline using data-[state=active]:border-b-2 data-[state=active]:border-primary
+
+This alone makes it much more “instrument” and less “web card toy”.
+
+3. Station Properties table – Tailwind spacing pass
+Find the station properties table in Rocket Performance (chamber / throat / exit properties). You’ll see something like:
+
+tsx
+<table className="w-full text-[11px]">
+  <tbody>
+    <tr className="border-b border-border/50">
+      <td className="py-1">Pressure</td>
+      <td className="py-1 text-right">7.0</td>
+      <td className="py-1 text-muted-foreground">MPa</td>
+    </tr>
+    {/* ... */}
+  </tbody>
+</table>
+Change to:
+
+tsx
+<table className="w-full text-xs">
+  <tbody>
+    <tr className="border-b border-border/60 odd:bg-background/40">
+      <td className="py-1.5 pr-2 font-medium text-foreground">Pressure</td>
+      <td className="py-1.5 px-2 text-right font-mono text-sm">7.0</td>
+      <td className="py-1.5 pl-2 text-xs text-muted-foreground">MPa</td>
+    </tr>
+    {/* ... */}
+  </tbody>
+</table>
+Changes:
+
+text-[11px] → text-xs / text-sm for values.
+
+py-1 → py-1.5 for breathing room.
+
+odd:bg-background/40 alternating rows, makes scanning easier.
+
+font-mono text-sm for numbers.
+
+4. Recharts – better dark‑mode readability
+In your charts (burn‑rate, Arrhenius, thrust/time, etc.), update the shared CartesianGrid, XAxis, YAxis, and line styles to use CSS variables that are high‑contrast in dark mode.
+
+4.1 Define chart colors once
+At top of BallisticsPage.tsx (or a small helper file):
+
+tsx
+const chartColors = {
+  grid: "var(--border)",          // subtle but visible
+  axis: "var(--muted-foreground)",
+  linePrimary: "hsl(187 80% 55%)", // brand teal, brighter
+  lineSecondary: "hsl(220 70% 60%)",
+};
+4.2 Use them in Recharts
+Example for burn‑profile chart:
+
+tsx
+<ResponsiveContainer width="100%" height={220}>
+  <LineChart data={burnProfile}>
+    <CartesianGrid stroke={chartColors.grid} strokeDasharray="3 3" />
+    <XAxis
+      dataKey="webFraction"
+      stroke={chartColors.axis}
+      tick={{ fontSize: 11 }}
+      label={{ value: "Web fraction", position: "insideBottom", offset: -2, style: { fontSize: 12, fill: chartColors.axis } }}
+    />
+    <YAxis
+      stroke={chartColors.axis}
+      tick={{ fontSize: 11 }}
+      label={{ value: "Ab (cm²)", angle: -90, position: "insideLeft", style: { fontSize: 12, fill: chartColors.axis } }}
+    />
+    <Line
+      type="monotone"
+      dataKey="area"
+      stroke={chartColors.linePrimary}
+      strokeWidth={2.2}
+      dot={false}
+    />
+  </LineChart>
+</ResponsiveContainer>
+General adjustments:
+
+Increase height from ~160 → 220–260 px for main plots.
+
+Line strokeWidth ≥ 2; avoid 1px on dark background.
+
+Axis ticks fontSize: 11–12; labels 12–13.
+
+Repeat the same pattern for thrust/time, Pc/time, gun Pc/position, Arrhenius plots, etc.
+
+5. Sensitivity tab – emphasise BAM values
+Currently impact/friction/ESD look like generic metrics. Make them look more like Ivium / instrument readouts.
+
+Example layout for each safety metric card:
+
+tsx
+<div className="panel flex items-center justify-between py-3 px-4 rounded-md border border-border/60">
+  <div>
+    <div className="text-xs uppercase tracking-wide text-muted-foreground">Impact (BAM)</div>
+    <div className="text-[22px] font-semibold font-mono leading-tight">
+      30 <span className="text-sm font-normal align-middle">J</span>
+    </div>
+  </div>
+  <Badge
+    className="text-xs px-2 py-1 rounded-full"
+    variant="outline"
+    style={{ backgroundColor: "hsla(25, 80%, 48%, 0.12)", color: "hsl(25, 80%, 48%)" }}
+  >
+    Moderate
+  </Badge>
+</div>
+Big mono number (22 px).
+
+Small unit.
+
+Color badge only for risk level; card itself stays neutral.
+
+6. Quick “search & replace” summary
+When you actually edit BallisticsPage.tsx, you can move fast by:
+
+Global replace (carefully, with review):
+
+text-[10px] → text-xs
+
+text-[11px] → text-xs
+
+text-xs inside results dialog → text-sm (except chips/badges where you want xs)
+
+Recharts height={160} / height={180} → height={220} (main plots)
+
+For the dialog:
+
+max-w-4xl / max-w-[900px] → max-w-6xl w-[90vw] h-[90vh] ballistics-results
+
+After these steps, your UI will still be recognisably “your app”, but it will read much closer to Spectrum IR / Pyris / Ivium in clarity and professional feel on a 1080p lab monitor or projector.
