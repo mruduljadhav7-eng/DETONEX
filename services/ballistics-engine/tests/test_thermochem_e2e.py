@@ -96,7 +96,7 @@ def _make_compute_thermochem_stub(values: dict[str, float]):
     _validate_cea_outputs so the warning-attachment behaviour under test
     is the production code path.
     """
-    def _stub(components, propellant_class, chamber_pressure_mpa):
+    def _stub(components, propellant_class, chamber_pressure_mpa, **kwargs):
         raw: dict[str, Any] = {
             "Isp_s":          values["Isp_s"],
             "c_star_m_s":     values["c_star_m_s"],
