@@ -327,6 +327,27 @@ router.get("/ballistics/reactions/:id", async (req, res) => {
   }
 });
 
+router.post("/ballistics/components/custom", async (req, res) => {
+  try {
+    const { data, status } = await proxyToPython("/api/ballistics/components/custom", req.body, 10_000);
+    res.status(status).json(data);
+  } catch (err: any) {
+    const msg = err?.name === "AbortError" ? "Ballistics engine timed out" : (err?.message ?? "Unknown error");
+    res.status(502).json({ error: "BallisticsEngineError", message: msg });
+  }
+});
+
+router.delete("/ballistics/components/custom/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { data, status } = await proxyToPythonDelete(`/api/ballistics/components/custom/${id}`);
+    res.status(status).json(data);
+  } catch (err: any) {
+    const msg = err?.name === "AbortError" ? "Ballistics engine timed out" : (err?.message ?? "Unknown error");
+    res.status(502).json({ error: "BallisticsEngineError", message: msg });
+  }
+});
+
 router.post("/ballistics/optimize/stream", (req, res) => {
   const parsed = url.parse(BALLISTICS_PY_URL);
   const postBody = JSON.stringify(req.body);

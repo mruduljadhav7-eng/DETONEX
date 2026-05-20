@@ -72,6 +72,7 @@ from app.services.optimizer import run_optimizer
 from app.services.regression import fit_regression, get_reference_law, predict_burn_rate
 from app.services.sensitivity import estimate_sensitivity
 from app.services.thermochem import compute_thermochemistry, compute_isp_of_sweep, compute_nozzle_stations, generate_cea_report
+from app.services.custom_ingredients import get_custom_cea_aliases as _svc_get_custom_cea_aliases
 from app.services.nozzle_corrections import apply_nozzle_corrections, compute_altitude_isp, isp_eps_sweep
 
 logger = logging.getLogger(__name__)
@@ -85,6 +86,22 @@ def _get_engine():
     if not db_url:
         return None
     return create_engine(db_url)
+
+
+def _fetch_custom_aliases() -> dict[str, str]:
+    """Return custom CEA alias map from DB, empty dict on any error."""
+    try:
+        from sqlalchemy.orm import sessionmaker
+        engine = _get_engine()
+        if engine is None:
+            return {}
+        db_session = sessionmaker(bind=engine, autocommit=False, autoflush=False)()
+        try:
+            return _svc_get_custom_cea_aliases(db_session)
+        finally:
+            db_session.close()
+    except Exception:
+        return {}
 
 
 def _normalize_component_name(name: str) -> str:
@@ -890,7 +907,8 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
     comps = [c.model_dump() for c in req.components]
     is_rocket = req.platform.lower() in _ROCKET_PLATFORMS
 
-    tc = compute_thermochemistry(comps, req.propellant_class, req.chamber_pressure_mpa)
+    custom_aliases = _fetch_custom_aliases()
+    tc = compute_thermochemistry(comps, req.propellant_class, req.chamber_pressure_mpa, extra_aliases=custom_aliases or None)
 
     # ── Non-equilibrium nozzle corrections (Task #42) ─────────────────────────
     nozzle_eps = float(req.nozzle_expansion_ratio or 10.0)

@@ -492,8 +492,12 @@ def _validate_cea_outputs(
     return result
 
 
-def _map_component(name: str) -> str | None:
+def _map_component(name: str, extra_aliases: dict[str, str] | None = None) -> str | None:
     key = name.lower().strip()
+    if extra_aliases:
+        hit = extra_aliases.get(key)
+        if hit:
+            return hit
     return COMPONENT_ALIASES.get(key)
 
 
@@ -668,6 +672,7 @@ def compute_thermochemistry(
     components: list[dict[str, Any]],
     propellant_class: str = "composite",
     chamber_pressure_mpa: float = 7.0,
+    extra_aliases: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """
     Compute thermochemical properties for a propellant formulation.
@@ -689,7 +694,7 @@ def compute_thermochemistry(
 
         propellant_cards: list[tuple[str, float]] = []
         for comp in components:
-            cea_alias = _map_component(comp.get("component", ""))
+            cea_alias = _map_component(comp.get("component", ""), extra_aliases)
             if cea_alias and cea_alias in _CEA_CARD_DATA:
                 frac = float(comp.get("mass_fraction", 0))
                 if frac > 0:
@@ -861,7 +866,7 @@ def compute_isp_of_sweep(
 
         non_ox_aliases: list[tuple[str, float]] = []
         for comp in non_ox_components:
-            alias = _map_component(comp.get("component", ""))
+            alias = _map_component(comp.get("component", ""), extra_aliases)
             if alias and alias in _CEA_CARD_DATA:
                 frac = float(comp.get("mass_fraction", 0))
                 if frac > 0:
@@ -869,7 +874,7 @@ def compute_isp_of_sweep(
 
         ox_aliases: list[tuple[str, float]] = []
         for comp in oxidiser_components:
-            alias = _map_component(comp.get("component", ""))
+            alias = _map_component(comp.get("component", ""), extra_aliases)
             if alias and alias in _CEA_CARD_DATA:
                 frac = float(comp.get("mass_fraction", 0))
                 if frac > 0:

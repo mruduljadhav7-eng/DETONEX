@@ -136,6 +136,8 @@ interface PropellantIngredient {
   formula?: string;
   density?: number;
   mw?: number;
+  is_custom?: boolean;
+  custom_id?: number;
 }
 
 const PROPELLANT_INGREDIENTS: PropellantIngredient[] = [
@@ -342,6 +344,8 @@ function dbItemToIngredient(item: Record<string, unknown>): PropellantIngredient
     formula: (item.formula as string | null) ?? undefined,
     density: (item.density_g_cm3 as number | null) ?? undefined,
     mw: (item.molecular_weight as number | null) ?? undefined,
+    is_custom: !!(item.is_custom as boolean),
+    custom_id: (item.id as number | null) ?? undefined,
   };
 }
 
@@ -11178,6 +11182,11 @@ function SupportedIngredientsPanel() {
     _allDbComponentsCache ? _allDbComponentsCache.length : null
   );
   const [dbReactionCount, setDbReactionCount] = useState<number | null>(null);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [addForm, setAddForm] = useState({ name: "", short: "", formula: "", role: "oxidiser", density: "", mw: "", cea_alias: "" });
+  const [addSaving, setAddSaving] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   // Eager lightweight fetches for the header badge counts
   useEffect(() => {
@@ -11259,6 +11268,68 @@ function SupportedIngredientsPanel() {
       .filter(a => a.length <= 8 && /^[A-Z0-9₀-₉₃₂·\-_]+$/i.test(a) && normIngredient(a) !== normIngredient(ing.name))
       .slice(0, 3);
 
+  async function handleAddCustom() {
+    if (!addForm.name.trim()) { setAddError("Name is required"); return; }
+    setAddSaving(true); setAddError(null);
+    const base = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
+    try {
+      const resp = await fetch(`${base}/api/ballistics/components/custom`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name_common: addForm.name.trim(),
+          name_short: addForm.short.trim() || null,
+          formula: addForm.formula.trim() || null,
+          role_primary: addForm.role,
+          category: ROLE_LABELS[addForm.role] ? (addForm.role.charAt(0).toUpperCase() + addForm.role.slice(1).replace(/_/g, " ")) : addForm.role,
+          density_g_cm3: addForm.density ? parseFloat(addForm.density) : null,
+          molecular_weight: addForm.mw ? parseFloat(addForm.mw) : null,
+          cea_species_name: addForm.cea_alias.trim() || null,
+          aliases: addForm.short.trim() ? [addForm.short.trim()] : [],
+        }),
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        setAddError((err as Record<string, string>).detail || "Failed to save — check the name is unique");
+        return;
+      }
+      _allDbComponentsCache = null;
+      _dbIngredientCache = null;
+      setLoading(true);
+      const listResp = await fetch(`${base}/api/ballistics/components?limit=1000`);
+      if (listResp.ok) {
+        const data = await listResp.json() as { items?: unknown[]; total?: number };
+        if (data?.items) {
+          const converted = data.items.map(i => dbItemToIngredient(i as Record<string, unknown>));
+          _allDbComponentsCache = converted;
+          setAllComponents(converted);
+          if (data.total != null) setDbComponentTotal(data.total);
+        }
+      }
+      setAddForm({ name: "", short: "", formula: "", role: "oxidiser", density: "", mw: "", cea_alias: "" });
+      setShowAddForm(false);
+    } catch {
+      setAddError("Network error — is the ballistics engine running?");
+    } finally {
+      setAddSaving(false);
+      setLoading(false);
+    }
+  }
+
+  async function handleDeleteCustom(id: number) {
+    setDeletingId(id);
+    const base = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
+    try {
+      await fetch(`${base}/api/ballistics/components/custom/${id}`, { method: "DELETE" });
+      const updated = allComponents.filter(c => !(c.is_custom && c.custom_id === id));
+      _allDbComponentsCache = updated;
+      _dbIngredientCache = null;
+      setAllComponents(updated);
+      setDbComponentTotal(prev => prev !== null ? prev - 1 : null);
+    } catch { /* silently ignore */ }
+    setDeletingId(null);
+  }
+
   return (
     <div className="border border-border/50 rounded-xl overflow-hidden">
       <button
@@ -11338,6 +11409,9 @@ function SupportedIngredientsPanel() {
                           <div className="min-w-0 flex-1 space-y-0.5">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="text-xs font-semibold text-foreground leading-snug">{ing.name}</span>
+                              {ing.is_custom && (
+                                <span className="px-1.5 py-0 text-[10px] font-bold bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 rounded uppercase tracking-wide leading-4">custom</span>
+                              )}
                               {chips.map(a => (
                                 <span key={a} className="px-1.5 py-0 text-xs bg-primary/8 border border-primary/20 text-primary/60 rounded font-mono leading-4">{a}</span>
                               ))}
@@ -11362,6 +11436,18 @@ function SupportedIngredientsPanel() {
                                 <div className="text-[11px] text-muted-foreground/40 uppercase tracking-wide">g/mol</div>
                               </div>
                             )}
+                            {ing.is_custom && ing.custom_id != null && (
+                              <button
+                                onClick={() => handleDeleteCustom(ing.custom_id!)}
+                                disabled={deletingId === ing.custom_id}
+                                className="p-1 rounded text-muted-foreground/30 hover:text-red-500 hover:bg-red-500/8 transition-colors disabled:opacity-40"
+                                title="Delete custom ingredient"
+                              >
+                                {deletingId === ing.custom_id
+                                  ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  : <Trash2 className="w-3.5 h-3.5" />}
+                              </button>
+                            )}
                           </div>
                         </div>
                       );
@@ -11371,6 +11457,120 @@ function SupportedIngredientsPanel() {
               </div>
             );
           })}
+
+          {/* ── Add Custom Ingredient ──────────────────────────────────────── */}
+          <div className="border-t border-border/30 pt-3 mt-1">
+            <button
+              onClick={() => { setShowAddForm(v => !v); setAddError(null); }}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded border border-primary/30 bg-primary/6 text-primary hover:bg-primary/12 transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              {showAddForm ? "Cancel" : "Add Custom Ingredient"}
+            </button>
+
+            {showAddForm && (
+              <div className="mt-3 rounded-lg border border-primary/20 bg-primary/3 p-4 space-y-3">
+                <p className="text-[11px] text-muted-foreground/60 leading-snug">
+                  Add a proprietary or novel compound. A <strong>CEA species alias</strong> maps it to an existing thermo species in the engine for Isp calculations.
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="col-span-2 space-y-1">
+                    <span className="text-[11px] font-semibold text-muted-foreground/70 uppercase tracking-wide">Name <span className="text-red-500">*</span></span>
+                    <input
+                      type="text"
+                      value={addForm.name}
+                      onChange={e => setAddForm(f => ({ ...f, name: e.target.value }))}
+                      placeholder="e.g. Guanidinium azotetrazolate"
+                      className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-[11px] font-semibold text-muted-foreground/70 uppercase tracking-wide">Abbreviation</span>
+                    <input
+                      type="text"
+                      value={addForm.short}
+                      onChange={e => setAddForm(f => ({ ...f, short: e.target.value }))}
+                      placeholder="e.g. GAT"
+                      className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-[11px] font-semibold text-muted-foreground/70 uppercase tracking-wide">Formula</span>
+                    <input
+                      type="text"
+                      value={addForm.formula}
+                      onChange={e => setAddForm(f => ({ ...f, formula: e.target.value }))}
+                      placeholder="e.g. C2H6N10"
+                      className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-[11px] font-semibold text-muted-foreground/70 uppercase tracking-wide">Role <span className="text-red-500">*</span></span>
+                    <select
+                      value={addForm.role}
+                      onChange={e => setAddForm(f => ({ ...f, role: e.target.value }))}
+                      className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    >
+                      {ROLES.map(r => (
+                        <option key={r} value={r}>{ROLE_LABELS[r] ?? r}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-[11px] font-semibold text-muted-foreground/70 uppercase tracking-wide">Density (g/cm³)</span>
+                    <input
+                      type="number"
+                      value={addForm.density}
+                      onChange={e => setAddForm(f => ({ ...f, density: e.target.value }))}
+                      placeholder="e.g. 1.87"
+                      min={0} step={0.001}
+                      className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-[11px] font-semibold text-muted-foreground/70 uppercase tracking-wide">MW (g/mol)</span>
+                    <input
+                      type="number"
+                      value={addForm.mw}
+                      onChange={e => setAddForm(f => ({ ...f, mw: e.target.value }))}
+                      placeholder="e.g. 244.1"
+                      min={0} step={0.1}
+                      className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    />
+                  </label>
+                  <label className="col-span-2 space-y-1">
+                    <span className="text-[11px] font-semibold text-muted-foreground/70 uppercase tracking-wide">CEA Species Alias</span>
+                    <input
+                      type="text"
+                      value={addForm.cea_alias}
+                      onChange={e => setAddForm(f => ({ ...f, cea_alias: e.target.value }))}
+                      placeholder="e.g. RDX — maps this compound to an existing CEA thermo species for Isp calculations"
+                      className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    />
+                  </label>
+                </div>
+                {addError && (
+                  <p className="text-xs text-red-500 dark:text-red-400">{addError}</p>
+                )}
+                <div className="flex gap-2 pt-1">
+                  <button
+                    onClick={handleAddCustom}
+                    disabled={addSaving || !addForm.name.trim()}
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {addSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+                    {addSaving ? "Saving…" : "Save Ingredient"}
+                  </button>
+                  <button
+                    onClick={() => { setShowAddForm(false); setAddError(null); }}
+                    className="px-3 py-1.5 text-xs font-semibold rounded border border-border/60 bg-background text-muted-foreground hover:text-foreground hover:border-border transition-colors"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>
