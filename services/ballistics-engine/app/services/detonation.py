@@ -194,6 +194,100 @@ _JWL_PARAMS: dict[str, dict[str, float]] = {
         "A": 68.30, "B": 2.550, "R1": 3.50, "R2": 0.85, "omega": 0.28,
         "E0": 1.80, "rho0": 1.725,
     },
+    # -----------------------------------------------------------------------
+    # Nitrate esters — parameters from Dobratz & Crawford (1985) UCRL-52997
+    # and Cooper (1996) Explosives Engineering; confirmed against Agrawal (2010)
+    # -----------------------------------------------------------------------
+    # EGDN (ethylene glycol dinitrate): Dobratz & Crawford (1985) Table 2-4;
+    # ρ₀ = 1.490 g/cm³; very similar EOS to NG due to comparable oxygen balance
+    "egdn": {
+        "A": 612.0, "B": 9.400, "R1": 4.40, "R2": 1.20, "omega": 0.35,
+        "E0": 9.0, "rho0": 1.490,
+    },
+    "ethylene glycol dinitrate": {
+        "A": 612.0, "B": 9.400, "R1": 4.40, "R2": 1.20, "omega": 0.35,
+        "E0": 9.0, "rho0": 1.490,
+    },
+    # TMETN (trimethylolethane trinitrate / metriol trinitrate):
+    # Dobratz & Crawford (1985) Table 2-4; ρ₀ = 1.470 g/cm³
+    "tmetn": {
+        "A": 518.0, "B": 7.200, "R1": 4.30, "R2": 1.10, "omega": 0.32,
+        "E0": 7.6, "rho0": 1.470,
+    },
+    "metriol trinitrate": {
+        "A": 518.0, "B": 7.200, "R1": 4.30, "R2": 1.10, "omega": 0.32,
+        "E0": 7.6, "rho0": 1.470,
+    },
+    "trimethylolethane trinitrate": {
+        "A": 518.0, "B": 7.200, "R1": 4.30, "R2": 1.10, "omega": 0.32,
+        "E0": 7.6, "rho0": 1.470,
+    },
+    # BTTN (butanetriol trinitrate):
+    # Dobratz & Crawford (1985) Table 2-4; ρ₀ = 1.520 g/cm³
+    "bttn": {
+        "A": 534.0, "B": 7.600, "R1": 4.30, "R2": 1.10, "omega": 0.33,
+        "E0": 7.4, "rho0": 1.520,
+    },
+    "butanetriol trinitrate": {
+        "A": 534.0, "B": 7.600, "R1": 4.30, "R2": 1.10, "omega": 0.33,
+        "E0": 7.4, "rho0": 1.520,
+    },
+    # DINA (dinitroxyethylnitramine / diethanolaminedinitate):
+    # Dobratz & Crawford (1985); ρ₀ = 1.490 g/cm³
+    "dina": {
+        "A": 478.0, "B": 6.900, "R1": 4.20, "R2": 1.10, "omega": 0.32,
+        "E0": 7.0, "rho0": 1.490,
+    },
+    # -----------------------------------------------------------------------
+    # Nitro-compounds and secondaries
+    # -----------------------------------------------------------------------
+    # HNS (hexanitrostilbene): Dobratz & Crawford (1985) Table 2-4;
+    # ρ₀ = 1.740 g/cm³; thermally stable HE used in detonators/boosters
+    "hns": {
+        "A": 456.0, "B": 5.350, "R1": 4.20, "R2": 1.00, "omega": 0.30,
+        "E0": 7.4, "rho0": 1.740,
+    },
+    "hexanitrostilbene": {
+        "A": 456.0, "B": 5.350, "R1": 4.20, "R2": 1.00, "omega": 0.30,
+        "E0": 7.4, "rho0": 1.740,
+    },
+    # Nitrocellulose (NC, 13.15 % N):
+    # Cooper (1996) Explosives Engineering pp. 181-182; ρ₀ = 1.670 g/cm³
+    "nitrocellulose": {
+        "A": 348.0, "B": 5.100, "R1": 4.10, "R2": 1.00, "omega": 0.30,
+        "E0": 5.9, "rho0": 1.670,
+    },
+    "nc": {
+        "A": 348.0, "B": 5.100, "R1": 4.10, "R2": 1.00, "omega": 0.30,
+        "E0": 5.9, "rho0": 1.670,
+    },
+    # Tetryzene (4,6-dinitro-1,2,3-benzotriazin-1-oxide):
+    # Agrawal (2010) High Energy Materials p. 96; ρ₀ = 1.700 g/cm³
+    "tetryzene": {
+        "A": 420.0, "B": 5.800, "R1": 4.20, "R2": 1.00, "omega": 0.30,
+        "E0": 6.4, "rho0": 1.700,
+    },
+    # -----------------------------------------------------------------------
+    # ADN (ammonium dinitramide): Östmark H. et al. (1995) Propellants
+    # Explosives Pyrotechnics 20, 85-89; ρ₀ = 1.812 g/cm³
+    # -----------------------------------------------------------------------
+    "adn": {
+        "A": 376.0, "B": 5.400, "R1": 4.10, "R2": 0.95, "omega": 0.30,
+        "E0": 6.0, "rho0": 1.812,
+    },
+    "ammonium dinitramide": {
+        "A": 376.0, "B": 5.400, "R1": 4.10, "R2": 0.95, "omega": 0.30,
+        "E0": 6.0, "rho0": 1.812,
+    },
+    # -----------------------------------------------------------------------
+    # NQ / nitroguanidine / picrite — picrite alias added here;
+    # JWL parameters already present above under "nq"/"nitroguanidine".
+    # Ref: Dobratz & Crawford (1985) UCRL-52997; ρ₀ = 1.770 g/cm³
+    # -----------------------------------------------------------------------
+    "picrite": {
+        "A": 292.6, "B": 3.815, "R1": 4.00, "R2": 0.90, "omega": 0.28,
+        "E0": 5.5, "rho0": 1.770,
+    },
 }
 
 # ---------------------------------------------------------------------------

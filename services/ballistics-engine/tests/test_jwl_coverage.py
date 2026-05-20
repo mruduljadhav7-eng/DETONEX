@@ -1,0 +1,162 @@
+"""
+Parametrised unit tests for JWL EOS database coverage.
+
+Verifies that _resolve_jwl() returns a non-None result for every compound
+added in task-152 (NQ/picrite, ADN, TMETN, BTTN, EGDN, HNS, DINA,
+nitrocellulose, tetryzene) as well as the full set of name aliases,
+and that the returned dict contains all seven required JWL keys.
+"""
+
+import os
+import sys
+import pytest
+
+_SERVICE_ROOT = os.path.join(os.path.dirname(__file__), "..")
+if _SERVICE_ROOT not in sys.path:
+    sys.path.insert(0, _SERVICE_ROOT)
+
+from app.services.detonation import _resolve_jwl  # noqa: E402
+
+_REQUIRED_KEYS = {"A", "B", "R1", "R2", "omega", "E0", "rho0"}
+
+# ---------------------------------------------------------------------------
+# (lookup_name, human_description) pairs – every entry must resolve non-None
+# ---------------------------------------------------------------------------
+_LOOKUP_CASES = [
+    # --- Already-present compounds (regression guard) ---
+    ("rdx", "RDX canonical"),
+    ("hmx", "HMX canonical"),
+    ("tnt", "TNT canonical"),
+    ("petn", "PETN canonical"),
+    ("tatb", "TATB canonical"),
+    ("cl-20", "CL-20 hyphen form"),
+    ("cl20", "CL-20 no-hyphen form"),
+    ("hniw", "CL-20 HNIW alias"),
+    ("fox-7", "FOX-7 hyphen form"),
+    ("fox7", "FOX-7 no-hyphen form"),
+    ("dadne", "FOX-7 DADNE alias"),
+    ("nto", "NTO canonical"),
+    ("3-nitro-1,2,4-triazol-5-one", "NTO full IUPAC name"),
+    ("composition b", "Composition B"),
+    ("c4", "C4"),
+    ("anfo", "ANFO"),
+    ("ammonium nitrate", "Ammonium Nitrate full name"),
+    ("an", "Ammonium Nitrate short alias"),
+    ("lx-14", "LX-14"),
+    ("pbx 9501", "PBX 9501"),
+    ("pbx 9502", "PBX 9502"),
+    ("octol", "Octol"),
+    ("tetryl", "Tetryl"),
+    ("dnan", "DNAN canonical"),
+    ("dinitroanisole", "DNAN full name"),
+    # --- NQ / nitroguanidine / picrite (task-152) ---
+    ("nitroguanidine", "NQ full name (task-152 required)"),
+    ("nq", "NQ short alias (task-152 required)"),
+    ("picrite", "NQ picrite alias (task-152 required)"),
+    # --- Nitroglycerin variants ---
+    ("nitroglycerin", "NG full name"),
+    ("nitroglycerine", "NG British spelling"),
+    ("ng", "NG short alias"),
+    # --- ADN (task-152) ---
+    ("adn", "ADN short alias (task-152 required)"),
+    ("ammonium dinitramide", "ADN full name (task-152 required)"),
+    # --- Nitrate esters (task-152) ---
+    ("egdn", "EGDN short alias (task-152 required)"),
+    ("ethylene glycol dinitrate", "EGDN full name (task-152 required)"),
+    ("tmetn", "TMETN short alias (task-152 required)"),
+    ("metriol trinitrate", "TMETN metriol trinitrate alias (task-152 required)"),
+    ("trimethylolethane trinitrate", "TMETN full name (task-152 required)"),
+    ("bttn", "BTTN short alias (task-152 required)"),
+    ("butanetriol trinitrate", "BTTN full name (task-152 required)"),
+    ("dina", "DINA (task-152 required)"),
+    # --- HNS (task-152) ---
+    ("hns", "HNS short alias (task-152 required)"),
+    ("hexanitrostilbene", "HNS full name (task-152 required)"),
+    # --- Nitrocellulose (task-152) ---
+    ("nitrocellulose", "NC full name (task-152 required)"),
+    ("nc", "NC short alias (task-152 required)"),
+    # --- Tetryzene (task-152) ---
+    ("tetryzene", "Tetryzene (task-152 required)"),
+]
+
+
+@pytest.mark.parametrize("name,description", _LOOKUP_CASES)
+def test_resolve_jwl_not_none(name: str, description: str) -> None:
+    """_resolve_jwl() must return a non-None dict for every listed compound."""
+    result = _resolve_jwl(name)
+    assert result is not None, (
+        f"_resolve_jwl({name!r}) returned None — {description} is missing "
+        f"from _JWL_PARAMS"
+    )
+
+
+@pytest.mark.parametrize("name,description", _LOOKUP_CASES)
+def test_resolve_jwl_has_required_keys(name: str, description: str) -> None:
+    """Every returned JWL dict must contain all seven EOS parameters."""
+    result = _resolve_jwl(name)
+    if result is None:
+        pytest.skip(f"{name!r} not in JWL DB — covered by test_resolve_jwl_not_none")
+    missing = _REQUIRED_KEYS - result.keys()
+    assert not missing, (
+        f"_resolve_jwl({name!r}) is missing keys: {missing} — {description}"
+    )
+
+
+@pytest.mark.parametrize("name,description", _LOOKUP_CASES)
+def test_resolve_jwl_physical_bounds(name: str, description: str) -> None:
+    """Basic physical sanity checks on JWL parameter values."""
+    result = _resolve_jwl(name)
+    if result is None:
+        pytest.skip(f"{name!r} not in JWL DB")
+    assert result["A"] > 0, f"A must be positive for {name!r}"
+    assert result["B"] > 0, f"B must be positive for {name!r}"
+    assert 3.0 <= result["R1"] <= 7.0, f"R1 out of expected range for {name!r}"
+    assert 0.5 <= result["R2"] <= 3.0, f"R2 out of expected range for {name!r}"
+    assert 0.1 <= result["omega"] <= 0.8, f"omega out of expected range for {name!r}"
+    assert result["E0"] > 0, f"E0 must be positive for {name!r}"
+    assert 0.8 <= result["rho0"] <= 2.2, f"rho0 out of expected range for {name!r}"
+
+
+class TestJwlCoverageSpecific:
+    """Explicit non-parametrised tests as called out in task-152 spec."""
+
+    def test_nitroguanidine_resolves(self) -> None:
+        assert _resolve_jwl("nitroguanidine") is not None
+
+    def test_adn_resolves(self) -> None:
+        assert _resolve_jwl("adn") is not None
+
+    def test_picrite_resolves(self) -> None:
+        assert _resolve_jwl("picrite") is not None
+
+    def test_egdn_resolves(self) -> None:
+        assert _resolve_jwl("egdn") is not None
+
+    def test_tmetn_resolves(self) -> None:
+        assert _resolve_jwl("tmetn") is not None
+
+    def test_bttn_resolves(self) -> None:
+        assert _resolve_jwl("bttn") is not None
+
+    def test_hns_resolves(self) -> None:
+        assert _resolve_jwl("hns") is not None
+
+    def test_dina_resolves(self) -> None:
+        assert _resolve_jwl("dina") is not None
+
+    def test_nitrocellulose_resolves(self) -> None:
+        assert _resolve_jwl("nitrocellulose") is not None
+
+    def test_nc_resolves(self) -> None:
+        assert _resolve_jwl("nc") is not None
+
+    def test_tetryzene_resolves(self) -> None:
+        assert _resolve_jwl("tetryzene") is not None
+
+    def test_unknown_returns_none(self) -> None:
+        assert _resolve_jwl("unobtainium") is None
+
+    def test_case_insensitive_lookup(self) -> None:
+        assert _resolve_jwl("ADN") is not None
+        assert _resolve_jwl("NitrOcElluLose") is not None
+        assert _resolve_jwl("EGDN") is not None
