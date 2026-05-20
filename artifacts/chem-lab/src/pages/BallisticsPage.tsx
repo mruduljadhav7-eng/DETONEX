@@ -4559,6 +4559,107 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
   );
 }
 
+// ── JWL Hydrocode Export Buttons ─────────────────────────────────────────────
+
+function JWLExportButtons({
+  jwl,
+  detVelKmS,
+  detPressureGPa,
+}: {
+  jwl: JWLResult;
+  detVelKmS: number;
+  detPressureGPa: number;
+}) {
+  const [copiedAutodyn, setCopiedAutodyn] = useState(false);
+  const [copiedLsDyna, setCopiedLsDyna] = useState(false);
+
+  const autodynCard = useMemo(() => {
+    const pad = (label: string, val: string, comment?: string) => {
+      const line = `    ${label.padEnd(20)}${val}`;
+      return comment ? `${line.padEnd(42)}! ${comment}` : line;
+    };
+    return [
+      "! JWL EOS — MJ Labs Virtual Chemistry Lab",
+      `! Units: GPa / g·cm⁻³   Blend: mass-fraction weighted`,
+      "! Ref: Lee, Hornig & Kury (1968) LLNL UCRL-50422",
+      "! WARNING: Validate against experimental Hugoniot data before production use.",
+      "!",
+      "MATERIAL \"BLEND\"",
+      "  EOS JWL",
+      pad("PARAMETER_A",     jwl.A.toFixed(4),     "GPa"),
+      pad("PARAMETER_B",     jwl.B.toFixed(4),     "GPa"),
+      pad("PARAMETER_R1",    jwl.R1.toFixed(4)),
+      pad("PARAMETER_R2",    jwl.R2.toFixed(4)),
+      pad("PARAMETER_OMEGA", jwl.omega.toFixed(4)),
+      pad("E0",              jwl.E0.toFixed(4),     "GJ/m3 (= GPa in this unit system)"),
+      pad("REFERENCE_DENSITY", jwl.rho0.toFixed(4), "g/cm3"),
+      "  END EOS",
+      "END MATERIAL",
+    ].join("\n");
+  }, [jwl]);
+
+  const lsDynaCard = useMemo(() => {
+    // LS-DYNA fixed-format: 10 chars per field, right-justified
+    const f = (v: number | string, w = 10): string =>
+      String(typeof v === "number" ? v.toFixed(6) : v).padStart(w);
+    // D in mm/µs = km/s
+    const D_mm_us = detVelKmS;
+    return [
+      "$ JWL EOS — MJ Labs Virtual Chemistry Lab",
+      `$ Units: GPa / g·cm-3 / mm·us   Blend: mass-fraction weighted`,
+      "$ Ref: Lee, Hornig & Kury (1968) LLNL UCRL-50422",
+      "$ WARNING: Validate against experimental Hugoniot data before production use.",
+      "$",
+      "*MAT_HIGH_EXPLOSIVE_BURN",
+      "$#   mid       rho         d       pcj      beta         k         g      sigy",
+      `${f(1)}${f(jwl.rho0)}${f(D_mm_us)}${f(detPressureGPa)}${f(0)}${f(0)}${f(0)}${f(0)}`,
+      "$",
+      "*EOS_JWL",
+      "$#  eosid         a         b        r1        r2      omeg        e0        v0",
+      `${f(1)}${f(jwl.A)}${f(jwl.B)}${f(jwl.R1)}${f(jwl.R2)}${f(jwl.omega)}${f(jwl.E0)}${f(1.0)}`,
+      "$",
+    ].join("\n");
+  }, [jwl, detVelKmS, detPressureGPa]);
+
+  const doCopy = useCallback((text: string, setDone: (v: boolean) => void) => {
+    if (!navigator.clipboard) { toast.error("Clipboard not available"); return; }
+    navigator.clipboard.writeText(text)
+      .then(() => { setDone(true); setTimeout(() => setDone(false), 1600); })
+      .catch(() => toast.error("Failed to copy to clipboard"));
+  }, []);
+
+  return (
+    <div className="flex items-center gap-1">
+      <button
+        onClick={() => doCopy(autodynCard, setCopiedAutodyn)}
+        title="Copy AUTODYN JWL material card"
+        className={cn(
+          "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
+          copiedAutodyn
+            ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+            : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80",
+        )}
+      >
+        {copiedAutodyn ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />}
+        {copiedAutodyn ? "Copied!" : "AUTODYN"}
+      </button>
+      <button
+        onClick={() => doCopy(lsDynaCard, setCopiedLsDyna)}
+        title="Copy LS-DYNA *EOS_JWL block"
+        className={cn(
+          "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
+          copiedLsDyna
+            ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+            : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80",
+        )}
+      >
+        {copiedLsDyna ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />}
+        {copiedLsDyna ? "Copied!" : "LS-DYNA"}
+      </button>
+    </div>
+  );
+}
+
 const SHELF_LIFE_REGION_LS_KEY = "shelfLife_selectedRegion";
 const SHELF_LIFE_TEMPS_LS_KEY = "shelfLife_customMonthlyTemps";
 
@@ -9800,13 +9901,20 @@ function ResultsModal({
                       const coverageOk = j.jwl_coverage_frac >= 0.95;
                       return (
                         <div className="space-y-2">
-                          <div className="flex items-center justify-between">
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
                             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
                               JWL Equation of State — Hydrocode Input (AUTODYN / LS-DYNA)
                             </p>
-                            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${coverageOk ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25" : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25"}`}>
-                              {coveragePct}% DB coverage
-                            </span>
+                            <div className="flex items-center gap-2 flex-shrink-0">
+                              <JWLExportButtons
+                                jwl={j}
+                                detVelKmS={det.D_m_per_s / 1000}
+                                detPressureGPa={det.P_GPa}
+                              />
+                              <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${coverageOk ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25" : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25"}`}>
+                                {coveragePct}% DB coverage
+                              </span>
+                            </div>
                           </div>
                           <div className="overflow-x-auto">
                             <table className="w-full text-[11px] font-mono border-collapse">
