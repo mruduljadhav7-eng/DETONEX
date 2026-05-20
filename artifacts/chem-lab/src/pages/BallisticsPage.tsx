@@ -4550,6 +4550,15 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
 const SHELF_LIFE_REGION_LS_KEY = "shelfLife_selectedRegion";
 const SHELF_LIFE_TEMPS_LS_KEY = "shelfLife_customMonthlyTemps";
 
+const STANAG_TEST_TEMPS: { temp: number; protocols: string[] }[] = [
+  { temp: 40,   protocols: ["STANAG 4110"] },
+  { temp: 55,   protocols: ["STANAG 4110"] },
+  { temp: 65.5, protocols: ["STANAG 4110", "MIL-PRF-10547"] },
+  { temp: 70,   protocols: ["STANAG 4110"] },
+  { temp: 80,   protocols: ["STANAG 4110"] },
+  { temp: 90,   protocols: ["STANAG 4110"] },
+];
+
 function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
   const curves = ageing.curves ?? [];
   const [tempInput, setTempInput] = useState<string>("25");
@@ -4599,6 +4608,14 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
     () => new Set(["dpa", "ec", "akardite"]),
   );
 
+  // Accelerated ageing test planner state
+  const [showTestPlanner, setShowTestPlanner] = useState(false);
+  const [plannerTargetYears, setPlannerTargetYears] = useState("10");
+  const [plannerMaxDays, setPlannerMaxDays] = useState("56");
+  const [plannerSelectedTemps, setPlannerSelectedTemps] = useState<Set<number>>(
+    () => new Set([65.5, 70, 80]),
+  );
+
   // Compare mode: compute curves for all stabilisers, filter by selection client-side
   const compareData = useMemo(() => {
     if (!compareMode) return null;
@@ -4645,6 +4662,54 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
     const constSL = _clientConstServiceLife(kinetics.ea, kinetics.lnA, 25);
     return { profileSL, constSL };
   }, [missionMode, kinetics, customMonthlyTemps, selectedRegion, ageing]);
+
+  // Accelerated ageing test planner matrix
+  const plannerMatrix = useMemo(() => {
+    if (!showTestPlanner || !kinetics) return null;
+    const targetYrs = parseFloat(plannerTargetYears);
+    const maxDays = parseFloat(plannerMaxDays);
+    if (!isFinite(targetYrs) || targetYrs <= 0 || !isFinite(maxDays) || maxDays <= 0) return null;
+    const { ea, lnA } = kinetics;
+    const kStorage = _clientKAtTemp(ea, lnA, selectedTemp);
+    if (kStorage <= 0) return null;
+    // Depletion that would be observed after targetYrs at storage temp
+    const depletionAtTarget = Math.min(
+      (1 - Math.exp(-kStorage * targetYrs * 365.25 * 86400)) * 100,
+      99.99,
+    );
+    const rows = Array.from(plannerSelectedTemps)
+      .filter(t => t > selectedTemp + 0.5)
+      .sort((a, b) => a - b)
+      .map(T_test => {
+        const kTest = _clientKAtTemp(ea, lnA, T_test);
+        if (kTest <= 0) return null;
+        const accelFactor = kTest / kStorage;
+        // Full equivalence: days at T_test that equal targetYrs at T_storage
+        const t_full_days = (targetYrs * 365.25) / accelFactor;
+        const feasible = t_full_days <= maxDays + 0.05;
+        // Actual test runs to full equivalence or maxDays, whichever is smaller
+        const t_actual_days = feasible ? t_full_days : maxDays;
+        // Depletion at end of actual test
+        const depletionActual = Math.min(
+          (1 - Math.exp(-kTest * t_actual_days * 86400)) * 100,
+          99.99,
+        );
+        // Equivalent years of storage simulated by the actual test duration
+        const equivYrs = (kTest * t_actual_days * 86400) / (kStorage * 365.25 * 86400);
+        return {
+          temp: T_test,
+          accelFactor,
+          t_full_days,
+          t_actual_days,
+          feasible,
+          depletionAtEnd: feasible ? depletionAtTarget : depletionActual,
+          equivYrs: feasible ? targetYrs : equivYrs,
+          protocols: STANAG_TEST_TEMPS.find(s => Math.abs(s.temp - T_test) < 0.1)?.protocols ?? [],
+        };
+      })
+      .filter((r): r is NonNullable<typeof r> => r !== null);
+    return { rows, depletionAtTarget };
+  }, [showTestPlanner, kinetics, plannerTargetYears, plannerMaxDays, plannerSelectedTemps, selectedTemp]);
 
   const toggleStab = useCallback((key: string) => {
     setSelectedStabKeys(prev => {
@@ -5309,6 +5374,240 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
               )}
             </div>
           )}
+
+          {/* ── Accelerated Ageing Test Planner (STANAG 4110 / MIL-PRF-10547) ── */}
+          <div className="mt-3 mb-2 border border-border/30 rounded-lg overflow-hidden">
+            <button
+              onClick={() => setShowTestPlanner(v => !v)}
+              className="w-full flex items-center gap-2 px-3 py-2 bg-muted/10 hover:bg-muted/20 transition-colors text-left"
+            >
+              {showTestPlanner
+                ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />
+                : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />}
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                Accelerated Ageing Test Planner
+              </span>
+              <span className="text-[10px] font-mono text-muted-foreground/40 ml-1">
+                STANAG 4110 / MIL-PRF-10547
+              </span>
+            </button>
+
+            {showTestPlanner && (
+              <div className="px-3 py-3 space-y-3">
+                {/* Inputs row */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <span className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wide block">
+                      Target service life
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="number"
+                        min={1}
+                        max={50}
+                        step={1}
+                        value={plannerTargetYears}
+                        onChange={e => setPlannerTargetYears(e.target.value)}
+                        className="w-16 px-2 py-0.5 rounded border border-border/40 bg-muted/10 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
+                      />
+                      <span className="text-xs text-muted-foreground/50">yr</span>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wide block">
+                      Max test duration
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="number"
+                        min={1}
+                        max={365}
+                        step={1}
+                        value={plannerMaxDays}
+                        onChange={e => setPlannerMaxDays(e.target.value)}
+                        className="w-16 px-2 py-0.5 rounded border border-border/40 bg-muted/10 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
+                      />
+                      <span className="text-xs text-muted-foreground/50">days</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Oven temp selector */}
+                <div>
+                  <span className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wide block mb-1.5">
+                    Oven temperatures
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {STANAG_TEST_TEMPS.map(({ temp, protocols }) => {
+                      const active = plannerSelectedTemps.has(temp);
+                      const isMil = protocols.includes("MIL-PRF-10547");
+                      const isNato = protocols.includes("STANAG 4110");
+                      return (
+                        <button
+                          key={temp}
+                          onClick={() =>
+                            setPlannerSelectedTemps(prev => {
+                              const next = new Set(prev);
+                              if (next.has(temp)) next.delete(temp);
+                              else next.add(temp);
+                              return next;
+                            })
+                          }
+                          className={cn(
+                            "flex items-center gap-1 px-2 py-0.5 rounded border text-xs transition-colors",
+                            active
+                              ? "bg-primary/10 border-primary/40 text-primary font-semibold"
+                              : "bg-muted/10 border-border/30 text-muted-foreground/60 hover:border-primary/20 hover:text-foreground/70",
+                          )}
+                        >
+                          {temp}°C
+                          {isNato && (
+                            <span className="text-[9px] font-bold text-sky-500/80 uppercase tracking-tight">
+                              NATO
+                            </span>
+                          )}
+                          {isMil && (
+                            <span className="text-[9px] font-bold text-orange-500/80 uppercase tracking-tight">
+                              MIL
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Results */}
+                {!kinetics && (
+                  <p className="text-xs text-muted-foreground/50 italic">
+                    Client-side kinetics not available for this stabiliser — planner requires Eₐ / ln(A) data.
+                  </p>
+                )}
+                {kinetics && plannerMatrix && plannerMatrix.rows.length === 0 && (
+                  <p className="text-xs text-muted-foreground/50 italic">
+                    Select at least one oven temperature higher than the current storage temperature ({selectedTemp} °C).
+                  </p>
+                )}
+                {plannerMatrix && plannerMatrix.rows.length > 0 && (
+                  <>
+                    <p className="text-[11px] text-muted-foreground/55 leading-snug">
+                      Simulating{" "}
+                      <strong className="text-foreground/70">{plannerTargetYears} yr</strong> at{" "}
+                      {selectedTemp} °C → target depletion{" "}
+                      <strong className="text-foreground/70">
+                        {plannerMatrix.depletionAtTarget.toFixed(1)} %
+                      </strong>.{" "}
+                      <span className="text-emerald-600/70 dark:text-emerald-400/70 font-medium">✓</span>
+                      {" "}= feasible within {plannerMaxDays} days.
+                      Infeasible rows show partial equivalence achieved in max duration.
+                    </p>
+
+                    <div className="overflow-x-auto rounded border border-border/30">
+                      <table className="w-full text-xs border-collapse">
+                        <thead>
+                          <tr className="bg-muted/15 border-b border-border/30">
+                            <th className="text-left px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[10px] tracking-wide whitespace-nowrap">
+                              Temp
+                            </th>
+                            <th className="text-left px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[10px] tracking-wide whitespace-nowrap">
+                              Protocol
+                            </th>
+                            <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[10px] tracking-wide whitespace-nowrap">
+                              Accel.
+                            </th>
+                            <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[10px] tracking-wide whitespace-nowrap">
+                              Duration
+                            </th>
+                            <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[10px] tracking-wide whitespace-nowrap">
+                              Equiv. storage
+                            </th>
+                            <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[10px] tracking-wide whitespace-nowrap">
+                              Depletion
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-border/20">
+                          {plannerMatrix.rows.map(row => (
+                            <tr
+                              key={row.temp}
+                              className={cn(
+                                "transition-colors hover:bg-muted/5",
+                                !row.feasible && "opacity-60",
+                              )}
+                            >
+                              <td className="px-2.5 py-1.5 font-mono font-semibold text-foreground/80 whitespace-nowrap">
+                                {row.temp} °C
+                                {row.feasible && (
+                                  <span className="ml-1 text-emerald-500 dark:text-emerald-400 font-bold">✓</span>
+                                )}
+                              </td>
+                              <td className="px-2.5 py-1.5">
+                                {row.protocols.length === 0 ? (
+                                  <span className="text-muted-foreground/30">—</span>
+                                ) : (
+                                  <div className="flex gap-1 flex-wrap">
+                                    {row.protocols.includes("STANAG 4110") && (
+                                      <span className="px-1 py-0 rounded text-[9px] font-bold bg-sky-500/10 border border-sky-500/25 text-sky-600 dark:text-sky-400 uppercase">
+                                        STANAG
+                                      </span>
+                                    )}
+                                    {row.protocols.includes("MIL-PRF-10547") && (
+                                      <span className="px-1 py-0 rounded text-[9px] font-bold bg-orange-500/10 border border-orange-500/25 text-orange-600 dark:text-orange-400 uppercase">
+                                        MIL
+                                      </span>
+                                    )}
+                                  </div>
+                                )}
+                              </td>
+                              <td className="px-2.5 py-1.5 text-right font-mono text-foreground/70 whitespace-nowrap">
+                                {row.accelFactor.toFixed(1)}×
+                              </td>
+                              <td
+                                className={cn(
+                                  "px-2.5 py-1.5 text-right font-mono font-semibold whitespace-nowrap",
+                                  row.feasible
+                                    ? "text-foreground/80"
+                                    : "text-rose-500/70 dark:text-rose-400/70",
+                                )}
+                              >
+                                {row.t_actual_days < 1
+                                  ? `${(row.t_actual_days * 24).toFixed(1)} h`
+                                  : `${row.t_actual_days.toFixed(1)} d`}
+                                {!row.feasible && (
+                                  <span className="text-[10px] text-muted-foreground/40 ml-1">
+                                    / {row.t_full_days.toFixed(0)} d needed
+                                  </span>
+                                )}
+                              </td>
+                              <td className="px-2.5 py-1.5 text-right font-mono text-foreground/60 whitespace-nowrap">
+                                {_fmtYears(row.equivYrs)}
+                              </td>
+                              <td
+                                className={cn(
+                                  "px-2.5 py-1.5 text-right font-mono font-semibold whitespace-nowrap",
+                                  row.depletionAtEnd >= 80
+                                    ? "text-amber-600 dark:text-amber-400"
+                                    : "text-foreground/70",
+                                )}
+                              >
+                                {row.depletionAtEnd.toFixed(1)} %
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <p className="text-[10px] text-muted-foreground/40 leading-snug">
+                      Equivalence: k(T<sub>acc</sub>)·t<sub>acc</sub> = k(T<sub>storage</sub>)·t<sub>service</sub> (Arrhenius, first-order).{" "}
+                      Storage: {selectedTemp} °C. Stabiliser: {ageing.stabiliser_name ?? "unknown"}.{" "}
+                      Eₐ = {kinetics ? (kinetics.ea / 1000).toFixed(0) : "??"} kJ mol⁻¹.
+                    </p>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
 
           {/* Disclaimer */}
           <div className="px-2.5 py-1.5 bg-amber-500/8 border border-amber-500/20 rounded text-xs text-amber-700/80 dark:text-amber-400/70 leading-snug flex items-start gap-1.5 mb-2">
