@@ -128,7 +128,7 @@ class TestGeoMassFormula(unittest.TestCase):
 
 def _make_thermochem_stub(density: float = 1.70) -> Any:
     """Return a minimal compute_thermochemistry stand-in with fixed density."""
-    def _stub(components, propellant_class, chamber_pressure_mpa):
+    def _stub(components, propellant_class, chamber_pressure_mpa, **kwargs):
         return {
             "Isp_s":        260.0,
             "c_star_m_s":   1550.0,
