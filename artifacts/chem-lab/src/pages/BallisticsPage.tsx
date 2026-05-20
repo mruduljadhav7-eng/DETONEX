@@ -499,14 +499,14 @@ function IngredientCombobox({
                   <div className="flex items-center gap-1 flex-wrap">
                     <span className="text-xs font-medium text-foreground">{ing.name}</span>
                     {chipAliases.map(a => (
-                      <span key={a} className="px-1 py-0 text-[8px] bg-primary/8 border border-primary/15 text-primary/50 rounded font-mono">{a}</span>
+                      <span key={a} className="px-1 py-0 text-[11px] bg-primary/8 border border-primary/15 text-primary/50 rounded font-mono">{a}</span>
                     ))}
                   </div>
                   {matchedAlias && normIngredient(matchedAlias) !== normIngredient(ing.name) && (
-                    <span className="text-[9px] text-muted-foreground/55 font-mono leading-none">also: {matchedAlias}</span>
+                    <span className="text-xs text-muted-foreground/55 font-mono leading-none">also: {matchedAlias}</span>
                   )}
                 </div>
-                <span className="text-[9px] text-primary/60 whitespace-nowrap mt-0.5 shrink-0">{ing.roleHint}</span>
+                <span className="text-xs text-primary/60 whitespace-nowrap mt-0.5 shrink-0">{ing.roleHint}</span>
               </div>
             );
           })}
@@ -1028,7 +1028,7 @@ function ProvenanceBadge({ label, color }: { label: string; color: string }) {
   };
   return (
     <span className={cn(
-      "inline-block text-[8px] font-mono font-semibold px-1 py-0.5 rounded border leading-none whitespace-nowrap ml-1 align-middle",
+      "inline-block text-[11px] font-mono font-semibold px-1 py-0.5 rounded border leading-none whitespace-nowrap ml-1 align-middle",
       cls[color] ?? cls.gray,
     )}>
       {label}
@@ -1047,11 +1047,11 @@ function PhysicsConfidenceBar({ confidence, tags }: { confidence: number; tags?:
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <Activity className="w-3 h-3 text-muted-foreground/50" />
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
             Physics Confidence
           </span>
         </div>
-        <span className="text-[10px] font-mono font-bold text-foreground/70">{pct}%</span>
+        <span className="text-xs font-mono font-bold text-foreground/70">{pct}%</span>
       </div>
       <div className="w-full h-1.5 bg-muted/30 rounded-full overflow-hidden">
         <div
@@ -1425,7 +1425,7 @@ function BurnRateCurveChart({
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <p className="text-[9px] text-muted-foreground/50 font-medium uppercase tracking-wide">
+        <p className="text-xs text-muted-foreground/50 font-medium uppercase tracking-wide">
           Burn Rate vs Chamber Pressure
         </p>
         <div className="flex items-center gap-2">
@@ -1436,26 +1436,26 @@ function BurnRateCurveChart({
           <ExportButton onClick={handleDownloadCSV} label="Download CSV" />
           <CopyButton onClick={handleCopyCSV} copied={csvCopied} />
           {chamberPressureMpa != null && (
-            <span className="flex items-center gap-1 text-[9px] text-muted-foreground/60">
+            <span className="flex items-center gap-1 text-xs text-muted-foreground/60">
               <span className="inline-block w-2 h-2 rounded-full bg-rose-500/70" />
               {chamberPressureMpa.toFixed(1)} MPa op.
             </span>
           )}
           {burnRegime != null && (
             <span
-              className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[9px] font-semibold ${burnRegime.colorClass}`}
+              className={`inline-flex items-center px-1.5 py-0.5 rounded border text-xs font-semibold ${burnRegime.colorClass}`}
               title={burnRegime.title}
             >
               {burnRegime.label}
             </span>
           )}
           {isUserCalibrated && refLaw && (
-            <span className="flex items-center gap-1 text-[9px] text-muted-foreground/60">
+            <span className="flex items-center gap-1 text-xs text-muted-foreground/60">
               <span className="inline-block w-4 h-0.5 bg-amber-500/70 rounded" />
               {refLaw.label}
             </span>
           )}
-          <span className="flex items-center gap-1 text-[9px] text-muted-foreground/60">
+          <span className="flex items-center gap-1 text-xs text-muted-foreground/60">
             <span
               className="inline-block w-4 h-0.5 rounded"
               style={{ backgroundColor: calibratedColor }}
@@ -1467,7 +1467,7 @@ function BurnRateCurveChart({
 
       {/* No class-specific reference notice */}
       {noClassReference && (
-        <div className="flex items-center gap-1.5 px-2 py-1.5 mb-2 bg-muted/10 border border-border/30 rounded text-[9px] text-muted-foreground/60 leading-snug">
+        <div className="flex items-center gap-1.5 px-2 py-1.5 mb-2 bg-muted/10 border border-border/30 rounded text-xs text-muted-foreground/60 leading-snug">
           <Info className="w-3 h-3 shrink-0 opacity-60" />
           <span>No class-specific reference curve available — curve shows modeled burn rate only.</span>
         </div>
@@ -1476,7 +1476,7 @@ function BurnRateCurveChart({
       {/* Pressure range controls */}
       <div className="flex items-center gap-1.5 mb-2">
         <Sliders className="w-3 h-3 text-muted-foreground/40 shrink-0" />
-        <span className="text-[9px] text-muted-foreground/50 shrink-0">Range:</span>
+        <span className="text-xs text-muted-foreground/50 shrink-0">Range:</span>
         <input
           type="number"
           min={0.1}
@@ -1484,11 +1484,11 @@ function BurnRateCurveChart({
           value={inputMin}
           onChange={e => setInputMin(e.target.value)}
           onKeyDown={e => e.key === "Enter" && applyRange()}
-          className="w-16 px-1.5 py-0.5 text-[9px] font-mono bg-muted/20 border border-border/40 rounded focus:outline-none focus:border-primary/50 text-foreground/80"
+          className="w-16 px-1.5 py-0.5 text-xs font-mono bg-muted/20 border border-border/40 rounded focus:outline-none focus:border-primary/50 text-foreground/80"
           placeholder="min"
           aria-label="Minimum pressure (MPa)"
         />
-        <span className="text-[9px] text-muted-foreground/40">–</span>
+        <span className="text-xs text-muted-foreground/40">–</span>
         <input
           type="number"
           min={0.2}
@@ -1496,21 +1496,21 @@ function BurnRateCurveChart({
           value={inputMax}
           onChange={e => setInputMax(e.target.value)}
           onKeyDown={e => e.key === "Enter" && applyRange()}
-          className="w-16 px-1.5 py-0.5 text-[9px] font-mono bg-muted/20 border border-border/40 rounded focus:outline-none focus:border-primary/50 text-foreground/80"
+          className="w-16 px-1.5 py-0.5 text-xs font-mono bg-muted/20 border border-border/40 rounded focus:outline-none focus:border-primary/50 text-foreground/80"
           placeholder="max"
           aria-label="Maximum pressure (MPa)"
         />
-        <span className="text-[9px] text-muted-foreground/40">MPa</span>
+        <span className="text-xs text-muted-foreground/40">MPa</span>
         <button
           onClick={applyRange}
-          className="px-1.5 py-0.5 text-[9px] font-medium bg-primary/10 hover:bg-primary/20 border border-primary/30 rounded transition-colors text-primary/80"
+          className="px-1.5 py-0.5 text-xs font-medium bg-primary/10 hover:bg-primary/20 border border-primary/30 rounded transition-colors text-primary/80"
         >
           Apply
         </button>
         {(isManualRange || isCustomRange) && (
           <button
             onClick={resetRange}
-            className="px-1.5 py-0.5 text-[9px] font-medium bg-muted/20 hover:bg-muted/30 border border-border/30 rounded transition-colors text-muted-foreground/60"
+            className="px-1.5 py-0.5 text-xs font-medium bg-muted/20 hover:bg-muted/30 border border-border/30 rounded transition-colors text-muted-foreground/60"
           >
             Reset to auto
           </button>
@@ -1637,7 +1637,7 @@ function BurnRateCurveChart({
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <p className="text-[9px] text-muted-foreground/40 mt-1 leading-snug">
+      <p className="text-xs text-muted-foreground/40 mt-1 leading-snug">
         {isUserCalibrated
           ? `Calibrated law r = ${a}·P^${n} (solid) vs ${refLaw?.label} r = ${refLaw?.a}·P^${refLaw?.n} (dashed)`
           : `Reference law r = ${a}·P^${n}`}
@@ -1646,7 +1646,7 @@ function BurnRateCurveChart({
         {burnRegime != null && n != null ? `  ·  ${burnRegime.label} regime (n = ${n.toFixed(3)})` : ""}
       </p>
       {isOpOutsideCalibratedRange && chamberPressureMpa != null && (
-        <div className="flex items-start gap-1.5 mt-1.5 px-2 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded text-[9px] leading-snug">
+        <div className="flex items-start gap-1.5 mt-1.5 px-2 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded text-xs leading-snug">
           <AlertTriangle className="w-3 h-3 text-amber-500/80 flex-shrink-0 mt-0.5" />
           <span className="text-amber-600/80 dark:text-amber-400/80">
             <strong>Extrapolation warning:</strong> operating pressure {chamberPressureMpa.toFixed(1)} MPa is outside the calibrated range
@@ -1660,7 +1660,7 @@ function BurnRateCurveChart({
         </div>
       )}
       {refLaw?.citation && (
-        <p className="text-[9px] text-muted-foreground/40 mt-1 leading-snug italic">
+        <p className="text-xs text-muted-foreground/40 mt-1 leading-snug italic">
           Ref. source: {refLaw.citation}
         </p>
       )}
@@ -1739,18 +1739,18 @@ function IspVsOfChart({
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <p className="text-[9px] text-muted-foreground/50 font-medium uppercase tracking-wide">
+        <p className="text-xs text-muted-foreground/50 font-medium uppercase tracking-wide">
           Isp vs O/F Ratio (CEA sweep)
         </p>
         <div className="flex items-center gap-2 flex-wrap justify-end">
           {optimal_of != null && optimal_isp_s != null && (
-            <span className="flex items-center gap-1 text-[9px] text-emerald-600 dark:text-emerald-400 font-mono">
+            <span className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 font-mono">
               <span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />
               Optimal O/F = {optimal_of.toFixed(1)} ({optimal_isp_s.toFixed(0)} s)
             </span>
           )}
           {current_of != null && (
-            <span className="flex items-center gap-1 text-[9px] text-amber-600 dark:text-amber-400 font-mono">
+            <span className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400 font-mono">
               <span className="inline-block w-2 h-2 rounded-full bg-amber-500" />
               Current O/F = {current_of.toFixed(2)}{currentIsp != null ? ` (${currentIsp.toFixed(0)} s)` : ""}
             </span>
@@ -1758,7 +1758,7 @@ function IspVsOfChart({
           {optimal_of != null && onApplyOptimalOf && (
             <button
               onClick={() => onApplyOptimalOf(optimal_of)}
-              className="flex items-center gap-1 px-2 py-0.5 text-[9px] font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 rounded text-emerald-700 dark:text-emerald-400 transition-colors"
+              className="flex items-center gap-1 px-2 py-0.5 text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 rounded text-emerald-700 dark:text-emerald-400 transition-colors"
               title={`Set oxidiser fraction to ${(optimal_of / (1 + optimal_of) * 100).toFixed(1)} wt% and rescale remaining components`}
             >
               <Zap className="w-2.5 h-2.5" />
@@ -1839,10 +1839,10 @@ function IspVsOfChart({
         />
       </div>
       {note && (
-        <p className="text-[9px] text-amber-600/70 dark:text-amber-400/60 mt-1 leading-snug">{note}</p>
+        <p className="text-xs text-amber-600/70 dark:text-amber-400/60 mt-1 leading-snug">{note}</p>
       )}
       {!note && (
-        <p className="text-[9px] text-muted-foreground/40 mt-1 leading-snug">
+        <p className="text-xs text-muted-foreground/40 mt-1 leading-snug">
           {of_range
             ? `CEA sweep O/F = ${of_range[0].toFixed(1)} – ${of_range[1].toFixed(1)}${propellant_class ? ` (${PROPELLANT_CLASS_LABELS[propellant_class] ?? propellant_class.replace(/_/g, "-")})` : ""} at constant chamber pressure.`
             : "CEA sweep O/F = 1.0 – 4.0 at constant chamber pressure."}
@@ -1897,12 +1897,12 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <p className="text-[9px] text-muted-foreground/50 font-medium uppercase tracking-wide">
+        <p className="text-xs text-muted-foreground/50 font-medium uppercase tracking-wide">
           Delivered Isp vs Expansion Ratio (ε sweep)
         </p>
         <div className="flex items-center gap-2 flex-wrap justify-end">
           {current_eps != null && currentChartIsp != null && (
-            <span className="flex items-center gap-1 text-[9px] text-amber-600 dark:text-amber-400 font-mono">
+            <span className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400 font-mono">
               <span className="inline-block w-2 h-2 rounded-full bg-amber-500" />
               Current ε = {current_eps.toFixed(1)} ({currentChartIsp.toFixed(0)} s)
             </span>
@@ -1973,7 +1973,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
           label="Download PNG"
         />
       </div>
-      <p className="text-[9px] text-muted-foreground/40 mt-1 leading-snug">
+      <p className="text-xs text-muted-foreground/40 mt-1 leading-snug">
         Non-equilibrium nozzle model (combustion efficiency + two-phase drag + divergence + heat loss).
         Higher ε increases divergence efficiency but with diminishing returns beyond ε ≈ 20–30.
       </p>
@@ -2037,10 +2037,10 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <p className="text-[9px] text-muted-foreground/50 font-medium uppercase tracking-wide">
+        <p className="text-xs text-muted-foreground/50 font-medium uppercase tracking-wide">
           Burn Profile — {geomLabel} Grain
         </p>
-        <span className={cn("text-[9px] font-semibold px-1.5 py-0.5 rounded border", classClr)}>
+        <span className={cn("text-xs font-semibold px-1.5 py-0.5 rounded border", classClr)}>
           {classLabel}
         </span>
       </div>
@@ -2115,7 +2115,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
       </div>
 
       {/* Scalar summary chips */}
-      <div className="flex flex-wrap gap-1.5 text-[9px] font-mono">
+      <div className="flex flex-wrap gap-1.5 text-xs font-mono">
         <span className="px-1.5 py-0.5 bg-primary/8 border border-primary/20 rounded">
           Ab₀ = {Ab_initial_cm2.toFixed(1)} cm²
         </span>
@@ -2138,7 +2138,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
           </span>
         )}
       </div>
-      <p className="text-[9px] text-muted-foreground/40 leading-snug">
+      <p className="text-xs text-muted-foreground/40 leading-snug">
         Kn₀ sized to 150 (AP/HTPB design target). Dashed line = Kn reference. Solid = Ab.
         Profile sourced from analytical burn-back model.
       </p>
@@ -2205,7 +2205,7 @@ function ExportButton({
   return (
     <button
       onClick={onClick}
-      className="flex items-center gap-1 text-[9px] text-muted-foreground/60 hover:text-muted-foreground/90 transition-colors px-1.5 py-0.5 rounded border border-border/30 hover:border-border/60 hover:bg-muted/20"
+      className="flex items-center gap-1 text-xs text-muted-foreground/60 hover:text-muted-foreground/90 transition-colors px-1.5 py-0.5 rounded border border-border/30 hover:border-border/60 hover:bg-muted/20"
       title={label}
     >
       <Download className="w-2.5 h-2.5" />
@@ -2218,7 +2218,7 @@ function CopyButton({ onClick, copied }: { onClick: () => void; copied: boolean 
   return (
     <button
       onClick={onClick}
-      className="flex items-center gap-1 text-[9px] text-muted-foreground/60 hover:text-muted-foreground/90 transition-colors px-1.5 py-0.5 rounded border border-border/30 hover:border-border/60 hover:bg-muted/20"
+      className="flex items-center gap-1 text-xs text-muted-foreground/60 hover:text-muted-foreground/90 transition-colors px-1.5 py-0.5 rounded border border-border/30 hover:border-border/60 hover:bg-muted/20"
       title="Copy CSV to clipboard"
     >
       {copied ? <Check className="w-2.5 h-2.5 text-green-500" /> : <Copy className="w-2.5 h-2.5" />}
@@ -2302,7 +2302,7 @@ function IBTimeSeriesCharts({ ts }: {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 flex items-center gap-1.5">
+        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 flex items-center gap-1.5">
           <Activity className="w-3 h-3" />
           Interior Ballistics Time-Series
         </div>
@@ -2312,7 +2312,7 @@ function IBTimeSeriesCharts({ ts }: {
       {pressureData && (
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <p className="text-[9px] text-muted-foreground/50 font-medium uppercase tracking-wide">
+            <p className="text-xs text-muted-foreground/50 font-medium uppercase tracking-wide">
               Chamber Pressure vs Time
             </p>
             <ExportButton
@@ -2361,7 +2361,7 @@ function IBTimeSeriesCharts({ ts }: {
       {velocityData && (
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <p className="text-[9px] text-muted-foreground/50 font-medium uppercase tracking-wide">
+            <p className="text-xs text-muted-foreground/50 font-medium uppercase tracking-wide">
               Projectile Velocity vs Position
             </p>
             <ExportButton
@@ -2491,25 +2491,25 @@ function NfpaClassReferencePanel({ totalImpulseNs }: { totalImpulseNs?: number |
       <summary className="flex items-center justify-between gap-2 px-3 py-2 cursor-pointer select-none hover:bg-muted/30 transition-colors list-none [&::-webkit-details-marker]:hidden">
         <div className="flex items-center gap-2">
           <ChevronDown className="w-3 h-3 text-muted-foreground/50 transition-transform group-open:rotate-180" />
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
             NFPA / NAR Motor Class Reference
           </span>
           {currentLetter && (
-            <span className="inline-flex items-center px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[8px] font-bold font-mono text-sky-700 dark:text-sky-400 leading-none">
+            <span className="inline-flex items-center px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[11px] font-bold font-mono text-sky-700 dark:text-sky-400 leading-none">
               Class {currentLetter}
             </span>
           )}
         </div>
-        <span className="text-[9px] text-muted-foreground/40 font-normal">
+        <span className="text-xs text-muted-foreground/40 font-normal">
           {NFPA_AO_CLASSES.length} classes · A → O
         </span>
       </summary>
 
       <div className="border-t border-border/40 px-2 py-2">
         <div className="overflow-x-auto">
-          <table className="w-full text-[10px] font-mono">
+          <table className="w-full text-xs font-mono">
             <thead>
-              <tr className="text-muted-foreground/50 text-[9px] uppercase tracking-wider">
+              <tr className="text-muted-foreground/50 text-xs uppercase tracking-wider">
                 <th className="text-left px-2 py-1 font-semibold">Class</th>
                 <th className="text-right px-2 py-1 font-semibold">Min (N·s)</th>
                 <th className="text-right px-2 py-1 font-semibold">Max (N·s)</th>
@@ -2534,7 +2534,7 @@ function NfpaClassReferencePanel({ totalImpulseNs }: { totalImpulseNs?: number |
                     <td className="px-2 py-1">
                       <span
                         className={cn(
-                          "inline-flex items-center justify-center w-5 h-5 rounded font-bold text-[10px]",
+                          "inline-flex items-center justify-center w-5 h-5 rounded font-bold text-xs",
                           isCurrent
                             ? "bg-sky-500/20 border border-sky-500/40 text-sky-700 dark:text-sky-300"
                             : "bg-muted/30 border border-border/40 text-muted-foreground/80",
@@ -2558,7 +2558,7 @@ function NfpaClassReferencePanel({ totalImpulseNs }: { totalImpulseNs?: number |
             </tbody>
           </table>
         </div>
-        <p className="text-[9px] text-muted-foreground/40 leading-snug px-2 pt-2">
+        <p className="text-xs text-muted-foreground/40 leading-snug px-2 pt-2">
           Each class doubles the previous (binary impulse scale).  Classes A–G are model
           rocket motors, H–O are high-power rocketry (HPR) — Level 1 begins at H, Level 2
           at J, Level 3 at M.  Reference: NFPA 1125 §A.4.1 / NAR Standards &amp; Testing.
@@ -2716,17 +2716,17 @@ function MotorPerformanceChart({
           <Zap className="w-3 h-3 text-primary/60 mt-0.5 shrink-0" />
           <div className="flex flex-col gap-0.5">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">
                 Motor Performance — Thrust &amp; Pressure vs Time
               </span>
               {burnClassification && burnClassBadgeStyle && (
-                <span className={cn("text-[9px] font-semibold px-1.5 py-0.5 rounded border", burnClassBadgeStyle)}>
+                <span className={cn("text-xs font-semibold px-1.5 py-0.5 rounded border", burnClassBadgeStyle)}>
                   {burnClassification.charAt(0).toUpperCase() + burnClassification.slice(1)}
                 </span>
               )}
             </div>
             {subLine && (
-              <span className="text-[9px] text-muted-foreground/60 font-mono tracking-tight">
+              <span className="text-xs text-muted-foreground/60 font-mono tracking-tight">
                 {subLine}
               </span>
             )}
@@ -2743,11 +2743,11 @@ function MotorPerformanceChart({
 
       {/* Legend */}
       <div className="flex items-center gap-4">
-        <span className="flex items-center gap-1.5 text-[9px] text-muted-foreground/60">
+        <span className="flex items-center gap-1.5 text-xs text-muted-foreground/60">
           <span className="inline-block w-4 h-0.5 rounded" style={{ backgroundColor: thrustColor }} />
           Thrust (N) — left axis
         </span>
-        <span className="flex items-center gap-1.5 text-[9px] text-muted-foreground/60">
+        <span className="flex items-center gap-1.5 text-xs text-muted-foreground/60">
           <span className="inline-block w-4 h-0.5 rounded border-t-2 border-dashed" style={{ borderColor: pcColor }} />
           Pc (MPa) — right axis
         </span>
@@ -2837,7 +2837,7 @@ function MotorPerformanceChart({
               tooltip="∫F dt over the full burn — determines ΔV capability"
               valueExtra={(
                 <span
-                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[8px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none"
+                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[11px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none"
                   title={`NFPA 1125 / NAR Class ${nfpa.letter}: ${rangeLabel}. Each class doubles the previous: A = 0–1.26 N·s, B = 1.26–2.5 N·s … O = 10 240–20 480 N·s.`}
                 >
                   {nfpa.letter}
@@ -2857,7 +2857,7 @@ function MotorPerformanceChart({
         )}
       </div>
 
-      <p className="text-[9px] text-muted-foreground/40 leading-snug">
+      <p className="text-xs text-muted-foreground/40 leading-snug">
         Quasi-steady 0-D {geomLabel ?? "solid"} grain model (Vieille law) — screening estimate only.
         Ref: Sutton &amp; Biblarz (2016) Rocket Propulsion Elements.
       </p>
@@ -2925,8 +2925,8 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
         {curves.map(c => (
           <div key={c.geometry_type} className="flex items-center gap-1.5">
             <span className="inline-block w-5 h-0.5 rounded" style={{ backgroundColor: GEOM_COMPARE_COLORS[c.geometry_type] ?? "#888" }} />
-            <span className="text-[9px] font-semibold text-foreground/70">{c.label}</span>
-            <span className={cn("text-[8px] px-1 py-0.5 rounded border font-medium", burnBadgeCls(c.burn_classification))}>
+            <span className="text-xs font-semibold text-foreground/70">{c.label}</span>
+            <span className={cn("text-[11px] px-1 py-0.5 rounded border font-medium", burnBadgeCls(c.burn_classification))}>
               {c.burn_classification.charAt(0).toUpperCase() + c.burn_classification.slice(1)}
             </span>
           </div>
@@ -2983,22 +2983,22 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
           <div key={c.geometry_type} className="p-2 rounded border border-border/40 bg-muted/5 space-y-0.5">
             <div className="flex items-center gap-1 mb-1">
               <span className="inline-block w-3 h-0.5 rounded" style={{ backgroundColor: GEOM_COMPARE_COLORS[c.geometry_type] ?? "#888" }} />
-              <span className="text-[9px] font-bold text-foreground/80">{c.label}</span>
+              <span className="text-xs font-bold text-foreground/80">{c.label}</span>
             </div>
             {c.peak_thrust_n != null && (
-              <p className="text-[9px] font-mono text-muted-foreground/60">Peak: <strong className="text-foreground/80">{c.peak_thrust_n.toFixed(0)} N</strong></p>
+              <p className="text-xs font-mono text-muted-foreground/60">Peak: <strong className="text-foreground/80">{c.peak_thrust_n.toFixed(0)} N</strong></p>
             )}
             {c.total_impulse_ns != null && (
-              <p className="text-[9px] font-mono text-muted-foreground/60">Imp: <strong className="text-foreground/80">{c.total_impulse_ns.toFixed(0)} N·s</strong></p>
+              <p className="text-xs font-mono text-muted-foreground/60">Imp: <strong className="text-foreground/80">{c.total_impulse_ns.toFixed(0)} N·s</strong></p>
             )}
             {c.burn_time_s != null && (
-              <p className="text-[9px] font-mono text-muted-foreground/60">t_b: <strong className="text-foreground/80">{c.burn_time_s.toFixed(2)} s</strong></p>
+              <p className="text-xs font-mono text-muted-foreground/60">t_b: <strong className="text-foreground/80">{c.burn_time_s.toFixed(2)} s</strong></p>
             )}
           </div>
         ))}
       </div>
 
-      <p className="text-[9px] text-muted-foreground/40 leading-snug">
+      <p className="text-xs text-muted-foreground/40 leading-snug">
         Same propellant formulation, same grain dimensions (OD/port/length) — only geometry type varies.
         Quasi-steady 0-D IB solver (Vieille law). Screening estimates only.
       </p>
@@ -3075,7 +3075,7 @@ function GunVelocityPositionChart({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <Zap className="w-3 h-3 text-blue-500/70" />
-          <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">
             Projectile Velocity vs Position
           </span>
         </div>
@@ -3157,7 +3157,7 @@ function GunVelocityPositionChart({
         )}
       </div>
 
-      <p className="text-[9px] text-muted-foreground/40 leading-snug">
+      <p className="text-xs text-muted-foreground/40 leading-snug">
         Velocity profile along barrel — interior-ballistics ODE integration.
       </p>
     </div>
@@ -3278,11 +3278,11 @@ function GunPressureChart({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <Gauge className="w-3 h-3 text-amber-500/70" />
-          <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">
             Ballistic Pressure-Time
           </span>
           {hasVelocity && (
-            <span className="text-[8px] text-muted-foreground/40">+ velocity</span>
+            <span className="text-[11px] text-muted-foreground/40">+ velocity</span>
           )}
         </div>
         <div className="flex items-center gap-1.5">
@@ -3426,7 +3426,7 @@ function GunPressureChart({
       </div>
 
       {hasVelocity && (
-        <div className="flex items-center gap-3 text-[8px] text-muted-foreground/50">
+        <div className="flex items-center gap-3 text-[11px] text-muted-foreground/50">
           <span className="flex items-center gap-1">
             <span className="inline-block w-6 h-px bg-amber-400/70" />
             Pc (MPa)
@@ -3438,7 +3438,7 @@ function GunPressureChart({
         </div>
       )}
 
-      <p className="text-[9px] text-muted-foreground/40 leading-snug">
+      <p className="text-xs text-muted-foreground/40 leading-snug">
         Interior-ballistics ODE — Lagrange pressure gradient model. Screening estimate only.
       </p>
     </div>
@@ -3583,19 +3583,19 @@ function ArrheniusPlot({
   return (
     <div className="mb-3">
       <div className="flex items-center justify-between mb-1">
-        <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">
+        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">
           Arrhenius Plot — log₁₀(k) vs 1000/T
         </div>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1">
-            <span className="text-[8px] text-muted-foreground/50 whitespace-nowrap">τ limit:</span>
+            <span className="text-[11px] text-muted-foreground/50 whitespace-nowrap">τ limit:</span>
             <div className="flex rounded overflow-hidden border border-border/40">
               {SAFE_LIFE_OPTIONS.map(opt => (
                 <button
                   key={opt.years}
                   onClick={() => setSafeLifeYears(opt.years)}
                   className={cn(
-                    "px-1.5 py-0.5 text-[8px] leading-none transition-colors",
+                    "px-1.5 py-0.5 text-[11px] leading-none transition-colors",
                     safeLifeYears === opt.years
                       ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-semibold"
                       : "text-muted-foreground/50 hover:bg-muted/30",
@@ -3694,7 +3694,7 @@ function ArrheniusPlot({
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <p className="text-[8px] text-muted-foreground/40 mt-0.5 leading-snug">
+      <p className="text-[11px] text-muted-foreground/40 mt-0.5 leading-snug">
         log₁₀(k) = log₁₀(A) − Eₐ/(R·T·ln 10). Straight line confirms Arrhenius behaviour; slope = −Eₐ/(R·ln 10). Dashed red line: DSC onset. Dashed green line: safe-rate threshold (k = 1/τ); temperatures above the intersection mark where storage life falls below τ.
       </p>
     </div>
@@ -3937,7 +3937,7 @@ function ThermalKineticsPanel({
 
   return (
     <div>
-      <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2 flex items-center gap-1.5">
+      <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2 flex items-center gap-1.5">
         <Flame className="w-3 h-3" />
         Thermal Kinetics — Arrhenius Decomposition
         <ProvenanceBadge label="Arrhenius lit." color="amber" />
@@ -3945,7 +3945,7 @@ function ThermalKineticsPanel({
 
       {/* Zero-match notice */}
       {!hasData && (
-        <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug mb-2">
+        <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-xs text-muted-foreground/50 leading-snug mb-2">
           <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
           <span>
             No components matched the Arrhenius kinetics database ({total} component{total !== 1 ? "s" : ""} evaluated).
@@ -3958,23 +3958,23 @@ function ThermalKineticsPanel({
       {/* Key metric chips */}
       <div className="flex flex-wrap gap-2 mb-3">
         {kin.ea_kj_mol != null && (
-          <div className="px-2 py-1 bg-orange-500/8 border border-orange-500/20 rounded text-[10px] font-mono">
+          <div className="px-2 py-1 bg-orange-500/8 border border-orange-500/20 rounded text-xs font-mono">
             Eₐ = <strong>{kin.ea_kj_mol.toFixed(0)} kJ/mol</strong>
           </div>
         )}
         {kin.dsc_onset_c != null && (
-          <div className="px-2 py-1 bg-red-500/8 border border-red-500/20 rounded text-[10px] font-mono">
+          <div className="px-2 py-1 bg-red-500/8 border border-red-500/20 rounded text-xs font-mono">
             DSC onset = <strong>{kin.dsc_onset_c.toFixed(0)} °C</strong>
-            <span className="text-[9px] text-muted-foreground/50 ml-1">(weakest component)</span>
+            <span className="text-xs text-muted-foreground/50 ml-1">(weakest component)</span>
           </div>
         )}
         {kin.dsc_onset_weighted_c != null && kin.dsc_onset_weighted_c !== kin.dsc_onset_c && (
-          <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-[10px] font-mono text-muted-foreground/60">
+          <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-xs font-mono text-muted-foreground/60">
             DSC weighted = <strong>{kin.dsc_onset_weighted_c.toFixed(0)} °C</strong>
           </div>
         )}
         {kin.dH_decomp_J_g != null && (
-          <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-[10px] font-mono text-muted-foreground/60">
+          <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-xs font-mono text-muted-foreground/60">
             ΔH_decomp = <strong>{kin.dH_decomp_J_g.toFixed(0)} J/g</strong>
           </div>
         )}
@@ -3986,14 +3986,14 @@ function ThermalKineticsPanel({
           {/* Threshold selector — only shown when we have Arrhenius params for client-side recompute */}
           {kin.ea_kj_mol != null && kin.ln_a_s != null && (
             <div className="flex items-center gap-1.5 mb-1.5">
-              <span className="text-[9px] text-muted-foreground/50 font-medium">Storage threshold:</span>
+              <span className="text-xs text-muted-foreground/50 font-medium">Storage threshold:</span>
               <div className="flex items-center gap-1">
                 {STORAGE_THRESHOLD_OPTIONS.map((d) => (
                   <button
                     key={d}
                     onClick={() => setStorageDays(d)}
                     className={cn(
-                      "px-1.5 py-0.5 rounded text-[9px] font-medium border transition-colors",
+                      "px-1.5 py-0.5 rounded text-xs font-medium border transition-colors",
                       storageDays === d
                         ? "bg-primary/15 border-primary/40 text-primary"
                         : "bg-transparent border-border/30 text-muted-foreground/50 hover:border-border/60 hover:text-muted-foreground/70",
@@ -4027,13 +4027,13 @@ function ThermalKineticsPanel({
                 <div>
                   <p
                     className={cn(
-                      "text-[10px] font-semibold leading-snug",
+                      "text-xs font-semibold leading-snug",
                       isHighRisk ? "text-red-600 dark:text-red-400" : "text-amber-700 dark:text-amber-400",
                     )}
                   >
                     Critical above {T.toFixed(1)} °C — τ &lt; {storageDays} days
                   </p>
-                  <p className="text-[9px] text-muted-foreground/60 mt-0.5 leading-snug">
+                  <p className="text-xs text-muted-foreground/75 mt-0.5 leading-snug">
                     Storage above this temperature reduces the estimated time constant below{" "}
                     {storageDays} days and is considered unsafe for long-term storage.
                     This threshold is a <em>screening guide</em> — mandatory DSC testing is required.
@@ -4047,7 +4047,7 @@ function ThermalKineticsPanel({
 
       {/* Controlling component */}
       {kin.controlling_component && (
-        <p className="text-[9px] text-muted-foreground/50 mb-2 leading-snug">
+        <p className="text-xs text-muted-foreground/50 mb-2 leading-snug">
           <span className="font-semibold text-foreground/60">Weakest component:</span>{" "}
           {kin.controlling_component}
         </p>
@@ -4058,7 +4058,7 @@ function ThermalKineticsPanel({
         <div className="mb-3">
           <div className="flex items-center gap-1.5 mb-1">
             <Sliders className="w-3 h-3 text-muted-foreground/50" />
-            <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">
+            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">
               T_crit Sensitivity — {sensitivityChart.shortName} mass fraction (±20 %)
             </div>
           </div>
@@ -4140,7 +4140,7 @@ function ThermalKineticsPanel({
               </ComposedChart>
             </ResponsiveContainer>
           </div>
-          <p className="text-[8px] text-muted-foreground/40 mt-0.5 leading-snug">
+          <p className="text-[11px] text-muted-foreground/40 mt-0.5 leading-snug">
             Marker = current composition. Other components are rescaled
             proportionally so total mass is preserved. Threshold τ = {storageDays} d.
           </p>
@@ -4150,11 +4150,11 @@ function ThermalKineticsPanel({
       {/* Isothermal time-to-onset table */}
       {ttoRows.length > 0 && (
         <div className="mb-2">
-          <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1">
+          <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1">
             Isothermal Time-to-Onset (1st-order estimate)
           </div>
           <div className="rounded border border-border/30 overflow-hidden">
-            <table className="w-full text-[10px]">
+            <table className="w-full text-xs">
               <thead>
                 <tr className="bg-muted/20 border-b border-border/30">
                   <th className="px-2 py-1 text-left font-semibold text-muted-foreground/60">Storage Temp</th>
@@ -4171,7 +4171,7 @@ function ThermalKineticsPanel({
               </tbody>
             </table>
           </div>
-          <p className="text-[8px] text-muted-foreground/40 mt-0.5 leading-snug">
+          <p className="text-[11px] text-muted-foreground/40 mt-0.5 leading-snug">
             τ = 1/k(T), k(T) = A·exp(−Eₐ/RT). Time constant for 63% decomposition.
           </p>
         </div>
@@ -4188,13 +4188,13 @@ function ThermalKineticsPanel({
 
       {/* Coverage note */}
       {total > 0 && (
-        <p className="text-[9px] text-muted-foreground/40 mb-1.5 leading-snug">
+        <p className="text-xs text-muted-foreground/40 mb-1.5 leading-snug">
           {matched}/{total} component{total !== 1 ? "s" : ""} matched to Arrhenius database.
         </p>
       )}
 
       {/* Disclaimer */}
-      <div className="px-2.5 py-1.5 bg-amber-500/8 border border-amber-500/20 rounded text-[9px] text-amber-700/80 dark:text-amber-400/70 leading-snug flex items-start gap-1.5">
+      <div className="px-2.5 py-1.5 bg-amber-500/8 border border-amber-500/20 rounded text-xs text-amber-700/80 dark:text-amber-400/70 leading-snug flex items-start gap-1.5">
         <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5" />
         <span>
           <strong>Screening estimates only.</strong> Single global reaction model per component;
@@ -4208,7 +4208,7 @@ function ThermalKineticsPanel({
       {(kin.references ?? []).length > 0 && (
         <ul className="mt-1.5 space-y-0.5">
           {(kin.references ?? []).map((r, i) => (
-            <li key={i} className="text-[8px] text-muted-foreground/40 leading-snug">• {r}</li>
+            <li key={i} className="text-[11px] text-muted-foreground/40 leading-snug">• {r}</li>
           ))}
         </ul>
       )}
@@ -4425,7 +4425,7 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
   return (
     <div className="space-y-3">
       {/* Header */}
-      <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 flex items-center gap-1.5">
+      <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 flex items-center gap-1.5">
         <Clock className="w-3 h-3" />
         Shelf Life &amp; Ageing — Composite Propellant (HTPB Binder)
         <ProvenanceBadge label="Arrhenius lit." color="amber" />
@@ -4434,7 +4434,7 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
       {/* Mechanism info banner */}
       <div className="flex items-start gap-2 px-3 py-2.5 bg-blue-500/6 border border-blue-400/25 rounded-lg">
         <Info className="w-3.5 h-3.5 text-blue-500 flex-shrink-0 mt-0.5" />
-        <p className="text-[10px] text-blue-800/70 dark:text-blue-300/70 leading-relaxed">
+        <p className="text-xs text-blue-800/70 dark:text-blue-300/70 leading-relaxed">
           HTPB-based composite propellants do <strong>not</strong> require a nitrate-ester stabiliser.
           Ageing is governed by <strong>binder oxidation</strong> (crosslink density / chain scission) and
           <strong> AP–binder interface degradation</strong>, not stabiliser depletion.
@@ -4445,38 +4445,38 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
       <div className="grid grid-cols-2 gap-2">
         {/* Shelf life range */}
         <div className="px-3 py-2.5 bg-muted/10 border border-border/40 rounded-lg">
-          <div className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mb-1">Estimated shelf life</div>
+          <div className="text-xs text-muted-foreground/50 uppercase tracking-wider mb-1">Estimated shelf life</div>
           <div className="text-[13px] font-semibold text-foreground/90">
             {slRange ? `${slRange[0]}–${slRange[1]} yr` : "15–20 yr"}
           </div>
-          <div className="text-[9px] text-muted-foreground/40 mt-0.5">NATO AOP-48 / Sutton RPE §16</div>
+          <div className="text-xs text-muted-foreground/40 mt-0.5">NATO AOP-48 / Sutton RPE §16</div>
         </div>
         {/* Tg initial */}
         <div className="px-3 py-2.5 bg-muted/10 border border-border/40 rounded-lg">
-          <div className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mb-1">Binder Tg (initial)</div>
+          <div className="text-xs text-muted-foreground/50 uppercase tracking-wider mb-1">Binder Tg (initial)</div>
           <div className="text-[13px] font-semibold text-foreground/90">
             {ageing.tg_initial_c != null ? `${ageing.tg_initial_c.toFixed(0)} °C` : "−73 °C"}
           </div>
-          <div className="text-[9px] text-muted-foreground/40 mt-0.5">HTPB R-45 as-cast (Muthiah 1992)</div>
+          <div className="text-xs text-muted-foreground/40 mt-0.5">HTPB R-45 as-cast (Muthiah 1992)</div>
         </div>
         {/* AP–binder debonding risk */}
         <div className="px-3 py-2.5 bg-muted/10 border border-border/40 rounded-lg">
-          <div className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mb-1">AP–binder debonding</div>
-          <div className={cn("inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-semibold mt-0.5", riskColor)}>
+          <div className="text-xs text-muted-foreground/50 uppercase tracking-wider mb-1">AP–binder debonding</div>
+          <div className={cn("inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-xs font-semibold mt-0.5", riskColor)}>
             {risk === "high" ? "HIGH risk" : risk === "moderate" ? "MODERATE risk" : "LOW risk"}
           </div>
-          <div className="text-[9px] text-muted-foreground/40 mt-1">Based on AP loading & storage temp</div>
+          <div className="text-xs text-muted-foreground/40 mt-1">Based on AP loading & storage temp</div>
         </div>
         {/* Storage limits */}
         <div className="px-3 py-2.5 bg-muted/10 border border-border/40 rounded-lg">
-          <div className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mb-1">Storage limits</div>
-          <div className="text-[10px] text-foreground/80 font-medium">
+          <div className="text-xs text-muted-foreground/50 uppercase tracking-wider mb-1">Storage limits</div>
+          <div className="text-xs text-foreground/80 font-medium">
             T &lt; {ageing.max_service_temp_c ?? 60} °C
           </div>
-          <div className="text-[10px] text-foreground/80 font-medium">
+          <div className="text-xs text-foreground/80 font-medium">
             RH &lt; {ageing.max_storage_rh_pct ?? 65} %
           </div>
-          <div className="text-[9px] text-muted-foreground/40 mt-0.5">AP hygroscopicity limit</div>
+          <div className="text-xs text-muted-foreground/40 mt-0.5">AP hygroscopicity limit</div>
         </div>
       </div>
 
@@ -4485,29 +4485,29 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
         {/* Tg shift sparkline */}
         {tgCurve.length >= 2 && (
           <div className="px-3 py-2.5 bg-muted/10 border border-border/40 rounded-lg">
-            <div className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mb-1.5">
+            <div className="text-xs text-muted-foreground/50 uppercase tracking-wider mb-1.5">
               Tg shift vs age (25 °C)
             </div>
             <svg width="100%" viewBox={`0 0 160 36`} className="overflow-visible" dangerouslySetInnerHTML={{ __html: tgSvg }} />
-            <div className="flex justify-between text-[8px] text-muted-foreground/40 mt-1">
+            <div className="flex justify-between text-[11px] text-muted-foreground/40 mt-1">
               <span>{refTg != null ? `${refTg.toFixed(0)} °C` : "—"} at t=0</span>
               <span>{endTg != null ? `${endTg.toFixed(0)} °C` : "—"} at 20 yr</span>
             </div>
-            <div className="text-[8px] text-muted-foreground/35 mt-0.5">Eₐ ≈ 80 kJ mol⁻¹ (Celina 2005)</div>
+            <div className="text-[11px] text-muted-foreground/35 mt-0.5">Eₐ ≈ 80 kJ mol⁻¹ (Celina 2005)</div>
           </div>
         )}
         {/* Modulus degradation sparkline */}
         {modCurve.length >= 2 && (
           <div className="px-3 py-2.5 bg-muted/10 border border-border/40 rounded-lg">
-            <div className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mb-1.5">
+            <div className="text-xs text-muted-foreground/50 uppercase tracking-wider mb-1.5">
               Modulus vs age (% of initial)
             </div>
             <svg width="100%" viewBox={`0 0 160 36`} className="overflow-visible" dangerouslySetInnerHTML={{ __html: modSvg }} />
-            <div className="flex justify-between text-[8px] text-muted-foreground/40 mt-1">
+            <div className="flex justify-between text-[11px] text-muted-foreground/40 mt-1">
               <span>{refMod != null ? `${refMod.toFixed(0)} %` : "—"} at t=0</span>
               <span>{endMod != null ? `${endMod.toFixed(0)} %` : "—"} at 20 yr</span>
             </div>
-            <div className="text-[8px] text-muted-foreground/35 mt-0.5">Eₐ ≈ 75 kJ mol⁻¹ (Dunn & Wilson 1994)</div>
+            <div className="text-[11px] text-muted-foreground/35 mt-0.5">Eₐ ≈ 75 kJ mol⁻¹ (Dunn & Wilson 1994)</div>
           </div>
         )}
       </div>
@@ -4515,7 +4515,7 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
       {/* Coming-soon: full binder oxidation model */}
       <div className="flex items-start gap-2 px-3 py-2 bg-muted/6 border border-border/25 rounded-lg">
         <Info className="w-3 h-3 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
-        <div className="text-[9px] text-muted-foreground/50 leading-relaxed">
+        <div className="text-xs text-muted-foreground/50 leading-relaxed">
           <span className="font-semibold text-muted-foreground/60">Ageing model:</span>{" "}
           Binder oxidation (Arrhenius, open literature).{" "}
           Full material-specific model requires DSC, DMA, and mandrel peel test.
@@ -4533,9 +4533,9 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
       {/* References */}
       {(ageing.composite_references ?? []).length > 0 && (
         <div className="border-t border-border/20 pt-2 space-y-0.5">
-          <div className="text-[8px] font-semibold uppercase tracking-wider text-muted-foreground/30 mb-1">References</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/30 mb-1">References</div>
           {(ageing.composite_references ?? []).map((r, i) => (
-            <div key={i} className="text-[8px] text-muted-foreground/40 leading-snug">[{i + 1}] {r}</div>
+            <div key={i} className="text-[11px] text-muted-foreground/40 leading-snug">[{i + 1}] {r}</div>
           ))}
         </div>
       )}
@@ -4797,7 +4797,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
 
   return (
     <div>
-      <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2 flex items-center gap-1.5">
+      <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2 flex items-center gap-1.5">
         <Clock className="w-3 h-3" />
         Shelf Life &amp; Ageing — Stabiliser Depletion ODE
         <ProvenanceBadge label="Arrhenius lit." color="amber" />
@@ -4815,30 +4815,30 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
       {/* No stabiliser detected — fallback_kinetics estimate */}
       {!ageing.stabiliser_detected && !ageing.is_composite && ageing.mode === "fallback_kinetics" && (
         <div className="space-y-3">
-          <div className="flex items-start gap-1.5 px-2.5 py-2.5 bg-amber-500/8 border border-amber-500/20 rounded-lg text-[10px] text-amber-700/80 dark:text-amber-400/70 leading-snug">
+          <div className="flex items-start gap-1.5 px-2.5 py-2.5 bg-amber-500/8 border border-amber-500/20 rounded-lg text-xs text-amber-700/80 dark:text-amber-400/70 leading-snug">
             <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5 shrink-0" />
             <span>{ageing.note}</span>
           </div>
           <div className="grid grid-cols-2 gap-3">
             {ageing.service_life_years != null && (
               <div className="flex flex-col gap-0.5 px-3 py-2.5 bg-muted/10 border border-border/40 rounded-xl">
-                <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">Est. Service Life @ 25 °C</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">Est. Service Life @ 25 °C</span>
                 <span className="text-xl font-bold font-mono text-amber-600 dark:text-amber-400">{ageing.service_life_years.toFixed(1)} yr</span>
-                <span className="text-[9px] text-muted-foreground/40">Screening estimate — fallback kinetics</span>
+                <span className="text-xs text-muted-foreground/40">Screening estimate — fallback kinetics</span>
               </div>
             )}
             {ageing.service_life_years_40c != null && (
               <div className="flex flex-col gap-0.5 px-3 py-2.5 bg-muted/10 border border-border/40 rounded-xl">
-                <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">Est. Service Life @ 40 °C</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">Est. Service Life @ 40 °C</span>
                 <span className="text-xl font-bold font-mono text-rose-600 dark:text-rose-400">{ageing.service_life_years_40c.toFixed(1)} yr</span>
-                <span className="text-[9px] text-muted-foreground/40">Accelerated storage condition</span>
+                <span className="text-xs text-muted-foreground/40">Accelerated storage condition</span>
               </div>
             )}
           </div>
           {(ageing.references ?? []).length > 0 && (
             <div className="space-y-0.5 px-2.5">
               {(ageing.references ?? []).map((ref, i) => (
-                <p key={i} className="text-[9px] text-muted-foreground/40">• {ref}</p>
+                <p key={i} className="text-xs text-muted-foreground/40">• {ref}</p>
               ))}
             </div>
           )}
@@ -4847,7 +4847,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
 
       {/* No stabiliser detected — generic warning (non-composite, no kinetics) */}
       {!ageing.stabiliser_detected && !ageing.is_composite && ageing.mode !== "fallback_kinetics" && (
-        <div className="flex items-start gap-1.5 px-2.5 py-2 bg-amber-500/8 border border-amber-500/20 rounded text-[10px] text-amber-700/80 dark:text-amber-400/70 leading-snug">
+        <div className="flex items-start gap-1.5 px-2.5 py-2 bg-amber-500/8 border border-amber-500/20 rounded text-xs text-amber-700/80 dark:text-amber-400/70 leading-snug">
           <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5" />
           <span>{ageing.note}</span>
         </div>
@@ -4859,13 +4859,13 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
           {/* Detected stabiliser chip + compare toggle */}
           <div className="flex flex-wrap items-center gap-2 mb-3">
             {ageing.stabiliser_name && (
-              <div className="px-2 py-1 bg-emerald-500/8 border border-emerald-500/20 rounded text-[10px]">
+              <div className="px-2 py-1 bg-emerald-500/8 border border-emerald-500/20 rounded text-xs">
                 <span className="text-muted-foreground/60">Stabiliser: </span>
                 <strong className="text-emerald-700 dark:text-emerald-400">{ageing.stabiliser_name}</strong>
               </div>
             )}
             {ageing.stabiliser_mass_fraction != null && ageing.stabiliser_mass_fraction > 0 && (
-              <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-[10px] font-mono">
+              <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-xs font-mono">
                 {(ageing.stabiliser_mass_fraction * 100).toFixed(1)} wt%
               </div>
             )}
@@ -4873,7 +4873,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
             <button
               onClick={() => { setMissionMode(m => !m); if (compareMode) setCompareMode(false); }}
               className={cn(
-                "flex items-center gap-1 px-2 py-1 rounded border text-[9px] font-medium transition-colors",
+                "flex items-center gap-1 px-2 py-1 rounded border text-xs font-medium transition-colors",
                 missionMode
                   ? "bg-blue-500/10 border-blue-500/40 text-blue-600 dark:text-blue-400"
                   : "bg-muted/10 border-border/40 text-muted-foreground/70 hover:border-blue-400/40 hover:text-blue-500/80",
@@ -4886,7 +4886,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
             <button
               onClick={() => { setCompareMode(m => !m); if (missionMode) setMissionMode(false); }}
               className={cn(
-                "ml-auto flex items-center gap-1 px-2 py-1 rounded border text-[9px] font-medium transition-colors",
+                "ml-auto flex items-center gap-1 px-2 py-1 rounded border text-xs font-medium transition-colors",
                 compareMode
                   ? "bg-primary/10 border-primary/40 text-primary"
                   : "bg-muted/10 border-border/40 text-muted-foreground/70 hover:border-primary/30 hover:text-primary/80",
@@ -4900,7 +4900,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
           {/* Storage temperature inline input — hidden in mission mode */}
           {!missionMode && (
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-[9px] text-muted-foreground/60 whitespace-nowrap">Storage temp:</span>
+              <span className="text-xs text-muted-foreground/60 whitespace-nowrap">Storage temp:</span>
               <input
                 type="number"
                 min={5}
@@ -4908,9 +4908,9 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                 step={1}
                 value={tempInput}
                 onChange={e => setTempInput(e.target.value)}
-                className="w-16 px-2 py-0.5 rounded border border-border/40 bg-muted/10 text-[10px] font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
+                className="w-16 px-2 py-0.5 rounded border border-border/40 bg-muted/10 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
               />
-              <span className="text-[9px] text-muted-foreground/50">°C (5–80)</span>
+              <span className="text-xs text-muted-foreground/50">°C (5–80)</span>
             </div>
           )}
 
@@ -4919,13 +4919,13 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
             <div className="mb-3">
               {/* Region preset buttons */}
               <div className="flex items-center gap-1.5 mb-2 flex-wrap">
-                <span className="text-[9px] text-muted-foreground/60 whitespace-nowrap">Region:</span>
+                <span className="text-xs text-muted-foreground/60 whitespace-nowrap">Region:</span>
                 {Object.keys(MISSION_REGION_PRESETS).map(region => (
                   <button
                     key={region}
                     onClick={() => handleRegionSelect(region)}
                     className={cn(
-                      "px-2 py-0.5 rounded border text-[9px] font-medium transition-colors",
+                      "px-2 py-0.5 rounded border text-xs font-medium transition-colors",
                       selectedRegion === region
                         ? "bg-blue-500/15 border-blue-500/50 text-blue-700 dark:text-blue-300"
                         : "bg-muted/10 border-border/30 text-muted-foreground/60 hover:border-blue-400/40 hover:text-blue-500/70",
@@ -4935,7 +4935,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                   </button>
                 ))}
                 {selectedRegion === "Custom" && (
-                  <span className="px-2 py-0.5 rounded border border-border/30 bg-muted/10 text-[9px] text-muted-foreground/60">
+                  <span className="px-2 py-0.5 rounded border border-border/30 bg-muted/10 text-xs text-muted-foreground/60">
                     Custom
                   </span>
                 )}
@@ -4945,14 +4945,14 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
               <div className="grid grid-cols-6 gap-1 mb-3">
                 {MONTH_LABELS.map((month, i) => (
                   <div key={month} className="flex flex-col items-center gap-0.5">
-                    <span className="text-[8px] text-muted-foreground/50 font-medium">{month}</span>
+                    <span className="text-[11px] text-muted-foreground/50 font-medium">{month}</span>
                     <input
                       type="number"
                       step={1}
                       value={customMonthlyTemps[i] ?? 0}
                       onChange={e => handleMonthTempChange(i, e.target.value)}
                       className={cn(
-                        "w-full px-1 py-0.5 rounded border text-[9px] font-mono text-center focus:outline-none focus:ring-1 focus:ring-blue-400/40",
+                        "w-full px-1 py-0.5 rounded border text-xs font-mono text-center focus:outline-none focus:ring-1 focus:ring-blue-400/40",
                         (customMonthlyTemps[i] ?? 0) >= 25
                           ? "bg-amber-500/8 border-amber-500/30 text-amber-700 dark:text-amber-400"
                           : (customMonthlyTemps[i] ?? 0) < 0
@@ -4969,33 +4969,33 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                 <>
                   <div className="grid grid-cols-2 gap-2 mb-2">
                     <div className="px-2.5 py-2 bg-blue-500/8 border border-blue-500/25 rounded">
-                      <div className="text-[8px] text-blue-600/70 dark:text-blue-400/70 uppercase tracking-wider mb-0.5">
+                      <div className="text-[11px] text-blue-600/70 dark:text-blue-400/70 uppercase tracking-wider mb-0.5">
                         Field profile ({selectedRegion})
                       </div>
                       <div className="text-[13px] font-bold text-blue-700 dark:text-blue-300 font-mono">
                         {_fmtYears(missionResult.profileSL.serviceLife)}
                       </div>
                       {missionResult.profileSL.effectiveTempC != null && (
-                        <div className="text-[8px] text-muted-foreground/40 mt-0.5">
+                        <div className="text-[11px] text-muted-foreground/40 mt-0.5">
                           eff. {missionResult.profileSL.effectiveTempC}°C
                         </div>
                       )}
                     </div>
                     <div className="px-2.5 py-2 bg-muted/10 border border-border/30 rounded">
-                      <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
+                      <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
                         Constant 25°C
                       </div>
                       <div className="text-[13px] font-bold text-foreground/70 font-mono">
                         {_fmtYears(missionResult.constSL)}
                       </div>
-                      <div className="text-[8px] text-muted-foreground/40 mt-0.5">baseline reference</div>
+                      <div className="text-[11px] text-muted-foreground/40 mt-0.5">baseline reference</div>
                     </div>
                   </div>
 
                   {/* Delta insight */}
                   {missionResult.constSL > 0 && missionResult.profileSL.serviceLife > 0 && (
                     <div className={cn(
-                      "px-2.5 py-1.5 rounded border text-[9px] leading-snug mb-2",
+                      "px-2.5 py-1.5 rounded border text-xs leading-snug mb-2",
                       missionResult.profileSL.serviceLife > missionResult.constSL
                         ? "bg-emerald-500/8 border-emerald-500/20 text-emerald-700 dark:text-emerald-400"
                         : "bg-amber-500/8 border-amber-500/20 text-amber-700 dark:text-amber-400",
@@ -5011,7 +5011,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                   </div>
                 </>
               ) : (
-                <div className="px-2 py-1.5 bg-amber-500/8 border border-amber-500/20 rounded text-[9px] text-amber-700/80 dark:text-amber-400/70">
+                <div className="px-2 py-1.5 bg-amber-500/8 border border-amber-500/20 rounded text-xs text-amber-700/80 dark:text-amber-400/70">
                   Client-side kinetics not available for this stabiliser. Check the constant-temp estimate above.
                 </div>
               )}
@@ -5030,7 +5030,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                       key={s.key}
                       onClick={() => toggleStab(s.key)}
                       className={cn(
-                        "flex items-center gap-1 px-2 py-0.5 rounded border text-[9px] font-medium transition-colors",
+                        "flex items-center gap-1 px-2 py-0.5 rounded border text-xs font-medium transition-colors",
                         active
                           ? "border-current/60"
                           : "bg-muted/10 border-border/30 text-muted-foreground/50 hover:border-border/60",
@@ -5061,7 +5061,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                     className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded"
                     style={{ borderLeftColor: s.color, borderLeftWidth: 2 }}
                   >
-                    <div className="text-[8px] font-semibold mb-0.5" style={{ color: s.color }}>
+                    <div className="text-[11px] font-semibold mb-0.5" style={{ color: s.color }}>
                       {s.label}
                     </div>
                     <div className="text-[11px] font-bold font-mono text-foreground/80">
@@ -5150,7 +5150,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                 {compareData.curveSets.map(s => (
                   <div key={s.key} className="flex items-center gap-1">
                     <span className="inline-block w-5 h-0.5 rounded" style={{ backgroundColor: s.color }} />
-                    <span className="text-[9px] text-muted-foreground/70">{s.label}</span>
+                    <span className="text-xs text-muted-foreground/70">{s.label}</span>
                   </div>
                 ))}
               </div>
@@ -5158,7 +5158,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
               {/* Download CSV */}
               <button
                 onClick={handleDownloadCompareCSV}
-                className="flex items-center gap-1 px-2 py-1 text-[9px] font-medium rounded border border-border/40 bg-muted/10 hover:bg-muted/20 text-muted-foreground/70 hover:text-foreground/80 transition-colors"
+                className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded border border-border/40 bg-muted/10 hover:bg-muted/20 text-muted-foreground/70 hover:text-foreground/80 transition-colors"
               >
                 <Download className="w-3 h-3" />
                 Download CSV
@@ -5172,22 +5172,22 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
               {/* Summary metrics */}
               <div className="grid grid-cols-2 gap-2 mb-3">
                 <div className="px-2.5 py-2 bg-muted/10 border border-border/30 rounded">
-                  <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
+                  <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
                     Service life @ {selectedTemp}°C
                   </div>
                   <div className="text-[13px] font-bold text-foreground/80 font-mono">
                     {_fmtYears(activeCurve.service_life_years)}
                   </div>
-                  <div className="text-[8px] text-muted-foreground/40 mt-0.5">90% depletion threshold</div>
+                  <div className="text-[11px] text-muted-foreground/40 mt-0.5">90% depletion threshold</div>
                 </div>
                 <div className="px-2.5 py-2 bg-amber-500/5 border border-amber-500/20 rounded">
-                  <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
+                  <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
                     Accelerated @ 50°C
                   </div>
                   <div className="text-[13px] font-bold text-amber-700 dark:text-amber-400 font-mono">
                     {_fmtYears(ageing.service_life_years_50c)}
                   </div>
-                  <div className="text-[8px] text-muted-foreground/40 mt-0.5">Accelerated ageing ref.</div>
+                  <div className="text-[11px] text-muted-foreground/40 mt-0.5">Accelerated ageing ref.</div>
                 </div>
               </div>
 
@@ -5253,7 +5253,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
           {/* ── Temp vs service-life chart (stabiliser_depletion path) ── */}
           {ageing.temp_vs_life_curve && ageing.temp_vs_life_curve.length > 1 && (
             <div className="mt-3 mb-2">
-              <div className="text-[8px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1.5 flex items-center gap-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1.5 flex items-center gap-1">
                 <Thermometer className="w-3 h-3" />
                 Storage Temperature vs Service Life (Arrhenius)
               </div>
@@ -5299,7 +5299,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                 </ResponsiveContainer>
               </div>
               {ageing.service_life_years_40c != null && (
-                <div className="mt-1 text-[9px] text-muted-foreground/50 text-center">
+                <div className="mt-1 text-xs text-muted-foreground/50 text-center">
                   Service life @ 40 °C: <strong className="text-amber-600 dark:text-amber-400">{ageing.service_life_years_40c.toFixed(1)} yr</strong>
                 </div>
               )}
@@ -5307,7 +5307,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
           )}
 
           {/* Disclaimer */}
-          <div className="px-2.5 py-1.5 bg-amber-500/8 border border-amber-500/20 rounded text-[9px] text-amber-700/80 dark:text-amber-400/70 leading-snug flex items-start gap-1.5 mb-2">
+          <div className="px-2.5 py-1.5 bg-amber-500/8 border border-amber-500/20 rounded text-xs text-amber-700/80 dark:text-amber-400/70 leading-snug flex items-start gap-1.5 mb-2">
             <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5" />
             <span>
               <strong>Screening estimates only.</strong> First-order single-component model;
@@ -5321,7 +5321,7 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
           {(ageing.references ?? []).length > 0 && (
             <ul className="space-y-0.5">
               {(ageing.references ?? []).map((r, i) => (
-                <li key={i} className="text-[8px] text-muted-foreground/40 leading-snug">• {r}</li>
+                <li key={i} className="text-[11px] text-muted-foreground/40 leading-snug">• {r}</li>
               ))}
             </ul>
           )}
@@ -5859,14 +5859,14 @@ function OptimizerPanel({
             <button
               onClick={() => setAllowPinnedFractions(v => !v)}
               title={allowPinnedFractions ? "Hide pin-fraction controls" : "Show pin-fraction controls (fix a component at an exact wt%)"}
-              className={`text-[10px] px-2 py-0.5 rounded border font-medium transition-all ${allowPinnedFractions ? "bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-400" : "border-border/50 text-muted-foreground/50 hover:text-muted-foreground/80"}`}
+              className={`text-xs px-2 py-0.5 rounded border font-medium transition-all ${allowPinnedFractions ? "bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-400" : "border-border/50 text-muted-foreground/50 hover:text-muted-foreground/80"}`}
             >
               Pin%
             </button>
             <button
               onClick={addPoolRow}
               disabled={pool.length >= maxPoolSize}
-              className="text-[10px] text-primary/70 hover:text-primary transition-colors font-medium disabled:opacity-30"
+              className="text-xs text-primary/70 hover:text-primary transition-colors font-medium disabled:opacity-30"
             >
               + Add component
             </button>
@@ -5875,13 +5875,13 @@ function OptimizerPanel({
 
         {/* Preset selector */}
         <div className="flex flex-wrap items-center gap-1.5 mb-2">
-          <span className="text-[9px] text-muted-foreground/50 mr-0.5">Presets:</span>
+          <span className="text-xs text-muted-foreground/50 mr-0.5">Presets:</span>
           {POOL_PRESETS.map(preset => (
             <button
               key={preset.id}
               title={preset.description}
               onClick={() => setPool(preset.rows.map(r => ({ ...r })))}
-              className="text-[10px] px-2 py-0.5 rounded-full border border-border/50 bg-muted/20 hover:bg-primary/10 hover:border-primary/40 hover:text-primary transition-colors font-medium text-foreground/60"
+              className="text-xs px-2 py-0.5 rounded-full border border-border/50 bg-muted/20 hover:bg-primary/10 hover:border-primary/40 hover:text-primary transition-colors font-medium text-foreground/60"
             >
               {preset.label}
             </button>
@@ -5891,12 +5891,12 @@ function OptimizerPanel({
           <table className="w-full text-xs">
             <thead>
               <tr className="bg-muted/20 border-b border-border/40">
-                <th className="text-left px-3 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase">Component</th>
-                <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase">Role</th>
-                <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase">Min%</th>
-                <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase">Max%</th>
+                <th className="text-left px-3 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase">Component</th>
+                <th className="text-left px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase">Role</th>
+                <th className="text-left px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase">Min%</th>
+                <th className="text-left px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase">Max%</th>
                 {allowPinnedFractions && (
-                  <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-amber-500/70 uppercase" title="Pin this component to an exact mass fraction (%). Leave blank to let the optimiser decide freely.">Pin%</th>
+                  <th className="text-left px-2 py-1.5 text-xs font-semibold text-amber-500/70 uppercase" title="Pin this component to an exact mass fraction (%). Leave blank to let the optimiser decide freely.">Pin%</th>
                 )}
                 <th className="px-2 py-1.5" />
               </tr>
@@ -5961,7 +5961,7 @@ function OptimizerPanel({
             </tbody>
           </table>
         </div>
-        <p className="text-[9px] text-muted-foreground/40 mt-1">Min/Max are search bounds (%). {allowPinnedFractions && <><span className="text-amber-500/60 font-medium">Pin%</span> fixes a component at an exact fraction — leave blank to let the optimiser decide freely. </>}Toggle <span className="text-amber-500/60 font-medium">Pin%</span> above to enable per-component fraction pinning. Components below 0.01% are excluded from results. {optimizerMethod !== "grid_slsqp" && <span className="text-primary/60">Up to 12 components with Bayesian / Genetic.</span>}</p>
+        <p className="text-xs text-muted-foreground/40 mt-1">Min/Max are search bounds (%). {allowPinnedFractions && <><span className="text-amber-500/60 font-medium">Pin%</span> fixes a component at an exact fraction — leave blank to let the optimiser decide freely. </>}Toggle <span className="text-amber-500/60 font-medium">Pin%</span> above to enable per-component fraction pinning. Components below 0.01% are excluded from results. {optimizerMethod !== "grid_slsqp" && <span className="text-primary/60">Up to 12 components with Bayesian / Genetic.</span>}</p>
       </div>
 
       {/* Method */}
@@ -5981,10 +5981,10 @@ function OptimizerPanel({
       {/* Bayesian parameters */}
       {optimizerMethod === "bayesian" && (
         <div className="px-3 py-2 bg-muted/5 border border-border/30 rounded-lg">
-          <p className="text-[10px] text-muted-foreground/60 font-semibold uppercase tracking-wider mb-2">Bayesian Parameters</p>
+          <p className="text-xs text-muted-foreground/60 font-semibold uppercase tracking-wider mb-2">Bayesian Parameters</p>
           <div className="flex items-center gap-4">
             <div>
-              <label className="text-[9px] text-muted-foreground/50">Initial random points</label>
+              <label className="text-xs text-muted-foreground/50">Initial random points</label>
               <input
                 type="number" min={10} max={500} step={10}
                 value={nInitialPoints}
@@ -5993,17 +5993,17 @@ function OptimizerPanel({
               />
             </div>
           </div>
-          <p className="text-[9px] text-muted-foreground/40 mt-1.5">GP surrogate with UCB acquisition. Total budget ≈ initial + 200 evaluations.</p>
+          <p className="text-xs text-muted-foreground/40 mt-1.5">GP surrogate with UCB acquisition. Total budget ≈ initial + 200 evaluations.</p>
         </div>
       )}
 
       {/* Genetic parameters */}
       {optimizerMethod === "genetic" && (
         <div className="px-3 py-2 bg-muted/5 border border-border/30 rounded-lg">
-          <p className="text-[10px] text-muted-foreground/60 font-semibold uppercase tracking-wider mb-2">Genetic Parameters</p>
+          <p className="text-xs text-muted-foreground/60 font-semibold uppercase tracking-wider mb-2">Genetic Parameters</p>
           <div className="flex items-center gap-4">
             <div>
-              <label className="text-[9px] text-muted-foreground/50">Population size</label>
+              <label className="text-xs text-muted-foreground/50">Population size</label>
               <input
                 type="number" min={10} max={300} step={10}
                 value={populationSize}
@@ -6012,7 +6012,7 @@ function OptimizerPanel({
               />
             </div>
             <div>
-              <label className="text-[9px] text-muted-foreground/50">Generations</label>
+              <label className="text-xs text-muted-foreground/50">Generations</label>
               <input
                 type="number" min={5} max={200} step={5}
                 value={nGenerations}
@@ -6021,7 +6021,7 @@ function OptimizerPanel({
               />
             </div>
           </div>
-          <p className="text-[9px] text-muted-foreground/40 mt-1.5">Tournament selection + simplex crossover + Dirichlet mutation. Total budget ≈ population × generations.</p>
+          <p className="text-xs text-muted-foreground/40 mt-1.5">Tournament selection + simplex crossover + Dirichlet mutation. Total budget ≈ population × generations.</p>
         </div>
       )}
 
@@ -6057,11 +6057,11 @@ function OptimizerPanel({
       {/* Weighted multi objective weights */}
       {objective === "weighted_multi" && (
         <div className="px-3 py-2 bg-muted/5 border border-border/30 rounded-lg space-y-2">
-          <p className="text-[10px] text-muted-foreground/60 font-semibold uppercase tracking-wider">Weight allocation (must sum to 100)</p>
+          <p className="text-xs text-muted-foreground/60 font-semibold uppercase tracking-wider">Weight allocation (must sum to 100)</p>
           <div className="grid grid-cols-4 gap-2">
             {(["isp", "sensitivity", "density", "burn_rate"] as const).map(k => (
               <div key={k}>
-                <label className="text-[9px] text-muted-foreground/50 capitalize">{k.replace("_", " ")}</label>
+                <label className="text-xs text-muted-foreground/50 capitalize">{k.replace("_", " ")}</label>
                 <input
                   type="number" min={0} max={100} step={5}
                   value={weights[k]}
@@ -6094,13 +6094,13 @@ function OptimizerPanel({
             Constraints <span className="text-muted-foreground/40 font-normal">(up to 3)</span>
           </label>
           {constraints.length < 3 && (
-            <button onClick={addConstraint} className="text-[10px] text-primary/70 hover:text-primary transition-colors font-medium">
+            <button onClick={addConstraint} className="text-xs text-primary/70 hover:text-primary transition-colors font-medium">
               + Add constraint
             </button>
           )}
         </div>
         {constraints.length === 0 && (
-          <p className="text-[10px] text-muted-foreground/40 italic">No constraints — full composition space explored.</p>
+          <p className="text-xs text-muted-foreground/40 italic">No constraints — full composition space explored.</p>
         )}
         <div className="space-y-2">
           {constraints.map((c, i) => (
@@ -6168,7 +6168,7 @@ function OptimizerPanel({
               style={{ width: progress ? `${Math.min(100, (progress.evaluated / (optimizerMethod === "grid_slsqp" ? 5000 : optimizerMethod === "bayesian" ? Math.max((parseInt(nInitialPoints) || 50) + 200, 300) : (parseInt(populationSize) || 60) * (parseInt(nGenerations) || 40))) * 100).toFixed(1)}%` : "0%" }}
             />
           </div>
-          <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground/55">
+          <div className="flex items-center justify-between text-xs font-mono text-muted-foreground/55">
             {progress ? (
               <>
                 <span>
@@ -6207,11 +6207,11 @@ function OptimizerPanel({
         <div className="space-y-3">
           {/* Stats badge */}
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/25 rounded text-[10px] text-emerald-700 dark:text-emerald-400 font-mono">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/25 rounded text-xs text-emerald-700 dark:text-emerald-400 font-mono">
               <Trophy className="w-2.5 h-2.5" />
               {result.candidates.length} candidates
             </span>
-            <span className="text-[10px] text-muted-foreground/50 font-mono">
+            <span className="text-xs text-muted-foreground/50 font-mono">
               {result.n_feasible} feasible · objective: {result.objective} · {result.provenance?.replace("optimizer_", "") ?? "grid_slsqp"}
             </span>
           </div>
@@ -6220,17 +6220,17 @@ function OptimizerPanel({
           {result.before_after && result.before_after.length > 0 && (
             <div className="border border-amber-500/25 bg-amber-500/5 rounded-lg overflow-hidden">
               <div className="px-3 py-1.5 border-b border-amber-500/20 flex items-center gap-1.5">
-                <span className="text-[9px] font-semibold uppercase tracking-wider text-amber-500/80">Before / After — Equal-split baseline vs Rank-1 result</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-amber-500/80">Before / After — Equal-split baseline vs Rank-1 result</span>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-[10px]">
+                <table className="w-full text-xs">
                   <thead>
                     <tr className="border-b border-amber-500/15">
-                      <th className="text-left px-3 py-1 text-[9px] font-semibold text-muted-foreground/50 uppercase">Component</th>
-                      <th className="text-left px-2 py-1 text-[9px] font-semibold text-muted-foreground/50 uppercase">Role</th>
-                      <th className="text-right px-3 py-1 text-[9px] font-semibold text-muted-foreground/50 uppercase">Before %</th>
-                      <th className="text-right px-3 py-1 text-[9px] font-semibold text-amber-500/70 uppercase">After %</th>
-                      <th className="text-right px-3 py-1 text-[9px] font-semibold text-muted-foreground/50 uppercase">Δ pp</th>
+                      <th className="text-left px-3 py-1 text-xs font-semibold text-muted-foreground/50 uppercase">Component</th>
+                      <th className="text-left px-2 py-1 text-xs font-semibold text-muted-foreground/50 uppercase">Role</th>
+                      <th className="text-right px-3 py-1 text-xs font-semibold text-muted-foreground/50 uppercase">Before %</th>
+                      <th className="text-right px-3 py-1 text-xs font-semibold text-amber-500/70 uppercase">After %</th>
+                      <th className="text-right px-3 py-1 text-xs font-semibold text-muted-foreground/50 uppercase">Δ pp</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/15">
@@ -6244,7 +6244,7 @@ function OptimizerPanel({
                           <td className="px-2 py-1 text-muted-foreground/50">{row.role}</td>
                           <td className="px-3 py-1 text-right font-mono text-muted-foreground/60">{beforePct.toFixed(1)}</td>
                           <td className="px-3 py-1 text-right font-mono font-semibold text-amber-400">{afterPct.toFixed(1)}</td>
-                          <td className={`px-3 py-1 text-right font-mono text-[9px] ${Math.abs(delta) < 0.05 ? "text-muted-foreground/30" : delta > 0 ? "text-emerald-400" : "text-red-400"}`}>
+                          <td className={`px-3 py-1 text-right font-mono text-xs ${Math.abs(delta) < 0.05 ? "text-muted-foreground/30" : delta > 0 ? "text-emerald-400" : "text-red-400"}`}>
                             {delta > 0.005 ? "+" : ""}{delta.toFixed(1)}
                           </td>
                         </tr>
@@ -6258,7 +6258,7 @@ function OptimizerPanel({
 
           {/* Parallel coordinates chart */}
           <div className="bg-muted/5 border border-border/30 rounded-lg p-2 overflow-x-auto">
-            <p className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mb-1">Trade-off view — click a line to select</p>
+            <p className="text-xs text-muted-foreground/50 uppercase tracking-wider mb-1">Trade-off view — click a line to select</p>
             <ParallelCoordsChart
               candidates={result.candidates}
               selectedRank={selectedRank}
@@ -6269,16 +6269,16 @@ function OptimizerPanel({
           {/* Ranked table */}
           <div className="border border-border/50 rounded-lg overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-[10px]">
+              <table className="w-full text-xs">
                 <thead>
                   <tr className="bg-muted/20 border-b border-border/40">
-                    <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">#</th>
-                    <th className="text-left px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Composition (top components)</th>
-                    <th className="text-right px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Isp (s)</th>
-                    <th className="text-right px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">c* (m/s)</th>
-                    <th className="text-right px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">ρ (g/cm³)</th>
-                    <th className="text-right px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Impact (J)</th>
-                    <th className="text-right px-2 py-1.5 text-[9px] font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">r (mm/s)</th>
+                    <th className="text-left px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">#</th>
+                    <th className="text-left px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Composition (top components)</th>
+                    <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Isp (s)</th>
+                    <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">c* (m/s)</th>
+                    <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">ρ (g/cm³)</th>
+                    <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Impact (J)</th>
+                    <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">r (mm/s)</th>
                     <th className="px-2 py-1.5" />
                   </tr>
                 </thead>
@@ -6309,7 +6309,7 @@ function OptimizerPanel({
                             const rangeLabel = `${nfpa.minNs}–${nfpa.maxNs} N·s`;
                             return (
                               <span
-                                className="inline-flex items-center px-1 py-0.5 ml-1.5 bg-sky-500/10 border border-sky-500/30 rounded text-[8px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none align-middle"
+                                className="inline-flex items-center px-1 py-0.5 ml-1.5 bg-sky-500/10 border border-sky-500/30 rounded text-[11px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none align-middle"
                                 title={`NFPA 1125 / NAR Class ${nfpa.letter}: ${rangeLabel} (total impulse ${c.total_impulse_ns.toFixed(0)} N·s)`}
                               >
                                 Class {nfpa.letter}
@@ -6320,12 +6320,12 @@ function OptimizerPanel({
                         <td className="px-2 py-1.5 max-w-[180px]">
                           <div className="flex flex-wrap gap-1">
                             {topComps.map((comp, ci) => (
-                              <span key={ci} className="inline-block px-1 py-0.5 bg-muted/20 border border-border/30 rounded text-[8px] font-mono whitespace-nowrap">
+                              <span key={ci} className="inline-block px-1 py-0.5 bg-muted/20 border border-border/30 rounded text-[11px] font-mono whitespace-nowrap">
                                 {comp.component.split(" ").slice(-1)[0]} {(comp.mass_fraction * 100).toFixed(0)}%
                               </span>
                             ))}
                             {c.composition.length > 3 && (
-                              <span className="text-[8px] text-muted-foreground/40">+{c.composition.length - 3}</span>
+                              <span className="text-[11px] text-muted-foreground/40">+{c.composition.length - 3}</span>
                             )}
                           </div>
                         </td>
@@ -6337,7 +6337,7 @@ function OptimizerPanel({
                         <td className="px-2 py-1.5">
                           <button
                             onClick={e => { e.stopPropagation(); handleUse(c); }}
-                            className="px-2 py-0.5 rounded text-[9px] bg-primary/10 border border-primary/25 text-primary hover:bg-primary/20 transition-colors font-medium whitespace-nowrap"
+                            className="px-2 py-0.5 rounded text-xs bg-primary/10 border border-primary/25 text-primary hover:bg-primary/20 transition-colors font-medium whitespace-nowrap"
                           >
                             Use ↗
                           </button>
@@ -6356,7 +6356,7 @@ function OptimizerPanel({
               <button
                 onClick={() => setShowColPicker(v => !v)}
                 className={cn(
-                  "flex items-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-semibold border transition-colors",
+                  "flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold border transition-colors",
                   showColPicker
                     ? "bg-primary/10 border-primary/30 text-primary"
                     : "bg-muted/20 border-border/50 text-foreground/50 hover:bg-muted/40 hover:text-foreground/70"
@@ -6375,7 +6375,7 @@ function OptimizerPanel({
               </button>
               <button
                 onClick={handleExportCSV}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-semibold bg-muted/20 border border-border/50 text-foreground/60 hover:bg-muted/40 hover:text-foreground/80 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-muted/20 border border-border/50 text-foreground/60 hover:bg-muted/40 hover:text-foreground/80 transition-colors"
               >
                 <Download className="w-3 h-3" />
                 Export CSV
@@ -6386,7 +6386,7 @@ function OptimizerPanel({
             {showColPicker && result && result.candidates.length > 0 && (
               <div className="p-3 bg-muted/10 border border-border/40 rounded-lg">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[9px] font-semibold uppercase tracking-wider text-foreground/50">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-foreground/50">
                     Columns to export
                   </span>
                   <div className="flex gap-2">
@@ -6428,7 +6428,7 @@ function OptimizerPanel({
                         onChange={() => toggleExportCol(col.key)}
                         className="w-3 h-3 rounded accent-primary"
                       />
-                      <span className="text-[9px] text-foreground/70 group-hover:text-foreground/90 transition-colors select-none">
+                      <span className="text-xs text-foreground/70 group-hover:text-foreground/90 transition-colors select-none">
                         {col.label}
                       </span>
                     </label>
@@ -6446,7 +6446,7 @@ function OptimizerPanel({
                           onChange={() => toggleExportCol(key)}
                           className="w-3 h-3 rounded accent-primary"
                         />
-                        <span className="text-[9px] text-foreground/70 group-hover:text-foreground/90 transition-colors select-none font-mono">
+                        <span className="text-xs text-foreground/70 group-hover:text-foreground/90 transition-colors select-none font-mono">
                           {comp} (frac)
                         </span>
                       </label>
@@ -6464,12 +6464,12 @@ function OptimizerPanel({
           {selectedCandidate && (
             <div className="px-3 py-2.5 bg-muted/5 border border-border/30 rounded-lg space-y-2">
               <div className="flex items-center justify-between">
-                <p className="text-[10px] font-semibold text-foreground/70 uppercase tracking-wider">
+                <p className="text-xs font-semibold text-foreground/70 uppercase tracking-wider">
                   Rank #{selectedCandidate.rank} — Full Composition
                 </p>
                 <button
                   onClick={() => handleUse(selectedCandidate)}
-                  className="flex items-center gap-1 px-2 py-0.5 rounded text-[9px] bg-primary/10 border border-primary/25 text-primary hover:bg-primary/20 transition-colors font-semibold"
+                  className="flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-primary/10 border border-primary/25 text-primary hover:bg-primary/20 transition-colors font-semibold"
                 >
                   <Database className="w-2.5 h-2.5" /> Use this composition
                 </button>
@@ -6478,7 +6478,7 @@ function OptimizerPanel({
                 {selectedCandidate.composition.map((comp, i) => (
                   <div
                     key={i}
-                    className="px-2 py-1 bg-background border border-border/40 rounded text-[9px] font-mono whitespace-nowrap"
+                    className="px-2 py-1 bg-background border border-border/40 rounded text-xs font-mono whitespace-nowrap"
                   >
                     <span className="text-muted-foreground/60">{comp.role}: </span>
                     <span className="text-foreground/80 font-semibold">{comp.component}</span>
@@ -6496,7 +6496,7 @@ function OptimizerPanel({
 
           {/* Physics placeholder — shown when no candidate has CEA-based thermochemistry */}
           {result.candidates.every(c => !c.provenance_tc?.toLowerCase().includes("cea")) && (
-            <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug">
+            <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-xs text-muted-foreground/50 leading-snug">
               <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
               <span>Detailed physics modeling not available for this query — results are based on literature estimates.</span>
             </div>
@@ -6549,7 +6549,7 @@ function DetailsDrawer({
           <BookOpen className="w-3.5 h-3.5 text-muted-foreground/50" />
           <span className="text-[11px] font-semibold text-muted-foreground/70">Physics Details</span>
           {platformLabel && (
-            <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded border bg-primary/8 text-primary/70 border-primary/20">
+            <span className="text-xs font-semibold px-1.5 py-0.5 rounded border bg-primary/8 text-primary/70 border-primary/20">
               {platformLabel}
             </span>
           )}
@@ -6561,33 +6561,33 @@ function DetailsDrawer({
           {/* Regression coefficients */}
           {reg && (
             <div>
-              <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1.5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1.5">
                 Vieille Burn-Rate Law  <span className="font-mono">r = a · P^n</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {reg.a != null && (
-                  <div className="px-2 py-1 bg-sky-500/8 border border-sky-500/20 rounded text-[10px] font-mono">
+                  <div className="px-2 py-1 bg-sky-500/8 border border-sky-500/20 rounded text-xs font-mono">
                     a = <strong>{reg.a}</strong>
                   </div>
                 )}
                 {reg.n != null && (
-                  <div className="px-2 py-1 bg-sky-500/8 border border-sky-500/20 rounded text-[10px] font-mono">
+                  <div className="px-2 py-1 bg-sky-500/8 border border-sky-500/20 rounded text-xs font-mono">
                     n = <strong>{reg.n}</strong>
                   </div>
                 )}
                 {reg.r2 != null && (
-                  <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-[10px] font-mono">
+                  <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-xs font-mono">
                     R² = <strong>{reg.r2.toFixed(3)}</strong>
                   </div>
                 )}
                 {reg.law_form && (
-                  <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-[10px] font-mono text-muted-foreground/60">
+                  <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-xs font-mono text-muted-foreground/60">
                     {reg.law_form}
                   </div>
                 )}
               </div>
               {reg.reference && (
-                <p className="text-[9px] text-muted-foreground/50 mt-1.5 leading-snug">{reg.reference}</p>
+                <p className="text-xs text-muted-foreground/50 mt-1.5 leading-snug">{reg.reference}</p>
               )}
             </div>
           )}
@@ -6608,7 +6608,7 @@ function DetailsDrawer({
             <IspVsOfChart ispOfCurve={physics.isp_of_curve} onApplyOptimalOf={onApplyOptimalOf} />
           )}
           {physics.isp_of_curve && physics.isp_of_curve.curve.length === 0 && (
-            <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug">
+            <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-xs text-muted-foreground/50 leading-snug">
               <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
               <span>
                 {physics.isp_of_curve.note
@@ -6618,13 +6618,13 @@ function DetailsDrawer({
             </div>
           )}
           {physics.isp_of_curve && physics.isp_of_curve.curve.length > 0 && !physics.isp_of_curve.provenance?.toLowerCase().includes("cea") && (
-            <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug">
+            <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-xs text-muted-foreground/50 leading-snug">
               <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
               <span>Detailed physics modeling not available for this query — results are based on literature estimates.</span>
             </div>
           )}
           {!physics.isp_of_curve && (
-            <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug">
+            <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-xs text-muted-foreground/50 leading-snug">
               <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
               <span>Detailed physics modeling not available for this query — results are based on literature estimates.</span>
             </div>
@@ -6643,7 +6643,7 @@ function DetailsDrawer({
           {/* Detailed sensitivity section */}
           {physics.sensitivity && (
             <div>
-              <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2 flex items-center gap-1.5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2 flex items-center gap-1.5">
                 <ShieldAlert className="w-3 h-3" />
                 Safety Screening — Threshold Detail
               </div>
@@ -6667,12 +6667,12 @@ function DetailsDrawer({
                   return (
                     <div key={k} title={t.tooltip}>
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-[10px] font-medium text-foreground/70">{t.label}</span>
+                        <span className="text-xs font-medium text-foreground/70">{t.label}</span>
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-mono font-bold text-foreground/80">
+                          <span className="text-xs font-mono font-bold text-foreground/80">
                             {Number.isInteger(val) ? val : val.toFixed(1)} {t.unit}
                           </span>
-                          <span className={cn("text-[9px] font-semibold", sevCls)}>{sevLabel}</span>
+                          <span className={cn("text-xs font-semibold", sevCls)}>{sevLabel}</span>
                         </div>
                       </div>
                       {/* Threshold bar with zone markers */}
@@ -6690,19 +6690,19 @@ function DetailsDrawer({
                         <div className="absolute top-0 h-full w-0.5 bg-emerald-500/60" style={{ left: `${greenPct}%` }} />
                       </div>
                       <div className="flex justify-between mt-0.5">
-                        <span className="text-[8px] text-red-500/60">0</span>
-                        <span className="text-[8px] text-amber-500/60">{t.amber} {t.unit}</span>
-                        <span className="text-[8px] text-emerald-500/60">{t.green} {t.unit}</span>
+                        <span className="text-[11px] text-red-500/60">0</span>
+                        <span className="text-[11px] text-amber-500/60">{t.amber} {t.unit}</span>
+                        <span className="text-[11px] text-emerald-500/60">{t.green} {t.unit}</span>
                       </div>
                     </div>
                   );
                 })}
               </div>
-              <p className="text-[9px] text-muted-foreground/40 mt-2 leading-snug">
+              <p className="text-xs text-muted-foreground/40 mt-2 leading-snug">
                 Zone markers: red = sensitive, amber = moderate, green = insensitive.
                 Sources: UN GHS · NATO AOP-7 · MIL-STD-1751A
               </p>
-              <div className="mt-2 px-2.5 py-1.5 bg-amber-500/8 border border-amber-500/20 rounded text-[9px] text-amber-700/80 dark:text-amber-400/70 leading-snug flex items-start gap-1.5">
+              <div className="mt-2 px-2.5 py-1.5 bg-amber-500/8 border border-amber-500/20 rounded text-xs text-amber-700/80 dark:text-amber-400/70 leading-snug flex items-start gap-1.5">
                 <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5" />
                 <span>
                   <strong>Screening estimates only — not validated test data.</strong> Values are derived from
@@ -6727,12 +6727,12 @@ function DetailsDrawer({
           {/* IB model assumptions */}
           {assumptions.length > 0 && (
             <div>
-              <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1.5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1.5">
                 0-D IB Model Assumptions
               </div>
               <ul className="space-y-0.5">
                 {assumptions.map((a, i) => (
-                  <li key={i} className="flex items-start gap-1.5 text-[10px] text-muted-foreground/60">
+                  <li key={i} className="flex items-start gap-1.5 text-xs text-muted-foreground/60">
                     <span className="mt-0.5 w-1 h-1 rounded-full bg-amber-500/60 flex-shrink-0" />
                     {a}
                   </li>
@@ -6743,7 +6743,7 @@ function DetailsDrawer({
 
           {/* Thermochem note */}
           {physics.details?.thermochem_note && (
-            <div className="px-2.5 py-2 bg-amber-500/8 border border-amber-500/20 rounded text-[10px] text-amber-700/80 dark:text-amber-400/80 leading-snug">
+            <div className="px-2.5 py-2 bg-amber-500/8 border border-amber-500/20 rounded text-xs text-amber-700/80 dark:text-amber-400/80 leading-snug">
               {physics.details.thermochem_note}
             </div>
           )}
@@ -6763,7 +6763,7 @@ function DetailsDrawer({
             ];
             return (
               <div>
-                <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1.5">
+                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1.5">
                   Nozzle Loss Breakdown
                   {isRocketOrMissile && cb.nozzle_expansion_ratio != null && (
                     <span className="ml-1.5 font-mono font-normal text-muted-foreground/40">
@@ -6771,7 +6771,7 @@ function DetailsDrawer({
                     </span>
                   )}
                 </div>
-                <div className="border border-border/40 rounded-lg overflow-hidden text-[10px]">
+                <div className="border border-border/40 rounded-lg overflow-hidden text-xs">
                   {/* Combustion efficiency factor header row */}
                   {cb.combustion_efficiency != null && (
                     <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-border/30 bg-muted/8">
@@ -6793,7 +6793,7 @@ function DetailsDrawer({
                   )}
                 </div>
                 {ispTheor != null && ispDel != null && (
-                  <div className="mt-1.5 flex items-center gap-2 flex-wrap text-[10px] font-mono text-muted-foreground/60">
+                  <div className="mt-1.5 flex items-center gap-2 flex-wrap text-xs font-mono text-muted-foreground/60">
                     <span>{ispTheor.toFixed(0)} s <span className="text-muted-foreground/30">(theor.)</span></span>
                     <span className="text-muted-foreground/30">→</span>
                     <span className="font-semibold text-foreground/70">{ispDel.toFixed(0)} s <span className="font-normal text-muted-foreground/40">(delivered vac.)</span></span>
@@ -6812,13 +6812,13 @@ function DetailsDrawer({
                   const pAmbKpa  = pAmbPa != null ? (pAmbPa / 1000).toFixed(1) : null;
                   const deltaSlVac = ispSl - ispDel;
                   return (
-                    <div className="mt-2 border border-border/40 rounded-lg overflow-hidden text-[10px]">
+                    <div className="mt-2 border border-border/40 rounded-lg overflow-hidden text-xs">
                       <div className="px-2.5 py-1.5 bg-sky-500/5 border-b border-border/30 flex items-center gap-1.5">
-                        <span className="text-[9px] font-semibold uppercase tracking-wider text-sky-600/70 dark:text-sky-400/70">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-sky-600/70 dark:text-sky-400/70">
                           Isp vs Altitude Comparison
                         </span>
                         {pAmbKpa && (
-                          <span className="text-[9px] font-mono text-muted-foreground/40">
+                          <span className="text-xs font-mono text-muted-foreground/40">
                             (P_a = {pAmbKpa} kPa)
                           </span>
                         )}
@@ -6829,7 +6829,7 @@ function DetailsDrawer({
                             <span className="text-muted-foreground/70">Vacuum Isp (delivered)</span>
                             <span
                               title="Delivered Isp in vacuum: no ambient back-pressure acts on the nozzle exit. This is the upper-bound performance at high altitude."
-                              className="cursor-help text-[8px] px-1 py-0 rounded border bg-muted/20 border-border/30 text-muted-foreground/40"
+                              className="cursor-help text-[11px] px-1 py-0 rounded border bg-muted/20 border-border/30 text-muted-foreground/40"
                             >?</span>
                           </div>
                           <span className="font-mono font-semibold text-foreground/70">{ispDel.toFixed(0)} s</span>
@@ -6839,7 +6839,7 @@ function DetailsDrawer({
                             <span className="text-sky-600/80 dark:text-sky-400/80 font-medium">{altLabel} Isp</span>
                             <span
                               title={`Effective Isp at ${altLabel.toLowerCase()} — ambient back-pressure (P_a) acts against the nozzle exit, reducing net thrust. Formula: Isp(h) = Isp_vac − P_a × ε × c* / (P_c × g₀). Source: Sutton RPE §3-3.`}
-                              className="cursor-help text-[8px] px-1 py-0 rounded border bg-sky-500/10 border-sky-500/20 text-sky-600/60 dark:text-sky-400/50"
+                              className="cursor-help text-[11px] px-1 py-0 rounded border bg-sky-500/10 border-sky-500/20 text-sky-600/60 dark:text-sky-400/50"
                             >?</span>
                           </div>
                           <span className="font-mono font-semibold text-sky-600/80 dark:text-sky-400/80">{ispSl.toFixed(0)} s</span>
@@ -6864,12 +6864,12 @@ function DetailsDrawer({
           {(physics.details?.charge_mass_g != null || physics.details?.chamber_pressure_mpa != null) && (
             <div className="flex flex-wrap gap-2">
               {physics.details.charge_mass_g != null && (
-                <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-[10px] font-mono text-muted-foreground/60">
+                <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-xs font-mono text-muted-foreground/60">
                   Charge: <strong className="text-foreground/70">{physics.details.charge_mass_g} g</strong>
                 </div>
               )}
               {physics.details.chamber_pressure_mpa != null && (
-                <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-[10px] font-mono text-muted-foreground/60">
+                <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-xs font-mono text-muted-foreground/60">
                   P_ref: <strong className="text-foreground/70">{physics.details.chamber_pressure_mpa} MPa</strong>
                 </div>
               )}
@@ -6880,7 +6880,7 @@ function DetailsDrawer({
           {ibTimeSeries && (ibTimeSeries.time_s?.length ?? 0) > 0 ? (
             <IBTimeSeriesCharts ts={ibTimeSeries} />
           ) : (
-            <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug">
+            <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-xs text-muted-foreground/50 leading-snug">
               <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
               <span>
                 {platformLabel
@@ -6894,12 +6894,12 @@ function DetailsDrawer({
           {/* Citations */}
           {citations.length > 0 && (
             <div>
-              <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1">
+              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1">
                 Calibration Data Citations
               </div>
               <ul className="space-y-1">
                 {citations.map((c, i) => (
-                  <li key={i} className="text-[9px] text-muted-foreground/50 leading-snug">• {c}</li>
+                  <li key={i} className="text-xs text-muted-foreground/50 leading-snug">• {c}</li>
                 ))}
               </ul>
             </div>
@@ -7052,7 +7052,7 @@ function SensitivityRow({ metric, value, rowLabel, tooltip }: { metric: SensMetr
       <span className="text-sm font-mono font-bold text-foreground w-[60px] text-right flex-shrink-0">
         {displayVal} <span className="text-xs font-normal text-muted-foreground/70">{t.unit}</span>
       </span>
-      <span className={cn("text-[10px] font-semibold px-2 py-0.5 rounded border leading-none w-[68px] text-center flex-shrink-0", sevCls)}>
+      <span className={cn("text-xs font-semibold px-2 py-0.5 rounded border leading-none w-[68px] text-center flex-shrink-0", sevCls)}>
         {sevLabel}
       </span>
     </div>
@@ -7226,7 +7226,7 @@ function SafetyScreeningCard({
             <button
               onClick={downloadCSV}
               title="Download CSV report"
-              className="flex items-center gap-1 text-[9px] font-semibold text-muted-foreground/60 hover:text-foreground/80 border border-border/40 hover:border-border/70 rounded px-1.5 py-0.5 transition-colors whitespace-nowrap"
+              className="flex items-center gap-1 text-xs font-semibold text-muted-foreground/60 hover:text-foreground/80 border border-border/40 hover:border-border/70 rounded px-1.5 py-0.5 transition-colors whitespace-nowrap"
             >
               <Download className="w-2.5 h-2.5" />
               Export CSV
@@ -7234,7 +7234,7 @@ function SafetyScreeningCard({
           )}
           <button
             onClick={() => setShowInput(v => !v)}
-            className="text-[9px] font-semibold text-muted-foreground/60 hover:text-foreground/80 border border-border/40 hover:border-border/70 rounded px-1.5 py-0.5 transition-colors whitespace-nowrap"
+            className="text-xs font-semibold text-muted-foreground/60 hover:text-foreground/80 border border-border/40 hover:border-border/70 rounded px-1.5 py-0.5 transition-colors whitespace-nowrap"
           >
             {showInput ? "Hide inputs" : hasMeasuredEntry ? "Edit measured" : "Add measured values"}
           </button>
@@ -7244,13 +7244,13 @@ function SafetyScreeningCard({
       {/* Measured value input form */}
       {showInput && (
         <div className="px-3 pt-2.5 pb-2 border-b border-border/30 bg-muted/10">
-          <p className="text-[9px] text-muted-foreground/60 mb-2 leading-snug">
+          <p className="text-xs text-muted-foreground/60 mb-2 leading-snug">
             Enter your measured lab values below. They will be stored in the browser and displayed alongside the screening estimates.
           </p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
             {MEASURED_INPUT_FIELDS.map(field => (
               <div key={field.key} className="flex items-center gap-1.5">
-                <label className="text-[9px] text-muted-foreground/70 w-[76px] flex-shrink-0">{field.label}</label>
+                <label className="text-xs text-muted-foreground/70 w-[76px] flex-shrink-0">{field.label}</label>
                 <div className="flex items-center flex-1 border border-border/50 rounded bg-background/60 px-1.5 py-0.5 gap-1 min-w-0">
                   <input
                     type="number"
@@ -7259,34 +7259,34 @@ function SafetyScreeningCard({
                     value={measured[field.key] ?? ""}
                     onChange={e => updateMeasured(field.key, e.target.value)}
                     placeholder={field.placeholder}
-                    className="text-[10px] font-mono w-full bg-transparent focus:outline-none text-foreground placeholder:text-muted-foreground/35"
+                    className="text-xs font-mono w-full bg-transparent focus:outline-none text-foreground placeholder:text-muted-foreground/35"
                   />
-                  <span className="text-[9px] text-muted-foreground/50 flex-shrink-0">{field.unit}</span>
+                  <span className="text-xs text-muted-foreground/50 flex-shrink-0">{field.unit}</span>
                 </div>
               </div>
             ))}
           </div>
           <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5">
             <div className="flex items-center gap-1.5">
-              <label className="text-[9px] text-muted-foreground/70 w-[76px] flex-shrink-0">Test date</label>
+              <label className="text-xs text-muted-foreground/70 w-[76px] flex-shrink-0">Test date</label>
               <div className="flex items-center flex-1 border border-border/50 rounded bg-background/60 px-1.5 py-0.5 min-w-0">
                 <input
                   type="date"
                   value={measured.testDate ?? ""}
                   onChange={e => updateMeasured("testDate", e.target.value)}
-                  className="text-[10px] font-mono w-full bg-transparent focus:outline-none text-foreground placeholder:text-muted-foreground/35"
+                  className="text-xs font-mono w-full bg-transparent focus:outline-none text-foreground placeholder:text-muted-foreground/35"
                 />
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <label className="text-[9px] text-muted-foreground/70 w-[76px] flex-shrink-0">Operator</label>
+              <label className="text-xs text-muted-foreground/70 w-[76px] flex-shrink-0">Operator</label>
               <div className="flex items-center flex-1 border border-border/50 rounded bg-background/60 px-1.5 py-0.5 min-w-0">
                 <input
                   type="text"
                   value={measured.operator ?? ""}
                   onChange={e => updateMeasured("operator", e.target.value)}
                   placeholder="e.g. J. Smith"
-                  className="text-[10px] w-full bg-transparent focus:outline-none text-foreground placeholder:text-muted-foreground/35"
+                  className="text-xs w-full bg-transparent focus:outline-none text-foreground placeholder:text-muted-foreground/35"
                 />
               </div>
             </div>
@@ -7342,7 +7342,7 @@ function SafetyScreeningCard({
           return (
             <div key={k} className="space-y-0.5">
               {/* Section label */}
-              <span className="text-[9px] font-semibold text-muted-foreground/55 uppercase tracking-wider">{t.label}</span>
+              <span className="text-xs font-semibold text-muted-foreground/55 uppercase tracking-wider">{t.label}</span>
 
               {/* Estimated row (storage temp) — labelled explicitly when profile row is also shown */}
               <SensitivityRow metric={k} value={estimatedVal} rowLabel={k === "shelf_life_years" && physicsAgeing?.mission_profile_service_life_years != null ? "Shelf life @ 25°C" : "Estimated"} />
@@ -7350,16 +7350,16 @@ function SafetyScreeningCard({
               {/* Measured row */}
               <div className="flex items-center gap-2" title={`Measured lab value: ${measuredVal} ${t.unit}`}>
                 <div className="w-[88px] flex-shrink-0">
-                  <span className="text-[10px] text-sky-600 dark:text-sky-400 font-semibold">Measured</span>
+                  <span className="text-xs text-sky-600 dark:text-sky-400 font-semibold">Measured</span>
                 </div>
                 <div className="flex-1 h-1.5 bg-muted/30 rounded-full overflow-hidden">
                   <div className="h-full rounded-full bg-sky-500 transition-all" style={{ width: `${measuredBarPct}%` }} />
                 </div>
-                <span className="text-[10px] font-mono font-bold text-sky-600 dark:text-sky-400 w-[52px] text-right flex-shrink-0">
+                <span className="text-xs font-mono font-bold text-sky-600 dark:text-sky-400 w-[52px] text-right flex-shrink-0">
                   {measuredDisplay} {t.unit}
                 </span>
                 <span className={cn(
-                  "text-[8px] font-semibold px-1.5 py-0.5 rounded border leading-none w-[60px] text-center flex-shrink-0",
+                  "text-[11px] font-semibold px-1.5 py-0.5 rounded border leading-none w-[60px] text-center flex-shrink-0",
                   measuredSev === "green"
                     ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
                     : measuredSev === "amber"
@@ -7375,7 +7375,7 @@ function SafetyScreeningCard({
                 <div className="flex items-center gap-1.5 pt-0.5">
                   <div className="w-[88px] flex-shrink-0" />
                   <div className={cn(
-                    "flex items-center gap-1 text-[8px] font-semibold px-1.5 py-0.5 rounded border leading-none",
+                    "flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded border leading-none",
                     largeDelta
                       ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30"
                       : "bg-muted/20 text-muted-foreground/55 border-border/30"
@@ -7404,7 +7404,7 @@ function SafetyScreeningCard({
       {(measured.testDate?.trim() && measured.operator?.trim()) && (
         <div className="px-3 pb-1 flex items-center gap-1">
           <Clock className="w-2.5 h-2.5 text-sky-500/70 flex-shrink-0" />
-          <span className="text-[9px] text-sky-600/80 dark:text-sky-400/70">
+          <span className="text-xs text-sky-600/80 dark:text-sky-400/70">
             Tested {measured.testDate} by {measured.operator.trim()}
           </span>
         </div>
@@ -7412,7 +7412,7 @@ function SafetyScreeningCard({
 
       {/* Threshold source */}
       <div className="px-3 pb-1">
-        <span className="text-[9px] text-muted-foreground/40">
+        <span className="text-xs text-muted-foreground/40">
           Thresholds: UN GHS · NATO AOP-7 · MIL-STD-1751A
         </span>
       </div>
@@ -7421,16 +7421,16 @@ function SafetyScreeningCard({
       {(storageConditions || degradationNotes) && (
         <div className="mx-3 mb-1.5 space-y-0.5">
           {storageConditions && (
-            <p className="text-[10px] text-muted-foreground/65">Storage: {storageConditions}</p>
+            <p className="text-xs text-muted-foreground/65">Storage: {storageConditions}</p>
           )}
           {degradationNotes && (
-            <p className="text-[10px] text-amber-700/80 dark:text-amber-400/80">{degradationNotes}</p>
+            <p className="text-xs text-amber-700/80 dark:text-amber-400/80">{degradationNotes}</p>
           )}
         </div>
       )}
 
       {/* Disclaimer */}
-      <div className="mx-3 mb-2.5 px-2.5 py-1.5 bg-amber-500/8 border border-amber-500/20 rounded text-[9px] text-amber-700/80 dark:text-amber-400/70 leading-snug flex items-start gap-1.5">
+      <div className="mx-3 mb-2.5 px-2.5 py-1.5 bg-amber-500/8 border border-amber-500/20 rounded text-xs text-amber-700/80 dark:text-amber-400/70 leading-snug flex items-start gap-1.5">
         <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5" />
         <span>
           <strong>Screening estimates only.</strong> Derived from open-literature component data (Cooper 1996, Akhavan 2011, NATO AOP-7).
@@ -7677,18 +7677,18 @@ function FormulationCard({
             <p className="text-sm font-semibold text-foreground leading-snug">{f.label ?? `Candidate ${String.fromCharCode(65 + idx)}`}</p>
             <div className="flex items-center gap-1 flex-wrap mt-0.5">
               {isRecommended && (
-                <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded border bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 flex items-center gap-1">
+                <span className="text-xs font-semibold px-1.5 py-0.5 rounded border bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 flex items-center gap-1">
                   <Trophy className="w-2.5 h-2.5" />
                   Recommended
                 </span>
               )}
               {perf?.confidence && (
-                <span className={cn("text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border", confidenceCls(perf.confidence))}>
+                <span className={cn("text-xs font-mono font-semibold px-1.5 py-0.5 rounded border", confidenceCls(perf.confidence))}>
                   {perf.confidence.replace(/_/g, " ")}
                 </span>
               )}
               {platform && (
-                <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border bg-sky-500/10 text-sky-400 border-sky-500/30">
+                <span className="text-xs font-mono font-semibold px-1.5 py-0.5 rounded border bg-sky-500/10 text-sky-400 border-sky-500/30">
                   {PLATFORMS.find(p => p.id === platform)?.label ?? platform.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}
                 </span>
               )}
@@ -7699,13 +7699,13 @@ function FormulationCard({
           {perf?.specific_impulse_s != null && (
             <div className="text-right hidden sm:block">
               <p className="text-xs font-mono font-bold text-foreground">{perf.specific_impulse_s.toFixed(0)} s</p>
-              <p className="text-[10px] text-muted-foreground/60">Isp (vac)</p>
+              <p className="text-xs text-muted-foreground/60">Isp (vac)</p>
             </div>
           )}
           {perf?.muzzle_velocity_m_s != null && (
             <div className="text-right hidden sm:block">
               <p className="text-xs font-mono font-bold text-foreground">{perf.muzzle_velocity_m_s.toFixed(0)} m/s</p>
-              <p className="text-[10px] text-muted-foreground/60">Muzzle vel.</p>
+              <p className="text-xs text-muted-foreground/60">Muzzle vel.</p>
             </div>
           )}
           {open ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
@@ -7727,9 +7727,9 @@ function FormulationCard({
           {(f.composition?.length ?? 0) > 0 && (
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Composition</div>
+                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">Composition</div>
                 <span className={cn(
-                  "text-[9px] font-mono px-1.5 py-0.5 rounded border",
+                  "text-xs font-mono px-1.5 py-0.5 rounded border",
                   fractionOk ? "text-emerald-600 border-emerald-500/30 bg-emerald-500/8" : "text-red-600 border-red-500/30 bg-red-500/8"
                 )}>
                   Σ = {(totalFraction * 100).toFixed(1)}%
@@ -7739,9 +7739,9 @@ function FormulationCard({
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="bg-muted/20 border-b border-border/40">
-                      <th className="text-left px-3 py-2 text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wide">Component</th>
-                      <th className="text-left px-2 py-2 text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wide hidden sm:table-cell">Role</th>
-                      <th className="text-right px-3 py-2 text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wide">Mass %</th>
+                      <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground/70 uppercase tracking-wide">Component</th>
+                      <th className="text-left px-2 py-2 text-xs font-semibold text-muted-foreground/70 uppercase tracking-wide hidden sm:table-cell">Role</th>
+                      <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground/70 uppercase tracking-wide">Mass %</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/30">
@@ -7749,11 +7749,11 @@ function FormulationCard({
                       <tr key={i} className="hover:bg-muted/8 transition-colors">
                         <td className="px-3 py-2 font-medium text-foreground">
                           {c.component}
-                          {c.cas && <span className="ml-1.5 text-[10px] text-muted-foreground/50 font-mono">[{c.cas}]</span>}
-                          {c.notes && <p className="text-[10px] text-muted-foreground/55 mt-0.5 font-normal">{c.notes}</p>}
+                          {c.cas && <span className="ml-1.5 text-xs text-muted-foreground/50 font-mono">[{c.cas}]</span>}
+                          {c.notes && <p className="text-xs text-muted-foreground/55 mt-0.5 font-normal">{c.notes}</p>}
                         </td>
                         <td className="px-2 py-2 hidden sm:table-cell">
-                          <span className="text-[10px] font-mono text-muted-foreground/65 bg-muted/20 px-1.5 py-0.5 rounded">{c.role}</span>
+                          <span className="text-xs font-mono text-muted-foreground/65 bg-muted/20 px-1.5 py-0.5 rounded">{c.role}</span>
                         </td>
                         <td className="px-3 py-2 text-right font-mono font-bold text-foreground">
                           {((c.mass_fraction ?? 0) * 100).toFixed(1)}%
@@ -7764,7 +7764,7 @@ function FormulationCard({
                 </table>
               </div>
               {f.grain_geometry && (
-                <p className="text-[10px] text-muted-foreground/60 mt-1.5 font-mono">
+                <p className="text-xs text-muted-foreground/60 mt-1.5 font-mono">
                   Grain geometry: <strong className="text-foreground/70">{f.grain_geometry}</strong>
                 </p>
               )}
@@ -7784,9 +7784,9 @@ function FormulationCard({
             return (
             <div>
               <div className="flex items-center justify-between mb-1.5 gap-2 flex-wrap">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Predicted Performance</div>
+                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">Predicted Performance</div>
                 {detectedLabel && (
-                  <div className="flex items-center gap-1 text-[9px] text-muted-foreground/60">
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground/60">
                     <span className="text-muted-foreground/40">Detected class:</span>
                     <span className="px-1.5 py-0.5 rounded bg-primary/8 border border-primary/15 font-mono text-primary/70 font-medium">
                       {detectedLabel}
@@ -7915,7 +7915,7 @@ function FormulationCard({
                       tooltip="∫F dt over the full burn — determines ΔV capability"
                       valueExtra={nfpa ? (
                         <span
-                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[8px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none"
+                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[11px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none"
                           title={`NFPA 1125 / NAR Class ${nfpa.letter}: ${rangeLabel}. Each class doubles the previous: A = 0–1.26 N·s, B = 1.26–2.5 N·s … O = 10 240–20 480 N·s.`}
                         >
                           {nfpa.letter}
@@ -7945,10 +7945,10 @@ function FormulationCard({
                     <div className="flex items-center gap-2 min-w-0">
                       <TrendingUp className="w-3.5 h-3.5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
                       <div className="min-w-0">
-                        <span className="text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+                        <span className="text-xs font-semibold text-amber-800 dark:text-amber-300">
                           Optimal O/F: <span className="font-mono">{ispOf.optimal_of.toFixed(2)}</span>
                         </span>
-                        <span className="text-[10px] text-amber-700/70 dark:text-amber-400/60 ml-1.5">
+                        <span className="text-xs text-amber-700/70 dark:text-amber-400/60 ml-1.5">
                           ({Math.round(pctDiff * 100)}% from current {currentOf.toFixed(2)}
                           {ispGain != null ? `, +${ispGain.toFixed(0)} s Isp` : ""})
                         </span>
@@ -7956,7 +7956,7 @@ function FormulationCard({
                     </div>
                     <button
                       onClick={() => onApplyOptimalOf(ispOf.optimal_of!)}
-                      className="flex-shrink-0 flex items-center gap-1 px-2.5 py-1 text-[10px] font-semibold rounded border bg-amber-500/15 border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 hover:border-amber-500/60 transition-all whitespace-nowrap"
+                      className="flex-shrink-0 flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded border bg-amber-500/15 border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 hover:border-amber-500/60 transition-all whitespace-nowrap"
                     >
                       Apply
                     </button>
@@ -7967,7 +7967,7 @@ function FormulationCard({
               {/* Validation warnings — shown when CEA outputs deviate >15% from published ranges */}
               {isPhysicsComputed && (physics.details?.thermochem_validation_warnings ?? []).length > 0 && (
                 <div className="mt-2 rounded-md border border-amber-400/40 bg-amber-50/60 dark:bg-amber-900/15 dark:border-amber-500/30 p-2.5 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                     <AlertTriangle className="w-3 h-3 flex-shrink-0" />
                     Out-of-range warnings
                   </div>
@@ -7978,14 +7978,14 @@ function FormulationCard({
                         .replace(/\bc_star_m_s\b/g, "c*")
                         .replace(/\bT_flame_K\b/g, "T_flame");
                       return (
-                        <li key={wi} className="flex items-start gap-1.5 text-[10px] text-amber-800 dark:text-amber-300 leading-snug">
+                        <li key={wi} className="flex items-start gap-1.5 text-xs text-amber-800 dark:text-amber-300 leading-snug">
                           <AlertTriangle className="w-2.5 h-2.5 flex-shrink-0 mt-0.5" />
                           <span>{humanised}</span>
                         </li>
                       );
                     })}
                   </ul>
-                  <p className="text-[9px] text-amber-600/70 dark:text-amber-400/60 leading-snug">
+                  <p className="text-xs text-amber-600/70 dark:text-amber-400/60 leading-snug">
                     These metrics deviate &gt;15 % from published reference data. Check CEA card enthalpies and component formulas before using these results.
                   </p>
                 </div>
@@ -7996,7 +7996,7 @@ function FormulationCard({
                 <button
                   onClick={handleCopy}
                   className={cn(
-                    "flex items-center gap-1.5 px-2.5 py-1.5 text-[10px] font-medium rounded-md border transition-all",
+                    "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all",
                     copied
                       ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-400"
                       : "bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-muted/35 hover:border-border/60 hover:text-foreground/80",
@@ -8010,7 +8010,7 @@ function FormulationCard({
                 </button>
                 <button
                   onClick={() => downloadFormulationPDF({ formulation: f, idx, platform, physics: physics ?? null })}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 text-[10px] font-medium rounded-md border transition-all bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-primary/10 hover:border-primary/40 hover:text-primary/80"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-primary/10 hover:border-primary/40 hover:text-primary/80"
                   title="Download a formatted PDF report of this formulation"
                 >
                   <Download className="w-3 h-3" /> Download report
@@ -8070,12 +8070,12 @@ function FormulationCard({
                 ) : (
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">
                         Grain Geometry Comparison
                       </span>
                       <button
                         onClick={() => setGeomCompareOpen(false)}
-                        className="text-[9px] text-muted-foreground/50 hover:text-muted-foreground/80 underline transition-colors"
+                        className="text-xs text-muted-foreground/50 hover:text-muted-foreground/80 underline transition-colors"
                       >
                         close
                       </button>
@@ -8087,7 +8087,7 @@ function FormulationCard({
                       </div>
                     )}
                     {geomCompareError && (
-                      <p className="text-[10px] text-red-500/70">Error: {geomCompareError}</p>
+                      <p className="text-xs text-red-500/70">Error: {geomCompareError}</p>
                     )}
                     {geomCompareData && !geomCompareLoading && (
                       <CompareGeometriesChart curves={geomCompareData} />
@@ -8136,10 +8136,10 @@ function FormulationCard({
           {(f.sensitivity?.notes || (isPhysicsComputed && physics?.sensitivity?.note)) && (
             <div className="space-y-0.5">
               {f.sensitivity?.notes && (
-                <p className="text-[10px] text-muted-foreground/60 leading-snug">{f.sensitivity.notes}</p>
+                <p className="text-xs text-muted-foreground/60 leading-snug">{f.sensitivity.notes}</p>
               )}
               {isPhysicsComputed && physics?.sensitivity?.note && (
-                <p className="text-[9px] text-amber-600/70 dark:text-amber-400/60 leading-snug">{physics.sensitivity.note}</p>
+                <p className="text-xs text-amber-600/70 dark:text-amber-400/60 leading-snug">{physics.sensitivity.note}</p>
               )}
             </div>
           )}
@@ -8154,7 +8154,7 @@ function FormulationCard({
            f.stability && (f.stability.thermal_onset_c != null || f.stability.shelf_life_years != null || f.stability.storage_conditions) && (
             <div>
               <div className="flex items-center gap-2 mb-1.5">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Stability</div>
+                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">Stability</div>
                 <ProvenanceBadge label="LLM estimate" color="amber" />
               </div>
               <div className="flex flex-wrap gap-2 mb-1.5">
@@ -8170,10 +8170,10 @@ function FormulationCard({
                 )}
               </div>
               {f.stability.storage_conditions && (
-                <p className="text-[10px] text-muted-foreground/65">Storage: {f.stability.storage_conditions}</p>
+                <p className="text-xs text-muted-foreground/65">Storage: {f.stability.storage_conditions}</p>
               )}
               {f.stability.degradation_notes && (
-                <p className="text-[10px] text-amber-700/80 dark:text-amber-400/80 mt-0.5">{f.stability.degradation_notes}</p>
+                <p className="text-xs text-amber-700/80 dark:text-amber-400/80 mt-0.5">{f.stability.degradation_notes}</p>
               )}
             </div>
           )}
@@ -8181,7 +8181,7 @@ function FormulationCard({
           {/* Manufacturing + regulatory */}
           {f.manufacturing_considerations && (
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1">Manufacturing</div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1">Manufacturing</div>
               <p className="text-[11px] text-foreground/70 leading-relaxed">{f.manufacturing_considerations}</p>
             </div>
           )}
@@ -8196,7 +8196,7 @@ function FormulationCard({
           {isPhysicsComputed
             ? <DetailsDrawer physics={physics} platform={platform} onApplyOptimalOf={onApplyOptimalOf} composition={f.composition} />
             : idx === 0 && (
-              <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-[10px] text-muted-foreground/50 leading-snug">
+              <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-xs text-muted-foreground/50 leading-snug">
                 <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
                 <span>Detailed physics modeling not available for this query — results are based on literature estimates.</span>
               </div>
@@ -8206,18 +8206,18 @@ function FormulationCard({
           {/* Literature */}
           {f.literature_basis && (f.literature_basis.key_references?.length ?? 0) > 0 && (
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">Literature Basis</div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">Literature Basis</div>
               <div className="space-y-1.5">
                 {f.literature_basis.key_references!.map((r, i) => (
                   <div key={i} className="px-3 py-2 bg-muted/12 border border-border/40 rounded-md">
                     <p className="text-xs font-medium text-foreground">{r.citation}</p>
-                    {r.relevance && <p className="text-[10px] text-muted-foreground/60 mt-0.5">{r.relevance}</p>}
+                    {r.relevance && <p className="text-xs text-muted-foreground/75 mt-0.5">{r.relevance}</p>}
                     {r.doi && (
                       <a
                         href={`https://doi.org/${r.doi}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[10px] text-primary/70 hover:text-primary transition-colors font-mono"
+                        className="text-xs text-primary/70 hover:text-primary transition-colors font-mono"
                       >
                         doi:{r.doi}
                       </a>
@@ -8362,14 +8362,14 @@ function SafetyOverviewTable({
     <div className="border border-border/50 rounded-xl overflow-hidden">
       <div className="flex items-center gap-2 px-4 py-2.5 bg-muted/15 border-b border-border/40">
         <ShieldAlert className="w-3.5 h-3.5 text-muted-foreground/50" />
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
           Safety Overview
         </span>
-        <span className="text-[9px] text-muted-foreground/40 ml-1">— click a row to expand that candidate</span>
+        <span className="text-xs text-muted-foreground/40 ml-1">— click a row to expand that candidate</span>
         {showGridToggle && (
           <button
             onClick={() => setGridOpen(o => !o)}
-            className="ml-auto flex items-center gap-1 text-[9px] font-semibold text-muted-foreground/60 hover:text-foreground/70 transition-colors"
+            className="ml-auto flex items-center gap-1 text-xs font-semibold text-muted-foreground/60 hover:text-foreground/70 transition-colors"
           >
             <LayoutGrid className="w-3 h-3" />
             Full grid
@@ -8400,16 +8400,16 @@ function SafetyOverviewTable({
               <div className="w-6 h-6 rounded-md flex items-center justify-center bg-muted/30 text-xs font-bold text-foreground/70 flex-shrink-0">
                 {row.label}
               </div>
-              <span className={cn("text-[9px] font-semibold px-1.5 py-0.5 rounded border leading-none flex-shrink-0 whitespace-nowrap", sevBadgeCls[row.overallSev])}>
+              <span className={cn("text-xs font-semibold px-1.5 py-0.5 rounded border leading-none flex-shrink-0 whitespace-nowrap", sevBadgeCls[row.overallSev])}>
                 {sevLabel[row.overallSev]}
               </span>
               {isRec && (
-                <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded border bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 flex-shrink-0 flex items-center gap-1 leading-none whitespace-nowrap">
+                <span className="text-xs font-semibold px-1.5 py-0.5 rounded border bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 flex-shrink-0 flex items-center gap-1 leading-none whitespace-nowrap">
                   <Trophy className="w-2.5 h-2.5" />
                   Recommended
                 </span>
               )}
-              <span className="text-[10px] text-muted-foreground/60 flex-1 min-w-0 truncate">
+              <span className="text-xs text-muted-foreground/60 flex-1 min-w-0 truncate">
                 {row.hasSafety ? worstText : "No safety data"}
               </span>
               <ChevronDown className="w-3 h-3 text-muted-foreground/40 flex-shrink-0 -rotate-90" />
@@ -8420,7 +8420,7 @@ function SafetyOverviewTable({
 
       {showGridToggle && gridOpen && (
         <div className="border-t border-border/40 overflow-x-auto">
-          <table className="w-full text-[10px] border-collapse">
+          <table className="w-full text-xs border-collapse">
             <thead>
               <tr className="bg-muted/20">
                 <th className="text-left px-3 py-2 font-semibold text-muted-foreground/60 whitespace-nowrap border-r border-border/30">
@@ -8465,7 +8465,7 @@ function SafetyOverviewTable({
                         <td key={row.idx} className="px-3 py-2 text-center border-r border-border/20 last:border-r-0">
                           <div className="flex flex-col items-center gap-0.5">
                             <span className="font-mono font-semibold text-foreground/80">{displayVal}</span>
-                            <span className={cn("text-[8px] font-semibold px-1 py-0.5 rounded border leading-none whitespace-nowrap", cellCls)}>
+                            <span className={cn("text-[11px] font-semibold px-1 py-0.5 rounded border leading-none whitespace-nowrap", cellCls)}>
                               {sevText}
                             </span>
                           </div>
@@ -8542,7 +8542,7 @@ function SolverStatusPill({ flags }: { flags: SolverFlags }) {
     "text-muted-foreground/35";
   return (
     <span
-      className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border bg-muted/20 border-border/40 text-muted-foreground/60 cursor-default whitespace-nowrap hidden sm:inline-flex items-center gap-0"
+      className="text-xs font-mono font-semibold px-1.5 py-0.5 rounded border bg-muted/20 border-border/40 text-muted-foreground/60 cursor-default whitespace-nowrap hidden sm:inline-flex items-center gap-0"
       title="Solvers: ✓ fully physics-based · Δ heuristic/partial · – not run for this scenario"
     >
       <span className="text-muted-foreground/50 mr-0.5">Solvers:</span>
@@ -8568,7 +8568,7 @@ function CandidatePicker({
   if (formulations.length < 2) return null;
   return (
     <div className="flex items-center gap-1.5 mb-3">
-      <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50 mr-1">Candidate:</span>
+      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mr-1">Candidate:</span>
       {formulations.map((_f, i) => (
         <button
           key={i}
@@ -8606,11 +8606,11 @@ function ModelSectionHeader({
       <div className="flex items-center gap-2 flex-wrap">
         <span className="text-sm font-bold text-foreground">{title}</span>
         {flag && (
-          <span className={cn("text-[9px] font-semibold px-1.5 py-0.5 rounded border", flagCls)}>{flagLabel}</span>
+          <span className={cn("text-xs font-semibold px-1.5 py-0.5 rounded border", flagCls)}>{flagLabel}</span>
         )}
       </div>
       {subtitle && (
-        <p className="text-[10px] text-muted-foreground/60 mt-0.5 leading-snug">{subtitle}</p>
+        <p className="text-xs text-muted-foreground/75 mt-0.5 leading-snug">{subtitle}</p>
       )}
     </div>
   );
@@ -8653,9 +8653,9 @@ function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: 
     <div className="space-y-3">
       {/* Header row */}
       <div className="flex items-center justify-between">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
           Station Properties&nbsp;
-          <span className={`px-1 py-px rounded text-[8px] font-bold ${isCEA ? "bg-green-500/15 text-green-700 dark:text-green-400" : "bg-amber-500/15 text-amber-700 dark:text-amber-400"}`}>
+          <span className={`px-1 py-px rounded text-[11px] font-bold ${isCEA ? "bg-green-500/15 text-green-700 dark:text-green-400" : "bg-amber-500/15 text-amber-700 dark:text-amber-400"}`}>
             {isCEA ? "RocketCEA equilibrium" : "Isentropic estimate"}
           </span>
         </div>
@@ -8670,7 +8670,7 @@ function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: 
               a.click();
               URL.revokeObjectURL(url);
             }}
-            className="flex items-center gap-1 px-2 py-1 text-[9px] font-semibold rounded border bg-sky-500/10 border-sky-500/30 text-sky-700 dark:text-sky-400 hover:bg-sky-500/20 transition-all whitespace-nowrap"
+            className="flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded border bg-sky-500/10 border-sky-500/30 text-sky-700 dark:text-sky-400 hover:bg-sky-500/20 transition-all whitespace-nowrap"
           >
             ↓ Export CEA Report
           </button>
@@ -8679,7 +8679,7 @@ function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: 
 
       {/* Station table */}
       <div className="overflow-x-auto rounded-md border border-border/30">
-        <table className="w-full text-[10px] font-mono">
+        <table className="w-full text-xs font-mono">
           <thead>
             <tr className="bg-muted/20 border-b border-border/30">
               <th className="text-left px-2 py-1.5 font-semibold text-muted-foreground/70 w-40 font-sans">Property</th>
@@ -8694,7 +8694,7 @@ function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: 
               if (vals.every(v => v == null)) return null;
               return (
                 <tr key={key} className={ri % 2 === 0 ? "bg-background/40" : "bg-muted/10"}>
-                  <td className="px-2 py-1 text-muted-foreground/70 font-sans text-[9px] whitespace-nowrap">
+                  <td className="px-2 py-1 text-muted-foreground/70 font-sans text-xs whitespace-nowrap">
                     {label}{unit ? <span className="text-muted-foreground/40 ml-0.5">({unit})</span> : ""}
                   </td>
                   {cols.map(({ label: cl, stn }) => (
@@ -8713,26 +8713,26 @@ function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {pf.c_star_m_s  != null && (
           <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-            <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wide">c*</div>
-            <div className="text-[11px] font-mono font-bold text-foreground/80">{pf.c_star_m_s.toFixed(1)} <span className="text-[8px] font-normal">m/s</span></div>
+            <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wide">c*</div>
+            <div className="text-[11px] font-mono font-bold text-foreground/80">{pf.c_star_m_s.toFixed(1)} <span className="text-[11px] font-normal">m/s</span></div>
           </div>
         )}
         {pf.CF_vac != null && (
           <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-            <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wide">C_F (vac)</div>
+            <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wide">C_F (vac)</div>
             <div className="text-[11px] font-mono font-bold text-foreground/80">{pf.CF_vac.toFixed(4)}</div>
           </div>
         )}
         {pf.Pc_over_Pe != null && (
           <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-            <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wide">Pc / Pe</div>
+            <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wide">Pc / Pe</div>
             <div className="text-[11px] font-mono font-bold text-foreground/80">{pf.Pc_over_Pe.toFixed(2)}</div>
           </div>
         )}
         {pf.ve_vac_m_s != null && (
           <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-            <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wide">v_e (vac)</div>
-            <div className="text-[11px] font-mono font-bold text-foreground/80">{pf.ve_vac_m_s.toFixed(0)} <span className="text-[8px] font-normal">m/s</span></div>
+            <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wide">v_e (vac)</div>
+            <div className="text-[11px] font-mono font-bold text-foreground/80">{pf.ve_vac_m_s.toFixed(0)} <span className="text-[11px] font-normal">m/s</span></div>
           </div>
         )}
       </div>
@@ -8742,15 +8742,15 @@ function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: 
         <div className="rounded-md border border-border/30">
           <button
             onClick={() => setMfExpanded(x => !x)}
-            className="w-full flex items-center justify-between px-3 py-2 text-[10px] font-semibold text-muted-foreground/70 hover:text-foreground/80 transition-colors"
+            className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-muted-foreground/70 hover:text-foreground/80 transition-colors"
           >
             <span>Mole Fractions — {Object.keys(mf).length} species</span>
-            <span className="text-[9px]">{mfExpanded ? "▲" : "▼"}</span>
+            <span className="text-xs">{mfExpanded ? "▲" : "▼"}</span>
           </button>
           {mfExpanded && (
             <div className="px-3 pb-2 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-0.5 border-t border-border/20">
               {Object.entries(mf).sort((a, b) => b[1] - a[1]).map(([sp, frac]) => (
-                <div key={sp} className="flex justify-between text-[9px] font-mono py-0.5">
+                <div key={sp} className="flex justify-between text-xs font-mono py-0.5">
                   <span className="text-foreground/70">{sp}</span>
                   <span className="text-muted-foreground/60">{frac.toFixed(5)}</span>
                 </div>
@@ -8761,7 +8761,7 @@ function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: 
       )}
 
       {ns.note && (
-        <p className="text-[9px] text-amber-700 dark:text-amber-400 italic">{ns.note}</p>
+        <p className="text-xs text-amber-700 dark:text-amber-400 italic">{ns.note}</p>
       )}
     </div>
   );
@@ -8772,15 +8772,15 @@ function SolverProvenanceBanner({ block }: { block: SolverBlock | undefined }) {
   if (block.provenance === "not_run") return (
     <div className="flex items-start gap-2 px-3 py-2.5 bg-muted/8 border border-border/30 rounded-lg mb-1">
       <Info className="w-3.5 h-3.5 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
-      <p className="text-[10px] text-muted-foreground/50 leading-relaxed">This solver was not run for the current scenario.</p>
+      <p className="text-xs text-muted-foreground/50 leading-relaxed">This solver was not run for the current scenario.</p>
     </div>
   );
   return (
     <div className="flex items-start gap-2 px-3 py-2.5 bg-amber-500/8 border border-amber-400/30 rounded-lg mb-1">
       <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
       <div className="space-y-0.5">
-        <p className="text-[10px] font-semibold text-amber-800 dark:text-amber-300">Screening estimate — heuristic mode</p>
-        <p className="text-[10px] text-amber-700/70 dark:text-amber-400/60 leading-relaxed">
+        <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">Screening estimate — heuristic mode</p>
+        <p className="text-xs text-amber-700/70 dark:text-amber-400/60 leading-relaxed">
           Not all inputs are fully supported by the validated solver database. Results are open-literature estimates; validate with experimental testing before use.
           {(block.validityNotes?.length ?? 0) > 0 && (
             <span> ({block.validityNotes!.join("; ")})</span>
@@ -9000,7 +9000,7 @@ function ResultsModal({
                 <div>
                   <div className="flex items-center gap-2 mb-2">
                     <BookOpen className="w-3.5 h-3.5 text-muted-foreground/50" />
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Recommended Characterisation</div>
+                    <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">Recommended Characterisation</div>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {result.recommended_characterisation!.map((c, i) => (
@@ -9014,12 +9014,12 @@ function ResultsModal({
 
               {(result.next_steps?.length ?? 0) > 0 && (
                 <div>
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">Recommended Next Steps</div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">Recommended Next Steps</div>
                   <div className="space-y-1.5">
                     {result.next_steps!.map((step, i) => (
                       <div key={i} className="flex items-start gap-2.5 px-3 py-2 bg-muted/15 border border-border/40 rounded-md">
                         <div className="w-5 h-5 rounded-full bg-muted/40 flex items-center justify-center flex-shrink-0 mt-0.5">
-                          <span className="text-[10px] font-bold text-muted-foreground/70">{i + 1}</span>
+                          <span className="text-xs font-bold text-muted-foreground/70">{i + 1}</span>
                         </div>
                         <p className="text-xs text-foreground/80 leading-relaxed">{step}</p>
                       </div>
@@ -9030,7 +9030,7 @@ function ResultsModal({
 
               <div className="flex items-start gap-2 px-3 py-2.5 bg-muted/8 border border-border/30 rounded-lg">
                 <CheckCircle2 className="w-3.5 h-3.5 text-muted-foreground/30 flex-shrink-0 mt-0.5" />
-                <p className="text-[10px] text-muted-foreground/40 leading-relaxed">
+                <p className="text-xs text-muted-foreground/40 leading-relaxed">
                   {physics?.physics_confidence != null && physics.physics_confidence > 0
                     ? `${Math.round(physics.physics_confidence * 100)}% of numeric metrics are physics-derived (thermochem, Vieille regression, 0-D IB solver). `
                     : ""}
@@ -9138,7 +9138,7 @@ function ResultsModal({
                                 tooltip="∫F dt over the full burn — determines ΔV capability"
                                 valueExtra={nfpa ? (
                                   <span
-                                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[8px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none"
+                                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[11px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none"
                                     title={`NFPA 1125 / NAR Class ${nfpa.letter}: ${nfpa.minNs}–${nfpa.maxNs} N·s`}
                                   >
                                     {nfpa.letter}
@@ -9151,12 +9151,12 @@ function ResultsModal({
 
                         {validationWarnings.length > 0 && (
                           <div className="rounded-md border border-amber-400/40 bg-amber-50/60 dark:bg-amber-900/15 dark:border-amber-500/30 p-2.5 space-y-1">
-                            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                               <AlertTriangle className="w-3 h-3 flex-shrink-0" />
                               Out-of-range warnings
                             </div>
                             {validationWarnings.map((w, wi) => (
-                              <div key={wi} className="text-[10px] text-amber-800 dark:text-amber-300 leading-snug pl-4">
+                              <div key={wi} className="text-xs text-amber-800 dark:text-amber-300 leading-snug pl-4">
                                 {w.replace(/\bIsp_s\b/g, "Isp").replace(/\bc_star_m_s\b/g, "c*").replace(/\bT_flame_K\b/g, "T_flame")}
                               </div>
                             ))}
@@ -9178,7 +9178,7 @@ function ResultsModal({
                       <div className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-md border border-amber-400/40 bg-amber-50/60 dark:bg-amber-900/15 dark:border-amber-500/30">
                         <div className="flex items-center gap-2 min-w-0">
                           <TrendingUp className="w-3.5 h-3.5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
-                          <span className="text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+                          <span className="text-xs font-semibold text-amber-800 dark:text-amber-300">
                             Optimal O/F: <span className="font-mono">{ispOf.optimal_of.toFixed(2)}</span>
                             <span className="text-amber-700/70 dark:text-amber-400/60 ml-1.5 font-normal">
                               ({Math.round(pctDiff * 100)}% from current {currentOf.toFixed(2)})
@@ -9187,7 +9187,7 @@ function ResultsModal({
                         </div>
                         <button
                           onClick={() => onApplyOptimalOf(ispOf.optimal_of!)}
-                          className="flex-shrink-0 px-2.5 py-1 text-[10px] font-semibold rounded border bg-amber-500/15 border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 transition-all whitespace-nowrap"
+                          className="flex-shrink-0 px-2.5 py-1 text-xs font-semibold rounded border bg-amber-500/15 border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 transition-all whitespace-nowrap"
                         >
                           Apply
                         </button>
@@ -9215,35 +9215,35 @@ function ResultsModal({
                     const cb = tabPhysics.details.correction_breakdown!;
                     return (
                       <div className="px-3 py-2.5 bg-muted/10 border border-border/30 rounded-lg space-y-1">
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">
+                        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">
                           Non-equilibrium Correction Breakdown (Sutton RPE §3)
                         </div>
                         {cb.combustion_efficiency_loss_pct != null && (
-                          <div className="flex justify-between text-[10px]">
+                          <div className="flex justify-between text-xs">
                             <span className="text-muted-foreground/60">Combustion efficiency loss</span>
                             <span className="font-mono text-foreground/70">{cb.combustion_efficiency_loss_pct.toFixed(1)} %</span>
                           </div>
                         )}
                         {cb.two_phase_drag_loss_pct != null && (
-                          <div className="flex justify-between text-[10px]">
+                          <div className="flex justify-between text-xs">
                             <span className="text-muted-foreground/60">Two-phase drag (Al₂O₃)</span>
                             <span className="font-mono text-foreground/70">{cb.two_phase_drag_loss_pct.toFixed(1)} %</span>
                           </div>
                         )}
                         {cb.divergence_loss_pct != null && (
-                          <div className="flex justify-between text-[10px]">
+                          <div className="flex justify-between text-xs">
                             <span className="text-muted-foreground/60">Nozzle divergence loss</span>
                             <span className="font-mono text-foreground/70">{cb.divergence_loss_pct.toFixed(1)} %</span>
                           </div>
                         )}
                         {cb.heat_loss_pct != null && (
-                          <div className="flex justify-between text-[10px]">
+                          <div className="flex justify-between text-xs">
                             <span className="text-muted-foreground/60">Wall heat loss</span>
                             <span className="font-mono text-foreground/70">{cb.heat_loss_pct.toFixed(1)} %</span>
                           </div>
                         )}
                         {cb.total_loss_pct != null && (
-                          <div className="flex justify-between text-[10px] border-t border-border/30 pt-1 mt-1">
+                          <div className="flex justify-between text-xs border-t border-border/30 pt-1 mt-1">
                             <span className="text-muted-foreground/80 font-semibold">Total loss</span>
                             <span className="font-mono font-bold text-foreground/80">{cb.total_loss_pct.toFixed(1)} %</span>
                           </div>
@@ -9372,14 +9372,14 @@ function ResultsModal({
                     const reg = tabPhysics.details.regression_coefficients!;
                     return (
                       <div className="px-3 py-2.5 bg-sky-500/5 border border-sky-500/20 rounded-lg">
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">Vieille Burn-Rate Law: r = a · P^n</div>
+                        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">Vieille Burn-Rate Law: r = a · P^n</div>
                         <div className="flex flex-wrap gap-2">
-                          {reg.a != null && <div className="px-2 py-1 bg-sky-500/8 border border-sky-500/20 rounded text-[10px] font-mono">a = <strong>{reg.a}</strong></div>}
-                          {reg.n != null && <div className="px-2 py-1 bg-sky-500/8 border border-sky-500/20 rounded text-[10px] font-mono">n = <strong>{reg.n}</strong></div>}
-                          {reg.r2 != null && <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-[10px] font-mono">R² = <strong>{reg.r2.toFixed(3)}</strong></div>}
-                          {reg.law_form && <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-[10px] font-mono text-muted-foreground/60">{reg.law_form}</div>}
+                          {reg.a != null && <div className="px-2 py-1 bg-sky-500/8 border border-sky-500/20 rounded text-xs font-mono">a = <strong>{reg.a}</strong></div>}
+                          {reg.n != null && <div className="px-2 py-1 bg-sky-500/8 border border-sky-500/20 rounded text-xs font-mono">n = <strong>{reg.n}</strong></div>}
+                          {reg.r2 != null && <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-xs font-mono">R² = <strong>{reg.r2.toFixed(3)}</strong></div>}
+                          {reg.law_form && <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-xs font-mono text-muted-foreground/60">{reg.law_form}</div>}
                         </div>
-                        {reg.reference && <p className="text-[9px] text-muted-foreground/50 mt-1.5 leading-snug">{reg.reference}</p>}
+                        {reg.reference && <p className="text-xs text-muted-foreground/50 mt-1.5 leading-snug">{reg.reference}</p>}
                       </div>
                     );
                   })()}
@@ -9440,9 +9440,9 @@ function ResultsModal({
                         { label: "Charge Density", value: det.rho_charge_g_cm3.toFixed(3), unit: "g/cm³", hint: "Harmonic-mean theoretical maximum density of blend" },
                       ] as const).map(({ label, value, unit, hint }) => (
                         <div key={label} className="flex flex-col gap-0.5 px-3 py-2.5 bg-muted/10 border border-border/40 rounded-xl" title={hint}>
-                          <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">{label}</span>
+                          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">{label}</span>
                           <span className={cn("text-xl font-bold font-mono", label === "TNT Equiv." ? tntColor : "text-foreground/80")}>{value}</span>
-                          <span className="text-[9px] text-muted-foreground/50">{unit}</span>
+                          <span className="text-xs text-muted-foreground/50">{unit}</span>
                         </div>
                       ))}
                     </div>
@@ -9450,22 +9450,22 @@ function ResultsModal({
                     {/* Secondary parameters */}
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-[11px]">
                       <div className="px-3 py-2 bg-muted/8 border border-border/30 rounded-lg space-y-0.5">
-                        <p className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">HE Mass Fraction</p>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">HE Mass Fraction</p>
                         <p className="font-mono text-foreground/70">{(det.explosive_mass_frac * 100).toFixed(1)} wt%</p>
-                        <p className="text-[9px] text-muted-foreground/40">Fraction of blend that is high-energy filler</p>
+                        <p className="text-xs text-muted-foreground/40">Fraction of blend that is high-energy filler</p>
                       </div>
                       {det.phi != null && (
                         <div className="px-3 py-2 bg-muted/8 border border-border/30 rounded-lg space-y-0.5">
-                          <p className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">K-J φ Parameter</p>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">K-J φ Parameter</p>
                           <p className="font-mono text-foreground/70">{det.phi.toFixed(4)}</p>
-                          <p className="text-[9px] text-muted-foreground/40">φ = N·M^0.5·Q^0.5 (blend)</p>
+                          <p className="text-xs text-muted-foreground/40">φ = N·M^0.5·Q^0.5 (blend)</p>
                         </div>
                       )}
                       {det.Q_blend_cal_g != null && (
                         <div className="px-3 py-2 bg-muted/8 border border-border/30 rounded-lg space-y-0.5">
-                          <p className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">Heat of Explosion</p>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">Heat of Explosion</p>
                           <p className="font-mono text-foreground/70">{det.Q_blend_cal_g.toFixed(0)} cal/g</p>
-                          <p className="text-[9px] text-muted-foreground/40">Mass-fraction weighted Q (HE fraction)</p>
+                          <p className="text-xs text-muted-foreground/40">Mass-fraction weighted Q (HE fraction)</p>
                         </div>
                       )}
                     </div>
@@ -9480,7 +9480,7 @@ function ResultsModal({
 
                     {/* Method + references */}
                     <div className="px-3 py-2.5 bg-muted/8 border border-border/30 rounded-lg space-y-1.5">
-                      <p className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/50">Method</p>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">Method</p>
                       <p className="text-[11px] text-muted-foreground/60 leading-relaxed">
                         Kamlet-Jacobs (1968) empirical equations: D (km/s) = 1.01 × φ<sup>0.5</sup> × (1 + 1.30ρ₀),
                         P<sub>CJ</sub> (GPa) = ρ₀D²/4. Blend mixing: mass-fraction-weighted N, Q; mole-weighted M.
@@ -9490,7 +9490,7 @@ function ResultsModal({
                       {(det.references ?? []).length > 0 && (
                         <div className="space-y-0.5 pt-1">
                           {(det.references ?? []).map((ref, i) => (
-                            <p key={i} className="text-[9px] text-muted-foreground/40 leading-snug">• {ref}</p>
+                            <p key={i} className="text-xs text-muted-foreground/40 leading-snug">• {ref}</p>
                           ))}
                         </div>
                       )}
@@ -9529,8 +9529,8 @@ function ResultsModal({
                   {tabPhysics.ageing.mission_profile_service_life_years != null && (
                     <div className="flex items-center justify-between px-4 py-3 bg-emerald-500/8 border border-emerald-500/25 rounded-xl">
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400/80">Field mission profile service life</p>
-                        <p className="text-[10px] text-muted-foreground/60 mt-0.5">Temperate climate · Arrhenius weighted mean temperature</p>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400/80">Field mission profile service life</p>
+                        <p className="text-xs text-muted-foreground/75 mt-0.5">Temperate climate · Arrhenius weighted mean temperature</p>
                       </div>
                       <span className="text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-400">
                         {tabPhysics.ageing.mission_profile_service_life_years.toFixed(1)} yr
@@ -9838,9 +9838,9 @@ function CalibrateBurnRatePanel({
         <div className="flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-muted-foreground/60" />
           <span className="text-sm font-semibold text-foreground">Calibrate Burn-Rate Law</span>
-          <span className="text-[10px] text-muted-foreground/50 font-mono">(optional — fit r=aP^n from your own data)</span>
+          <span className="text-xs text-muted-foreground/50 font-mono">(optional — fit r=aP^n from your own data)</span>
           {isEditMode && (
-            <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded px-1.5 py-0.5 leading-none">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded px-1.5 py-0.5 leading-none">
               <Pencil className="w-2.5 h-2.5" /> Editing existing
             </span>
           )}
@@ -9864,7 +9864,7 @@ function CalibrateBurnRatePanel({
 
           <div className={cn("grid grid-cols-1 sm:grid-cols-2 gap-3", showR2Warning && "pointer-events-none opacity-50")}>
             <div>
-              <label className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider">Propellant Name *</label>
+              <label className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Propellant Name *</label>
               <input
                 value={name}
                 onChange={e => handleNameChange(e.target.value)}
@@ -9874,7 +9874,7 @@ function CalibrateBurnRatePanel({
               />
             </div>
             <div>
-              <label className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider">Propellant Class</label>
+              <label className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Propellant Class</label>
               <select
                 value={propellantClass}
                 onChange={e => handleClassChange(e.target.value)}
@@ -9887,7 +9887,7 @@ function CalibrateBurnRatePanel({
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider">Reference / Source</label>
+              <label className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Reference / Source</label>
               <input
                 value={reference}
                 onChange={e => setReference(e.target.value)}
@@ -9901,8 +9901,8 @@ function CalibrateBurnRatePanel({
           <div className={cn(showR2Warning && "pointer-events-none opacity-50")}>
             <div className="flex items-center justify-between mb-2">
               <div>
-                <label className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider">Measurement Data Points</label>
-                <p className="text-[10px] text-muted-foreground/50 mt-0.5">Minimum 2 points; more points produce a more reliable fit</p>
+                <label className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Measurement Data Points</label>
+                <p className="text-xs text-muted-foreground/50 mt-0.5">Minimum 2 points; more points produce a more reliable fit</p>
               </div>
               <button
                 onClick={addRow}
@@ -9917,11 +9917,11 @@ function CalibrateBurnRatePanel({
               <table className="w-full text-xs">
                 <thead>
                   <tr className="bg-muted/20 border-b border-border/40">
-                    <th className="text-left px-3 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase">#</th>
-                    <th className="text-left px-3 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase">
+                    <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground/60 uppercase">#</th>
+                    <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground/60 uppercase">
                       Pressure (MPa)
                     </th>
-                    <th className="text-left px-3 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase">
+                    <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground/60 uppercase">
                       Burn Rate (mm/s)
                     </th>
                     <th className="px-2 py-2 w-8" />
@@ -9934,7 +9934,7 @@ function CalibrateBurnRatePanel({
                     const valid = row.pressure_mpa.trim() && row.burn_rate_mm_s.trim() && pVal > 0 && rVal > 0;
                     return (
                       <tr key={i} className={cn(valid ? "" : "bg-muted/5")}>
-                        <td className="px-3 py-1.5 text-muted-foreground/40 font-mono text-[10px]">{i + 1}</td>
+                        <td className="px-3 py-1.5 text-muted-foreground/40 font-mono text-xs">{i + 1}</td>
                         <td className="px-3 py-1.5">
                           <input
                             type="number"
@@ -9976,7 +9976,7 @@ function CalibrateBurnRatePanel({
                 </tbody>
               </table>
             </div>
-            <p className="text-[10px] text-muted-foreground/40 mt-1.5">
+            <p className="text-xs text-muted-foreground/40 mt-1.5">
               {validPoints.length} valid point{validPoints.length !== 1 ? "s" : ""} entered
               {validPoints.length > 0 && validPoints.length < 2 && (
                 <span className="text-amber-600 dark:text-amber-400 ml-1">— need at least 2</span>
@@ -10025,7 +10025,7 @@ function CalibrateBurnRatePanel({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-lg border border-border/50 bg-background px-3 py-2 text-center">
-                  <p className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">Current (saved) R²</p>
+                  <p className="text-xs font-semibold text-muted-foreground/60 uppercase tracking-wider">Current (saved) R²</p>
                   <p className={cn(
                     "text-lg font-bold font-mono mt-0.5",
                     existingR2 != null && existingR2 >= 0.99 ? "text-emerald-600 dark:text-emerald-400"
@@ -10037,7 +10037,7 @@ function CalibrateBurnRatePanel({
                   </p>
                 </div>
                 <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-center">
-                  <p className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">New fit R²</p>
+                  <p className="text-xs font-semibold text-muted-foreground/60 uppercase tracking-wider">New fit R²</p>
                   <p className={cn(
                     "text-lg font-bold font-mono mt-0.5",
                     pendingFitResult.regression.r2 >= 0.99 ? "text-emerald-600 dark:text-emerald-400"
@@ -10047,7 +10047,7 @@ function CalibrateBurnRatePanel({
                   )}>
                     {pendingFitResult.regression.r2.toFixed(4)}
                   </p>
-                  <p className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5">
+                  <p className="text-xs text-amber-600 dark:text-amber-400 font-semibold mt-0.5">
                     ▼ {(existingR2! - pendingFitResult.regression.r2).toFixed(4)} worse
                   </p>
                 </div>
@@ -10069,7 +10069,7 @@ function CalibrateBurnRatePanel({
                   <X className="w-3.5 h-3.5" />
                   Cancel
                 </button>
-                <span className="text-[10px] text-muted-foreground/50 ml-1">
+                <span className="text-xs text-muted-foreground/50 ml-1">
                   Cancel keeps the existing calibration intact.
                 </span>
               </div>
@@ -10085,20 +10085,20 @@ function CalibrateBurnRatePanel({
 
               <div className="grid grid-cols-3 gap-3">
                 <div className="border border-border/50 rounded-lg px-4 py-3 bg-muted/5 text-center">
-                  <p className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">Coefficient a</p>
+                  <p className="text-xs font-semibold text-muted-foreground/60 uppercase tracking-wider">Coefficient a</p>
                   <p className="text-lg font-bold font-mono text-foreground mt-1">{fitResult.regression.a.toFixed(5)}</p>
-                  <p className="text-[10px] text-muted-foreground/40">mm·s⁻¹·MPa⁻ⁿ</p>
+                  <p className="text-xs text-muted-foreground/40">mm·s⁻¹·MPa⁻ⁿ</p>
                 </div>
                 <div className="border border-border/50 rounded-lg px-4 py-3 bg-muted/5 text-center">
-                  <p className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">Exponent n</p>
+                  <p className="text-xs font-semibold text-muted-foreground/60 uppercase tracking-wider">Exponent n</p>
                   <p className="text-lg font-bold font-mono text-foreground mt-1">{fitResult.regression.n.toFixed(5)}</p>
-                  <p className="text-[10px] text-muted-foreground/40">pressure exponent</p>
+                  <p className="text-xs text-muted-foreground/40">pressure exponent</p>
                 </div>
                 <div className="border border-border/50 rounded-lg px-4 py-3 bg-muted/5 text-center">
-                  <p className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">R²</p>
+                  <p className="text-xs font-semibold text-muted-foreground/60 uppercase tracking-wider">R²</p>
                   <p className={cn("text-lg font-bold font-mono mt-1", r2Color)}>{fitResult.regression.r2.toFixed(4)}</p>
                   <span className={cn(
-                    "inline-block mt-1 px-1.5 py-px rounded text-[9px] font-semibold leading-tight tracking-wide",
+                    "inline-block mt-1 px-1.5 py-px rounded text-xs font-semibold leading-tight tracking-wide",
                     fitResult.regression.r2 >= 0.99
                       ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
                       : fitResult.regression.r2 >= 0.95
@@ -10139,7 +10139,7 @@ function CalibrateBurnRatePanel({
 
               {chartData && (
                 <div>
-                  <p className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider mb-2">
+                  <p className="text-xs font-semibold text-muted-foreground/60 uppercase tracking-wider mb-2">
                     Fitted Curve vs. Measured Data
                   </p>
                   <div className="h-52 w-full">
@@ -10389,9 +10389,9 @@ function CalibrationLibraryPanel({
         <div className="flex items-center gap-2">
           <Library className={cn("w-4 h-4 transition-colors", highlight ? "text-primary/70" : "text-muted-foreground/60")} />
           <span className="text-sm font-semibold text-foreground">Calibration Library</span>
-          <span className="text-[10px] text-muted-foreground/50 font-mono">(browse & manage saved regression laws)</span>
+          <span className="text-xs text-muted-foreground/50 font-mono">(browse & manage saved regression laws)</span>
           {highlight && (
-            <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-primary/80 bg-primary/10 border border-primary/30 rounded px-1.5 py-0.5 leading-none">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary/80 bg-primary/10 border border-primary/30 rounded px-1.5 py-0.5 leading-none">
               <CheckCircle2 className="w-2.5 h-2.5" /> Saved
             </span>
           )}
@@ -10429,13 +10429,13 @@ function CalibrationLibraryPanel({
                 <thead>
                   <tr className="bg-muted/20 border-b border-border/40">
                     <th className="w-6 px-2 py-2" />
-                    <th className="text-left px-3 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">Name</th>
-                    <th className="text-left px-3 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">Class</th>
-                    <th className="text-center px-3 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">a</th>
-                    <th className="text-center px-3 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">n</th>
-                    <th className="text-center px-3 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">R²</th>
-                    <th className="text-left px-3 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">Reference</th>
-                    <th className="text-left px-3 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">Saved</th>
+                    <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground/60 uppercase tracking-wider">Name</th>
+                    <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground/60 uppercase tracking-wider">Class</th>
+                    <th className="text-center px-3 py-2 text-xs font-semibold text-muted-foreground/60 uppercase tracking-wider">a</th>
+                    <th className="text-center px-3 py-2 text-xs font-semibold text-muted-foreground/60 uppercase tracking-wider">n</th>
+                    <th className="text-center px-3 py-2 text-xs font-semibold text-muted-foreground/60 uppercase tracking-wider">R²</th>
+                    <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground/60 uppercase tracking-wider">Reference</th>
+                    <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground/60 uppercase tracking-wider">Saved</th>
                     <th className="px-3 py-2" />
                   </tr>
                 </thead>
@@ -10506,7 +10506,7 @@ function CalibrationLibraryPanel({
                                   {entry.r2.toFixed(4)}
                                 </span>
                                 <span className={cn(
-                                  "inline-block px-1.5 py-px rounded text-[9px] font-semibold leading-tight tracking-wide",
+                                  "inline-block px-1.5 py-px rounded text-xs font-semibold leading-tight tracking-wide",
                                   entry.r2 >= 0.99
                                     ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
                                     : entry.r2 >= 0.95
@@ -10543,7 +10543,7 @@ function CalibrationLibraryPanel({
                                 <button
                                   onClick={() => handlePatch(entry.id)}
                                   disabled={savingId === entry.id || !editName.trim()}
-                                  className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/30 transition-colors font-medium disabled:opacity-50"
+                                  className="flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/30 transition-colors font-medium disabled:opacity-50"
                                 >
                                   {savingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3 h-3" />}
                                   Save
@@ -10551,24 +10551,24 @@ function CalibrationLibraryPanel({
                                 <button
                                   onClick={cancelEditing}
                                   disabled={savingId === entry.id}
-                                  className="text-[10px] px-2 py-0.5 rounded bg-muted/30 text-muted-foreground/70 hover:bg-muted/50 border border-border/40 transition-colors"
+                                  className="text-xs px-2 py-0.5 rounded bg-muted/30 text-muted-foreground/70 hover:bg-muted/50 border border-border/40 transition-colors"
                                 >
                                   Cancel
                                 </button>
                               </div>
                             ) : confirmDeleteId === entry.id ? (
                               <div className="flex items-center gap-1 justify-end">
-                                <span className="text-[10px] text-red-500/80 mr-1">Delete?</span>
+                                <span className="text-xs text-red-500/80 mr-1">Delete?</span>
                                 <button
                                   onClick={() => handleDelete(entry.id)}
                                   disabled={deletingId === entry.id}
-                                  className="text-[10px] px-2 py-0.5 rounded bg-red-500/15 text-red-600 hover:bg-red-500/25 border border-red-500/30 transition-colors disabled:opacity-50"
+                                  className="text-xs px-2 py-0.5 rounded bg-red-500/15 text-red-600 hover:bg-red-500/25 border border-red-500/30 transition-colors disabled:opacity-50"
                                 >
                                   {deletingId === entry.id ? <Loader2 className="w-3 h-3 animate-spin inline" /> : "Yes"}
                                 </button>
                                 <button
                                   onClick={() => setConfirmDeleteId(null)}
-                                  className="text-[10px] px-2 py-0.5 rounded bg-muted/30 text-muted-foreground/70 hover:bg-muted/50 border border-border/40 transition-colors"
+                                  className="text-xs px-2 py-0.5 rounded bg-muted/30 text-muted-foreground/70 hover:bg-muted/50 border border-border/40 transition-colors"
                                 >
                                   No
                                 </button>
@@ -10577,7 +10577,7 @@ function CalibrationLibraryPanel({
                               <div className="flex items-center gap-1 justify-end">
                                 <button
                                   onClick={() => startEditing(entry)}
-                                  className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-muted/20 text-muted-foreground/70 hover:bg-muted/40 hover:text-foreground border border-border/40 transition-colors font-medium"
+                                  className="flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-muted/20 text-muted-foreground/70 hover:bg-muted/40 hover:text-foreground border border-border/40 transition-colors font-medium"
                                   title="Rename or update reference"
                                 >
                                   <Pencil className="w-2.5 h-2.5" />
@@ -10585,7 +10585,7 @@ function CalibrationLibraryPanel({
                                 </button>
                                 <button
                                   onClick={() => onEdit?.(entry)}
-                                  className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-primary/8 text-primary/70 hover:bg-primary/15 hover:text-primary border border-primary/20 transition-colors font-medium"
+                                  className="flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-primary/8 text-primary/70 hover:bg-primary/15 hover:text-primary border border-primary/20 transition-colors font-medium"
                                   title="Edit or re-run this calibration with new data"
                                 >
                                   Re-run
@@ -10628,7 +10628,7 @@ function CalibrationLibraryPanel({
                                     <span className="text-[11px] font-semibold text-foreground/70">
                                       Original calibration data — {dpPoints.length} point{dpPoints.length !== 1 ? "s" : ""}
                                     </span>
-                                    <span className="text-[10px] text-muted-foreground/50 font-mono">r = a·P^n</span>
+                                    <span className="text-xs text-muted-foreground/50 font-mono">r = a·P^n</span>
                                   </div>
                                   <div className="flex gap-4 flex-wrap">
                                     {/* Mini scatter chart */}
@@ -10684,7 +10684,7 @@ function CalibrationLibraryPanel({
                                     </div>
                                     {/* Mini data table */}
                                     <div className="flex-shrink-0 overflow-auto max-h-[160px]">
-                                      <table className="text-[10px] border border-border/40 rounded-lg overflow-hidden">
+                                      <table className="text-xs border border-border/40 rounded-lg overflow-hidden">
                                         <thead>
                                           <tr className="bg-muted/30">
                                             <th className="px-2.5 py-1 font-semibold text-muted-foreground/60 text-right whitespace-nowrap"># </th>
@@ -10730,10 +10730,10 @@ function CalibrationLibraryPanel({
                 </tbody>
               </table>
               <div className="px-4 py-2 border-t border-border/30 flex items-center justify-between">
-                <span className="text-[10px] text-muted-foreground/50">{entries.length} calibration{entries.length !== 1 ? "s" : ""} stored</span>
+                <span className="text-xs text-muted-foreground/50">{entries.length} calibration{entries.length !== 1 ? "s" : ""} stored</span>
                 <button
                   onClick={fetchEntries}
-                  className="text-[10px] text-primary/60 hover:text-primary transition-colors font-medium"
+                  className="text-xs text-primary/60 hover:text-primary transition-colors font-medium"
                 >
                   Refresh
                 </button>
@@ -10869,7 +10869,7 @@ function ReferenceBurnRatePanel() {
         <div className="flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-muted-foreground/60" />
           <span className="text-sm font-semibold text-foreground">Reference Burn-Rate Library</span>
-          <span className="text-[10px] text-muted-foreground/50 font-mono">(browse & compare all reference curves side by side)</span>
+          <span className="text-xs text-muted-foreground/50 font-mono">(browse & compare all reference curves side by side)</span>
         </div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
       </button>
@@ -10907,26 +10907,26 @@ function ReferenceBurnRatePanel() {
               {/* Formulation list */}
               <div className="space-y-1">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">
                     {entries.length} formulation{entries.length !== 1 ? "s" : ""} · click to toggle on chart
                   </span>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={selectAll}
-                      className="text-[10px] text-primary/70 hover:text-primary font-medium transition-colors"
+                      className="text-xs text-primary/70 hover:text-primary font-medium transition-colors"
                     >
                       Select all
                     </button>
                     <span className="text-muted-foreground/30">·</span>
                     <button
                       onClick={clearAll}
-                      className="text-[10px] text-muted-foreground/50 hover:text-foreground/70 font-medium transition-colors"
+                      className="text-xs text-muted-foreground/50 hover:text-foreground/70 font-medium transition-colors"
                     >
                       Clear
                     </button>
                     <button
                       onClick={fetchEntries}
-                      className="text-[10px] text-muted-foreground/40 hover:text-primary/60 font-medium transition-colors"
+                      className="text-xs text-muted-foreground/40 hover:text-primary/60 font-medium transition-colors"
                     >
                       Refresh
                     </button>
@@ -10973,25 +10973,25 @@ function ReferenceBurnRatePanel() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="text-[11px] font-semibold text-foreground/85 truncate">{entry.name}</span>
-                            <span className="inline-block px-1.5 py-px rounded text-[9px] font-medium bg-muted/30 text-muted-foreground/60 border border-border/30 whitespace-nowrap">
+                            <span className="inline-block px-1.5 py-px rounded text-xs font-medium bg-muted/30 text-muted-foreground/60 border border-border/30 whitespace-nowrap">
                               {formatClass(entry.propellant_class)}
                             </span>
                           </div>
                           <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-[10px] font-mono text-muted-foreground/60">
+                            <span className="text-xs font-mono text-muted-foreground/60">
                               a = {entry.a.toFixed(4)}
                             </span>
-                            <span className="text-[10px] font-mono text-muted-foreground/60">
+                            <span className="text-xs font-mono text-muted-foreground/60">
                               n = {entry.n.toFixed(4)}
                             </span>
                             {entry.r2 != null && (
-                              <span className="text-[10px] font-mono text-muted-foreground/50">
+                              <span className="text-xs font-mono text-muted-foreground/50">
                                 R² = {entry.r2.toFixed(3)}
                               </span>
                             )}
                           </div>
                           {entry.reference && (
-                            <p className="text-[9px] text-muted-foreground/40 truncate mt-0.5 leading-tight" title={entry.reference}>
+                            <p className="text-xs text-muted-foreground/40 truncate mt-0.5 leading-tight" title={entry.reference}>
                               {entry.reference}
                             </p>
                           )}
@@ -11014,7 +11014,7 @@ function ReferenceBurnRatePanel() {
                   {/* Pressure range controls */}
                   <div className="flex items-center gap-1.5">
                     <Sliders className="w-3 h-3 text-muted-foreground/40 shrink-0" />
-                    <span className="text-[9px] text-muted-foreground/50 shrink-0">Range:</span>
+                    <span className="text-xs text-muted-foreground/50 shrink-0">Range:</span>
                     <input
                       type="number"
                       min={0.1}
@@ -11022,11 +11022,11 @@ function ReferenceBurnRatePanel() {
                       value={inputMin}
                       onChange={e => setInputMin(e.target.value)}
                       onKeyDown={e => e.key === "Enter" && applyRange()}
-                      className="w-16 px-1.5 py-0.5 text-[9px] font-mono bg-muted/20 border border-border/40 rounded focus:outline-none focus:border-primary/50 text-foreground/80"
+                      className="w-16 px-1.5 py-0.5 text-xs font-mono bg-muted/20 border border-border/40 rounded focus:outline-none focus:border-primary/50 text-foreground/80"
                       placeholder="min"
                       aria-label="Minimum pressure (MPa)"
                     />
-                    <span className="text-[9px] text-muted-foreground/40">–</span>
+                    <span className="text-xs text-muted-foreground/40">–</span>
                     <input
                       type="number"
                       min={0.2}
@@ -11034,14 +11034,14 @@ function ReferenceBurnRatePanel() {
                       value={inputMax}
                       onChange={e => setInputMax(e.target.value)}
                       onKeyDown={e => e.key === "Enter" && applyRange()}
-                      className="w-16 px-1.5 py-0.5 text-[9px] font-mono bg-muted/20 border border-border/40 rounded focus:outline-none focus:border-primary/50 text-foreground/80"
+                      className="w-16 px-1.5 py-0.5 text-xs font-mono bg-muted/20 border border-border/40 rounded focus:outline-none focus:border-primary/50 text-foreground/80"
                       placeholder="max"
                       aria-label="Maximum pressure (MPa)"
                     />
-                    <span className="text-[9px] text-muted-foreground/40">MPa</span>
+                    <span className="text-xs text-muted-foreground/40">MPa</span>
                     <button
                       onClick={applyRange}
-                      className="px-1.5 py-0.5 text-[9px] font-medium bg-primary/10 hover:bg-primary/20 border border-primary/30 rounded transition-colors text-primary/80"
+                      className="px-1.5 py-0.5 text-xs font-medium bg-primary/10 hover:bg-primary/20 border border-primary/30 rounded transition-colors text-primary/80"
                     >
                       Apply
                     </button>
@@ -11050,7 +11050,7 @@ function ReferenceBurnRatePanel() {
                   {/* Legend */}
                   <div className="flex flex-wrap gap-x-3 gap-y-1">
                     {selectedEntries.map(entry => (
-                      <span key={entry.id} className="flex items-center gap-1 text-[9px] text-muted-foreground/70">
+                      <span key={entry.id} className="flex items-center gap-1 text-xs text-muted-foreground/70">
                         <span
                           className="inline-block w-5 h-0.5 rounded flex-shrink-0"
                           style={{ backgroundColor: colorMap[entry.id] }}
@@ -11118,7 +11118,7 @@ function ReferenceBurnRatePanel() {
                       </ComposedChart>
                     </ResponsiveContainer>
                   </div>
-                  <p className="text-[9px] text-muted-foreground/40 leading-snug">
+                  <p className="text-xs text-muted-foreground/40 leading-snug">
                     {selectedEntries.length} curve{selectedEntries.length !== 1 ? "s" : ""} overlaid · Vieille law r = a·P<sup>n</sup> · pressure range {pMin}–{pMax} MPa
                   </p>
                 </div>
@@ -11268,7 +11268,7 @@ function SupportedIngredientsPanel() {
         <div className="flex items-center gap-2">
           <Library className="w-4 h-4 text-muted-foreground/60" />
           <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Supported Ingredients</span>
-          <span className="text-[10px] text-muted-foreground/40">
+          <span className="text-xs text-muted-foreground/40">
             {componentLabel}{reactionLabel ? ` · ${reactionLabel}` : ""} · CEA engine reference
           </span>
         </div>
@@ -11323,8 +11323,8 @@ function SupportedIngredientsPanel() {
                   className="w-full flex items-center justify-between px-3 py-2 bg-muted/8 hover:bg-muted/15 transition-colors text-left"
                 >
                   <div className="flex items-center gap-2">
-                    <span className={cn("text-[10px] font-semibold px-2 py-0.5 rounded border", colorCls)}>{cat}</span>
-                    <span className="text-[10px] text-muted-foreground/50">{items.length} ingredient{items.length !== 1 ? "s" : ""}</span>
+                    <span className={cn("text-xs font-semibold px-2 py-0.5 rounded border", colorCls)}>{cat}</span>
+                    <span className="text-xs text-muted-foreground/50">{items.length} ingredient{items.length !== 1 ? "s" : ""}</span>
                   </div>
                   {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/40" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/40" />}
                 </button>
@@ -11339,27 +11339,27 @@ function SupportedIngredientsPanel() {
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="text-xs font-semibold text-foreground leading-snug">{ing.name}</span>
                               {chips.map(a => (
-                                <span key={a} className="px-1.5 py-0 text-[9px] bg-primary/8 border border-primary/20 text-primary/60 rounded font-mono leading-4">{a}</span>
+                                <span key={a} className="px-1.5 py-0 text-xs bg-primary/8 border border-primary/20 text-primary/60 rounded font-mono leading-4">{a}</span>
                               ))}
                             </div>
                             <div className="flex items-center gap-3 flex-wrap">
-                              <span className="text-[10px] text-muted-foreground/60">{ing.roleHint}</span>
+                              <span className="text-xs text-muted-foreground/60">{ing.roleHint}</span>
                               {ing.formula && (
-                                <span className="text-[10px] font-mono text-foreground/50">{ing.formula}</span>
+                                <span className="text-xs font-mono text-foreground/50">{ing.formula}</span>
                               )}
                             </div>
                           </div>
                           <div className="flex items-center gap-3 shrink-0 text-right">
                             {ing.density != null && (
                               <div className="text-right">
-                                <div className="text-[10px] font-mono text-foreground/70 font-semibold">{ing.density.toFixed(3)}</div>
-                                <div className="text-[8px] text-muted-foreground/40 uppercase tracking-wide">g/cm³</div>
+                                <div className="text-xs font-mono text-foreground/70 font-semibold">{ing.density.toFixed(3)}</div>
+                                <div className="text-[11px] text-muted-foreground/40 uppercase tracking-wide">g/cm³</div>
                               </div>
                             )}
                             {ing.mw != null && (
                               <div className="text-right">
-                                <div className="text-[10px] font-mono text-foreground/70 font-semibold">{ing.mw.toFixed(1)}</div>
-                                <div className="text-[8px] text-muted-foreground/40 uppercase tracking-wide">g/mol</div>
+                                <div className="text-xs font-mono text-foreground/70 font-semibold">{ing.mw.toFixed(1)}</div>
+                                <div className="text-[11px] text-muted-foreground/40 uppercase tracking-wide">g/mol</div>
                               </div>
                             )}
                           </div>
@@ -11723,7 +11723,7 @@ export default function BallisticsPage() {
   }
 
   return (
-    <div className="h-screen overflow-y-auto bg-background text-foreground">
+    <div className="ballistics-page h-screen overflow-y-auto bg-background text-foreground">
 
       <header className="sticky top-0 z-40 border-b border-border/40 bg-background/95 backdrop-blur-sm">
         <div className="max-w-5xl mx-auto flex items-center gap-3 px-4 py-3">
@@ -11738,7 +11738,7 @@ export default function BallisticsPage() {
           <div className="flex items-center gap-2">
             <Crosshair className="w-4 h-4 text-primary/70" />
             <h1 className="text-sm font-bold text-foreground tracking-tight">Ballistics Designer</h1>
-            <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border border-orange-500/40 bg-orange-500/10 text-orange-600 uppercase tracking-wide">
+            <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded border border-orange-500/40 bg-orange-500/10 text-orange-600 uppercase tracking-wide">
               Research Only
             </span>
           </div>
@@ -11763,8 +11763,8 @@ export default function BallisticsPage() {
 
         {/* ── Designer mode toggle ─────────────────────────────────────────────── */}
         <div className="flex items-center gap-3">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50">Mode</span>
-          <div className="flex items-center border border-border/50 rounded-lg overflow-hidden text-[10px] font-semibold">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">Mode</span>
+          <div className="flex items-center border border-border/50 rounded-lg overflow-hidden text-xs font-semibold">
             {(["simple", "advanced", "expert"] as DesignerMode[]).map((m, i) => (
               <button
                 key={m}
@@ -11781,7 +11781,7 @@ export default function BallisticsPage() {
               </button>
             ))}
           </div>
-          <span className="text-[9px] text-muted-foreground/40">
+          <span className="text-xs text-muted-foreground/40">
             {designerMode === "simple"   && "Platform + objective only — physics inputs hidden"}
             {designerMode === "advanced" && "Full physics settings — calibration tools hidden"}
             {designerMode === "expert"   && "All panels enabled — calibration, library, optimiser"}
@@ -11791,8 +11791,8 @@ export default function BallisticsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="space-y-3">
             <div>
-              <label className="text-xs font-semibold text-foreground/80 uppercase tracking-wider">Platform</label>
-              <p className="text-[10px] text-muted-foreground/60 mt-0.5">Select the delivery / deployment system</p>
+              <label className="text-sm font-bold text-foreground/90 uppercase tracking-wider">Platform</label>
+              <p className="text-xs text-muted-foreground/75 mt-0.5">Select the delivery / deployment system</p>
             </div>
             <div className="grid grid-cols-2 gap-2">
               {PLATFORMS.map(p => {
@@ -11811,8 +11811,8 @@ export default function BallisticsPage() {
                   >
                     <Icon className={cn("w-4 h-4 flex-shrink-0 mt-0.5", selected ? "text-primary" : "text-muted-foreground/60")} />
                     <div>
-                      <p className="text-xs font-semibold leading-snug">{p.label}</p>
-                      <p className={cn("text-[10px] leading-snug", selected ? "text-primary/70" : "text-muted-foreground/50")}>{p.desc}</p>
+                      <p className="text-sm font-semibold leading-snug">{p.label}</p>
+                      <p className={cn("text-xs leading-snug", selected ? "text-primary/70" : "text-muted-foreground/50")}>{p.desc}</p>
                     </div>
                   </button>
                 );
@@ -11822,8 +11822,8 @@ export default function BallisticsPage() {
 
           <div className="space-y-3">
             <div>
-              <label className="text-xs font-semibold text-foreground/80 uppercase tracking-wider">Design Objective</label>
-              <p className="text-[10px] text-muted-foreground/60 mt-0.5">Primary performance goal</p>
+              <label className="text-sm font-bold text-foreground/90 uppercase tracking-wider">Design Objective</label>
+              <p className="text-xs text-muted-foreground/75 mt-0.5">Primary performance goal</p>
             </div>
             <select
               value={objective}
@@ -11845,8 +11845,8 @@ export default function BallisticsPage() {
             )}
 
             <div>
-              <label className="text-xs font-semibold text-foreground/80 uppercase tracking-wider">Constraints</label>
-              <p className="text-[10px] text-muted-foreground/60 mt-0.5">Regulatory, material availability, or process constraints</p>
+              <label className="text-sm font-bold text-foreground/90 uppercase tracking-wider">Constraints</label>
+              <p className="text-xs text-muted-foreground/75 mt-0.5">Regulatory, material availability, or process constraints</p>
               <textarea
                 value={constraints}
                 onChange={e => setConstraints(e.target.value)}
@@ -11857,7 +11857,7 @@ export default function BallisticsPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-foreground/80 uppercase tracking-wider">Additional Notes</label>
+              <label className="text-sm font-bold text-foreground/90 uppercase tracking-wider">Additional Notes</label>
               <textarea
                 value={notes}
                 onChange={e => setNotes(e.target.value)}
@@ -11877,7 +11877,7 @@ export default function BallisticsPage() {
             <div className="flex items-center gap-2">
               <Settings2 className="w-4 h-4 text-muted-foreground/60" />
               <span className="text-sm font-semibold text-foreground">Existing Composition to Optimise</span>
-              <span className="text-[10px] text-muted-foreground/50 font-mono">(optional — enables physics computation)</span>
+              <span className="text-xs text-muted-foreground/50 font-mono">(optional — enables physics computation)</span>
             </div>
             {useExistingComp ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
           </button>
@@ -11890,9 +11890,9 @@ export default function BallisticsPage() {
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="bg-muted/20 border-b border-border/40">
-                      <th className="text-left px-3 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase">Component</th>
-                      <th className="text-left px-2 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase">Role</th>
-                      <th className="text-left px-2 py-2 text-[10px] font-semibold text-muted-foreground/60 uppercase">Mass %</th>
+                      <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground/60 uppercase">Component</th>
+                      <th className="text-left px-2 py-2 text-xs font-semibold text-muted-foreground/60 uppercase">Role</th>
+                      <th className="text-left px-2 py-2 text-xs font-semibold text-muted-foreground/60 uppercase">Mass %</th>
                       <th className="px-2 py-2" />
                     </tr>
                   </thead>
@@ -11944,7 +11944,7 @@ export default function BallisticsPage() {
               <div className="flex items-center gap-3">
                 <button onClick={addRow} className="text-xs text-primary/70 hover:text-primary transition-colors font-medium">+ Add row</button>
                 <span className={cn(
-                  "text-[10px] font-mono px-2 py-0.5 rounded border",
+                  "text-xs font-mono px-2 py-0.5 rounded border",
                   fractionOk ? "text-emerald-600 border-emerald-500/30 bg-emerald-500/8" : "text-amber-600 border-amber-500/30 bg-amber-500/8"
                 )}>
                   Σ = {totalFraction.toFixed(1)}%
@@ -11964,7 +11964,7 @@ export default function BallisticsPage() {
             <div className="flex items-center gap-2">
               <Settings2 className="w-4 h-4 text-muted-foreground/60" />
               <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Advanced Physics Settings</span>
-              <span className="text-[10px] text-muted-foreground/40">optional</span>
+              <span className="text-xs text-muted-foreground/40">optional</span>
             </div>
             {showAdvanced ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
           </button>
@@ -11975,7 +11975,7 @@ export default function BallisticsPage() {
                   <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
                     Chamber Pressure (MPa)
                   </label>
-                  <p className="text-[10px] text-muted-foreground/40">Reference pressure for burn-rate law (Vieille: r = a·P^n). Default: 7.0 MPa</p>
+                  <p className="text-xs text-muted-foreground/40">Reference pressure for burn-rate law (Vieille: r = a·P^n). Default: 7.0 MPa</p>
                   <input
                     type="number"
                     min="0.1"
@@ -11991,7 +11991,7 @@ export default function BallisticsPage() {
                   <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
                     Pressure Range
                   </label>
-                  <p className="text-[10px] text-muted-foreground/40">
+                  <p className="text-xs text-muted-foreground/40">
                     Typical ranges: small arms 300–500 MPa · artillery 300–450 MPa · rockets 5–20 MPa · mortars 40–100 MPa
                   </p>
                   <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[11px] text-muted-foreground/60 font-mono">
@@ -12006,7 +12006,7 @@ export default function BallisticsPage() {
                   <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
                     Nozzle Expansion Ratio (ε)
                   </label>
-                  <p className="text-[10px] text-muted-foreground/40">Ae/At — area ratio of nozzle exit to throat. Default: 10 (typical rocket motor). Range: 2–100</p>
+                  <p className="text-xs text-muted-foreground/40">Ae/At — area ratio of nozzle exit to throat. Default: 10 (typical rocket motor). Range: 2–100</p>
                   <input
                     type="number"
                     min="1"
@@ -12022,7 +12022,7 @@ export default function BallisticsPage() {
                   <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
                     Effect on Delivered Isp
                   </label>
-                  <p className="text-[10px] text-muted-foreground/40">
+                  <p className="text-xs text-muted-foreground/40">
                     Higher ε → smaller bell-nozzle half-angle → lower divergence loss → higher delivered Isp. Typical: ε = 8–40 for solid rockets.
                   </p>
                   <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[11px] text-muted-foreground/60 font-mono">
@@ -12037,7 +12037,7 @@ export default function BallisticsPage() {
                   <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
                     Altitude (km)
                   </label>
-                  <p className="text-[10px] text-muted-foreground/40">
+                  <p className="text-xs text-muted-foreground/40">
                     Altitude for ambient Isp comparison (rocket / missile only). 0 = sea level (ISA 101.3 kPa). Range: 0–80 km.
                   </p>
                   <input
@@ -12055,7 +12055,7 @@ export default function BallisticsPage() {
                   <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
                     Isp at Altitude
                   </label>
-                  <p className="text-[10px] text-muted-foreground/40">
+                  <p className="text-xs text-muted-foreground/40">
                     Ambient back-pressure reduces effective Isp at low altitude. Vacuum Isp is the theoretical maximum (no ambient pressure).
                   </p>
                   <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[11px] text-muted-foreground/60 font-mono">
@@ -12078,7 +12078,7 @@ export default function BallisticsPage() {
                   <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
                     Propellant Class
                   </label>
-                  <p className="text-[10px] text-muted-foreground/40">
+                  <p className="text-xs text-muted-foreground/40">
                     Sets the default O/F sweep range for the CEA Isp curve. Can be overridden below.
                   </p>
                   <select
@@ -12095,7 +12095,7 @@ export default function BallisticsPage() {
                   <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
                     O/F Sweep Range
                   </label>
-                  <p className="text-[10px] text-muted-foreground/40">
+                  <p className="text-xs text-muted-foreground/40">
                     Min / max oxidiser-to-fuel ratio for the Isp vs O/F curve. Pre-filled from propellant class — edit to override.
                   </p>
                   {(() => {
@@ -12112,7 +12112,7 @@ export default function BallisticsPage() {
                       <>
                         <div className="flex items-center gap-2">
                           <div className="flex-1">
-                            <label className="text-[9px] font-medium text-muted-foreground/50 uppercase tracking-wide block mb-0.5">Min</label>
+                            <label className="text-xs font-medium text-muted-foreground/50 uppercase tracking-wide block mb-0.5">Min</label>
                             <input
                               type="number"
                               min="0.1"
@@ -12126,7 +12126,7 @@ export default function BallisticsPage() {
                           </div>
                           <span className="text-muted-foreground/40 text-xs mt-4">–</span>
                           <div className="flex-1">
-                            <label className="text-[9px] font-medium text-muted-foreground/50 uppercase tracking-wide block mb-0.5">Max</label>
+                            <label className="text-xs font-medium text-muted-foreground/50 uppercase tracking-wide block mb-0.5">Max</label>
                             <input
                               type="number"
                               min="0.1"
@@ -12140,10 +12140,10 @@ export default function BallisticsPage() {
                           </div>
                         </div>
                         {rangeInvalid && (
-                          <p className="text-[9px] text-red-600 dark:text-red-400 mt-1">Min must be less than Max.</p>
+                          <p className="text-xs text-red-600 dark:text-red-400 mt-1">Min must be less than Max.</p>
                         )}
                         {ofDirty && !rangeInvalid && (
-                          <p className="text-[9px] text-primary/60 mt-1">Override active — class default ignored.</p>
+                          <p className="text-xs text-primary/60 mt-1">Override active — class default ignored.</p>
                         )}
                       </>
                     );
@@ -12162,7 +12162,7 @@ export default function BallisticsPage() {
               <div className="flex items-center gap-2">
                 <Zap className="w-4 h-4 text-muted-foreground/60" />
                 <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Grain Geometry</span>
-                <span className="text-[10px] text-muted-foreground/40">burn-back model — rocket / missile</span>
+                <span className="text-xs text-muted-foreground/40">burn-back model — rocket / missile</span>
               </div>
             </div>
             <div className="px-4 py-4 space-y-4 border-t border-border/40">
@@ -12238,10 +12238,10 @@ export default function BallisticsPage() {
                           </>}
                         </svg>
                         <p className="text-[11px] font-semibold leading-none">{label}</p>
-                        <p className={cn("text-[9px] leading-snug", selected ? "text-primary/70" : "text-muted-foreground/50")}>{desc}</p>
+                        <p className={cn("text-xs leading-snug", selected ? "text-primary/70" : "text-muted-foreground/50")}>{desc}</p>
                         {GRAIN_BURN_CLASSIFICATION[type] && (
                           <span className={cn(
-                            "inline-flex items-center px-1.5 py-0.5 rounded border text-[8px] font-semibold",
+                            "inline-flex items-center px-1.5 py-0.5 rounded border text-[11px] font-semibold",
                             CLASSIFICATION_COLOR[GRAIN_BURN_CLASSIFICATION[type].key]
                           )}>
                             {GRAIN_BURN_CLASSIFICATION[type].label}
@@ -12256,7 +12256,7 @@ export default function BallisticsPage() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {/* Propellant mass — motor-level sizing parameter */}
                   <div className="space-y-1">
-                    <label className="text-[10px] font-semibold uppercase tracking-wider text-foreground/60">
+                    <label className="text-xs font-semibold uppercase tracking-wider text-foreground/60">
                       Propellant Mass <span className="font-normal text-muted-foreground/40">(kg)</span>
                     </label>
                     <input
@@ -12269,7 +12269,7 @@ export default function BallisticsPage() {
                       className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
                     />
                     {geoMassKg > 0.001 && (
-                      <p className="flex items-center gap-1.5 text-[9px] text-muted-foreground/60 leading-snug">
+                      <p className="flex items-center gap-1.5 text-xs text-muted-foreground/60 leading-snug">
                         <span>
                           ≈{" "}
                           {geoMassKg < 1
@@ -12295,7 +12295,7 @@ export default function BallisticsPage() {
                     { key: "n_segments", label: "Segments", unit: "#", min: 1, max: 20, isInt: true },
                   ].filter(f => !f.hidden).map(({ key, label, unit, min, max, isInt }) => (
                     <div key={key} className="space-y-1">
-                      <label className="text-[10px] font-semibold uppercase tracking-wider text-foreground/60">
+                      <label className="text-xs font-semibold uppercase tracking-wider text-foreground/60">
                         {label} <span className="font-normal text-muted-foreground/40">({unit})</span>
                       </label>
                       <input
@@ -12311,7 +12311,7 @@ export default function BallisticsPage() {
                   ))}
                   {grainGeom.geometry_type === "finocyl" && (
                     <div className="space-y-1">
-                      <label className="text-[10px] font-semibold uppercase tracking-wider text-foreground/60">
+                      <label className="text-xs font-semibold uppercase tracking-wider text-foreground/60">
                         Fins <span className="font-normal text-muted-foreground/40">(#)</span>
                       </label>
                       <input
@@ -12325,7 +12325,7 @@ export default function BallisticsPage() {
                   {grainGeom.geometry_type === "star" && (
                     <>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-semibold uppercase tracking-wider text-foreground/60">
+                        <label className="text-xs font-semibold uppercase tracking-wider text-foreground/60">
                           Star Points <span className="font-normal text-muted-foreground/40">(#)</span>
                         </label>
                         <input
@@ -12337,10 +12337,10 @@ export default function BallisticsPage() {
                       </div>
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <label className="text-[10px] font-semibold uppercase tracking-wider text-foreground/60">
+                          <label className="text-xs font-semibold uppercase tracking-wider text-foreground/60">
                             Fin Half-Angle α <span className="font-normal text-muted-foreground/40">(°)</span>
                           </label>
-                          <span className="text-[10px] font-mono text-primary/70">
+                          <span className="text-xs font-mono text-primary/70">
                             {grainGeom.star_half_angle_deg}°
                           </span>
                         </div>
@@ -12350,7 +12350,7 @@ export default function BallisticsPage() {
                           onChange={e => setGrainGeom(g => ({ ...g, star_half_angle_deg: e.target.value }))}
                           className="w-full accent-primary h-1.5 cursor-pointer"
                         />
-                        <div className="flex justify-between text-[9px] text-muted-foreground/40 font-mono">
+                        <div className="flex justify-between text-xs text-muted-foreground/40 font-mono">
                           <span>5° narrow</span>
                           <span>30° typical</span>
                           <span>75° wide</span>
@@ -12377,7 +12377,7 @@ export default function BallisticsPage() {
                     {grainPreviewLoading ? "Computing…" : "Preview Burn Profile"}
                   </button>
                   {grainPreviewProfile && !grainPreviewLoading && (
-                    <span className="text-[10px] text-muted-foreground/50">
+                    <span className="text-xs text-muted-foreground/50">
                       No composition required
                     </span>
                   )}
@@ -12385,7 +12385,7 @@ export default function BallisticsPage() {
 
                 {/* Error */}
                 {grainPreviewError && (
-                  <p className="text-[10px] text-red-500/70">
+                  <p className="text-xs text-red-500/70">
                     Preview error: {grainPreviewError}
                   </p>
                 )}
@@ -12398,7 +12398,7 @@ export default function BallisticsPage() {
                 )}
 
                 {!grainPreviewProfile && !grainPreviewLoading && !grainPreviewError && (
-                  <p className="text-[10px] text-muted-foreground/40 italic">
+                  <p className="text-xs text-muted-foreground/40 italic">
                     Click "Preview Burn Profile" to see the Ab vs web fraction curve without running a full evaluation.
                   </p>
                 )}
@@ -12413,12 +12413,12 @@ export default function BallisticsPage() {
               <div className="flex items-center gap-2">
                 <Target className="w-4 h-4 text-muted-foreground/60" />
                 <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Advanced Gun Settings</span>
-                <span className="text-[10px] text-muted-foreground/40">bore · barrel · projectile</span>
+                <span className="text-xs text-muted-foreground/40">bore · barrel · projectile</span>
               </div>
               <button
                 type="button"
                 onClick={() => setGunParams(DEFAULT_GUN_PARAMS)}
-                className="text-[9px] text-muted-foreground/50 hover:text-muted-foreground/80 transition-colors underline"
+                className="text-xs text-muted-foreground/50 hover:text-muted-foreground/80 transition-colors underline"
                 title="Reset to schema defaults"
               >
                 Reset defaults
@@ -12465,7 +12465,7 @@ export default function BallisticsPage() {
                     <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
                       {label} <span className="font-normal text-muted-foreground/40">({unit})</span>
                     </label>
-                    <p className="text-[10px] text-muted-foreground/40">{hint}</p>
+                    <p className="text-xs text-muted-foreground/40">{hint}</p>
                     <input
                       type="number"
                       min={min}
@@ -12495,7 +12495,7 @@ export default function BallisticsPage() {
                     : <Crosshair className="w-3 h-3" />}
                   {loading ? "Running…" : "Re-run with these settings"}
                 </button>
-                <p className="text-[10px] text-muted-foreground/40">
+                <p className="text-xs text-muted-foreground/40">
                   These values are sent with every evaluation — click Re-run after changing them.
                 </p>
               </div>
@@ -12531,7 +12531,7 @@ export default function BallisticsPage() {
             <div className="flex items-center gap-2">
               <Sliders className="w-4 h-4 text-muted-foreground/60" />
               <span className="text-sm font-semibold text-foreground">Composition Optimiser</span>
-              <span className="text-[10px] text-muted-foreground/40">Bayesian · Genetic · Grid sweep</span>
+              <span className="text-xs text-muted-foreground/40">Bayesian · Genetic · Grid sweep</span>
             </div>
             {showOptimizer ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
           </button>
