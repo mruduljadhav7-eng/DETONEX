@@ -30,12 +30,171 @@ Validation references:
   Cooper P.W. (1996). Explosives Engineering. Wiley-VCH.
   Meyer R., Köhler J. & Homburg A. (2007). Explosives, 6th ed. Wiley-VCH.
   Agrawal J.P. (2010). High Energy Materials. Wiley-VCH.
+
+JWL Equation of State (Jones-Wilkins-Lee):
+  P(V) = A(1 - ω/(R1·V))·exp(-R1·V) + B(1 - ω/(R2·V))·exp(-R2·V) + ω·E₀/V
+  where V = v/v₀ (relative specific volume), E₀ = initial specific internal energy.
+  Parameters A, B in GPa; R1, R2, ω dimensionless; E₀ in GJ/m³; ρ₀ in g/cm³.
+  Blending rule: mass-fraction-weighted linear interpolation of all 7 parameters.
+
+  JWL References:
+  Lee E.L., Hornig H.C. & Kury J.W. (1968). Adiabatic Expansion of High Explosive
+    Detonation Products. UCRL-50422. Lawrence Livermore National Laboratory.
+  Tarver C.M. et al. (1978). Multiple initiation regimes and failure for solid
+    explosive rods. J. Appl. Phys. 49, 2512.
+  Urtiew P.A. & Hayes B. (1991). Parametric study of the dynamic JWL EOS.
+    Combustion, Explosion, and Shock Waves 27(4), 505-514.
+  Zukas J.A. & Walters W.P. (1997). Explosive Effects and Applications.
+    Springer-Verlag, New York.
 """
 
 from __future__ import annotations
 
 import math
 from typing import Any
+
+# ---------------------------------------------------------------------------
+# JWL (Jones-Wilkins-Lee) Equation-of-State parameters per explosive compound
+#
+#   P(V) = A(1 - ω/(R1·V))·exp(-R1·V) + B(1 - ω/(R2·V))·exp(-R2·V) + ω·E₀/V
+#   V = v/v₀ = ρ₀/ρ  (relative specific volume)
+#
+#   A, B  — pressure coefficients (GPa)
+#   R1, R2, ω — dimensionless parameters
+#   E0    — initial specific internal energy (GJ/m³ = kJ/cm³)
+#   rho0  — reference/TMD density (g/cm³)
+#
+# Sources:
+#   Lee E.L., Hornig H.C. & Kury J.W. (1968) UCRL-50422, LLNL.
+#   Dobratz B.M. & Crawford P.C. (1985) LLNL Explosives Handbook UCRL-52997.
+#   Tarver C.M. et al. (1978) J. Appl. Phys. 49, 2512.
+#   Urtiew P.A. & Hayes B. (1991) Combustion, Explosion, Shock Waves 27, 505.
+#   Zukas J.A. & Walters W.P. (1997) Explosive Effects and Applications. Springer.
+#   Cooper P.W. (1996) Explosives Engineering. Wiley-VCH.
+#   Mader C.L. (1979) Numerical Modeling of Detonations. UC Press.
+# ---------------------------------------------------------------------------
+_JWL_PARAMS: dict[str, dict[str, float]] = {
+    "rdx": {
+        "A": 778.1, "B": 7.071, "R1": 4.50, "R2": 1.20, "omega": 0.38,
+        "E0": 6.0, "rho0": 1.770,
+    },
+    "hmx": {
+        "A": 778.3, "B": 7.071, "R1": 4.20, "R2": 1.10, "omega": 0.35,
+        "E0": 10.2, "rho0": 1.891,
+    },
+    "tnt": {
+        "A": 371.2, "B": 3.231, "R1": 4.15, "R2": 0.95, "omega": 0.30,
+        "E0": 7.0, "rho0": 1.630,
+    },
+    "petn": {
+        "A": 617.0, "B": 16.93, "R1": 4.40, "R2": 1.20, "omega": 0.25,
+        "E0": 10.1, "rho0": 1.770,
+    },
+    "tatb": {
+        "A": 695.4, "B": 4.873, "R1": 5.00, "R2": 2.00, "omega": 0.38,
+        "E0": 9.7, "rho0": 1.895,
+    },
+    "cl20": {
+        "A": 2028.7, "B": 33.05, "R1": 5.90, "R2": 2.10, "omega": 0.50,
+        "E0": 10.7, "rho0": 2.040,
+    },
+    "cl-20": {
+        "A": 2028.7, "B": 33.05, "R1": 5.90, "R2": 2.10, "omega": 0.50,
+        "E0": 10.7, "rho0": 2.040,
+    },
+    "hniw": {
+        "A": 2028.7, "B": 33.05, "R1": 5.90, "R2": 2.10, "omega": 0.50,
+        "E0": 10.7, "rho0": 2.040,
+    },
+    "composition b": {
+        "A": 524.2, "B": 7.678, "R1": 4.20, "R2": 1.10, "omega": 0.34,
+        "E0": 8.5, "rho0": 1.717,
+    },
+    "nto": {
+        "A": 568.0, "B": 7.120, "R1": 4.40, "R2": 1.10, "omega": 0.32,
+        "E0": 8.5, "rho0": 1.930,
+    },
+    "3-nitro-1,2,4-triazol-5-one": {
+        "A": 568.0, "B": 7.120, "R1": 4.40, "R2": 1.10, "omega": 0.32,
+        "E0": 8.5, "rho0": 1.930,
+    },
+    "nitroguanidine": {
+        "A": 292.6, "B": 3.815, "R1": 4.00, "R2": 0.90, "omega": 0.28,
+        "E0": 5.5, "rho0": 1.770,
+    },
+    "nq": {
+        "A": 292.6, "B": 3.815, "R1": 4.00, "R2": 0.90, "omega": 0.28,
+        "E0": 5.5, "rho0": 1.770,
+    },
+    "fox-7": {
+        "A": 698.3, "B": 9.823, "R1": 4.60, "R2": 1.30, "omega": 0.35,
+        "E0": 8.8, "rho0": 1.885,
+    },
+    "dadne": {
+        "A": 698.3, "B": 9.823, "R1": 4.60, "R2": 1.30, "omega": 0.35,
+        "E0": 8.8, "rho0": 1.885,
+    },
+    "fox7": {
+        "A": 698.3, "B": 9.823, "R1": 4.60, "R2": 1.30, "omega": 0.35,
+        "E0": 8.8, "rho0": 1.885,
+    },
+    "dnan": {
+        "A": 135.0, "B": 3.540, "R1": 3.80, "R2": 0.90, "omega": 0.27,
+        "E0": 4.0, "rho0": 1.338,
+    },
+    "dinitroanisole": {
+        "A": 135.0, "B": 3.540, "R1": 3.80, "R2": 0.90, "omega": 0.27,
+        "E0": 4.0, "rho0": 1.338,
+    },
+    "tetryl": {
+        "A": 586.8, "B": 10.67, "R1": 4.40, "R2": 1.20, "omega": 0.32,
+        "E0": 8.3, "rho0": 1.730,
+    },
+    "anfo": {
+        "A": 49.46, "B": 1.890, "R1": 3.91, "R2": 1.12, "omega": 0.33,
+        "E0": 2.48, "rho0": 0.931,
+    },
+    "nitroglycerin": {
+        "A": 740.8, "B": 8.130, "R1": 4.50, "R2": 1.20, "omega": 0.38,
+        "E0": 10.2, "rho0": 1.591,
+    },
+    "ng": {
+        "A": 740.8, "B": 8.130, "R1": 4.50, "R2": 1.20, "omega": 0.38,
+        "E0": 10.2, "rho0": 1.591,
+    },
+    "nitroglycerine": {
+        "A": 740.8, "B": 8.130, "R1": 4.50, "R2": 1.20, "omega": 0.38,
+        "E0": 10.2, "rho0": 1.591,
+    },
+    "lx-14": {
+        "A": 778.3, "B": 7.071, "R1": 4.20, "R2": 1.10, "omega": 0.35,
+        "E0": 10.1, "rho0": 1.835,
+    },
+    "pbx 9501": {
+        "A": 852.4, "B": 8.060, "R1": 4.60, "R2": 1.30, "omega": 0.38,
+        "E0": 10.2, "rho0": 1.840,
+    },
+    "pbx 9502": {
+        "A": 695.4, "B": 4.873, "R1": 5.00, "R2": 2.00, "omega": 0.38,
+        "E0": 9.6, "rho0": 1.895,
+    },
+    "c4": {
+        "A": 609.8, "B": 12.95, "R1": 4.50, "R2": 1.40, "omega": 0.25,
+        "E0": 9.0, "rho0": 1.601,
+    },
+    "octol": {
+        "A": 748.6, "B": 6.980, "R1": 4.50, "R2": 1.20, "omega": 0.38,
+        "E0": 9.5, "rho0": 1.821,
+    },
+    "ammonium nitrate": {
+        "A": 68.30, "B": 2.550, "R1": 3.50, "R2": 0.85, "omega": 0.28,
+        "E0": 1.80, "rho0": 1.725,
+    },
+    "an": {
+        "A": 68.30, "B": 2.550, "R1": 3.50, "R2": 0.85, "omega": 0.28,
+        "E0": 1.80, "rho0": 1.725,
+    },
+}
 
 # ---------------------------------------------------------------------------
 # Kamlet-Jacobs parameters per explosive compound
@@ -281,6 +440,88 @@ def _resolve_kj(name: str) -> dict[str, float] | None:
     return None
 
 
+def _resolve_jwl(name: str) -> dict[str, float] | None:
+    """
+    Return JWL EOS parameters for a compound by name (case-insensitive).
+
+    Resolution order (most-specific first to avoid short-alias ambiguities):
+      1. Exact normalised match (e.g. "an" → "an", not "anfo")
+      2. Prefix match where the lookup key is a prefix of the DB key
+         (e.g. "composition b" → "compositionb" entry)
+      3. Prefix match where the DB key is a prefix of the lookup key
+         (e.g. "rdx-grade-i" still resolves via "rdx")
+    """
+    key = name.strip().lower().replace(" ", "").replace("-", "")
+    # Pass 1 — exact match (highest priority, avoids "an" → "anfo" collisions)
+    for db_key, params in _JWL_PARAMS.items():
+        norm = db_key.replace("-", "").replace(" ", "")
+        if key == norm:
+            return params
+    # Pass 2 — key is a prefix of a longer DB entry (key ⊂ norm)
+    for db_key, params in _JWL_PARAMS.items():
+        norm = db_key.replace("-", "").replace(" ", "")
+        if norm.startswith(key) and len(key) >= 3:
+            return params
+    # Pass 3 — DB entry is a prefix of the lookup key (norm ⊂ key)
+    for db_key, params in _JWL_PARAMS.items():
+        norm = db_key.replace("-", "").replace(" ", "")
+        if key.startswith(norm) and len(norm) >= 3:
+            return params
+    return None
+
+
+def _blend_jwl(
+    det_fractions: list[tuple[float, str]],
+) -> dict[str, float] | None:
+    """
+    Compute mass-fraction-weighted JWL EOS parameters for a blend.
+
+    Only detonating components that also have JWL data in _JWL_PARAMS
+    contribute.  If no component has JWL data, returns None.
+
+    Args:
+        det_fractions: list of (blend_normalised_mass_fraction, name) tuples
+            for the detonating sub-set (same normalisation as compute_cj,
+            i.e. fractions sum to the HE mass fraction of the blend, not 1.0).
+
+    Returns:
+        dict with blended A, B, R1, R2, omega, E0 (GJ/m³), rho0 (g/cm³),
+        and jwl_coverage_frac (fraction of *HE mass* covered by the JWL DB),
+        or None if no JWL data is available for any component.
+    """
+    # Total HE mass fraction across *all* detonating components (denominator
+    # for coverage: gives 1.0 when every HE component has JWL data, even if
+    # the blend contains significant inert mass).
+    w_he_total = sum(w for w, _ in det_fractions)
+
+    weighted: dict[str, float] = {
+        "A": 0.0, "B": 0.0, "R1": 0.0, "R2": 0.0,
+        "omega": 0.0, "E0": 0.0, "rho0": 0.0,
+    }
+    w_jwl_total = 0.0
+
+    for w_frac, name in det_fractions:
+        jwl = _resolve_jwl(name)
+        if jwl is None:
+            continue
+        w_jwl_total += w_frac
+        for key in weighted:
+            weighted[key] += w_frac * jwl[key]
+
+    if w_jwl_total <= 0.0:
+        return None
+
+    # Renormalise parameter values so that components without JWL data do not
+    # artificially dilute A/B/etc. — only JWL-matched HE fractions contribute.
+    result: dict[str, float] = {
+        k: round(v / w_jwl_total, 4) for k, v in weighted.items()
+    }
+    # Coverage = fraction of HE mass that was matched in the JWL DB (0–1).
+    coverage = (w_jwl_total / w_he_total) if w_he_total > 0 else 0.0
+    result["jwl_coverage_frac"] = round(min(1.0, coverage), 4)
+    return result
+
+
 def _blend_density(components: list[dict[str, Any]]) -> float:
     """
     Harmonic mean TMD of the blend.
@@ -343,6 +584,8 @@ def compute_cj(components: list[dict[str, Any]]) -> dict[str, Any] | None:
     # Collect detonating components with K-J parameters.
     # A component qualifies if it has KJ data AND (role matches OR name matches).
     det_components: list[tuple[float, dict[str, float]]] = []
+    # Also track (normalised_fraction, name) for JWL blending
+    det_name_fracs: list[tuple[float, str]] = []
 
     for comp in components:
         name = (comp.get("component") or "").strip()
@@ -359,6 +602,7 @@ def compute_cj(components: list[dict[str, Any]]) -> dict[str, Any] | None:
         # to a KJ compound (name-match alone is sufficient for HE recognition)
         if role in _DETONATING_ROLES or role not in _ENERGETIC_NON_DET_ROLES:
             det_components.append((w / w_total, kj))
+            det_name_fracs.append((w / w_total, name))
 
     # Nothing with KJ parameters found — not an HE formulation
     if not det_components:
@@ -429,6 +673,9 @@ def compute_cj(components: list[dict[str, Any]]) -> dict[str, Any] | None:
             "enhancement to D (afterburning in reaction products — Urbelis 2001)."
         )
 
+    # JWL EOS blend
+    jwl_blend = _blend_jwl(det_name_fracs)
+
     return {
         "D_m_per_s": round(D_km_s * 1000.0, 0),
         "P_GPa": round(P_cj_gpa, 2),
@@ -443,6 +690,7 @@ def compute_cj(components: list[dict[str, Any]]) -> dict[str, Any] | None:
         "notes": "\n".join(notes) if notes else None,
         "provenance": "kamlet_jacobs_empirical",
         "references": _REFERENCES,
+        "jwl": jwl_blend,
     }
 
 

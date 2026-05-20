@@ -372,6 +372,37 @@ class SolverBlocks(BaseModel):
     sensitivity: SolverBlock
 
 
+class JWLResult(BaseModel):
+    """
+    Jones-Wilkins-Lee (JWL) equation-of-state parameters for detonation products.
+
+    EOS form: P(V) = A(1 - ω/(R1·V))·exp(-R1·V) + B(1 - ω/(R2·V))·exp(-R2·V) + ω·E₀/V
+    where V = v/v₀ = ρ₀/ρ (relative specific volume).
+
+    Parameters are mass-fraction-weighted blends over all components that have
+    literature JWL data. See jwl_coverage_frac to assess how much of the HE
+    mass was covered by the database.
+
+    Input format for AUTODYN / LS-DYNA: A and B in GPa, E0 in GJ/m³ (= kJ/cm³),
+    rho0 in g/cm³; R1, R2, omega are dimensionless.
+    """
+    A: float = Field(..., description="JWL A coefficient (GPa)")
+    B: float = Field(..., description="JWL B coefficient (GPa)")
+    R1: float = Field(..., description="JWL R1 exponent parameter (dimensionless)")
+    R2: float = Field(..., description="JWL R2 exponent parameter (dimensionless)")
+    omega: float = Field(..., description="JWL ω Grüneisen parameter (dimensionless)")
+    E0: float = Field(..., description="Initial specific internal energy E₀ (GJ/m³)")
+    rho0: float = Field(..., description="Reference density ρ₀ (g/cm³)")
+    jwl_coverage_frac: float = Field(
+        ...,
+        description=(
+            "Fraction of total HE mass fraction covered by the JWL database (0-1). "
+            "Values < 1 indicate that some components were blended using only "
+            "Kamlet-Jacobs data and their JWL contribution is excluded."
+        ),
+    )
+
+
 class DetonationResult(BaseModel):
     D_m_per_s: float = Field(..., description="CJ detonation velocity (m/s)")
     P_GPa: float = Field(..., description="CJ detonation pressure (GPa)")
@@ -386,6 +417,13 @@ class DetonationResult(BaseModel):
     notes: str | None = None
     provenance: str = "kamlet_jacobs_empirical"
     references: list[str] = []
+    jwl: JWLResult | None = Field(
+        None,
+        description=(
+            "Jones-Wilkins-Lee EOS parameters for hydrocode input (AUTODYN, LS-DYNA). "
+            "Mass-fraction-weighted blend over components with literature JWL data."
+        ),
+    )
 
 
 class NozzleStation(BaseModel):

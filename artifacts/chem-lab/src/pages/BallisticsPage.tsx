@@ -804,6 +804,17 @@ interface OptimizeResult {
   before_after?: BeforeAfterRow[] | null;
 }
 
+interface JWLResult {
+  A: number;
+  B: number;
+  R1: number;
+  R2: number;
+  omega: number;
+  E0: number;
+  rho0: number;
+  jwl_coverage_frac: number;
+}
+
 interface DetonationResult {
   D_m_per_s: number;
   P_GPa: number;
@@ -818,6 +829,7 @@ interface DetonationResult {
   notes?: string | null;
   provenance?: string;
   references?: string[];
+  jwl?: JWLResult | null;
 }
 
 interface PhysicsData {
@@ -9780,6 +9792,65 @@ function ResultsModal({
                         <p className="text-[11px] text-amber-700/80 dark:text-amber-400/70 leading-snug">{det.notes}</p>
                       </div>
                     )}
+
+                    {/* JWL EOS parameters */}
+                    {det.jwl && (() => {
+                      const j = det.jwl;
+                      const coveragePct = (j.jwl_coverage_frac * 100).toFixed(0);
+                      const coverageOk = j.jwl_coverage_frac >= 0.95;
+                      return (
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+                              JWL Equation of State — Hydrocode Input (AUTODYN / LS-DYNA)
+                            </p>
+                            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${coverageOk ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25" : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25"}`}>
+                              {coveragePct}% DB coverage
+                            </span>
+                          </div>
+                          <div className="overflow-x-auto">
+                            <table className="w-full text-[11px] font-mono border-collapse">
+                              <thead>
+                                <tr className="border-b border-border/30">
+                                  <th className="text-left px-2 py-1.5 text-muted-foreground/50 font-semibold uppercase tracking-wide text-[10px]">Parameter</th>
+                                  <th className="text-right px-2 py-1.5 text-muted-foreground/50 font-semibold uppercase tracking-wide text-[10px]">Value</th>
+                                  <th className="text-left px-2 py-1.5 text-muted-foreground/50 font-semibold uppercase tracking-wide text-[10px]">Unit</th>
+                                  <th className="text-left px-2 py-1.5 text-muted-foreground/50 font-semibold uppercase tracking-wide text-[10px] hidden sm:table-cell">Description</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {([
+                                  { param: "A",    value: j.A.toFixed(2),       unit: "GPa",   desc: "Exponential pressure coefficient A" },
+                                  { param: "B",    value: j.B.toFixed(4),       unit: "GPa",   desc: "Exponential pressure coefficient B" },
+                                  { param: "R1",   value: j.R1.toFixed(4),      unit: "—",     desc: "Exponential decay parameter R₁" },
+                                  { param: "R2",   value: j.R2.toFixed(4),      unit: "—",     desc: "Exponential decay parameter R₂" },
+                                  { param: "ω",    value: j.omega.toFixed(4),   unit: "—",     desc: "Grüneisen parameter ω" },
+                                  { param: "E₀",   value: j.E0.toFixed(4),      unit: "GJ/m³", desc: "Initial specific internal energy" },
+                                  { param: "ρ₀",   value: j.rho0.toFixed(4),    unit: "g/cm³", desc: "Reference density" },
+                                ] as const).map(({ param, value, unit, desc }) => (
+                                  <tr key={param} className="border-b border-border/15 hover:bg-muted/10 transition-colors">
+                                    <td className="px-2 py-1.5 font-bold text-foreground/80">{param}</td>
+                                    <td className="px-2 py-1.5 text-right text-sky-700 dark:text-sky-400 tabular-nums">{value}</td>
+                                    <td className="px-2 py-1.5 text-muted-foreground/50">{unit}</td>
+                                    <td className="px-2 py-1.5 text-muted-foreground/50 hidden sm:table-cell">{desc}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                          {!coverageOk && (
+                            <p className="text-[10px] text-amber-700/70 dark:text-amber-400/60 leading-snug">
+                              ⚠ {coveragePct}% of HE mass covered by JWL database. Components without literature JWL data were excluded from the blend; verify parameters before hydrocode use.
+                            </p>
+                          )}
+                          <p className="text-[10px] text-muted-foreground/40 leading-snug">
+                            P(V) = A(1 − ω/R₁V)·e<sup>−R₁V</sup> + B(1 − ω/R₂V)·e<sup>−R₂V</sup> + ωE₀/V, V = v/v₀.
+                            Mass-fraction-weighted blend (Lee, Hornig &amp; Kury 1968; LLNL UCRL-50422).
+                            Uncertainty ±15–25% on A, B; validate with experimental Hugoniot data before production use.
+                          </p>
+                        </div>
+                      );
+                    })()}
 
                     {/* Method + references */}
                     <div className="px-3 py-2.5 bg-muted/8 border border-border/30 rounded-lg space-y-1.5">
