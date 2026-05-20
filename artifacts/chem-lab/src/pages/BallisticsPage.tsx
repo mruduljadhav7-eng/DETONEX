@@ -4621,17 +4621,21 @@ function JWLExportButtons({
     ].join("\n");
   }, [jwl, detVelKmS, detPressureGPa]);
 
-  const doCopy = useCallback((text: string, setDone: (v: boolean) => void) => {
+  const doCopy = useCallback((text: string, label: string, setDone: (v: boolean) => void) => {
     if (!navigator.clipboard) { toast.error("Clipboard not available"); return; }
     navigator.clipboard.writeText(text)
-      .then(() => { setDone(true); setTimeout(() => setDone(false), 1600); })
+      .then(() => {
+        setDone(true);
+        toast.success(`${label} card copied to clipboard`);
+        setTimeout(() => setDone(false), 1600);
+      })
       .catch(() => toast.error("Failed to copy to clipboard"));
   }, []);
 
   return (
     <div className="flex items-center gap-1">
       <button
-        onClick={() => doCopy(autodynCard, setCopiedAutodyn)}
+        onClick={() => doCopy(autodynCard, "AUTODYN", setCopiedAutodyn)}
         title="Copy AUTODYN JWL material card"
         className={cn(
           "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
@@ -4644,7 +4648,7 @@ function JWLExportButtons({
         {copiedAutodyn ? "Copied!" : "AUTODYN"}
       </button>
       <button
-        onClick={() => doCopy(lsDynaCard, setCopiedLsDyna)}
+        onClick={() => doCopy(lsDynaCard, "LS-DYNA", setCopiedLsDyna)}
         title="Copy LS-DYNA *EOS_JWL block"
         className={cn(
           "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
