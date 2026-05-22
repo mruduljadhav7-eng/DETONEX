@@ -777,3 +777,274 @@ export function downloadFormulationPDF(opts: {
   const dateStr = new Date().toISOString().slice(0, 10);
   doc.save(`vcl-report-${slug}-${dateStr}.pdf`);
 }
+
+// ── Accelerated Ageing Test Matrix PDF ────────────────────────────────────────
+
+export interface TestMatrixRow {
+  temp: number;
+  protocols: string[];
+  accelFactor: number;
+  t_actual_days: number;
+  t_full_days: number;
+  feasible: boolean;
+  equivYrs: number;
+  depletionAtEnd: number;
+}
+
+export interface TestMatrixPDFOpts {
+  formulationName?: string;
+  stabiliserName: string;
+  ea_kJ_mol: number;
+  lnA: number;
+  storageTempC: number;
+  targetYears: number;
+  maxDays: number;
+  depletionAtTarget: number;
+  rows: TestMatrixRow[];
+}
+
+function _fmtYearsPDF(y: number): string {
+  if (y < 1 / 12) return `${(y * 365.25).toFixed(0)} d`;
+  if (y < 1)      return `${(y * 12).toFixed(1)} mo`;
+  return `${y.toFixed(1)} yr`;
+}
+
+export function downloadTestMatrixPDF(opts: TestMatrixPDFOpts): void {
+  const {
+    formulationName,
+    stabiliserName,
+    ea_kJ_mol,
+    lnA,
+    storageTempC,
+    targetYears,
+    maxDays,
+    depletionAtTarget,
+    rows,
+  } = opts;
+
+  const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+
+  const timestamp = new Date().toLocaleString("en-GB", {
+    day: "2-digit", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit",
+  });
+
+  // ── Header banner ────────────────────────────────────────────────────────────
+  doc.setFillColor(...BRAND_COLOR);
+  doc.rect(0, 0, pageW, 22, "F");
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.setTextColor(255, 255, 255);
+  doc.text("Virtual Chemistry Lab", 14, 10);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(186, 210, 255);
+  doc.text("Accelerated Ageing Test Request — STANAG 4110 Ed. 3 / MIL-PRF-10547E", 14, 16);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(7.5);
+  doc.setTextColor(186, 210, 255);
+  doc.text(timestamp, pageW - 14, 16, { align: "right" });
+
+  // ── Title ─────────────────────────────────────────────────────────────────────
+  let y = 30;
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(14);
+  doc.setTextColor(...BODY_TEXT);
+  doc.text("Accelerated Ageing Test Matrix", 14, y);
+  y += 5;
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8.5);
+  doc.setTextColor(...SECTION_TEXT);
+  if (formulationName) {
+    doc.text(`Formulation: ${formulationName}`, 14, y);
+    y += 5;
+  }
+  doc.text(`Stabiliser: ${stabiliserName}`, 14, y);
+  y += 8;
+
+  // ── Test Parameters ────────────────────────────────────────────────────────────
+  y = addSectionHeader(doc, "Test Parameters", y, pageW);
+
+  const paramRows: [string, string][] = [
+    ...(formulationName ? [["Formulation", formulationName] as [string, string]] : []),
+    ["Stabiliser", stabiliserName],
+    ["Activation energy (Eₐ)", `${ea_kJ_mol.toFixed(0)} kJ mol⁻¹`],
+    ["Pre-exponential factor (ln A)", lnA.toFixed(2)],
+    ["Storage temperature", `${storageTempC} °C`],
+    ["Target service life", `${targetYears} yr`],
+    ["Maximum test duration", `${maxDays} d`],
+    ["Target stabiliser depletion", `${depletionAtTarget.toFixed(1)} %`],
+  ];
+
+  autoTable(doc, {
+    startY: y,
+    body: paramRows,
+    bodyStyles: { textColor: BODY_TEXT, fontSize: 8 },
+    alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
+    margin: { left: 14, right: 14 },
+    columnStyles: {
+      0: { cellWidth: 70, fontStyle: "bold", textColor: TABLE_HEAD_TEXT as [number, number, number] },
+      1: { cellWidth: "auto", fontStyle: "normal" },
+    },
+    theme: "plain",
+  });
+
+  y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
+
+  // ── Equivalence note ──────────────────────────────────────────────────────────
+  doc.setFont("helvetica", "italic");
+  doc.setFontSize(7.5);
+  doc.setTextColor(...SECTION_TEXT);
+  const equivNote = doc.splitTextToSize(
+    `Equivalence criterion: k(T_acc) · t_acc = k(T_storage) · t_service  (Arrhenius first-order kinetics). ` +
+    `Depletion computed from C(t) = C₀ · exp(−k·t). ` +
+    `✓ = feasible within max duration; rows without ✓ show partial equivalence achieved in max duration.`,
+    pageW - 28,
+  );
+  doc.text(equivNote, 14, y);
+  y += equivNote.length * 4 + 6;
+
+  // ── Test Matrix Table ─────────────────────────────────────────────────────────
+  y = checkPageBreak(doc, y, 20, pageH);
+  y = addSectionHeader(doc, "Test Matrix", y, pageW);
+
+  const EMERALD: [number, number, number] = [5, 150, 105];
+  const ROSE: [number, number, number]    = [225, 29, 72];
+  const AMBER: [number, number, number]   = [180, 83, 9];
+
+  const tableBody = rows.map(row => {
+    const protocolStr = row.protocols.length > 0 ? row.protocols.join(", ") : "—";
+
+    let durationStr: string;
+    if (row.t_actual_days < 1) {
+      durationStr = `${(row.t_actual_days * 24).toFixed(1)} h`;
+    } else {
+      durationStr = `${row.t_actual_days.toFixed(1)} d`;
+    }
+    if (!row.feasible) {
+      durationStr += ` (${row.t_full_days.toFixed(0)} d needed)`;
+    }
+
+    const feasMark = row.feasible ? "✓" : "✗";
+
+    return [
+      `${row.temp} °C  ${feasMark}`,
+      protocolStr,
+      `${row.accelFactor.toFixed(1)}×`,
+      durationStr,
+      _fmtYearsPDF(row.equivYrs),
+      `${row.depletionAtEnd.toFixed(1)} %`,
+    ];
+  });
+
+  autoTable(doc, {
+    startY: y,
+    head: [["Temp", "Protocol", "Accel. Factor", "Duration", "Equiv. Storage", "Depletion"]],
+    body: tableBody,
+    headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontStyle: "bold", fontSize: 7.5 },
+    bodyStyles: { textColor: BODY_TEXT, fontSize: 8 },
+    alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
+    margin: { left: 14, right: 14 },
+    columnStyles: {
+      0: { cellWidth: 28, fontStyle: "bold" },
+      1: { cellWidth: 40 },
+      2: { cellWidth: 24, halign: "right" },
+      3: { cellWidth: "auto", halign: "right" },
+      4: { cellWidth: 28, halign: "right" },
+      5: { cellWidth: 22, halign: "right", fontStyle: "bold" },
+    },
+    theme: "grid",
+    didDrawCell: (data) => {
+      if (data.section !== "body") return;
+      if (data.column.index === 0) {
+        const text = String(data.cell.raw ?? "");
+        if (text.includes("✓")) data.doc.setTextColor(...EMERALD);
+        else data.doc.setTextColor(...ROSE);
+      }
+      if (data.column.index === 5) {
+        const pct = parseFloat(String(data.cell.raw ?? "0"));
+        if (pct >= 80) data.doc.setTextColor(...AMBER);
+      }
+    },
+  });
+
+  y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
+
+  // ── Disclaimer ────────────────────────────────────────────────────────────────
+  y = checkPageBreak(doc, y, 30, pageH);
+  y = addSectionHeader(doc, "Disclaimer", y, pageW);
+
+  doc.setFillColor(255, 251, 235);
+  doc.setDrawColor(...AMBER);
+  doc.setLineWidth(0.4);
+  const disclaimerText =
+    "SCREENING ESTIMATES ONLY — NOT VALIDATED TEST DATA. Results are derived from a first-order single-component " +
+    "Arrhenius depletion model. Real propellant formulations may exhibit multi-step degradation pathways not " +
+    "captured by this model. Results do not account for moisture ingress, UV exposure, mechanical stress, or " +
+    "acid-catalysed side reactions. This document must not be used as the sole basis for storage decisions or " +
+    "service-life certification. Mandatory laboratory testing per STANAG 4110 Edition 3 and/or MIL-PRF-10547E " +
+    "is required to confirm accelerated ageing equivalence before operational deployment. The model uncertainty " +
+    "is typically ±30 % for extrapolation beyond calibration data range.";
+  const disclaimerLines = doc.splitTextToSize(disclaimerText, pageW - 36);
+  const boxH = disclaimerLines.length * 4.5 + 8;
+  doc.rect(14, y, pageW - 28, boxH, "FD");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7.5);
+  doc.setTextColor(...AMBER);
+  doc.text("⚠  IMPORTANT", 20, y + 5);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(7.5);
+  doc.setTextColor(92, 64, 8);
+  doc.text(disclaimerLines, 20, y + 10);
+  y += boxH + 6;
+
+  // ── Standards reference ───────────────────────────────────────────────────────
+  y = checkPageBreak(doc, y, 20, pageH);
+  y = addSectionHeader(doc, "Standards Referenced", y, pageW);
+
+  const stdRows: [string, string][] = [
+    ["STANAG 4110 Ed. 3", "Explosives — Thermal Stability Requirements and Tests for Munitions"],
+    ["MIL-PRF-10547E", "Propellants, Solid: General Specification for"],
+    ["NATO AOP-48 Ed. 2", "Explosives Safety Principles for the Evaluation of Munitions"],
+  ];
+
+  autoTable(doc, {
+    startY: y,
+    body: stdRows,
+    bodyStyles: { textColor: BODY_TEXT, fontSize: 7.5 },
+    alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
+    margin: { left: 14, right: 14 },
+    columnStyles: {
+      0: { cellWidth: 48, fontStyle: "bold", textColor: BRAND_COLOR as [number, number, number] },
+      1: { cellWidth: "auto" },
+    },
+    theme: "plain",
+  });
+
+  y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
+
+  // ── Footer on every page ──────────────────────────────────────────────────────
+  const totalPages = doc.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setDrawColor(...GRID_COLOR);
+    doc.line(14, pageH - 10, pageW - 14, pageH - 10);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7);
+    doc.setTextColor(148, 163, 184);
+    doc.text("Generated by Virtual Chemistry Lab — for research purposes only. STANAG 4110 Ed. 3 / MIL-PRF-10547E.", 14, pageH - 6);
+    doc.text(`Page ${p} of ${totalPages}`, pageW - 14, pageH - 6, { align: "right" });
+  }
+
+  // ── Save ──────────────────────────────────────────────────────────────────────
+  const stabSlug = stabiliserName.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+  const dateStr = new Date().toISOString().slice(0, 10);
+  doc.save(`vcl-ageing-test-matrix-${stabSlug}-${dateStr}.pdf`);
+}

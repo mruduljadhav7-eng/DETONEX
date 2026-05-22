@@ -14,7 +14,7 @@ import {
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { toast } from "sonner";
-import { downloadFormulationPDF } from "@/lib/reportExport";
+import { downloadFormulationPDF, downloadTestMatrixPDF } from "@/lib/reportExport";
 
 // ── Types ───────────────────────────────────────────────────────────────────────
 
@@ -5010,7 +5010,7 @@ function AgeingTestPlannerUI({
   );
 }
 
-function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
+function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; formulationName?: string }) {
   const curves = ageing.curves ?? [];
   const [tempInput, setTempInput] = useState<string>("25");
   const [compareMode, setCompareMode] = useState(false);
@@ -6122,6 +6122,27 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
                       Storage: {selectedTemp} °C. Stabiliser: {ageing.stabiliser_name ?? "unknown"}.{" "}
                       Eₐ = {kinetics ? (kinetics.ea / 1000).toFixed(0) : "??"} kJ mol⁻¹.
                     </p>
+
+                    <button
+                      onClick={() => {
+                        if (!kinetics || !plannerMatrix) return;
+                        downloadTestMatrixPDF({
+                          formulationName: formulationName,
+                          stabiliserName: ageing.stabiliser_name ?? "Unknown",
+                          ea_kJ_mol: kinetics.ea / 1000,
+                          lnA: kinetics.lnA,
+                          storageTempC: selectedTemp,
+                          targetYears: parseFloat(plannerTargetYears),
+                          maxDays: parseFloat(plannerMaxDays),
+                          depletionAtTarget: plannerMatrix.depletionAtTarget,
+                          rows: plannerMatrix.rows,
+                        });
+                      }}
+                      className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded border border-border/40 bg-muted/10 hover:bg-muted/20 text-muted-foreground/70 hover:text-foreground/80 transition-colors"
+                    >
+                      <Download className="w-3 h-3" />
+                      Download PDF
+                    </button>
                   </>
                 )}
               </div>
@@ -7345,11 +7366,13 @@ function DetailsDrawer({
   platform,
   onApplyOptimalOf,
   composition,
+  formulationName,
 }: {
   physics: PhysicsData;
   platform?: string;
   onApplyOptimalOf?: (optimalOf: number) => void;
   composition?: Array<{ component: string; mass_fraction: number }>;
+  formulationName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const reg = physics.details?.regression_coefficients;
@@ -7543,7 +7566,7 @@ function DetailsDrawer({
 
           {/* Shelf life & ageing ODE panel — always shown when ageing object is present */}
           {physics.ageing && (
-            <ShelfLifePanel ageing={physics.ageing} />
+            <ShelfLifePanel ageing={physics.ageing} formulationName={formulationName} />
           )}
 
           {/* IB model assumptions */}
@@ -9016,7 +9039,7 @@ function FormulationCard({
 
           {/* Physics Details drawer (first formulation only, if physics data available) */}
           {isPhysicsComputed
-            ? <DetailsDrawer physics={physics} platform={platform} onApplyOptimalOf={onApplyOptimalOf} composition={f.composition} />
+            ? <DetailsDrawer physics={physics} platform={platform} onApplyOptimalOf={onApplyOptimalOf} composition={f.composition} formulationName={f.label ?? `Candidate ${String.fromCharCode(65 + idx)}`} />
             : idx === 0 && (
               <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-xs text-muted-foreground/50 leading-snug">
                 <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
@@ -10423,7 +10446,7 @@ function ResultsModal({
                       </span>
                     </div>
                   )}
-                  <ShelfLifePanel ageing={tabPhysics.ageing} />
+                  <ShelfLifePanel ageing={tabPhysics.ageing} formulationName={tabFormulation?.label ?? `Candidate ${String.fromCharCode(65 + tabCandidateIdx)}`} />
                 </div>
               ) : (
                 <div className="flex items-start gap-2 px-3 py-3 bg-muted/10 border border-border/30 rounded-lg">
