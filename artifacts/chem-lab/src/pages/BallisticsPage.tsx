@@ -831,6 +831,7 @@ interface JWLIngredientCoverage {
   name: string;
   mass_fraction: number;
   has_jwl: boolean;
+  source?: "user" | "database" | "no_data";
 }
 
 interface JWLResult {
@@ -11162,48 +11163,71 @@ function ResultsModal({
                               ⚠ {coveragePct}% of HE mass covered by JWL database. Components without literature JWL data were excluded from the blend; verify parameters before hydrocode use.
                             </p>
                           )}
-                          {j.jwl_coverage_frac < 1 && j.ingredient_coverage && j.ingredient_coverage.length > 0 && (
+                          {(j.jwl_coverage_frac < 1 || j.source === "user") && j.ingredient_coverage && j.ingredient_coverage.length > 0 && (
                             <div className="space-y-1">
                               <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/50">
-                                Ingredient JWL Coverage
+                                Ingredient JWL Sources
                               </p>
                               <div className="flex flex-col gap-0.5">
-                                {j.ingredient_coverage.map((ing) => (
-                                  <div
-                                    key={ing.name}
-                                    className={cn(
-                                      "flex items-center justify-between gap-2 px-2 py-1 rounded border text-[10px]",
-                                      ing.has_jwl
-                                        ? "bg-emerald-500/5 border-emerald-500/15"
-                                        : "bg-red-500/5 border-red-500/15",
-                                    )}
-                                  >
-                                    <div className="flex items-center gap-1.5 min-w-0">
-                                      {ing.has_jwl
-                                        ? <Check className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
-                                        : <X className="w-2.5 h-2.5 text-red-500 dark:text-red-400 flex-shrink-0" />}
-                                      <span className={cn(
-                                        "truncate font-mono",
-                                        ing.has_jwl ? "text-foreground/70" : "text-red-700 dark:text-red-400",
-                                      )}>
-                                        {ing.name}
-                                      </span>
+                                {j.ingredient_coverage.map((ing) => {
+                                  const isUser = ing.source === "user";
+                                  const isDb   = ing.source === "database" || (ing.has_jwl && !isUser);
+                                  return (
+                                    <div
+                                      key={ing.name}
+                                      className={cn(
+                                        "flex items-center justify-between gap-2 px-2 py-1 rounded border text-[10px]",
+                                        isUser
+                                          ? "bg-amber-500/8 border-amber-500/20"
+                                          : isDb
+                                          ? "bg-emerald-500/5 border-emerald-500/15"
+                                          : "bg-red-500/5 border-red-500/15",
+                                      )}
+                                    >
+                                      <div className="flex items-center gap-1.5 min-w-0">
+                                        {isUser
+                                          ? <AlertTriangle className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+                                          : isDb
+                                          ? <Check className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                                          : <X className="w-2.5 h-2.5 text-red-500 dark:text-red-400 flex-shrink-0" />}
+                                        <span className={cn(
+                                          "truncate font-mono",
+                                          isUser
+                                            ? "text-amber-800 dark:text-amber-300"
+                                            : isDb
+                                            ? "text-foreground/70"
+                                            : "text-red-700 dark:text-red-400",
+                                        )}>
+                                          {ing.name}
+                                        </span>
+                                      </div>
+                                      <div className="flex items-center gap-1.5 flex-shrink-0">
+                                        <span className="font-mono text-muted-foreground/50">
+                                          {(ing.mass_fraction * 100).toFixed(1)} wt%
+                                        </span>
+                                        <span
+                                          title={
+                                            isUser
+                                              ? "Parameters from user-supplied override — not independently validated"
+                                              : isDb
+                                              ? "Parameters from built-in JWL database"
+                                              : "No JWL data — excluded from blend EOS"
+                                          }
+                                          className={cn(
+                                            "px-1.5 rounded border text-[9px] font-bold uppercase cursor-help",
+                                            isUser
+                                              ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30"
+                                              : isDb
+                                              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
+                                              : "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20",
+                                          )}
+                                        >
+                                          {isUser ? "User" : isDb ? "DB" : "Missing"}
+                                        </span>
+                                      </div>
                                     </div>
-                                    <div className="flex items-center gap-1.5 flex-shrink-0">
-                                      <span className="font-mono text-muted-foreground/50">
-                                        {(ing.mass_fraction * 100).toFixed(1)} wt%
-                                      </span>
-                                      <span className={cn(
-                                        "px-1 rounded text-[9px] font-bold uppercase",
-                                        ing.has_jwl
-                                          ? "text-emerald-700 dark:text-emerald-400"
-                                          : "text-red-600 dark:text-red-400",
-                                      )}>
-                                        {ing.has_jwl ? "In DB" : "Missing"}
-                                      </span>
-                                    </div>
-                                  </div>
-                                ))}
+                                  );
+                                })}
                               </div>
                             </div>
                           )}

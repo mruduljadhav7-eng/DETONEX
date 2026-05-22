@@ -387,6 +387,14 @@ class JWLIngredientCoverage(BaseModel):
     name: str = Field(..., description="Ingredient name as resolved by the engine")
     mass_fraction: float = Field(..., description="Blend-normalised mass fraction (0–1)")
     has_jwl: bool = Field(..., description="True if JWL parameters were found for this ingredient")
+    source: str = Field(
+        "database",
+        description=(
+            "Parameter provenance for this ingredient: 'user' if a caller-supplied override "
+            "was used, 'database' if the built-in JWL database was used, "
+            "'no_data' if no JWL parameters were available for this ingredient."
+        ),
+    )
 
 
 class JWLResult(BaseModel):

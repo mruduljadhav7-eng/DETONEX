@@ -774,17 +774,23 @@ def _blend_jwl(
     ingredient_coverage: list[dict[str, Any]] = []
     for w_frac, name in det_fractions:
         has_jwl = False
+        source = "no_data"
         if custom_jwl:
             user_params = _resolve_custom_jwl(name, custom_jwl)
             if user_params is not None:
                 required = {"A", "B", "R1", "R2", "omega", "E0", "rho0"}
-                has_jwl = required.issubset(user_params.keys())
+                if required.issubset(user_params.keys()):
+                    has_jwl = True
+                    source = "user"
         if not has_jwl:
-            has_jwl = _resolve_jwl(name) is not None
+            if _resolve_jwl(name) is not None:
+                has_jwl = True
+                source = "database"
         ingredient_coverage.append({
             "name": name,
             "mass_fraction": round(w_frac, 4),
             "has_jwl": has_jwl,
+            "source": source,
         })
     result["ingredient_coverage"] = ingredient_coverage
 
