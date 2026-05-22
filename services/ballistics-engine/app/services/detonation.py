@@ -958,6 +958,44 @@ def compute_cj(
     # JWL EOS blend (user-supplied overrides take priority over built-in DB)
     jwl_blend = _blend_jwl(det_name_fracs, custom_jwl=custom_jwl)
 
+    # Extend ingredient_coverage to include ALL components, not just detonating ones.
+    # Non-detonating components (binder, oxidiser, etc.) appear as is_detonating=False
+    # so the frontend can show the full blend picture with inert rows greyed out.
+    if jwl_blend is not None:
+        det_cov_by_name: dict[str, dict[str, Any]] = {
+            item["name"].strip().lower(): item
+            for item in jwl_blend.get("ingredient_coverage", [])
+        }
+        full_coverage: list[dict[str, Any]] = []
+        for comp in components:
+            name = (comp.get("component") or "").strip()
+            role = (comp.get("role") or "").strip()
+            w = float(comp.get("mass_fraction") or 0)
+            if w <= 0:
+                continue
+            w_norm = round(w / w_total, 4)
+            name_key = name.strip().lower()
+            if name_key in det_cov_by_name:
+                entry = dict(det_cov_by_name[name_key])
+                entry["role"] = role
+                entry["is_detonating"] = True
+                full_coverage.append(entry)
+            else:
+                full_coverage.append({
+                    "name": name,
+                    "mass_fraction": w_norm,
+                    "role": role,
+                    "has_jwl": False,
+                    "source": "not_applicable",
+                    "is_detonating": False,
+                })
+        # Sort: matched detonating → missing detonating → inert
+        full_coverage.sort(key=lambda x: (
+            0 if (x["is_detonating"] and x["has_jwl"]) else
+            1 if (x["is_detonating"] and not x["has_jwl"]) else 2
+        ))
+        jwl_blend["ingredient_coverage"] = full_coverage
+
     return {
         "D_m_per_s": round(D_km_s * 1000.0, 0),
         "P_GPa": round(P_cj_gpa, 2),
