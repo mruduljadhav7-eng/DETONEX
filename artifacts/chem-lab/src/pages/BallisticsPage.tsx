@@ -5174,6 +5174,7 @@ const SHELF_LIFE_TEMPS_LS_KEY = "shelfLife_customMonthlyTemps";
 const PLANNER_TARGET_YEARS_LS_KEY = "shelfLife_plannerTargetYears";
 const PLANNER_MAX_DAYS_LS_KEY = "shelfLife_plannerMaxDays";
 const PLANNER_SELECTED_TEMPS_LS_KEY = "shelfLife_plannerSelectedTemps";
+const PLANNER_DOC_REF_LS_KEY = "shelfLife_plannerDocRef";
 
 const STANAG_TEST_TEMPS: { temp: number; protocols: string[] }[] = [
   { temp: 40,   protocols: ["STANAG 4110"] },
@@ -5522,6 +5523,7 @@ function TestMatrixPreviewModal({ opts, onClose }: { opts: TestMatrixPDFOpts; on
   });
 
   const paramRows: [string, string][] = [
+    ...(opts.docReference ? [["Reference / Doc No.", opts.docReference] as [string, string]] : []),
     ...(opts.formulationName ? [["Formulation", opts.formulationName] as [string, string]] : []),
     ["Stabiliser", opts.stabiliserName],
     ["Activation energy (Eₐ)", `${opts.ea_kJ_mol.toFixed(0)} kJ mol⁻¹`],
@@ -5816,6 +5818,12 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
     } catch {}
     return "56";
   });
+  const [plannerDocRef, setPlannerDocRef] = useState<string>(() => {
+    try {
+      const raw = localStorage.getItem(PLANNER_DOC_REF_LS_KEY);
+      return typeof raw === "string" ? raw : "";
+    } catch { return ""; }
+  });
   const [plannerSelectedTemps, setPlannerSelectedTemps] = useState<Set<number>>(() => {
     try {
       const raw = localStorage.getItem(PLANNER_SELECTED_TEMPS_LS_KEY);
@@ -5961,6 +5969,10 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
   useEffect(() => {
     try { localStorage.setItem(PLANNER_SELECTED_TEMPS_LS_KEY, JSON.stringify(Array.from(plannerSelectedTemps))); } catch {}
   }, [plannerSelectedTemps]);
+
+  useEffect(() => {
+    try { localStorage.setItem(PLANNER_DOC_REF_LS_KEY, plannerDocRef); } catch {}
+  }, [plannerDocRef]);
 
   // Handle region preset selection
   const handleRegionSelect = useCallback((region: string) => {
@@ -6652,6 +6664,23 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
 
             {showTestPlanner && (
               <div className="px-3 py-3 space-y-3">
+                {/* Document reference */}
+                <div className="space-y-1">
+                  <span className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wide block">
+                    Document / project reference
+                    <span className="ml-1 font-normal text-muted-foreground/35 normal-case tracking-normal">optional</span>
+                  </span>
+                  <input
+                    type="text"
+                    value={plannerDocRef}
+                    onChange={e => setPlannerDocRef(e.target.value)}
+                    placeholder="e.g. VCL-2024-001, SO-42 (optional)"
+                    maxLength={60}
+                    className="w-full px-2 py-1 rounded border border-border/40 bg-muted/10 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 placeholder:text-muted-foreground/30"
+                  />
+                  <span className="text-[10px] text-muted-foreground/35">Appears in PDF Test Parameters table and filename — for ISO 9001 / AQAP filing</span>
+                </div>
+
                 {/* Inputs row */}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
@@ -6880,6 +6909,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                           if (!kinetics || !plannerMatrix) return;
                           downloadTestMatrixPDF({
                             formulationName: formulationName,
+                            docReference: plannerDocRef || undefined,
                             stabiliserName: ageing.stabiliser_name ?? "Unknown",
                             ea_kJ_mol: kinetics.ea / 1000,
                             lnA: kinetics.lnA,
@@ -6903,6 +6933,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                       <TestMatrixPreviewModal
                         opts={{
                           formulationName: formulationName,
+                          docReference: plannerDocRef || undefined,
                           stabiliserName: ageing.stabiliser_name ?? "Unknown",
                           ea_kJ_mol: kinetics.ea / 1000,
                           lnA: kinetics.lnA,

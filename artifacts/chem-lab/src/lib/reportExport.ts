@@ -793,6 +793,7 @@ export interface TestMatrixRow {
 
 export interface TestMatrixPDFOpts {
   formulationName?: string;
+  docReference?: string;
   stabiliserName: string;
   ea_kJ_mol: number;
   lnA: number;
@@ -819,6 +820,7 @@ const _CONFIDENCE_PDF_LABEL: Record<"high" | "medium" | "low", string> = {
 export function downloadTestMatrixPDF(opts: TestMatrixPDFOpts): void {
   const {
     formulationName,
+    docReference,
     stabiliserName,
     ea_kJ_mol,
     lnA,
@@ -881,6 +883,7 @@ export function downloadTestMatrixPDF(opts: TestMatrixPDFOpts): void {
   y = addSectionHeader(doc, "Test Parameters", y, pageW);
 
   const paramRows: [string, string][] = [
+    ...(docReference ? [["Reference / Doc No.", docReference] as [string, string]] : []),
     ...(formulationName ? [["Formulation", formulationName] as [string, string]] : []),
     ["Stabiliser", stabiliserName],
     ["Activation energy (Eₐ)", `${ea_kJ_mol.toFixed(0)} kJ mol⁻¹`],
@@ -1057,7 +1060,10 @@ export function downloadTestMatrixPDF(opts: TestMatrixPDFOpts): void {
   const formSlug = formulationName
     ? formulationName.replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 30)
     : null;
+  const refSlug = docReference
+    ? docReference.replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 20)
+    : null;
   const dateStr = new Date().toISOString().slice(0, 10);
-  const filenameParts = ["vcl-ageing-test-matrix", formSlug, stabSlug, dateStr].filter(Boolean);
+  const filenameParts = ["vcl-ageing-test-matrix", refSlug, formSlug, stabSlug, dateStr].filter(Boolean);
   doc.save(`${filenameParts.join("-")}.pdf`);
 }
