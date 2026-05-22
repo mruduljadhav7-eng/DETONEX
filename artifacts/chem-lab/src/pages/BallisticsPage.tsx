@@ -11566,6 +11566,10 @@ function ResultsModal({
                 const det = tabPhysics.detonation;
                 const D_km_s = (det.D_m_per_s / 1000).toFixed(3);
                 const tntColor = det.tnt_equiv_pct >= 100 ? "text-rose-600 dark:text-rose-400" : det.tnt_equiv_pct >= 60 ? "text-amber-600 dark:text-amber-400" : "text-sky-600 dark:text-sky-400";
+                // Detect AP in blend via ingredient_coverage (includes non-detonating components since task-191)
+                const blendContainsAP = det.jwl?.ingredient_coverage?.some(
+                  ic => /\bap\b|ammonium.?perchlorate/i.test(ic.name),
+                ) ?? false;
                 return (
                   <div className="space-y-4">
                     {/* Primary metrics row */}
@@ -11612,6 +11616,21 @@ function ResultsModal({
                       <div className="flex items-start gap-2 px-3 py-2.5 bg-amber-500/8 border border-amber-500/20 rounded-lg">
                         <AlertTriangle className="w-3.5 h-3.5 text-amber-600/80 flex-shrink-0 mt-0.5" />
                         <p className="text-[11px] text-amber-700/80 dark:text-amber-400/70 leading-snug">{det.notes}</p>
+                      </div>
+                    )}
+
+                    {/* AP upper-bound footnote */}
+                    {blendContainsAP && (
+                      <div className="flex items-start gap-2 px-3 py-2.5 bg-sky-500/8 border border-sky-500/20 rounded-lg">
+                        <Info className="w-3.5 h-3.5 text-sky-600/80 dark:text-sky-400/70 flex-shrink-0 mt-0.5" />
+                        <p className="text-[11px] text-sky-700/80 dark:text-sky-400/70 leading-snug">
+                          <strong>AP blend — detonation-initiation scenario.</strong>{" "}
+                          The CJ velocity and pressure are Kamlet-Jacobs upper-bound estimates computed assuming the
+                          ammonium perchlorate content contributes fully to the detonation wave.
+                          In normal service, AP-composite propellants <em>deflagrate</em> rather than detonate;
+                          these figures apply only to accidental initiation / sympathetic detonation hazard assessments.
+                          See the AP deflagration advisory in the JWL panel below for storage and handling guidance.
+                        </p>
                       </div>
                     )}
 
