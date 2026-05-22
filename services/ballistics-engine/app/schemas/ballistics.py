@@ -382,6 +382,13 @@ class SolverBlocks(BaseModel):
     sensitivity: SolverBlock
 
 
+class JWLIngredientCoverage(BaseModel):
+    """Per-ingredient JWL database coverage entry."""
+    name: str = Field(..., description="Ingredient name as resolved by the engine")
+    mass_fraction: float = Field(..., description="Blend-normalised mass fraction (0–1)")
+    has_jwl: bool = Field(..., description="True if JWL parameters were found for this ingredient")
+
+
 class JWLResult(BaseModel):
     """
     Jones-Wilkins-Lee (JWL) equation-of-state parameters for detonation products.
@@ -416,6 +423,14 @@ class JWLResult(BaseModel):
         description=(
             "Parameter provenance: 'user' if any blend component used a user-supplied override, "
             "'database' if all parameters are from the built-in database."
+        ),
+    )
+    ingredient_coverage: list[JWLIngredientCoverage] = Field(
+        default_factory=list,
+        description=(
+            "Per-ingredient JWL database availability for each detonating component. "
+            "has_jwl=True means parameters were found (database or user-supplied); "
+            "has_jwl=False means this ingredient was excluded from the blend EOS."
         ),
     )
 
