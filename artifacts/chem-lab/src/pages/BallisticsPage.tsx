@@ -10876,7 +10876,7 @@ function ResultsModal({
                               ⚠ {coveragePct}% of HE mass covered by JWL database. Components without literature JWL data were excluded from the blend; verify parameters before hydrocode use.
                             </p>
                           )}
-                          {!coverageFull && j.ingredient_coverage && j.ingredient_coverage.length > 0 && (
+                          {j.jwl_coverage_frac < 1 && j.ingredient_coverage && j.ingredient_coverage.length > 0 && (
                             <div className="space-y-1">
                               <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/50">
                                 Ingredient JWL Coverage
