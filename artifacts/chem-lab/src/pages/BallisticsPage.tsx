@@ -4608,16 +4608,59 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
   );
 }
 
+// ── JWL Low-Coverage Warning Banner ──────────────────────────────────────────
+
+const JWL_LOW_COV_DISMISSED_KEY = "jwl_lowCoverageDismissed";
+
+function JWLLowCoverageWarning({ coveragePct }: { coveragePct: string }) {
+  const [dismissed, setDismissed] = useState(
+    () => sessionStorage.getItem(JWL_LOW_COV_DISMISSED_KEY) === "1"
+  );
+
+  const dismiss = useCallback(() => {
+    sessionStorage.setItem(JWL_LOW_COV_DISMISSED_KEY, "1");
+    setDismissed(true);
+  }, []);
+
+  if (dismissed) return null;
+
+  return (
+    <div className="flex items-start gap-2.5 px-3 py-2.5 bg-red-500/10 border border-red-500/30 rounded-lg">
+      <AlertTriangle className="w-3.5 h-3.5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+      <div className="flex-1 min-w-0">
+        <p className="text-[11px] font-semibold text-red-700 dark:text-red-400 leading-snug">
+          Low JWL coverage ({coveragePct}%) — hydrocode results may be unreliable
+        </p>
+        <p className="text-[10px] text-red-600/80 dark:text-red-400/70 leading-snug mt-0.5">
+          Less than 75% of the blend's HE mass has published JWL data. The fitted EOS is poorly
+          constrained. Do not use these parameters in production hydrocodes without experimental
+          Hugoniot validation.
+        </p>
+      </div>
+      <button
+        onClick={dismiss}
+        title="Dismiss warning for this session"
+        className="flex-shrink-0 text-red-600/60 dark:text-red-400/50 hover:text-red-700 dark:hover:text-red-300 transition-colors"
+        aria-label="Dismiss low-coverage warning"
+      >
+        <X className="w-3 h-3" />
+      </button>
+    </div>
+  );
+}
+
 // ── JWL Hydrocode Export Buttons ─────────────────────────────────────────────
 
 function JWLExportButtons({
   jwl,
   detVelKmS,
   detPressureGPa,
+  lowCoverage,
 }: {
   jwl: JWLResult;
   detVelKmS: number;
   detPressureGPa: number;
+  lowCoverage?: boolean;
 }) {
   const JWL_PREVIEW_MODE_LS_KEY = "jwl_previewMode";
   const [copiedAutodyn, setCopiedAutodyn] = useState(false);
@@ -4769,14 +4812,16 @@ function JWLExportButtons({
   return (
     <div>
       {/* Button row: AUTODYN copy+download | LS-DYNA copy+download | Show/Hide card */}
-      <div className="flex items-center gap-1 flex-wrap">
+      <div className={cn("flex items-center gap-1 flex-wrap", lowCoverage && "opacity-60")}>
         <button
           onClick={() => doCopy(autodynCard, "AUTODYN", setCopiedAutodyn)}
-          title="Copy AUTODYN JWL material card"
+          title={lowCoverage ? "Copy AUTODYN JWL material card (low coverage — verify before use)" : "Copy AUTODYN JWL material card"}
           className={cn(
             "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
             copiedAutodyn
               ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+              : lowCoverage
+              ? "bg-muted/5 border-border/25 text-muted-foreground/40 hover:border-red-400/30 hover:text-red-600/60"
               : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80",
           )}
         >
@@ -4785,18 +4830,25 @@ function JWLExportButtons({
         </button>
         <button
           onClick={() => doDownload(autodynCard, "jwl_autodyn.txt")}
-          title="Download AUTODYN card as jwl_autodyn.txt"
-          className="flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium transition-colors bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80"
+          title={lowCoverage ? "Download AUTODYN card (low coverage — verify before use)" : "Download AUTODYN card as jwl_autodyn.txt"}
+          className={cn(
+            "flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium transition-colors",
+            lowCoverage
+              ? "bg-muted/5 border-border/25 text-muted-foreground/40 hover:border-red-400/30 hover:text-red-600/60"
+              : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80",
+          )}
         >
           <Download className="w-2.5 h-2.5" />
         </button>
         <button
           onClick={() => doCopy(lsDynaCard, "LS-DYNA", setCopiedLsDyna)}
-          title="Copy LS-DYNA *EOS_JWL block"
+          title={lowCoverage ? "Copy LS-DYNA *EOS_JWL block (low coverage — verify before use)" : "Copy LS-DYNA *EOS_JWL block"}
           className={cn(
             "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
             copiedLsDyna
               ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+              : lowCoverage
+              ? "bg-muted/5 border-border/25 text-muted-foreground/40 hover:border-red-400/30 hover:text-red-600/60"
               : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80",
           )}
         >
@@ -4806,7 +4858,12 @@ function JWLExportButtons({
         <button
           onClick={() => doDownload(lsDynaCard, "jwl_lsdyna.txt")}
           title="Download LS-DYNA card as jwl_lsdyna.txt"
-          className="flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium transition-colors bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80"
+          className={cn(
+            "flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium transition-colors",
+            lowCoverage
+              ? "bg-muted/5 border-border/25 text-muted-foreground/40 hover:border-red-400/30 hover:text-red-600/60"
+              : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80",
+          )}
         >
           <Download className="w-2.5 h-2.5" />
         </button>
@@ -10836,10 +10893,14 @@ function ResultsModal({
                               </span>
                             </div>
                           </div>
+                          {coverageLow && (
+                            <JWLLowCoverageWarning coveragePct={coveragePct} />
+                          )}
                           <JWLExportButtons
                             jwl={j}
                             detVelKmS={det.D_m_per_s / 1000}
                             detPressureGPa={det.P_GPa}
+                            lowCoverage={coverageLow}
                           />
                           <div className="overflow-x-auto">
                             <table className="w-full text-[11px] font-mono border-collapse">
