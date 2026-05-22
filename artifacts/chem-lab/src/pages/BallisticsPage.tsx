@@ -4649,6 +4649,47 @@ function JWLLowCoverageWarning({ coveragePct }: { coveragePct: string }) {
   );
 }
 
+// ── AP Deflagration Advisory ──────────────────────────────────────────────────
+
+const JWL_AP_DEFLAGRATION_DISMISSED_KEY = "jwl_apDeflagrationDismissed";
+
+function JWLAPDeflagrationWarning() {
+  const [dismissed, setDismissed] = useState(
+    () => sessionStorage.getItem(JWL_AP_DEFLAGRATION_DISMISSED_KEY) === "1"
+  );
+
+  const dismiss = useCallback(() => {
+    sessionStorage.setItem(JWL_AP_DEFLAGRATION_DISMISSED_KEY, "1");
+    setDismissed(true);
+  }, []);
+
+  if (dismissed) return null;
+
+  return (
+    <div className="flex items-start gap-2.5 px-3 py-2.5 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+      <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+      <div className="flex-1 min-w-0">
+        <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 leading-snug">
+          AP modelled as detonating charge — worst-case hydrocode analysis only
+        </p>
+        <p className="text-[10px] text-amber-600/80 dark:text-amber-400/70 leading-snug mt-0.5">
+          Ammonium perchlorate normally deflagrates in composite propellants under motor
+          operating conditions. This JWL EOS is valid only for shock-initiation / detonation
+          scenarios. Do not use these parameters to model normal rocket motor combustion.
+        </p>
+      </div>
+      <button
+        onClick={dismiss}
+        title="Dismiss advisory for this session"
+        className="flex-shrink-0 text-amber-600/60 dark:text-amber-400/50 hover:text-amber-700 dark:hover:text-amber-300 transition-colors"
+        aria-label="Dismiss AP deflagration advisory"
+      >
+        <X className="w-3 h-3" />
+      </button>
+    </div>
+  );
+}
+
 // ── JWL Hydrocode Export Buttons ─────────────────────────────────────────────
 
 function JWLExportButtons({
@@ -10863,6 +10904,10 @@ function ResultsModal({
                       const coverageFull = j.jwl_coverage_frac >= 0.95;
                       const coveragePartial = j.jwl_coverage_frac >= 0.75 && j.jwl_coverage_frac < 0.95;
                       const coverageLow = j.jwl_coverage_frac < 0.75; // eslint-disable-line @typescript-eslint/no-unused-vars
+                      const _AP_NAMES = new Set(["ammonium perchlorate", "ap", "nh4clo4"]);
+                      const blendContainsAP = j.ingredient_coverage?.some(
+                        (ic) => _AP_NAMES.has(ic.name.toLowerCase())
+                      ) ?? false;
                       const badgeLabel = coverageFull ? "Full" : coveragePartial ? "Partial" : "Low";
                       const badgeClass = coverageFull
                         ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25"
@@ -10895,6 +10940,9 @@ function ResultsModal({
                           </div>
                           {coverageLow && (
                             <JWLLowCoverageWarning coveragePct={coveragePct} />
+                          )}
+                          {blendContainsAP && (
+                            <JWLAPDeflagrationWarning />
                           )}
                           <JWLExportButtons
                             jwl={j}
