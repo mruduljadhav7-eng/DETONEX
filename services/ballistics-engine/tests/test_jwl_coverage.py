@@ -86,6 +86,15 @@ _LOOKUP_CASES = [
     ("hydrazinium nitroformate", "HNF full name (task-158 required)"),
     ("hnf", "HNF short alias (task-158 required)"),
     ("hydrazine nitroformate", "HNF alternate spelling (task-158 required)"),
+    # --- AP particle-size / grade-name aliases (task-174) ---
+    ("ap-2", "AP grade AP-2 (task-174 required)"),
+    ("ap-200", "AP grade AP-200 (task-174 required)"),
+    ("ap-400", "AP grade AP-400 (task-174 required)"),
+    ("coarse ap", "AP coarse grade (task-174 required)"),
+    ("fine ap", "AP fine grade (task-174 required)"),
+    ("ultrafine ap", "AP ultrafine grade (task-174 required)"),
+    ("ap class i", "AP Class I (task-174 required)"),
+    ("ap class ii", "AP Class II (task-174 required)"),
 ]
 
 
@@ -203,6 +212,50 @@ class TestJwlCoverageSpecific:
         assert _resolve_jwl("EGDN") is not None
         assert _resolve_jwl("AP") is not None
         assert _resolve_jwl("HNF") is not None
+
+
+class TestAPGradeAliases:
+    """JWL and KJ coverage for AP particle-size grade names (task-174)."""
+
+    _GRADE_ALIASES = [
+        "ap-2", "ap-200", "ap-400",
+        "coarse ap", "fine ap", "ultrafine ap",
+        "ap class i", "ap class ii",
+    ]
+
+    @pytest.mark.parametrize("grade", _GRADE_ALIASES)
+    def test_grade_jwl_resolves(self, grade: str) -> None:
+        assert _resolve_jwl(grade) is not None, (
+            f"_resolve_jwl({grade!r}) returned None — grade alias missing from _JWL_PARAMS"
+        )
+
+    @pytest.mark.parametrize("grade", _GRADE_ALIASES)
+    def test_grade_kj_resolves(self, grade: str) -> None:
+        assert _resolve_kj(grade) is not None, (
+            f"_resolve_kj({grade!r}) returned None — grade alias missing from _KJ_PARAMS"
+        )
+
+    @pytest.mark.parametrize("grade", _GRADE_ALIASES)
+    def test_grade_jwl_rho0_matches_ap(self, grade: str) -> None:
+        result = _resolve_jwl(grade)
+        assert result is not None
+        assert result["rho0"] == pytest.approx(1.950), (
+            f"{grade!r}: rho0 should be 1.95 g/cm³ (all AP grades share the same crystal density)"
+        )
+
+    @pytest.mark.parametrize("grade", _GRADE_ALIASES)
+    def test_grade_kj_rho_tmd_matches_ap(self, grade: str) -> None:
+        result = _resolve_kj(grade)
+        assert result is not None
+        assert result["rho_tmd"] == pytest.approx(1.950), (
+            f"{grade!r}: rho_tmd should be 1.95 g/cm³"
+        )
+
+    @pytest.mark.parametrize("grade", _GRADE_ALIASES)
+    def test_grade_case_insensitive(self, grade: str) -> None:
+        assert _resolve_jwl(grade.upper()) is not None, (
+            f"_resolve_jwl({grade.upper()!r}) should resolve case-insensitively"
+        )
 
 
 class TestKJCoverageAP:

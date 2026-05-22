@@ -309,6 +309,40 @@ _JWL_PARAMS: dict[str, dict[str, float]] = {
         "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
         "E0": 3.90, "rho0": 1.950,
     },
+    # AP particle-size / grade-name aliases — all grades share the same
+    # crystal-density EOS at ρ₀ = 1.95 g/cm³ (Dobratz & Crawford 1985).
+    "ap-2": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    "ap-200": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    "ap-400": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    "coarse ap": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    "fine ap": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    "ultrafine ap": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    "ap class i": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    "ap class ii": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
     # -----------------------------------------------------------------------
     # Hydrazinium nitroformate (HNF, N₂H₅⁺ C(NO₂)₃⁻) — high-performance
     # "green" oxidiser; D ≈ 8.1 km/s, P_CJ ≈ 24 GPa at ρ₀ = 1.860 g/cm³.
@@ -543,6 +577,32 @@ _KJ_PARAMS: dict[str, dict[str, float]] = {
         "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
     },
     "nh4clo4": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    # AP particle-size / grade-name aliases (task-174) — all grades share the
+    # same crystal-density KJ parameters (Dobratz & Crawford 1985 UCRL-52997).
+    "ap-2": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    "ap-200": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    "ap-400": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    "coarse ap": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    "fine ap": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    "ultrafine ap": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    "ap class i": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    "ap class ii": {
         "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
     },
 }
