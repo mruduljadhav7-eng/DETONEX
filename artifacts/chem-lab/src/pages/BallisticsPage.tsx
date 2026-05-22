@@ -804,6 +804,12 @@ interface OptimizeResult {
   before_after?: BeforeAfterRow[] | null;
 }
 
+interface JWLIngredientCoverage {
+  name: string;
+  mass_fraction: number;
+  has_jwl: boolean;
+}
+
 interface JWLResult {
   A: number;
   B: number;
@@ -814,6 +820,7 @@ interface JWLResult {
   rho0: number;
   jwl_coverage_frac: number;
   source?: string;
+  ingredient_coverage?: JWLIngredientCoverage[];
 }
 
 interface CustomJwlEntry {
@@ -6584,6 +6591,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                             maxDays: parseFloat(plannerMaxDays),
                             depletionAtTarget: plannerMatrix.depletionAtTarget,
                             rows: plannerMatrix.rows,
+                            dataConfidence: kinetics.confidence,
                           });
                         }}
                         className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded border border-border/40 bg-muted/10 hover:bg-muted/20 text-muted-foreground/70 hover:text-foreground/80 transition-colors"
@@ -6591,29 +6599,6 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                         <Download className="w-3 h-3" />
                         Download PDF
                       </button>
-                    </div>
-
-                    {/* Preview modal */}
-                    {showMatrixPreview && kinetics && plannerMatrix && (
-                      <TestMatrixPreviewModal
-                        opts={{
-                          formulationName: formulationName,
-                          stabiliserName: ageing.stabiliser_name ?? "Unknown",
-                          ea_kJ_mol: kinetics.ea / 1000,
-                          lnA: kinetics.lnA,
-                          storageTempC: selectedTemp,
-                          targetYears: parseFloat(plannerTargetYears),
-                          maxDays: parseFloat(plannerMaxDays),
-                          depletionAtTarget: plannerMatrix.depletionAtTarget,
-                          rows: plannerMatrix.rows,
-                          dataConfidence: kinetics.confidence,
-                        });
-                      }}
-                      className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded border border-border/40 bg-muted/10 hover:bg-muted/20 text-muted-foreground/70 hover:text-foreground/80 transition-colors"
-                    >
-                      <Download className="w-3 h-3" />
-                      Download PDF
-                    </button>
                     </div>
 
                     {/* Preview modal */}
@@ -10890,6 +10875,51 @@ function ResultsModal({
                             <p className={`text-[10px] leading-snug ${coveragePartial ? "text-amber-700/70 dark:text-amber-400/60" : "text-red-700/70 dark:text-red-400/60"}`}>
                               ⚠ {coveragePct}% of HE mass covered by JWL database. Components without literature JWL data were excluded from the blend; verify parameters before hydrocode use.
                             </p>
+                          )}
+                          {!coverageFull && j.ingredient_coverage && j.ingredient_coverage.length > 0 && (
+                            <div className="space-y-1">
+                              <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/50">
+                                Ingredient JWL Coverage
+                              </p>
+                              <div className="flex flex-col gap-0.5">
+                                {j.ingredient_coverage.map((ing) => (
+                                  <div
+                                    key={ing.name}
+                                    className={cn(
+                                      "flex items-center justify-between gap-2 px-2 py-1 rounded border text-[10px]",
+                                      ing.has_jwl
+                                        ? "bg-emerald-500/5 border-emerald-500/15"
+                                        : "bg-red-500/5 border-red-500/15",
+                                    )}
+                                  >
+                                    <div className="flex items-center gap-1.5 min-w-0">
+                                      {ing.has_jwl
+                                        ? <Check className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                                        : <X className="w-2.5 h-2.5 text-red-500 dark:text-red-400 flex-shrink-0" />}
+                                      <span className={cn(
+                                        "truncate font-mono",
+                                        ing.has_jwl ? "text-foreground/70" : "text-red-700 dark:text-red-400",
+                                      )}>
+                                        {ing.name}
+                                      </span>
+                                    </div>
+                                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                                      <span className="font-mono text-muted-foreground/50">
+                                        {(ing.mass_fraction * 100).toFixed(1)} wt%
+                                      </span>
+                                      <span className={cn(
+                                        "px-1 rounded text-[9px] font-bold uppercase",
+                                        ing.has_jwl
+                                          ? "text-emerald-700 dark:text-emerald-400"
+                                          : "text-red-600 dark:text-red-400",
+                                      )}>
+                                        {ing.has_jwl ? "In DB" : "Missing"}
+                                      </span>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
                           )}
                           <p className="text-[10px] text-muted-foreground/40 leading-snug">
                             P(V) = A(1 − ω/R₁V)·e<sup>−R₁V</sup> + B(1 − ω/R₂V)·e<sup>−R₂V</sup> + ωE₀/V, V = v/v₀.
