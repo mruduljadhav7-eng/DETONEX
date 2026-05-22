@@ -4736,6 +4736,9 @@ function JWLExportButtons({
 
 const SHELF_LIFE_REGION_LS_KEY = "shelfLife_selectedRegion";
 const SHELF_LIFE_TEMPS_LS_KEY = "shelfLife_customMonthlyTemps";
+const PLANNER_TARGET_YEARS_LS_KEY = "shelfLife_plannerTargetYears";
+const PLANNER_MAX_DAYS_LS_KEY = "shelfLife_plannerMaxDays";
+const PLANNER_SELECTED_TEMPS_LS_KEY = "shelfLife_plannerSelectedTemps";
 
 const STANAG_TEST_TEMPS: { temp: number; protocols: string[] }[] = [
   { temp: 40,   protocols: ["STANAG 4110"] },
@@ -5066,11 +5069,44 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
 
   // Accelerated ageing test planner state
   const [showTestPlanner, setShowTestPlanner] = useState(false);
-  const [plannerTargetYears, setPlannerTargetYears] = useState("10");
-  const [plannerMaxDays, setPlannerMaxDays] = useState("56");
-  const [plannerSelectedTemps, setPlannerSelectedTemps] = useState<Set<number>>(
-    () => new Set([65.5, 70, 80]),
-  );
+  const [plannerTargetYears, setPlannerTargetYears] = useState<string>(() => {
+    try {
+      const raw = localStorage.getItem(PLANNER_TARGET_YEARS_LS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const n = parseFloat(parsed);
+        if (typeof parsed === "string" && isFinite(n) && n > 0 && n <= 50) return parsed;
+      }
+    } catch {}
+    return "10";
+  });
+  const [plannerMaxDays, setPlannerMaxDays] = useState<string>(() => {
+    try {
+      const raw = localStorage.getItem(PLANNER_MAX_DAYS_LS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const n = parseFloat(parsed);
+        if (typeof parsed === "string" && isFinite(n) && n > 0 && n <= 365) return parsed;
+      }
+    } catch {}
+    return "56";
+  });
+  const [plannerSelectedTemps, setPlannerSelectedTemps] = useState<Set<number>>(() => {
+    try {
+      const raw = localStorage.getItem(PLANNER_SELECTED_TEMPS_LS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (
+          Array.isArray(parsed) &&
+          parsed.length >= 1 &&
+          parsed.every((n: unknown) => typeof n === "number")
+        ) {
+          return new Set(parsed as number[]);
+        }
+      }
+    } catch {}
+    return new Set([65.5, 70, 80]);
+  });
 
   // Compare mode: compute curves for all stabilisers, filter by selection client-side
   const compareData = useMemo(() => {
@@ -5188,6 +5224,18 @@ function ShelfLifePanel({ ageing }: { ageing: AgeingResult }) {
   useEffect(() => {
     try { localStorage.setItem(SHELF_LIFE_TEMPS_LS_KEY, JSON.stringify(customMonthlyTemps)); } catch {}
   }, [customMonthlyTemps]);
+
+  useEffect(() => {
+    try { localStorage.setItem(PLANNER_TARGET_YEARS_LS_KEY, JSON.stringify(plannerTargetYears)); } catch {}
+  }, [plannerTargetYears]);
+
+  useEffect(() => {
+    try { localStorage.setItem(PLANNER_MAX_DAYS_LS_KEY, JSON.stringify(plannerMaxDays)); } catch {}
+  }, [plannerMaxDays]);
+
+  useEffect(() => {
+    try { localStorage.setItem(PLANNER_SELECTED_TEMPS_LS_KEY, JSON.stringify(Array.from(plannerSelectedTemps))); } catch {}
+  }, [plannerSelectedTemps]);
 
   // Handle region preset selection
   const handleRegionSelect = useCallback((region: string) => {
