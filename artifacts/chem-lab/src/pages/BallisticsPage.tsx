@@ -4889,6 +4889,7 @@ function JWLExportButtons({
   // Copy / download still use `activeCard` (plain text) — highlighting is display-only.
   const highlightedCard = useMemo(() => {
     const tc = PREVIEW_THEMES[previewTheme];
+    const isLsDyna = previewMode === "lsdyna";
 
     const tokenizeLine = (line: string): React.ReactNode => {
       const trimmed = line.trimStart();
@@ -4901,6 +4902,51 @@ function JWLExportButtons({
       // LS-DYNA keyword directives (*EOS_JWL, *MAT_HIGH_EXPLOSIVE_BURN, …)
       if (trimmed.startsWith("*")) {
         return <span className={tc.keyword}>{line}</span>;
+      }
+
+      // LS-DYNA fixed-width data rows: validate each 10-char field for overflow.
+      // LS-DYNA uses right-justified 10-char fields; a properly formatted field always
+      // starts with at least one leading space.  If a field has no leading space, the
+      // preceding field overflowed its column and displaced the boundary.
+      if (isLsDyna && line.length > 0) {
+        const FIELD_W = 10;
+        const parts: React.ReactNode[] = [];
+        let hasOverflow = false;
+
+        for (let i = 0; i * FIELD_W < line.length; i++) {
+          const start = i * FIELD_W;
+          const chunk = line.substring(start, start + FIELD_W);
+          // A full-width chunk that starts with a non-space means a previous field
+          // overflowed into this column — flag it.
+          const overflows = chunk.length === FIELD_W && !chunk.startsWith(" ");
+          if (overflows) {
+            hasOverflow = true;
+            parts.push(
+              <span
+                key={i}
+                className="bg-rose-500/25 text-rose-400 rounded-sm"
+                title="field overflow — value exceeds 10-char column width"
+              >
+                {chunk}
+              </span>
+            );
+          } else {
+            parts.push(
+              <span key={i} className={tc.number}>{chunk}</span>
+            );
+          }
+        }
+
+        return (
+          <>
+            {parts}
+            {hasOverflow && (
+              <span className="ml-1.5 text-[9px] font-semibold text-rose-500 uppercase tracking-wide select-none">
+                field overflow
+              </span>
+            )}
+          </>
+        );
       }
 
       // AUTODYN structural keywords (MATERIAL / EOS / END EOS / END MATERIAL)
@@ -4951,7 +4997,7 @@ function JWLExportButtons({
         {line === "" && <span>&#8203;</span>}
       </span>
     ));
-  }, [activeCard, previewTheme]);
+  }, [activeCard, previewTheme, previewMode]);
 
   return (
     <div>
