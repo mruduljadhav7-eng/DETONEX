@@ -165,6 +165,53 @@ class EvaluateRequest(BaseModel):
         ),
     )
 
+    @field_validator("custom_jwl")
+    @classmethod
+    def validate_custom_jwl_ranges(
+        cls, v: dict[str, dict[str, float]] | None
+    ) -> dict[str, dict[str, float]] | None:
+        if v is None:
+            return v
+
+        _REQUIRED: frozenset[str] = frozenset({"A", "B", "R1", "R2", "omega", "E0", "rho0"})
+        _RANGES: dict[str, tuple[float, float]] = {
+            "A":     (100.0,  3000.0),
+            "B":     (0.5,    200.0),
+            "R1":    (2.0,    8.0),
+            "R2":    (0.5,    4.0),
+            "omega": (0.1,    1.0),
+            "E0":    (1.0,    50.0),
+            "rho0":  (0.5,    4.0),
+        }
+        _UNITS: dict[str, str] = {
+            "A": "GPa", "B": "GPa", "R1": "—", "R2": "—",
+            "omega": "—", "E0": "GJ/m³", "rho0": "g/cm³",
+        }
+
+        errors: list[str] = []
+        for compound, params in v.items():
+            missing = _REQUIRED - set(params.keys())
+            if missing:
+                errors.append(
+                    f"'{compound}': missing required JWL key(s): {', '.join(sorted(missing))}"
+                )
+            for key, (lo, hi) in _RANGES.items():
+                val = params.get(key)
+                if val is None:
+                    continue
+                if not (lo <= val <= hi):
+                    unit = _UNITS.get(key, "")
+                    errors.append(
+                        f"'{compound}': {key}={val} {unit} is outside the physically "
+                        f"plausible range [{lo}\u2013{hi} {unit}]".strip()
+                    )
+
+        if errors:
+            raise ValueError(
+                "Custom JWL validation failed — " + "; ".join(errors)
+            )
+        return v
+
 
 class RegressionResult(BaseModel):
     a: float

@@ -700,6 +700,28 @@ const DEFAULT_GRAIN_GEOMETRY: GrainGeometryState = {
 const GRAIN_GEOMETRY_LS_KEY    = "mjlabs.ballistics.grain_geometry.v1";
 const MOTOR_PROP_MASS_LS_KEY   = "mjlabs.ballistics.motor_prop_mass_kg.v1";
 const CUSTOM_JWL_LS_KEY        = "mjlabs.ballistics.custom_jwl_entries.v1";
+
+const JWL_PARAM_CONFIG = {
+  A:     { min: 100,   max: 3000,  margMin: 150,  margMax: 2500, unit: "GPa",   rangeLabel: "100–3000 GPa",   fullDesc: "Pressure coefficient A — typical range 100–3000 GPa" },
+  B:     { min: 0.5,   max: 200,   margMin: 1,    margMax: 150,  unit: "GPa",   rangeLabel: "0.5–200 GPa",    fullDesc: "Pressure coefficient B — typical range 0.5–200 GPa" },
+  R1:    { min: 2,     max: 8,     margMin: 2.5,  margMax: 7.5,  unit: "—",     rangeLabel: "2–8",            fullDesc: "Exponential decay parameter R₁ — typical range 2–8" },
+  R2:    { min: 0.5,   max: 4,     margMin: 0.8,  margMax: 3.5,  unit: "—",     rangeLabel: "0.5–4",          fullDesc: "Exponential decay parameter R₂ — typical range 0.5–4" },
+  omega: { min: 0.1,   max: 1.0,   margMin: 0.15, margMax: 0.9,  unit: "—",     rangeLabel: "0.1–1.0",        fullDesc: "Grüneisen parameter ω — typical range 0.1–1.0" },
+  E0:    { min: 1,     max: 50,    margMin: 2,    margMax: 40,   unit: "GJ/m³", rangeLabel: "1–50 GJ/m³",    fullDesc: "Initial specific internal energy E₀ — typical range 1–50 GJ/m³" },
+  rho0:  { min: 0.5,   max: 4.0,   margMin: 0.8,  margMax: 3.5,  unit: "g/cm³", rangeLabel: "0.5–4.0 g/cm³", fullDesc: "Reference (crystal) density ρ₀ — typical range 0.5–4.0 g/cm³" },
+} as const satisfies Record<string, { min: number; max: number; margMin: number; margMax: number; unit: string; rangeLabel: string; fullDesc: string }>;
+
+type JwlParamKey = keyof typeof JWL_PARAM_CONFIG;
+
+function getJwlFieldState(key: JwlParamKey, value: string): "empty" | "ok" | "marginal" | "invalid" {
+  if (!value || value.trim() === "") return "empty";
+  const v = parseFloat(value);
+  if (isNaN(v)) return "invalid";
+  const cfg = JWL_PARAM_CONFIG[key];
+  if (v < cfg.min || v > cfg.max) return "invalid";
+  if (v < cfg.margMin || v > cfg.margMax) return "marginal";
+  return "ok";
+}
 const _VALID_GRAIN_TYPES: ReadonlySet<GrainType> = new Set([
   "bates", "cylindrical_core", "finocyl", "star", "end_burning",
 ]);
@@ -14548,28 +14570,49 @@ export default function BallisticsPage() {
                   </div>
                   <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
                     {([
-                      { key: "A" as const, label: "A", unit: "GPa", hint: "Exponential pressure coefficient A" },
-                      { key: "B" as const, label: "B", unit: "GPa", hint: "Exponential pressure coefficient B" },
-                      { key: "R1" as const, label: "R1", unit: "—", hint: "Exponential decay parameter R₁" },
-                      { key: "R2" as const, label: "R2", unit: "—", hint: "Exponential decay parameter R₂" },
-                      { key: "omega" as const, label: "ω", unit: "—", hint: "Grüneisen parameter ω" },
-                      { key: "E0" as const, label: "E₀", unit: "GJ/m³", hint: "Initial specific internal energy" },
-                      { key: "rho0" as const, label: "ρ₀", unit: "g/cm³", hint: "Reference density" },
-                    ] as const).map(({ key, label, unit, hint }) => (
-                      <div key={key} className="space-y-0.5" title={hint}>
-                        <label className="text-[10px] font-semibold uppercase tracking-wider text-foreground/50">
-                          {label} <span className="font-normal text-muted-foreground/35 text-[9px]">{unit}</span>
+                      { key: "A" as const,     label: "A",  },
+                      { key: "B" as const,     label: "B",  },
+                      { key: "R1" as const,    label: "R1", },
+                      { key: "R2" as const,    label: "R2", },
+                      { key: "omega" as const, label: "ω",  },
+                      { key: "E0" as const,    label: "E₀", },
+                      { key: "rho0" as const,  label: "ρ₀", },
+                    ] as const).map(({ key, label }) => {
+                      const cfg = JWL_PARAM_CONFIG[key];
+                      const state = getJwlFieldState(key, entry[key]);
+                      const tooltipText = `${cfg.fullDesc}\nPlausible range: ${cfg.rangeLabel}${state === "invalid" ? "\n⛔ Value is outside the physically plausible range — hydrocode output will be unreliable." : state === "marginal" ? "\n⚠ Value is at the margin of the expected range — verify against Hugoniot data." : ""}`;
+                      const inputCls = cn(
+                        "w-full px-1.5 py-1 bg-background rounded text-[11px] font-mono text-foreground focus:outline-none focus:ring-1 placeholder:text-muted-foreground/35 border transition-colors",
+                        state === "invalid"
+                          ? "border-red-400/80 bg-red-500/5 focus:ring-red-400/40 focus:border-red-400/80"
+                          : state === "marginal"
+                          ? "border-amber-400/70 bg-amber-500/5 focus:ring-amber-400/40 focus:border-amber-400/70"
+                          : "border-border/60 focus:ring-primary/30 focus:border-primary/50"
+                      );
+                      return (
+                      <div key={key} className="space-y-0.5" title={tooltipText}>
+                        <label className="flex items-center gap-0.5 text-[10px] font-semibold uppercase tracking-wider text-foreground/50">
+                          {label}
+                          <span className="font-normal text-muted-foreground/35 text-[9px] ml-0.5">{cfg.unit}</span>
+                          {state === "invalid" && (
+                            <span className="ml-auto text-red-500 text-[9px] font-bold leading-none" title="Out of plausible range">⛔</span>
+                          )}
+                          {state === "marginal" && (
+                            <span className="ml-auto text-amber-500 text-[9px] font-bold leading-none" title="Marginal value — verify">⚠</span>
+                          )}
                         </label>
                         <input
                           type="number"
                           step="any"
                           value={entry[key]}
                           onChange={e => setCustomJwlEntries(prev => prev.map((x, i) => i === idx ? { ...x, [key]: e.target.value } : x))}
-                          placeholder="0"
-                          className="w-full px-1.5 py-1 bg-background border border-border/60 rounded text-[11px] font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 placeholder:text-muted-foreground/35"
+                          placeholder={cfg.rangeLabel.split("–")[0]}
+                          className={inputCls}
                         />
+                        <p className="text-[9px] text-muted-foreground/35 leading-none">{cfg.rangeLabel}</p>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               ))}
