@@ -4596,10 +4596,14 @@ function JWLExportButtons({
   detVelKmS: number;
   detPressureGPa: number;
 }) {
+  const JWL_PREVIEW_MODE_LS_KEY = "jwl_previewMode";
   const [copiedAutodyn, setCopiedAutodyn] = useState(false);
   const [copiedLsDyna, setCopiedLsDyna] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
-  const [previewMode, setPreviewMode] = useState<"autodyn" | "lsdyna">("autodyn");
+  const [previewMode, setPreviewMode] = useState<"autodyn" | "lsdyna">(
+    () => (localStorage.getItem(JWL_PREVIEW_MODE_LS_KEY) as "autodyn" | "lsdyna") ?? "autodyn"
+  );
+  useEffect(() => { localStorage.setItem(JWL_PREVIEW_MODE_LS_KEY, previewMode); }, [previewMode]);
 
   const autodynCard = useMemo(() => {
     const pad = (label: string, val: string, comment?: string) => {
