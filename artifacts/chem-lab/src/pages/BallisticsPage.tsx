@@ -10327,15 +10327,27 @@ function ResultsModal({
                     {det.jwl && (() => {
                       const j = det.jwl;
                       const coveragePct = (j.jwl_coverage_frac * 100).toFixed(0);
-                      const coverageOk = j.jwl_coverage_frac >= 0.95;
+                      const coverageFull = j.jwl_coverage_frac >= 0.95;
+                      const coveragePartial = j.jwl_coverage_frac >= 0.75 && j.jwl_coverage_frac < 0.95;
+                      const coverageLow = j.jwl_coverage_frac < 0.75; // eslint-disable-line @typescript-eslint/no-unused-vars
+                      const badgeLabel = coverageFull ? "Full" : coveragePartial ? "Partial" : "Low";
+                      const badgeClass = coverageFull
+                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25"
+                        : coveragePartial
+                        ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25"
+                        : "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/25";
+                      const tooltipText = `JWL coverage fraction: ${coveragePct}% of the blend's HE mass has published JWL equation-of-state parameters in the database. ≥95% = Full (green), 75–95% = Partial (amber), <75% = Low (red). Components without JWL data are excluded from the blend fit; lower coverage reduces EOS accuracy.`;
                       return (
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2 flex-wrap">
                             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
                               JWL Equation of State — Hydrocode Input (AUTODYN / LS-DYNA)
                             </p>
-                            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${coverageOk ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25" : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25"}`}>
-                              {coveragePct}% DB coverage
+                            <span
+                              title={tooltipText}
+                              className={`text-[10px] font-mono px-1.5 py-0.5 rounded border cursor-help ${badgeClass}`}
+                            >
+                              JWL Coverage: {badgeLabel} ({coveragePct}%)
                             </span>
                           </div>
                           <JWLExportButtons
@@ -10373,8 +10385,8 @@ function ResultsModal({
                               </tbody>
                             </table>
                           </div>
-                          {!coverageOk && (
-                            <p className="text-[10px] text-amber-700/70 dark:text-amber-400/60 leading-snug">
+                          {!coverageFull && (
+                            <p className={`text-[10px] leading-snug ${coveragePartial ? "text-amber-700/70 dark:text-amber-400/60" : "text-red-700/70 dark:text-red-400/60"}`}>
                               ⚠ {coveragePct}% of HE mass covered by JWL database. Components without literature JWL data were excluded from the blend; verify parameters before hydrocode use.
                             </p>
                           )}
