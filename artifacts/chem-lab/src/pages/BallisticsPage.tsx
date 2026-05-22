@@ -4623,15 +4623,20 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
 
 const JWL_LOW_COV_DISMISSED_KEY = "jwl_lowCoverageDismissed";
 
-function JWLLowCoverageWarning({ coveragePct }: { coveragePct: string }) {
+function JWLLowCoverageWarning({ coveragePct, formulationKey }: { coveragePct: string; formulationKey: string }) {
+  const storageKey = `${JWL_LOW_COV_DISMISSED_KEY}_${formulationKey}`;
   const [dismissed, setDismissed] = useState(
-    () => sessionStorage.getItem(JWL_LOW_COV_DISMISSED_KEY) === "1"
+    () => sessionStorage.getItem(storageKey) === "1"
   );
 
+  useEffect(() => {
+    setDismissed(sessionStorage.getItem(storageKey) === "1");
+  }, [storageKey]);
+
   const dismiss = useCallback(() => {
-    sessionStorage.setItem(JWL_LOW_COV_DISMISSED_KEY, "1");
+    sessionStorage.setItem(storageKey, "1");
     setDismissed(true);
-  }, []);
+  }, [storageKey]);
 
   if (dismissed) return null;
 
@@ -11652,7 +11657,14 @@ function ResultsModal({
                             </div>
                           </div>
                           {coverageLow && (
-                            <JWLLowCoverageWarning coveragePct={coveragePct} />
+                            <JWLLowCoverageWarning
+                              coveragePct={coveragePct}
+                              formulationKey={(j.ingredient_coverage ?? [])
+                                .slice()
+                                .sort((a, b) => a.name.localeCompare(b.name))
+                                .map((ic) => `${ic.name}:${ic.mass_fraction.toFixed(4)}`)
+                                .join("|")}
+                            />
                           )}
                           {blendContainsAP && (
                             <JWLAPDeflagrationWarning />
