@@ -4697,12 +4697,17 @@ function JWLExportButtons({
   detVelKmS,
   detPressureGPa,
   lowCoverage,
+  formulationName,
 }: {
   jwl: JWLResult;
   detVelKmS: number;
   detPressureGPa: number;
   lowCoverage?: boolean;
+  formulationName?: string;
 }) {
+  const nameSlug = formulationName
+    ? formulationName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 30)
+    : "blend";
   const JWL_PREVIEW_MODE_LS_KEY = "jwl_previewMode";
   const [copiedAutodyn, setCopiedAutodyn] = useState(false);
   const [copiedLsDyna, setCopiedLsDyna] = useState(false);
@@ -4870,8 +4875,8 @@ function JWLExportButtons({
           {copiedAutodyn ? "Copied!" : "AUTODYN"}
         </button>
         <button
-          onClick={() => doDownload(autodynCard, "jwl_autodyn.txt")}
-          title={lowCoverage ? "Download AUTODYN card (low coverage — verify before use)" : "Download AUTODYN card as jwl_autodyn.txt"}
+          onClick={() => doDownload(autodynCard, `jwl_${nameSlug}_autodyn.txt`)}
+          title={lowCoverage ? `Download AUTODYN card as jwl_${nameSlug}_autodyn.txt (low coverage — verify before use)` : `Download AUTODYN card as jwl_${nameSlug}_autodyn.txt`}
           className={cn(
             "flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium transition-colors",
             lowCoverage
@@ -4897,8 +4902,8 @@ function JWLExportButtons({
           {copiedLsDyna ? "Copied!" : "LS-DYNA"}
         </button>
         <button
-          onClick={() => doDownload(lsDynaCard, "jwl_lsdyna.txt")}
-          title="Download LS-DYNA card as jwl_lsdyna.txt"
+          onClick={() => doDownload(lsDynaCard, `jwl_${nameSlug}_lsdyna.txt`)}
+          title={lowCoverage ? `Download LS-DYNA card as jwl_${nameSlug}_lsdyna.txt (low coverage — verify before use)` : `Download LS-DYNA card as jwl_${nameSlug}_lsdyna.txt`}
           className={cn(
             "flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium transition-colors",
             lowCoverage
@@ -10949,6 +10954,7 @@ function ResultsModal({
                             detVelKmS={det.D_m_per_s / 1000}
                             detPressureGPa={det.P_GPa}
                             lowCoverage={coverageLow}
+                            formulationName={tabFormulation?.label ?? `Candidate_${String.fromCharCode(65 + tabCandidateIdx)}`}
                           />
                           <div className="overflow-x-auto">
                             <table className="w-full text-[11px] font-mono border-collapse">
