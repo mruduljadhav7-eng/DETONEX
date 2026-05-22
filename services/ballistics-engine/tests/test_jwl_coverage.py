@@ -3,8 +3,9 @@ Parametrised unit tests for JWL EOS database coverage.
 
 Verifies that _resolve_jwl() returns a non-None result for every compound
 added in task-152 (NQ/picrite, ADN, TMETN, BTTN, EGDN, HNS, DINA,
-nitrocellulose, tetryzene) as well as the full set of name aliases,
-and that the returned dict contains all seven required JWL keys.
+nitrocellulose, tetryzene) and task-158 (AP, HNF) as well as the full
+set of name aliases, and that the returned dict contains all seven
+required JWL keys.
 """
 
 import os
@@ -77,6 +78,14 @@ _LOOKUP_CASES = [
     ("nc", "NC short alias (task-152 required)"),
     # --- Tetryzene (task-152) ---
     ("tetryzene", "Tetryzene (task-152 required)"),
+    # --- AP / ammonium perchlorate (task-158) ---
+    ("ammonium perchlorate", "AP full name (task-158 required)"),
+    ("ap", "AP short alias (task-158 required)"),
+    ("nh4clo4", "AP molecular formula alias (task-158 required)"),
+    # --- HNF / hydrazinium nitroformate (task-158) ---
+    ("hydrazinium nitroformate", "HNF full name (task-158 required)"),
+    ("hnf", "HNF short alias (task-158 required)"),
+    ("hydrazine nitroformate", "HNF alternate spelling (task-158 required)"),
 ]
 
 
@@ -153,6 +162,38 @@ class TestJwlCoverageSpecific:
     def test_tetryzene_resolves(self) -> None:
         assert _resolve_jwl("tetryzene") is not None
 
+    # --- AP / ammonium perchlorate (task-158) ---
+    def test_ap_short_alias_resolves(self) -> None:
+        assert _resolve_jwl("ap") is not None
+
+    def test_ammonium_perchlorate_resolves(self) -> None:
+        assert _resolve_jwl("ammonium perchlorate") is not None
+
+    def test_ap_formula_alias_resolves(self) -> None:
+        assert _resolve_jwl("nh4clo4") is not None
+
+    def test_ap_physical_bounds(self) -> None:
+        r = _resolve_jwl("ap")
+        assert r is not None
+        assert 1.8 <= r["rho0"] <= 2.1, "AP crystal density should be ~1.95 g/cm³"
+        assert r["E0"] < 6.0, "AP E0 should be lower than typical secondary HE"
+
+    # --- HNF / hydrazinium nitroformate (task-158) ---
+    def test_hnf_short_alias_resolves(self) -> None:
+        assert _resolve_jwl("hnf") is not None
+
+    def test_hydrazinium_nitroformate_resolves(self) -> None:
+        assert _resolve_jwl("hydrazinium nitroformate") is not None
+
+    def test_hnf_alternate_spelling_resolves(self) -> None:
+        assert _resolve_jwl("hydrazine nitroformate") is not None
+
+    def test_hnf_physical_bounds(self) -> None:
+        r = _resolve_jwl("hnf")
+        assert r is not None
+        assert 1.7 <= r["rho0"] <= 2.0, "HNF crystal density should be ~1.86 g/cm³"
+        assert r["E0"] > 8.0, "HNF E0 should reflect high-performance oxidiser"
+
     def test_unknown_returns_none(self) -> None:
         assert _resolve_jwl("unobtainium") is None
 
@@ -160,3 +201,5 @@ class TestJwlCoverageSpecific:
         assert _resolve_jwl("ADN") is not None
         assert _resolve_jwl("NitrOcElluLose") is not None
         assert _resolve_jwl("EGDN") is not None
+        assert _resolve_jwl("AP") is not None
+        assert _resolve_jwl("HNF") is not None

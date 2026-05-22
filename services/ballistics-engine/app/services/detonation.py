@@ -288,6 +288,46 @@ _JWL_PARAMS: dict[str, dict[str, float]] = {
         "A": 292.6, "B": 3.815, "R1": 4.00, "R2": 0.90, "omega": 0.28,
         "E0": 5.5, "rho0": 1.770,
     },
+    # -----------------------------------------------------------------------
+    # Ammonium perchlorate (AP) — primary oxidiser in composite solid propellants.
+    # Detonates at high density (D ≈ 4.5 km/s, P_CJ ≈ 10 GPa at ρ₀ = 1.95 g/cm³).
+    # JWL: Dobratz B.M. & Crawford P.C. (1985) LLNL Explosives Handbook UCRL-52997,
+    #      Table 2-4; Tarver C.M. et al. (1994). 10th Int. Symp. Detonation ONR 33395-12.
+    # WARNING: AP detonation is a limiting-case scenario; composite propellant AP
+    #          particles deflagrate, not detonate, under normal motor conditions.
+    #          This entry is provided for worst-case hydrocode modelling only.
+    # -----------------------------------------------------------------------
+    "ammonium perchlorate": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    "ap": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    "nh4clo4": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    # -----------------------------------------------------------------------
+    # Hydrazinium nitroformate (HNF, N₂H₅⁺ C(NO₂)₃⁻) — high-performance
+    # "green" oxidiser; D ≈ 8.1 km/s, P_CJ ≈ 24 GPa at ρ₀ = 1.860 g/cm³.
+    # JWL: Östmark H. et al. (2000). HNF – a new oxidiser for solid rocket
+    #      propellants. FOI-R-0079-SE; Cudziło S. et al. (2001). Propellants
+    #      Explos. Pyrotech. 26, 127-131.
+    # -----------------------------------------------------------------------
+    "hydrazinium nitroformate": {
+        "A": 852.0, "B": 18.40, "R1": 5.10, "R2": 1.40, "omega": 0.38,
+        "E0": 10.0, "rho0": 1.860,
+    },
+    "hnf": {
+        "A": 852.0, "B": 18.40, "R1": 5.10, "R2": 1.40, "omega": 0.38,
+        "E0": 10.0, "rho0": 1.860,
+    },
+    "hydrazine nitroformate": {
+        "A": 852.0, "B": 18.40, "R1": 5.10, "R2": 1.40, "omega": 0.38,
+        "E0": 10.0, "rho0": 1.860,
+    },
 }
 
 # ---------------------------------------------------------------------------
