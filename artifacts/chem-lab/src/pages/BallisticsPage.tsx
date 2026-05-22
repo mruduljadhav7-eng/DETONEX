@@ -699,6 +699,7 @@ const DEFAULT_GRAIN_GEOMETRY: GrainGeometryState = {
 
 const GRAIN_GEOMETRY_LS_KEY    = "mjlabs.ballistics.grain_geometry.v1";
 const MOTOR_PROP_MASS_LS_KEY   = "mjlabs.ballistics.motor_prop_mass_kg.v1";
+const CUSTOM_JWL_LS_KEY        = "mjlabs.ballistics.custom_jwl_entries.v1";
 const _VALID_GRAIN_TYPES: ReadonlySet<GrainType> = new Set([
   "bates", "cylindrical_core", "finocyl", "star", "end_burning",
 ]);
@@ -734,6 +735,27 @@ function loadMotorPropMassFromStorage(): string {
     return typeof parsed === "string" ? parsed : "1.0";
   } catch {
     return "1.0";
+  }
+}
+
+const _CUSTOM_JWL_STRING_KEYS: ReadonlyArray<keyof CustomJwlEntry> = [
+  "compound", "A", "B", "R1", "R2", "omega", "E0", "rho0",
+];
+
+function loadCustomJwlFromStorage(): CustomJwlEntry[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_JWL_LS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is CustomJwlEntry =>
+      item !== null &&
+      typeof item === "object" &&
+      _CUSTOM_JWL_STRING_KEYS.every(k => typeof item[k] === "string")
+    );
+  } catch {
+    return [];
   }
 }
 
@@ -13307,6 +13329,16 @@ export default function BallisticsPage() {
     }
   }, [grainGeom]);
 
+  // Persist custom JWL entries across page reloads
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(CUSTOM_JWL_LS_KEY, JSON.stringify(customJwlEntries));
+    } catch {
+      // ignore quota / private-mode errors
+    }
+  }, [customJwlEntries]);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
@@ -13337,7 +13369,7 @@ export default function BallisticsPage() {
   const grainPreviewCacheRef = useRef<Map<string, GrainProfile>>(new Map());
   const [libRefreshKey, setLibRefreshKey] = useState<number | undefined>(undefined);
   const [calibrationPrefill, setCalibrationPrefill] = useState<CalibrationPrefill | null>(null);
-  const [customJwlEntries, setCustomJwlEntries] = useState<CustomJwlEntry[]>([]);
+  const [customJwlEntries, setCustomJwlEntries] = useState<CustomJwlEntry[]>(loadCustomJwlFromStorage);
   const [showCustomJwl, setShowCustomJwl] = useState(false);
   const calibratePanelRef = useRef<HTMLDivElement>(null);
   const compositionSectionRef = useRef<HTMLDivElement>(null);
@@ -14472,13 +14504,25 @@ export default function BallisticsPage() {
                   </div>
                 </div>
               ))}
-              <button
-                type="button"
-                onClick={() => setCustomJwlEntries(prev => [...prev, { compound: "", A: "", B: "", R1: "", R2: "", omega: "", E0: "", rho0: "" }])}
-                className="text-xs text-primary/70 hover:text-primary transition-colors font-medium"
-              >
-                + Add compound override
-              </button>
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => setCustomJwlEntries(prev => [...prev, { compound: "", A: "", B: "", R1: "", R2: "", omega: "", E0: "", rho0: "" }])}
+                  className="text-xs text-primary/70 hover:text-primary transition-colors font-medium"
+                >
+                  + Add compound override
+                </button>
+                {customJwlEntries.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setCustomJwlEntries([])}
+                    className="text-xs text-muted-foreground/40 hover:text-red-500 transition-colors font-medium"
+                    title="Remove all custom JWL entries and clear from storage"
+                  >
+                    Clear all
+                  </button>
+                )}
+              </div>
             </div>
           )}
         </div>
