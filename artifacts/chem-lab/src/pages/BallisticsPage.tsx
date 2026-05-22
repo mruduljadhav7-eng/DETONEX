@@ -4729,12 +4729,12 @@ const PREVIEW_THEMES: Record<PreviewTheme, ThemeTokenClasses> = {
     ident:      "text-foreground/85",
   },
   "high-contrast": {
-    comment:    "text-slate-400 italic",
-    keyword:    "text-cyan-300 font-bold",
-    structural: "text-cyan-400 font-semibold",
-    string:     "text-lime-300",
-    number:     "text-yellow-300 font-semibold",
-    ident:      "text-white",
+    comment:    "text-slate-500 dark:text-slate-400 italic",
+    keyword:    "text-cyan-700 dark:text-cyan-300 font-bold",
+    structural: "text-cyan-800 dark:text-cyan-400 font-semibold",
+    string:     "text-green-700 dark:text-lime-300",
+    number:     "text-orange-700 dark:text-yellow-300 font-semibold",
+    ident:      "text-slate-900 dark:text-white",
   },
 };
 
@@ -4766,9 +4766,10 @@ function JWLExportButtons({
     () => (localStorage.getItem(JWL_PREVIEW_MODE_LS_KEY) as "autodyn" | "lsdyna") ?? "autodyn"
   );
   useEffect(() => { localStorage.setItem(JWL_PREVIEW_MODE_LS_KEY, previewMode); }, [previewMode]);
-  const [previewTheme, setPreviewTheme] = useState<PreviewTheme>(
-    () => (localStorage.getItem(JWL_PREVIEW_THEME_LS_KEY) as PreviewTheme | null) ?? "default"
-  );
+  const [previewTheme, setPreviewTheme] = useState<PreviewTheme>(() => {
+    const stored = localStorage.getItem(JWL_PREVIEW_THEME_LS_KEY);
+    return (THEME_CYCLE as readonly string[]).includes(stored ?? "") ? (stored as PreviewTheme) : "default";
+  });
   useEffect(() => { localStorage.setItem(JWL_PREVIEW_THEME_LS_KEY, previewTheme); }, [previewTheme]);
   const cycleTheme = useCallback(() => {
     setPreviewTheme(t => THEME_CYCLE[(THEME_CYCLE.indexOf(t) + 1) % THEME_CYCLE.length]);
