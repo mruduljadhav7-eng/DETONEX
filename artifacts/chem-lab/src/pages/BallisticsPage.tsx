@@ -4571,7 +4571,6 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
       <AgeingTestPlannerUI
         ea={COMP_EA}
         lnA={COMP_LN_A}
-        storageTemp={25}
         stabLabel="HTPB binder oxidation (Dunn & Wilson 1994)"
         showDepletion={false}
         warningNote={
@@ -4891,14 +4890,12 @@ const FALLBACK_EA = 120_000;           // J/mol — generic polymer degradation 
 function AgeingTestPlannerUI({
   ea,
   lnA,
-  storageTemp = 25,
   stabLabel,
   showDepletion = true,
   warningNote,
 }: {
   ea: number;
   lnA: number;
-  storageTemp?: number;
   stabLabel: string;
   showDepletion?: boolean;
   warningNote?: string;
@@ -4906,9 +4903,16 @@ function AgeingTestPlannerUI({
   const [showPlanner, setShowPlanner] = useState(false);
   const [targetYears, setTargetYears] = useState("10");
   const [maxDays, setMaxDays] = useState("56");
+  const [storageTempInput, setStorageTempInput] = useState("25");
   const [selectedTemps, setSelectedTemps] = useState<Set<number>>(
     () => new Set([65.5, 70, 80]),
   );
+
+  const storageTemp = useMemo(() => {
+    const n = parseFloat(storageTempInput);
+    if (isNaN(n)) return 25;
+    return Math.max(5, Math.min(60, n));
+  }, [storageTempInput]);
 
   const plannerMatrix = useMemo(() => {
     if (!showPlanner) return null;
@@ -4976,6 +4980,23 @@ function AgeingTestPlannerUI({
               <span>{warningNote}</span>
             </div>
           )}
+
+          {/* Storage temperature input */}
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wide whitespace-nowrap">
+              Storage temp
+            </span>
+            <input
+              type="number"
+              min={5}
+              max={60}
+              step={1}
+              value={storageTempInput}
+              onChange={e => setStorageTempInput(e.target.value)}
+              className="w-16 px-2 py-0.5 rounded border border-border/40 bg-muted/10 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
+            />
+            <span className="text-xs text-muted-foreground/50">°C (5–60)</span>
+          </div>
 
           {/* Inputs */}
           <div className="grid grid-cols-2 gap-3">
@@ -5551,7 +5572,6 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
           <AgeingTestPlannerUI
             ea={FALLBACK_EA}
             lnA={fallbackLnA}
-            storageTemp={25}
             stabLabel="generic organic energetic (screening)"
             showDepletion={true}
             warningNote={
