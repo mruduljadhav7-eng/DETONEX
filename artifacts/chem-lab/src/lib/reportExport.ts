@@ -1045,6 +1045,10 @@ export function downloadTestMatrixPDF(opts: TestMatrixPDFOpts): void {
 
   // ── Save ──────────────────────────────────────────────────────────────────────
   const stabSlug = stabiliserName.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+  const formSlug = formulationName
+    ? formulationName.replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 30)
+    : null;
   const dateStr = new Date().toISOString().slice(0, 10);
-  doc.save(`vcl-ageing-test-matrix-${stabSlug}-${dateStr}.pdf`);
+  const filenameParts = ["vcl-ageing-test-matrix", formSlug, stabSlug, dateStr].filter(Boolean);
+  doc.save(`${filenameParts.join("-")}.pdf`);
 }
