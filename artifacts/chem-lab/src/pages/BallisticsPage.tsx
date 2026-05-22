@@ -14,7 +14,7 @@ import {
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { toast } from "sonner";
-import { downloadFormulationPDF, downloadTestMatrixPDF } from "@/lib/reportExport";
+import { downloadFormulationPDF, downloadTestMatrixPDF, type TestMatrixPDFOpts, type TestMatrixRow } from "@/lib/reportExport";
 
 // ── Types ───────────────────────────────────────────────────────────────────────
 
@@ -5203,6 +5203,233 @@ function AgeingTestPlannerUI({
   );
 }
 
+// ── Test Matrix Preview Modal ─────────────────────────────────────────────────
+
+function _fmtYrsPreview(y: number): string {
+  if (y < 1 / 12) return `${(y * 365.25).toFixed(0)} d`;
+  if (y < 1)      return `${(y * 12).toFixed(1)} mo`;
+  return `${y.toFixed(1)} yr`;
+}
+
+function TestMatrixPreviewModal({ opts, onClose }: { opts: TestMatrixPDFOpts; onClose: () => void }) {
+  const timestamp = new Date().toLocaleString("en-GB", {
+    day: "2-digit", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit",
+  });
+
+  const paramRows: [string, string][] = [
+    ...(opts.formulationName ? [["Formulation", opts.formulationName] as [string, string]] : []),
+    ["Stabiliser", opts.stabiliserName],
+    ["Activation energy (Eₐ)", `${opts.ea_kJ_mol.toFixed(0)} kJ mol⁻¹`],
+    ["Pre-exponential factor (ln A)", opts.lnA.toFixed(2)],
+    ["Storage temperature", `${opts.storageTempC} °C`],
+    ["Target service life", `${opts.targetYears} yr`],
+    ["Maximum test duration", `${opts.maxDays} d`],
+    ["Target stabiliser depletion", `${opts.depletionAtTarget.toFixed(1)} %`],
+  ];
+
+  // Prevent background scroll while modal is open
+  React.useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, []);
+
+  // Close on Escape
+  React.useEffect(() => {
+    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [onClose]);
+
+  return (
+    <>
+      {/* @media print: show only the preview content */}
+      <style>{`
+        @media print {
+          body * { visibility: hidden !important; }
+          #vcl-matrix-preview, #vcl-matrix-preview * { visibility: visible !important; }
+          #vcl-matrix-preview {
+            position: fixed !important;
+            inset: 0 !important;
+            overflow: visible !important;
+            background: white !important;
+            padding: 0 !important;
+          }
+          .vcl-preview-no-print { display: none !important; }
+        }
+      `}</style>
+
+      {/* Backdrop */}
+      <div
+        className="fixed inset-0 z-50 bg-black/50 flex items-start justify-center overflow-y-auto py-8 px-4"
+        onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      >
+        {/* Sheet */}
+        <div
+          id="vcl-matrix-preview"
+          className="relative bg-white text-slate-800 w-full max-w-3xl rounded shadow-2xl"
+          style={{ fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif" }}
+        >
+          {/* Action bar */}
+          <div className="vcl-preview-no-print flex items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t sticky top-0 z-10">
+            <span className="text-sm font-semibold text-slate-700">Preview — Accelerated Ageing Test Matrix</span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => window.print()}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition-colors"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                  <rect x="6" y="14" width="12" height="8"/>
+                </svg>
+                Print
+              </button>
+              <button
+                onClick={onClose}
+                className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 transition-colors"
+              >
+                <X className="w-3 h-3" />
+                Close
+              </button>
+            </div>
+          </div>
+
+          {/* PDF-equivalent content */}
+          <div className="p-8" style={{ color: "#1e293b" }}>
+
+            {/* Header banner */}
+            <div style={{ background: "#2563eb", borderRadius: 6, padding: "12px 16px", marginBottom: 20 }}>
+              <div style={{ fontSize: 16, fontWeight: 700, color: "#fff", marginBottom: 2 }}>Virtual Chemistry Lab</div>
+              <div style={{ fontSize: 11, color: "#bae0ff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span>Accelerated Ageing Test Request — STANAG 4110 Ed. 3 / MIL-PRF-10547E</span>
+                <span style={{ flexShrink: 0, marginLeft: 16 }}>{timestamp}</span>
+              </div>
+            </div>
+
+            {/* Title */}
+            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 6px", color: "#1e293b" }}>
+              Accelerated Ageing Test Matrix
+            </h2>
+            <p style={{ fontSize: 12, color: "#475569", margin: "0 0 20px" }}>
+              {opts.formulationName && <><strong>Formulation:</strong> {opts.formulationName} &nbsp;·&nbsp; </>}
+              <strong>Stabiliser:</strong> {opts.stabiliserName}
+            </p>
+
+            {/* Test Parameters */}
+            <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8 }}>
+              <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Test Parameters</span>
+            </div>
+            <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 16, fontSize: 12 }}>
+              <tbody>
+                {paramRows.map(([label, value], i) => (
+                  <tr key={i} style={{ background: i % 2 === 0 ? "#fff" : "#f8fafc" }}>
+                    <td style={{ padding: "5px 8px", fontWeight: 600, color: "#334155", width: 220 }}>{label}</td>
+                    <td style={{ padding: "5px 8px", color: "#1e293b" }}>{value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {/* Equivalence note */}
+            <p style={{ fontSize: 10, color: "#64748b", fontStyle: "italic", marginBottom: 16, lineHeight: 1.5 }}>
+              Equivalence criterion: k(T<sub>acc</sub>) · t<sub>acc</sub> = k(T<sub>storage</sub>) · t<sub>service</sub> (Arrhenius first-order kinetics).
+              Depletion computed from C(t) = C<sub>0</sub> · exp(−k·t).
+              ✓ = feasible within max duration; rows without ✓ show partial equivalence achieved in max duration.
+            </p>
+
+            {/* Test Matrix table */}
+            <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8 }}>
+              <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Test Matrix</span>
+            </div>
+            <div style={{ overflowX: "auto", marginBottom: 16 }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+                <thead>
+                  <tr style={{ background: "#e2e8f0" }}>
+                    {["Temp", "Protocol", "Accel. Factor", "Duration", "Equiv. Storage", "Depletion"].map(h => (
+                      <th key={h} style={{ padding: "6px 8px", fontWeight: 700, color: "#334155", fontSize: 11, textAlign: h === "Temp" || h === "Protocol" ? "left" : "right", borderBottom: "2px solid #cbd5e1" }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {opts.rows.map((row: TestMatrixRow, i: number) => {
+                    let durationStr: string;
+                    if (row.t_actual_days < 1) {
+                      durationStr = `${(row.t_actual_days * 24).toFixed(1)} h`;
+                    } else {
+                      durationStr = `${row.t_actual_days.toFixed(1)} d`;
+                    }
+                    if (!row.feasible) {
+                      durationStr += ` (${row.t_full_days.toFixed(0)} d needed)`;
+                    }
+                    const tempColor = row.feasible ? "#059669" : "#e11d48";
+                    const deplColor = row.depletionAtEnd >= 80 ? "#b45309" : "#1e293b";
+                    return (
+                      <tr key={i} style={{ background: i % 2 === 0 ? "#fff" : "#f8fafc" }}>
+                        <td style={{ padding: "5px 8px", fontWeight: 700, color: tempColor, whiteSpace: "nowrap" }}>
+                          {row.temp} °C &nbsp;{row.feasible ? "✓" : "✗"}
+                        </td>
+                        <td style={{ padding: "5px 8px", color: "#1e293b" }}>
+                          {row.protocols.length > 0 ? row.protocols.join(", ") : "—"}
+                        </td>
+                        <td style={{ padding: "5px 8px", textAlign: "right", color: "#1e293b" }}>{row.accelFactor.toFixed(1)}×</td>
+                        <td style={{ padding: "5px 8px", textAlign: "right", color: "#1e293b", whiteSpace: "nowrap" }}>{durationStr}</td>
+                        <td style={{ padding: "5px 8px", textAlign: "right", color: "#1e293b" }}>{_fmtYrsPreview(row.equivYrs)}</td>
+                        <td style={{ padding: "5px 8px", textAlign: "right", fontWeight: 700, color: deplColor }}>{row.depletionAtEnd.toFixed(1)} %</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Disclaimer */}
+            <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8 }}>
+              <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Disclaimer</span>
+            </div>
+            <div style={{ background: "#fffbeb", border: "1px solid #b45309", borderRadius: 4, padding: "10px 14px", marginBottom: 16 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#b45309", marginBottom: 4 }}>⚠  IMPORTANT</div>
+              <p style={{ fontSize: 11, color: "#5c4008", margin: 0, lineHeight: 1.6 }}>
+                SCREENING ESTIMATES ONLY — NOT VALIDATED TEST DATA. Results are derived from a first-order single-component
+                Arrhenius depletion model. Real propellant formulations may exhibit multi-step degradation pathways not
+                captured by this model. Results do not account for moisture ingress, UV exposure, mechanical stress, or
+                acid-catalysed side reactions. This document must not be used as the sole basis for storage decisions or
+                service-life certification. Mandatory laboratory testing per STANAG 4110 Edition 3 and/or MIL-PRF-10547E
+                is required to confirm accelerated ageing equivalence before operational deployment. The model uncertainty
+                is typically ±30 % for extrapolation beyond calibration data range.
+              </p>
+            </div>
+
+            {/* Standards Referenced */}
+            <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8 }}>
+              <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Standards Referenced</span>
+            </div>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+              <tbody>
+                {[
+                  ["STANAG 4110 Ed. 3", "Explosives — Thermal Stability Requirements and Tests for Munitions"],
+                  ["MIL-PRF-10547E", "Propellants, Solid: General Specification for"],
+                  ["NATO AOP-48 Ed. 2", "Explosives Safety Principles for the Evaluation of Munitions"],
+                ].map(([std, desc], i) => (
+                  <tr key={i} style={{ background: i % 2 === 0 ? "#fff" : "#f8fafc" }}>
+                    <td style={{ padding: "5px 8px", fontWeight: 700, color: "#2563eb", width: 160 }}>{std}</td>
+                    <td style={{ padding: "5px 8px", color: "#1e293b" }}>{desc}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {/* Footer */}
+            <div style={{ borderTop: "1px solid #cbd5e1", marginTop: 24, paddingTop: 8, fontSize: 9, color: "#94a3b8" }}>
+              Generated by Virtual Chemistry Lab — for research purposes only. STANAG 4110 Ed. 3 / MIL-PRF-10547E.
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
 function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; formulationName?: string }) {
   const curves = ageing.curves ?? [];
   const [tempInput, setTempInput] = useState<string>("25");
@@ -5262,6 +5489,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
 
   // Accelerated ageing test planner state
   const [showTestPlanner, setShowTestPlanner] = useState(false);
+  const [showMatrixPreview, setShowMatrixPreview] = useState(false);
   const [plannerTargetYears, setPlannerTargetYears] = useState<string>(() => {
     try {
       const raw = localStorage.getItem(PLANNER_TARGET_YEARS_LS_KEY);
@@ -6330,10 +6558,45 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                       Eₐ = {kinetics ? (kinetics.ea / 1000).toFixed(0) : "??"} kJ mol⁻¹.
                     </p>
 
-                    <button
-                      onClick={() => {
-                        if (!kinetics || !plannerMatrix) return;
-                        downloadTestMatrixPDF({
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => {
+                          if (!kinetics || !plannerMatrix) return;
+                          setShowMatrixPreview(true);
+                        }}
+                        className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded border border-border/40 bg-muted/10 hover:bg-muted/20 text-muted-foreground/70 hover:text-foreground/80 transition-colors"
+                      >
+                        <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        Preview
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (!kinetics || !plannerMatrix) return;
+                          downloadTestMatrixPDF({
+                            formulationName: formulationName,
+                            stabiliserName: ageing.stabiliser_name ?? "Unknown",
+                            ea_kJ_mol: kinetics.ea / 1000,
+                            lnA: kinetics.lnA,
+                            storageTempC: selectedTemp,
+                            targetYears: parseFloat(plannerTargetYears),
+                            maxDays: parseFloat(plannerMaxDays),
+                            depletionAtTarget: plannerMatrix.depletionAtTarget,
+                            rows: plannerMatrix.rows,
+                          });
+                        }}
+                        className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded border border-border/40 bg-muted/10 hover:bg-muted/20 text-muted-foreground/70 hover:text-foreground/80 transition-colors"
+                      >
+                        <Download className="w-3 h-3" />
+                        Download PDF
+                      </button>
+                    </div>
+
+                    {/* Preview modal */}
+                    {showMatrixPreview && kinetics && plannerMatrix && (
+                      <TestMatrixPreviewModal
+                        opts={{
                           formulationName: formulationName,
                           stabiliserName: ageing.stabiliser_name ?? "Unknown",
                           ea_kJ_mol: kinetics.ea / 1000,
@@ -6351,6 +6614,26 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                       <Download className="w-3 h-3" />
                       Download PDF
                     </button>
+                    </div>
+
+                    {/* Preview modal */}
+                    {showMatrixPreview && kinetics && plannerMatrix && (
+                      <TestMatrixPreviewModal
+                        opts={{
+                          formulationName: formulationName,
+                          stabiliserName: ageing.stabiliser_name ?? "Unknown",
+                          ea_kJ_mol: kinetics.ea / 1000,
+                          lnA: kinetics.lnA,
+                          storageTempC: selectedTemp,
+                          targetYears: parseFloat(plannerTargetYears),
+                          maxDays: parseFloat(plannerMaxDays),
+                          depletionAtTarget: plannerMatrix.depletionAtTarget,
+                          rows: plannerMatrix.rows,
+                          dataConfidence: kinetics.confidence,
+                        }}
+                        onClose={() => setShowMatrixPreview(false)}
+                      />
+                    )}
                   </>
                 )}
               </div>
