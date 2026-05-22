@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import JSZip from "jszip";
 import { useLocation } from "wouter";
 import {
   Loader2, AlertTriangle, ShieldAlert, ChevronDown, ChevronUp,
@@ -4845,6 +4846,21 @@ function JWLExportButtons({
     toast.success(`Saved ${filename}`);
   }, []);
 
+  const doDownloadZip = useCallback(async () => {
+    const zip = new JSZip();
+    zip.file("jwl_autodyn.txt", autodynCard);
+    zip.file("jwl_lsdyna.txt", lsDynaCard);
+    const blob = await zip.generateAsync({ type: "blob" });
+    const zipName = formulationName ? `jwl_${nameSlug}_cards.zip` : "jwl_cards.zip";
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = zipName;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success(`Saved ${zipName}`);
+  }, [autodynCard, lsDynaCard, nameSlug, formulationName]);
+
   const activeCard = previewMode === "autodyn" ? autodynCard : lsDynaCard;
 
   // Syntax-highlighted version of the active card for the preview pane.
@@ -4972,6 +4988,19 @@ function JWLExportButtons({
           )}
         >
           <Download className="w-2.5 h-2.5" />
+        </button>
+        <button
+          onClick={() => doDownloadZip()}
+          title={lowCoverage ? `Download both cards as jwl_${nameSlug}_cards.zip (low coverage — verify before use)` : `Download both cards as jwl_${nameSlug}_cards.zip`}
+          className={cn(
+            "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
+            lowCoverage
+              ? "bg-muted/5 border-border/25 text-muted-foreground/40 hover:border-red-400/30 hover:text-red-600/60"
+              : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-violet-400/40 hover:text-violet-600/80",
+          )}
+        >
+          <Download className="w-2.5 h-2.5" />
+          .zip
         </button>
         <button
           onClick={() => setShowPreview(v => !v)}
