@@ -4807,7 +4807,8 @@ function JWLExportButtons({
   const JWL_PREVIEW_MODE_LS_KEY = "jwl_previewMode";
   const [copiedAutodyn, setCopiedAutodyn] = useState(false);
   const [copiedLsDyna, setCopiedLsDyna] = useState(false);
-  const [showPreview, setShowPreview] = useState(false);
+  const [showPreview, setShowPreview] = useState(() => localStorage.getItem("jwl_showPreview") === "true");
+  useEffect(() => { localStorage.setItem("jwl_showPreview", String(showPreview)); }, [showPreview]);
   const [previewMode, setPreviewMode] = useState<"autodyn" | "lsdyna">(
     () => (localStorage.getItem(JWL_PREVIEW_MODE_LS_KEY) as "autodyn" | "lsdyna") ?? "autodyn"
   );
