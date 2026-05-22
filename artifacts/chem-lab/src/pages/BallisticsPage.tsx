@@ -4682,7 +4682,7 @@ function JWLAPDeflagrationWarning() {
   if (dismissed) return null;
 
   return (
-    <div className="flex items-start gap-2.5 px-3 py-2.5 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+    <div id="jwl-ap-advisory" className="flex items-start gap-2.5 px-3 py-2.5 bg-amber-500/10 border border-amber-500/30 rounded-lg">
       <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
       <div className="flex-1 min-w-0">
         <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 leading-snug">
@@ -11620,7 +11620,7 @@ function ResultsModal({
                     )}
 
                     {/* AP upper-bound footnote */}
-                    {blendContainsAP && (
+                    {det.provenance === "kamlet_jacobs_empirical" && blendContainsAP && (
                       <div className="flex items-start gap-2 px-3 py-2.5 bg-sky-500/8 border border-sky-500/20 rounded-lg">
                         <Info className="w-3.5 h-3.5 text-sky-600/80 dark:text-sky-400/70 flex-shrink-0 mt-0.5" />
                         <p className="text-[11px] text-sky-700/80 dark:text-sky-400/70 leading-snug">
@@ -11628,8 +11628,13 @@ function ResultsModal({
                           The CJ velocity and pressure are Kamlet-Jacobs upper-bound estimates computed assuming the
                           ammonium perchlorate content contributes fully to the detonation wave.
                           In normal service, AP-composite propellants <em>deflagrate</em> rather than detonate;
-                          these figures apply only to accidental initiation / sympathetic detonation hazard assessments.
-                          See the AP deflagration advisory in the JWL panel below for storage and handling guidance.
+                          these figures apply only to accidental initiation / sympathetic detonation hazard assessments.{" "}
+                          <a
+                            href="#jwl-ap-advisory"
+                            className="underline underline-offset-2 hover:text-sky-600 dark:hover:text-sky-300 transition-colors"
+                          >
+                            See the AP deflagration advisory below.
+                          </a>
                         </p>
                       </div>
                     )}
