@@ -4661,6 +4661,72 @@ function JWLExportButtons({
 
   const activeCard = previewMode === "autodyn" ? autodynCard : lsDynaCard;
 
+  // Syntax-highlighted version of the active card for the preview pane.
+  // Copy / download still use `activeCard` (plain text) — highlighting is display-only.
+  const highlightedCard = useMemo(() => {
+    const tokenizeLine = (line: string): React.ReactNode => {
+      const trimmed = line.trimStart();
+
+      // Full-line comment (! for AUTODYN, $ for LS-DYNA)
+      if (trimmed.startsWith("!") || trimmed.startsWith("$")) {
+        return <span className="text-muted-foreground/35 italic">{line}</span>;
+      }
+
+      // LS-DYNA keyword directives (*EOS_JWL, *MAT_HIGH_EXPLOSIVE_BURN, …)
+      if (trimmed.startsWith("*")) {
+        return <span className="text-sky-400/85 font-semibold">{line}</span>;
+      }
+
+      // AUTODYN structural keywords (MATERIAL / EOS / END EOS / END MATERIAL)
+      if (/^\s*(MATERIAL\b|EOS\b|END\b)/.test(line)) {
+        return <span className="text-sky-400/75">{line}</span>;
+      }
+
+      // Generic lines: tokenise into identifiers / numbers / quoted strings / inline comments
+      const parts: React.ReactNode[] = [];
+      // Token types in priority order:
+      //   inline comment  → !.*
+      //   quoted string   → "…"
+      //   number          → optional-sign digits with optional decimal/exponent
+      //   ALLCAPS ident   → [A-Z_][A-Z_0-9]+ (PARAMETER_A, JWL, …)
+      const RE = /(!.*)|(\"(?:[^\"\\]|\\.)*\")|(-?\d+\.?\d*(?:[eE][+-]?\d+)?)|([A-Z_][A-Z_0-9]+)/g;
+      let last = 0;
+      let m: RegExpExecArray | null;
+      let k = 0;
+      while ((m = RE.exec(line)) !== null) {
+        if (m.index > last) {
+          parts.push(<span key={k++}>{line.slice(last, m.index)}</span>);
+        }
+        if (m[1] !== undefined) {
+          // inline comment (! …)
+          parts.push(<span key={k++} className="text-muted-foreground/35 italic">{m[1]}</span>);
+        } else if (m[2] !== undefined) {
+          // quoted string
+          parts.push(<span key={k++} className="text-emerald-400/75">{m[2]}</span>);
+        } else if (m[3] !== undefined) {
+          // number
+          parts.push(<span key={k++} className="text-amber-400/85">{m[3]}</span>);
+        } else if (m[4] !== undefined) {
+          // ALLCAPS identifier / keyword
+          parts.push(<span key={k++} className="text-foreground/85">{m[4]}</span>);
+        }
+        last = m.index + m[0].length;
+      }
+      if (last < line.length) {
+        parts.push(<span key={k++}>{line.slice(last)}</span>);
+      }
+      return <>{parts}</>;
+    };
+
+    return activeCard.split("\n").map((line, i, arr) => (
+      <span key={i} className="block leading-[1.6]">
+        {tokenizeLine(line)}
+        {/* keep a zero-width space on empty lines so block height is preserved */}
+        {line === "" && <span>&#8203;</span>}
+      </span>
+    ));
+  }, [activeCard]);
+
   return (
     <div>
       {/* Button row: AUTODYN copy+download | LS-DYNA copy+download | Show/Hide card */}
@@ -4757,9 +4823,9 @@ function JWLExportButtons({
               </button>
             </div>
           </div>
-          {/* Code block */}
-          <pre className="px-3 py-2.5 text-[10px] font-mono leading-[1.6] overflow-x-auto overflow-y-auto max-h-56 text-foreground/65 bg-muted/5 whitespace-pre select-all">
-            {activeCard}
+          {/* Code block — highlighted spans for display; copy/download use raw activeCard */}
+          <pre className="px-3 py-2.5 text-[10px] font-mono overflow-x-auto overflow-y-auto max-h-56 bg-muted/5 whitespace-pre select-all">
+            {highlightedCard}
           </pre>
         </div>
       )}
