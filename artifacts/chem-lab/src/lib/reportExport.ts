@@ -801,6 +801,7 @@ export interface TestMatrixPDFOpts {
   maxDays: number;
   depletionAtTarget: number;
   rows: TestMatrixRow[];
+  dataConfidence?: "high" | "medium" | "low";
 }
 
 function _fmtYearsPDF(y: number): string {
@@ -808,6 +809,12 @@ function _fmtYearsPDF(y: number): string {
   if (y < 1)      return `${(y * 12).toFixed(1)} mo`;
   return `${y.toFixed(1)} yr`;
 }
+
+const _CONFIDENCE_PDF_LABEL: Record<"high" | "medium" | "low", string> = {
+  high:   "High — STANAG / validated literature",
+  medium: "Medium — open literature fit",
+  low:    "Low — estimated / extrapolated",
+};
 
 export function downloadTestMatrixPDF(opts: TestMatrixPDFOpts): void {
   const {
@@ -820,6 +827,7 @@ export function downloadTestMatrixPDF(opts: TestMatrixPDFOpts): void {
     maxDays,
     depletionAtTarget,
     rows,
+    dataConfidence,
   } = opts;
 
   const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
@@ -881,6 +889,7 @@ export function downloadTestMatrixPDF(opts: TestMatrixPDFOpts): void {
     ["Target service life", `${targetYears} yr`],
     ["Maximum test duration", `${maxDays} d`],
     ["Target stabiliser depletion", `${depletionAtTarget.toFixed(1)} %`],
+    ...(dataConfidence ? [["Data confidence", _CONFIDENCE_PDF_LABEL[dataConfidence]] as [string, string]] : []),
   ];
 
   autoTable(doc, {

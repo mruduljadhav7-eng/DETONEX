@@ -4271,27 +4271,43 @@ const COMPARE_STABILISERS = [
   { key: "phenothiazine",label: "Phenothiazine",color: "hsl(210 60% 50%)",     ea: 80_000,  lnA: Math.log(1.5e7) },
 ];
 
+type KineticsConfidence = "high" | "medium" | "low";
+
 // Full client-side kinetics mirror (matches ageing.py STABILISER_KINETICS)
-const _CLIENT_STAB_KINETICS: Record<string, { ea: number; lnA: number }> = {
-  "dpa":                  { ea: 95_000,  lnA: Math.log(2.5e8) },
-  "ec":                   { ea: 102_000, lnA: Math.log(8.0e8) },
-  "akardite ii":          { ea: 108_000, lnA: Math.log(5.0e9) },
-  "methyl centralite":    { ea: 100_000, lnA: Math.log(6.5e8) },
-  "resorcinol":           { ea: 88_000,  lnA: Math.log(5.0e7) },
-  "2-nitrodiphenylamine": { ea: 98_000,  lnA: Math.log(4.0e8) },
-  "4-nitrodiphenylamine": { ea: 96_000,  lnA: Math.log(4.5e8) },
-  "4-ndpa":               { ea: 96_000,  lnA: Math.log(4.5e8) },
-  "mna":                  { ea: 88_000,  lnA: Math.log(8.0e7) },
-  "n-methyl-p-nitroaniline": { ea: 88_000, lnA: Math.log(8.0e7) },
-  "pbn":                  { ea: 82_000,  lnA: Math.log(2.0e7) },
-  "phenyl-beta-naphthylamine": { ea: 82_000, lnA: Math.log(2.0e7) },
-  "dpg":                  { ea: 85_000,  lnA: Math.log(3.5e7) },
-  "diphenylguanidine":    { ea: 85_000,  lnA: Math.log(3.5e7) },
-  "phenothiazine":        { ea: 80_000,  lnA: Math.log(1.5e7) },
+// confidence: "high" = STANAG / validated literature; "medium" = open literature fit;
+//             "low"  = estimated / structure analogy
+const _CLIENT_STAB_KINETICS: Record<string, { ea: number; lnA: number; confidence: KineticsConfidence }> = {
+  "dpa":                  { ea: 95_000,  lnA: Math.log(2.5e8), confidence: "high"   },
+  "ec":                   { ea: 102_000, lnA: Math.log(8.0e8), confidence: "high"   },
+  "akardite ii":          { ea: 108_000, lnA: Math.log(5.0e9), confidence: "high"   },
+  "methyl centralite":    { ea: 100_000, lnA: Math.log(6.5e8), confidence: "high"   },
+  "resorcinol":           { ea: 88_000,  lnA: Math.log(5.0e7), confidence: "medium" },
+  "2-nitrodiphenylamine": { ea: 98_000,  lnA: Math.log(4.0e8), confidence: "high"   },
+  "4-nitrodiphenylamine": { ea: 96_000,  lnA: Math.log(4.5e8), confidence: "medium" },
+  "4-ndpa":               { ea: 96_000,  lnA: Math.log(4.5e8), confidence: "medium" },
+  "mna":                  { ea: 88_000,  lnA: Math.log(8.0e7), confidence: "medium" },
+  "n-methyl-p-nitroaniline": { ea: 88_000, lnA: Math.log(8.0e7), confidence: "medium" },
+  "pbn":                  { ea: 82_000,  lnA: Math.log(2.0e7), confidence: "low"    },
+  "phenyl-beta-naphthylamine": { ea: 82_000, lnA: Math.log(2.0e7), confidence: "low" },
+  "dpg":                  { ea: 85_000,  lnA: Math.log(3.5e7), confidence: "low"    },
+  "diphenylguanidine":    { ea: 85_000,  lnA: Math.log(3.5e7), confidence: "low"    },
+  "phenothiazine":        { ea: 80_000,  lnA: Math.log(1.5e7), confidence: "low"    },
+};
+
+const _CONFIDENCE_LABEL: Record<KineticsConfidence, string> = {
+  high:   "High — STANAG / validated literature",
+  medium: "Medium — open literature fit",
+  low:    "Low — estimated / extrapolated",
+};
+
+const _CONFIDENCE_BADGE_CLS: Record<KineticsConfidence, string> = {
+  high:   "bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-400",
+  medium: "bg-amber-500/10  border-amber-500/25  text-amber-700  dark:text-amber-400",
+  low:    "bg-rose-500/10   border-rose-500/25   text-rose-700   dark:text-rose-400",
 };
 
 /** Resolve kinetics from stabiliser display name returned by the backend. */
-function _resolveKinetics(stabName: string | null | undefined): { ea: number; lnA: number } | null {
+function _resolveKinetics(stabName: string | null | undefined): { ea: number; lnA: number; confidence: KineticsConfidence } | null {
   if (!stabName) return null;
   const lower = stabName.toLowerCase();
   for (const [key, kin] of Object.entries(_CLIENT_STAB_KINETICS)) {
@@ -5559,12 +5575,26 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
       {/* Stabiliser detected — show summary + chart */}
       {ageing.stabiliser_detected && (
         <>
-          {/* Detected stabiliser chip + compare toggle */}
+          {/* Detected stabiliser chip + confidence badge + compare toggle */}
           <div className="flex flex-wrap items-center gap-2 mb-3">
             {ageing.stabiliser_name && (
               <div className="px-2 py-1 bg-emerald-500/8 border border-emerald-500/20 rounded text-xs">
                 <span className="text-muted-foreground/60">Stabiliser: </span>
                 <strong className="text-emerald-700 dark:text-emerald-400">{ageing.stabiliser_name}</strong>
+              </div>
+            )}
+            {kinetics && (
+              <div
+                title={`Kinetics data confidence: ${_CONFIDENCE_LABEL[kinetics.confidence]}`}
+                className={cn(
+                  "flex items-center gap-1 px-2 py-1 rounded border text-[10px] font-medium",
+                  _CONFIDENCE_BADGE_CLS[kinetics.confidence],
+                )}
+              >
+                {kinetics.confidence === "high"   && <Check className="w-2.5 h-2.5" />}
+                {kinetics.confidence === "medium"  && <AlertTriangle className="w-2.5 h-2.5" />}
+                {kinetics.confidence === "low"     && <AlertTriangle className="w-2.5 h-2.5" />}
+                {kinetics.confidence === "high" ? "High confidence" : kinetics.confidence === "medium" ? "Medium confidence" : "Low confidence"}
               </div>
             )}
             {ageing.stabiliser_mass_fraction != null && ageing.stabiliser_mass_fraction > 0 && (
@@ -6251,6 +6281,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                           maxDays: parseFloat(plannerMaxDays),
                           depletionAtTarget: plannerMatrix.depletionAtTarget,
                           rows: plannerMatrix.rows,
+                          dataConfidence: kinetics.confidence,
                         });
                       }}
                       className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded border border-border/40 bg-muted/10 hover:bg-muted/20 text-muted-foreground/70 hover:text-foreground/80 transition-colors"
