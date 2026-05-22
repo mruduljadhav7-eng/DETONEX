@@ -4648,11 +4648,22 @@ function JWLExportButtons({
       .catch(() => toast.error("Failed to copy to clipboard"));
   }, []);
 
+  const doDownload = useCallback((text: string, filename: string) => {
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success(`Saved ${filename}`);
+  }, []);
+
   const activeCard = previewMode === "autodyn" ? autodynCard : lsDynaCard;
 
   return (
     <div>
-      {/* Button row: AUTODYN copy | LS-DYNA copy | Show/Hide card */}
+      {/* Button row: AUTODYN copy+download | LS-DYNA copy+download | Show/Hide card */}
       <div className="flex items-center gap-1 flex-wrap">
         <button
           onClick={() => doCopy(autodynCard, "AUTODYN", setCopiedAutodyn)}
@@ -4668,6 +4679,13 @@ function JWLExportButtons({
           {copiedAutodyn ? "Copied!" : "AUTODYN"}
         </button>
         <button
+          onClick={() => doDownload(autodynCard, "jwl_autodyn.txt")}
+          title="Download AUTODYN card as jwl_autodyn.txt"
+          className="flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium transition-colors bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80"
+        >
+          <Download className="w-2.5 h-2.5" />
+        </button>
+        <button
           onClick={() => doCopy(lsDynaCard, "LS-DYNA", setCopiedLsDyna)}
           title="Copy LS-DYNA *EOS_JWL block"
           className={cn(
@@ -4679,6 +4697,13 @@ function JWLExportButtons({
         >
           {copiedLsDyna ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />}
           {copiedLsDyna ? "Copied!" : "LS-DYNA"}
+        </button>
+        <button
+          onClick={() => doDownload(lsDynaCard, "jwl_lsdyna.txt")}
+          title="Download LS-DYNA card as jwl_lsdyna.txt"
+          className="flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium transition-colors bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80"
+        >
+          <Download className="w-2.5 h-2.5" />
         </button>
         <button
           onClick={() => setShowPreview(v => !v)}
@@ -4714,7 +4739,15 @@ function JWLExportButtons({
                 {mode === "autodyn" ? "AUTODYN" : "LS-DYNA"}
               </button>
             ))}
-            <div className="ml-auto px-2">
+            <div className="ml-auto flex items-center gap-1.5 px-2">
+              <button
+                onClick={() => doDownload(activeCard, previewMode === "autodyn" ? "jwl_autodyn.txt" : "jwl_lsdyna.txt")}
+                title="Download card as .txt file"
+                className="flex items-center gap-0.5 text-[9px] text-muted-foreground/50 hover:text-foreground/60 transition-colors"
+              >
+                <Download className="w-2 h-2" />
+                save
+              </button>
               <button
                 onClick={() => doCopy(activeCard, previewMode === "autodyn" ? "AUTODYN" : "LS-DYNA", previewMode === "autodyn" ? setCopiedAutodyn : setCopiedLsDyna)}
                 className="flex items-center gap-0.5 text-[9px] text-muted-foreground/50 hover:text-foreground/60 transition-colors"
