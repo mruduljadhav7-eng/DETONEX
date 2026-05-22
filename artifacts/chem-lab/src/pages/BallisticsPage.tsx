@@ -4690,6 +4690,56 @@ function JWLAPDeflagrationWarning() {
   );
 }
 
+// ── JWL card preview themes ───────────────────────────────────────────────────
+
+type PreviewTheme = "default" | "monochrome" | "high-contrast";
+
+const JWL_PREVIEW_THEME_LS_KEY = "jwl_preview_theme";
+
+const PREVIEW_THEME_LABELS: Record<PreviewTheme, string> = {
+  "default":       "Default",
+  "monochrome":    "Mono",
+  "high-contrast": "HiCon",
+};
+
+interface ThemeTokenClasses {
+  comment:    string;
+  keyword:    string;
+  structural: string;
+  string:     string;
+  number:     string;
+  ident:      string;
+}
+
+const PREVIEW_THEMES: Record<PreviewTheme, ThemeTokenClasses> = {
+  "default": {
+    comment:    "text-muted-foreground/35 italic",
+    keyword:    "text-sky-400/85 font-semibold",
+    structural: "text-sky-400/75",
+    string:     "text-emerald-400/75",
+    number:     "text-amber-400/85",
+    ident:      "text-foreground/85",
+  },
+  "monochrome": {
+    comment:    "text-foreground/25 italic",
+    keyword:    "text-foreground/95 font-semibold",
+    structural: "text-foreground/80",
+    string:     "text-foreground/70",
+    number:     "text-foreground/90",
+    ident:      "text-foreground/85",
+  },
+  "high-contrast": {
+    comment:    "text-slate-400 italic",
+    keyword:    "text-cyan-300 font-bold",
+    structural: "text-cyan-400 font-semibold",
+    string:     "text-lime-300",
+    number:     "text-yellow-300 font-semibold",
+    ident:      "text-white",
+  },
+};
+
+const THEME_CYCLE: PreviewTheme[] = ["default", "monochrome", "high-contrast"];
+
 // ── JWL Hydrocode Export Buttons ─────────────────────────────────────────────
 
 function JWLExportButtons({
@@ -4716,6 +4766,13 @@ function JWLExportButtons({
     () => (localStorage.getItem(JWL_PREVIEW_MODE_LS_KEY) as "autodyn" | "lsdyna") ?? "autodyn"
   );
   useEffect(() => { localStorage.setItem(JWL_PREVIEW_MODE_LS_KEY, previewMode); }, [previewMode]);
+  const [previewTheme, setPreviewTheme] = useState<PreviewTheme>(
+    () => (localStorage.getItem(JWL_PREVIEW_THEME_LS_KEY) as PreviewTheme | null) ?? "default"
+  );
+  useEffect(() => { localStorage.setItem(JWL_PREVIEW_THEME_LS_KEY, previewTheme); }, [previewTheme]);
+  const cycleTheme = useCallback(() => {
+    setPreviewTheme(t => THEME_CYCLE[(THEME_CYCLE.indexOf(t) + 1) % THEME_CYCLE.length]);
+  }, []);
 
   const autodynCard = useMemo(() => {
     const pad = (label: string, val: string, comment?: string) => {
@@ -4792,22 +4849,24 @@ function JWLExportButtons({
   // Syntax-highlighted version of the active card for the preview pane.
   // Copy / download still use `activeCard` (plain text) — highlighting is display-only.
   const highlightedCard = useMemo(() => {
+    const tc = PREVIEW_THEMES[previewTheme];
+
     const tokenizeLine = (line: string): React.ReactNode => {
       const trimmed = line.trimStart();
 
       // Full-line comment (! for AUTODYN, $ for LS-DYNA)
       if (trimmed.startsWith("!") || trimmed.startsWith("$")) {
-        return <span className="text-muted-foreground/35 italic">{line}</span>;
+        return <span className={tc.comment}>{line}</span>;
       }
 
       // LS-DYNA keyword directives (*EOS_JWL, *MAT_HIGH_EXPLOSIVE_BURN, …)
       if (trimmed.startsWith("*")) {
-        return <span className="text-sky-400/85 font-semibold">{line}</span>;
+        return <span className={tc.keyword}>{line}</span>;
       }
 
       // AUTODYN structural keywords (MATERIAL / EOS / END EOS / END MATERIAL)
       if (/^\s*(MATERIAL\b|EOS\b|END\b)/.test(line)) {
-        return <span className="text-sky-400/75">{line}</span>;
+        return <span className={tc.structural}>{line}</span>;
       }
 
       // Generic lines: tokenise into identifiers / numbers / quoted strings / inline comments
@@ -4827,16 +4886,16 @@ function JWLExportButtons({
         }
         if (m[1] !== undefined) {
           // inline comment (! …)
-          parts.push(<span key={k++} className="text-muted-foreground/35 italic">{m[1]}</span>);
+          parts.push(<span key={k++} className={tc.comment}>{m[1]}</span>);
         } else if (m[2] !== undefined) {
           // quoted string
-          parts.push(<span key={k++} className="text-emerald-400/75">{m[2]}</span>);
+          parts.push(<span key={k++} className={tc.string}>{m[2]}</span>);
         } else if (m[3] !== undefined) {
           // number
-          parts.push(<span key={k++} className="text-amber-400/85">{m[3]}</span>);
+          parts.push(<span key={k++} className={tc.number}>{m[3]}</span>);
         } else if (m[4] !== undefined) {
           // ALLCAPS identifier / keyword
-          parts.push(<span key={k++} className="text-foreground/85">{m[4]}</span>);
+          parts.push(<span key={k++} className={tc.ident}>{m[4]}</span>);
         }
         last = m.index + m[0].length;
       }
@@ -4846,14 +4905,14 @@ function JWLExportButtons({
       return <>{parts}</>;
     };
 
-    return activeCard.split("\n").map((line, i, arr) => (
+    return activeCard.split("\n").map((line, i) => (
       <span key={i} className="block leading-[1.6]">
         {tokenizeLine(line)}
         {/* keep a zero-width space on empty lines so block height is preserved */}
         {line === "" && <span>&#8203;</span>}
       </span>
     ));
-  }, [activeCard]);
+  }, [activeCard, previewTheme]);
 
   return (
     <div>
@@ -4949,8 +5008,22 @@ function JWLExportButtons({
             ))}
             <div className="ml-auto flex items-center gap-1.5 px-2">
               <button
-                onClick={() => doDownload(activeCard, previewMode === "autodyn" ? "jwl_autodyn.txt" : "jwl_lsdyna.txt")}
-                title="Download card as .txt file"
+                onClick={cycleTheme}
+                title={`Colour theme: ${PREVIEW_THEME_LABELS[previewTheme]} — click to cycle (Default → Mono → HiCon)`}
+                className={cn(
+                  "flex items-center gap-0.5 text-[9px] font-medium transition-colors px-1.5 py-0.5 rounded border",
+                  previewTheme === "default"
+                    ? "border-sky-500/30 text-sky-500/70 hover:text-sky-400"
+                    : previewTheme === "monochrome"
+                    ? "border-border/30 text-muted-foreground/50 hover:text-foreground/60"
+                    : "border-cyan-400/40 text-cyan-400/80 hover:text-cyan-300",
+                )}
+              >
+                {PREVIEW_THEME_LABELS[previewTheme]}
+              </button>
+              <button
+                onClick={() => doDownload(activeCard, previewMode === "autodyn" ? `jwl_${nameSlug}_autodyn.txt` : `jwl_${nameSlug}_lsdyna.txt`)}
+                title={`Download card as jwl_${nameSlug}_${previewMode === "autodyn" ? "autodyn" : "lsdyna"}.txt`}
                 className="flex items-center gap-0.5 text-[9px] text-muted-foreground/50 hover:text-foreground/60 transition-colors"
               >
                 <Download className="w-2 h-2" />
