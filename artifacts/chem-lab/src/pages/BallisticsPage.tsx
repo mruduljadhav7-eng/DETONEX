@@ -6,7 +6,7 @@ import {
   Zap, FlaskConical, Info, CheckCircle2, Target, Settings2,
   Crosshair, Flame, Wind, Gauge, X, BookOpen, Activity,
   TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Clock, Sliders, Trophy, Pencil,
-  Copy, Check, Thermometer, LayoutGrid,
+  Copy, Check, Thermometer, LayoutGrid, RotateCcw,
 } from "lucide-react";
 import {
   ComposedChart, Scatter, Line, XAxis, YAxis, CartesianGrid,
@@ -5234,6 +5234,19 @@ function AgeingTestPlannerUI({
       localStorage.setItem(`${storageKey}_selectedTemps`, JSON.stringify(Array.from(selectedTemps)));
   }, [storageKey, selectedTemps]);
 
+  const resetPlanner = useCallback(() => {
+    setTargetYears("10");
+    setMaxDays("56");
+    setStorageTempInput("25");
+    setSelectedTemps(new Set([65.5, 70, 80]));
+    if (storageKey) {
+      localStorage.removeItem(`${storageKey}_targetYears`);
+      localStorage.removeItem(`${storageKey}_maxDays`);
+      localStorage.removeItem(`${storageKey}_storageTempInput`);
+      localStorage.removeItem(`${storageKey}_selectedTemps`);
+    }
+  }, [storageKey]);
+
   const storageTemp = useMemo(() => {
     const n = parseFloat(storageTempInput);
     if (isNaN(n)) return 25;
@@ -5283,20 +5296,31 @@ function AgeingTestPlannerUI({
 
   return (
     <div className="mt-3 border border-border/30 rounded-lg overflow-hidden">
-      <button
-        onClick={() => setShowPlanner(v => !v)}
-        className="w-full flex items-center gap-2 px-3 py-2 bg-muted/10 hover:bg-muted/20 transition-colors text-left"
-      >
-        {showPlanner
-          ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />
-          : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />}
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-          Accelerated Ageing Test Planner
-        </span>
-        <span className="text-[10px] font-mono text-muted-foreground/40 ml-1">
-          STANAG 4110 / MIL-PRF-10547
-        </span>
-      </button>
+      <div className="flex items-center bg-muted/10 hover:bg-muted/20 transition-colors">
+        <button
+          onClick={() => setShowPlanner(v => !v)}
+          className="flex-1 flex items-center gap-2 px-3 py-2 text-left"
+        >
+          {showPlanner
+            ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />
+            : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />}
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+            Accelerated Ageing Test Planner
+          </span>
+          <span className="text-[10px] font-mono text-muted-foreground/40 ml-1">
+            STANAG 4110 / MIL-PRF-10547
+          </span>
+        </button>
+        {storageKey && (
+          <button
+            onClick={resetPlanner}
+            title="Reset to defaults"
+            className="flex-shrink-0 p-1.5 mr-1 rounded text-muted-foreground/40 hover:text-muted-foreground/70 hover:bg-muted/30 transition-colors"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
 
       {showPlanner && (
         <div className="px-3 py-3 space-y-3">
