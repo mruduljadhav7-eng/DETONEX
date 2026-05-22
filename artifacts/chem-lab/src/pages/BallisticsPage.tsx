@@ -5740,6 +5740,414 @@ function TestMatrixPreviewModal({ opts, onClose }: { opts: TestMatrixPDFOpts; on
   );
 }
 
+// ── Formulation Report Preview Modal ─────────────────────────────────────────
+
+function FormulationReportPreviewModal({
+  formulation: f,
+  idx,
+  platform,
+  physics,
+  onClose,
+}: {
+  formulation: Formulation;
+  idx: number;
+  platform?: string;
+  physics?: PhysicsData;
+  onClose: () => void;
+}) {
+  const label = f.label ?? `Candidate ${String.fromCharCode(65 + idx)}`;
+  const perf = f.predicted_performance;
+  const isPhysics = physics != null;
+
+  const timestamp = new Date().toLocaleString("en-GB", {
+    day: "2-digit", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit",
+  });
+
+  const meta: string[] = [];
+  if (platform) meta.push(`Platform: ${platform}`);
+  if (perf?.confidence) meta.push(`Confidence: ${perf.confidence.replace(/_/g, " ")}`);
+  if (physics?.propellant_class) meta.push(`Class: ${physics.propellant_class}`);
+
+  const totalFraction = (f.composition ?? []).reduce((s: number, c: CompositionEntry) => s + (c.mass_fraction ?? 0), 0);
+  const fractionOk = Math.abs(totalFraction - 1.0) < 0.015;
+
+  const tm = physics?.top_metrics ?? {};
+
+  const perfRows: [string, string, string][] = [];
+  if (perf?.specific_impulse_s != null)
+    perfRows.push(["Isp (vacuum, theoretical)", `${perf.specific_impulse_s.toFixed(0)} s`, isPhysics ? "CEA equilibrium flow" : "LLM estimate"]);
+  const ispDel = tm.isp_delivered_s as number | null | undefined;
+  if (ispDel != null)
+    perfRows.push(["Isp (delivered)", `${ispDel.toFixed(0)} s`, "Sutton corrections applied"]);
+  if (perf?.c_star_m_s != null)
+    perfRows.push(["c* (characteristic velocity)", `${perf.c_star_m_s.toFixed(0)} m/s`, isPhysics ? "CEA-based" : "estimate"]);
+  if (perf?.flame_temperature_k != null)
+    perfRows.push(["Flame temperature", `${perf.flame_temperature_k.toFixed(0)} K`, isPhysics ? "CEA-based" : "estimate"]);
+  if (perf?.burning_rate_mm_s != null)
+    perfRows.push(["Burn rate", `${perf.burning_rate_mm_s.toFixed(1)} mm/s`, isPhysics ? "Vieille's law" : "estimate"]);
+  if (perf?.reference_pressure_mpa != null)
+    perfRows.push(["Reference pressure", `${perf.reference_pressure_mpa.toFixed(1)} MPa`, ""]);
+  if (perf?.pressure_exponent_n != null)
+    perfRows.push(["Pressure exponent n", perf.pressure_exponent_n.toFixed(3), isPhysics ? "Vieille's law" : "estimate"]);
+  if (perf?.density_g_cm3 != null)
+    perfRows.push(["Density", `${perf.density_g_cm3.toFixed(3)} g/cm³`, isPhysics ? "CEA-based" : "estimate"]);
+  if (perf?.peak_chamber_pressure_mpa != null)
+    perfRows.push(["Peak chamber pressure", `${perf.peak_chamber_pressure_mpa.toFixed(1)} MPa`, isPhysics ? "0-D interior ballistics" : "estimate"]);
+  if (perf?.muzzle_velocity_m_s != null)
+    perfRows.push(["Muzzle velocity", `${perf.muzzle_velocity_m_s.toFixed(0)} m/s`, isPhysics ? "0-D interior ballistics" : "estimate"]);
+  if (perf?.burn_time_s != null)
+    perfRows.push(["Burn time", `${perf.burn_time_s.toFixed(3)} s`, isPhysics ? "0-D interior ballistics" : "estimate"]);
+  if (perf?.peak_thrust_n != null)
+    perfRows.push(["Peak thrust", `${perf.peak_thrust_n.toFixed(0)} N`, isPhysics ? "0-D quasi-steady" : "estimate"]);
+  if (perf?.total_impulse_ns != null)
+    perfRows.push(["Total impulse", `${perf.total_impulse_ns.toFixed(0)} N·s`, isPhysics ? "0-D quasi-steady" : "estimate"]);
+
+  const sensImpact = physics?.sensitivity?.impact_j  ?? f.sensitivity?.impact_j;
+  const sensFrict  = physics?.sensitivity?.friction_n ?? f.sensitivity?.friction_n;
+  const sensEsd    = physics?.sensitivity?.esd_mj     ?? f.sensitivity?.esd_mj;
+  const sensDsc    = physics?.sensitivity?.dsc_onset_c;
+  const sensShelf  = physics?.sensitivity?.shelf_life_years;
+
+  const sensRows: [string, string, string][] = [];
+  if (sensImpact != null) sensRows.push(["Impact sensitivity", `${sensImpact} J`, sensImpact < 2 ? "HIGH SENSITIVITY" : sensImpact < 10 ? "Moderate" : "Low"]);
+  if (sensFrict  != null) sensRows.push(["Friction sensitivity", `${sensFrict} N`, sensFrict < 10 ? "HIGH SENSITIVITY" : sensFrict < 80 ? "Moderate" : "Low"]);
+  if (sensEsd    != null) sensRows.push(["ESD sensitivity", `${sensEsd} mJ`, sensEsd < 0.1 ? "HIGH SENSITIVITY" : sensEsd < 4 ? "Moderate" : "Low"]);
+  if (sensDsc    != null) sensRows.push(["DSC onset temperature", `${sensDsc} °C`, ""]);
+  if (sensShelf  != null) sensRows.push(["Estimated shelf life", `${sensShelf} yr`, ""]);
+
+  const stab = f.stability;
+  const stabRows: [string, string][] = [];
+  if (stab?.thermal_onset_c != null) stabRows.push(["DSC onset temperature", `${stab.thermal_onset_c} °C`]);
+  if (stab?.shelf_life_years != null) stabRows.push(["Estimated shelf life", `~${stab.shelf_life_years} yr`]);
+  if (stab?.storage_conditions) stabRows.push(["Storage conditions", stab.storage_conditions]);
+
+  const sensNote = physics?.sensitivity?.note ?? f.sensitivity?.notes;
+  const refs = f.literature_basis?.key_references ?? [];
+  const physicsDetails = isPhysics ? physics.details : null;
+  const hasProvenance = physicsDetails && (physicsDetails.thermochem_provenance || physicsDetails.thermochem_note || (physicsDetails.citations ?? []).length > 0);
+
+  const physicsPct = (isPhysics && physics.physics_confidence != null) ? Math.round(physics.physics_confidence * 100) : null;
+
+  React.useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, []);
+
+  React.useEffect(() => {
+    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [onClose]);
+
+  const cellStyle = (i: number): React.CSSProperties => ({ background: i % 2 === 0 ? "#fff" : "#f8fafc" });
+
+  return (
+    <>
+      <style>{`
+        @media print {
+          body * { visibility: hidden !important; }
+          #vcl-formulation-preview, #vcl-formulation-preview * { visibility: visible !important; }
+          #vcl-formulation-preview {
+            position: fixed !important;
+            inset: 0 !important;
+            overflow: visible !important;
+            background: white !important;
+            padding: 0 !important;
+          }
+          .vcl-fpreview-no-print { display: none !important; }
+        }
+      `}</style>
+
+      <div
+        className="fixed inset-0 z-50 bg-black/50 flex items-start justify-center overflow-y-auto py-8 px-4"
+        onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      >
+        <div
+          id="vcl-formulation-preview"
+          className="relative bg-white text-slate-800 w-full max-w-3xl rounded shadow-2xl"
+          style={{ fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif" }}
+        >
+          {/* Action bar */}
+          <div className="vcl-fpreview-no-print flex items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t sticky top-0 z-10">
+            <span className="text-sm font-semibold text-slate-700">Preview — Simulation Report</span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => window.print()}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition-colors"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                  <rect x="6" y="14" width="12" height="8"/>
+                </svg>
+                Print
+              </button>
+              <button
+                onClick={() => downloadFormulationPDF({ formulation: f as never, idx, platform, physics: physics as never ?? null })}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-blue-400 bg-blue-600 hover:bg-blue-700 text-white transition-colors"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                Download PDF
+              </button>
+              <button
+                onClick={onClose}
+                className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 transition-colors"
+              >
+                <X className="w-3 h-3" />
+                Close
+              </button>
+            </div>
+          </div>
+
+          {/* Report content */}
+          <div className="p-8" style={{ color: "#1e293b" }}>
+
+            {/* Header banner */}
+            <div style={{ background: "#2563eb", borderRadius: 6, padding: "12px 16px", marginBottom: 20 }}>
+              <div style={{ fontSize: 16, fontWeight: 700, color: "#fff", marginBottom: 2 }}>Virtual Chemistry Lab</div>
+              <div style={{ fontSize: 11, color: "#bae0ff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span>Simulation Report</span>
+                <span style={{ flexShrink: 0, marginLeft: 16 }}>{timestamp}</span>
+              </div>
+            </div>
+
+            {/* Formulation title */}
+            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 4px", color: "#1e293b" }}>{label}</h2>
+            {meta.length > 0 && (
+              <p style={{ fontSize: 12, color: "#475569", margin: "0 0 12px" }}>
+                {meta.join("   ·   ")}
+              </p>
+            )}
+
+            {/* Physics confidence bar */}
+            {physicsPct !== null && (
+              <div style={{ marginBottom: 16 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <div style={{ flex: 1, height: 6, background: "#e2e8f0", borderRadius: 3, overflow: "hidden" }}>
+                    <div style={{
+                      height: "100%",
+                      width: `${physicsPct}%`,
+                      borderRadius: 3,
+                      background: physicsPct >= 70 ? "#22c55e" : physicsPct >= 40 ? "#eab308" : "#ef4444",
+                    }} />
+                  </div>
+                  <span style={{ fontSize: 11, color: "#64748b", whiteSpace: "nowrap" }}>Physics confidence: {physicsPct}%</span>
+                </div>
+              </div>
+            )}
+
+            {/* Composition */}
+            {(f.composition ?? []).length > 0 && (
+              <>
+                <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Composition</span>
+                </div>
+                <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 8, fontSize: 12 }}>
+                  <thead>
+                    <tr style={{ background: "#e2e8f0" }}>
+                      {["Component", "CAS", "Role", "Mass %"].map(h => (
+                        <th key={h} style={{ padding: "6px 8px", fontWeight: 700, color: "#334155", fontSize: 11, textAlign: h === "Mass %" ? "right" : "left", borderBottom: "2px solid #cbd5e1" }}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(f.composition ?? []).map((c: CompositionEntry, i: number) => (
+                      <tr key={i} style={cellStyle(i)}>
+                        <td style={{ padding: "5px 8px", color: "#1e293b" }}>
+                          {c.component}
+                          {c.notes && <div style={{ fontSize: 10, color: "#64748b", fontStyle: "italic" }}>{c.notes}</div>}
+                        </td>
+                        <td style={{ padding: "5px 8px", color: "#64748b", fontStyle: "italic" }}>{c.cas ?? "—"}</td>
+                        <td style={{ padding: "5px 8px", color: "#1e293b" }}>{c.role}</td>
+                        <td style={{ padding: "5px 8px", textAlign: "right", fontWeight: 600, color: "#1e293b" }}>{((c.mass_fraction ?? 0) * 100).toFixed(1)}%</td>
+                      </tr>
+                    ))}
+                    <tr style={{ background: "#f1f5f9" }}>
+                      <td colSpan={3} style={{ padding: "5px 8px", fontWeight: 700, color: "#334155" }}>Total</td>
+                      <td style={{ padding: "5px 8px", textAlign: "right", fontWeight: 700, color: fractionOk ? "#334155" : "#b91c1c" }}>
+                        {(totalFraction * 100).toFixed(1)}%{fractionOk ? "" : " ⚠"}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                {f.grain_geometry && (
+                  <p style={{ fontSize: 11, color: "#64748b", fontStyle: "italic", margin: "0 0 8px" }}>Grain geometry: {f.grain_geometry}</p>
+                )}
+              </>
+            )}
+
+            {/* Predicted Performance */}
+            {perfRows.length > 0 && (
+              <>
+                <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Predicted Performance</span>
+                </div>
+                <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 8, fontSize: 12 }}>
+                  <thead>
+                    <tr style={{ background: "#e2e8f0" }}>
+                      {["Metric", "Value", "Method / Source"].map(h => (
+                        <th key={h} style={{ padding: "6px 8px", fontWeight: 700, color: "#334155", fontSize: 11, textAlign: h === "Value" ? "right" : "left", borderBottom: "2px solid #cbd5e1" }}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {perfRows.map(([metric, value, source], i) => (
+                      <tr key={i} style={cellStyle(i)}>
+                        <td style={{ padding: "5px 8px", color: "#1e293b" }}>{metric}</td>
+                        <td style={{ padding: "5px 8px", textAlign: "right", fontWeight: 700, color: "#1e293b" }}>{value}</td>
+                        <td style={{ padding: "5px 8px", color: "#64748b", fontStyle: "italic", fontSize: 11 }}>{source}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
+            )}
+
+            {/* Sensitivity Screening */}
+            {sensRows.length > 0 && (
+              <>
+                <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Sensitivity Screening</span>
+                </div>
+                <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 8, fontSize: 12 }}>
+                  <thead>
+                    <tr style={{ background: "#e2e8f0" }}>
+                      {["Parameter", "Value", "Risk Level"].map(h => (
+                        <th key={h} style={{ padding: "6px 8px", fontWeight: 700, color: "#334155", fontSize: 11, textAlign: h === "Value" ? "right" : "left", borderBottom: "2px solid #cbd5e1" }}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sensRows.map(([param, value, risk], i) => (
+                      <tr key={i} style={cellStyle(i)}>
+                        <td style={{ padding: "5px 8px", color: "#1e293b" }}>{param}</td>
+                        <td style={{ padding: "5px 8px", textAlign: "right", fontWeight: 700, color: "#1e293b" }}>{value}</td>
+                        <td style={{ padding: "5px 8px", fontWeight: risk.includes("HIGH") ? 700 : 400, color: risk.includes("HIGH") ? "#b91c1c" : risk === "Moderate" ? "#b45309" : "#1e293b" }}>{risk}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {sensNote && (
+                  <p style={{ fontSize: 11, color: "#b45309", fontStyle: "italic", margin: "0 0 8px" }}>Note: {sensNote}</p>
+                )}
+              </>
+            )}
+
+            {/* Chemical Stability */}
+            {stab && (stabRows.length > 0 || stab.degradation_notes) && (
+              <>
+                <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Chemical Stability</span>
+                </div>
+                {stabRows.length > 0 && (
+                  <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 8, fontSize: 12 }}>
+                    <tbody>
+                      {stabRows.map(([label2, value], i) => (
+                        <tr key={i} style={cellStyle(i)}>
+                          <td style={{ padding: "5px 8px", fontWeight: 600, color: "#334155", width: 200 }}>{label2}</td>
+                          <td style={{ padding: "5px 8px", color: "#1e293b" }}>{value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+                {stab.degradation_notes && (
+                  <p style={{ fontSize: 11, color: "#b45309", fontStyle: "italic", margin: "0 0 8px" }}>Degradation: {stab.degradation_notes}</p>
+                )}
+              </>
+            )}
+
+            {/* Manufacturing Considerations */}
+            {f.manufacturing_considerations && (
+              <>
+                <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Manufacturing Considerations</span>
+                </div>
+                <p style={{ fontSize: 12, color: "#1e293b", margin: "0 0 8px", lineHeight: 1.6 }}>{f.manufacturing_considerations}</p>
+              </>
+            )}
+
+            {/* Regulatory Notes */}
+            {f.regulatory_notes && (
+              <>
+                <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Regulatory Notes</span>
+                </div>
+                <p style={{ fontSize: 12, fontWeight: 700, color: "#b91c1c", margin: "0 0 8px", lineHeight: 1.6 }}>{f.regulatory_notes}</p>
+              </>
+            )}
+
+            {/* Physics & Provenance */}
+            {hasProvenance && physicsDetails && (
+              <>
+                <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Physics &amp; Provenance</span>
+                </div>
+                {physicsDetails.thermochem_provenance && (
+                  <p style={{ fontSize: 12, color: "#1e293b", margin: "0 0 4px" }}>
+                    <strong>Thermochemistry source:</strong> {physicsDetails.thermochem_provenance}
+                  </p>
+                )}
+                {physicsDetails.thermochem_note && (
+                  <p style={{ fontSize: 11, color: "#64748b", fontStyle: "italic", margin: "0 0 4px", lineHeight: 1.5 }}>{physicsDetails.thermochem_note}</p>
+                )}
+                {(physicsDetails.citations ?? []).length > 0 && (
+                  <ul style={{ margin: "4px 0 8px", paddingLeft: 18, fontSize: 11, color: "#1e293b" }}>
+                    {(physicsDetails.citations ?? []).map((cite: string, i: number) => (
+                      <li key={i} style={{ marginBottom: 2 }}>{cite}</li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            )}
+
+            {/* Literature Basis */}
+            {refs.length > 0 && (
+              <>
+                <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Literature Basis</span>
+                </div>
+                {refs.map((ref: { citation: string; doi?: string | null; relevance: string }, i: number) => (
+                  <div key={i} style={{ marginBottom: 10 }}>
+                    <p style={{ fontSize: 12, fontWeight: 600, color: "#1e293b", margin: "0 0 2px" }}>{ref.citation}</p>
+                    {ref.relevance && <p style={{ fontSize: 11, color: "#475569", fontStyle: "italic", margin: "0 0 2px" }}>{ref.relevance}</p>}
+                    {ref.doi && <p style={{ fontSize: 11, color: "#2563eb", margin: 0 }}>DOI: {ref.doi}</p>}
+                  </div>
+                ))}
+              </>
+            )}
+
+            {/* Disclaimer */}
+            <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 16 }}>
+              <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Disclaimer</span>
+            </div>
+            <div style={{ background: "#fffbeb", border: "1px solid #b45309", borderRadius: 4, padding: "10px 14px", marginBottom: 16 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#b45309", marginBottom: 4 }}>⚠  IMPORTANT</div>
+              <p style={{ fontSize: 11, color: "#5c4008", margin: 0, lineHeight: 1.6 }}>
+                SCREENING ESTIMATES ONLY — NOT VALIDATED TEST DATA. All performance and sensitivity values are
+                model-derived predictions. Results do not substitute for laboratory characterisation, live-fire
+                testing, or certified safety evaluations. This document must not be used as the sole basis for
+                manufacturing decisions, safety certifications, or operational deployment. The model uncertainty
+                may be ±20–30 % depending on the data quality of the input formulation.
+              </p>
+            </div>
+
+            {/* Footer */}
+            <div style={{ borderTop: "1px solid #cbd5e1", marginTop: 24, paddingTop: 8, fontSize: 9, color: "#94a3b8" }}>
+              Generated by Virtual Chemistry Lab — for research purposes only.
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
 function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; formulationName?: string }) {
   const curves = ageing.curves ?? [];
   const [tempInput, setTempInput] = useState<string>("25");
@@ -9163,6 +9571,7 @@ function FormulationCard({
   const sensTag = getTag("impact");
 
   const [copied, setCopied] = useState(false);
+  const [showFormulationPreview, setShowFormulationPreview] = useState(false);
 
   const [geomCompareData, setGeomCompareData]     = useState<GeomCompareCurve[] | null>(null);
   const [geomCompareLoading, setGeomCompareLoading] = useState(false);
@@ -9689,6 +10098,13 @@ function FormulationCard({
                   }
                 </button>
                 <button
+                  onClick={() => setShowFormulationPreview(true)}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-muted/35 hover:border-border/60 hover:text-foreground/80"
+                  title="Preview the formulation report before downloading"
+                >
+                  <BookOpen className="w-3 h-3" /> Preview report
+                </button>
+                <button
                   onClick={() => downloadFormulationPDF({ formulation: f, idx, platform, physics: physics ?? null })}
                   className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-primary/10 hover:border-primary/40 hover:text-primary/80"
                   title="Download a formatted PDF report of this formulation"
@@ -9908,6 +10324,16 @@ function FormulationCard({
             </div>
           )}
         </div>
+      )}
+
+      {showFormulationPreview && (
+        <FormulationReportPreviewModal
+          formulation={f}
+          idx={idx}
+          platform={platform}
+          physics={physics}
+          onClose={() => setShowFormulationPreview(false)}
+        />
       )}
     </div>
   );
