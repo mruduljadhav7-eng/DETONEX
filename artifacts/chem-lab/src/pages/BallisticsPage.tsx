@@ -5153,6 +5153,20 @@ const COMP_EA    = 75_000;              // J/mol — HTPB binder oxidation (Dunn
 const COMP_LN_A  = Math.log(0.14);     // pre-exponential for modulus evolution
 const FALLBACK_EA = 120_000;           // J/mol — generic polymer degradation (screening)
 
+// NATO STANAG 2895 / MIL-STD-810 storage climate zones
+// Upper bound is inclusive; Zone 5 covers everything above Zone 4.
+const _NATO_ZONES = [
+  { maxC: 21, abbr: "Z1", short: "Temperate",    full: "Zone 1 — Temperate (STANAG 2895 / MIL-STD-810 A1)",      cls: "bg-sky-500/10 border-sky-500/25 text-sky-700 dark:text-sky-400"       },
+  { maxC: 29, abbr: "Z2", short: "Mild Hot",      full: "Zone 2 — Basic Hot (STANAG 2895 / MIL-STD-810 A2)",       cls: "bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-400" },
+  { maxC: 38, abbr: "Z3", short: "Hot",           full: "Zone 3 — Hot (STANAG 2895 / MIL-STD-810 B1)",             cls: "bg-amber-500/10 border-amber-500/25 text-amber-700 dark:text-amber-400" },
+  { maxC: 49, abbr: "Z4", short: "Hot & Dry",     full: "Zone 4 — Hot & Dry (STANAG 2895 / MIL-STD-810 B2)",       cls: "bg-orange-500/10 border-orange-500/25 text-orange-700 dark:text-orange-400" },
+  { maxC: Infinity, abbr: "Z5", short: "Extreme", full: "Zone 5 — Extreme Hot (STANAG 2895 / MIL-STD-810 C)",      cls: "bg-rose-500/10 border-rose-500/25 text-rose-700 dark:text-rose-400"   },
+] as const;
+
+function _climateZone(temp_c: number) {
+  return _NATO_ZONES.find(z => temp_c <= z.maxC) ?? _NATO_ZONES[_NATO_ZONES.length - 1];
+}
+
 /**
  * Reusable Accelerated Ageing Test Planner block.
  * Self-contained state; can be dropped into composite, fallback, or stabiliser branches.
@@ -5306,6 +5320,21 @@ function AgeingTestPlannerUI({
               className="w-16 px-2 py-0.5 rounded border border-border/40 bg-muted/10 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
             />
             <span className="text-xs text-muted-foreground/50">°C (5–60)</span>
+            {(() => {
+              const zone = _climateZone(storageTemp);
+              return (
+                <span
+                  title={zone.full}
+                  className={cn(
+                    "inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-semibold cursor-default select-none",
+                    zone.cls,
+                  )}
+                >
+                  {zone.abbr}
+                  <span className="ml-1 font-normal opacity-70">{zone.short}</span>
+                </span>
+              );
+            })()}
           </div>
 
           {/* Inputs */}
