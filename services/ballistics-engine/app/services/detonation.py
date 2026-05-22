@@ -530,6 +530,21 @@ _KJ_PARAMS: dict[str, dict[str, float]] = {
     "hnf": {
         "N": 0.03600, "M": 22.00, "Q": 1200.0, "rho_tmd": 1.860,
     },
+    # -----------------------------------------------------------------------
+    # Ammonium perchlorate (AP, NH₄ClO₄) — oxidiser; Kamlet-Jacobs params
+    # from Dobratz & Crawford (1985) UCRL-52997 Table 2-4.
+    # WARNING: AP normally deflagrates in composite propellants; this entry
+    #          is for worst-case detonation-velocity estimates only.
+    # -----------------------------------------------------------------------
+    "ammonium perchlorate": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    "ap": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    "nh4clo4": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
 }
 
 # Roles that contribute to CJ detonation — expanded to cover all frontend role values

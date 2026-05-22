@@ -16,7 +16,7 @@ _SERVICE_ROOT = os.path.join(os.path.dirname(__file__), "..")
 if _SERVICE_ROOT not in sys.path:
     sys.path.insert(0, _SERVICE_ROOT)
 
-from app.services.detonation import _resolve_jwl  # noqa: E402
+from app.services.detonation import _resolve_jwl, _resolve_kj  # noqa: E402
 
 _REQUIRED_KEYS = {"A", "B", "R1", "R2", "omega", "E0", "rho0"}
 
@@ -203,3 +203,37 @@ class TestJwlCoverageSpecific:
         assert _resolve_jwl("EGDN") is not None
         assert _resolve_jwl("AP") is not None
         assert _resolve_jwl("HNF") is not None
+
+
+class TestKJCoverageAP:
+    """KJ parameter coverage tests for AP (task-173)."""
+
+    _KJ_REQUIRED = {"N", "M", "Q", "rho_tmd"}
+
+    def test_ap_canonical_resolves(self) -> None:
+        assert _resolve_kj("ammonium perchlorate") is not None
+
+    def test_ap_short_alias_resolves(self) -> None:
+        assert _resolve_kj("ap") is not None
+
+    def test_ap_formula_alias_resolves(self) -> None:
+        assert _resolve_kj("nh4clo4") is not None
+
+    def test_ap_kj_has_required_keys(self) -> None:
+        result = _resolve_kj("ap")
+        assert result is not None
+        missing = self._KJ_REQUIRED - result.keys()
+        assert not missing, f"AP KJ entry is missing keys: {missing}"
+
+    def test_ap_kj_physical_bounds(self) -> None:
+        r = _resolve_kj("ap")
+        assert r is not None
+        assert 0.020 <= r["N"] <= 0.040, "AP N (mol/g) should be ~0.0267"
+        assert 18.0 <= r["M"] <= 28.0, "AP M (g/mol) should be ~22.6"
+        assert 200.0 <= r["Q"] <= 600.0, "AP Q (cal/g) should be ~370"
+        assert 1.80 <= r["rho_tmd"] <= 2.10, "AP crystal density should be ~1.95 g/cm³"
+
+    def test_ap_kj_case_insensitive(self) -> None:
+        assert _resolve_kj("AP") is not None
+        assert _resolve_kj("Ammonium Perchlorate") is not None
+        assert _resolve_kj("NH4CLO4") is not None
