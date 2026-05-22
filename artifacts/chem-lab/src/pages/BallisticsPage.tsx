@@ -4572,6 +4572,8 @@ function JWLExportButtons({
 }) {
   const [copiedAutodyn, setCopiedAutodyn] = useState(false);
   const [copiedLsDyna, setCopiedLsDyna] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const [previewMode, setPreviewMode] = useState<"autodyn" | "lsdyna">("autodyn");
 
   const autodynCard = useMemo(() => {
     const pad = (label: string, val: string, comment?: string) => {
@@ -4632,34 +4634,88 @@ function JWLExportButtons({
       .catch(() => toast.error("Failed to copy to clipboard"));
   }, []);
 
+  const activeCard = previewMode === "autodyn" ? autodynCard : lsDynaCard;
+
   return (
-    <div className="flex items-center gap-1">
-      <button
-        onClick={() => doCopy(autodynCard, "AUTODYN", setCopiedAutodyn)}
-        title="Copy AUTODYN JWL material card"
-        className={cn(
-          "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
-          copiedAutodyn
-            ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-            : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80",
-        )}
-      >
-        {copiedAutodyn ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />}
-        {copiedAutodyn ? "Copied!" : "AUTODYN"}
-      </button>
-      <button
-        onClick={() => doCopy(lsDynaCard, "LS-DYNA", setCopiedLsDyna)}
-        title="Copy LS-DYNA *EOS_JWL block"
-        className={cn(
-          "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
-          copiedLsDyna
-            ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-            : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80",
-        )}
-      >
-        {copiedLsDyna ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />}
-        {copiedLsDyna ? "Copied!" : "LS-DYNA"}
-      </button>
+    <div>
+      {/* Button row: AUTODYN copy | LS-DYNA copy | Show/Hide card */}
+      <div className="flex items-center gap-1 flex-wrap">
+        <button
+          onClick={() => doCopy(autodynCard, "AUTODYN", setCopiedAutodyn)}
+          title="Copy AUTODYN JWL material card"
+          className={cn(
+            "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
+            copiedAutodyn
+              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+              : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80",
+          )}
+        >
+          {copiedAutodyn ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />}
+          {copiedAutodyn ? "Copied!" : "AUTODYN"}
+        </button>
+        <button
+          onClick={() => doCopy(lsDynaCard, "LS-DYNA", setCopiedLsDyna)}
+          title="Copy LS-DYNA *EOS_JWL block"
+          className={cn(
+            "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
+            copiedLsDyna
+              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+              : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80",
+          )}
+        >
+          {copiedLsDyna ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />}
+          {copiedLsDyna ? "Copied!" : "LS-DYNA"}
+        </button>
+        <button
+          onClick={() => setShowPreview(v => !v)}
+          title={showPreview ? "Hide card preview" : "Show formatted card text"}
+          className={cn(
+            "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
+            showPreview
+              ? "bg-muted/20 border-border/60 text-foreground/70"
+              : "bg-muted/10 border-border/40 text-muted-foreground/50 hover:border-border/60 hover:text-foreground/60",
+          )}
+        >
+          <BookOpen className="w-2.5 h-2.5" />
+          {showPreview ? "Hide card" : "Show card"}
+        </button>
+      </div>
+
+      {/* Collapsible card preview */}
+      {showPreview && (
+        <div className="mt-2 border border-border/30 rounded-lg overflow-hidden">
+          {/* Format tab strip */}
+          <div className="flex items-center border-b border-border/30 bg-muted/10">
+            {(["autodyn", "lsdyna"] as const).map(mode => (
+              <button
+                key={mode}
+                onClick={() => setPreviewMode(mode)}
+                className={cn(
+                  "px-3 py-1 text-[10px] font-semibold uppercase tracking-wide transition-colors border-r border-border/20 last:border-r-0",
+                  previewMode === mode
+                    ? "bg-muted/25 text-foreground/80"
+                    : "text-muted-foreground/50 hover:text-foreground/60 hover:bg-muted/15",
+                )}
+              >
+                {mode === "autodyn" ? "AUTODYN" : "LS-DYNA"}
+              </button>
+            ))}
+            <div className="ml-auto px-2">
+              <button
+                onClick={() => doCopy(activeCard, previewMode === "autodyn" ? "AUTODYN" : "LS-DYNA", previewMode === "autodyn" ? setCopiedAutodyn : setCopiedLsDyna)}
+                className="flex items-center gap-0.5 text-[9px] text-muted-foreground/50 hover:text-foreground/60 transition-colors"
+              >
+                <Copy className="w-2 h-2" />
+                copy
+              </button>
+            </div>
+          </div>
+          {/* Code block */}
+          <pre className="px-3 py-2.5 text-[10px] font-mono leading-[1.6] overflow-x-auto overflow-y-auto max-h-56 text-foreground/65 bg-muted/5 whitespace-pre select-all">
+            {activeCard}
+          </pre>
+        </div>
+      )}
     </div>
   );
 }
@@ -9909,17 +9965,15 @@ function ResultsModal({
                             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
                               JWL Equation of State — Hydrocode Input (AUTODYN / LS-DYNA)
                             </p>
-                            <div className="flex items-center gap-2 flex-shrink-0">
-                              <JWLExportButtons
-                                jwl={j}
-                                detVelKmS={det.D_m_per_s / 1000}
-                                detPressureGPa={det.P_GPa}
-                              />
-                              <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${coverageOk ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25" : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25"}`}>
-                                {coveragePct}% DB coverage
-                              </span>
-                            </div>
+                            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${coverageOk ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25" : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25"}`}>
+                              {coveragePct}% DB coverage
+                            </span>
                           </div>
+                          <JWLExportButtons
+                            jwl={j}
+                            detVelKmS={det.D_m_per_s / 1000}
+                            detPressureGPa={det.P_GPa}
+                          />
                           <div className="overflow-x-auto">
                             <table className="w-full text-[11px] font-mono border-collapse">
                               <thead>
