@@ -13329,16 +13329,6 @@ export default function BallisticsPage() {
     }
   }, [grainGeom]);
 
-  // Persist custom JWL entries across page reloads
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      window.localStorage.setItem(CUSTOM_JWL_LS_KEY, JSON.stringify(customJwlEntries));
-    } catch {
-      // ignore quota / private-mode errors
-    }
-  }, [customJwlEntries]);
-
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
@@ -13370,6 +13360,15 @@ export default function BallisticsPage() {
   const [libRefreshKey, setLibRefreshKey] = useState<number | undefined>(undefined);
   const [calibrationPrefill, setCalibrationPrefill] = useState<CalibrationPrefill | null>(null);
   const [customJwlEntries, setCustomJwlEntries] = useState<CustomJwlEntry[]>(loadCustomJwlFromStorage);
+  // Persist custom JWL entries across page reloads (declared after state to avoid TDZ)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(CUSTOM_JWL_LS_KEY, JSON.stringify(customJwlEntries));
+    } catch {
+      // ignore quota / private-mode errors
+    }
+  }, [customJwlEntries]);
   const [showCustomJwl, setShowCustomJwl] = useState(false);
   const calibratePanelRef = useRef<HTMLDivElement>(null);
   const compositionSectionRef = useRef<HTMLDivElement>(null);
