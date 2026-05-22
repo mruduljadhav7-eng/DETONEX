@@ -32,7 +32,7 @@ from app.schemas.ballistics import DetonationResult, JWLResult  # noqa: E402
 
 _RDX = _JWL_PARAMS["rdx"]
 _TNT = _JWL_PARAMS["tnt"]
-_BLEND_KEYS = {"A", "B", "R1", "R2", "omega", "E0", "rho0", "jwl_coverage_frac"}
+_BLEND_KEYS = {"A", "B", "R1", "R2", "omega", "E0", "rho0", "jwl_coverage_frac", "source"}
 
 
 # ---------------------------------------------------------------------------

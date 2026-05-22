@@ -813,6 +813,18 @@ interface JWLResult {
   E0: number;
   rho0: number;
   jwl_coverage_frac: number;
+  source?: string;
+}
+
+interface CustomJwlEntry {
+  compound: string;
+  A: string;
+  B: string;
+  R1: string;
+  R2: string;
+  omega: string;
+  E0: string;
+  rho0: string;
 }
 
 interface DetonationResult {
@@ -10442,12 +10454,22 @@ function ResultsModal({
                             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
                               JWL Equation of State — Hydrocode Input (AUTODYN / LS-DYNA)
                             </p>
-                            <span
-                              title={tooltipText}
-                              className={`text-[10px] font-mono px-1.5 py-0.5 rounded border cursor-help ${badgeClass}`}
-                            >
-                              JWL Coverage: {badgeLabel} ({coveragePct}%)
-                            </span>
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {j.source === "user" && (
+                                <span
+                                  title="One or more JWL parameters came from user-supplied overrides. These have not been independently validated — verify against experimental Hugoniot data before use."
+                                  className="text-[10px] font-mono px-1.5 py-0.5 rounded border cursor-help bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25"
+                                >
+                                  ⚠ User-supplied, not validated
+                                </span>
+                              )}
+                              <span
+                                title={tooltipText}
+                                className={`text-[10px] font-mono px-1.5 py-0.5 rounded border cursor-help ${badgeClass}`}
+                              >
+                                JWL Coverage: {badgeLabel} ({coveragePct}%)
+                              </span>
+                            </div>
                           </div>
                           <JWLExportButtons
                             jwl={j}
@@ -12687,6 +12709,8 @@ export default function BallisticsPage() {
   const grainPreviewCacheRef = useRef<Map<string, GrainProfile>>(new Map());
   const [libRefreshKey, setLibRefreshKey] = useState<number | undefined>(undefined);
   const [calibrationPrefill, setCalibrationPrefill] = useState<CalibrationPrefill | null>(null);
+  const [customJwlEntries, setCustomJwlEntries] = useState<CustomJwlEntry[]>([]);
+  const [showCustomJwl, setShowCustomJwl] = useState(false);
   const calibratePanelRef = useRef<HTMLDivElement>(null);
   const compositionSectionRef = useRef<HTMLDivElement>(null);
 
@@ -12910,6 +12934,20 @@ export default function BallisticsPage() {
           },
         } : {}),
       };
+      const customJwlDict = customJwlEntries
+        .filter(e => e.compound.trim() && parseFloat(e.A) && parseFloat(e.B) && parseFloat(e.R1) && parseFloat(e.R2))
+        .reduce((acc, e) => {
+          acc[e.compound.trim()] = {
+            A: parseFloat(e.A) || 0, B: parseFloat(e.B) || 0,
+            R1: parseFloat(e.R1) || 0, R2: parseFloat(e.R2) || 0,
+            omega: parseFloat(e.omega) || 0, E0: parseFloat(e.E0) || 0,
+            rho0: parseFloat(e.rho0) || 0,
+          };
+          return acc;
+        }, {} as Record<string, Record<string, number>>);
+      if (Object.keys(customJwlDict).length > 0) {
+        body.custom_jwl = customJwlDict;
+      }
       if (useExistingComp) {
         const validRows = compositionRows.filter(r => r.component.trim());
         if (validRows.length > 0) {
@@ -13730,6 +13768,92 @@ export default function BallisticsPage() {
               </div>
             </div>
           </div>
+        )}
+
+        {/* ── Custom JWL Parameters (advanced / expert only) ─────────────── */}
+        {designerMode !== "simple" && (
+        <div className="border border-border/50 rounded-xl overflow-hidden">
+          <button
+            onClick={() => setShowCustomJwl(v => !v)}
+            className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
+          >
+            <div className="flex items-center gap-2">
+              <Database className="w-4 h-4 text-muted-foreground/60" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Custom JWL Parameters</span>
+              <span className="text-xs text-muted-foreground/40">power users · unpublished data</span>
+              {customJwlEntries.filter(e => e.compound.trim()).length > 0 && (
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25">
+                  {customJwlEntries.filter(e => e.compound.trim()).length} override{customJwlEntries.filter(e => e.compound.trim()).length > 1 ? "s" : ""} active
+                </span>
+              )}
+            </div>
+            {showCustomJwl ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
+          </button>
+          {showCustomJwl && (
+            <div className="px-4 py-4 space-y-4 border-t border-border/40">
+              <div className="flex items-start gap-2 px-3 py-2.5 bg-amber-500/8 border border-amber-500/20 rounded-lg">
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-600/80 flex-shrink-0 mt-0.5" />
+                <p className="text-[11px] text-amber-700/80 dark:text-amber-400/70 leading-snug">
+                  User-supplied JWL parameters override the built-in database for the named compound. These values are <strong>not independently validated</strong> — always verify against experimental Hugoniot data before use in production hydrocodes. Results will be flagged <em>"user-supplied, not validated"</em> in the output.
+                </p>
+              </div>
+              <p className="text-[11px] text-muted-foreground/60">
+                Enter Hugoniot-derived JWL fits for proprietary or developmental compounds not in the public database. The compound name must match the ingredient name in the composition above (case-insensitive).
+              </p>
+              {customJwlEntries.map((entry, idx) => (
+                <div key={idx} className="border border-border/40 rounded-lg p-3 space-y-3 bg-muted/5">
+                  <div className="flex items-center justify-between gap-2">
+                    <input
+                      type="text"
+                      value={entry.compound}
+                      onChange={e => setCustomJwlEntries(prev => prev.map((x, i) => i === idx ? { ...x, compound: e.target.value } : x))}
+                      placeholder="Compound name (e.g. My-Novel-HE)"
+                      className="flex-1 px-2.5 py-1.5 bg-background border border-border/60 rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 placeholder:text-muted-foreground/35"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setCustomJwlEntries(prev => prev.filter((_, i) => i !== idx))}
+                      className="text-muted-foreground/40 hover:text-red-500 transition-colors text-xs px-1"
+                      title="Remove this entry"
+                    >✕</button>
+                  </div>
+                  <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+                    {([
+                      { key: "A" as const, label: "A", unit: "GPa", hint: "Exponential pressure coefficient A" },
+                      { key: "B" as const, label: "B", unit: "GPa", hint: "Exponential pressure coefficient B" },
+                      { key: "R1" as const, label: "R1", unit: "—", hint: "Exponential decay parameter R₁" },
+                      { key: "R2" as const, label: "R2", unit: "—", hint: "Exponential decay parameter R₂" },
+                      { key: "omega" as const, label: "ω", unit: "—", hint: "Grüneisen parameter ω" },
+                      { key: "E0" as const, label: "E₀", unit: "GJ/m³", hint: "Initial specific internal energy" },
+                      { key: "rho0" as const, label: "ρ₀", unit: "g/cm³", hint: "Reference density" },
+                    ] as const).map(({ key, label, unit, hint }) => (
+                      <div key={key} className="space-y-0.5" title={hint}>
+                        <label className="text-[10px] font-semibold uppercase tracking-wider text-foreground/50">
+                          {label} <span className="font-normal text-muted-foreground/35 text-[9px]">{unit}</span>
+                        </label>
+                        <input
+                          type="number"
+                          step="any"
+                          value={entry[key]}
+                          onChange={e => setCustomJwlEntries(prev => prev.map((x, i) => i === idx ? { ...x, [key]: e.target.value } : x))}
+                          placeholder="0"
+                          className="w-full px-1.5 py-1 bg-background border border-border/60 rounded text-[11px] font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary/50 placeholder:text-muted-foreground/35"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => setCustomJwlEntries(prev => [...prev, { compound: "", A: "", B: "", R1: "", R2: "", omega: "", E0: "", rho0: "" }])}
+                className="text-xs text-primary/70 hover:text-primary transition-colors font-medium"
+              >
+                + Add compound override
+              </button>
+            </div>
+          )}
+        </div>
         )}
 
         {/* ── Expert-only panels ─────────────────────────────────────────────── */}

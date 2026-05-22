@@ -154,6 +154,16 @@ class EvaluateRequest(BaseModel):
         gt=0,
         description="Maximum O/F ratio for the Isp sweep. None → auto-selected from propellant class.",
     )
+    custom_jwl: dict[str, dict[str, float]] | None = Field(
+        None,
+        description=(
+            "Per-compound JWL parameter overrides for compounds not in the built-in database. "
+            "Keys are compound names (case-insensitive); values must contain A, B, R1, R2, omega, E0, rho0. "
+            "Overrides take priority over the built-in _JWL_PARAMS database and are flagged "
+            "source='user' in the JWLResult response. Use for proprietary or developmental "
+            "explosives where Hugoniot-derived fits are available but unpublished."
+        ),
+    )
 
 
 class RegressionResult(BaseModel):
@@ -399,6 +409,13 @@ class JWLResult(BaseModel):
             "Fraction of total HE mass fraction covered by the JWL database (0-1). "
             "Values < 1 indicate that some components were blended using only "
             "Kamlet-Jacobs data and their JWL contribution is excluded."
+        ),
+    )
+    source: str = Field(
+        "database",
+        description=(
+            "Parameter provenance: 'user' if any blend component used a user-supplied override, "
+            "'database' if all parameters are from the built-in database."
         ),
     )
 

@@ -1658,6 +1658,7 @@ async function fetchPhysicsMetrics(
   ofMin?: number | null,
   ofMax?: number | null,
   gunParams?: { bore_diameter_mm?: number; barrel_length_mm?: number; projectile_mass_g?: number } | null,
+  customJwl?: Record<string, Record<string, number>> | null,
 ): Promise<{ metrics: Record<string, number | null>; physicsResult: any; confidence: number } | null> {
   try {
     const validComps = components
@@ -1699,6 +1700,7 @@ async function fetchPhysicsMetrics(
           ...(ofMin != null && ofMin > 0 ? { of_min: ofMin } : {}),
           ...(ofMax != null && ofMax > 0 ? { of_max: ofMax } : {}),
           ...(gunParams != null ? { gun_params: gunParams } : {}),
+          ...(customJwl != null && Object.keys(customJwl).length > 0 ? { custom_jwl: customJwl } : {}),
         }),
         signal: controller.signal,
       });
@@ -1835,6 +1837,7 @@ async function evaluateAllFormulations(
   ofMin?: number | null,
   ofMax?: number | null,
   gunParams?: { bore_diameter_mm?: number; barrel_length_mm?: number; projectile_mass_g?: number } | null,
+  customJwl?: Record<string, Record<string, number>> | null,
 ): Promise<{ result: any; physicsPerFormulation: any[] }> {
   if (!parsed?.formulations?.length) return { result: parsed, physicsPerFormulation: [] };
 
@@ -1864,7 +1867,7 @@ async function evaluateAllFormulations(
       const propellantClass = inferPropellantClass(platform, comps);
       let physResult: Awaited<ReturnType<typeof fetchPhysicsMetrics>>;
       try {
-        physResult = await fetchPhysicsMetrics(platform, objective, comps, propellantClass, chamberPressureMpa, storageTempC, null, nozzleExpansionRatio, null, motorParams, altitudeKm, ofMin, ofMax, gunParams);
+        physResult = await fetchPhysicsMetrics(platform, objective, comps, propellantClass, chamberPressureMpa, storageTempC, null, nozzleExpansionRatio, null, motorParams, altitudeKm, ofMin, ofMax, gunParams, customJwl);
       } catch (err) {
         console.warn(`[ballistics] physics eval failed for formulation ${idx}:`, err);
         physResult = null;
@@ -1917,6 +1920,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       of_min,
       of_max,
       gun_params: _req_gun_params,
+      custom_jwl: _req_custom_jwl,
     } = req.body as {
       platform: string;
       objective: string;
@@ -1933,6 +1937,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       of_min?: number | null;
       of_max?: number | null;
       gun_params?: { bore_diameter_mm?: number; barrel_length_mm?: number; projectile_mass_g?: number } | null;
+      custom_jwl?: Record<string, Record<string, number>> | null;
     };
 
     const grain_geometry: Record<string, unknown> | null =
@@ -1960,7 +1965,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
     let physicsBlock = "";
     let physicsMetadata: any = null;
     if (comps.length > 0) {
-      const physics = await fetchPhysicsMetrics(platform, objective, comps, propellantClass, chamberPressureMpa, storageTempC, grain_geometry ?? null, nozzle_expansion_ratio ?? null, charge_mass_g ?? null, null, altitude_km ?? null, of_min ?? null, of_max ?? null, _req_gun_params ?? null);
+      const physics = await fetchPhysicsMetrics(platform, objective, comps, propellantClass, chamberPressureMpa, storageTempC, grain_geometry ?? null, nozzle_expansion_ratio ?? null, charge_mass_g ?? null, null, altitude_km ?? null, of_min ?? null, of_max ?? null, _req_gun_params ?? null, _req_custom_jwl ?? null);
       if (physics) {
         physicsBlock = "\n\n" + buildPhysicsBlock(physics.metrics, physics.physicsResult, physics.confidence);
         physicsMetadata = physics.physicsResult;
@@ -2018,6 +2023,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       of_min ?? null,
       of_max ?? null,
       _req_gun_params ?? null,
+      _req_custom_jwl ?? null,
     );
 
     res.json({

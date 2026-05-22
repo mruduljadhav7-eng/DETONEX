@@ -604,24 +604,48 @@ def _resolve_jwl(name: str) -> dict[str, float] | None:
     return None
 
 
+def _resolve_custom_jwl(
+    name: str,
+    custom_jwl: dict[str, dict[str, float]],
+) -> dict[str, float] | None:
+    """
+    Look up a compound name in the caller-supplied custom_jwl override dict.
+
+    Matching is case-insensitive and ignores spaces/hyphens so that e.g.
+    "My-Novel-HE" matches "mynovelhe" supplied by the user.
+    """
+    norm = name.strip().lower().replace(" ", "").replace("-", "")
+    for ck, cv in custom_jwl.items():
+        if ck.strip().lower().replace(" ", "").replace("-", "") == norm:
+            return cv
+    return None
+
+
 def _blend_jwl(
     det_fractions: list[tuple[float, str]],
-) -> dict[str, float] | None:
+    custom_jwl: dict[str, dict[str, float]] | None = None,
+) -> dict[str, Any] | None:
     """
     Compute mass-fraction-weighted JWL EOS parameters for a blend.
 
-    Only detonating components that also have JWL data in _JWL_PARAMS
-    contribute.  If no component has JWL data, returns None.
+    Only detonating components that also have JWL data in _JWL_PARAMS (or in
+    the caller-supplied *custom_jwl* override dict) contribute.  If no
+    component has JWL data, returns None.
 
     Args:
         det_fractions: list of (blend_normalised_mass_fraction, name) tuples
             for the detonating sub-set (same normalisation as compute_cj,
             i.e. fractions sum to the HE mass fraction of the blend, not 1.0).
+        custom_jwl: optional per-compound override dict supplied by the user.
+            Keys are compound names (case-insensitive, spaces/hyphens ignored);
+            values must contain A, B, R1, R2, omega, E0, rho0.  Overrides take
+            priority over the built-in _JWL_PARAMS database.
 
     Returns:
         dict with blended A, B, R1, R2, omega, E0 (GJ/m³), rho0 (g/cm³),
-        and jwl_coverage_frac (fraction of *HE mass* covered by the JWL DB),
-        or None if no JWL data is available for any component.
+        jwl_coverage_frac (fraction of *HE mass* covered by JWL data),
+        and source ('user' if any user-supplied override contributed, else
+        'database'), or None if no JWL data is available for any component.
     """
     # Total HE mass fraction across *all* detonating components (denominator
     # for coverage: gives 1.0 when every HE component has JWL data, even if
@@ -633,8 +657,23 @@ def _blend_jwl(
         "omega": 0.0, "E0": 0.0, "rho0": 0.0,
     }
     w_jwl_total = 0.0
+    any_user_sourced = False
 
     for w_frac, name in det_fractions:
+        # Check caller-supplied overrides first (higher priority than DB)
+        if custom_jwl:
+            user_params = _resolve_custom_jwl(name, custom_jwl)
+            if user_params is not None:
+                # Validate that required keys are present
+                required = {"A", "B", "R1", "R2", "omega", "E0", "rho0"}
+                if required.issubset(user_params.keys()):
+                    w_jwl_total += w_frac
+                    for key in weighted:
+                        weighted[key] += w_frac * float(user_params[key])
+                    any_user_sourced = True
+                    continue
+
+        # Fall back to built-in database
         jwl = _resolve_jwl(name)
         if jwl is None:
             continue
@@ -647,12 +686,13 @@ def _blend_jwl(
 
     # Renormalise parameter values so that components without JWL data do not
     # artificially dilute A/B/etc. — only JWL-matched HE fractions contribute.
-    result: dict[str, float] = {
+    result: dict[str, Any] = {
         k: round(v / w_jwl_total, 4) for k, v in weighted.items()
     }
     # Coverage = fraction of HE mass that was matched in the JWL DB (0–1).
     coverage = (w_jwl_total / w_he_total) if w_he_total > 0 else 0.0
     result["jwl_coverage_frac"] = round(min(1.0, coverage), 4)
+    result["source"] = "user" if any_user_sourced else "database"
     return result
 
 
@@ -691,7 +731,10 @@ def _blend_density(components: list[dict[str, Any]]) -> float:
     return 1.0 / accum if accum > 0 else 1.80
 
 
-def compute_cj(components: list[dict[str, Any]]) -> dict[str, Any] | None:
+def compute_cj(
+    components: list[dict[str, Any]],
+    custom_jwl: dict[str, dict[str, float]] | None = None,
+) -> dict[str, Any] | None:
     """
     Compute Chapman-Jouguet detonation parameters for a multi-component
     energetic formulation using the Kamlet-Jacobs empirical equations.
@@ -707,6 +750,10 @@ def compute_cj(components: list[dict[str, Any]]) -> dict[str, Any] | None:
 
     Args:
         components: list of {"component": str, "role": str, "mass_fraction": float}
+        custom_jwl: optional caller-supplied per-compound JWL overrides.  Keys
+            are compound names (case-insensitive); values must contain A, B,
+            R1, R2, omega, E0, rho0.  Overrides take priority over the
+            built-in _JWL_PARAMS and are flagged source='user' in the result.
 
     Returns:
         dict with detonation parameters, or None if no detonating components.
@@ -807,8 +854,8 @@ def compute_cj(components: list[dict[str, Any]]) -> dict[str, Any] | None:
             "enhancement to D (afterburning in reaction products — Urbelis 2001)."
         )
 
-    # JWL EOS blend
-    jwl_blend = _blend_jwl(det_name_fracs)
+    # JWL EOS blend (user-supplied overrides take priority over built-in DB)
+    jwl_blend = _blend_jwl(det_name_fracs, custom_jwl=custom_jwl)
 
     return {
         "D_m_per_s": round(D_km_s * 1000.0, 0),
