@@ -4572,6 +4572,7 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
         ea={COMP_EA}
         lnA={COMP_LN_A}
         stabLabel="HTPB binder oxidation (Dunn & Wilson 1994)"
+        storageKey="planner_composite"
         showDepletion={false}
         warningNote={
           "Acceleration factors based on binder oxidation Eₐ ≈ 75 kJ mol⁻¹ (crosslinking phase). " +
@@ -4893,20 +4894,60 @@ function AgeingTestPlannerUI({
   stabLabel,
   showDepletion = true,
   warningNote,
+  storageKey,
 }: {
   ea: number;
   lnA: number;
   stabLabel: string;
   showDepletion?: boolean;
   warningNote?: string;
+  storageKey?: string;
 }) {
   const [showPlanner, setShowPlanner] = useState(false);
-  const [targetYears, setTargetYears] = useState("10");
-  const [maxDays, setMaxDays] = useState("56");
-  const [storageTempInput, setStorageTempInput] = useState("25");
-  const [selectedTemps, setSelectedTemps] = useState<Set<number>>(
-    () => new Set([65.5, 70, 80]),
-  );
+  const [targetYears, setTargetYears] = useState<string>(() => {
+    if (storageKey) {
+      const v = localStorage.getItem(`${storageKey}_targetYears`);
+      if (v && parseFloat(v) > 0) return v;
+    }
+    return "10";
+  });
+  const [maxDays, setMaxDays] = useState<string>(() => {
+    if (storageKey) {
+      const v = localStorage.getItem(`${storageKey}_maxDays`);
+      if (v && parseFloat(v) > 0) return v;
+    }
+    return "56";
+  });
+  const [storageTempInput, setStorageTempInput] = useState<string>(() => {
+    if (storageKey) {
+      const v = localStorage.getItem(`${storageKey}_storageTempInput`);
+      if (v && isFinite(parseFloat(v))) return v;
+    }
+    return "25";
+  });
+  const [selectedTemps, setSelectedTemps] = useState<Set<number>>(() => {
+    if (storageKey) {
+      try {
+        const v = localStorage.getItem(`${storageKey}_selectedTemps`);
+        if (v) return new Set<number>(JSON.parse(v));
+      } catch {}
+    }
+    return new Set([65.5, 70, 80]);
+  });
+
+  useEffect(() => {
+    if (storageKey) localStorage.setItem(`${storageKey}_targetYears`, targetYears);
+  }, [storageKey, targetYears]);
+  useEffect(() => {
+    if (storageKey) localStorage.setItem(`${storageKey}_maxDays`, maxDays);
+  }, [storageKey, maxDays]);
+  useEffect(() => {
+    if (storageKey) localStorage.setItem(`${storageKey}_storageTempInput`, storageTempInput);
+  }, [storageKey, storageTempInput]);
+  useEffect(() => {
+    if (storageKey)
+      localStorage.setItem(`${storageKey}_selectedTemps`, JSON.stringify(Array.from(selectedTemps)));
+  }, [storageKey, selectedTemps]);
 
   const storageTemp = useMemo(() => {
     const n = parseFloat(storageTempInput);
@@ -5573,6 +5614,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
             ea={FALLBACK_EA}
             lnA={fallbackLnA}
             stabLabel="generic organic energetic (screening)"
+            storageKey="planner_fallback"
             showDepletion={true}
             warningNote={
               "Order-of-magnitude estimate only. Eₐ = 120 kJ mol⁻¹ is a conservative " +
