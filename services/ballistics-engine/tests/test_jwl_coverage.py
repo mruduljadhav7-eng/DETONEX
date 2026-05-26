@@ -290,3 +290,70 @@ class TestKJCoverageAP:
         assert _resolve_kj("AP") is not None
         assert _resolve_kj("Ammonium Perchlorate") is not None
         assert _resolve_kj("NH4CLO4") is not None
+
+
+class TestKJCoverageGreenOxidisers:
+    """KJ parameter coverage for ADN, HNF, and AN (task-195)."""
+
+    _KJ_REQUIRED = {"N", "M", "Q", "rho_tmd"}
+
+    # (lookup_name, full_description, expected_rho_tmd)
+    _CASES = [
+        ("ammonium dinitramide", "ADN full name",        1.812),
+        ("adn",                  "ADN short alias",      1.812),
+        ("hydrazinium nitroformate", "HNF full name",    1.860),
+        ("hnf",                  "HNF short alias",      1.860),
+        ("ammonium nitrate",     "AN full name",         1.725),
+        ("an",                   "AN short alias",       1.725),
+    ]
+
+    @pytest.mark.parametrize("name,description,rho_tmd", _CASES)
+    def test_resolves_not_none(self, name: str, description: str, rho_tmd: float) -> None:
+        assert _resolve_kj(name) is not None, (
+            f"_resolve_kj({name!r}) returned None — {description} missing from _KJ_PARAMS"
+        )
+
+    @pytest.mark.parametrize("name,description,rho_tmd", _CASES)
+    def test_has_required_keys(self, name: str, description: str, rho_tmd: float) -> None:
+        result = _resolve_kj(name)
+        assert result is not None
+        missing = self._KJ_REQUIRED - result.keys()
+        assert not missing, f"_resolve_kj({name!r}) missing keys: {missing}"
+
+    @pytest.mark.parametrize("name,description,rho_tmd", _CASES)
+    def test_rho_tmd(self, name: str, description: str, rho_tmd: float) -> None:
+        result = _resolve_kj(name)
+        assert result is not None
+        assert result["rho_tmd"] == pytest.approx(rho_tmd, rel=1e-3), (
+            f"_resolve_kj({name!r}): rho_tmd expected ~{rho_tmd}"
+        )
+
+    @pytest.mark.parametrize("name,description,rho_tmd", _CASES)
+    def test_case_insensitive(self, name: str, description: str, rho_tmd: float) -> None:
+        assert _resolve_kj(name.upper()) is not None, (
+            f"_resolve_kj({name.upper()!r}) should resolve case-insensitively"
+        )
+
+    def test_adn_kj_physical_bounds(self) -> None:
+        r = _resolve_kj("adn")
+        assert r is not None
+        assert 0.030 <= r["N"] <= 0.040, "ADN N (mol/g) should be ~0.0345"
+        assert 18.0 <= r["M"] <= 26.0,   "ADN M (g/mol) should be ~21.5"
+        assert 600.0 <= r["Q"] <= 1200.0, "ADN Q (cal/g) should be ~900"
+        assert 1.70 <= r["rho_tmd"] <= 1.95, "ADN crystal density should be ~1.812 g/cm³"
+
+    def test_hnf_kj_physical_bounds(self) -> None:
+        r = _resolve_kj("hnf")
+        assert r is not None
+        assert 0.030 <= r["N"] <= 0.045, "HNF N (mol/g) should be ~0.0360"
+        assert 18.0 <= r["M"] <= 26.0,   "HNF M (g/mol) should be ~22.0"
+        assert 800.0 <= r["Q"] <= 1600.0, "HNF Q (cal/g) should be ~1200"
+        assert 1.75 <= r["rho_tmd"] <= 2.00, "HNF crystal density should be ~1.860 g/cm³"
+
+    def test_an_kj_physical_bounds(self) -> None:
+        r = _resolve_kj("an")
+        assert r is not None
+        assert 0.015 <= r["N"] <= 0.035, "AN N (mol/g) should be ~0.025"
+        assert 18.0 <= r["M"] <= 28.0,   "AN M (g/mol) should be ~22.4"
+        assert 100.0 <= r["Q"] <= 600.0, "AN Q (cal/g) should be ~350"
+        assert 1.60 <= r["rho_tmd"] <= 1.85, "AN crystal density should be ~1.725 g/cm³"

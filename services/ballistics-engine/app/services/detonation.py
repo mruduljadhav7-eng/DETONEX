@@ -640,11 +640,28 @@ _REFERENCES = [
 
 
 def _resolve_kj(name: str) -> dict[str, float] | None:
-    """Return K-J parameters for a compound by name (case-insensitive)."""
+    """Return K-J parameters for a compound by name (case-insensitive).
+
+    Resolution order (most-specific first to avoid short-alias ambiguities):
+      1. Exact normalised match (e.g. "an" → "an", not "anfo"; "adn" → "adn", not "adnbf")
+      2. Prefix match where the lookup key is a prefix of the DB key
+      3. Prefix match where the DB key is a prefix of the lookup key
+    """
     key = name.strip().lower().replace(" ", "").replace("-", "")
+    # Pass 1 — exact match (highest priority)
     for db_key, params in _KJ_PARAMS.items():
         norm = db_key.replace("-", "").replace(" ", "")
-        if key == norm or key.startswith(norm) or norm.startswith(key):
+        if key == norm:
+            return params
+    # Pass 2 — lookup key is a prefix of a longer DB entry
+    for db_key, params in _KJ_PARAMS.items():
+        norm = db_key.replace("-", "").replace(" ", "")
+        if norm.startswith(key):
+            return params
+    # Pass 3 — DB key is a prefix of the lookup key (grade/variant suffixes)
+    for db_key, params in _KJ_PARAMS.items():
+        norm = db_key.replace("-", "").replace(" ", "")
+        if key.startswith(norm):
             return params
     return None
 
