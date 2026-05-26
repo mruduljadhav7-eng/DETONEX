@@ -4764,16 +4764,19 @@ function JWLExportButtons({
   detPressureGPa,
   lowCoverage,
   formulationName,
+  containsAP,
 }: {
   jwl: JWLResult;
   detVelKmS: number;
   detPressureGPa: number;
   lowCoverage?: boolean;
   formulationName?: string;
+  containsAP?: boolean;
 }) {
   const nameSlug = formulationName
     ? formulationName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 30)
     : "blend";
+  const apSuffix = containsAP ? "_ap-det" : "";
   const JWL_PREVIEW_MODE_LS_KEY = "jwl_previewMode";
   const [copiedAutodyn, setCopiedAutodyn] = useState(false);
   const [copiedLsDyna, setCopiedLsDyna] = useState(false);
@@ -4867,7 +4870,7 @@ function JWLExportButtons({
     zip.file("jwl_autodyn.txt", autodynCard);
     zip.file("jwl_lsdyna.txt", lsDynaCard);
     const blob = await zip.generateAsync({ type: "blob" });
-    const zipName = formulationName ? `jwl_${nameSlug}_cards.zip` : "jwl_cards.zip";
+    const zipName = formulationName ? `jwl_${nameSlug}${apSuffix}_cards.zip` : `jwl_cards${apSuffix}.zip`;
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -5013,8 +5016,8 @@ function JWLExportButtons({
           {copiedAutodyn ? "Copied!" : "AUTODYN"}
         </button>
         <button
-          onClick={() => doDownload(autodynCard, `jwl_${nameSlug}_autodyn.txt`)}
-          title={lowCoverage ? `Download AUTODYN card as jwl_${nameSlug}_autodyn.txt (low coverage — verify before use)` : `Download AUTODYN card as jwl_${nameSlug}_autodyn.txt`}
+          onClick={() => doDownload(autodynCard, `jwl_${nameSlug}${apSuffix}_autodyn.txt`)}
+          title={lowCoverage ? `Download AUTODYN card as jwl_${nameSlug}${apSuffix}_autodyn.txt (low coverage — verify before use)` : `Download AUTODYN card as jwl_${nameSlug}${apSuffix}_autodyn.txt`}
           className={cn(
             "flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium transition-colors",
             lowCoverage
@@ -5040,8 +5043,8 @@ function JWLExportButtons({
           {copiedLsDyna ? "Copied!" : "LS-DYNA"}
         </button>
         <button
-          onClick={() => doDownload(lsDynaCard, `jwl_${nameSlug}_lsdyna.txt`)}
-          title={lowCoverage ? `Download LS-DYNA card as jwl_${nameSlug}_lsdyna.txt (low coverage — verify before use)` : `Download LS-DYNA card as jwl_${nameSlug}_lsdyna.txt`}
+          onClick={() => doDownload(lsDynaCard, `jwl_${nameSlug}${apSuffix}_lsdyna.txt`)}
+          title={lowCoverage ? `Download LS-DYNA card as jwl_${nameSlug}${apSuffix}_lsdyna.txt (low coverage — verify before use)` : `Download LS-DYNA card as jwl_${nameSlug}${apSuffix}_lsdyna.txt`}
           className={cn(
             "flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium transition-colors",
             lowCoverage
@@ -5114,8 +5117,8 @@ function JWLExportButtons({
                 {PREVIEW_THEME_LABELS[previewTheme]}
               </button>
               <button
-                onClick={() => doDownload(activeCard, previewMode === "autodyn" ? `jwl_${nameSlug}_autodyn.txt` : `jwl_${nameSlug}_lsdyna.txt`)}
-                title={`Download card as jwl_${nameSlug}_${previewMode === "autodyn" ? "autodyn" : "lsdyna"}.txt`}
+                onClick={() => doDownload(activeCard, previewMode === "autodyn" ? `jwl_${nameSlug}${apSuffix}_autodyn.txt` : `jwl_${nameSlug}${apSuffix}_lsdyna.txt`)}
+                title={`Download card as jwl_${nameSlug}${apSuffix}_${previewMode === "autodyn" ? "autodyn" : "lsdyna"}.txt`}
                 className="flex items-center gap-0.5 text-[9px] text-muted-foreground/50 hover:text-foreground/60 transition-colors"
               >
                 <Download className="w-2 h-2" />
@@ -11704,6 +11707,7 @@ function ResultsModal({
                             detPressureGPa={det.P_GPa}
                             lowCoverage={coverageLow}
                             formulationName={tabFormulation?.label ?? `Candidate_${String.fromCharCode(65 + tabCandidateIdx)}`}
+                            containsAP={blendContainsAP}
                           />
                           <div className="overflow-x-auto">
                             <table className="w-full text-[11px] font-mono border-collapse">
