@@ -724,6 +724,49 @@ _KJ_PARAMS: dict[str, dict[str, float]] = {
     "mil-p-13942": {
         "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
     },
+    # -----------------------------------------------------------------------
+    # Energetic and fuel binders used in composite propellants
+    # -----------------------------------------------------------------------
+    # GAP — Glycidyl Azide Polymer ([C3H5N3O]n)
+    #   Energetic binder; pendant azide groups decompose exothermically.
+    #   K-J parameters derived from molar gas balance (N2, CO, H2O products):
+    #     N ≈ 0.0388 mol/g, M ≈ 20.5 g/mol, Q ≈ 490 cal/g.
+    #   ρ_TMD = 1.30 g/cm³ (Oyumi & Brill 1986, Combust. Flame 65, 10-22;
+    #     Frankel M.B. et al. 1992, AIAA-92-3401).
+    # -----------------------------------------------------------------------
+    "glycidyl azide polymer": {
+        "N": 0.0388, "M": 20.5, "Q": 490.0, "rho_tmd": 1.300,
+    },
+    "gap": {
+        "N": 0.0388, "M": 20.5, "Q": 490.0, "rho_tmd": 1.300,
+    },
+    # -----------------------------------------------------------------------
+    # PBAN — Polybutadiene Acrylic Acid Acrylonitrile copolymer
+    #   Marginally energetic binder (nitrile groups provide small Q contribution).
+    #   Used in HTPB/AP/Al Space Shuttle SRB and similar formulations.
+    #   Parameters are conservative lower-bound estimates based on partial
+    #   combustion thermochemistry of the copolymer backbone.
+    #   ρ_TMD = 0.93 g/cm³ (Sutton & Biblarz, Rocket Propulsion Elements, 8th ed.).
+    # -----------------------------------------------------------------------
+    "polybutadiene acrylic acid acrylonitrile": {
+        "N": 0.0120, "M": 26.5, "Q": 220.0, "rho_tmd": 0.930,
+    },
+    "pban": {
+        "N": 0.0120, "M": 26.5, "Q": 220.0, "rho_tmd": 0.930,
+    },
+    # -----------------------------------------------------------------------
+    # HTPB — Hydroxy-Terminated Polybutadiene ([C4H6]n-diol)
+    #   Inert baseline binder; predominantly hydrocarbon with hydroxyl end-caps.
+    #   K-J Q value is a nominal lower bound for partial shock-chemistry heat
+    #   release; in practice HTPB contributes negligibly to CJ velocity.
+    #   ρ_TMD = 0.92 g/cm³ (Sutton & Biblarz Table 7-2).
+    # -----------------------------------------------------------------------
+    "hydroxy-terminated polybutadiene": {
+        "N": 0.0100, "M": 27.0, "Q": 150.0, "rho_tmd": 0.920,
+    },
+    "htpb": {
+        "N": 0.0100, "M": 27.0, "Q": 150.0, "rho_tmd": 0.920,
+    },
 }
 
 # Roles that contribute to CJ detonation — expanded to cover all frontend role values

@@ -437,6 +437,95 @@ class TestKJCoverageGreenOxidisers:
         assert 1.60 <= r["rho_tmd"] <= 1.85, "AN crystal density should be ~1.725 g/cm³"
 
 
+class TestKJCoverageBinders:
+    """KJ parameter coverage for energetic and fuel binders (task-233).
+
+    GAP is an energetic binder with literature-backed K-J values.
+    PBAN and HTPB are fuel/inert binders with conservative baseline values.
+    """
+
+    _KJ_REQUIRED = {"N", "M", "Q", "rho_tmd"}
+
+    # (lookup_name, full_description, expected_rho_tmd)
+    _CASES = [
+        ("glycidyl azide polymer", "GAP full name",         1.300),
+        ("gap",                    "GAP short alias",       1.300),
+        ("polybutadiene acrylic acid acrylonitrile", "PBAN full name", 0.930),
+        ("pban",                   "PBAN short alias",      0.930),
+        ("hydroxy-terminated polybutadiene", "HTPB full name", 0.920),
+        ("htpb",                   "HTPB short alias",      0.920),
+    ]
+
+    @pytest.mark.parametrize("name,description,rho_tmd", _CASES)
+    def test_resolves_not_none(self, name: str, description: str, rho_tmd: float) -> None:
+        assert _resolve_kj(name) is not None, (
+            f"_resolve_kj({name!r}) returned None — {description} missing from _KJ_PARAMS"
+        )
+
+    @pytest.mark.parametrize("name,description,rho_tmd", _CASES)
+    def test_has_required_keys(self, name: str, description: str, rho_tmd: float) -> None:
+        result = _resolve_kj(name)
+        assert result is not None
+        missing = self._KJ_REQUIRED - result.keys()
+        assert not missing, f"_resolve_kj({name!r}) missing keys: {missing}"
+
+    @pytest.mark.parametrize("name,description,rho_tmd", _CASES)
+    def test_rho_tmd(self, name: str, description: str, rho_tmd: float) -> None:
+        result = _resolve_kj(name)
+        assert result is not None
+        assert result["rho_tmd"] == pytest.approx(rho_tmd, rel=1e-3), (
+            f"_resolve_kj({name!r}): rho_tmd expected ~{rho_tmd}"
+        )
+
+    @pytest.mark.parametrize("name,description,rho_tmd", _CASES)
+    def test_case_insensitive(self, name: str, description: str, rho_tmd: float) -> None:
+        assert _resolve_kj(name.upper()) is not None, (
+            f"_resolve_kj({name.upper()!r}) should resolve case-insensitively"
+        )
+
+    def test_gap_kj_physical_bounds(self) -> None:
+        r = _resolve_kj("gap")
+        assert r is not None
+        assert 0.030 <= r["N"] <= 0.050, "GAP N (mol/g) should be ~0.0388 (azide gas yield)"
+        assert 18.0 <= r["M"] <= 24.0,   "GAP M (g/mol) should be ~20.5 (N2-rich products)"
+        assert 300.0 <= r["Q"] <= 700.0, "GAP Q (cal/g) should be ~490 (azide decomp)"
+        assert 1.15 <= r["rho_tmd"] <= 1.50, "GAP density should be ~1.30 g/cm³"
+
+    def test_pban_kj_physical_bounds(self) -> None:
+        r = _resolve_kj("pban")
+        assert r is not None
+        assert 0.008 <= r["N"] <= 0.020, "PBAN N (mol/g) should be low (~0.012)"
+        assert 22.0 <= r["M"] <= 30.0,   "PBAN M (g/mol) should be ~26.5"
+        assert 50.0  <= r["Q"] <= 400.0, "PBAN Q (cal/g) should be low (~220)"
+        assert 0.85  <= r["rho_tmd"] <= 1.00, "PBAN density should be ~0.93 g/cm³"
+
+    def test_htpb_kj_physical_bounds(self) -> None:
+        r = _resolve_kj("htpb")
+        assert r is not None
+        assert 0.005 <= r["N"] <= 0.018, "HTPB N (mol/g) should be low (~0.010)"
+        assert 22.0 <= r["M"] <= 30.0,   "HTPB M (g/mol) should be ~27.0"
+        assert 50.0  <= r["Q"] <= 300.0, "HTPB Q (cal/g) inert baseline should be low (~150)"
+        assert 0.85  <= r["rho_tmd"] <= 1.00, "HTPB density should be ~0.92 g/cm³"
+
+    def test_gap_higher_q_than_htpb(self) -> None:
+        """GAP must have higher Q than inert HTPB — energetic vs inert binder."""
+        gap = _resolve_kj("gap")
+        htpb = _resolve_kj("htpb")
+        assert gap is not None and htpb is not None
+        assert gap["Q"] > htpb["Q"], (
+            f"GAP Q ({gap['Q']}) must exceed HTPB Q ({htpb['Q']}) — energetic vs inert binder"
+        )
+
+    def test_gap_higher_n_than_htpb(self) -> None:
+        """GAP azide groups produce more moles of gas per gram than hydrocarbon HTPB."""
+        gap = _resolve_kj("gap")
+        htpb = _resolve_kj("htpb")
+        assert gap is not None and htpb is not None
+        assert gap["N"] > htpb["N"], (
+            f"GAP N ({gap['N']}) must exceed HTPB N ({htpb['N']}) — azide vs hydrocarbon"
+        )
+
+
 # ---------------------------------------------------------------------------
 # AP grade-alias detection tests (task-199)
 # ---------------------------------------------------------------------------
