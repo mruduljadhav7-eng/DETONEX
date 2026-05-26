@@ -667,11 +667,15 @@ export function downloadFormulationPDF(opts: {
     });
     y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
 
-    // AP detonation-initiation footnote
+    // AP detonation-initiation footnote — check both sources independently
     const _AP_NAMES = new Set(["ammonium perchlorate", "ap", "nh4clo4"]);
-    const blendHasAP =
-      det.jwl?.ingredient_coverage?.some(ic => _AP_NAMES.has(ic.name.toLowerCase())) ??
-      (f.composition ?? []).some(c => _AP_NAMES.has((c.component ?? "").toLowerCase()));
+    const hasAPInCoverage = det.jwl?.ingredient_coverage?.some(
+      ic => _AP_NAMES.has(ic.name.trim().toLowerCase()),
+    ) ?? false;
+    const hasAPInComposition = (f.composition ?? []).some(
+      c => _AP_NAMES.has((c.component ?? "").trim().toLowerCase()),
+    );
+    const blendHasAP = hasAPInCoverage || hasAPInComposition;
 
     if (blendHasAP) {
       const apNote =
