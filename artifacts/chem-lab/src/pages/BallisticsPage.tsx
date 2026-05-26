@@ -14235,8 +14235,48 @@ export default function BallisticsPage() {
     }
   }, [customJwlEntries]);
   const [showCustomJwl, setShowCustomJwl] = useState(false);
+  const importJwlFileRef = useRef<HTMLInputElement>(null);
   const calibratePanelRef = useRef<HTMLDivElement>(null);
   const compositionSectionRef = useRef<HTMLDivElement>(null);
+
+  const handleExportCustomJwl = useCallback(() => {
+    const json = JSON.stringify(customJwlEntries, null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "custom_jwl_entries.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [customJwlEntries]);
+
+  const handleImportCustomJwl = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target?.result as string);
+        if (!Array.isArray(parsed)) throw new Error("Expected a JSON array at the top level");
+        const valid = parsed.filter((item): item is CustomJwlEntry =>
+          item !== null &&
+          typeof item === "object" &&
+          _CUSTOM_JWL_STRING_KEYS.every(k => typeof item[k] === "string")
+        );
+        if (valid.length === 0) throw new Error("No valid JWL entries found in the file");
+        setCustomJwlEntries(valid);
+        toast.success(`Imported ${valid.length} custom JWL entr${valid.length === 1 ? "y" : "ies"}`);
+        if (parsed.length > valid.length) {
+          toast.error(`${parsed.length - valid.length} entr${parsed.length - valid.length === 1 ? "y" : "ies"} skipped — missing required fields`);
+        }
+        setShowCustomJwl(true);
+      } catch (err) {
+        toast.error(`Import failed: ${err instanceof Error ? err.message : "invalid file"}`);
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -15431,7 +15471,7 @@ export default function BallisticsPage() {
                   </div>
                 </div>
               ))}
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 flex-wrap">
                 <button
                   type="button"
                   onClick={() => setCustomJwlEntries(prev => [...prev, { compound: "", A: "", B: "", R1: "", R2: "", omega: "", E0: "", rho0: "" }])}
@@ -15439,6 +15479,31 @@ export default function BallisticsPage() {
                 >
                   + Add compound override
                 </button>
+                {customJwlEntries.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleExportCustomJwl}
+                    className="text-xs text-muted-foreground/50 hover:text-foreground transition-colors font-medium"
+                    title="Download all entries as custom_jwl_entries.json"
+                  >
+                    Export JSON
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => importJwlFileRef.current?.click()}
+                  className="text-xs text-muted-foreground/50 hover:text-foreground transition-colors font-medium"
+                  title="Import entries from a previously exported custom_jwl_entries.json (replaces current entries)"
+                >
+                  Import JSON
+                </button>
+                <input
+                  ref={importJwlFileRef}
+                  type="file"
+                  accept=".json,application/json"
+                  className="hidden"
+                  onChange={handleImportCustomJwl}
+                />
                 {customJwlEntries.length > 0 && (
                   <button
                     type="button"
