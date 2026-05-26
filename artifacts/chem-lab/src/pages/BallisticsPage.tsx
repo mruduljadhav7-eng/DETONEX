@@ -4724,38 +4724,48 @@ const PREVIEW_THEME_LABELS: Record<PreviewTheme, string> = {
 };
 
 interface ThemeTokenClasses {
-  comment:    string;
-  keyword:    string;
-  structural: string;
-  string:     string;
-  number:     string;
-  ident:      string;
+  comment:       string;
+  keyword:       string;
+  structural:    string;
+  string:        string;
+  number:        string;
+  ident:         string;
+  /** Background + text classes for a field-overflow chunk in the LS-DYNA validator. */
+  overflow:      string;
+  /** Text classes for the "field overflow" inline label. */
+  overflowLabel: string;
 }
 
 const PREVIEW_THEMES: Record<PreviewTheme, ThemeTokenClasses> = {
   "default": {
-    comment:    "text-muted-foreground/35 italic",
-    keyword:    "text-sky-400/85 font-semibold",
-    structural: "text-sky-400/75",
-    string:     "text-emerald-400/75",
-    number:     "text-amber-400/85",
-    ident:      "text-foreground/85",
+    comment:       "text-muted-foreground/35 italic",
+    keyword:       "text-sky-400/85 font-semibold",
+    structural:    "text-sky-400/75",
+    string:        "text-emerald-400/75",
+    number:        "text-amber-400/85",
+    ident:         "text-foreground/85",
+    overflow:      "bg-rose-500/25 text-rose-400 rounded-sm",
+    overflowLabel: "text-rose-500",
   },
   "monochrome": {
-    comment:    "text-foreground/25 italic",
-    keyword:    "text-foreground/95 font-semibold",
-    structural: "text-foreground/80",
-    string:     "text-foreground/70",
-    number:     "text-foreground/90",
-    ident:      "text-foreground/85",
+    comment:       "text-foreground/25 italic",
+    keyword:       "text-foreground/95 font-semibold",
+    structural:    "text-foreground/80",
+    string:        "text-foreground/70",
+    number:        "text-foreground/90",
+    ident:         "text-foreground/85",
+    overflow:      "underline decoration-wavy decoration-foreground/70 text-foreground/90",
+    overflowLabel: "text-foreground/60",
   },
   "high-contrast": {
-    comment:    "text-slate-500 dark:text-slate-400 italic",
-    keyword:    "text-cyan-700 dark:text-cyan-300 font-bold",
-    structural: "text-cyan-800 dark:text-cyan-400 font-semibold",
-    string:     "text-green-700 dark:text-lime-300",
-    number:     "text-orange-700 dark:text-yellow-300 font-semibold",
-    ident:      "text-slate-900 dark:text-white",
+    comment:       "text-slate-500 dark:text-slate-400 italic",
+    keyword:       "text-cyan-700 dark:text-cyan-300 font-bold",
+    structural:    "text-cyan-800 dark:text-cyan-400 font-semibold",
+    string:        "text-green-700 dark:text-lime-300",
+    number:        "text-orange-700 dark:text-yellow-300 font-semibold",
+    ident:         "text-slate-900 dark:text-white",
+    overflow:      "bg-red-700/30 text-red-700 dark:text-red-300 font-bold rounded-sm",
+    overflowLabel: "text-red-700 dark:text-red-300 font-bold",
   },
 };
 
@@ -4980,7 +4990,7 @@ function JWLExportButtons({
             parts.push(
               <span
                 key={i}
-                className="bg-rose-500/25 text-rose-400 rounded-sm"
+                className={tc.overflow}
                 title="field overflow — value exceeds 10-char column width"
               >
                 {chunk}
@@ -4997,7 +5007,7 @@ function JWLExportButtons({
           <>
             {parts}
             {hasOverflow && (
-              <span className="ml-1.5 text-[9px] font-semibold text-rose-500 uppercase tracking-wide select-none">
+              <span className={`ml-1.5 text-[9px] font-semibold uppercase tracking-wide select-none ${tc.overflowLabel}`}>
                 field overflow
               </span>
             )}
