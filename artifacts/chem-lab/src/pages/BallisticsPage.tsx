@@ -6125,6 +6125,7 @@ function FormulationReportPreviewModal({
   const label = f.label ?? `Candidate ${String.fromCharCode(65 + idx)}`;
   const perf = f.predicted_performance;
   const isPhysics = physics != null;
+  const [linkCopied, setLinkCopied] = useState(false);
 
   const timestamp = new Date().toLocaleString("en-GB", {
     day: "2-digit", month: "short", year: "numeric",
@@ -6249,6 +6250,34 @@ function FormulationReportPreviewModal({
                   <rect x="6" y="14" width="12" height="8"/>
                 </svg>
                 Print
+              </button>
+              <button
+                onClick={() => {
+                  try {
+                    const slim = (ph: PhysicsData | undefined) => {
+                      if (!ph) return undefined;
+                      const { isp_of_curve, isp_eps_sweep, grain_profile, solverBlocks, ...rest } = ph;
+                      return {
+                        ...rest,
+                        details: rest.details
+                          ? { ...rest.details, ib_time_series: undefined, rocket_time_series: undefined }
+                          : rest.details,
+                      };
+                    };
+                    const payload = JSON.stringify({ formulation: f, idx, platform, physics: slim(physics), docReference: docReference || undefined });
+                    const encoded = btoa(unescape(encodeURIComponent(payload)));
+                    const url = new URL(window.location.href);
+                    url.search = `?report=${encoded}`;
+                    navigator.clipboard.writeText(url.toString());
+                    setLinkCopied(true);
+                    setTimeout(() => setLinkCopied(false), 2000);
+                  } catch { /* ignore */ }
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition-colors"
+                title="Copy a shareable link that re-opens this report preview"
+              >
+                {linkCopied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                {linkCopied ? "Copied!" : "Copy link"}
               </button>
               <button
                 onClick={() => downloadFormulationPDF({ formulation: f as never, idx, platform, physics: physics as never ?? null, docReference: docReference || undefined })}
@@ -14515,6 +14544,21 @@ export default function BallisticsPage() {
   const [motorPropMassKg, setMotorPropMassKg] = useState<string>(loadMotorPropMassFromStorage);
   const [gunParams, setGunParams] = useState<GunParamsState>(DEFAULT_GUN_PARAMS);
 
+  // Shared-report state — decoded from ?report= URL param on first load
+  const [sharedReport, setSharedReport] = useState<{
+    formulation: Formulation;
+    idx: number;
+    platform?: string;
+    physics?: PhysicsData;
+    docReference?: string;
+  } | null>(() => {
+    try {
+      const param = new URLSearchParams(window.location.search).get("report");
+      if (!param) return null;
+      return JSON.parse(decodeURIComponent(escape(atob(param))));
+    } catch { return null; }
+  });
+
   // Persist JWL coverage threshold to localStorage
   useEffect(() => {
     try { window.localStorage.setItem("jwl_coverageThreshold", jwlCoverageThreshold); } catch { /* ignore */ }
@@ -16016,6 +16060,22 @@ export default function BallisticsPage() {
               return { ...prev, formulations: updated };
             })
           }
+        />
+      )}
+
+      {sharedReport && (
+        <FormulationReportPreviewModal
+          formulation={sharedReport.formulation}
+          idx={sharedReport.idx}
+          platform={sharedReport.platform}
+          physics={sharedReport.physics}
+          docReference={sharedReport.docReference}
+          onClose={() => {
+            setSharedReport(null);
+            const url = new URL(window.location.href);
+            url.search = "";
+            window.history.replaceState(null, "", url.toString());
+          }}
         />
       )}
     </div>
