@@ -875,8 +875,19 @@ export function downloadFormulationPDF(opts: {
   const refSlug = docReference
     ? docReference.replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 20)
     : undefined;
+
+  // Detect AP in the blend for filename suffix (mirrors the footnote detection above)
+  const _AP_FILE_NAMES = new Set(["ammonium perchlorate", "ap", "nh4clo4"]);
+  const _hasAPInCoverage = physics?.detonation?.jwl?.ingredient_coverage?.some(
+    ic => _AP_FILE_NAMES.has(ic.name.trim().toLowerCase()),
+  ) ?? false;
+  const _hasAPInComposition = (f.composition ?? []).some(
+    c => _AP_FILE_NAMES.has((c.component ?? "").trim().toLowerCase()),
+  );
+  const apDetSuffix = (_hasAPInCoverage || _hasAPInComposition) ? "_ap-det" : "";
+
   const filenameParts = ["vcl-report", refSlug, slug, dateStr].filter(Boolean);
-  doc.save(`${filenameParts.join("-")}.pdf`);
+  doc.save(`${filenameParts.join("-")}${apDetSuffix}.pdf`);
 }
 
 // ── Accelerated Ageing Test Matrix PDF ────────────────────────────────────────
