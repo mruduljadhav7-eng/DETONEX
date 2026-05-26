@@ -7420,8 +7420,35 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                     />
                     <ReTooltip
                       contentStyle={tooltipStyle}
-                      formatter={(v: number) => [`${v.toFixed(1)} yr`, "Service life"]}
-                      labelFormatter={(l: number) => `${Number(l).toFixed(0)} °C`}
+                      content={(ttProps: { active?: boolean; payload?: Array<{ value: number }>; label?: number }) => {
+                        if (!ttProps.active || !ttProps.payload?.length) return null;
+                        const val = ttProps.payload[0].value as number;
+                        const confColor = kinetics
+                          ? kinetics.confidence === "high"
+                            ? "hsl(142 71% 45%)"
+                            : kinetics.confidence === "medium"
+                            ? "hsl(38 92% 50%)"
+                            : "hsl(0 72% 51%)"
+                          : undefined;
+                        const confLabel = kinetics
+                          ? kinetics.confidence === "high" ? "High" : kinetics.confidence === "medium" ? "Medium" : "Low"
+                          : null;
+                        return (
+                          <div style={tooltipStyle}>
+                            <div style={{ marginBottom: 2, color: "hsl(var(--muted-foreground) / 0.6)", fontSize: 11 }}>
+                              {Number(ttProps.label).toFixed(0)} °C
+                            </div>
+                            <div style={{ fontWeight: 600 }}>
+                              Service life: {val.toFixed(1)} yr
+                            </div>
+                            {kinetics && confLabel && (
+                              <div style={{ marginTop: 4, paddingTop: 3, borderTop: "1px solid hsl(var(--border) / 0.4)", fontSize: 11, color: confColor }}>
+                                Kinetics confidence: {confLabel}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      }}
                     />
                     {ageing.service_life_years_40c != null && (
                       <ReferenceLine
