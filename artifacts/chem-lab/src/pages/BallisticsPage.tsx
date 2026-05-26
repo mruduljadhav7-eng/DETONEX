@@ -7346,6 +7346,9 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                           const confLabel = kinetics
                             ? kinetics.confidence === "high" ? "High" : kinetics.confidence === "medium" ? "Medium" : "Low"
                             : null;
+                          const confDesc = kinetics
+                            ? (_CONFIDENCE_LABEL[kinetics.confidence] ?? "").split(" — ")[1] ?? null
+                            : null;
                           return (
                             <div style={tooltipStyle}>
                               <div style={{ marginBottom: 2, color: "hsl(var(--muted-foreground) / 0.6)", fontSize: 11 }}>
@@ -7357,6 +7360,11 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                               {kinetics && confLabel && (
                                 <div style={{ marginTop: 4, paddingTop: 3, borderTop: "1px solid hsl(var(--border) / 0.4)", fontSize: 11, color: confColor }}>
                                   Kinetics confidence: {confLabel}
+                                  {confDesc && (
+                                    <div style={{ fontSize: 10, color: "hsl(var(--muted-foreground) / 0.6)", marginTop: 1 }}>
+                                      {confDesc}
+                                    </div>
+                                  )}
                                 </div>
                               )}
                             </div>
@@ -7433,6 +7441,9 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                         const confLabel = kinetics
                           ? kinetics.confidence === "high" ? "High" : kinetics.confidence === "medium" ? "Medium" : "Low"
                           : null;
+                        const confDesc = kinetics
+                          ? (_CONFIDENCE_LABEL[kinetics.confidence] ?? "").split(" — ")[1] ?? null
+                          : null;
                         return (
                           <div style={tooltipStyle}>
                             <div style={{ marginBottom: 2, color: "hsl(var(--muted-foreground) / 0.6)", fontSize: 11 }}>
@@ -7444,6 +7455,11 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                             {kinetics && confLabel && (
                               <div style={{ marginTop: 4, paddingTop: 3, borderTop: "1px solid hsl(var(--border) / 0.4)", fontSize: 11, color: confColor }}>
                                 Kinetics confidence: {confLabel}
+                                {confDesc && (
+                                  <div style={{ fontSize: 10, color: "hsl(var(--muted-foreground) / 0.6)", marginTop: 1 }}>
+                                    {confDesc}
+                                  </div>
+                                )}
                               </div>
                             )}
                           </div>
