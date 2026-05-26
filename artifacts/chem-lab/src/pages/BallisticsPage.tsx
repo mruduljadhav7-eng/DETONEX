@@ -7,30 +7,68 @@ import {
   Crosshair, Flame, Wind, Gauge, X, BookOpen, Activity,
   TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Upload, Clock, Sliders, Trophy, Pencil,
   Copy, Check, Thermometer, LayoutGrid, RotateCcw, Sun, Moon, Columns2, Square, CheckSquare,
-  Rocket, Sparkles, Bomb,
+  Rocket,
 } from "lucide-react";
 
+/* ── Platform icon silhouettes ──────────────────────────────────────────────── */
+
+/** Tactical missile — fuselage + swept tail fins + forward canards */
 const IconMissile = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-    {/* Fuselage + nose cone (pointed right) */}
-    <path d="M4 12 L4.5 10.5 L18.5 10 L22 12 L18.5 14 L4.5 13.5 Z" />
-    {/* Upper tail fin */}
-    <path d="M4.5 10.5 L3 5.5 L6.5 10.5 Z" />
-    {/* Lower tail fin */}
-    <path d="M4.5 13.5 L3 18.5 L6.5 13.5 Z" />
-    {/* Upper canard fin */}
-    <path d="M15.5 10 L17 7.5 L18.5 10 Z" />
-    {/* Lower canard fin */}
-    <path d="M15.5 14 L17 16.5 L18.5 14 Z" />
+    <path d="M3 12 L4 10 L19 9.5 L22 12 L19 14.5 L4 14 Z" />
+    <path d="M4.5 10.2 L2.5 5 L7 10.2 Z" />
+    <path d="M4.5 13.8 L2.5 19 L7 13.8 Z" />
+    <path d="M15.5 9.5 L17.5 6.5 L19 9.5 Z" />
+    <path d="M15.5 14.5 L17.5 17.5 L19 14.5 Z" />
   </svg>
 );
 
-const IconCannon = ({ className }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="2" y="10" width="14" height="4" rx="1" />
-    <line x1="16" y1="12" x2="22" y2="12" />
-    <circle cx="7" cy="17" r="2.5" />
-    <line x1="9.5" y1="14" x2="7" y2="17" />
+/** Anti-aircraft / large-calibre artillery — long barrel on platform mount */
+const IconArtillery = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+    {/* Long barrel — angled ~45° upper-right */}
+    <path d="M8.5 16.5 L20.5 4.5 L22 6 L10 18 Z" />
+    {/* Breech / receiver block */}
+    <rect x="5" y="14" width="7" height="5" rx="0.5" />
+    {/* Rotating mount column */}
+    <rect x="7.5" y="19" width="4" height="2" rx="0.5" />
+    {/* Platform base — wide trapezoid */}
+    <path d="M2 23 L22 23 L20 21 L4 21 Z" />
+  </svg>
+);
+
+/** Mortar — vertical tube on bipod with base plate */
+const IconMortar = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+    {/* Barrel */}
+    <rect x="9.5" y="2" width="4.5" height="11.5" rx="1.5" />
+    {/* Left bipod leg */}
+    <polygon points="9.5,12.5 10.5,12.5 7.5,19.5 6.5,19.5" />
+    {/* Right bipod leg */}
+    <polygon points="13.5,12.5 14.5,12.5 17.5,19.5 16.5,19.5" />
+    {/* Base plate */}
+    <rect x="4" y="19.5" width="16" height="2.5" rx="0.75" />
+    {/* Shell round beside the tube */}
+    <rect x="20" y="16" width="2.5" height="6" rx="1.25" />
+    <path d="M21.25 16 Q22.5 13.5 21.25 13.5 Q20 13.5 21.25 16 Z" />
+  </svg>
+);
+
+/** Pyrotechnic flare — smoke cloud + diagonal flare stick */
+const IconFlare = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+    {/* Smoke cloud — overlapping circles */}
+    <circle cx="7"   cy="8.5"  r="3.5" />
+    <circle cx="11"  cy="7"    r="2.8" />
+    <circle cx="10"  cy="11.5" r="2.2" />
+    <circle cx="5.5" cy="11"   r="2"   />
+    {/* Spark dots above smoke */}
+    <circle cx="6"   cy="3.5"  r="0.9" />
+    <circle cx="10"  cy="2.5"  r="0.9" />
+    {/* Flare stick — diagonal tube lower-right */}
+    <path d="M12 14 L21 20.5 L19.5 22.5 L10.5 16 Z" />
+    {/* Short ribbed cap where stick meets cloud */}
+    <path d="M10.5 13 L13 14.5 L12 16 L9.5 14.5 Z" />
   </svg>
 );
 import {
@@ -53,12 +91,12 @@ import {
 
 const PLATFORMS = [
   { id: "small_arms",    label: "Small Arms",    icon: Target,      desc: "Pistols, rifles, carbines" },
-  { id: "artillery",     label: "Artillery",     icon: IconCannon,  desc: "Howitzers, large-calibre guns" },
-  { id: "rocket",        label: "Rocket Motor",  icon: Rocket,      desc: "Solid rocket motors" },
-  { id: "missile",       label: "Missile",       icon: IconMissile, desc: "Tactical & strategic missiles" },
-  { id: "mortar",        label: "Mortar",        icon: Bomb,        desc: "Low-pressure tube launch" },
-  { id: "gas_generator", label: "Gas Generator", icon: Flame,       desc: "Airbags, ejection seats, actuators" },
-  { id: "pyrotechnic",   label: "Pyrotechnic",   icon: Sparkles,    desc: "Flares, igniters, tracers, smoke" },
+  { id: "artillery",     label: "Artillery",     icon: IconArtillery, desc: "Howitzers, large-calibre guns" },
+  { id: "rocket",        label: "Rocket Motor",  icon: Rocket,        desc: "Solid rocket motors" },
+  { id: "missile",       label: "Missile",       icon: IconMissile,   desc: "Tactical & strategic missiles" },
+  { id: "mortar",        label: "Mortar",        icon: IconMortar,    desc: "Low-pressure tube launch" },
+  { id: "gas_generator", label: "Gas Generator", icon: Flame,         desc: "Airbags, ejection seats, actuators" },
+  { id: "pyrotechnic",   label: "Pyrotechnic",   icon: IconFlare,     desc: "Flares, igniters, tracers, smoke" },
 ] as const;
 
 type Platform = (typeof PLATFORMS)[number]["id"];
