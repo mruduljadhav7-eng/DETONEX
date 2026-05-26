@@ -872,6 +872,12 @@ export function downloadTestMatrixPDF(opts: TestMatrixPDFOpts): void {
   doc.setFontSize(7.5);
   doc.setTextColor(186, 210, 255);
   doc.text(timestamp, pageW - 14, 16, { align: "right" });
+  if (docReference) {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.5);
+    doc.setTextColor(186, 210, 255);
+    doc.text(`Ref: ${docReference}`, pageW - 14, 21, { align: "right" });
+  }
 
   // ── Title ─────────────────────────────────────────────────────────────────────
   let y = 30;
@@ -1055,10 +1061,18 @@ export function downloadTestMatrixPDF(opts: TestMatrixPDFOpts): void {
 
   y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
 
-  // ── Footer on every page ──────────────────────────────────────────────────────
+  // ── Footer (and repeat header ref) on every page ─────────────────────────────
   const totalPages = doc.getNumberOfPages();
   for (let p = 1; p <= totalPages; p++) {
     doc.setPage(p);
+
+    if (p > 1 && docReference) {
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.5);
+      doc.setTextColor(186, 210, 255);
+      doc.text(`Ref: ${docReference}`, pageW - 14, 21, { align: "right" });
+    }
+
     doc.setDrawColor(...GRID_COLOR);
     doc.line(14, pageH - 10, pageW - 14, pageH - 10);
     doc.setFont("helvetica", "normal");
