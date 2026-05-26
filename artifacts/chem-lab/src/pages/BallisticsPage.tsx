@@ -4669,15 +4669,20 @@ function JWLLowCoverageWarning({ coveragePct, formulationKey, threshold }: { cov
 
 const JWL_AP_DEFLAGRATION_DISMISSED_KEY = "jwl_apDeflagrationDismissed";
 
-function JWLAPDeflagrationWarning() {
+function JWLAPDeflagrationWarning({ formulationKey }: { formulationKey: string }) {
+  const storageKey = `${JWL_AP_DEFLAGRATION_DISMISSED_KEY}_${formulationKey}`;
   const [dismissed, setDismissed] = useState(
-    () => sessionStorage.getItem(JWL_AP_DEFLAGRATION_DISMISSED_KEY) === "1"
+    () => sessionStorage.getItem(storageKey) === "1"
   );
 
+  useEffect(() => {
+    setDismissed(sessionStorage.getItem(storageKey) === "1");
+  }, [storageKey]);
+
   const dismiss = useCallback(() => {
-    sessionStorage.setItem(JWL_AP_DEFLAGRATION_DISMISSED_KEY, "1");
+    sessionStorage.setItem(storageKey, "1");
     setDismissed(true);
-  }, []);
+  }, [storageKey]);
 
   if (dismissed) return null;
 
@@ -11699,7 +11704,13 @@ function ResultsModal({
                             />
                           )}
                           {blendContainsAP && (
-                            <JWLAPDeflagrationWarning />
+                            <JWLAPDeflagrationWarning
+                              formulationKey={(j.ingredient_coverage ?? [])
+                                .slice()
+                                .sort((a, b) => a.name.localeCompare(b.name))
+                                .map((ic) => `${ic.name}:${ic.mass_fraction.toFixed(4)}`)
+                                .join("|")}
+                            />
                           )}
                           <JWLExportButtons
                             jwl={j}
