@@ -7029,6 +7029,21 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                 className="w-16 px-2 py-0.5 rounded border border-border/40 bg-muted/10 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
               />
               <span className="text-xs text-muted-foreground/50">°C (5–80)</span>
+              {(() => {
+                const zone = _climateZone(selectedTemp);
+                return (
+                  <span
+                    title={zone.full}
+                    className={cn(
+                      "inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-semibold cursor-default select-none",
+                      zone.cls,
+                    )}
+                  >
+                    {zone.abbr}
+                    <span className="ml-1 font-normal opacity-70">{zone.short}</span>
+                  </span>
+                );
+              })()}
             </div>
           )}
 
