@@ -11351,6 +11351,7 @@ function ResultsModal({
 }) {
   const [openCardSeq, setOpenCardSeq] = useState<{ idx: number; seq: number } | null>(null);
   const [activeTab, setActiveTab] = useState<ModalTab>("overview");
+  const [rocketSubTab, setRocketSubTab] = useState<"thermo" | "stations">("thermo");
   const [tabCandidateIdx, setTabCandidateIdx] = useState(0);
 
   const recommendedIdx = useMemo(
@@ -11584,8 +11585,29 @@ function ResultsModal({
               <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.rocketPerformance} />
               <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} onRename={onRenameFormulation} />
 
+              {tabPhysics?.nozzle_stations && (
+                <div className="flex items-center border-b border-border/30 mt-1">
+                  {(["thermo", "stations"] as const).map(st => (
+                    <button
+                      key={st}
+                      onClick={() => setRocketSubTab(st)}
+                      className={cn(
+                        "px-3 py-2 text-xs font-semibold border-b-2 -mb-px transition-colors whitespace-nowrap",
+                        rocketSubTab === st
+                          ? "border-primary text-primary"
+                          : "border-transparent text-muted-foreground/60 hover:text-foreground/80 hover:border-border/40"
+                      )}
+                    >
+                      {st === "thermo" ? "Thermochemistry" : "Station Properties"}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {tabPhysics ? (
                 <div className="space-y-4">
+                  {(!tabPhysics.nozzle_stations || rocketSubTab === "thermo") && (
+                  <React.Fragment>
                   {tabPerf && (() => {
                     const validationWarnings = tabPhysics.details?.thermochem_validation_warnings ?? [];
                     const warnIsp    = validationWarnings.some(w => /\bIsp_s\b/.test(w));
@@ -11784,8 +11806,11 @@ function ResultsModal({
                     );
                   })()}
 
-                  {/* ── CEA Station Properties table ───────────────────── */}
-                  {tabPhysics.nozzle_stations && (
+                  </React.Fragment>
+                  )}
+
+                  {/* ── CEA Station Properties ────────────────────────────── */}
+                  {rocketSubTab === "stations" && tabPhysics.nozzle_stations && (
                     <NozzleStationsPanel
                       ns={tabPhysics.nozzle_stations}
                       caseName={tabPhysics.name}
