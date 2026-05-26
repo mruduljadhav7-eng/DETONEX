@@ -15723,9 +15723,9 @@ export default function BallisticsPage() {
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="bg-muted/20 border-b border-border/40">
-                      <th className="text-left px-3 py-2 text-[13px] font-bold text-foreground uppercase tracking-wide">Component</th>
-                      <th className="text-left px-2 py-2 text-[13px] font-bold text-foreground uppercase tracking-wide">Role</th>
-                      <th className="text-left px-2 py-2 text-[13px] font-bold text-foreground uppercase tracking-wide">Mass %</th>
+                      <th className="text-left px-3 py-2 text-xs font-bold text-foreground uppercase tracking-wide">Component</th>
+                      <th className="text-left px-2 py-2 text-xs font-bold text-foreground uppercase tracking-wide">Role</th>
+                      <th className="text-left px-2 py-2 text-xs font-bold text-foreground uppercase tracking-wide">Mass %</th>
                       <th className="px-2 py-2" />
                     </tr>
                   </thead>
