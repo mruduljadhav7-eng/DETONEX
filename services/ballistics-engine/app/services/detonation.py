@@ -343,6 +343,72 @@ _JWL_PARAMS: dict[str, dict[str, float]] = {
         "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
         "E0": 3.90, "rho0": 1.950,
     },
+    # AP supplier trade-name and MIL-spec aliases (task-198).
+    # All grades share the same crystal-density EOS (ρ₀ = 1.95 g/cm³).
+    # Sources: Chemring Nobel product datasheet series;
+    #   Daicel Corporation AP product portfolio;
+    #   Kerox Ltd AP-oxidiser technical datasheets;
+    #   MIL-P-13942 — US DoD specification for ammonium perchlorate.
+    # -------
+    # Chemring grades (Chemring Nobel / Chemring Energetics)
+    "chemring ap": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    "chemring ap 2": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    "chemring ap 20": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    "chemring ap 90": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    "chemring ap 200": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    "chemring ap 400": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    # -------
+    # Daicel grades (Daicel Corporation, Japan)
+    "daicel ap": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    "daicel ap-s": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    "daicel fine ap": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    # -------
+    # Kerox grades (Kerox Ltd, Hungary)
+    "kerox ap": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    "kerox 90": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    "kerox 200": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
+    # -------
+    # MIL-spec designation
+    "mil-p-13942": {
+        "A": 149.3, "B": 4.034, "R1": 4.75, "R2": 1.10, "omega": 0.30,
+        "E0": 3.90, "rho0": 1.950,
+    },
     # -----------------------------------------------------------------------
     # Hydrazinium nitroformate (HNF, N₂H₅⁺ C(NO₂)₃⁻) — high-performance
     # "green" oxidiser; D ≈ 8.1 km/s, P_CJ ≈ 24 GPa at ρ₀ = 1.860 g/cm³.
@@ -603,6 +669,59 @@ _KJ_PARAMS: dict[str, dict[str, float]] = {
         "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
     },
     "ap class ii": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    # AP supplier trade-name and MIL-spec aliases (task-198).
+    # All grades share the same crystal-density KJ parameters (ρ_tmd = 1.95 g/cm³).
+    # Sources: Chemring Nobel product datasheet series;
+    #   Daicel Corporation AP product portfolio;
+    #   Kerox Ltd AP-oxidiser technical datasheets;
+    #   MIL-P-13942 — US DoD specification for ammonium perchlorate.
+    # -------
+    # Chemring grades (Chemring Nobel / Chemring Energetics)
+    "chemring ap": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    "chemring ap 2": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    "chemring ap 20": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    "chemring ap 90": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    "chemring ap 200": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    "chemring ap 400": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    # -------
+    # Daicel grades (Daicel Corporation, Japan)
+    "daicel ap": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    "daicel ap-s": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    "daicel fine ap": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    # -------
+    # Kerox grades (Kerox Ltd, Hungary)
+    "kerox ap": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    "kerox 90": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    "kerox 200": {
+        "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
+    },
+    # -------
+    # MIL-spec designation
+    "mil-p-13942": {
         "N": 0.0267, "M": 22.6, "Q": 370.0, "rho_tmd": 1.950,
     },
 }

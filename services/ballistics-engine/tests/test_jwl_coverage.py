@@ -101,6 +101,20 @@ _LOOKUP_CASES = [
     ("ultrafine ap", "AP ultrafine grade (task-174 required)"),
     ("ap class i", "AP Class I (task-174 required)"),
     ("ap class ii", "AP Class II (task-174 required)"),
+    # --- AP supplier trade names and MIL-spec (task-198) ---
+    ("chemring ap", "Chemring AP generic trade name (task-198 required)"),
+    ("chemring ap 2", "Chemring AP 2 µm grade (task-198 required)"),
+    ("chemring ap 20", "Chemring AP 20 µm grade (task-198 required)"),
+    ("chemring ap 90", "Chemring AP 90 µm grade (task-198 required)"),
+    ("chemring ap 200", "Chemring AP 200 µm grade (task-198 required)"),
+    ("chemring ap 400", "Chemring AP 400 µm grade (task-198 required)"),
+    ("daicel ap", "Daicel AP generic trade name (task-198 required)"),
+    ("daicel ap-s", "Daicel AP-S superfine grade (task-198 required)"),
+    ("daicel fine ap", "Daicel Fine AP grade (task-198 required)"),
+    ("kerox ap", "Kerox AP generic trade name (task-198 required)"),
+    ("kerox 90", "Kerox 90 µm grade (task-198 required)"),
+    ("kerox 200", "Kerox 200 µm grade (task-198 required)"),
+    ("mil-p-13942", "MIL-P-13942 US DoD AP specification (task-198 required)"),
 ]
 
 
@@ -261,6 +275,64 @@ class TestAPGradeAliases:
     def test_grade_case_insensitive(self, grade: str) -> None:
         assert _resolve_jwl(grade.upper()) is not None, (
             f"_resolve_jwl({grade.upper()!r}) should resolve case-insensitively"
+        )
+
+
+class TestAPTradeNameAliases:
+    """JWL and KJ coverage for AP supplier trade names and MIL-spec (task-198)."""
+
+    _TRADE_ALIASES = [
+        # Chemring grades
+        "chemring ap",
+        "chemring ap 2",
+        "chemring ap 20",
+        "chemring ap 90",
+        "chemring ap 200",
+        "chemring ap 400",
+        # Daicel grades
+        "daicel ap",
+        "daicel ap-s",
+        "daicel fine ap",
+        # Kerox grades
+        "kerox ap",
+        "kerox 90",
+        "kerox 200",
+        # MIL-spec
+        "mil-p-13942",
+    ]
+
+    @pytest.mark.parametrize("alias", _TRADE_ALIASES)
+    def test_trade_name_jwl_resolves(self, alias: str) -> None:
+        assert _resolve_jwl(alias) is not None, (
+            f"_resolve_jwl({alias!r}) returned None — trade-name alias missing from _JWL_PARAMS"
+        )
+
+    @pytest.mark.parametrize("alias", _TRADE_ALIASES)
+    def test_trade_name_kj_resolves(self, alias: str) -> None:
+        assert _resolve_kj(alias) is not None, (
+            f"_resolve_kj({alias!r}) returned None — trade-name alias missing from _KJ_PARAMS"
+        )
+
+    @pytest.mark.parametrize("alias", _TRADE_ALIASES)
+    def test_trade_name_jwl_rho0_matches_ap(self, alias: str) -> None:
+        result = _resolve_jwl(alias)
+        assert result is not None
+        assert result["rho0"] == pytest.approx(1.950), (
+            f"{alias!r}: rho0 should be 1.95 g/cm³ (all AP grades share the same crystal density)"
+        )
+
+    @pytest.mark.parametrize("alias", _TRADE_ALIASES)
+    def test_trade_name_kj_rho_tmd_matches_ap(self, alias: str) -> None:
+        result = _resolve_kj(alias)
+        assert result is not None
+        assert result["rho_tmd"] == pytest.approx(1.950), (
+            f"{alias!r}: rho_tmd should be 1.95 g/cm³"
+        )
+
+    @pytest.mark.parametrize("alias", _TRADE_ALIASES)
+    def test_trade_name_case_insensitive(self, alias: str) -> None:
+        assert _resolve_jwl(alias.upper()) is not None, (
+            f"_resolve_jwl({alias.upper()!r}) should resolve case-insensitively"
         )
 
 
