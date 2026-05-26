@@ -11855,6 +11855,7 @@ function ResultsModal({
   onClose,
   onApplyOptimalOf,
   jwlCoverageThreshold = "75",
+  onJwlCoverageThresholdChange,
   onRenameFormulation,
 }: {
   result: BallisticResult;
@@ -11863,6 +11864,7 @@ function ResultsModal({
   onClose: () => void;
   onApplyOptimalOf?: (optimalOf: number) => void;
   jwlCoverageThreshold?: string;
+  onJwlCoverageThresholdChange?: (v: string) => void;
   onRenameFormulation?: (idx: number, newLabel: string) => void;
 }) {
   const [openCardSeq, setOpenCardSeq] = useState<{ idx: number; seq: number } | null>(null);
@@ -12646,7 +12648,7 @@ function ResultsModal({
                         : coveragePartial
                         ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25"
                         : "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/25";
-                      const tooltipText = `JWL coverage fraction: ${coveragePct}% of the blend's HE mass has published JWL equation-of-state parameters in the database. ≥95% = Full (green), ${threshPct}–95% = Partial (amber), <${threshPct}% = Low (red). Threshold configurable in Advanced Physics Settings. Components without JWL data are excluded from the blend fit; lower coverage reduces EOS accuracy.`;
+                      const tooltipText = `JWL coverage fraction: ${coveragePct}% of the blend's HE mass has published JWL equation-of-state parameters in the database. ≥95% = Full (green), ${threshPct}–95% = Partial (amber), <${threshPct}% = Low (red). Components without JWL data are excluded from the blend fit; lower coverage reduces EOS accuracy.`;
                       return (
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -12654,6 +12656,25 @@ function ResultsModal({
                               JWL Equation of State — Hydrocode Input (AUTODYN / LS-DYNA)
                             </p>
                             <div className="flex items-center gap-1.5 flex-wrap">
+                              {onJwlCoverageThresholdChange && (
+                                <div className="flex items-center gap-1 text-[9px] text-muted-foreground/50" title="Minimum coverage % for the Partial band. Adjust to update all badges instantly.">
+                                  <span>Threshold</span>
+                                  <input
+                                    type="number"
+                                    min="50"
+                                    max="95"
+                                    step="5"
+                                    value={jwlCoverageThreshold}
+                                    onChange={e => onJwlCoverageThresholdChange(e.target.value)}
+                                    onBlur={e => {
+                                      const t = Math.min(95, Math.max(50, parseFloat(e.target.value) || 75));
+                                      onJwlCoverageThresholdChange(String(t));
+                                    }}
+                                    className="w-10 px-1 py-px rounded border border-border/40 bg-muted/10 text-[9px] font-mono text-center text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30"
+                                  />
+                                  <span>%</span>
+                                </div>
+                              )}
                               {j.source === "user" && (
                                 <span
                                   title="One or more JWL parameters came from user-supplied overrides. These have not been independently validated — verify against experimental Hugoniot data before use."
@@ -16496,6 +16517,7 @@ export default function BallisticsPage() {
           onClose={() => setShowResults(false)}
           onApplyOptimalOf={handleApplyOptimalOf}
           jwlCoverageThreshold={jwlCoverageThreshold}
+          onJwlCoverageThresholdChange={setJwlCoverageThreshold}
           onRenameFormulation={(idx, newLabel) =>
             setResult(prev => {
               if (!prev?.formulations) return prev;
