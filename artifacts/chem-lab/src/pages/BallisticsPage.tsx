@@ -4893,27 +4893,79 @@ function JWLExportButtons({
     ].join("\n");
   }, [jwl, formulationName]);
 
-  const lsDynaCard = useMemo(() => {
-    // LS-DYNA fixed-format: 10 chars per field, right-justified
-    const f = (v: number | string, w = 10): string =>
-      String(typeof v === "number" ? v.toFixed(6) : v).padStart(w);
+  // Per-field metadata for LS-DYNA overflow tooltips.
+  // Maps lineIndex (within the card) → array of field info indexed by field position.
+  type LsDynaFieldMeta = {
+    label: string;
+    raw: string;
+    len: number;
+    overflows: boolean;
+    sciNotation?: string;
+  };
+
+  const { lsDynaCard, lsDynaFieldMeta } = useMemo(() => {
+    const FIELD_W = 10;
+    const meta: Map<number, LsDynaFieldMeta[]> = new Map();
+
+    // Like the old f() but also records metadata at (lineIdx, fieldIdx).
+    const f = (
+      v: number | string,
+      lineIdx: number,
+      fieldIdx: number,
+      label: string,
+      w = FIELD_W,
+    ): string => {
+      const raw = String(typeof v === "number" ? v.toFixed(6) : v);
+      const len = raw.length;
+      const overflows = len > w;
+      const sciNotation =
+        typeof v === "number" && overflows ? v.toExponential(3) : undefined;
+      if (!meta.has(lineIdx)) meta.set(lineIdx, []);
+      meta.get(lineIdx)![fieldIdx] = { label, raw, len, overflows, sciNotation };
+      return raw.padStart(w);
+    };
+
     // D in mm/µs = km/s
     const D_mm_us = detVelKmS;
-    return [
-      "$ JWL EOS — MJ Labs Virtual Chemistry Lab",
-      formulationName ? `$ Blend: ${formulationName}` : `$ Units: GPa / g·cm-3 / mm·us   Blend: mass-fraction weighted`,
-      "$ Ref: Lee, Hornig & Kury (1968) LLNL UCRL-50422",
+
+    const lines: string[] = [];
+    lines.push("$ JWL EOS — MJ Labs Virtual Chemistry Lab");
+    lines.push(
+      formulationName
+        ? `$ Blend: ${formulationName}`
+        : `$ Units: GPa / g·cm-3 / mm·us   Blend: mass-fraction weighted`,
+    );
+    lines.push("$ Ref: Lee, Hornig & Kury (1968) LLNL UCRL-50422");
+    lines.push(
       "$ WARNING: Validate against experimental Hugoniot data before production use.",
-      "$",
-      "*MAT_HIGH_EXPLOSIVE_BURN",
+    );
+    lines.push("$");
+    lines.push("*MAT_HIGH_EXPLOSIVE_BURN");
+    lines.push(
       "$#   mid       rho         d       pcj      beta         k         g      sigy",
-      `${f(1)}${f(jwl.rho0)}${f(D_mm_us)}${f(detPressureGPa)}${f(0)}${f(0)}${f(0)}${f(0)}`,
-      "$",
-      "*EOS_JWL",
+    );
+
+    const matIdx = lines.length;
+    const matLabels = ["mid", "rho", "d", "pcj", "beta", "k", "g", "sigy"];
+    lines.push(
+      `${f(1, matIdx, 0, matLabels[0])}${f(jwl.rho0, matIdx, 1, matLabels[1])}${f(D_mm_us, matIdx, 2, matLabels[2])}${f(detPressureGPa, matIdx, 3, matLabels[3])}${f(0, matIdx, 4, matLabels[4])}${f(0, matIdx, 5, matLabels[5])}${f(0, matIdx, 6, matLabels[6])}${f(0, matIdx, 7, matLabels[7])}`,
+    );
+
+    lines.push("$");
+    lines.push("*EOS_JWL");
+    lines.push(
       "$#  eosid         a         b        r1        r2      omeg        e0        v0",
-      `${f(1)}${f(jwl.A)}${f(jwl.B)}${f(jwl.R1)}${f(jwl.R2)}${f(jwl.omega)}${f(jwl.E0)}${f(1.0)}`,
-      "$",
-    ].join("\n");
+    );
+
+    const eosIdx = lines.length;
+    const eosLabels = ["eosid", "a", "b", "r1", "r2", "omeg", "e0", "v0"];
+    lines.push(
+      `${f(1, eosIdx, 0, eosLabels[0])}${f(jwl.A, eosIdx, 1, eosLabels[1])}${f(jwl.B, eosIdx, 2, eosLabels[2])}${f(jwl.R1, eosIdx, 3, eosLabels[3])}${f(jwl.R2, eosIdx, 4, eosLabels[4])}${f(jwl.omega, eosIdx, 5, eosLabels[5])}${f(jwl.E0, eosIdx, 6, eosLabels[6])}${f(1.0, eosIdx, 7, eosLabels[7])}`,
+    );
+
+    lines.push("$");
+
+    return { lsDynaCard: lines.join("\n"), lsDynaFieldMeta: meta };
   }, [jwl, detVelKmS, detPressureGPa, formulationName]);
 
   const doCopy = useCallback((text: string, label: string, setDone: (v: boolean) => void) => {
@@ -5018,7 +5070,7 @@ function JWLExportButtons({
     const tc = previewBg === "light" ? LIGHT_BG_TOKENS[previewTheme] : PREVIEW_THEMES[previewTheme];
     const isLsDyna = previewMode === "lsdyna";
 
-    const tokenizeLine = (line: string): React.ReactNode => {
+    const tokenizeLine = (line: string, lineIdx: number): React.ReactNode => {
       const trimmed = line.trimStart();
 
       // Full-line comment (! for AUTODYN, $ for LS-DYNA)
@@ -5040,19 +5092,43 @@ function JWLExportButtons({
         const parts: React.ReactNode[] = [];
         let hasOverflow = false;
 
+        // Pre-computed metadata for this line (populated during card generation).
+        const lineMeta = lsDynaFieldMeta.get(lineIdx);
+
         for (let i = 0; i * FIELD_W < line.length; i++) {
           const start = i * FIELD_W;
           const chunk = line.substring(start, start + FIELD_W);
-          // A full-width chunk that starts with a non-space means a previous field
-          // overflowed into this column — flag it.
-          const overflows = chunk.length === FIELD_W && !chunk.startsWith(" ");
+          const fieldInfo = lineMeta?.[i];
+
+          // Flag if the pre-computed metadata says this field's value is too long,
+          // OR if the rendered chunk has no leading space (displaced by an earlier overflow).
+          const overflowsFromMeta = fieldInfo?.overflows ?? false;
+          const overflowsFromChunk = chunk.length === FIELD_W && !chunk.startsWith(" ");
+          const overflows = overflowsFromMeta || overflowsFromChunk;
+
           if (overflows) {
             hasOverflow = true;
+
+            // Build a specific tooltip: explain the exact value that doesn't fit.
+            let tooltipText: string;
+            if (overflowsFromMeta && fieldInfo) {
+              const sciHint = fieldInfo.sciNotation
+                ? ` — try scientific notation: ${fieldInfo.sciNotation}`
+                : "";
+              tooltipText =
+                `"${fieldInfo.label}" = ${fieldInfo.raw} (${fieldInfo.len} chars); ` +
+                `LS-DYNA allows 10 chars per field${sciHint}`;
+            } else {
+              // Chunk is displaced by an overflow from an earlier field on this line.
+              tooltipText =
+                "field boundary displaced — an earlier field on this row exceeds 10 chars";
+            }
+
             parts.push(
               <span
                 key={i}
                 className={tc.overflow}
-                title="field overflow — value exceeds 10-char column width"
+                title={tooltipText}
               >
                 {chunk}
               </span>
@@ -5142,12 +5218,12 @@ function JWLExportButtons({
 
     return activeCard.split("\n").map((line, i) => (
       <span key={i} className="block leading-[1.6]">
-        {tokenizeLine(line)}
+        {tokenizeLine(line, i)}
         {/* keep a zero-width space on empty lines so block height is preserved */}
         {line === "" && <span>&#8203;</span>}
       </span>
     ));
-  }, [activeCard, previewTheme, previewMode, previewBg]);
+  }, [activeCard, previewTheme, previewMode, previewBg, lsDynaFieldMeta]);
 
   // Count overflowing 10-char fields in the LS-DYNA card so the banner can
   // report the exact number. Reuses the same column-boundary logic as the
