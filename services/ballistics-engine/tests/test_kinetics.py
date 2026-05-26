@@ -438,3 +438,82 @@ class TestEstimateBlendKineticsEdgeCases:
         assert r1["n_components_matched"] == r2["n_components_matched"] == 2
         assert abs(r1["ea_kj_mol"] - r2["ea_kj_mol"]) < 1e-6
         assert abs(r1["ln_a_s"]    - r2["ln_a_s"])    < 1e-6
+
+
+# ── 6. _resolve_key() exact-match-first regression ───────────────────────────
+
+
+class TestResolveKeyExactMatchFirst:
+    """Regression tests confirming that exact-match-first resolution prevents
+    short aliases from colliding with longer compound names (mirrors the fix
+    already applied to _resolve_kj / _resolve_jwl in detonation.py).
+
+    The old substring-match pass (`if alias in key`) would return the first
+    alias found as an interior substring of the lookup key, which could silently
+    map an unrelated compound to the wrong kinetics entry.  The new code uses
+    ordered passes: exact → dash-normalised exact → prefix → suffix.
+    """
+
+    def test_adn_resolves_to_adn_not_adndn(self) -> None:
+        """'adn' must resolve to the 'adn' kinetics key, not trip over 'adndn'."""
+        assert _resolve_key("adn") == "adn"
+
+    def test_adndn_alias_resolves_to_adn(self) -> None:
+        """'adndn' is an explicit alias → 'adn'; exact match must win."""
+        assert _resolve_key("adndn") == "adn"
+
+    def test_ng_resolves_to_ng(self) -> None:
+        """Short alias 'ng' must resolve to 'ng', not any longer entry."""
+        assert _resolve_key("ng") == "ng"
+
+    def test_nc_resolves_to_nc(self) -> None:
+        """Short alias 'nc' must resolve to 'nc' (nitrocellulose)."""
+        assert _resolve_key("nc") == "nc"
+
+    def test_nq_resolves_to_nq(self) -> None:
+        """Short alias 'nq' must resolve to 'nq' (nitroguanidine)."""
+        assert _resolve_key("nq") == "nq"
+
+    def test_ec_resolves_to_ec(self) -> None:
+        """Short alias 'ec' (ethyl centralite) must resolve to 'ec'."""
+        assert _resolve_key("ec") == "ec"
+
+    def test_mc_resolves_to_mc(self) -> None:
+        """Short alias 'mc' (methyl centralite) must resolve to 'mc'."""
+        assert _resolve_key("mc") == "mc"
+
+    def test_interior_substring_ng_not_matched(self) -> None:
+        """'ng' appearing as a non-prefix interior substring must not resolve.
+
+        Old code: 'alias in key' → 'ng' in 'testing' is True → returned 'ng'.
+        New code: prefix-only pass → 'testing' does not start with 'ng' → None.
+        """
+        assert _resolve_key("testing") is None
+
+    def test_interior_substring_al_not_matched(self) -> None:
+        """'al' appearing at a non-prefix position must not resolve to aluminium.
+
+        Old code: 'al' in 'analog' is True (position 2) → returned 'al'.
+        New code: 'analog' does not start with 'al' → None.
+        """
+        assert _resolve_key("analog") is None
+
+    def test_grade_suffix_still_resolves_via_prefix(self) -> None:
+        """A grade/variant suffix appended to a known alias must still resolve.
+
+        e.g. 'rdx-grade-i' normalises to 'rdxgradei'; the DB alias 'rdx' is
+        a prefix of 'rdxgradei' → should return 'rdx'.
+        """
+        assert _resolve_key("rdx-grade-i") == "rdx"
+
+    def test_adn_grade_suffix_resolves_to_adn(self) -> None:
+        """'adn grade i' should resolve via 'adn' prefix, not be rejected."""
+        assert _resolve_key("adn grade i") == "adn"
+
+    def test_ap_grade_suffix_resolves_to_ap(self) -> None:
+        """'ap grade ii' should resolve to 'ap' via prefix pass."""
+        assert _resolve_key("ap grade ii") == "ap"
+
+    def test_completely_unknown_compound_returns_none(self) -> None:
+        """A name with no alias match at all must return None cleanly."""
+        assert _resolve_key("unobtainium-x42") is None

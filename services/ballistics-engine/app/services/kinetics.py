@@ -402,23 +402,39 @@ def critical_temp_c(Ea_kJ_mol: float, ln_A_s: float, threshold_s: float) -> floa
 
 
 def _resolve_key(name: str) -> str | None:
-    """Return kinetics key for a component name, or None if not found."""
+    """Return kinetics key for a component name, or None if not found.
+
+    Resolution order (most-specific first to avoid short-alias ambiguities):
+      1. Exact lower-stripped match (e.g. "adn" → "adn", not "adnbf")
+      2. Exact match after normalising dashes/underscores to spaces
+      3. Normalised prefix match — lookup key is a prefix of a DB alias
+         (e.g. "bunena" → "bu_nena")
+      4. Normalised suffix match — DB alias is a prefix of the lookup key
+         (e.g. "rdx-grade-i" resolves via "rdx")
+    """
     key = name.lower().strip()
-    # Exact match first
+    # Pass 1 — exact match
     if key in KINETICS_NAME_MAP:
         return KINETICS_NAME_MAP[key]
-    # Strip dashes/underscores
+    # Pass 2 — strip dashes/underscores to spaces
     key2 = key.replace("-", " ").replace("_", " ")
     if key2 in KINETICS_NAME_MAP:
         return KINETICS_NAME_MAP[key2]
-    # Substring match (longest key wins)
-    best: str | None = None
-    best_len = 0
+    # Normalise further: remove all punctuation/spaces for prefix checks
+    key_norm = key.replace("-", "").replace("_", "").replace(" ", "")
+    if not key_norm:
+        return None
+    # Pass 3 — lookup key is a prefix of a DB alias (key ⊂ alias)
     for alias, mapped in KINETICS_NAME_MAP.items():
-        if alias in key and len(alias) > best_len:
-            best = mapped
-            best_len = len(alias)
-    return best
+        alias_norm = alias.replace("-", "").replace("_", "").replace(" ", "")
+        if alias_norm.startswith(key_norm) and len(key_norm) >= 2:
+            return mapped
+    # Pass 4 — DB alias is a prefix of the lookup key (alias ⊂ key)
+    for alias, mapped in KINETICS_NAME_MAP.items():
+        alias_norm = alias.replace("-", "").replace("_", "").replace(" ", "")
+        if key_norm.startswith(alias_norm) and len(alias_norm) >= 2:
+            return mapped
+    return None
 
 
 # Storage temperatures for time-to-onset table

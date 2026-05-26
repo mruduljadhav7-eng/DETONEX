@@ -604,9 +604,10 @@ def estimate_sensitivity(
     (minimum value dominates for impact/friction/ESD; mass-fraction weighted
     average for DSC onset temperature).
 
-    Component lookup order:
+    Component lookup order (most-specific first to avoid short-alias ambiguities):
       1. Exact name match in COMPONENT_SENSITIVITY
-      2. Partial / substring name match in COMPONENT_SENSITIVITY
+      2. Prefix-based match: lookup key is a prefix of a DB key, then DB key
+         is a prefix of the lookup key (mirrors _resolve_kj/_resolve_jwl strategy)
       3. Role-based fallback from _ROLE_SENSITIVITY_DEFAULTS
 
     This ensures that all ingredients — including those added in the expanded
@@ -639,13 +640,25 @@ def estimate_sensitivity(
         # 1. Exact name lookup
         data: dict[str, Any] = COMPONENT_SENSITIVITY.get(key, {})
 
-        # 2. Partial / substring name match
+        # 2. Prefix-based name match (exact-match-first to avoid short aliases
+        #    resolving to longer compound names; mirrors the _resolve_kj/_resolve_jwl
+        #    strategy in detonation.py).
         if not data:
-            key_parts = key.split()
-            for k in COMPONENT_SENSITIVITY:
-                if any(part in k for part in key_parts if len(part) > 3):
-                    data = COMPONENT_SENSITIVITY[k]
-                    break
+            key_norm = key.replace("-", "").replace("_", "").replace(" ", "")
+            if len(key_norm) >= 2:
+                # Pass 2a — lookup key is a prefix of a DB key
+                for k in COMPONENT_SENSITIVITY:
+                    k_norm = k.replace("-", "").replace("_", "").replace(" ", "")
+                    if k_norm.startswith(key_norm):
+                        data = COMPONENT_SENSITIVITY[k]
+                        break
+                # Pass 2b — DB key is a prefix of the lookup key
+                if not data:
+                    for k in COMPONENT_SENSITIVITY:
+                        k_norm = k.replace("-", "").replace("_", "").replace(" ", "")
+                        if len(k_norm) >= 2 and key_norm.startswith(k_norm):
+                            data = COMPONENT_SENSITIVITY[k]
+                            break
 
         # 3. Role-based fallback — differentiates by energetic role
         if not data and role:
