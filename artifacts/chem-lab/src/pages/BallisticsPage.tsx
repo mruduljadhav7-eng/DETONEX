@@ -5,7 +5,7 @@ import {
   Loader2, AlertTriangle, ShieldAlert, ChevronDown, ChevronUp,
   Zap, FlaskConical, Info, CheckCircle2, Target, Settings2,
   Crosshair, Flame, Wind, Gauge, X, BookOpen, Activity,
-  TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Clock, Sliders, Trophy, Pencil,
+  TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Upload, Clock, Sliders, Trophy, Pencil,
   Copy, Check, Thermometer, LayoutGrid, RotateCcw, Sun, Moon, Columns2, Square, CheckSquare,
 } from "lucide-react";
 import {
@@ -14999,6 +14999,8 @@ export default function BallisticsPage() {
   const [ofMin, setOfMin] = useState<string>("1.5");
   const [ofMax, setOfMax] = useState<string>("5.0");
   const [ofDirty, setOfDirty] = useState(false);
+  const [physicsProfileMsg, setPhysicsProfileMsg] = useState<{ kind: "error" | "ok"; text: string } | null>(null);
+  const importPhysicsRef = useRef<HTMLInputElement | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BallisticResult | null>(null);
@@ -15048,6 +15050,89 @@ export default function BallisticsPage() {
       // ignore quota / private-mode errors
     }
   }, [motorPropMassKg]);
+
+  const handleExportPhysicsSettings = useCallback(() => {
+    const profile = {
+      version: 1,
+      chamberPressureMpa,
+      nozzleExpansionRatio,
+      altitudeKm,
+      propellantClass,
+      ofMin,
+      ofMax,
+      jwlCoverageThreshold,
+    };
+    const blob = new Blob([JSON.stringify(profile, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "physics-settings.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    setPhysicsProfileMsg({ kind: "ok", text: "Settings exported." });
+    setTimeout(() => setPhysicsProfileMsg(null), 3000);
+  }, [chamberPressureMpa, nozzleExpansionRatio, altitudeKm, propellantClass, ofMin, ofMax, jwlCoverageThreshold]);
+
+  const handleImportPhysicsSettings = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = "";
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const raw = JSON.parse(ev.target?.result as string);
+        if (!raw || typeof raw !== "object") throw new Error("Invalid file format.");
+        const errors: string[] = [];
+        const validClasses = PROPELLANT_CLASS_OPTIONS.map(o => o.value);
+
+        const pc = raw.chamberPressureMpa !== undefined ? parseFloat(raw.chamberPressureMpa) : null;
+        if (pc !== null) {
+          if (isNaN(pc) || pc < 0.1 || pc > 500) errors.push("Chamber Pressure must be 0.1–500 MPa.");
+        }
+        const er = raw.nozzleExpansionRatio !== undefined ? parseFloat(raw.nozzleExpansionRatio) : null;
+        if (er !== null) {
+          if (isNaN(er) || er < 1 || er > 100) errors.push("Nozzle Expansion Ratio must be 1–100.");
+        }
+        const alt = raw.altitudeKm !== undefined ? parseFloat(raw.altitudeKm) : null;
+        if (alt !== null) {
+          if (isNaN(alt) || alt < 0 || alt > 80) errors.push("Altitude must be 0–80 km.");
+        }
+        if (raw.propellantClass !== undefined && !validClasses.includes(raw.propellantClass)) {
+          errors.push(`Propellant class "${raw.propellantClass}" is not recognised.`);
+        }
+        const oMin = raw.ofMin !== undefined ? parseFloat(raw.ofMin) : null;
+        const oMax = raw.ofMax !== undefined ? parseFloat(raw.ofMax) : null;
+        if (oMin !== null && (isNaN(oMin) || oMin < 0.1 || oMin > 20)) errors.push("O/F Min must be 0.1–20.");
+        if (oMax !== null && (isNaN(oMax) || oMax < 0.1 || oMax > 20)) errors.push("O/F Max must be 0.1–20.");
+        if (oMin !== null && oMax !== null && !isNaN(oMin) && !isNaN(oMax) && oMin >= oMax) {
+          errors.push("O/F Min must be less than O/F Max.");
+        }
+        const cov = raw.jwlCoverageThreshold !== undefined ? parseFloat(raw.jwlCoverageThreshold) : null;
+        if (cov !== null) {
+          if (isNaN(cov) || cov < 50 || cov > 95) errors.push("JWL Coverage Threshold must be 50–95%.");
+        }
+
+        if (errors.length > 0) {
+          setPhysicsProfileMsg({ kind: "error", text: errors.join(" ") });
+          return;
+        }
+
+        if (pc !== null) setChamberPressureMpa(String(pc));
+        if (er !== null) setNozzleExpansionRatio(String(er));
+        if (alt !== null) setAltitudeKm(String(alt));
+        if (raw.propellantClass !== undefined) setPropellantClass(raw.propellantClass);
+        if (oMin !== null) { setOfMin(String(oMin)); setOfDirty(true); }
+        if (oMax !== null) { setOfMax(String(oMax)); setOfDirty(true); }
+        if (cov !== null) setJwlCoverageThreshold(String(cov));
+
+        setPhysicsProfileMsg({ kind: "ok", text: "Settings imported successfully." });
+        setTimeout(() => setPhysicsProfileMsg(null), 3000);
+      } catch {
+        setPhysicsProfileMsg({ kind: "error", text: "Could not parse file — make sure it is a valid physics-settings JSON." });
+      }
+    };
+    reader.readAsText(file);
+  }, []);
 
   const geoMassKg = useMemo(() => {
     const od   = parseFloat(grainGeom.outer_diameter_mm) || 50;
@@ -15882,6 +15967,54 @@ export default function BallisticsPage() {
                     })()}
                   </div>
                 </div>
+              </div>
+
+              {/* ── Export / Import profile ── */}
+              <div className="border-t border-border/30 pt-4 mt-2">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">Settings Profile</p>
+                    <p className="text-xs text-muted-foreground/40 mt-0.5">Export the current values as a JSON file or import a previously saved profile to restore all fields at once.</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handleExportPhysicsSettings}
+                      className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-primary/8 text-primary/70 hover:bg-primary/15 hover:text-primary border border-primary/20 transition-colors font-medium"
+                      title="Export current physics settings to a JSON file"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Export settings
+                    </button>
+                    <button
+                      onClick={() => importPhysicsRef.current?.click()}
+                      className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-muted/20 text-muted-foreground/70 hover:bg-muted/40 hover:text-foreground border border-border/40 transition-colors font-medium"
+                      title="Import a previously exported physics-settings JSON"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      Import settings
+                    </button>
+                    <input
+                      ref={importPhysicsRef}
+                      type="file"
+                      accept=".json,application/json"
+                      className="hidden"
+                      onChange={handleImportPhysicsSettings}
+                    />
+                  </div>
+                </div>
+                {physicsProfileMsg && (
+                  <div className={cn(
+                    "mt-2 flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border",
+                    physicsProfileMsg.kind === "ok"
+                      ? "bg-emerald-500/8 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
+                      : "bg-red-500/8 text-red-700 dark:text-red-400 border-red-500/20"
+                  )}>
+                    {physicsProfileMsg.kind === "ok"
+                      ? <Check className="w-3.5 h-3.5 shrink-0" />
+                      : <AlertTriangle className="w-3.5 h-3.5 shrink-0" />}
+                    {physicsProfileMsg.text}
+                  </div>
+                )}
               </div>
             </div>
           )}
