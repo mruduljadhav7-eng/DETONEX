@@ -10705,29 +10705,119 @@ function CandidatePicker({
   formulations,
   selectedIdx,
   onSelect,
+  onRename,
 }: {
   formulations: Formulation[];
   selectedIdx: number;
   onSelect: (i: number) => void;
+  onRename?: (idx: number, newLabel: string) => void;
 }) {
+  const [editingIdx, setEditingIdx] = useState<number | null>(null);
+  const [editValue, setEditValue]   = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const startEdit = (i: number) => {
+    setEditValue(formulations[i]?.label ?? `Candidate ${String.fromCharCode(65 + i)}`);
+    setEditingIdx(i);
+  };
+
+  useEffect(() => {
+    if (editingIdx !== null) inputRef.current?.focus();
+  }, [editingIdx]);
+
+  const commitEdit = () => {
+    if (editingIdx === null) return;
+    const trimmed = editValue.trim();
+    if (trimmed) onRename?.(editingIdx, trimmed);
+    setEditingIdx(null);
+  };
+
+  const cancelEdit = () => setEditingIdx(null);
+
   if (formulations.length < 2) return null;
   return (
-    <div className="flex items-center gap-1.5 mb-3">
+    <div className="flex items-center gap-1.5 mb-3 flex-wrap">
       <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mr-1">Candidate:</span>
-      {formulations.map((_f, i) => (
-        <button
-          key={i}
-          onClick={() => onSelect(i)}
-          className={cn(
-            "w-6 h-6 rounded-md text-xs font-bold transition-colors",
-            selectedIdx === i
-              ? "bg-primary/20 text-primary border border-primary/40"
-              : "bg-muted/20 text-muted-foreground/60 border border-border/40 hover:bg-muted/35",
-          )}
-        >
-          {String.fromCharCode(65 + i)}
-        </button>
-      ))}
+      {formulations.map((f, i) => {
+        const defaultLabel = `Candidate ${String.fromCharCode(65 + i)}`;
+        const displayLabel = f.label ?? defaultLabel;
+        const isSelected   = selectedIdx === i;
+        const isEditing    = editingIdx === i;
+
+        if (isEditing) {
+          return (
+            <div key={i} className="flex items-center gap-1">
+              <input
+                ref={inputRef}
+                value={editValue}
+                onChange={e => setEditValue(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === "Enter")  { e.preventDefault(); commitEdit(); }
+                  if (e.key === "Escape") { e.preventDefault(); cancelEdit(); }
+                }}
+                className="h-6 px-1.5 text-xs rounded border border-primary/40 bg-background text-foreground outline-none focus:ring-1 focus:ring-primary/40 w-36"
+                placeholder={defaultLabel}
+              />
+              <button
+                onClick={commitEdit}
+                title="Confirm rename"
+                className="w-5 h-5 flex items-center justify-center rounded text-emerald-600 hover:bg-emerald-500/10 transition-colors"
+              >
+                <Check className="w-3 h-3" />
+              </button>
+              <button
+                onClick={cancelEdit}
+                title="Cancel"
+                className="w-5 h-5 flex items-center justify-center rounded text-muted-foreground/40 hover:bg-muted/20 transition-colors"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+          );
+        }
+
+        return (
+          <div
+            key={i}
+            className={cn(
+              "flex items-center rounded-md overflow-hidden border transition-colors",
+              isSelected
+                ? "border-primary/40 bg-primary/10"
+                : "border-border/40 bg-muted/20 hover:bg-muted/35",
+            )}
+          >
+            <button
+              onClick={() => onSelect(i)}
+              title={displayLabel}
+              className={cn(
+                "w-6 h-6 text-xs font-bold transition-colors",
+                isSelected ? "text-primary" : "text-muted-foreground/60",
+              )}
+            >
+              {String.fromCharCode(65 + i)}
+            </button>
+            {isSelected && (
+              <>
+                <span
+                  className="text-xs text-muted-foreground/70 px-1 max-w-[140px] truncate leading-none"
+                  title={displayLabel}
+                >
+                  {displayLabel}
+                </span>
+                {onRename && (
+                  <button
+                    onClick={() => startEdit(i)}
+                    title="Rename this candidate"
+                    className="w-5 h-full flex items-center justify-center text-muted-foreground/30 hover:text-primary/60 transition-colors pr-0.5"
+                  >
+                    <Pencil className="w-2.5 h-2.5" />
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -10956,6 +11046,7 @@ function ResultsModal({
   onClose,
   onApplyOptimalOf,
   jwlCoverageThreshold = "75",
+  onRenameFormulation,
 }: {
   result: BallisticResult;
   physics?: PhysicsData;
@@ -10963,6 +11054,7 @@ function ResultsModal({
   onClose: () => void;
   onApplyOptimalOf?: (optimalOf: number) => void;
   jwlCoverageThreshold?: string;
+  onRenameFormulation?: (idx: number, newLabel: string) => void;
 }) {
   const [openCardSeq, setOpenCardSeq] = useState<{ idx: number; seq: number } | null>(null);
   const [activeTab, setActiveTab] = useState<ModalTab>("overview");
@@ -11197,7 +11289,7 @@ function ResultsModal({
                 flag={solverFlags.rocket}
               />
               <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.rocketPerformance} />
-              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} />
+              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} onRename={onRenameFormulation} />
 
               {tabPhysics ? (
                 <div className="space-y-4">
@@ -11427,7 +11519,7 @@ function ResultsModal({
                 flag={solverFlags.ib}
               />
               <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.interiorBallistics} />
-              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} />
+              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} onRename={onRenameFormulation} />
 
               {tabPhysics ? (
                 <div className="space-y-4">
@@ -11570,7 +11662,7 @@ function ResultsModal({
                 flag={solverFlags.detonation}
               />
               <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.detonation} />
-              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} />
+              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} onRename={onRenameFormulation} />
 
               {tabPhysics?.detonation ? (() => {
                 const det = tabPhysics.detonation;
@@ -11888,7 +11980,7 @@ function ResultsModal({
                 flag={solverFlags.ageing}
               />
               <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.stability} />
-              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} />
+              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} onRename={onRenameFormulation} />
 
               {tabPhysics?.ageing ? (
                 <div className="space-y-4">
@@ -11925,7 +12017,7 @@ function ResultsModal({
                 flag={solverFlags.sensitivity}
               />
               <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.sensitivity} />
-              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} />
+              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} onRename={onRenameFormulation} />
 
               {tabFormulation ? (() => {
                 const hasSensData = (
@@ -15361,7 +15453,23 @@ export default function BallisticsPage() {
       </div>
 
       {result && showResults && (
-        <ResultsModal result={result} physics={physics} physicsPerFormulation={physicsPerFormulation} onClose={() => setShowResults(false)} onApplyOptimalOf={handleApplyOptimalOf} jwlCoverageThreshold={jwlCoverageThreshold} />
+        <ResultsModal
+          result={result}
+          physics={physics}
+          physicsPerFormulation={physicsPerFormulation}
+          onClose={() => setShowResults(false)}
+          onApplyOptimalOf={handleApplyOptimalOf}
+          jwlCoverageThreshold={jwlCoverageThreshold}
+          onRenameFormulation={(idx, newLabel) =>
+            setResult(prev => {
+              if (!prev?.formulations) return prev;
+              const updated = prev.formulations.map((f, i) =>
+                i === idx ? { ...f, label: newLabel } : f
+              );
+              return { ...prev, formulations: updated };
+            })
+          }
+        />
       )}
     </div>
   );
