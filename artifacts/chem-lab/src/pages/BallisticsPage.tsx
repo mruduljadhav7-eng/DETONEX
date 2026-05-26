@@ -4811,7 +4811,7 @@ function JWLExportButtons({
       "! Ref: Lee, Hornig & Kury (1968) LLNL UCRL-50422",
       "! WARNING: Validate against experimental Hugoniot data before production use.",
       "!",
-      "MATERIAL \"BLEND\"",
+      `MATERIAL "${formulationName ? formulationName : "BLEND"}"`,
       "  EOS JWL",
       pad("PARAMETER_A",     jwl.A.toFixed(4),     "GPa"),
       pad("PARAMETER_B",     jwl.B.toFixed(4),     "GPa"),
@@ -4823,7 +4823,7 @@ function JWLExportButtons({
       "  END EOS",
       "END MATERIAL",
     ].join("\n");
-  }, [jwl]);
+  }, [jwl, formulationName]);
 
   const lsDynaCard = useMemo(() => {
     // LS-DYNA fixed-format: 10 chars per field, right-justified
@@ -4833,7 +4833,7 @@ function JWLExportButtons({
     const D_mm_us = detVelKmS;
     return [
       "$ JWL EOS — MJ Labs Virtual Chemistry Lab",
-      `$ Units: GPa / g·cm-3 / mm·us   Blend: mass-fraction weighted`,
+      formulationName ? `$ Blend: ${formulationName}` : `$ Units: GPa / g·cm-3 / mm·us   Blend: mass-fraction weighted`,
       "$ Ref: Lee, Hornig & Kury (1968) LLNL UCRL-50422",
       "$ WARNING: Validate against experimental Hugoniot data before production use.",
       "$",
@@ -4846,7 +4846,7 @@ function JWLExportButtons({
       `${f(1)}${f(jwl.A)}${f(jwl.B)}${f(jwl.R1)}${f(jwl.R2)}${f(jwl.omega)}${f(jwl.E0)}${f(1.0)}`,
       "$",
     ].join("\n");
-  }, [jwl, detVelKmS, detPressureGPa]);
+  }, [jwl, detVelKmS, detPressureGPa, formulationName]);
 
   const doCopy = useCallback((text: string, label: string, setDone: (v: boolean) => void) => {
     if (!navigator.clipboard) { toast.error("Clipboard not available"); return; }
