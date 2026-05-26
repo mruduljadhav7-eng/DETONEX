@@ -12,14 +12,21 @@ import {
 
 /* ── Platform icon silhouettes ──────────────────────────────────────────────── */
 
-/** Tactical missile — fuselage + swept tail fins + forward canards */
+/** Tactical missile — thick fuselage + large swept tail fins + delta canards */
 const IconMissile = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-    <path d="M3 12 L4 10 L19 9.5 L22 12 L19 14.5 L4 14 Z" />
-    <path d="M4.5 10.2 L2.5 5 L7 10.2 Z" />
-    <path d="M4.5 13.8 L2.5 19 L7 13.8 Z" />
-    <path d="M15.5 9.5 L17.5 6.5 L19 9.5 Z" />
-    <path d="M15.5 14.5 L17.5 17.5 L19 14.5 Z" />
+    {/* Main fuselage + tapered nose cone */}
+    <path d="M3 11 L5.5 8.5 L19.5 8.5 L23 12 L19.5 15.5 L5.5 15.5 Z" />
+    {/* Upper swept tail fin — large, dramatic */}
+    <path d="M6.5 8.5 L3.5 2 L11 8.5 Z" />
+    {/* Lower swept tail fin */}
+    <path d="M6.5 15.5 L3.5 22 L11 15.5 Z" />
+    {/* Upper delta canard wing */}
+    <path d="M14 8.5 L15.5 5.5 L18 8.5 Z" />
+    {/* Lower delta canard wing */}
+    <path d="M14 15.5 L15.5 18.5 L18 15.5 Z" />
+    {/* Exhaust nozzle nub */}
+    <path d="M3 11 L1.5 11.5 L1.5 12.5 L3 13 Z" />
   </svg>
 );
 
@@ -54,21 +61,22 @@ const IconMortar = ({ className }: { className?: string }) => (
   </svg>
 );
 
-/** Pyrotechnic flare — smoke cloud + diagonal flare stick */
+/** Pyrotechnic — sparkler wand with starburst rays */
 const IconFlare = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-    {/* Smoke cloud — overlapping circles */}
-    <circle cx="7"   cy="8.5"  r="3.5" />
-    <circle cx="11"  cy="7"    r="2.8" />
-    <circle cx="10"  cy="11.5" r="2.2" />
-    <circle cx="5.5" cy="11"   r="2"   />
-    {/* Spark dots above smoke */}
-    <circle cx="6"   cy="3.5"  r="0.9" />
-    <circle cx="10"  cy="2.5"  r="0.9" />
-    {/* Flare stick — diagonal tube lower-right */}
-    <path d="M12 14 L21 20.5 L19.5 22.5 L10.5 16 Z" />
-    {/* Short ribbed cap where stick meets cloud */}
-    <path d="M10.5 13 L13 14.5 L12 16 L9.5 14.5 Z" />
+    {/* Wand / handle — thick diagonal stick */}
+    <path d="M13.5 13.5 L22 22 L21 23 L12.5 14.5 Z" />
+    {/* Burn core */}
+    <circle cx="11" cy="11" r="2" />
+    {/* 8 spark rays — thin diamond spikes */}
+    <path d="M11 2  L10.3 9   L11.7 9   Z" />
+    <path d="M19 4  L13.5 9.5 L14.5 10.5 Z" />
+    <path d="M22 11 L15 10.3 L15 11.7  Z" />
+    <path d="M19 18 L13.5 13  L14.5 12  Z" />
+    <path d="M3  18 L8.5 13  L7.5 12   Z" />
+    <path d="M2  11 L9  10.3 L9  11.7  Z" />
+    <path d="M3  4  L8.5 9.5 L7.5 10.5 Z" />
+    <path d="M11 20 L10.3 15  L11.7 15 Z" />
   </svg>
 );
 import {
@@ -15636,7 +15644,7 @@ export default function BallisticsPage() {
                         : "border-border/60 bg-card hover:border-border hover:bg-muted/10 text-foreground"
                     )}
                   >
-                    <Icon className={cn("w-5 h-5 flex-shrink-0 mt-0.5", selected ? "text-primary" : "text-muted-foreground/60")} />
+                    <Icon className={cn("w-7 h-7 flex-shrink-0", selected ? "text-primary" : "text-muted-foreground/60")} />
                     <div>
                       <p className="text-sm font-semibold leading-snug">{p.label}</p>
                       <p className={cn("text-xs leading-snug", selected ? "text-primary/70" : "text-muted-foreground/50")}>{p.desc}</p>
