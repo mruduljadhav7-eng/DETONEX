@@ -4873,12 +4873,28 @@ function JWLExportButtons({
       const line = `    ${label.padEnd(20)}${val}`;
       return comment ? `${line.padEnd(42)}! ${comment}` : line;
     };
+    const jwlSourceLabel = (src?: string) => {
+      if (src === "database") return "[DB]";
+      if (src === "user") return "[User — not validated]";
+      if (src === "no_data") return "[no JWL data]";
+      if (src === "not_applicable") return "[not applicable]";
+      return "";
+    };
+    const ingredientLines: string[] =
+      jwl.ingredient_coverage && jwl.ingredient_coverage.length > 0
+        ? jwl.ingredient_coverage.map(
+            (ing) =>
+              `! Component: ${ing.name}  ${(ing.mass_fraction * 100).toFixed(1)} wt%  ${jwlSourceLabel(ing.source)}`.trimEnd(),
+          )
+        : [];
     return [
       "! JWL EOS — MJ Labs Virtual Chemistry Lab",
       `! Units: GPa / g·cm⁻³   Blend: mass-fraction weighted`,
       "! Ref: Lee, Hornig & Kury (1968) LLNL UCRL-50422",
       "! WARNING: Validate against experimental Hugoniot data before production use.",
       "!",
+      ...ingredientLines,
+      ...(ingredientLines.length > 0 ? ["!"] : []),
       `MATERIAL "${formulationName ? formulationName : "BLEND"}"`,
       "  EOS JWL",
       pad("PARAMETER_A",     jwl.A.toFixed(4),     "GPa"),
@@ -4928,6 +4944,14 @@ function JWLExportButtons({
     // D in mm/µs = km/s
     const D_mm_us = detVelKmS;
 
+    const jwlSourceLabel = (src?: string) => {
+      if (src === "database") return "[DB]";
+      if (src === "user") return "[User — not validated]";
+      if (src === "no_data") return "[no JWL data]";
+      if (src === "not_applicable") return "[not applicable]";
+      return "";
+    };
+
     const lines: string[] = [];
     lines.push("$ JWL EOS — MJ Labs Virtual Chemistry Lab");
     lines.push(
@@ -4940,6 +4964,14 @@ function JWLExportButtons({
       "$ WARNING: Validate against experimental Hugoniot data before production use.",
     );
     lines.push("$");
+    if (jwl.ingredient_coverage && jwl.ingredient_coverage.length > 0) {
+      for (const ing of jwl.ingredient_coverage) {
+        lines.push(
+          `$ Component: ${ing.name}  ${(ing.mass_fraction * 100).toFixed(1)} wt%  ${jwlSourceLabel(ing.source)}`.trimEnd(),
+        );
+      }
+      lines.push("$");
+    }
     lines.push("*MAT_HIGH_EXPLOSIVE_BURN");
     lines.push(
       "$#   mid       rho         d       pcj      beta         k         g      sigy",
