@@ -6111,12 +6111,14 @@ function FormulationReportPreviewModal({
   idx,
   platform,
   physics,
+  docReference,
   onClose,
 }: {
   formulation: Formulation;
   idx: number;
   platform?: string;
   physics?: PhysicsData;
+  docReference?: string;
   onClose: () => void;
 }) {
   const label = f.label ?? `Candidate ${String.fromCharCode(65 + idx)}`;
@@ -6248,7 +6250,7 @@ function FormulationReportPreviewModal({
                 Print
               </button>
               <button
-                onClick={() => downloadFormulationPDF({ formulation: f as never, idx, platform, physics: physics as never ?? null })}
+                onClick={() => downloadFormulationPDF({ formulation: f as never, idx, platform, physics: physics as never ?? null, docReference: docReference || undefined })}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-blue-400 bg-blue-600 hover:bg-blue-700 text-white transition-colors"
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -9936,6 +9938,7 @@ function FormulationCard({
 
   const [copied, setCopied] = useState(false);
   const [showFormulationPreview, setShowFormulationPreview] = useState(false);
+  const [ballisticsDocRef, setBallisticsDocRef] = useState("");
 
   const [geomCompareData, setGeomCompareData]     = useState<GeomCompareCurve[] | null>(null);
   const [geomCompareLoading, setGeomCompareLoading] = useState(false);
@@ -10461,6 +10464,14 @@ function FormulationCard({
                     : <><Copy className="w-3 h-3" /> Copy summary</>
                   }
                 </button>
+                <input
+                  type="text"
+                  value={ballisticsDocRef}
+                  onChange={e => setBallisticsDocRef(e.target.value)}
+                  placeholder="Reference / Doc No. (optional)"
+                  className="px-2 py-1.5 text-xs rounded-md border border-border/40 bg-background text-foreground/80 placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/40 w-44"
+                  title="Stamp a project reference onto the downloaded PDF"
+                />
                 <button
                   onClick={() => setShowFormulationPreview(true)}
                   className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-muted/35 hover:border-border/60 hover:text-foreground/80"
@@ -10469,7 +10480,7 @@ function FormulationCard({
                   <BookOpen className="w-3 h-3" /> Preview report
                 </button>
                 <button
-                  onClick={() => downloadFormulationPDF({ formulation: f, idx, platform, physics: physics ?? null })}
+                  onClick={() => downloadFormulationPDF({ formulation: f, idx, platform, physics: physics ?? null, docReference: ballisticsDocRef || undefined })}
                   className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-primary/10 hover:border-primary/40 hover:text-primary/80"
                   title="Download a formatted PDF report of this formulation"
                 >
@@ -10696,6 +10707,7 @@ function FormulationCard({
           idx={idx}
           platform={platform}
           physics={physics}
+          docReference={ballisticsDocRef || undefined}
           onClose={() => setShowFormulationPreview(false)}
         />
       )}

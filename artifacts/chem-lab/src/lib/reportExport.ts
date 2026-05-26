@@ -306,8 +306,9 @@ export function downloadFormulationPDF(opts: {
   idx: number;
   platform?: string;
   physics?: ReportPhysicsData | null;
+  docReference?: string;
 }): void {
-  const { formulation: f, idx, platform, physics } = opts;
+  const { formulation: f, idx, platform, physics, docReference } = opts;
   const label = f.label ?? `Candidate ${String.fromCharCode(65 + idx)}`;
   const perf = f.predicted_performance;
   const isPhysics = physics != null;
@@ -348,6 +349,14 @@ export function downloadFormulationPDF(opts: {
   doc.setTextColor(...BODY_TEXT);
   doc.text(label, 14, y);
   y += 5;
+
+  if (docReference) {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.setTextColor(...SECTION_TEXT);
+    doc.text(`Reference / Doc No.: ${docReference}`, 14, y);
+    y += 5;
+  }
 
   const meta: string[] = [];
   if (platform) meta.push(`Platform: ${platform}`);
@@ -775,7 +784,11 @@ export function downloadFormulationPDF(opts: {
   // ── Save ──────────────────────────────────────────────────────────────────────
   const slug = label.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
   const dateStr = new Date().toISOString().slice(0, 10);
-  doc.save(`vcl-report-${slug}-${dateStr}.pdf`);
+  const refSlug = docReference
+    ? docReference.replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 20)
+    : undefined;
+  const filenameParts = ["vcl-report", refSlug, slug, dateStr].filter(Boolean);
+  doc.save(`${filenameParts.join("-")}.pdf`);
 }
 
 // ── Accelerated Ageing Test Matrix PDF ────────────────────────────────────────
