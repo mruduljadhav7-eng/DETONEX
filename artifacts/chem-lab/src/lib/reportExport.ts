@@ -90,12 +90,29 @@ interface ReportFormulation {
   literature_basis?: { key_references?: Array<{ citation: string; doi?: string | null; relevance: string }> };
 }
 
+interface ReportDetonation {
+  D_m_per_s: number;
+  P_GPa: number;
+  rho_charge_g_cm3: number;
+  tnt_equiv_pct: number;
+  explosive_mass_frac: number;
+  phi?: number | null;
+  Q_blend_cal_g?: number | null;
+  notes?: string | null;
+  provenance?: string;
+  jwl?: {
+    jwl_coverage_frac?: number;
+    ingredient_coverage?: Array<{ name: string; mass_fraction: number; source?: string; is_detonating?: boolean }>;
+  } | null;
+}
+
 interface ReportPhysicsData {
   top_metrics?: PhysicsMetrics;
   sensitivity?: SensitivityData;
   physics_confidence?: number;
   details?: PhysicsDetails;
   propellant_class?: string;
+  detonation?: ReportDetonation | null;
 }
 
 interface ChartSeries {
@@ -112,6 +129,7 @@ const TABLE_HEAD_BG: [number, number, number] = [226, 232, 240];
 const TABLE_HEAD_TEXT: [number, number, number] = [51, 65, 85];
 const WARNING_COLOR: [number, number, number] = [180, 83, 9];
 const DANGER_COLOR: [number, number, number] = [185, 28, 28];
+const INFO_COLOR: [number, number, number] = [2, 132, 199];
 const BODY_TEXT: [number, number, number] = [30, 41, 59];
 const GRID_COLOR: [number, number, number] = [203, 213, 225];
 const CHART_LINE_1: [number, number, number] = [37, 99, 235];
@@ -615,6 +633,72 @@ export function downloadFormulationPDF(opts: {
       doc.setFontSize(7.5);
       doc.setTextColor(...WARNING_COLOR);
       const noteLines = doc.splitTextToSize(`Note: ${sensNote}`, pageW - 28);
+      doc.text(noteLines, 14, y);
+      y += noteLines.length * 4 + 3;
+    }
+  }
+
+  // ── Detonation Parameters ─────────────────────────────────────────────────────
+  const det = physics?.detonation;
+  if (det != null) {
+    y = checkPageBreak(doc, y, 20, pageH);
+    y = addSectionHeader(doc, "Detonation Parameters (Chapman–Jouguet)", y, pageW);
+
+    const detRows: [string, string][] = [
+      ["CJ detonation velocity", `${(det.D_m_per_s / 1000).toFixed(3)} km/s`],
+      ["CJ detonation pressure", `${det.P_GPa.toFixed(2)} GPa`],
+      ["TNT equivalence (pressure basis)", `${det.tnt_equiv_pct.toFixed(1)}%`],
+      ["Charge density (blend TMD)", `${det.rho_charge_g_cm3.toFixed(3)} g/cm³`],
+      ["HE mass fraction in blend", `${(det.explosive_mass_frac * 100).toFixed(1)} wt%`],
+    ];
+    if (det.phi != null)           detRows.push(["Kamlet-Jacobs φ parameter", det.phi.toFixed(4)]);
+    if (det.Q_blend_cal_g != null) detRows.push(["Heat of explosion (blend)", `${det.Q_blend_cal_g.toFixed(0)} cal/g`]);
+    if (det.jwl?.jwl_coverage_frac != null)
+      detRows.push(["JWL blend EOS coverage", `${(det.jwl.jwl_coverage_frac * 100).toFixed(0)}%`]);
+
+    autoTable(doc, {
+      startY: y,
+      body: detRows,
+      bodyStyles: { textColor: BODY_TEXT, fontSize: 8 },
+      alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
+      margin: { left: 14, right: 14 },
+      columnStyles: { 0: { cellWidth: 90, fontStyle: "bold" }, 1: { cellWidth: "auto", halign: "right" } },
+      theme: "plain",
+    });
+    y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
+
+    // AP detonation-initiation footnote
+    const _AP_NAMES = new Set(["ammonium perchlorate", "ap", "nh4clo4"]);
+    const blendHasAP =
+      det.jwl?.ingredient_coverage?.some(ic => _AP_NAMES.has(ic.name.toLowerCase())) ??
+      (f.composition ?? []).some(c => _AP_NAMES.has((c.component ?? "").toLowerCase()));
+
+    if (blendHasAP) {
+      const apNote =
+        "AP blend \u2014 detonation-initiation scenario. The CJ velocity and pressure above are " +
+        "Kamlet-Jacobs upper-bound estimates computed for the accidental initiation / sympathetic " +
+        "detonation hazard-assessment scenario. In normal service, AP-composite propellants " +
+        "deflagrate rather than detonate; these figures do not represent the designed burn behaviour.";
+      const apLines = doc.splitTextToSize(apNote, pageW - 32);
+      y = checkPageBreak(doc, y, apLines.length * 4 + 8, pageH);
+
+      doc.setDrawColor(...INFO_COLOR);
+      doc.setLineWidth(0.6);
+      doc.line(14, y - 1, 14, y + apLines.length * 4 + 3);
+
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(7.5);
+      doc.setTextColor(...INFO_COLOR);
+      doc.text(apLines, 17, y + 1);
+      y += apLines.length * 4 + 6;
+    }
+
+    if (det.notes) {
+      const noteLines = doc.splitTextToSize(`Note: ${det.notes}`, pageW - 28);
+      y = checkPageBreak(doc, y, noteLines.length * 4 + 3, pageH);
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(7.5);
+      doc.setTextColor(...WARNING_COLOR);
       doc.text(noteLines, 14, y);
       y += noteLines.length * 4 + 3;
     }
