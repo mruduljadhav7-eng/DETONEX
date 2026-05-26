@@ -11,10 +11,17 @@ import {
 } from "lucide-react";
 
 const IconMissile = ({ className }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M21 9 L21 15 L13 12 z" />
-    <rect x="4" y="10" width="9" height="4" rx="1" />
-    <path d="M4 10 L2 7 M4 14 L2 17" />
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+    {/* Fuselage + nose cone (pointed right) */}
+    <path d="M4 12 L4.5 10.5 L18.5 10 L22 12 L18.5 14 L4.5 13.5 Z" />
+    {/* Upper tail fin */}
+    <path d="M4.5 10.5 L3 5.5 L6.5 10.5 Z" />
+    {/* Lower tail fin */}
+    <path d="M4.5 13.5 L3 18.5 L6.5 13.5 Z" />
+    {/* Upper canard fin */}
+    <path d="M15.5 10 L17 7.5 L18.5 10 Z" />
+    {/* Lower canard fin */}
+    <path d="M15.5 14 L17 16.5 L18.5 14 Z" />
   </svg>
 );
 
