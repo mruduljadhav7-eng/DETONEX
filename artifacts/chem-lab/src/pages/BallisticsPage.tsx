@@ -5586,6 +5586,16 @@ function AgeingTestPlannerUI({
     }
   }, [storageKey]);
 
+  const isCustomised = useMemo(() => {
+    if (parseFloat(targetYears) !== 10) return true;
+    if (parseFloat(maxDays) !== 56) return true;
+    if (parseFloat(storageTempInput) !== 25) return true;
+    const def = [65.5, 70, 80];
+    if (selectedTemps.size !== def.length) return true;
+    for (const t of def) if (!selectedTemps.has(t)) return true;
+    return false;
+  }, [targetYears, maxDays, storageTempInput, selectedTemps]);
+
   const storageTemp = useMemo(() => {
     const n = parseFloat(storageTempInput);
     if (isNaN(n)) return 25;
@@ -5653,10 +5663,18 @@ function AgeingTestPlannerUI({
         {storageKey && (
           <button
             onClick={resetPlanner}
-            title="Reset to defaults"
-            className="flex-shrink-0 p-1.5 mr-1 rounded text-muted-foreground/40 hover:text-muted-foreground/70 hover:bg-muted/30 transition-colors"
+            title={isCustomised ? "Values customised — click to reset to defaults" : "Reset to defaults"}
+            className={cn(
+              "relative flex-shrink-0 p-1.5 mr-1 rounded transition-colors",
+              isCustomised
+                ? "text-amber-500/80 hover:text-amber-600 hover:bg-amber-500/10"
+                : "text-muted-foreground/40 hover:text-muted-foreground/70 hover:bg-muted/30",
+            )}
           >
             <RotateCcw className="w-3.5 h-3.5" />
+            {isCustomised && (
+              <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-amber-500" />
+            )}
           </button>
         )}
       </div>
