@@ -5126,6 +5126,26 @@ function JWLExportButtons({
     ));
   }, [activeCard, previewTheme, previewMode, previewBg]);
 
+  // Count overflowing 10-char fields in the LS-DYNA card so the banner can
+  // report the exact number. Reuses the same column-boundary logic as the
+  // inline per-field highlighting above, but runs on lsDynaCard directly so
+  // the count stays accurate regardless of which card is previewed.
+  const lsDynaOverflowCount = useMemo(() => {
+    if (!lsDynaCard) return 0;
+    const FIELD_W = 10;
+    let count = 0;
+    for (const line of lsDynaCard.split("\n")) {
+      const trimmed = line.trimStart();
+      // Skip comment lines and keyword directives — they are not data rows
+      if (trimmed.startsWith("$") || trimmed.startsWith("*") || trimmed.length === 0) continue;
+      for (let i = 0; i * FIELD_W < line.length; i++) {
+        const chunk = line.substring(i * FIELD_W, i * FIELD_W + FIELD_W);
+        if (chunk.length === FIELD_W && !chunk.startsWith(" ")) count++;
+      }
+    }
+    return count;
+  }, [lsDynaCard]);
+
   return (
     <div>
       {/* Button row: AUTODYN copy+download | LS-DYNA copy+download | Show/Hide card */}
@@ -5301,6 +5321,17 @@ function JWLExportButtons({
               </button>
             </div>
           </div>
+          {/* LS-DYNA overflow banner — shown when ≥1 data field exceeds 10 chars */}
+          {previewMode === "lsdyna" && lsDynaOverflowCount > 0 && (
+            <div className="flex items-start gap-2 px-3 py-2 bg-rose-500/10 border-t border-rose-500/20">
+              <span className="text-rose-500 text-[11px] leading-none mt-px flex-shrink-0">⚠</span>
+              <p className="text-[10px] text-rose-600 dark:text-rose-400 leading-snug">
+                <span className="font-semibold">Field overflow:</span>{" "}
+                {lsDynaOverflowCount} field{lsDynaOverflowCount > 1 ? "s exceed" : " exceeds"} the 10-char
+                column width — the card will not parse correctly in LS-DYNA. Copy or download is blocked until resolved.
+              </p>
+            </div>
+          )}
           {/* Code block — highlighted spans for display; copy/download use raw activeCard */}
           <pre className={cn("px-3 py-2.5 text-[10px] font-mono overflow-x-auto overflow-y-auto max-h-56 whitespace-pre select-all", PREVIEW_BG_CONTAINER[previewBg])}>
             {highlightedCard}
