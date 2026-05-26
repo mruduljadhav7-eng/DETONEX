@@ -5892,6 +5892,29 @@ function _fmtYrsPreview(y: number): string {
   return `${y.toFixed(1)} yr`;
 }
 
+const _ROLE_LABELS: Record<string, string> = {
+  binder:              "Binder",
+  energetic_binder:    "Energetic binder",
+  oxidiser:            "Oxidiser",
+  oxidizer:            "Oxidiser",
+  fuel:                "Fuel",
+  plasticiser:         "Plasticiser",
+  plasticiser_inert:   "Plasticiser",
+  plasticizer_inert:   "Plasticiser",
+  burn_rate_modifier:  "Burn-rate modifier",
+  stabiliser:          "Stabiliser",
+  stabilizer:          "Stabiliser",
+  curing_agent:        "Curing agent",
+  bonding_agent:       "Bonding agent",
+  catalyst:            "Catalyst",
+  filler:              "Filler",
+  coolant:             "Coolant",
+  explosive:           "Explosive",
+};
+function _humaniseRole(role: string): string {
+  return _ROLE_LABELS[role.toLowerCase()] ?? role.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+}
+
 function TestMatrixPreviewModal({ opts, onClose }: { opts: TestMatrixPDFOpts; onClose: () => void }) {
   const timestamp = new Date().toLocaleString("en-GB", {
     day: "2-digit", month: "short", year: "numeric",
@@ -12345,26 +12368,35 @@ function ResultsModal({
                                           : "bg-red-500/5 border-red-500/15",
                                       )}
                                     >
-                                      <div className="flex items-center gap-1.5 min-w-0">
-                                        {isInert
-                                          ? <span className="w-2.5 h-2.5 flex-shrink-0 text-center text-muted-foreground/40 leading-none text-[9px] font-bold">—</span>
-                                          : isUser
-                                          ? <AlertTriangle className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
-                                          : isDb
-                                          ? <Check className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
-                                          : <X className="w-2.5 h-2.5 text-red-500 dark:text-red-400 flex-shrink-0" />}
-                                        <span className={cn(
-                                          "truncate font-mono",
-                                          isInert
-                                            ? "text-muted-foreground/40"
+                                      <div className="flex items-start gap-1.5 min-w-0">
+                                        <span className="flex-shrink-0 mt-0.5">
+                                          {isInert
+                                            ? <span className="w-2.5 h-2.5 flex items-center justify-center text-muted-foreground/40 text-[9px] font-bold">—</span>
                                             : isUser
-                                            ? "text-amber-800 dark:text-amber-300"
+                                            ? <AlertTriangle className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" />
                                             : isDb
-                                            ? "text-foreground/70"
-                                            : "text-red-700 dark:text-red-400",
-                                        )}>
-                                          {ing.name}
+                                            ? <Check className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
+                                            : <X className="w-2.5 h-2.5 text-red-500 dark:text-red-400" />}
                                         </span>
+                                        <div className="min-w-0 flex flex-col">
+                                          <span className={cn(
+                                            "truncate font-mono",
+                                            isInert
+                                              ? "text-muted-foreground/40"
+                                              : isUser
+                                              ? "text-amber-800 dark:text-amber-300"
+                                              : isDb
+                                              ? "text-foreground/70"
+                                              : "text-red-700 dark:text-red-400",
+                                          )}>
+                                            {ing.name}
+                                          </span>
+                                          {ing.role && (
+                                            <span className="text-[9px] text-muted-foreground/40 leading-tight -mt-px">
+                                              {_humaniseRole(ing.role)}
+                                            </span>
+                                          )}
+                                        </div>
                                       </div>
                                       <div className="flex items-center gap-1.5 flex-shrink-0">
                                         <span className={cn("font-mono", isInert ? "text-muted-foreground/30" : "text-muted-foreground/50")}>
