@@ -15709,7 +15709,7 @@ export default function BallisticsPage() {
           >
             <div className="flex items-center gap-2">
               <Settings2 className="w-4 h-4 text-muted-foreground/60" />
-              <span className="text-sm font-semibold text-foreground">Existing Composition to Optimise</span>
+              <span className="text-sm font-semibold text-foreground">Existing Composition</span>
               <span className="text-xs text-muted-foreground/50 font-mono">(optional — enables physics computation)</span>
             </div>
             {useExistingComp ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
@@ -15717,15 +15717,15 @@ export default function BallisticsPage() {
           {useExistingComp && (
             <div className="px-4 pb-4 pt-3 space-y-3 border-t border-border/40">
               <p className="text-[11px] text-muted-foreground/60">
-                Enter an existing formulation. When components are provided, the physics engine will compute thermochemistry, burn-rate regression, and interior ballistics before the AI writes the narrative.
+                Enter an existing formulation.
               </p>
               <div className="border border-border/50 rounded-lg overflow-hidden">
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="bg-muted/20 border-b border-border/40">
-                      <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground/60 uppercase">Component</th>
-                      <th className="text-left px-2 py-2 text-xs font-semibold text-muted-foreground/60 uppercase">Role</th>
-                      <th className="text-left px-2 py-2 text-xs font-semibold text-muted-foreground/60 uppercase">Mass %</th>
+                      <th className="text-left px-3 py-2 text-[13px] font-bold text-foreground uppercase tracking-wide">Component</th>
+                      <th className="text-left px-2 py-2 text-[13px] font-bold text-foreground uppercase tracking-wide">Role</th>
+                      <th className="text-left px-2 py-2 text-[13px] font-bold text-foreground uppercase tracking-wide">Mass %</th>
                       <th className="px-2 py-2" />
                     </tr>
                   </thead>
