@@ -4623,7 +4623,7 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
 
 const JWL_LOW_COV_DISMISSED_KEY = "jwl_lowCoverageDismissed";
 
-function JWLLowCoverageWarning({ coveragePct, formulationKey }: { coveragePct: string; formulationKey: string }) {
+function JWLLowCoverageWarning({ coveragePct, formulationKey, threshold }: { coveragePct: string; formulationKey: string; threshold: number }) {
   const storageKey = `${JWL_LOW_COV_DISMISSED_KEY}_${formulationKey}`;
   const [dismissed, setDismissed] = useState(
     () => sessionStorage.getItem(storageKey) === "1"
@@ -4648,7 +4648,7 @@ function JWLLowCoverageWarning({ coveragePct, formulationKey }: { coveragePct: s
           Low JWL coverage ({coveragePct}%) — hydrocode results may be unreliable
         </p>
         <p className="text-[10px] text-red-600/80 dark:text-red-400/70 leading-snug mt-0.5">
-          Less than 75% of the blend's HE mass has published JWL data. The fitted EOS is poorly
+          Less than {threshold}% of the blend's HE mass has published JWL data. The fitted EOS is poorly
           constrained. Do not use these parameters in production hydrocodes without experimental
           Hugoniot validation.
         </p>
@@ -10947,12 +10947,14 @@ function ResultsModal({
   physicsPerFormulation,
   onClose,
   onApplyOptimalOf,
+  jwlCoverageThreshold = "75",
 }: {
   result: BallisticResult;
   physics?: PhysicsData;
   physicsPerFormulation?: (PhysicsData | null)[];
   onClose: () => void;
   onApplyOptimalOf?: (optimalOf: number) => void;
+  jwlCoverageThreshold?: string;
 }) {
   const [openCardSeq, setOpenCardSeq] = useState<{ idx: number; seq: number } | null>(null);
   const [activeTab, setActiveTab] = useState<ModalTab>("overview");
@@ -11643,9 +11645,11 @@ function ResultsModal({
                     {det.jwl && (() => {
                       const j = det.jwl;
                       const coveragePct = (j.jwl_coverage_frac * 100).toFixed(0);
+                      const threshFrac = Math.min(0.95, Math.max(0.50, (parseFloat(jwlCoverageThreshold) || 75) / 100));
+                      const threshPct = Math.round(threshFrac * 100);
                       const coverageFull = j.jwl_coverage_frac >= 0.95;
-                      const coveragePartial = j.jwl_coverage_frac >= 0.75 && j.jwl_coverage_frac < 0.95;
-                      const coverageLow = j.jwl_coverage_frac < 0.75; // eslint-disable-line @typescript-eslint/no-unused-vars
+                      const coveragePartial = j.jwl_coverage_frac >= threshFrac && j.jwl_coverage_frac < 0.95;
+                      const coverageLow = j.jwl_coverage_frac < threshFrac;
                       const _AP_NAMES = new Set(["ammonium perchlorate", "ap", "nh4clo4"]);
                       const blendContainsAP = j.ingredient_coverage?.some(
                         (ic) => _AP_NAMES.has(ic.name.toLowerCase())
@@ -11656,7 +11660,7 @@ function ResultsModal({
                         : coveragePartial
                         ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25"
                         : "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/25";
-                      const tooltipText = `JWL coverage fraction: ${coveragePct}% of the blend's HE mass has published JWL equation-of-state parameters in the database. ≥95% = Full (green), 75–95% = Partial (amber), <75% = Low (red). Components without JWL data are excluded from the blend fit; lower coverage reduces EOS accuracy.`;
+                      const tooltipText = `JWL coverage fraction: ${coveragePct}% of the blend's HE mass has published JWL equation-of-state parameters in the database. ≥95% = Full (green), ${threshPct}–95% = Partial (amber), <${threshPct}% = Low (red). Threshold configurable in Advanced Physics Settings. Components without JWL data are excluded from the blend fit; lower coverage reduces EOS accuracy.`;
                       return (
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -11683,6 +11687,7 @@ function ResultsModal({
                           {coverageLow && (
                             <JWLLowCoverageWarning
                               coveragePct={coveragePct}
+                              threshold={threshPct}
                               formulationKey={(j.ingredient_coverage ?? [])
                                 .slice()
                                 .sort((a, b) => a.name.localeCompare(b.name))
@@ -13959,6 +13964,9 @@ export default function BallisticsPage() {
   const [nozzleExpansionRatio, setNozzleExpansionRatio] = useState<string>("10.0");
   const [altitudeKm, setAltitudeKm] = useState<string>("0");
   const [propellantClass, setPropellantClass] = useState<string>("composite");
+  const [jwlCoverageThreshold, setJwlCoverageThreshold] = useState<string>(
+    () => { try { return window.localStorage.getItem("jwl_coverageThreshold") ?? "75"; } catch { return "75"; } }
+  );
   const [ofMin, setOfMin] = useState<string>("1.5");
   const [ofMax, setOfMax] = useState<string>("5.0");
   const [ofDirty, setOfDirty] = useState(false);
@@ -13972,6 +13980,11 @@ export default function BallisticsPage() {
   const [grainGeom, setGrainGeom] = useState<GrainGeometryState>(loadGrainGeometryFromStorage);
   const [motorPropMassKg, setMotorPropMassKg] = useState<string>(loadMotorPropMassFromStorage);
   const [gunParams, setGunParams] = useState<GunParamsState>(DEFAULT_GUN_PARAMS);
+
+  // Persist JWL coverage threshold to localStorage
+  useEffect(() => {
+    try { window.localStorage.setItem("jwl_coverageThreshold", jwlCoverageThreshold); } catch { /* ignore */ }
+  }, [jwlCoverageThreshold]);
 
   // Persist grain geometry + propellant mass to localStorage so they survive page reloads
   useEffect(() => {
@@ -14730,6 +14743,48 @@ export default function BallisticsPage() {
                   })()}
                 </div>
               </div>
+
+              {/* ── JWL Coverage Threshold ── */}
+              <div className="grid grid-cols-2 gap-4 mt-2">
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                    JWL Coverage Threshold (%)
+                  </label>
+                  <p className="text-xs text-muted-foreground/40">
+                    Minimum acceptable JWL coverage before a result is flagged as Low (red badge + warning banner). Default: 75%. Raise to 90% or higher for precision hydrocode workflows.
+                  </p>
+                  <input
+                    type="number"
+                    min="50"
+                    max="95"
+                    step="5"
+                    value={jwlCoverageThreshold}
+                    onChange={e => setJwlCoverageThreshold(e.target.value)}
+                    className="w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
+                    placeholder="75"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                    Coverage Bands
+                  </label>
+                  <p className="text-xs text-muted-foreground/40">
+                    How the three badge colours map to your chosen threshold. The Full band (≥95%) is always fixed.
+                  </p>
+                  <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[11px] text-muted-foreground/60 font-mono space-y-0.5">
+                    {(() => {
+                      const t = Math.min(95, Math.max(50, parseFloat(jwlCoverageThreshold) || 75));
+                      return (
+                        <>
+                          <div><span className="text-emerald-600 dark:text-emerald-400">■</span> Full  ≥ 95%</div>
+                          <div><span className="text-amber-600 dark:text-amber-400">■</span> Partial  {t}–95%</div>
+                          <div><span className="text-red-600 dark:text-red-400">■</span> Low  &lt; {t}%</div>
+                        </>
+                      );
+                    })()}
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -15291,7 +15346,7 @@ export default function BallisticsPage() {
       </div>
 
       {result && showResults && (
-        <ResultsModal result={result} physics={physics} physicsPerFormulation={physicsPerFormulation} onClose={() => setShowResults(false)} onApplyOptimalOf={handleApplyOptimalOf} />
+        <ResultsModal result={result} physics={physics} physicsPerFormulation={physicsPerFormulation} onClose={() => setShowResults(false)} onApplyOptimalOf={handleApplyOptimalOf} jwlCoverageThreshold={jwlCoverageThreshold} />
       )}
     </div>
   );
