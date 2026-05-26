@@ -12,21 +12,19 @@ import {
 
 /* ── Platform icon silhouettes ──────────────────────────────────────────────── */
 
-/** Tactical missile — thick fuselage + large swept tail fins + delta canards */
+/** Ballistic missile — V2 silhouette, vertical with swept base fins */
 const IconMissile = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-    {/* Main fuselage + tapered nose cone */}
-    <path d="M3 11 L5.5 8.5 L19.5 8.5 L23 12 L19.5 15.5 L5.5 15.5 Z" />
-    {/* Upper swept tail fin — large, dramatic */}
-    <path d="M6.5 8.5 L3.5 2 L11 8.5 Z" />
-    {/* Lower swept tail fin */}
-    <path d="M6.5 15.5 L3.5 22 L11 15.5 Z" />
-    {/* Upper delta canard wing */}
-    <path d="M14 8.5 L15.5 5.5 L18 8.5 Z" />
-    {/* Lower delta canard wing */}
-    <path d="M14 15.5 L15.5 18.5 L18 15.5 Z" />
-    {/* Exhaust nozzle nub */}
-    <path d="M3 11 L1.5 11.5 L1.5 12.5 L3 13 Z" />
+    {/* Pointed ogive nose cone */}
+    <path d="M9.5 7 L12 1.5 L14.5 7 Z" />
+    {/* Main cylindrical body */}
+    <rect x="9.5" y="7" width="5" height="11.5" rx="0.5" />
+    {/* Left swept fin — spreads wide at base */}
+    <path d="M9.5 14.5 L4 23 L10 19.5 Z" />
+    {/* Right swept fin */}
+    <path d="M14.5 14.5 L20 23 L14 19.5 Z" />
+    {/* Centre exhaust nozzle */}
+    <path d="M10.5 18.5 L12 22.5 L13.5 18.5 Z" />
   </svg>
 );
 
