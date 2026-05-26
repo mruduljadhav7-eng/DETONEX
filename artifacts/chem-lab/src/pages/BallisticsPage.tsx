@@ -4775,7 +4775,9 @@ const THEME_CYCLE: PreviewTheme[] = ["default", "monochrome", "high-contrast"];
 
 type PreviewBg = "dark" | "light";
 
-const JWL_PREVIEW_BG_LS_KEY = "jwl_preview_bg";
+const JWL_PREVIEW_BG_LS_KEY   = "jwl_preview_bg";
+const JWL_PREVIEW_SHOW_LS_KEY  = "jwl_showPreview";
+const JWL_PREVIEW_MODE_LS_KEY  = "jwl_previewMode";
 
 /** Container class applied to the <pre> block for each background mode. */
 const PREVIEW_BG_CONTAINER: Record<PreviewBg, string> = {
@@ -4842,11 +4844,10 @@ function JWLExportButtons({
     ? formulationName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 30)
     : "blend";
   const apSuffix = containsAP ? "_ap-det" : "";
-  const JWL_PREVIEW_MODE_LS_KEY = "jwl_previewMode";
   const [copiedAutodyn, setCopiedAutodyn] = useState(false);
   const [copiedLsDyna, setCopiedLsDyna] = useState(false);
-  const [showPreview, setShowPreview] = useState(() => localStorage.getItem("jwl_showPreview") === "true");
-  useEffect(() => { localStorage.setItem("jwl_showPreview", String(showPreview)); }, [showPreview]);
+  const [showPreview, setShowPreview] = useState(() => localStorage.getItem(JWL_PREVIEW_SHOW_LS_KEY) === "true");
+  useEffect(() => { localStorage.setItem(JWL_PREVIEW_SHOW_LS_KEY, String(showPreview)); }, [showPreview]);
   const [previewMode, setPreviewMode] = useState<"autodyn" | "lsdyna">(
     () => (localStorage.getItem(JWL_PREVIEW_MODE_LS_KEY) as "autodyn" | "lsdyna") ?? "autodyn"
   );
