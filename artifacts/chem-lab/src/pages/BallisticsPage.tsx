@@ -15675,6 +15675,9 @@ export default function BallisticsPage() {
                 const _nameTrimmed = entry.compound.trim();
                 const _blendNames = new Set(compositionRows.map(r => r.component.trim().toLowerCase()).filter(Boolean));
                 const _noMatch = _nameTrimmed.length > 0 && !_blendNames.has(_nameTrimmed.toLowerCase());
+                const _r1Num = parseFloat(entry.R1);
+                const _r2Num = parseFloat(entry.R2);
+                const _r2GteR1 = !isNaN(_r1Num) && !isNaN(_r2Num) && _r2Num >= _r1Num;
                 return (
                 <div key={idx} className="border border-border/40 rounded-lg p-3 space-y-3 bg-muted/5">
                   <div className="space-y-1">
@@ -15710,8 +15713,13 @@ export default function BallisticsPage() {
                       { key: "rho0" as const,  label: "ρ₀", },
                     ] as const).map(({ key, label }) => {
                       const cfg = JWL_PARAM_CONFIG[key];
-                      const state = getJwlFieldState(key, entry[key]);
-                      const tooltipText = `${cfg.fullDesc}\nPlausible range: ${cfg.rangeLabel}${state === "invalid" ? "\n⛔ Value is outside the physically plausible range — hydrocode output will be unreliable." : state === "marginal" ? "\n⚠ Value is at the margin of the expected range — verify against Hugoniot data." : ""}`;
+                      const baseState = getJwlFieldState(key, entry[key]);
+                      const isCrossInvalid = key === "R2" && _r2GteR1 && baseState !== "empty";
+                      const state: typeof baseState = isCrossInvalid ? "invalid" : baseState;
+                      const invalidMsg = isCrossInvalid
+                        ? "\n⛔ R₂ must be strictly less than R₁ — this EOS will be unphysical."
+                        : "\n⛔ Value is outside the physically plausible range — hydrocode output will be unreliable.";
+                      const tooltipText = `${cfg.fullDesc}\nPlausible range: ${cfg.rangeLabel}${state === "invalid" ? invalidMsg : state === "marginal" ? "\n⚠ Value is at the margin of the expected range — verify against Hugoniot data." : ""}`;
                       const inputCls = cn(
                         "w-full px-1.5 py-1 bg-background rounded text-[11px] font-mono text-foreground focus:outline-none focus:ring-1 placeholder:text-muted-foreground/35 border transition-colors",
                         state === "invalid"
@@ -15726,7 +15734,7 @@ export default function BallisticsPage() {
                           {label}
                           <span className="font-normal text-muted-foreground/35 text-[9px] ml-0.5">{cfg.unit}</span>
                           {state === "invalid" && (
-                            <span className="ml-auto text-red-500 text-[9px] font-bold leading-none" title="Out of plausible range">⛔</span>
+                            <span className="ml-auto text-red-500 text-[9px] font-bold leading-none" title={isCrossInvalid ? "R₂ must be less than R₁" : "Out of plausible range"}>⛔</span>
                           )}
                           {state === "marginal" && (
                             <span className="ml-auto text-amber-500 text-[9px] font-bold leading-none" title="Marginal value — verify">⚠</span>

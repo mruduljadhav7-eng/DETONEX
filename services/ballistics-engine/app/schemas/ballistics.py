@@ -206,6 +206,14 @@ class EvaluateRequest(BaseModel):
                         f"plausible range [{lo}\u2013{hi} {unit}]".strip()
                     )
 
+            r1 = params.get("R1")
+            r2 = params.get("R2")
+            if r1 is not None and r2 is not None and r2 >= r1:
+                errors.append(
+                    f"'{compound}': R2={r2} must be strictly less than R1={r1} "
+                    f"(JWL EOS requires R\u2082 < R\u2081)"
+                )
+
         if errors:
             raise ValueError(
                 "Custom JWL validation failed — " + "; ".join(errors)
