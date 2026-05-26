@@ -16,7 +16,13 @@ _SERVICE_ROOT = os.path.join(os.path.dirname(__file__), "..")
 if _SERVICE_ROOT not in sys.path:
     sys.path.insert(0, _SERVICE_ROOT)
 
-from app.services.detonation import _resolve_jwl, _resolve_kj  # noqa: E402
+from app.services.detonation import (  # noqa: E402
+    _resolve_jwl,
+    _resolve_kj,
+    _AP_GRADE_ALIAS_NORMALIZED,
+    _AP_CANONICAL_NORMALIZED,
+    compute_cj,
+)
 
 _REQUIRED_KEYS = {"A", "B", "R1", "R2", "omega", "E0", "rho0"}
 
@@ -357,3 +363,93 @@ class TestKJCoverageGreenOxidisers:
         assert 18.0 <= r["M"] <= 28.0,   "AN M (g/mol) should be ~22.4"
         assert 100.0 <= r["Q"] <= 600.0, "AN Q (cal/g) should be ~350"
         assert 1.60 <= r["rho_tmd"] <= 1.85, "AN crystal density should be ~1.725 g/cm³"
+
+
+# ---------------------------------------------------------------------------
+# AP grade-alias detection tests (task-199)
+# ---------------------------------------------------------------------------
+
+class TestAPGradeAliasDetection:
+    """Tests for _AP_GRADE_ALIAS_NORMALIZED and compute_cj grade-alias notes."""
+
+    # Grade aliases that must appear in the set
+    _ALIAS_CASES = [
+        "ap2",         # "ap-2" normalised
+        "ap200",       # "ap-200" normalised
+        "ap400",       # "ap-400" normalised
+        "coarseap",    # "coarse ap" normalised
+        "fineap",      # "fine ap" normalised
+        "ultrafineap", # "ultrafine ap" normalised
+        "apclassi",    # "ap class i" normalised
+        "apclassii",   # "ap class ii" normalised
+    ]
+
+    # Canonical keys must NOT appear in the alias set
+    _CANONICAL_CASES = [
+        "ap",
+        "ammoniumperchlorate",
+        "nh4clo4",
+    ]
+
+    @pytest.mark.parametrize("norm_key", _ALIAS_CASES)
+    def test_grade_alias_in_set(self, norm_key: str) -> None:
+        assert norm_key in _AP_GRADE_ALIAS_NORMALIZED, (
+            f"Expected '{norm_key}' to be in _AP_GRADE_ALIAS_NORMALIZED"
+        )
+
+    @pytest.mark.parametrize("norm_key", _CANONICAL_CASES)
+    def test_canonical_not_in_alias_set(self, norm_key: str) -> None:
+        assert norm_key not in _AP_GRADE_ALIAS_NORMALIZED, (
+            f"Canonical key '{norm_key}' must not appear in _AP_GRADE_ALIAS_NORMALIZED"
+        )
+
+    @pytest.mark.parametrize("norm_key", _CANONICAL_CASES)
+    def test_canonical_in_canonical_set(self, norm_key: str) -> None:
+        assert norm_key in _AP_CANONICAL_NORMALIZED, (
+            f"'{norm_key}' must be in _AP_CANONICAL_NORMALIZED"
+        )
+
+    # -------------------------------------------------------------------------
+    # compute_cj note generation
+    # -------------------------------------------------------------------------
+
+    def _make_blend(self, ap_name: str) -> list[dict]:
+        """Minimal RDX/AP blend using the given AP ingredient name."""
+        return [
+            {"component": "rdx",    "role": "high_energy_filler", "mass_fraction": 0.70},
+            {"component": ap_name,  "role": "oxidiser",           "mass_fraction": 0.30},
+        ]
+
+    @pytest.mark.parametrize("alias_name", [
+        "AP-200", "AP-400", "coarse AP", "fine AP", "ultrafine AP",
+        "AP class I", "AP class II", "AP-2",
+    ])
+    def test_grade_alias_triggers_note(self, alias_name: str) -> None:
+        result = compute_cj(self._make_blend(alias_name))
+        assert result is not None, "compute_cj should return a result for RDX blend"
+        notes = result.get("notes") or ""
+        assert "AP grade alias detected" in notes, (
+            f"Expected 'AP grade alias detected' note for ingredient '{alias_name}'; "
+            f"got notes: {notes!r}"
+        )
+        assert alias_name in notes, (
+            f"Note should include the alias name '{alias_name}'; got: {notes!r}"
+        )
+
+    def test_canonical_ap_no_grade_note(self) -> None:
+        """Canonical 'ap' key must not trigger the grade-alias warning."""
+        result = compute_cj(self._make_blend("ap"))
+        assert result is not None
+        notes = result.get("notes") or ""
+        assert "AP grade alias" not in notes, (
+            f"Canonical 'ap' must not trigger grade-alias note; got: {notes!r}"
+        )
+
+    def test_ammonium_perchlorate_no_grade_note(self) -> None:
+        """Full name 'ammonium perchlorate' must not trigger the grade-alias warning."""
+        result = compute_cj(self._make_blend("ammonium perchlorate"))
+        assert result is not None
+        notes = result.get("notes") or ""
+        assert "AP grade alias" not in notes, (
+            f"Canonical full name must not trigger grade-alias note; got: {notes!r}"
+        )

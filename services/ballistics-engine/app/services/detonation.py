@@ -638,6 +638,32 @@ _REFERENCES = [
     "Meyer R., Köhler J. & Homburg A. (2007). Explosives, 6th ed. Wiley-VCH.",
 ]
 
+# ---------------------------------------------------------------------------
+# AP grade-alias detection (task-199)
+#
+# The canonical keys for ammonium perchlorate in _KJ_PARAMS are "ap",
+# "ammonium perchlorate", and "nh4clo4".  Every other key whose KJ
+# parameters match those canonical values (same N and rho_tmd) is a
+# particle-size or trade-name alias.  This set is derived once at module
+# load time so it automatically picks up entries added by later tasks
+# (e.g. Chemring / Daicel / Kerox trade names from task-198).
+# ---------------------------------------------------------------------------
+_AP_CANONICAL_NORMALIZED: frozenset[str] = frozenset({
+    "ap", "ammoniumperchlorate", "nh4clo4",
+})
+
+def _norm(k: str) -> str:
+    return k.strip().lower().replace(" ", "").replace("-", "")
+
+_AP_KJ_REF = _KJ_PARAMS["ap"]
+_AP_GRADE_ALIAS_NORMALIZED: frozenset[str] = frozenset(
+    _norm(k)
+    for k, v in _KJ_PARAMS.items()
+    if _norm(k) not in _AP_CANONICAL_NORMALIZED
+    and v.get("N") == _AP_KJ_REF["N"]
+    and v.get("rho_tmd") == _AP_KJ_REF["rho_tmd"]
+)
+
 
 def _resolve_kj(name: str) -> dict[str, float] | None:
     """Return K-J parameters for a compound by name (case-insensitive).
@@ -970,6 +996,26 @@ def compute_cj(
         notes.append(
             f"Al fuel ({al_frac*100:.0f} %) provides empirical +{al_boost*100:.1f} % "
             "enhancement to D (afterburning in reaction products — Urbelis 2001)."
+        )
+
+    # Detect AP grade aliases across ALL components (task-199).
+    # Any ingredient whose normalised name appears in _AP_GRADE_ALIAS_NORMALIZED
+    # resolved to the canonical AP EOS via a particle-size or trade-name alias.
+    # Burn-rate sensitivity is grade-dependent; flag it so the formulator
+    # can confirm the alias does not affect their assessment.
+    ap_alias_names: list[str] = []
+    for comp in components:
+        cname = (comp.get("component") or "").strip()
+        if _norm(cname) in _AP_GRADE_ALIAS_NORMALIZED:
+            ap_alias_names.append(cname)
+    if ap_alias_names:
+        aliases_str = ", ".join(f'"{n}"' for n in ap_alias_names)
+        notes.append(
+            f"AP grade alias detected ({aliases_str}). All AP grades share the "
+            "same crystal-density EOS (ρ₀ = 1.95 g/cm³) for worst-case detonation "
+            "modelling. Burn-rate sensitivity is strongly particle-size-dependent — "
+            "confirm that grade-specific propellant properties do not affect your "
+            "hazard or performance assessment."
         )
 
     # JWL EOS blend (user-supplied overrides take priority over built-in DB)
