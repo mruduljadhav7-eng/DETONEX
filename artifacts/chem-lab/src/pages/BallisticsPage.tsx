@@ -6,7 +6,7 @@ import {
   Zap, FlaskConical, Info, CheckCircle2, Target, Settings2,
   Crosshair, Flame, Wind, Gauge, X, BookOpen, Activity,
   TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Clock, Sliders, Trophy, Pencil,
-  Copy, Check, Thermometer, LayoutGrid, RotateCcw,
+  Copy, Check, Thermometer, LayoutGrid, RotateCcw, Sun, Moon,
 } from "lucide-react";
 import {
   ComposedChart, Scatter, Line, XAxis, YAxis, CartesianGrid,
@@ -4771,6 +4771,56 @@ const PREVIEW_THEMES: Record<PreviewTheme, ThemeTokenClasses> = {
 
 const THEME_CYCLE: PreviewTheme[] = ["default", "monochrome", "high-contrast"];
 
+// ── JWL card preview background ───────────────────────────────────────────────
+
+type PreviewBg = "dark" | "light";
+
+const JWL_PREVIEW_BG_LS_KEY = "jwl_preview_bg";
+
+/** Container class applied to the <pre> block for each background mode. */
+const PREVIEW_BG_CONTAINER: Record<PreviewBg, string> = {
+  dark:  "bg-muted/5",
+  light: "bg-white text-gray-900",
+};
+
+/**
+ * Token-colour overrides used when the preview background is light (white).
+ * The dark-bg token colours rely on muted/translucent shades that are invisible
+ * on white, so we swap in solid, WCAG-AA-compliant equivalents here.
+ */
+const LIGHT_BG_TOKENS: Record<PreviewTheme, ThemeTokenClasses> = {
+  "default": {
+    comment:       "text-gray-400 italic",
+    keyword:       "text-sky-700 font-semibold",
+    structural:    "text-sky-800",
+    string:        "text-emerald-700",
+    number:        "text-amber-700 font-semibold",
+    ident:         "text-gray-900",
+    overflow:      "bg-rose-100 text-rose-700 rounded-sm",
+    overflowLabel: "text-rose-600",
+  },
+  "monochrome": {
+    comment:       "text-gray-400 italic",
+    keyword:       "text-gray-900 font-semibold",
+    structural:    "text-gray-700",
+    string:        "text-gray-600",
+    number:        "text-gray-800",
+    ident:         "text-gray-900",
+    overflow:      "underline decoration-wavy decoration-gray-600 text-gray-800",
+    overflowLabel: "text-gray-500",
+  },
+  "high-contrast": {
+    comment:       "text-slate-500 italic",
+    keyword:       "text-cyan-700 font-bold",
+    structural:    "text-cyan-800 font-semibold",
+    string:        "text-green-700",
+    number:        "text-orange-700 font-semibold",
+    ident:         "text-slate-900",
+    overflow:      "bg-red-100 text-red-700 font-bold rounded-sm",
+    overflowLabel: "text-red-700 font-bold",
+  },
+};
+
 // ── JWL Hydrocode Export Buttons ─────────────────────────────────────────────
 
 function JWLExportButtons({
@@ -4808,6 +4858,14 @@ function JWLExportButtons({
   useEffect(() => { localStorage.setItem(JWL_PREVIEW_THEME_LS_KEY, previewTheme); }, [previewTheme]);
   const cycleTheme = useCallback(() => {
     setPreviewTheme(t => THEME_CYCLE[(THEME_CYCLE.indexOf(t) + 1) % THEME_CYCLE.length]);
+  }, []);
+  const [previewBg, setPreviewBg] = useState<PreviewBg>(() => {
+    const stored = localStorage.getItem(JWL_PREVIEW_BG_LS_KEY);
+    return stored === "light" ? "light" : "dark";
+  });
+  useEffect(() => { localStorage.setItem(JWL_PREVIEW_BG_LS_KEY, previewBg); }, [previewBg]);
+  const toggleBg = useCallback(() => {
+    setPreviewBg(b => b === "dark" ? "light" : "dark");
   }, []);
 
   const autodynCard = useMemo(() => {
@@ -4957,7 +5015,7 @@ function JWLExportButtons({
   // Syntax-highlighted version of the active card for the preview pane.
   // Copy / download still use `activeCard` (plain text) — highlighting is display-only.
   const highlightedCard = useMemo(() => {
-    const tc = PREVIEW_THEMES[previewTheme];
+    const tc = previewBg === "light" ? LIGHT_BG_TOKENS[previewTheme] : PREVIEW_THEMES[previewTheme];
     const isLsDyna = previewMode === "lsdyna";
 
     const tokenizeLine = (line: string): React.ReactNode => {
@@ -5066,7 +5124,7 @@ function JWLExportButtons({
         {line === "" && <span>&#8203;</span>}
       </span>
     ));
-  }, [activeCard, previewTheme, previewMode]);
+  }, [activeCard, previewTheme, previewMode, previewBg]);
 
   return (
     <div>
@@ -5199,6 +5257,20 @@ function JWLExportButtons({
             ))}
             <div className="ml-auto flex items-center gap-1.5 px-2">
               <button
+                onClick={toggleBg}
+                title={previewBg === "dark" ? "Background: Dark — click for Light" : "Background: Light — click for Dark"}
+                className={cn(
+                  "flex items-center gap-0.5 text-[9px] font-medium transition-colors px-1.5 py-0.5 rounded border",
+                  previewBg === "dark"
+                    ? "border-border/30 text-muted-foreground/50 hover:text-foreground/60"
+                    : "border-amber-400/50 text-amber-600/80 hover:text-amber-500",
+                )}
+              >
+                {previewBg === "dark"
+                  ? <Moon className="w-2.5 h-2.5" />
+                  : <Sun className="w-2.5 h-2.5" />}
+              </button>
+              <button
                 onClick={cycleTheme}
                 title={`Colour theme: ${PREVIEW_THEME_LABELS[previewTheme]} — click to cycle (Default → Mono → HiCon)`}
                 className={cn(
@@ -5230,7 +5302,7 @@ function JWLExportButtons({
             </div>
           </div>
           {/* Code block — highlighted spans for display; copy/download use raw activeCard */}
-          <pre className="px-3 py-2.5 text-[10px] font-mono overflow-x-auto overflow-y-auto max-h-56 bg-muted/5 whitespace-pre select-all">
+          <pre className={cn("px-3 py-2.5 text-[10px] font-mono overflow-x-auto overflow-y-auto max-h-56 whitespace-pre select-all", PREVIEW_BG_CONTAINER[previewBg])}>
             {highlightedCard}
           </pre>
         </div>
