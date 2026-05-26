@@ -6,7 +6,7 @@ import {
   Zap, FlaskConical, Info, CheckCircle2, Target, Settings2,
   Crosshair, Flame, Wind, Gauge, X, BookOpen, Activity,
   TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Clock, Sliders, Trophy, Pencil,
-  Copy, Check, Thermometer, LayoutGrid, RotateCcw, Sun, Moon,
+  Copy, Check, Thermometer, LayoutGrid, RotateCcw, Sun, Moon, Columns2, Square, CheckSquare,
 } from "lucide-react";
 import {
   ComposedChart, Scatter, Line, XAxis, YAxis, CartesianGrid,
@@ -10024,6 +10024,324 @@ function SafetyScreeningCard({
   );
 }
 
+// ── FormulationCompareModal ───────────────────────────────────────────────────────
+
+type CompareWinner = "a" | "b" | "tie" | null;
+
+function compareWinner(a: number | null | undefined, b: number | null | undefined, higherIsBetter: boolean): CompareWinner {
+  if (a == null && b == null) return null;
+  if (a == null) return "b";
+  if (b == null) return "a";
+  if (Math.abs(a - b) < 1e-9) return "tie";
+  return higherIsBetter ? (a > b ? "a" : "b") : (a < b ? "a" : "b");
+}
+
+function CompareCell({
+  value,
+  winner,
+  side,
+  align = "right",
+}: {
+  value: string | null;
+  winner: CompareWinner;
+  side: "a" | "b";
+  align?: "left" | "right";
+}) {
+  const isWinner = winner === side;
+  const isTie = winner === "tie";
+  return (
+    <td
+      className={cn(
+        "px-3 py-2 text-xs font-mono",
+        align === "right" ? "text-right" : "text-left",
+        value == null ? "text-muted-foreground/30 italic" : "",
+        isWinner ? "text-blue-600 dark:text-blue-400 font-bold" : isTie ? "text-muted-foreground/70" : "text-foreground/75",
+      )}
+    >
+      {value ?? "—"}
+      {isWinner && (
+        <span className="ml-1 text-[9px] text-blue-500 dark:text-blue-400 font-semibold align-super">▲</span>
+      )}
+    </td>
+  );
+}
+
+function FormulationCompareModal({
+  formulations,
+  indices,
+  physicsArr,
+  platform,
+  onClose,
+}: {
+  formulations: [Formulation, Formulation];
+  indices: [number, number];
+  physicsArr: [PhysicsData | undefined, PhysicsData | undefined];
+  platform?: string;
+  onClose: () => void;
+}) {
+  const [fA, fB] = formulations;
+  const [phA, phB] = physicsArr;
+  const labelA = fA.label ?? `Candidate ${String.fromCharCode(65 + indices[0])}`;
+  const labelB = fB.label ?? `Candidate ${String.fromCharCode(65 + indices[1])}`;
+
+  React.useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, []);
+
+  React.useEffect(() => {
+    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [onClose]);
+
+  const perfA = fA.predicted_performance;
+  const perfB = fB.predicted_performance;
+  const tmA = phA?.top_metrics ?? {};
+  const tmB = phB?.top_metrics ?? {};
+
+  type PerfRowDef = { label: string; a: number | null | undefined; b: number | null | undefined; fmt: (v: number) => string; higherIsBetter: boolean };
+
+  const perfRows: PerfRowDef[] = [];
+
+  const addPerf = (
+    label: string,
+    a: number | null | undefined,
+    b: number | null | undefined,
+    fmtFn: (v: number) => string,
+    higherIsBetter: boolean,
+  ) => { if (a != null || b != null) perfRows.push({ label, a, b, fmt: fmtFn, higherIsBetter }); };
+
+  addPerf("Isp (vacuum, theoretical)", perfA?.specific_impulse_s, perfB?.specific_impulse_s, v => `${v.toFixed(0)} s`, true);
+  addPerf("Isp (delivered)", tmA.isp_delivered_s as number | undefined, tmB.isp_delivered_s as number | undefined, v => `${v.toFixed(0)} s`, true);
+  addPerf("c* (char. velocity)", perfA?.c_star_m_s, perfB?.c_star_m_s, v => `${v.toFixed(0)} m/s`, true);
+  addPerf("Flame temperature", perfA?.flame_temperature_k, perfB?.flame_temperature_k, v => `${v.toFixed(0)} K`, true);
+  addPerf("Burn rate", perfA?.burning_rate_mm_s, perfB?.burning_rate_mm_s, v => `${v.toFixed(1)} mm/s`, false);
+  addPerf("Pressure exponent n", perfA?.pressure_exponent_n, perfB?.pressure_exponent_n, v => v.toFixed(3), false);
+  addPerf("Density", perfA?.density_g_cm3, perfB?.density_g_cm3, v => `${v.toFixed(3)} g/cm³`, true);
+  addPerf("Muzzle velocity", perfA?.muzzle_velocity_m_s, perfB?.muzzle_velocity_m_s, v => `${v.toFixed(0)} m/s`, true);
+  addPerf("Peak chamber pressure", perfA?.peak_chamber_pressure_mpa, perfB?.peak_chamber_pressure_mpa, v => `${v.toFixed(1)} MPa`, false);
+  addPerf("Burn time", perfA?.burn_time_s, perfB?.burn_time_s, v => `${v.toFixed(3)} s`, true);
+  addPerf("Peak thrust", perfA?.peak_thrust_n, perfB?.peak_thrust_n, v => `${v.toFixed(0)} N`, true);
+  addPerf("Total impulse", perfA?.total_impulse_ns, perfB?.total_impulse_ns, v => `${v.toFixed(0)} N·s`, true);
+
+  type SensRowDef = { label: string; a: number | null | undefined; b: number | null | undefined; fmt: (v: number) => string };
+  const sensRows: SensRowDef[] = [];
+  const addSens = (label: string, a: number | null | undefined, b: number | null | undefined, fmtFn: (v: number) => string) => {
+    if (a != null || b != null) sensRows.push({ label, a, b, fmt: fmtFn });
+  };
+
+  const sIA = phA?.sensitivity?.impact_j ?? fA.sensitivity?.impact_j;
+  const sIB = phB?.sensitivity?.impact_j ?? fB.sensitivity?.impact_j;
+  const sFa = phA?.sensitivity?.friction_n ?? fA.sensitivity?.friction_n;
+  const sFb = phB?.sensitivity?.friction_n ?? fB.sensitivity?.friction_n;
+  const sEA = phA?.sensitivity?.esd_mj ?? fA.sensitivity?.esd_mj;
+  const sEB = phB?.sensitivity?.esd_mj ?? fB.sensitivity?.esd_mj;
+  const sDa = phA?.sensitivity?.dsc_onset_c;
+  const sDb = phB?.sensitivity?.dsc_onset_c;
+  const sShA = phA?.sensitivity?.shelf_life_years;
+  const sShB = phB?.sensitivity?.shelf_life_years;
+
+  addSens("Impact sensitivity", sIA, sIB, v => `${v} J`);
+  addSens("Friction sensitivity", sFa, sFb, v => `${v} N`);
+  addSens("ESD sensitivity", sEA, sEB, v => `${v} mJ`);
+  addSens("DSC onset temperature", sDa, sDb, v => `${v} °C`);
+  addSens("Shelf life", sShA, sShB, v => `${v} yr`);
+
+  const allComps = Array.from(new Set([
+    ...(fA.composition ?? []).map(c => c.component),
+    ...(fB.composition ?? []).map(c => c.component),
+  ]));
+
+  const getComp = (f: Formulation, name: string) =>
+    f.composition?.find(c => c.component === name);
+
+  const stripeCls = (i: number) => i % 2 === 0 ? "bg-transparent" : "bg-muted/8";
+
+  const sectionHead = (title: string) => (
+    <tr>
+      <td
+        colSpan={3}
+        className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50 bg-muted/15 border-t border-b border-border/30"
+      >
+        {title}
+      </td>
+    </tr>
+  );
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-start justify-center overflow-y-auto py-8 px-4"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div className="relative bg-background border border-border/60 w-full max-w-5xl rounded-2xl shadow-2xl overflow-hidden">
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border/40 bg-muted/10 sticky top-0 z-10">
+          <div className="flex items-center gap-2">
+            <Columns2 className="w-4 h-4 text-primary/70" />
+            <h2 className="text-base font-bold text-foreground">Side-by-Side Comparison</h2>
+            {platform && (
+              <span className="text-xs font-semibold px-1.5 py-0.5 rounded border bg-primary/8 text-primary/70 border-primary/20">
+                {PLATFORMS.find(p => p.id === platform)?.label ?? platform.replace(/_/g, " ")}
+              </span>
+            )}
+          </div>
+          <button
+            onClick={onClose}
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground/60 hover:text-foreground hover:bg-muted/20 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Legend */}
+        <div className="flex items-center gap-1 px-5 py-2 border-b border-border/30 bg-muted/5 text-xs text-muted-foreground/60">
+          <span className="inline-block text-blue-500 font-bold mr-0.5">▲</span>
+          <span>= better value for that metric</span>
+          <span className="ml-3 text-[10px]">(for sensitivity, higher = less sensitive = safer)</span>
+        </div>
+
+        {/* Comparison table */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-border/40 bg-muted/20">
+                <th className="px-3 py-2.5 text-left text-xs font-semibold text-muted-foreground/70 uppercase tracking-wide w-[36%]">Metric / Component</th>
+                <th className="px-3 py-2.5 text-right text-xs font-semibold text-foreground/80 uppercase tracking-wide w-[32%]">
+                  <span className="inline-flex items-center gap-1.5 justify-end">
+                    <span className="w-5 h-5 rounded-md bg-primary/15 text-primary text-[10px] font-bold flex items-center justify-center flex-shrink-0">
+                      {String.fromCharCode(65 + indices[0])}
+                    </span>
+                    {labelA}
+                  </span>
+                </th>
+                <th className="px-3 py-2.5 text-right text-xs font-semibold text-foreground/80 uppercase tracking-wide w-[32%]">
+                  <span className="inline-flex items-center gap-1.5 justify-end">
+                    <span className="w-5 h-5 rounded-md bg-muted/40 text-muted-foreground text-[10px] font-bold flex items-center justify-center flex-shrink-0">
+                      {String.fromCharCode(65 + indices[1])}
+                    </span>
+                    {labelB}
+                  </span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/20">
+              {/* ── Composition ── */}
+              {sectionHead("Composition")}
+              {allComps.map((name, i) => {
+                const cA = getComp(fA, name);
+                const cB = getComp(fB, name);
+                const mfA = cA?.mass_fraction;
+                const mfB = cB?.mass_fraction;
+                const w = compareWinner(mfA, mfB, true);
+                return (
+                  <tr key={name} className={stripeCls(i)}>
+                    <td className="px-3 py-2 font-medium text-foreground/85">
+                      {name}
+                      {(cA?.role || cB?.role) && (
+                        <span className="ml-1.5 text-[10px] font-mono text-muted-foreground/50 bg-muted/20 px-1 py-0.5 rounded">
+                          {cA?.role ?? cB?.role}
+                        </span>
+                      )}
+                    </td>
+                    <CompareCell value={mfA != null ? `${(mfA * 100).toFixed(1)}%` : null} winner={w} side="a" />
+                    <CompareCell value={mfB != null ? `${(mfB * 100).toFixed(1)}%` : null} winner={w} side="b" />
+                  </tr>
+                );
+              })}
+
+              {/* ── Performance ── */}
+              {perfRows.length > 0 && (
+                <>
+                  {sectionHead("Predicted Performance")}
+                  {perfRows.map((row, i) => {
+                    const w = compareWinner(row.a, row.b, row.higherIsBetter);
+                    return (
+                      <tr key={row.label} className={stripeCls(i)}>
+                        <td className="px-3 py-2 text-foreground/75">{row.label}</td>
+                        <CompareCell
+                          value={row.a != null ? row.fmt(row.a) : null}
+                          winner={w}
+                          side="a"
+                        />
+                        <CompareCell
+                          value={row.b != null ? row.fmt(row.b) : null}
+                          winner={w}
+                          side="b"
+                        />
+                      </tr>
+                    );
+                  })}
+                </>
+              )}
+
+              {/* ── Sensitivity ── */}
+              {sensRows.length > 0 && (
+                <>
+                  {sectionHead("Sensitivity & Stability (higher = safer)")}
+                  {sensRows.map((row, i) => {
+                    const w = compareWinner(row.a, row.b, true);
+                    return (
+                      <tr key={row.label} className={stripeCls(i)}>
+                        <td className="px-3 py-2 text-foreground/75">{row.label}</td>
+                        <CompareCell
+                          value={row.a != null ? row.fmt(row.a) : null}
+                          winner={w}
+                          side="a"
+                        />
+                        <CompareCell
+                          value={row.b != null ? row.fmt(row.b) : null}
+                          winner={w}
+                          side="b"
+                        />
+                      </tr>
+                    );
+                  })}
+                </>
+              )}
+
+              {/* ── Notes ── */}
+              {(fA.manufacturing_considerations || fB.manufacturing_considerations ||
+                fA.regulatory_notes || fB.regulatory_notes) && (
+                <>
+                  {sectionHead("Notes")}
+                  {(fA.manufacturing_considerations || fB.manufacturing_considerations) && (
+                    <tr className={stripeCls(0)}>
+                      <td className="px-3 py-2 text-foreground/75">Manufacturing</td>
+                      <td className="px-3 py-2 text-xs text-foreground/65 leading-relaxed">{fA.manufacturing_considerations ?? "—"}</td>
+                      <td className="px-3 py-2 text-xs text-foreground/65 leading-relaxed">{fB.manufacturing_considerations ?? "—"}</td>
+                    </tr>
+                  )}
+                  {(fA.regulatory_notes || fB.regulatory_notes) && (
+                    <tr className={stripeCls(1)}>
+                      <td className="px-3 py-2 text-foreground/75">Regulatory</td>
+                      <td className="px-3 py-2 text-xs text-red-600/80 leading-relaxed">{fA.regulatory_notes ?? "—"}</td>
+                      <td className="px-3 py-2 text-xs text-red-600/80 leading-relaxed">{fB.regulatory_notes ?? "—"}</td>
+                    </tr>
+                  )}
+                </>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="px-5 py-3 border-t border-border/30 bg-muted/5 flex items-center justify-between">
+          <p className="text-[10px] text-muted-foreground/40 leading-snug">
+            Sensitivity values are screening estimates. Validate experimentally before use.
+          </p>
+          <button
+            onClick={onClose}
+            className="px-3 py-1.5 text-xs font-medium rounded border border-border/40 bg-background hover:bg-muted/20 text-muted-foreground transition-colors"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── FormulationCard ───────────────────────────────────────────────────────────────
 
 function FormulationCard({
@@ -10035,6 +10353,8 @@ function FormulationCard({
   cardId,
   forceOpenKey,
   isRecommended,
+  isSelectedForCompare,
+  onToggleCompare,
 }: {
   f: Formulation;
   idx: number;
@@ -10044,6 +10364,8 @@ function FormulationCard({
   cardId?: string;
   forceOpenKey?: number;
   isRecommended?: boolean;
+  isSelectedForCompare?: boolean;
+  onToggleCompare?: () => void;
 }) {
   const [open, setOpen] = useState(idx === 0);
 
@@ -10247,18 +10569,19 @@ function FormulationCard({
         idx === 0 ? "border-primary/30 bg-primary/3" : "border-border/60 bg-card",
       )}
     >
-      <button
-        onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-muted/10 transition-colors"
-      >
-        <div className="flex items-center gap-3">
+      <div className="flex items-center w-full">
+        <button
+          onClick={() => setOpen(o => !o)}
+          className="flex items-center gap-3 flex-1 px-4 py-3.5 text-left hover:bg-muted/10 transition-colors min-w-0"
+        >
           <div className={cn(
             "w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0",
+            isSelectedForCompare ? "bg-blue-500/20 text-blue-600 dark:text-blue-400 ring-1 ring-blue-500/40" :
             idx === 0 ? "bg-primary/15 text-primary" : "bg-muted/40 text-muted-foreground"
           )}>
             {String.fromCharCode(65 + idx)}
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-sm font-semibold text-foreground leading-snug">{f.label ?? `Candidate ${String.fromCharCode(65 + idx)}`}</p>
             <div className="flex items-center gap-1 flex-wrap mt-0.5">
               {isRecommended && (
@@ -10279,8 +10602,8 @@ function FormulationCard({
               )}
             </div>
           </div>
-        </div>
-        <div className="flex items-center gap-3 flex-shrink-0">
+        </button>
+        <div className="flex items-center gap-2 flex-shrink-0 pr-3 py-3.5">
           {perf?.specific_impulse_s != null && (
             <div className="text-right hidden sm:block">
               <p className="text-xs font-mono font-bold text-foreground">{perf.specific_impulse_s.toFixed(0)} s</p>
@@ -10293,9 +10616,29 @@ function FormulationCard({
               <p className="text-xs text-muted-foreground/60">Muzzle vel.</p>
             </div>
           )}
-          {open ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
+          {onToggleCompare && (
+            <button
+              onClick={(e) => { e.stopPropagation(); onToggleCompare(); }}
+              title={isSelectedForCompare ? "Remove from comparison" : "Select for comparison"}
+              className={cn(
+                "flex items-center gap-1 px-2 py-1 rounded text-xs font-medium border transition-colors",
+                isSelectedForCompare
+                  ? "bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/40 hover:bg-blue-500/25"
+                  : "bg-transparent text-muted-foreground/50 border-border/30 hover:text-foreground/70 hover:border-border/60 hover:bg-muted/15",
+              )}
+            >
+              {isSelectedForCompare
+                ? <CheckSquare className="w-3.5 h-3.5" />
+                : <Square className="w-3.5 h-3.5" />
+              }
+              <span className="hidden sm:inline">Compare</span>
+            </button>
+          )}
+          <button onClick={() => setOpen(o => !o)} className="p-0.5 rounded hover:bg-muted/20 transition-colors">
+            {open ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
+          </button>
         </div>
-      </button>
+      </div>
 
       {open && (
         <div className="border-t border-border/40 px-4 pt-3.5 pb-4 space-y-4">
@@ -11526,6 +11869,8 @@ function ResultsModal({
   const [activeTab, setActiveTab] = useState<ModalTab>("overview");
   const [rocketSubTab, setRocketSubTab] = useState<"thermo" | "stations">("thermo");
   const [tabCandidateIdx, setTabCandidateIdx] = useState(0);
+  const [compareIndices, setCompareIndices] = useState<number[]>([]);
+  const [showCompareModal, setShowCompareModal] = useState(false);
 
   const recommendedIdx = useMemo(
     () => computeRecommendedIdx(result.formulations ?? [], physicsPerFormulation, physics),
@@ -11684,7 +12029,36 @@ function ResultsModal({
               )}
 
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-3">Candidate Formulations</h3>
+                <div className="flex items-center justify-between mb-3 gap-3 flex-wrap">
+                  <h3 className="text-sm font-bold text-foreground">Candidate Formulations</h3>
+                  {formulations.length >= 2 && (
+                    <div className="flex items-center gap-2">
+                      {compareIndices.length === 2 ? (
+                        <button
+                          onClick={() => setShowCompareModal(true)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-blue-500/40 bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 transition-colors"
+                        >
+                          <Columns2 className="w-3.5 h-3.5" />
+                          Compare {String.fromCharCode(65 + compareIndices[0])} vs {String.fromCharCode(65 + compareIndices[1])}
+                        </button>
+                      ) : (
+                        <span className="text-xs text-muted-foreground/50">
+                          {compareIndices.length === 0
+                            ? "Select 2 candidates to compare"
+                            : `Select 1 more to compare`}
+                        </span>
+                      )}
+                      {compareIndices.length > 0 && (
+                        <button
+                          onClick={() => setCompareIndices([])}
+                          className="text-xs text-muted-foreground/50 hover:text-muted-foreground/80 transition-colors"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
                 <div className="space-y-3">
                   {formulations.map((f, i) => (
                     <FormulationCard
@@ -11697,10 +12071,31 @@ function ResultsModal({
                       cardId={`formulation-card-${i}`}
                       forceOpenKey={openCardSeq?.idx === i ? openCardSeq.seq : undefined}
                       isRecommended={recommendedIdx === i}
+                      isSelectedForCompare={formulations.length >= 2 && compareIndices.includes(i)}
+                      onToggleCompare={formulations.length >= 2 ? () => {
+                        setCompareIndices(prev => {
+                          if (prev.includes(i)) return prev.filter(x => x !== i);
+                          if (prev.length >= 2) return [prev[1], i];
+                          return [...prev, i];
+                        });
+                      } : undefined}
                     />
                   ))}
                 </div>
               </div>
+
+              {showCompareModal && compareIndices.length === 2 && (
+                <FormulationCompareModal
+                  formulations={[formulations[compareIndices[0]], formulations[compareIndices[1]]]}
+                  indices={[compareIndices[0], compareIndices[1]]}
+                  physicsArr={[
+                    physicsPerFormulation?.[compareIndices[0]] ?? (compareIndices[0] === 0 ? physics : undefined),
+                    physicsPerFormulation?.[compareIndices[1]] ?? (compareIndices[1] === 0 ? physics : undefined),
+                  ]}
+                  platform={result.platform}
+                  onClose={() => setShowCompareModal(false)}
+                />
+              )}
 
               {(result.recommended_characterisation?.length ?? 0) > 0 && (
                 <div>
