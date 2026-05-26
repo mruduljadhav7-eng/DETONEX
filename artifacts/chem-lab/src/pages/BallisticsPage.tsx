@@ -7,7 +7,25 @@ import {
   Crosshair, Flame, Wind, Gauge, X, BookOpen, Activity,
   TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Upload, Clock, Sliders, Trophy, Pencil,
   Copy, Check, Thermometer, LayoutGrid, RotateCcw, Sun, Moon, Columns2, Square, CheckSquare,
+  Rocket, Sparkles, Bomb,
 } from "lucide-react";
+
+const IconMissile = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M21 9 L21 15 L13 12 z" />
+    <rect x="4" y="10" width="9" height="4" rx="1" />
+    <path d="M4 10 L2 7 M4 14 L2 17" />
+  </svg>
+);
+
+const IconCannon = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="2" y="10" width="14" height="4" rx="1" />
+    <line x1="16" y1="12" x2="22" y2="12" />
+    <circle cx="7" cy="17" r="2.5" />
+    <line x1="9.5" y1="14" x2="7" y2="17" />
+  </svg>
+);
 import {
   ComposedChart, Scatter, Line, XAxis, YAxis, CartesianGrid,
   Tooltip as ReTooltip, ResponsiveContainer, Legend, ReferenceDot, ReferenceLine, ReferenceArea,
@@ -27,13 +45,13 @@ import {
 // ── Types ───────────────────────────────────────────────────────────────────────
 
 const PLATFORMS = [
-  { id: "small_arms",    label: "Small Arms",    icon: Target,       desc: "Pistols, rifles, carbines" },
-  { id: "artillery",     label: "Artillery",     icon: Crosshair,    desc: "Howitzers, large-calibre guns" },
-  { id: "rocket",        label: "Rocket Motor",  icon: Zap,          desc: "Solid rocket motors" },
-  { id: "missile",       label: "Missile",       icon: Wind,         desc: "Tactical & strategic missiles" },
-  { id: "mortar",        label: "Mortar",        icon: Gauge,        desc: "Low-pressure tube launch" },
-  { id: "gas_generator", label: "Gas Generator", icon: Flame,        desc: "Airbags, ejection seats, actuators" },
-  { id: "pyrotechnic",   label: "Pyrotechnic",   icon: FlaskConical, desc: "Flares, igniters, tracers, smoke" },
+  { id: "small_arms",    label: "Small Arms",    icon: Target,      desc: "Pistols, rifles, carbines" },
+  { id: "artillery",     label: "Artillery",     icon: IconCannon,  desc: "Howitzers, large-calibre guns" },
+  { id: "rocket",        label: "Rocket Motor",  icon: Rocket,      desc: "Solid rocket motors" },
+  { id: "missile",       label: "Missile",       icon: IconMissile, desc: "Tactical & strategic missiles" },
+  { id: "mortar",        label: "Mortar",        icon: Bomb,        desc: "Low-pressure tube launch" },
+  { id: "gas_generator", label: "Gas Generator", icon: Flame,       desc: "Airbags, ejection seats, actuators" },
+  { id: "pyrotechnic",   label: "Pyrotechnic",   icon: Sparkles,    desc: "Flares, igniters, tracers, smoke" },
 ] as const;
 
 type Platform = (typeof PLATFORMS)[number]["id"];
@@ -15488,12 +15506,12 @@ export default function BallisticsPage() {
   return (
     <div className="ballistics-page h-screen overflow-y-auto bg-background text-foreground">
 
-      <header className="sticky top-0 z-40 border-b border-border/40 bg-background/95 backdrop-blur-sm">
+      <header className="sticky top-0 z-40 border-b border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900">
         <div className="max-w-5xl mx-auto flex items-center gap-3 px-4 py-3">
           <div className="flex items-center gap-2">
-            <Crosshair className="w-4 h-4 text-primary/70" />
-            <h1 className="text-sm font-bold text-foreground tracking-tight">Ballistics Designer</h1>
-            <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded border border-orange-500/40 bg-orange-500/10 text-orange-600 uppercase tracking-wide">
+            <Crosshair className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <h1 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">Ballistics Designer</h1>
+            <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded border border-orange-500/50 bg-orange-500/15 text-orange-600 dark:text-orange-400 uppercase tracking-wide">
               Research Only
             </span>
           </div>
@@ -15501,7 +15519,7 @@ export default function BallisticsPage() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => navigate("/lab")}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-border hover:border-primary/40 bg-transparent hover:bg-primary/8 text-muted-foreground hover:text-primary transition-all text-[11px] font-medium tracking-wide"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:border-blue-400 dark:hover:border-blue-500 text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-blue-300 transition-all text-[11px] font-medium tracking-wide shadow-sm"
             >
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18" />
@@ -15510,30 +15528,18 @@ export default function BallisticsPage() {
             </button>
             <button
               onClick={() => navigate("/retro")}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-border hover:border-primary/40 bg-transparent hover:bg-primary/8 text-muted-foreground hover:text-primary transition-all text-[11px] font-medium tracking-wide"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:border-blue-400 dark:hover:border-blue-500 text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-blue-300 transition-all text-[11px] font-medium tracking-wide shadow-sm"
             >
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 12h18M3 6l9-3 9 3M3 18l9 3 9-3" />
               </svg>
               Retrosynthesis
             </button>
-            <div className="w-px h-4 bg-border/60" />
+            <div className="w-px h-4 bg-slate-300 dark:bg-slate-600" />
             <ThemeToggle />
           </div>
         </div>
       </header>
-
-      <div className="border-b border-orange-500/25 bg-orange-500/8 px-4 py-2">
-        <div className="max-w-5xl mx-auto flex items-start gap-2">
-          <ShieldAlert className="w-4 h-4 text-orange-600 flex-shrink-0 mt-0.5" />
-          <p className="text-[11px] text-orange-700 dark:text-orange-400 leading-snug">
-            <strong>Research-use only.</strong> This tool assists propellant and energetic formulation research.
-            All output is computationally generated and must be independently verified by qualified experts before
-            any experimental use. Energetic materials carry inherent hazards — consult your institution's safety
-            committee and applicable regulations before laboratory work.
-          </p>
-        </div>
-      </div>
 
       <div className="max-w-5xl mx-auto px-4 py-6 space-y-6 pb-12">
 
@@ -15585,7 +15591,7 @@ export default function BallisticsPage() {
                         : "border-border/60 bg-card hover:border-border hover:bg-muted/10 text-foreground"
                     )}
                   >
-                    <Icon className={cn("w-4 h-4 flex-shrink-0 mt-0.5", selected ? "text-primary" : "text-muted-foreground/60")} />
+                    <Icon className={cn("w-5 h-5 flex-shrink-0 mt-0.5", selected ? "text-primary" : "text-muted-foreground/60")} />
                     <div>
                       <p className="text-sm font-semibold leading-snug">{p.label}</p>
                       <p className={cn("text-xs leading-snug", selected ? "text-primary/70" : "text-muted-foreground/50")}>{p.desc}</p>
@@ -16678,6 +16684,19 @@ export default function BallisticsPage() {
           }}
         />
       )}
+
+      {/* ── Research-use footer ──────────────────────────────────────────────── */}
+      <footer className="border-t border-orange-500/20 bg-orange-500/6 px-4 py-2.5">
+        <div className="max-w-5xl mx-auto flex items-start gap-2">
+          <ShieldAlert className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400 flex-shrink-0 mt-0.5" />
+          <p className="text-[11px] text-orange-700 dark:text-orange-400 leading-snug">
+            <strong>Research-use only.</strong> This tool assists propellant and energetic formulation research.
+            All output is computationally generated and must be independently verified by qualified experts before
+            any experimental use. Energetic materials carry inherent hazards — consult your institution's safety
+            committee and applicable regulations before laboratory work.
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
