@@ -1952,6 +1952,36 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       return;
     }
 
+    // Validate custom JWL parameter ranges before any expensive computation
+    if (_req_custom_jwl && Object.keys(_req_custom_jwl).length > 0) {
+      const JWL_RANGES: Record<string, [number, number]> = {
+        A: [100, 3000], B: [0.5, 200], R1: [2, 8], R2: [0.5, 4],
+        omega: [0.1, 1.0], E0: [1, 50], rho0: [0.5, 4.0],
+      };
+      const violations: Array<{ compound: string; field: string; value: number; message: string }> = [];
+      for (const [compound, params] of Object.entries(_req_custom_jwl)) {
+        for (const [field, [min, max]] of Object.entries(JWL_RANGES) as [string, [number, number]][]) {
+          const v = params[field];
+          if (v !== undefined && (v < min || v > max)) {
+            violations.push({
+              compound,
+              field,
+              value: v,
+              message: `${field}=${v} is outside the plausible range ${min}–${max}`,
+            });
+          }
+        }
+      }
+      if (violations.length > 0) {
+        res.status(422).json({
+          error: "CustomJwlValidationError",
+          message: `Custom JWL validation failed — ${violations.map(v => `'${v.compound}': ${v.message}`).join("; ")}`,
+          detail: violations,
+        });
+        return;
+      }
+    }
+
     const chamberPressureMpa = (typeof chamber_pressure_mpa === "number" && chamber_pressure_mpa > 0)
       ? chamber_pressure_mpa
       : 7.0;

@@ -14490,6 +14490,7 @@ export default function BallisticsPage() {
   const [libRefreshKey, setLibRefreshKey] = useState<number | undefined>(undefined);
   const [calibrationPrefill, setCalibrationPrefill] = useState<CalibrationPrefill | null>(null);
   const [customJwlEntries, setCustomJwlEntries] = useState<CustomJwlEntry[]>(loadCustomJwlFromStorage);
+  const [customJwlApiErrors, setCustomJwlApiErrors] = useState<Record<string, Record<string, string>>>({});
   // Persist custom JWL entries across page reloads (declared after state to avoid TDZ)
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -14718,6 +14719,7 @@ export default function BallisticsPage() {
     setPhysics(undefined);
     setPhysicsPerFormulation([]);
     setShowResults(false);
+    setCustomJwlApiErrors({});
     try {
       const parsedPc = parseFloat(chamberPressureMpa);
       const parsedEps = parseFloat(nozzleExpansionRatio);
@@ -14793,7 +14795,19 @@ export default function BallisticsPage() {
         body: JSON.stringify(body),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message ?? `HTTP ${res.status}`);
+      if (!res.ok) {
+        if (res.status === 422 && data.error === "CustomJwlValidationError" && Array.isArray(data.detail)) {
+          const apiErrors: Record<string, Record<string, string>> = {};
+          for (const v of data.detail as Array<{ compound: string; field: string; message: string }>) {
+            if (!apiErrors[v.compound]) apiErrors[v.compound] = {};
+            apiErrors[v.compound][v.field] = v.message;
+          }
+          setCustomJwlApiErrors(apiErrors);
+          setShowCustomJwl(true);
+          throw new Error("Check your custom JWL inputs below");
+        }
+        throw new Error(data.message ?? `HTTP ${res.status}`);
+      }
       setResult(data.result as BallisticResult);
       setPhysics(data.physics as PhysicsData | undefined);
       setPhysicsPerFormulation((data.physics_per_formulation as (PhysicsData | null)[]) ?? []);
@@ -15719,10 +15733,14 @@ export default function BallisticsPage() {
                       const invalidMsg = isCrossInvalid
                         ? "\n⛔ R₂ must be strictly less than R₁ — this EOS will be unphysical."
                         : "\n⛔ Value is outside the physically plausible range — hydrocode output will be unreliable.";
-                      const tooltipText = `${cfg.fullDesc}\nPlausible range: ${cfg.rangeLabel}${state === "invalid" ? invalidMsg : state === "marginal" ? "\n⚠ Value is at the margin of the expected range — verify against Hugoniot data." : ""}`;
+                      const compoundKey = entry.compound.trim();
+                      const apiFieldError = customJwlApiErrors[compoundKey]?.[key];
+                      const isApiInvalid = !!apiFieldError;
+                      const tooltipText = `${cfg.fullDesc}\nPlausible range: ${cfg.rangeLabel}${state === "invalid" || isApiInvalid ? invalidMsg : state === "marginal" ? "\n⚠ Value is at the margin of the expected range — verify against Hugoniot data." : ""}`;
+
                       const inputCls = cn(
                         "w-full px-1.5 py-1 bg-background rounded text-[11px] font-mono text-foreground focus:outline-none focus:ring-1 placeholder:text-muted-foreground/35 border transition-colors",
-                        state === "invalid"
+                        state === "invalid" || isApiInvalid
                           ? "border-red-400/80 bg-red-500/5 focus:ring-red-400/40 focus:border-red-400/80"
                           : state === "marginal"
                           ? "border-amber-400/70 bg-amber-500/5 focus:ring-amber-400/40 focus:border-amber-400/70"
@@ -15733,10 +15751,10 @@ export default function BallisticsPage() {
                         <label className="flex items-center gap-0.5 text-[10px] font-semibold uppercase tracking-wider text-foreground/50">
                           {label}
                           <span className="font-normal text-muted-foreground/35 text-[9px] ml-0.5">{cfg.unit}</span>
-                          {state === "invalid" && (
+                          {(state === "invalid" || isApiInvalid) && (
                             <span className="ml-auto text-red-500 text-[9px] font-bold leading-none" title={isCrossInvalid ? "R₂ must be less than R₁" : "Out of plausible range"}>⛔</span>
                           )}
-                          {state === "marginal" && (
+                          {state === "marginal" && !isApiInvalid && (
                             <span className="ml-auto text-amber-500 text-[9px] font-bold leading-none" title="Marginal value — verify">⚠</span>
                           )}
                         </label>
@@ -15744,11 +15762,28 @@ export default function BallisticsPage() {
                           type="number"
                           step="any"
                           value={entry[key]}
-                          onChange={e => setCustomJwlEntries(prev => prev.map((x, i) => i === idx ? { ...x, [key]: e.target.value } : x))}
+                          onChange={e => {
+                            setCustomJwlEntries(prev => prev.map((x, i) => i === idx ? { ...x, [key]: e.target.value } : x));
+                            if (isApiInvalid) {
+                              setCustomJwlApiErrors(prev => {
+                                const next = { ...prev };
+                                if (next[compoundKey]) {
+                                  next[compoundKey] = { ...next[compoundKey] };
+                                  delete next[compoundKey][key];
+                                  if (Object.keys(next[compoundKey]).length === 0) delete next[compoundKey];
+                                }
+                                return next;
+                              });
+                            }
+                          }}
                           placeholder={cfg.rangeLabel.split("–")[0]}
                           className={inputCls}
                         />
-                        <p className="text-[9px] text-muted-foreground/35 leading-none">{cfg.rangeLabel}</p>
+                        {isApiInvalid ? (
+                          <p className="text-[9px] text-red-500/90 leading-tight mt-0.5">⛔ {apiFieldError}</p>
+                        ) : (
+                          <p className="text-[9px] text-muted-foreground/35 leading-none">{cfg.rangeLabel}</p>
+                        )}
                       </div>
                       );
                     })}
