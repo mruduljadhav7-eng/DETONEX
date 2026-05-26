@@ -12704,11 +12704,11 @@ function ResultsModal({
                           )}
                           {blendContainsAP && (
                             <JWLAPDeflagrationWarning
-                              formulationKey={(j.ingredient_coverage ?? [])
+                              formulationKey={`${tabCandidateIdx}:${(j.ingredient_coverage ?? [])
                                 .slice()
                                 .sort((a, b) => a.name.localeCompare(b.name))
                                 .map((ic) => `${ic.name}:${ic.mass_fraction.toFixed(4)}`)
-                                .join("|")}
+                                .join("|")}`}
                             />
                           )}
                           <JWLExportButtons
