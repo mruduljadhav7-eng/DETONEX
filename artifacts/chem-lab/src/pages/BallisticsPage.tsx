@@ -4880,6 +4880,9 @@ function JWLExportButtons({
     toast.success(`Saved ${filename}`);
   }, []);
 
+  const zipAutodynName = `jwl_${nameSlug}${apSuffix}_autodyn.txt`;
+  const zipLsDynaName  = `jwl_${nameSlug}${apSuffix}_lsdyna.txt`;
+
   const doDownloadZip = useCallback(async () => {
     const blendLine = formulationName ? `Blend:   ${formulationName}` : "Blend:   (mass-fraction weighted)";
     const apLine = apSuffix
@@ -4935,8 +4938,8 @@ function JWLExportButtons({
     ].join("\n");
 
     const zip = new JSZip();
-    zip.file("jwl_autodyn.txt", autodynCard);
-    zip.file("jwl_lsdyna.txt", lsDynaCard);
+    zip.file(zipAutodynName, autodynCard);
+    zip.file(zipLsDynaName,  lsDynaCard);
     zip.file("README.txt", readmeTxt);
     const blob = await zip.generateAsync({ type: "blob" });
     const zipName = formulationName ? `jwl_${nameSlug}${apSuffix}_cards.zip` : `jwl_cards${apSuffix}.zip`;
@@ -4947,7 +4950,7 @@ function JWLExportButtons({
     a.click();
     URL.revokeObjectURL(url);
     toast.success(`Saved ${zipName}`);
-  }, [autodynCard, lsDynaCard, nameSlug, formulationName, apSuffix]);
+  }, [autodynCard, lsDynaCard, nameSlug, formulationName, apSuffix, zipAutodynName, zipLsDynaName]);
 
   const activeCard = previewMode === "autodyn" ? autodynCard : lsDynaCard;
 
@@ -5123,19 +5126,43 @@ function JWLExportButtons({
         >
           <Download className="w-2.5 h-2.5" />
         </button>
-        <button
-          onClick={() => doDownloadZip()}
-          title={lowCoverage ? `Download both cards as jwl_${nameSlug}_cards.zip (low coverage — verify before use)` : `Download both cards as jwl_${nameSlug}_cards.zip`}
-          className={cn(
-            "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
-            lowCoverage
-              ? "bg-muted/5 border-border/25 text-muted-foreground/40 hover:border-red-400/30 hover:text-red-600/60"
-              : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-violet-400/40 hover:text-violet-600/80",
-          )}
-        >
-          <Download className="w-2.5 h-2.5" />
-          .zip
-        </button>
+        <div className="relative group/zipbtn">
+          <button
+            onClick={() => doDownloadZip()}
+            title={lowCoverage ? `Download both cards as jwl_${nameSlug}${apSuffix}_cards.zip (low coverage — verify before use)` : `Download both cards as jwl_${nameSlug}${apSuffix}_cards.zip`}
+            className={cn(
+              "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
+              lowCoverage
+                ? "bg-muted/5 border-border/25 text-muted-foreground/40 hover:border-red-400/30 hover:text-red-600/60"
+                : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-violet-400/40 hover:text-violet-600/80",
+            )}
+          >
+            <Download className="w-2.5 h-2.5" />
+            .zip
+          </button>
+          {/* Hover popover — lists filenames bundled in the ZIP */}
+          <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-50 opacity-0 group-hover/zipbtn:opacity-100 transition-opacity duration-150">
+            <div className="bg-popover border border-border/50 rounded-md shadow-lg px-2.5 py-2 text-[10px] whitespace-nowrap">
+              <p className="font-semibold text-foreground/70 mb-1 leading-none">Contains 2 files:</p>
+              <ul className="space-y-0.5">
+                <li className="flex items-center gap-1.5 text-foreground/60">
+                  <span className="inline-block w-1.5 h-1.5 rounded-sm bg-sky-400/70 flex-shrink-0" />
+                  {zipAutodynName}
+                </li>
+                <li className="flex items-center gap-1.5 text-foreground/60">
+                  <span className="inline-block w-1.5 h-1.5 rounded-sm bg-violet-400/70 flex-shrink-0" />
+                  {zipLsDynaName}
+                </li>
+              </ul>
+            </div>
+            {/* Caret */}
+            <div className="flex justify-center">
+              <div className="w-2 h-1 overflow-hidden">
+                <div className="w-2 h-2 bg-popover border-r border-b border-border/50 rotate-45 -translate-y-1/2 mx-auto" />
+              </div>
+            </div>
+          </div>
+        </div>
         <button
           onClick={() => setShowPreview(v => !v)}
           title={showPreview ? "Hide card preview" : "Show formatted card text"}
