@@ -12064,13 +12064,18 @@ function ResultsModal({
                               ⚠ {coveragePct}% of HE mass covered by JWL database. Components without literature JWL data were excluded from the blend; verify parameters before hydrocode use.
                             </p>
                           )}
-                          {j.ingredient_coverage && j.ingredient_coverage.length > 0 && (
-                            <div className="space-y-1">
-                              <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/50">
+                          {j.ingredient_coverage && j.ingredient_coverage.length > 0 && (() => {
+                            const hasUserSource = j.ingredient_coverage!.some(
+                              ing => !ing.is_detonating && ing.source === "user"
+                            );
+                            return (
+                            <details open={hasUserSource} className="space-y-1 group/blendsrc">
+                              <summary className="cursor-pointer list-none flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/50 hover:text-foreground/60 transition-colors select-none">
+                                <span className="inline-block transition-transform group-open/blendsrc:rotate-90">›</span>
                                 Blend Coverage
-                              </p>
-                              <div className="flex flex-col gap-0.5">
-                                {j.ingredient_coverage.map((ing) => {
+                              </summary>
+                              <div className="mt-1 flex flex-col gap-0.5">
+                                {j.ingredient_coverage!.map((ing) => {
                                   const isInert = ing.is_detonating === false;
                                   const isUser  = !isInert && ing.source === "user";
                                   const isDb    = !isInert && (ing.source === "database" || (ing.has_jwl && !isUser));
@@ -12142,8 +12147,9 @@ function ResultsModal({
                                   );
                                 })}
                               </div>
-                            </div>
-                          )}
+                            </details>
+                            );
+                          })()}
                           <p className="text-[10px] text-muted-foreground/40 leading-snug">
                             P(V) = A(1 − ω/R₁V)·e<sup>−R₁V</sup> + B(1 − ω/R₂V)·e<sup>−R₂V</sup> + ωE₀/V, V = v/v₀.
                             Mass-fraction-weighted blend (Lee, Hornig &amp; Kury 1968; LLNL UCRL-50422).
