@@ -15406,8 +15406,13 @@ export default function BallisticsPage() {
               <p className="text-[11px] text-muted-foreground/60">
                 Enter Hugoniot-derived JWL fits for proprietary or developmental compounds not in the public database. The compound name must match the ingredient name in the composition above (case-insensitive).
               </p>
-              {customJwlEntries.map((entry, idx) => (
+              {customJwlEntries.map((entry, idx) => {
+                const _nameTrimmed = entry.compound.trim();
+                const _blendNames = new Set(compositionRows.map(r => r.component.trim().toLowerCase()).filter(Boolean));
+                const _noMatch = _nameTrimmed.length > 0 && !_blendNames.has(_nameTrimmed.toLowerCase());
+                return (
                 <div key={idx} className="border border-border/40 rounded-lg p-3 space-y-3 bg-muted/5">
+                  <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <input
                       type="text"
@@ -15422,6 +15427,12 @@ export default function BallisticsPage() {
                       className="text-muted-foreground/40 hover:text-red-500 transition-colors text-xs px-1"
                       title="Remove this entry"
                     >✕</button>
+                  </div>
+                  {_noMatch && (
+                    <p className="text-[10px] text-amber-600 dark:text-amber-400/80 leading-snug pl-0.5">
+                      ⚠ No matching ingredient in current blend — this override will be ignored
+                    </p>
+                  )}
                   </div>
                   <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
                     {([
@@ -15470,7 +15481,8 @@ export default function BallisticsPage() {
                     })}
                   </div>
                 </div>
-              ))}
+                );
+              })}
               <div className="flex items-center gap-4 flex-wrap">
                 <button
                   type="button"
