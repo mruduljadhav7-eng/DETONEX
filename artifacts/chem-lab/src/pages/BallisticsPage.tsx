@@ -51,28 +51,17 @@ import {
 
 // ── Types ───────────────────────────────────────────────────────────────────────
 
-type Platform =
-  | "small_arms" | "artillery" | "rocket" | "missile"
-  | "mortar"     | "gas_generator" | "pyrotechnic";
+const PLATFORMS = [
+  { id: "small_arms",    label: "Small Arms",    icon: Target,      desc: "Pistols, rifles, carbines" },
+  { id: "artillery",     label: "Artillery",     icon: IconCannon,  desc: "Howitzers, large-calibre guns" },
+  { id: "rocket",        label: "Rocket Motor",  icon: Rocket,      desc: "Solid rocket motors" },
+  { id: "missile",       label: "Missile",       icon: IconMissile, desc: "Tactical & strategic missiles" },
+  { id: "mortar",        label: "Mortar",        icon: Bomb,        desc: "Low-pressure tube launch" },
+  { id: "gas_generator", label: "Gas Generator", icon: Flame,       desc: "Airbags, ejection seats, actuators" },
+  { id: "pyrotechnic",   label: "Pyrotechnic",   icon: Sparkles,    desc: "Flares, igniters, tracers, smoke" },
+] as const;
 
-type PlatformEntry = {
-  id: Platform;
-  label: string;
-  desc: string;
-} & (
-  | { icon: React.ComponentType<{ className?: string }>; img?: never }
-  | { img: string; icon?: never }
-);
-
-const PLATFORMS: PlatformEntry[] = [
-  { id: "small_arms",    label: "Small Arms",    icon: Target,  desc: "Pistols, rifles, carbines" },
-  { id: "artillery",     label: "Artillery",     img: "/icons/artillery.png",   desc: "Howitzers, large-calibre guns" },
-  { id: "rocket",        label: "Rocket Motor",  icon: Rocket,  desc: "Solid rocket motors" },
-  { id: "missile",       label: "Missile",       img: "/icons/missile.png",     desc: "Tactical & strategic missiles" },
-  { id: "mortar",        label: "Mortar",        img: "/icons/mortar.png",      desc: "Low-pressure tube launch" },
-  { id: "gas_generator", label: "Gas Generator", icon: Flame,   desc: "Airbags, ejection seats, actuators" },
-  { id: "pyrotechnic",   label: "Pyrotechnic",   img: "/icons/pyrotechnic.png", desc: "Flares, igniters, tracers, smoke" },
-];
+type Platform = (typeof PLATFORMS)[number]["id"];
 
 const OBJECTIVES: { id: string; label: string }[] = [
   { id: "maximize_specific_impulse",   label: "Maximize Specific Impulse (Isp)" },
@@ -15596,8 +15585,8 @@ export default function BallisticsPage() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               {PLATFORMS.map(p => {
+                const Icon = p.icon;
                 const selected = platform === p.id;
-                const PIcon = (p as { icon?: React.ComponentType<{ className?: string }> }).icon;
                 return (
                   <button
                     key={p.id}
@@ -15609,18 +15598,7 @@ export default function BallisticsPage() {
                         : "border-border/60 bg-card hover:border-border hover:bg-muted/10 text-foreground"
                     )}
                   >
-                    {p.img ? (
-                      <img
-                        src={p.img}
-                        alt={p.label}
-                        className={cn(
-                          "w-5 h-5 flex-shrink-0 mt-0.5 object-contain dark:invert",
-                          selected ? "opacity-100" : "opacity-55"
-                        )}
-                      />
-                    ) : PIcon ? (
-                      <PIcon className={cn("w-5 h-5 flex-shrink-0 mt-0.5", selected ? "text-primary" : "text-muted-foreground/60")} />
-                    ) : null}
+                    <Icon className={cn("w-5 h-5 flex-shrink-0 mt-0.5", selected ? "text-primary" : "text-muted-foreground/60")} />
                     <div>
                       <p className="text-sm font-semibold leading-snug">{p.label}</p>
                       <p className={cn("text-xs leading-snug", selected ? "text-primary/70" : "text-muted-foreground/50")}>{p.desc}</p>
