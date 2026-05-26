@@ -12,19 +12,19 @@ import {
 
 /* ── Platform icon silhouettes ──────────────────────────────────────────────── */
 
-/** Ballistic missile — V2 silhouette, vertical with swept base fins */
+/** Ballistic missile — horizontal V2, nose right, fins+nozzle left */
 const IconMissile = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-    {/* Pointed ogive nose cone */}
-    <path d="M9.5 7 L12 1.5 L14.5 7 Z" />
-    {/* Main cylindrical body */}
-    <rect x="9.5" y="7" width="5" height="11.5" rx="0.5" />
-    {/* Left swept fin — spreads wide at base */}
-    <path d="M9.5 14.5 L4 23 L10 19.5 Z" />
-    {/* Right swept fin */}
-    <path d="M14.5 14.5 L20 23 L14 19.5 Z" />
-    {/* Centre exhaust nozzle */}
-    <path d="M10.5 18.5 L12 22.5 L13.5 18.5 Z" />
+    {/* Main body */}
+    <rect x="4" y="9.5" width="15.5" height="5" rx="0.5" />
+    {/* Nose cone — points right */}
+    <path d="M19.5 9.5 L22.5 12 L19.5 14.5 Z" />
+    {/* Upper fin — shorter, sweeps upward from left */}
+    <path d="M5.5 9.5 L3 6 L9 9.5 Z" />
+    {/* Lower fin — shorter, sweeps downward from left */}
+    <path d="M5.5 14.5 L3 18 L9 14.5 Z" />
+    {/* Exhaust nozzle — points left */}
+    <path d="M4 10.5 L1.5 12 L4 13.5 Z" />
   </svg>
 );
 
