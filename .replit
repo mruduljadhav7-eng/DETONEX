@@ -37,6 +37,10 @@ args = "Ballistics Engine"
 task = "workflow.run"
 args = "engine-tests"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "stabiliser-kinetics"
+
 [[workflows.workflow]]
 name = "Chemistry Engine"
 author = "agent"
@@ -71,6 +75,17 @@ isValidation = true
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "bash scripts/run-engine-tests.sh"
+
+[[workflows.workflow]]
+name = "stabiliser-kinetics"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/run-frontend-tests.sh"
+
+[workflows.workflow.metadata]
+isValidation = true
 
 
 [agent]
