@@ -5089,6 +5089,11 @@ function JWLExportButtons({
       //   number          → optional-sign digits with optional decimal/exponent
       //   ALLCAPS ident   → [A-Z_][A-Z_0-9]+ (PARAMETER_A, JWL, …)
       const RE = /(!.*)|(\"(?:[^\"\\]|\\.)*\")|(-?\d+\.?\d*(?:[eE][+-]?\d+)?)|([A-Z_][A-Z_0-9]+)/g;
+      // AUTODYN keyword=value lines: numeric values longer than this are likely
+      // to be truncated or misread by the solver.  The pad() builder in
+      // autodynCard allocates 18 chars for the value column; 20 is the
+      // practical AUTODYN parser limit for a single value token.
+      const AUTODYN_MAX_VALUE_LEN = 20;
       let last = 0;
       let m: RegExpExecArray | null;
       let k = 0;
@@ -5103,8 +5108,26 @@ function JWLExportButtons({
           // quoted string
           parts.push(<span key={k++} className={tc.string}>{m[2]}</span>);
         } else if (m[3] !== undefined) {
-          // number
-          parts.push(<span key={k++} className={tc.number}>{m[3]}</span>);
+          // number — flag if it exceeds AUTODYN's practical value-field width
+          const numTok = m[3];
+          if (!isLsDyna && numTok.length > AUTODYN_MAX_VALUE_LEN) {
+            parts.push(
+              <span
+                key={k++}
+                className={tc.overflow}
+                title={`Value is ${numTok.length} chars — exceeds the AUTODYN ${AUTODYN_MAX_VALUE_LEN}-char value limit`}
+              >
+                {numTok}
+              </span>
+            );
+            parts.push(
+              <span key={k++ + "_lbl"} className={`ml-1 text-[9px] font-semibold uppercase tracking-wide select-none ${tc.overflowLabel}`}>
+                value too long
+              </span>
+            );
+          } else {
+            parts.push(<span key={k++} className={tc.number}>{numTok}</span>);
+          }
         } else if (m[4] !== undefined) {
           // ALLCAPS identifier / keyword
           parts.push(<span key={k++} className={tc.ident}>{m[4]}</span>);
