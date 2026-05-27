@@ -15557,12 +15557,12 @@ export default function BallisticsPage() {
   return (
     <div className="ballistics-page h-screen overflow-y-auto bg-background text-foreground">
 
-      <header className="sticky top-0 z-40 border-b border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900">
+      <header className="sticky top-0 z-40 border-b-2 border-blue-600/70 bg-slate-800 shadow-md">
         <div className="max-w-5xl mx-auto flex items-center gap-3 px-4 py-3">
           <div className="flex items-center gap-2">
-            <Crosshair className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            <h1 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">Ballistics Designer</h1>
-            <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded border border-orange-500/50 bg-orange-500/15 text-orange-600 dark:text-orange-400 uppercase tracking-wide">
+            <Crosshair className="w-4 h-4 text-blue-400" />
+            <h1 className="text-sm font-bold text-white tracking-tight">Ballistics Designer</h1>
+            <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded border border-orange-400/70 bg-orange-500/20 text-orange-300 uppercase tracking-wide">
               Research Only
             </span>
           </div>
@@ -15570,7 +15570,7 @@ export default function BallisticsPage() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => navigate("/lab")}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:border-blue-400 dark:hover:border-blue-500 text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-blue-300 transition-all text-[11px] font-medium tracking-wide shadow-sm"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-slate-500 bg-slate-700 hover:bg-slate-600 hover:border-blue-400 text-slate-200 hover:text-white transition-all text-[11px] font-medium tracking-wide"
             >
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18" />
@@ -15579,14 +15579,14 @@ export default function BallisticsPage() {
             </button>
             <button
               onClick={() => navigate("/retro")}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:border-blue-400 dark:hover:border-blue-500 text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-blue-300 transition-all text-[11px] font-medium tracking-wide shadow-sm"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-slate-500 bg-slate-700 hover:bg-slate-600 hover:border-blue-400 text-slate-200 hover:text-white transition-all text-[11px] font-medium tracking-wide"
             >
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 12h18M3 6l9-3 9 3M3 18l9 3 9-3" />
               </svg>
               Retrosynthesis
             </button>
-            <div className="w-px h-4 bg-slate-300 dark:bg-slate-600" />
+            <div className="w-px h-4 bg-slate-500" />
             <ThemeToggle />
           </div>
         </div>
@@ -15796,7 +15796,7 @@ export default function BallisticsPage() {
           >
             <div className="flex items-center gap-2">
               <Settings2 className="w-4 h-4 text-muted-foreground/60" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Advanced Physics Settings</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-foreground">Advanced Physics Settings</span>
               <span className="text-xs text-muted-foreground/40">optional</span>
             </div>
             {showAdvanced ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
@@ -15805,10 +15805,10 @@ export default function BallisticsPage() {
             <div className="px-4 py-4 space-y-4 border-t border-border/40">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
                     Chamber Pressure (MPa)
                   </label>
-                  <p className="text-xs text-muted-foreground/40">Reference pressure for burn-rate law (Vieille: r = a·P^n). Default: 7.0 MPa</p>
+                  <p className="text-xs text-muted-foreground/40">Reference pressure for burn-rate regression. Default: 7.0 MPa</p>
                   <input
                     type="number"
                     min="0.1"
@@ -15821,11 +15821,11 @@ export default function BallisticsPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
                     Pressure Range
                   </label>
                   <p className="text-xs text-muted-foreground/40">
-                    Typical ranges: small arms 300–500 MPa · artillery 300–450 MPa · rockets 5–20 MPa · mortars 40–100 MPa
+                    Typical ranges: small arms 200–450 MPa · artillery 350–700 MPa · rockets 3.5–21 MPa · mortars 50–300 MPa
                   </p>
                   <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[11px] text-muted-foreground/60 font-mono">
                     {parseFloat(chamberPressureMpa) > 0 && !isNaN(parseFloat(chamberPressureMpa))
@@ -15836,7 +15836,7 @@ export default function BallisticsPage() {
               </div>
               <div className="grid grid-cols-2 gap-4 mt-2">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
                     Nozzle Expansion Ratio (ε)
                   </label>
                   <p className="text-xs text-muted-foreground/40">Ae/At — area ratio of nozzle exit to throat. Default: 10 (typical rocket motor). Range: 2–100</p>
@@ -15852,7 +15852,7 @@ export default function BallisticsPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
                     Effect on Delivered Isp
                   </label>
                   <p className="text-xs text-muted-foreground/40">
@@ -15867,7 +15867,7 @@ export default function BallisticsPage() {
               </div>
               <div className="grid grid-cols-2 gap-4 mt-2">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
                     Altitude (km)
                   </label>
                   <p className="text-xs text-muted-foreground/40">
@@ -15885,7 +15885,7 @@ export default function BallisticsPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
                     Isp at Altitude
                   </label>
                   <p className="text-xs text-muted-foreground/40">
@@ -15908,7 +15908,7 @@ export default function BallisticsPage() {
               {/* ── Propellant Class + O/F Sweep Range ── */}
               <div className="grid grid-cols-2 gap-4 mt-2">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
                     Propellant Class
                   </label>
                   <p className="text-xs text-muted-foreground/40">
@@ -15925,7 +15925,7 @@ export default function BallisticsPage() {
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
                     O/F Sweep Range
                   </label>
                   <p className="text-xs text-muted-foreground/40">
@@ -15987,7 +15987,7 @@ export default function BallisticsPage() {
               {/* ── JWL Coverage Threshold ── */}
               <div className="grid grid-cols-2 gap-4 mt-2">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
                     JWL Coverage Threshold (%)
                   </label>
                   <p className="text-xs text-muted-foreground/40">
@@ -16005,7 +16005,7 @@ export default function BallisticsPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
                     Coverage Bands
                   </label>
                   <p className="text-xs text-muted-foreground/40">
@@ -16030,7 +16030,7 @@ export default function BallisticsPage() {
               <div className="border-t border-border/30 pt-4 mt-2">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">Settings Profile</p>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-foreground">Settings Profile</p>
                     <p className="text-xs text-muted-foreground/40 mt-0.5">Export the current values as a JSON file or import a previously saved profile to restore all fields at once.</p>
                   </div>
                   <div className="flex items-center gap-2">
