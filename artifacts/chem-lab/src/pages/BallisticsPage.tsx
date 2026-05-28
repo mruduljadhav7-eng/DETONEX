@@ -1915,6 +1915,63 @@ const CHART_COLORS = {
   eps:      "#059669",  // emerald-600— matches Eps component
 } as const;
 
+// Shared tooltip base style (used by CHART_TOOLTIP_BASE_STYLE and inline tooltips)
+const CHART_TOOLTIP_BASE_STYLE: React.CSSProperties = {
+  backgroundColor: "hsl(var(--popover))",
+  border: "1px solid hsl(var(--border) / 0.6)",
+  borderRadius: 6,
+  fontSize: 12,
+  color: "hsl(var(--foreground))",
+  padding: "6px 10px",
+};
+
+// Custom Recharts tooltip content for single-series Isp charts.
+// Renders a semantic-color dot + symbol-colored label so the tooltip matches
+// the chem-sym visual language.  Recharts clones this element and injects
+// active/payload/label as props at runtime.
+function IspTooltipContent({
+  active,
+  payload,
+  label,
+  labelFormatter,
+  seriesColor = CHART_COLORS.isp,
+}: {
+  active?: boolean;
+  payload?: Array<{ name: string; value: number | null; color?: string }>;
+  label?: number;
+  labelFormatter: (l: number) => string;
+  seriesColor?: string;
+}) {
+  if (!active || !payload || payload.length === 0) return null;
+  const entry = payload[0];
+  const color = entry.color ?? seriesColor;
+  return (
+    <div style={CHART_TOOLTIP_BASE_STYLE}>
+      {label != null && (
+        <p style={{ margin: "0 0 3px", fontWeight: 600, color: "hsl(var(--foreground))" }}>
+          {labelFormatter(label)}
+        </p>
+      )}
+      <p style={{ margin: 0, display: "flex", alignItems: "center", gap: 5 }}>
+        <span
+          style={{
+            display: "inline-block",
+            width: 8,
+            height: 8,
+            borderRadius: "50%",
+            backgroundColor: color,
+            flexShrink: 0,
+          }}
+        />
+        <span style={{ color, fontWeight: 600 }}>{entry.name}</span>
+        <span style={{ marginLeft: 2 }}>
+          {entry.value != null ? `${Number(entry.value).toFixed(1)} s` : "—"}
+        </span>
+      </p>
+    </div>
+  );
+}
+
 // ── SVG axis-label helper — renders Isp with proper subscript inside Recharts SVG ──
 function IspSvgAxisLabel({
   viewBox,
@@ -2064,12 +2121,12 @@ function IspVsOfChart({
               {...axisProps}
             />
             <ReTooltip
-              contentStyle={tooltipStyle}
-              formatter={(v: number, name: string) => [
-                `${Number(v).toFixed(1)} s`,
-                name === "Isp" ? "Isp (vacuum)" : name,
-              ]}
-              labelFormatter={(l: number) => `O/F = ${Number(l).toFixed(2)}`}
+              content={
+                <IspTooltipContent
+                  labelFormatter={(l: number) => `O/F = ${Number(l).toFixed(2)}`}
+                  seriesColor={CHART_COLORS.isp}
+                />
+              }
             />
             <Line
               data={chartData}
@@ -2079,7 +2136,7 @@ function IspVsOfChart({
               strokeWidth={2.2}
               dot={false}
               isAnimationActive={false}
-              name="Isp"
+              name="Isp (vacuum)"
             />
             {/* Current O/F marker */}
             {current_of != null && currentIsp != null && (
@@ -2206,9 +2263,12 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
               {...axisProps}
             />
             <ReTooltip
-              contentStyle={tooltipStyle}
-              formatter={(v: number) => [`${Number(v).toFixed(1)} s`, "Isp delivered"]}
-              labelFormatter={(l: number) => `ε = ${Number(l).toFixed(1)}`}
+              content={
+                <IspTooltipContent
+                  labelFormatter={(l: number) => `ε = ${Number(l).toFixed(1)}`}
+                  seriesColor={CHART_COLORS.isp}
+                />
+              }
             />
             <Line
               data={chartData}
@@ -12464,9 +12524,16 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
                   {...axisProps}
                 />
                 <ReTooltip
-                  contentStyle={tooltipStyle}
-                  formatter={(v: number) => [`${Number(v).toFixed(1)} s`, "Isp delivered"]}
-                  labelFormatter={(l: number) => axis === "pc" ? `P_c = ${Number(l).toFixed(2)} MPa` : `ε = ${Number(l).toFixed(1)}`}
+                  content={
+                    <IspTooltipContent
+                      labelFormatter={(l: number) =>
+                        axis === "pc"
+                          ? `P_c = ${Number(l).toFixed(2)} MPa`
+                          : `ε = ${Number(l).toFixed(1)}`
+                      }
+                      seriesColor={CHART_COLORS.isp}
+                    />
+                  }
                 />
                 <Line
                   data={chartData}
