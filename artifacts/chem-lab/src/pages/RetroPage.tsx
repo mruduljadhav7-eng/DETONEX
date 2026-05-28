@@ -1896,11 +1896,19 @@ const AVOID_FLAGS = [
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
+// sessionStorage key — stores { query, result } so navigation back restores the last search
+const SS_RETRO_KEY = "mj_retro_session";
+
 export default function RetroPage() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
 
-  const [resolvedQuery, setResolvedQuery] = useState("");
+  const [resolvedQuery, setResolvedQuery] = useState<string>(() => {
+    try {
+      const s = sessionStorage.getItem(SS_RETRO_KEY);
+      return s ? (JSON.parse(s).query ?? "") : "";
+    } catch { return ""; }
+  });
   const [context, setContext] = useState("");
   const [mode, setMode] = useState<"STANDARD" | "TEACHING_DETAILED" | "QUICK_OVERVIEW">("STANDARD");
   const [scale, setScale] = useState<"lab" | "pilot" | "production">("lab");
@@ -1911,7 +1919,12 @@ export default function RetroPage() {
   const [avoidReagents, setAvoidReagents] = useState("");
 
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<RetroResult | null>(null);
+  const [result, setResult] = useState<RetroResult | null>(() => {
+    try {
+      const s = sessionStorage.getItem(SS_RETRO_KEY);
+      return s ? (JSON.parse(s).result ?? null) : null;
+    } catch { return null; }
+  });
   const [error, setError] = useState<string | null>(null);
 
   // Authorized Research Mode state
@@ -1933,6 +1946,8 @@ export default function RetroPage() {
     setError(null);
     setRestrictedConfirmed(false);
     setShowRestrictedConfirm(false);
+    // Clear the cached session so a stale result is never shown if this search fails
+    try { sessionStorage.removeItem(SS_RETRO_KEY); } catch {}
 
     const body: Record<string, unknown> = {
       target: {
@@ -1992,6 +2007,10 @@ export default function RetroPage() {
       }
 
       setResult(raw as RetroResult);
+      // Persist so navigating to the Lab and back restores this result
+      try {
+        sessionStorage.setItem(SS_RETRO_KEY, JSON.stringify({ query: resolvedQuery.trim(), result: raw }));
+      } catch {}
     } catch (e: any) {
       setError(e?.message ?? "An unexpected error occurred.");
     } finally {
