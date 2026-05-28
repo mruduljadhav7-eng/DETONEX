@@ -4959,7 +4959,9 @@ function JWLExportButtons({
         : [];
     return [
       "! JWL EOS — MJ Labs Virtual Chemistry Lab",
-      `! Units: GPa / g·cm⁻³   Blend: mass-fraction weighted`,
+      formulationName
+        ? `! Blend: ${formulationName}`
+        : `! Units: GPa / g·cm⁻³   Blend: mass-fraction weighted`,
       "! Ref: Lee, Hornig & Kury (1968) LLNL UCRL-50422",
       "! WARNING: Validate against experimental Hugoniot data before production use.",
       "!",
