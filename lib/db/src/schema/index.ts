@@ -522,3 +522,24 @@ export const ballisticExperimentsTable = pgTable("ballistic_experiments", {
 });
 
 export type DbBallisticExperiment = typeof ballisticExperimentsTable.$inferSelect;
+
+// ── UI Preferences (server-session persistence) ───────────────────────────────
+// Keyed by a server-issued session UUID (`mjlabs_sid` httpOnly cookie).
+// The server assigns the UUID on first contact and stores it in an httpOnly
+// SameSite=Lax cookie — the client never supplies its own identity.
+// Preferences persist within the same browser session.
+// Cross-device/cross-browser persistence requires user authentication (future).
+
+export const uiPreferencesTable = pgTable("ui_preferences", {
+  clientId:    text("client_id").primaryKey(),
+  previewTheme: text("preview_theme").notNull().default("default"),
+  previewMode:  text("preview_mode").notNull().default("autodyn"),
+  previewBg:    text("preview_bg").notNull().default("dark"),
+  updatedAt:    timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertUiPreferencesSchema = createInsertSchema(uiPreferencesTable).omit({
+  updatedAt: true,
+});
+export type InsertUiPreferences = z.infer<typeof insertUiPreferencesSchema>;
+export type DbUiPreferences     = typeof uiPreferencesTable.$inferSelect;

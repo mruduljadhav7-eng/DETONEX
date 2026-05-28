@@ -4917,6 +4917,8 @@ const JWL_PREVIEW_BG_LS_KEY   = "jwl_preview_bg";
 const JWL_PREVIEW_SHOW_LS_KEY  = "jwl_showPreview";
 const JWL_PREVIEW_MODE_LS_KEY  = "jwl_previewMode";
 
+const PREFS_DEBOUNCE_MS = 800;
+
 /** Container class applied to the <pre> block for each background mode. */
 const PREVIEW_BG_CONTAINER: Record<PreviewBg, string> = {
   dark:  "bg-muted/5",
@@ -5030,6 +5032,55 @@ function JWLExportButtons({
   const toggleBg = useCallback(() => {
     setPreviewBg(b => b === "dark" ? "light" : "dark");
   }, []);
+
+  // ── Server-side preference sync ──────────────────────────────────────────────
+  // prefsFetchDone gates the write effect so localStorage-initialised defaults
+  // cannot race against an in-flight GET and overwrite existing server prefs.
+  const prefsFetchDone = useRef(false);
+
+  // On mount: fetch saved preferences from the server and apply them.
+  // Server wins over localStorage — covers the case where the user cleared
+  // browser storage.  The server identifies the session via an httpOnly cookie
+  // it issues on first contact; no user-supplied identity appears in the URL.
+  useEffect(() => {
+    const base = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
+    fetch(`${base}/api/prefs`, { credentials: "include" })
+      .then(r => r.ok ? r.json() : null)
+      .then((prefs: { previewTheme?: string; previewMode?: string; previewBg?: string } | null) => {
+        if (prefs) {
+          if ((THEME_CYCLE as readonly string[]).includes(prefs.previewTheme ?? "")) {
+            setPreviewTheme(prefs.previewTheme as PreviewTheme);
+          }
+          if (prefs.previewMode === "autodyn" || prefs.previewMode === "lsdyna") {
+            setPreviewMode(prefs.previewMode);
+          }
+          if (prefs.previewBg === "dark" || prefs.previewBg === "light") {
+            setPreviewBg(prefs.previewBg);
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => { prefsFetchDone.current = true; });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // On change: debounce-write the three preference values to the server.
+  // The gate ensures we never issue a PUT before the initial GET has settled,
+  // so we can never accidentally overwrite server preferences with stale
+  // localStorage defaults.
+  useEffect(() => {
+    if (!prefsFetchDone.current) return;
+    const base = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
+    const timer = setTimeout(() => {
+      fetch(`${base}/api/prefs`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ previewTheme, previewMode, previewBg }),
+      }).catch(() => {});
+    }, PREFS_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [previewTheme, previewMode, previewBg]);
 
   const autodynCard = useMemo(() => {
     const pad = (label: string, val: string, comment?: string) => {
