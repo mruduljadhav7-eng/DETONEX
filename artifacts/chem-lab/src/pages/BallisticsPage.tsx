@@ -16557,7 +16557,7 @@ function formatRelativeTime(isoString: string): string {
 
 export default function BallisticsPage() {
   const [, navigate] = useLocation();
-  const { registerRun, registerExportPdf, registerSave, registerLoad, setCurrentFormulationName, setStatusMessage, topOffset, bottomOffset } = useShell();
+  const { registerRun, registerExportPdf, registerSave, registerLoad, setCurrentFormulationName, setStatusMessage, setIsDirty, topOffset, bottomOffset } = useShell();
   const [designerMode, setDesignerMode] = useState<DesignerMode>("advanced");
   const [platform, setPlatform] = useState<Platform | "">("");
   const [objective, setObjective] = useState("");
@@ -17188,6 +17188,23 @@ export default function BallisticsPage() {
       customJwlEntries,
     };
   });
+
+  // ── Dirty-state tracking ───────────────────────────────────────────────────
+  // Watches every formulation field. Skips the initial mount render so simply
+  // opening the page doesn't immediately mark it dirty.
+  // On load, React fires child effects before parent effects, so this runs
+  // before AppShell's currentFormulationName effect that resets isDirty — the
+  // net result after load is isDirty=false (correct).
+  const _dirtySkipFirst = useRef(true);
+  useEffect(() => {
+    if (_dirtySkipFirst.current) { _dirtySkipFirst.current = false; return; }
+    setIsDirty(true);
+  }, [
+    designerMode, platform, objective, customObjective, constraints, notes,
+    compositionRows, useExistingComp, showAdvanced, chamberPressureMpa,
+    nozzleExpansionRatio, altitudeKm, propellantClass, ofMin, ofMax,
+    grainGeom, motorPropMassKg, gunParams, customJwlEntries,
+  ]);
 
   useEffect(() => {
     registerSave((name: string) => {
