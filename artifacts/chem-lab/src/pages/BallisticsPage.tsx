@@ -13260,133 +13260,9 @@ function ResultsModal({
                               ⚠ {coveragePct}% of HE mass covered by JWL database. Components without literature JWL data were excluded from the blend; verify parameters before hydrocode use.
                             </p>
                           )}
-                          {j.ingredient_coverage && j.ingredient_coverage.length > 0 && (() => {
-                            const hasUserSource = j.ingredient_coverage!.some(
-                              ing => !ing.is_detonating && ing.source === "user"
-                            );
-                            return (
-                            <details open={hasUserSource} className="space-y-1 group/blendsrc">
-                              <summary className="cursor-pointer list-none flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/50 hover:text-foreground/60 transition-colors select-none">
-                                <span className="inline-block transition-transform group-open/blendsrc:rotate-90">›</span>
-                                Blend Coverage
-                              </summary>
-                              <div className="mt-1 flex flex-col gap-0.5">
-                                {j.ingredient_coverage!.map((ing) => {
-                                  const isInert = ing.is_detonating === false;
-                                  const isUser  = !isInert && ing.source === "user";
-                                  const isDb    = !isInert && (ing.source === "database" || (ing.has_jwl && !isUser));
-                                  const isMissing = !isInert && !isUser && !isDb;
-
-                                  // Compute per-param deviations when the user supplied their own
-                                  // values AND a DB reference exists for the same compound.
-                                  const JWL_PARAM_KEYS = ["A", "B", "R1", "R2", "omega", "E0", "rho0"] as const;
-                                  const DEVIATION_THRESHOLD = 0.20; // 20 % relative
-                                  type DeviationEntry = { param: string; userVal: number; dbVal: number; pct: number };
-                                  const deviations: DeviationEntry[] = [];
-                                  if (isUser && ing.user_jwl && ing.db_jwl) {
-                                    for (const p of JWL_PARAM_KEYS) {
-                                      const uv = ing.user_jwl[p];
-                                      const dv = ing.db_jwl[p];
-                                      if (uv !== undefined && dv !== undefined && Math.abs(dv) > 1e-12) {
-                                        const pct = (uv - dv) / Math.abs(dv);
-                                        if (Math.abs(pct) > DEVIATION_THRESHOLD) {
-                                          deviations.push({ param: p, userVal: uv, dbVal: dv, pct });
-                                        }
-                                      }
-                                    }
-                                  }
-
-                                  return (
-                                    <div
-                                      key={ing.name}
-                                      className={cn(
-                                        "flex items-center justify-between gap-2 px-2 py-1 rounded border text-[10px]",
-                                        isInert
-                                          ? "bg-muted/5 border-border/15 opacity-50"
-                                          : isUser
-                                          ? "bg-amber-500/8 border-amber-500/20"
-                                          : isDb
-                                          ? "bg-emerald-500/5 border-emerald-500/15"
-                                          : "bg-red-500/5 border-red-500/15",
-                                      )}
-                                    >
-                                      <div className="flex items-start gap-1.5 min-w-0">
-                                        <span className="flex-shrink-0 mt-0.5">
-                                          {isInert
-                                            ? <span className="w-2.5 h-2.5 flex items-center justify-center text-muted-foreground/40 text-[9px] font-bold">—</span>
-                                            : isUser
-                                            ? <AlertTriangle className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" />
-                                            : isDb
-                                            ? <Check className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
-                                            : <X className="w-2.5 h-2.5 text-red-500 dark:text-red-400" />}
-                                        </span>
-                                        <div className="min-w-0 flex flex-col">
-                                          <span className={cn(
-                                            "truncate font-mono",
-                                            isInert
-                                              ? "text-muted-foreground/40"
-                                              : isUser
-                                              ? "text-amber-800 dark:text-amber-300"
-                                              : isDb
-                                              ? "text-foreground/70"
-                                              : "text-red-700 dark:text-red-400",
-                                          )}>
-                                            {ing.name}
-                                          </span>
-                                          {ing.role && (
-                                            <span className="text-[9px] text-muted-foreground/40 leading-tight -mt-px">
-                                              {_humaniseRole(ing.role)}
-                                            </span>
-                                          )}
-                                          {deviations.length > 0 && (
-                                            <span
-                                              title={deviations
-                                                .map(d =>
-                                                  `${d.param}: user=${d.userVal.toPrecision(4)}, DB=${d.dbVal.toPrecision(4)} (${d.pct > 0 ? "+" : ""}${(d.pct * 100).toFixed(0)}%)`
-                                                )
-                                                .join("\n")}
-                                              className="mt-0.5 w-fit text-[8px] font-bold uppercase tracking-wide cursor-help px-1 py-px rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30"
-                                            >
-                                              Δ {deviations.length}&nbsp;param{deviations.length > 1 ? "s" : ""}&nbsp;&gt;20%
-                                            </span>
-                                          )}
-                                        </div>
-                                      </div>
-                                      <div className="flex items-center gap-1.5 flex-shrink-0">
-                                        <span className={cn("font-mono", isInert ? "text-muted-foreground/30" : "text-muted-foreground/50")}>
-                                          {(ing.mass_fraction * 100).toFixed(1)} wt%
-                                        </span>
-                                        <span
-                                          title={
-                                            isInert
-                                              ? "Non-detonating ingredient — not applicable to JWL EOS"
-                                              : isUser
-                                              ? "Parameters from user-supplied override — not independently validated"
-                                              : isDb
-                                              ? "Parameters from built-in JWL database"
-                                              : "No JWL data — excluded from blend EOS"
-                                          }
-                                          className={cn(
-                                            "px-1.5 rounded border text-[9px] font-bold uppercase cursor-help",
-                                            isInert
-                                              ? "bg-muted/10 text-muted-foreground/40 border-border/20"
-                                              : isUser
-                                              ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30"
-                                              : isDb
-                                              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
-                                              : "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20",
-                                          )}
-                                        >
-                                          {isInert ? "N/A" : isUser ? "User" : isDb ? "DB" : "Missing"}
-                                        </span>
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </details>
-                            );
-                          })()}
+                          {j.ingredient_coverage && j.ingredient_coverage.length > 0 && (
+                            <BlendCoverageDetails ingredientCoverage={j.ingredient_coverage} />
+                          )}
                           <p className="text-[10px] text-muted-foreground/40 leading-snug">
                             P(V) = A(1 − ω/R₁V)·e<sup>−R₁V</sup> + B(1 − ω/R₂V)·e<sup>−R₂V</sup> + ωE₀/V, V = v/v₀.
                             Mass-fraction-weighted blend (Lee, Hornig &amp; Kury 1968; LLNL UCRL-50422).
@@ -15513,6 +15389,152 @@ const PROPELLANT_CLASS_OPTIONS = [
 ];
 
 type DesignerMode = "simple" | "advanced" | "expert";
+
+const BLEND_COVERAGE_LS_KEY = "jwl_blendCoverageOpen";
+
+function BlendCoverageDetails({ ingredientCoverage }: { ingredientCoverage: JWLIngredientCoverage[] }) {
+  const hasUserSource = ingredientCoverage.some(
+    ing => !ing.is_detonating && ing.source === "user"
+  );
+
+  const [open, setOpen] = useState<boolean>(() => {
+    try {
+      const stored = localStorage.getItem(BLEND_COVERAGE_LS_KEY);
+      if (stored !== null) return stored === "true";
+    } catch { /* ignore */ }
+    return hasUserSource;
+  });
+
+  const handleToggle = (e: React.SyntheticEvent<HTMLDetailsElement>) => {
+    const newOpen = e.currentTarget.open;
+    setOpen(newOpen);
+    try {
+      localStorage.setItem(BLEND_COVERAGE_LS_KEY, String(newOpen));
+    } catch { /* ignore */ }
+  };
+
+  return (
+    <details open={open} onToggle={handleToggle} className="space-y-1 group/blendsrc">
+      <summary className="cursor-pointer list-none flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/50 hover:text-foreground/60 transition-colors select-none">
+        <span className="inline-block transition-transform group-open/blendsrc:rotate-90">›</span>
+        Blend Coverage
+      </summary>
+      <div className="mt-1 flex flex-col gap-0.5">
+        {ingredientCoverage.map((ing) => {
+          const isInert = ing.is_detonating === false;
+          const isUser  = !isInert && ing.source === "user";
+          const isDb    = !isInert && (ing.source === "database" || (ing.has_jwl && !isUser));
+
+          // Compute per-param deviations when the user supplied their own
+          // values AND a DB reference exists for the same compound.
+          const JWL_PARAM_KEYS = ["A", "B", "R1", "R2", "omega", "E0", "rho0"] as const;
+          const DEVIATION_THRESHOLD = 0.20; // 20 % relative
+          type DeviationEntry = { param: string; userVal: number; dbVal: number; pct: number };
+          const deviations: DeviationEntry[] = [];
+          if (isUser && ing.user_jwl && ing.db_jwl) {
+            for (const p of JWL_PARAM_KEYS) {
+              const uv = ing.user_jwl[p];
+              const dv = ing.db_jwl[p];
+              if (uv !== undefined && dv !== undefined && Math.abs(dv) > 1e-12) {
+                const pct = (uv - dv) / Math.abs(dv);
+                if (Math.abs(pct) > DEVIATION_THRESHOLD) {
+                  deviations.push({ param: p, userVal: uv, dbVal: dv, pct });
+                }
+              }
+            }
+          }
+
+          return (
+            <div
+              key={ing.name}
+              className={cn(
+                "flex items-center justify-between gap-2 px-2 py-1 rounded border text-[10px]",
+                isInert
+                  ? "bg-muted/5 border-border/15 opacity-50"
+                  : isUser
+                  ? "bg-amber-500/8 border-amber-500/20"
+                  : isDb
+                  ? "bg-emerald-500/5 border-emerald-500/15"
+                  : "bg-red-500/5 border-red-500/15",
+              )}
+            >
+              <div className="flex items-start gap-1.5 min-w-0">
+                <span className="flex-shrink-0 mt-0.5">
+                  {isInert
+                    ? <span className="w-2.5 h-2.5 flex items-center justify-center text-muted-foreground/40 text-[9px] font-bold">—</span>
+                    : isUser
+                    ? <AlertTriangle className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" />
+                    : isDb
+                    ? <Check className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
+                    : <X className="w-2.5 h-2.5 text-red-500 dark:text-red-400" />}
+                </span>
+                <div className="min-w-0 flex flex-col">
+                  <span className={cn(
+                    "truncate font-mono",
+                    isInert
+                      ? "text-muted-foreground/40"
+                      : isUser
+                      ? "text-amber-800 dark:text-amber-300"
+                      : isDb
+                      ? "text-foreground/70"
+                      : "text-red-700 dark:text-red-400",
+                  )}>
+                    {ing.name}
+                  </span>
+                  {ing.role && (
+                    <span className="text-[9px] text-muted-foreground/40 leading-tight -mt-px">
+                      {_humaniseRole(ing.role)}
+                    </span>
+                  )}
+                  {deviations.length > 0 && (
+                    <span
+                      title={deviations
+                        .map(d =>
+                          `${d.param}: user=${d.userVal.toPrecision(4)}, DB=${d.dbVal.toPrecision(4)} (${d.pct > 0 ? "+" : ""}${(d.pct * 100).toFixed(0)}%)`
+                        )
+                        .join("\n")}
+                      className="mt-0.5 w-fit text-[8px] font-bold uppercase tracking-wide cursor-help px-1 py-px rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30"
+                    >
+                      Δ {deviations.length}&nbsp;param{deviations.length > 1 ? "s" : ""}&nbsp;&gt;20%
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <span className={cn("font-mono", isInert ? "text-muted-foreground/30" : "text-muted-foreground/50")}>
+                  {(ing.mass_fraction * 100).toFixed(1)} wt%
+                </span>
+                <span
+                  title={
+                    isInert
+                      ? "Non-detonating ingredient — not applicable to JWL EOS"
+                      : isUser
+                      ? "Parameters from user-supplied override — not independently validated"
+                      : isDb
+                      ? "Parameters from built-in JWL database"
+                      : "No JWL data — excluded from blend EOS"
+                  }
+                  className={cn(
+                    "px-1.5 rounded border text-[9px] font-bold uppercase cursor-help",
+                    isInert
+                      ? "bg-muted/10 text-muted-foreground/40 border-border/20"
+                      : isUser
+                      ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30"
+                      : isDb
+                      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
+                      : "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20",
+                  )}
+                >
+                  {isInert ? "N/A" : isUser ? "User" : isDb ? "DB" : "Missing"}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </details>
+  );
+}
 
 export default function BallisticsPage() {
   const [, navigate] = useLocation();
