@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import JSZip from "jszip";
+import html2canvas from "html2canvas";
 import { useLocation } from "wouter";
 import {
   Loader2, AlertTriangle, ShieldAlert, ChevronDown, ChevronUp,
@@ -7,7 +8,7 @@ import {
   Crosshair, Flame, Wind, Gauge, X, BookOpen, Activity,
   TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Upload, Clock, Sliders, Trophy, Pencil,
   Copy, Check, Thermometer, LayoutGrid, RotateCcw, Sun, Moon, Columns2, Square, CheckSquare,
-  Rocket,
+  Rocket, Image as ImageIcon,
 } from "lucide-react";
 
 /* ── Platform icon silhouettes ──────────────────────────────────────────────── */
@@ -4985,6 +4986,26 @@ function JWLExportButtons({
   const [copiedLsDyna, setCopiedLsDyna] = useState(false);
   const [zipOpen, setZipOpen] = useState(false);
   const zipCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [copiedImg, setCopiedImg] = useState(false);
+  const previewRef = useRef<HTMLPreElement>(null);
+  const doCopyAsImage = useCallback(async () => {
+    if (!previewRef.current) return;
+    try {
+      const canvas = await html2canvas(previewRef.current, { scale: 2, useCORS: true, logging: false });
+      canvas.toBlob(blob => {
+        if (!blob) { toast.error("Could not render image"); return; }
+        navigator.clipboard.write([new ClipboardItem({ "image/png": blob })])
+          .then(() => {
+            setCopiedImg(true);
+            toast.success("Preview image copied to clipboard");
+            setTimeout(() => setCopiedImg(false), 1600);
+          })
+          .catch(() => toast.error("Clipboard write failed — browser may require a secure context"));
+      }, "image/png");
+    } catch {
+      toast.error("Image capture failed");
+    }
+  }, []);
   const openZip  = () => { if (zipCloseTimer.current) { clearTimeout(zipCloseTimer.current); zipCloseTimer.current = null; } setZipOpen(true); };
   const closeZip = () => { zipCloseTimer.current = setTimeout(() => setZipOpen(false), 120); };
   const [showPreview, setShowPreview] = useState(() => localStorage.getItem(JWL_PREVIEW_SHOW_LS_KEY) === "true");
@@ -5628,6 +5649,19 @@ function JWLExportButtons({
                 <Copy className="w-2 h-2" />
                 copy
               </button>
+              <button
+                onClick={doCopyAsImage}
+                title="Copy preview as PNG image — paste into Word, Google Docs, or any report"
+                className={cn(
+                  "flex items-center gap-0.5 text-[9px] transition-colors",
+                  copiedImg
+                    ? "text-emerald-500"
+                    : "text-muted-foreground/50 hover:text-foreground/60",
+                )}
+              >
+                {copiedImg ? <Check className="w-2 h-2" /> : <ImageIcon className="w-2 h-2" />}
+                img
+              </button>
             </div>
           </div>
           {/* LS-DYNA overflow banner — shown when ≥1 data field exceeds 10 chars */}
@@ -5642,7 +5676,7 @@ function JWLExportButtons({
             </div>
           )}
           {/* Code block — highlighted spans for display; copy/download use raw activeCard */}
-          <pre className={cn("px-3 py-2.5 text-[10px] font-mono overflow-x-auto overflow-y-auto max-h-56 whitespace-pre select-all", PREVIEW_BG_CONTAINER[previewBg])}>
+          <pre ref={previewRef} className={cn("px-3 py-2.5 text-[10px] font-mono overflow-x-auto overflow-y-auto max-h-56 whitespace-pre select-all", PREVIEW_BG_CONTAINER[previewBg])}>
             {highlightedCard}
           </pre>
         </div>
