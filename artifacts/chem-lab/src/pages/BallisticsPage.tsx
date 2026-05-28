@@ -11725,43 +11725,53 @@ function CandidatePicker({
         }
 
         return (
-          <div
-            key={i}
-            className={cn(
-              "flex items-center rounded-md overflow-hidden border transition-colors",
-              isSelected
-                ? "border-primary/40 bg-primary/10"
-                : "border-border/40 bg-muted/20 hover:bg-muted/35",
-            )}
-          >
-            <button
-              onClick={() => onSelect(i)}
-              title={displayLabel}
+          <div key={i} className="relative group/candtip">
+            <div
               className={cn(
-                "w-6 h-6 text-xs font-bold transition-colors",
-                isSelected ? "text-primary" : "text-muted-foreground/60",
+                "flex items-center rounded-md overflow-hidden border transition-colors",
+                isSelected
+                  ? "border-primary/40 bg-primary/10"
+                  : "border-border/40 bg-muted/20 hover:bg-muted/35",
               )}
             >
-              {String.fromCharCode(65 + i)}
-            </button>
-            {isSelected && (
-              <>
-                <span
-                  className="text-xs text-muted-foreground/70 px-1 max-w-[140px] truncate leading-none"
-                  title={displayLabel}
-                >
-                  {displayLabel}
-                </span>
-                {onRename && (
-                  <button
-                    onClick={() => startEdit(i)}
-                    title="Rename this candidate"
-                    className="w-5 h-full flex items-center justify-center text-muted-foreground/30 hover:text-primary/60 transition-colors pr-0.5"
-                  >
-                    <Pencil className="w-2.5 h-2.5" />
-                  </button>
+              <button
+                onClick={() => onSelect(i)}
+                className={cn(
+                  "w-6 h-6 text-xs font-bold transition-colors",
+                  isSelected ? "text-primary" : "text-muted-foreground/60",
                 )}
-              </>
+              >
+                {String.fromCharCode(65 + i)}
+              </button>
+              {isSelected && (
+                <>
+                  <span
+                    className="text-xs text-muted-foreground/70 px-1 max-w-[140px] truncate leading-none"
+                    title={displayLabel}
+                  >
+                    {displayLabel}
+                  </span>
+                  {onRename && (
+                    <button
+                      onClick={() => startEdit(i)}
+                      title="Rename this candidate"
+                      className="w-5 h-full flex items-center justify-center text-muted-foreground/30 hover:text-primary/60 transition-colors pr-0.5"
+                    >
+                      <Pencil className="w-2.5 h-2.5" />
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+            {!isSelected && (
+              <div
+                role="tooltip"
+                className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-50 opacity-0 group-hover/candtip:opacity-100 transition-opacity duration-150 whitespace-nowrap"
+              >
+                <div className="bg-popover text-popover-foreground text-xs px-2 py-1 rounded shadow-md border border-border/40">
+                  {displayLabel}
+                </div>
+              </div>
             )}
           </div>
         );
