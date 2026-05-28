@@ -5457,6 +5457,30 @@ function JWLExportButtons({
     return count;
   }, [lsDynaCard]);
 
+  // Count AUTODYN value tokens exceeding the 20-char field limit so the banner
+  // can report the exact number. Uses the same numeric-token regex as the
+  // inline per-token highlighting above (task-210) but runs on autodynCard
+  // directly so the count stays accurate regardless of which card is previewed.
+  const autodynOverflowCount = useMemo(() => {
+    if (!autodynCard) return 0;
+    const AUTODYN_MAX_VALUE_LEN = 20;
+    const NUM_RE = /-?\d+\.?\d*(?:[eE][+-]?\d+)?/g;
+    let count = 0;
+    for (const line of autodynCard.split("\n")) {
+      // Skip comment lines (! …) and blank lines
+      const trimmed = line.trimStart();
+      if (trimmed.startsWith("!") || trimmed.length === 0) continue;
+      // Strip trailing inline comment before tokenising
+      const codePart = trimmed.includes("!") ? trimmed.slice(0, trimmed.indexOf("!")) : trimmed;
+      let m: RegExpExecArray | null;
+      NUM_RE.lastIndex = 0;
+      while ((m = NUM_RE.exec(codePart)) !== null) {
+        if (m[0].length > AUTODYN_MAX_VALUE_LEN) count++;
+      }
+    }
+    return count;
+  }, [autodynCard]);
+
   const lsOverflow = lsDynaOverflowCount > 0;
 
   return (
@@ -5700,6 +5724,17 @@ function JWLExportButtons({
                 <span className="font-semibold">Field overflow:</span>{" "}
                 {lsDynaOverflowCount} field{lsDynaOverflowCount > 1 ? "s exceed" : " exceeds"} the 10-char
                 column width — the card will not parse correctly in LS-DYNA. Copy or download is blocked until resolved.
+              </p>
+            </div>
+          )}
+          {/* AUTODYN value-too-long banner — shown when ≥1 numeric token exceeds 20 chars */}
+          {previewMode === "autodyn" && autodynOverflowCount > 0 && (
+            <div className="flex items-start gap-2 px-3 py-2 bg-rose-500/10 border-t border-rose-500/20">
+              <span className="text-rose-500 text-[11px] leading-none mt-px flex-shrink-0">⚠</span>
+              <p className="text-[10px] text-rose-600 dark:text-rose-400 leading-snug">
+                <span className="font-semibold">Value too long:</span>{" "}
+                {autodynOverflowCount} value{autodynOverflowCount > 1 ? "s exceed" : " exceeds"} the 20-char
+                AUTODYN field limit — the card may not parse correctly.
               </p>
             </div>
           )}
