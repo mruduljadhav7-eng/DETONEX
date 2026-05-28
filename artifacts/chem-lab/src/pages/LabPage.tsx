@@ -1085,6 +1085,36 @@ function LabContent() {
         )}
       </div>
 
+      {/* Print-only footer — repeats on every page via fixed positioning */}
+      <style>{`
+        @media print {
+          .lab-print-footer {
+            display: flex !important;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px 24px;
+            border-top: 1px solid #d1d5db;
+            font-size: 8.5px;
+            color: #6b7280;
+            background: white;
+          }
+          .lab-print-footer .page-num::after {
+            content: "Page " counter(page);
+          }
+        }
+        @media screen {
+          .lab-print-footer { display: none; }
+        }
+      `}</style>
+      <div className="lab-print-footer">
+        <span>MJ Labs — Virtual Chemistry Lab</span>
+        <span className="page-num" />
+      </div>
+
       <div className="print:hidden"><HistoryDrawer /></div>
       <div className="print:hidden"><GuideChat pageContext={{ currentPage: "/" }} /></div>
       <ScanReactionDialog

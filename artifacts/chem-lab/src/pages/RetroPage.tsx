@@ -3127,6 +3127,36 @@ export default function RetroPage() {
         </main>
       </div>
 
+      {/* Print-only footer — repeats on every page via fixed positioning */}
+      <style>{`
+        @media print {
+          .retro-print-footer {
+            display: flex !important;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px 24px;
+            border-top: 1px solid #d1d5db;
+            font-size: 8.5px;
+            color: #6b7280;
+            background: white;
+          }
+          .retro-print-footer .page-num::after {
+            content: "Page " counter(page);
+          }
+        }
+        @media screen {
+          .retro-print-footer { display: none; }
+        }
+      `}</style>
+      <div className="retro-print-footer">
+        <span>MJ Labs — Retrosynthesis{resolvedQuery ? ` · ${resolvedQuery}` : ""}</span>
+        <span className="page-num" />
+      </div>
+
       <GuideChat pageContext={{ currentPage: "/retro" }} />
 
       {showReportPreview && result && (
