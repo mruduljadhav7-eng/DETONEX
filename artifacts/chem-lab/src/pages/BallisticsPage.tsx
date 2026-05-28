@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { saveFormulation, type FormulationSnapshot } from "@/lib/formulation-storage";
 import JSZip from "jszip";
 import html2canvas from "html2canvas";
 import { useLocation } from "wouter";
@@ -16270,7 +16271,7 @@ function addToRecent(name: string) {
 
 export default function BallisticsPage() {
   const [, navigate] = useLocation();
-  const { registerRun, registerExportPdf, setStatusMessage, topOffset, bottomOffset } = useShell();
+  const { registerRun, registerExportPdf, registerSave, registerLoad, setCurrentFormulationName, setStatusMessage, topOffset, bottomOffset } = useShell();
   const [designerMode, setDesignerMode] = useState<DesignerMode>("advanced");
   const [platform, setPlatform] = useState<Platform | "">("");
   const [objective, setObjective] = useState("");
@@ -16840,6 +16841,103 @@ export default function BallisticsPage() {
     });
     return () => registerExportPdf(null);
   }, [registerExportPdf]);
+
+  // ── Wire shell Save / Load buttons ────────────────────────────────────────
+  // A single "form snapshot" ref so the registered callbacks always read
+  // the latest state without stale closure issues.
+  const formSnapshotRef = useRef<Omit<FormulationSnapshot, "version" | "id" | "name" | "savedAt">>({
+    designerMode,
+    platform,
+    objective,
+    customObjective,
+    constraints,
+    notes,
+    compositionRows,
+    useExistingComp,
+    showAdvanced,
+    chamberPressureMpa,
+    nozzleExpansionRatio,
+    altitudeKm,
+    propellantClass,
+    ofMin,
+    ofMax,
+    grainGeom,
+    motorPropMassKg,
+    gunParams,
+    customJwlEntries,
+  });
+  useEffect(() => {
+    formSnapshotRef.current = {
+      designerMode,
+      platform,
+      objective,
+      customObjective,
+      constraints,
+      notes,
+      compositionRows,
+      useExistingComp,
+      showAdvanced,
+      chamberPressureMpa,
+      nozzleExpansionRatio,
+      altitudeKm,
+      propellantClass,
+      ofMin,
+      ofMax,
+      grainGeom,
+      motorPropMassKg,
+      gunParams,
+      customJwlEntries,
+    };
+  });
+
+  useEffect(() => {
+    registerSave((name: string) => {
+      const now = new Date().toISOString();
+      const snapshot: FormulationSnapshot = {
+        version: 1,
+        id: now,
+        name,
+        savedAt: now,
+        ...formSnapshotRef.current,
+      };
+      saveFormulation(snapshot);
+      setCurrentFormulationName(name);
+      toast.success(`Saved "${name}"`);
+    });
+    return () => registerSave(null);
+  }, [registerSave, setCurrentFormulationName]);
+
+  useEffect(() => {
+    registerLoad((snap: FormulationSnapshot) => {
+      if (snap.designerMode) setDesignerMode(snap.designerMode as DesignerMode);
+      setPlatform((snap.platform ?? "") as Platform | "");
+      setObjective(snap.objective ?? "");
+      setCustomObjective(snap.customObjective ?? "");
+      setConstraints(snap.constraints ?? "");
+      setNotes(snap.notes ?? "");
+      if (Array.isArray(snap.compositionRows)) setCompositionRows(snap.compositionRows as never);
+      setUseExistingComp(snap.useExistingComp ?? false);
+      if (snap.showAdvanced !== undefined) setShowAdvanced(snap.showAdvanced);
+      if (snap.chamberPressureMpa) setChamberPressureMpa(snap.chamberPressureMpa);
+      if (snap.nozzleExpansionRatio) setNozzleExpansionRatio(snap.nozzleExpansionRatio);
+      if (snap.altitudeKm) setAltitudeKm(snap.altitudeKm);
+      if (snap.propellantClass) setPropellantClass(snap.propellantClass);
+      if (snap.ofMin) { setOfMin(snap.ofMin); setOfDirty(true); }
+      if (snap.ofMax) { setOfMax(snap.ofMax); setOfDirty(true); }
+      if (snap.grainGeom) setGrainGeom(snap.grainGeom as never);
+      if (snap.motorPropMassKg) setMotorPropMassKg(snap.motorPropMassKg);
+      if (snap.gunParams) setGunParams(snap.gunParams as GunParamsState);
+      if (Array.isArray(snap.customJwlEntries)) setCustomJwlEntries(snap.customJwlEntries as never);
+      // Clear any previous results so the loaded state feels fresh
+      setResult(null);
+      setError(null);
+      setShowResults(false);
+      setShowOptimizer(false);
+      setCurrentFormulationName(snap.name);
+      toast.success(`Loaded "${snap.name}"`);
+    });
+    return () => registerLoad(null);
+  }, [registerLoad, setCurrentFormulationName]);
 
   // ── Bind mode label to status bar ─────────────────────────────────────────
   useEffect(() => {

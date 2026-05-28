@@ -5,7 +5,7 @@
  * Height: 28 px (h-7).
  */
 
-import React, { useState } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import {
@@ -16,6 +16,7 @@ import {
   Play, TrendingUp, GitCompare, FlaskConical, Database,
   Library, Sliders, Activity, Settings2,
   BookOpen, Keyboard, GraduationCap, RefreshCw, LifeBuoy,
+  Trash2, FileText,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -30,17 +31,13 @@ import {
 import { useTheme } from "@/hooks/use-theme";
 import { useShell } from "./AppShell";
 import { cn } from "@/lib/utils";
+import {
+  getSaved, deleteFormulation, getRecent,
+  type FormulationSnapshot,
+} from "@/lib/formulation-storage";
 
 const SHELL_BG = "hsl(var(--shell-bg))";
 const SHELL_FG = "hsl(var(--shell-fg))";
-
-const LS_RECENT_KEY = "mj_recent_formulations";
-
-function getRecent(): string[] {
-  try {
-    return JSON.parse(localStorage.getItem(LS_RECENT_KEY) ?? "[]") as string[];
-  } catch { return []; }
-}
 
 // ── About modal ───────────────────────────────────────────────────────────────
 
@@ -85,6 +82,208 @@ function AboutModal({ open, onClose }: { open: boolean; onClose: () => void }) {
         <p className="text-[11px] text-muted-foreground/50 pt-2 border-t border-border/40">
           For authorised research use only. All sessions may be audit-logged.
         </p>
+      </div>
+    </div>
+  );
+}
+
+// ── Save As dialog ────────────────────────────────────────────────────────────
+
+function SaveAsDialog({
+  open,
+  initialName,
+  onConfirm,
+  onClose,
+}: {
+  open: boolean;
+  initialName: string;
+  onConfirm: (name: string) => void;
+  onClose: () => void;
+}) {
+  const [value, setValue] = useState(initialName);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (open) {
+      setValue(initialName);
+      setTimeout(() => inputRef.current?.select(), 30);
+    }
+  }, [open, initialName]);
+
+  const handleSubmit = useCallback(() => {
+    const trimmed = value.trim();
+    if (!trimmed) return;
+    onConfirm(trimmed);
+    onClose();
+  }, [value, onConfirm, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
+      <div
+        className="relative bg-popover text-popover-foreground rounded-lg shadow-2xl border border-border/60 p-5 w-80 max-w-[92vw]"
+        onClick={e => e.stopPropagation()}
+      >
+        <button
+          onClick={onClose}
+          className="absolute top-3 right-3 text-muted-foreground hover:text-foreground transition-colors"
+          aria-label="Close"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+        <p className="font-semibold text-sm mb-3">Save Formulation As…</p>
+        <input
+          ref={inputRef}
+          type="text"
+          value={value}
+          onChange={e => setValue(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === "Enter") handleSubmit();
+            if (e.key === "Escape") onClose();
+          }}
+          placeholder="Formulation name"
+          className="w-full rounded-md border border-input bg-background text-sm px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-ring mb-3"
+        />
+        <div className="flex justify-end gap-2">
+          <button
+            onClick={onClose}
+            className="text-xs px-3 py-1.5 rounded-md border border-border hover:bg-muted transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleSubmit}
+            disabled={!value.trim()}
+            className="text-xs px-3 py-1.5 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-40"
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Open formulation dialog ───────────────────────────────────────────────────
+
+function OpenFormulationDialog({
+  open,
+  onLoad,
+  onClose,
+}: {
+  open: boolean;
+  onLoad: (snapshot: FormulationSnapshot) => void;
+  onClose: () => void;
+}) {
+  const [saved, setSaved] = useState<FormulationSnapshot[]>([]);
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open) setSaved(getSaved().slice().reverse());
+  }, [open]);
+
+  const handleDelete = useCallback((name: string) => {
+    deleteFormulation(name);
+    setSaved(prev => prev.filter(s => s.name !== name));
+    setConfirmDelete(null);
+  }, []);
+
+  const handleLoad = useCallback((snapshot: FormulationSnapshot) => {
+    onLoad(snapshot);
+    onClose();
+  }, [onLoad, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
+      <div
+        className="relative bg-popover text-popover-foreground rounded-lg shadow-2xl border border-border/60 flex flex-col w-[480px] max-w-[94vw] max-h-[70vh]"
+        onClick={e => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-4 py-3 border-b border-border/50 shrink-0">
+          <span className="font-semibold text-sm">Open Formulation</span>
+          <button
+            onClick={onClose}
+            className="text-muted-foreground hover:text-foreground transition-colors"
+            aria-label="Close"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        {/* List */}
+        <div className="flex-1 overflow-y-auto">
+          {saved.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-2 py-12 text-muted-foreground/50">
+              <FileText className="w-8 h-8" />
+              <span className="text-sm">No saved formulations</span>
+              <span className="text-xs">Use File → Save to save the current design</span>
+            </div>
+          ) : (
+            <ul className="py-1">
+              {saved.map(snap => (
+                <li
+                  key={snap.id}
+                  className="flex items-center gap-2 px-4 py-2.5 hover:bg-muted/50 group transition-colors"
+                >
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium truncate">{snap.name}</p>
+                    <p className="text-[11px] text-muted-foreground/60 font-mono">
+                      {new Date(snap.savedAt).toLocaleString("en-GB", {
+                        day: "2-digit", month: "short", year: "numeric",
+                        hour: "2-digit", minute: "2-digit",
+                      })}
+                      {snap.platform ? ` · ${snap.platform}` : ""}
+                    </p>
+                  </div>
+
+                  {/* Delete with inline confirm */}
+                  {confirmDelete === snap.name ? (
+                    <div className="flex items-center gap-1 shrink-0">
+                      <span className="text-[11px] text-destructive">Delete?</span>
+                      <button
+                        className="text-[11px] px-1.5 py-0.5 rounded bg-destructive text-destructive-foreground hover:bg-destructive/80"
+                        onClick={() => handleDelete(snap.name)}
+                      >Yes</button>
+                      <button
+                        className="text-[11px] px-1.5 py-0.5 rounded border border-border hover:bg-muted"
+                        onClick={() => setConfirmDelete(null)}
+                      >No</button>
+                    </div>
+                  ) : (
+                    <button
+                      className="opacity-0 group-hover:opacity-60 hover:!opacity-100 transition-opacity text-muted-foreground shrink-0"
+                      title="Delete"
+                      onClick={e => { e.stopPropagation(); setConfirmDelete(snap.name); }}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+
+                  <button
+                    onClick={() => handleLoad(snap)}
+                    className="shrink-0 text-xs px-2.5 py-1 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                  >
+                    Open
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -144,19 +343,102 @@ type MenuSpec =
 export function MenuBar() {
   const [, navigate] = useLocation();
   const { toggleTheme, theme } = useTheme();
-  const { onRun, onExportPdf, showToolbar, setShowToolbar, showStatusBar, setShowStatusBar } = useShell();
-  const [aboutOpen, setAboutOpen] = useState(false);
+  const {
+    onRun, onExportPdf,
+    onSave, onLoad,
+    currentFormulationName, setCurrentFormulationName,
+    showToolbar, setShowToolbar, showStatusBar, setShowStatusBar,
+  } = useShell();
+
+  const [aboutOpen, setAboutOpen]         = useState(false);
+  const [saveAsOpen, setSaveAsOpen]       = useState(false);
+  const [openDialogOpen, setOpenDialogOpen] = useState(false);
+
+  // Read fresh on each render so newly-saved items show up when the
+  // user reopens the File menu (Radix re-renders the trigger on open).
   const recent = getRecent();
+
+  // ── Ctrl+S → save / save-as ───────────────────────────────────────────────
+  const onSaveRef = useRef(onSave);
+  const currentNameRef = useRef(currentFormulationName);
+  useEffect(() => { onSaveRef.current = onSave; }, [onSave]);
+  useEffect(() => { currentNameRef.current = currentFormulationName; }, [currentFormulationName]);
+
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key === "s") {
+        e.preventDefault();
+        const name = currentNameRef.current;
+        if (name && onSaveRef.current) {
+          onSaveRef.current(name);
+        } else if (onSaveRef.current) {
+          setSaveAsOpen(true);
+        }
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  // ── Save helpers ──────────────────────────────────────────────────────────
+  const handleSave = useCallback(() => {
+    if (!onSave) { toast.info("Nothing to save — open the Ballistics Designer first"); return; }
+    if (currentFormulationName) {
+      onSave(currentFormulationName);
+    } else {
+      setSaveAsOpen(true);
+    }
+  }, [onSave, currentFormulationName]);
+
+  const handleSaveAsConfirm = useCallback((name: string) => {
+    if (onSave) {
+      onSave(name);
+      setCurrentFormulationName(name);
+    }
+  }, [onSave, setCurrentFormulationName]);
+
+  // ── Load helper (from Recent submenu) ────────────────────────────────────
+  const handleLoadByName = useCallback((name: string) => {
+    if (!onLoad) { toast.info("Open the Ballistics Designer to restore a formulation"); return; }
+    const all = getSaved();
+    const snap = all.find(s => s.name === name);
+    if (!snap) { toast.error(`Formulation "${name}" not found`); return; }
+    onLoad(snap);
+    setCurrentFormulationName(snap.name);
+  }, [onLoad, setCurrentFormulationName]);
 
   const menus: MenuSpec[] = [
     {
       label: "File",
       content: (
         <>
-          <MenuItemRow icon={FilePlus2} label="New Formulation" shortcut="Ctrl+N" onClick={() => { navigate("/"); }} />
-          <MenuItemRow icon={FolderOpen} label="Open…" shortcut="Ctrl+O" onClick={soon("Open")} />
-          <MenuItemRow icon={Save} label="Save" shortcut="Ctrl+S" onClick={soon("Save")} />
-          <MenuItemRow icon={Save} label="Save As…" shortcut="Ctrl+Shift+S" onClick={soon("Save As")} />
+          <MenuItemRow
+            icon={FilePlus2}
+            label="New Formulation"
+            shortcut="Ctrl+N"
+            onClick={() => { setCurrentFormulationName(null); navigate("/"); }}
+          />
+          <MenuItemRow
+            icon={FolderOpen}
+            label="Open…"
+            shortcut="Ctrl+O"
+            onClick={() => setOpenDialogOpen(true)}
+          />
+          <MenuItemRow
+            icon={Save}
+            label={currentFormulationName ? `Save "${currentFormulationName}"` : "Save"}
+            shortcut="Ctrl+S"
+            onClick={handleSave}
+          />
+          <MenuItemRow
+            icon={Save}
+            label="Save As…"
+            shortcut="Ctrl+Shift+S"
+            onClick={() => {
+              if (!onSave) { toast.info("Nothing to save — open the Ballistics Designer first"); return; }
+              setSaveAsOpen(true);
+            }}
+          />
           <DropdownMenuSeparator />
           <MenuItemRow icon={Upload} label="Import CSV / JSON…" onClick={soon("Import")} />
           <MenuItemRow icon={FileDown} label="Export Report PDF…" onClick={onExportPdf ?? soon("Export PDF")} />
@@ -170,7 +452,13 @@ export function MenuBar() {
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
                 {recent.map((r, i) => (
-                  <DropdownMenuItem key={i} className="text-xs py-1.5">{r}</DropdownMenuItem>
+                  <DropdownMenuItem
+                    key={i}
+                    className="text-xs py-1.5 cursor-pointer"
+                    onClick={() => handleLoadByName(r)}
+                  >
+                    {r}
+                  </DropdownMenuItem>
                 ))}
               </DropdownMenuSubContent>
             </DropdownMenuSub>
@@ -350,6 +638,26 @@ export function MenuBar() {
       </div>
 
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
+
+      <SaveAsDialog
+        open={saveAsOpen}
+        initialName={currentFormulationName ?? ""}
+        onConfirm={handleSaveAsConfirm}
+        onClose={() => setSaveAsOpen(false)}
+      />
+
+      <OpenFormulationDialog
+        open={openDialogOpen}
+        onLoad={snap => {
+          if (onLoad) {
+            onLoad(snap);
+            setCurrentFormulationName(snap.name);
+          } else {
+            toast.info("Open the Ballistics Designer to restore a formulation");
+          }
+        }}
+        onClose={() => setOpenDialogOpen(false)}
+      />
     </>
   );
 }

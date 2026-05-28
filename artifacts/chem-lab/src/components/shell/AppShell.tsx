@@ -19,6 +19,7 @@ import { useLocation } from "wouter";
 import { MenuBar } from "./MenuBar";
 import { IconToolbar } from "./IconToolbar";
 import { StatusBar } from "./StatusBar";
+import type { FormulationSnapshot } from "@/lib/formulation-storage";
 
 // ── Route → page name mapping ─────────────────────────────────────────────────
 
@@ -43,6 +44,15 @@ interface ShellContextValue {
   /** Registered "Export PDF" action — pages can override this. */
   onExportPdf: (() => void) | null;
   registerExportPdf: (fn: (() => void) | null) => void;
+  /** Registered "Save" action — called with the confirmed name to save under. */
+  onSave: ((name: string) => void) | null;
+  registerSave: (fn: ((name: string) => void) | null) => void;
+  /** Registered "Load" action — called with the snapshot the user chose. */
+  onLoad: ((snapshot: FormulationSnapshot) => void) | null;
+  registerLoad: (fn: ((snapshot: FormulationSnapshot) => void) | null) => void;
+  /** Name of the currently active saved formulation, or null if unsaved. */
+  currentFormulationName: string | null;
+  setCurrentFormulationName: (name: string | null) => void;
   /** Toolbar and status bar visibility (toggled via View menu). */
   showToolbar: boolean;
   setShowToolbar: (v: boolean) => void;
@@ -61,6 +71,12 @@ const ShellContext = createContext<ShellContextValue>({
   registerRun: () => {},
   onExportPdf: null,
   registerExportPdf: () => {},
+  onSave: null,
+  registerSave: () => {},
+  onLoad: null,
+  registerLoad: () => {},
+  currentFormulationName: null,
+  setCurrentFormulationName: () => {},
   showToolbar: true,
   setShowToolbar: () => {},
   showStatusBar: true,
@@ -81,6 +97,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [engineOnline, setEngineOnline] = useState(false);
   const [onRun, setOnRun] = useState<(() => void) | null>(null);
   const [onExportPdf, setOnExportPdf] = useState<(() => void) | null>(null);
+  const [onSave, setOnSave] = useState<((name: string) => void) | null>(null);
+  const [onLoad, setOnLoad] = useState<((snapshot: FormulationSnapshot) => void) | null>(null);
+  const [currentFormulationName, setCurrentFormulationName] = useState<string | null>(null);
   const [showToolbar, setShowToolbar] = useState(true);
   const [showStatusBar, setShowStatusBar] = useState(true);
 
@@ -97,7 +116,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setOnExportPdf(() => fn);
   }, []);
 
+  const registerSave = useCallback((fn: ((name: string) => void) | null) => {
+    setOnSave(() => fn);
+  }, []);
+
+  const registerLoad = useCallback((fn: ((snapshot: FormulationSnapshot) => void) | null) => {
+    setOnLoad(() => fn);
+  }, []);
+
   // F5 → trigger registered Run action (prevent browser refresh)
+  // Ctrl+S → trigger Save (handled in MenuBar which owns the name-prompt dialog)
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "F5") {
@@ -134,6 +162,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         registerRun,
         onExportPdf,
         registerExportPdf,
+        onSave,
+        registerSave,
+        onLoad,
+        registerLoad,
+        currentFormulationName,
+        setCurrentFormulationName,
         showToolbar,
         setShowToolbar,
         showStatusBar,
