@@ -16561,7 +16561,7 @@ function formatRelativeTime(isoString: string): string {
 
 export default function BallisticsPage() {
   const [, navigate] = useLocation();
-  const { registerRun, registerExportPdf, registerSave, registerLoad, registerPrint, registerUndo, registerRedo, setCanUndo, setCanRedo, setCurrentFormulationName, setStatusMessage, isDirty, setIsDirty, topOffset, bottomOffset } = useShell();
+  const { registerRun, registerExportPdf, registerSave, registerLoad, registerPrint, registerUndo, registerRedo, setCanUndo, setCanRedo, setCurrentFormulationName, setStatusMessage, isDirty, setIsDirty, topOffset, bottomOffset, setLastAutoSavedAt } = useShell();
   const [designerMode, setDesignerMode] = useState<DesignerMode>("advanced");
   const [platform, setPlatform] = useState<Platform | "">("");
   const [objective, setObjective] = useState("");
@@ -17366,6 +17366,7 @@ export default function BallisticsPage() {
     let flashTimer: ReturnType<typeof setTimeout>;
     function writeDraftAndFlash() {
       writeDraft();
+      setLastAutoSavedAt(new Date());
       setStatusMessage("Auto-saved");
       flashTimer = setTimeout(() => {
         const m = formSnapshotRef.current.designerMode as string | undefined;
@@ -17380,7 +17381,7 @@ export default function BallisticsPage() {
       clearTimeout(flashTimer);
       window.removeEventListener("beforeunload", writeDraft);
     };
-  }, [setStatusMessage]);
+  }, [setStatusMessage, setLastAutoSavedAt]);
 
   // ── Bind mode label to status bar ─────────────────────────────────────────
   useEffect(() => {

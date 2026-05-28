@@ -14,9 +14,17 @@ function useUtcClock() {
   return time;
 }
 
+function formatAutoSaveTime(d: Date): string {
+  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
 export function StatusBar() {
-  const { statusMessage, engineOnline } = useShell();
+  const { statusMessage, engineOnline, lastAutoSavedAt } = useShell();
   const clock = useUtcClock();
+
+  const autoSaveTooltip = lastAutoSavedAt
+    ? `Last auto-saved: ${formatAutoSaveTime(lastAutoSavedAt)}`
+    : "Not yet auto-saved this session";
 
   return (
     <div
@@ -32,7 +40,10 @@ export function StatusBar() {
       }}
     >
       {/* Left — page / mode */}
-      <span className="truncate opacity-90 max-w-[40%]">
+      <span
+        className="truncate opacity-90 max-w-[40%] cursor-default"
+        title={autoSaveTooltip}
+      >
         {statusMessage || "MJ Labs Virtual Chemistry Lab"}
       </span>
 

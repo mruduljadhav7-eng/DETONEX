@@ -93,6 +93,9 @@ interface ShellContextValue {
    */
   pendingNavAction: (() => void) | null;
   setPendingNavAction: (fn: (() => void) | null) => void;
+  /** Timestamp of the last successful auto-save this session, or null if none yet. */
+  lastAutoSavedAt: Date | null;
+  setLastAutoSavedAt: (d: Date | null) => void;
 }
 
 const ShellContext = createContext<ShellContextValue>({
@@ -133,6 +136,8 @@ const ShellContext = createContext<ShellContextValue>({
   setOpenDialogOpen: () => {},
   pendingNavAction: null,
   setPendingNavAction: () => {},
+  lastAutoSavedAt: null,
+  setLastAutoSavedAt: () => {},
 });
 
 export function useShell() {
@@ -164,6 +169,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const setPendingNavAction = useCallback((fn: (() => void) | null) => {
     _setPendingNavAction(fn ? () => fn : null);
   }, []);
+  const [lastAutoSavedAt, setLastAutoSavedAt] = useState<Date | null>(null);
 
   // Auto-set status message from route (pages may override with more specific text)
   useEffect(() => {
@@ -280,6 +286,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         setOpenDialogOpen,
         pendingNavAction,
         setPendingNavAction,
+        lastAutoSavedAt,
+        setLastAutoSavedAt,
       }}
     >
       {/* ── Menu bar (fixed top, z-60) ──────────────────────────────────────── */}
