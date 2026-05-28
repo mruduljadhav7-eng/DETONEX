@@ -122,6 +122,50 @@ function downloadLabReportPdf(stepResults: StepResult[], result: ReactionResult 
         y += 5;
       });
     }
+
+    if (res?.safety_considerations && Array.isArray(res.safety_considerations) && res.safety_considerations.length > 0) {
+      if (y > 260) { doc.addPage(); y = 18; }
+      doc.setFontSize(9).setFont("helvetica", "bold");
+      doc.text("Safety:", margin + 4, y);
+      y += 5;
+      doc.setFont("helvetica", "normal");
+      res.safety_considerations.slice(0, 3).forEach((s: any) => {
+        const txt = typeof s === "string" ? s : s.description ?? String(s);
+        const wrapped = doc.splitTextToSize(`• ${txt}`, pageW - margin * 2 - 4);
+        if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+        doc.text(wrapped, margin + 6, y);
+        y += wrapped.length * 4.5;
+      });
+    }
+
+    if (res?.reaction_mechanism?.summary) {
+      if (y > 260) { doc.addPage(); y = 18; }
+      doc.setFontSize(9).setFont("helvetica", "bold");
+      doc.text("Mechanism:", margin + 4, y);
+      y += 5;
+      doc.setFont("helvetica", "normal");
+      const wrapped = doc.splitTextToSize(res.reaction_mechanism.summary, pageW - margin * 2 - 4);
+      if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+      doc.text(wrapped, margin + 6, y);
+      y += wrapped.length * 4.5;
+
+      const mechSteps: any[] = Array.isArray(res.reaction_mechanism.steps)
+        ? res.reaction_mechanism.steps
+        : Array.isArray(res.reaction_mechanism.key_steps)
+        ? res.reaction_mechanism.key_steps
+        : [];
+      if (mechSteps.length > 0) {
+        y += 2;
+        mechSteps.forEach((ms: any, mi: number) => {
+          const stepTxt = typeof ms === "string" ? ms : ms.description ?? String(ms);
+          const line = `${mi + 1}. ${stepTxt}`;
+          const wrappedStep = doc.splitTextToSize(line, pageW - margin * 2 - 8);
+          if (y + wrappedStep.length * 4.5 > 275) { doc.addPage(); y = 18; }
+          doc.text(wrappedStep, margin + 8, y);
+          y += wrappedStep.length * 4.5 + 1;
+        });
+      }
+    }
   }
 
   doc.save(`lab-reaction-report-${Date.now()}.pdf`);
@@ -301,22 +345,71 @@ function LabReportPreviewModal({
           ) : result ? (
             (() => {
               const res = result as any;
-              return res?.products && Array.isArray(res.products) ? (
+              return (
                 <div>
-                  <div style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 }}>Products</div>
-                  <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
-                    {res.products.map((p: any, pi: number) => (
-                      <li key={pi} style={{ fontSize: 12, color: "#334155", padding: "2px 0 2px 12px", position: "relative" }}>
-                        <span style={{ position: "absolute", left: 0, color: "#0f766e" }}>•</span>
-                        {p.name ?? String(p)}
-                        {p.yield_percent != null && (
-                          <span style={{ marginLeft: 8, fontSize: 11, color: "#64748b" }}>{p.yield_percent}% yield</span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
+                  {res?.products && Array.isArray(res.products) && (
+                    <div style={{ marginBottom: 10 }}>
+                      <div style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 }}>Products</div>
+                      <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+                        {res.products.map((p: any, pi: number) => (
+                          <li key={pi} style={{ fontSize: 12, color: "#334155", padding: "2px 0 2px 12px", position: "relative" }}>
+                            <span style={{ position: "absolute", left: 0, color: "#0f766e" }}>•</span>
+                            {p.name ?? String(p)}
+                            {p.yield_percent != null && (
+                              <span style={{ marginLeft: 8, fontSize: 11, color: "#64748b" }}>{p.yield_percent}% yield</span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {res?.safety_considerations && Array.isArray(res.safety_considerations) && res.safety_considerations.length > 0 && (
+                    <div style={{ marginBottom: 10, background: "#fff7ed", borderRadius: 4, padding: "8px 10px" }}>
+                      <div style={{ fontSize: 10, fontWeight: 700, color: "#c2410c", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 }}>Safety</div>
+                      <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+                        {res.safety_considerations.slice(0, 4).map((s: any, si: number) => {
+                          const txt = typeof s === "string" ? s : s.description ?? String(s);
+                          return (
+                            <li key={si} style={{ fontSize: 11, color: "#7c3c1c", padding: "2px 0 2px 12px", position: "relative" }}>
+                              <span style={{ position: "absolute", left: 0, color: "#c2410c" }}>•</span>
+                              {txt}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
+
+                  {res?.reaction_mechanism?.summary && (
+                    <div>
+                      <div style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>Mechanism</div>
+                      <p style={{ fontSize: 11, color: "#475569", margin: "0 0 6px", lineHeight: 1.55 }}>{res.reaction_mechanism.summary}</p>
+                      {(() => {
+                        const mechSteps: any[] = Array.isArray(res.reaction_mechanism.steps)
+                          ? res.reaction_mechanism.steps
+                          : Array.isArray(res.reaction_mechanism.key_steps)
+                          ? res.reaction_mechanism.key_steps
+                          : [];
+                        if (mechSteps.length === 0) return null;
+                        return (
+                          <ol style={{ margin: 0, padding: 0, listStyle: "none" }}>
+                            {mechSteps.map((ms: any, mi: number) => {
+                              const txt = typeof ms === "string" ? ms : ms.description ?? String(ms);
+                              return (
+                                <li key={mi} style={{ fontSize: 11, color: "#334155", padding: "2px 0 2px 24px", position: "relative", lineHeight: 1.5 }}>
+                                  <span style={{ position: "absolute", left: 0, color: "#0f766e", fontWeight: 700, minWidth: 18 }}>{mi + 1}.</span>
+                                  {txt}
+                                </li>
+                              );
+                            })}
+                          </ol>
+                        );
+                      })()}
+                    </div>
+                  )}
                 </div>
-              ) : null;
+              );
             })()
           ) : (
             <p style={{ fontSize: 12, color: "#94a3b8", fontStyle: "italic" }}>No results to preview.</p>
