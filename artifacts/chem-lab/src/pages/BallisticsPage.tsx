@@ -5569,7 +5569,19 @@ function JWLExportButtons({
                     : "text-muted-foreground/50 hover:text-foreground/60 hover:bg-muted/15",
                 )}
               >
-                {mode === "autodyn" ? "AUTODYN" : "LS-DYNA"}
+                {mode === "autodyn" ? "AUTODYN" : (
+                  <span className="flex items-center gap-1">
+                    LS-DYNA
+                    {lsDynaOverflowCount > 0 && (
+                      <span className={cn(
+                        "inline-flex items-center justify-center min-w-[14px] px-0.5 py-px text-[8px] font-bold leading-none rounded",
+                        PREVIEW_THEMES[previewTheme].overflowLabel,
+                      )}>
+                        {lsDynaOverflowCount}
+                      </span>
+                    )}
+                  </span>
+                )}
               </button>
             ))}
             <div className="ml-auto flex items-center gap-1.5 px-2">
