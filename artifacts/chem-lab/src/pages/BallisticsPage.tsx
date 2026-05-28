@@ -1915,6 +1915,17 @@ const CHART_COLORS = {
   pc:       "#7c3aed",  // violet-600 — matches Pc component (chamber pressure)
 } as const;
 
+// ── Annotation / semantic colours for reference markers and threshold lines ──
+// Separate from CHART_COLORS (data-series) so all chart colour management lives
+// in one place.  Opacity variants are explicit keys rather than inline overrides.
+const CHART_ANNOTATION_COLORS = {
+  optimal:       "hsl(142 71% 45%)",        // green — optimal O/F, bore-exit, safe-lifetime
+  optimalSubtle: "hsl(142 71% 45% / 0.7)",  // green @ 70 % opacity — bore-exit stroke
+  optimalMuted:  "hsl(142 71% 45% / 0.8)",  // green @ 80 % opacity — bore-exit label
+  danger:        "hsl(0 72% 51%)",           // red   — DSC onset, low-confidence
+  medium:        "hsl(38 92% 50%)",          // amber — medium-confidence
+} as const;
+
 // Shared tooltip base style (used by CHART_TOOLTIP_BASE_STYLE and inline tooltips)
 const CHART_TOOLTIP_BASE_STYLE: React.CSSProperties = {
   backgroundColor: "hsl(var(--popover))",
@@ -2190,7 +2201,7 @@ function IspVsOfChart({
                 x={optimal_of}
                 y={optimal_isp_s}
                 r={6}
-                fill="hsl(142 70% 45%)"
+                fill={CHART_ANNOTATION_COLORS.optimal}
                 stroke="white"
                 strokeWidth={2.2}
                 label={undefined}
@@ -3734,10 +3745,10 @@ function GunPressureChart({
               <ReferenceLine
                 yAxisId="pc"
                 x={boreExitTime_ms}
-                stroke="hsl(142 71% 45% / 0.7)"
+                stroke={CHART_ANNOTATION_COLORS.optimalSubtle}
                 strokeDasharray="4 3"
                 strokeWidth={1}
-                label={{ value: "Bore exit", position: "top", fontSize: 8, fill: "hsl(142 71% 45% / 0.8)" }}
+                label={{ value: "Bore exit", position: "top", fontSize: 8, fill: CHART_ANNOTATION_COLORS.optimalMuted }}
               />
             )}
             <Line
@@ -4040,27 +4051,27 @@ function ArrheniusPlot({
             {dscInvT != null && (
               <ReferenceLine
                 x={dscInvT}
-                stroke="hsl(0 72% 51%)"
+                stroke={CHART_ANNOTATION_COLORS.danger}
                 strokeDasharray="4 3"
                 strokeWidth={2.0}
                 label={{
                   value: `DSC ${dsc_onset_c!.toFixed(0)}°C`,
                   position: "top",
                   fontSize: 8,
-                  fill: "hsl(0 72% 51%)",
+                  fill: CHART_ANNOTATION_COLORS.danger,
                 }}
               />
             )}
             <ReferenceLine
               y={safeRateLogk}
-              stroke="hsl(142 71% 45%)"
+              stroke={CHART_ANNOTATION_COLORS.optimal}
               strokeDasharray="6 3"
               strokeWidth={2.0}
               label={{
                 value: `τ = ${safeLifeLabel}`,
                 position: "insideTopRight",
                 fontSize: 8,
-                fill: "hsl(142 71% 45%)",
+                fill: CHART_ANNOTATION_COLORS.optimal,
               }}
             />
           </ComposedChart>
@@ -8000,10 +8011,10 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                           const val = ttProps.payload[0].value as number;
                           const confColor = kinetics
                             ? kinetics.confidence === "high"
-                              ? "hsl(142 71% 45%)"
+                              ? CHART_ANNOTATION_COLORS.optimal
                               : kinetics.confidence === "medium"
-                              ? "hsl(38 92% 50%)"
-                              : "hsl(0 72% 51%)"
+                              ? CHART_ANNOTATION_COLORS.medium
+                              : CHART_ANNOTATION_COLORS.danger
                             : undefined;
                           const confLabel = kinetics
                             ? kinetics.confidence === "high" ? "High" : kinetics.confidence === "medium" ? "Medium" : "Low"
@@ -8095,10 +8106,10 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                         const val = ttProps.payload[0].value as number;
                         const confColor = kinetics
                           ? kinetics.confidence === "high"
-                            ? "hsl(142 71% 45%)"
+                            ? CHART_ANNOTATION_COLORS.optimal
                             : kinetics.confidence === "medium"
-                            ? "hsl(38 92% 50%)"
-                            : "hsl(0 72% 51%)"
+                            ? CHART_ANNOTATION_COLORS.medium
+                            : CHART_ANNOTATION_COLORS.danger
                           : undefined;
                         const confLabel = kinetics
                           ? kinetics.confidence === "high" ? "High" : kinetics.confidence === "medium" ? "Medium" : "Low"
