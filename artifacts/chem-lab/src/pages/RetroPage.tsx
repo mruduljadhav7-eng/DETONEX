@@ -1894,6 +1894,233 @@ const AVOID_FLAGS = [
   { id: "highly_halogenated_solvents", label: "Halogenated Solvents" },
 ];
 
+// ── Retro Report Preview Modal ────────────────────────────────────────────────
+
+function downloadRetroReportPdf(result: RetroResult, resolvedQuery: string) {
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const pageW = doc.internal.pageSize.getWidth();
+  const margin = 14;
+  let y = 18;
+
+  doc.setFontSize(16).setFont("helvetica", "bold");
+  doc.text("Retrosynthesis Route Report", margin, y);
+  y += 7;
+  doc.setFontSize(9).setFont("helvetica", "normal").setTextColor(120);
+  doc.text(`Generated: ${new Date().toLocaleString()}`, margin, y);
+  y += 5;
+  doc.text(`Target: ${result.target_resolution?.resolved_name ?? resolvedQuery}`, margin, y);
+  if (result.target_resolution?.molecular_formula || result.target_resolution?.formula) {
+    y += 4.5;
+    doc.text(`Formula: ${result.target_resolution.molecular_formula ?? result.target_resolution.formula}`, margin, y);
+  }
+  y += 8;
+  doc.setTextColor(0);
+
+  const routes = result.routes ?? [];
+  if (routes.length === 0) {
+    doc.setFontSize(10).setFont("helvetica", "italic").setTextColor(120);
+    doc.text("No routes available for this target.", margin, y);
+  } else {
+    routes.forEach((route, i) => {
+      if (y > 255) { doc.addPage(); y = 18; }
+      doc.setFontSize(11).setFont("helvetica", "bold").setTextColor(0);
+      doc.text(`Route ${i + 1}: ${route.label}`, margin, y);
+      y += 5.5;
+
+      doc.setFontSize(9).setFont("helvetica", "normal").setTextColor(80);
+      const meta = [
+        `Score: ${route.overall_score_0_to_100}/100`,
+        route.tier ? `Tier ${route.tier.level}` : null,
+        route.origin_type.replace(/_/g, " "),
+        route.route_metrics?.step_count != null ? `${route.route_metrics.step_count} step${route.route_metrics.step_count !== 1 ? "s" : ""}` : null,
+        route.route_metrics?.expected_overall_yield_percent != null ? `${route.route_metrics.expected_overall_yield_percent}% yield` : null,
+      ].filter(Boolean).join("  ·  ");
+      doc.text(meta, margin + 4, y);
+      y += 5;
+
+      if (route.summary ?? route.route_summary) {
+        doc.setTextColor(60);
+        const wrapped = doc.splitTextToSize(route.summary ?? route.route_summary ?? "", pageW - margin * 2 - 4);
+        if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+        doc.text(wrapped, margin + 4, y);
+        y += wrapped.length * 4.5;
+      }
+
+      if (route.starting_materials?.length > 0) {
+        doc.setFontSize(9).setFont("helvetica", "bold").setTextColor(0);
+        doc.text("Starting materials:", margin + 4, y);
+        y += 4.5;
+        doc.setFont("helvetica", "normal").setTextColor(60);
+        route.starting_materials.forEach(sm => {
+          const line = `• ${sm.name}  [${sm.availability}, ${sm.cost_tier}]`;
+          const wrapped = doc.splitTextToSize(line, pageW - margin * 2 - 8);
+          if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+          doc.text(wrapped, margin + 6, y);
+          y += wrapped.length * 4.5;
+        });
+      }
+
+      y += 5;
+    });
+  }
+
+  const target = result.target_resolution?.resolved_name ?? resolvedQuery;
+  const slug = target.replace(/[^a-z0-9]/gi, "-").toLowerCase().slice(0, 40);
+  doc.save(`retrosynthesis-${slug}-${Date.now()}.pdf`);
+}
+
+function RetroReportPreviewModal({
+  result,
+  resolvedQuery,
+  onClose,
+}: {
+  result: RetroResult;
+  resolvedQuery: string;
+  onClose: () => void;
+}) {
+  const timestamp = new Date().toLocaleString();
+  const routes = result.routes ?? [];
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, []);
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [onClose]);
+
+  const tierColor = (level?: number) => {
+    if (level === 1) return "#16a34a";
+    if (level === 2) return "#0284c7";
+    if (level === 3) return "#d97706";
+    return "#dc2626";
+  };
+
+  const originLabel = (o: string) => o.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+  return (
+    <div
+      className="fixed inset-0 z-[300] bg-black/55 flex items-start justify-center overflow-y-auto py-8 px-4"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        className="relative bg-white text-slate-800 w-full max-w-3xl rounded shadow-2xl"
+        style={{ fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif" }}
+      >
+        {/* Action bar */}
+        <div className="flex items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t sticky top-0 z-10">
+          <span className="text-sm font-semibold text-slate-700">Preview — Retrosynthesis Report</span>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => downloadRetroReportPdf(result, resolvedQuery)}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-blue-400 bg-blue-600 hover:bg-blue-700 text-white transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download PDF
+            </button>
+            <button
+              onClick={onClose}
+              className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 transition-colors"
+            >
+              <X className="w-3 h-3" />
+              Close
+            </button>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="p-8">
+          {/* Header banner */}
+          <div style={{ background: "#4f46e5", borderRadius: 6, padding: "12px 16px", marginBottom: 20 }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: "#fff", marginBottom: 2 }}>Virtual Chemistry Lab</div>
+            <div style={{ fontSize: 11, color: "#c7d2fe", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span>Retrosynthesis Route Report</span>
+              <span style={{ flexShrink: 0, marginLeft: 16 }}>{timestamp}</span>
+            </div>
+          </div>
+
+          <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 4px", color: "#1e293b" }}>
+            {result.target_resolution?.resolved_name ?? resolvedQuery}
+          </h2>
+          {(result.target_resolution?.molecular_formula || result.target_resolution?.formula) && (
+            <p style={{ fontSize: 12, color: "#64748b", fontFamily: "monospace", margin: "0 0 18px" }}>
+              {result.target_resolution.molecular_formula ?? result.target_resolution.formula}
+            </p>
+          )}
+          {!(result.target_resolution?.molecular_formula || result.target_resolution?.formula) && (
+            <div style={{ marginBottom: 18 }} />
+          )}
+
+          {routes.length === 0 ? (
+            <p style={{ fontSize: 12, color: "#94a3b8", fontStyle: "italic" }}>No routes available for this target.</p>
+          ) : (
+            routes.map((route, i) => (
+              <div key={route.route_id} style={{ marginBottom: 20, paddingBottom: 20, borderBottom: i < routes.length - 1 ? "1px solid #e2e8f0" : "none" }}>
+                <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 6 }}>
+                  <div style={{ flexShrink: 0, width: 22, height: 22, borderRadius: 11, background: "#4f46e5", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, marginTop: 1 }}>
+                    {i + 1}
+                  </div>
+                  <h3 style={{ fontSize: 13, fontWeight: 700, color: "#1e293b", margin: 0, flex: 1 }}>{route.label}</h3>
+                </div>
+
+                {/* Meta row */}
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8, marginLeft: 32 }}>
+                  <span style={{ fontSize: 11, fontWeight: 600, background: "#f1f5f9", color: "#334155", borderRadius: 4, padding: "2px 7px" }}>
+                    Score: {route.overall_score_0_to_100}/100
+                  </span>
+                  {route.tier && (
+                    <span style={{ fontSize: 11, fontWeight: 600, borderRadius: 4, padding: "2px 7px", background: `${tierColor(route.tier.level)}18`, color: tierColor(route.tier.level) }}>
+                      Tier {route.tier.level} — {route.tier.label}
+                    </span>
+                  )}
+                  <span style={{ fontSize: 11, color: "#64748b", background: "#f8fafc", borderRadius: 4, padding: "2px 7px", border: "1px solid #e2e8f0" }}>
+                    {originLabel(route.origin_type)}
+                  </span>
+                  {route.route_metrics?.step_count != null && (
+                    <span style={{ fontSize: 11, color: "#64748b", background: "#f8fafc", borderRadius: 4, padding: "2px 7px", border: "1px solid #e2e8f0" }}>
+                      {route.route_metrics.step_count} step{route.route_metrics.step_count !== 1 ? "s" : ""}
+                    </span>
+                  )}
+                  {route.route_metrics?.expected_overall_yield_percent != null && (
+                    <span style={{ fontSize: 11, color: "#64748b", background: "#f8fafc", borderRadius: 4, padding: "2px 7px", border: "1px solid #e2e8f0" }}>
+                      {route.route_metrics.expected_overall_yield_percent}% yield
+                    </span>
+                  )}
+                </div>
+
+                {(route.summary ?? route.route_summary) && (
+                  <p style={{ fontSize: 12, color: "#475569", margin: "0 0 8px 32px", lineHeight: 1.55 }}>
+                    {route.summary ?? route.route_summary}
+                  </p>
+                )}
+
+                {route.starting_materials?.length > 0 && (
+                  <div style={{ marginLeft: 32 }}>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 }}>Starting Materials</div>
+                    <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+                      {route.starting_materials.map((sm, smi) => (
+                        <li key={smi} style={{ fontSize: 12, color: "#334155", padding: "2px 0 2px 12px", position: "relative" }}>
+                          <span style={{ position: "absolute", left: 0, color: "#4f46e5" }}>•</span>
+                          {sm.name}
+                          <span style={{ fontSize: 11, color: "#94a3b8", marginLeft: 8 }}>[{sm.availability}, {sm.cost_tier}]</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 // sessionStorage key — stores { query, result } so navigation back restores the last search
@@ -2051,7 +2278,9 @@ export default function RetroPage() {
     return () => registerRun(null);
   }, [registerRun]);
 
-  // ── Wire shell Export PDF button → retrosynthesis routes report ────────────
+  const [showReportPreview, setShowReportPreview] = useState(false);
+
+  // ── Wire shell Export PDF button → open preview modal ──────────────────────
   const resultRef = useRef(result);
   const resolvedQueryRef = useRef(resolvedQuery);
   useEffect(() => { resultRef.current = result; resolvedQueryRef.current = resolvedQuery; });
@@ -2062,76 +2291,7 @@ export default function RetroPage() {
         toast({ title: "Nothing to export", description: "Search for a compound first to generate a report." });
         return;
       }
-      const doc = new jsPDF({ unit: "mm", format: "a4" });
-      const pageW = doc.internal.pageSize.getWidth();
-      const margin = 14;
-      let y = 18;
-
-      doc.setFontSize(16).setFont("helvetica", "bold");
-      doc.text("Retrosynthesis Route Report", margin, y);
-      y += 7;
-      doc.setFontSize(9).setFont("helvetica", "normal").setTextColor(120);
-      doc.text(`Generated: ${new Date().toLocaleString()}`, margin, y);
-      y += 5;
-      doc.text(`Target: ${r.target_resolution?.resolved_name ?? resolvedQueryRef.current}`, margin, y);
-      if (r.target_resolution?.molecular_formula || r.target_resolution?.formula) {
-        y += 4.5;
-        doc.text(`Formula: ${r.target_resolution.molecular_formula ?? r.target_resolution.formula}`, margin, y);
-      }
-      y += 8;
-      doc.setTextColor(0);
-
-      const routes = r.routes ?? [];
-      if (routes.length === 0) {
-        doc.setFontSize(10).setFont("helvetica", "italic").setTextColor(120);
-        doc.text("No routes available for this target.", margin, y);
-      } else {
-        routes.forEach((route, i) => {
-          if (y > 255) { doc.addPage(); y = 18; }
-          doc.setFontSize(11).setFont("helvetica", "bold").setTextColor(0);
-          doc.text(`Route ${i + 1}: ${route.label}`, margin, y);
-          y += 5.5;
-
-          doc.setFontSize(9).setFont("helvetica", "normal").setTextColor(80);
-          const meta = [
-            `Score: ${route.overall_score_0_to_100}/100`,
-            route.tier ? `Tier ${route.tier.level}` : null,
-            route.origin_type.replace(/_/g, " "),
-            route.route_metrics?.step_count != null ? `${route.route_metrics.step_count} step${route.route_metrics.step_count !== 1 ? "s" : ""}` : null,
-            route.route_metrics?.expected_overall_yield_percent != null ? `${route.route_metrics.expected_overall_yield_percent}% yield` : null,
-          ].filter(Boolean).join("  ·  ");
-          doc.text(meta, margin + 4, y);
-          y += 5;
-
-          if (route.summary ?? route.route_summary) {
-            doc.setTextColor(60);
-            const wrapped = doc.splitTextToSize(route.summary ?? route.route_summary ?? "", pageW - margin * 2 - 4);
-            if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
-            doc.text(wrapped, margin + 4, y);
-            y += wrapped.length * 4.5;
-          }
-
-          if (route.starting_materials?.length > 0) {
-            doc.setFontSize(9).setFont("helvetica", "bold").setTextColor(0);
-            doc.text("Starting materials:", margin + 4, y);
-            y += 4.5;
-            doc.setFont("helvetica", "normal").setTextColor(60);
-            route.starting_materials.forEach(sm => {
-              const line = `• ${sm.name}  [${sm.availability}, ${sm.cost_tier}]`;
-              const wrapped = doc.splitTextToSize(line, pageW - margin * 2 - 8);
-              if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
-              doc.text(wrapped, margin + 6, y);
-              y += wrapped.length * 4.5;
-            });
-          }
-
-          y += 5;
-        });
-      }
-
-      const target = r.target_resolution?.resolved_name ?? resolvedQueryRef.current;
-      const slug = target.replace(/[^a-z0-9]/gi, "-").toLowerCase().slice(0, 40);
-      doc.save(`retrosynthesis-${slug}-${Date.now()}.pdf`);
+      setShowReportPreview(true);
     });
     return () => registerExportPdf(null);
   }, [registerExportPdf]);
@@ -2588,6 +2748,14 @@ export default function RetroPage() {
       </div>
 
       <GuideChat pageContext={{ currentPage: "/retro" }} />
+
+      {showReportPreview && result && (
+        <RetroReportPreviewModal
+          result={result}
+          resolvedQuery={resolvedQuery}
+          onClose={() => setShowReportPreview(false)}
+        />
+      )}
     </div>
   );
 }

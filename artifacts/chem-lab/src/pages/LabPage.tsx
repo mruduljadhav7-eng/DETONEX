@@ -15,10 +15,246 @@ import { useToast } from "@/hooks/use-toast";
 import type { ReactionResult } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactionStep } from "@/hooks/use-lab-state";
-import { Lock, ShieldAlert, Building2, X, FlaskConical, Loader2 } from "lucide-react";
+import { Lock, ShieldAlert, Building2, X, FlaskConical, Loader2, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import jsPDF from "jspdf";
+
+// ── Lab Report Preview Modal ─────────────────────────────────────────────────
+
+function downloadLabReportPdf(stepResults: StepResult[], result: ReactionResult | null) {
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const pageW = doc.internal.pageSize.getWidth();
+  const margin = 14;
+  let y = 18;
+
+  doc.setFontSize(16).setFont("helvetica", "bold");
+  doc.text("Virtual Chemistry Lab — Reaction Report", margin, y);
+  y += 7;
+  doc.setFontSize(9).setFont("helvetica", "normal").setTextColor(120);
+  doc.text(`Generated: ${new Date().toLocaleString()}`, margin, y);
+  y += 8;
+  doc.setTextColor(0);
+
+  if (stepResults && stepResults.length > 0) {
+    stepResults.forEach((step, si) => {
+      if (y > 260) { doc.addPage(); y = 18; }
+      doc.setFontSize(11).setFont("helvetica", "bold");
+      doc.text(`Step ${si + 1}: ${step.stepLabel} (${step.stepDuration} min)`, margin, y);
+      y += 6;
+
+      const res = step.result as any;
+      if (res?.products && Array.isArray(res.products)) {
+        doc.setFontSize(9).setFont("helvetica", "bold");
+        doc.text("Products:", margin + 4, y);
+        y += 5;
+        doc.setFont("helvetica", "normal");
+        res.products.forEach((p: any) => {
+          const line = `• ${p.name ?? p}${p.yield_percent != null ? `  (${p.yield_percent}% yield)` : ""}`;
+          const wrapped = doc.splitTextToSize(line, pageW - margin * 2 - 4);
+          if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+          doc.text(wrapped, margin + 6, y);
+          y += wrapped.length * 4.5;
+        });
+      }
+
+      if (res?.safety_considerations && Array.isArray(res.safety_considerations) && res.safety_considerations.length > 0) {
+        if (y > 260) { doc.addPage(); y = 18; }
+        doc.setFontSize(9).setFont("helvetica", "bold");
+        doc.text("Safety:", margin + 4, y);
+        y += 5;
+        doc.setFont("helvetica", "normal");
+        res.safety_considerations.slice(0, 3).forEach((s: any) => {
+          const txt = typeof s === "string" ? s : s.description ?? String(s);
+          const wrapped = doc.splitTextToSize(`• ${txt}`, pageW - margin * 2 - 4);
+          if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+          doc.text(wrapped, margin + 6, y);
+          y += wrapped.length * 4.5;
+        });
+      }
+
+      if (res?.reaction_mechanism?.summary) {
+        if (y > 260) { doc.addPage(); y = 18; }
+        doc.setFontSize(9).setFont("helvetica", "bold");
+        doc.text("Mechanism:", margin + 4, y);
+        y += 5;
+        doc.setFont("helvetica", "normal");
+        const wrapped = doc.splitTextToSize(res.reaction_mechanism.summary, pageW - margin * 2 - 4);
+        if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+        doc.text(wrapped, margin + 6, y);
+        y += wrapped.length * 4.5;
+      }
+
+      y += 4;
+    });
+  } else {
+    const res = result as any;
+    if (res?.products && Array.isArray(res.products)) {
+      doc.setFontSize(11).setFont("helvetica", "bold");
+      doc.text("Products", margin, y); y += 6;
+      doc.setFontSize(9).setFont("helvetica", "normal");
+      res.products.forEach((p: any) => {
+        const line = `• ${p.name ?? p}${p.yield_percent != null ? `  (${p.yield_percent}% yield)` : ""}`;
+        doc.text(doc.splitTextToSize(line, pageW - margin * 2), margin + 4, y);
+        y += 5;
+      });
+    }
+  }
+
+  doc.save(`lab-reaction-report-${Date.now()}.pdf`);
+}
+
+function LabReportPreviewModal({
+  stepResults,
+  result,
+  onClose,
+}: {
+  stepResults: StepResult[];
+  result: ReactionResult | null;
+  onClose: () => void;
+}) {
+  const timestamp = new Date().toLocaleString();
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, []);
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [onClose]);
+
+  const activeSteps = stepResults.length > 0 ? stepResults : null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[300] bg-black/55 flex items-start justify-center overflow-y-auto py-8 px-4"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        className="relative bg-white text-slate-800 w-full max-w-3xl rounded shadow-2xl"
+        style={{ fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif" }}
+      >
+        {/* Action bar */}
+        <div className="flex items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t sticky top-0 z-10">
+          <span className="text-sm font-semibold text-slate-700">Preview — Reaction Report</span>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => downloadLabReportPdf(stepResults, result)}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-blue-400 bg-blue-600 hover:bg-blue-700 text-white transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download PDF
+            </button>
+            <button
+              onClick={onClose}
+              className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 transition-colors"
+            >
+              <X className="w-3 h-3" />
+              Close
+            </button>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="p-8">
+          {/* Header banner */}
+          <div style={{ background: "#0f766e", borderRadius: 6, padding: "12px 16px", marginBottom: 20 }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: "#fff", marginBottom: 2 }}>Virtual Chemistry Lab</div>
+            <div style={{ fontSize: 11, color: "#99f6e4", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span>Reaction Report</span>
+              <span style={{ flexShrink: 0, marginLeft: 16 }}>{timestamp}</span>
+            </div>
+          </div>
+
+          <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 18px", color: "#1e293b" }}>
+            Reaction Report
+          </h2>
+
+          {activeSteps ? (
+            activeSteps.map((step, si) => {
+              const res = step.result as any;
+              return (
+                <div key={si} style={{ marginBottom: 20, paddingBottom: 20, borderBottom: si < activeSteps.length - 1 ? "1px solid #e2e8f0" : "none" }}>
+                  <h3 style={{ fontSize: 13, fontWeight: 700, color: "#1e293b", margin: "0 0 8px" }}>
+                    Step {si + 1}: {step.stepLabel}
+                    <span style={{ fontWeight: 400, color: "#64748b", marginLeft: 8, fontSize: 11 }}>({step.stepDuration} min)</span>
+                  </h3>
+
+                  {res?.products && Array.isArray(res.products) && res.products.length > 0 && (
+                    <div style={{ marginBottom: 10 }}>
+                      <div style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 }}>Products</div>
+                      <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+                        {res.products.map((p: any, pi: number) => (
+                          <li key={pi} style={{ fontSize: 12, color: "#334155", padding: "2px 0 2px 12px", position: "relative" }}>
+                            <span style={{ position: "absolute", left: 0, color: "#0f766e" }}>•</span>
+                            {p.name ?? String(p)}
+                            {p.yield_percent != null && (
+                              <span style={{ marginLeft: 8, fontSize: 11, color: "#64748b" }}>{p.yield_percent}% yield</span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {res?.safety_considerations && Array.isArray(res.safety_considerations) && res.safety_considerations.length > 0 && (
+                    <div style={{ marginBottom: 10, background: "#fff7ed", borderRadius: 4, padding: "8px 10px" }}>
+                      <div style={{ fontSize: 10, fontWeight: 700, color: "#c2410c", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 }}>Safety</div>
+                      <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+                        {res.safety_considerations.slice(0, 4).map((s: any, si2: number) => {
+                          const txt = typeof s === "string" ? s : s.description ?? String(s);
+                          return (
+                            <li key={si2} style={{ fontSize: 11, color: "#7c3c1c", padding: "2px 0 2px 12px", position: "relative" }}>
+                              <span style={{ position: "absolute", left: 0, color: "#c2410c" }}>•</span>
+                              {txt}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
+
+                  {res?.reaction_mechanism?.summary && (
+                    <div>
+                      <div style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>Mechanism</div>
+                      <p style={{ fontSize: 11, color: "#475569", margin: 0, lineHeight: 1.55 }}>{res.reaction_mechanism.summary}</p>
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          ) : result ? (
+            (() => {
+              const res = result as any;
+              return res?.products && Array.isArray(res.products) ? (
+                <div>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 }}>Products</div>
+                  <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+                    {res.products.map((p: any, pi: number) => (
+                      <li key={pi} style={{ fontSize: 12, color: "#334155", padding: "2px 0 2px 12px", position: "relative" }}>
+                        <span style={{ position: "absolute", left: 0, color: "#0f766e" }}>•</span>
+                        {p.name ?? String(p)}
+                        {p.yield_percent != null && (
+                          <span style={{ marginLeft: 8, fontSize: 11, color: "#64748b" }}>{p.yield_percent}% yield</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null;
+            })()
+          ) : (
+            <p style={{ fontSize: 12, color: "#94a3b8", fontStyle: "italic" }}>No results to preview.</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 // ── Explosive compound IDs present in the chemical database ─────────────────
 const EXPLOSIVE_IDS = new Set([
@@ -346,98 +582,20 @@ function LabContent() {
     return () => registerRun(null);
   }, [registerRun]);
 
-  // ── Wire shell Export PDF button → lab reaction report ─────────────────────
+  const [showReportPreview, setShowReportPreview] = useState(false);
+
+  // ── Wire shell Export PDF button → open preview modal ──────────────────────
   const stepResultsRef = useRef(stepResults);
   const resultRef = useRef(result);
   useEffect(() => { stepResultsRef.current = stepResults; resultRef.current = result; });
   useEffect(() => {
     registerExportPdf(() => {
       const r = resultRef.current;
-      const sr = stepResultsRef.current;
       if (!r) {
         toast({ title: "Nothing to export", description: "Run a reaction first to generate a report." });
         return;
       }
-      const doc = new jsPDF({ unit: "mm", format: "a4" });
-      const pageW = doc.internal.pageSize.getWidth();
-      const margin = 14;
-      let y = 18;
-
-      doc.setFontSize(16).setFont("helvetica", "bold");
-      doc.text("Virtual Chemistry Lab — Reaction Report", margin, y);
-      y += 7;
-      doc.setFontSize(9).setFont("helvetica", "normal").setTextColor(120);
-      doc.text(`Generated: ${new Date().toLocaleString()}`, margin, y);
-      y += 8;
-      doc.setTextColor(0);
-
-      if (sr && sr.length > 0) {
-        sr.forEach((step, si) => {
-          if (y > 260) { doc.addPage(); y = 18; }
-          doc.setFontSize(11).setFont("helvetica", "bold");
-          doc.text(`Step ${si + 1}: ${step.stepLabel} (${step.stepDuration} min)`, margin, y);
-          y += 6;
-
-          const res = step.result as any;
-          if (res?.products && Array.isArray(res.products)) {
-            doc.setFontSize(9).setFont("helvetica", "bold");
-            doc.text("Products:", margin + 4, y);
-            y += 5;
-            doc.setFont("helvetica", "normal");
-            res.products.forEach((p: any) => {
-              const line = `• ${p.name ?? p}${p.yield_percent != null ? `  (${p.yield_percent}% yield)` : ""}`;
-              const wrapped = doc.splitTextToSize(line, pageW - margin * 2 - 4);
-              if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
-              doc.text(wrapped, margin + 6, y);
-              y += wrapped.length * 4.5;
-            });
-          }
-
-          if (res?.safety_considerations && Array.isArray(res.safety_considerations) && res.safety_considerations.length > 0) {
-            if (y > 260) { doc.addPage(); y = 18; }
-            doc.setFontSize(9).setFont("helvetica", "bold");
-            doc.text("Safety:", margin + 4, y);
-            y += 5;
-            doc.setFont("helvetica", "normal");
-            res.safety_considerations.slice(0, 3).forEach((s: any) => {
-              const txt = typeof s === "string" ? s : s.description ?? String(s);
-              const wrapped = doc.splitTextToSize(`• ${txt}`, pageW - margin * 2 - 4);
-              if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
-              doc.text(wrapped, margin + 6, y);
-              y += wrapped.length * 4.5;
-            });
-          }
-
-          if (res?.reaction_mechanism?.summary) {
-            if (y > 260) { doc.addPage(); y = 18; }
-            doc.setFontSize(9).setFont("helvetica", "bold");
-            doc.text("Mechanism:", margin + 4, y);
-            y += 5;
-            doc.setFont("helvetica", "normal");
-            const wrapped = doc.splitTextToSize(res.reaction_mechanism.summary, pageW - margin * 2 - 4);
-            if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
-            doc.text(wrapped, margin + 6, y);
-            y += wrapped.length * 4.5;
-          }
-
-          y += 4;
-        });
-      } else {
-        // single-result fallback
-        const res = r as any;
-        if (res?.products && Array.isArray(res.products)) {
-          doc.setFontSize(11).setFont("helvetica", "bold");
-          doc.text("Products", margin, y); y += 6;
-          doc.setFontSize(9).setFont("helvetica", "normal");
-          res.products.forEach((p: any) => {
-            const line = `• ${p.name ?? p}${p.yield_percent != null ? `  (${p.yield_percent}% yield)` : ""}`;
-            doc.text(doc.splitTextToSize(line, pageW - margin * 2), margin + 4, y);
-            y += 5;
-          });
-        }
-      }
-
-      doc.save(`lab-reaction-report-${Date.now()}.pdf`);
+      setShowReportPreview(true);
     });
     return () => registerExportPdf(null);
   }, [registerExportPdf]);
@@ -619,6 +777,14 @@ function LabContent() {
         isOpen={showResult}
         onClose={() => setShowResult(false)}
       />
+
+      {showReportPreview && (
+        <LabReportPreviewModal
+          stepResults={stepResults}
+          result={result}
+          onClose={() => setShowReportPreview(false)}
+        />
+      )}
     </div>
   );
 }
