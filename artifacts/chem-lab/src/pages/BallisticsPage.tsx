@@ -16798,42 +16798,7 @@ export default function BallisticsPage() {
   }
 
   return (
-    <div className="ballistics-page h-screen overflow-y-auto bg-background text-foreground">
-
-      <header className="sticky top-0 z-40 border-b-2 border-blue-600/70 bg-slate-800 shadow-md">
-        <div className="max-w-5xl mx-auto flex items-center gap-3 px-4 py-3">
-          <div className="flex items-center gap-2">
-            <Crosshair className="w-4 h-4 text-blue-400" />
-            <h1 className="text-sm font-bold text-white tracking-tight">Ballistics Designer</h1>
-            <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded border border-orange-400/70 bg-orange-500/20 text-orange-300 uppercase tracking-wide">
-              Research Only
-            </span>
-          </div>
-          <div className="flex-1" />
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => navigate("/lab")}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-slate-500 bg-slate-700 hover:bg-slate-600 hover:border-blue-400 text-slate-200 hover:text-white transition-all text-[11px] font-medium tracking-wide"
-            >
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18" />
-              </svg>
-              Virtual Lab
-            </button>
-            <button
-              onClick={() => navigate("/retro")}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-slate-500 bg-slate-700 hover:bg-slate-600 hover:border-blue-400 text-slate-200 hover:text-white transition-all text-[11px] font-medium tracking-wide"
-            >
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 12h18M3 6l9-3 9 3M3 18l9 3 9-3" />
-              </svg>
-              Retrosynthesis
-            </button>
-            <div className="w-px h-4 bg-slate-500" />
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
+    <div className="ballistics-page h-screen overflow-y-auto bg-background text-foreground" style={{ paddingTop: 84, paddingBottom: 22 }}>
 
       <div className="max-w-5xl mx-auto px-4 py-6 space-y-6 pb-12">
 

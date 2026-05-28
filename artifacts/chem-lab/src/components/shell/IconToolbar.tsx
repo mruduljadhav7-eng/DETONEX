@@ -1,0 +1,134 @@
+/**
+ * IconToolbar — FTIR-style large-icon toolbar.
+ *
+ * Sky-blue background strip, 56 px tall. Three groups of icon+label buttons
+ * separated by vertical dividers. Matches the PerkinElmer Spectrum IR look.
+ */
+
+import React from "react";
+import { useLocation } from "wouter";
+import { toast } from "sonner";
+import {
+  FilePlus2, FolderOpen, Save, Printer,
+  Play, GitCompare, FileDown,
+  Undo2, Redo2,
+} from "lucide-react";
+import { useShell } from "./AppShell";
+import { cn } from "@/lib/utils";
+
+// ── Single tool button ────────────────────────────────────────────────────────
+
+interface ToolButtonProps {
+  icon: React.ElementType;
+  label: string;
+  onClick?: () => void;
+  disabled?: boolean;
+  accent?: boolean;
+}
+
+function ToolButton({ icon: Icon, label, onClick, disabled, accent }: ToolButtonProps) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      title={label}
+      className={cn(
+        "flex flex-col items-center justify-center gap-[3px] rounded",
+        "transition-all select-none",
+        "disabled:opacity-40 disabled:cursor-not-allowed",
+        accent
+          ? "text-[hsl(var(--shell-bg))] hover:bg-[hsl(var(--shell-bg))] hover:text-white"
+          : "text-[hsl(220_50%_35%)] dark:text-sky-200 hover:bg-[hsl(var(--shell-bg)/0.12)] dark:hover:bg-white/10"
+      )}
+      style={{
+        width: 52,
+        height: 48,
+        border: "1px solid transparent",
+      }}
+      onMouseEnter={e => {
+        if (!disabled) {
+          (e.currentTarget as HTMLElement).style.borderColor = "hsl(var(--shell-bg) / 0.4)";
+        }
+      }}
+      onMouseLeave={e => {
+        (e.currentTarget as HTMLElement).style.borderColor = "transparent";
+      }}
+    >
+      <Icon
+        style={{ width: 22, height: 22, strokeWidth: 1.6 }}
+        className="shrink-0"
+      />
+      <span style={{ fontSize: 10, fontWeight: 500, lineHeight: 1, letterSpacing: "0.01em" }}>
+        {label}
+      </span>
+    </button>
+  );
+}
+
+function Divider() {
+  return (
+    <div
+      className="self-center mx-1 shrink-0"
+      style={{
+        width: 1,
+        height: 32,
+        background: "hsl(var(--shell-bg) / 0.25)",
+      }}
+    />
+  );
+}
+
+// ── IconToolbar ────────────────────────────────────────────────────────────────
+
+export function IconToolbar() {
+  const [, navigate] = useLocation();
+  const { onRun, onExportPdf } = useShell();
+
+  function soon(label: string) {
+    return () => toast.info(`${label} — coming soon`);
+  }
+
+  return (
+    <div
+      className="fixed left-0 right-0 z-[59] flex items-center px-2 gap-0.5"
+      style={{
+        top: 28,
+        height: 56,
+        background: "hsl(var(--toolbar-bg, 200 60% 95%))",
+        borderBottom: "1px solid hsl(var(--shell-bg) / 0.25)",
+      }}
+    >
+      {/* ── File group ──────────────────────────────────────────────────────── */}
+      <ToolButton icon={FilePlus2} label="New" onClick={() => navigate("/")} />
+      <ToolButton icon={FolderOpen} label="Open" onClick={soon("Open")} />
+      <ToolButton icon={Save}       label="Save" onClick={soon("Save")} />
+      <ToolButton icon={Printer}    label="Print" onClick={soon("Print")} />
+
+      <Divider />
+
+      {/* ── Analysis group ──────────────────────────────────────────────────── */}
+      <ToolButton
+        icon={Play}
+        label="Run"
+        onClick={onRun ?? soon("Run")}
+        accent
+      />
+      <ToolButton
+        icon={GitCompare}
+        label="Compare"
+        onClick={soon("Compare")}
+      />
+      <ToolButton
+        icon={FileDown}
+        label="Export"
+        onClick={onExportPdf ?? soon("Export PDF")}
+      />
+
+      <Divider />
+
+      {/* ── Edit group ──────────────────────────────────────────────────────── */}
+      <ToolButton icon={Undo2} label="Undo" onClick={soon("Undo")} />
+      <ToolButton icon={Redo2} label="Redo" onClick={soon("Redo")} />
+    </div>
+  );
+}

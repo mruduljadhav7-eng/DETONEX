@@ -1,0 +1,1 @@
+- [Shell chrome layout](shell-chrome.md) — AppShell (MenuBar 28px + IconToolbar 56px + StatusBar 22px) wraps the Router in App.tsx; pages must use paddingTop:84/paddingBottom:22 to clear fixed bars.

@@ -3,12 +3,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as SonnerToaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { ThemeProvider } from "@/hooks/use-theme";
+import { ThemeProvider } from "@/hooks/use-theme.tsx";
 import LabPage from "./pages/LabPage";
 import RetroPage from "./pages/RetroPage";
 import BallisticsPage from "./pages/BallisticsPage";
 import NotFound from "./pages/not-found";
 import { IngestStatusBanner } from "./components/lab/ingest-status-banner";
+import { AppShell } from "./components/shell/AppShell";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -38,7 +39,9 @@ function App() {
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            <Router />
+            <AppShell>
+              <Router />
+            </AppShell>
           </WouterRouter>
           <Toaster />
           <SonnerToaster position="bottom-right" duration={3000} closeButton />

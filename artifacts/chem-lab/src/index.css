@@ -36,6 +36,10 @@
 
   --color-glass: hsl(var(--glass));
   --color-glass-border: hsl(var(--glass-border));
+
+  /* Shell chrome tokens */
+  --color-shell-bg: hsl(var(--shell-bg));
+  --color-shell-fg: hsl(var(--shell-fg));
   
   --color-hazard-safe: hsl(142 55% 40%);
   --color-hazard-low: hsl(43 85% 50%);
@@ -56,7 +60,8 @@
   --popover: 220 20% 9%;
   --popover-foreground: 210 20% 95%;
 
-  --primary: 187 65% 52%;
+  /* Sky blue primary for dark mode */
+  --primary: 210 80% 60%;
   --primary-foreground: 220 22% 6%;
 
   --secondary: 220 15% 16%;
@@ -65,7 +70,7 @@
   --muted: 220 15% 14%;
   --muted-foreground: 215 18% 82%;
 
-  --accent: 220 15% 20%;
+  --accent: 215 25% 20%;
   --accent-foreground: 210 20% 94%;
 
   --destructive: 0 65% 50%;
@@ -73,53 +78,67 @@
 
   --border: 220 16% 22%;
   --input: 220 15% 13%;
-  --ring: 187 58% 46%;
+  --ring: 210 75% 55%;
 
   --glass: 220 18% 10%;
   --glass-border: 220 16% 26%;
+
+  /* Shell chrome — cobalt/navy in dark mode */
+  --shell-bg: 220 55% 22%;
+  --shell-fg: 0 0% 96%;
+
+  /* Icon toolbar — slightly lighter in dark mode */
+  --toolbar-bg: 220 25% 14%;
 
   color-scheme: dark;
 }
 
 /* ── LIGHT THEME ────────────────────────────────────────────────────────── */
 [data-theme="light"] {
-  /* Page canvas — professional neutral grey */
-  --background: 220 8% 89%;
-  --foreground: 222 28% 10%;
+  /* Page canvas — near-white professional background */
+  --background: 210 15% 97%;
+  --foreground: 215 30% 12%;
 
-  /* Cards — bright white for data clarity (like professional instrument software) */
+  /* Cards — bright white for data clarity */
   --card: 0 0% 100%;
-  --card-foreground: 222 28% 10%;
+  --card-foreground: 215 30% 12%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 222 28% 10%;
+  --popover-foreground: 215 30% 12%;
 
-  /* MJ Labs teal — vivid, WCAG AA on white */
-  --primary: 187 72% 32%;
+  /* Sky blue primary (PerkinElmer / FTIR instrument blue) */
+  --primary: 200 85% 45%;
   --primary-foreground: 0 0% 100%;
 
-  /* Secondary — neutral grey */
-  --secondary: 220 8% 84%;
-  --secondary-foreground: 220 20% 18%;
+  /* Secondary — soft blue-grey */
+  --secondary: 210 20% 90%;
+  --secondary-foreground: 215 25% 20%;
 
-  /* Muted — higher contrast for secondary text */
-  --muted: 220 8% 86%;
-  --muted-foreground: 220 14% 28%;
+  /* Muted — slightly blue-tinted for sky-blue palette */
+  --muted: 210 18% 93%;
+  --muted-foreground: 215 20% 34%;
 
-  /* Accent — teal tint */
-  --accent: 187 30% 88%;
-  --accent-foreground: 187 72% 18%;
+  /* Accent — sky blue tint */
+  --accent: 200 55% 92%;
+  --accent-foreground: 200 80% 25%;
 
   --destructive: 0 72% 42%;
   --destructive-foreground: 0 0% 100%;
 
-  /* Borders — clearly visible edges */
-  --border: 220 12% 58%;
+  /* Borders — clearly visible on white cards */
+  --border: 210 16% 76%;
   --input: 0 0% 100%;
-  --ring: 187 72% 32%;
+  --ring: 200 85% 45%;
 
   --glass: 0 0% 100%;
-  --glass-border: 220 12% 56%;
+  --glass-border: 210 16% 74%;
+
+  /* Shell chrome — cobalt blue menu/status bars */
+  --shell-bg: 220 72% 32%;
+  --shell-fg: 0 0% 100%;
+
+  /* Icon toolbar — sky blue strip */
+  --toolbar-bg: 200 60% 95%;
 
   color-scheme: light;
 }
@@ -468,23 +487,11 @@ html {
   font-size: 13px;
 }
 
-/* Light mode header — dark professional chrome (TGA/FTIR style) */
+/* Light mode in-page header (fallback for any remaining page-level headers) */
 [data-theme="light"] header {
-  background-color: hsl(220 20% 18%) !important;
-  border-color: hsl(220 20% 12%) !important;
-  box-shadow: 0 2px 8px 0 rgb(0 0 0 / 0.25) !important;
-}
-
-/* Light mode header text / icons — white on dark chrome */
-[data-theme="light"] header a,
-[data-theme="light"] header span,
-[data-theme="light"] header button,
-[data-theme="light"] header nav {
-  color: hsl(0 0% 92%) !important;
-}
-
-[data-theme="light"] header button:hover {
-  background-color: hsl(220 20% 26%) !important;
+  background-color: hsl(0 0% 100% / 0.97);
+  border-color: hsl(210 16% 76%);
+  box-shadow: 0 1px 4px 0 rgb(0 0 0 / 0.06);
 }
 
 .arm-input,

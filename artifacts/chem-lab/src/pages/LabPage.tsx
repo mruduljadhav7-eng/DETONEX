@@ -335,51 +335,7 @@ function LabContent() {
   };
 
   return (
-    <div className="flex h-screen w-full bg-background overflow-hidden relative">
-      {/* Top Navigation / Brand */}
-      <header className="absolute top-0 left-0 right-0 h-12 bg-background/95 border-b border-border/60 z-50 flex items-center px-5 pointer-events-none">
-        <MJLabsLogo />
-        <div className="ml-auto flex items-center gap-3 pointer-events-auto">
-          <button
-            onClick={() => setScanOpen(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-border hover:border-primary/40 bg-transparent hover:bg-primary/8 text-muted-foreground hover:text-primary transition-all text-[11px] font-medium tracking-wide"
-          >
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10" />
-            </svg>
-            Scan Reaction
-          </button>
-          <button
-            onClick={() => navigate("/retro")}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-border hover:border-primary/40 bg-transparent hover:bg-primary/8 text-muted-foreground hover:text-primary transition-all text-[11px] font-medium tracking-wide"
-          >
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 12h18M3 6l9-3 9 3M3 18l9 3 9-3" />
-            </svg>
-            Retrosynthesis
-          </button>
-          <button
-            onClick={() => navigate("/")}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-border hover:border-orange-500/40 bg-transparent hover:bg-orange-500/8 text-muted-foreground hover:text-orange-600 transition-all text-[11px] font-medium tracking-wide"
-          >
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="2" y2="12"/>
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10"/>
-            </svg>
-            Ballistics
-          </button>
-          <div className="w-px h-4 bg-border" />
-          <ThemeToggle />
-          <div className="w-px h-4 bg-border" />
-          <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground/60 font-mono">
-            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500/80" />
-            Online
-          </span>
-          <span className="text-[9px] font-mono px-1.5 py-0.5 bg-muted/50 border border-border rounded text-muted-foreground/50 tracking-widest">
-            SANDBOX
-          </span>
-        </div>
-      </header>
+    <div className="flex flex-col h-screen w-full bg-background overflow-hidden relative" style={{ paddingTop: 84, paddingBottom: 22 }}>
 
       {/* ARM Authorization Panel — modal overlay when explosive is detected without ARM */}
       {showArmPanel && !armEnabled && (
@@ -443,7 +399,7 @@ function LabContent() {
 
       {/* ARM active banner */}
       {armEnabled && (
-        <div className="absolute top-12 inset-x-0 z-30 flex items-center gap-2 px-4 py-1.5 bg-amber-500/8 border-b border-amber-500/20">
+        <div className="flex-shrink-0 z-30 flex items-center gap-2 px-4 py-1.5 bg-amber-500/8 border-b border-amber-500/20">
           <ShieldAlert className="w-3 h-3 text-amber-400/70 flex-shrink-0" />
           <span className="text-[10px] text-amber-400/80 font-mono">
             ARM ACTIVE — {armInstitution} — All sessions are audit logged
@@ -459,7 +415,7 @@ function LabContent() {
 
       {/* Explosive warning banner — visible when explosive chemicals are loaded and ARM is OFF */}
       {hasExplosives && !armEnabled && (
-        <div className="absolute top-12 inset-x-0 z-30 flex items-center gap-2 px-4 py-1.5 bg-red-500/8 border-b border-red-500/20">
+        <div className="flex-shrink-0 z-30 flex items-center gap-2 px-4 py-1.5 bg-red-500/8 border-b border-red-500/20">
           <Lock className="w-3 h-3 text-red-400/70 flex-shrink-0" />
           <span className="text-[10px] text-red-400/70 font-mono">
             Restricted compounds detected — simulation blocked until ARM authorization
@@ -475,10 +431,7 @@ function LabContent() {
 
       {/* Unmatched chemicals banner — shown after import when chemicals couldn't be resolved */}
       {unmatchedImportChemicals.length > 0 && (
-        <div className={cn(
-          "absolute inset-x-0 z-30 flex items-start gap-2 px-4 py-2 bg-sky-500/8 border-b border-sky-500/20",
-          (armEnabled || (hasExplosives && !armEnabled)) ? "top-[4.5rem]" : "top-12"
-        )}>
+        <div className="flex-shrink-0 z-30 flex items-start gap-2 px-4 py-2 bg-sky-500/8 border-b border-sky-500/20">
           <FlaskConical className="w-3 h-3 text-sky-400/70 flex-shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <span className="text-[10px] text-sky-400/80 font-mono">
@@ -507,14 +460,7 @@ function LabContent() {
       )}
 
       {/* Main Layout */}
-      <div className={cn(
-        "flex w-full h-full pb-4 px-4 gap-4 relative z-10",
-        (armEnabled || (hasExplosives && !armEnabled)) && unmatchedImportChemicals.length > 0
-          ? "pt-[6.5rem]"
-          : (armEnabled || (hasExplosives && !armEnabled)) || unmatchedImportChemicals.length > 0
-            ? "pt-[4.5rem]"
-            : "pt-12"
-      )}>
+      <div className="flex flex-1 w-full pb-4 px-4 gap-4 relative z-10 min-h-0">
         <ChemicalLibrary />
 
         <div className="flex-1 relative rounded-2xl overflow-hidden shadow-2xl border border-white/5 ring-1 ring-black/50 lab-center-panel">

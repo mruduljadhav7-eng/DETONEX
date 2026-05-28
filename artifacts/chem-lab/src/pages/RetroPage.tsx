@@ -2021,23 +2021,7 @@ export default function RetroPage() {
   const resolvedName = result?.target_resolution?.resolved_name ?? resolvedQuery;
 
   return (
-    <div className="h-screen bg-background flex flex-col relative">
-      {/* Top nav */}
-      <header className="h-11 border-b border-border/50 bg-card/80 backdrop-blur-sm flex items-center px-4 gap-3 flex-shrink-0">
-        <button onClick={() => navigate("/")} className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors text-xs">
-          <ArrowLeft className="w-3.5 h-3.5" />Ballistics Designer
-        </button>
-        <span className="text-border/60">|</span>
-        <div className="flex items-center gap-1.5">
-          <div className="w-1.5 h-1.5 rounded-full bg-primary/60" />
-          <span className="text-sm font-medium text-foreground">Retrosynthesis</span>
-          <span className="text-muted-foreground/40 text-xs">&amp; Route Explorer</span>
-        </div>
-        <div className="ml-auto flex items-center gap-2">
-          <ThemeToggle />
-          <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/30 px-2 py-1 border border-border/30 rounded">SANDBOX</span>
-        </div>
-      </header>
+    <div className="h-screen bg-background flex flex-col relative" style={{ paddingTop: 84, paddingBottom: 22 }}>
 
       <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}

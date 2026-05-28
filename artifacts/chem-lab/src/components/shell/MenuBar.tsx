@@ -1,0 +1,320 @@
+/**
+ * MenuBar — FTIR-style application menu bar.
+ *
+ * Cobalt-blue background, white text, 7 top-level menus with Radix dropdowns.
+ * Height: 28 px (h-7).
+ */
+
+import React, { useState } from "react";
+import { useLocation } from "wouter";
+import { toast } from "sonner";
+import {
+  FilePlus2, FolderOpen, Save, Upload, FileDown, Printer,
+  Clock, LogOut, Undo2, Redo2, Copy, ClipboardList,
+  Settings, ZoomIn, ZoomOut, Sun, Moon,
+  Play, TrendingUp, GitCompare, FlaskConical, Database,
+  Library, Sliders, Activity, Settings2,
+  BookOpen, Keyboard, GraduationCap, RefreshCw, LifeBuoy,
+  Info, ChevronRight,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+} from "@/components/ui/dropdown-menu";
+import { useTheme } from "@/hooks/use-theme";
+import { useShell } from "./AppShell";
+import { cn } from "@/lib/utils";
+
+const SHELL_BG = "hsl(var(--shell-bg))";
+const SHELL_FG = "hsl(var(--shell-fg))";
+
+const LS_RECENT_KEY = "mj_recent_formulations";
+
+function getRecent(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(LS_RECENT_KEY) ?? "[]") as string[];
+  } catch { return []; }
+}
+
+// ── About modal ───────────────────────────────────────────────────────────────
+
+function AboutModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  if (!open) return null;
+  return (
+    <div
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
+      <div
+        className="relative bg-popover text-popover-foreground rounded-lg shadow-2xl border border-border/60 p-6 w-80 max-w-[92vw]"
+        onClick={e => e.stopPropagation()}
+      >
+        <button
+          onClick={onClose}
+          className="absolute top-3 right-3 text-muted-foreground hover:text-foreground transition-colors"
+          aria-label="Close"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+        <div className="flex items-center gap-2 mb-3">
+          <svg width="22" height="22" viewBox="0 0 40 40" fill="none">
+            <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="hsl(var(--primary) / 0.15)" stroke="hsl(var(--primary) / 0.7)" strokeWidth="1.5" />
+            <path d="M15 10 L15 20 L10 30 L30 30 L25 20 L25 10 Z" fill="none" stroke="hsl(var(--primary) / 0.9)" strokeWidth="1.2" strokeLinejoin="round" />
+            <path d="M12 26 L28 26 L25 30 L15 30 Z" fill="hsl(var(--primary) / 0.5)" />
+          </svg>
+          <span className="font-semibold text-sm">MJ Labs Virtual Chemistry Lab</span>
+        </div>
+        <p className="text-sm text-muted-foreground mb-3">
+          A high-fidelity propellant formulation and ballistics simulation platform.
+          Designed for defence-adjacent research and development.
+        </p>
+        <dl className="text-xs space-y-1 font-mono text-muted-foreground/80 mb-3">
+          <div className="flex gap-3"><dt className="w-24 shrink-0 text-muted-foreground/50">Version</dt><dd>1.0.0</dd></div>
+          <div className="flex gap-3"><dt className="w-24 shrink-0 text-muted-foreground/50">Engine</dt><dd>RocketCEA + FastAPI</dd></div>
+          <div className="flex gap-3"><dt className="w-24 shrink-0 text-muted-foreground/50">Frontend</dt><dd>React 18 + Vite</dd></div>
+          <div className="flex gap-3"><dt className="w-24 shrink-0 text-muted-foreground/50">Build</dt><dd>{new Date().toLocaleDateString("en-GB")}</dd></div>
+        </dl>
+        <p className="text-[11px] text-muted-foreground/50 pt-2 border-t border-border/40">
+          For authorised research use only. All sessions may be audit-logged.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ── Menu item helper ──────────────────────────────────────────────────────────
+
+function MenuItemRow({
+  icon: Icon,
+  label,
+  shortcut,
+  onClick,
+}: {
+  icon?: React.ElementType;
+  label: string;
+  shortcut?: string;
+  onClick?: () => void;
+}) {
+  return (
+    <DropdownMenuItem
+      className="flex items-center gap-2 text-xs cursor-pointer py-1.5 pr-2"
+      onClick={onClick}
+    >
+      {Icon ? <Icon className="w-3.5 h-3.5 shrink-0 opacity-70" /> : <span className="w-3.5 h-3.5 shrink-0" />}
+      <span className="flex-1">{label}</span>
+      {shortcut && <span className="ml-4 text-[10px] text-muted-foreground/50 font-mono shrink-0">{shortcut}</span>}
+    </DropdownMenuItem>
+  );
+}
+
+function soon(label: string) {
+  return () => toast.info(`${label} — coming soon`);
+}
+
+// ── MenuBar ────────────────────────────────────────────────────────────────────
+
+export function MenuBar() {
+  const [, navigate] = useLocation();
+  const { toggleTheme, theme } = useTheme();
+  const { onRun, onExportPdf } = useShell();
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const recent = getRecent();
+
+  const menus = [
+    {
+      label: "File",
+      content: (
+        <>
+          <MenuItemRow icon={FilePlus2} label="New Formulation" shortcut="Ctrl+N" onClick={() => { navigate("/"); }} />
+          <MenuItemRow icon={FolderOpen} label="Open…" shortcut="Ctrl+O" onClick={soon("Open")} />
+          <MenuItemRow icon={Save} label="Save" shortcut="Ctrl+S" onClick={soon("Save")} />
+          <MenuItemRow icon={Save} label="Save As…" shortcut="Ctrl+Shift+S" onClick={soon("Save As")} />
+          <DropdownMenuSeparator />
+          <MenuItemRow icon={Upload} label="Import CSV / JSON…" onClick={soon("Import")} />
+          <MenuItemRow icon={FileDown} label="Export Report PDF…" onClick={onExportPdf ?? soon("Export PDF")} />
+          <MenuItemRow icon={Printer} label="Print…" shortcut="Ctrl+P" onClick={soon("Print")} />
+          <DropdownMenuSeparator />
+          {recent.length > 0 ? (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger className="text-xs py-1.5">
+                <Clock className="w-3.5 h-3.5 mr-2 opacity-70" />
+                Recent Formulations
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                {recent.map((r, i) => (
+                  <DropdownMenuItem key={i} className="text-xs py-1.5">{r}</DropdownMenuItem>
+                ))}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          ) : (
+            <DropdownMenuItem disabled className="text-xs py-1.5 opacity-40">
+              <Clock className="w-3.5 h-3.5 mr-2" />
+              No recent formulations
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuSeparator />
+          <MenuItemRow icon={LogOut} label="Exit" onClick={soon("Exit")} />
+        </>
+      ),
+    },
+    {
+      label: "Edit",
+      content: (
+        <>
+          <MenuItemRow icon={Undo2} label="Undo" shortcut="Ctrl+Z" onClick={soon("Undo")} />
+          <MenuItemRow icon={Redo2} label="Redo" shortcut="Ctrl+Y" onClick={soon("Redo")} />
+          <DropdownMenuSeparator />
+          <MenuItemRow icon={Copy} label="Copy Results" onClick={soon("Copy Results")} />
+          <MenuItemRow icon={ClipboardList} label="Copy Formulation" onClick={soon("Copy Formulation")} />
+          <DropdownMenuSeparator />
+          <MenuItemRow icon={Settings} label="Preferences…" onClick={soon("Preferences")} />
+        </>
+      ),
+    },
+    {
+      label: "View",
+      content: (
+        <>
+          <MenuItemRow icon={ZoomIn} label="Zoom In" shortcut="Ctrl++" onClick={soon("Zoom In")} />
+          <MenuItemRow icon={ZoomOut} label="Zoom Out" shortcut="Ctrl+-" onClick={soon("Zoom Out")} />
+          <DropdownMenuSeparator />
+          <MenuItemRow
+            icon={theme === "dark" ? Sun : Moon}
+            label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            onClick={toggleTheme}
+          />
+        </>
+      ),
+    },
+    {
+      label: "Analysis",
+      content: (
+        <>
+          <MenuItemRow icon={Play} label="Run Evaluation" shortcut="F5" onClick={onRun ?? soon("Run Evaluation")} />
+          <MenuItemRow icon={TrendingUp} label="Parametric Sweep" onClick={soon("Parametric Sweep")} />
+          <DropdownMenuSeparator />
+          <MenuItemRow icon={GitCompare} label="Compare Formulations" onClick={soon("Compare Formulations")} />
+          <MenuItemRow icon={FlaskConical} label="Retrosynthesis" onClick={() => navigate("/retro")} />
+          <DropdownMenuSeparator />
+          <MenuItemRow icon={TrendingUp} label="Regression Fit" onClick={soon("Regression Fit")} />
+          <MenuItemRow icon={Database} label="Calibration Data" onClick={soon("Calibration Data")} />
+        </>
+      ),
+    },
+    {
+      label: "Tools",
+      content: (
+        <>
+          <MenuItemRow icon={Library} label="Ingredient Library" onClick={soon("Ingredient Library")} />
+          <MenuItemRow icon={Sliders} label="Custom JWL Parameters" onClick={soon("Custom JWL Parameters")} />
+          <DropdownMenuSeparator />
+          <MenuItemRow icon={Activity} label="Engine Diagnostics" onClick={soon("Engine Diagnostics")} />
+          <MenuItemRow icon={Settings2} label="Settings…" onClick={soon("Settings")} />
+        </>
+      ),
+    },
+    {
+      label: "Help",
+      content: (
+        <>
+          <MenuItemRow icon={BookOpen} label="Documentation" onClick={soon("Documentation")} />
+          <MenuItemRow icon={Keyboard} label="Keyboard Shortcuts" shortcut="F1" onClick={soon("Keyboard Shortcuts")} />
+          <MenuItemRow icon={GraduationCap} label="Tutorials" onClick={soon("Tutorials")} />
+          <DropdownMenuSeparator />
+          <MenuItemRow icon={RefreshCw} label="Check for Updates" onClick={soon("Check for Updates")} />
+          <MenuItemRow icon={LifeBuoy} label="Support" onClick={soon("Support")} />
+        </>
+      ),
+    },
+    {
+      label: "About",
+      isAbout: true,
+    },
+  ] as const;
+
+  return (
+    <>
+      <div
+        className="fixed top-0 left-0 right-0 z-[60] flex items-stretch select-none"
+        style={{
+          height: 28,
+          background: SHELL_BG,
+          color: SHELL_FG,
+          borderBottom: "1px solid hsl(var(--shell-bg) / 0.5)",
+        }}
+      >
+        {/* App logo / name */}
+        <div
+          className="flex items-center gap-2 px-3 border-r shrink-0"
+          style={{ borderColor: "hsl(var(--shell-fg) / 0.15)", fontSize: 12, fontWeight: 700, letterSpacing: "0.04em" }}
+        >
+          <svg width="14" height="14" viewBox="0 0 40 40" fill="none">
+            <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="none" stroke="hsl(var(--shell-fg) / 0.7)" strokeWidth="2" />
+            <path d="M15 10 L15 20 L10 30 L30 30 L25 20 L25 10 Z" fill="none" stroke="hsl(var(--shell-fg) / 0.9)" strokeWidth="1.5" strokeLinejoin="round" />
+            <path d="M12 26 L28 26 L25 30 L15 30 Z" fill="hsl(var(--shell-fg) / 0.5)" />
+          </svg>
+          <span style={{ color: SHELL_FG }}>MJ Labs</span>
+        </div>
+
+        {/* Menu items */}
+        <div className="flex items-stretch">
+          {menus.map(menu => {
+            if (menu.isAbout) {
+              return (
+                <button
+                  key="About"
+                  onClick={() => setAboutOpen(true)}
+                  className="flex items-center px-3 h-full transition-colors"
+                  style={{
+                    fontSize: 12,
+                    color: SHELL_FG,
+                    background: "transparent",
+                  }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "hsl(var(--shell-fg) / 0.15)"; }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}
+                >
+                  About
+                </button>
+              );
+            }
+            return (
+              <DropdownMenu key={menu.label}>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    className="flex items-center px-3 h-full transition-colors focus:outline-none data-[state=open]:bg-white/15"
+                    style={{ fontSize: 12, color: SHELL_FG, background: "transparent" }}
+                    onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "hsl(var(--shell-fg) / 0.15)"; }}
+                    onMouseLeave={e => {
+                      const el = e.currentTarget as HTMLElement;
+                      if (el.getAttribute("data-state") !== "open") el.style.background = "transparent";
+                    }}
+                  >
+                    {menu.label}
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="start"
+                  sideOffset={0}
+                  className="min-w-[200px] z-[70]"
+                  style={{ marginTop: 0 }}
+                >
+                  {"content" in menu && menu.content}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            );
+          })}
+        </div>
+      </div>
+
+      <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
+    </>
+  );
+}
