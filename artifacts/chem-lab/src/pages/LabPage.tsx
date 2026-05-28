@@ -136,18 +136,45 @@ function LabReportPreviewModal({
   const activeSteps = stepResults.length > 0 ? stepResults : null;
 
   return (
+    <>
+      {/* @media print: show only the preview content */}
+      <style>{`
+        @media print {
+          body * { visibility: hidden !important; }
+          #vcl-lab-preview, #vcl-lab-preview * { visibility: visible !important; }
+          #vcl-lab-preview {
+            position: fixed !important;
+            inset: 0 !important;
+            overflow: visible !important;
+            background: white !important;
+            padding: 0 !important;
+          }
+          .vcl-preview-no-print { display: none !important; }
+        }
+      `}</style>
     <div
       className="fixed inset-0 z-[300] bg-black/55 flex items-start justify-center overflow-y-auto py-8 px-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
+        id="vcl-lab-preview"
         className="relative bg-white text-slate-800 w-full max-w-3xl rounded shadow-2xl"
         style={{ fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif" }}
       >
         {/* Action bar */}
-        <div className="flex items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t sticky top-0 z-10">
+        <div className="vcl-preview-no-print flex items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t sticky top-0 z-10">
           <span className="text-sm font-semibold text-slate-700">Preview — Reaction Report</span>
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => window.print()}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition-colors"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                <rect x="6" y="14" width="12" height="8"/>
+              </svg>
+              Print
+            </button>
             <button
               onClick={() => downloadLabReportPdf(stepResults, result)}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-blue-400 bg-blue-600 hover:bg-blue-700 text-white transition-colors"
@@ -259,6 +286,7 @@ function LabReportPreviewModal({
         </div>
       </div>
     </div>
+    </>
   );
 }
 
