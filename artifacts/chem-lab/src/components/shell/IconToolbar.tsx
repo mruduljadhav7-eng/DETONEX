@@ -99,7 +99,7 @@ export function IconToolbar() {
   const [, navigate] = useLocation();
   const {
     onRun, onExportPdf,
-    onSave, onLoad,
+    onSave, onLoad, onPrint,
     currentFormulationName,
     isDirty,
     setSaveAsOpen, setOpenDialogOpen,
@@ -144,7 +144,13 @@ export function IconToolbar() {
         disabled={!onSave}
         disabledTooltip="Not available on this page"
       />
-      <ToolButton icon={Printer}    label="Print" onClick={soon("Print")} />
+      <ToolButton
+        icon={Printer}
+        label="Print"
+        onClick={onPrint ?? undefined}
+        disabled={!onPrint}
+        disabledTooltip="Not available on this page"
+      />
 
       <Divider />
 

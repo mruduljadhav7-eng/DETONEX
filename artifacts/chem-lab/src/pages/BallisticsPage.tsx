@@ -16565,7 +16565,7 @@ function formatRelativeTime(isoString: string): string {
 
 export default function BallisticsPage() {
   const [, navigate] = useLocation();
-  const { registerRun, registerExportPdf, registerSave, registerLoad, setCurrentFormulationName, setStatusMessage, setIsDirty, topOffset, bottomOffset } = useShell();
+  const { registerRun, registerExportPdf, registerSave, registerLoad, registerPrint, setCurrentFormulationName, setStatusMessage, setIsDirty, topOffset, bottomOffset } = useShell();
   const [designerMode, setDesignerMode] = useState<DesignerMode>("advanced");
   const [platform, setPlatform] = useState<Platform | "">("");
   const [objective, setObjective] = useState("");
@@ -17148,6 +17148,11 @@ export default function BallisticsPage() {
     });
     return () => registerExportPdf(null);
   }, [registerExportPdf]);
+
+  useEffect(() => {
+    registerPrint(() => window.print());
+    return () => registerPrint(null);
+  }, [registerPrint]);
 
   // ── Wire shell Save / Load buttons ────────────────────────────────────────
   // A single "form snapshot" ref so the registered callbacks always read

@@ -47,6 +47,9 @@ interface ShellContextValue {
   /** Registered "Save" action — called with the confirmed name to save under. */
   onSave: ((name: string) => void) | null;
   registerSave: (fn: ((name: string) => void) | null) => void;
+  /** Registered "Print" action — pages that support printing register this. */
+  onPrint: (() => void) | null;
+  registerPrint: (fn: (() => void) | null) => void;
   /** Registered "Load" action — called with the snapshot the user chose. */
   onLoad: ((snapshot: FormulationSnapshot) => void) | null;
   registerLoad: (fn: ((snapshot: FormulationSnapshot) => void) | null) => void;
@@ -85,6 +88,8 @@ const ShellContext = createContext<ShellContextValue>({
   registerExportPdf: () => {},
   onSave: null,
   registerSave: () => {},
+  onPrint: null,
+  registerPrint: () => {},
   onLoad: null,
   registerLoad: () => {},
   currentFormulationName: null,
@@ -116,6 +121,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [onRun, setOnRun] = useState<(() => void) | null>(null);
   const [onExportPdf, setOnExportPdf] = useState<(() => void) | null>(null);
   const [onSave, setOnSave] = useState<((name: string) => void) | null>(null);
+  const [onPrint, setOnPrint] = useState<(() => void) | null>(null);
   const [onLoad, setOnLoad] = useState<((snapshot: FormulationSnapshot) => void) | null>(null);
   const [currentFormulationName, setCurrentFormulationName] = useState<string | null>(null);
   const [isDirty, setIsDirty] = useState(false);
@@ -153,6 +159,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const registerSave = useCallback((fn: ((name: string) => void) | null) => {
     setOnSave(() => fn);
+  }, []);
+
+  const registerPrint = useCallback((fn: (() => void) | null) => {
+    setOnPrint(() => fn);
   }, []);
 
   const registerLoad = useCallback((fn: ((snapshot: FormulationSnapshot) => void) | null) => {
@@ -199,6 +209,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         registerExportPdf,
         onSave,
         registerSave,
+        onPrint,
+        registerPrint,
         onLoad,
         registerLoad,
         currentFormulationName,
