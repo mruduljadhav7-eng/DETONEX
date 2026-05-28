@@ -28,6 +28,70 @@ import {
 
 // ── Lab Report Preview Modal ─────────────────────────────────────────────────
 
+function writeMechanismToPdf(
+  doc: jsPDF,
+  res: any,
+  margin: number,
+  pageW: number,
+  y: number,
+): number {
+  if (!res?.reaction_mechanism?.summary) return y;
+  if (y > 260) { doc.addPage(); y = 18; }
+  doc.setFontSize(9).setFont("helvetica", "bold");
+  doc.text("Mechanism:", margin + 4, y);
+  y += 5;
+  doc.setFont("helvetica", "normal");
+  const wrapped = doc.splitTextToSize(res.reaction_mechanism.summary, pageW - margin * 2 - 4);
+  if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+  doc.text(wrapped, margin + 6, y);
+  y += wrapped.length * 4.5;
+  const mechSteps: any[] = Array.isArray(res.reaction_mechanism.steps)
+    ? res.reaction_mechanism.steps
+    : Array.isArray(res.reaction_mechanism.key_steps)
+    ? res.reaction_mechanism.key_steps
+    : [];
+  if (mechSteps.length > 0) {
+    y += 2;
+    mechSteps.forEach((ms: any, mi: number) => {
+      const stepTxt = typeof ms === "string" ? ms : ms.description ?? String(ms);
+      const line = `${mi + 1}. ${stepTxt}`;
+      const wrappedStep = doc.splitTextToSize(line, pageW - margin * 2 - 8);
+      if (y + wrappedStep.length * 4.5 > 275) { doc.addPage(); y = 18; }
+      doc.text(wrappedStep, margin + 8, y);
+      y += wrappedStep.length * 4.5 + 1;
+    });
+  }
+  return y;
+}
+
+function renderMechanismSteps(res: any) {
+  if (!res?.reaction_mechanism?.summary) return null;
+  const mechSteps: any[] = Array.isArray(res.reaction_mechanism.steps)
+    ? res.reaction_mechanism.steps
+    : Array.isArray(res.reaction_mechanism.key_steps)
+    ? res.reaction_mechanism.key_steps
+    : [];
+  return (
+    <div>
+      <div style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>Mechanism</div>
+      <p style={{ fontSize: 11, color: "#475569", margin: "0 0 6px", lineHeight: 1.55 }}>{res.reaction_mechanism.summary}</p>
+      {mechSteps.length > 0 && (
+        <ol style={{ margin: 0, padding: 0, listStyle: "none" }}>
+          {mechSteps.map((ms: any, mi: number) => {
+            const txt = typeof ms === "string" ? ms : ms.description ?? String(ms);
+            return (
+              <li key={mi} style={{ fontSize: 11, color: "#334155", padding: "2px 0 2px 24px", position: "relative", lineHeight: 1.5 }}>
+                <span style={{ position: "absolute", left: 0, color: "#0f766e", fontWeight: 700, minWidth: 18 }}>{mi + 1}.</span>
+                {txt}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </div>
+  );
+}
+
 function downloadLabReportPdf(stepResults: StepResult[], result: ReactionResult | null) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pageW = doc.internal.pageSize.getWidth();
@@ -79,34 +143,7 @@ function downloadLabReportPdf(stepResults: StepResult[], result: ReactionResult 
         });
       }
 
-      if (res?.reaction_mechanism?.summary) {
-        if (y > 260) { doc.addPage(); y = 18; }
-        doc.setFontSize(9).setFont("helvetica", "bold");
-        doc.text("Mechanism:", margin + 4, y);
-        y += 5;
-        doc.setFont("helvetica", "normal");
-        const wrapped = doc.splitTextToSize(res.reaction_mechanism.summary, pageW - margin * 2 - 4);
-        if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
-        doc.text(wrapped, margin + 6, y);
-        y += wrapped.length * 4.5;
-
-        const mechSteps: any[] = Array.isArray(res.reaction_mechanism.steps)
-          ? res.reaction_mechanism.steps
-          : Array.isArray(res.reaction_mechanism.key_steps)
-          ? res.reaction_mechanism.key_steps
-          : [];
-        if (mechSteps.length > 0) {
-          y += 2;
-          mechSteps.forEach((ms: any, mi: number) => {
-            const stepTxt = typeof ms === "string" ? ms : ms.description ?? String(ms);
-            const line = `${mi + 1}. ${stepTxt}`;
-            const wrappedStep = doc.splitTextToSize(line, pageW - margin * 2 - 8);
-            if (y + wrappedStep.length * 4.5 > 275) { doc.addPage(); y = 18; }
-            doc.text(wrappedStep, margin + 8, y);
-            y += wrappedStep.length * 4.5 + 1;
-          });
-        }
-      }
+      y = writeMechanismToPdf(doc, res, margin, pageW, y);
 
       y += 4;
     });
@@ -138,34 +175,7 @@ function downloadLabReportPdf(stepResults: StepResult[], result: ReactionResult 
       });
     }
 
-    if (res?.reaction_mechanism?.summary) {
-      if (y > 260) { doc.addPage(); y = 18; }
-      doc.setFontSize(9).setFont("helvetica", "bold");
-      doc.text("Mechanism:", margin + 4, y);
-      y += 5;
-      doc.setFont("helvetica", "normal");
-      const wrapped = doc.splitTextToSize(res.reaction_mechanism.summary, pageW - margin * 2 - 4);
-      if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
-      doc.text(wrapped, margin + 6, y);
-      y += wrapped.length * 4.5;
-
-      const mechSteps: any[] = Array.isArray(res.reaction_mechanism.steps)
-        ? res.reaction_mechanism.steps
-        : Array.isArray(res.reaction_mechanism.key_steps)
-        ? res.reaction_mechanism.key_steps
-        : [];
-      if (mechSteps.length > 0) {
-        y += 2;
-        mechSteps.forEach((ms: any, mi: number) => {
-          const stepTxt = typeof ms === "string" ? ms : ms.description ?? String(ms);
-          const line = `${mi + 1}. ${stepTxt}`;
-          const wrappedStep = doc.splitTextToSize(line, pageW - margin * 2 - 8);
-          if (y + wrappedStep.length * 4.5 > 275) { doc.addPage(); y = 18; }
-          doc.text(wrappedStep, margin + 8, y);
-          y += wrappedStep.length * 4.5 + 1;
-        });
-      }
-    }
+    y = writeMechanismToPdf(doc, res, margin, pageW, y);
   }
 
   doc.save(`lab-reaction-report-${Date.now()}.pdf`);
@@ -312,33 +322,7 @@ function LabReportPreviewModal({
                     </div>
                   )}
 
-                  {res?.reaction_mechanism?.summary && (
-                    <div>
-                      <div style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>Mechanism</div>
-                      <p style={{ fontSize: 11, color: "#475569", margin: "0 0 6px", lineHeight: 1.55 }}>{res.reaction_mechanism.summary}</p>
-                      {(() => {
-                        const mechSteps: any[] = Array.isArray(res.reaction_mechanism.steps)
-                          ? res.reaction_mechanism.steps
-                          : Array.isArray(res.reaction_mechanism.key_steps)
-                          ? res.reaction_mechanism.key_steps
-                          : [];
-                        if (mechSteps.length === 0) return null;
-                        return (
-                          <ol style={{ margin: 0, padding: 0, listStyle: "none" }}>
-                            {mechSteps.map((ms: any, mi: number) => {
-                              const txt = typeof ms === "string" ? ms : ms.description ?? String(ms);
-                              return (
-                                <li key={mi} style={{ fontSize: 11, color: "#334155", padding: "2px 0 2px 24px", position: "relative", lineHeight: 1.5 }}>
-                                  <span style={{ position: "absolute", left: 0, color: "#0f766e", fontWeight: 700, minWidth: 18 }}>{mi + 1}.</span>
-                                  {txt}
-                                </li>
-                              );
-                            })}
-                          </ol>
-                        );
-                      })()}
-                    </div>
-                  )}
+                  {renderMechanismSteps(res)}
                 </div>
               );
             })
@@ -381,33 +365,7 @@ function LabReportPreviewModal({
                     </div>
                   )}
 
-                  {res?.reaction_mechanism?.summary && (
-                    <div>
-                      <div style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>Mechanism</div>
-                      <p style={{ fontSize: 11, color: "#475569", margin: "0 0 6px", lineHeight: 1.55 }}>{res.reaction_mechanism.summary}</p>
-                      {(() => {
-                        const mechSteps: any[] = Array.isArray(res.reaction_mechanism.steps)
-                          ? res.reaction_mechanism.steps
-                          : Array.isArray(res.reaction_mechanism.key_steps)
-                          ? res.reaction_mechanism.key_steps
-                          : [];
-                        if (mechSteps.length === 0) return null;
-                        return (
-                          <ol style={{ margin: 0, padding: 0, listStyle: "none" }}>
-                            {mechSteps.map((ms: any, mi: number) => {
-                              const txt = typeof ms === "string" ? ms : ms.description ?? String(ms);
-                              return (
-                                <li key={mi} style={{ fontSize: 11, color: "#334155", padding: "2px 0 2px 24px", position: "relative", lineHeight: 1.5 }}>
-                                  <span style={{ position: "absolute", left: 0, color: "#0f766e", fontWeight: 700, minWidth: 18 }}>{mi + 1}.</span>
-                                  {txt}
-                                </li>
-                              );
-                            })}
-                          </ol>
-                        );
-                      })()}
-                    </div>
-                  )}
+                  {renderMechanismSteps(res)}
                 </div>
               );
             })()
