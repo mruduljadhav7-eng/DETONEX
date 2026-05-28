@@ -381,7 +381,7 @@ export function MenuBar() {
         if (e.key === "s") {
           e.preventDefault();
           const name = currentNameRef.current;
-          if (name && onSaveRef.current) {
+          if (name !== null && onSaveRef.current) {
             onSaveRef.current(name);
           } else if (onSaveRef.current) {
             setSaveAsOpen(true);
@@ -408,7 +408,7 @@ export function MenuBar() {
   // ── Save helpers ──────────────────────────────────────────────────────────
   const handleSave = useCallback(() => {
     if (!onSave) { toast.info("Nothing to save — open the Ballistics Designer first"); return; }
-    if (currentFormulationName) {
+    if (currentFormulationName !== null) {
       onSave(currentFormulationName);
     } else {
       setSaveAsOpen(true);

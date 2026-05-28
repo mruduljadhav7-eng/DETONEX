@@ -118,7 +118,7 @@ export function IconToolbar() {
 
   function handleSave() {
     if (!onSave) return;
-    if (currentFormulationName) {
+    if (currentFormulationName !== null) {
       onSave(currentFormulationName);
     } else {
       setSaveAsOpen(true);

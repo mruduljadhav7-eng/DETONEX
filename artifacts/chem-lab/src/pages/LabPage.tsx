@@ -511,7 +511,7 @@ function LabContent() {
   );
 
   // ── Shell (must be before auto-save effect so setStatusMessage is in scope) ──
-  const { topOffset, bottomOffset, registerRun, registerExportPdf, registerPrint, setStatusMessage, setLastAutoSavedAt } = useShell();
+  const { topOffset, bottomOffset, registerRun, registerExportPdf, registerPrint, registerSave, setCurrentFormulationName, setStatusMessage, setLastAutoSavedAt } = useShell();
 
   // Keep a ref to the latest steps for the beforeunload handler (avoids stale closure)
   const stepsForDraftRef = useRef(steps);
@@ -602,6 +602,29 @@ function LabContent() {
       clearTimeout(flashTimer);
     };
   }, [setStatusMessage, setLastAutoSavedAt]);
+
+  // Register the toolbar Save button — writes the same recovery draft as Ctrl+S.
+  // Uses "" as the currentFormulationName sentinel so handleSave bypasses the
+  // Ballistics-style "Save As" name dialog while leaving the document title unchanged.
+  useEffect(() => {
+    let flashTimer: ReturnType<typeof setTimeout>;
+    setCurrentFormulationName("");
+    registerSave(() => {
+      const s = stepsForDraftRef.current;
+      const hasMeaningfulWork = s.some(step => step.chemicals.length > 0);
+      if (!hasMeaningfulWork) return;
+      saveLabRecoveryDraft({ savedAt: new Date().toISOString(), steps: s, activeStepIndex: 0 });
+      setLastAutoSavedAt(new Date());
+      setStatusMessage("Saved");
+      clearTimeout(flashTimer);
+      flashTimer = setTimeout(() => setStatusMessage("Virtual Chemistry Lab"), 3000);
+    });
+    return () => {
+      clearTimeout(flashTimer);
+      registerSave(null);
+      setCurrentFormulationName(null);
+    };
+  }, [registerSave, setCurrentFormulationName, setStatusMessage, setLastAutoSavedAt]);
 
   // Centralized: consume any pending import handoff (from RetroPage or the
   // Scan dialog) and apply it to the workspace. Returns true when something
