@@ -12150,6 +12150,309 @@ function ModelSectionHeader({
   );
 }
 
+// ── Station Parametric Sweep ──────────────────────────────────────────────────
+const N_SWEEP_PTS = 15;
+
+function logRange(lo: number, hi: number, n: number): number[] {
+  return Array.from({ length: n }, (_, i) => lo * Math.pow(hi / lo, i / (n - 1)));
+}
+
+interface StationSweepPoint {
+  x: number;
+  isp: number | null;
+  cstar: number | null;
+  T_flame: number | null;
+}
+
+interface StationSweepCardProps {
+  components: Array<{ component: string; role: string; mass_fraction: number; cas?: string | null; notes?: string | null }>;
+  propellantClass: string;
+  platform: string;
+  formName: string;
+  currentPc: number;
+  currentEps: number;
+}
+
+function StationSweepCard({ components, propellantClass, platform, formName, currentPc, currentEps }: StationSweepCardProps) {
+  const [axis, setAxis] = React.useState<"pc" | "eps">("eps");
+  const [sweepPoints, setSweepPoints] = React.useState<StationSweepPoint[]>([]);
+  const [loading, setLoading] = React.useState(false);
+  const [progress, setProgress] = React.useState(0);
+  const [error, setError] = React.useState<string | null>(null);
+  const abortRef = React.useRef<AbortController | null>(null);
+  const chartRef = React.useRef<HTMLDivElement>(null);
+
+  const doSweep = async (sweepAxis: "pc" | "eps", signal: AbortSignal) => {
+    const xValues = logRange(sweepAxis === "pc" ? 0.5 : 2, sweepAxis === "pc" ? 20 : 200, N_SWEEP_PTS);
+    const pts: StationSweepPoint[] = [];
+    setSweepPoints([]);
+    setProgress(0);
+
+    for (let i = 0; i < xValues.length; i++) {
+      if (signal.aborted) return;
+      const x = xValues[i];
+      const body = {
+        name: formName,
+        platform,
+        objective: "performance",
+        propellant_class: propellantClass,
+        components: components.map(c => ({ name: c.component, role: c.role, mass_fraction: c.mass_fraction })),
+        chamber_pressure_mpa: sweepAxis === "pc" ? x : currentPc,
+        nozzle_expansion_ratio: sweepAxis === "eps" ? x : currentEps,
+        include_time_series: false,
+      };
+      try {
+        const res = await fetch("/api/ballistics/evaluate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal,
+        });
+        if (!res.ok) { setError(`HTTP ${res.status}`); return; }
+        const data = await res.json() as { top_metrics?: { isp_delivered_s?: number | null; c_star_m_s?: number | null; flame_temperature_k?: number | null } };
+        if (signal.aborted) return;
+        pts.push({
+          x,
+          isp:    data.top_metrics?.isp_delivered_s    ?? null,
+          cstar:  data.top_metrics?.c_star_m_s         ?? null,
+          T_flame: data.top_metrics?.flame_temperature_k ?? null,
+        });
+        setSweepPoints([...pts]);
+        setProgress(Math.round(((i + 1) / xValues.length) * 100));
+      } catch (e: unknown) {
+        if (signal.aborted) return;
+        setError((e as Error).message ?? "Sweep failed");
+        return;
+      }
+    }
+  };
+
+  const startSweep = React.useCallback((sweepAxis: "pc" | "eps") => {
+    abortRef.current?.abort();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    setLoading(true);
+    setError(null);
+    doSweep(sweepAxis, ctrl.signal).finally(() => {
+      if (!ctrl.signal.aborted) setLoading(false);
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [components, propellantClass, platform, formName, currentPc, currentEps]);
+
+  React.useEffect(() => {
+    startSweep("eps");
+    return () => abortRef.current?.abort();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleAxisChange = (newAxis: "pc" | "eps") => {
+    setAxis(newAxis);
+    startSweep(newAxis);
+  };
+
+  const axisProps = {
+    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
+    tickLine: false as const,
+    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+  };
+  const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
+  const tooltipStyle = {
+    backgroundColor: "hsl(var(--popover))",
+    border: "1px solid hsl(var(--border) / 0.6)",
+    borderRadius: 6,
+    fontSize: 12,
+    color: "hsl(var(--foreground))",
+    padding: "4px 8px",
+  };
+
+  const currentX = axis === "pc" ? currentPc : currentEps;
+  // Find the sweep point closest to the current operating value
+  const closestPt = sweepPoints.length > 0
+    ? sweepPoints.reduce((best, p) => Math.abs(p.x - currentX) < Math.abs(best.x - currentX) ? p : best)
+    : null;
+  const currentIsp = closestPt?.isp ?? null;
+
+  const handleDownloadCSV = () => {
+    if (sweepPoints.length === 0) return;
+    const header = axis === "pc" ? "Pc_MPa,isp_delivered_s,c_star_m_s,T_flame_K" : "eps,isp_delivered_s,c_star_m_s,T_flame_K";
+    const rows = sweepPoints.map(p => `${p.x.toFixed(4)},${p.isp ?? ""},${p.cstar ?? ""},${p.T_flame ?? ""}`);
+    const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `station_sweep_${axis}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+
+  const chartData = React.useMemo(
+    () => sweepPoints.filter(p => p.isp != null).map(p => ({ x: p.x, isp: p.isp! })),
+    [sweepPoints],
+  );
+
+  return (
+    <div className="rounded-md border border-border/30 bg-background/30 p-3 space-y-2.5">
+      {/* Header + toggle */}
+      <div className="flex items-start justify-between gap-2 flex-wrap">
+        <div>
+          <p className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wide">Parametric Sweep</p>
+          <p className="text-[11px] text-muted-foreground/40 leading-tight mt-0.5">Vary one parameter — see Isp, c*, T_flame</p>
+        </div>
+        <div className="flex items-center gap-px rounded border border-border/30 overflow-hidden text-xs">
+          {(["eps", "pc"] as const).map(a => (
+            <button
+              key={a}
+              onClick={() => handleAxisChange(a)}
+              disabled={loading}
+              className={cn(
+                "px-2.5 py-1 transition-colors font-semibold whitespace-nowrap",
+                axis === a
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground/70 hover:bg-muted/30 disabled:opacity-40",
+              )}
+            >
+              {a === "eps" ? "Sweep ε" : "Sweep P\u2080"}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Progress bar */}
+      {loading && (
+        <div className="w-full h-1 bg-muted/20 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-primary/60 transition-all duration-200 ease-linear"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+      )}
+
+      {error && !loading && (
+        <p className="text-xs text-red-600 dark:text-red-400">{error}</p>
+      )}
+
+      {/* Empty loading state */}
+      {sweepPoints.length === 0 && loading && (
+        <div className="h-32 flex items-center justify-center">
+          <span className="text-[11px] text-muted-foreground/40 animate-pulse">Computing sweep points… ({progress}%)</span>
+        </div>
+      )}
+
+      {/* Chart */}
+      {chartData.length > 0 && (
+        <div>
+          {/* Current-point legend */}
+          <div className="flex items-center justify-between mb-1 flex-wrap gap-1">
+            {currentIsp != null && (
+              <span className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400 font-mono">
+                <span className="inline-block w-2 h-2 rounded-full bg-amber-500 flex-shrink-0" />
+                Current {axis === "pc" ? `P_c = ${currentPc.toFixed(1)} MPa` : `ε = ${currentEps.toFixed(1)}`}
+                {" "}({currentIsp.toFixed(0)} s)
+              </span>
+            )}
+            {loading && <span className="text-[11px] text-muted-foreground/40 font-mono">{progress}%</span>}
+          </div>
+
+          <div className="h-52 w-full" ref={chartRef}>
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart margin={{ top: 6, right: 10, bottom: 24, left: 2 }}>
+                <CartesianGrid {...gridProps} />
+                <XAxis
+                  dataKey="x"
+                  type="number"
+                  domain={["dataMin", "dataMax"]}
+                  label={{
+                    value: axis === "pc" ? "Chamber pressure P_c (MPa)" : "Expansion ratio ε = Ae/At",
+                    position: "insideBottom",
+                    offset: -13,
+                    fontSize: 12,
+                    fill: "hsl(var(--muted-foreground) / 0.85)",
+                  }}
+                  tickFormatter={(v: number) => v >= 10 ? v.toFixed(0) : v.toFixed(1)}
+                  {...axisProps}
+                />
+                <YAxis
+                  type="number"
+                  domain={["auto", "auto"]}
+                  label={{ value: "Isp_del (s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+                  width={46}
+                  {...axisProps}
+                />
+                <ReTooltip
+                  contentStyle={tooltipStyle}
+                  formatter={(v: number) => [`${Number(v).toFixed(1)} s`, "Isp delivered"]}
+                  labelFormatter={(l: number) => axis === "pc" ? `P_c = ${Number(l).toFixed(2)} MPa` : `ε = ${Number(l).toFixed(1)}`}
+                />
+                <Line
+                  data={chartData}
+                  type="monotone"
+                  dataKey="isp"
+                  stroke="hsl(var(--primary))"
+                  strokeWidth={2.2}
+                  dot={false}
+                  isAnimationActive={false}
+                  name="Isp delivered"
+                />
+                {currentIsp != null && (
+                  <ReferenceDot
+                    x={currentX}
+                    y={currentIsp}
+                    r={5}
+                    fill="hsl(38 92% 50%)"
+                    stroke="white"
+                    strokeWidth={2.2}
+                  />
+                )}
+                <ReferenceLine
+                  x={currentX}
+                  stroke="hsl(38 92% 50% / 0.5)"
+                  strokeDasharray="4 3"
+                  strokeWidth={1}
+                />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* c* / T_flame at closest point to current operating value */}
+          {closestPt && (closestPt.cstar != null || closestPt.T_flame != null) && (
+            <div className="flex gap-2 mt-2 flex-wrap">
+              {closestPt.cstar != null && (
+                <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center min-w-[90px]">
+                  <div className="text-[10px] text-muted-foreground/50 uppercase tracking-wide">c* (at current)</div>
+                  <div className="text-[11px] font-mono font-bold text-foreground/80">
+                    {closestPt.cstar.toFixed(1)} <span className="font-normal text-[10px]">m/s</span>
+                  </div>
+                </div>
+              )}
+              {closestPt.T_flame != null && (
+                <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center min-w-[90px]">
+                  <div className="text-[10px] text-muted-foreground/50 uppercase tracking-wide">T_flame (at current)</div>
+                  <div className="text-[11px] font-mono font-bold text-foreground/80">
+                    {closestPt.T_flame.toFixed(0)} <span className="font-normal text-[10px]">K</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="flex items-center gap-1.5 mt-2">
+            <ExportButton onClick={handleDownloadCSV} label="Download CSV" />
+            <ExportButton
+              onClick={() => chartRef.current && downloadSvgAsPng(chartRef.current, `station_sweep_${axis}.png`)}
+              label="Download PNG"
+            />
+          </div>
+        </div>
+      )}
+
+      <p className="text-[11px] text-muted-foreground/35 leading-snug">
+        {N_SWEEP_PTS} points on a logarithmic scale
+        {axis === "pc" ? " · P_c 0.5–20 MPa · fixed ε" : " · ε 2–200 · fixed P_c"}.
+        Each point runs the full thermochemistry + nozzle-correction pipeline.
+      </p>
+    </div>
+  );
+}
+
 function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: string }) {
   const [mfExpanded, setMfExpanded] = React.useState(false);
   const pf = ns.performance;
@@ -12871,10 +13174,26 @@ function ResultsModal({
 
                   {/* ── CEA Station Properties ────────────────────────────── */}
                   {rocketSubTab === "stations" && tabPhysics.nozzle_stations && (
-                    <NozzleStationsPanel
-                      ns={tabPhysics.nozzle_stations}
-                      caseName={tabPhysics.name}
-                    />
+                    <div className="space-y-4">
+                      <NozzleStationsPanel
+                        ns={tabPhysics.nozzle_stations}
+                        caseName={tabPhysics.name}
+                      />
+                      {tabFormulation?.composition && tabFormulation.composition.length > 0 && (
+                        <StationSweepCard
+                          components={tabFormulation.composition}
+                          propellantClass={tabPhysics.propellant_class ?? "composite"}
+                          platform={platform}
+                          formName={tabFormulation.label ?? "Candidate"}
+                          currentPc={tabPhysics.details?.chamber_pressure_mpa ?? 7.0}
+                          currentEps={
+                            tabPhysics.details?.correction_breakdown?.nozzle_expansion_ratio
+                            ?? tabPhysics.nozzle_stations.performance.expansion_ratio
+                            ?? 10.0
+                          }
+                        />
+                      )}
+                    </div>
                   )}
                 </div>
               ) : (
