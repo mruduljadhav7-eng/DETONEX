@@ -446,6 +446,51 @@ _KJ_PARAMS: dict[str, dict[str, float]] = {
     "hmx": {
         "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
     },
+    # RDX particle-size / grade-name aliases (task-239) — MIL-DTL-398D Class I–V
+    # and common size descriptors. All grades share the same crystal-density KJ
+    # parameters at ρ_tmd = 1.806 g/cm³ (Dobratz & Crawford 1985 UCRL-52997).
+    "rdx class i": {
+        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+    },
+    "rdx class ii": {
+        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+    },
+    "rdx class iii": {
+        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+    },
+    "rdx class iv": {
+        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+    },
+    "rdx class v": {
+        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+    },
+    "coarse rdx": {
+        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+    },
+    "fine rdx": {
+        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+    },
+    # HMX particle-size / grade-name aliases (task-239) — MIL-DTL-45444C Class A–D
+    # and common size descriptors. All grades share the same crystal-density KJ
+    # parameters at ρ_tmd = 1.891 g/cm³ (Dobratz & Crawford 1985 UCRL-52997).
+    "hmx class a": {
+        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+    },
+    "hmx class b": {
+        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+    },
+    "hmx class c": {
+        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+    },
+    "hmx class d": {
+        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+    },
+    "coarse hmx": {
+        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+    },
+    "fine hmx": {
+        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+    },
     "cl20": {
         "N": 0.03640, "M": 25.73, "Q": 1550.0, "rho_tmd": 2.040,
     },
@@ -826,6 +871,38 @@ _AP_GRADE_ALIAS_NORMALIZED: frozenset[str] = frozenset(
     and v.get("rho_tmd") == _AP_KJ_REF["rho_tmd"]
 )
 
+# RDX grade-alias detection (task-239)
+# Canonical keys for cyclotrimethylenetrinitramine (RDX). Every other _KJ_PARAMS
+# entry with matching N and rho_tmd is a particle-size grade alias.
+_RDX_CANONICAL_NORMALIZED: frozenset[str] = frozenset({
+    "rdx", "cyclotrimethylenetrinitramine", "hexogen",
+})
+
+_RDX_KJ_REF = _KJ_PARAMS["rdx"]
+_RDX_GRADE_ALIAS_NORMALIZED: frozenset[str] = frozenset(
+    _norm(k)
+    for k, v in _KJ_PARAMS.items()
+    if _norm(k) not in _RDX_CANONICAL_NORMALIZED
+    and v.get("N") == _RDX_KJ_REF["N"]
+    and v.get("rho_tmd") == _RDX_KJ_REF["rho_tmd"]
+)
+
+# HMX grade-alias detection (task-239)
+# Canonical keys for cyclotetramethylenetetranitramine (HMX). Every other _KJ_PARAMS
+# entry with matching N and rho_tmd is a particle-size grade alias.
+_HMX_CANONICAL_NORMALIZED: frozenset[str] = frozenset({
+    "hmx", "cyclotetramethylenetetranitramine", "octogen",
+})
+
+_HMX_KJ_REF = _KJ_PARAMS["hmx"]
+_HMX_GRADE_ALIAS_NORMALIZED: frozenset[str] = frozenset(
+    _norm(k)
+    for k, v in _KJ_PARAMS.items()
+    if _norm(k) not in _HMX_CANONICAL_NORMALIZED
+    and v.get("N") == _HMX_KJ_REF["N"]
+    and v.get("rho_tmd") == _HMX_KJ_REF["rho_tmd"]
+)
+
 
 def _resolve_kj(name: str) -> dict[str, float] | None:
     """Return K-J parameters for a compound by name (case-insensitive).
@@ -1178,6 +1255,42 @@ def compute_cj(
             "modelling. Burn-rate sensitivity is strongly particle-size-dependent — "
             "confirm that grade-specific propellant properties do not affect your "
             "hazard or performance assessment."
+        )
+
+    # Detect RDX grade aliases across ALL components (task-239).
+    # MIL-DTL-398D Class I–V grades all share the same crystal-density EOS;
+    # flag so the formulator confirms grade-specific burn-rate properties.
+    rdx_alias_names: list[str] = []
+    for comp in components:
+        cname = (comp.get("component") or "").strip()
+        if _norm(cname) in _RDX_GRADE_ALIAS_NORMALIZED:
+            rdx_alias_names.append(cname)
+    if rdx_alias_names:
+        aliases_str = ", ".join(f'"{n}"' for n in rdx_alias_names)
+        notes.append(
+            f"RDX grade alias detected ({aliases_str}). All RDX particle-size classes "
+            "(MIL-DTL-398D Class I–V) share the same crystal-density EOS "
+            "(ρ₀ = 1.806 g/cm³) for detonation modelling. Burn-rate sensitivity is "
+            "strongly grade-dependent — confirm that grade-specific propellant "
+            "properties do not affect your hazard or performance assessment."
+        )
+
+    # Detect HMX grade aliases across ALL components (task-239).
+    # MIL-DTL-45444C Class A–D grades all share the same crystal-density EOS;
+    # flag so the formulator confirms grade-specific burn-rate properties.
+    hmx_alias_names: list[str] = []
+    for comp in components:
+        cname = (comp.get("component") or "").strip()
+        if _norm(cname) in _HMX_GRADE_ALIAS_NORMALIZED:
+            hmx_alias_names.append(cname)
+    if hmx_alias_names:
+        aliases_str = ", ".join(f'"{n}"' for n in hmx_alias_names)
+        notes.append(
+            f"HMX grade alias detected ({aliases_str}). All HMX particle-size classes "
+            "(MIL-DTL-45444C Class A–D) share the same crystal-density EOS "
+            "(ρ₀ = 1.891 g/cm³) for detonation modelling. Burn-rate sensitivity is "
+            "strongly grade-dependent — confirm that grade-specific propellant "
+            "properties do not affect your hazard or performance assessment."
         )
 
     # JWL EOS blend (user-supplied overrides take priority over built-in DB)

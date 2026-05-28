@@ -21,6 +21,10 @@ from app.services.detonation import (  # noqa: E402
     _resolve_kj,
     _AP_GRADE_ALIAS_NORMALIZED,
     _AP_CANONICAL_NORMALIZED,
+    _RDX_GRADE_ALIAS_NORMALIZED,
+    _RDX_CANONICAL_NORMALIZED,
+    _HMX_GRADE_ALIAS_NORMALIZED,
+    _HMX_CANONICAL_NORMALIZED,
     compute_cj,
 )
 
@@ -613,4 +617,151 @@ class TestAPGradeAliasDetection:
         notes = result.get("notes") or ""
         assert "AP grade alias" not in notes, (
             f"Canonical full name must not trigger grade-alias note; got: {notes!r}"
+        )
+
+
+# ---------------------------------------------------------------------------
+# RDX grade-alias detection tests (task-239)
+# ---------------------------------------------------------------------------
+
+class TestRDXGradeAliasDetection:
+    """Tests for _RDX_GRADE_ALIAS_NORMALIZED and compute_cj grade-alias notes."""
+
+    # Normalised grade alias keys that must appear in the set
+    _ALIAS_CASES = [
+        "rdxclassi",    # "rdx class i"
+        "rdxclassii",   # "rdx class ii"
+        "rdxclassiii",  # "rdx class iii"
+        "rdxclassiv",   # "rdx class iv"
+        "rdxclassv",    # "rdx class v"
+        "coarserdx",    # "coarse rdx"
+        "finerdx",      # "fine rdx"
+    ]
+
+    # Canonical keys must NOT appear in the alias set
+    _CANONICAL_CASES = [
+        "rdx",
+    ]
+
+    @pytest.mark.parametrize("norm_key", _ALIAS_CASES)
+    def test_grade_alias_in_set(self, norm_key: str) -> None:
+        assert norm_key in _RDX_GRADE_ALIAS_NORMALIZED, (
+            f"Expected '{norm_key}' to be in _RDX_GRADE_ALIAS_NORMALIZED"
+        )
+
+    @pytest.mark.parametrize("norm_key", _CANONICAL_CASES)
+    def test_canonical_not_in_alias_set(self, norm_key: str) -> None:
+        assert norm_key not in _RDX_GRADE_ALIAS_NORMALIZED, (
+            f"Canonical key '{norm_key}' must not appear in _RDX_GRADE_ALIAS_NORMALIZED"
+        )
+
+    @pytest.mark.parametrize("norm_key", _CANONICAL_CASES)
+    def test_canonical_in_canonical_set(self, norm_key: str) -> None:
+        assert norm_key in _RDX_CANONICAL_NORMALIZED, (
+            f"'{norm_key}' must be in _RDX_CANONICAL_NORMALIZED"
+        )
+
+    def _make_blend(self, rdx_name: str) -> list[dict]:
+        """Minimal HMX/RDX blend using the given RDX ingredient name."""
+        return [
+            {"component": "hmx",     "role": "high_energy_filler", "mass_fraction": 0.70},
+            {"component": rdx_name,  "role": "high_energy_filler", "mass_fraction": 0.30},
+        ]
+
+    @pytest.mark.parametrize("alias_name", [
+        "RDX class I", "RDX class II", "RDX class III", "RDX class IV", "RDX class V",
+        "coarse RDX", "fine RDX",
+    ])
+    def test_grade_alias_triggers_note(self, alias_name: str) -> None:
+        result = compute_cj(self._make_blend(alias_name))
+        assert result is not None, "compute_cj should return a result for HMX/RDX blend"
+        notes = result.get("notes") or ""
+        assert "RDX grade alias detected" in notes, (
+            f"Expected 'RDX grade alias detected' note for ingredient '{alias_name}'; "
+            f"got notes: {notes!r}"
+        )
+        assert alias_name in notes, (
+            f"Note should include the alias name '{alias_name}'; got: {notes!r}"
+        )
+
+    def test_canonical_rdx_no_grade_note(self) -> None:
+        """Canonical 'rdx' key must not trigger the grade-alias warning."""
+        result = compute_cj(self._make_blend("rdx"))
+        assert result is not None
+        notes = result.get("notes") or ""
+        assert "RDX grade alias" not in notes, (
+            f"Canonical 'rdx' must not trigger grade-alias note; got: {notes!r}"
+        )
+
+
+# ---------------------------------------------------------------------------
+# HMX grade-alias detection tests (task-239)
+# ---------------------------------------------------------------------------
+
+class TestHMXGradeAliasDetection:
+    """Tests for _HMX_GRADE_ALIAS_NORMALIZED and compute_cj grade-alias notes."""
+
+    # Normalised grade alias keys that must appear in the set
+    _ALIAS_CASES = [
+        "hmxclassa",    # "hmx class a"
+        "hmxclassb",    # "hmx class b"
+        "hmxclassc",    # "hmx class c"
+        "hmxclassd",    # "hmx class d"
+        "coarsehmx",    # "coarse hmx"
+        "finehmx",      # "fine hmx"
+    ]
+
+    # Canonical keys must NOT appear in the alias set
+    _CANONICAL_CASES = [
+        "hmx",
+    ]
+
+    @pytest.mark.parametrize("norm_key", _ALIAS_CASES)
+    def test_grade_alias_in_set(self, norm_key: str) -> None:
+        assert norm_key in _HMX_GRADE_ALIAS_NORMALIZED, (
+            f"Expected '{norm_key}' to be in _HMX_GRADE_ALIAS_NORMALIZED"
+        )
+
+    @pytest.mark.parametrize("norm_key", _CANONICAL_CASES)
+    def test_canonical_not_in_alias_set(self, norm_key: str) -> None:
+        assert norm_key not in _HMX_GRADE_ALIAS_NORMALIZED, (
+            f"Canonical key '{norm_key}' must not appear in _HMX_GRADE_ALIAS_NORMALIZED"
+        )
+
+    @pytest.mark.parametrize("norm_key", _CANONICAL_CASES)
+    def test_canonical_in_canonical_set(self, norm_key: str) -> None:
+        assert norm_key in _HMX_CANONICAL_NORMALIZED, (
+            f"'{norm_key}' must be in _HMX_CANONICAL_NORMALIZED"
+        )
+
+    def _make_blend(self, hmx_name: str) -> list[dict]:
+        """Minimal RDX/HMX blend using the given HMX ingredient name."""
+        return [
+            {"component": "rdx",     "role": "high_energy_filler", "mass_fraction": 0.70},
+            {"component": hmx_name,  "role": "high_energy_filler", "mass_fraction": 0.30},
+        ]
+
+    @pytest.mark.parametrize("alias_name", [
+        "HMX class A", "HMX class B", "HMX class C", "HMX class D",
+        "coarse HMX", "fine HMX",
+    ])
+    def test_grade_alias_triggers_note(self, alias_name: str) -> None:
+        result = compute_cj(self._make_blend(alias_name))
+        assert result is not None, "compute_cj should return a result for RDX/HMX blend"
+        notes = result.get("notes") or ""
+        assert "HMX grade alias detected" in notes, (
+            f"Expected 'HMX grade alias detected' note for ingredient '{alias_name}'; "
+            f"got notes: {notes!r}"
+        )
+        assert alias_name in notes, (
+            f"Note should include the alias name '{alias_name}'; got: {notes!r}"
+        )
+
+    def test_canonical_hmx_no_grade_note(self) -> None:
+        """Canonical 'hmx' key must not trigger the grade-alias warning."""
+        result = compute_cj(self._make_blend("hmx"))
+        assert result is not None
+        notes = result.get("notes") or ""
+        assert "HMX grade alias" not in notes, (
+            f"Canonical 'hmx' must not trigger grade-alias note; got: {notes!r}"
         )
