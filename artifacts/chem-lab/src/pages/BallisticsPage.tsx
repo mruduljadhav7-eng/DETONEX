@@ -1582,9 +1582,9 @@ function BurnRateCurveChart({
   const noClassReference = referenceLaw == null;
   const calibratedLabel = isUserCalibrated ? "Calibrated" : (noClassReference ? "Modeled" : "Reference");
   const calibratedColor = isUserCalibrated
-    ? "hsl(var(--primary))"
+    ? CHART_COLORS.burnRate
     : noClassReference
-      ? "hsl(var(--primary))"
+      ? CHART_COLORS.burnRate
       : "hsl(38 92% 50%)";
   const referenceColor = "hsl(38 92% 50%)";
 
@@ -1904,6 +1904,17 @@ function BurnRateCurveChart({
   );
 }
 
+// ── Semantic chart colors — mirror chem-sym.tsx classes for SVG/Recharts contexts ──
+// Static hex values are used because SVG stroke cannot resolve CSS custom properties.
+// Light-mode values; these are legible in both light and dark themes.
+const CHART_COLORS = {
+  isp:      "#2563eb",  // blue-600   — matches ISp component
+  cstar:    "#0d9488",  // teal-600   — matches CStar component
+  tf:       "#d97706",  // amber-600  — matches Tf component
+  burnRate: "#e11d48",  // rose-600   — matches BurnRate component
+  eps:      "#059669",  // emerald-600— matches Eps component
+} as const;
+
 // ── SVG axis-label helper — renders Isp with proper subscript inside Recharts SVG ──
 function IspSvgAxisLabel({
   viewBox,
@@ -1928,8 +1939,8 @@ function IspSvgAxisLabel({
       style={{ fontFamily: "inherit" }}
     >
       {prefix && <tspan>{prefix} </tspan>}
-      <tspan fontWeight={600} fill="hsl(221 83% 53%)">I</tspan>
-      <tspan fontWeight={500} fontSize={9} dy={4} fill="hsl(221 83% 53%)">sp</tspan>
+      <tspan fontWeight={600} fill={CHART_COLORS.isp}>I</tspan>
+      <tspan fontWeight={500} fontSize={9} dy={4} fill={CHART_COLORS.isp}>sp</tspan>
       <tspan dy={-4} fontWeight={400} fill="hsl(var(--muted-foreground) / 0.85)"> (s)</tspan>
     </text>
   );
@@ -2064,7 +2075,7 @@ function IspVsOfChart({
               data={chartData}
               type="monotone"
               dataKey="isp"
-              stroke="hsl(var(--primary))"
+              stroke={CHART_COLORS.isp}
               strokeWidth={2.2}
               dot={false}
               isAnimationActive={false}
@@ -2203,7 +2214,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
               data={chartData}
               type="monotone"
               dataKey="isp"
-              stroke="hsl(var(--primary))"
+              stroke={CHART_COLORS.isp}
               strokeWidth={2.2}
               dot={false}
               isAnimationActive={false}
@@ -12461,7 +12472,7 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
                   data={chartData}
                   type="monotone"
                   dataKey="isp"
-                  stroke="hsl(var(--primary))"
+                  stroke={CHART_COLORS.isp}
                   strokeWidth={2.2}
                   dot={false}
                   isAnimationActive={false}
@@ -12492,7 +12503,7 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
             <div className="flex gap-2 mt-2 flex-wrap">
               {closestPt.cstar != null && (
                 <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center min-w-[90px]">
-                  <div className="text-[10px] text-muted-foreground/50 uppercase tracking-wide">c* (at current)</div>
+                  <div className="text-[10px] text-muted-foreground/50 uppercase tracking-wide"><CStar /> (at current)</div>
                   <div className="text-[11px] font-mono font-bold text-foreground/80">
                     {closestPt.cstar.toFixed(1)} <span className="font-normal text-[10px]">m/s</span>
                   </div>
@@ -12500,7 +12511,7 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
               )}
               {closestPt.T_flame != null && (
                 <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center min-w-[90px]">
-                  <div className="text-[10px] text-muted-foreground/50 uppercase tracking-wide">T_flame (at current)</div>
+                  <div className="text-[10px] text-muted-foreground/50 uppercase tracking-wide"><Tf /> (at current)</div>
                   <div className="text-[11px] font-mono font-bold text-foreground/80">
                     {closestPt.T_flame.toFixed(0)} <span className="font-normal text-[10px]">K</span>
                   </div>
