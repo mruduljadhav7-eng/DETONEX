@@ -15425,7 +15425,7 @@ function CalibrationLibraryPanel({
                                     <span className="text-[11px] font-semibold text-foreground/70">
                                       Original calibration data — {dpPoints.length} point{dpPoints.length !== 1 ? "s" : ""}
                                     </span>
-                                    <span className="text-xs text-muted-foreground/50 font-mono">r = a·P^n</span>
+                                    <span className="text-xs text-muted-foreground/50 font-mono">ṙ = a·P^n</span>
                                   </div>
                                   <div className="flex gap-4 flex-wrap">
                                     {/* Mini scatter chart */}
@@ -15455,8 +15455,8 @@ function CalibrationLibraryPanel({
                                             contentStyle={{ fontSize: 10, borderRadius: 6 }}
                                             formatter={(val: number, name: string) =>
                                               name === "fit"
-                                                ? [`${val.toFixed(3)} mm/s`, "Fit r"]
-                                                : [`${val.toFixed(3)} mm/s`, "Measured r"]
+                                                ? [`${val.toFixed(3)} mm/s`, "Fit ṙ"]
+                                                : [`${val.toFixed(3)} mm/s`, "Measured ṙ"]
                                             }
                                             labelFormatter={(v: number) => `P = ${Number(v).toFixed(3)} MPa`}
                                           />
