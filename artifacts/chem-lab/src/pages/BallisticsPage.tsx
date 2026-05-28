@@ -2083,7 +2083,7 @@ function IspVsOfChart({
 
   const csvText = useMemo(() => {
     if (!curve || curve.length === 0) return "";
-    return ["of_ratio,isp_s", ...curve.map(pt => `${pt.of_ratio},${pt.isp_s}`)].join("\n");
+    return ["of_ratio,isp_delivered_s", ...curve.map(pt => `${pt.of_ratio},${pt.isp_s}`)].join("\n");
   }, [curve]);
 
   const handleDownloadCSV = () => {
@@ -2258,7 +2258,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
 
   const handleDownloadCSV = () => {
     if (!curve || curve.length === 0) return;
-    const rows = ["eps,isp_delivered_s", ...curve.map(pt => `${pt.eps},${pt.isp_delivered_s}`)];
+    const rows = ["expansion_ratio,isp_delivered_s", ...curve.map(pt => `${pt.eps},${pt.isp_delivered_s}`)];
     const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -9093,14 +9093,14 @@ function OptimizerPanel({
         header: `${comp}_frac`,
         getValue: (_c: typeof result.candidates[0], fracMap: Record<string, number>) => (fracMap[comp] ?? 0).toFixed(6),
       })),
-      { key: "isp_s",           header: "isp_s",           getValue: c => c.isp_s != null ? c.isp_s.toFixed(2) : "" },
-      { key: "c_star_m_s",      header: "c_star_m_s",      getValue: c => c.c_star_m_s != null ? c.c_star_m_s.toFixed(2) : "" },
-      { key: "t_flame_k",       header: "t_flame_k",       getValue: c => c.t_flame_k != null ? c.t_flame_k.toFixed(1) : "" },
-      { key: "density_g_cm3",   header: "density_g_cm3",   getValue: c => c.density_g_cm3 != null ? c.density_g_cm3.toFixed(4) : "" },
-      { key: "impact_j",        header: "impact_j",        getValue: c => c.impact_j != null ? c.impact_j.toFixed(2) : "" },
-      { key: "friction_n",      header: "friction_n",      getValue: c => c.friction_n != null ? c.friction_n.toFixed(2) : "" },
-      { key: "burn_rate_mm_s",  header: "burn_rate_mm_s",  getValue: c => c.burn_rate_mm_s != null ? c.burn_rate_mm_s.toFixed(3) : "" },
-      { key: "burn_time_proxy", header: "burn_time_proxy", getValue: c => c.burn_time_proxy != null ? c.burn_time_proxy.toFixed(4) : "" },
+      { key: "isp_s",           header: "isp_delivered_s",                getValue: c => c.isp_s != null ? c.isp_s.toFixed(2) : "" },
+      { key: "c_star_m_s",      header: "characteristic_velocity_m_s",    getValue: c => c.c_star_m_s != null ? c.c_star_m_s.toFixed(2) : "" },
+      { key: "t_flame_k",       header: "flame_temperature_K",            getValue: c => c.t_flame_k != null ? c.t_flame_k.toFixed(1) : "" },
+      { key: "density_g_cm3",   header: "density_g_cm3",                  getValue: c => c.density_g_cm3 != null ? c.density_g_cm3.toFixed(4) : "" },
+      { key: "impact_j",        header: "impact_sensitivity_J",           getValue: c => c.impact_j != null ? c.impact_j.toFixed(2) : "" },
+      { key: "friction_n",      header: "friction_sensitivity_N",         getValue: c => c.friction_n != null ? c.friction_n.toFixed(2) : "" },
+      { key: "burn_rate_mm_s",  header: "burn_rate_mm_s",                 getValue: c => c.burn_rate_mm_s != null ? c.burn_rate_mm_s.toFixed(3) : "" },
+      { key: "burn_time_proxy", header: "burn_time_proxy",                getValue: c => c.burn_time_proxy != null ? c.burn_time_proxy.toFixed(4) : "" },
     ];
 
     const activeCols = allColDefs.filter(col => selectedExportCols.has(col.key));
@@ -12584,7 +12584,9 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
 
   const handleDownloadCSV = () => {
     if (sweepPoints.length === 0) return;
-    const header = axis === "pc" ? "Pc_MPa,isp_delivered_s,c_star_m_s,T_flame_K" : "eps,isp_delivered_s,c_star_m_s,T_flame_K";
+    const header = axis === "pc"
+      ? "chamber_pressure_mpa,isp_delivered_s,characteristic_velocity_m_s,flame_temperature_K"
+      : "expansion_ratio,isp_delivered_s,characteristic_velocity_m_s,flame_temperature_K";
     const rows = sweepPoints.map(p => `${p.x.toFixed(4)},${p.isp ?? ""},${p.cstar ?? ""},${p.T_flame ?? ""}`);
     const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
