@@ -30,6 +30,7 @@ from app.schemas.ballistics import (
     DetonationResult,
     EvaluateRequest,
     EvaluateResponse,
+    EvaluateSweepRequest,
     FitRegressionRequest,
     FitRegressionResponse,
     GeometryCompareCurve,
@@ -896,6 +897,77 @@ async def geometry_compare_endpoint(req: GeometryCompareRequest) -> GeometryComp
         ))
 
     return GeometryCompareResponse(curves=curves)
+
+
+@router.post("/evaluate/sweep")
+async def evaluate_sweep_stream(req: EvaluateSweepRequest) -> StreamingResponse:
+    """
+    Streaming parametric sweep of the thermochemistry + nozzle-correction
+    pipeline.  Sweeps chamber_pressure_mpa (sweep_axis='pc', 0.5–20 MPa) or
+    nozzle_expansion_ratio (sweep_axis='eps', 2–200) over a logarithmic grid
+    and emits one SSE event per point plus a terminal 'done' event.
+
+    Event format:
+        data: {"type": "point", "index": i, "total": n, "x": value,
+               "isp_delivered_s": …, "c_star_m_s": …, "flame_temperature_k": …}\n\n
+        data: {"type": "error", "message": "…"}\n\n   (on failure)
+        data: {"type": "done"}\n\n
+    """
+    if req.sweep_axis == "pc":
+        lo, hi = 0.5, 20.0
+    else:
+        lo, hi = 2.0, 200.0
+
+    n = req.n_points
+    x_values = [lo * (hi / lo) ** (i / (n - 1)) for i in range(n)]
+    comps = [c.model_dump() for c in req.components]
+    custom_aliases = _fetch_custom_aliases()
+
+    async def _gen() -> AsyncGenerator[str, None]:
+        for i, x in enumerate(x_values):
+            pc  = x if req.sweep_axis == "pc" else req.chamber_pressure_mpa
+            eps = x if req.sweep_axis == "eps" else req.nozzle_expansion_ratio
+            try:
+                tc = compute_thermochemistry(
+                    comps, req.propellant_class, pc,
+                    extra_aliases=custom_aliases or None,
+                )
+                nc = apply_nozzle_corrections(
+                    isp_theoretical_s=tc.get("Isp_s"),
+                    components=comps,
+                    propellant_class=req.propellant_class,
+                    expansion_ratio=float(eps),
+                    platform=req.platform,
+                )
+                event: dict[str, object] = {
+                    "type": "point",
+                    "index": i,
+                    "total": n,
+                    "x": round(x, 6),
+                    "isp_delivered_s":    nc.get("isp_delivered_s"),
+                    "c_star_m_s":         tc.get("c_star_m_s"),
+                    "flame_temperature_k": tc.get("T_flame_K"),
+                }
+            except Exception as exc:
+                logger.warning("Sweep point %d failed: %s", i, exc)
+                event = {
+                    "type": "point",
+                    "index": i,
+                    "total": n,
+                    "x": round(x, 6),
+                    "isp_delivered_s":    None,
+                    "c_star_m_s":         None,
+                    "flame_temperature_k": None,
+                }
+            yield f"data: {json.dumps(event)}\n\n"
+
+        yield f"data: {json.dumps({'type': 'done'})}\n\n"
+
+    return StreamingResponse(
+        _gen(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @router.post("/evaluate", response_model=EvaluateResponse)

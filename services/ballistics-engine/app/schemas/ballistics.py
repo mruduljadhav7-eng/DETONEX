@@ -221,6 +221,20 @@ class EvaluateRequest(BaseModel):
         return v
 
 
+class EvaluateSweepRequest(BaseModel):
+    """Request body for the /evaluate/sweep streaming endpoint."""
+
+    name: str = Field(..., description="Propellant name / label")
+    platform: str = Field(..., description="Platform type (rocket, missile, …)")
+    objective: str = Field("performance", description="Design objective")
+    propellant_class: str = Field("composite", description="Propellant class")
+    components: list[ComponentInput] = Field(..., min_length=1)
+    chamber_pressure_mpa: float = Field(7.0, gt=0, description="Fixed chamber pressure (MPa) — swept when sweep_axis='pc'")
+    nozzle_expansion_ratio: float = Field(10.0, gt=0, description="Fixed nozzle expansion ratio — swept when sweep_axis='eps'")
+    sweep_axis: Literal["pc", "eps"] = Field("eps", description="Parameter to sweep: 'pc' (0.5–20 MPa) or 'eps' (2–200)")
+    n_points: int = Field(15, ge=3, le=30, description="Number of sweep points on a logarithmic scale")
+
+
 class RegressionResult(BaseModel):
     a: float
     n: float

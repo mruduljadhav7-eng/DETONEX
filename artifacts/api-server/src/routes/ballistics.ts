@@ -410,4 +410,69 @@ router.post("/ballistics/optimize/stream", (req, res) => {
   upstreamReq.on("response", () => clearTimeout(timer));
 });
 
+// ── Parametric sweep — streaming SSE proxy ────────────────────────────────────
+// Accepts the same formulation payload as /evaluate plus sweep_axis and
+// n_points.  Pipes the Python engine's SSE stream straight through.
+router.post("/ballistics/evaluate/sweep", (req, res) => {
+  const parsed = url.parse(BALLISTICS_PY_URL);
+  const postBody = JSON.stringify(req.body);
+  const transport = BALLISTICS_PY_URL.startsWith("https://") ? https : http;
+
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("X-Accel-Buffering", "no");
+  res.setHeader("Connection", "keep-alive");
+  res.flushHeaders();
+
+  const upstreamReq = transport.request(
+    {
+      hostname: parsed.hostname ?? "localhost",
+      port: parsed.port ?? 8001,
+      path: "/api/ballistics/evaluate/sweep",
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Content-Length": Buffer.byteLength(postBody),
+      },
+    },
+    (upstreamRes) => {
+      if ((upstreamRes.statusCode ?? 200) >= 400) {
+        let body = "";
+        upstreamRes.on("data", (chunk: Buffer) => { body += chunk.toString(); });
+        upstreamRes.on("end", () => {
+          res.write(`data: ${JSON.stringify({ type: "error", message: body || `HTTP ${upstreamRes.statusCode}` })}\n\n`);
+          res.end();
+        });
+        return;
+      }
+      upstreamRes.pipe(res);
+      upstreamRes.on("end", () => res.end());
+    },
+  );
+
+  const timer = setTimeout(() => {
+    upstreamReq.destroy();
+    res.write(`data: ${JSON.stringify({ type: "error", message: "Ballistics engine timed out" })}\n\n`);
+    res.end();
+  }, 120_000);
+
+  upstreamReq.on("error", (err: Error) => {
+    clearTimeout(timer);
+    if (!res.writableEnded) {
+      res.write(`data: ${JSON.stringify({ type: "error", message: err.message })}\n\n`);
+      res.end();
+    }
+  });
+
+  res.on("close", () => {
+    clearTimeout(timer);
+    upstreamReq.destroy();
+  });
+
+  upstreamReq.write(postBody);
+  upstreamReq.end();
+
+  upstreamReq.on("response", () => clearTimeout(timer));
+});
+
 export default router;

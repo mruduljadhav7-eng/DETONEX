@@ -12182,52 +12182,92 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
   const abortRef = React.useRef<AbortController | null>(null);
   const chartRef = React.useRef<HTMLDivElement>(null);
 
+  // Stable key that changes whenever sweep inputs change — used by the
+  // re-run effect so the chart updates automatically on candidate switch.
+  const sweepKey = React.useMemo(() => {
+    const compKey = components.map(c => `${c.component}:${c.mass_fraction}`).sort().join(",");
+    return `${compKey}|${propellantClass}|${platform}|${currentPc}|${currentEps}`;
+  }, [components, propellantClass, platform, currentPc, currentEps]);
+
+  // axisRef lets the sweep-key effect always use the current axis value
+  // without needing axis in its deps (axis changes are handled by handleAxisChange).
+  const axisRef = React.useRef(axis);
+  axisRef.current = axis;
+
   const doSweep = async (sweepAxis: "pc" | "eps", signal: AbortSignal) => {
-    const xValues = logRange(sweepAxis === "pc" ? 0.5 : 2, sweepAxis === "pc" ? 20 : 200, N_SWEEP_PTS);
-    const pts: StationSweepPoint[] = [];
     setSweepPoints([]);
     setProgress(0);
 
-    for (let i = 0; i < xValues.length; i++) {
+    const body = {
+      name: formName,
+      platform,
+      objective: "performance",
+      propellant_class: propellantClass,
+      components: components.map(c => ({ component: c.component, role: c.role, mass_fraction: c.mass_fraction })),
+      chamber_pressure_mpa: currentPc,
+      nozzle_expansion_ratio: currentEps,
+      sweep_axis: sweepAxis,
+      n_points: N_SWEEP_PTS,
+    };
+
+    let res: Response;
+    try {
+      res = await fetch("/api/ballistics/evaluate/sweep", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal,
+      });
+    } catch (e: unknown) {
       if (signal.aborted) return;
-      const x = xValues[i];
-      const body = {
-        name: formName,
-        platform,
-        objective: "performance",
-        propellant_class: propellantClass,
-        components: components.map(c => ({ name: c.component, role: c.role, mass_fraction: c.mass_fraction })),
-        chamber_pressure_mpa: sweepAxis === "pc" ? x : currentPc,
-        nozzle_expansion_ratio: sweepAxis === "eps" ? x : currentEps,
-        include_time_series: false,
-      };
-      try {
-        const res = await fetch("/api/ballistics/evaluate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-          signal,
-        });
-        if (!res.ok) { setError(`HTTP ${res.status}`); return; }
-        const data = await res.json() as { top_metrics?: { isp_delivered_s?: number | null; c_star_m_s?: number | null; flame_temperature_k?: number | null } };
-        if (signal.aborted) return;
-        pts.push({
-          x,
-          isp:    data.top_metrics?.isp_delivered_s    ?? null,
-          cstar:  data.top_metrics?.c_star_m_s         ?? null,
-          T_flame: data.top_metrics?.flame_temperature_k ?? null,
-        });
-        setSweepPoints([...pts]);
-        setProgress(Math.round(((i + 1) / xValues.length) * 100));
-      } catch (e: unknown) {
-        if (signal.aborted) return;
-        setError((e as Error).message ?? "Sweep failed");
-        return;
+      setError((e as Error).message ?? "Sweep request failed");
+      return;
+    }
+
+    if (!res.ok || !res.body) {
+      setError(`HTTP ${res.status}`);
+      return;
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
+    const pts: StationSweepPoint[] = [];
+
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done || signal.aborted) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split("\n");
+        buf = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          let event: Record<string, unknown>;
+          try { event = JSON.parse(line.slice(6)) as Record<string, unknown>; } catch { continue; }
+          if (event.type === "point") {
+            pts.push({
+              x:       event.x        as number,
+              isp:     (event.isp_delivered_s    as number | null) ?? null,
+              cstar:   (event.c_star_m_s         as number | null) ?? null,
+              T_flame: (event.flame_temperature_k as number | null) ?? null,
+            });
+            setSweepPoints([...pts]);
+            setProgress(Math.round(((event.index as number) + 1) / (event.total as number) * 100));
+          } else if (event.type === "error") {
+            setError((event.message as string) ?? "Sweep error");
+            return;
+          } else if (event.type === "done") {
+            setProgress(100);
+          }
+        }
       }
+    } finally {
+      reader.cancel().catch(() => undefined);
     }
   };
 
-  const startSweep = React.useCallback((sweepAxis: "pc" | "eps") => {
+  const startSweep = (sweepAxis: "pc" | "eps") => {
     abortRef.current?.abort();
     const ctrl = new AbortController();
     abortRef.current = ctrl;
@@ -12236,14 +12276,15 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
     doSweep(sweepAxis, ctrl.signal).finally(() => {
       if (!ctrl.signal.aborted) setLoading(false);
     });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [components, propellantClass, platform, formName, currentPc, currentEps]);
+  };
 
+  // Re-run whenever the formulation composition, Pc, or ε changes —
+  // keeps the chart in sync when the user switches candidates.
   React.useEffect(() => {
-    startSweep("eps");
+    startSweep(axisRef.current);
     return () => abortRef.current?.abort();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [sweepKey]);
 
   const handleAxisChange = (newAxis: "pc" | "eps") => {
     setAxis(newAxis);
