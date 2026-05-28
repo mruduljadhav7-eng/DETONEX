@@ -347,10 +347,16 @@ export function MenuBar() {
     onRun, onExportPdf,
     onSave, onLoad,
     currentFormulationName, setCurrentFormulationName,
+    isDirty,
     showToolbar, setShowToolbar, showStatusBar, setShowStatusBar,
     saveAsOpen, setSaveAsOpen,
     openDialogOpen, setOpenDialogOpen,
   } = useShell();
+
+  function handleNavGuard(path: string) {
+    if (isDirty && !window.confirm("You have unsaved changes. Leave without saving?")) return;
+    navigate(path);
+  }
 
   const [aboutOpen, setAboutOpen] = useState(false);
 
@@ -416,7 +422,7 @@ export function MenuBar() {
             icon={FilePlus2}
             label="New Formulation"
             shortcut="Ctrl+N"
-            onClick={() => { setCurrentFormulationName(null); navigate("/"); }}
+            onClick={() => { if (isDirty && !window.confirm("You have unsaved changes. Leave without saving?")) return; setCurrentFormulationName(null); navigate("/"); }}
           />
           <MenuItemRow
             icon={FolderOpen}
@@ -527,9 +533,9 @@ export function MenuBar() {
           <MenuItemRow icon={TrendingUp} label="Parametric Sweep" onClick={soon("Parametric Sweep")} />
           <DropdownMenuSeparator />
           <MenuItemRow icon={GitCompare} label="Compare Formulations" onClick={soon("Compare Formulations")} />
-          <MenuItemRow icon={FlaskConical} label="Retrosynthesis" onClick={() => navigate("/retro")} />
+          <MenuItemRow icon={FlaskConical} label="Retrosynthesis" onClick={() => handleNavGuard("/retro")} />
           <DropdownMenuSeparator />
-          <MenuItemRow icon={FlaskConical} label="Virtual Chemistry Lab" shortcut="Ctrl+L" onClick={() => navigate("/lab")} />
+          <MenuItemRow icon={FlaskConical} label="Virtual Chemistry Lab" shortcut="Ctrl+L" onClick={() => handleNavGuard("/lab")} />
           <DropdownMenuSeparator />
           <MenuItemRow icon={TrendingUp} label="Regression Fit" onClick={soon("Regression Fit")} />
           <MenuItemRow icon={Database} label="Calibration Data" onClick={soon("Calibration Data")} />

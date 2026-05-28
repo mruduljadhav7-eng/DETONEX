@@ -16561,7 +16561,7 @@ function formatRelativeTime(isoString: string): string {
 
 export default function BallisticsPage() {
   const [, navigate] = useLocation();
-  const { registerRun, registerExportPdf, registerSave, registerLoad, registerPrint, registerUndo, registerRedo, setCanUndo, setCanRedo, setCurrentFormulationName, setStatusMessage, setIsDirty, topOffset, bottomOffset } = useShell();
+  const { registerRun, registerExportPdf, registerSave, registerLoad, registerPrint, registerUndo, registerRedo, setCanUndo, setCanRedo, setCurrentFormulationName, setStatusMessage, isDirty, setIsDirty, topOffset, bottomOffset } = useShell();
   const [designerMode, setDesignerMode] = useState<DesignerMode>("advanced");
   const [platform, setPlatform] = useState<Platform | "">("");
   const [objective, setObjective] = useState("");
@@ -17115,6 +17115,17 @@ export default function BallisticsPage() {
       setLoading(false);
     }
   }
+
+  // ── Block browser unload when dirty ──────────────────────────────────────
+  useEffect(() => {
+    if (!isDirty) return;
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [isDirty]);
 
   // ── Wire shell Run/Export buttons → handleDesign / downloadFormulationPDF ──
   const handleDesignRef = useRef(handleDesign);
