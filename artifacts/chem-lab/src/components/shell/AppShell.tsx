@@ -12,10 +12,22 @@
  *   StatusBar  — 22 px  → pages must add pb-[22px]
  */
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, {
+  createContext, useContext, useState, useEffect, useCallback,
+} from "react";
+import { useLocation } from "wouter";
 import { MenuBar } from "./MenuBar";
 import { IconToolbar } from "./IconToolbar";
 import { StatusBar } from "./StatusBar";
+
+// ── Route → page name mapping ─────────────────────────────────────────────────
+
+const PAGE_STATUS: Record<string, string> = {
+  "/":           "Ballistics Designer",
+  "/ballistics": "Ballistics Designer",
+  "/lab":        "Virtual Chemistry Lab",
+  "/retro":      "Retrosynthesis & Route Explorer",
+};
 
 // ── Shell Context ─────────────────────────────────────────────────────────────
 
@@ -31,6 +43,11 @@ interface ShellContextValue {
   /** Registered "Export PDF" action — pages can override this. */
   onExportPdf: (() => void) | null;
   registerExportPdf: (fn: (() => void) | null) => void;
+  /** Toolbar and status bar visibility (toggled via View menu). */
+  showToolbar: boolean;
+  setShowToolbar: (v: boolean) => void;
+  showStatusBar: boolean;
+  setShowStatusBar: (v: boolean) => void;
 }
 
 const ShellContext = createContext<ShellContextValue>({
@@ -41,6 +58,10 @@ const ShellContext = createContext<ShellContextValue>({
   registerRun: () => {},
   onExportPdf: null,
   registerExportPdf: () => {},
+  showToolbar: true,
+  setShowToolbar: () => {},
+  showStatusBar: true,
+  setShowStatusBar: () => {},
 });
 
 export function useShell() {
@@ -50,10 +71,18 @@ export function useShell() {
 // ── AppShell ──────────────────────────────────────────────────────────────────
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const [location] = useLocation();
   const [statusMessage, setStatusMessage] = useState("");
   const [engineOnline, setEngineOnline] = useState(false);
   const [onRun, setOnRun] = useState<(() => void) | null>(null);
   const [onExportPdf, setOnExportPdf] = useState<(() => void) | null>(null);
+  const [showToolbar, setShowToolbar] = useState(true);
+  const [showStatusBar, setShowStatusBar] = useState(true);
+
+  // Auto-set status message from route (pages may override with more specific text)
+  useEffect(() => {
+    setStatusMessage(PAGE_STATUS[location] ?? location);
+  }, [location]);
 
   const registerRun = useCallback((fn: (() => void) | null) => {
     setOnRun(() => fn);
@@ -88,19 +117,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         registerRun,
         onExportPdf,
         registerExportPdf,
+        showToolbar,
+        setShowToolbar,
+        showStatusBar,
+        setShowStatusBar,
       }}
     >
       {/* ── Menu bar (fixed top, z-60) ──────────────────────────────────────── */}
       <MenuBar />
 
       {/* ── Icon toolbar (fixed top below menu bar, z-59) ──────────────────── */}
-      <IconToolbar />
+      {showToolbar && <IconToolbar />}
 
-      {/* ── Page content (padded to clear fixed shell bars) ─────────────────── */}
+      {/* ── Page content — bars are fixed overlays; pages manage their own padding ── */}
       {children}
 
       {/* ── Status bar (fixed bottom, z-60) ────────────────────────────────── */}
-      <StatusBar />
+      {showStatusBar && <StatusBar />}
     </ShellContext.Provider>
   );
 }

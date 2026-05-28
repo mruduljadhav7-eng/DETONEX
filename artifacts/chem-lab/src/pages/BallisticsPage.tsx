@@ -92,6 +92,8 @@ import {
 } from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import { downloadFormulationPDF, downloadTestMatrixPDF, buildFormulationReportFilename, type TestMatrixPDFOpts, type TestMatrixRow } from "@/lib/reportExport";
+import { ISp, CStar, BurnRate, Tf, Density } from "@/components/ui/chem-sym";
+import { useShell } from "@/components/shell/AppShell";
 import {
   type KineticsConfidence,
   CLIENT_STAB_KINETICS as _CLIENT_STAB_KINETICS,
@@ -9293,8 +9295,8 @@ function OptimizerPanel({
                   <tr className="bg-muted/20 border-b border-border/40">
                     <th className="text-left px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">#</th>
                     <th className="text-left px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Composition (top components)</th>
-                    <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Isp (s)</th>
-                    <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">c* (m/s)</th>
+                    <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap"><ISp /> (s)</th>
+                    <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap"><CStar /> (m/s)</th>
                     <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">ρ (g/cm³)</th>
                     <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Impact (J)</th>
                     <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">r (mm/s)</th>
@@ -9942,7 +9944,7 @@ function MetricCell({
   valueExtra,
   warn,
 }: {
-  label: string;
+  label: React.ReactNode;
   value: string;
   badgeLabel?: string;
   badgeColor?: string;
@@ -11056,7 +11058,7 @@ function FormulationCard({
           {perf?.specific_impulse_s != null && (
             <div className="text-right hidden sm:block">
               <p className="text-xs font-mono font-bold text-foreground">{perf.specific_impulse_s.toFixed(0)} s</p>
-              <p className="text-xs text-muted-foreground/60">Isp (vac)</p>
+              <p className="text-xs text-muted-foreground/60"><ISp /> (vac)</p>
             </div>
           )}
           {perf?.muzzle_velocity_m_s != null && (
@@ -11174,7 +11176,7 @@ function FormulationCard({
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {perf.specific_impulse_s != null && (
                   <MetricCell
-                    label="Isp (vac, theor.)"
+                    label={<><ISp /> (vac, theor.)</>}
                     value={`${perf.specific_impulse_s.toFixed(0)} s`}
                     badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
                     badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
@@ -11188,7 +11190,7 @@ function FormulationCard({
                   const delta    = ispTheor != null ? ispDel - ispTheor : null;
                   return (
                     <MetricCell
-                      label="Isp (delivered)"
+                      label={<><ISp /> (delivered)</>}
                       value={`${ispDel.toFixed(0)} s${delta != null ? `  ·  Δ ${delta.toFixed(0)} s` : ""}`}
                       badgeLabel="Correction factors (literature)"
                       badgeColor="amber"
@@ -11199,7 +11201,7 @@ function FormulationCard({
                 })()}
                 {perf.c_star_m_s != null && (
                   <MetricCell
-                    label="c* (char. vel.)"
+                    label={<><CStar /> (char. vel.)</>}
                     value={`${perf.c_star_m_s.toFixed(0)} m/s`}
                     badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
                     badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
@@ -11209,7 +11211,7 @@ function FormulationCard({
                 )}
                 {perf.burning_rate_mm_s != null && (
                   <MetricCell
-                    label="Burn rate"
+                    label={<><BurnRate /> burn rate</>}
                     value={`${perf.burning_rate_mm_s.toFixed(1)} mm/s`}
                     badgeLabel={burnTag?.label ?? (isPhysicsComputed ? "Vieille law" : undefined)}
                     badgeColor={burnTag?.color ?? (isPhysicsComputed ? "blue" : undefined)}
@@ -11231,7 +11233,7 @@ function FormulationCard({
                 )}
                 {perf.flame_temperature_k != null && (
                   <MetricCell
-                    label="Flame temp."
+                    label={<><Tf /> flame temp.</>}
                     value={`${perf.flame_temperature_k.toFixed(0)} K`}
                     badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
                     badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
@@ -11240,7 +11242,7 @@ function FormulationCard({
                 )}
                 {perf.density_g_cm3 != null && (
                   <MetricCell
-                    label="Density"
+                    label={<><Density /> density</>}
                     value={`${perf.density_g_cm3.toFixed(3)} g/cm³`}
                     badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
                     badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
@@ -13411,7 +13413,7 @@ function ResultsModal({
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                           {tabPerf.specific_impulse_s != null && (
                             <MetricCell
-                              label="Isp (vac, theor.)"
+                              label={<><ISp /> (vac, theor.)</>}
                               value={`${tabPerf.specific_impulse_s.toFixed(0)} s`}
                               badgeLabel={ispTag?.label ?? "CEA-based"}
                               badgeColor={ispTag?.color ?? "green"}
@@ -16259,6 +16261,7 @@ function BlendCoverageDetails({ ingredientCoverage }: { ingredientCoverage: JWLI
 
 export default function BallisticsPage() {
   const [, navigate] = useLocation();
+  const { registerRun } = useShell();
   const [designerMode, setDesignerMode] = useState<DesignerMode>("advanced");
   const [platform, setPlatform] = useState<Platform | "">("");
   const [objective, setObjective] = useState("");
@@ -16796,6 +16799,14 @@ export default function BallisticsPage() {
       setLoading(false);
     }
   }
+
+  // ── Wire shell "Run" button → handleDesign ─────────────────────────────────
+  const handleDesignRef = useRef(handleDesign);
+  useEffect(() => { handleDesignRef.current = handleDesign; });
+  useEffect(() => {
+    registerRun(() => handleDesignRef.current());
+    return () => registerRun(null);
+  }, [registerRun]);
 
   return (
     <div className="ballistics-page h-screen overflow-y-auto bg-background text-foreground" style={{ paddingTop: 84, paddingBottom: 22 }}>

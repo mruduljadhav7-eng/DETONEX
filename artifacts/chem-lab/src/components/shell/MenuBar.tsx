@@ -12,10 +12,10 @@ import {
   FilePlus2, FolderOpen, Save, Upload, FileDown, Printer,
   Clock, LogOut, Undo2, Redo2, Copy, ClipboardList,
   Settings, ZoomIn, ZoomOut, Sun, Moon,
+  PanelTop, PanelBottom, SidebarOpen, Maximize2, ArrowUpDown,
   Play, TrendingUp, GitCompare, FlaskConical, Database,
   Library, Sliders, Activity, Settings2,
   BookOpen, Keyboard, GraduationCap, RefreshCw, LifeBuoy,
-  Info, ChevronRight,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -97,18 +97,32 @@ function MenuItemRow({
   label,
   shortcut,
   onClick,
+  checked,
 }: {
   icon?: React.ElementType;
   label: string;
   shortcut?: string;
   onClick?: () => void;
+  checked?: boolean;
 }) {
   return (
     <DropdownMenuItem
       className="flex items-center gap-2 text-xs cursor-pointer py-1.5 pr-2"
       onClick={onClick}
     >
-      {Icon ? <Icon className="w-3.5 h-3.5 shrink-0 opacity-70" /> : <span className="w-3.5 h-3.5 shrink-0" />}
+      {checked !== undefined ? (
+        <span className="w-3.5 h-3.5 shrink-0 flex items-center justify-center">
+          {checked ? (
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <polyline points="1.5,6 4.5,9 10.5,3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          ) : null}
+        </span>
+      ) : Icon ? (
+        <Icon className="w-3.5 h-3.5 shrink-0 opacity-70" />
+      ) : (
+        <span className="w-3.5 h-3.5 shrink-0" />
+      )}
       <span className="flex-1">{label}</span>
       {shortcut && <span className="ml-4 text-[10px] text-muted-foreground/50 font-mono shrink-0">{shortcut}</span>}
     </DropdownMenuItem>
@@ -119,16 +133,22 @@ function soon(label: string) {
   return () => toast.info(`${label} — coming soon`);
 }
 
+// ── Discriminated union for menus ─────────────────────────────────────────────
+
+type MenuSpec =
+  | { label: string; isAbout: true }
+  | { label: string; isAbout?: false; content: React.ReactNode };
+
 // ── MenuBar ────────────────────────────────────────────────────────────────────
 
 export function MenuBar() {
   const [, navigate] = useLocation();
   const { toggleTheme, theme } = useTheme();
-  const { onRun, onExportPdf } = useShell();
+  const { onRun, onExportPdf, showToolbar, setShowToolbar, showStatusBar, setShowStatusBar } = useShell();
   const [aboutOpen, setAboutOpen] = useState(false);
   const recent = getRecent();
 
-  const menus = [
+  const menus: MenuSpec[] = [
     {
       label: "File",
       content: (
@@ -191,6 +211,23 @@ export function MenuBar() {
             label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
             onClick={toggleTheme}
           />
+          <DropdownMenuSeparator />
+          <MenuItemRow
+            icon={PanelTop}
+            label="Show Toolbar"
+            checked={showToolbar}
+            onClick={() => setShowToolbar(!showToolbar)}
+          />
+          <MenuItemRow
+            icon={PanelBottom}
+            label="Show Status Bar"
+            checked={showStatusBar}
+            onClick={() => setShowStatusBar(!showStatusBar)}
+          />
+          <DropdownMenuSeparator />
+          <MenuItemRow icon={SidebarOpen}  label="Data Explorer Panel" onClick={soon("Data Explorer Panel")} />
+          <MenuItemRow icon={Maximize2}    label="Full Range"          onClick={soon("Full Range")} />
+          <MenuItemRow icon={ArrowUpDown}  label="Autoscale Y"         onClick={soon("Autoscale Y")} />
         </>
       ),
     },
@@ -238,7 +275,7 @@ export function MenuBar() {
       label: "About",
       isAbout: true,
     },
-  ] as const;
+  ];
 
   return (
     <>
@@ -273,11 +310,7 @@ export function MenuBar() {
                   key="About"
                   onClick={() => setAboutOpen(true)}
                   className="flex items-center px-3 h-full transition-colors"
-                  style={{
-                    fontSize: 12,
-                    color: SHELL_FG,
-                    background: "transparent",
-                  }}
+                  style={{ fontSize: 12, color: SHELL_FG, background: "transparent" }}
                   onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "hsl(var(--shell-fg) / 0.15)"; }}
                   onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}
                 >
@@ -306,7 +339,7 @@ export function MenuBar() {
                   className="min-w-[200px] z-[70]"
                   style={{ marginTop: 0 }}
                 >
-                  {"content" in menu && menu.content}
+                  {menu.content}
                 </DropdownMenuContent>
               </DropdownMenu>
             );
