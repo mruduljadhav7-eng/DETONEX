@@ -12494,6 +12494,324 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
   );
 }
 
+function StationMultiPicker({
+  formulations,
+  selectedIndices,
+  onToggle,
+  availableIndices,
+}: {
+  formulations: Formulation[];
+  selectedIndices: number[];
+  onToggle: (i: number) => void;
+  availableIndices: number[];
+}) {
+  if (availableIndices.length < 2) return null;
+  return (
+    <div className="flex items-center gap-1.5 mb-3 flex-wrap">
+      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mr-1">Compare:</span>
+      {availableIndices.map(i => {
+        const f = formulations[i];
+        const defaultLabel = `Candidate ${String.fromCharCode(65 + i)}`;
+        const displayLabel = f?.label ?? defaultLabel;
+        const isSelected = selectedIndices.includes(i);
+        const shortExtra = displayLabel !== defaultLabel ? ` · ${displayLabel}` : "";
+        return (
+          <button
+            key={i}
+            onClick={() => onToggle(i)}
+            title={displayLabel}
+            className={cn(
+              "flex items-center gap-1 px-2 h-6 text-xs font-bold rounded-md border transition-colors",
+              isSelected
+                ? "border-primary/40 bg-primary/10 text-primary"
+                : "border-border/40 bg-muted/20 text-muted-foreground/60 hover:bg-muted/35",
+            )}
+          >
+            {String.fromCharCode(65 + i)}
+            {isSelected && shortExtra && (
+              <span className="text-[11px] font-normal text-muted-foreground/70 truncate max-w-[120px]">{shortExtra}</span>
+            )}
+          </button>
+        );
+      })}
+      {selectedIndices.length === 0 && (
+        <span className="text-[11px] text-muted-foreground/40 ml-1">Select candidates to compare</span>
+      )}
+    </div>
+  );
+}
+
+const STATION_PROP_ROWS: { label: string; key: keyof NozzleStation; dec?: number; unit?: string }[] = [
+  { label: "P",             key: "P_MPa",        dec: 4, unit: "MPa"      },
+  { label: "T",             key: "T_K",          dec: 1, unit: "K"        },
+  { label: "ρ",             key: "rho_kg_m3",    dec: 3, unit: "kg/m³"   },
+  { label: "h",             key: "h_kJ_kg",      dec: 1, unit: "kJ/kg"   },
+  { label: "u",             key: "u_kJ_kg",      dec: 1, unit: "kJ/kg"   },
+  { label: "g",             key: "g_kJ_kg",      dec: 0, unit: "kJ/kg"   },
+  { label: "s",             key: "s_kJ_kgK",     dec: 4, unit: "kJ/kg·K" },
+  { label: "MW",            key: "MW",           dec: 3, unit: "g/mol"   },
+  { label: "Cp",            key: "Cp_kJ_kgK",    dec: 4, unit: "kJ/kg·K" },
+  { label: "γ",             key: "gamma",        dec: 4                  },
+  { label: "Sonic vel",     key: "sonic_vel_m_s",dec: 1, unit: "m/s"     },
+  { label: "Mach",          key: "mach",         dec: 3                  },
+  { label: "μ",             key: "mu_Pa_s",      dec: 6, unit: "Pa·s"    },
+  { label: "k",             key: "k_W_mK",       dec: 4, unit: "W/m·K"  },
+  { label: "Pr",            key: "Pr",           dec: 4                  },
+  { label: "(∂lnV/∂lnP)ₜ", key: "dlnV_dlnP",    dec: 5                  },
+  { label: "(∂lnV/∂lnT)ₚ", key: "dlnV_dlnT",    dec: 5                  },
+];
+
+const NOZZLE_STATIONS_ORDER: { key: "chamber" | "throat" | "exit"; label: string }[] = [
+  { key: "chamber", label: "Chamber" },
+  { key: "throat",  label: "Throat"  },
+  { key: "exit",    label: "Exit"    },
+];
+
+function NozzleStationsComparePanel({
+  candidates,
+}: {
+  candidates: Array<{ ns: NozzleStations; label: string; caseName?: string }>;
+}) {
+  const [mfExpanded, setMfExpanded] = React.useState(false);
+
+  if (candidates.length === 1) {
+    return <NozzleStationsPanel ns={candidates[0].ns} caseName={candidates[0].caseName} />;
+  }
+
+  const DELTA_THRESHOLD = 0.5;
+  const showDelta = candidates.length === 2;
+  const fv = (v: number | null | undefined, dec = 4) => v != null ? v.toFixed(dec) : "—";
+  const pctDiff = (a: number | null | undefined, b: number | null | undefined): number | null => {
+    if (a == null || b == null || a === 0) return null;
+    return ((b - a) / Math.abs(a)) * 100;
+  };
+
+  const colsPerStation = candidates.length + (showDelta ? 1 : 0);
+  const anyReport = candidates.some(c => c.ns.report_text);
+
+  return (
+    <div className="space-y-3">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+          Station Properties — {candidates.length} candidates
+          {showDelta && (
+            <span className="ml-2 text-[11px] font-normal text-muted-foreground/40">
+              · Δ% highlighted when |diff| &gt; {DELTA_THRESHOLD}%
+            </span>
+          )}
+        </div>
+        {anyReport && (
+          <div className="flex gap-1.5 flex-wrap">
+            {candidates.filter(c => c.ns.report_text).map((c, ci) => (
+              <button
+                key={ci}
+                onClick={() => {
+                  const blob = new Blob([c.ns.report_text!], { type: "text/plain" });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = `${(c.caseName || c.label || "cea").replace(/\s+/g, "_")}_cea_report.txt`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded border bg-sky-500/10 border-sky-500/30 text-sky-700 dark:text-sky-400 hover:bg-sky-500/20 transition-all whitespace-nowrap"
+              >
+                ↓ CEA: {c.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Comparison table */}
+      <div className="overflow-x-auto rounded-md border border-border/30">
+        <table className="w-full text-xs font-mono">
+          <thead>
+            <tr className="bg-muted/30 border-b border-border/20">
+              <th
+                rowSpan={2}
+                className="text-left px-2 py-1.5 font-semibold text-muted-foreground/70 w-40 font-sans border-r border-border/30 align-middle"
+              >
+                Property
+              </th>
+              {NOZZLE_STATIONS_ORDER.map(({ key, label }) => (
+                <th
+                  key={key}
+                  colSpan={colsPerStation}
+                  className="text-center px-2 py-1 font-semibold text-muted-foreground/70 border-r border-border/30 last:border-r-0 font-sans"
+                >
+                  {label}
+                </th>
+              ))}
+            </tr>
+            <tr className="bg-muted/20 border-b border-border/30">
+              {NOZZLE_STATIONS_ORDER.map(({ key: sKey }) => (
+                <React.Fragment key={sKey}>
+                  {candidates.map((c, ci) => (
+                    <th
+                      key={ci}
+                      className="text-right px-2 py-1 font-semibold text-muted-foreground/60 whitespace-nowrap text-[11px] font-sans"
+                    >
+                      {c.label}
+                    </th>
+                  ))}
+                  {showDelta && (
+                    <th className="text-center px-1 py-1 text-muted-foreground/40 whitespace-nowrap text-[11px] font-sans border-r border-border/20 last:border-r-0 font-normal">
+                      Δ%
+                    </th>
+                  )}
+                </React.Fragment>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {STATION_PROP_ROWS.map(({ label, key, dec = 4, unit }, ri) => {
+              const anyHasData = candidates.some(c =>
+                NOZZLE_STATIONS_ORDER.some(s => c.ns[s.key][key] != null)
+              );
+              if (!anyHasData) return null;
+              return (
+                <tr key={key} className={ri % 2 === 0 ? "bg-background/40" : "bg-muted/10"}>
+                  <td className="px-2 py-1 text-muted-foreground/70 font-sans text-xs whitespace-nowrap border-r border-border/30">
+                    {label}
+                    {unit && <span className="text-muted-foreground/40 ml-0.5">({unit})</span>}
+                  </td>
+                  {NOZZLE_STATIONS_ORDER.map(({ key: sKey }) => (
+                    <React.Fragment key={sKey}>
+                      {candidates.map((c, ci) => (
+                        <td key={ci} className="px-2 py-1 text-right tabular-nums text-foreground/80">
+                          {fv(c.ns[sKey][key] as number | null, dec)}
+                        </td>
+                      ))}
+                      {showDelta && (() => {
+                        const a = candidates[0].ns[sKey][key] as number | null | undefined;
+                        const b = candidates[1].ns[sKey][key] as number | null | undefined;
+                        const diff = pctDiff(a, b);
+                        const isLarge = diff != null && Math.abs(diff) > DELTA_THRESHOLD;
+                        return (
+                          <td
+                            className={cn(
+                              "px-1 py-1 text-center tabular-nums text-[11px] border-r border-border/20 last:border-r-0",
+                              diff == null
+                                ? "text-muted-foreground/30"
+                                : isLarge
+                                ? "font-semibold text-amber-700 dark:text-amber-400 bg-amber-500/10"
+                                : "text-muted-foreground/50",
+                            )}
+                          >
+                            {diff == null ? "—" : `${diff > 0 ? "+" : ""}${diff.toFixed(1)}`}
+                          </td>
+                        );
+                      })()}
+                    </React.Fragment>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Performance mini-cards per candidate */}
+      <div className="space-y-2">
+        {candidates.map((c, ci) => {
+          const pf = c.ns.performance;
+          const hasAny = pf.c_star_m_s != null || pf.CF_vac != null || pf.Pc_over_Pe != null || pf.ve_vac_m_s != null;
+          if (!hasAny) return null;
+          return (
+            <div key={ci}>
+              <div className="text-[11px] font-semibold text-muted-foreground/50 uppercase tracking-wide mb-1">
+                {c.label}
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {pf.c_star_m_s != null && (
+                  <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
+                    <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wide">c*</div>
+                    <div className="text-[11px] font-mono font-bold text-foreground/80">
+                      {pf.c_star_m_s.toFixed(1)} <span className="font-normal">m/s</span>
+                    </div>
+                  </div>
+                )}
+                {pf.CF_vac != null && (
+                  <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
+                    <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wide">C_F (vac)</div>
+                    <div className="text-[11px] font-mono font-bold text-foreground/80">{pf.CF_vac.toFixed(4)}</div>
+                  </div>
+                )}
+                {pf.Pc_over_Pe != null && (
+                  <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
+                    <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wide">Pc / Pe</div>
+                    <div className="text-[11px] font-mono font-bold text-foreground/80">{pf.Pc_over_Pe.toFixed(2)}</div>
+                  </div>
+                )}
+                {pf.ve_vac_m_s != null && (
+                  <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
+                    <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wide">v_e (vac)</div>
+                    <div className="text-[11px] font-mono font-bold text-foreground/80">
+                      {pf.ve_vac_m_s.toFixed(0)} <span className="font-normal">m/s</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Mole fractions per candidate */}
+      {candidates.some(c => Object.keys(c.ns.mole_fractions ?? {}).length > 0) && (
+        <div className="rounded-md border border-border/30">
+          <button
+            onClick={() => setMfExpanded(x => !x)}
+            className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-muted-foreground/70 hover:text-foreground/80 transition-colors"
+          >
+            <span>Mole Fractions</span>
+            <span>{mfExpanded ? "▲" : "▼"}</span>
+          </button>
+          {mfExpanded && (
+            <div className="border-t border-border/20 divide-y divide-border/10">
+              {candidates.map((c, ci) => {
+                const mf = c.ns.mole_fractions ?? {};
+                if (Object.keys(mf).length === 0) return null;
+                return (
+                  <div key={ci} className="px-3 py-2">
+                    <div className="text-[11px] font-semibold text-muted-foreground/50 uppercase tracking-wide mb-1">
+                      {c.label}
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-0.5">
+                      {Object.entries(mf)
+                        .sort((a, b) => b[1] - a[1])
+                        .map(([sp, frac]) => (
+                          <div key={sp} className="flex justify-between text-xs font-mono py-0.5">
+                            <span className="text-foreground/70">{sp}</span>
+                            <span className="text-muted-foreground/60">{frac.toFixed(5)}</span>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {candidates.some(c => c.ns.note) && (
+        <div className="space-y-0.5">
+          {candidates.map((c, ci) =>
+            c.ns.note ? (
+              <p key={ci} className="text-xs text-amber-700 dark:text-amber-400 italic">
+                {c.label}: {c.ns.note}
+              </p>
+            ) : null,
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: string }) {
   const [mfExpanded, setMfExpanded] = React.useState(false);
   const pf = ns.performance;
@@ -12707,6 +13025,7 @@ function ResultsModal({
   const [tabCandidateIdx, setTabCandidateIdx] = useState(0);
   const [compareIndices, setCompareIndices] = useState<number[]>([]);
   const [showCompareModal, setShowCompareModal] = useState(false);
+  const [stationCompareIndices, setStationCompareIndices] = useState<number[]>([]);
 
   const recommendedIdx = useMemo(
     () => computeRecommendedIdx(result.formulations ?? [], physicsPerFormulation, physics),
@@ -12725,6 +13044,20 @@ function ResultsModal({
   const scrollRef = useRef<HTMLDivElement>(null);
   const formulations = result.formulations ?? [];
   const platform = result.platform ?? "";
+
+  const indicesWithStations = useMemo(
+    () =>
+      formulations.map((_, i) => i).filter(i => {
+        const phys = physicsPerFormulation?.[i] ?? (i === 0 ? physics : null);
+        return phys?.nozzle_stations != null;
+      }),
+    [formulations, physicsPerFormulation, physics],
+  );
+
+  const effectiveStationIndices = useMemo(
+    () => (stationCompareIndices.length > 0 ? stationCompareIndices : indicesWithStations),
+    [stationCompareIndices, indicesWithStations],
+  );
 
   const tabPhysics = physicsPerFormulation?.[tabCandidateIdx] ?? (tabCandidateIdx === 0 ? physics : undefined);
   const tabFormulation = formulations[tabCandidateIdx];
@@ -12989,7 +13322,7 @@ function ResultsModal({
               <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.rocketPerformance} />
               <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} onRename={onRenameFormulation} />
 
-              {tabPhysics?.nozzle_stations && (
+              {indicesWithStations.length > 0 && (
                 <div className="flex items-center border-b border-border/30 mt-1">
                   {(["thermo", "stations"] as const).map(st => (
                     <button
@@ -13008,10 +13341,64 @@ function ResultsModal({
                 </div>
               )}
 
-              {tabPhysics ? (
+              {rocketSubTab === "stations" ? (
                 <div className="space-y-4">
-                  {(!tabPhysics.nozzle_stations || rocketSubTab === "thermo") && (
-                  <React.Fragment>
+                  <StationMultiPicker
+                    formulations={formulations}
+                    selectedIndices={effectiveStationIndices}
+                    onToggle={(i) => {
+                      setStationCompareIndices(prev => {
+                        const current = prev.length > 0 ? prev : indicesWithStations;
+                        return current.includes(i)
+                          ? current.filter(x => x !== i)
+                          : [...current, i];
+                      });
+                    }}
+                    availableIndices={indicesWithStations}
+                  />
+                  {effectiveStationIndices.length > 0 ? (
+                    <NozzleStationsComparePanel
+                      candidates={effectiveStationIndices
+                        .filter(i => {
+                          const phys = physicsPerFormulation?.[i] ?? (i === 0 ? physics : null);
+                          return phys?.nozzle_stations != null;
+                        })
+                        .map(i => {
+                          const phys = physicsPerFormulation?.[i] ?? (i === 0 ? physics : null);
+                          const f = formulations[i];
+                          const defaultLabel = `Candidate ${String.fromCharCode(65 + i)}`;
+                          return {
+                            ns: phys!.nozzle_stations!,
+                            label: f?.label ?? defaultLabel,
+                            caseName: phys?.name ?? undefined,
+                          };
+                        })}
+                    />
+                  ) : (
+                    <div className="flex items-start gap-2 px-3 py-3 bg-muted/10 border border-border/30 rounded-lg">
+                      <Info className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
+                      <p className="text-[11px] text-muted-foreground/60 leading-relaxed">
+                        Select at least one candidate above to view station properties.
+                      </p>
+                    </div>
+                  )}
+                  {tabPhysics?.nozzle_stations && tabFormulation?.composition && tabFormulation.composition.length > 0 && (
+                    <StationSweepCard
+                      components={tabFormulation.composition}
+                      propellantClass={tabPhysics.propellant_class ?? "composite"}
+                      platform={platform}
+                      formName={tabFormulation.label ?? "Candidate"}
+                      currentPc={tabPhysics.details?.chamber_pressure_mpa ?? 7.0}
+                      currentEps={
+                        tabPhysics.details?.correction_breakdown?.nozzle_expansion_ratio
+                        ?? tabPhysics.nozzle_stations.performance.expansion_ratio
+                        ?? 10.0
+                      }
+                    />
+                  )}
+                </div>
+              ) : tabPhysics ? (
+                <div className="space-y-4">
                   {tabPerf && (() => {
                     const validationWarnings = tabPhysics.details?.thermochem_validation_warnings ?? [];
                     const warnIsp    = validationWarnings.some(w => /\bIsp_s\b/.test(w));
@@ -13210,32 +13597,6 @@ function ResultsModal({
                     );
                   })()}
 
-                  </React.Fragment>
-                  )}
-
-                  {/* ── CEA Station Properties ────────────────────────────── */}
-                  {rocketSubTab === "stations" && tabPhysics.nozzle_stations && (
-                    <div className="space-y-4">
-                      <NozzleStationsPanel
-                        ns={tabPhysics.nozzle_stations}
-                        caseName={tabPhysics.name}
-                      />
-                      {tabFormulation?.composition && tabFormulation.composition.length > 0 && (
-                        <StationSweepCard
-                          components={tabFormulation.composition}
-                          propellantClass={tabPhysics.propellant_class ?? "composite"}
-                          platform={platform}
-                          formName={tabFormulation.label ?? "Candidate"}
-                          currentPc={tabPhysics.details?.chamber_pressure_mpa ?? 7.0}
-                          currentEps={
-                            tabPhysics.details?.correction_breakdown?.nozzle_expansion_ratio
-                            ?? tabPhysics.nozzle_stations.performance.expansion_ratio
-                            ?? 10.0
-                          }
-                        />
-                      )}
-                    </div>
-                  )}
                 </div>
               ) : (
                 <div className="flex items-start gap-2 px-3 py-3 bg-muted/10 border border-border/30 rounded-lg">
