@@ -91,7 +91,7 @@ import {
   TooltipProvider as RadixTooltipProvider,
 } from "@/components/ui/tooltip";
 import { toast } from "sonner";
-import { downloadFormulationPDF, downloadTestMatrixPDF, type TestMatrixPDFOpts, type TestMatrixRow } from "@/lib/reportExport";
+import { downloadFormulationPDF, downloadTestMatrixPDF, buildFormulationReportFilename, type TestMatrixPDFOpts, type TestMatrixRow } from "@/lib/reportExport";
 import {
   type KineticsConfidence,
   CLIENT_STAB_KINETICS as _CLIENT_STAB_KINETICS,
@@ -10601,6 +10601,17 @@ function FormulationCard({
   const [copied, setCopied] = useState(false);
   const [showFormulationPreview, setShowFormulationPreview] = useState(false);
   const [ballisticsDocRef, setBallisticsDocRef] = useState("");
+  const [reportPopoverOpen, setReportPopoverOpen] = useState(false);
+
+  const reportFilename = useMemo(() => {
+    const lbl = f.label ?? `Candidate ${String.fromCharCode(65 + idx)}`;
+    return buildFormulationReportFilename({
+      label: lbl,
+      docReference: ballisticsDocRef || undefined,
+      composition: f.composition,
+      physics: physics as Parameters<typeof buildFormulationReportFilename>[0]["physics"],
+    });
+  }, [f, idx, ballisticsDocRef, physics]);
 
   const [geomCompareData, setGeomCompareData]     = useState<GeomCompareCurve[] | null>(null);
   const [geomCompareLoading, setGeomCompareLoading] = useState(false);
@@ -11162,13 +11173,44 @@ function FormulationCard({
                 >
                   <BookOpen className="w-3 h-3" /> Preview report
                 </button>
-                <button
-                  onClick={() => downloadFormulationPDF({ formulation: f, idx, platform, physics: physics ?? null, docReference: ballisticsDocRef || undefined })}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-primary/10 hover:border-primary/40 hover:text-primary/80"
-                  title="Download a formatted PDF report of this formulation"
+                <div
+                  className="relative"
+                  onMouseEnter={() => setReportPopoverOpen(true)}
+                  onMouseLeave={() => setReportPopoverOpen(false)}
                 >
-                  <Download className="w-3 h-3" /> Download report
-                </button>
+                  <button
+                    onClick={() => downloadFormulationPDF({ formulation: f, idx, platform, physics: physics ?? null, docReference: ballisticsDocRef || undefined })}
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-primary/10 hover:border-primary/40 hover:text-primary/80"
+                    title="Download a formatted PDF report of this formulation"
+                  >
+                    <Download className="w-3 h-3" /> Download report
+                  </button>
+                  {/* Hover popover listing the saved file */}
+                  <div
+                    onMouseEnter={() => setReportPopoverOpen(true)}
+                    onMouseLeave={() => setReportPopoverOpen(false)}
+                    className={cn(
+                      "absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-50 transition-opacity duration-150",
+                      reportPopoverOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
+                    )}
+                  >
+                    <div className="bg-popover border border-border/50 rounded-md shadow-lg px-2.5 py-2 text-[10px] whitespace-nowrap">
+                      <p className="font-semibold text-foreground/70 mb-1 leading-none">Saves 1 file:</p>
+                      <ul className="space-y-0.5">
+                        <li className="flex items-center gap-1.5 text-foreground/60">
+                          <span className="inline-block w-1.5 h-1.5 rounded-sm bg-blue-400/70 flex-shrink-0" />
+                          {reportFilename}
+                        </li>
+                      </ul>
+                    </div>
+                    {/* Caret */}
+                    <div className="flex justify-center">
+                      <div className="w-2 h-1 overflow-hidden">
+                        <div className="w-2 h-2 bg-popover border-r border-b border-border/50 rotate-45 -translate-y-1/2 mx-auto" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
             );

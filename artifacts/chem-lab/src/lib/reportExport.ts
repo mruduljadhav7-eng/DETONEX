@@ -122,6 +122,41 @@ interface ChartSeries {
   yAxisLabel: string;
 }
 
+// ── Shared filename builder ────────────────────────────────────────────────────
+// Used by both downloadFormulationPDF (save path) and the UI hover popover so
+// the previewed filename always matches the file that will actually be saved.
+const _AP_NAMES = new Set(["ammonium perchlorate", "ap", "nh4clo4"]);
+
+export function buildFormulationReportFilename(opts: {
+  label: string;
+  docReference?: string;
+  composition?: Array<{ component?: string | null }>;
+  physics?: {
+    detonation?: {
+      jwl?: {
+        ingredient_coverage?: Array<{ name: string }>;
+      } | null;
+    } | null;
+  } | null;
+}): string {
+  const { label, docReference, composition, physics } = opts;
+  const slug = label.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const refSlug = docReference
+    ? docReference.replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 20)
+    : undefined;
+  const hasAPInCoverage =
+    physics?.detonation?.jwl?.ingredient_coverage?.some(
+      ic => _AP_NAMES.has(ic.name.trim().toLowerCase()),
+    ) ?? false;
+  const hasAPInComposition = (composition ?? []).some(
+    c => _AP_NAMES.has((c.component ?? "").trim().toLowerCase()),
+  );
+  const apSuffix = hasAPInCoverage || hasAPInComposition ? "_ap-det" : "";
+  const parts = ["vcl-report", refSlug, slug, dateStr].filter(Boolean);
+  return `${parts.join("-")}${apSuffix}.pdf`;
+}
+
 const BRAND_COLOR: [number, number, number] = [37, 99, 235];
 const SECTION_BG: [number, number, number] = [241, 245, 249];
 const SECTION_TEXT: [number, number, number] = [71, 85, 105];
@@ -870,24 +905,7 @@ export function downloadFormulationPDF(opts: {
   }
 
   // ── Save ──────────────────────────────────────────────────────────────────────
-  const slug = label.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
-  const dateStr = new Date().toISOString().slice(0, 10);
-  const refSlug = docReference
-    ? docReference.replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 20)
-    : undefined;
-
-  // Detect AP in the blend for filename suffix (mirrors the footnote detection above)
-  const _AP_FILE_NAMES = new Set(["ammonium perchlorate", "ap", "nh4clo4"]);
-  const _hasAPInCoverage = physics?.detonation?.jwl?.ingredient_coverage?.some(
-    ic => _AP_FILE_NAMES.has(ic.name.trim().toLowerCase()),
-  ) ?? false;
-  const _hasAPInComposition = (f.composition ?? []).some(
-    c => _AP_FILE_NAMES.has((c.component ?? "").trim().toLowerCase()),
-  );
-  const apDetSuffix = (_hasAPInCoverage || _hasAPInComposition) ? "_ap-det" : "";
-
-  const filenameParts = ["vcl-report", refSlug, slug, dateStr].filter(Boolean);
-  doc.save(`${filenameParts.join("-")}${apDetSuffix}.pdf`);
+  doc.save(buildFormulationReportFilename({ label, docReference, composition: f.composition, physics }));
 }
 
 // ── Accelerated Ageing Test Matrix PDF ────────────────────────────────────────
