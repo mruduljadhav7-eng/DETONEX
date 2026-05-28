@@ -8457,12 +8457,67 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
 
 // ── Parallel Coordinates Chart ────────────────────────────────────────────────
 
-const PARA_AXES: Array<{ key: CandidateMetricKey; label: string; lo: number; hi: number }> = [
-  { key: "isp_s",          label: "Isp (s)",     lo: 180, hi: 320  },
-  { key: "c_star_m_s",     label: "c* (m/s)",    lo: 1200, hi: 1700 },
-  { key: "density_g_cm3",  label: "ρ (g/cm³)",   lo: 1.2, hi: 2.2  },
-  { key: "impact_j",       label: "Impact (J)",  lo: 0,   hi: 100  },
-  { key: "burn_rate_mm_s", label: "r (mm/s)",    lo: 0,   hi: 25   },
+// Helper: render a parallel-coords axis label as SVG text with tspans so
+// special symbols (subscripts, Greek letters, combining diacritics) match
+// the chem-sym visual language without needing foreignObject.
+function paraAxisLabel(x: number, y: number, fill: string, children: React.ReactNode) {
+  return (
+    <text x={x} y={y} textAnchor="middle" fontSize={8} fill={fill} style={{ fontFamily: "inherit" }}>
+      {children}
+    </text>
+  );
+}
+
+const PARA_AXES: Array<{
+  key: CandidateMetricKey;
+  label: string;
+  svgLabel: (x: number, y: number, fill: string) => React.ReactElement;
+  lo: number;
+  hi: number;
+}> = [
+  {
+    key: "isp_s",
+    label: "Isp (s)",
+    svgLabel: (x, y, fill) => paraAxisLabel(x, y, fill, <>
+      <tspan fontWeight={700} fill={CHART_COLORS.isp}>I</tspan>
+      <tspan fontSize={6} dy={3} fontWeight={600} fill={CHART_COLORS.isp}>sp</tspan>
+      <tspan dy={-3} fill={fill}> (s)</tspan>
+    </>),
+    lo: 180, hi: 320,
+  },
+  {
+    key: "c_star_m_s",
+    label: "c* (m/s)",
+    svgLabel: (x, y, fill) => paraAxisLabel(x, y, fill, <>
+      <tspan fontWeight={700} fill={CHART_COLORS.cstar}>c*</tspan>
+      <tspan fill={fill}> (m/s)</tspan>
+    </>),
+    lo: 1200, hi: 1700,
+  },
+  {
+    key: "density_g_cm3",
+    label: "ρ (g/cm³)",
+    svgLabel: (x, y, fill) => paraAxisLabel(x, y, fill, <>
+      <tspan fontWeight={700} fill="hsl(100 0% 50%)">ρ</tspan>
+      <tspan fill={fill}> (g/cm³)</tspan>
+    </>),
+    lo: 1.2, hi: 2.2,
+  },
+  {
+    key: "impact_j",
+    label: "Impact (J)",
+    svgLabel: (x, y, fill) => paraAxisLabel(x, y, fill, <>Impact (J)</>),
+    lo: 0, hi: 100,
+  },
+  {
+    key: "burn_rate_mm_s",
+    label: "ṙ (mm/s)",
+    svgLabel: (x, y, fill) => paraAxisLabel(x, y, fill, <>
+      <tspan fontWeight={700} fill={CHART_COLORS.burnRate}>ṙ</tspan>
+      <tspan fill={fill}> (mm/s)</tspan>
+    </>),
+    lo: 0, hi: 25,
+  },
 ];
 
 const PARA_COLORS = [
@@ -8532,12 +8587,7 @@ function ParallelCoordsChart({
             x2={axisX[i]} y2={PAD.top + innerH}
             stroke="hsl(var(--border) / 0.6)" strokeWidth={1}
           />
-          <text
-            x={axisX[i]} y={H - 4}
-            textAnchor="middle"
-            fontSize={8}
-            fill="hsl(var(--muted-foreground) / 0.6)"
-          >{ax.label}</text>
+          {ax.svgLabel(axisX[i], H - 4, "hsl(var(--muted-foreground) / 0.6)")}
           <text x={axisX[i]} y={PAD.top - 4} textAnchor="middle" fontSize={7} fill="hsl(var(--muted-foreground) / 0.4)">↑hi</text>
         </g>
       ))}
