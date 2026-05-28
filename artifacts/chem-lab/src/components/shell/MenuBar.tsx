@@ -392,9 +392,11 @@ export function MenuBar() {
             setOpenDialogOpen(true);
           }
         } else if (e.key === "p") {
+          e.preventDefault();
           if (onPrintRef.current) {
-            e.preventDefault();
             onPrintRef.current();
+          } else {
+            toast.info("Nothing to print — open a document first");
           }
         }
       }
