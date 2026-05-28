@@ -225,7 +225,13 @@ export function IconToolbar() {
         onClick={onUndo ?? undefined}
         disabled={!onUndo || !canUndo}
         enabledTooltip="Undo (Ctrl+Z)"
-        disabledTooltip={onUndo ? "Nothing to undo" : "Not available on this page"}
+        disabledTooltip={
+          !onUndo
+            ? "Not available on this page"
+            : !isDirty
+              ? "At saved state — nothing to undo"
+              : "Nothing to undo yet"
+        }
       />
       <ToolButton
         icon={Redo2}
