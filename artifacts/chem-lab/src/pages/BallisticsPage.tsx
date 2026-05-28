@@ -5354,6 +5354,9 @@ function JWLExportButtons({
         const FIELD_W = 10;
         const parts: React.ReactNode[] = [];
         let hasOverflow = false;
+        // True when at least one overflowing field on this row cannot be
+        // auto-fixed via scientific notation (sci-notation string also > 10 chars).
+        let hasUnfixableOverflow = false;
 
         // Pre-computed metadata for this line (populated during card generation).
         const lineMeta = lsDynaFieldMeta.get(lineIdx);
@@ -5372,10 +5375,20 @@ function JWLExportButtons({
           if (overflows) {
             hasOverflow = true;
 
+            // Determine whether this field's sci-notation alternative also
+            // exceeds the 10-char limit (truly unfixable without unit change).
+            const sciAlsoOverflows =
+              overflowsFromMeta &&
+              fieldInfo?.sciNotation !== undefined &&
+              fieldInfo.sciNotation.length > FIELD_W;
+            if (sciAlsoOverflows) hasUnfixableOverflow = true;
+
             // Build a specific tooltip: explain the exact value that doesn't fit.
             let tooltipText: string;
             if (overflowsFromMeta && fieldInfo) {
-              const sciHint = fieldInfo.sciNotation
+              const sciHint = sciAlsoOverflows
+                ? ` — scientific notation (${fieldInfo.sciNotation}) also exceeds 10 chars; change units before export`
+                : fieldInfo.sciNotation
                 ? ` — try scientific notation: ${fieldInfo.sciNotation}`
                 : "";
               tooltipText =
@@ -5407,8 +5420,19 @@ function JWLExportButtons({
           <>
             {parts}
             {hasOverflow && (
-              <span className={`ml-1.5 text-[9px] font-semibold uppercase tracking-wide select-none ${tc.overflowLabel}`}>
-                field overflow
+              <span
+                className={
+                  hasUnfixableOverflow
+                    ? "ml-1.5 text-[9px] font-semibold uppercase tracking-wide select-none text-amber-500 dark:text-amber-400"
+                    : `ml-1.5 text-[9px] font-semibold uppercase tracking-wide select-none ${tc.overflowLabel}`
+                }
+                title={
+                  hasUnfixableOverflow
+                    ? "scientific notation still exceeds 10 chars — change units before export"
+                    : undefined
+                }
+              >
+                {hasUnfixableOverflow ? "cannot auto-fix" : "field overflow"}
               </span>
             )}
           </>
