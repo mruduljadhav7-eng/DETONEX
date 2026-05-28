@@ -2123,8 +2123,18 @@ function RetroReportPreviewModal({
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
-// sessionStorage key — stores { query, result } so navigation back restores the last search
+// sessionStorage key — stores the full search form state + result so navigation back fully
+// restores the page as the user left it. ARM settings are intentionally excluded.
 const SS_RETRO_KEY = "mj_retro_session";
+
+function readRetroSession<T>(field: string, fallback: T): T {
+  try {
+    const raw = sessionStorage.getItem(SS_RETRO_KEY);
+    if (!raw) return fallback;
+    const v = JSON.parse(raw)[field];
+    return v !== undefined && v !== null ? (v as T) : fallback;
+  } catch { return fallback; }
+}
 
 export default function RetroPage() {
   const [, navigate] = useLocation();
@@ -2137,13 +2147,27 @@ export default function RetroPage() {
     } catch { return ""; }
   });
   const [context, setContext] = useState("");
-  const [mode, setMode] = useState<"STANDARD" | "TEACHING_DETAILED" | "QUICK_OVERVIEW">("STANDARD");
-  const [scale, setScale] = useState<"lab" | "pilot" | "production">("lab");
-  const [maxSteps, setMaxSteps] = useState(8);
-  const [amount, setAmount] = useState("");
-  const [amountUnit, setAmountUnit] = useState<AmountUnit>("g");
-  const [avoidFlags, setAvoidFlags] = useState<Set<string>>(new Set());
-  const [avoidReagents, setAvoidReagents] = useState("");
+  const [mode, setMode] = useState<"STANDARD" | "TEACHING_DETAILED" | "QUICK_OVERVIEW">(
+    () => readRetroSession<"STANDARD" | "TEACHING_DETAILED" | "QUICK_OVERVIEW">("mode", "STANDARD")
+  );
+  const [scale, setScale] = useState<"lab" | "pilot" | "production">(
+    () => readRetroSession<"lab" | "pilot" | "production">("scale", "lab")
+  );
+  const [maxSteps, setMaxSteps] = useState<number>(
+    () => readRetroSession<number>("maxSteps", 8)
+  );
+  const [amount, setAmount] = useState<string>(
+    () => readRetroSession<string>("amount", "")
+  );
+  const [amountUnit, setAmountUnit] = useState<AmountUnit>(
+    () => readRetroSession<AmountUnit>("amountUnit", "g")
+  );
+  const [avoidFlags, setAvoidFlags] = useState<Set<string>>(
+    () => new Set<string>(readRetroSession<string[]>("avoidFlags", []))
+  );
+  const [avoidReagents, setAvoidReagents] = useState<string>(
+    () => readRetroSession<string>("avoidReagents", "")
+  );
 
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<RetroResult | null>(() => {
@@ -2234,9 +2258,19 @@ export default function RetroPage() {
       }
 
       setResult(raw as RetroResult);
-      // Persist so navigating to the Lab and back restores this result
+      // Persist full form state so navigating to the Lab and back restores the page exactly
       try {
-        sessionStorage.setItem(SS_RETRO_KEY, JSON.stringify({ query: resolvedQuery.trim(), result: raw }));
+        sessionStorage.setItem(SS_RETRO_KEY, JSON.stringify({
+          query: resolvedQuery.trim(),
+          result: raw,
+          mode,
+          scale,
+          maxSteps,
+          amount,
+          amountUnit,
+          avoidFlags: [...avoidFlags],
+          avoidReagents,
+        }));
       } catch {}
     } catch (e: any) {
       setError(e?.message ?? "An unexpected error occurred.");
