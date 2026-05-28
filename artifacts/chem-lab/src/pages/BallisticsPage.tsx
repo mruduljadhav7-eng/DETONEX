@@ -1831,22 +1831,22 @@ function BurnRateCurveChart({
               <ReferenceArea
                 x1={pMin}
                 x2={Math.min(calibratedPMin, pMax)}
-                fill="hsl(38 92% 50% / 0.08)"
-                stroke="hsl(38 92% 50% / 0.25)"
+                fill={`${CHART_COLORS.tf}14`}
+                stroke={`${CHART_COLORS.tf}40`}
                 strokeDasharray="3 2"
                 strokeWidth={1}
-                label={{ value: "extrapolated", position: "insideTopLeft", fontSize: 8, fill: "hsl(38 92% 50% / 0.7)" }}
+                label={{ value: "extrapolated", position: "insideTopLeft", fontSize: 8, fill: `${CHART_COLORS.tf}B3` }}
               />
             )}
             {calibratedPMax != null && calibratedPMax < pMax && (
               <ReferenceArea
                 x1={Math.max(calibratedPMax, pMin)}
                 x2={pMax}
-                fill="hsl(38 92% 50% / 0.08)"
-                stroke="hsl(38 92% 50% / 0.25)"
+                fill={`${CHART_COLORS.tf}14`}
+                stroke={`${CHART_COLORS.tf}40`}
                 strokeDasharray="3 2"
                 strokeWidth={1}
-                label={{ value: "extrapolated", position: "insideTopRight", fontSize: 8, fill: "hsl(38 92% 50% / 0.7)" }}
+                label={{ value: "extrapolated", position: "insideTopRight", fontSize: 8, fill: `${CHART_COLORS.tf}B3` }}
               />
             )}
             {isOpPressureInRange && (
