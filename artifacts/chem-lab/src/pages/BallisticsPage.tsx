@@ -5457,6 +5457,8 @@ function JWLExportButtons({
     return count;
   }, [lsDynaCard]);
 
+  const lsOverflow = lsDynaOverflowCount > 0;
+
   return (
     <div>
       {/* Button row: AUTODYN copy+download | LS-DYNA copy+download | Show/Hide card */}
@@ -5488,40 +5490,51 @@ function JWLExportButtons({
         >
           <Download className="w-2.5 h-2.5" />
         </button>
-        <button
-          onClick={() => doCopy(lsDynaCard, "LS-DYNA", setCopiedLsDyna)}
-          title={lowCoverage ? "Copy LS-DYNA *EOS_JWL block (low coverage — verify before use)" : "Copy LS-DYNA *EOS_JWL block"}
-          className={cn(
-            "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
-            copiedLsDyna
-              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-              : lowCoverage
-              ? "bg-muted/5 border-border/25 text-muted-foreground/40 hover:border-red-400/30 hover:text-red-600/60"
-              : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80",
-          )}
-        >
-          {copiedLsDyna ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />}
-          {copiedLsDyna ? "Copied!" : "LS-DYNA"}
-        </button>
-        <button
-          onClick={() => doDownload(lsDynaCard, `jwl_${nameSlug}${apSuffix}_lsdyna.txt`)}
-          title={lowCoverage ? `Download LS-DYNA card as jwl_${nameSlug}${apSuffix}_lsdyna.txt (low coverage — verify before use)` : `Download LS-DYNA card as jwl_${nameSlug}${apSuffix}_lsdyna.txt`}
-          className={cn(
-            "flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium transition-colors",
-            lowCoverage
-              ? "bg-muted/5 border-border/25 text-muted-foreground/40 hover:border-red-400/30 hover:text-red-600/60"
-              : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80",
-          )}
-        >
-          <Download className="w-2.5 h-2.5" />
-        </button>
-        <div className="relative" onMouseEnter={openZip} onMouseLeave={closeZip}>
+        <span title={lsOverflow ? "Fix field overflow before exporting" : undefined} className={lsOverflow ? "cursor-not-allowed" : undefined}>
           <button
-            onClick={() => doDownloadZip()}
-            title={lowCoverage ? `Download both cards as jwl_${nameSlug}${apSuffix}_cards.zip (low coverage — verify before use)` : `Download both cards as jwl_${nameSlug}${apSuffix}_cards.zip`}
+            onClick={() => { if (!lsOverflow) doCopy(lsDynaCard, "LS-DYNA", setCopiedLsDyna); }}
+            title={lsOverflow ? undefined : lowCoverage ? "Copy LS-DYNA *EOS_JWL block (low coverage — verify before use)" : "Copy LS-DYNA *EOS_JWL block"}
             className={cn(
               "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
-              lowCoverage
+              lsOverflow
+                ? "opacity-40 pointer-events-none bg-muted/5 border-border/25 text-muted-foreground/40"
+                : copiedLsDyna
+                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+                : lowCoverage
+                ? "bg-muted/5 border-border/25 text-muted-foreground/40 hover:border-red-400/30 hover:text-red-600/60"
+                : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80",
+            )}
+          >
+            {copiedLsDyna ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />}
+            {copiedLsDyna ? "Copied!" : "LS-DYNA"}
+          </button>
+        </span>
+        <span title={lsOverflow ? "Fix field overflow before exporting" : undefined} className={lsOverflow ? "cursor-not-allowed" : undefined}>
+          <button
+            onClick={() => { if (!lsOverflow) doDownload(lsDynaCard, `jwl_${nameSlug}${apSuffix}_lsdyna.txt`); }}
+            title={lsOverflow ? undefined : lowCoverage ? `Download LS-DYNA card as jwl_${nameSlug}${apSuffix}_lsdyna.txt (low coverage — verify before use)` : `Download LS-DYNA card as jwl_${nameSlug}${apSuffix}_lsdyna.txt`}
+            className={cn(
+              "flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium transition-colors",
+              lsOverflow
+                ? "opacity-40 pointer-events-none bg-muted/5 border-border/25 text-muted-foreground/40"
+                : lowCoverage
+                ? "bg-muted/5 border-border/25 text-muted-foreground/40 hover:border-red-400/30 hover:text-red-600/60"
+                : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80",
+            )}
+          >
+            <Download className="w-2.5 h-2.5" />
+          </button>
+        </span>
+        <div className="relative" onMouseEnter={lsOverflow ? undefined : openZip} onMouseLeave={lsOverflow ? undefined : closeZip}>
+          <span title={lsOverflow ? "Fix field overflow before exporting — ZIP includes the LS-DYNA card" : undefined} className={lsOverflow ? "cursor-not-allowed" : undefined}>
+          <button
+            onClick={() => { if (!lsOverflow) doDownloadZip(); }}
+            title={lsOverflow ? undefined : lowCoverage ? `Download both cards as jwl_${nameSlug}${apSuffix}_cards.zip (low coverage — verify before use)` : `Download both cards as jwl_${nameSlug}${apSuffix}_cards.zip`}
+            className={cn(
+              "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
+              lsOverflow
+                ? "opacity-40 pointer-events-none bg-muted/5 border-border/25 text-muted-foreground/40"
+                : lowCoverage
                 ? "bg-muted/5 border-border/25 text-muted-foreground/40 hover:border-red-400/30 hover:text-red-600/60"
                 : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-violet-400/40 hover:text-violet-600/80",
             )}
@@ -5529,6 +5542,7 @@ function JWLExportButtons({
             <Download className="w-2.5 h-2.5" />
             .zip
           </button>
+          </span>
           {/* State-managed popover — stays open while cursor is over button OR popover */}
           <div
             onMouseEnter={openZip}
@@ -5634,21 +5648,35 @@ function JWLExportButtons({
               >
                 {PREVIEW_THEME_LABELS[previewTheme]}
               </button>
-              <button
-                onClick={() => doDownload(activeCard, previewMode === "autodyn" ? `jwl_${nameSlug}${apSuffix}_autodyn.txt` : `jwl_${nameSlug}${apSuffix}_lsdyna.txt`)}
-                title={`Download card as jwl_${nameSlug}${apSuffix}_${previewMode === "autodyn" ? "autodyn" : "lsdyna"}.txt`}
-                className="flex items-center gap-0.5 text-[9px] text-muted-foreground/50 hover:text-foreground/60 transition-colors"
-              >
-                <Download className="w-2 h-2" />
-                save
-              </button>
-              <button
-                onClick={() => doCopy(activeCard, previewMode === "autodyn" ? "AUTODYN" : "LS-DYNA", previewMode === "autodyn" ? setCopiedAutodyn : setCopiedLsDyna)}
-                className="flex items-center gap-0.5 text-[9px] text-muted-foreground/50 hover:text-foreground/60 transition-colors"
-              >
-                <Copy className="w-2 h-2" />
-                copy
-              </button>
+              <span title={previewMode === "lsdyna" && lsOverflow ? "Fix field overflow before exporting" : undefined} className={previewMode === "lsdyna" && lsOverflow ? "cursor-not-allowed" : undefined}>
+                <button
+                  onClick={() => { if (!(previewMode === "lsdyna" && lsOverflow)) doDownload(activeCard, previewMode === "autodyn" ? `jwl_${nameSlug}${apSuffix}_autodyn.txt` : `jwl_${nameSlug}${apSuffix}_lsdyna.txt`); }}
+                  title={previewMode === "lsdyna" && lsOverflow ? undefined : `Download card as jwl_${nameSlug}${apSuffix}_${previewMode === "autodyn" ? "autodyn" : "lsdyna"}.txt`}
+                  className={cn(
+                    "flex items-center gap-0.5 text-[9px] transition-colors",
+                    previewMode === "lsdyna" && lsOverflow
+                      ? "opacity-40 pointer-events-none text-muted-foreground/30"
+                      : "text-muted-foreground/50 hover:text-foreground/60",
+                  )}
+                >
+                  <Download className="w-2 h-2" />
+                  save
+                </button>
+              </span>
+              <span title={previewMode === "lsdyna" && lsOverflow ? "Fix field overflow before exporting" : undefined} className={previewMode === "lsdyna" && lsOverflow ? "cursor-not-allowed" : undefined}>
+                <button
+                  onClick={() => { if (!(previewMode === "lsdyna" && lsOverflow)) doCopy(activeCard, previewMode === "autodyn" ? "AUTODYN" : "LS-DYNA", previewMode === "autodyn" ? setCopiedAutodyn : setCopiedLsDyna); }}
+                  className={cn(
+                    "flex items-center gap-0.5 text-[9px] transition-colors",
+                    previewMode === "lsdyna" && lsOverflow
+                      ? "opacity-40 pointer-events-none text-muted-foreground/30"
+                      : "text-muted-foreground/50 hover:text-foreground/60",
+                  )}
+                >
+                  <Copy className="w-2 h-2" />
+                  copy
+                </button>
+              </span>
               <button
                 onClick={doCopyAsImage}
                 title="Copy preview as PNG image — paste into Word, Google Docs, or any report"
