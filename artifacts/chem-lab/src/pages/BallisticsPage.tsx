@@ -17350,6 +17350,38 @@ export default function BallisticsPage() {
     return () => registerRedo(null);
   }, [registerRedo]);
 
+  // ── First-input auto-save flash ────────────────────────────────────────────
+  // Fires an immediate "Auto-saved" flash the very first time the user fills in
+  // a composition row, so they get save confirmation without waiting up to 60 s.
+  // Pre-set to true when a composition row already has content (e.g. draft restore)
+  // so we don't flash spuriously on mount.
+  const hasFirstSavedRef = useRef(compositionRows.some(r => r.component.trim() !== ""));
+  const firstSaveFlashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Clear the revert timer only on unmount.
+  useEffect(() => {
+    return () => {
+      if (firstSaveFlashTimerRef.current !== null) clearTimeout(firstSaveFlashTimerRef.current);
+    };
+  }, []);
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (hasFirstSavedRef.current) return;
+    const hasMeaningfulWork = compositionRows.some(r => r.component.trim() !== "");
+    if (!hasMeaningfulWork) return;
+    hasFirstSavedRef.current = true;
+    saveRecoveryDraft({ savedAt: new Date().toISOString(), ...formSnapshotRef.current });
+    setLastAutoSavedAt(new Date());
+    setStatusMessage("Auto-saved");
+    firstSaveFlashTimerRef.current = setTimeout(() => {
+      const m = formSnapshotRef.current.designerMode as string | undefined;
+      const label = m === "simple" ? "Simple Mode" : m === "expert" ? "Expert Mode" : "Advanced Mode";
+      setStatusMessage(`Ballistics Designer — ${label}`);
+      firstSaveFlashTimerRef.current = null;
+    }, 3000);
+  }, [compositionRows, setStatusMessage, setLastAutoSavedAt]);
+
   // ── Auto-save recovery draft ───────────────────────────────────────────────
   // Writes every 60 s and also synchronously on tab close / browser crash.
   // The recovery slot is separate from named saves and never shown in File > Open.
