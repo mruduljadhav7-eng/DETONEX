@@ -10,7 +10,7 @@ import { useLocation } from "wouter";
 import { toast } from "sonner";
 import {
   FilePlus2, FolderOpen, Save, Printer,
-  Play, GitCompare, FileDown,
+  Play, GitCompare, FileDown, FlaskConical,
   Undo2, Redo2,
 } from "lucide-react";
 import { useShell } from "./AppShell";
@@ -123,6 +123,11 @@ export function IconToolbar() {
         label="Export"
         onClick={onExportPdf ?? soon("Export PDF")}
       />
+
+      <Divider />
+
+      {/* ── Navigate group ──────────────────────────────────────────────────── */}
+      <ToolButton icon={FlaskConical} label="Lab" onClick={() => navigate("/lab")} />
 
       <Divider />
 

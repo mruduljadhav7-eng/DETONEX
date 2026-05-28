@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "wouter";
+import { useShell } from "@/components/shell/AppShell";
 import { LabProvider, useLab } from "@/hooks/use-lab-state";
 import { ChemicalLibrary } from "@/components/lab/chemical-library";
 import { WorkspaceControls } from "@/components/lab/workspace-controls";
@@ -334,8 +335,10 @@ function LabContent() {
     }
   };
 
+  const { topOffset, bottomOffset } = useShell();
+
   return (
-    <div className="flex flex-col h-screen w-full bg-background overflow-hidden relative" style={{ paddingTop: 84, paddingBottom: 22 }}>
+    <div className="flex flex-col h-screen w-full bg-background overflow-hidden relative" style={{ paddingTop: topOffset, paddingBottom: bottomOffset }}>
 
       {/* ARM Authorization Panel — modal overlay when explosive is detected without ARM */}
       {showArmPanel && !armEnabled && (

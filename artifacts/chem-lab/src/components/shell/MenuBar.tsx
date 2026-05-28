@@ -241,6 +241,8 @@ export function MenuBar() {
           <MenuItemRow icon={GitCompare} label="Compare Formulations" onClick={soon("Compare Formulations")} />
           <MenuItemRow icon={FlaskConical} label="Retrosynthesis" onClick={() => navigate("/retro")} />
           <DropdownMenuSeparator />
+          <MenuItemRow icon={FlaskConical} label="Virtual Chemistry Lab" shortcut="Ctrl+L" onClick={() => navigate("/lab")} />
+          <DropdownMenuSeparator />
           <MenuItemRow icon={TrendingUp} label="Regression Fit" onClick={soon("Regression Fit")} />
           <MenuItemRow icon={Database} label="Calibration Data" onClick={soon("Calibration Data")} />
         </>

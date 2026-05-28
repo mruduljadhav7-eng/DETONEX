@@ -2016,7 +2016,7 @@ function IspVsOfChart({
             <YAxis
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Isp (s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={{ value: "Isp (s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" /* SVG text — no JSX */ }}
               width={46}
               {...axisProps}
             />
@@ -2158,7 +2158,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
             <YAxis
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Isp_del (s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={{ value: "Isp del. (s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
               width={46}
               {...axisProps}
             />
@@ -3633,7 +3633,7 @@ function GunPressureChart({
       <div className="flex flex-wrap items-center gap-2">
         {peakPressure != null && (
           <MetricCell
-            label="Peak Pc"
+            label={<><Pc /> peak pressure</>}
             value={`${peakPressure.toFixed(1)} MPa`}
             badgeLabel="IB ODE"
             badgeColor="amber"
@@ -10541,27 +10541,27 @@ function FormulationCompareModal({
   const tmA = phA?.top_metrics ?? {};
   const tmB = phB?.top_metrics ?? {};
 
-  type PerfRowDef = { label: string; a: number | null | undefined; b: number | null | undefined; fmt: (v: number) => string; higherIsBetter: boolean };
+  type PerfRowDef = { label: React.ReactNode; a: number | null | undefined; b: number | null | undefined; fmt: (v: number) => string; higherIsBetter: boolean };
 
   const perfRows: PerfRowDef[] = [];
 
   const addPerf = (
-    label: string,
+    label: React.ReactNode,
     a: number | null | undefined,
     b: number | null | undefined,
     fmtFn: (v: number) => string,
     higherIsBetter: boolean,
   ) => { if (a != null || b != null) perfRows.push({ label, a, b, fmt: fmtFn, higherIsBetter }); };
 
-  addPerf("Isp (vacuum, theoretical)", perfA?.specific_impulse_s, perfB?.specific_impulse_s, v => `${v.toFixed(0)} s`, true);
-  addPerf("Isp (delivered)", tmA.isp_delivered_s as number | undefined, tmB.isp_delivered_s as number | undefined, v => `${v.toFixed(0)} s`, true);
-  addPerf("c* (char. velocity)", perfA?.c_star_m_s, perfB?.c_star_m_s, v => `${v.toFixed(0)} m/s`, true);
-  addPerf("Flame temperature", perfA?.flame_temperature_k, perfB?.flame_temperature_k, v => `${v.toFixed(0)} K`, true);
-  addPerf("Burn rate", perfA?.burning_rate_mm_s, perfB?.burning_rate_mm_s, v => `${v.toFixed(1)} mm/s`, false);
-  addPerf("Pressure exponent n", perfA?.pressure_exponent_n, perfB?.pressure_exponent_n, v => v.toFixed(3), false);
-  addPerf("Density", perfA?.density_g_cm3, perfB?.density_g_cm3, v => `${v.toFixed(3)} g/cm³`, true);
-  addPerf("Muzzle velocity", perfA?.muzzle_velocity_m_s, perfB?.muzzle_velocity_m_s, v => `${v.toFixed(0)} m/s`, true);
-  addPerf("Peak chamber pressure", perfA?.peak_chamber_pressure_mpa, perfB?.peak_chamber_pressure_mpa, v => `${v.toFixed(1)} MPa`, false);
+  addPerf(<><ISp /> (vacuum, theor.)</>, perfA?.specific_impulse_s, perfB?.specific_impulse_s, v => `${v.toFixed(0)} s`, true);
+  addPerf(<><ISp /> (delivered)</>, tmA.isp_delivered_s as number | undefined, tmB.isp_delivered_s as number | undefined, v => `${v.toFixed(0)} s`, true);
+  addPerf(<><CStar /> char. vel.</>, perfA?.c_star_m_s, perfB?.c_star_m_s, v => `${v.toFixed(0)} m/s`, true);
+  addPerf(<><Tf /> flame temp.</>, perfA?.flame_temperature_k, perfB?.flame_temperature_k, v => `${v.toFixed(0)} K`, true);
+  addPerf(<><BurnRate /> burn rate</>, perfA?.burning_rate_mm_s, perfB?.burning_rate_mm_s, v => `${v.toFixed(1)} mm/s`, false);
+  addPerf("Pressure exp. n", perfA?.pressure_exponent_n, perfB?.pressure_exponent_n, v => v.toFixed(3), false);
+  addPerf(<><Density /> density</>, perfA?.density_g_cm3, perfB?.density_g_cm3, v => `${v.toFixed(3)} g/cm³`, true);
+  addPerf("Muzzle vel.", perfA?.muzzle_velocity_m_s, perfB?.muzzle_velocity_m_s, v => `${v.toFixed(0)} m/s`, true);
+  addPerf(<><Pc /> peak pressure</>, perfA?.peak_chamber_pressure_mpa, perfB?.peak_chamber_pressure_mpa, v => `${v.toFixed(1)} MPa`, false);
   addPerf("Burn time", perfA?.burn_time_s, perfB?.burn_time_s, v => `${v.toFixed(3)} s`, true);
   addPerf("Peak thrust", perfA?.peak_thrust_n, perfB?.peak_thrust_n, v => `${v.toFixed(0)} N`, true);
   addPerf("Total impulse", perfA?.total_impulse_ns, perfB?.total_impulse_ns, v => `${v.toFixed(0)} N·s`, true);
@@ -10698,7 +10698,7 @@ function FormulationCompareModal({
                   {perfRows.map((row, i) => {
                     const w = compareWinner(row.a, row.b, row.higherIsBetter);
                     return (
-                      <tr key={row.label} className={stripeCls(i)}>
+                      <tr key={i} className={stripeCls(i)}>
                         <td className="px-3 py-2 text-foreground/75">{row.label}</td>
                         <CompareCell
                           value={row.a != null ? row.fmt(row.a) : null}
@@ -11250,7 +11250,7 @@ function FormulationCard({
                 )}
                 {perf.peak_chamber_pressure_mpa != null && (
                   <MetricCell
-                    label="Peak pressure"
+                    label={<><Pc /> peak pressure</>}
                     value={`${perf.peak_chamber_pressure_mpa.toFixed(1)} MPa`}
                     badgeLabel={ibTag?.label ?? (isPhysicsComputed ? "0-D IB" : undefined)}
                     badgeColor={ibTag?.color ?? (isPhysicsComputed ? "amber" : undefined)}
@@ -12416,7 +12416,7 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
                 <YAxis
                   type="number"
                   domain={["auto", "auto"]}
-                  label={{ value: "Isp_del (s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+                  label={{ value: "Isp del. (s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
                   width={46}
                   {...axisProps}
                 />
@@ -16270,7 +16270,7 @@ function addToRecent(name: string) {
 
 export default function BallisticsPage() {
   const [, navigate] = useLocation();
-  const { registerRun, registerExportPdf } = useShell();
+  const { registerRun, registerExportPdf, setStatusMessage, topOffset, bottomOffset } = useShell();
   const [designerMode, setDesignerMode] = useState<DesignerMode>("advanced");
   const [platform, setPlatform] = useState<Platform | "">("");
   const [objective, setObjective] = useState("");
@@ -16840,8 +16840,16 @@ export default function BallisticsPage() {
     return () => registerExportPdf(null);
   }, [registerExportPdf]);
 
+  // ── Bind mode label to status bar ─────────────────────────────────────────
+  useEffect(() => {
+    const modeLabel = designerMode === "simple" ? "Simple Mode"
+      : designerMode === "advanced" ? "Advanced Mode"
+      : "Expert Mode";
+    setStatusMessage(`Ballistics Designer — ${modeLabel}`);
+  }, [designerMode, setStatusMessage]);
+
   return (
-    <div className="ballistics-page h-screen overflow-y-auto bg-background text-foreground" style={{ paddingTop: 84, paddingBottom: 22 }}>
+    <div className="ballistics-page h-screen overflow-y-auto bg-background text-foreground" style={{ paddingTop: topOffset, paddingBottom: bottomOffset }}>
 
       <div className="max-w-5xl mx-auto px-4 py-6 space-y-6 pb-12">
 

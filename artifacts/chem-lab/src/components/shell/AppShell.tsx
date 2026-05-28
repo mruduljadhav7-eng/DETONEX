@@ -48,6 +48,9 @@ interface ShellContextValue {
   setShowToolbar: (v: boolean) => void;
   showStatusBar: boolean;
   setShowStatusBar: (v: boolean) => void;
+  /** Computed content-area offsets — react to show/hide state */
+  topOffset: number;
+  bottomOffset: number;
 }
 
 const ShellContext = createContext<ShellContextValue>({
@@ -62,6 +65,8 @@ const ShellContext = createContext<ShellContextValue>({
   setShowToolbar: () => {},
   showStatusBar: true,
   setShowStatusBar: () => {},
+  topOffset: 84,
+  bottomOffset: 22,
 });
 
 export function useShell() {
@@ -121,6 +126,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         setShowToolbar,
         showStatusBar,
         setShowStatusBar,
+        topOffset: showToolbar ? 84 : 28,
+        bottomOffset: showStatusBar ? 22 : 0,
       }}
     >
       {/* ── Menu bar (fixed top, z-60) ──────────────────────────────────────── */}

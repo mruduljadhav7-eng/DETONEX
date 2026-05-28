@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
+import { useShell } from "@/components/shell/AppShell";
 import {
   ArrowLeft, Search, Loader2, AlertTriangle, Info,
   ChevronDown, ChevronUp, Download, BookOpen,
@@ -2020,8 +2021,10 @@ export default function RetroPage() {
 
   const resolvedName = result?.target_resolution?.resolved_name ?? resolvedQuery;
 
+  const { topOffset, bottomOffset } = useShell();
+
   return (
-    <div className="h-screen bg-background flex flex-col relative" style={{ paddingTop: 84, paddingBottom: 22 }}>
+    <div className="h-screen bg-background flex flex-col relative" style={{ paddingTop: topOffset, paddingBottom: bottomOffset }}>
 
       <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
