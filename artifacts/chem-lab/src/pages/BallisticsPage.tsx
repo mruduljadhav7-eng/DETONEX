@@ -1770,7 +1770,7 @@ function BurnRateCurveChart({
             <YAxis
               type="number"
               domain={[0, "auto"]}
-              label={{ value: "Burn rate (mm/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={<BurnRateSvgAxisLabel />}
               width={54}
               {...axisProps}
             />
@@ -2003,6 +2003,40 @@ function IspSvgAxisLabel({
       <tspan fontWeight={600} fill={CHART_COLORS.isp}>I</tspan>
       <tspan fontWeight={500} fontSize={9} dy={4} fill={CHART_COLORS.isp}>sp</tspan>
       <tspan dy={-4} fontWeight={400} fill="hsl(var(--muted-foreground) / 0.85)"> (s)</tspan>
+    </text>
+  );
+}
+
+// ── Burn-rate SVG axis label — ṙ (mm/s) in CHART_COLORS.burnRate ─────────────
+
+function BurnRateSvgAxisLabel({
+  viewBox,
+  fontSize = 12,
+  dx = 16,
+}: {
+  viewBox?: { x: number; y: number; width: number; height: number };
+  /** Font size passed through to the SVG text element. Defaults to 12. */
+  fontSize?: number;
+  /** Horizontal offset from the left edge of the viewBox. Defaults to 16. */
+  dx?: number;
+}) {
+  if (!viewBox) return null;
+  const { x, y, height } = viewBox;
+  const cx = x + dx;
+  const cy = y + height / 2;
+  return (
+    <text
+      x={0}
+      y={0}
+      transform={`translate(${cx},${cy}) rotate(-90)`}
+      textAnchor="middle"
+      dominantBaseline="central"
+      fontSize={fontSize}
+      fill="hsl(var(--muted-foreground) / 0.85)"
+      style={{ fontFamily: "inherit" }}
+    >
+      <tspan fontWeight={600} fill={CHART_COLORS.burnRate}>ṙ</tspan>
+      <tspan fontWeight={400} fill="hsl(var(--muted-foreground) / 0.85)"> (mm/s)</tspan>
     </text>
   );
 }
@@ -14917,7 +14951,7 @@ function CalibrateBurnRatePanel({
                         <YAxis
                           type="number"
                           domain={["auto", "auto"]}
-                          label={{ value: "r (mm/s)", angle: -90, position: "insideLeft", offset: 12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+                          label={<BurnRateSvgAxisLabel dx={12} />}
                           tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.85)" }}
                           tickLine={false}
                           axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
@@ -15411,7 +15445,7 @@ function CalibrationLibraryPanel({
                                           />
                                           <YAxis
                                             tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground)/0.6)" }}
-                                            label={{ value: "r (mm/s)", angle: -90, position: "insideLeft", offset: 8, fontSize: 9, fill: "hsl(var(--muted-foreground)/0.5)" }}
+                                            label={<BurnRateSvgAxisLabel fontSize={9} dx={8} />}
                                           />
                                           <ReTooltip
                                             contentStyle={{ fontSize: 10, borderRadius: 6 }}
@@ -15833,7 +15867,7 @@ function ReferenceBurnRatePanel() {
                         <YAxis
                           type="number"
                           domain={[0, "auto"]}
-                          label={{ value: "Burn rate (mm/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+                          label={<BurnRateSvgAxisLabel />}
                           width={54}
                           {...axisProps}
                         />
