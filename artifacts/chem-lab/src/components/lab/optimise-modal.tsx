@@ -22,6 +22,7 @@ interface OptimiseResult {
   sensitivity_preview: any;
   safety_constraints: any;
   explanations: any;
+  mechanism?: any;
   eln_record: any;
   batch_comparison: any;
   sop_draft: any;
@@ -199,6 +200,35 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Mechanism steps */}
+      {data.mechanism?.summary && (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Mechanism</p>
+          <p className="text-[11px] text-muted-foreground/80 leading-relaxed">{data.mechanism.summary}</p>
+          {(() => {
+            const steps: any[] = Array.isArray(data.mechanism.key_steps)
+              ? data.mechanism.key_steps
+              : Array.isArray(data.mechanism.steps)
+              ? data.mechanism.steps
+              : [];
+            if (steps.length === 0) return null;
+            return (
+              <ol className="space-y-1.5">
+                {steps.map((ms: any, mi: number) => {
+                  const txt = typeof ms === "string" ? ms : ms.description ?? String(ms);
+                  return (
+                    <li key={mi} className="flex items-start gap-2 text-[11px] text-foreground/80 leading-relaxed">
+                      <span className={cn("font-bold font-mono flex-shrink-0 min-w-[18px]", isDark ? "text-teal-400" : "text-teal-700")}>{mi + 1}.</span>
+                      {txt}
+                    </li>
+                  );
+                })}
+              </ol>
+            );
+          })()}
         </div>
       )}
 
