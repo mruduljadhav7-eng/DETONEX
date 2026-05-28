@@ -1625,7 +1625,7 @@ function BurnRateCurveChart({
     if (reg?.n != null) meta.push(`# n: ${reg.n}`);
     if (reg?.r2 != null) meta.push(`# R²: ${reg.r2}`);
     if (chamberPressureMpa != null) meta.push(`# Chamber pressure (MPa): ${chamberPressureMpa}`);
-    const rows: string[] = [...meta, "pressure_mpa,r_used_mm_s,r_ref_mm_s"];
+    const rows: string[] = [...meta, "pressure_mpa,burn_rate_calibrated_mm_s,burn_rate_reference_mm_s"];
     for (const pt of pts) {
       rows.push([pt.p, pt.r_used, pt.r_ref ?? ""].join(","));
     }
@@ -1640,7 +1640,7 @@ function BurnRateCurveChart({
   const handleCopyCSV = useCallback(() => {
     if (!chartData) return;
     const { points: pts } = chartData;
-    const rows: string[] = ["pressure_mpa,r_used_mm_s,r_ref_mm_s"];
+    const rows: string[] = ["pressure_mpa,burn_rate_calibrated_mm_s,burn_rate_reference_mm_s"];
     for (const pt of pts) {
       rows.push([pt.p, pt.r_used, pt.r_ref ?? ""].join(","));
     }
