@@ -175,6 +175,7 @@ export function IconToolbar() {
         onClick={onRun ?? undefined}
         disabled={!onRun}
         accent
+        enabledTooltip="Run (F5)"
         disabledTooltip="Not available on this page"
       />
       <ToolButton
@@ -223,6 +224,7 @@ export function IconToolbar() {
         label="Undo"
         onClick={onUndo ?? undefined}
         disabled={!onUndo || !canUndo}
+        enabledTooltip="Undo (Ctrl+Z)"
         disabledTooltip={onUndo ? "Nothing to undo" : "Not available on this page"}
       />
       <ToolButton
@@ -230,6 +232,7 @@ export function IconToolbar() {
         label="Redo"
         onClick={onRedo ?? undefined}
         disabled={!onRedo || !canRedo}
+        enabledTooltip="Redo (Ctrl+Y)"
         disabledTooltip={onRedo ? "Nothing to redo" : "Not available on this page"}
       />
     </div>
