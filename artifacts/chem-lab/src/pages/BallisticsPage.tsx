@@ -5178,6 +5178,20 @@ function JWLExportButtons({
         "         hazard assessment. AP normally deflagrates in composite\n" +
         "         propellants under motor operating conditions.\n"
       : "";
+    const compositionLines: string[] = [];
+    if (jwl.ingredient_coverage && jwl.ingredient_coverage.length > 0) {
+      compositionLines.push("Composition");
+      compositionLines.push("─".repeat(32));
+      compositionLines.push("  Ingredient                    Role                      Mass Fraction");
+      for (const ing of jwl.ingredient_coverage) {
+        const namePad  = ing.name.padEnd(30, " ");
+        const rolePad  = (ing.role ?? "—").padEnd(26, " ");
+        const fracStr  = ing.mass_fraction.toFixed(4);
+        compositionLines.push(`  ${namePad}${rolePad}${fracStr}`);
+      }
+      compositionLines.push("");
+    }
+
     const readmeTxt = [
       "JWL EOS Cards — MJ Labs Virtual Chemistry Lab",
       "=".repeat(48),
@@ -5206,6 +5220,7 @@ function JWLExportButtons({
       "",
       blendLine,
       "",
+      ...compositionLines,
       "Reference",
       "─".repeat(32),
       "  Lee E.L., Hornig H.C. & Kury J.W. (1968). Adiabatic Expansion of",
