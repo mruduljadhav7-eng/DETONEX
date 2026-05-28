@@ -251,6 +251,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
 
   const loadSteps = (incoming: ReactionStep[]) => {
     if (!incoming || incoming.length === 0) return;
+    clearLabRecoveryDraft();
     setSteps(incoming);
     setActiveStepIndex(0);
   };
