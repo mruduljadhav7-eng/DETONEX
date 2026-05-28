@@ -65,6 +65,11 @@ interface ShellContextValue {
   setCanUndo: (v: boolean) => void;
   canRedo: boolean;
   setCanRedo: (v: boolean) => void;
+  /** Human-readable label for the action that would be undone/redone, or null when unavailable. */
+  undoLabel: string | null;
+  setUndoLabel: (label: string | null) => void;
+  redoLabel: string | null;
+  setRedoLabel: (label: string | null) => void;
   /** Name of the currently active saved formulation, or null if unsaved. */
   currentFormulationName: string | null;
   setCurrentFormulationName: (name: string | null) => void;
@@ -123,6 +128,10 @@ const ShellContext = createContext<ShellContextValue>({
   setCanUndo: () => {},
   canRedo: false,
   setCanRedo: () => {},
+  undoLabel: null,
+  setUndoLabel: () => {},
+  redoLabel: null,
+  setRedoLabel: () => {},
   currentFormulationName: null,
   setCurrentFormulationName: () => {},
   isDirty: false,
@@ -164,6 +173,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [onRedo, setOnRedo] = useState<(() => void) | null>(null);
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
+  const [undoLabel, setUndoLabel] = useState<string | null>(null);
+  const [redoLabel, setRedoLabel] = useState<string | null>(null);
   const [currentFormulationName, setCurrentFormulationName] = useState<string | null>(null);
   const [isDirty, setIsDirty] = useState(false);
   const [showToolbar, setShowToolbar] = useState(true);
@@ -323,6 +334,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         setCanUndo,
         canRedo,
         setCanRedo,
+        undoLabel,
+        setUndoLabel,
+        redoLabel,
+        setRedoLabel,
         currentFormulationName,
         setCurrentFormulationName,
         isDirty,

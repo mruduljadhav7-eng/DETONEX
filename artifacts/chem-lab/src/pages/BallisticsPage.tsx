@@ -16556,9 +16556,30 @@ function formatRelativeTime(isoString: string): string {
   return `${days} day${days === 1 ? "" : "s"} ago`;
 }
 
+/** Compare two form snapshots and return a short human-readable label for what changed. */
+function deriveChangeLabel(prev: Record<string, unknown>, next: Record<string, unknown>): string {
+  const s = JSON.stringify;
+  if (s(prev.compositionRows) !== s(next.compositionRows)) return "composition";
+  if (prev.platform !== next.platform) return "platform";
+  if (prev.objective !== next.objective || prev.customObjective !== next.customObjective) return "objective";
+  if (prev.constraints !== next.constraints) return "constraints";
+  if (prev.notes !== next.notes) return "notes";
+  if (prev.chamberPressureMpa !== next.chamberPressureMpa) return "chamber pressure";
+  if (prev.nozzleExpansionRatio !== next.nozzleExpansionRatio) return "expansion ratio";
+  if (prev.altitudeKm !== next.altitudeKm) return "altitude";
+  if (prev.propellantClass !== next.propellantClass) return "propellant class";
+  if (prev.ofMin !== next.ofMin || prev.ofMax !== next.ofMax) return "O/F range";
+  if (s(prev.grainGeom) !== s(next.grainGeom)) return "grain geometry";
+  if (prev.motorPropMassKg !== next.motorPropMassKg) return "propellant mass";
+  if (s(prev.gunParams) !== s(next.gunParams)) return "gun parameters";
+  if (s(prev.customJwlEntries) !== s(next.customJwlEntries)) return "JWL entries";
+  if (prev.designerMode !== next.designerMode) return "designer mode";
+  return "edit";
+}
+
 export default function BallisticsPage() {
   const [, navigate] = useLocation();
-  const { registerRun, registerExportPdf, registerSave, registerLoad, registerPrint, registerUndo, registerRedo, setCanUndo, setCanRedo, setCurrentFormulationName, setStatusMessage, isDirty, setIsDirty, topOffset, bottomOffset, setLastAutoSavedAt } = useShell();
+  const { registerRun, registerExportPdf, registerSave, registerLoad, registerPrint, registerUndo, registerRedo, setCanUndo, setCanRedo, setUndoLabel, setRedoLabel, setCurrentFormulationName, setStatusMessage, isDirty, setIsDirty, topOffset, bottomOffset, setLastAutoSavedAt } = useShell();
   const [designerMode, setDesignerMode] = useState<DesignerMode>("advanced");
   const [platform, setPlatform] = useState<Platform | "">("");
   const [objective, setObjective] = useState("");
@@ -17211,12 +17232,14 @@ export default function BallisticsPage() {
   // Uses refs so history navigation never causes extra re-renders.
   type FormSnapshot = Omit<FormulationSnapshot, "version" | "id" | "name" | "savedAt">;
   const formHistoryRef = useRef<FormSnapshot[]>([]);
+  const historyLabelsRef = useRef<(string | null)[]>([null]);
   const historyIndexRef = useRef<number>(-1);
   const isApplyingHistoryRef = useRef(false);
 
   // Seed history with the initial snapshot once on mount.
   useEffect(() => {
     formHistoryRef.current = [{ ...formSnapshotRef.current }];
+    historyLabelsRef.current = [null];
     historyIndexRef.current = 0;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -17240,12 +17263,21 @@ export default function BallisticsPage() {
     setIsDirty(true);
     // Trim forward branch and append the new snapshot (capped at 50 entries).
     const snap: FormSnapshot = { ...formSnapshotRef.current };
+    const prevSnap = formHistoryRef.current[historyIndexRef.current];
+    const label = prevSnap
+      ? deriveChangeLabel(prevSnap as Record<string, unknown>, snap as Record<string, unknown>)
+      : "edit";
     const trimmed = formHistoryRef.current.slice(0, historyIndexRef.current + 1);
+    const trimmedLabels = historyLabelsRef.current.slice(0, historyIndexRef.current + 1);
     const next = [...trimmed, snap].slice(-50);
+    const nextLabels = [...trimmedLabels, label].slice(-50);
     formHistoryRef.current = next;
+    historyLabelsRef.current = nextLabels;
     historyIndexRef.current = next.length - 1;
     setCanUndo(next.length > 1);
     setCanRedo(false);
+    setUndoLabel(label);
+    setRedoLabel(null);
   }, [
     designerMode, platform, objective, customObjective, constraints, notes,
     compositionRows, useExistingComp, showAdvanced, chamberPressureMpa,
@@ -17267,9 +17299,12 @@ export default function BallisticsPage() {
       setCurrentFormulationName(name);
       // Reset undo history — save creates a clean baseline (canUndo = false)
       formHistoryRef.current = [{ ...formSnapshotRef.current }];
+      historyLabelsRef.current = [null];
       historyIndexRef.current = 0;
       setCanUndo(false);
       setCanRedo(false);
+      setUndoLabel(null);
+      setRedoLabel(null);
       toast.success(`Saved "${name}"`);
     });
     return () => registerSave(null);
@@ -17311,9 +17346,12 @@ export default function BallisticsPage() {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { version: _v, id: _i, name: _n, savedAt: _s, ...snapFields } = snap;
       formHistoryRef.current = [snapFields as FormSnapshot];
+      historyLabelsRef.current = [null];
       historyIndexRef.current = 0;
       setCanUndo(false);
       setCanRedo(false);
+      setUndoLabel(null);
+      setRedoLabel(null);
       setCurrentFormulationName(snap.name);
       toast.success(`Loaded "${snap.name}"`);
     });
@@ -17337,6 +17375,8 @@ export default function BallisticsPage() {
       applySnapshot({ version: 1, id: "", name: "", savedAt: "", ...snap });
       setCanUndo(newIdx > 0);
       setCanRedo(true);
+      setUndoLabel(newIdx > 0 ? (historyLabelsRef.current[newIdx] ?? null) : null);
+      setRedoLabel(historyLabelsRef.current[idx] ?? null);
     };
   });
 
@@ -17352,6 +17392,8 @@ export default function BallisticsPage() {
       applySnapshot({ version: 1, id: "", name: "", savedAt: "", ...snap });
       setCanUndo(true);
       setCanRedo(newIdx < last);
+      setUndoLabel(historyLabelsRef.current[newIdx] ?? null);
+      setRedoLabel(newIdx < last ? (historyLabelsRef.current[newIdx + 1] ?? null) : null);
     };
   });
 

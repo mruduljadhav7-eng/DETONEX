@@ -105,7 +105,7 @@ export function IconToolbar() {
   const {
     onRun, onExportPdf,
     onSave, onLoad, onPrint,
-    onUndo, onRedo, canUndo, canRedo,
+    onUndo, onRedo, canUndo, canRedo, undoLabel, redoLabel,
     currentFormulationName,
     isDirty,
     setSaveAsOpen, setOpenDialogOpen,
@@ -226,7 +226,7 @@ export function IconToolbar() {
         label="Undo"
         onClick={onUndo ?? undefined}
         disabled={!onUndo || !canUndo}
-        enabledTooltip="Undo (Ctrl+Z)"
+        enabledTooltip={undoLabel ? `Undo: Change ${undoLabel} (Ctrl+Z)` : "Undo (Ctrl+Z)"}
         disabledTooltip={
           !onUndo
             ? "Not available on this page"
@@ -240,7 +240,7 @@ export function IconToolbar() {
         label="Redo"
         onClick={onRedo ?? undefined}
         disabled={!onRedo || !canRedo}
-        enabledTooltip="Redo (Ctrl+Y)"
+        enabledTooltip={redoLabel ? `Redo: Change ${redoLabel} (Ctrl+Y)` : "Redo (Ctrl+Y)"}
         disabledTooltip={
           !onRedo
             ? "Not available on this page"
