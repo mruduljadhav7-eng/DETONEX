@@ -365,12 +365,14 @@ export function MenuBar() {
   // user reopens the File menu (Radix re-renders the trigger on open).
   const recent = getRecent();
 
-  // ── Ctrl+S → save / save-as  |  Ctrl+O → open dialog ────────────────────
+  // ── Ctrl+S → save / save-as  |  Ctrl+O → open dialog  |  Ctrl+P → print ─
   const onSaveRef = useRef(onSave);
   const onLoadRef = useRef(onLoad);
+  const onPrintRef = useRef(onPrint);
   const currentNameRef = useRef(currentFormulationName);
   useEffect(() => { onSaveRef.current = onSave; }, [onSave]);
   useEffect(() => { onLoadRef.current = onLoad; }, [onLoad]);
+  useEffect(() => { onPrintRef.current = onPrint; }, [onPrint]);
   useEffect(() => { currentNameRef.current = currentFormulationName; }, [currentFormulationName]);
 
   useEffect(() => {
@@ -388,6 +390,11 @@ export function MenuBar() {
           e.preventDefault();
           if (onLoadRef.current) {
             setOpenDialogOpen(true);
+          }
+        } else if (e.key === "p") {
+          if (onPrintRef.current) {
+            e.preventDefault();
+            onPrintRef.current();
           }
         }
       }
