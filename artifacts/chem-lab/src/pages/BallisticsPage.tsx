@@ -83,6 +83,12 @@ import {
 } from "recharts";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import {
+  Tooltip as RadixTooltip,
+  TooltipTrigger as RadixTooltipTrigger,
+  TooltipContent as RadixTooltipContent,
+  TooltipProvider as RadixTooltipProvider,
+} from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import { downloadFormulationPDF, downloadTestMatrixPDF, type TestMatrixPDFOpts, type TestMatrixRow } from "@/lib/reportExport";
 import {
@@ -123,6 +129,10 @@ interface CompositionRow {
   component: string;
   role: string;
   mass_fraction: string;
+  /** Original trade name typed/selected by the user, if it differs from the canonical name */
+  tradeNameUsed?: string;
+  /** Supplier name associated with the trade name (e.g. "Chemring Nobel") */
+  tradeNameSupplier?: string;
 }
 
 const ROLES = [
@@ -215,12 +225,36 @@ interface PropellantIngredient {
   mw?: number;
   is_custom?: boolean;
   custom_id?: number;
+  /** Canonical compound this entry is a trade name for (e.g. "Ammonium perchlorate") */
+  tradeNameOf?: string;
+  /** Supplier / manufacturer name for trade-name entries (e.g. "Chemring Nobel") */
+  supplier?: string;
 }
 
 const PROPELLANT_INGREDIENTS: PropellantIngredient[] = [
 
   // ── Oxidisers ─────────────────────────────────────────────────────────────
   { name: "Ammonium perchlorate",   roleHint: "Oxidiser",                          aliases: ["AP", "ammonium perchlorate"],                                                        category: "Oxidiser",              formula: "NH₄ClO₄",         density: 1.95,  mw: 117.5  },
+
+  // ── AP supplier trade names (resolve to Ammonium perchlorate) ──────────────
+  // Chemring Nobel / Chemring Energetics grades
+  { name: "Chemring AP",     roleHint: "Oxidiser (Chemring — resolves to AP)",    aliases: ["chemring ap"],       category: "Oxidiser", formula: "NH₄ClO₄", density: 1.95, mw: 117.5, tradeNameOf: "Ammonium perchlorate", supplier: "Chemring Nobel" },
+  { name: "Chemring AP 2",   roleHint: "Oxidiser (Chemring 2 µm — resolves to AP)", aliases: ["chemring ap 2"],   category: "Oxidiser", formula: "NH₄ClO₄", density: 1.95, mw: 117.5, tradeNameOf: "Ammonium perchlorate", supplier: "Chemring Nobel" },
+  { name: "Chemring AP 20",  roleHint: "Oxidiser (Chemring 20 µm — resolves to AP)", aliases: ["chemring ap 20"], category: "Oxidiser", formula: "NH₄ClO₄", density: 1.95, mw: 117.5, tradeNameOf: "Ammonium perchlorate", supplier: "Chemring Nobel" },
+  { name: "Chemring AP 90",  roleHint: "Oxidiser (Chemring 90 µm — resolves to AP)", aliases: ["chemring ap 90"], category: "Oxidiser", formula: "NH₄ClO₄", density: 1.95, mw: 117.5, tradeNameOf: "Ammonium perchlorate", supplier: "Chemring Nobel" },
+  { name: "Chemring AP 200", roleHint: "Oxidiser (Chemring 200 µm — resolves to AP)", aliases: ["chemring ap 200"], category: "Oxidiser", formula: "NH₄ClO₄", density: 1.95, mw: 117.5, tradeNameOf: "Ammonium perchlorate", supplier: "Chemring Nobel" },
+  { name: "Chemring AP 400", roleHint: "Oxidiser (Chemring 400 µm — resolves to AP)", aliases: ["chemring ap 400"], category: "Oxidiser", formula: "NH₄ClO₄", density: 1.95, mw: 117.5, tradeNameOf: "Ammonium perchlorate", supplier: "Chemring Nobel" },
+  // Daicel Corporation grades
+  { name: "Daicel AP",       roleHint: "Oxidiser (Daicel — resolves to AP)",       aliases: ["daicel ap"],        category: "Oxidiser", formula: "NH₄ClO₄", density: 1.95, mw: 117.5, tradeNameOf: "Ammonium perchlorate", supplier: "Daicel" },
+  { name: "Daicel AP-S",     roleHint: "Oxidiser (Daicel superfine — resolves to AP)", aliases: ["daicel ap-s", "daicel aps"], category: "Oxidiser", formula: "NH₄ClO₄", density: 1.95, mw: 117.5, tradeNameOf: "Ammonium perchlorate", supplier: "Daicel" },
+  { name: "Daicel Fine AP",  roleHint: "Oxidiser (Daicel fine — resolves to AP)",  aliases: ["daicel fine ap"],   category: "Oxidiser", formula: "NH₄ClO₄", density: 1.95, mw: 117.5, tradeNameOf: "Ammonium perchlorate", supplier: "Daicel" },
+  // Kerox Ltd grades
+  { name: "Kerox AP",        roleHint: "Oxidiser (Kerox — resolves to AP)",        aliases: ["kerox ap"],         category: "Oxidiser", formula: "NH₄ClO₄", density: 1.95, mw: 117.5, tradeNameOf: "Ammonium perchlorate", supplier: "Kerox" },
+  { name: "Kerox 90",        roleHint: "Oxidiser (Kerox 90 µm — resolves to AP)",  aliases: ["kerox 90"],         category: "Oxidiser", formula: "NH₄ClO₄", density: 1.95, mw: 117.5, tradeNameOf: "Ammonium perchlorate", supplier: "Kerox" },
+  { name: "Kerox 200",       roleHint: "Oxidiser (Kerox 200 µm — resolves to AP)", aliases: ["kerox 200"],        category: "Oxidiser", formula: "NH₄ClO₄", density: 1.95, mw: 117.5, tradeNameOf: "Ammonium perchlorate", supplier: "Kerox" },
+  // MIL-spec designation
+  { name: "MIL-P-13942",     roleHint: "Oxidiser (MIL-spec AP)",                   aliases: ["mil-p-13942", "mil p 13942"], category: "Oxidiser", formula: "NH₄ClO₄", density: 1.95, mw: 117.5, tradeNameOf: "Ammonium perchlorate", supplier: "MIL-spec" },
+
   { name: "Ammonium nitrate",       roleHint: "Oxidiser (low cost, hygroscopic)",  aliases: ["AN", "ammonium nitrate"],                                                            category: "Oxidiser",              formula: "NH₄NO₃",          density: 1.725, mw: 80.0   },
   { name: "Potassium nitrate",      roleHint: "Oxidiser / pyrotechnic",            aliases: ["KNO3", "KNO₃", "potassium nitrate", "KN"],                                           category: "Oxidiser",              formula: "KNO₃",             density: 2.11,  mw: 101.1  },
   { name: "Potassium perchlorate",  roleHint: "Oxidiser (pyrotechnic, high density)", aliases: ["KP", "KClO4", "potassium perchlorate"],                                           category: "Oxidiser",              formula: "KClO₄",            density: 2.524, mw: 138.6  },
@@ -15751,15 +15785,43 @@ export default function BallisticsPage() {
                     {compositionRows.map((row, i) => (
                       <tr key={i}>
                         <td className="px-2 py-1.5">
-                          <IngredientCombobox
-                            value={row.component}
-                            onChange={val => updateRow(i, "component", val)}
-                            onPick={ing => {
-                              const role = categoryToRole(ing.category);
-                              setCompositionRows(rows => rows.map((r, j) => j === i ? { ...r, component: ing.name, role } : r));
-                            }}
-                            placeholder="e.g. Ammonium perchlorate"
-                          />
+                          <div className="flex items-center gap-1">
+                            <IngredientCombobox
+                              value={row.component}
+                              onChange={val => {
+                                setCompositionRows(rows => rows.map((r, j) =>
+                                  j === i ? { ...r, component: val, tradeNameUsed: undefined, tradeNameSupplier: undefined } : r
+                                ));
+                              }}
+                              onPick={ing => {
+                                const role = categoryToRole(ing.category);
+                                setCompositionRows(rows => rows.map((r, j) =>
+                                  j === i ? {
+                                    ...r,
+                                    component: ing.name,
+                                    role,
+                                    tradeNameUsed: ing.tradeNameOf ? ing.name : undefined,
+                                    tradeNameSupplier: ing.tradeNameOf ? (ing.supplier ?? undefined) : undefined,
+                                  } : r
+                                ));
+                              }}
+                              placeholder="e.g. Ammonium perchlorate"
+                            />
+                            {row.tradeNameUsed && row.tradeNameSupplier && (
+                              <RadixTooltipProvider delayDuration={200}>
+                                <RadixTooltip>
+                                  <RadixTooltipTrigger asChild>
+                                    <span className="inline-flex items-center shrink-0 cursor-default text-blue-500/70 hover:text-blue-500 transition-colors">
+                                      <Info className="w-3 h-3" />
+                                    </span>
+                                  </RadixTooltipTrigger>
+                                  <RadixTooltipContent side="top" className="max-w-xs text-center">
+                                    Resolved as Ammonium perchlorate (AP) — {row.tradeNameSupplier} trade name
+                                  </RadixTooltipContent>
+                                </RadixTooltip>
+                              </RadixTooltipProvider>
+                            )}
+                          </div>
                         </td>
                         <td className="px-2 py-1.5">
                           <select
