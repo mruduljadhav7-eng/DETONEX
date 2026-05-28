@@ -702,6 +702,66 @@ export function downloadFormulationPDF(opts: {
     });
     y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
 
+    // ── Ingredient source provenance table (JWL blend coverage) ──────────────
+    // Only rendered when per-ingredient breakdown is available so the assessor
+    // can see which components used built-in database values vs. user-supplied
+    // overrides. Mirrors the [DB] / [User] comment style in the exported cards.
+    const coverage = det.jwl?.ingredient_coverage;
+    if (coverage && coverage.length > 0) {
+      y = checkPageBreak(doc, y, 14 + coverage.length * 6, pageH);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(...SECTION_TEXT);
+      doc.text("JWL Ingredient Source Provenance", 14, y);
+      y += 4;
+
+      type IngRow = [string, string, string];
+      const covRows: IngRow[] = coverage.map((ing): IngRow => {
+        const isInert = ing.is_detonating === false;
+        const isUser  = !isInert && ing.source === "user";
+        const isDb    = !isInert && ing.source === "database";
+        const label   = isInert ? "[Inert — N/A]"
+                      : isUser  ? "[User — not validated]"
+                      : isDb    ? "[DB]"
+                      : "[No data]";
+        return [
+          ing.name,
+          `${(ing.mass_fraction * 100).toFixed(1)} wt%`,
+          label,
+        ];
+      });
+
+      autoTable(doc, {
+        startY: y,
+        head: [["Ingredient", "wt%", "Source"]],
+        body: covRows,
+        headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontSize: 7.5, fontStyle: "bold" },
+        bodyStyles: { textColor: BODY_TEXT, fontSize: 7.5 },
+        alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
+        margin: { left: 14, right: 14 },
+        columnStyles: {
+          0: { cellWidth: "auto" },
+          1: { cellWidth: 22, halign: "right" },
+          2: { cellWidth: 52 },
+        },
+        theme: "plain",
+        didParseCell: (data) => {
+          // Colour the Source column: amber for user overrides, muted for inert/missing
+          if (data.section === "body" && data.column.index === 2) {
+            const label = String(data.cell.raw ?? "");
+            if (label.startsWith("[User")) {
+              data.cell.styles.textColor = WARNING_COLOR;
+              data.cell.styles.fontStyle = "bold";
+            } else if (label.startsWith("[Inert") || label.startsWith("[No data")) {
+              data.cell.styles.textColor = [148, 163, 184] as [number, number, number];
+            }
+          }
+        },
+      });
+      y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
+    }
+
     // AP detonation-initiation footnote — check both sources independently
     const _AP_NAMES = new Set(["ammonium perchlorate", "ap", "nh4clo4"]);
     const hasAPInCoverage = det.jwl?.ingredient_coverage?.some(
