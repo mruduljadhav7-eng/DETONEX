@@ -10,7 +10,7 @@ import {
   ExternalLink, Copy, ClipboardCheck, Thermometer, Clock,
   Wind, Wrench, Play, Zap, ArrowRight, Link2, ChevronRight,
   Lock, ShieldAlert, Eye, Building2,
-  ThumbsUp, ThumbsDown, Minus,
+  ThumbsUp, ThumbsDown, Minus, RotateCcw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -2165,6 +2165,17 @@ const SS_RETRO_KEY = "mj_retro_session";
 // so settings survive a full page reload or new tab. sessionStorage takes precedence.
 const LS_RETRO_PREFS_KEY = "mj_retro_prefs";
 
+// Hardcoded defaults for all 7 persisted preference fields
+const RETRO_DEFAULTS = {
+  mode: "STANDARD" as const,
+  scale: "lab" as const,
+  maxSteps: 8,
+  amount: "",
+  amountUnit: "g" as const,
+  avoidFlags: [] as string[],
+  avoidReagents: "",
+};
+
 function readRetroSession<T>(field: string, fallback: T): T {
   try {
     const raw = sessionStorage.getItem(SS_RETRO_KEY);
@@ -2251,17 +2262,31 @@ export default function RetroPage() {
 
   // Persist non-sensitive form preferences to localStorage so settings survive
   // a full page reload or a new tab. The query and result are intentionally excluded.
+  // When all values match the hardcoded defaults the key is removed so that
+  // resetToDefaults() reliably leaves no entry in localStorage.
   useEffect(() => {
+    const atDefaults =
+      mode === RETRO_DEFAULTS.mode &&
+      scale === RETRO_DEFAULTS.scale &&
+      maxSteps === RETRO_DEFAULTS.maxSteps &&
+      amount === RETRO_DEFAULTS.amount &&
+      amountUnit === RETRO_DEFAULTS.amountUnit &&
+      avoidFlags.size === 0 &&
+      avoidReagents === RETRO_DEFAULTS.avoidReagents;
     try {
-      localStorage.setItem(LS_RETRO_PREFS_KEY, JSON.stringify({
-        mode,
-        scale,
-        maxSteps,
-        amount,
-        amountUnit,
-        avoidFlags: [...avoidFlags],
-        avoidReagents,
-      }));
+      if (atDefaults) {
+        localStorage.removeItem(LS_RETRO_PREFS_KEY);
+      } else {
+        localStorage.setItem(LS_RETRO_PREFS_KEY, JSON.stringify({
+          mode,
+          scale,
+          maxSteps,
+          amount,
+          amountUnit,
+          avoidFlags: [...avoidFlags],
+          avoidReagents,
+        }));
+      }
     } catch {}
   }, [mode, scale, maxSteps, amount, amountUnit, avoidFlags, avoidReagents]);
 
@@ -2322,6 +2347,26 @@ export default function RetroPage() {
 
   function toggleAvoid(id: string) {
     setAvoidFlags(prev => { const s = new Set(prev); s.has(id) ? s.delete(id) : s.add(id); return s; });
+  }
+
+  const isDefaultSettings =
+    mode === RETRO_DEFAULTS.mode &&
+    scale === RETRO_DEFAULTS.scale &&
+    maxSteps === RETRO_DEFAULTS.maxSteps &&
+    amount === RETRO_DEFAULTS.amount &&
+    amountUnit === RETRO_DEFAULTS.amountUnit &&
+    avoidFlags.size === 0 &&
+    avoidReagents === RETRO_DEFAULTS.avoidReagents;
+
+  function resetToDefaults() {
+    setMode(RETRO_DEFAULTS.mode);
+    setScale(RETRO_DEFAULTS.scale);
+    setMaxSteps(RETRO_DEFAULTS.maxSteps);
+    setAmount(RETRO_DEFAULTS.amount);
+    setAmountUnit(RETRO_DEFAULTS.amountUnit);
+    setAvoidFlags(new Set());
+    setAvoidReagents(RETRO_DEFAULTS.avoidReagents);
+    try { localStorage.removeItem(LS_RETRO_PREFS_KEY); } catch {}
   }
 
   async function runSearch() {
@@ -2580,6 +2625,19 @@ export default function RetroPage() {
               className="w-full bg-input border border-border/60 rounded px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/30 focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/10 transition-all"
             />
           </SidebarSection>
+
+          {/* Reset to defaults */}
+          {!isDefaultSettings && (
+            <div className="pt-0.5 pb-1">
+              <button
+                onClick={resetToDefaults}
+                className="flex items-center gap-1.5 text-[11px] text-muted-foreground/60 hover:text-foreground transition-colors group"
+              >
+                <RotateCcw className="w-3 h-3 group-hover:text-primary/70 transition-colors" />
+                Restore defaults
+              </button>
+            </div>
+          )}
 
           {/* Authorized Research Mode */}
           <SidebarSection>
