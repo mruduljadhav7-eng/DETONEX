@@ -1916,6 +1916,7 @@ const CHART_COLORS = {
   tf:       "#d97706",  // amber-600  — matches Tf component
   burnRate: "#e11d48",  // rose-600   — matches BurnRate component
   eps:      "#059669",  // emerald-600— matches Eps component
+  pc:       "#7c3aed",  // violet-600 — matches Pc component (chamber pressure)
 } as const;
 
 // Shared tooltip base style (used by CHART_TOOLTIP_BASE_STYLE and inline tooltips)
@@ -2688,7 +2689,7 @@ function IBTimeSeriesCharts({ ts }: {
                 <Line
                   type="monotone"
                   dataKey="p"
-                  stroke="hsl(var(--primary))"
+                  stroke={CHART_COLORS.pc}
                   strokeWidth={2.2}
                   dot={false}
                   isAnimationActive={false}
@@ -2737,7 +2738,7 @@ function IBTimeSeriesCharts({ ts }: {
                 <Line
                   type="monotone"
                   dataKey="v"
-                  stroke="hsl(142 70% 45%)"
+                  stroke={CHART_COLORS.isp}
                   strokeWidth={2.2}
                   dot={false}
                   isAnimationActive={false}
@@ -2987,8 +2988,8 @@ function MotorPerformanceChart({
     padding: "4px 8px",
   };
 
-  const thrustColor = "hsl(var(--primary))";
-  const pcColor = "hsl(38 92% 50%)";
+  const thrustColor = CHART_COLORS.burnRate;
+  const pcColor = CHART_COLORS.pc;
 
   const ibBadgeLabel = (() => {
     if (!grainProfile) return "BATES (auto)";
