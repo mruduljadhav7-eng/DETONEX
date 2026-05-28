@@ -1,5 +1,8 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
-import { saveFormulation, type FormulationSnapshot } from "@/lib/formulation-storage";
+import {
+  saveFormulation, saveRecoveryDraft, getRecoveryDraft, clearRecoveryDraft, getSaved,
+  type FormulationSnapshot, type RecoveryDraft,
+} from "@/lib/formulation-storage";
 import JSZip from "jszip";
 import html2canvas from "html2canvas";
 import { useLocation } from "wouter";
@@ -16506,6 +16509,17 @@ function addToRecent(name: string) {
   } catch {}
 }
 
+function formatRelativeTime(isoString: string): string {
+  const diff = Date.now() - new Date(isoString).getTime();
+  const mins = Math.round(diff / 60_000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} minute${mins === 1 ? "" : "s"} ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  const days = Math.round(hours / 24);
+  return `${days} day${days === 1 ? "" : "s"} ago`;
+}
+
 export default function BallisticsPage() {
   const [, navigate] = useLocation();
   const { registerRun, registerExportPdf, registerSave, registerLoad, setCurrentFormulationName, setStatusMessage, topOffset, bottomOffset } = useShell();
@@ -16542,6 +16556,19 @@ export default function BallisticsPage() {
   const [grainGeom, setGrainGeom] = useState<GrainGeometryState>(loadGrainGeometryFromStorage);
   const [motorPropMassKg, setMotorPropMassKg] = useState<string>(loadMotorPropMassFromStorage);
   const [gunParams, setGunParams] = useState<GunParamsState>(DEFAULT_GUN_PARAMS);
+
+  // Recovery draft — check once on mount whether we have an unsaved draft newer than any named save
+  const [recoveryDraft, setRecoveryDraft] = useState<RecoveryDraft | null>(() => {
+    const draft = getRecoveryDraft();
+    if (!draft) return null;
+    const allSaved = getSaved();
+    if (allSaved.length === 0) return draft;
+    const latestSavedAt = allSaved.reduce(
+      (best, s) => (s.savedAt > best ? s.savedAt : best),
+      ""
+    );
+    return draft.savedAt > latestSavedAt ? draft : null;
+  });
 
   // Shared-report state — decoded from ?report= URL param on first load
   const [sharedReport, setSharedReport] = useState<{
@@ -17144,37 +17171,56 @@ export default function BallisticsPage() {
     return () => registerSave(null);
   }, [registerSave, setCurrentFormulationName]);
 
+  // Shared apply-snapshot logic — used by both File > Open and recovery draft restore
+  const applySnapshot = useCallback((snap: FormulationSnapshot) => {
+    if (snap.designerMode) setDesignerMode(snap.designerMode as DesignerMode);
+    setPlatform((snap.platform ?? "") as Platform | "");
+    setObjective(snap.objective ?? "");
+    setCustomObjective(snap.customObjective ?? "");
+    setConstraints(snap.constraints ?? "");
+    setNotes(snap.notes ?? "");
+    if (Array.isArray(snap.compositionRows)) setCompositionRows(snap.compositionRows as never);
+    setUseExistingComp(snap.useExistingComp ?? false);
+    if (snap.showAdvanced !== undefined) setShowAdvanced(snap.showAdvanced);
+    if (snap.chamberPressureMpa) setChamberPressureMpa(snap.chamberPressureMpa);
+    if (snap.nozzleExpansionRatio) setNozzleExpansionRatio(snap.nozzleExpansionRatio);
+    if (snap.altitudeKm) setAltitudeKm(snap.altitudeKm);
+    if (snap.propellantClass) setPropellantClass(snap.propellantClass);
+    if (snap.ofMin) { setOfMin(snap.ofMin); setOfDirty(true); }
+    if (snap.ofMax) { setOfMax(snap.ofMax); setOfDirty(true); }
+    if (snap.grainGeom) setGrainGeom(snap.grainGeom as never);
+    if (snap.motorPropMassKg) setMotorPropMassKg(snap.motorPropMassKg);
+    if (snap.gunParams) setGunParams(snap.gunParams as GunParamsState);
+    if (Array.isArray(snap.customJwlEntries)) setCustomJwlEntries(snap.customJwlEntries as never);
+    setResult(null);
+    setError(null);
+    setShowResults(false);
+    setShowOptimizer(false);
+  }, []);
+
   useEffect(() => {
     registerLoad((snap: FormulationSnapshot) => {
-      if (snap.designerMode) setDesignerMode(snap.designerMode as DesignerMode);
-      setPlatform((snap.platform ?? "") as Platform | "");
-      setObjective(snap.objective ?? "");
-      setCustomObjective(snap.customObjective ?? "");
-      setConstraints(snap.constraints ?? "");
-      setNotes(snap.notes ?? "");
-      if (Array.isArray(snap.compositionRows)) setCompositionRows(snap.compositionRows as never);
-      setUseExistingComp(snap.useExistingComp ?? false);
-      if (snap.showAdvanced !== undefined) setShowAdvanced(snap.showAdvanced);
-      if (snap.chamberPressureMpa) setChamberPressureMpa(snap.chamberPressureMpa);
-      if (snap.nozzleExpansionRatio) setNozzleExpansionRatio(snap.nozzleExpansionRatio);
-      if (snap.altitudeKm) setAltitudeKm(snap.altitudeKm);
-      if (snap.propellantClass) setPropellantClass(snap.propellantClass);
-      if (snap.ofMin) { setOfMin(snap.ofMin); setOfDirty(true); }
-      if (snap.ofMax) { setOfMax(snap.ofMax); setOfDirty(true); }
-      if (snap.grainGeom) setGrainGeom(snap.grainGeom as never);
-      if (snap.motorPropMassKg) setMotorPropMassKg(snap.motorPropMassKg);
-      if (snap.gunParams) setGunParams(snap.gunParams as GunParamsState);
-      if (Array.isArray(snap.customJwlEntries)) setCustomJwlEntries(snap.customJwlEntries as never);
-      // Clear any previous results so the loaded state feels fresh
-      setResult(null);
-      setError(null);
-      setShowResults(false);
-      setShowOptimizer(false);
+      applySnapshot(snap);
       setCurrentFormulationName(snap.name);
       toast.success(`Loaded "${snap.name}"`);
     });
     return () => registerLoad(null);
-  }, [registerLoad, setCurrentFormulationName]);
+  }, [registerLoad, applySnapshot, setCurrentFormulationName]);
+
+  // ── Auto-save recovery draft ───────────────────────────────────────────────
+  // Writes every 60 s and also synchronously on tab close / browser crash.
+  // The recovery slot is separate from named saves and never shown in File > Open.
+  useEffect(() => {
+    function writeDraft() {
+      saveRecoveryDraft({ savedAt: new Date().toISOString(), ...formSnapshotRef.current });
+    }
+    const id = setInterval(writeDraft, 60_000);
+    window.addEventListener("beforeunload", writeDraft);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("beforeunload", writeDraft);
+    };
+  }, []);
 
   // ── Bind mode label to status bar ─────────────────────────────────────────
   useEffect(() => {
@@ -17188,6 +17234,33 @@ export default function BallisticsPage() {
     <div className="ballistics-page h-screen overflow-y-auto bg-background text-foreground" style={{ paddingTop: topOffset, paddingBottom: bottomOffset }}>
 
       <div className="max-w-5xl mx-auto px-4 py-6 space-y-6 pb-12">
+
+        {/* ── Recovery draft banner ────────────────────────────────────────────── */}
+        {recoveryDraft && (
+          <div className="flex items-center gap-3 px-4 py-2.5 bg-amber-500/10 border border-amber-500/30 rounded-lg text-sm">
+            <Clock className="h-4 w-4 shrink-0 text-amber-500" />
+            <span className="flex-1 text-amber-700 dark:text-amber-400">
+              A recovery draft from <strong>{formatRelativeTime(recoveryDraft.savedAt)}</strong> is available — restore it?
+            </span>
+            <button
+              onClick={() => {
+                applySnapshot({ ...recoveryDraft, version: 1, id: "", name: "" } as FormulationSnapshot);
+                clearRecoveryDraft();
+                setRecoveryDraft(null);
+                toast.success("Recovery draft restored");
+              }}
+              className="px-3 py-1 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded transition-colors"
+            >
+              Restore
+            </button>
+            <button
+              onClick={() => { clearRecoveryDraft(); setRecoveryDraft(null); }}
+              className="px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 rounded transition-colors"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
 
         {/* ── Designer mode toggle ─────────────────────────────────────────────── */}
         <div className="flex items-center gap-3">

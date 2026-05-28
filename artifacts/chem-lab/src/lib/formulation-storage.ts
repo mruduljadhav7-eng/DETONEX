@@ -151,3 +151,38 @@ export function addToRecent(name: string): void {
     // ignore
   }
 }
+
+// ── Recovery draft ─────────────────────────────────────────────────────────────
+// A single unnamed slot that is written automatically while the user works.
+// It is intentionally separate from named saves and never appears in File > Open.
+
+export const LS_RECOVERY_KEY = "mj_recovery_draft";
+
+/** All form fields, plus the timestamp when the draft was last auto-saved. */
+export type RecoveryDraft = Omit<FormulationSnapshot, "version" | "id" | "name">;
+
+export function saveRecoveryDraft(draft: RecoveryDraft): void {
+  try {
+    localStorage.setItem(LS_RECOVERY_KEY, JSON.stringify(draft));
+  } catch {
+    // ignore quota / private-mode errors
+  }
+}
+
+export function getRecoveryDraft(): RecoveryDraft | null {
+  try {
+    const raw = localStorage.getItem(LS_RECOVERY_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as RecoveryDraft;
+  } catch {
+    return null;
+  }
+}
+
+export function clearRecoveryDraft(): void {
+  try {
+    localStorage.removeItem(LS_RECOVERY_KEY);
+  } catch {
+    // ignore
+  }
+}
