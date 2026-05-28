@@ -220,19 +220,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   // F5 → trigger registered Run action (prevent browser refresh)
   // Ctrl+S → trigger Save (handled in MenuBar which owns the name-prompt dialog)
-  // Ctrl+Z → Undo, Ctrl+Y / Ctrl+Shift+Z → Redo
+  // Ctrl+Z → Undo, Ctrl+Y / Ctrl+Shift+Z → Redo (Windows/Linux)
+  // Cmd+Z → Undo, Cmd+Shift+Z → Redo (macOS)
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       const key = e.key.toLowerCase();
+      const mod = e.ctrlKey || e.metaKey;
       if (e.key === "F5") {
         e.preventDefault();
         onRun?.();
-      } else if (e.ctrlKey && key === "z" && !e.shiftKey) {
+      } else if (mod && key === "z" && !e.shiftKey) {
         if (onUndo) {
           e.preventDefault();
           onUndo();
         }
-      } else if (e.ctrlKey && (key === "y" || (key === "z" && e.shiftKey))) {
+      } else if ((e.ctrlKey && (key === "y" || (key === "z" && e.shiftKey))) || (e.metaKey && key === "z" && e.shiftKey)) {
         if (onRedo) {
           e.preventDefault();
           onRedo();
