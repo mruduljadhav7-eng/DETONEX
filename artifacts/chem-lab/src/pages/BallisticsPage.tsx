@@ -4983,6 +4983,10 @@ function JWLExportButtons({
   const apSuffix = containsAP ? "_ap-det" : "";
   const [copiedAutodyn, setCopiedAutodyn] = useState(false);
   const [copiedLsDyna, setCopiedLsDyna] = useState(false);
+  const [zipOpen, setZipOpen] = useState(false);
+  const zipCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openZip  = () => { if (zipCloseTimer.current) { clearTimeout(zipCloseTimer.current); zipCloseTimer.current = null; } setZipOpen(true); };
+  const closeZip = () => { zipCloseTimer.current = setTimeout(() => setZipOpen(false), 120); };
   const [showPreview, setShowPreview] = useState(() => localStorage.getItem(JWL_PREVIEW_SHOW_LS_KEY) === "true");
   useEffect(() => { localStorage.setItem(JWL_PREVIEW_SHOW_LS_KEY, String(showPreview)); }, [showPreview]);
   const [previewMode, setPreviewMode] = useState<"autodyn" | "lsdyna">(
@@ -5475,7 +5479,7 @@ function JWLExportButtons({
         >
           <Download className="w-2.5 h-2.5" />
         </button>
-        <div className="relative group/zipbtn">
+        <div className="relative" onMouseEnter={openZip} onMouseLeave={closeZip}>
           <button
             onClick={() => doDownloadZip()}
             title={lowCoverage ? `Download both cards as jwl_${nameSlug}${apSuffix}_cards.zip (low coverage — verify before use)` : `Download both cards as jwl_${nameSlug}${apSuffix}_cards.zip`}
@@ -5489,8 +5493,15 @@ function JWLExportButtons({
             <Download className="w-2.5 h-2.5" />
             .zip
           </button>
-          {/* Hover popover — lists filenames bundled in the ZIP */}
-          <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-50 opacity-0 group-hover/zipbtn:opacity-100 transition-opacity duration-150">
+          {/* State-managed popover — stays open while cursor is over button OR popover */}
+          <div
+            onMouseEnter={openZip}
+            onMouseLeave={closeZip}
+            className={cn(
+              "absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-50 transition-opacity duration-150",
+              zipOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
+            )}
+          >
             <div className="bg-popover border border-border/50 rounded-md shadow-lg px-2.5 py-2 text-[10px] whitespace-nowrap">
               <p className="font-semibold text-foreground/70 mb-1 leading-none">Contains 2 files:</p>
               <ul className="space-y-0.5">
