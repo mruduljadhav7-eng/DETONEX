@@ -568,7 +568,7 @@ function LabContent() {
   );
 
   // ── Shell (must be before auto-save effect so setStatusMessage is in scope) ──
-  const { topOffset, bottomOffset, registerRun, registerExportPdf, registerPrint, setStatusMessage } = useShell();
+  const { topOffset, bottomOffset, registerRun, registerExportPdf, registerPrint, setStatusMessage, setLastAutoSavedAt } = useShell();
 
   // Keep a ref to the latest steps for the beforeunload handler (avoids stale closure)
   const stepsForDraftRef = useRef(steps);
@@ -587,6 +587,7 @@ function LabContent() {
     let flashTimer: ReturnType<typeof setTimeout>;
     function writeDraftAndFlash() {
       writeDraft();
+      setLastAutoSavedAt(new Date());
       setStatusMessage("Auto-saved");
       flashTimer = setTimeout(() => {
         setStatusMessage("Virtual Chemistry Lab");
@@ -599,7 +600,7 @@ function LabContent() {
       clearTimeout(flashTimer);
       window.removeEventListener("beforeunload", writeDraft);
     };
-  }, [setStatusMessage]);
+  }, [setStatusMessage, setLastAutoSavedAt]);
 
   // Centralized: consume any pending import handoff (from RetroPage or the
   // Scan dialog) and apply it to the workspace. Returns true when something

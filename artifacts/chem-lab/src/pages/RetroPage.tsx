@@ -2281,6 +2281,7 @@ export default function RetroPage() {
     let flashTimer: ReturnType<typeof setTimeout>;
     function writeDraftAndFlash() {
       writeDraft();
+      setLastAutoSavedAt(new Date());
       setStatusMessage("Auto-saved");
       flashTimer = setTimeout(() => {
         setStatusMessage("Retrosynthesis");
@@ -2293,7 +2294,7 @@ export default function RetroPage() {
       clearTimeout(flashTimer);
       window.removeEventListener("beforeunload", writeDraft);
     };
-  }, [setStatusMessage]);
+  }, [setStatusMessage, setLastAutoSavedAt]);
 
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<RetroResult | null>(() => {
@@ -2428,7 +2429,7 @@ export default function RetroPage() {
 
   const resolvedName = result?.target_resolution?.resolved_name ?? resolvedQuery;
 
-  const { topOffset, bottomOffset, registerRun, registerExportPdf, registerPrint, setStatusMessage } = useShell();
+  const { topOffset, bottomOffset, registerRun, registerExportPdf, registerPrint, setStatusMessage, setLastAutoSavedAt } = useShell();
 
   // ── Wire shell Run button → runSearch ──────────────────────────────────────
   const runSearchRef = useRef(runSearch);
