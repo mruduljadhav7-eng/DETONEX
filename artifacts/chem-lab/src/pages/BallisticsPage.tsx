@@ -15399,10 +15399,41 @@ export default function BallisticsPage() {
           _CUSTOM_JWL_STRING_KEYS.every(k => typeof item[k] === "string")
         );
         if (valid.length === 0) throw new Error("No valid JWL entries found in the file");
-        setCustomJwlEntries(valid);
-        toast.success(`Imported ${valid.length} custom JWL entr${valid.length === 1 ? "y" : "ies"}`);
-        if (parsed.length > valid.length) {
-          toast.error(`${parsed.length - valid.length} entr${parsed.length - valid.length === 1 ? "y" : "ies"} skipped — missing required fields`);
+
+        const skipped = parsed.length - valid.length;
+
+        if (customJwlEntries.length > 0 && window.confirm(
+          `You have ${customJwlEntries.length} existing entr${customJwlEntries.length === 1 ? "y" : "ies"}.\n\n` +
+          `Click OK to merge — imported entries overwrite matching compound names and new ones are appended.\n` +
+          `Click Cancel to replace all existing entries.`
+        )) {
+          // Merge mode: overwrite by compound name (case-insensitive), append new
+          let updated = 0, added = 0;
+          for (const entry of valid) {
+            if (customJwlEntries.some(e => e.compound.toLowerCase() === entry.compound.toLowerCase())) updated++;
+            else added++;
+          }
+          setCustomJwlEntries(prev => {
+            const result = [...prev];
+            for (const entry of valid) {
+              const idx = result.findIndex(e => e.compound.toLowerCase() === entry.compound.toLowerCase());
+              if (idx >= 0) result[idx] = entry;
+              else result.push(entry);
+            }
+            return result;
+          });
+          const parts: string[] = [];
+          if (updated > 0) parts.push(`${updated} updated`);
+          if (added > 0) parts.push(`${added} added`);
+          toast.success(`Merged ${valid.length} entr${valid.length === 1 ? "y" : "ies"} (${parts.join(", ")})`);
+        } else {
+          // Replace mode (also used when there are no existing entries)
+          setCustomJwlEntries(valid);
+          toast.success(`Imported ${valid.length} custom JWL entr${valid.length === 1 ? "y" : "ies"}`);
+        }
+
+        if (skipped > 0) {
+          toast.error(`${skipped} entr${skipped === 1 ? "y" : "ies"} skipped — missing required fields`);
         }
         setShowCustomJwl(true);
       } catch (err) {
@@ -15411,7 +15442,7 @@ export default function BallisticsPage() {
       e.target.value = "";
     };
     reader.readAsText(file);
-  }, []);
+  }, [customJwlEntries]);
 
   useEffect(() => {
     return () => {
