@@ -92,7 +92,7 @@ import {
 } from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import { downloadFormulationPDF, downloadTestMatrixPDF, buildFormulationReportFilename, type TestMatrixPDFOpts, type TestMatrixRow } from "@/lib/reportExport";
-import { ISp, CStar, BurnRate, Tf, Density } from "@/components/ui/chem-sym";
+import { ISp, CStar, BurnRate, Tf, Density, Pc } from "@/components/ui/chem-sym";
 import { useShell } from "@/components/shell/AppShell";
 import {
   type KineticsConfidence,
@@ -12338,7 +12338,7 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
       <div className="flex items-start justify-between gap-2 flex-wrap">
         <div>
           <p className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wide">Parametric Sweep</p>
-          <p className="text-[11px] text-muted-foreground/40 leading-tight mt-0.5">Vary one parameter — see Isp, c*, T_flame</p>
+          <p className="text-[11px] text-muted-foreground/40 leading-tight mt-0.5">Vary one parameter — see <ISp />, <CStar />, <Tf /></p>
         </div>
         <div className="flex items-center gap-px rounded border border-border/30 overflow-hidden text-xs">
           {(["eps", "pc"] as const).map(a => (
@@ -13427,7 +13427,7 @@ function ResultsModal({
                             const delta    = ispTheor != null ? ispDel - ispTheor : null;
                             return (
                               <MetricCell
-                                label="Isp (delivered)"
+                                label={<><ISp /> (delivered)</>}
                                 value={`${ispDel.toFixed(0)} s${delta != null ? `  ·  Δ ${delta.toFixed(0)} s` : ""}`}
                                 badgeLabel="Correction factors (literature)"
                                 badgeColor="amber"
@@ -13438,7 +13438,7 @@ function ResultsModal({
                           })()}
                           {(tabPhysics.top_metrics?.isp_sl_s as number | null | undefined) != null && (
                             <MetricCell
-                              label="Isp (sea-level)"
+                              label={<><ISp /> (sea-level)</>}
                               value={`${(tabPhysics.top_metrics!.isp_sl_s as number).toFixed(0)} s`}
                               badgeLabel="Ambient expansion"
                               badgeColor="amber"
@@ -13447,7 +13447,7 @@ function ResultsModal({
                           )}
                           {tabPerf.c_star_m_s != null && (
                             <MetricCell
-                              label="c* (char. vel.)"
+                              label={<><CStar /> (char. vel.)</>}
                               value={`${tabPerf.c_star_m_s.toFixed(0)} m/s`}
                               badgeLabel={ispTag?.label ?? "CEA-based"}
                               badgeColor={ispTag?.color ?? "green"}
@@ -13457,7 +13457,7 @@ function ResultsModal({
                           )}
                           {tabPerf.flame_temperature_k != null && (
                             <MetricCell
-                              label="Flame temp."
+                              label={<><Tf /> flame temp.</>}
                               value={`${tabPerf.flame_temperature_k.toFixed(0)} K`}
                               badgeLabel={ispTag?.label ?? "CEA-based"}
                               badgeColor={ispTag?.color ?? "green"}
@@ -13467,7 +13467,7 @@ function ResultsModal({
                           )}
                           {tabPerf.density_g_cm3 != null && (
                             <MetricCell
-                              label="Density"
+                              label={<><Density /> density</>}
                               value={`${tabPerf.density_g_cm3.toFixed(3)} g/cm³`}
                               badgeLabel={ispTag?.label ?? "CEA-based"}
                               badgeColor={ispTag?.color ?? "green"}
@@ -13632,7 +13632,7 @@ function ResultsModal({
                     return (
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         {tabPerf.burning_rate_mm_s != null && (
-                          <MetricCell label="Burn rate" value={`${tabPerf.burning_rate_mm_s.toFixed(1)} mm/s`}
+                          <MetricCell label={<><BurnRate /> burn rate</>} value={`${tabPerf.burning_rate_mm_s.toFixed(1)} mm/s`}
                             badgeLabel={burnTag?.label ?? "Vieille law"} badgeColor={burnTag?.color ?? "blue"} />
                         )}
                         {tabPerf.pressure_exponent_n != null && (
@@ -13641,7 +13641,7 @@ function ResultsModal({
                             tooltip="Exponent in Vieille law r = a·P^n; n < 0.4 preferred for pressure stability" />
                         )}
                         {tabPerf.peak_chamber_pressure_mpa != null && (
-                          <MetricCell label="Peak Pc" value={`${tabPerf.peak_chamber_pressure_mpa.toFixed(1)} MPa`}
+                          <MetricCell label={<><Pc /> peak pressure</>} value={`${tabPerf.peak_chamber_pressure_mpa.toFixed(1)} MPa`}
                             badgeLabel={ibTag?.label ?? "0-D IB"} badgeColor={ibTag?.color ?? "amber"} />
                         )}
                         {tabPerf.burn_time_s != null && (
@@ -16259,9 +16259,18 @@ function BlendCoverageDetails({ ingredientCoverage }: { ingredientCoverage: JWLI
   );
 }
 
+const LS_RECENT_KEY = "mj_recent_formulations";
+function addToRecent(name: string) {
+  try {
+    const prev: string[] = JSON.parse(localStorage.getItem(LS_RECENT_KEY) ?? "[]");
+    const updated = [name, ...prev.filter(r => r !== name)].slice(0, 5);
+    localStorage.setItem(LS_RECENT_KEY, JSON.stringify(updated));
+  } catch {}
+}
+
 export default function BallisticsPage() {
   const [, navigate] = useLocation();
-  const { registerRun } = useShell();
+  const { registerRun, registerExportPdf } = useShell();
   const [designerMode, setDesignerMode] = useState<DesignerMode>("advanced");
   const [platform, setPlatform] = useState<Platform | "">("");
   const [objective, setObjective] = useState("");
@@ -16789,10 +16798,13 @@ export default function BallisticsPage() {
         }
         throw new Error(data.message ?? `HTTP ${res.status}`);
       }
-      setResult(applyStoredLabels(data.result as BallisticResult));
+      const designResult = applyStoredLabels(data.result as BallisticResult);
+      setResult(designResult);
       setPhysics(data.physics as PhysicsData | undefined);
       setPhysicsPerFormulation((data.physics_per_formulation as (PhysicsData | null)[]) ?? []);
       setShowResults(true);
+      // Persist to recent formulations list
+      addToRecent(`${platform || "formulation"} · ${(objective === "custom" ? customObjective : objective).replace(/_/g, " ").slice(0, 40)} — ${new Date().toLocaleDateString()}`);
     } catch (e: any) {
       setError(e.message ?? "Request failed");
     } finally {
@@ -16800,13 +16812,33 @@ export default function BallisticsPage() {
     }
   }
 
-  // ── Wire shell "Run" button → handleDesign ─────────────────────────────────
+  // ── Wire shell Run/Export buttons → handleDesign / downloadFormulationPDF ──
   const handleDesignRef = useRef(handleDesign);
   useEffect(() => { handleDesignRef.current = handleDesign; });
   useEffect(() => {
     registerRun(() => handleDesignRef.current());
     return () => registerRun(null);
   }, [registerRun]);
+
+  const resultRef = useRef(result);
+  const physicsRef = useRef(physics);
+  useEffect(() => { resultRef.current = result; physicsRef.current = physics; });
+  useEffect(() => {
+    registerExportPdf(() => {
+      const r = resultRef.current;
+      if (!r || r.formulations.length === 0) {
+        toast.info("Run a design first to generate a report");
+        return;
+      }
+      downloadFormulationPDF({
+        formulation: r.formulations[0] as never,
+        idx: 1,
+        platform: platform ?? "",
+        physics: (physicsRef.current ?? null) as never,
+      });
+    });
+    return () => registerExportPdf(null);
+  }, [registerExportPdf]);
 
   return (
     <div className="ballistics-page h-screen overflow-y-auto bg-background text-foreground" style={{ paddingTop: 84, paddingBottom: 22 }}>
