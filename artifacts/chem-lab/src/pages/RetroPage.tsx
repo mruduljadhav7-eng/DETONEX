@@ -17,6 +17,7 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { GuideChat } from "@/components/lab/guide-chat";
 import { useToast } from "@/hooks/use-toast";
 import { setPendingImport, buildImportPayloadFromRoute } from "@/lib/routeImport";
+import jsPDF from "jspdf";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -2021,7 +2022,100 @@ export default function RetroPage() {
 
   const resolvedName = result?.target_resolution?.resolved_name ?? resolvedQuery;
 
-  const { topOffset, bottomOffset } = useShell();
+  const { topOffset, bottomOffset, registerRun, registerExportPdf } = useShell();
+
+  // ── Wire shell Run button → runSearch ──────────────────────────────────────
+  const runSearchRef = useRef(runSearch);
+  useEffect(() => { runSearchRef.current = runSearch; });
+  useEffect(() => {
+    registerRun(() => runSearchRef.current());
+    return () => registerRun(null);
+  }, [registerRun]);
+
+  // ── Wire shell Export PDF button → retrosynthesis routes report ────────────
+  const resultRef = useRef(result);
+  const resolvedQueryRef = useRef(resolvedQuery);
+  useEffect(() => { resultRef.current = result; resolvedQueryRef.current = resolvedQuery; });
+  useEffect(() => {
+    registerExportPdf(() => {
+      const r = resultRef.current;
+      if (!r) {
+        toast({ title: "Nothing to export", description: "Search for a compound first to generate a report." });
+        return;
+      }
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+      const pageW = doc.internal.pageSize.getWidth();
+      const margin = 14;
+      let y = 18;
+
+      doc.setFontSize(16).setFont("helvetica", "bold");
+      doc.text("Retrosynthesis Route Report", margin, y);
+      y += 7;
+      doc.setFontSize(9).setFont("helvetica", "normal").setTextColor(120);
+      doc.text(`Generated: ${new Date().toLocaleString()}`, margin, y);
+      y += 5;
+      doc.text(`Target: ${r.target_resolution?.resolved_name ?? resolvedQueryRef.current}`, margin, y);
+      if (r.target_resolution?.molecular_formula || r.target_resolution?.formula) {
+        y += 4.5;
+        doc.text(`Formula: ${r.target_resolution.molecular_formula ?? r.target_resolution.formula}`, margin, y);
+      }
+      y += 8;
+      doc.setTextColor(0);
+
+      const routes = r.routes ?? [];
+      if (routes.length === 0) {
+        doc.setFontSize(10).setFont("helvetica", "italic").setTextColor(120);
+        doc.text("No routes available for this target.", margin, y);
+      } else {
+        routes.forEach((route, i) => {
+          if (y > 255) { doc.addPage(); y = 18; }
+          doc.setFontSize(11).setFont("helvetica", "bold").setTextColor(0);
+          doc.text(`Route ${i + 1}: ${route.label}`, margin, y);
+          y += 5.5;
+
+          doc.setFontSize(9).setFont("helvetica", "normal").setTextColor(80);
+          const meta = [
+            `Score: ${route.overall_score_0_to_100}/100`,
+            route.tier ? `Tier ${route.tier.level}` : null,
+            route.origin_type.replace(/_/g, " "),
+            route.route_metrics?.step_count != null ? `${route.route_metrics.step_count} step${route.route_metrics.step_count !== 1 ? "s" : ""}` : null,
+            route.route_metrics?.expected_overall_yield_percent != null ? `${route.route_metrics.expected_overall_yield_percent}% yield` : null,
+          ].filter(Boolean).join("  ·  ");
+          doc.text(meta, margin + 4, y);
+          y += 5;
+
+          if (route.summary ?? route.route_summary) {
+            doc.setTextColor(60);
+            const wrapped = doc.splitTextToSize(route.summary ?? route.route_summary ?? "", pageW - margin * 2 - 4);
+            if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+            doc.text(wrapped, margin + 4, y);
+            y += wrapped.length * 4.5;
+          }
+
+          if (route.starting_materials?.length > 0) {
+            doc.setFontSize(9).setFont("helvetica", "bold").setTextColor(0);
+            doc.text("Starting materials:", margin + 4, y);
+            y += 4.5;
+            doc.setFont("helvetica", "normal").setTextColor(60);
+            route.starting_materials.forEach(sm => {
+              const line = `• ${sm.name}  [${sm.availability}, ${sm.cost_tier}]`;
+              const wrapped = doc.splitTextToSize(line, pageW - margin * 2 - 8);
+              if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+              doc.text(wrapped, margin + 6, y);
+              y += wrapped.length * 4.5;
+            });
+          }
+
+          y += 5;
+        });
+      }
+
+      const target = r.target_resolution?.resolved_name ?? resolvedQueryRef.current;
+      const slug = target.replace(/[^a-z0-9]/gi, "-").toLowerCase().slice(0, 40);
+      doc.save(`retrosynthesis-${slug}-${Date.now()}.pdf`);
+    });
+    return () => registerExportPdf(null);
+  }, [registerExportPdf]);
 
   return (
     <div className="h-screen bg-background flex flex-col relative" style={{ paddingTop: topOffset, paddingBottom: bottomOffset }}>

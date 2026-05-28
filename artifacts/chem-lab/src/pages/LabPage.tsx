@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useShell } from "@/components/shell/AppShell";
 import { LabProvider, useLab } from "@/hooks/use-lab-state";
@@ -18,6 +18,7 @@ import type { ReactionStep } from "@/hooks/use-lab-state";
 import { Lock, ShieldAlert, Building2, X, FlaskConical, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import jsPDF from "jspdf";
 
 // ── Explosive compound IDs present in the chemical database ─────────────────
 const EXPLOSIVE_IDS = new Set([
@@ -335,7 +336,111 @@ function LabContent() {
     }
   };
 
-  const { topOffset, bottomOffset } = useShell();
+  const { topOffset, bottomOffset, registerRun, registerExportPdf } = useShell();
+
+  // ── Wire shell Run button → handleReact ────────────────────────────────────
+  const handleReactRef = useRef(handleReact);
+  useEffect(() => { handleReactRef.current = handleReact; });
+  useEffect(() => {
+    registerRun(() => handleReactRef.current());
+    return () => registerRun(null);
+  }, [registerRun]);
+
+  // ── Wire shell Export PDF button → lab reaction report ─────────────────────
+  const stepResultsRef = useRef(stepResults);
+  const resultRef = useRef(result);
+  useEffect(() => { stepResultsRef.current = stepResults; resultRef.current = result; });
+  useEffect(() => {
+    registerExportPdf(() => {
+      const r = resultRef.current;
+      const sr = stepResultsRef.current;
+      if (!r) {
+        toast({ title: "Nothing to export", description: "Run a reaction first to generate a report." });
+        return;
+      }
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+      const pageW = doc.internal.pageSize.getWidth();
+      const margin = 14;
+      let y = 18;
+
+      doc.setFontSize(16).setFont("helvetica", "bold");
+      doc.text("Virtual Chemistry Lab — Reaction Report", margin, y);
+      y += 7;
+      doc.setFontSize(9).setFont("helvetica", "normal").setTextColor(120);
+      doc.text(`Generated: ${new Date().toLocaleString()}`, margin, y);
+      y += 8;
+      doc.setTextColor(0);
+
+      if (sr && sr.length > 0) {
+        sr.forEach((step, si) => {
+          if (y > 260) { doc.addPage(); y = 18; }
+          doc.setFontSize(11).setFont("helvetica", "bold");
+          doc.text(`Step ${si + 1}: ${step.stepLabel} (${step.stepDuration} min)`, margin, y);
+          y += 6;
+
+          const res = step.result as any;
+          if (res?.products && Array.isArray(res.products)) {
+            doc.setFontSize(9).setFont("helvetica", "bold");
+            doc.text("Products:", margin + 4, y);
+            y += 5;
+            doc.setFont("helvetica", "normal");
+            res.products.forEach((p: any) => {
+              const line = `• ${p.name ?? p}${p.yield_percent != null ? `  (${p.yield_percent}% yield)` : ""}`;
+              const wrapped = doc.splitTextToSize(line, pageW - margin * 2 - 4);
+              if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+              doc.text(wrapped, margin + 6, y);
+              y += wrapped.length * 4.5;
+            });
+          }
+
+          if (res?.safety_considerations && Array.isArray(res.safety_considerations) && res.safety_considerations.length > 0) {
+            if (y > 260) { doc.addPage(); y = 18; }
+            doc.setFontSize(9).setFont("helvetica", "bold");
+            doc.text("Safety:", margin + 4, y);
+            y += 5;
+            doc.setFont("helvetica", "normal");
+            res.safety_considerations.slice(0, 3).forEach((s: any) => {
+              const txt = typeof s === "string" ? s : s.description ?? String(s);
+              const wrapped = doc.splitTextToSize(`• ${txt}`, pageW - margin * 2 - 4);
+              if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+              doc.text(wrapped, margin + 6, y);
+              y += wrapped.length * 4.5;
+            });
+          }
+
+          if (res?.reaction_mechanism?.summary) {
+            if (y > 260) { doc.addPage(); y = 18; }
+            doc.setFontSize(9).setFont("helvetica", "bold");
+            doc.text("Mechanism:", margin + 4, y);
+            y += 5;
+            doc.setFont("helvetica", "normal");
+            const wrapped = doc.splitTextToSize(res.reaction_mechanism.summary, pageW - margin * 2 - 4);
+            if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+            doc.text(wrapped, margin + 6, y);
+            y += wrapped.length * 4.5;
+          }
+
+          y += 4;
+        });
+      } else {
+        // single-result fallback
+        const res = r as any;
+        if (res?.products && Array.isArray(res.products)) {
+          doc.setFontSize(11).setFont("helvetica", "bold");
+          doc.text("Products", margin, y); y += 6;
+          doc.setFontSize(9).setFont("helvetica", "normal");
+          res.products.forEach((p: any) => {
+            const line = `• ${p.name ?? p}${p.yield_percent != null ? `  (${p.yield_percent}% yield)` : ""}`;
+            doc.text(doc.splitTextToSize(line, pageW - margin * 2), margin + 4, y);
+            y += 5;
+          });
+        }
+      }
+
+      doc.save(`lab-reaction-report-${Date.now()}.pdf`);
+    });
+    return () => registerExportPdf(null);
+  }, [registerExportPdf]);
 
   return (
     <div className="flex flex-col h-screen w-full bg-background overflow-hidden relative" style={{ paddingTop: topOffset, paddingBottom: bottomOffset }}>
