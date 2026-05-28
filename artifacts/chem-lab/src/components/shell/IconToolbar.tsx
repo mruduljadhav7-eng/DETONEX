@@ -240,7 +240,13 @@ export function IconToolbar() {
         onClick={onRedo ?? undefined}
         disabled={!onRedo || !canRedo}
         enabledTooltip="Redo (Ctrl+Y)"
-        disabledTooltip={onRedo ? "Nothing to redo" : "Not available on this page"}
+        disabledTooltip={
+          !onRedo
+            ? "Not available on this page"
+            : canUndo
+              ? "Nothing to redo — at latest state"
+              : "Nothing to redo yet"
+        }
       />
     </div>
   );
