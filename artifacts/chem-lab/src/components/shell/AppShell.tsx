@@ -53,6 +53,17 @@ interface ShellContextValue {
   /** Registered "Load" action — called with the snapshot the user chose. */
   onLoad: ((snapshot: FormulationSnapshot) => void) | null;
   registerLoad: (fn: ((snapshot: FormulationSnapshot) => void) | null) => void;
+  /** Registered "Undo" action — pages that support history register this. */
+  onUndo: (() => void) | null;
+  registerUndo: (fn: (() => void) | null) => void;
+  /** Registered "Redo" action — pages that support history register this. */
+  onRedo: (() => void) | null;
+  registerRedo: (fn: (() => void) | null) => void;
+  /** Whether there is history to undo/redo — used to enable toolbar buttons. */
+  canUndo: boolean;
+  setCanUndo: (v: boolean) => void;
+  canRedo: boolean;
+  setCanRedo: (v: boolean) => void;
   /** Name of the currently active saved formulation, or null if unsaved. */
   currentFormulationName: string | null;
   setCurrentFormulationName: (name: string | null) => void;
@@ -92,6 +103,14 @@ const ShellContext = createContext<ShellContextValue>({
   registerPrint: () => {},
   onLoad: null,
   registerLoad: () => {},
+  onUndo: null,
+  registerUndo: () => {},
+  onRedo: null,
+  registerRedo: () => {},
+  canUndo: false,
+  setCanUndo: () => {},
+  canRedo: false,
+  setCanRedo: () => {},
   currentFormulationName: null,
   setCurrentFormulationName: () => {},
   isDirty: false,
@@ -123,6 +142,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [onSave, setOnSave] = useState<((name: string) => void) | null>(null);
   const [onPrint, setOnPrint] = useState<(() => void) | null>(null);
   const [onLoad, setOnLoad] = useState<((snapshot: FormulationSnapshot) => void) | null>(null);
+  const [onUndo, setOnUndo] = useState<(() => void) | null>(null);
+  const [onRedo, setOnRedo] = useState<(() => void) | null>(null);
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
   const [currentFormulationName, setCurrentFormulationName] = useState<string | null>(null);
   const [isDirty, setIsDirty] = useState(false);
   const [showToolbar, setShowToolbar] = useState(true);
@@ -169,6 +192,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setOnLoad(() => fn);
   }, []);
 
+  const registerUndo = useCallback((fn: (() => void) | null) => {
+    setOnUndo(() => fn);
+  }, []);
+
+  const registerRedo = useCallback((fn: (() => void) | null) => {
+    setOnRedo(() => fn);
+  }, []);
+
   // F5 → trigger registered Run action (prevent browser refresh)
   // Ctrl+S → trigger Save (handled in MenuBar which owns the name-prompt dialog)
   useEffect(() => {
@@ -213,6 +244,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         registerPrint,
         onLoad,
         registerLoad,
+        onUndo,
+        registerUndo,
+        onRedo,
+        registerRedo,
+        canUndo,
+        setCanUndo,
+        canRedo,
+        setCanRedo,
         currentFormulationName,
         setCurrentFormulationName,
         isDirty,

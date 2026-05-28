@@ -100,6 +100,7 @@ export function IconToolbar() {
   const {
     onRun, onExportPdf,
     onSave, onLoad, onPrint,
+    onUndo, onRedo, canUndo, canRedo,
     currentFormulationName,
     isDirty,
     setSaveAsOpen, setOpenDialogOpen,
@@ -204,8 +205,20 @@ export function IconToolbar() {
       <Divider />
 
       {/* ── Edit group ──────────────────────────────────────────────────────── */}
-      <ToolButton icon={Undo2} label="Undo" onClick={soon("Undo")} />
-      <ToolButton icon={Redo2} label="Redo" onClick={soon("Redo")} />
+      <ToolButton
+        icon={Undo2}
+        label="Undo"
+        onClick={onUndo ?? undefined}
+        disabled={!onUndo || !canUndo}
+        disabledTooltip={onUndo ? "Nothing to undo" : "Not available on this page"}
+      />
+      <ToolButton
+        icon={Redo2}
+        label="Redo"
+        onClick={onRedo ?? undefined}
+        disabled={!onRedo || !canRedo}
+        disabledTooltip={onRedo ? "Nothing to redo" : "Not available on this page"}
+      />
     </div>
   );
 }

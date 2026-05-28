@@ -16561,7 +16561,7 @@ function formatRelativeTime(isoString: string): string {
 
 export default function BallisticsPage() {
   const [, navigate] = useLocation();
-  const { registerRun, registerExportPdf, registerSave, registerLoad, registerPrint, setCurrentFormulationName, setStatusMessage, setIsDirty, topOffset, bottomOffset } = useShell();
+  const { registerRun, registerExportPdf, registerSave, registerLoad, registerPrint, registerUndo, registerRedo, setCanUndo, setCanRedo, setCurrentFormulationName, setStatusMessage, setIsDirty, topOffset, bottomOffset } = useShell();
   const [designerMode, setDesignerMode] = useState<DesignerMode>("advanced");
   const [platform, setPlatform] = useState<Platform | "">("");
   const [objective, setObjective] = useState("");
@@ -17198,16 +17198,46 @@ export default function BallisticsPage() {
     };
   });
 
+  // ── Undo / Redo history stack ──────────────────────────────────────────────
+  // Stores snapshots of all formulation fields (same shape as formSnapshotRef).
+  // Uses refs so history navigation never causes extra re-renders.
+  type FormSnapshot = Omit<FormulationSnapshot, "version" | "id" | "name" | "savedAt">;
+  const formHistoryRef = useRef<FormSnapshot[]>([]);
+  const historyIndexRef = useRef<number>(-1);
+  const isApplyingHistoryRef = useRef(false);
+
+  // Seed history with the initial snapshot once on mount.
+  useEffect(() => {
+    formHistoryRef.current = [{ ...formSnapshotRef.current }];
+    historyIndexRef.current = 0;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // ── Dirty-state tracking ───────────────────────────────────────────────────
   // Watches every formulation field. Skips the initial mount render so simply
   // opening the page doesn't immediately mark it dirty.
   // On load, React fires child effects before parent effects, so this runs
   // before AppShell's currentFormulationName effect that resets isDirty — the
   // net result after load is isDirty=false (correct).
+  // Also pushes a snapshot to the history stack on each real change, so Undo
+  // and Redo can step back through formulation edits.
   const _dirtySkipFirst = useRef(true);
   useEffect(() => {
+    if (isApplyingHistoryRef.current) {
+      // This render was triggered by an undo/redo restore — skip history push.
+      isApplyingHistoryRef.current = false;
+      return;
+    }
     if (_dirtySkipFirst.current) { _dirtySkipFirst.current = false; return; }
     setIsDirty(true);
+    // Trim forward branch and append the new snapshot (capped at 50 entries).
+    const snap: FormSnapshot = { ...formSnapshotRef.current };
+    const trimmed = formHistoryRef.current.slice(0, historyIndexRef.current + 1);
+    const next = [...trimmed, snap].slice(-50);
+    formHistoryRef.current = next;
+    historyIndexRef.current = next.length - 1;
+    setCanUndo(next.length > 1);
+    setCanRedo(false);
   }, [
     designerMode, platform, objective, customObjective, constraints, notes,
     compositionRows, useExistingComp, showAdvanced, chamberPressureMpa,
@@ -17267,6 +17297,51 @@ export default function BallisticsPage() {
     });
     return () => registerLoad(null);
   }, [registerLoad, applySnapshot, setCurrentFormulationName]);
+
+  // ── Undo / Redo registration ───────────────────────────────────────────────
+  // Stable refs so the handler functions never need to be re-registered.
+  const handleUndoRef = useRef<() => void>(() => {});
+  const handleRedoRef = useRef<() => void>(() => {});
+
+  // Keep the refs current on every render.
+  useEffect(() => {
+    handleUndoRef.current = () => {
+      const idx = historyIndexRef.current;
+      if (idx <= 0) return;
+      const newIdx = idx - 1;
+      isApplyingHistoryRef.current = true;
+      historyIndexRef.current = newIdx;
+      const snap = formHistoryRef.current[newIdx] as FormulationSnapshot;
+      applySnapshot({ version: 1, id: "", name: "", savedAt: "", ...snap });
+      setCanUndo(newIdx > 0);
+      setCanRedo(true);
+    };
+  });
+
+  useEffect(() => {
+    handleRedoRef.current = () => {
+      const idx = historyIndexRef.current;
+      const last = formHistoryRef.current.length - 1;
+      if (idx >= last) return;
+      const newIdx = idx + 1;
+      isApplyingHistoryRef.current = true;
+      historyIndexRef.current = newIdx;
+      const snap = formHistoryRef.current[newIdx] as FormulationSnapshot;
+      applySnapshot({ version: 1, id: "", name: "", savedAt: "", ...snap });
+      setCanUndo(true);
+      setCanRedo(newIdx < last);
+    };
+  });
+
+  useEffect(() => {
+    registerUndo(() => handleUndoRef.current());
+    return () => registerUndo(null);
+  }, [registerUndo]);
+
+  useEffect(() => {
+    registerRedo(() => handleRedoRef.current());
+    return () => registerRedo(null);
+  }, [registerRedo]);
 
   // ── Auto-save recovery draft ───────────────────────────────────────────────
   // Writes every 60 s and also synchronously on tab close / browser crash.
