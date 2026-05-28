@@ -93,7 +93,7 @@ import {
 } from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import { downloadFormulationPDF, downloadTestMatrixPDF, buildFormulationReportFilename, type TestMatrixPDFOpts, type TestMatrixRow } from "@/lib/reportExport";
-import { ISp, CStar, BurnRate, Tf, Density, Pc } from "@/components/ui/chem-sym";
+import { ISp, CStar, BurnRate, Tf, Density, Pc, Eps } from "@/components/ui/chem-sym";
 import { useShell } from "@/components/shell/AppShell";
 import {
   type KineticsConfidence,
@@ -1662,7 +1662,7 @@ function BurnRateCurveChart({
     <div>
       <div className="flex items-center justify-between mb-1.5">
         <p className="text-xs text-muted-foreground/50 font-medium uppercase tracking-wide">
-          Burn Rate vs Chamber Pressure
+          <BurnRate className="text-muted-foreground/50" /> vs Chamber Pressure
         </p>
         <div className="flex items-center gap-2">
           <ExportButton
@@ -1904,6 +1904,37 @@ function BurnRateCurveChart({
   );
 }
 
+// ── SVG axis-label helper — renders Isp with proper subscript inside Recharts SVG ──
+function IspSvgAxisLabel({
+  viewBox,
+  prefix = "",
+}: {
+  viewBox?: { x: number; y: number; width: number; height: number };
+  prefix?: string;
+}) {
+  if (!viewBox) return null;
+  const { x, y, height } = viewBox;
+  const cx = x + 16;
+  const cy = y + height / 2;
+  return (
+    <text
+      x={0}
+      y={0}
+      transform={`translate(${cx},${cy}) rotate(-90)`}
+      textAnchor="middle"
+      dominantBaseline="central"
+      fontSize={12}
+      fill="hsl(var(--muted-foreground) / 0.85)"
+      style={{ fontFamily: "inherit" }}
+    >
+      {prefix && <tspan>{prefix} </tspan>}
+      <tspan fontWeight={600} fill="hsl(221 83% 53%)">I</tspan>
+      <tspan fontWeight={500} fontSize={9} dy={4} fill="hsl(221 83% 53%)">sp</tspan>
+      <tspan dy={-4} fontWeight={400} fill="hsl(var(--muted-foreground) / 0.85)"> (s)</tspan>
+    </text>
+  );
+}
+
 // ── Isp vs O/F Ratio Chart ──────────────────────────────────────────────────────
 
 function IspVsOfChart({
@@ -1976,7 +2007,7 @@ function IspVsOfChart({
     <div>
       <div className="flex items-center justify-between mb-1.5">
         <p className="text-xs text-muted-foreground/50 font-medium uppercase tracking-wide">
-          Isp vs O/F Ratio (CEA sweep)
+          <ISp className="text-muted-foreground/50" /> vs O/F Ratio (CEA sweep)
         </p>
         <div className="flex items-center gap-2 flex-wrap justify-end">
           {optimal_of != null && optimal_isp_s != null && (
@@ -2017,7 +2048,7 @@ function IspVsOfChart({
             <YAxis
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Isp (s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" /* SVG text — no JSX */ }}
+              label={<IspSvgAxisLabel />}
               width={46}
               {...axisProps}
             />
@@ -2134,7 +2165,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
     <div>
       <div className="flex items-center justify-between mb-1.5">
         <p className="text-xs text-muted-foreground/50 font-medium uppercase tracking-wide">
-          Delivered Isp vs Expansion Ratio (ε sweep)
+          Delivered <ISp className="text-muted-foreground/50" /> vs Expansion Ratio (<Eps className="text-muted-foreground/50" /> sweep)
         </p>
         <div className="flex items-center gap-2 flex-wrap justify-end">
           {current_eps != null && currentChartIsp != null && (
@@ -2159,7 +2190,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
             <YAxis
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Isp del. (s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={<IspSvgAxisLabel prefix="del." />}
               width={46}
               {...axisProps}
             />
@@ -9298,9 +9329,9 @@ function OptimizerPanel({
                     <th className="text-left px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Composition (top components)</th>
                     <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap"><ISp /> (s)</th>
                     <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap"><CStar /> (m/s)</th>
-                    <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">ρ (g/cm³)</th>
+                    <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap"><Density /> (g/cm³)</th>
                     <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Impact (J)</th>
-                    <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">r (mm/s)</th>
+                    <th className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap"><BurnRate /> (mm/s)</th>
                     <th className="px-2 py-1.5" />
                   </tr>
                 </thead>
@@ -9839,7 +9870,7 @@ function DetailsDrawer({
                     <div className="mt-2 border border-border/40 rounded-lg overflow-hidden text-xs">
                       <div className="px-2.5 py-1.5 bg-sky-500/5 border-b border-border/30 flex items-center gap-1.5">
                         <span className="text-xs font-semibold uppercase tracking-wider text-sky-600/70 dark:text-sky-400/70">
-                          Isp vs Altitude Comparison
+                          <ISp className="text-sky-600/70 dark:text-sky-400/70" /> vs Altitude Comparison
                         </span>
                         {pAmbKpa && (
                           <span className="text-xs font-mono text-muted-foreground/40">
@@ -9850,7 +9881,7 @@ function DetailsDrawer({
                       <div className="divide-y divide-border/20">
                         <div className="flex items-center justify-between px-2.5 py-1.5 hover:bg-muted/8">
                           <div className="flex items-center gap-1.5">
-                            <span className="text-muted-foreground/70">Vacuum Isp (delivered)</span>
+                            <span className="text-muted-foreground/70">Vacuum <ISp className="text-muted-foreground/70" /> (delivered)</span>
                             <span
                               title="Delivered Isp in vacuum: no ambient back-pressure acts on the nozzle exit. This is the upper-bound performance at high altitude."
                               className="cursor-help text-[11px] px-1 py-0 rounded border bg-muted/20 border-border/30 text-muted-foreground/40"
@@ -9860,7 +9891,7 @@ function DetailsDrawer({
                         </div>
                         <div className="flex items-center justify-between px-2.5 py-1.5 hover:bg-muted/8">
                           <div className="flex items-center gap-1.5">
-                            <span className="text-sky-600/80 dark:text-sky-400/80 font-medium">{altLabel} Isp</span>
+                            <span className="text-sky-600/80 dark:text-sky-400/80 font-medium">{altLabel} <ISp className="text-sky-600/80 dark:text-sky-400/80" /></span>
                             <span
                               title={`Effective Isp at ${altLabel.toLowerCase()} — ambient back-pressure (P_a) acts against the nozzle exit, reducing net thrust. Formula: Isp(h) = Isp_vac − P_a × ε × c* / (P_c × g₀). Source: Sutton RPE §3-3.`}
                               className="cursor-help text-[11px] px-1 py-0 rounded border bg-sky-500/10 border-sky-500/20 text-sky-600/60 dark:text-sky-400/50"
@@ -12417,7 +12448,7 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
                 <YAxis
                   type="number"
                   domain={["auto", "auto"]}
-                  label={{ value: "Isp del. (s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+                  label={<IspSvgAxisLabel prefix="del." />}
                   width={46}
                   {...axisProps}
                 />
