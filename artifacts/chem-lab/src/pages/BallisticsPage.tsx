@@ -17270,17 +17270,30 @@ export default function BallisticsPage() {
   // ── Auto-save recovery draft ───────────────────────────────────────────────
   // Writes every 60 s and also synchronously on tab close / browser crash.
   // The recovery slot is separate from named saves and never shown in File > Open.
+  // Interval writes show a brief "Auto-saved" status message for 3 s before
+  // reverting to the normal mode label. beforeunload writes are silent (tab closing).
   useEffect(() => {
     function writeDraft() {
       saveRecoveryDraft({ savedAt: new Date().toISOString(), ...formSnapshotRef.current });
     }
-    const id = setInterval(writeDraft, 60_000);
+    let flashTimer: ReturnType<typeof setTimeout>;
+    function writeDraftAndFlash() {
+      writeDraft();
+      setStatusMessage("Auto-saved");
+      flashTimer = setTimeout(() => {
+        const m = formSnapshotRef.current.designerMode as string | undefined;
+        const label = m === "simple" ? "Simple Mode" : m === "expert" ? "Expert Mode" : "Advanced Mode";
+        setStatusMessage(`Ballistics Designer — ${label}`);
+      }, 3000);
+    }
+    const id = setInterval(writeDraftAndFlash, 60_000);
     window.addEventListener("beforeunload", writeDraft);
     return () => {
       clearInterval(id);
+      clearTimeout(flashTimer);
       window.removeEventListener("beforeunload", writeDraft);
     };
-  }, []);
+  }, [setStatusMessage]);
 
   // ── Bind mode label to status bar ─────────────────────────────────────────
   useEffect(() => {
