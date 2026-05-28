@@ -9350,9 +9350,16 @@ function OptimizerPanel({
         <div className="px-3 py-2 bg-muted/5 border border-border/30 rounded-lg space-y-2">
           <p className="text-xs text-muted-foreground/60 font-semibold uppercase tracking-wider">Weight allocation (must sum to 100)</p>
           <div className="grid grid-cols-4 gap-2">
-            {(["isp", "sensitivity", "density", "burn_rate"] as const).map(k => (
+            {(["isp", "sensitivity", "density", "burn_rate"] as const).map(k => {
+              const weightLabel: Record<typeof k, React.ReactNode> = {
+                isp:         <ISp />,
+                sensitivity: <>Sensitivity</>,
+                density:     <Density />,
+                burn_rate:   <BurnRate />,
+              };
+              return (
               <div key={k}>
-                <label className="text-xs text-muted-foreground/50 capitalize">{k.replace("_", " ")}</label>
+                <label className="text-xs text-muted-foreground/50 capitalize">{weightLabel[k]}</label>
                 <input
                   type="number" min={0} max={100} step={5}
                   value={weights[k]}
@@ -9360,7 +9367,8 @@ function OptimizerPanel({
                   className="w-full mt-0.5 px-2 py-1 border border-border/40 bg-background rounded text-xs font-mono text-foreground focus:outline-none"
                 />
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
