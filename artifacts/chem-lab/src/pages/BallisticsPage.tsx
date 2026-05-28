@@ -15487,7 +15487,7 @@ function CalibrationLibraryPanel({
                                             <th className="px-2.5 py-1 font-semibold text-muted-foreground/60 text-right whitespace-nowrap"># </th>
                                             <th className="px-2.5 py-1 font-semibold text-muted-foreground/60 text-right whitespace-nowrap">P (MPa)</th>
                                             <th className="px-2.5 py-1 font-semibold text-muted-foreground/60 text-right whitespace-nowrap">ṙ (mm/s)</th>
-                                            <th className="px-2.5 py-1 font-semibold text-muted-foreground/60 text-right whitespace-nowrap">r_fit (mm/s)</th>
+                                            <th className="px-2.5 py-1 font-semibold text-muted-foreground/60 text-right whitespace-nowrap">ṙ_fit (mm/s)</th>
                                             <th className="px-2.5 py-1 font-semibold text-muted-foreground/60 text-right whitespace-nowrap">Δ%</th>
                                           </tr>
                                         </thead>
