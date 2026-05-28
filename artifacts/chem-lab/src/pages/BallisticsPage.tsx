@@ -1585,7 +1585,7 @@ function BurnRateCurveChart({
   const noClassReference = referenceLaw == null;
   const calibratedLabel = isUserCalibrated ? "Calibrated" : (noClassReference ? "Modeled" : "Reference");
   const calibratedColor = CHART_COLORS.burnRate;
-  const referenceColor = CHART_COLORS.tf;
+  const referenceColor = CHART_COLORS.pc;
 
   const isOpPressureInRange =
     chamberPressureMpa != null && chamberPressureMpa >= pMin && chamberPressureMpa <= pMax;
