@@ -1,4 +1,5 @@
 import { useState } from "react";
+import jsPDF from "jspdf";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X, Zap, Target, Leaf, Clock, FlaskConical, ShieldAlert,
@@ -65,6 +66,84 @@ function confidenceBadge(level: string, isDark: boolean) {
   if (level === "HIGH") return <span className={cn("px-2 py-0.5 text-[10px] rounded-full bg-emerald-500/20 font-semibold", isDark ? "text-emerald-400" : "text-emerald-700")}>HIGH CONFIDENCE</span>;
   if (level === "MEDIUM") return <span className={cn("px-2 py-0.5 text-[10px] rounded-full bg-amber-500/20 font-semibold", isDark ? "text-amber-400" : "text-amber-700")}>MEDIUM CONFIDENCE</span>;
   return <span className="px-2 py-0.5 text-[10px] rounded-full bg-destructive/20 text-destructive font-semibold">LOW CONFIDENCE</span>;
+}
+
+// ── PDF export ────────────────────────────────────────────────────────────────
+
+function downloadOptimisePdf(data: OptimiseResult) {
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const pageW = doc.internal.pageSize.getWidth();
+  const margin = 14;
+  let y = 18;
+
+  doc.setFontSize(16).setFont("helvetica", "bold");
+  doc.text("Optimisation Report — MJ Labs", margin, y); y += 7;
+  doc.setFontSize(9).setFont("helvetica", "normal").setTextColor(120);
+  doc.text(`Generated: ${new Date().toLocaleString()}`, margin, y); y += 8;
+  doc.setTextColor(0);
+
+  const bc = data.best_conditions;
+  if (bc) {
+    doc.setFontSize(11).setFont("helvetica", "bold");
+    doc.text("Best Conditions", margin, y); y += 6;
+    doc.setFontSize(9).setFont("helvetica", "normal");
+    const fields: [string, unknown][] = [
+      ["Goal", bc.goal_used],
+      ["Temperature", bc.recommended_temperature_profile
+        ? `${bc.recommended_temperature_profile.start_C}→${bc.recommended_temperature_profile.end_C} °C`
+        : undefined],
+      ["Time", bc.time_h != null ? `${bc.time_h} h` : undefined],
+      ["Atmosphere", bc.atmosphere?.type],
+      ["Stirring", bc.stirring],
+      ["Expected Yield", bc.expected_yield_percent_range
+        ? `${bc.expected_yield_percent_range[0]}–${bc.expected_yield_percent_range[1]}%`
+        : undefined],
+    ];
+    fields.forEach(([label, val]) => {
+      if (val == null) return;
+      doc.text(`${label}: ${val}`, margin + 4, y); y += 5;
+    });
+    y += 2;
+  }
+
+  const ex = data.explanations;
+  if (ex?.summary) {
+    if (y > 260) { doc.addPage(); y = 18; }
+    doc.setFontSize(9).setFont("helvetica", "bold");
+    doc.text("Why These Changes:", margin, y); y += 5;
+    doc.setFont("helvetica", "normal");
+    const wrapped = doc.splitTextToSize(ex.summary, pageW - margin * 2);
+    if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+    doc.text(wrapped, margin + 4, y); y += wrapped.length * 4.5 + 2;
+  }
+
+  const mechSummary: string | undefined = data.mechanism?.summary;
+  const mechSteps: any[] = Array.isArray(data.mechanism?.key_steps)
+    ? data.mechanism.key_steps
+    : Array.isArray(data.mechanism?.steps)
+    ? data.mechanism.steps
+    : [];
+  if (mechSummary || mechSteps.length > 0) {
+    if (y > 260) { doc.addPage(); y = 18; }
+    doc.setFontSize(9).setFont("helvetica", "bold");
+    doc.text("Mechanism:", margin, y); y += 5;
+    doc.setFont("helvetica", "normal");
+    if (mechSummary) {
+      const wrapped = doc.splitTextToSize(mechSummary, pageW - margin * 2 - 4);
+      if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+      doc.text(wrapped, margin + 4, y); y += wrapped.length * 4.5 + 1;
+    }
+    mechSteps.forEach((ms: any, mi: number) => {
+      const txt = typeof ms === "string" ? ms : ms.description ?? String(ms);
+      const line = `${mi + 1}. ${txt}`;
+      const wrapped = doc.splitTextToSize(line, pageW - margin * 2 - 8);
+      if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+      doc.text(wrapped, margin + 8, y); y += wrapped.length * 4.5 + 1;
+    });
+    y += 2;
+  }
+
+  doc.save(`optimise-report-${Date.now()}.pdf`);
 }
 
 // ── Sub-panels ─────────────────────────────────────────────────────────────────
@@ -203,21 +282,24 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
         </div>
       )}
 
-      {/* Mechanism steps */}
-      {data.mechanism?.summary && (
-        <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Mechanism</p>
-          <p className="text-[11px] text-muted-foreground/80 leading-relaxed">{data.mechanism.summary}</p>
-          {(() => {
-            const steps: any[] = Array.isArray(data.mechanism.key_steps)
-              ? data.mechanism.key_steps
-              : Array.isArray(data.mechanism.steps)
-              ? data.mechanism.steps
-              : [];
-            if (steps.length === 0) return null;
-            return (
+      {/* Mechanism steps — shown when summary OR steps are present */}
+      {(() => {
+        const mechSummary: string | undefined = data.mechanism?.summary;
+        const mechSteps: any[] = Array.isArray(data.mechanism?.key_steps)
+          ? data.mechanism.key_steps
+          : Array.isArray(data.mechanism?.steps)
+          ? data.mechanism.steps
+          : [];
+        if (!mechSummary && mechSteps.length === 0) return null;
+        return (
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Mechanism</p>
+            {mechSummary && (
+              <p className="text-[11px] text-muted-foreground/80 leading-relaxed">{mechSummary}</p>
+            )}
+            {mechSteps.length > 0 && (
               <ol className="space-y-1.5">
-                {steps.map((ms: any, mi: number) => {
+                {mechSteps.map((ms: any, mi: number) => {
                   const txt = typeof ms === "string" ? ms : ms.description ?? String(ms);
                   return (
                     <li key={mi} className="flex items-start gap-2 text-[11px] text-foreground/80 leading-relaxed">
@@ -227,10 +309,10 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
                   );
                 })}
               </ol>
-            );
-          })()}
-        </div>
-      )}
+            )}
+          </div>
+        );
+      })()}
 
       {/* Human escalation */}
       {data.human_escalation?.needed && (
@@ -570,10 +652,19 @@ function ExportTab({ data }: { data: OptimiseResult }) {
 
   return (
     <div className="space-y-5">
-      {/* Download button */}
+      {/* PDF report download */}
+      <button
+        onClick={() => downloadOptimisePdf(data)}
+        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 transition-colors font-medium text-sm"
+      >
+        <FileText className="w-4 h-4" />
+        Download PDF Report
+      </button>
+
+      {/* ELN JSON download */}
       <button
         onClick={handleDownload}
-        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 transition-colors font-medium text-sm"
+        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-muted/30 border border-border/40 text-muted-foreground hover:bg-muted/50 transition-colors font-medium text-sm"
       >
         <Download className="w-4 h-4" />
         Download Full ELN Record (JSON)
