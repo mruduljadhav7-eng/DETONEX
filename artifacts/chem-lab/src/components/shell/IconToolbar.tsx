@@ -19,6 +19,9 @@ import {
 import { useShell } from "./AppShell";
 import { cn } from "@/lib/utils";
 
+const isMac = typeof navigator !== "undefined" && /mac/i.test(navigator.platform);
+const mod = isMac ? "⌘" : "Ctrl";
+
 // ── Single tool button ────────────────────────────────────────────────────────
 
 interface ToolButtonProps {
@@ -148,7 +151,7 @@ export function IconToolbar() {
         label="Open"
         onClick={() => setOpenDialogOpen(true)}
         disabled={!onLoad}
-        enabledTooltip="Open (Ctrl+O)"
+        enabledTooltip={`Open (${mod}+O)`}
         disabledTooltip="Not available on this page"
       />
       <ToolButton
@@ -156,7 +159,7 @@ export function IconToolbar() {
         label="Save"
         onClick={handleSave}
         disabled={!onSave}
-        enabledTooltip="Save (Ctrl+S)"
+        enabledTooltip={`Save (${mod}+S)`}
         disabledTooltip="Not available on this page"
       />
       <ToolButton
@@ -164,7 +167,7 @@ export function IconToolbar() {
         label="Print"
         onClick={onPrint ?? undefined}
         disabled={!onPrint}
-        enabledTooltip="Print (Ctrl+P)"
+        enabledTooltip={`Print (${mod}+P)`}
         disabledTooltip="Not available on this page"
       />
 
@@ -226,7 +229,7 @@ export function IconToolbar() {
         label="Undo"
         onClick={onUndo ?? undefined}
         disabled={!onUndo || !canUndo}
-        enabledTooltip={undoLabel ? `Undo: Change ${undoLabel} (Ctrl+Z)` : "Undo (Ctrl+Z)"}
+        enabledTooltip={undoLabel ? `Undo: Change ${undoLabel} (${mod}+Z)` : `Undo (${mod}+Z)`}
         disabledTooltip={
           !onUndo
             ? "Not available on this page"
@@ -240,7 +243,7 @@ export function IconToolbar() {
         label="Redo"
         onClick={onRedo ?? undefined}
         disabled={!onRedo || !canRedo}
-        enabledTooltip={redoLabel ? `Redo: Change ${redoLabel} (Ctrl+Y)` : "Redo (Ctrl+Y)"}
+        enabledTooltip={redoLabel ? `Redo: Change ${redoLabel} (${isMac ? `${mod}+⇧+Z` : `${mod}+Y`})` : (isMac ? `Redo (${mod}+⇧+Z)` : `Redo (${mod}+Y)`)}
         disabledTooltip={
           !onRedo
             ? "Not available on this page"

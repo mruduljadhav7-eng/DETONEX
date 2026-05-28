@@ -591,25 +591,25 @@ export function MenuBar() {
           <MenuItemRow
             icon={FilePlus2}
             label="New Formulation"
-            shortcut="Ctrl+N"
+            shortcut={`${mod}+N`}
             onClick={() => handleNavGuard(() => { setCurrentFormulationName(null); navigate("/"); })}
           />
           <MenuItemRow
             icon={FolderOpen}
             label="Open…"
-            shortcut="Ctrl+O"
+            shortcut={`${mod}+O`}
             onClick={() => setOpenDialogOpen(true)}
           />
           <MenuItemRow
             icon={Save}
             label={currentFormulationName ? `Save "${currentFormulationName}"` : "Save"}
-            shortcut="Ctrl+S"
+            shortcut={`${mod}+S`}
             onClick={handleSave}
           />
           <MenuItemRow
             icon={Save}
             label="Save As…"
-            shortcut="Ctrl+Shift+S"
+            shortcut={isMac ? `${mod}+⇧+S` : `${mod}+Shift+S`}
             onClick={() => {
               if (!onSave) { toast.info("Nothing to save — open the Ballistics Designer first"); return; }
               setSaveAsOpen(true);
@@ -618,7 +618,7 @@ export function MenuBar() {
           <DropdownMenuSeparator />
           <MenuItemRow icon={Upload} label="Import CSV / JSON…" onClick={soon("Import")} />
           <MenuItemRow icon={FileDown} label="Export Report PDF…" onClick={onExportPdf ?? soon("Export PDF")} />
-          <MenuItemRow icon={Printer} label="Print…" shortcut="Ctrl+P" onClick={onPrint ?? soon("Print")} />
+          <MenuItemRow icon={Printer} label="Print…" shortcut={`${mod}+P`} onClick={onPrint ?? soon("Print")} />
           <DropdownMenuSeparator />
           {recent.length > 0 ? (
             <DropdownMenuSub>
@@ -653,8 +653,8 @@ export function MenuBar() {
       label: "Edit",
       content: (
         <>
-          <MenuItemRow icon={Undo2} label="Undo" shortcut="Ctrl+Z" onClick={soon("Undo")} />
-          <MenuItemRow icon={Redo2} label="Redo" shortcut="Ctrl+Y" onClick={soon("Redo")} />
+          <MenuItemRow icon={Undo2} label="Undo" shortcut={`${mod}+Z`} onClick={soon("Undo")} />
+          <MenuItemRow icon={Redo2} label="Redo" shortcut={isMac ? `${mod}+⇧+Z` : `${mod}+Y`} onClick={soon("Redo")} />
           <DropdownMenuSeparator />
           <MenuItemRow icon={Copy} label="Copy Results" onClick={soon("Copy Results")} />
           <MenuItemRow icon={ClipboardList} label="Copy Formulation" onClick={soon("Copy Formulation")} />
