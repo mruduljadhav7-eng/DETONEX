@@ -344,7 +344,7 @@ export function MenuBar() {
   const [, navigate] = useLocation();
   const { toggleTheme, theme } = useTheme();
   const {
-    onRun, onExportPdf,
+    onRun, onExportPdf, onPrint,
     onSave, onLoad,
     currentFormulationName, setCurrentFormulationName,
     isDirty,
@@ -458,7 +458,7 @@ export function MenuBar() {
           <DropdownMenuSeparator />
           <MenuItemRow icon={Upload} label="Import CSV / JSON…" onClick={soon("Import")} />
           <MenuItemRow icon={FileDown} label="Export Report PDF…" onClick={onExportPdf ?? soon("Export PDF")} />
-          <MenuItemRow icon={Printer} label="Print…" shortcut="Ctrl+P" onClick={soon("Print")} />
+          <MenuItemRow icon={Printer} label="Print…" shortcut="Ctrl+P" onClick={onPrint ?? soon("Print")} />
           <DropdownMenuSeparator />
           {recent.length > 0 ? (
             <DropdownMenuSub>
