@@ -5033,6 +5033,21 @@ function JWLExportButtons({
     setPreviewBg(b => b === "dark" ? "light" : "dark");
   }, []);
 
+  // ── LS-DYNA overflow fixes ────────────────────────────────────────────────
+  // Maps "lineIdx:fieldIdx" → sci-notation replacement string chosen by user.
+  const [lsDynaOverrides, setLsDynaOverrides] = useState<Record<string, string>>({});
+
+  // Clear all overrides whenever the underlying JWL source values change so
+  // stale sci-notation strings cannot survive to corrupt a freshly-computed card.
+  useEffect(() => {
+    setLsDynaOverrides({});
+  }, [jwl, detVelKmS, detPressureGPa, formulationName]);
+
+  const fixField = useCallback((lineIdx: number, fieldIdx: number, sciNotation: string) => {
+    setLsDynaOverrides(prev => ({ ...prev, [`${lineIdx}:${fieldIdx}`]: sciNotation }));
+  }, []);
+  const resetOverrides = useCallback(() => setLsDynaOverrides({}), []);
+
   // ── Server-side preference sync ──────────────────────────────────────────────
   // prefsFetchDone gates the write effect so localStorage-initialised defaults
   // cannot race against an in-flight GET and overwrite existing server prefs.
@@ -5140,6 +5155,8 @@ function JWLExportButtons({
     const meta: Map<number, LsDynaFieldMeta[]> = new Map();
 
     // Like the old f() but also records metadata at (lineIdx, fieldIdx).
+    // If the user has applied a sci-notation fix for this field, the override
+    // value is used instead of the default toFixed(6) rendering.
     const f = (
       v: number | string,
       lineIdx: number,
@@ -5147,11 +5164,15 @@ function JWLExportButtons({
       label: string,
       w = FIELD_W,
     ): string => {
-      const raw = String(typeof v === "number" ? v.toFixed(6) : v);
+      const overrideKey = `${lineIdx}:${fieldIdx}`;
+      const overrideVal = lsDynaOverrides[overrideKey];
+      const raw = overrideVal ?? String(typeof v === "number" ? v.toFixed(6) : v);
       const len = raw.length;
       const overflows = len > w;
+      // Only offer a sci-notation fix when the field is not already overridden
+      // and the original numeric value actually overflows the column.
       const sciNotation =
-        typeof v === "number" && overflows ? v.toExponential(3) : undefined;
+        !overrideVal && typeof v === "number" && overflows ? v.toExponential(3) : undefined;
       if (!meta.has(lineIdx)) meta.set(lineIdx, []);
       meta.get(lineIdx)![fieldIdx] = { label, raw, len, overflows, sciNotation };
       return raw.padStart(w);
@@ -5214,7 +5235,22 @@ function JWLExportButtons({
     lines.push("$");
 
     return { lsDynaCard: lines.join("\n"), lsDynaFieldMeta: meta };
-  }, [jwl, detVelKmS, detPressureGPa, formulationName]);
+  }, [jwl, detVelKmS, detPressureGPa, formulationName, lsDynaOverrides]);
+
+  // Fix all currently-overflowing fields in one click by applying their sci-notation values.
+  const fixAllFields = useCallback(() => {
+    setLsDynaOverrides(prev => {
+      const next = { ...prev };
+      lsDynaFieldMeta.forEach((fields, lineIdx) => {
+        fields.forEach((fieldInfo, fieldIdx) => {
+          if (fieldInfo.overflows && fieldInfo.sciNotation) {
+            next[`${lineIdx}:${fieldIdx}`] = fieldInfo.sciNotation;
+          }
+        });
+      });
+      return next;
+    });
+  }, [lsDynaFieldMeta]);
 
   const doCopy = useCallback((text: string, label: string, setDone: (v: boolean) => void) => {
     if (!navigator.clipboard) { toast.error("Clipboard not available"); return; }
@@ -5400,13 +5436,23 @@ function JWLExportButtons({
                 "field boundary displaced — an earlier field on this row exceeds 10 chars";
             }
 
+            const hasFix = overflowsFromMeta && !!fieldInfo?.sciNotation;
+            const capturedLineIdx = lineIdx;
+            const capturedFieldIdx = i;
+            const capturedSci = fieldInfo?.sciNotation ?? "";
+
             parts.push(
-              <span
-                key={i}
-                className={tc.overflow}
-                title={tooltipText}
-              >
-                {chunk}
+              <span key={i} className="inline-flex items-baseline gap-0.5">
+                <span className={tc.overflow} title={tooltipText}>{chunk}</span>
+                {hasFix && (
+                  <button
+                    onClick={() => fixField(capturedLineIdx, capturedFieldIdx, capturedSci)}
+                    title={`Rewrite as ${capturedSci} (scientific notation — fits in 10 chars)`}
+                    className="inline-flex items-center gap-px px-1 py-px text-[7.5px] font-bold rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/30 transition-colors leading-none select-none cursor-pointer border border-rose-400/30 hover:border-rose-400/60"
+                  >
+                    Fix&nbsp;→
+                  </button>
+                )}
               </span>
             );
           } else {
@@ -5510,7 +5556,7 @@ function JWLExportButtons({
         {line === "" && <span>&#8203;</span>}
       </span>
     ));
-  }, [activeCard, previewTheme, previewMode, previewBg, lsDynaFieldMeta]);
+  }, [activeCard, previewTheme, previewMode, previewBg, lsDynaFieldMeta, fixField]);
 
   // Count overflowing 10-char fields in the LS-DYNA card so the banner can
   // report the exact number. Reuses the same column-boundary logic as the
@@ -5795,11 +5841,49 @@ function JWLExportButtons({
           {previewMode === "lsdyna" && lsDynaOverflowCount > 0 && (
             <div className="flex items-start gap-2 px-3 py-2 bg-rose-500/10 border-t border-rose-500/20">
               <span className="text-rose-500 text-[11px] leading-none mt-px flex-shrink-0">⚠</span>
-              <p className="text-[10px] text-rose-600 dark:text-rose-400 leading-snug">
-                <span className="font-semibold">Field overflow:</span>{" "}
-                {lsDynaOverflowCount} field{lsDynaOverflowCount > 1 ? "s exceed" : " exceeds"} the 10-char
-                column width — the card will not parse correctly in LS-DYNA. Copy or download is blocked until resolved.
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] text-rose-600 dark:text-rose-400 leading-snug">
+                  <span className="font-semibold">Field overflow:</span>{" "}
+                  {lsDynaOverflowCount} field{lsDynaOverflowCount > 1 ? "s exceed" : " exceeds"} the 10-char
+                  column width — the card will not parse correctly in LS-DYNA. Click{" "}
+                  <span className="font-semibold">Fix →</span> on each highlighted field, or use{" "}
+                  <span className="font-semibold">Fix all</span> below.
+                </p>
+                <div className="flex items-center gap-1.5 mt-1.5">
+                  <button
+                    onClick={fixAllFields}
+                    title="Rewrite all overflowing fields using scientific notation"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[9px] font-bold bg-rose-500/15 border-rose-400/40 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25 hover:border-rose-400/60 transition-colors leading-none"
+                  >
+                    Fix all fields →
+                  </button>
+                  {Object.keys(lsDynaOverrides).length > 0 && (
+                    <button
+                      onClick={resetOverrides}
+                      title="Undo all scientific-notation rewrites and restore original values"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[9px] font-medium bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-border/60 hover:text-foreground/70 transition-colors leading-none"
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+          {/* Reset button shown even after all overflows are fixed (so user can undo) */}
+          {previewMode === "lsdyna" && lsDynaOverflowCount === 0 && Object.keys(lsDynaOverrides).length > 0 && (
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-500/8 border-t border-emerald-500/20">
+              <span className="text-emerald-500 text-[10px] leading-none flex-shrink-0">✓</span>
+              <p className="text-[10px] text-emerald-600 dark:text-emerald-400 leading-snug flex-1">
+                All fields fit — card is ready to copy or download.
               </p>
+              <button
+                onClick={resetOverrides}
+                title="Undo all scientific-notation rewrites and restore original values"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[9px] font-medium bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-border/60 hover:text-foreground/70 transition-colors leading-none flex-shrink-0"
+              >
+                Reset
+              </button>
             </div>
           )}
           {/* AUTODYN value-too-long banner — shown when ≥1 numeric token exceeds 20 chars */}
