@@ -602,6 +602,29 @@ function LabContent() {
     };
   }, [setStatusMessage, setLastAutoSavedAt]);
 
+  // Ctrl+S / Cmd+S → immediate manual save that also updates lastAutoSavedAt
+  // so the status-bar tooltip is accurate right away (not deferred until the
+  // next 60 s auto-save interval fires).
+  useEffect(() => {
+    let flashTimer: ReturnType<typeof setTimeout>;
+    function handleManualSave(e: KeyboardEvent) {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "s") return;
+      const s = stepsForDraftRef.current;
+      const hasMeaningfulWork = s.some(step => step.chemicals.length > 0);
+      if (!hasMeaningfulWork) return;
+      saveLabRecoveryDraft({ savedAt: new Date().toISOString(), steps: s, activeStepIndex: 0 });
+      setLastAutoSavedAt(new Date());
+      setStatusMessage("Saved");
+      clearTimeout(flashTimer);
+      flashTimer = setTimeout(() => setStatusMessage("Virtual Chemistry Lab"), 3000);
+    }
+    window.addEventListener("keydown", handleManualSave);
+    return () => {
+      window.removeEventListener("keydown", handleManualSave);
+      clearTimeout(flashTimer);
+    };
+  }, [setStatusMessage, setLastAutoSavedAt]);
+
   // Centralized: consume any pending import handoff (from RetroPage or the
   // Scan dialog) and apply it to the workspace. Returns true when something
   // was loaded so callers can react accordingly.
