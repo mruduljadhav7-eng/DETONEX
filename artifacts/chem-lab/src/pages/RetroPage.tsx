@@ -2665,7 +2665,7 @@ export default function RetroPage() {
         </div>
       )}
 
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 overflow-hidden print:overflow-visible print:block">
         {/* Sidebar */}
         <aside className="w-64 flex-shrink-0 border-r border-border/60 bg-card overflow-y-auto p-4 space-y-4 print:hidden">
           <SidebarSection>
@@ -2822,7 +2822,7 @@ export default function RetroPage() {
         </aside>
 
         {/* Main content */}
-        <main className="flex-1 overflow-y-auto p-6 space-y-4">
+        <main className="flex-1 overflow-y-auto p-6 space-y-4 print:overflow-visible">
           {/* Idle state */}
           {!result && !loading && !error && (
             <div className="flex flex-col items-center justify-center py-20 gap-6 text-center">

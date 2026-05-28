@@ -1009,7 +1009,7 @@ function LabContent() {
       <div className="flex flex-1 w-full pb-4 px-4 gap-4 relative z-10 min-h-0">
         <div className="print:hidden"><ChemicalLibrary /></div>
 
-        <div className="flex-1 relative rounded-2xl overflow-hidden shadow-2xl border border-white/5 ring-1 ring-black/50 lab-center-panel">
+        <div className="flex-1 relative rounded-2xl overflow-hidden shadow-2xl border border-white/5 ring-1 ring-black/50 lab-center-panel print:hidden">
           <LabScene isReacting={isReacting} />
 
           {/* Reaction overlay — professional progress */}
@@ -1036,6 +1036,52 @@ function LabContent() {
         </div>
 
         <div className="print:hidden"><WorkspaceControls onReact={handleReact} /></div>
+      </div>
+
+      {/* Print-only workspace summary — replaces the animated flask */}
+      <div className="hidden print:block px-8 py-4 space-y-3">
+        {steps.some(s => s.chemicals.length > 0) ? (
+          steps.map((step, idx) => (
+            <div key={step.id ?? idx} className="border border-gray-300 rounded-lg p-4 break-inside-avoid">
+              <div className="flex items-center gap-4 mb-2">
+                <span className="font-semibold text-sm">{step.label || `Step ${idx + 1}`}</span>
+                <span className="text-xs text-gray-500 font-mono">{step.duration} min</span>
+                <span className="text-xs text-gray-500 font-mono">{step.temperature}°C</span>
+                <span className="text-xs text-gray-500 font-mono">{step.pressure} atm</span>
+                {step.atmosphere !== "air" && (
+                  <span className="text-xs text-gray-500 font-mono capitalize">{step.atmosphere}</span>
+                )}
+                {step.stirring !== "none" && (
+                  <span className="text-xs text-gray-500 font-mono capitalize">{step.stirring}</span>
+                )}
+              </div>
+              {step.chemicals.length === 0 ? (
+                <p className="text-xs text-gray-400 italic">No reagents loaded</p>
+              ) : (
+                <table className="w-full text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b border-gray-200">
+                      <th className="text-left py-1 pr-4 text-gray-600 font-semibold">Reagent</th>
+                      <th className="text-left py-1 pr-4 text-gray-600 font-semibold">Amount</th>
+                      <th className="text-left py-1 text-gray-600 font-semibold">Phase</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {step.chemicals.map((c, ci) => (
+                      <tr key={c.chemicalId ?? ci} className="border-b border-gray-100 last:border-0">
+                        <td className="py-1 pr-4 font-medium">{c.chemicalData.name}</td>
+                        <td className="py-1 pr-4 font-mono">{c.amount} {c.unit}</td>
+                        <td className="py-1 capitalize text-gray-500">{c.chemicalData.state}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          ))
+        ) : (
+          <p className="text-sm text-gray-400 italic">No reagents loaded in workspace</p>
+        )}
       </div>
 
       <div className="print:hidden"><HistoryDrawer /></div>
