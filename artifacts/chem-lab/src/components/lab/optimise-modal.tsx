@@ -5,7 +5,7 @@ import {
   X, Zap, Target, Leaf, Clock, FlaskConical, ShieldAlert,
   FileText, Download, ChevronRight, AlertTriangle, CheckCircle2,
   Loader2, Beaker, BarChart3, ClipboardList, Settings2,
-  GraduationCap, Star,
+  GraduationCap, Star, ListOrdered,
 } from "lucide-react";
 import type { ReactionResult } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
@@ -15,7 +15,7 @@ import { useTheme } from "@/hooks/use-theme";
 
 type Mode = "STANDARD" | "EXTERNAL_ROUTE_STEP" | "BATCH_COMPARISON" | "ASSESSMENT";
 type Goal = "MAX_YIELD" | "SAFER_GREENER" | "SHORTEST_TIME";
-type ResultTab = "overview" | "doe" | "safety" | "sop" | "export";
+type ResultTab = "overview" | "mechanism" | "doe" | "safety" | "sop" | "export";
 
 interface OptimiseResult {
   routing: string;
@@ -282,38 +282,6 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
         </div>
       )}
 
-      {/* Mechanism steps — shown when summary OR steps are present */}
-      {(() => {
-        const mechSummary: string | undefined = data.mechanism?.summary;
-        const mechSteps: any[] = Array.isArray(data.mechanism?.key_steps)
-          ? data.mechanism.key_steps
-          : Array.isArray(data.mechanism?.steps)
-          ? data.mechanism.steps
-          : [];
-        if (!mechSummary && mechSteps.length === 0) return null;
-        return (
-          <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Mechanism</p>
-            {mechSummary && (
-              <p className="text-[11px] text-muted-foreground/80 leading-relaxed">{mechSummary}</p>
-            )}
-            {mechSteps.length > 0 && (
-              <ol className="space-y-1.5">
-                {mechSteps.map((ms: any, mi: number) => {
-                  const txt = typeof ms === "string" ? ms : ms.description ?? String(ms);
-                  return (
-                    <li key={mi} className="flex items-start gap-2 text-[11px] text-foreground/80 leading-relaxed">
-                      <span className={cn("font-bold font-mono flex-shrink-0 min-w-[18px]", isDark ? "text-teal-400" : "text-teal-700")}>{mi + 1}.</span>
-                      {txt}
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-          </div>
-        );
-      })()}
-
       {/* Human escalation */}
       {data.human_escalation?.needed && (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-2">
@@ -325,6 +293,58 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
             <p className={cn("text-[10px] italic", isDark ? "text-amber-300/60" : "text-amber-800/60")}>Reason: {data.human_escalation.reason}</p>
           )}
         </div>
+      )}
+    </div>
+  );
+}
+
+function MechanismTab({ data }: { data: OptimiseResult }) {
+  const { theme } = useTheme();
+  const isDark = theme !== "light";
+  const mechSummary: string | undefined = data.mechanism?.summary;
+  const mechSteps: any[] = Array.isArray(data.mechanism?.key_steps)
+    ? data.mechanism.key_steps
+    : Array.isArray(data.mechanism?.steps)
+    ? data.mechanism.steps
+    : [];
+
+  if (!mechSummary && mechSteps.length === 0) {
+    return <p className="text-muted-foreground text-sm">No mechanism data available.</p>;
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-1.5">
+        <ListOrdered className="w-3.5 h-3.5 text-teal-500/80" />
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Reaction Mechanism</p>
+      </div>
+
+      {mechSummary && (
+        <div className={cn(
+          "rounded-xl border p-4",
+          isDark ? "border-teal-700/30 bg-teal-900/10" : "border-teal-300/40 bg-teal-50/60"
+        )}>
+          <p className="text-[12px] leading-relaxed text-foreground/80">{mechSummary}</p>
+        </div>
+      )}
+
+      {mechSteps.length > 0 && (
+        <ol className="space-y-2">
+          {mechSteps.map((ms: any, mi: number) => {
+            const txt = typeof ms === "string" ? ms : ms.description ?? String(ms);
+            return (
+              <li key={mi} className="flex items-start gap-3 rounded-lg border border-border/30 bg-muted/10 px-4 py-3">
+                <span className={cn(
+                  "font-bold font-mono text-sm flex-shrink-0 min-w-[22px]",
+                  isDark ? "text-teal-400" : "text-teal-700"
+                )}>
+                  {mi + 1}.
+                </span>
+                <p className="text-[12px] text-foreground/80 leading-relaxed">{txt}</p>
+              </li>
+            );
+          })}
+        </ol>
       )}
     </div>
   );
@@ -844,8 +864,15 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
     }
   }
 
+  const hasMechanism = !!optimResult && (
+    (Array.isArray(optimResult.mechanism?.key_steps) && optimResult.mechanism.key_steps.length > 0) ||
+    (Array.isArray(optimResult.mechanism?.steps) && optimResult.mechanism.steps.length > 0) ||
+    !!optimResult.mechanism?.summary
+  );
+
   const tabs: { id: ResultTab; label: string; icon: any }[] = [
     { id: "overview", label: "Best Conditions", icon: Target },
+    ...(hasMechanism ? [{ id: "mechanism" as ResultTab, label: "Mechanism", icon: ListOrdered }] : []),
     { id: "doe", label: "DoE Preview", icon: BarChart3 },
     { id: "safety", label: "Safety", icon: ShieldAlert },
     { id: "sop", label: "SOP", icon: ClipboardList },
@@ -1027,6 +1054,7 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
                       {/* Tab content */}
                       <div className="flex-1 overflow-y-auto p-5">
                         {activeTab === "overview" && <OverviewTab data={optimResult} />}
+                        {activeTab === "mechanism" && <MechanismTab data={optimResult} />}
                         {activeTab === "doe" && <DoeTab data={optimResult} />}
                         {activeTab === "safety" && <SafetyTab data={optimResult} />}
                         {activeTab === "sop" && <SopTab data={optimResult} />}
