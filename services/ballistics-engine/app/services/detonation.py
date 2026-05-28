@@ -1184,6 +1184,7 @@ def _blend_jwl(
     for w_frac, name in det_fractions:
         has_jwl = False
         source = "no_data"
+        resolved_user_params: dict[str, float] | None = None
         if custom_jwl:
             user_params = _resolve_custom_jwl(name, custom_jwl)
             if user_params is not None:
@@ -1191,16 +1192,28 @@ def _blend_jwl(
                 if required.issubset(user_params.keys()):
                     has_jwl = True
                     source = "user"
+                    resolved_user_params = {k: float(user_params[k]) for k in required}
         if not has_jwl:
             if _resolve_jwl(name) is not None:
                 has_jwl = True
                 source = "database"
-        ingredient_coverage.append({
+        coverage_item: dict[str, Any] = {
             "name": name,
             "mass_fraction": round(w_frac, 4),
             "has_jwl": has_jwl,
             "source": source,
-        })
+        }
+        # When the user supplied their own parameters, also look up the built-in
+        # database entry so the frontend can show a deviation diff badge.
+        if source == "user" and resolved_user_params is not None:
+            coverage_item["user_jwl"] = resolved_user_params
+            db_params = _resolve_jwl(name)
+            if db_params is not None:
+                jwl_keys = {"A", "B", "R1", "R2", "omega", "E0", "rho0"}
+                coverage_item["db_jwl"] = {
+                    k: float(db_params[k]) for k in jwl_keys if k in db_params
+                }
+        ingredient_coverage.append(coverage_item)
     result["ingredient_coverage"] = ingredient_coverage
 
     return result

@@ -5,7 +5,7 @@ Pydantic request/response schemas for the Ballistics Engine API.
 from __future__ import annotations
 
 import datetime
-from typing import Any, Literal
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -448,6 +448,21 @@ class JWLIngredientCoverage(BaseModel):
             "Parameter provenance for this ingredient: 'user' if a caller-supplied override "
             "was used, 'database' if the built-in JWL database was used, "
             "'no_data' if no JWL parameters were available for this ingredient."
+        ),
+    )
+    user_jwl: Optional[dict[str, float]] = Field(
+        None,
+        description=(
+            "Resolved user-supplied JWL parameters (A, B, R1, R2, omega, E0, rho0). "
+            "Only present when source='user'."
+        ),
+    )
+    db_jwl: Optional[dict[str, float]] = Field(
+        None,
+        description=(
+            "Built-in database JWL reference values for the same compound. "
+            "Only present when source='user' AND a database entry exists, "
+            "enabling the frontend to show a deviation warning."
         ),
     )
 

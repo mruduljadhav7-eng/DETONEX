@@ -967,6 +967,11 @@ interface JWLIngredientCoverage {
   source?: "user" | "database" | "no_data" | "not_applicable";
   is_detonating?: boolean;
   role?: string;
+  /** User-supplied JWL parameter values. Only present when source === "user". */
+  user_jwl?: Record<string, number>;
+  /** Built-in DB reference values for the same compound. Only present when
+   *  source === "user" AND a database entry exists, for deviation comparison. */
+  db_jwl?: Record<string, number>;
 }
 
 interface JWLResult {
@@ -13271,6 +13276,26 @@ function ResultsModal({
                                   const isUser  = !isInert && ing.source === "user";
                                   const isDb    = !isInert && (ing.source === "database" || (ing.has_jwl && !isUser));
                                   const isMissing = !isInert && !isUser && !isDb;
+
+                                  // Compute per-param deviations when the user supplied their own
+                                  // values AND a DB reference exists for the same compound.
+                                  const JWL_PARAM_KEYS = ["A", "B", "R1", "R2", "omega", "E0", "rho0"] as const;
+                                  const DEVIATION_THRESHOLD = 0.20; // 20 % relative
+                                  type DeviationEntry = { param: string; userVal: number; dbVal: number; pct: number };
+                                  const deviations: DeviationEntry[] = [];
+                                  if (isUser && ing.user_jwl && ing.db_jwl) {
+                                    for (const p of JWL_PARAM_KEYS) {
+                                      const uv = ing.user_jwl[p];
+                                      const dv = ing.db_jwl[p];
+                                      if (uv !== undefined && dv !== undefined && Math.abs(dv) > 1e-12) {
+                                        const pct = (uv - dv) / Math.abs(dv);
+                                        if (Math.abs(pct) > DEVIATION_THRESHOLD) {
+                                          deviations.push({ param: p, userVal: uv, dbVal: dv, pct });
+                                        }
+                                      }
+                                    }
+                                  }
+
                                   return (
                                     <div
                                       key={ing.name}
@@ -13311,6 +13336,18 @@ function ResultsModal({
                                           {ing.role && (
                                             <span className="text-[9px] text-muted-foreground/40 leading-tight -mt-px">
                                               {_humaniseRole(ing.role)}
+                                            </span>
+                                          )}
+                                          {deviations.length > 0 && (
+                                            <span
+                                              title={deviations
+                                                .map(d =>
+                                                  `${d.param}: user=${d.userVal.toPrecision(4)}, DB=${d.dbVal.toPrecision(4)} (${d.pct > 0 ? "+" : ""}${(d.pct * 100).toFixed(0)}%)`
+                                                )
+                                                .join("\n")}
+                                              className="mt-0.5 w-fit text-[8px] font-bold uppercase tracking-wide cursor-help px-1 py-px rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30"
+                                            >
+                                              Δ {deviations.length}&nbsp;param{deviations.length > 1 ? "s" : ""}&nbsp;&gt;20%
                                             </span>
                                           )}
                                         </div>
