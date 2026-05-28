@@ -474,12 +474,16 @@ function LabContent() {
     () => getLabRecoveryDraft()
   );
 
+  // ── Shell (must be before auto-save effect so setStatusMessage is in scope) ──
+  const { topOffset, bottomOffset, registerRun, registerExportPdf, registerPrint, setStatusMessage } = useShell();
+
   // Keep a ref to the latest steps for the beforeunload handler (avoids stale closure)
   const stepsForDraftRef = useRef(steps);
   useEffect(() => { stepsForDraftRef.current = steps; }, [steps]);
 
   // Write a recovery draft every 60 s and synchronously on tab close.
-  // Only persist when there is meaningful work (at least one chemical added).
+  // Interval writes flash "Auto-saved" in the status bar for 3 s then revert.
+  // beforeunload writes are silent (the tab is closing).
   useEffect(() => {
     function writeDraft() {
       const s = stepsForDraftRef.current;
@@ -487,13 +491,22 @@ function LabContent() {
       if (!hasMeaningfulWork) return;
       saveLabRecoveryDraft({ savedAt: new Date().toISOString(), steps: s, activeStepIndex: 0 });
     }
-    const id = setInterval(writeDraft, 60_000);
+    let flashTimer: ReturnType<typeof setTimeout>;
+    function writeDraftAndFlash() {
+      writeDraft();
+      setStatusMessage("Auto-saved");
+      flashTimer = setTimeout(() => {
+        setStatusMessage("Virtual Chemistry Lab");
+      }, 3000);
+    }
+    const id = setInterval(writeDraftAndFlash, 60_000);
     window.addEventListener("beforeunload", writeDraft);
     return () => {
       clearInterval(id);
+      clearTimeout(flashTimer);
       window.removeEventListener("beforeunload", writeDraft);
     };
-  }, []);
+  }, [setStatusMessage]);
 
   // Centralized: consume any pending import handoff (from RetroPage or the
   // Scan dialog) and apply it to the workspace. Returns true when something
@@ -680,8 +693,6 @@ function LabContent() {
       setReactingStep(null);
     }
   };
-
-  const { topOffset, bottomOffset, registerRun, registerExportPdf, registerPrint } = useShell();
 
   // ── Wire shell Run button → handleReact ────────────────────────────────────
   const handleReactRef = useRef(handleReact);

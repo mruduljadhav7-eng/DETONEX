@@ -2259,7 +2259,8 @@ export default function RetroPage() {
   }, [mode, scale, maxSteps, amount, amountUnit, avoidFlags, avoidReagents]);
 
   // Write a recovery draft every 60 s and synchronously on tab close.
-  // Only persist when a target molecule has been entered.
+  // Interval writes flash "Auto-saved" in the status bar for 3 s then revert.
+  // beforeunload writes are silent (the tab is closing).
   useEffect(() => {
     function writeDraft() {
       const s = retroStateRef.current;
@@ -2277,13 +2278,22 @@ export default function RetroPage() {
         avoidReagents: s.avoidReagents,
       });
     }
-    const id = setInterval(writeDraft, 60_000);
+    let flashTimer: ReturnType<typeof setTimeout>;
+    function writeDraftAndFlash() {
+      writeDraft();
+      setStatusMessage("Auto-saved");
+      flashTimer = setTimeout(() => {
+        setStatusMessage("Retrosynthesis");
+      }, 3000);
+    }
+    const id = setInterval(writeDraftAndFlash, 60_000);
     window.addEventListener("beforeunload", writeDraft);
     return () => {
       clearInterval(id);
+      clearTimeout(flashTimer);
       window.removeEventListener("beforeunload", writeDraft);
     };
-  }, []);
+  }, [setStatusMessage]);
 
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<RetroResult | null>(() => {
@@ -2418,7 +2428,7 @@ export default function RetroPage() {
 
   const resolvedName = result?.target_resolution?.resolved_name ?? resolvedQuery;
 
-  const { topOffset, bottomOffset, registerRun, registerExportPdf, registerPrint } = useShell();
+  const { topOffset, bottomOffset, registerRun, registerExportPdf, registerPrint, setStatusMessage } = useShell();
 
   // ── Wire shell Run button → runSearch ──────────────────────────────────────
   const runSearchRef = useRef(runSearch);
