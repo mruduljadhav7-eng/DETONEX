@@ -586,7 +586,7 @@ export function MenuBar() {
   return (
     <>
       <div
-        className="fixed top-0 left-0 right-0 z-[60] flex items-stretch select-none"
+        className="fixed top-0 left-0 right-0 z-[60] flex items-stretch select-none print:hidden"
         style={{
           height: 28,
           background: SHELL_BG,

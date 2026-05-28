@@ -28,7 +28,7 @@ export function StatusBar() {
 
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 z-[60] flex items-center justify-between px-3"
+      className="fixed bottom-0 left-0 right-0 z-[60] flex items-center justify-between px-3 print:hidden"
       style={{
         height: 22,
         background: "hsl(var(--shell-bg))",

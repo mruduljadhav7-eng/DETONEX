@@ -132,7 +132,7 @@ export function IconToolbar() {
 
   return (
     <div
-      className="fixed left-0 right-0 z-[59] flex items-center px-2 gap-0.5"
+      className="fixed left-0 right-0 z-[59] flex items-center px-2 gap-0.5 print:hidden"
       style={{
         top: 28,
         height: 56,

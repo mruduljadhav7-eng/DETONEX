@@ -832,7 +832,7 @@ function LabContent() {
 
       {/* ARM Authorization Panel — modal overlay when explosive is detected without ARM */}
       {showArmPanel && !armEnabled && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm print:hidden">
           <div className="w-full max-w-sm mx-4 bg-background border border-red-500/30 rounded-xl shadow-2xl overflow-hidden">
             <div className="flex items-center gap-3 px-4 py-3 bg-red-500/10 border-b border-red-500/20">
               <Lock className="w-4 h-4 text-red-400 flex-shrink-0" />
@@ -892,7 +892,7 @@ function LabContent() {
 
       {/* ARM active banner */}
       {armEnabled && (
-        <div className="flex-shrink-0 z-30 flex items-center gap-2 px-4 py-1.5 bg-amber-500/8 border-b border-amber-500/20">
+        <div className="flex-shrink-0 z-30 flex items-center gap-2 px-4 py-1.5 bg-amber-500/8 border-b border-amber-500/20 print:hidden">
           <ShieldAlert className="w-3 h-3 text-amber-400/70 flex-shrink-0" />
           <span className="text-[10px] text-amber-400/80 font-mono">
             ARM ACTIVE — {armInstitution} — All sessions are audit logged
@@ -908,7 +908,7 @@ function LabContent() {
 
       {/* Explosive warning banner — visible when explosive chemicals are loaded and ARM is OFF */}
       {hasExplosives && !armEnabled && (
-        <div className="flex-shrink-0 z-30 flex items-center gap-2 px-4 py-1.5 bg-red-500/8 border-b border-red-500/20">
+        <div className="flex-shrink-0 z-30 flex items-center gap-2 px-4 py-1.5 bg-red-500/8 border-b border-red-500/20 print:hidden">
           <Lock className="w-3 h-3 text-red-400/70 flex-shrink-0" />
           <span className="text-[10px] text-red-400/70 font-mono">
             Restricted compounds detected — simulation blocked until ARM authorization
@@ -924,7 +924,7 @@ function LabContent() {
 
       {/* Unmatched chemicals banner — shown after import when chemicals couldn't be resolved */}
       {unmatchedImportChemicals.length > 0 && (
-        <div className="flex-shrink-0 z-30 flex items-start gap-2 px-4 py-2 bg-sky-500/8 border-b border-sky-500/20">
+        <div className="flex-shrink-0 z-30 flex items-start gap-2 px-4 py-2 bg-sky-500/8 border-b border-sky-500/20 print:hidden">
           <FlaskConical className="w-3 h-3 text-sky-400/70 flex-shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <span className="text-[10px] text-sky-400/80 font-mono">
@@ -954,7 +954,7 @@ function LabContent() {
 
       {/* Recovery draft banner */}
       {recoveryDraft && (
-        <div className="flex-shrink-0 z-30 flex items-center gap-3 px-4 py-2.5 bg-amber-500/10 border-b border-amber-500/30 text-sm">
+        <div className="flex-shrink-0 z-30 flex items-center gap-3 px-4 py-2.5 bg-amber-500/10 border-b border-amber-500/30 text-sm print:hidden">
           <Clock className="h-4 w-4 shrink-0 text-amber-500" />
           <span className="flex-1 text-xs text-amber-700 dark:text-amber-400">
             A recovery draft from <strong>{formatRelativeTime(recoveryDraft.savedAt)}</strong> is available — restore your workspace?
@@ -981,7 +981,7 @@ function LabContent() {
 
       {/* Main Layout */}
       <div className="flex flex-1 w-full pb-4 px-4 gap-4 relative z-10 min-h-0">
-        <ChemicalLibrary />
+        <div className="print:hidden"><ChemicalLibrary /></div>
 
         <div className="flex-1 relative rounded-2xl overflow-hidden shadow-2xl border border-white/5 ring-1 ring-black/50 lab-center-panel">
           <LabScene isReacting={isReacting} />
@@ -1009,11 +1009,11 @@ function LabContent() {
           )}
         </div>
 
-        <WorkspaceControls onReact={handleReact} />
+        <div className="print:hidden"><WorkspaceControls onReact={handleReact} /></div>
       </div>
 
-      <HistoryDrawer />
-      <GuideChat pageContext={{ currentPage: "/" }} />
+      <div className="print:hidden"><HistoryDrawer /></div>
+      <div className="print:hidden"><GuideChat pageContext={{ currentPage: "/" }} /></div>
       <ScanReactionDialog
         open={scanOpen}
         onOpenChange={setScanOpen}

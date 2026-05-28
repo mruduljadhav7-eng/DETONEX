@@ -2520,7 +2520,7 @@ export default function RetroPage() {
 
       {/* Recovery draft banner */}
       {recoveryDraft && (
-        <div className="flex-shrink-0 z-30 flex items-center gap-3 px-4 py-2.5 bg-amber-500/10 border-b border-amber-500/30 text-sm">
+        <div className="flex-shrink-0 z-30 flex items-center gap-3 px-4 py-2.5 bg-amber-500/10 border-b border-amber-500/30 text-sm print:hidden">
           <Clock className="h-4 w-4 shrink-0 text-amber-500" />
           <span className="flex-1 text-xs text-amber-700 dark:text-amber-400">
             A recovery draft from <strong>{formatRelativeTime(recoveryDraft.savedAt)}</strong> is available — restore <em>{recoveryDraft.resolvedQuery}</em>?
@@ -2555,7 +2555,7 @@ export default function RetroPage() {
 
       <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
-        <aside className="w-64 flex-shrink-0 border-r border-border/60 bg-card overflow-y-auto p-4 space-y-4">
+        <aside className="w-64 flex-shrink-0 border-r border-border/60 bg-card overflow-y-auto p-4 space-y-4 print:hidden">
           <SidebarSection>
             <SidebarLabel>Target Molecule</SidebarLabel>
             <MoleculeAutocomplete value={resolvedQuery} onSelect={setResolvedQuery} />
