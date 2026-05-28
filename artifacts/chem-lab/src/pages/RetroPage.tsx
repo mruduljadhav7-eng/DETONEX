@@ -2599,6 +2599,18 @@ export default function RetroPage() {
   return (
     <div className="h-screen bg-background flex flex-col relative" style={{ paddingTop: topOffset, paddingBottom: bottomOffset }}>
 
+      {/* Print-only header — hidden in browser, visible on printed page */}
+      <div className="hidden print:flex items-center justify-between px-6 py-4 border-b border-gray-300 mb-4">
+        <div>
+          <div className="text-lg font-bold tracking-tight text-gray-900">MJ Labs — Retrosynthesis</div>
+          {resolvedQuery && (
+            <div className="text-sm text-gray-600 mt-0.5">Target: <span className="font-medium">{resolvedQuery}</span></div>
+          )}
+          <div className="text-xs text-gray-500 mt-0.5">Printed {new Date().toLocaleString()}</div>
+        </div>
+        <div className="text-xs text-gray-400 font-mono">mjlabs.io</div>
+      </div>
+
       {/* Recovery draft banner */}
       {recoveryDraft && (
         <div className="flex-shrink-0 z-30 flex items-center gap-3 px-4 py-2.5 bg-amber-500/10 border-b border-amber-500/30 text-sm print:hidden">

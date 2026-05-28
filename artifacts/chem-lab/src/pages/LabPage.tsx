@@ -839,6 +839,15 @@ function LabContent() {
   return (
     <div className="flex flex-col h-screen w-full bg-background overflow-hidden relative" style={{ paddingTop: topOffset, paddingBottom: bottomOffset }}>
 
+      {/* Print-only header — hidden in browser, visible on printed page */}
+      <div className="hidden print:flex items-center justify-between px-6 py-4 border-b border-gray-300 mb-4">
+        <div>
+          <div className="text-lg font-bold tracking-tight text-gray-900">MJ Labs — Virtual Chemistry Lab</div>
+          <div className="text-xs text-gray-500 mt-0.5">Printed {new Date().toLocaleString()}</div>
+        </div>
+        <div className="text-xs text-gray-400 font-mono">mjlabs.io</div>
+      </div>
+
       {/* ARM Authorization Panel — modal overlay when explosive is detected without ARM */}
       {showArmPanel && !armEnabled && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm print:hidden">
