@@ -16609,13 +16609,6 @@ export default function BallisticsPage() {
     return draft.savedAt > latestSavedAt ? draft : null;
   });
 
-  // Pre-populate lastAutoSavedAt from the stored draft so the tooltip is correct after a refresh
-  useEffect(() => {
-    const draft = getRecoveryDraft();
-    if (draft?.savedAt) setLastAutoSavedAt(new Date(draft.savedAt));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   // Shared-report state — decoded from ?report= URL param on first load
   const [sharedReport, setSharedReport] = useState<{
     formulation: Formulation;

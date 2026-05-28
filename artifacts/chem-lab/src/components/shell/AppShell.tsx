@@ -20,6 +20,7 @@ import { MenuBar } from "./MenuBar";
 import { IconToolbar } from "./IconToolbar";
 import { StatusBar } from "./StatusBar";
 import type { FormulationSnapshot } from "@/lib/formulation-storage";
+import { LS_LAST_AUTOSAVE_KEY } from "@/lib/formulation-storage";
 
 // ── Route → page name mapping ─────────────────────────────────────────────────
 
@@ -169,7 +170,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const setPendingNavAction = useCallback((fn: (() => void) | null) => {
     _setPendingNavAction(fn ? () => fn : null);
   }, []);
-  const [lastAutoSavedAt, setLastAutoSavedAt] = useState<Date | null>(null);
+  const [lastAutoSavedAt, setLastAutoSavedAt] = useState<Date | null>(() => {
+    try {
+      const raw = localStorage.getItem(LS_LAST_AUTOSAVE_KEY);
+      return raw ? new Date(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  // Persist lastAutoSavedAt to localStorage so any page can pick it up after a reload
+  useEffect(() => {
+    try {
+      if (lastAutoSavedAt) {
+        localStorage.setItem(LS_LAST_AUTOSAVE_KEY, lastAutoSavedAt.toISOString());
+      } else {
+        localStorage.removeItem(LS_LAST_AUTOSAVE_KEY);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [lastAutoSavedAt]);
 
   // Auto-set status message from route (pages may override with more specific text)
   useEffect(() => {

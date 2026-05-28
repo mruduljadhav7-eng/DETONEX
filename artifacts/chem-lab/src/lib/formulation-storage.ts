@@ -8,8 +8,10 @@
 
 // ── Storage keys ──────────────────────────────────────────────────────────────
 
-export const LS_SAVED_KEY  = "mj_saved_formulations";
-export const LS_RECENT_KEY = "mj_recent_formulations";
+export const LS_SAVED_KEY         = "mj_saved_formulations";
+export const LS_RECENT_KEY        = "mj_recent_formulations";
+/** Written by AppShell whenever lastAutoSavedAt changes; read on startup to restore the tooltip. */
+export const LS_LAST_AUTOSAVE_KEY = "mj_last_autosave_at";
 
 const MAX_RECENT = 5;
 const MAX_SAVED  = 50;
