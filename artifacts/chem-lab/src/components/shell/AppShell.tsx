@@ -53,6 +53,13 @@ interface ShellContextValue {
   /** Name of the currently active saved formulation, or null if unsaved. */
   currentFormulationName: string | null;
   setCurrentFormulationName: (name: string | null) => void;
+  /**
+   * True when the formulation has been modified since the last save/load.
+   * Pages call setIsDirty(true) on any change; it resets automatically when
+   * currentFormulationName changes (save / load / new).
+   */
+  isDirty: boolean;
+  setIsDirty: (dirty: boolean) => void;
   /** Toolbar and status bar visibility (toggled via View menu). */
   showToolbar: boolean;
   setShowToolbar: (v: boolean) => void;
@@ -77,6 +84,8 @@ const ShellContext = createContext<ShellContextValue>({
   registerLoad: () => {},
   currentFormulationName: null,
   setCurrentFormulationName: () => {},
+  isDirty: false,
+  setIsDirty: () => {},
   showToolbar: true,
   setShowToolbar: () => {},
   showStatusBar: true,
@@ -100,6 +109,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [onSave, setOnSave] = useState<((name: string) => void) | null>(null);
   const [onLoad, setOnLoad] = useState<((snapshot: FormulationSnapshot) => void) | null>(null);
   const [currentFormulationName, setCurrentFormulationName] = useState<string | null>(null);
+  const [isDirty, setIsDirty] = useState(false);
   const [showToolbar, setShowToolbar] = useState(true);
   const [showStatusBar, setShowStatusBar] = useState(true);
 
@@ -107,6 +117,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setStatusMessage(PAGE_STATUS[location] ?? location);
   }, [location]);
+
+  // Sync document.title with the open formulation name + dirty flag
+  useEffect(() => {
+    if (currentFormulationName) {
+      document.title = `${isDirty ? "* " : ""}${currentFormulationName} — MJ Labs`;
+    } else {
+      document.title = "MJ Labs Virtual Chemistry Lab";
+    }
+  }, [currentFormulationName, isDirty]);
+
+  // Clear dirty flag whenever a new formulation is saved, loaded, or reset
+  useEffect(() => {
+    setIsDirty(false);
+  }, [currentFormulationName]);
 
   const registerRun = useCallback((fn: (() => void) | null) => {
     setOnRun(() => fn);
@@ -168,6 +192,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         registerLoad,
         currentFormulationName,
         setCurrentFormulationName,
+        isDirty,
+        setIsDirty,
         showToolbar,
         setShowToolbar,
         showStatusBar,

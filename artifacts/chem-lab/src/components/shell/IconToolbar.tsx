@@ -97,7 +97,7 @@ function Divider() {
 
 export function IconToolbar() {
   const [, navigate] = useLocation();
-  const { onRun, onExportPdf } = useShell();
+  const { onRun, onExportPdf, currentFormulationName, isDirty } = useShell();
 
   function soon(label: string) {
     return () => toast.info(`${label} — coming soon`);
@@ -147,6 +147,26 @@ export function IconToolbar() {
 
       {/* ── Navigate group ──────────────────────────────────────────────────── */}
       <ToolButton icon={FlaskConical} label="Lab" onClick={() => navigate("/lab")} />
+
+      {/* ── Centre: open formulation name ─────────────────────────────────── */}
+      <div className="flex-1 flex items-center justify-center pointer-events-none select-none">
+        {currentFormulationName && (
+          <span
+            className="flex items-center gap-1 text-xs font-medium"
+            style={{ color: "hsl(220 50% 35%)" }}
+          >
+            {isDirty && (
+              <span
+                title="Unsaved changes"
+                style={{ color: "hsl(38 92% 50%)", fontWeight: 700, fontSize: 14, lineHeight: 1 }}
+              >
+                ●
+              </span>
+            )}
+            {currentFormulationName}
+          </span>
+        )}
+      </div>
 
       <Divider />
 
