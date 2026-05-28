@@ -29,6 +29,8 @@ interface ToolButtonProps {
   accent?: boolean;
   /** Tooltip text shown when the button is disabled. Falls back to `label`. */
   disabledTooltip?: string;
+  /** Tooltip text shown when the button is enabled. Falls back to `label`. */
+  enabledTooltip?: string;
 }
 
 function ToolButton({
@@ -38,8 +40,11 @@ function ToolButton({
   disabled,
   accent,
   disabledTooltip,
+  enabledTooltip,
 }: ToolButtonProps) {
-  const tooltip = disabled && disabledTooltip ? disabledTooltip : label;
+  const tooltip = disabled && disabledTooltip
+    ? disabledTooltip
+    : (!disabled && enabledTooltip ? enabledTooltip : label);
 
   return (
     <button
@@ -142,6 +147,7 @@ export function IconToolbar() {
         label="Open"
         onClick={() => setOpenDialogOpen(true)}
         disabled={!onLoad}
+        enabledTooltip="Open (Ctrl+O)"
         disabledTooltip="Not available on this page"
       />
       <ToolButton
@@ -149,6 +155,7 @@ export function IconToolbar() {
         label="Save"
         onClick={handleSave}
         disabled={!onSave}
+        enabledTooltip="Save (Ctrl+S)"
         disabledTooltip="Not available on this page"
       />
       <ToolButton

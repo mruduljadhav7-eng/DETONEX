@@ -365,21 +365,30 @@ export function MenuBar() {
   // user reopens the File menu (Radix re-renders the trigger on open).
   const recent = getRecent();
 
-  // ── Ctrl+S → save / save-as ───────────────────────────────────────────────
+  // ── Ctrl+S → save / save-as  |  Ctrl+O → open dialog ────────────────────
   const onSaveRef = useRef(onSave);
+  const onLoadRef = useRef(onLoad);
   const currentNameRef = useRef(currentFormulationName);
   useEffect(() => { onSaveRef.current = onSave; }, [onSave]);
+  useEffect(() => { onLoadRef.current = onLoad; }, [onLoad]);
   useEffect(() => { currentNameRef.current = currentFormulationName; }, [currentFormulationName]);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if ((e.ctrlKey || e.metaKey) && e.key === "s") {
-        e.preventDefault();
-        const name = currentNameRef.current;
-        if (name && onSaveRef.current) {
-          onSaveRef.current(name);
-        } else if (onSaveRef.current) {
-          setSaveAsOpen(true);
+      if (e.ctrlKey || e.metaKey) {
+        if (e.key === "s") {
+          e.preventDefault();
+          const name = currentNameRef.current;
+          if (name && onSaveRef.current) {
+            onSaveRef.current(name);
+          } else if (onSaveRef.current) {
+            setSaveAsOpen(true);
+          }
+        } else if (e.key === "o") {
+          e.preventDefault();
+          if (onLoadRef.current) {
+            setOpenDialogOpen(true);
+          }
         }
       }
     }
