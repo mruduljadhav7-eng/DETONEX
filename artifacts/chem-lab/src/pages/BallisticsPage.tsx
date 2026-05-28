@@ -1783,7 +1783,7 @@ function BurnRateCurveChart({
                   return (
                     <div style={tooltipStyle}>
                       <p style={{ margin: 0, fontWeight: 600, color: "hsl(var(--destructive))" }}>
-                        {`Operating point: P = ${Number(label).toFixed(2)} MPa, r = ${opVal.toFixed(2)} mm/s`}
+                        {`Operating point: P = ${Number(label).toFixed(2)} MPa, ṙ = ${opVal.toFixed(2)} mm/s`}
                       </p>
                     </div>
                   );
@@ -15486,7 +15486,7 @@ function CalibrationLibraryPanel({
                                           <tr className="bg-muted/30">
                                             <th className="px-2.5 py-1 font-semibold text-muted-foreground/60 text-right whitespace-nowrap"># </th>
                                             <th className="px-2.5 py-1 font-semibold text-muted-foreground/60 text-right whitespace-nowrap">P (MPa)</th>
-                                            <th className="px-2.5 py-1 font-semibold text-muted-foreground/60 text-right whitespace-nowrap">r (mm/s)</th>
+                                            <th className="px-2.5 py-1 font-semibold text-muted-foreground/60 text-right whitespace-nowrap">ṙ (mm/s)</th>
                                             <th className="px-2.5 py-1 font-semibold text-muted-foreground/60 text-right whitespace-nowrap">r_fit (mm/s)</th>
                                             <th className="px-2.5 py-1 font-semibold text-muted-foreground/60 text-right whitespace-nowrap">Δ%</th>
                                           </tr>
