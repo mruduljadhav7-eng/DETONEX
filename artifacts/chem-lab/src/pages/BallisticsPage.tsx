@@ -17268,6 +17268,11 @@ export default function BallisticsPage() {
       };
       saveFormulation(snapshot);
       setCurrentFormulationName(name);
+      // Reset undo history — save creates a clean baseline (canUndo = false)
+      formHistoryRef.current = [{ ...formSnapshotRef.current }];
+      historyIndexRef.current = 0;
+      setCanUndo(false);
+      setCanRedo(false);
       toast.success(`Saved "${name}"`);
     });
     return () => registerSave(null);
@@ -17302,7 +17307,16 @@ export default function BallisticsPage() {
 
   useEffect(() => {
     registerLoad((snap: FormulationSnapshot) => {
+      // Suppress the dirty-state effect's history push while applying the snapshot
+      isApplyingHistoryRef.current = true;
       applySnapshot(snap);
+      // Seed history with the loaded snapshot so Undo can't reach pre-load state
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { version: _v, id: _i, name: _n, savedAt: _s, ...snapFields } = snap;
+      formHistoryRef.current = [snapFields as FormSnapshot];
+      historyIndexRef.current = 0;
+      setCanUndo(false);
+      setCanRedo(false);
       setCurrentFormulationName(snap.name);
       toast.success(`Loaded "${snap.name}"`);
     });
@@ -17405,7 +17419,16 @@ export default function BallisticsPage() {
             </span>
             <button
               onClick={() => {
+                // Suppress the dirty-state effect's history push while restoring
+                isApplyingHistoryRef.current = true;
                 applySnapshot({ ...recoveryDraft, version: 1, id: "", name: "" } as FormulationSnapshot);
+                // Seed history with the draft so Undo can't step back before the restore
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                const { savedAt: _sa, ...draftFields } = recoveryDraft;
+                formHistoryRef.current = [draftFields as FormSnapshot];
+                historyIndexRef.current = 0;
+                setCanUndo(false);
+                setCanRedo(false);
                 clearRecoveryDraft();
                 setRecoveryDraft(null);
                 toast.success("Recovery draft restored");
