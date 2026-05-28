@@ -570,6 +570,13 @@ function LabContent() {
   // ── Shell (must be before auto-save effect so setStatusMessage is in scope) ──
   const { topOffset, bottomOffset, registerRun, registerExportPdf, registerPrint, setStatusMessage, setLastAutoSavedAt } = useShell();
 
+  // Pre-populate lastAutoSavedAt from the stored draft so the tooltip is correct after a refresh
+  useEffect(() => {
+    const draft = getLabRecoveryDraft();
+    if (draft?.savedAt) setLastAutoSavedAt(new Date(draft.savedAt));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Keep a ref to the latest steps for the beforeunload handler (avoids stale closure)
   const stepsForDraftRef = useRef(steps);
   useEffect(() => { stepsForDraftRef.current = steps; }, [steps]);
