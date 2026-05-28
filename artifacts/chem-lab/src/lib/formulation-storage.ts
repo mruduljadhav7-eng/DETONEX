@@ -186,3 +186,85 @@ export function clearRecoveryDraft(): void {
     // ignore
   }
 }
+
+// ── Lab page recovery draft ───────────────────────────────────────────────────
+// Stores the Virtual Chemistry Lab workspace (reaction steps) between sessions.
+
+export const LS_LAB_RECOVERY_KEY = "mj_recovery_lab";
+
+export interface LabRecoveryDraft {
+  savedAt: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  steps: any[];
+  activeStepIndex: number;
+}
+
+export function saveLabRecoveryDraft(draft: LabRecoveryDraft): void {
+  try {
+    localStorage.setItem(LS_LAB_RECOVERY_KEY, JSON.stringify(draft));
+  } catch {
+    // ignore quota / private-mode errors
+  }
+}
+
+export function getLabRecoveryDraft(): LabRecoveryDraft | null {
+  try {
+    const raw = localStorage.getItem(LS_LAB_RECOVERY_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as LabRecoveryDraft;
+  } catch {
+    return null;
+  }
+}
+
+export function clearLabRecoveryDraft(): void {
+  try {
+    localStorage.removeItem(LS_LAB_RECOVERY_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+// ── Retrosynthesis page recovery draft ───────────────────────────────────────
+// Stores the target query and search settings between sessions.
+
+export const LS_RETRO_RECOVERY_KEY = "mj_recovery_retro";
+
+export interface RetroRecoveryDraft {
+  savedAt: string;
+  resolvedQuery: string;
+  context: string;
+  mode: "STANDARD" | "TEACHING_DETAILED" | "QUICK_OVERVIEW";
+  scale: "lab" | "pilot" | "production";
+  maxSteps: number;
+  amount: string;
+  amountUnit: string;
+  avoidFlags: string[];
+  avoidReagents: string;
+}
+
+export function saveRetroRecoveryDraft(draft: RetroRecoveryDraft): void {
+  try {
+    localStorage.setItem(LS_RETRO_RECOVERY_KEY, JSON.stringify(draft));
+  } catch {
+    // ignore quota / private-mode errors
+  }
+}
+
+export function getRetroRecoveryDraft(): RetroRecoveryDraft | null {
+  try {
+    const raw = localStorage.getItem(LS_RETRO_RECOVERY_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as RetroRecoveryDraft;
+  } catch {
+    return null;
+  }
+}
+
+export function clearRetroRecoveryDraft(): void {
+  try {
+    localStorage.removeItem(LS_RETRO_RECOVERY_KEY);
+  } catch {
+    // ignore
+  }
+}

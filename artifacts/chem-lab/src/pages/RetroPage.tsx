@@ -18,6 +18,12 @@ import { GuideChat } from "@/components/lab/guide-chat";
 import { useToast } from "@/hooks/use-toast";
 import { setPendingImport, buildImportPayloadFromRoute } from "@/lib/routeImport";
 import jsPDF from "jspdf";
+import {
+  saveRetroRecoveryDraft,
+  getRetroRecoveryDraft,
+  clearRetroRecoveryDraft,
+  type RetroRecoveryDraft,
+} from "@/lib/formulation-storage";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -2136,6 +2142,17 @@ function readRetroSession<T>(field: string, fallback: T): T {
   } catch { return fallback; }
 }
 
+function formatRelativeTime(isoString: string): string {
+  const diff = Date.now() - new Date(isoString).getTime();
+  const mins = Math.round(diff / 60_000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} minute${mins === 1 ? "" : "s"} ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  const days = Math.round(hours / 24);
+  return `${days} day${days === 1 ? "" : "s"} ago`;
+}
+
 export default function RetroPage() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
@@ -2168,6 +2185,48 @@ export default function RetroPage() {
   const [avoidReagents, setAvoidReagents] = useState<string>(
     () => readRetroSession<string>("avoidReagents", "")
   );
+
+  // ── Recovery draft ──────────────────────────────────────────────────────────
+  const [recoveryDraft, setRecoveryDraft] = useState<RetroRecoveryDraft | null>(
+    () => {
+      const draft = getRetroRecoveryDraft();
+      if (!draft || !draft.resolvedQuery.trim()) return null;
+      return draft;
+    }
+  );
+
+  // Keep a ref to current form state for the auto-save / beforeunload handler
+  const retroStateRef = useRef({ resolvedQuery, context, mode, scale, maxSteps, amount, amountUnit, avoidFlags, avoidReagents });
+  useEffect(() => {
+    retroStateRef.current = { resolvedQuery, context, mode, scale, maxSteps, amount, amountUnit, avoidFlags, avoidReagents };
+  }, [resolvedQuery, context, mode, scale, maxSteps, amount, amountUnit, avoidFlags, avoidReagents]);
+
+  // Write a recovery draft every 60 s and synchronously on tab close.
+  // Only persist when a target molecule has been entered.
+  useEffect(() => {
+    function writeDraft() {
+      const s = retroStateRef.current;
+      if (!s.resolvedQuery.trim()) return;
+      saveRetroRecoveryDraft({
+        savedAt: new Date().toISOString(),
+        resolvedQuery: s.resolvedQuery,
+        context: s.context,
+        mode: s.mode,
+        scale: s.scale,
+        maxSteps: s.maxSteps,
+        amount: s.amount,
+        amountUnit: s.amountUnit,
+        avoidFlags: [...s.avoidFlags],
+        avoidReagents: s.avoidReagents,
+      });
+    }
+    const id = setInterval(writeDraft, 60_000);
+    window.addEventListener("beforeunload", writeDraft);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("beforeunload", writeDraft);
+    };
+  }, []);
 
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<RetroResult | null>(() => {
@@ -2332,6 +2391,41 @@ export default function RetroPage() {
 
   return (
     <div className="h-screen bg-background flex flex-col relative" style={{ paddingTop: topOffset, paddingBottom: bottomOffset }}>
+
+      {/* Recovery draft banner */}
+      {recoveryDraft && (
+        <div className="flex-shrink-0 z-30 flex items-center gap-3 px-4 py-2.5 bg-amber-500/10 border-b border-amber-500/30 text-sm">
+          <Clock className="h-4 w-4 shrink-0 text-amber-500" />
+          <span className="flex-1 text-xs text-amber-700 dark:text-amber-400">
+            A recovery draft from <strong>{formatRelativeTime(recoveryDraft.savedAt)}</strong> is available — restore <em>{recoveryDraft.resolvedQuery}</em>?
+          </span>
+          <button
+            onClick={() => {
+              setResolvedQuery(recoveryDraft.resolvedQuery);
+              setContext(recoveryDraft.context);
+              setMode(recoveryDraft.mode);
+              setScale(recoveryDraft.scale);
+              setMaxSteps(recoveryDraft.maxSteps);
+              setAmount(recoveryDraft.amount);
+              setAmountUnit(recoveryDraft.amountUnit as AmountUnit);
+              setAvoidFlags(new Set(recoveryDraft.avoidFlags));
+              setAvoidReagents(recoveryDraft.avoidReagents);
+              clearRetroRecoveryDraft();
+              setRecoveryDraft(null);
+              toast({ title: "Recovery draft restored", description: `Settings for "${recoveryDraft.resolvedQuery}" have been restored.` });
+            }}
+            className="px-3 py-1 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded transition-colors"
+          >
+            Restore
+          </button>
+          <button
+            onClick={() => { clearRetroRecoveryDraft(); setRecoveryDraft(null); }}
+            className="px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 rounded transition-colors"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}

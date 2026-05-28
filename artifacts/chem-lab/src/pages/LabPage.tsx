@@ -15,10 +15,16 @@ import { useToast } from "@/hooks/use-toast";
 import type { ReactionResult } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactionStep } from "@/hooks/use-lab-state";
-import { Lock, ShieldAlert, Building2, X, FlaskConical, Loader2, Download } from "lucide-react";
+import { Lock, ShieldAlert, Building2, X, FlaskConical, Loader2, Download, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import jsPDF from "jspdf";
+import {
+  saveLabRecoveryDraft,
+  getLabRecoveryDraft,
+  clearLabRecoveryDraft,
+  type LabRecoveryDraft,
+} from "@/lib/formulation-storage";
 
 // ── Lab Report Preview Modal ─────────────────────────────────────────────────
 
@@ -373,6 +379,17 @@ function runStep(
   });
 }
 
+function formatRelativeTime(isoString: string): string {
+  const diff = Date.now() - new Date(isoString).getTime();
+  const mins = Math.round(diff / 60_000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} minute${mins === 1 ? "" : "s"} ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  const days = Math.round(hours / 24);
+  return `${days} day${days === 1 ? "" : "s"} ago`;
+}
+
 function LabContent() {
   const { steps, loadSteps } = useLab();
   const testReaction = useTestReaction();
@@ -385,6 +402,32 @@ function LabContent() {
   // tryConsumePendingImport (which calls setUnmatchedImportChemicals).
   const [unmatchedImportChemicals, setUnmatchedImportChemicals] = useState<string[]>([]);
   const [isSavingCustom, setIsSavingCustom] = useState(false);
+
+  // ── Recovery draft ──────────────────────────────────────────────────────────
+  const [recoveryDraft, setRecoveryDraft] = useState<LabRecoveryDraft | null>(
+    () => getLabRecoveryDraft()
+  );
+
+  // Keep a ref to the latest steps for the beforeunload handler (avoids stale closure)
+  const stepsForDraftRef = useRef(steps);
+  useEffect(() => { stepsForDraftRef.current = steps; }, [steps]);
+
+  // Write a recovery draft every 60 s and synchronously on tab close.
+  // Only persist when there is meaningful work (at least one chemical added).
+  useEffect(() => {
+    function writeDraft() {
+      const s = stepsForDraftRef.current;
+      const hasMeaningfulWork = s.some(step => step.chemicals.length > 0);
+      if (!hasMeaningfulWork) return;
+      saveLabRecoveryDraft({ savedAt: new Date().toISOString(), steps: s, activeStepIndex: 0 });
+    }
+    const id = setInterval(writeDraft, 60_000);
+    window.addEventListener("beforeunload", writeDraft);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("beforeunload", writeDraft);
+    };
+  }, []);
 
   // Centralized: consume any pending import handoff (from RetroPage or the
   // Scan dialog) and apply it to the workspace. Returns true when something
@@ -721,6 +764,33 @@ function LabContent() {
             className="flex-shrink-0 text-[9px] font-mono text-sky-400/50 hover:text-sky-400 transition-colors"
           >
             <X className="w-2.5 h-2.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Recovery draft banner */}
+      {recoveryDraft && (
+        <div className="flex-shrink-0 z-30 flex items-center gap-3 px-4 py-2.5 bg-amber-500/10 border-b border-amber-500/30 text-sm">
+          <Clock className="h-4 w-4 shrink-0 text-amber-500" />
+          <span className="flex-1 text-xs text-amber-700 dark:text-amber-400">
+            A recovery draft from <strong>{formatRelativeTime(recoveryDraft.savedAt)}</strong> is available — restore your workspace?
+          </span>
+          <button
+            onClick={() => {
+              loadSteps(recoveryDraft.steps as ReactionStep[]);
+              clearLabRecoveryDraft();
+              setRecoveryDraft(null);
+              toast({ title: "Recovery draft restored", description: "Your previous workspace has been restored." });
+            }}
+            className="px-3 py-1 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded transition-colors"
+          >
+            Restore
+          </button>
+          <button
+            onClick={() => { clearLabRecoveryDraft(); setRecoveryDraft(null); }}
+            className="px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 rounded transition-colors"
+          >
+            Dismiss
           </button>
         </div>
       )}
