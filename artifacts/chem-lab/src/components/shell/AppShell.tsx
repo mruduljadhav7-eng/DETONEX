@@ -68,6 +68,11 @@ interface ShellContextValue {
   /** Computed content-area offsets — react to show/hide state */
   topOffset: number;
   bottomOffset: number;
+  /** Dialog open-state shared between MenuBar (renderer) and IconToolbar (trigger). */
+  saveAsOpen: boolean;
+  setSaveAsOpen: (v: boolean) => void;
+  openDialogOpen: boolean;
+  setOpenDialogOpen: (v: boolean) => void;
 }
 
 const ShellContext = createContext<ShellContextValue>({
@@ -92,6 +97,10 @@ const ShellContext = createContext<ShellContextValue>({
   setShowStatusBar: () => {},
   topOffset: 84,
   bottomOffset: 22,
+  saveAsOpen: false,
+  setSaveAsOpen: () => {},
+  openDialogOpen: false,
+  setOpenDialogOpen: () => {},
 });
 
 export function useShell() {
@@ -112,6 +121,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [isDirty, setIsDirty] = useState(false);
   const [showToolbar, setShowToolbar] = useState(true);
   const [showStatusBar, setShowStatusBar] = useState(true);
+  const [saveAsOpen, setSaveAsOpen] = useState(false);
+  const [openDialogOpen, setOpenDialogOpen] = useState(false);
 
   // Auto-set status message from route (pages may override with more specific text)
   useEffect(() => {
@@ -200,6 +211,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         setShowStatusBar,
         topOffset: showToolbar ? 84 : 28,
         bottomOffset: showStatusBar ? 22 : 0,
+        saveAsOpen,
+        setSaveAsOpen,
+        openDialogOpen,
+        setOpenDialogOpen,
       }}
     >
       {/* ── Menu bar (fixed top, z-60) ──────────────────────────────────────── */}

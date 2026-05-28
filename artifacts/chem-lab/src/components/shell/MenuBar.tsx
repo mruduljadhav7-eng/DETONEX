@@ -348,11 +348,11 @@ export function MenuBar() {
     onSave, onLoad,
     currentFormulationName, setCurrentFormulationName,
     showToolbar, setShowToolbar, showStatusBar, setShowStatusBar,
+    saveAsOpen, setSaveAsOpen,
+    openDialogOpen, setOpenDialogOpen,
   } = useShell();
 
-  const [aboutOpen, setAboutOpen]         = useState(false);
-  const [saveAsOpen, setSaveAsOpen]       = useState(false);
-  const [openDialogOpen, setOpenDialogOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
 
   // Read fresh on each render so newly-saved items show up when the
   // user reopens the File menu (Radix re-renders the trigger on open).

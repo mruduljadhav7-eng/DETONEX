@@ -97,10 +97,25 @@ function Divider() {
 
 export function IconToolbar() {
   const [, navigate] = useLocation();
-  const { onRun, onExportPdf, currentFormulationName, isDirty } = useShell();
+  const {
+    onRun, onExportPdf,
+    onSave, onLoad,
+    currentFormulationName,
+    isDirty,
+    setSaveAsOpen, setOpenDialogOpen,
+  } = useShell();
 
   function soon(label: string) {
     return () => toast.info(`${label} — coming soon`);
+  }
+
+  function handleSave() {
+    if (!onSave) return;
+    if (currentFormulationName) {
+      onSave(currentFormulationName);
+    } else {
+      setSaveAsOpen(true);
+    }
   }
 
   return (
@@ -115,8 +130,20 @@ export function IconToolbar() {
     >
       {/* ── File group ──────────────────────────────────────────────────────── */}
       <ToolButton icon={FilePlus2} label="New"   onClick={() => navigate("/")} />
-      <ToolButton icon={FolderOpen} label="Open" onClick={soon("Open")} />
-      <ToolButton icon={Save}       label="Save" onClick={soon("Save")} />
+      <ToolButton
+        icon={FolderOpen}
+        label="Open"
+        onClick={() => setOpenDialogOpen(true)}
+        disabled={!onLoad}
+        disabledTooltip="Not available on this page"
+      />
+      <ToolButton
+        icon={Save}
+        label="Save"
+        onClick={handleSave}
+        disabled={!onSave}
+        disabledTooltip="Not available on this page"
+      />
       <ToolButton icon={Printer}    label="Print" onClick={soon("Print")} />
 
       <Divider />
