@@ -6537,21 +6537,6 @@ function TestMatrixPreviewModal({ opts, onClose }: { opts: TestMatrixPDFOpts; on
 
   return (
     <>
-      {/* @media print: show only the preview content */}
-      <style>{`
-        @media print {
-          body * { visibility: hidden !important; }
-          #vcl-matrix-preview, #vcl-matrix-preview * { visibility: visible !important; }
-          #vcl-matrix-preview {
-            position: fixed !important;
-            inset: 0 !important;
-            overflow: visible !important;
-            background: white !important;
-            padding: 0 !important;
-          }
-          .vcl-preview-no-print { display: none !important; }
-        }
-      `}</style>
 
       {/* Backdrop */}
       <div
@@ -6842,20 +6827,6 @@ function FormulationReportPreviewModal({
 
   return (
     <>
-      <style>{`
-        @media print {
-          body * { visibility: hidden !important; }
-          #vcl-formulation-preview, #vcl-formulation-preview * { visibility: visible !important; }
-          #vcl-formulation-preview {
-            position: fixed !important;
-            inset: 0 !important;
-            overflow: visible !important;
-            background: white !important;
-            padding: 0 !important;
-          }
-          .vcl-preview-no-print { display: none !important; }
-        }
-      `}</style>
 
       <div
         className="fixed inset-0 z-50 bg-black/50 flex items-start justify-center overflow-y-auto py-8 px-4"

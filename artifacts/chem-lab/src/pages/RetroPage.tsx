@@ -2010,21 +2010,6 @@ function RetroReportPreviewModal({
 
   return (
     <>
-      {/* @media print: show only the preview content */}
-      <style>{`
-        @media print {
-          body * { visibility: hidden !important; }
-          #vcl-retro-preview, #vcl-retro-preview * { visibility: visible !important; }
-          #vcl-retro-preview {
-            position: fixed !important;
-            inset: 0 !important;
-            overflow: visible !important;
-            background: white !important;
-            padding: 0 !important;
-          }
-          .vcl-preview-no-print { display: none !important; }
-        }
-      `}</style>
     <div
       className="fixed inset-0 z-[300] bg-black/55 flex items-start justify-center overflow-y-auto py-8 px-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}

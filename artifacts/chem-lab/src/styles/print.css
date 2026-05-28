@@ -1,0 +1,27 @@
+@media print {
+  body * { visibility: hidden !important; }
+
+  #vcl-lab-preview,
+  #vcl-lab-preview *,
+  #vcl-retro-preview,
+  #vcl-retro-preview *,
+  #vcl-matrix-preview,
+  #vcl-matrix-preview *,
+  #vcl-formulation-preview,
+  #vcl-formulation-preview * {
+    visibility: visible !important;
+  }
+
+  #vcl-lab-preview,
+  #vcl-retro-preview,
+  #vcl-matrix-preview,
+  #vcl-formulation-preview {
+    position: fixed !important;
+    inset: 0 !important;
+    overflow: visible !important;
+    background: white !important;
+    padding: 0 !important;
+  }
+
+  .vcl-preview-no-print { display: none !important; }
+}
