@@ -2349,39 +2349,6 @@ export default function RetroPage() {
     };
   }, [setStatusMessage, setLastAutoSavedAt]);
 
-  // Register the toolbar Save button — writes the same recovery draft as Ctrl+S.
-  // Uses "" as the currentFormulationName sentinel so handleSave bypasses the
-  // Ballistics-style "Save As" name dialog while leaving the document title unchanged.
-  useEffect(() => {
-    let flashTimer: ReturnType<typeof setTimeout>;
-    setCurrentFormulationName("");
-    registerSave(() => {
-      const s = retroStateRef.current;
-      if (!s.resolvedQuery.trim()) return;
-      saveRetroRecoveryDraft({
-        savedAt: new Date().toISOString(),
-        resolvedQuery: s.resolvedQuery,
-        context: s.context,
-        mode: s.mode,
-        scale: s.scale,
-        maxSteps: s.maxSteps,
-        amount: s.amount,
-        amountUnit: s.amountUnit,
-        avoidFlags: [...s.avoidFlags],
-        avoidReagents: s.avoidReagents,
-      });
-      setLastAutoSavedAt(new Date());
-      setStatusMessage("Saved");
-      clearTimeout(flashTimer);
-      flashTimer = setTimeout(() => setStatusMessage("Retrosynthesis"), 3000);
-    });
-    return () => {
-      clearTimeout(flashTimer);
-      registerSave(null);
-      setCurrentFormulationName(null);
-    };
-  }, [registerSave, setCurrentFormulationName, setStatusMessage, setLastAutoSavedAt]);
-
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<RetroResult | null>(() => {
     try {
@@ -2570,6 +2537,39 @@ export default function RetroPage() {
     registerPrint(() => window.print());
     return () => registerPrint(null);
   }, [registerPrint]);
+
+  // ── Register toolbar Save button — writes same recovery draft as Ctrl+S ────
+  // Uses "" as the currentFormulationName sentinel so handleSave bypasses the
+  // Ballistics-style "Save As" name dialog while leaving the document title unchanged.
+  useEffect(() => {
+    let flashTimer: ReturnType<typeof setTimeout>;
+    setCurrentFormulationName("");
+    registerSave(() => {
+      const s = retroStateRef.current;
+      if (!s.resolvedQuery.trim()) return;
+      saveRetroRecoveryDraft({
+        savedAt: new Date().toISOString(),
+        resolvedQuery: s.resolvedQuery,
+        context: s.context,
+        mode: s.mode,
+        scale: s.scale,
+        maxSteps: s.maxSteps,
+        amount: s.amount,
+        amountUnit: s.amountUnit,
+        avoidFlags: [...s.avoidFlags],
+        avoidReagents: s.avoidReagents,
+      });
+      setLastAutoSavedAt(new Date());
+      setStatusMessage("Saved");
+      clearTimeout(flashTimer);
+      flashTimer = setTimeout(() => setStatusMessage("Retrosynthesis"), 3000);
+    });
+    return () => {
+      clearTimeout(flashTimer);
+      registerSave(null);
+      setCurrentFormulationName(null);
+    };
+  }, [registerSave, setCurrentFormulationName, setStatusMessage, setLastAutoSavedAt]);
 
   // Initialize to true when a query already exists (e.g. restored from sessionStorage)
   // so we don't flash spuriously on mount.
