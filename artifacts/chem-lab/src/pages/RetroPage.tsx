@@ -2161,9 +2161,22 @@ function RetroReportPreviewModal({
 // restores the page as the user left it. ARM settings are intentionally excluded.
 const SS_RETRO_KEY = "mj_retro_session";
 
+// localStorage key — stores only non-sensitive form preferences (no result, no query)
+// so settings survive a full page reload or new tab. sessionStorage takes precedence.
+const LS_RETRO_PREFS_KEY = "mj_retro_prefs";
+
 function readRetroSession<T>(field: string, fallback: T): T {
   try {
     const raw = sessionStorage.getItem(SS_RETRO_KEY);
+    if (!raw) return fallback;
+    const v = JSON.parse(raw)[field];
+    return v !== undefined && v !== null ? (v as T) : fallback;
+  } catch { return fallback; }
+}
+
+function readRetroPrefs<T>(field: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(LS_RETRO_PREFS_KEY);
     if (!raw) return fallback;
     const v = JSON.parse(raw)[field];
     return v !== undefined && v !== null ? (v as T) : fallback;
@@ -2193,25 +2206,25 @@ export default function RetroPage() {
   });
   const [context, setContext] = useState("");
   const [mode, setMode] = useState<"STANDARD" | "TEACHING_DETAILED" | "QUICK_OVERVIEW">(
-    () => readRetroSession<"STANDARD" | "TEACHING_DETAILED" | "QUICK_OVERVIEW">("mode", "STANDARD")
+    () => readRetroSession<"STANDARD" | "TEACHING_DETAILED" | "QUICK_OVERVIEW">("mode", readRetroPrefs("mode", "STANDARD"))
   );
   const [scale, setScale] = useState<"lab" | "pilot" | "production">(
-    () => readRetroSession<"lab" | "pilot" | "production">("scale", "lab")
+    () => readRetroSession<"lab" | "pilot" | "production">("scale", readRetroPrefs("scale", "lab"))
   );
   const [maxSteps, setMaxSteps] = useState<number>(
-    () => readRetroSession<number>("maxSteps", 8)
+    () => readRetroSession<number>("maxSteps", readRetroPrefs("maxSteps", 8))
   );
   const [amount, setAmount] = useState<string>(
-    () => readRetroSession<string>("amount", "")
+    () => readRetroSession<string>("amount", readRetroPrefs("amount", ""))
   );
   const [amountUnit, setAmountUnit] = useState<AmountUnit>(
-    () => readRetroSession<AmountUnit>("amountUnit", "g")
+    () => readRetroSession<AmountUnit>("amountUnit", readRetroPrefs("amountUnit", "g"))
   );
   const [avoidFlags, setAvoidFlags] = useState<Set<string>>(
-    () => new Set<string>(readRetroSession<string[]>("avoidFlags", []))
+    () => new Set<string>(readRetroSession<string[]>("avoidFlags", readRetroPrefs<string[]>("avoidFlags", [])))
   );
   const [avoidReagents, setAvoidReagents] = useState<string>(
-    () => readRetroSession<string>("avoidReagents", "")
+    () => readRetroSession<string>("avoidReagents", readRetroPrefs("avoidReagents", ""))
   );
 
   // ── Recovery draft ──────────────────────────────────────────────────────────
@@ -2228,6 +2241,22 @@ export default function RetroPage() {
   useEffect(() => {
     retroStateRef.current = { resolvedQuery, context, mode, scale, maxSteps, amount, amountUnit, avoidFlags, avoidReagents };
   }, [resolvedQuery, context, mode, scale, maxSteps, amount, amountUnit, avoidFlags, avoidReagents]);
+
+  // Persist non-sensitive form preferences to localStorage so settings survive
+  // a full page reload or a new tab. The query and result are intentionally excluded.
+  useEffect(() => {
+    try {
+      localStorage.setItem(LS_RETRO_PREFS_KEY, JSON.stringify({
+        mode,
+        scale,
+        maxSteps,
+        amount,
+        amountUnit,
+        avoidFlags: [...avoidFlags],
+        avoidReagents,
+      }));
+    } catch {}
+  }, [mode, scale, maxSteps, amount, amountUnit, avoidFlags, avoidReagents]);
 
   // Write a recovery draft every 60 s and synchronously on tab close.
   // Only persist when a target molecule has been entered.
