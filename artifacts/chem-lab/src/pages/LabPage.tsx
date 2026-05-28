@@ -581,6 +581,41 @@ function LabContent() {
   const stepsForDraftRef = useRef(steps);
   useEffect(() => { stepsForDraftRef.current = steps; }, [steps]);
 
+  // Track whether the one-time first-save flash has already fired.
+  // Pre-set to true when steps already have chemicals (e.g. restored from a draft)
+  // so we don't flash spuriously on mount.
+  const hasFirstSavedRef = useRef(steps.some(s => s.chemicals.length > 0));
+
+  // Hold the revert-timer id in a ref so it survives re-runs of the detection
+  // effect without being cancelled by effect cleanup.
+  const firstSaveFlashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Clear the revert timer on unmount only.
+  useEffect(() => {
+    return () => {
+      if (firstSaveFlashTimerRef.current !== null) clearTimeout(firstSaveFlashTimerRef.current);
+    };
+  }, []);
+
+  // Fire an immediate save + "Auto-saved" flash the very first time a chemical
+  // is added to any step, so new users don't wait up to 60 s for feedback.
+  // The effect intentionally returns no cleanup so subsequent steps changes
+  // (e.g. adding a second chemical within 3 s) do not cancel the revert timer.
+  useEffect(() => {
+    if (hasFirstSavedRef.current) return;
+    const hasMeaningfulWork = steps.some(step => step.chemicals.length > 0);
+    if (!hasMeaningfulWork) return;
+    hasFirstSavedRef.current = true;
+    saveLabRecoveryDraft({ savedAt: new Date().toISOString(), steps, activeStepIndex: 0 });
+    setLastAutoSavedAt(new Date());
+    setStatusMessage("Auto-saved");
+    firstSaveFlashTimerRef.current = setTimeout(() => {
+      setStatusMessage("Virtual Chemistry Lab");
+      firstSaveFlashTimerRef.current = null;
+    }, 3000);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [steps, setStatusMessage, setLastAutoSavedAt]);
+
   // Write a recovery draft every 60 s and synchronously on tab close.
   // Interval writes flash "Auto-saved" in the status bar for 3 s then revert.
   // beforeunload writes are silent (the tab is closing).
