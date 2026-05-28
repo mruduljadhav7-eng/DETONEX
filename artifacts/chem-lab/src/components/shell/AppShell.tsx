@@ -220,6 +220,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   // F5 → trigger registered Run action (prevent browser refresh)
   // Ctrl+S → trigger Save (handled in MenuBar which owns the name-prompt dialog)
+  // Ctrl+P → trigger Print (when a page registers a print handler)
   // Ctrl+Z → Undo, Ctrl+Y / Ctrl+Shift+Z → Redo (Windows/Linux)
   // Cmd+Z → Undo, Cmd+Shift+Z → Redo (macOS)
   useEffect(() => {
@@ -229,6 +230,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       if (e.key === "F5") {
         e.preventDefault();
         onRun?.();
+      } else if (mod && key === "p") {
+        if (onPrint) {
+          e.preventDefault();
+          onPrint();
+        }
       } else if (mod && key === "z" && !e.shiftKey) {
         if (onUndo) {
           e.preventDefault();
@@ -243,7 +249,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onRun, onUndo, onRedo]);
+  }, [onRun, onPrint, onUndo, onRedo]);
 
   // Engine health ping every 30 s
   useEffect(() => {

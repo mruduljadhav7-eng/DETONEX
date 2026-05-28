@@ -163,6 +163,7 @@ export function IconToolbar() {
         label="Print"
         onClick={onPrint ?? undefined}
         disabled={!onPrint}
+        enabledTooltip="Print (Ctrl+P)"
         disabledTooltip="Not available on this page"
       />
 
