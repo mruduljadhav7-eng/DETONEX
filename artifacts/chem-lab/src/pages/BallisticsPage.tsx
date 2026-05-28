@@ -6842,7 +6842,7 @@ function FormulationReportPreviewModal({
             background: white !important;
             padding: 0 !important;
           }
-          .vcl-fpreview-no-print { display: none !important; }
+          .vcl-preview-no-print { display: none !important; }
         }
       `}</style>
 
@@ -6856,7 +6856,7 @@ function FormulationReportPreviewModal({
           style={{ fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif" }}
         >
           {/* Action bar */}
-          <div className="vcl-fpreview-no-print flex items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t sticky top-0 z-10">
+          <div className="vcl-preview-no-print flex items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t sticky top-0 z-10">
             <span className="text-sm font-semibold text-slate-700">Preview — Simulation Report</span>
             <div className="flex items-center gap-2">
               <button
