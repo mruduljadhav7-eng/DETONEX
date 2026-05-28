@@ -2418,7 +2418,7 @@ export default function RetroPage() {
 
   const resolvedName = result?.target_resolution?.resolved_name ?? resolvedQuery;
 
-  const { topOffset, bottomOffset, registerRun, registerExportPdf } = useShell();
+  const { topOffset, bottomOffset, registerRun, registerExportPdf, registerPrint } = useShell();
 
   // ── Wire shell Run button → runSearch ──────────────────────────────────────
   const runSearchRef = useRef(runSearch);
@@ -2445,6 +2445,12 @@ export default function RetroPage() {
     });
     return () => registerExportPdf(null);
   }, [registerExportPdf]);
+
+  // ── Wire shell Print button → window.print ─────────────────────────────────
+  useEffect(() => {
+    registerPrint(() => window.print());
+    return () => registerPrint(null);
+  }, [registerPrint]);
 
   return (
     <div className="h-screen bg-background flex flex-col relative" style={{ paddingTop: topOffset, paddingBottom: bottomOffset }}>

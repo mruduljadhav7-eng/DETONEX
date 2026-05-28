@@ -681,7 +681,7 @@ function LabContent() {
     }
   };
 
-  const { topOffset, bottomOffset, registerRun, registerExportPdf } = useShell();
+  const { topOffset, bottomOffset, registerRun, registerExportPdf, registerPrint } = useShell();
 
   // ── Wire shell Run button → handleReact ────────────────────────────────────
   const handleReactRef = useRef(handleReact);
@@ -708,6 +708,12 @@ function LabContent() {
     });
     return () => registerExportPdf(null);
   }, [registerExportPdf]);
+
+  // ── Wire shell Print button → window.print ─────────────────────────────────
+  useEffect(() => {
+    registerPrint(() => window.print());
+    return () => registerPrint(null);
+  }, [registerPrint]);
 
   return (
     <div className="flex flex-col h-screen w-full bg-background overflow-hidden relative" style={{ paddingTop: topOffset, paddingBottom: bottomOffset }}>
