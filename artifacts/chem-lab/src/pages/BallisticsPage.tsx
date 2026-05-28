@@ -8597,6 +8597,89 @@ const CONSTRAINT_TYPES = [
   { id: "max_burn_rate",  label: "Max burn rate (mm/s @ P)" },
 ];
 
+// ── Custom dropdown that renders JSX labels (native <option> cannot hold JSX) ──
+
+interface SymbolSelectOption {
+  id: string;
+  label: React.ReactNode;
+}
+
+function SymbolSelect({
+  value,
+  onChange,
+  options,
+  className,
+}: {
+  value: string;
+  onChange: (id: string) => void;
+  options: SymbolSelectOption[];
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [open]);
+
+  const selected = options.find(o => o.id === value);
+
+  return (
+    <div ref={ref} className={cn("relative", className)}>
+      <button
+        type="button"
+        onClick={() => setOpen(prev => !prev)}
+        className="w-full flex items-center justify-between gap-1 px-2 py-1.5 bg-background border border-border/60 rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 text-left"
+      >
+        <span className="flex-1 truncate">{selected?.label ?? value}</span>
+        <ChevronDown className={cn("w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0 transition-transform duration-150", open && "rotate-180")} />
+      </button>
+      {open && (
+        <div className="absolute z-50 top-full mt-1 left-0 right-0 min-w-[180px] bg-popover border border-border/60 rounded-lg shadow-lg overflow-auto max-h-60 py-0.5">
+          {options.map(o => (
+            <button
+              key={o.id}
+              type="button"
+              onClick={() => { onChange(o.id); setOpen(false); }}
+              className={cn(
+                "w-full flex items-center gap-1 px-2.5 py-1.5 text-xs text-left hover:bg-accent transition-colors whitespace-nowrap",
+                o.id === value && "bg-accent/60 font-medium",
+              )}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Options with JSX symbol labels for the two SymbolSelect dropdowns
+const OPTIMIZER_OBJECTIVES_OPTIONS: SymbolSelectOption[] = [
+  { id: "maximize_isp",         label: <>Maximize <ISp /></> },
+  { id: "minimize_sensitivity", label: <>Minimize Sensitivity (impact threshold)</> },
+  { id: "maximize_burn_rate",   label: <>Maximize <BurnRate /></> },
+  { id: "maximize_burn_time",   label: <>Maximize Burn Time (ρ / r proxy)</> },
+  { id: "maximize_c_star",      label: <>Maximize <CStar /></> },
+  { id: "maximize_density",     label: <>Maximize Propellant <Density /></> },
+  { id: "weighted_multi",       label: <>Weighted Multi-Objective</> },
+];
+
+const CONSTRAINT_TYPES_OPTIONS: SymbolSelectOption[] = [
+  { id: "max_fraction",   label: <>Max component fraction (%)</> },
+  { id: "min_fraction",   label: <>Min component fraction (%)</> },
+  { id: "min_isp",        label: <>Min <ISp /> (s)</> },
+  { id: "min_impact_j",   label: <>Min impact sensitivity (J)</> },
+  { id: "min_burn_rate",  label: <>Min <BurnRate /> (mm/s @ P)</> },
+  { id: "max_burn_rate",  label: <>Max <BurnRate /> (mm/s @ P)</> },
+];
+
 // ── Optimizer component pool presets ─────────────────────────────────────────
 interface PoolPreset {
   id: string;
@@ -9153,15 +9236,11 @@ function OptimizerPanel({
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">Objective</label>
-          <select
+          <SymbolSelect
             value={objective}
-            onChange={e => setObjective(e.target.value)}
-            className="w-full px-2 py-1.5 bg-background border border-border/60 rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
-          >
-            {OPTIMIZER_OBJECTIVES.map(o => (
-              <option key={o.id} value={o.id}>{o.label}</option>
-            ))}
-          </select>
+            onChange={setObjective}
+            options={OPTIMIZER_OBJECTIVES_OPTIONS}
+          />
         </div>
         <div>
           <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">Propellant Class</label>
@@ -9229,13 +9308,12 @@ function OptimizerPanel({
         <div className="space-y-2">
           {constraints.map((c, i) => (
             <div key={i} className="flex items-center gap-2">
-              <select
+              <SymbolSelect
                 value={c.type}
-                onChange={e => updateConstraint(i, "type", e.target.value)}
-                className="flex-1 px-2 py-1 bg-background border border-border/50 rounded text-xs text-foreground focus:outline-none"
-              >
-                {CONSTRAINT_TYPES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
-              </select>
+                onChange={val => updateConstraint(i, "type", val)}
+                options={CONSTRAINT_TYPES_OPTIONS}
+                className="flex-1"
+              />
               {(c.type === "max_fraction" || c.type === "min_fraction") && (
                 <IngredientCombobox
                   value={c.component}
