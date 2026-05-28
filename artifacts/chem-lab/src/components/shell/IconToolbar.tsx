@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import {
   FilePlus2, FolderOpen, Save, Printer,
   Play, GitCompare, FileDown, FlaskConical,
-  Undo2, Redo2,
+  Undo2, Redo2, HelpCircle,
 } from "lucide-react";
 import { useShell } from "./AppShell";
 import { cn } from "@/lib/utils";
@@ -109,6 +109,7 @@ export function IconToolbar() {
     currentFormulationName,
     isDirty,
     setSaveAsOpen, setOpenDialogOpen,
+    setShortcutsOpen,
     setPendingNavAction,
   } = useShell();
 
@@ -247,6 +248,16 @@ export function IconToolbar() {
               ? "Nothing to redo — at latest state"
               : "Nothing to redo yet"
         }
+      />
+
+      <Divider />
+
+      {/* ── Help group ──────────────────────────────────────────────────────── */}
+      <ToolButton
+        icon={HelpCircle}
+        label="Help"
+        onClick={() => setShortcutsOpen(true)}
+        enabledTooltip="Keyboard Shortcuts (F1)"
       />
     </div>
   );

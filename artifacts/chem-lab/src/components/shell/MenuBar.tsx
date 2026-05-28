@@ -39,6 +39,149 @@ import {
 const SHELL_BG = "hsl(var(--shell-bg))";
 const SHELL_FG = "hsl(var(--shell-fg))";
 
+// ── Keyboard shortcuts dialog ─────────────────────────────────────────────────
+
+const isMac = typeof navigator !== "undefined" && /mac/i.test(navigator.platform);
+const mod = isMac ? "⌘" : "Ctrl";
+const shift = isMac ? "⇧" : "Shift";
+
+interface ShortcutEntry {
+  label: string;
+  keys: string[];
+}
+
+interface ShortcutGroup {
+  category: string;
+  entries: ShortcutEntry[];
+}
+
+const SHORTCUT_GROUPS: ShortcutGroup[] = [
+  {
+    category: "File",
+    entries: [
+      { label: "Open formulation",     keys: [mod, "O"] },
+      { label: "Save",                  keys: [mod, "S"] },
+      { label: "Save As…",              keys: [mod, shift, "S"] },
+      { label: "Print",                 keys: [mod, "P"] },
+    ],
+  },
+  {
+    category: "Edit",
+    entries: [
+      { label: "Undo",          keys: [mod, "Z"] },
+      { label: "Redo",          keys: isMac ? [mod, shift, "Z"] : [mod, "Y"] },
+      ...(isMac ? [] : [{ label: "Redo (alternate)", keys: [mod, shift, "Z"] }]),
+    ],
+  },
+  {
+    category: "Simulation",
+    entries: [
+      { label: "Run evaluation", keys: ["F5"] },
+    ],
+  },
+  {
+    category: "Help",
+    entries: [
+      { label: "Keyboard shortcuts", keys: ["F1"] },
+      { label: "Keyboard shortcuts", keys: ["?"] },
+    ],
+  },
+];
+
+function KbdKey({ children }: { children: React.ReactNode }) {
+  return (
+    <kbd
+      className="inline-flex items-center justify-center rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none"
+      style={{
+        background: "hsl(var(--muted))",
+        border: "1px solid hsl(var(--border))",
+        boxShadow: "0 1px 0 hsl(var(--border))",
+        minWidth: "1.6em",
+        color: "hsl(var(--foreground))",
+      }}
+    >
+      {children}
+    </kbd>
+  );
+}
+
+function KeyboardShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  useEffect(() => {
+    if (!open) return;
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
+      <div
+        className="relative bg-popover text-popover-foreground rounded-lg shadow-2xl border border-border/60 w-[420px] max-w-[94vw] max-h-[80vh] flex flex-col"
+        onClick={e => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border/50 shrink-0">
+          <div className="flex items-center gap-2">
+            <Keyboard className="w-4 h-4 text-muted-foreground/70" />
+            <span className="font-semibold text-sm">Keyboard Shortcuts</span>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-muted-foreground hover:text-foreground transition-colors"
+            aria-label="Close"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="overflow-y-auto flex-1 px-5 py-4 space-y-5">
+          {SHORTCUT_GROUPS.map(group => (
+            <div key={group.category}>
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/50 mb-2">
+                {group.category}
+              </p>
+              <table className="w-full text-sm border-collapse">
+                <tbody>
+                  {group.entries.map((entry, i) => (
+                    <tr key={i} className="border-b border-border/30 last:border-0">
+                      <td className="py-1.5 pr-4 text-xs text-foreground/80">{entry.label}</td>
+                      <td className="py-1.5 text-right">
+                        <span className="inline-flex items-center gap-1 justify-end">
+                          {entry.keys.map((k, ki) => (
+                            <React.Fragment key={ki}>
+                              {ki > 0 && <span className="text-[10px] text-muted-foreground/40">+</span>}
+                              <KbdKey>{k}</KbdKey>
+                            </React.Fragment>
+                          ))}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+        </div>
+
+        {/* Footer */}
+        <div className="px-5 py-2.5 border-t border-border/40 shrink-0">
+          <p className="text-[10px] text-muted-foreground/40 text-center">Press <KbdKey>Esc</KbdKey> to close</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── About modal ───────────────────────────────────────────────────────────────
 
 function AboutModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -351,6 +494,7 @@ export function MenuBar() {
     showToolbar, setShowToolbar, showStatusBar, setShowStatusBar,
     saveAsOpen, setSaveAsOpen,
     openDialogOpen, setOpenDialogOpen,
+    shortcutsOpen, setShortcutsOpen,
     setPendingNavAction,
   } = useShell();
 
@@ -378,7 +522,14 @@ export function MenuBar() {
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.ctrlKey || e.metaKey) {
-        if (e.key === "s") {
+        if (e.key === "s" && e.shiftKey) {
+          e.preventDefault();
+          if (onSaveRef.current) {
+            setSaveAsOpen(true);
+          } else {
+            toast.info("Nothing to save — open the Ballistics Designer first");
+          }
+        } else if (e.key === "s" && !e.shiftKey) {
           e.preventDefault();
           const name = currentNameRef.current;
           if (name !== null && onSaveRef.current) {
@@ -578,7 +729,7 @@ export function MenuBar() {
       content: (
         <>
           <MenuItemRow icon={BookOpen} label="Documentation" onClick={soon("Documentation")} />
-          <MenuItemRow icon={Keyboard} label="Keyboard Shortcuts" shortcut="F1" onClick={soon("Keyboard Shortcuts")} />
+          <MenuItemRow icon={Keyboard} label="Keyboard Shortcuts" shortcut="F1  ?" onClick={() => setShortcutsOpen(true)} />
           <MenuItemRow icon={GraduationCap} label="Tutorials" onClick={soon("Tutorials")} />
           <DropdownMenuSeparator />
           <MenuItemRow icon={RefreshCw} label="Check for Updates" onClick={soon("Check for Updates")} />
@@ -663,6 +814,8 @@ export function MenuBar() {
       </div>
 
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
+
+      <KeyboardShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
 
       <SaveAsDialog
         open={saveAsOpen}

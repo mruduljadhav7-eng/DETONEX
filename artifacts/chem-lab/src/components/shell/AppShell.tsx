@@ -88,6 +88,8 @@ interface ShellContextValue {
   setSaveAsOpen: (v: boolean) => void;
   openDialogOpen: boolean;
   setOpenDialogOpen: (v: boolean) => void;
+  shortcutsOpen: boolean;
+  setShortcutsOpen: (v: boolean) => void;
   /**
    * When set, the nav-guard modal is visible. The action is executed if the
    * user confirms "Leave". Set by IconToolbar / MenuBar when isDirty is true.
@@ -135,6 +137,8 @@ const ShellContext = createContext<ShellContextValue>({
   setSaveAsOpen: () => {},
   openDialogOpen: false,
   setOpenDialogOpen: () => {},
+  shortcutsOpen: false,
+  setShortcutsOpen: () => {},
   pendingNavAction: null,
   setPendingNavAction: () => {},
   lastAutoSavedAt: null,
@@ -166,6 +170,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [showStatusBar, setShowStatusBar] = useState(true);
   const [saveAsOpen, setSaveAsOpen] = useState(false);
   const [openDialogOpen, setOpenDialogOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [pendingNavAction, _setPendingNavAction] = useState<(() => void) | null>(null);
   const setPendingNavAction = useCallback((fn: (() => void) | null) => {
     _setPendingNavAction(fn ? () => fn : null);
@@ -244,6 +249,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Ctrl+P → trigger Print (when a page registers a print handler)
   // Ctrl+Z → Undo, Ctrl+Y / Ctrl+Shift+Z → Redo (Windows/Linux)
   // Cmd+Z → Undo, Cmd+Shift+Z → Redo (macOS)
+  // F1 / ? → open keyboard shortcuts dialog
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       const key = e.key.toLowerCase();
@@ -251,6 +257,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       if (e.key === "F5") {
         e.preventDefault();
         onRun?.();
+      } else if (e.key === "F1") {
+        e.preventDefault();
+        setShortcutsOpen(true);
+      } else if (e.key === "?" && !mod && !e.altKey && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
+        e.preventDefault();
+        setShortcutsOpen(true);
       } else if (mod && key === "p") {
         if (onPrint) {
           e.preventDefault();
@@ -270,7 +282,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onRun, onPrint, onUndo, onRedo]);
+  }, [onRun, onPrint, onUndo, onRedo, setShortcutsOpen]);
 
   // Engine health ping every 30 s
   useEffect(() => {
@@ -325,6 +337,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         setSaveAsOpen,
         openDialogOpen,
         setOpenDialogOpen,
+        shortcutsOpen,
+        setShortcutsOpen,
         pendingNavAction,
         setPendingNavAction,
         lastAutoSavedAt,
