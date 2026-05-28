@@ -2243,6 +2243,16 @@ export default function RetroPage() {
     () => {
       const draft = getRetroRecoveryDraft();
       if (!draft || !draft.resolvedQuery.trim()) return null;
+      // If a complete session (with a result) is already loaded from sessionStorage,
+      // the recovery draft is superseded — clear it so the banner does not appear
+      // over a live session. Mirrors the clearLabRecoveryDraft() call inside loadSteps.
+      try {
+        const session = sessionStorage.getItem(SS_RETRO_KEY);
+        if (session && JSON.parse(session).result) {
+          clearRetroRecoveryDraft();
+          return null;
+        }
+      } catch {}
       return draft;
     }
   );
