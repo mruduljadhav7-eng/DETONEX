@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, ReactNode } from 'react';
 import type { Chemical, ReactionRequestChemicalsItem } from '@workspace/api-client-react';
 import type { CharacterizationTechnique } from '@/lib/characterization';
 import { EQUIPMENT_PARAMETERS } from '@/lib/equipment';
+import { clearLabRecoveryDraft } from '@/lib/formulation-storage';
 
 export interface SelectedChemical extends ReactionRequestChemicalsItem {
   chemicalData: Chemical;
@@ -246,7 +247,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
   const setStepLabel = (index: number, label: string) =>
     setSteps(prev => updateStep(prev, index, { label }));
 
-  const clearWorkspace = () => { setSteps([DEFAULT_STEP()]); setActiveStepIndex(0); };
+  const clearWorkspace = () => { clearLabRecoveryDraft(); setSteps([DEFAULT_STEP()]); setActiveStepIndex(0); };
 
   const loadSteps = (incoming: ReactionStep[]) => {
     if (!incoming || incoming.length === 0) return;
