@@ -2178,7 +2178,7 @@ function IspVsOfChart({
                 x={current_of}
                 y={currentIsp}
                 r={5}
-                fill="hsl(38 92% 50%)"
+                fill={CHART_COLORS.tf}
                 stroke="white"
                 strokeWidth={2.2}
                 label={undefined}
@@ -2320,7 +2320,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
                 x={current_eps}
                 y={currentChartIsp}
                 r={5}
-                fill="hsl(38 92% 50%)"
+                fill={CHART_COLORS.tf}
                 stroke="white"
                 strokeWidth={2.2}
                 label={undefined}
@@ -2330,7 +2330,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
             {current_eps != null && (
               <ReferenceLine
                 x={current_eps}
-                stroke="hsl(38 92% 50% / 0.5)"
+                stroke={CHART_COLORS.tf + "80"}
                 strokeDasharray="4 3"
                 strokeWidth={1}
               />
@@ -2457,15 +2457,15 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
             <ReferenceLine
               yAxisId="Kn"
               y={150}
-              stroke="hsl(38 92% 50% / 0.7)"
+              stroke={CHART_COLORS.tf + "B3"}
               strokeDasharray="5 3"
-              label={{ value: "Kn 150", position: "insideTopRight", fontSize: 8, fill: "hsl(38 92% 50% / 0.8)" }}
+              label={{ value: "Kn 150", position: "insideTopRight", fontSize: 8, fill: CHART_COLORS.tf + "CC" }}
             />
             <Line
               yAxisId="Kn"
               type="monotone"
               dataKey="Kn"
-              stroke="hsl(38 92% 50% / 0.8)"
+              stroke={CHART_COLORS.tf + "CC"}
               strokeWidth={2.0}
               strokeDasharray="4 2"
               dot={false}
@@ -3426,7 +3426,7 @@ function GunVelocityPositionChart({
 
   if (!chartData) return null;
 
-  const velColor = "hsl(217 91% 60%)";
+  const velColor = CHART_COLORS.isp;
   const axisProps = {
     tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
     tickLine: false as const,
@@ -3628,8 +3628,8 @@ function GunPressureChart({
 
   if (!chartData) return null;
 
-  const pcColor  = "hsl(38 92% 50%)";
-  const velColor = "hsl(217 91% 60%)";
+  const pcColor  = CHART_COLORS.pc;
+  const velColor = CHART_COLORS.isp;
   const axisProps = {
     tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
     tickLine: false as const,
@@ -12720,14 +12720,14 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
                     x={currentX}
                     y={currentIsp}
                     r={5}
-                    fill="hsl(38 92% 50%)"
+                    fill={CHART_COLORS.tf}
                     stroke="white"
                     strokeWidth={2.2}
                   />
                 )}
                 <ReferenceLine
                   x={currentX}
-                  stroke="hsl(38 92% 50% / 0.5)"
+                  stroke={CHART_COLORS.tf + "80"}
                   strokeDasharray="4 3"
                   strokeWidth={1}
                 />
