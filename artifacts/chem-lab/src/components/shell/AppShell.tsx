@@ -87,6 +87,12 @@ interface ShellContextValue {
   setSaveAsOpen: (v: boolean) => void;
   openDialogOpen: boolean;
   setOpenDialogOpen: (v: boolean) => void;
+  /**
+   * When set, the nav-guard modal is visible. The action is executed if the
+   * user confirms "Leave". Set by IconToolbar / MenuBar when isDirty is true.
+   */
+  pendingNavAction: (() => void) | null;
+  setPendingNavAction: (fn: (() => void) | null) => void;
 }
 
 const ShellContext = createContext<ShellContextValue>({
@@ -125,6 +131,8 @@ const ShellContext = createContext<ShellContextValue>({
   setSaveAsOpen: () => {},
   openDialogOpen: false,
   setOpenDialogOpen: () => {},
+  pendingNavAction: null,
+  setPendingNavAction: () => {},
 });
 
 export function useShell() {
@@ -152,6 +160,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [showStatusBar, setShowStatusBar] = useState(true);
   const [saveAsOpen, setSaveAsOpen] = useState(false);
   const [openDialogOpen, setOpenDialogOpen] = useState(false);
+  const [pendingNavAction, _setPendingNavAction] = useState<(() => void) | null>(null);
+  const setPendingNavAction = useCallback((fn: (() => void) | null) => {
+    _setPendingNavAction(fn ? () => fn : null);
+  }, []);
 
   // Auto-set status message from route (pages may override with more specific text)
   useEffect(() => {
@@ -266,6 +278,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         setSaveAsOpen,
         openDialogOpen,
         setOpenDialogOpen,
+        pendingNavAction,
+        setPendingNavAction,
       }}
     >
       {/* ── Menu bar (fixed top, z-60) ──────────────────────────────────────── */}
@@ -279,6 +293,57 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* ── Status bar (fixed bottom, z-60) ────────────────────────────────── */}
       {showStatusBar && <StatusBar />}
+
+      {/* ── Nav-guard modal ──────────────────────────────────────────────────── */}
+      {pendingNavAction && (
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 backdrop-blur-[2px]"
+          onClick={() => _setPendingNavAction(null)}
+        >
+          <div
+            className="relative bg-popover text-popover-foreground rounded-lg shadow-2xl border border-border/60 p-6 w-[340px] max-w-[92vw]"
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Icon */}
+            <div className="flex items-center gap-3 mb-4">
+              <div className="flex-shrink-0 w-9 h-9 rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="hsl(38 92% 50%)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+              </div>
+              <div>
+                <p className="font-semibold text-sm text-foreground">Unsaved changes</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Your formulation has unsaved changes.</p>
+              </div>
+            </div>
+            <p className="text-sm text-muted-foreground mb-5">
+              If you leave now, any changes made since your last save will be lost.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => _setPendingNavAction(null)}
+                className="px-4 py-1.5 rounded-md text-sm font-medium border border-border bg-background hover:bg-muted transition-colors"
+                autoFocus
+              >
+                Stay
+              </button>
+              <button
+                onClick={() => {
+                  const action = pendingNavAction;
+                  _setPendingNavAction(null);
+                  setIsDirty(false);
+                  action();
+                }}
+                className="px-4 py-1.5 rounded-md text-sm font-medium bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors"
+              >
+                Leave anyway
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </ShellContext.Provider>
   );
 }

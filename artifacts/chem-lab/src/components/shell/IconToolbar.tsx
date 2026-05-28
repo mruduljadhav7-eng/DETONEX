@@ -104,6 +104,7 @@ export function IconToolbar() {
     currentFormulationName,
     isDirty,
     setSaveAsOpen, setOpenDialogOpen,
+    setPendingNavAction,
   } = useShell();
 
   function soon(label: string) {
@@ -119,9 +120,9 @@ export function IconToolbar() {
     }
   }
 
-  function handleNavGuard(path: string) {
-    if (isDirty && !window.confirm("You have unsaved changes. Leave without saving?")) return;
-    navigate(path);
+  function handleNavGuard(action: () => void) {
+    if (isDirty) { setPendingNavAction(action); return; }
+    action();
   }
 
   return (
@@ -135,7 +136,7 @@ export function IconToolbar() {
       }}
     >
       {/* ── File group ──────────────────────────────────────────────────────── */}
-      <ToolButton icon={FilePlus2} label="New"   onClick={() => handleNavGuard("/")} />
+      <ToolButton icon={FilePlus2} label="New"   onClick={() => handleNavGuard(() => navigate("/"))} />
       <ToolButton
         icon={FolderOpen}
         label="Open"
@@ -185,7 +186,7 @@ export function IconToolbar() {
       <Divider />
 
       {/* ── Navigate group ──────────────────────────────────────────────────── */}
-      <ToolButton icon={FlaskConical} label="Lab" onClick={() => handleNavGuard("/lab")} />
+      <ToolButton icon={FlaskConical} label="Lab" onClick={() => handleNavGuard(() => navigate("/lab"))} />
 
       {/* ── Centre: open formulation name ─────────────────────────────────── */}
       <div className="flex-1 flex items-center justify-center pointer-events-none select-none">

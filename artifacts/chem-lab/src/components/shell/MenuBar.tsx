@@ -351,11 +351,12 @@ export function MenuBar() {
     showToolbar, setShowToolbar, showStatusBar, setShowStatusBar,
     saveAsOpen, setSaveAsOpen,
     openDialogOpen, setOpenDialogOpen,
+    setPendingNavAction,
   } = useShell();
 
-  function handleNavGuard(path: string) {
-    if (isDirty && !window.confirm("You have unsaved changes. Leave without saving?")) return;
-    navigate(path);
+  function handleNavGuard(action: () => void) {
+    if (isDirty) { setPendingNavAction(action); return; }
+    action();
   }
 
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -422,7 +423,7 @@ export function MenuBar() {
             icon={FilePlus2}
             label="New Formulation"
             shortcut="Ctrl+N"
-            onClick={() => { if (isDirty && !window.confirm("You have unsaved changes. Leave without saving?")) return; setCurrentFormulationName(null); navigate("/"); }}
+            onClick={() => handleNavGuard(() => { setCurrentFormulationName(null); navigate("/"); })}
           />
           <MenuItemRow
             icon={FolderOpen}
@@ -533,9 +534,9 @@ export function MenuBar() {
           <MenuItemRow icon={TrendingUp} label="Parametric Sweep" onClick={soon("Parametric Sweep")} />
           <DropdownMenuSeparator />
           <MenuItemRow icon={GitCompare} label="Compare Formulations" onClick={soon("Compare Formulations")} />
-          <MenuItemRow icon={FlaskConical} label="Retrosynthesis" onClick={() => handleNavGuard("/retro")} />
+          <MenuItemRow icon={FlaskConical} label="Retrosynthesis" onClick={() => handleNavGuard(() => navigate("/retro"))} />
           <DropdownMenuSeparator />
-          <MenuItemRow icon={FlaskConical} label="Virtual Chemistry Lab" shortcut="Ctrl+L" onClick={() => handleNavGuard("/lab")} />
+          <MenuItemRow icon={FlaskConical} label="Virtual Chemistry Lab" shortcut="Ctrl+L" onClick={() => handleNavGuard(() => navigate("/lab"))} />
           <DropdownMenuSeparator />
           <MenuItemRow icon={TrendingUp} label="Regression Fit" onClick={soon("Regression Fit")} />
           <MenuItemRow icon={Database} label="Calibration Data" onClick={soon("Calibration Data")} />
