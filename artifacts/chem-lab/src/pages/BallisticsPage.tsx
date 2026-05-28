@@ -1926,6 +1926,18 @@ const CHART_ANNOTATION_COLORS = {
   medium:        "hsl(38 92% 50%)",          // amber — medium-confidence
 } as const;
 
+// ── Colours unique to the reference burn-rate comparison curves ───────────────
+// Values that overlap with CHART_ANNOTATION_COLORS are not repeated here;
+// REF_CURVE_COLORS below composes from both sources.
+const CHART_REF_CURVE_COLORS = {
+  blue:   "hsl(217 91% 60%)",  // cornflower blue  — index 0
+  violet: "hsl(270 90% 65%)",  // soft violet       — index 3
+  red:    "hsl(0 84% 60%)",    // vivid red         — index 4
+  teal:   "hsl(180 60% 45%)",  // teal              — index 5
+  orange: "hsl(30 95% 55%)",   // orange            — index 6
+  pink:   "hsl(300 60% 55%)",  // pink/magenta      — index 7
+} as const;
+
 // Shared tooltip base style (used by CHART_TOOLTIP_BASE_STYLE and inline tooltips)
 const CHART_TOOLTIP_BASE_STYLE: React.CSSProperties = {
   backgroundColor: "hsl(var(--popover))",
@@ -15527,15 +15539,18 @@ function CalibrationLibraryPanel({
 
 // ── Reference Burn-Rate Comparison Panel ─────────────────────────────────────────
 
+// Composed from colour tokens so all palette management stays in one place.
+// Indices 1 & 2 reuse CHART_ANNOTATION_COLORS tokens (exact value match);
+// the remaining six are drawn from CHART_REF_CURVE_COLORS.
 const REF_CURVE_COLORS = [
-  "hsl(217 91% 60%)",
-  "hsl(142 71% 45%)",
-  "hsl(38 92% 50%)",
-  "hsl(270 90% 65%)",
-  "hsl(0 84% 60%)",
-  "hsl(180 60% 45%)",
-  "hsl(30 95% 55%)",
-  "hsl(300 60% 55%)",
+  CHART_REF_CURVE_COLORS.blue,        // hsl(217 91% 60%) — cornflower blue
+  CHART_ANNOTATION_COLORS.optimal,    // hsl(142 71% 45%) — green
+  CHART_ANNOTATION_COLORS.medium,     // hsl(38 92% 50%)  — amber
+  CHART_REF_CURVE_COLORS.violet,      // hsl(270 90% 65%) — soft violet
+  CHART_REF_CURVE_COLORS.red,         // hsl(0 84% 60%)   — vivid red
+  CHART_REF_CURVE_COLORS.teal,        // hsl(180 60% 45%) — teal
+  CHART_REF_CURVE_COLORS.orange,      // hsl(30 95% 55%)  — orange
+  CHART_REF_CURVE_COLORS.pink,        // hsl(300 60% 55%) — pink/magenta
 ];
 
 function ReferenceBurnRatePanel() {
