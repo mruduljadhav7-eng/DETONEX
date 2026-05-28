@@ -78,7 +78,84 @@ _JWL_PARAMS: dict[str, dict[str, float]] = {
         "A": 778.1, "B": 7.071, "R1": 4.50, "R2": 1.20, "omega": 0.38,
         "E0": 6.0, "rho0": 1.770,
     },
+    # RDX supplier trade-name and MIL-spec aliases (task-237).
+    # All grades share the same crystal-density EOS (ρ₀ = 1.77 g/cm³).
+    # Sources: Eurenco SAS RDX product portfolio (Type I: coarse, Type II: fine);
+    #   Dyno Nobel Grade A RDX technical datasheet;
+    #   General Dynamics Ordnance & Tactical Systems RDX spec sheets;
+    #   MIL-R-398 — US DoD specification for RDX (cyclonite/hexogen).
+    #   Class designations per MIL-R-398 particle-size classification.
+    "eurenco rdx": {
+        "A": 778.1, "B": 7.071, "R1": 4.50, "R2": 1.20, "omega": 0.38,
+        "E0": 6.0, "rho0": 1.770,
+    },
+    "eurenco rdx type i": {
+        "A": 778.1, "B": 7.071, "R1": 4.50, "R2": 1.20, "omega": 0.38,
+        "E0": 6.0, "rho0": 1.770,
+    },
+    "eurenco rdx type ii": {
+        "A": 778.1, "B": 7.071, "R1": 4.50, "R2": 1.20, "omega": 0.38,
+        "E0": 6.0, "rho0": 1.770,
+    },
+    "dyno nobel rdx": {
+        "A": 778.1, "B": 7.071, "R1": 4.50, "R2": 1.20, "omega": 0.38,
+        "E0": 6.0, "rho0": 1.770,
+    },
+    "dyno nobel rdx grade a": {
+        "A": 778.1, "B": 7.071, "R1": 4.50, "R2": 1.20, "omega": 0.38,
+        "E0": 6.0, "rho0": 1.770,
+    },
+    "general dynamics rdx": {
+        "A": 778.1, "B": 7.071, "R1": 4.50, "R2": 1.20, "omega": 0.38,
+        "E0": 6.0, "rho0": 1.770,
+    },
+    "mil-r-398": {
+        "A": 778.1, "B": 7.071, "R1": 4.50, "R2": 1.20, "omega": 0.38,
+        "E0": 6.0, "rho0": 1.770,
+    },
+    "class 1 rdx": {
+        "A": 778.1, "B": 7.071, "R1": 4.50, "R2": 1.20, "omega": 0.38,
+        "E0": 6.0, "rho0": 1.770,
+    },
+    "class 2 rdx": {
+        "A": 778.1, "B": 7.071, "R1": 4.50, "R2": 1.20, "omega": 0.38,
+        "E0": 6.0, "rho0": 1.770,
+    },
+    "class 5 rdx": {
+        "A": 778.1, "B": 7.071, "R1": 4.50, "R2": 1.20, "omega": 0.38,
+        "E0": 6.0, "rho0": 1.770,
+    },
     "hmx": {
+        "A": 778.3, "B": 7.071, "R1": 4.20, "R2": 1.10, "omega": 0.35,
+        "E0": 10.2, "rho0": 1.891,
+    },
+    # HMX supplier trade-name and MIL-spec aliases (task-237).
+    # All grades share the same crystal-density EOS (ρ₀ = 1.891 g/cm³).
+    # Sources: Eurenco SAS HMX product portfolio (Type I/II grade variants);
+    #   Dyno Nobel HMX technical datasheet;
+    #   General Dynamics Ordnance & Tactical Systems HMX spec sheets;
+    #   MIL-H-45444 — US DoD specification for HMX (octogen/cyclotetramethylenetetranitramine).
+    "eurenco hmx": {
+        "A": 778.3, "B": 7.071, "R1": 4.20, "R2": 1.10, "omega": 0.35,
+        "E0": 10.2, "rho0": 1.891,
+    },
+    "eurenco hmx type i": {
+        "A": 778.3, "B": 7.071, "R1": 4.20, "R2": 1.10, "omega": 0.35,
+        "E0": 10.2, "rho0": 1.891,
+    },
+    "eurenco hmx type ii": {
+        "A": 778.3, "B": 7.071, "R1": 4.20, "R2": 1.10, "omega": 0.35,
+        "E0": 10.2, "rho0": 1.891,
+    },
+    "dyno nobel hmx": {
+        "A": 778.3, "B": 7.071, "R1": 4.20, "R2": 1.10, "omega": 0.35,
+        "E0": 10.2, "rho0": 1.891,
+    },
+    "general dynamics hmx": {
+        "A": 778.3, "B": 7.071, "R1": 4.20, "R2": 1.10, "omega": 0.35,
+        "E0": 10.2, "rho0": 1.891,
+    },
+    "mil-h-45444": {
         "A": 778.3, "B": 7.071, "R1": 4.20, "R2": 1.10, "omega": 0.35,
         "E0": 10.2, "rho0": 1.891,
     },
@@ -443,6 +520,37 @@ _KJ_PARAMS: dict[str, dict[str, float]] = {
     "rdx": {
         "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
     },
+    # RDX supplier trade-name and MIL-spec aliases (task-237)
+    "eurenco rdx": {
+        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+    },
+    "eurenco rdx type i": {
+        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+    },
+    "eurenco rdx type ii": {
+        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+    },
+    "dyno nobel rdx": {
+        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+    },
+    "dyno nobel rdx grade a": {
+        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+    },
+    "general dynamics rdx": {
+        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+    },
+    "mil-r-398": {
+        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+    },
+    "class 1 rdx": {
+        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+    },
+    "class 2 rdx": {
+        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+    },
+    "class 5 rdx": {
+        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+    },
     "hmx": {
         "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
     },
@@ -489,6 +597,25 @@ _KJ_PARAMS: dict[str, dict[str, float]] = {
         "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
     },
     "fine hmx": {
+        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+    },
+    # HMX supplier trade-name and MIL-spec aliases (task-237)
+    "eurenco hmx": {
+        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+    },
+    "eurenco hmx type i": {
+        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+    },
+    "eurenco hmx type ii": {
+        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+    },
+    "dyno nobel hmx": {
+        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+    },
+    "general dynamics hmx": {
+        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+    },
+    "mil-h-45444": {
         "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
     },
     "cl20": {

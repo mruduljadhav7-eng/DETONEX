@@ -105,6 +105,24 @@ _LOOKUP_CASES = [
     ("ultrafine ap", "AP ultrafine grade (task-174 required)"),
     ("ap class i", "AP Class I (task-174 required)"),
     ("ap class ii", "AP Class II (task-174 required)"),
+    # --- RDX supplier trade names and MIL-spec (task-237) ---
+    ("eurenco rdx", "Eurenco RDX generic trade name (task-237 required)"),
+    ("eurenco rdx type i", "Eurenco RDX Type I coarse grade (task-237 required)"),
+    ("eurenco rdx type ii", "Eurenco RDX Type II fine grade (task-237 required)"),
+    ("dyno nobel rdx", "Dyno Nobel RDX generic trade name (task-237 required)"),
+    ("dyno nobel rdx grade a", "Dyno Nobel RDX Grade A (task-237 required)"),
+    ("general dynamics rdx", "General Dynamics RDX (task-237 required)"),
+    ("mil-r-398", "MIL-R-398 US DoD RDX specification (task-237 required)"),
+    ("class 1 rdx", "MIL-R-398 Class 1 RDX (task-237 required)"),
+    ("class 2 rdx", "MIL-R-398 Class 2 RDX (task-237 required)"),
+    ("class 5 rdx", "MIL-R-398 Class 5 RDX (task-237 required)"),
+    # --- HMX supplier trade names and MIL-spec (task-237) ---
+    ("eurenco hmx", "Eurenco HMX generic trade name (task-237 required)"),
+    ("eurenco hmx type i", "Eurenco HMX Type I grade (task-237 required)"),
+    ("eurenco hmx type ii", "Eurenco HMX Type II grade (task-237 required)"),
+    ("dyno nobel hmx", "Dyno Nobel HMX generic trade name (task-237 required)"),
+    ("general dynamics hmx", "General Dynamics HMX (task-237 required)"),
+    ("mil-h-45444", "MIL-H-45444 US DoD HMX specification (task-237 required)"),
     # --- AP supplier trade names and MIL-spec (task-198) ---
     ("chemring ap", "Chemring AP generic trade name (task-198 required)"),
     ("chemring ap 2", "Chemring AP 2 µm grade (task-198 required)"),
@@ -335,6 +353,104 @@ class TestAPTradeNameAliases:
 
     @pytest.mark.parametrize("alias", _TRADE_ALIASES)
     def test_trade_name_case_insensitive(self, alias: str) -> None:
+        assert _resolve_jwl(alias.upper()) is not None, (
+            f"_resolve_jwl({alias.upper()!r}) should resolve case-insensitively"
+        )
+
+
+class TestRDXTradeNameAliases:
+    """JWL and KJ coverage for RDX supplier trade names and MIL-spec (task-237)."""
+
+    _RDX_ALIASES = [
+        "eurenco rdx",
+        "eurenco rdx type i",
+        "eurenco rdx type ii",
+        "dyno nobel rdx",
+        "dyno nobel rdx grade a",
+        "general dynamics rdx",
+        "mil-r-398",
+        "class 1 rdx",
+        "class 2 rdx",
+        "class 5 rdx",
+    ]
+
+    @pytest.mark.parametrize("alias", _RDX_ALIASES)
+    def test_rdx_trade_name_jwl_resolves(self, alias: str) -> None:
+        assert _resolve_jwl(alias) is not None, (
+            f"_resolve_jwl({alias!r}) returned None — RDX trade-name alias missing from _JWL_PARAMS"
+        )
+
+    @pytest.mark.parametrize("alias", _RDX_ALIASES)
+    def test_rdx_trade_name_kj_resolves(self, alias: str) -> None:
+        assert _resolve_kj(alias) is not None, (
+            f"_resolve_kj({alias!r}) returned None — RDX trade-name alias missing from _KJ_PARAMS"
+        )
+
+    @pytest.mark.parametrize("alias", _RDX_ALIASES)
+    def test_rdx_trade_name_jwl_rho0_matches_rdx(self, alias: str) -> None:
+        result = _resolve_jwl(alias)
+        assert result is not None
+        assert result["rho0"] == pytest.approx(1.770), (
+            f"{alias!r}: rho0 should be 1.770 g/cm³ (all RDX grades share the same crystal density)"
+        )
+
+    @pytest.mark.parametrize("alias", _RDX_ALIASES)
+    def test_rdx_trade_name_kj_rho_tmd_matches_rdx(self, alias: str) -> None:
+        result = _resolve_kj(alias)
+        assert result is not None
+        assert result["rho_tmd"] == pytest.approx(1.806), (
+            f"{alias!r}: rho_tmd should be 1.806 g/cm³"
+        )
+
+    @pytest.mark.parametrize("alias", _RDX_ALIASES)
+    def test_rdx_trade_name_case_insensitive(self, alias: str) -> None:
+        assert _resolve_jwl(alias.upper()) is not None, (
+            f"_resolve_jwl({alias.upper()!r}) should resolve case-insensitively"
+        )
+
+
+class TestHMXTradeNameAliases:
+    """JWL and KJ coverage for HMX supplier trade names and MIL-spec (task-237)."""
+
+    _HMX_ALIASES = [
+        "eurenco hmx",
+        "eurenco hmx type i",
+        "eurenco hmx type ii",
+        "dyno nobel hmx",
+        "general dynamics hmx",
+        "mil-h-45444",
+    ]
+
+    @pytest.mark.parametrize("alias", _HMX_ALIASES)
+    def test_hmx_trade_name_jwl_resolves(self, alias: str) -> None:
+        assert _resolve_jwl(alias) is not None, (
+            f"_resolve_jwl({alias!r}) returned None — HMX trade-name alias missing from _JWL_PARAMS"
+        )
+
+    @pytest.mark.parametrize("alias", _HMX_ALIASES)
+    def test_hmx_trade_name_kj_resolves(self, alias: str) -> None:
+        assert _resolve_kj(alias) is not None, (
+            f"_resolve_kj({alias!r}) returned None — HMX trade-name alias missing from _KJ_PARAMS"
+        )
+
+    @pytest.mark.parametrize("alias", _HMX_ALIASES)
+    def test_hmx_trade_name_jwl_rho0_matches_hmx(self, alias: str) -> None:
+        result = _resolve_jwl(alias)
+        assert result is not None
+        assert result["rho0"] == pytest.approx(1.891), (
+            f"{alias!r}: rho0 should be 1.891 g/cm³ (all HMX grades share the same crystal density)"
+        )
+
+    @pytest.mark.parametrize("alias", _HMX_ALIASES)
+    def test_hmx_trade_name_kj_rho_tmd_matches_hmx(self, alias: str) -> None:
+        result = _resolve_kj(alias)
+        assert result is not None
+        assert result["rho_tmd"] == pytest.approx(1.891), (
+            f"{alias!r}: rho_tmd should be 1.891 g/cm³"
+        )
+
+    @pytest.mark.parametrize("alias", _HMX_ALIASES)
+    def test_hmx_trade_name_case_insensitive(self, alias: str) -> None:
         assert _resolve_jwl(alias.upper()) is not None, (
             f"_resolve_jwl({alias.upper()!r}) should resolve case-insensitively"
         )
