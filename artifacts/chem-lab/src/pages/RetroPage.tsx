@@ -2400,6 +2400,7 @@ export default function RetroPage() {
     setAvoidFlags(new Set());
     setAvoidReagents(RETRO_DEFAULTS.avoidReagents);
     try { localStorage.removeItem(LS_RETRO_PREFS_KEY); } catch {}
+    try { sessionStorage.removeItem(SS_RETRO_KEY); } catch {}
   }
 
   async function runSearch() {
