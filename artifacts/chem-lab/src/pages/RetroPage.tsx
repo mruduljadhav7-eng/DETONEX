@@ -2389,6 +2389,7 @@ export default function RetroPage() {
     setAvoidReagents(RETRO_DEFAULTS.avoidReagents);
     try { localStorage.removeItem(LS_RETRO_PREFS_KEY); } catch {}
     try { sessionStorage.removeItem(SS_RETRO_KEY); } catch {}
+    history.replaceState(null, "", window.location.href);
   }
 
   async function runSearch() {
