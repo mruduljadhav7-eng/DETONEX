@@ -2552,6 +2552,50 @@ export default function RetroPage() {
     return () => registerPrint(null);
   }, [registerPrint]);
 
+  // Initialize to true when a query already exists (e.g. restored from sessionStorage)
+  // so we don't flash spuriously on mount.
+  const hasFirstRetroSavedRef = useRef(resolvedQuery.trim().length > 0);
+
+  // Hold the revert-timer id in a ref so it survives re-runs without being cancelled.
+  const firstRetroSaveFlashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Clear the revert timer on unmount only.
+  useEffect(() => {
+    return () => {
+      if (firstRetroSaveFlashTimerRef.current !== null) clearTimeout(firstRetroSaveFlashTimerRef.current);
+    };
+  }, []);
+
+  // Fire an immediate save + "Auto-saved" flash the very first time the user
+  // provides a query, so new users don't wait up to 60 s for feedback.
+  // The effect intentionally returns no cleanup so subsequent resolvedQuery changes
+  // do not cancel the revert timer.
+  useEffect(() => {
+    if (hasFirstRetroSavedRef.current) return;
+    if (!resolvedQuery.trim()) return;
+    hasFirstRetroSavedRef.current = true;
+    const s = retroStateRef.current;
+    saveRetroRecoveryDraft({
+      savedAt: new Date().toISOString(),
+      resolvedQuery: s.resolvedQuery,
+      context: s.context,
+      mode: s.mode,
+      scale: s.scale,
+      maxSteps: s.maxSteps,
+      amount: s.amount,
+      amountUnit: s.amountUnit,
+      avoidFlags: [...s.avoidFlags],
+      avoidReagents: s.avoidReagents,
+    });
+    setLastAutoSavedAt(new Date());
+    setStatusMessage("Auto-saved");
+    firstRetroSaveFlashTimerRef.current = setTimeout(() => {
+      setStatusMessage("Retrosynthesis");
+      firstRetroSaveFlashTimerRef.current = null;
+    }, 3000);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resolvedQuery, setStatusMessage, setLastAutoSavedAt]);
+
   return (
     <div className="h-screen bg-background flex flex-col relative" style={{ paddingTop: topOffset, paddingBottom: bottomOffset }}>
 
