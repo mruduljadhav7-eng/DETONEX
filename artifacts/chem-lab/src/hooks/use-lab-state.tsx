@@ -3,6 +3,7 @@ import type { Chemical, ReactionRequestChemicalsItem } from '@workspace/api-clie
 import type { CharacterizationTechnique } from '@/lib/characterization';
 import { EQUIPMENT_PARAMETERS } from '@/lib/equipment';
 import { clearLabRecoveryDraft } from '@/lib/formulation-storage';
+import { useShell } from '@/components/shell/AppShell';
 
 export interface SelectedChemical extends ReactionRequestChemicalsItem {
   chemicalData: Chemical;
@@ -112,6 +113,7 @@ function updateStep(steps: ReactionStep[], index: number, patch: Partial<Reactio
 }
 
 export function LabProvider({ children }: { children: ReactNode }) {
+  const { setLastAutoSavedAt } = useShell();
   const [steps, setSteps] = useState<ReactionStep[]>([DEFAULT_STEP()]);
   const [activeStepIndex, setActiveStepIndex] = useState<number>(0);
 
@@ -247,7 +249,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
   const setStepLabel = (index: number, label: string) =>
     setSteps(prev => updateStep(prev, index, { label }));
 
-  const clearWorkspace = () => { clearLabRecoveryDraft(); setSteps([DEFAULT_STEP()]); setActiveStepIndex(0); };
+  const clearWorkspace = () => { clearLabRecoveryDraft(); setSteps([DEFAULT_STEP()]); setActiveStepIndex(0); setLastAutoSavedAt(null); };
 
   const loadSteps = (incoming: ReactionStep[]) => {
     if (!incoming || incoming.length === 0) return;

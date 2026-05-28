@@ -2650,6 +2650,7 @@ export default function RetroPage() {
               setAvoidReagents(recoveryDraft.avoidReagents);
               clearRetroRecoveryDraft();
               setRecoveryDraft(null);
+              setLastAutoSavedAt(null);
               toast({ title: "Recovery draft restored", description: `Settings for "${recoveryDraft.resolvedQuery}" have been restored.` });
             }}
             className="px-3 py-1 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded transition-colors"
@@ -2657,7 +2658,7 @@ export default function RetroPage() {
             Restore
           </button>
           <button
-            onClick={() => { clearRetroRecoveryDraft(); setRecoveryDraft(null); }}
+            onClick={() => { clearRetroRecoveryDraft(); setRecoveryDraft(null); setLastAutoSavedAt(null); }}
             className="px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 rounded transition-colors"
           >
             Dismiss

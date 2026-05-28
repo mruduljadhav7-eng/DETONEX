@@ -17413,6 +17413,7 @@ export default function BallisticsPage() {
                 setCanRedo(false);
                 clearRecoveryDraft();
                 setRecoveryDraft(null);
+                setLastAutoSavedAt(null);
                 toast.success("Recovery draft restored");
               }}
               className="px-3 py-1 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded transition-colors"
@@ -17420,7 +17421,7 @@ export default function BallisticsPage() {
               Restore
             </button>
             <button
-              onClick={() => { clearRecoveryDraft(); setRecoveryDraft(null); }}
+              onClick={() => { clearRecoveryDraft(); setRecoveryDraft(null); setLastAutoSavedAt(null); }}
               className="px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 rounded transition-colors"
             >
               Dismiss

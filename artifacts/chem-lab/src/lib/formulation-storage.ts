@@ -184,6 +184,7 @@ export function getRecoveryDraft(): RecoveryDraft | null {
 export function clearRecoveryDraft(): void {
   try {
     localStorage.removeItem(LS_RECOVERY_KEY);
+    localStorage.removeItem(LS_LAST_AUTOSAVE_KEY);
   } catch {
     // ignore
   }
@@ -222,6 +223,7 @@ export function getLabRecoveryDraft(): LabRecoveryDraft | null {
 export function clearLabRecoveryDraft(): void {
   try {
     localStorage.removeItem(LS_LAB_RECOVERY_KEY);
+    localStorage.removeItem(LS_LAST_AUTOSAVE_KEY);
   } catch {
     // ignore
   }
@@ -266,6 +268,7 @@ export function getRetroRecoveryDraft(): RetroRecoveryDraft | null {
 export function clearRetroRecoveryDraft(): void {
   try {
     localStorage.removeItem(LS_RETRO_RECOVERY_KEY);
+    localStorage.removeItem(LS_LAST_AUTOSAVE_KEY);
   } catch {
     // ignore
   }

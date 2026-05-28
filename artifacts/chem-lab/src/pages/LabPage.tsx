@@ -990,6 +990,7 @@ function LabContent() {
               loadSteps(recoveryDraft.steps as ReactionStep[]);
               clearLabRecoveryDraft();
               setRecoveryDraft(null);
+              setLastAutoSavedAt(null);
               toast({ title: "Recovery draft restored", description: "Your previous workspace has been restored." });
             }}
             className="px-3 py-1 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded transition-colors"
@@ -997,7 +998,7 @@ function LabContent() {
             Restore
           </button>
           <button
-            onClick={() => { clearLabRecoveryDraft(); setRecoveryDraft(null); }}
+            onClick={() => { clearLabRecoveryDraft(); setRecoveryDraft(null); setLastAutoSavedAt(null); }}
             className="px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 rounded transition-colors"
           >
             Dismiss
