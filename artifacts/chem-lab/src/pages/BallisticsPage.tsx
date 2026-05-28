@@ -1194,6 +1194,40 @@ interface Formulation {
   };
 }
 
+// ── Formulation-label persistence ───────────────────────────────────────────────
+const LS_FORMULATION_LABELS_KEY = "formulation_labels";
+
+function formulationFingerprint(f: Formulation): string {
+  const components = (f.composition ?? []).map(c => c.component).sort();
+  return components.join("|");
+}
+
+function loadLabelMap(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(LS_FORMULATION_LABELS_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveLabelMap(map: Record<string, string>): void {
+  try {
+    localStorage.setItem(LS_FORMULATION_LABELS_KEY, JSON.stringify(map));
+  } catch { /* quota exceeded or private browsing — silently ignore */ }
+}
+
+function applyStoredLabels(result: BallisticResult): BallisticResult {
+  if (!result.formulations?.length) return result;
+  const labelMap = loadLabelMap();
+  const formulations = result.formulations.map(f => {
+    const fp = formulationFingerprint(f);
+    const stored = labelMap[fp];
+    return stored ? { ...f, label: stored } : f;
+  });
+  return { ...result, formulations };
+}
+
 // ── Helpers ─────────────────────────────────────────────────────────────────────
 
 function confidenceCls(c?: string) {
@@ -15595,7 +15629,7 @@ export default function BallisticsPage() {
         }
         throw new Error(data.message ?? `HTTP ${res.status}`);
       }
-      setResult(data.result as BallisticResult);
+      setResult(applyStoredLabels(data.result as BallisticResult));
       setPhysics(data.physics as PhysicsData | undefined);
       setPhysicsPerFormulation((data.physics_per_formulation as (PhysicsData | null)[]) ?? []);
       setShowResults(true);
@@ -16794,6 +16828,10 @@ export default function BallisticsPage() {
               const updated = prev.formulations.map((f, i) =>
                 i === idx ? { ...f, label: newLabel } : f
               );
+              const fp = formulationFingerprint(prev.formulations[idx]);
+              const labelMap = loadLabelMap();
+              labelMap[fp] = newLabel;
+              saveLabelMap(labelMap);
               return { ...prev, formulations: updated };
             })
           }
