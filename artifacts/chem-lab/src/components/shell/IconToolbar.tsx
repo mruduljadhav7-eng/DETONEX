@@ -3,6 +3,9 @@
  *
  * Sky-blue background strip, 56 px tall. Three groups of icon+label buttons
  * separated by vertical dividers. Matches the PerkinElmer Spectrum IR look.
+ *
+ * Run and Export buttons are visually disabled (greyed, no pointer, tooltip)
+ * when no handler is registered for the current page.
  */
 
 import React from "react";
@@ -24,14 +27,26 @@ interface ToolButtonProps {
   onClick?: () => void;
   disabled?: boolean;
   accent?: boolean;
+  /** Tooltip text shown when the button is disabled. Falls back to `label`. */
+  disabledTooltip?: string;
 }
 
-function ToolButton({ icon: Icon, label, onClick, disabled, accent }: ToolButtonProps) {
+function ToolButton({
+  icon: Icon,
+  label,
+  onClick,
+  disabled,
+  accent,
+  disabledTooltip,
+}: ToolButtonProps) {
+  const tooltip = disabled && disabledTooltip ? disabledTooltip : label;
+
   return (
     <button
-      onClick={onClick}
+      onClick={disabled ? undefined : onClick}
       disabled={disabled}
-      title={label}
+      title={tooltip}
+      aria-label={tooltip}
       className={cn(
         "flex flex-col items-center justify-center gap-[3px] rounded",
         "transition-all select-none",
@@ -99,7 +114,7 @@ export function IconToolbar() {
       }}
     >
       {/* ── File group ──────────────────────────────────────────────────────── */}
-      <ToolButton icon={FilePlus2} label="New" onClick={() => navigate("/")} />
+      <ToolButton icon={FilePlus2} label="New"   onClick={() => navigate("/")} />
       <ToolButton icon={FolderOpen} label="Open" onClick={soon("Open")} />
       <ToolButton icon={Save}       label="Save" onClick={soon("Save")} />
       <ToolButton icon={Printer}    label="Print" onClick={soon("Print")} />
@@ -110,8 +125,10 @@ export function IconToolbar() {
       <ToolButton
         icon={Play}
         label="Run"
-        onClick={onRun ?? soon("Run")}
+        onClick={onRun ?? undefined}
+        disabled={!onRun}
         accent
+        disabledTooltip="Not available on this page"
       />
       <ToolButton
         icon={GitCompare}
@@ -121,7 +138,9 @@ export function IconToolbar() {
       <ToolButton
         icon={FileDown}
         label="Export"
-        onClick={onExportPdf ?? soon("Export PDF")}
+        onClick={onExportPdf ?? undefined}
+        disabled={!onExportPdf}
+        disabledTooltip="Not available on this page"
       />
 
       <Divider />
