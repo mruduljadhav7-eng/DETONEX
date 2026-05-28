@@ -97,6 +97,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setOnExportPdf(() => fn);
   }, []);
 
+  // F5 → trigger registered Run action (prevent browser refresh)
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "F5") {
+        e.preventDefault();
+        onRun?.();
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onRun]);
+
   // Engine health ping every 30 s
   useEffect(() => {
     async function ping() {

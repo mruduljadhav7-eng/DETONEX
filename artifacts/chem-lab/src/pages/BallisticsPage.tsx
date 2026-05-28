@@ -16822,7 +16822,8 @@ export default function BallisticsPage() {
 
   const resultRef = useRef(result);
   const physicsRef = useRef(physics);
-  useEffect(() => { resultRef.current = result; physicsRef.current = physics; });
+  const platformRef = useRef(platform);
+  useEffect(() => { resultRef.current = result; physicsRef.current = physics; platformRef.current = platform; });
   useEffect(() => {
     registerExportPdf(() => {
       const r = resultRef.current;
@@ -16833,7 +16834,7 @@ export default function BallisticsPage() {
       downloadFormulationPDF({
         formulation: r.formulations[0] as never,
         idx: 1,
-        platform: platform ?? "",
+        platform: platformRef.current ?? "",
         physics: (physicsRef.current ?? null) as never,
       });
     });
