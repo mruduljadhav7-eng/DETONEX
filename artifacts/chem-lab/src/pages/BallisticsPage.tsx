@@ -16741,7 +16741,12 @@ export default function BallisticsPage() {
                       value={entry.compound}
                       onChange={e => setCustomJwlEntries(prev => prev.map((x, i) => i === idx ? { ...x, compound: e.target.value } : x))}
                       placeholder="Compound name (e.g. My-Novel-HE)"
-                      className="flex-1 px-2.5 py-1.5 bg-background border border-border/60 rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 placeholder:text-muted-foreground/35"
+                      className={cn(
+                        "flex-1 px-2.5 py-1.5 rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 placeholder:text-muted-foreground/35 border transition-colors",
+                        _noMatch
+                          ? "border-amber-400/70 bg-amber-500/5 focus:ring-amber-400/40 focus:border-amber-400/70"
+                          : "bg-background border-border/60 focus:ring-primary/30 focus:border-primary/50",
+                      )}
                     />
                     <button
                       type="button"
