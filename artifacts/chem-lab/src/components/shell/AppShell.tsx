@@ -16,6 +16,7 @@ import React, {
   createContext, useContext, useState, useEffect, useCallback,
 } from "react";
 import { useLocation } from "wouter";
+import { toast } from "sonner";
 import { MenuBar } from "./MenuBar";
 import { IconToolbar } from "./IconToolbar";
 import { StatusBar } from "./StatusBar";
@@ -275,9 +276,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         e.preventDefault();
         setShortcutsOpen(true);
       } else if (mod && key === "p") {
+        e.preventDefault();
         if (onPrint) {
-          e.preventDefault();
           onPrint();
+        } else {
+          toast.info("Nothing to print — open a document first");
         }
       } else if (mod && key === "z" && !e.shiftKey) {
         if (onUndo) {

@@ -2193,6 +2193,7 @@ function formatRelativeTime(isoString: string): string {
 export default function RetroPage() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const { topOffset, bottomOffset, registerRun, registerExportPdf, registerPrint, registerSave, setCurrentFormulationName, setStatusMessage, setLastAutoSavedAt } = useShell();
 
   const [resolvedQuery, setResolvedQuery] = useState<string>(() => {
     try {
@@ -2503,8 +2504,6 @@ export default function RetroPage() {
   }
 
   const resolvedName = result?.target_resolution?.resolved_name ?? resolvedQuery;
-
-  const { topOffset, bottomOffset, registerRun, registerExportPdf, registerPrint, registerSave, setCurrentFormulationName, setStatusMessage, setLastAutoSavedAt } = useShell();
 
   // ── Wire shell Run button → runSearch ──────────────────────────────────────
   const runSearchRef = useRef(runSearch);
