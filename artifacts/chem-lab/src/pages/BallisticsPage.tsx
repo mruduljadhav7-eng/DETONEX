@@ -109,13 +109,13 @@ import {
 // ── Types ───────────────────────────────────────────────────────────────────────
 
 const PLATFORMS = [
-  { id: "small_arms",    label: "Small Arms",    icon: Target,      desc: "Pistols, rifles, carbines" },
-  { id: "artillery",     label: "Artillery",     icon: IconArtillery, desc: "Howitzers, large-calibre guns" },
-  { id: "rocket",        label: "Rocket Motor",  icon: Rocket,        desc: "Solid rocket motors" },
-  { id: "missile",       label: "Missile",       icon: IconMissile,   desc: "Tactical & strategic missiles" },
-  { id: "mortar",        label: "Mortar",        icon: IconMortar,    desc: "Low-pressure tube launch" },
-  { id: "gas_generator", label: "Gas Generator", icon: Flame,         desc: "Airbags, ejection seats, actuators" },
-  { id: "pyrotechnic",   label: "Pyrotechnic",   icon: IconFlare,     desc: "Flares, igniters, tracers, smoke" },
+  { id: "small_arms",    label: "Small Arms",    icon: Target,        desc: "Pistols, rifles, carbines",          color: "text-red-600" },
+  { id: "artillery",     label: "Artillery",     icon: IconArtillery, desc: "Howitzers, large-calibre guns",      color: "text-zinc-800 dark:text-zinc-200" },
+  { id: "rocket",        label: "Rocket Motor",  icon: Rocket,        desc: "Solid rocket motors",                color: "text-blue-600" },
+  { id: "missile",       label: "Missile",       icon: IconMissile,   desc: "Tactical & strategic missiles",      color: "text-green-700" },
+  { id: "mortar",        label: "Mortar",        icon: IconMortar,    desc: "Low-pressure tube launch",           color: "text-zinc-800 dark:text-zinc-200" },
+  { id: "gas_generator", label: "Gas Generator", icon: Flame,         desc: "Airbags, ejection seats, actuators", color: "text-blue-700" },
+  { id: "pyrotechnic",   label: "Pyrotechnic",   icon: IconFlare,     desc: "Flares, igniters, tracers, smoke",   color: "text-red-700" },
 ] as const;
 
 type Platform = (typeof PLATFORMS)[number]["id"];
@@ -17566,7 +17566,7 @@ export default function BallisticsPage() {
                         : "border-border/60 bg-card hover:border-border hover:bg-muted/10 text-foreground"
                     )}
                   >
-                    <Icon className={cn("w-7 h-7 flex-shrink-0", selected ? "text-primary" : "text-muted-foreground/60")} />
+                    <Icon className={cn("w-7 h-7 flex-shrink-0", selected ? p.color : cn(p.color, "opacity-70"))} />
                     <div>
                       <p className="text-sm font-semibold leading-snug">{p.label}</p>
                       <p className={cn("text-xs leading-snug", selected ? "text-primary/70" : "text-muted-foreground/50")}>{p.desc}</p>
