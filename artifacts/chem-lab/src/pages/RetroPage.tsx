@@ -10,7 +10,7 @@ import {
   ExternalLink, Copy, ClipboardCheck, Thermometer, Clock,
   Wind, Wrench, Play, Zap, ArrowRight, Link2, ChevronRight,
   Lock, ShieldAlert, Eye, Building2,
-  ThumbsUp, ThumbsDown, Minus, RotateCcw,
+  ThumbsUp, ThumbsDown, Minus, RotateCcw, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -2629,13 +2629,25 @@ export default function RetroPage() {
         <div className="text-xs text-gray-400 font-mono">mjlabs.io</div>
       </div>
 
-      {/* Recovery draft banner */}
+      {/* Recovery draft popup (Chrome-style) */}
       {recoveryDraft && (
-        <div className="flex-shrink-0 z-30 flex items-center gap-3 px-4 py-2.5 bg-amber-500/10 border-b border-amber-500/30 text-sm print:hidden">
-          <Clock className="h-4 w-4 shrink-0 text-amber-500" />
-          <span className="flex-1 text-xs text-amber-700 dark:text-amber-400">
-            A recovery draft from <strong>{formatRelativeTime(recoveryDraft.savedAt)}</strong> is available — restore <em>{recoveryDraft.resolvedQuery}</em>?
-          </span>
+        <div className="fixed top-[96px] right-4 z-50 w-72 bg-card border border-border/60 rounded-2xl shadow-2xl p-4 flex flex-col gap-3 print:hidden">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="text-sm font-semibold text-foreground leading-snug">Restore session?</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                A draft for <strong className="font-medium text-foreground">{recoveryDraft.resolvedQuery}</strong> from{" "}
+                <span className="text-foreground">{formatRelativeTime(recoveryDraft.savedAt)}</span> is available.
+              </p>
+            </div>
+            <button
+              onClick={() => { clearRetroRecoveryDraft(); setRecoveryDraft(null); setLastAutoSavedAt(null); }}
+              className="shrink-0 mt-0.5 text-muted-foreground hover:text-foreground transition-colors"
+              aria-label="Dismiss"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
           <button
             onClick={() => {
               setResolvedQuery(recoveryDraft.resolvedQuery);
@@ -2652,15 +2664,9 @@ export default function RetroPage() {
               setLastAutoSavedAt(null);
               toast({ title: "Recovery draft restored", description: `Settings for "${recoveryDraft.resolvedQuery}" have been restored.` });
             }}
-            className="px-3 py-1 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded transition-colors"
+            className="w-full py-2 rounded-full text-sm font-semibold bg-[hsl(225_70%_40%)] hover:bg-[hsl(225_70%_35%)] text-white transition-colors"
           >
             Restore
-          </button>
-          <button
-            onClick={() => { clearRetroRecoveryDraft(); setRecoveryDraft(null); setLastAutoSavedAt(null); }}
-            className="px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 rounded transition-colors"
-          >
-            Dismiss
           </button>
         </div>
       )}

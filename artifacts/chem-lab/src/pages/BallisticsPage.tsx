@@ -17440,19 +17440,28 @@ export default function BallisticsPage() {
 
       <div className="max-w-5xl mx-auto px-4 py-6 space-y-6 pb-12">
 
-        {/* ── Recovery draft banner ────────────────────────────────────────────── */}
+        {/* ── Recovery draft popup (Chrome-style) ──────────────────────────────── */}
         {recoveryDraft && (
-          <div className="flex items-center gap-3 px-4 py-2.5 bg-amber-500/10 border border-amber-500/30 rounded-lg text-sm">
-            <Clock className="h-4 w-4 shrink-0 text-amber-500" />
-            <span className="flex-1 text-amber-700 dark:text-amber-400">
-              A recovery draft from <strong>{formatRelativeTime(recoveryDraft.savedAt)}</strong> is available — restore it?
-            </span>
+          <div className="fixed top-[96px] right-4 z-50 w-72 bg-card border border-border/60 rounded-2xl shadow-2xl p-4 flex flex-col gap-3 print:hidden">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-sm font-semibold text-foreground leading-snug">Restore session?</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  A draft from <strong className="font-medium text-foreground">{formatRelativeTime(recoveryDraft.savedAt)}</strong> is available.
+                </p>
+              </div>
+              <button
+                onClick={() => { clearRecoveryDraft(); setRecoveryDraft(null); setLastAutoSavedAt(null); }}
+                className="shrink-0 mt-0.5 text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="Dismiss"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
             <button
               onClick={() => {
-                // Suppress the dirty-state effect's history push while restoring
                 isApplyingHistoryRef.current = true;
                 applySnapshot({ ...recoveryDraft, version: 1, id: "", name: "" } as FormulationSnapshot);
-                // Seed history with the draft so Undo can't step back before the restore
                 // eslint-disable-next-line @typescript-eslint/no-unused-vars
                 const { savedAt: _sa, ...draftFields } = recoveryDraft;
                 formHistoryRef.current = [draftFields as FormSnapshot];
@@ -17464,15 +17473,9 @@ export default function BallisticsPage() {
                 setLastAutoSavedAt(null);
                 toast.success("Recovery draft restored");
               }}
-              className="px-3 py-1 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded transition-colors"
+              className="w-full py-2 rounded-full text-sm font-semibold bg-[hsl(225_70%_40%)] hover:bg-[hsl(225_70%_35%)] text-white transition-colors"
             >
               Restore
-            </button>
-            <button
-              onClick={() => { clearRecoveryDraft(); setRecoveryDraft(null); setLastAutoSavedAt(null); }}
-              className="px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 rounded transition-colors"
-            >
-              Dismiss
             </button>
           </div>
         )}
