@@ -1,1 +1,1 @@
-- [Shell chrome layout](shell-chrome.md) — AppShell (MenuBar 28px + IconToolbar 56px + StatusBar 22px) wraps the Router in App.tsx; pages must use paddingTop:84/paddingBottom:22 to clear fixed bars.
+- [Results modal layout](results-modal-layout.md) — two-column sidebar+content; w-56 sidebar has vertical tabs + A/B/C candidate buttons; right panel is flex-1 with no max-width.

@@ -13356,47 +13356,78 @@ function ResultsModal({
           </button>
         </div>
 
-        {/* ── Tab bar ────────────────────────────────────────────────────── */}
-        <div className="flex items-center px-2 border-b border-border/40 flex-shrink-0 overflow-x-auto">
-          {MODAL_TABS.map(tab => {
-            const available = tabAvailability[tab.id];
-            const btn = (
-              <button
-                onClick={() => available ? switchTab(tab.id) : undefined}
-                className={cn(
-                  "px-3 py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors",
-                  !available
-                    ? "opacity-35 cursor-not-allowed text-muted-foreground/50 border-transparent"
-                    : activeTab === tab.id
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground/70 hover:text-foreground/90 hover:border-border/60",
-                )}
-              >
-                {tab.label}
-              </button>
-            );
-            if (!available) {
-              return (
-                <div key={tab.id} className="relative group/tabtip">
-                  {btn}
-                  <div
-                    role="tooltip"
-                    className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-50 opacity-0 group-hover/tabtip:opacity-100 transition-opacity duration-150 whitespace-nowrap"
-                  >
-                    <div className="bg-popover text-popover-foreground text-xs px-2 py-1 rounded shadow-md border border-border/40">
-                      Not computed for this scenario
-                    </div>
-                  </div>
-                </div>
-              );
-            }
-            return <React.Fragment key={tab.id}>{btn}</React.Fragment>;
-          })}
-        </div>
+        {/* ── Body: left sidebar + right content ─────────────────────────── */}
+        <div className="flex flex-1 min-h-0 overflow-hidden">
 
-        {/* ── Scrollable content ─────────────────────────────────────────── */}
-        <div ref={scrollRef} className="overflow-y-auto flex-1">
-          <div className="max-w-5xl mx-auto px-5 py-4 space-y-5">
+          {/* ── Left sidebar: section nav + candidate picker ────────────── */}
+          <div className="w-56 flex-shrink-0 border-r border-border/40 overflow-y-auto bg-muted/5 flex flex-col">
+
+            {/* Vertical tab navigation */}
+            <nav className="p-2 space-y-0.5 flex-shrink-0">
+              {MODAL_TABS.map(tab => {
+                const available = tabAvailability[tab.id];
+                return (
+                  <div key={tab.id} className="relative group/tabtip">
+                    <button
+                      onClick={() => available ? switchTab(tab.id) : undefined}
+                      className={cn(
+                        "w-full text-left px-3 py-2 text-sm font-medium rounded-lg transition-colors",
+                        !available
+                          ? "opacity-35 cursor-not-allowed text-muted-foreground/50"
+                          : activeTab === tab.id
+                            ? "bg-primary/10 text-primary font-semibold"
+                            : "text-muted-foreground/70 hover:bg-muted/20 hover:text-foreground",
+                      )}
+                    >
+                      {tab.label}
+                    </button>
+                    {!available && (
+                      <div
+                        role="tooltip"
+                        className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-2 z-50 opacity-0 group-hover/tabtip:opacity-100 transition-opacity duration-150 whitespace-nowrap"
+                      >
+                        <div className="bg-popover text-popover-foreground text-xs px-2 py-1 rounded shadow-md border border-border/40">
+                          Not computed for this scenario
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </nav>
+
+            {/* Candidate picker — for any detail tab with multiple formulations */}
+            {activeTab !== "overview" && formulations.length >= 2 && (
+              <div className="px-3 py-3 border-t border-border/40 flex-shrink-0">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/50 mb-2">Candidate</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {formulations.map((f, i) => (
+                    <button
+                      key={i}
+                      onClick={() => { setTabCandidateIdx(i); scrollRef.current?.scrollTo({ top: 0 }); }}
+                      title={f.label ?? `Candidate ${String.fromCharCode(65 + i)}`}
+                      className={cn(
+                        "w-8 h-8 rounded-lg text-xs font-bold transition-colors border",
+                        tabCandidateIdx === i
+                          ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                          : "bg-muted/20 text-muted-foreground/70 hover:bg-muted/40 border-border/40",
+                      )}
+                    >
+                      {String.fromCharCode(65 + i)}
+                    </button>
+                  ))}
+                </div>
+                {formulations[tabCandidateIdx]?.label && (
+                  <p className="text-[11px] text-muted-foreground/60 mt-1.5 truncate leading-tight">
+                    {formulations[tabCandidateIdx].label}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* ── Right: scrollable tab content ───────────────────────────── */}
+          <div ref={scrollRef} className="overflow-y-auto flex-1 px-6 py-5 space-y-5">
 
           {/* ── Overview tab ─────────────────────────────────────────────── */}
           {activeTab === "overview" && (
@@ -13558,7 +13589,7 @@ function ResultsModal({
                 flag={solverFlags.rocket}
               />
               <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.rocketPerformance} />
-              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} onRename={onRenameFormulation} />
+
 
               {indicesWithStations.length > 0 && (
                 <div className="flex items-center border-b border-border/30 mt-1">
@@ -13856,7 +13887,7 @@ function ResultsModal({
                 flag={solverFlags.ib}
               />
               <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.interiorBallistics} />
-              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} onRename={onRenameFormulation} />
+
 
               {tabPhysics ? (
                 <div className="space-y-4">
@@ -13999,7 +14030,7 @@ function ResultsModal({
                 flag={solverFlags.detonation}
               />
               <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.detonation} />
-              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} onRename={onRenameFormulation} />
+
 
               {tabPhysics?.detonation ? (() => {
                 const det = tabPhysics.detonation;
@@ -14275,7 +14306,7 @@ function ResultsModal({
                 flag={solverFlags.ageing}
               />
               <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.stability} />
-              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} onRename={onRenameFormulation} />
+
 
               {tabPhysics?.ageing ? (
                 <div className="space-y-4">
@@ -14312,7 +14343,7 @@ function ResultsModal({
                 flag={solverFlags.sensitivity}
               />
               <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.sensitivity} />
-              <CandidatePicker formulations={formulations} selectedIdx={tabCandidateIdx} onSelect={setTabCandidateIdx} onRename={onRenameFormulation} />
+
 
               {tabFormulation ? (() => {
                 const hasSensData = (
@@ -14347,8 +14378,8 @@ function ResultsModal({
             </>
           )}
 
-          </div>{/* end max-w-5xl content wrapper */}
-        </div>
+          </div>{/* end right scrollable content */}
+        </div>{/* end two-column body */}
 
         {/* ── Footer ─────────────────────────────────────────────────────── */}
         <div className="px-5 py-3 border-t border-border/40 flex-shrink-0 flex justify-end">
