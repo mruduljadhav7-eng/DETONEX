@@ -17067,7 +17067,21 @@ export default function BallisticsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      const data = await res.json();
+
+      // Safely parse response — an empty or non-JSON body (e.g. 502 from proxy)
+      // would otherwise throw "Unexpected end of JSON input" from res.json().
+      const responseText = await res.text();
+      let data: Record<string, unknown> = {};
+      try {
+        if (responseText.trim()) data = JSON.parse(responseText);
+      } catch {
+        throw new Error(
+          res.ok
+            ? "Server returned an unreadable response — please try again"
+            : `Server error (${res.status}) — the engine may be starting up, please retry in a moment`
+        );
+      }
+
       if (!res.ok) {
         if (res.status === 422 && data.error === "CustomJwlValidationError" && Array.isArray(data.detail)) {
           const apiErrors: Record<string, Record<string, string>> = {};
@@ -17079,7 +17093,7 @@ export default function BallisticsPage() {
           setShowCustomJwl(true);
           throw new Error("Check your custom JWL inputs below");
         }
-        throw new Error(data.message ?? `HTTP ${res.status}`);
+        throw new Error((data.message as string) ?? `HTTP ${res.status}`);
       }
       const designResult = applyStoredLabels(data.result as BallisticResult);
       setResult(designResult);
