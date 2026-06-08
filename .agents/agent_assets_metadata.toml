@@ -6,3 +6,63 @@ id = "ntK-abkJ6IAURS3Ywz_DD"
 uri = "file://artifacts/chem-lab/public/images/lab-bg-light.png"
 type = "image"
 title = "bright daylit chemistry lab light theme"
+
+[[generated]]
+id = "xakUXVifIzx2vtaKAFROS"
+uri = "file://artifacts/chem-lab/public/tb-new.png"
+type = "image"
+title = "toolbar new file icon"
+
+[[generated]]
+id = "jPrfwY_Li60NcFvsoNhlo"
+uri = "file://artifacts/chem-lab/public/tb-open.png"
+type = "image"
+title = "toolbar open folder icon"
+
+[[generated]]
+id = "UOhGkPNL7fwdDKc80iEdQ"
+uri = "file://artifacts/chem-lab/public/tb-print.png"
+type = "image"
+title = "toolbar printer icon"
+
+[[generated]]
+id = "jpuO5SF9cyj-P8GDA4ub1"
+uri = "file://artifacts/chem-lab/public/tb-run.png"
+type = "image"
+title = "toolbar run play icon"
+
+[[generated]]
+id = "x1AYQhOatQvbKkfaBR4-K"
+uri = "file://artifacts/chem-lab/public/tb-compare.png"
+type = "image"
+title = "toolbar compare icon"
+
+[[generated]]
+id = "JQpVLG3dGojTjJh0M-3yO"
+uri = "file://artifacts/chem-lab/public/tb-export.png"
+type = "image"
+title = "toolbar export icon"
+
+[[generated]]
+id = "ycB3iqTu-Kr3BFeVKC6JJ"
+uri = "file://artifacts/chem-lab/public/tb-lab.png"
+type = "image"
+title = "toolbar lab flask icon"
+
+[[generated]]
+id = "Kz5qJWgni1Wn43IU0GBLr"
+uri = "file://artifacts/chem-lab/public/tb-undo.png"
+type = "image"
+title = "toolbar undo arrow icon"
+
+[[generated]]
+id = "liu2y1yJBGCwqhHs_qE4Q"
+uri = "file://artifacts/chem-lab/public/tb-redo.png"
+type = "image"
+title = "toolbar redo arrow icon"
+
+[[generated]]
+id = "v24zsu3rIBZ-9KgYgCw18"
+uri = "file://artifacts/chem-lab/public/tb-help.png"
+type = "image"
+title = "toolbar help question icon"

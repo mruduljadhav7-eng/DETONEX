@@ -11,16 +11,45 @@
 import React from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
-import {
-  FilePlus2, FolderOpen, Save, Printer,
-  Play, GitCompare, FileDown, FlaskConical,
-  Undo2, Redo2, HelpCircle,
-} from "lucide-react";
 import { useShell } from "./AppShell";
 import { cn } from "@/lib/utils";
 
 const isMac = typeof navigator !== "undefined" && /mac/i.test(navigator.platform);
 const mod = isMac ? "⌘" : "Ctrl";
+
+// ── PNG icon factory ──────────────────────────────────────────────────────────
+
+function makeToolbarIcon(src: string, alt: string) {
+  return function ToolbarPng({
+    className,
+    style,
+  }: {
+    className?: string;
+    style?: React.CSSProperties;
+  }) {
+    return (
+      <img
+        src={src}
+        alt={alt}
+        className={cn("shrink-0 object-contain", className)}
+        style={style}
+        draggable={false}
+      />
+    );
+  };
+}
+
+const IcoNew     = makeToolbarIcon("/tb-new.png",     "New");
+const IcoOpen    = makeToolbarIcon("/tb-open.png",    "Open");
+const IcoSave    = makeToolbarIcon("/tb-save.png",    "Save");
+const IcoPrint   = makeToolbarIcon("/tb-print.png",   "Print");
+const IcoRun     = makeToolbarIcon("/tb-run.png",     "Run");
+const IcoCompare = makeToolbarIcon("/tb-compare.png", "Compare");
+const IcoExport  = makeToolbarIcon("/tb-export.png",  "Export");
+const IcoLab     = makeToolbarIcon("/tb-lab.png",     "Lab");
+const IcoUndo    = makeToolbarIcon("/tb-undo.png",    "Undo");
+const IcoRedo    = makeToolbarIcon("/tb-redo.png",    "Redo");
+const IcoHelp    = makeToolbarIcon("/tb-help.png",    "Help");
 
 // ── Single tool button ────────────────────────────────────────────────────────
 
@@ -29,9 +58,6 @@ interface ToolButtonProps {
   label: string;
   onClick?: () => void;
   disabled?: boolean;
-  accent?: boolean;
-  /** Tailwind color class applied to the icon only, e.g. "text-emerald-500" */
-  iconColor?: string;
   /** Tooltip text shown when the button is disabled. Falls back to `label`. */
   disabledTooltip?: string;
   /** Tooltip text shown when the button is enabled. Falls back to `label`. */
@@ -43,8 +69,6 @@ function ToolButton({
   label,
   onClick,
   disabled,
-  accent,
-  iconColor,
   disabledTooltip,
   enabledTooltip,
 }: ToolButtonProps) {
@@ -62,9 +86,7 @@ function ToolButton({
         "flex flex-col items-center justify-center gap-[3px] rounded",
         "transition-all select-none",
         "disabled:opacity-40 disabled:cursor-not-allowed",
-        accent
-          ? "text-[hsl(var(--shell-bg))] hover:bg-[hsl(var(--shell-bg))] hover:text-white"
-          : "text-[hsl(220_50%_35%)] dark:text-sky-200 hover:bg-[hsl(var(--shell-bg)/0.12)] dark:hover:bg-white/10"
+        "text-[hsl(220_50%_35%)] dark:text-sky-200 hover:bg-[hsl(var(--shell-bg)/0.12)] dark:hover:bg-white/10"
       )}
       style={{
         width: 52,
@@ -81,8 +103,8 @@ function ToolButton({
       }}
     >
       <Icon
-        style={{ width: 22, height: 22, strokeWidth: 1.6 }}
-        className={cn("shrink-0", !accent && iconColor ? iconColor : "")}
+        style={{ width: 24, height: 24 }}
+        className="shrink-0"
       />
       <span style={{ fontSize: 10, fontWeight: 500, lineHeight: 1, letterSpacing: "0.01em" }}>
         {label}
@@ -148,29 +170,26 @@ export function IconToolbar() {
       }}
     >
       {/* ── File group ──────────────────────────────────────────────────────── */}
-      <ToolButton icon={FilePlus2} label="New" iconColor="text-emerald-500" onClick={() => handleNavGuard(() => navigate("/"))} />
+      <ToolButton icon={IcoNew} label="New" onClick={() => handleNavGuard(() => navigate("/"))} />
       <ToolButton
-        icon={FolderOpen}
+        icon={IcoOpen}
         label="Open"
-        iconColor="text-blue-500"
         onClick={() => setOpenDialogOpen(true)}
         disabled={!onLoad}
         enabledTooltip={`Open (${mod}+O)`}
         disabledTooltip="Not available on this page"
       />
       <ToolButton
-        icon={Save}
+        icon={IcoSave}
         label="Save"
-        iconColor="text-violet-500"
         onClick={handleSave}
         disabled={!onSave}
         enabledTooltip={`Save (${mod}+S)`}
         disabledTooltip="Not available on this page"
       />
       <ToolButton
-        icon={Printer}
+        icon={IcoPrint}
         label="Print"
-        iconColor="text-slate-400"
         onClick={onPrint ?? undefined}
         disabled={!onPrint}
         enabledTooltip={`Print (${mod}+P)`}
@@ -181,24 +200,21 @@ export function IconToolbar() {
 
       {/* ── Analysis group ──────────────────────────────────────────────────── */}
       <ToolButton
-        icon={Play}
+        icon={IcoRun}
         label="Run"
         onClick={onRun ?? undefined}
         disabled={!onRun}
-        accent
         enabledTooltip="Run (F5)"
         disabledTooltip="Not available on this page"
       />
       <ToolButton
-        icon={GitCompare}
+        icon={IcoCompare}
         label="Compare"
-        iconColor="text-fuchsia-500"
         onClick={soon("Compare")}
       />
       <ToolButton
-        icon={FileDown}
+        icon={IcoExport}
         label="Export"
-        iconColor="text-orange-500"
         onClick={onExportPdf ?? undefined}
         disabled={!onExportPdf}
         disabledTooltip="Not available on this page"
@@ -207,7 +223,7 @@ export function IconToolbar() {
       <Divider />
 
       {/* ── Navigate group ──────────────────────────────────────────────────── */}
-      <ToolButton icon={FlaskConical} label="Lab" iconColor="text-teal-500" onClick={() => handleNavGuard(() => navigate("/lab"))} />
+      <ToolButton icon={IcoLab} label="Lab" onClick={() => handleNavGuard(() => navigate("/lab"))} />
 
       {/* ── Centre: open formulation name ─────────────────────────────────── */}
       <div className="flex-1 flex items-center justify-center pointer-events-none select-none">
@@ -233,9 +249,8 @@ export function IconToolbar() {
 
       {/* ── Edit group ──────────────────────────────────────────────────────── */}
       <ToolButton
-        icon={Undo2}
+        icon={IcoUndo}
         label="Undo"
-        iconColor="text-amber-500"
         onClick={onUndo ?? undefined}
         disabled={!onUndo || !canUndo}
         enabledTooltip={undoLabel ? `Undo: Change ${undoLabel} (${mod}+Z)` : `Undo (${mod}+Z)`}
@@ -248,9 +263,8 @@ export function IconToolbar() {
         }
       />
       <ToolButton
-        icon={Redo2}
+        icon={IcoRedo}
         label="Redo"
-        iconColor="text-amber-500"
         onClick={onRedo ?? undefined}
         disabled={!onRedo || !canRedo}
         enabledTooltip={redoLabel ? `Redo: Change ${redoLabel} (${isMac ? `${mod}+⇧+Z` : `${mod}+Y`})` : (isMac ? `Redo (${mod}+⇧+Z)` : `Redo (${mod}+Y)`)}
@@ -267,9 +281,8 @@ export function IconToolbar() {
 
       {/* ── Help group ──────────────────────────────────────────────────────── */}
       <ToolButton
-        icon={HelpCircle}
+        icon={IcoHelp}
         label="Help"
-        iconColor="text-sky-500"
         onClick={() => setShortcutsOpen(true)}
         enabledTooltip="Keyboard Shortcuts (F1)"
       />
