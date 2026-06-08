@@ -32,7 +32,7 @@ function makeToolbarIcon(src: string, alt: string) {
         src={src}
         alt={alt}
         className={cn("shrink-0 object-contain", className)}
-        style={{ filter: "brightness(0)", ...style }}
+        style={style}
         draggable={false}
       />
     );
@@ -130,7 +130,7 @@ function ToolButton({
         "flex flex-col items-center justify-center gap-[3px] rounded",
         "transition-all select-none",
         "disabled:opacity-40 disabled:cursor-not-allowed",
-        "text-black dark:text-white hover:bg-[hsl(var(--shell-bg)/0.12)] dark:hover:bg-white/10"
+        "text-[hsl(213_57%_68%)] hover:bg-[hsl(var(--shell-bg)/0.12)]"
       )}
       style={{
         width: 56,
@@ -156,7 +156,7 @@ function ToolButton({
           fontWeight: 700,
           lineHeight: 1,
           letterSpacing: "0.01em",
-          color: "#111111",
+          color: "hsl(213 57% 68%)",
         }}
       >
         {label}

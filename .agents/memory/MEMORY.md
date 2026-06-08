@@ -1,1 +1,2 @@
 - [Results modal layout](results-modal-layout.md) — two-column sidebar+content; w-56 sidebar has vertical tabs + A/B/C candidate buttons; right panel is flex-1 with no max-width.
+- [Toolbar icon colour](toolbar-icon-colour.md) — icons are light-blue (hsl 213 57% 68%); PNG filter must stay unset; label + SVG stroke use same hsl value.
