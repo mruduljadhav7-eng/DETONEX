@@ -13329,7 +13329,7 @@ function ResultsModal({
     <div className="fixed inset-0 z-50 flex items-end sm:items-start sm:pt-[84px] justify-center">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
 
-      <div className="ballistics-results relative z-10 w-full sm:max-w-5xl sm:mx-4 bg-background border-t border-border/40 rounded-t-2xl sm:rounded-xl sm:border shadow-2xl flex flex-col max-h-[90vh] sm:max-h-[calc(100vh-104px)]">
+      <div className="ballistics-results relative z-10 w-full bg-background border-t border-border/40 rounded-t-2xl sm:rounded-none shadow-2xl flex flex-col max-h-[90vh] sm:max-h-[calc(100vh-84px)]">
 
         {/* ── Header ─────────────────────────────────────────────────────── */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border/40 flex-shrink-0">
@@ -13395,7 +13395,8 @@ function ResultsModal({
         </div>
 
         {/* ── Scrollable content ─────────────────────────────────────────── */}
-        <div ref={scrollRef} className="overflow-y-auto flex-1 px-5 py-4 space-y-5">
+        <div ref={scrollRef} className="overflow-y-auto flex-1">
+          <div className="max-w-5xl mx-auto px-5 py-4 space-y-5">
 
           {/* ── Overview tab ─────────────────────────────────────────────── */}
           {activeTab === "overview" && (
@@ -14346,6 +14347,7 @@ function ResultsModal({
             </>
           )}
 
+          </div>{/* end max-w-5xl content wrapper */}
         </div>
 
         {/* ── Footer ─────────────────────────────────────────────────────── */}
