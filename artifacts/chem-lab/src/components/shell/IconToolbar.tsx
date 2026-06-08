@@ -47,11 +47,55 @@ const IcoRun     = makeToolbarIcon("/tb-run.png",     "Run");
 const IcoCompare = makeToolbarIcon("/tb-compare.png", "Compare");
 const IcoExport  = makeToolbarIcon("/tb-export.png",  "Export");
 const IcoLab     = makeToolbarIcon("/tb-lab.png",     "Lab");
-const IcoUndo    = makeToolbarIcon("/tb-undo.png",    "Undo");
-const IcoRedo    = makeToolbarIcon("/tb-redo.png",    "Redo");
 const IcoHelp    = makeToolbarIcon("/tb-help.png",    "Help");
 
+// ── SVG Undo / Redo arrows (replaces broken tb-undo.png / tb-redo.png) ────────
+
+function IcoUndo({ style, className }: { style?: React.CSSProperties; className?: string }) {
+  const sz = (style?.width as number) ?? 28;
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={sz}
+      height={sz}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      style={style}
+    >
+      <path d="M3 7h10a5 5 0 0 1 0 10H7" />
+      <polyline points="7 3 3 7 7 11" />
+    </svg>
+  );
+}
+
+function IcoRedo({ style, className }: { style?: React.CSSProperties; className?: string }) {
+  const sz = (style?.width as number) ?? 28;
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={sz}
+      height={sz}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      style={style}
+    >
+      <path d="M21 7H11a5 5 0 0 0 0 10h6" />
+      <polyline points="17 3 21 7 17 11" />
+    </svg>
+  );
+}
+
 // ── Single tool button ────────────────────────────────────────────────────────
+
+const ICON_SIZE = 30;
 
 interface ToolButtonProps {
   icon: React.ElementType;
@@ -89,8 +133,8 @@ function ToolButton({
         "text-[hsl(220_50%_35%)] dark:text-sky-200 hover:bg-[hsl(var(--shell-bg)/0.12)] dark:hover:bg-white/10"
       )}
       style={{
-        width: 52,
-        height: 48,
+        width: 56,
+        height: 50,
         border: "1px solid transparent",
       }}
       onMouseEnter={e => {
@@ -103,10 +147,18 @@ function ToolButton({
       }}
     >
       <Icon
-        style={{ width: 24, height: 24 }}
+        style={{ width: ICON_SIZE, height: ICON_SIZE }}
         className="shrink-0"
       />
-      <span style={{ fontSize: 10, fontWeight: 500, lineHeight: 1, letterSpacing: "0.01em" }}>
+      <span
+        style={{
+          fontSize: 11,
+          fontWeight: 700,
+          lineHeight: 1,
+          letterSpacing: "0.01em",
+          color: "#111111",
+        }}
+      >
         {label}
       </span>
     </button>
