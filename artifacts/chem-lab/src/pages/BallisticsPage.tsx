@@ -15,86 +15,32 @@ import {
   Rocket, Image as ImageIcon,
 } from "lucide-react";
 
-/* ── Platform icon silhouettes ──────────────────────────────────────────────── */
+/* ── Platform icon PNGs ─────────────────────────────────────────────────────── */
 
-/** Ballistic missile — horizontal V2, nose right, fins+nozzle left */
-const IconMissile = ({ className }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-    {/* Main body */}
-    <rect x="4" y="9.5" width="15.5" height="5" rx="0.5" />
-    {/* Nose cone — points right */}
-    <path d="M19.5 9.5 L22.5 12 L19.5 14.5 Z" />
-    {/* Upper fin — shorter, sweeps upward from left */}
-    <path d="M5.5 9.5 L3 6 L9 9.5 Z" />
-    {/* Lower fin — shorter, sweeps downward from left */}
-    <path d="M5.5 14.5 L3 18 L9 14.5 Z" />
-    {/* Exhaust nozzle — points left */}
-    <path d="M4 10.5 L1.5 12 L4 13.5 Z" />
-  </svg>
-);
+function makePlatformIcon(src: string, alt: string) {
+  return function PlatformIcon({ className }: { className?: string }) {
+    const sizeMatch = (className ?? "").match(/w-(\S+)/);
+    return (
+      <img
+        src={src}
+        alt={alt}
+        className={["flex-shrink-0 object-contain",
+          sizeMatch ? `w-${sizeMatch[1]} h-${sizeMatch[1]}` : "w-7 h-7",
+          (className ?? "").includes("opacity-70") ? "opacity-70" : "",
+        ].filter(Boolean).join(" ")}
+        draggable={false}
+      />
+    );
+  };
+}
 
-/** Anti-aircraft / large-calibre artillery — long barrel on platform mount */
-const IconArtillery = ({ className }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-    {/* Long barrel — angled ~45° upper-right */}
-    <path d="M8.5 16.5 L20.5 4.5 L22 6 L10 18 Z" />
-    {/* Breech / receiver block */}
-    <rect x="5" y="14" width="7" height="5" rx="0.5" />
-    {/* Rotating mount column */}
-    <rect x="7.5" y="19" width="4" height="2" rx="0.5" />
-    {/* Platform base — wide trapezoid */}
-    <path d="M2 23 L22 23 L20 21 L4 21 Z" />
-  </svg>
-);
-
-/** Mortar — vertical tube on bipod with base plate */
-const IconMortar = ({ className }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-    {/* Barrel */}
-    <rect x="9.5" y="2" width="4.5" height="11.5" rx="1.5" />
-    {/* Left bipod leg */}
-    <polygon points="9.5,12.5 10.5,12.5 7.5,19.5 6.5,19.5" />
-    {/* Right bipod leg */}
-    <polygon points="13.5,12.5 14.5,12.5 17.5,19.5 16.5,19.5" />
-    {/* Base plate */}
-    <rect x="4" y="19.5" width="16" height="2.5" rx="0.75" />
-    {/* Shell round beside the tube */}
-    <rect x="20" y="16" width="2.5" height="6" rx="1.25" />
-    <path d="M21.25 16 Q22.5 13.5 21.25 13.5 Q20 13.5 21.25 16 Z" />
-  </svg>
-);
-
-/** Pyrotechnic — sparkler wand with starburst rays */
-const IconFlare = ({ className }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-    {/* Wand / handle — thick diagonal stick */}
-    <path d="M13.5 13.5 L22 22 L21 23 L12.5 14.5 Z" />
-    {/* Burn core */}
-    <circle cx="11" cy="11" r="2" />
-    {/* 8 spark rays — thin diamond spikes */}
-    <path d="M11 2  L10.3 9   L11.7 9   Z" />
-    <path d="M19 4  L13.5 9.5 L14.5 10.5 Z" />
-    <path d="M22 11 L15 10.3 L15 11.7  Z" />
-    <path d="M19 18 L13.5 13  L14.5 12  Z" />
-    <path d="M3  18 L8.5 13  L7.5 12   Z" />
-    <path d="M2  11 L9  10.3 L9  11.7  Z" />
-    <path d="M3  4  L8.5 9.5 L7.5 10.5 Z" />
-    <path d="M11 20 L10.3 15  L11.7 15 Z" />
-  </svg>
-);
-
-const IconRocketMotor = ({ className }: { className?: string }) => {
-  const sizeMatch = (className ?? "").match(/w-(\S+)/);
-  return (
-    <img
-      src="/rocket-motor.png"
-      alt="Rocket Motor"
-      className={cn("flex-shrink-0 object-contain", sizeMatch ? `w-${sizeMatch[1]} h-${sizeMatch[1]}` : "w-7 h-7",
-        (className ?? "").includes("opacity-70") ? "opacity-70" : "")}
-      draggable={false}
-    />
-  );
-};
+const IconSmallArms   = makePlatformIcon("/small-arms.png",    "Small Arms");
+const IconArtillery   = makePlatformIcon("/artillery.png",     "Artillery");
+const IconRocketMotor = makePlatformIcon("/rocket-motor.png",  "Rocket Motor");
+const IconMissile     = makePlatformIcon("/missile.png",       "Missile");
+const IconMortar      = makePlatformIcon("/mortar.png",        "Mortar");
+const IconGasGen      = makePlatformIcon("/gas-generator.png", "Gas Generator");
+const IconPyrotechnic = makePlatformIcon("/pyrotechnic.png",   "Pyrotechnic");
 import {
   ComposedChart, Scatter, Line, XAxis, YAxis, CartesianGrid,
   Tooltip as ReTooltip, ResponsiveContainer, Legend, ReferenceDot, ReferenceLine, ReferenceArea,
@@ -122,13 +68,13 @@ import {
 // ── Types ───────────────────────────────────────────────────────────────────────
 
 const PLATFORMS = [
-  { id: "small_arms",    label: "Small Arms",    icon: Target,        desc: "Pistols, rifles, carbines",          color: "text-red-600" },
-  { id: "artillery",     label: "Artillery",     icon: IconArtillery, desc: "Howitzers, large-calibre guns",      color: "text-zinc-800 dark:text-zinc-200" },
-  { id: "rocket",        label: "Rocket Motor",  icon: IconRocketMotor, desc: "Solid rocket motors",              color: "text-blue-600" },
-  { id: "missile",       label: "Missile",       icon: IconMissile,   desc: "Tactical & strategic missiles",      color: "text-green-700" },
-  { id: "mortar",        label: "Mortar",        icon: IconMortar,    desc: "Low-pressure tube launch",           color: "text-zinc-800 dark:text-zinc-200" },
-  { id: "gas_generator", label: "Gas Generator", icon: Flame,         desc: "Airbags, ejection seats, actuators", color: "text-blue-700" },
-  { id: "pyrotechnic",   label: "Pyrotechnic",   icon: IconFlare,     desc: "Flares, igniters, tracers, smoke",   color: "text-red-700" },
+  { id: "small_arms",    label: "Small Arms",    icon: IconSmallArms,   desc: "Pistols, rifles, carbines",          color: "text-red-600" },
+  { id: "artillery",     label: "Artillery",     icon: IconArtillery,   desc: "Howitzers, large-calibre guns",      color: "text-zinc-800 dark:text-zinc-200" },
+  { id: "rocket",        label: "Rocket Motor",  icon: IconRocketMotor, desc: "Solid rocket motors",                color: "text-blue-600" },
+  { id: "missile",       label: "Missile",       icon: IconMissile,     desc: "Tactical & strategic missiles",      color: "text-green-700" },
+  { id: "mortar",        label: "Mortar",        icon: IconMortar,      desc: "Low-pressure tube launch",           color: "text-zinc-800 dark:text-zinc-200" },
+  { id: "gas_generator", label: "Gas Generator", icon: IconGasGen,      desc: "Airbags, ejection seats, actuators", color: "text-blue-700" },
+  { id: "pyrotechnic",   label: "Pyrotechnic",   icon: IconPyrotechnic, desc: "Flares, igniters, tracers, smoke",   color: "text-red-700" },
 ] as const;
 
 type Platform = (typeof PLATFORMS)[number]["id"];
