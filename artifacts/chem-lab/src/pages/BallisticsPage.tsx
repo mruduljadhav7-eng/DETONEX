@@ -82,6 +82,19 @@ const IconFlare = ({ className }: { className?: string }) => (
     <path d="M11 20 L10.3 15  L11.7 15 Z" />
   </svg>
 );
+
+const IconRocketMotor = ({ className }: { className?: string }) => {
+  const sizeMatch = (className ?? "").match(/w-(\S+)/);
+  return (
+    <img
+      src="/rocket-motor.png"
+      alt="Rocket Motor"
+      className={cn("flex-shrink-0 object-contain", sizeMatch ? `w-${sizeMatch[1]} h-${sizeMatch[1]}` : "w-7 h-7",
+        (className ?? "").includes("opacity-70") ? "opacity-70" : "")}
+      draggable={false}
+    />
+  );
+};
 import {
   ComposedChart, Scatter, Line, XAxis, YAxis, CartesianGrid,
   Tooltip as ReTooltip, ResponsiveContainer, Legend, ReferenceDot, ReferenceLine, ReferenceArea,
@@ -111,7 +124,7 @@ import {
 const PLATFORMS = [
   { id: "small_arms",    label: "Small Arms",    icon: Target,        desc: "Pistols, rifles, carbines",          color: "text-red-600" },
   { id: "artillery",     label: "Artillery",     icon: IconArtillery, desc: "Howitzers, large-calibre guns",      color: "text-zinc-800 dark:text-zinc-200" },
-  { id: "rocket",        label: "Rocket Motor",  icon: Rocket,        desc: "Solid rocket motors",                color: "text-blue-600" },
+  { id: "rocket",        label: "Rocket Motor",  icon: IconRocketMotor, desc: "Solid rocket motors",              color: "text-blue-600" },
   { id: "missile",       label: "Missile",       icon: IconMissile,   desc: "Tactical & strategic missiles",      color: "text-green-700" },
   { id: "mortar",        label: "Mortar",        icon: IconMortar,    desc: "Low-pressure tube launch",           color: "text-zinc-800 dark:text-zinc-200" },
   { id: "gas_generator", label: "Gas Generator", icon: Flame,         desc: "Airbags, ejection seats, actuators", color: "text-blue-700" },
@@ -13367,10 +13380,10 @@ function ResultsModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-start sm:pt-[84px] sm:pb-3 justify-center">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-start sm:pt-[84px] justify-center">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
 
-      <div className="ballistics-results relative z-10 w-full sm:w-[calc(100%-32px)] sm:max-w-[1600px] bg-background border border-border/60 rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[90vh] sm:max-h-[calc(100vh-84px-20px)]">
+      <div className="ballistics-results relative z-10 w-full sm:w-full bg-background border-t border-border/40 rounded-t-2xl sm:rounded-none shadow-2xl flex flex-col max-h-[90vh] sm:max-h-[calc(100vh-84px)]">
 
         {/* ── Header ─────────────────────────────────────────────────────── */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border/40 flex-shrink-0">
