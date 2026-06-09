@@ -2008,7 +2008,7 @@ function IspVsOfChart({
 
   const csvText = useMemo(() => {
     if (!curve || curve.length === 0) return "";
-    return ["of_ratio,isp_delivered_s", ...curve.map(pt => `${pt.of_ratio},${pt.isp_s}`)].join("\n");
+    return ["o_f_mass_ratio,isp_delivered_s", ...curve.map(pt => `${pt.of_ratio},${pt.isp_s}`)].join("\n");
   }, [curve]);
 
   const handleDownloadCSV = () => {
@@ -3847,7 +3847,7 @@ function ArrheniusPlot({
       `# ln(A): ${ln_a_s.toFixed(4)} s⁻¹`,
       `# log10(A): ${(ln_a_s / Math.LN10).toFixed(4)} s⁻¹`,
       ...(dsc_onset_c != null ? [`# DSC onset: ${dsc_onset_c.toFixed(1)} °C`] : []),
-      "temp_c,log10_k,inv_T_per_kK",
+      "temperature_celsius,log10_rate_constant_per_s,inverse_temperature_1000_per_K",
     ];
     for (const pt of chartData) {
       const temp_c = +(1000 / pt.invT - 273.15).toFixed(2);
@@ -7357,7 +7357,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
     const serviceLife = activeCurve.service_life_years;
     const lines: string[] = [
       `# service_life_years,${serviceLife != null ? serviceLife.toFixed(2) : "N/A"}`,
-      "year,stabiliser_pct",
+      "time_years,stabiliser_content_percent",
       ...curve.map(pt => `${pt.year.toFixed(3)},${pt.stabiliser_pct.toFixed(4)}`),
     ];
     const blob = new Blob([lines.join("\n")], { type: "text/csv" });
@@ -7375,7 +7375,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
     const serviceLife = activeCurve.service_life_years;
     const lines: string[] = [
       `# service_life_years,${serviceLife != null ? serviceLife.toFixed(2) : "N/A"}`,
-      "year,stabiliser_pct",
+      "time_years,stabiliser_content_percent",
       ...curve.map(pt => `${pt.year.toFixed(3)},${pt.stabiliser_pct.toFixed(4)}`),
     ];
     const text = lines.join("\n");
@@ -7430,7 +7430,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
       return `# ${s.key}_service_life_years,${sl}`;
     });
     const activeKeys = compareData.curveSets.map(s => s.key);
-    const header = ["year", ...activeKeys.map(k => k + "_pct")].join(",");
+    const header = ["time_years", ...activeKeys.map(k => k + "_content_percent")].join(",");
     const rows = compareData.merged.map(row => {
       const cols = [
         row.year.toFixed(3),
