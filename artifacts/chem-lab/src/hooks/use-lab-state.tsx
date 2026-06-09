@@ -269,7 +269,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
   const setStepLabel = (index: number, label: string) =>
     setSteps(prev => updateStep(prev, index, { label }));
 
-  const clearWorkspace = () => { clearLabRecoveryDraft(); clearLabSession(); setSteps([DEFAULT_STEP()]); setActiveStepIndex(0); setLastAutoSavedAt(null); };
+  const clearWorkspace = () => { clearLabRecoveryDraft(); clearLabSession(); setSteps([DEFAULT_STEP()]); setActiveStepIndex(0); setLastAutoSavedAt(null); history.replaceState(null, "", window.location.href); };
 
   const loadSteps = (incoming: ReactionStep[]) => {
     if (!incoming || incoming.length === 0) return;
