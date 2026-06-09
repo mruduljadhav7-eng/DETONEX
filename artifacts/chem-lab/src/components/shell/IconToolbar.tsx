@@ -226,11 +226,12 @@ export function IconToolbar() {
     onRun, onExportPdf,
     onSave, onLoad, onPrint,
     onUndo, onRedo, canUndo, canRedo, undoLabel, redoLabel,
-    currentFormulationName,
+    currentFormulationName, setCurrentFormulationName,
     isDirty,
     setSaveAsOpen, setOpenDialogOpen,
     setShortcutsOpen,
     setPendingNavAction,
+    setLastAutoSavedAt,
   } = useShell();
 
   function soon(label: string) {
@@ -262,7 +263,7 @@ export function IconToolbar() {
       }}
     >
       {/* ── File group ──────────────────────────────────────────────────────── */}
-      <ToolButton icon={IcoNew} label="New" onClick={() => handleNavGuard(() => navigate("/"))} enabledTooltip={`New (${mod}+N)`} />
+      <ToolButton icon={IcoNew} label="New" onClick={() => handleNavGuard(() => { setCurrentFormulationName(null); setLastAutoSavedAt(null); navigate("/"); })} enabledTooltip={`New (${mod}+N)`} />
       <ToolButton
         icon={IcoOpen}
         label="Open"
