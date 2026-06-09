@@ -8,11 +8,14 @@
 #     (runs on mark_task_complete)
 #
 # Covers:
-#   - test_thermochem_validation.py   (CEA output bounds + class detection)
-#   - test_thermochem_advanced.py     (ingredient/aliasing coverage)
-#   - test_ageing_mission_profile.py  (Arrhenius mission-profile integration)
-#   - test_reference_laws.py          (regression reference-law lookup)
-#   - test_golden_cases.py            (V&V golden-case harness, 12 fixtures)
+#   - test_thermochem_validation.py       (CEA output bounds + class detection)
+#   - test_thermochem_advanced.py         (ingredient/aliasing coverage)
+#   - test_ageing_mission_profile.py      (Arrhenius mission-profile integration)
+#   - test_reference_laws.py              (regression reference-law lookup)
+#   - test_golden_cases.py                (V&V golden-case harness, 12 fixtures)
+#   - test_evaluate_response_schema.py    (schema-contract: Python EvaluateResponse
+#                                          vs TypeScript NormalisedPhysicsResult —
+#                                          guards against silent field drift on merge)
 #
 # Exit status is propagated so the calling script can fail-fast on regressions.
 # ─────────────────────────────────────────────────────────────────────────────

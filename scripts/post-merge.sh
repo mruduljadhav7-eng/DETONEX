@@ -4,11 +4,17 @@ pnpm install --frozen-lockfile
 pnpm --filter @workspace/db run push-force
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Ballistics-engine test gate (task-110)
+# Ballistics-engine test gate
 #
 # Runs the full Python test suite — including the thermochem validation
-# tests and the V&V golden-case harness — after every task merge so that
+# tests, the V&V golden-case harness, and the schema-contract tests
+# (test_evaluate_response_schema.py) — after every task merge so that
 # any change touching the engine immediately surfaces regressions.
+#
+# The schema-contract tests specifically guard against silent field drift
+# between the Python EvaluateResponse and the TypeScript
+# NormalisedPhysicsResult interface: a new or renamed field in the Python
+# engine will fail the merge before it reaches production.
 #
 # Failures here will fail post-merge setup, which is the desired behaviour:
 # a merged change must not break the engine contract tests.
