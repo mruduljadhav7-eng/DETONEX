@@ -23,6 +23,7 @@ import {
   saveLabRecoveryDraft,
   getLabRecoveryDraft,
   clearLabRecoveryDraft,
+  getLabSession,
   type LabRecoveryDraft,
 } from "@/lib/formulation-storage";
 
@@ -506,9 +507,21 @@ function LabContent() {
   const [isSavingCustom, setIsSavingCustom] = useState(false);
 
   // ── Recovery draft ──────────────────────────────────────────────────────────
-  const [recoveryDraft, setRecoveryDraft] = useState<LabRecoveryDraft | null>(
-    () => getLabRecoveryDraft()
-  );
+  // Suppress the banner when a live sessionStorage session already exists —
+  // the hook has already hydrated state from it, so the older localStorage
+  // draft is superseded. Mirrors the SS_RETRO_KEY suppression in RetroPage.
+  const [recoveryDraft, setRecoveryDraft] = useState<LabRecoveryDraft | null>(() => {
+    const draft = getLabRecoveryDraft();
+    if (!draft) return null;
+    try {
+      const session = getLabSession();
+      if (session?.steps?.some((s: { chemicals?: unknown[] }) => (s.chemicals?.length ?? 0) > 0)) {
+        clearLabRecoveryDraft();
+        return null;
+      }
+    } catch { /* ignore */ }
+    return draft;
+  });
 
   // ── Shell (must be before auto-save effect so setStatusMessage is in scope) ──
   const { topOffset, bottomOffset, registerRun, registerExportPdf, registerPrint, registerSave, setCurrentFormulationName, setStatusMessage, setLastAutoSavedAt } = useShell();

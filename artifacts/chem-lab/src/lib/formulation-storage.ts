@@ -229,6 +229,44 @@ export function clearLabRecoveryDraft(): void {
   }
 }
 
+// ── Lab page sessionStorage session ──────────────────────────────────────────
+// Mirrors the SS_RETRO_KEY pattern: written on every steps change so navigation
+// away and back restores the workspace instantly without the recovery banner.
+
+export const SS_LAB_SESSION_KEY = "mj_lab_session";
+
+export interface LabSession {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  steps: any[];
+  activeStepIndex: number;
+}
+
+export function saveLabSession(session: LabSession): void {
+  try {
+    sessionStorage.setItem(SS_LAB_SESSION_KEY, JSON.stringify(session));
+  } catch {
+    // ignore quota / private-mode errors
+  }
+}
+
+export function getLabSession(): LabSession | null {
+  try {
+    const raw = sessionStorage.getItem(SS_LAB_SESSION_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as LabSession;
+  } catch {
+    return null;
+  }
+}
+
+export function clearLabSession(): void {
+  try {
+    sessionStorage.removeItem(SS_LAB_SESSION_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 // ── Retrosynthesis page recovery draft ───────────────────────────────────────
 // Stores the target query and search settings between sessions.
 

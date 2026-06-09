@@ -1,8 +1,8 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import type { Chemical, ReactionRequestChemicalsItem } from '@workspace/api-client-react';
 import type { CharacterizationTechnique } from '@/lib/characterization';
 import { EQUIPMENT_PARAMETERS } from '@/lib/equipment';
-import { clearLabRecoveryDraft } from '@/lib/formulation-storage';
+import { clearLabRecoveryDraft, saveLabSession, getLabSession, clearLabSession } from '@/lib/formulation-storage';
 import { useShell } from '@/components/shell/AppShell';
 
 export interface SelectedChemical extends ReactionRequestChemicalsItem {
@@ -114,10 +114,30 @@ function updateStep(steps: ReactionStep[], index: number, patch: Partial<Reactio
 
 export function LabProvider({ children }: { children: ReactNode }) {
   const { setLastAutoSavedAt } = useShell();
-  const [steps, setSteps] = useState<ReactionStep[]>([DEFAULT_STEP()]);
-  const [activeStepIndex, setActiveStepIndex] = useState<number>(0);
+
+  const [steps, setSteps] = useState<ReactionStep[]>(() => {
+    try {
+      const session = getLabSession();
+      if (session?.steps && session.steps.length > 0) return session.steps as ReactionStep[];
+    } catch { /* ignore */ }
+    return [DEFAULT_STEP()];
+  });
+
+  const [activeStepIndex, setActiveStepIndex] = useState<number>(() => {
+    try {
+      const session = getLabSession();
+      if (session) return session.activeStepIndex ?? 0;
+    } catch { /* ignore */ }
+    return 0;
+  });
 
   const activeStep = steps[activeStepIndex] ?? steps[0];
+
+  // Write the full workspace to sessionStorage on every change so navigation
+  // away and back restores the state instantly (mirrors SS_RETRO_KEY pattern).
+  useEffect(() => {
+    saveLabSession({ steps, activeStepIndex });
+  }, [steps, activeStepIndex]);
 
   // ── Derived ──────────────────────────────────────────────────────────────
   const selectedChemicals = activeStep.chemicals;
@@ -249,7 +269,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
   const setStepLabel = (index: number, label: string) =>
     setSteps(prev => updateStep(prev, index, { label }));
 
-  const clearWorkspace = () => { clearLabRecoveryDraft(); setSteps([DEFAULT_STEP()]); setActiveStepIndex(0); setLastAutoSavedAt(null); };
+  const clearWorkspace = () => { clearLabRecoveryDraft(); clearLabSession(); setSteps([DEFAULT_STEP()]); setActiveStepIndex(0); setLastAutoSavedAt(null); };
 
   const loadSteps = (incoming: ReactionStep[]) => {
     if (!incoming || incoming.length === 0) return;
