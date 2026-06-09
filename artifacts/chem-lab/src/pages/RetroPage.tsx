@@ -2317,39 +2317,6 @@ export default function RetroPage() {
     };
   }, [setStatusMessage, setLastAutoSavedAt]);
 
-  // Ctrl+S / Cmd+S → immediate manual save that also updates lastAutoSavedAt
-  // so the status-bar tooltip is accurate right away (not deferred until the
-  // next 60 s auto-save interval fires).
-  useEffect(() => {
-    let flashTimer: ReturnType<typeof setTimeout>;
-    function handleManualSave(e: KeyboardEvent) {
-      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "s") return;
-      const s = retroStateRef.current;
-      if (!s.resolvedQuery.trim()) return;
-      saveRetroRecoveryDraft({
-        savedAt: new Date().toISOString(),
-        resolvedQuery: s.resolvedQuery,
-        context: s.context,
-        mode: s.mode,
-        scale: s.scale,
-        maxSteps: s.maxSteps,
-        amount: s.amount,
-        amountUnit: s.amountUnit,
-        avoidFlags: [...s.avoidFlags],
-        avoidReagents: s.avoidReagents,
-      });
-      setLastAutoSavedAt(new Date());
-      setStatusMessage("Saved");
-      clearTimeout(flashTimer);
-      flashTimer = setTimeout(() => setStatusMessage("Retrosynthesis"), 3000);
-    }
-    window.addEventListener("keydown", handleManualSave);
-    return () => {
-      window.removeEventListener("keydown", handleManualSave);
-      clearTimeout(flashTimer);
-    };
-  }, [setStatusMessage, setLastAutoSavedAt]);
-
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<RetroResult | null>(() => {
     try {
@@ -2537,7 +2504,7 @@ export default function RetroPage() {
     return () => registerPrint(null);
   }, [registerPrint]);
 
-  // ── Register toolbar Save button — writes same recovery draft as Ctrl+S ────
+  // ── Single save function: toolbar Save button + Ctrl+S (via MenuBar → onSave) ─
   // Uses "" as the currentFormulationName sentinel so handleSave bypasses the
   // Ballistics-style "Save As" name dialog while leaving the document title unchanged.
   useEffect(() => {

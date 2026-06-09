@@ -580,30 +580,9 @@ function LabContent() {
     };
   }, [setStatusMessage, setLastAutoSavedAt]);
 
-  // Ctrl+S / Cmd+S → immediate manual save that also updates lastAutoSavedAt
-  // so the status-bar tooltip is accurate right away (not deferred until the
-  // next 60 s auto-save interval fires).
-  useEffect(() => {
-    let flashTimer: ReturnType<typeof setTimeout>;
-    function handleManualSave(e: KeyboardEvent) {
-      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "s") return;
-      const s = stepsForDraftRef.current;
-      const hasMeaningfulWork = s.some(step => step.chemicals.length > 0);
-      if (!hasMeaningfulWork) return;
-      saveLabRecoveryDraft({ savedAt: new Date().toISOString(), steps: s, activeStepIndex: 0 });
-      setLastAutoSavedAt(new Date());
-      setStatusMessage("Saved");
-      clearTimeout(flashTimer);
-      flashTimer = setTimeout(() => setStatusMessage("Virtual Chemistry Lab"), 3000);
-    }
-    window.addEventListener("keydown", handleManualSave);
-    return () => {
-      window.removeEventListener("keydown", handleManualSave);
-      clearTimeout(flashTimer);
-    };
-  }, [setStatusMessage, setLastAutoSavedAt]);
-
-  // Register the toolbar Save button — writes the same recovery draft as Ctrl+S.
+  // Register the toolbar Save button (and Ctrl+S via MenuBar's global handler) —
+  // writes the same recovery draft. Ctrl+S is routed here via MenuBar → onSave,
+  // so no separate window keydown listener is needed on this page.
   // Uses "" as the currentFormulationName sentinel so handleSave bypasses the
   // Ballistics-style "Save As" name dialog while leaving the document title unchanged.
   useEffect(() => {
