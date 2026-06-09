@@ -170,7 +170,7 @@ function ToolButton({
         "flex flex-col items-center justify-center gap-[3px] rounded",
         "transition-all select-none",
         "disabled:opacity-40 disabled:cursor-not-allowed",
-        "text-[#1e293b] hover:bg-[hsl(var(--shell-bg)/0.12)]"
+        "text-[hsl(213_57%_68%)] hover:text-[#1e293b] hover:bg-[hsl(var(--shell-bg)/0.12)]"
       )}
       style={{
         width: 56,

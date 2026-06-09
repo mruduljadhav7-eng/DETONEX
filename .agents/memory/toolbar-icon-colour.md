@@ -5,17 +5,18 @@ description: The approved colour scheme for the IconToolbar icons, labels, and S
 
 ## Rule
 - All inline SVG icons: `stroke="currentColor"` — colour is inherited from the button's CSS `color`.
-- ToolButton className: `text-[#1e293b]` (dark slate-800) — drives `currentColor` for all SVG strokes.
-- Button labels (`<span>`): `color: "#1e293b"`.
+- ToolButton className: `text-[hsl(213_57%_68%)] hover:text-[#1e293b]`
+  - Default (rest): faint light-blue `hsl(213 57% 68%)` — drives `currentColor` for SVG strokes
+  - Hover: dark slate `#1e293b` — SVG strokes darken on mouse-over
+- Button labels (`<span>`): always `color: "#1e293b"` — dark in both rest and hover states
 - Centre formulation-name span: `color: "#1e293b"`.
 - Toolbar background: `hsl(var(--toolbar-bg, 200 60% 95%))` — light sky blue, unchanged.
 
 ## Why
-User explicitly requested dark icon outlines and black/dark labels so they are visible
-against the light-blue toolbar background. Previous light-blue style (`hsl(213 57% 68%)`)
-was reverted to this dark scheme per user request.
+User confirmed: icons should be faint blue at rest, turn dark blue on hover, and labels
+should stay dark (#1e293b) in both states.
 
 ## How to apply
-Use `#1e293b` (Tailwind slate-800) for all icon and label colours in IconToolbar.
-Never revert to `hsl(213 57% 68%)` or any light-blue tint unless the user explicitly
-requests it again.
+- Icon colour at rest: `hsl(213 57% 68%)` via button `text-*` class
+- Icon colour on hover: `#1e293b` via `hover:text-[#1e293b]`
+- Labels: always `#1e293b` (explicit inline style, not driven by `currentColor`)
