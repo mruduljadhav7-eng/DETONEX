@@ -7,6 +7,7 @@ import { RETROSYNTHESIS_SYSTEM_PROMPT } from "../prompts/retrosynthesis";
 import { OPTIMISATION_SYSTEM_PROMPT } from "../prompts/optimisation";
 import { SCAN_REACTION_SYSTEM_PROMPT } from "../prompts/scan";
 import { BALLISTICS_DESIGNER_SYSTEM_PROMPT } from "../prompts/ballistics";
+import { normaliseEvaluateResponse } from "./ballistics";
 import { CHEMICALS } from "../data/chemicals";
 import { db } from "@workspace/db";
 import { retroRoutesTable, retroFeedbackTable } from "@workspace/db/schema";
@@ -1870,8 +1871,9 @@ async function evaluateAllFormulations(
   const updatedFormulations = await Promise.all(
     parsed.formulations.map(async (formulation: any, idx: number) => {
       if (idx === 0 && preComputedFirst) {
-        physicsPerFormulation[0] = preComputedFirst;
-        return applyPhysicsToFormulation(formulation, preComputedFirst);
+        const normed0 = normaliseEvaluateResponse(preComputedFirst);
+        physicsPerFormulation[0] = normed0;
+        return applyPhysicsToFormulation(formulation, normed0);
       }
 
       const comps: Array<{ component: string; role: string; mass_fraction: number }> = (
@@ -1900,8 +1902,9 @@ async function evaluateAllFormulations(
       if (!physResult) {
         console.warn(`[ballistics] physics returned null for formulation ${idx}; numeric fields will remain as LLM-generated.`);
       }
-      physicsPerFormulation[idx] = physResult?.physicsResult ?? null;
-      return applyPhysicsToFormulation(formulation, physResult?.physicsResult ?? null);
+      const normed = physResult?.physicsResult ? normaliseEvaluateResponse(physResult.physicsResult) : null;
+      physicsPerFormulation[idx] = normed;
+      return applyPhysicsToFormulation(formulation, normed);
     }),
   );
 
@@ -2023,7 +2026,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       const physics = await fetchPhysicsMetrics(platform, objective, comps, propellantClass, chamberPressureMpa, storageTempC, grain_geometry ?? null, nozzle_expansion_ratio ?? null, charge_mass_g ?? null, null, altitude_km ?? null, of_min ?? null, of_max ?? null, _req_gun_params ?? null, _req_custom_jwl ?? null);
       if (physics) {
         physicsBlock = "\n\n" + buildPhysicsBlock(physics.metrics, physics.physicsResult, physics.confidence);
-        physicsMetadata = physics.physicsResult;
+        physicsMetadata = normaliseEvaluateResponse(physics.physicsResult);
       }
     }
 

@@ -106,7 +106,7 @@ function camelCaseSolverBlocks(raw: any) {
   };
 }
 
-function normaliseEvaluateResponse(raw: any): any {
+export function normaliseEvaluateResponse(raw: any): any {
   if (!raw || typeof raw !== "object") return raw;
 
   const tm = raw.top_metrics ?? {};
@@ -168,7 +168,12 @@ function normaliseEvaluateResponse(raw: any): any {
     },
     grain_profile: raw.grain_profile ?? null,
     reference_law: raw.reference_law ?? null,
+    isp_of_curve: raw.isp_of_curve ?? null,
     isp_eps_sweep: raw.isp_eps_sweep ?? null,
+    detonation: raw.detonation ?? null,
+    ageing: raw.ageing ?? null,
+    kinetics: raw.kinetics ?? null,
+    nozzle_stations: raw.nozzle_stations ?? null,
     solverBlocks: raw.solver_blocks ? camelCaseSolverBlocks(raw.solver_blocks) : null,
   };
 }

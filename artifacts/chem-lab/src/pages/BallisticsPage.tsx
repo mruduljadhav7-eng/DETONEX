@@ -13272,7 +13272,7 @@ function ResultsModal({
       overview:    true,
       rocket:      sb ? sb.rocketPerformance.available : (tabPhysics != null),
       ib:          sb ? sb.interiorBallistics.available : (tabPhysics?.details?.rocket_time_series != null || tabPhysics?.details?.ib_time_series != null),
-      detonation:  sb ? sb.detonation.available : false,
+      detonation:  true,
       stability:   sb ? sb.stability.available : (tabPhysics?.ageing != null),
       sensitivity: sb ? sb.sensitivity.available : (tabFormulation?.sensitivity != null || tabPhysics?.sensitivity != null),
     };
