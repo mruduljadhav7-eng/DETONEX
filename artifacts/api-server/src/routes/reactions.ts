@@ -8,7 +8,14 @@ import { OPTIMISATION_SYSTEM_PROMPT } from "../prompts/optimisation";
 import { SCAN_REACTION_SYSTEM_PROMPT } from "../prompts/scan";
 import { BALLISTICS_DESIGNER_SYSTEM_PROMPT } from "../prompts/ballistics";
 import { normaliseEvaluateResponse } from "../lib/normalise.js";
-import type { NormalisedPhysicsResult, DesignRunResult } from "@workspace/shared-types";
+import type {
+  NormalisedPhysicsResult,
+  DesignRunResult,
+  DesignFormulation,
+  FormulationPredictedPerformance,
+  FormulationSensitivity,
+  FormulationStability,
+} from "@workspace/shared-types";
 import { CHEMICALS } from "../data/chemicals";
 import { db } from "@workspace/db";
 import { retroRoutesTable, retroFeedbackTable } from "@workspace/db/schema";
@@ -1802,49 +1809,56 @@ function buildPhysicsBlock(
   return lines.join("\n");
 }
 
-function applyPhysicsToFormulation(formulation: any, physicsResult: any): any {
+function applyPhysicsToFormulation(
+  formulation: DesignFormulation,
+  physicsResult: NormalisedPhysicsResult | null,
+): DesignFormulation {
   if (!physicsResult) return formulation;
   const tm = physicsResult.top_metrics ?? {};
   const sens = physicsResult.sensitivity ?? {};
 
-  const f = { ...formulation };
+  const f: DesignFormulation = { ...formulation };
 
-  const pp: Record<string, any> = { ...(f.predicted_performance ?? {}) };
-  const PERF_KEYS: Array<[string, string]> = [
-    ["specific_impulse_s", "specific_impulse_s"],
-    ["c_star_m_s", "c_star_m_s"],
-    ["flame_temperature_k", "flame_temperature_k"],
-    ["density_g_cm3", "density_g_cm3"],
-    ["burning_rate_mm_s", "burning_rate_mm_s"],
-    ["reference_pressure_mpa", "reference_pressure_mpa"],
-    ["pressure_exponent_n", "pressure_exponent_n"],
-    ["peak_chamber_pressure_mpa", "peak_chamber_pressure_mpa"],
-    ["muzzle_velocity_m_s", "muzzle_velocity_m_s"],
-    ["burn_time_s", "burn_time_s"],
-    ["peak_thrust_n", "peak_thrust_n"],
-    ["total_impulse_ns", "total_impulse_ns"],
-  ];
-  for (const [physKey, llmKey] of PERF_KEYS) {
-    if (tm[physKey] != null) pp[llmKey] = tm[physKey];
-  }
+  // Merge physics-computed values into predicted_performance.
+  // Explicit per-field assignments let TypeScript verify each key exists on
+  // both NormalisedPhysicsResult.top_metrics and FormulationPredictedPerformance.
+  const pp: FormulationPredictedPerformance = { ...(f.predicted_performance ?? {}) };
+  if (tm.specific_impulse_s != null)    pp.specific_impulse_s    = tm.specific_impulse_s;
+  if (tm.c_star_m_s != null)            pp.c_star_m_s            = tm.c_star_m_s;
+  if (tm.flame_temperature_k != null)   pp.flame_temperature_k   = tm.flame_temperature_k;
+  if (tm.density_g_cm3 != null)         pp.density_g_cm3         = tm.density_g_cm3;
+  if (tm.burning_rate_mm_s != null)     pp.burning_rate_mm_s     = tm.burning_rate_mm_s;
+  if (tm.reference_pressure_mpa != null) pp.reference_pressure_mpa = tm.reference_pressure_mpa;
+  if (tm.pressure_exponent_n != null)   pp.pressure_exponent_n   = tm.pressure_exponent_n;
+  if (tm.peak_chamber_pressure_mpa != null) pp.peak_chamber_pressure_mpa = tm.peak_chamber_pressure_mpa;
+  if (tm.muzzle_velocity_m_s != null)   pp.muzzle_velocity_m_s   = tm.muzzle_velocity_m_s;
+  if (tm.burn_time_s != null)           pp.burn_time_s           = tm.burn_time_s;
+  // peak_thrust_n / total_impulse_ns live in top_metrics via the Record<string,…>
+  // index signature; access via bracket notation to keep the string literal in one place.
+  const peakThrust = tm["peak_thrust_n"];
+  const totalImpulse = tm["total_impulse_ns"];
+  if (peakThrust != null)   pp.peak_thrust_n   = peakThrust;
+  if (totalImpulse != null) pp.total_impulse_ns = totalImpulse;
   if (physicsResult.physics_confidence != null && physicsResult.physics_confidence > 0) {
-    pp["confidence"] = "physics_computed";
+    pp.confidence = "physics_computed";
   }
   f.predicted_performance = pp;
 
-  const sv: Record<string, any> = { ...(f.sensitivity ?? {}) };
-  if (sens.impact_j != null)   sv["impact_j"]  = sens.impact_j;
-  if (sens.friction_n != null) sv["friction_n"] = sens.friction_n;
-  if (sens.esd_mj != null)     sv["esd_mj"]    = sens.esd_mj;
-  if (sens.note && !sv["notes"]) sv["notes"] = sens.note;
+  // Merge physics sensitivity values (impact, friction, ESD, note).
+  const sv: FormulationSensitivity = { ...(f.sensitivity ?? {}) };
+  if (sens.impact_j != null)              sv.impact_j  = sens.impact_j;
+  if (sens.friction_n != null)            sv.friction_n = sens.friction_n;
+  if (sens.esd_mj != null)               sv.esd_mj    = sens.esd_mj;
+  if (sens.note != null && !sv.notes)    sv.notes     = sens.note;
   f.sensitivity = sv;
 
+  // Merge DSC onset / shelf-life into stability when present.
   if (sens.dsc_onset_c != null || sens.shelf_life_years != null) {
-    const stab: Record<string, any> = { ...(f.stability ?? {}) };
-    if (sens.dsc_onset_c != null && stab["thermal_onset_c"] == null)
-      stab["thermal_onset_c"] = sens.dsc_onset_c;
-    if (sens.shelf_life_years != null && stab["shelf_life_years"] == null)
-      stab["shelf_life_years"] = sens.shelf_life_years;
+    const stab: FormulationStability = { ...(f.stability ?? {}) };
+    if (sens.dsc_onset_c != null && stab.thermal_onset_c == null)
+      stab.thermal_onset_c = sens.dsc_onset_c;
+    if (sens.shelf_life_years != null && stab.shelf_life_years == null)
+      stab.shelf_life_years = sens.shelf_life_years;
     f.stability = stab;
   }
 

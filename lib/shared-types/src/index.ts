@@ -228,6 +228,7 @@ export interface FormulationCompositionEntry {
 
 export interface FormulationPredictedPerformance {
   specific_impulse_s?: number | null;
+  c_star_m_s?: number | null;
   burning_rate_mm_s?: number | null;
   reference_pressure_mpa?: number | null;
   pressure_exponent_n?: number | null;
