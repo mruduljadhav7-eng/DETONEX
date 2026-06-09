@@ -10,7 +10,7 @@ import {
   ExternalLink, Copy, ClipboardCheck, Thermometer, Clock,
   Wind, Wrench, Play, Zap, ArrowRight, Link2, ChevronRight,
   Lock, ShieldAlert, Eye, Building2,
-  ThumbsUp, ThumbsDown, Minus, RotateCcw, X,
+  ThumbsUp, ThumbsDown, Minus, RotateCcw, X, Pencil, Check,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -24,6 +24,7 @@ import {
   clearRetroRecoveryDraft,
   type RetroRecoveryDraft,
 } from "@/lib/formulation-storage";
+import { useLabName } from "@/hooks/use-lab-name";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -943,11 +944,12 @@ function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number
 
 function SopExportBar({ route, target, blocked }: { route: RetroRoute; target: string; blocked?: boolean }) {
   const [copied, setCopied] = useState(false);
+  const { labName } = useLabName();
 
   function buildPlainText(): string {
     const sop = route.detailed_sop;
     const lines: string[] = [];
-    lines.push(`MJ Labs — Standard Operating Procedure`);
+    lines.push(`${labName} — Standard Operating Procedure`);
     lines.push(`Target: ${target}`);
     lines.push(`Route: ${route.label}`);
     if (sop?.basis_of_scaling) {
@@ -1999,6 +2001,10 @@ function RetroReportPreviewModal({
 }) {
   const timestamp = new Date().toLocaleString();
   const routes = result.routes ?? [];
+  const { labName, setLabName } = useLabName();
+  const [editingName, setEditingName] = useState(false);
+  const [nameInput, setNameInput] = useState(labName);
+  const nameInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -2011,6 +2017,15 @@ function RetroReportPreviewModal({
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [onClose]);
+
+  useEffect(() => {
+    if (editingName) nameInputRef.current?.focus();
+  }, [editingName]);
+
+  function commitName() {
+    setLabName(nameInput);
+    setEditingName(false);
+  }
 
   const tierColor = (level?: number) => {
     if (level === 1) return "#16a34a";
@@ -2034,8 +2049,38 @@ function RetroReportPreviewModal({
       >
         {/* Action bar */}
         <div className="vcl-preview-no-print flex items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t sticky top-0 z-10">
-          <span className="text-sm font-semibold text-slate-700">Preview — Retrosynthesis Report</span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-sm font-semibold text-slate-700 whitespace-nowrap">Preview — Retrosynthesis Report</span>
+            <span className="text-slate-300">·</span>
+            {editingName ? (
+              <form
+                onSubmit={(e) => { e.preventDefault(); commitName(); }}
+                className="flex items-center gap-1"
+              >
+                <input
+                  ref={nameInputRef}
+                  value={nameInput}
+                  onChange={(e) => setNameInput(e.target.value)}
+                  onBlur={commitName}
+                  className="text-xs border border-slate-300 rounded px-2 py-0.5 text-slate-700 bg-white focus:outline-none focus:border-indigo-400 w-36"
+                  placeholder="Lab / org name"
+                />
+                <button type="submit" className="text-indigo-600 hover:text-indigo-700 p-0.5">
+                  <Check className="w-3 h-3" />
+                </button>
+              </form>
+            ) : (
+              <button
+                onClick={() => { setNameInput(labName); setEditingName(true); }}
+                className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-700 transition-colors group"
+                title="Customise footer label"
+              >
+                <span className="font-mono">{labName}</span>
+                <Pencil className="w-2.5 h-2.5 opacity-0 group-hover:opacity-60 transition-opacity" />
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-2 flex-shrink-0">
             <button
               onClick={() => window.print()}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition-colors"
@@ -2067,7 +2112,7 @@ function RetroReportPreviewModal({
         <div className="p-8">
           {/* Header banner */}
           <div style={{ background: "#4f46e5", borderRadius: 6, padding: "12px 16px", marginBottom: 20 }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: "#fff", marginBottom: 2 }}>Virtual Chemistry Lab</div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: "#fff", marginBottom: 2 }}>{labName} — Virtual Chemistry Lab</div>
             <div style={{ fontSize: 11, color: "#c7d2fe", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span>Retrosynthesis Route Report</span>
               <span style={{ flexShrink: 0, marginLeft: 16 }}>{timestamp}</span>
@@ -2204,6 +2249,7 @@ function formatRelativeTime(isoString: string): string {
 }
 
 export default function RetroPage() {
+  const { labName } = useLabName();
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { topOffset, bottomOffset, registerRun, registerExportPdf, registerPrint, registerSave, setCurrentFormulationName, setStatusMessage, setLastAutoSavedAt } = useShell();
@@ -2600,7 +2646,7 @@ export default function RetroPage() {
       {/* Print-only header — hidden in browser, visible on printed page */}
       <div className="hidden print:flex items-center justify-between px-6 py-4 border-b border-gray-300 mb-4">
         <div>
-          <div className="text-lg font-bold tracking-tight text-gray-900">MJ Labs — Retrosynthesis</div>
+          <div className="text-lg font-bold tracking-tight text-gray-900">{labName} — Retrosynthesis</div>
           {resolvedQuery && (
             <div className="text-sm text-gray-600 mt-0.5">Target: <span className="font-medium">{resolvedQuery}</span></div>
           )}
@@ -3138,7 +3184,7 @@ export default function RetroPage() {
         }
       `}</style>
       <div className="retro-print-footer">
-        <span>MJ Labs — Retrosynthesis{resolvedQuery ? ` · ${resolvedQuery}` : ""}</span>
+        <span>{labName} — Retrosynthesis{resolvedQuery ? ` · ${resolvedQuery}` : ""}</span>
         <span className="page-num" />
       </div>
 

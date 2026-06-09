@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { ReactionResult } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactionStep } from "@/hooks/use-lab-state";
-import { Lock, ShieldAlert, Building2, X, FlaskConical, Loader2, Download, Clock } from "lucide-react";
+import { Lock, ShieldAlert, Building2, X, FlaskConical, Loader2, Download, Clock, Pencil, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import jsPDF from "jspdf";
@@ -26,6 +26,7 @@ import {
   getLabSession,
   type LabRecoveryDraft,
 } from "@/lib/formulation-storage";
+import { useLabName } from "@/hooks/use-lab-name";
 
 // ── Lab Report Preview Modal ─────────────────────────────────────────────────
 
@@ -205,6 +206,10 @@ function LabReportPreviewModal({
   onClose: () => void;
 }) {
   const timestamp = new Date().toLocaleString();
+  const { labName, setLabName } = useLabName();
+  const [editingName, setEditingName] = useState(false);
+  const [nameInput, setNameInput] = useState(labName);
+  const nameInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -217,6 +222,15 @@ function LabReportPreviewModal({
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [onClose]);
+
+  useEffect(() => {
+    if (editingName) nameInputRef.current?.focus();
+  }, [editingName]);
+
+  function commitName() {
+    setLabName(nameInput);
+    setEditingName(false);
+  }
 
   const activeSteps = stepResults.length > 0 ? stepResults : null;
 
@@ -233,8 +247,38 @@ function LabReportPreviewModal({
       >
         {/* Action bar */}
         <div className="vcl-preview-no-print flex items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t sticky top-0 z-10">
-          <span className="text-sm font-semibold text-slate-700">Preview — Reaction Report</span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-sm font-semibold text-slate-700 whitespace-nowrap">Preview — Reaction Report</span>
+            <span className="text-slate-300">·</span>
+            {editingName ? (
+              <form
+                onSubmit={(e) => { e.preventDefault(); commitName(); }}
+                className="flex items-center gap-1"
+              >
+                <input
+                  ref={nameInputRef}
+                  value={nameInput}
+                  onChange={(e) => setNameInput(e.target.value)}
+                  onBlur={commitName}
+                  className="text-xs border border-slate-300 rounded px-2 py-0.5 text-slate-700 bg-white focus:outline-none focus:border-teal-400 w-36"
+                  placeholder="Lab / org name"
+                />
+                <button type="submit" className="text-teal-600 hover:text-teal-700 p-0.5">
+                  <Check className="w-3 h-3" />
+                </button>
+              </form>
+            ) : (
+              <button
+                onClick={() => { setNameInput(labName); setEditingName(true); }}
+                className="flex items-center gap-1 text-xs text-slate-500 hover:text-slate-700 transition-colors group"
+                title="Customise footer label"
+              >
+                <span className="font-mono">{labName}</span>
+                <Pencil className="w-2.5 h-2.5 opacity-0 group-hover:opacity-60 transition-opacity" />
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-2 flex-shrink-0">
             <button
               onClick={() => window.print()}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition-colors"
@@ -266,7 +310,7 @@ function LabReportPreviewModal({
         <div className="p-8">
           {/* Header banner */}
           <div style={{ background: "#0f766e", borderRadius: 6, padding: "12px 16px", marginBottom: 20 }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: "#fff", marginBottom: 2 }}>Virtual Chemistry Lab</div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: "#fff", marginBottom: 2 }}>{labName} — Virtual Chemistry Lab</div>
             <div style={{ fontSize: 11, color: "#99f6e4", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span>Reaction Report</span>
               <span style={{ flexShrink: 0, marginLeft: 16 }}>{timestamp}</span>
@@ -507,6 +551,7 @@ function formatRelativeTime(isoString: string): string {
 }
 
 function LabContent() {
+  const { labName } = useLabName();
   const { steps, loadSteps } = useLab();
   const testReaction = useTestReaction();
   const { toast } = useToast();
@@ -855,7 +900,7 @@ function LabContent() {
       {/* Print-only header — hidden in browser, visible on printed page */}
       <div className="hidden print:flex items-center justify-between px-6 py-4 border-b border-gray-300 mb-4">
         <div>
-          <div className="text-lg font-bold tracking-tight text-gray-900">MJ Labs — Virtual Chemistry Lab</div>
+          <div className="text-lg font-bold tracking-tight text-gray-900">{labName} — Virtual Chemistry Lab</div>
           <div className="text-xs text-gray-500 mt-0.5">Printed {new Date().toLocaleString()}</div>
         </div>
         <div className="text-xs text-gray-400 font-mono">mjlabs.io</div>
@@ -1129,7 +1174,7 @@ function LabContent() {
         }
       `}</style>
       <div className="lab-print-footer">
-        <span>MJ Labs — Virtual Chemistry Lab</span>
+        <span>{labName} — Virtual Chemistry Lab</span>
         <span className="page-num" />
       </div>
 
