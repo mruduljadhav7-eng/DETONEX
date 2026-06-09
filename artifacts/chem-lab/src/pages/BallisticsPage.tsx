@@ -17541,7 +17541,7 @@ export default function BallisticsPage() {
                         : "border-border/60 bg-card hover:border-border hover:bg-muted/10 text-foreground"
                     )}
                   >
-                    <Icon className={cn("w-7 h-7 flex-shrink-0", selected ? p.color : cn(p.color, "opacity-70"))} />
+                    <Icon className={cn(p.id === "missile" ? "w-9 h-9" : "w-7 h-7", "flex-shrink-0", selected ? p.color : cn(p.color, "opacity-70"))} />
                     <div>
                       <p className="text-sm font-semibold leading-snug">{p.label}</p>
                       <p className={cn("text-xs leading-snug", selected ? "text-primary/70" : "text-muted-foreground/50")}>{p.desc}</p>
