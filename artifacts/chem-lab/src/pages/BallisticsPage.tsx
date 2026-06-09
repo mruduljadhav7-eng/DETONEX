@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { CHART_COLORS, CHART_ANNOTATION_COLORS, CHART_REF_CURVE_COLORS } from "@workspace/chart-tokens";
 import {
   saveFormulation, saveRecoveryDraft, getRecoveryDraft, clearRecoveryDraft, getSaved,
   type FormulationSnapshot, type RecoveryDraft,
@@ -1861,41 +1862,6 @@ function BurnRateCurveChart({
     </div>
   );
 }
-
-// ── Semantic chart colors — mirror chem-sym.tsx classes for SVG/Recharts contexts ──
-// Static hex values are used because SVG stroke cannot resolve CSS custom properties.
-// Light-mode values; these are legible in both light and dark themes.
-const CHART_COLORS = {
-  isp:      "#2563eb",  // blue-600   — matches ISp component
-  cstar:    "#0d9488",  // teal-600   — matches CStar component
-  tf:       "#d97706",  // amber-600  — matches Tf component
-  burnRate: "#e11d48",  // rose-600   — matches BurnRate component
-  eps:      "#059669",  // emerald-600— matches Eps component
-  pc:       "#7c3aed",  // violet-600 — matches Pc component (chamber pressure)
-} as const;
-
-// ── Annotation / semantic colours for reference markers and threshold lines ──
-// Separate from CHART_COLORS (data-series) so all chart colour management lives
-// in one place.  Opacity variants are explicit keys rather than inline overrides.
-const CHART_ANNOTATION_COLORS = {
-  optimal:       "hsl(142 71% 45%)",        // green — optimal O/F, bore-exit, safe-lifetime
-  optimalSubtle: "hsl(142 71% 45% / 0.7)",  // green @ 70 % opacity — bore-exit stroke
-  optimalMuted:  "hsl(142 71% 45% / 0.8)",  // green @ 80 % opacity — bore-exit label
-  danger:        "hsl(0 72% 51%)",           // red   — DSC onset, low-confidence
-  medium:        "hsl(38 92% 50%)",          // amber — medium-confidence
-} as const;
-
-// ── Colours unique to the reference burn-rate comparison curves ───────────────
-// Values that overlap with CHART_ANNOTATION_COLORS are not repeated here;
-// REF_CURVE_COLORS below composes from both sources.
-const CHART_REF_CURVE_COLORS = {
-  blue:   "hsl(217 91% 60%)",  // cornflower blue  — index 0
-  violet: "hsl(270 90% 65%)",  // soft violet       — index 3
-  red:    "hsl(0 84% 60%)",    // vivid red         — index 4
-  teal:   "hsl(180 60% 45%)",  // teal              — index 5
-  orange: "hsl(30 95% 55%)",   // orange            — index 6
-  pink:   "hsl(300 60% 55%)",  // pink/magenta      — index 7
-} as const;
 
 // Shared tooltip base style (used by CHART_TOOLTIP_BASE_STYLE and inline tooltips)
 const CHART_TOOLTIP_BASE_STYLE: React.CSSProperties = {
