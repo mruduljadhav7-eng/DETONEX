@@ -239,6 +239,23 @@ def _stub_isp_eps_sweep(*args, **kwargs):
     return None
 
 
+def _stub_isp_eps_sweep_rocket(*args, **kwargs):
+    """
+    Rocket-platform isp_eps_sweep stub.
+
+    The small-arms stub above returns None, which is fine when isp_eps_sweep is
+    never called (non-rocket path).  For rockets the router calls isp_eps_sweep
+    and immediately does ``eps_raw.get("curve", [])``, so the stub must return a
+    proper mapping.  An empty curve list is sufficient for schema-contract testing.
+    """
+    return {
+        "curve": [],
+        "current_eps": 10.0,
+        "current_isp_s": 210.0,
+        "provenance": "stub_correction_factors",
+    }
+
+
 def _stub_get_reference_law(*args, **kwargs):
     return None
 
@@ -266,6 +283,38 @@ def _stub_fit_regression(components, propellant_class, chamber_pressure_mpa, **k
             "provenance": "reference_default", "reference": None}
 
 
+def _stub_rocket_motor_time_series(prop_params, motor_params, ab_profile=None, **kwargs):
+    """
+    Minimal stub for the rocket quasi-steady IB integrator.
+
+    rocket_motor_time_series is imported *inside* the evaluate handler with
+    ``from app.services.interior_ballistics import rocket_motor_time_series``,
+    so it must be patched on the ``app.services.interior_ballistics`` module
+    rather than on the router module.  The setUp of the rocket test class
+    handles this.
+
+    Returns the minimal fields required by IBResult:
+      peak_pressure_mpa, burn_time_s, total_impulse_ns, peak_thrust_n,
+      t_ms, thrust_n, pressure_mpa, provenance, assumptions.
+    Empty time-series lists avoid any downstream time-series formatting code.
+    """
+    return {
+        "peak_pressure_mpa": 7.0,
+        "muzzle_velocity_m_s": None,
+        "burn_time_s": 2.5,
+        "time_s": [],
+        "pressure_mpa": [],
+        "velocity_m_s": [],
+        "position_m": [],
+        "t_ms": [],
+        "thrust_n": [],
+        "total_impulse_ns": 50_000.0,
+        "peak_thrust_n": 12_000.0,
+        "provenance": "0d_ib_quasi_steady",
+        "assumptions": ["quasi-steady IB stub"],
+    }
+
+
 # Representative small-arms payload — minimal but exercises all major branches.
 _SMALL_ARMS_PAYLOAD: dict[str, Any] = {
     "name": "Schema-contract test propellant",
@@ -287,6 +336,33 @@ _SMALL_ARMS_PAYLOAD: dict[str, Any] = {
         "friction_coeff": 0.02,
     },
     "include_time_series": False,
+    "storage_temp_c": 25.0,
+}
+
+# Minimal rocket payload — exercises the rocket code path so that optional
+# parent fields which are null for the small-arms payload (e.g. solver_blocks
+# built via the rocket branch, interior_ballistics IB result, isp_eps_curve)
+# become non-null and their sub-fields are validated by
+# test_contract_sub_fields_present_in_live_response.
+#
+# include_time_series=True triggers the rocket IB path so that top_metrics
+# is populated with peak_chamber_pressure_mpa / burn_time_s from the IB stub
+# (rocket_motor_time_series is patched by the test class setUp).
+# motor_params supplies the propellant mass the IB integrator requires.
+_ROCKET_PAYLOAD: dict[str, Any] = {
+    "name": "Schema-contract rocket propellant",
+    "platform": "rocket",
+    "objective": "specific_impulse",
+    "propellant_class": "htpb_ap_composite",
+    "components": [
+        {"component": "HTPB",              "role": "base_material", "mass_fraction": 0.14},
+        {"component": "ammonium perchlorate", "role": "oxidiser",   "mass_fraction": 0.70},
+        {"component": "aluminium",         "role": "fuel",          "mass_fraction": 0.16},
+    ],
+    "chamber_pressure_mpa": 7.0,
+    "nozzle_expansion_ratio": 10.0,
+    "include_time_series": True,
+    "motor_params": {"propellant_mass_kg": 5.0},
     "storage_temp_c": 25.0,
 }
 
@@ -692,6 +768,121 @@ class TestLiveEvaluateResponseShape(unittest.TestCase):
             )
         self.assertEqual(parsed.name, _SMALL_ARMS_PAYLOAD["name"])
         self.assertEqual(parsed.platform, _SMALL_ARMS_PAYLOAD["platform"])
+
+
+# ---------------------------------------------------------------------------
+# Live endpoint tests — rocket platform payload
+# ---------------------------------------------------------------------------
+
+class TestLiveRocketEvaluateResponseShape(TestLiveEvaluateResponseShape):
+    """
+    Re-runs all live shape assertions from TestLiveEvaluateResponseShape against
+    a rocket-platform payload.
+
+    Why a second class?
+    -------------------
+    The small-arms payload never triggers the rocket code paths in the router
+    (isp_eps_sweep, the rocket branch of _build_solver_blocks, nozzle station
+    computation, etc.).  If those paths silently drop or rename a field that
+    normalise.ts reads, the existing test suite would not catch it because
+    test_contract_sub_fields_present_in_live_response skips optional parents
+    that are null in the live response — and those parents are only non-null
+    when the rocket branch runs.
+
+    By subclassing and overriding only _evaluate() and the isp_eps_sweep stub,
+    every inherited test method executes unchanged against the rocket response,
+    guaranteeing that the same normalise-contract assertions hold for both
+    platform families.
+
+    include_time_series is True so the rocket IB path runs and top_metrics is
+    populated with peak_chamber_pressure_mpa / burn_time_s from the stub.
+    rocket_motor_time_series is patched on the app.services.interior_ballistics
+    module (it is a local import inside the handler) and restored in tearDown.
+    """
+
+    def setUp(self) -> None:
+        import app.services.interior_ballistics as _ib_module
+        super().setUp()
+        # ── isp_eps_sweep ────────────────────────────────────────────────────
+        # Replace the None-returning small-arms stub (already installed by
+        # super().setUp()) with one that returns a valid mapping.
+        # For rockets the router calls:
+        #   eps_raw = isp_eps_sweep(...)
+        #   isp_eps_curve = IspEpsCurve(curve=[... for p in eps_raw.get("curve", [])], ...)
+        # so eps_raw must be a dict, not None.
+        #
+        # Do NOT update self._saved["isp_eps_sweep"] here: the parent setUp()
+        # already stored the real original before installing the small-arms stub,
+        # so parent tearDown() will restore the real function correctly.
+        ballistics_router.isp_eps_sweep = _stub_isp_eps_sweep_rocket
+        # ── rocket_motor_time_series ─────────────────────────────────────────
+        # The evaluate handler imports rocket_motor_time_series *locally*:
+        #   from app.services.interior_ballistics import rocket_motor_time_series
+        # Patching the function on the service module ensures the local import
+        # picks up the stub at call time.
+        self._ib_module = _ib_module
+        self._ib_rmt_orig = getattr(_ib_module, "rocket_motor_time_series", None)
+        _ib_module.rocket_motor_time_series = _stub_rocket_motor_time_series
+
+    def tearDown(self) -> None:
+        # Restore the module-level patch first, then let the parent restore
+        # the ballistics_router attributes.
+        if self._ib_rmt_orig is not None:
+            self._ib_module.rocket_motor_time_series = self._ib_rmt_orig
+        super().tearDown()
+
+    def _evaluate(self) -> dict[str, Any]:
+        resp = self.client.post(
+            "/api/ballistics/evaluate", json=_ROCKET_PAYLOAD
+        )
+        self.assertEqual(
+            resp.status_code, 200,
+            msg=f"Rocket evaluate endpoint returned {resp.status_code}: {resp.text[:800]}",
+        )
+        return resp.json()
+
+    def test_response_is_valid_evaluate_response_schema(self):
+        """Rocket-payload variant: response must be parseable by EvaluateResponse."""
+        body = self._evaluate()
+        try:
+            parsed = EvaluateResponse.model_validate(body)
+        except Exception as exc:
+            self.fail(
+                f"EvaluateResponse.model_validate() rejected the rocket response: {exc}"
+            )
+        self.assertEqual(parsed.name, _ROCKET_PAYLOAD["name"])
+        self.assertEqual(parsed.platform, _ROCKET_PAYLOAD["platform"])
+
+    def test_solver_blocks_non_null_for_rocket(self):
+        """
+        solver_blocks must be non-null for a rocket-platform response so that the
+        inherited test_contract_sub_fields_present_in_live_response actually
+        validates its sub-fields rather than skipping them.
+        """
+        body = self._evaluate()
+        self.assertIsNotNone(
+            body.get("solver_blocks"),
+            msg=(
+                "solver_blocks is null in the rocket response.  "
+                "The rocket branch of _build_solver_blocks must always return a "
+                "non-null SolverBlocks object so sub-field drift is caught."
+            ),
+        )
+
+    def test_isp_eps_curve_non_null_for_rocket(self):
+        """
+        isp_eps_sweep (the nozzle-expansion Isp curve) is only computed for
+        rocket platforms.  Confirm the field is present and non-null so that any
+        future serialisation change is caught by this live test.
+        """
+        body = self._evaluate()
+        self.assertIsNotNone(
+            body.get("isp_eps_sweep"),
+            msg=(
+                "isp_eps_sweep is null in the rocket response.  "
+                "The router should always populate this field for rocket platforms."
+            ),
+        )
 
 
 if __name__ == "__main__":
