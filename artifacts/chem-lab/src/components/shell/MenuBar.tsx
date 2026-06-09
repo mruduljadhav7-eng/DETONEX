@@ -555,6 +555,7 @@ export function MenuBar() {
     openDialogOpen, setOpenDialogOpen,
     shortcutsOpen, setShortcutsOpen,
     setPendingNavAction,
+    setLastAutoSavedAt,
   } = useShell();
 
   function handleNavGuard(action: () => void) {
@@ -651,7 +652,7 @@ export function MenuBar() {
             icon={FilePlus2}
             label="New Formulation"
             shortcut={`${mod}+N`}
-            onClick={() => handleNavGuard(() => { setCurrentFormulationName(null); navigate("/"); })}
+            onClick={() => handleNavGuard(() => { setCurrentFormulationName(null); setLastAutoSavedAt(null); navigate("/"); })}
           />
           <MenuItemRow
             icon={FolderOpen}
