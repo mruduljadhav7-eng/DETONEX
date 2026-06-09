@@ -4,6 +4,7 @@ import type {
   NormalisedPhysicsResult,
   NormalisedDesignResponse,
   DesignFormulation,
+  FormulationCompositionEntry,
   ProvenanceTag,
   IspOfPoint,
   IspOfCurve,
@@ -6375,7 +6376,7 @@ function FormulationReportPreviewModal({
   if (perf?.confidence) meta.push(`Confidence: ${perf.confidence.replace(/_/g, " ")}`);
   if (physics?.propellant_class) meta.push(`Class: ${physics.propellant_class}`);
 
-  const totalFraction = (f.composition ?? []).reduce((s: number, c: CompositionEntry) => s + (c.mass_fraction ?? 0), 0);
+  const totalFraction = (f.composition ?? []).reduce((s: number, c: FormulationCompositionEntry) => s + (c.mass_fraction ?? 0), 0);
   const fractionOk = Math.abs(totalFraction - 1.0) < 0.015;
 
   const tm = physics?.top_metrics ?? {};
@@ -6576,7 +6577,7 @@ function FormulationReportPreviewModal({
                     </tr>
                   </thead>
                   <tbody>
-                    {(f.composition ?? []).map((c: CompositionEntry, i: number) => (
+                    {(f.composition ?? []).map((c: FormulationCompositionEntry, i: number) => (
                       <tr key={i} style={cellStyle(i)}>
                         <td style={{ padding: "5px 8px", color: "#1e293b" }}>
                           {c.component}
@@ -8695,7 +8696,7 @@ function OptimizerPanel({
       new Set(result.candidates.flatMap(c => c.composition.map(x => x.component)))
     );
 
-    type ColDef = { key: string; header: string; getValue: (c: typeof result.candidates[0], fracMap: Record<string, number>) => string | number };
+    type ColDef = { key: string; header: string; getValue: (c: OptimizationCandidate, fracMap: Record<string, number>) => string | number };
 
     const allColDefs: ColDef[] = [
       { key: "rank",            header: "rank",            getValue: c => c.rank },
@@ -13746,7 +13747,6 @@ function ResultsModal({
                               <span className="inline-flex items-center gap-1 ml-1.5 align-middle">
                                 <Info
                                   className="w-3 h-3 text-amber-600/60 dark:text-amber-400/50 flex-shrink-0"
-                                  title="Use canonical name: ammonium perchlorate"
                                 />
                                 <span className="text-[10px] text-amber-600/60 dark:text-amber-400/50 italic">
                                   Use canonical name: <em className="not-italic font-medium">ammonium perchlorate</em>
@@ -16822,7 +16822,7 @@ export default function BallisticsPage() {
   useEffect(() => {
     registerExportPdf(() => {
       const r = resultRef.current;
-      if (!r || r.formulations.length === 0) {
+      if (!r || !r.formulations?.length) {
         toast.info("Run a design first to generate a report");
         return;
       }
@@ -17033,7 +17033,7 @@ export default function BallisticsPage() {
       const newIdx = idx - 1;
       isApplyingHistoryRef.current = true;
       historyIndexRef.current = newIdx;
-      const snap = formHistoryRef.current[newIdx] as FormulationSnapshot;
+      const snap = formHistoryRef.current[newIdx];
       applySnapshot({ version: 1, id: "", name: "", savedAt: "", ...snap });
       setCanUndo(newIdx > 0);
       setCanRedo(true);
@@ -17050,7 +17050,7 @@ export default function BallisticsPage() {
       const newIdx = idx + 1;
       isApplyingHistoryRef.current = true;
       historyIndexRef.current = newIdx;
-      const snap = formHistoryRef.current[newIdx] as FormulationSnapshot;
+      const snap = formHistoryRef.current[newIdx];
       applySnapshot({ version: 1, id: "", name: "", savedAt: "", ...snap });
       setCanUndo(true);
       setCanRedo(newIdx < last);
