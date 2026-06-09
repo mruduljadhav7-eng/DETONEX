@@ -86,3 +86,21 @@ Added 8 new propellant/explosive ingredients to `PROPELLANT_INGREDIENTS`:
 - **Simple**: Platform + objective only — Advanced Physics Settings hidden.
 - **Advanced**: Full physics settings — calibration/library/optimiser panels hidden.
 - **Expert**: All panels enabled (CalibrateBurnRatePanel, CalibrationLibraryPanel, ReferenceBurnRatePanel, OptimizerPanel).
+
+## Schema Contract Guard (pre-commit hook)
+
+A pre-commit hook automatically runs `TestStaticPydanticContract` (pure-static, no live services, < 3 s) whenever `services/ballistics-engine/app/schemas/` or `artifacts/api-server/src/lib/normalise.ts` is staged for commit.  This prevents a Python `EvaluateResponse` field addition or rename from silently reaching the frontend without a matching TypeScript update.
+
+**Activate after cloning:**
+```bash
+bash scripts/install-hooks.sh
+```
+
+**Hook source** (version-controlled): `scripts/hooks/pre-commit`
+
+If the hook fails, fix the divergence:
+1. Add the new/renamed field to `NormalisedPhysicsResult` in `lib/shared-types/src/index.ts`
+2. Update `artifacts/api-server/src/lib/normalise.ts` to read the new key
+3. Update the field-drift Vitest guard (`artifacts/api-server/src/lib/normalise.test.ts`)
+
+The same contract tests also run automatically on every merge via `scripts/post-merge.sh` → `scripts/run-engine-tests.sh` → `pytest tests/`.

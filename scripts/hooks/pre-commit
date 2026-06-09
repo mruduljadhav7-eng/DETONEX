@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# ─────────────────────────────────────────────────────────────────────────────
+# pre-commit hook — Pydantic / TypeScript contract guard
+#
+# Runs the static Pydantic contract tests (TestStaticPydanticContract) when
+# any of the watched files are staged for commit.  The suite is pure-static
+# (no live services required) and completes in < 3 seconds.
+#
+# Watched paths:
+#   services/ballistics-engine/app/schemas/   (Python EvaluateResponse schema)
+#   artifacts/api-server/src/lib/normalise.ts (TypeScript normalise contract)
+#
+# To install: bash scripts/install-hooks.sh
+# ─────────────────────────────────────────────────────────────────────────────
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+WATCHED=(
+  "services/ballistics-engine/app/schemas/"
+  "artifacts/api-server/src/lib/normalise.ts"
+)
+
+changed="$(git diff --cached --name-only 2>/dev/null || true)"
+
+needs_check=0
+for pattern in "${WATCHED[@]}"; do
+  if echo "$changed" | grep -q "$pattern"; then
+    needs_check=1
+    break
+  fi
+done
+
+if [[ "$needs_check" -eq 0 ]]; then
+  exit 0
+fi
+
+echo ""
+echo "[pre-commit] ballistics schema or normalise.ts staged — running contract guard..."
+echo ""
+
+cd "$REPO_ROOT/services/ballistics-engine"
+if python3 -m pytest tests/test_evaluate_response_schema.py::TestStaticPydanticContract -q; then
+  echo ""
+  echo "[pre-commit] contract guard passed."
+  exit 0
+else
+  echo ""
+  echo "[pre-commit] CONTRACT GUARD FAILED."
+  echo "  A field in services/ballistics-engine/app/schemas/ and/or"
+  echo "  artifacts/api-server/src/lib/normalise.ts has drifted."
+  echo "  Fix the divergence before committing:"
+  echo "    1. Add the new/renamed field to NormalisedPhysicsResult in"
+  echo "       lib/shared-types/src/index.ts"
+  echo "    2. Update normalise.ts to map the new key"
+  echo "    3. Update the field-drift Vitest guard (normalise.test.ts)"
+  echo "  Then re-stage your changes and commit again."
+  echo ""
+  exit 1
+fi
