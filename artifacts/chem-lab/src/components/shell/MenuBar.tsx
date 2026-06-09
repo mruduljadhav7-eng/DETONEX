@@ -106,16 +106,31 @@ function KbdKey({ children }: { children: React.ReactNode }) {
 }
 
 function KeyboardShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
-    if (!open) return;
+    if (!open) { setQuery(""); return; }
     function handleKey(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
     }
     window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
+    // Auto-focus the search input on open
+    const t = setTimeout(() => inputRef.current?.focus(), 30);
+    return () => { window.removeEventListener("keydown", handleKey); clearTimeout(t); };
   }, [open, onClose]);
 
   if (!open) return null;
+
+  const needle = query.trim().toLowerCase();
+  const filtered = SHORTCUT_GROUPS
+    .map(group => ({
+      ...group,
+      entries: needle
+        ? group.entries.filter(e => e.label.toLowerCase().includes(needle))
+        : group.entries,
+    }))
+    .filter(group => group.entries.length > 0);
 
   return (
     <div
@@ -143,34 +158,78 @@ function KeyboardShortcutsDialog({ open, onClose }: { open: boolean; onClose: ()
           </button>
         </div>
 
+        {/* Search */}
+        <div className="px-5 pt-3 pb-2 shrink-0">
+          <div className="relative">
+            <svg
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/40 pointer-events-none"
+              width="13" height="13" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
+            >
+              <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+            </svg>
+            <input
+              ref={inputRef}
+              type="text"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder="Search shortcuts…"
+              className="w-full rounded-md border border-border/60 bg-muted/40 pl-8 pr-3 py-1.5 text-xs placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-ring/50"
+            />
+            {query && (
+              <button
+                onClick={() => { setQuery(""); inputRef.current?.focus(); }}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/40 hover:text-muted-foreground transition-colors"
+                aria-label="Clear search"
+              >
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+              </button>
+            )}
+          </div>
+        </div>
+
         {/* Body */}
-        <div className="overflow-y-auto flex-1 px-5 py-4 space-y-5">
-          {SHORTCUT_GROUPS.map(group => (
-            <div key={group.category}>
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/50 mb-2">
-                {group.category}
+        <div className="overflow-y-auto flex-1 px-5 pb-4 space-y-5">
+          {filtered.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-10 gap-2 text-center">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"
+                strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground/30">
+                <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+              </svg>
+              <p className="text-xs text-muted-foreground/50">
+                No shortcuts match <span className="font-medium text-muted-foreground/70">"{query}"</span>
               </p>
-              <table className="w-full text-sm border-collapse">
-                <tbody>
-                  {group.entries.map((entry, i) => (
-                    <tr key={i} className="border-b border-border/30 last:border-0">
-                      <td className="py-1.5 pr-4 text-xs text-foreground/80">{entry.label}</td>
-                      <td className="py-1.5 text-right">
-                        <span className="inline-flex items-center gap-1 justify-end">
-                          {entry.keys.map((k, ki) => (
-                            <React.Fragment key={ki}>
-                              {ki > 0 && <span className="text-[10px] text-muted-foreground/40">+</span>}
-                              <KbdKey>{k}</KbdKey>
-                            </React.Fragment>
-                          ))}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
             </div>
-          ))}
+          ) : (
+            filtered.map(group => (
+              <div key={group.category}>
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/50 mb-2">
+                  {group.category}
+                </p>
+                <table className="w-full text-sm border-collapse">
+                  <tbody>
+                    {group.entries.map((entry, i) => (
+                      <tr key={i} className="border-b border-border/30 last:border-0">
+                        <td className="py-1.5 pr-4 text-xs text-foreground/80">{entry.label}</td>
+                        <td className="py-1.5 text-right">
+                          <span className="inline-flex items-center gap-1 justify-end">
+                            {entry.keys.map((k, ki) => (
+                              <React.Fragment key={ki}>
+                                {ki > 0 && <span className="text-[10px] text-muted-foreground/40">+</span>}
+                                <KbdKey>{k}</KbdKey>
+                              </React.Fragment>
+                            ))}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))
+          )}
         </div>
 
         {/* Footer */}
