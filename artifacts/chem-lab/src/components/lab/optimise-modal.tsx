@@ -143,6 +143,70 @@ function downloadOptimisePdf(data: OptimiseResult) {
     y += 2;
   }
 
+  // ── Synthesis Protocol (SOP) ────────────────────────────────────────────────
+  const sop = data.sop_draft;
+  if (sop) {
+    if (y > 250) { doc.addPage(); y = 18; }
+    doc.setFontSize(11).setFont("helvetica", "bold");
+    doc.text("Synthesis Protocol", margin, y); y += 6;
+
+    if (sop.title) {
+      doc.setFontSize(9).setFont("helvetica", "italic").setTextColor(80);
+      const titleWrapped = doc.splitTextToSize(sop.title, pageW - margin * 2);
+      if (y + titleWrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+      doc.text(titleWrapped, margin + 4, y); y += titleWrapped.length * 4.5 + 2;
+      doc.setTextColor(0);
+    }
+
+    const sopSteps: any[] = Array.isArray(sop.steps) ? sop.steps : [];
+    sopSteps.forEach((step: any) => {
+      const num = step.step_number ?? "";
+      const instruction: string = step.instruction ?? String(step);
+      const stepLine = `${num}. ${instruction}`;
+      const stepWrapped = doc.splitTextToSize(stepLine, pageW - margin * 2 - 8);
+      if (y + stepWrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+      doc.setFontSize(9).setFont("helvetica", "bold").setTextColor(0);
+      doc.text(stepWrapped, margin + 4, y); y += stepWrapped.length * 4.5 + 1;
+
+      const equipment: string[] = Array.isArray(step.equipment) ? step.equipment : [];
+      if (equipment.length > 0) {
+        const eqLine = `Equipment: ${equipment.map((e: string) => e.replace(/_/g, " ")).join(", ")}`;
+        const eqWrapped = doc.splitTextToSize(eqLine, pageW - margin * 2 - 12);
+        if (y + eqWrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+        doc.setFontSize(8).setFont("helvetica", "normal").setTextColor(100);
+        doc.text(eqWrapped, margin + 8, y); y += eqWrapped.length * 4.5 + 1;
+      }
+
+      const safetyNotes: string[] = Array.isArray(step.safety_notes) ? step.safety_notes : [];
+      safetyNotes.forEach((note: string) => {
+        const noteWrapped = doc.splitTextToSize(`⚠ ${note}`, pageW - margin * 2 - 12);
+        if (y + noteWrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+        doc.setFontSize(8).setFont("helvetica", "italic").setTextColor(160, 100, 0);
+        doc.text(noteWrapped, margin + 8, y); y += noteWrapped.length * 4.5 + 1;
+      });
+
+      doc.setTextColor(0);
+      y += 1;
+    });
+
+    const charSeq: string[] = Array.isArray(sop.characterisation_sequence) ? sop.characterisation_sequence : [];
+    if (charSeq.length > 0) {
+      if (y > 255) { doc.addPage(); y = 18; }
+      y += 2;
+      doc.setFontSize(9).setFont("helvetica", "bold").setTextColor(0);
+      doc.text("Characterisation Sequence:", margin, y); y += 5;
+      charSeq.forEach((cs: string, ci: number) => {
+        const line = `${ci + 1}. ${cs}`;
+        const wrapped = doc.splitTextToSize(line, pageW - margin * 2 - 8);
+        if (y + wrapped.length * 4.5 > 275) { doc.addPage(); y = 18; }
+        doc.setFontSize(9).setFont("helvetica", "normal").setTextColor(0);
+        doc.text(wrapped, margin + 8, y); y += wrapped.length * 4.5 + 1;
+      });
+    }
+
+    y += 2;
+  }
+
   doc.save(`optimise-report-${Date.now()}.pdf`);
 }
 
