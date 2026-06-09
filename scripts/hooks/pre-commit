@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# MANAGED-BY: mj-labs-contract-guard
 # ─────────────────────────────────────────────────────────────────────────────
 # pre-commit hook — Pydantic / TypeScript contract guard
 #
