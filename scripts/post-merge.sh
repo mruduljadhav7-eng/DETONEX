@@ -39,3 +39,17 @@ if [[ -x "$SCRIPT_DIR/run-api-tests.sh" ]]; then
 else
   echo "[post-merge] run-api-tests.sh not found or not executable — skipping api tests" >&2
 fi
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Hook installer
+#
+# Keeps .git/hooks/pre-commit in sync with its tracked source in
+# scripts/hooks/pre-commit after every merge, so contributors always have
+# the latest contract guard without needing to re-run install-hooks.sh
+# manually.  Safe to run repeatedly (idempotent copy + chmod +x).
+# ─────────────────────────────────────────────────────────────────────────────
+if [[ -x "$SCRIPT_DIR/install-hooks.sh" ]]; then
+  "$SCRIPT_DIR/install-hooks.sh"
+else
+  echo "[post-merge] install-hooks.sh not found or not executable — skipping hook install" >&2
+fi

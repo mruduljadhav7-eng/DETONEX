@@ -91,7 +91,7 @@ Added 8 new propellant/explosive ingredients to `PROPELLANT_INGREDIENTS`:
 
 A pre-commit hook automatically runs `TestStaticPydanticContract` (pure-static, no live services, < 3 s) whenever `services/ballistics-engine/app/schemas/` or `artifacts/api-server/src/lib/normalise.ts` is staged for commit.  This prevents a Python `EvaluateResponse` field addition or rename from silently reaching the frontend without a matching TypeScript update.
 
-**Activate after cloning:**
+**Activate after a fresh clone** (post-merge runs it automatically thereafter):
 ```bash
 bash scripts/install-hooks.sh
 ```
