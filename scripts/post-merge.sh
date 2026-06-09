@@ -19,3 +19,17 @@ if [[ -x "$SCRIPT_DIR/run-engine-tests.sh" ]]; then
 else
   echo "[post-merge] run-engine-tests.sh not found or not executable — skipping engine tests" >&2
 fi
+
+# ─────────────────────────────────────────────────────────────────────────────
+# API-server normalisation test gate (task-461)
+#
+# Runs the Node.js unit tests for the ballistics normalisation layer.
+# Catches regressions where snake_case→camelCase conversion breaks solver
+# pills, tab availability, or Detonation tab content in the results modal.
+# No running server required — tests import the module directly via tsx.
+# ─────────────────────────────────────────────────────────────────────────────
+if [[ -x "$SCRIPT_DIR/run-api-tests.sh" ]]; then
+  "$SCRIPT_DIR/run-api-tests.sh"
+else
+  echo "[post-merge] run-api-tests.sh not found or not executable — skipping api tests" >&2
+fi

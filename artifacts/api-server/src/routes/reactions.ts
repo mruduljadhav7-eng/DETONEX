@@ -7,7 +7,7 @@ import { RETROSYNTHESIS_SYSTEM_PROMPT } from "../prompts/retrosynthesis";
 import { OPTIMISATION_SYSTEM_PROMPT } from "../prompts/optimisation";
 import { SCAN_REACTION_SYSTEM_PROMPT } from "../prompts/scan";
 import { BALLISTICS_DESIGNER_SYSTEM_PROMPT } from "../prompts/ballistics";
-import { normaliseEvaluateResponse } from "./ballistics";
+import { normaliseEvaluateResponse } from "../lib/normalise.js";
 import { CHEMICALS } from "../data/chemicals";
 import { db } from "@workspace/db";
 import { retroRoutesTable, retroFeedbackTable } from "@workspace/db/schema";
