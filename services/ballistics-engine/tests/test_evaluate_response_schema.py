@@ -604,6 +604,80 @@ class TestLiveEvaluateResponseShape(unittest.TestCase):
             ),
         )
 
+    def test_contract_sub_fields_present_in_live_response(self):
+        """
+        Reverse-direction guard for sub-field drift.
+
+        For every entry in _NORMALISE_CONTRACT with a non-empty ``sub_fields``
+        set, assert that each listed key is present in the corresponding object
+        returned by the live Python engine.
+
+        Without this check, a sub-field can be silently dropped from the Python
+        serialiser (becoming null on the TypeScript side) while all other tests
+        continue to pass — because the outer field is still present and required
+        sub-field checks only verify the forward direction (contract → Pydantic).
+
+        Behaviour per ``required`` flag
+        --------------------------------
+        * required=True  : the parent object must be non-null; all sub-fields
+          must be present.  (If the parent itself is null the required-fields
+          test already catches that; we skip here to avoid a redundant failure.)
+        * required=False : we skip the sub-field check when the parent is null
+          or absent — the field is optional, so a null parent is valid.
+
+        Failure message
+        ---------------
+        Each missing sub-field is reported as:
+          <parent_field>.<sub_field> — normalise.ts reads this sub-field …
+        so the developer knows exactly which normalise.ts read introduced the
+        dependency and which Python object needs updating.
+        """
+        body = self._evaluate()
+        failures: list[str] = []
+
+        for field_name, spec in _NORMALISE_CONTRACT.items():
+            sub_fields = spec.get("sub_fields", set())
+            if not sub_fields:
+                continue
+
+            obj = body.get(field_name)
+
+            if obj is None:
+                # Required-parent absence is already caught by
+                # test_all_required_top_level_fields_present; optional-parent
+                # absence is valid. Either way, skip sub-field checking here.
+                continue
+
+            if not isinstance(obj, dict):
+                failures.append(
+                    f"  • {field_name}: expected a dict to check sub-fields "
+                    f"but got {type(obj).__name__!r}"
+                )
+                continue
+
+            actual_keys = set(obj.keys())
+            for key in sorted(sub_fields - actual_keys):
+                failures.append(
+                    f"  • {field_name}.{key} — normalise.ts reads this "
+                    f"sub-field from the '{field_name}' object but the Python "
+                    f"engine did not include it in the response"
+                )
+
+        self.assertFalse(
+            failures,
+            msg=(
+                "The following sub-fields are listed in _NORMALISE_CONTRACT "
+                "(i.e. normalise.ts reads them) but are absent from the live "
+                "Python engine response:\n"
+                + "\n".join(failures)
+                + "\n\nFor each missing sub-field either:\n"
+                "  • Emit the field from the Python serialiser "
+                "(app/schemas/ballistics.py); or\n"
+                "  • Remove it from _NORMALISE_CONTRACT and normalise.ts if "
+                "it is no longer needed."
+            ),
+        )
+
     def test_response_is_valid_evaluate_response_schema(self):
         """
         The raw response must be parseable by the EvaluateResponse Pydantic model —
