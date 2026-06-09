@@ -170,7 +170,7 @@ function ToolButton({
         "flex flex-col items-center justify-center gap-[3px] rounded",
         "transition-all select-none",
         "disabled:opacity-40 disabled:cursor-not-allowed",
-        "text-[hsl(213_57%_68%)] hover:bg-[hsl(var(--shell-bg)/0.12)]"
+        "text-[#1e293b] hover:bg-[hsl(var(--shell-bg)/0.12)]"
       )}
       style={{
         width: 56,
@@ -196,7 +196,7 @@ function ToolButton({
           fontWeight: 700,
           lineHeight: 1,
           letterSpacing: "0.01em",
-          color: "hsl(213 57% 68%)",
+          color: "#1e293b",
         }}
       >
         {label}
@@ -323,7 +323,7 @@ export function IconToolbar() {
         {currentFormulationName && (
           <span
             className="flex items-center gap-1 text-xs font-medium"
-            style={{ color: "hsl(213 57% 68%)" }}
+            style={{ color: "#1e293b" }}
           >
             {isDirty && (
               <span

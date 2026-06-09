@@ -4,18 +4,18 @@ description: The approved colour scheme for the IconToolbar icons, labels, and S
 ---
 
 ## Rule
-- PNG icons: **no CSS filter** — they display their natural light-blue colour from the PNG files.
-- SVG Undo/Redo arrows (`stroke="currentColor"`): `text-[hsl(213_57%_68%)]` on the button className.
-- Button labels (`<span>`): `color: "hsl(213 57% 68%)"`.
-- Centre formulation-name span: matches label colour.
+- All inline SVG icons: `stroke="currentColor"` — colour is inherited from the button's CSS `color`.
+- ToolButton className: `text-[#1e293b]` (dark slate-800) — drives `currentColor` for all SVG strokes.
+- Button labels (`<span>`): `color: "#1e293b"`.
+- Centre formulation-name span: `color: "#1e293b"`.
 - Toolbar background: `hsl(var(--toolbar-bg, 200 60% 95%))` — light sky blue, unchanged.
 
 ## Why
-User confirmed the light-blue outlined style (no filter, blue labels) as the correct look
-after a black-icon attempt (`brightness(0)`) was reverted. The hsl value was chosen to
-match the approximate blue seen in the reference screenshot.
+User explicitly requested dark icon outlines and black/dark labels so they are visible
+against the light-blue toolbar background. Previous light-blue style (`hsl(213 57% 68%)`)
+was reverted to this dark scheme per user request.
 
 ## How to apply
-Never apply `filter: brightness(0)` or any other color-shift filter to toolbar PNG icons.
-Never set labels or button text to black (`#111111`, `text-black`) unless the user explicitly
-requests a dark/monochrome icon theme change.
+Use `#1e293b` (Tailwind slate-800) for all icon and label colours in IconToolbar.
+Never revert to `hsl(213 57% 68%)` or any light-blue tint unless the user explicitly
+requests it again.
