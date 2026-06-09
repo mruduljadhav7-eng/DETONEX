@@ -2,6 +2,8 @@ import React, { useState, useMemo, useEffect, useCallback, useRef } from "react"
 import { CHART_COLORS, CHART_ANNOTATION_COLORS, CHART_REF_CURVE_COLORS } from "@workspace/chart-tokens";
 import type {
   NormalisedPhysicsResult,
+  NormalisedDesignResponse,
+  DesignFormulation,
   ProvenanceTag,
   IspOfPoint,
   IspOfCurve,
@@ -848,49 +850,8 @@ interface BallisticResult {
   next_steps?: string[];
 }
 
-interface Formulation {
-  label?: string;
-  composition?: Array<{
-    component: string;
-    cas?: string | null;
-    role: string;
-    mass_fraction: number;
-    notes?: string | null;
-  }>;
-  grain_geometry?: string | null;
-  predicted_performance?: {
-    specific_impulse_s?: number | null;
-    burning_rate_mm_s?: number | null;
-    reference_pressure_mpa?: number | null;
-    pressure_exponent_n?: number | null;
-    flame_temperature_k?: number | null;
-    density_g_cm3?: number | null;
-    peak_chamber_pressure_mpa?: number | null;
-    muzzle_velocity_m_s?: number | null;
-    burn_time_s?: number | null;
-    peak_thrust_n?: number | null;
-    total_impulse_ns?: number | null;
-    confidence?: string;
-  };
-  sensitivity?: {
-    impact_j?: number | null;
-    friction_n?: number | null;
-    esd_mj?: number | null;
-    notes?: string | null;
-  };
-  stability?: {
-    thermal_onset_c?: number | null;
-    shelf_life_years?: number | null;
-    storage_conditions?: string | null;
-    degradation_notes?: string | null;
-  };
-  manufacturing_considerations?: string | null;
-  regulatory_notes?: string | null;
-  literature_basis?: {
-    confidence?: string;
-    key_references?: Array<{ citation: string; doi?: string | null; relevance: string }>;
-  };
-}
+/** Alias kept for local readability; shape is authoritative in shared-types. */
+type Formulation = DesignFormulation;
 
 // ── Formulation-label persistence ───────────────────────────────────────────────
 const LS_FORMULATION_LABELS_KEY = "formulation_labels";
@@ -16293,7 +16254,7 @@ export default function BallisticsPage() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BallisticResult | null>(null);
   const [physics, setPhysics] = useState<PhysicsData | undefined>(undefined);
-  const [physicsPerFormulation, setPhysicsPerFormulation] = useState<(PhysicsData | null)[]>([]);
+  const [physicsPerFormulation, setPhysicsPerFormulation] = useState<(NormalisedPhysicsResult | null)[]>([]);
   const [showResults, setShowResults] = useState(false);
   const [showOptimizer, setShowOptimizer] = useState(false);
   const [grainGeom, setGrainGeom] = useState<GrainGeometryState>(loadGrainGeometryFromStorage);
@@ -16796,9 +16757,9 @@ export default function BallisticsPage() {
       // Safely parse response — an empty or non-JSON body (e.g. 502 from proxy)
       // would otherwise throw "Unexpected end of JSON input" from res.json().
       const responseText = await res.text();
-      let data: Record<string, unknown> = {};
+      let rawData: Record<string, unknown> = {};
       try {
-        if (responseText.trim()) data = JSON.parse(responseText);
+        if (responseText.trim()) rawData = JSON.parse(responseText);
       } catch {
         throw new Error(
           res.ok
@@ -16808,9 +16769,9 @@ export default function BallisticsPage() {
       }
 
       if (!res.ok) {
-        if (res.status === 422 && data.error === "CustomJwlValidationError" && Array.isArray(data.detail)) {
+        if (res.status === 422 && rawData.error === "CustomJwlValidationError" && Array.isArray(rawData.detail)) {
           const apiErrors: Record<string, Record<string, string>> = {};
-          for (const v of data.detail as Array<{ compound: string; field: string; message: string }>) {
+          for (const v of rawData.detail as Array<{ compound: string; field: string; message: string }>) {
             if (!apiErrors[v.compound]) apiErrors[v.compound] = {};
             apiErrors[v.compound][v.field] = v.message;
           }
@@ -16818,12 +16779,13 @@ export default function BallisticsPage() {
           setShowCustomJwl(true);
           throw new Error("Check your custom JWL inputs below");
         }
-        throw new Error((data.message as string) ?? `HTTP ${res.status}`);
+        throw new Error((rawData.message as string) ?? `HTTP ${res.status}`);
       }
+      const data = rawData as unknown as NormalisedDesignResponse;
       const designResult = applyStoredLabels(data.result as BallisticResult);
       setResult(designResult);
-      setPhysics(data.physics as PhysicsData | undefined);
-      setPhysicsPerFormulation((data.physics_per_formulation as (PhysicsData | null)[]) ?? []);
+      setPhysics(data.physics ?? undefined);
+      setPhysicsPerFormulation(data.physics_per_formulation ?? []);
       setShowResults(true);
       // Persist to recent formulations list
       addToRecent(`${platform || "formulation"} · ${(objective === "custom" ? customObjective : objective).replace(/_/g, " ").slice(0, 40)} — ${new Date().toLocaleDateString()}`);
