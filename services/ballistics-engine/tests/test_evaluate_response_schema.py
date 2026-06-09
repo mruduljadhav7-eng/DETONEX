@@ -126,6 +126,13 @@ _INTENTIONALLY_UNMAPPED: frozenset[str] = frozenset({
     "regression",   # consumed by the details tab; not a top-level normalised field
 })
 
+# Hard limit on how many fields may bypass the TypeScript contract check.
+# If you need to raise this, first ask: should this field belong in
+# NormalisedPhysicsResult instead?  If the answer is genuinely "no", bump
+# _INTENTIONALLY_UNMAPPED_MAX_SIZE AND leave a comment next to the new entry
+# explaining why it is excluded.
+_INTENTIONALLY_UNMAPPED_MAX_SIZE: int = 1
+
 
 # ---------------------------------------------------------------------------
 # Minimal service stubs — let the router run without a real DB or RocketCEA
@@ -337,6 +344,38 @@ class TestStaticPydanticContract(unittest.TestCase):
                 "    update normalise.ts, and add it to _NORMALISE_CONTRACT here; or\n"
                 "  • Add it to _INTENTIONALLY_UNMAPPED if it is deliberately excluded "
                 "from the TypeScript interface."
+            ),
+        )
+
+    def test_intentionally_unmapped_has_not_grown_unexpectedly(self):
+        """
+        Guard against silent accumulation in _INTENTIONALLY_UNMAPPED.
+
+        Every field listed there bypasses the TypeScript contract check, so
+        the set must stay at or below _INTENTIONALLY_UNMAPPED_MAX_SIZE.
+
+        If this test fails it means a new EvaluateResponse field was added to
+        _INTENTIONALLY_UNMAPPED without bumping the limit intentionally.
+        Before raising _INTENTIONALLY_UNMAPPED_MAX_SIZE ask:
+          - Should this field be part of NormalisedPhysicsResult instead?
+          - If genuinely excluded, add a comment next to the entry explaining why.
+        """
+        actual = len(_INTENTIONALLY_UNMAPPED)
+        self.assertLessEqual(
+            actual,
+            _INTENTIONALLY_UNMAPPED_MAX_SIZE,
+            msg=(
+                f"_INTENTIONALLY_UNMAPPED has grown to {actual} field(s) "
+                f"(limit is {_INTENTIONALLY_UNMAPPED_MAX_SIZE}): "
+                f"{sorted(_INTENTIONALLY_UNMAPPED)}\n"
+                "Each field here silently bypasses the TypeScript contract check.\n"
+                "For each new entry, decide:\n"
+                "  • Should it be added to NormalisedPhysicsResult in\n"
+                "    lib/shared-types/src/index.ts, reflected in normalise.ts,\n"
+                "    and recorded in _NORMALISE_CONTRACT?  (Preferred.)\n"
+                "  • Or is it genuinely UI-only / non-normalised?  If so, add a\n"
+                "    comment next to the entry explaining why, then raise\n"
+                "    _INTENTIONALLY_UNMAPPED_MAX_SIZE by exactly 1."
             ),
         )
 
