@@ -145,7 +145,12 @@ function KeyboardShortcutsDialog({ open, onClose }: { open: boolean; onClose: ()
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-border/50 shrink-0">
           <div className="flex items-center gap-2">
             <Keyboard className="w-4 h-4 text-muted-foreground/70" />
-            <span className="font-semibold text-sm">Keyboard Shortcuts</span>
+            <div className="flex flex-col">
+              <span className="font-semibold text-sm">Keyboard Shortcuts</span>
+              <span className="text-[10px] text-muted-foreground/50 leading-tight">
+                {`${mod}  ·  ${shift}`}
+              </span>
+            </div>
           </div>
           <button
             onClick={onClose}
@@ -727,8 +732,8 @@ export function MenuBar() {
       label: "View",
       content: (
         <>
-          <MenuItemRow icon={ZoomIn} label="Zoom In" shortcut="Ctrl++" onClick={soon("Zoom In")} />
-          <MenuItemRow icon={ZoomOut} label="Zoom Out" shortcut="Ctrl+-" onClick={soon("Zoom Out")} />
+          <MenuItemRow icon={ZoomIn} label="Zoom In" shortcut={`${mod}++`} onClick={soon("Zoom In")} />
+          <MenuItemRow icon={ZoomOut} label="Zoom Out" shortcut={`${mod}+-`} onClick={soon("Zoom Out")} />
           <DropdownMenuSeparator />
           <MenuItemRow
             icon={theme === "dark" ? Sun : Moon}
@@ -765,7 +770,7 @@ export function MenuBar() {
           <MenuItemRow icon={GitCompare} label="Compare Formulations" onClick={soon("Compare Formulations")} />
           <MenuItemRow icon={FlaskConical} label="Retrosynthesis" onClick={() => handleNavGuard(() => navigate("/retro"))} />
           <DropdownMenuSeparator />
-          <MenuItemRow icon={FlaskConical} label="Virtual Chemistry Lab" shortcut="Ctrl+L" onClick={() => handleNavGuard(() => navigate("/lab"))} />
+          <MenuItemRow icon={FlaskConical} label="Virtual Chemistry Lab" shortcut={`${mod}+L`} onClick={() => handleNavGuard(() => navigate("/lab"))} />
           <DropdownMenuSeparator />
           <MenuItemRow icon={TrendingUp} label="Regression Fit" onClick={soon("Regression Fit")} />
           <MenuItemRow icon={Database} label="Calibration Data" onClick={soon("Calibration Data")} />
