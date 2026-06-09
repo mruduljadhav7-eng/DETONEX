@@ -38,7 +38,7 @@ function makePlatformIcon(src: string, alt: string) {
 const IconSmallArms   = makePlatformIcon("/small-arms.png",    "Small Arms");
 const IconArtillery   = makePlatformIcon("/artillery.png",     "Artillery");
 const IconRocketMotor = makePlatformIcon("/rocket-motor.png",  "Rocket Motor");
-const IconMissile     = makePlatformIcon("/missile.png",       "Missile");
+const IconMissile     = makePlatformIcon("/missile.svg",       "Missile");
 const IconMortar      = makePlatformIcon("/mortar.png",        "Mortar");
 const IconGasGen      = makePlatformIcon("/gas-generator.png", "Gas Generator");
 const IconPyrotechnic = makePlatformIcon("/pyrotechnic.png",   "Pyrotechnic");

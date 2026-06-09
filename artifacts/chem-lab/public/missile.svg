@@ -1,0 +1,46 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!--
+    Flat-style tactical missile icon.
+    Designed in local coords (nose → +X, tail → -X), then rotated -45°
+    so the nose points upper-right and tail points lower-left,
+    matching the reference image style.
+  -->
+  <g transform="translate(256,256) rotate(-45)">
+
+    <!-- ── Tail fins ─────────────────────────────────────────────────── -->
+    <!-- Upper tail fin (sweeps toward −Y, appears upper-left after rotation) -->
+    <polygon points="-128,-26 -168,-26 -190,-6 -168,-6 -128,-26" fill="#5c7484"/>
+    <!-- Lower tail fin (sweeps toward +Y, appears lower-right after rotation) -->
+    <polygon points="-128,26 -168,26 -190,6 -168,6 -128,26" fill="#4a6070"/>
+    <!-- Spine fin pair (perpendicular to page, appears as thin edge) -->
+    <polygon points="-128,0 -168,-26 -190,-6" fill="#3d5060"/>
+    <polygon points="-128,0 -168,26 -190,6" fill="#3d5060"/>
+
+    <!-- ── Main body ───────────────────────────────────────────────────── -->
+    <!-- Tail section (darker) -->
+    <rect x="-168" y="-26" width="50" height="52" rx="3" fill="#445564"/>
+    <!-- Core body -->
+    <rect x="-118" y="-26" width="244" height="52" rx="0" fill="#546878"/>
+    <!-- Front body segment (slightly offset shade for segmented look) -->
+    <rect x="80" y="-26" width="46" height="52" fill="#4d6070"/>
+
+    <!-- ── Delta wings (midship) ──────────────────────────────────────── -->
+    <!-- Upper wing (extends to −Y → upper-left after rotation) -->
+    <polygon points="-18,-26 68,-26 -58,-122" fill="#647a8a"/>
+    <!-- Lower wing (extends to +Y → lower-right after rotation) -->
+    <polygon points="-18,26 68,26 -58,122" fill="#4c6272"/>
+
+    <!-- ── Blue nose band ─────────────────────────────────────────────── -->
+    <rect x="80" y="-26" width="46" height="52" fill="#2b82c8"/>
+
+    <!-- ── Nose cone ──────────────────────────────────────────────────── -->
+    <polygon points="126,-26 126,26 198,0" fill="#4a6070"/>
+
+    <!-- ── Body accent stripes (blue) ────────────────────────────────── -->
+    <!-- Forward stripe -->
+    <rect x="6" y="-10" width="62" height="20" rx="10" fill="#2b82c8"/>
+    <!-- Mid stripe -->
+    <rect x="-80" y="-10" width="62" height="20" rx="10" fill="#2b82c8"/>
+
+  </g>
+</svg>
