@@ -644,6 +644,38 @@ router.post("/reactions/autocomplete", async (req, res) => {
 
 
 router.post("/reactions/retrosynthesis", async (req, res) => {
+  // ── SSE streaming: keeps the proxy connection alive while GPT generates ──
+  // gpt-4o-mini producing 3-4 full SOPs can take 45-90 s in non-streaming mode.
+  // SSE keepalive comments (": ping") reset the proxy idle-timeout counter so
+  // the connection is never dropped before the result arrives.
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("X-Accel-Buffering", "no");
+  res.flushHeaders();
+
+  const keepalive = setInterval(() => {
+    if (!res.writableEnded) res.write(": ping\n\n");
+  }, 4000);
+
+  const sendResult = (payload: unknown) => {
+    clearInterval(keepalive);
+    if (!res.writableEnded) {
+      res.write(`data: ${JSON.stringify(payload)}\n\n`);
+      res.write("data: [DONE]\n\n");
+      res.end();
+    }
+  };
+
+  const sendError = (status: number, payload: unknown) => {
+    clearInterval(keepalive);
+    if (!res.writableEnded) {
+      res.write(`event: error\n`);
+      res.write(`data: ${JSON.stringify(payload)}\n\n`);
+      res.write("data: [DONE]\n\n");
+      res.end();
+    }
+  };
+
   try {
     const body = req.body as Record<string, unknown>;
     const targetBlock = (body.target ?? {}) as Record<string, unknown>;
@@ -651,7 +683,7 @@ router.post("/reactions/retrosynthesis", async (req, res) => {
     const acInput = (body.access_control ?? {}) as AccessControlInput;
 
     if (!query?.trim()) {
-      res.status(400).json({ error: "InvalidRequest", message: "target.query is required" });
+      sendError(400, { error: "InvalidRequest", message: "target.query is required" });
       return;
     }
 
@@ -669,7 +701,7 @@ router.post("/reactions/retrosynthesis", async (req, res) => {
         timestamp,
       });
 
-      res.json({
+      sendResult({
         routing: "BLOCKED",
         target_resolution: {
           input_query: query,
@@ -821,9 +853,11 @@ If the user asks for synthesis procedures, exact formulations, or CWA details, r
     let parsed: Record<string, unknown> = {};
     let attempts = 0;
 
-    while (routeMap.size < targetCount && attempts < 3) {
+    // Only retry when zero routes were returned (total GPT failure).
+    // Retrying for "more routes" causes 3× OpenAI calls (90–120 s total),
+    // which exceeds the proxy timeout and breaks the frontend.
+    while (routeMap.size === 0 && attempts < 2) {
       const isRetry = attempts > 0;
-      const needMore = targetCount - routeMap.size;
 
       const payload: Record<string, unknown> = {
         ...body,
@@ -834,22 +868,13 @@ If the user asks for synthesis procedures, exact formulations, or CWA details, r
           ? { python_engine_routes: pythonRouteContext }
           : {}
         ),
-        ...(isRetry ? {
-          existing_routes: [...routeMap.values()].map(r => ({
-            route_id: r.route_id,
-            summary: r.summary,
-            starting_materials_first: Array.isArray(r.starting_materials)
-              ? ((r.starting_materials as Array<Record<string, unknown>>)[0]?.name ?? "")
-              : "",
-          })),
-          additional_routes_needed: needMore,
-        } : {}),
       };
 
       const completion = await openai.chat.completions.create({
         model: "gpt-4o-mini",
         temperature: 0,
         top_p: 1,
+        max_tokens: 4096,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: systemPrompt },
@@ -1359,7 +1384,7 @@ If the user asks for synthesis procedures, exact formulations, or CWA details, r
       routeCount: Array.isArray(parsed.routes) ? parsed.routes.length : 0,
     }).onConflictDoNothing().catch(err => console.error("[retroPersist]", err));
 
-    res.json({
+    sendResult({
       ...parsed,
       _id: retroId,
       cache: {
@@ -1371,7 +1396,7 @@ If the user asks for synthesis procedures, exact formulations, or CWA details, r
     });
   } catch (error) {
     console.error("Retrosynthesis error:", error);
-    res.status(500).json({ error: "InternalError", message: "Failed to generate retrosynthesis routes" });
+    sendError(500, { error: "InternalError", message: "Failed to generate retrosynthesis routes" });
   }
 });
 

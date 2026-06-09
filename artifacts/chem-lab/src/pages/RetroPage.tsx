@@ -2457,13 +2457,46 @@ export default function RetroPage() {
     }
 
     try {
+      // The endpoint streams SSE keepalives while GPT generates (can take 45–90 s)
+      // so the proxy never closes the connection. We read the stream and extract
+      // the single "data: {...}" event containing the assembled JSON result.
       const res = await fetch("/api/reactions/retrosynthesis", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
       if (!res.ok) throw new Error(`Server error: ${res.status}`);
-      const raw = await res.json() as any;
+
+      let raw: any = null;
+      let isError = false;
+      const reader = res.body!.getReader();
+      const dec = new TextDecoder();
+      let buf = "";
+      let lastEventType = "message";
+      outer: while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const lines = buf.split("\n");
+        buf = lines.pop() ?? "";
+        for (const line of lines) {
+          if (line.startsWith("event:")) {
+            lastEventType = line.slice(6).trim();
+          } else if (line.startsWith("data: ")) {
+            const d = line.slice(6).trim();
+            if (d === "[DONE]") break outer;
+            try {
+              raw = JSON.parse(d);
+              isError = lastEventType === "error";
+            } catch { /* ignore keep-alive non-JSON */ }
+            lastEventType = "message";
+          }
+        }
+      }
+
+      if (!raw) throw new Error("No response received from retrosynthesis engine.");
+      if (isError) throw new Error(raw.message ?? raw.error ?? "Server error");
+      if (raw.error) throw new Error(raw.message ?? raw.error);
 
       if (!raw.target_resolution) {
         const tn = raw.target_normalised ?? {};
