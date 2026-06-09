@@ -2,10 +2,7 @@
  * IconToolbar — FTIR-style large-icon toolbar.
  *
  * Sky-blue background strip, 56 px tall. Three groups of icon+label buttons
- * separated by vertical dividers. Matches the PerkinElmer Spectrum IR look.
- *
- * Run and Export buttons are visually disabled (greyed, no pointer, tooltip)
- * when no handler is registered for the current page.
+ * separated by vertical dividers. All icons are inline SVG outlines.
  */
 
 import React from "react";
@@ -17,55 +14,111 @@ import { cn } from "@/lib/utils";
 const isMac = typeof navigator !== "undefined" && /mac/i.test(navigator.platform);
 const mod = isMac ? "⌘" : "Ctrl";
 
-// ── PNG icon factory ──────────────────────────────────────────────────────────
+// ── Inline SVG outline icons ───────────────────────────────────────────────────
 
-function makeToolbarIcon(src: string, alt: string) {
-  return function ToolbarPng({
-    className,
-    style,
-  }: {
-    className?: string;
-    style?: React.CSSProperties;
-  }) {
-    return (
-      <img
-        src={src}
-        alt={alt}
-        className={cn("shrink-0 object-contain", className)}
-        style={style}
-        draggable={false}
-      />
-    );
-  };
+const STROKE = "currentColor";
+const SW = "1.6";
+
+function IcoNew({ style, className }: { style?: React.CSSProperties; className?: string }) {
+  const sz = (style?.width as number) ?? 28;
+  return (
+    <svg viewBox="0 0 24 24" width={sz} height={sz} fill="none" stroke={STROKE} strokeWidth={SW} strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
+      <line x1="12" y1="11" x2="12" y2="17" />
+      <line x1="9" y1="14" x2="15" y2="14" />
+    </svg>
+  );
 }
 
-const IcoNew     = makeToolbarIcon("/tb-new.png",     "New");
-const IcoOpen    = makeToolbarIcon("/tb-open.png",    "Open");
-const IcoSave    = makeToolbarIcon("/tb-save.png",    "Save");
-const IcoPrint   = makeToolbarIcon("/tb-print.png",   "Print");
-const IcoRun     = makeToolbarIcon("/tb-run.png",     "Run");
-const IcoCompare = makeToolbarIcon("/tb-compare.png", "Compare");
-const IcoExport  = makeToolbarIcon("/tb-export.png",  "Export");
-const IcoLab     = makeToolbarIcon("/tb-lab.png",     "Lab");
-const IcoHelp    = makeToolbarIcon("/tb-help.png",    "Help");
+function IcoOpen({ style, className }: { style?: React.CSSProperties; className?: string }) {
+  const sz = (style?.width as number) ?? 28;
+  return (
+    <svg viewBox="0 0 24 24" width={sz} height={sz} fill="none" stroke={STROKE} strokeWidth={SW} strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+      <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+    </svg>
+  );
+}
 
-// ── SVG Undo / Redo arrows (replaces broken tb-undo.png / tb-redo.png) ────────
+function IcoSave({ style, className }: { style?: React.CSSProperties; className?: string }) {
+  const sz = (style?.width as number) ?? 28;
+  return (
+    <svg viewBox="0 0 24 24" width={sz} height={sz} fill="none" stroke={STROKE} strokeWidth={SW} strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+      <polyline points="17 21 17 13 7 13 7 21" />
+      <polyline points="7 3 7 8 15 8" />
+    </svg>
+  );
+}
+
+function IcoPrint({ style, className }: { style?: React.CSSProperties; className?: string }) {
+  const sz = (style?.width as number) ?? 28;
+  return (
+    <svg viewBox="0 0 24 24" width={sz} height={sz} fill="none" stroke={STROKE} strokeWidth={SW} strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+      <polyline points="6 9 6 2 18 2 18 9" />
+      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+      <rect x="6" y="14" width="12" height="8" />
+    </svg>
+  );
+}
+
+function IcoRun({ style, className }: { style?: React.CSSProperties; className?: string }) {
+  const sz = (style?.width as number) ?? 28;
+  return (
+    <svg viewBox="0 0 24 24" width={sz} height={sz} fill="none" stroke={STROKE} strokeWidth={SW} strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+      <circle cx="12" cy="12" r="10" />
+      <polygon points="10 8 16 12 10 16 10 8" />
+    </svg>
+  );
+}
+
+function IcoCompare({ style, className }: { style?: React.CSSProperties; className?: string }) {
+  const sz = (style?.width as number) ?? 28;
+  return (
+    <svg viewBox="0 0 24 24" width={sz} height={sz} fill="none" stroke={STROKE} strokeWidth={SW} strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+      <rect x="2" y="4" width="9" height="14" rx="1" />
+      <rect x="13" y="6" width="9" height="14" rx="1" />
+    </svg>
+  );
+}
+
+function IcoExport({ style, className }: { style?: React.CSSProperties; className?: string }) {
+  const sz = (style?.width as number) ?? 28;
+  return (
+    <svg viewBox="0 0 24 24" width={sz} height={sz} fill="none" stroke={STROKE} strokeWidth={SW} strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="17 8 12 3 7 8" />
+      <line x1="12" y1="3" x2="12" y2="15" />
+    </svg>
+  );
+}
+
+function IcoLab({ style, className }: { style?: React.CSSProperties; className?: string }) {
+  const sz = (style?.width as number) ?? 28;
+  return (
+    <svg viewBox="0 0 24 24" width={sz} height={sz} fill="none" stroke={STROKE} strokeWidth={SW} strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+      <path d="M9 3h6v8l3.5 6.5A2 2 0 0 1 16.8 20H7.2a2 2 0 0 1-1.7-2.5L9 11V3z" />
+      <line x1="9" y1="3" x2="15" y2="3" />
+      <path d="M6.5 16h11" />
+    </svg>
+  );
+}
+
+function IcoHelp({ style, className }: { style?: React.CSSProperties; className?: string }) {
+  const sz = (style?.width as number) ?? 28;
+  return (
+    <svg viewBox="0 0 24 24" width={sz} height={sz} fill="none" stroke={STROKE} strokeWidth={SW} strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+      <line x1="12" y1="17" x2="12.01" y2="17" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 function IcoUndo({ style, className }: { style?: React.CSSProperties; className?: string }) {
   const sz = (style?.width as number) ?? 28;
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width={sz}
-      height={sz}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      style={style}
-    >
+    <svg viewBox="0 0 24 24" width={sz} height={sz} fill="none" stroke={STROKE} strokeWidth={SW} strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
       <path d="M3 7h10a5 5 0 0 1 0 10H7" />
       <polyline points="7 3 3 7 7 11" />
     </svg>
@@ -75,18 +128,7 @@ function IcoUndo({ style, className }: { style?: React.CSSProperties; className?
 function IcoRedo({ style, className }: { style?: React.CSSProperties; className?: string }) {
   const sz = (style?.width as number) ?? 28;
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width={sz}
-      height={sz}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      style={style}
-    >
+    <svg viewBox="0 0 24 24" width={sz} height={sz} fill="none" stroke={STROKE} strokeWidth={SW} strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
       <path d="M21 7H11a5 5 0 0 0 0 10h6" />
       <polyline points="17 3 21 7 17 11" />
     </svg>
@@ -95,16 +137,14 @@ function IcoRedo({ style, className }: { style?: React.CSSProperties; className?
 
 // ── Single tool button ────────────────────────────────────────────────────────
 
-const ICON_SIZE = 30;
+const ICON_SIZE = 28;
 
 interface ToolButtonProps {
   icon: React.ElementType;
   label: string;
   onClick?: () => void;
   disabled?: boolean;
-  /** Tooltip text shown when the button is disabled. Falls back to `label`. */
   disabledTooltip?: string;
-  /** Tooltip text shown when the button is enabled. Falls back to `label`. */
   enabledTooltip?: string;
 }
 
@@ -282,7 +322,7 @@ export function IconToolbar() {
         {currentFormulationName && (
           <span
             className="flex items-center gap-1 text-xs font-medium"
-            style={{ color: "#111111" }}
+            style={{ color: "hsl(213 57% 68%)" }}
           >
             {isDirty && (
               <span
