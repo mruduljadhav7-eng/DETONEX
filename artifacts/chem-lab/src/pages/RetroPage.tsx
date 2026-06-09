@@ -1970,6 +1970,19 @@ function downloadRetroReportPdf(result: RetroResult, resolvedQuery: string) {
     });
   }
 
+  // Stamp footer on every page: border-top line + title left, page N of M right
+  const totalPages = doc.internal.getNumberOfPages();
+  const pageH = doc.internal.pageSize.getHeight();
+  const footerTitle = "Retrosynthesis Route Report";
+  for (let i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    doc.setDrawColor(180).setLineWidth(0.3);
+    doc.line(margin, pageH - 12, pageW - margin, pageH - 12);
+    doc.setFontSize(8).setFont("helvetica", "normal").setTextColor(150);
+    doc.text(footerTitle, margin, pageH - 7);
+    doc.text(`Page ${i} of ${totalPages}`, pageW - margin, pageH - 7, { align: "right" });
+  }
+
   const target = result.target_resolution?.resolved_name ?? resolvedQuery;
   const slug = target.replace(/[^a-z0-9]/gi, "-").toLowerCase().slice(0, 40);
   doc.save(`retrosynthesis-${slug}-${Date.now()}.pdf`);
