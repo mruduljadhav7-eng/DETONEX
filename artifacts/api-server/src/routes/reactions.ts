@@ -8,6 +8,7 @@ import { OPTIMISATION_SYSTEM_PROMPT } from "../prompts/optimisation";
 import { SCAN_REACTION_SYSTEM_PROMPT } from "../prompts/scan";
 import { BALLISTICS_DESIGNER_SYSTEM_PROMPT } from "../prompts/ballistics";
 import { normaliseEvaluateResponse } from "../lib/normalise.js";
+import type { NormalisedPhysicsResult, DesignRunResult } from "@workspace/shared-types";
 import { CHEMICALS } from "../data/chemicals";
 import { db } from "@workspace/db";
 import { retroRoutesTable, retroFeedbackTable } from "@workspace/db/schema";
@@ -1864,10 +1865,10 @@ async function evaluateAllFormulations(
   ofMax?: number | null,
   gunParams?: { bore_diameter_mm?: number; barrel_length_mm?: number; projectile_mass_g?: number } | null,
   customJwl?: Record<string, Record<string, number>> | null,
-): Promise<{ result: any; physicsPerFormulation: any[] }> {
-  if (!parsed?.formulations?.length) return { result: parsed, physicsPerFormulation: [] };
+): Promise<{ result: DesignRunResult; physicsPerFormulation: (NormalisedPhysicsResult | null)[] }> {
+  if (!parsed?.formulations?.length) return { result: parsed as DesignRunResult, physicsPerFormulation: [] };
 
-  const physicsPerFormulation: any[] = [];
+  const physicsPerFormulation: (NormalisedPhysicsResult | null)[] = [];
   const updatedFormulations = await Promise.all(
     parsed.formulations.map(async (formulation: any, idx: number) => {
       if (idx === 0 && preComputedFirst) {

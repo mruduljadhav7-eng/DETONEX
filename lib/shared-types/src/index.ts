@@ -218,6 +218,78 @@ export interface NozzleStations {
   report_text?: string | null;
 }
 
+export interface FormulationCompositionEntry {
+  component: string;
+  cas?: string | null;
+  role: string;
+  mass_fraction: number;
+  notes?: string | null;
+}
+
+export interface FormulationPredictedPerformance {
+  specific_impulse_s?: number | null;
+  burning_rate_mm_s?: number | null;
+  reference_pressure_mpa?: number | null;
+  pressure_exponent_n?: number | null;
+  flame_temperature_k?: number | null;
+  density_g_cm3?: number | null;
+  peak_chamber_pressure_mpa?: number | null;
+  muzzle_velocity_m_s?: number | null;
+  burn_time_s?: number | null;
+  peak_thrust_n?: number | null;
+  total_impulse_ns?: number | null;
+  confidence?: string;
+}
+
+export interface FormulationSensitivity {
+  impact_j?: number | null;
+  friction_n?: number | null;
+  esd_mj?: number | null;
+  notes?: string | null;
+}
+
+export interface FormulationStability {
+  thermal_onset_c?: number | null;
+  shelf_life_years?: number | null;
+  storage_conditions?: string | null;
+  degradation_notes?: string | null;
+}
+
+export interface FormulationLiteratureBasis {
+  confidence?: string;
+  key_references?: Array<{ citation: string; doi?: string | null; relevance: string }>;
+}
+
+export interface DesignFormulation {
+  label?: string;
+  composition?: FormulationCompositionEntry[];
+  grain_geometry?: string | null;
+  predicted_performance?: FormulationPredictedPerformance;
+  sensitivity?: FormulationSensitivity;
+  stability?: FormulationStability;
+  manufacturing_considerations?: string | null;
+  regulatory_notes?: string | null;
+  literature_basis?: FormulationLiteratureBasis;
+}
+
+export interface DesignRunResult {
+  formulations?: DesignFormulation[];
+  [key: string]: unknown;
+}
+
+export interface DesignUsageStats {
+  prompt_tokens?: number | null;
+  completion_tokens?: number | null;
+  total_tokens?: number | null;
+}
+
+export interface NormalisedDesignResponse {
+  result: DesignRunResult;
+  usage?: DesignUsageStats | null;
+  physics: NormalisedPhysicsResult | null;
+  physics_per_formulation: (NormalisedPhysicsResult | null)[];
+}
+
 export type SolverProvenance = "physics" | "heuristic" | "not_run";
 
 export interface SolverBlock {
