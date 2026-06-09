@@ -10,6 +10,7 @@ import { BALLISTICS_DESIGNER_SYSTEM_PROMPT } from "../prompts/ballistics";
 import { normaliseEvaluateResponse } from "../lib/normalise.js";
 import type {
   NormalisedPhysicsResult,
+  NormalisedDesignResponse,
   DesignRunResult,
   DesignFormulation,
   FormulationPredictedPerformance,
@@ -2099,12 +2100,13 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       _req_custom_jwl ?? null,
     );
 
-    res.json({
+    const designResponse: NormalisedDesignResponse = {
       result: groundedResult,
-      usage: completion.usage,
+      usage: completion.usage ?? null,
       physics: physicsMetadata,
       physics_per_formulation: physicsPerFormulation,
-    });
+    };
+    res.json(designResponse);
   } catch (err: any) {
     console.error("[ballistics/design]", err);
     res.status(500).json({ error: "InternalError", message: err?.message ?? "Unknown error" });
