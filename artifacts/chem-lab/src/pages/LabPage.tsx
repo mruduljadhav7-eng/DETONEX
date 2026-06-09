@@ -1041,17 +1041,25 @@ function LabContent() {
         {steps.some(s => s.chemicals.length > 0) ? (
           steps.map((step, idx) => (
             <div key={step.id ?? idx} className="border border-gray-300 rounded-lg p-4 break-inside-avoid">
-              <div className="flex items-center gap-4 mb-2">
+              <div className="mb-3">
                 <span className="font-semibold text-sm">{step.label || `Step ${idx + 1}`}</span>
-                <span className="text-xs text-gray-500 font-mono">{step.duration} min</span>
-                <span className="text-xs text-gray-500 font-mono">{step.temperature}°C</span>
-                <span className="text-xs text-gray-500 font-mono">{step.pressure} atm</span>
-                {step.atmosphere !== "air" && (
-                  <span className="text-xs text-gray-500 font-mono capitalize">{step.atmosphere}</span>
-                )}
-                {step.stirring !== "none" && (
-                  <span className="text-xs text-gray-500 font-mono capitalize">{step.stirring}</span>
-                )}
+              </div>
+              {/* Conditions section */}
+              <div className="mb-3 border border-gray-200 rounded p-2 bg-gray-50">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 mb-1">Conditions</p>
+                <div className="grid grid-cols-3 gap-x-4 gap-y-0.5 text-xs text-gray-700">
+                  <div><span className="font-medium text-gray-500">Temperature:</span> {step.temperature}&nbsp;°C</div>
+                  <div><span className="font-medium text-gray-500">Pressure:</span> {step.pressure}&nbsp;atm</div>
+                  <div><span className="font-medium text-gray-500">Duration:</span> {step.duration}&nbsp;min</div>
+                  <div><span className="font-medium text-gray-500">Atmosphere:</span> <span className="capitalize">{step.atmosphere}</span></div>
+                  <div><span className="font-medium text-gray-500">Stirring:</span> <span className="capitalize">{step.stirring === "none" ? "None" : step.stirring}</span></div>
+                  {step.equipment.length > 0 && (
+                    <div className="col-span-3 mt-0.5">
+                      <span className="font-medium text-gray-500">Equipment:</span>{" "}
+                      {step.equipment.map(e => e.name).join(", ")}
+                    </div>
+                  )}
+                </div>
               </div>
               {step.chemicals.length === 0 ? (
                 <p className="text-xs text-gray-400 italic">No reagents loaded</p>
