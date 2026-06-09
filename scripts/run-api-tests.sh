@@ -2,16 +2,19 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # run-api-tests.sh
 #
-# Unit-test runner for the Node.js API server layer. Invoked by:
+# Unit and HTTP integration test runner for the Node.js API server layer.
+# Invoked by:
 #   - scripts/post-merge.sh   (runs after every task merge)
 #   - scripts/run-frontend-tests.sh  (part of the stabiliser-kinetics validation)
 #
 # Covers:
-#   - normalise-evaluate.test.ts  — regression suite for normaliseEvaluateResponse
-#     (the snake_case→camelCase conversion that populates solver pills, tab
-#     availability, and Detonation tab content in the Ballistics results modal)
+#   - normalise-evaluate.test.ts   — unit tests for normaliseEvaluateResponse
+#     (snake_case→camelCase conversion: solver pills, tab availability, Detonation)
+#   - ballistics-endpoint.test.ts  — HTTP integration tests that POST to the
+#     running Express server at /api/ballistics/evaluate and assert the full
+#     normalisation chain is applied (tests skip gracefully if server is down)
 #
-# No running server is required — tests import the module directly via tsx.
+# No test framework dependencies beyond tsx (already a devDep of api-server).
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
@@ -23,4 +26,7 @@ if [[ ! -f "$API_DIR/tests/normalise-evaluate.test.ts" ]]; then
 fi
 
 echo "[run-api-tests] running api-server normalisation unit tests..."
-exec pnpm --filter @workspace/api-server exec tsx tests/normalise-evaluate.test.ts
+pnpm --filter @workspace/api-server exec tsx tests/normalise-evaluate.test.ts
+
+echo "[run-api-tests] running ballistics endpoint HTTP integration tests..."
+exec pnpm --filter @workspace/api-server exec tsx tests/ballistics-endpoint.test.ts
