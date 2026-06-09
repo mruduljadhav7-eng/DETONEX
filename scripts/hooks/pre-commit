@@ -9,6 +9,7 @@
 # Watched paths:
 #   services/ballistics-engine/app/schemas/   (Python EvaluateResponse schema)
 #   artifacts/api-server/src/lib/normalise.ts (TypeScript normalise contract)
+#   lib/shared-types/src/index.ts             (shared TS types — NormalisedPhysicsResult, etc.)
 #
 # To install: bash scripts/install-hooks.sh
 # ─────────────────────────────────────────────────────────────────────────────
@@ -18,6 +19,7 @@ REPO_ROOT="$(git rev-parse --show-toplevel)"
 WATCHED=(
   "services/ballistics-engine/app/schemas/"
   "artifacts/api-server/src/lib/normalise.ts"
+  "lib/shared-types/src/index.ts"
 )
 
 changed="$(git diff --cached --name-only 2>/dev/null || true)"
@@ -35,7 +37,7 @@ if [[ "$needs_check" -eq 0 ]]; then
 fi
 
 echo ""
-echo "[pre-commit] ballistics schema or normalise.ts staged — running contract guard..."
+echo "[pre-commit] ballistics schema, normalise.ts, or shared-types staged — running contract guard..."
 echo ""
 
 cd "$REPO_ROOT/services/ballistics-engine"
@@ -46,8 +48,9 @@ if python3 -m pytest tests/test_evaluate_response_schema.py::TestStaticPydanticC
 else
   echo ""
   echo "[pre-commit] CONTRACT GUARD FAILED."
-  echo "  A field in services/ballistics-engine/app/schemas/ and/or"
-  echo "  artifacts/api-server/src/lib/normalise.ts has drifted."
+  echo "  A field in services/ballistics-engine/app/schemas/,"
+  echo "  artifacts/api-server/src/lib/normalise.ts, and/or"
+  echo "  lib/shared-types/src/index.ts has drifted."
   echo "  Fix the divergence before committing:"
   echo "    1. Add the new/renamed field to NormalisedPhysicsResult in"
   echo "       lib/shared-types/src/index.ts"

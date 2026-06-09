@@ -89,7 +89,13 @@ Added 8 new propellant/explosive ingredients to `PROPELLANT_INGREDIENTS`:
 
 ## Schema Contract Guard (pre-commit hook)
 
-A pre-commit hook automatically runs `TestStaticPydanticContract` (pure-static, no live services, < 3 s) whenever `services/ballistics-engine/app/schemas/` or `artifacts/api-server/src/lib/normalise.ts` is staged for commit.  This prevents a Python `EvaluateResponse` field addition or rename from silently reaching the frontend without a matching TypeScript update.
+A pre-commit hook automatically runs `TestStaticPydanticContract` (pure-static, no live services, < 3 s) whenever any of the following paths are staged for commit:
+
+- `services/ballistics-engine/app/schemas/` — Python `EvaluateResponse` schema
+- `artifacts/api-server/src/lib/normalise.ts` — TypeScript normalise contract
+- `lib/shared-types/src/index.ts` — shared TS types (`NormalisedPhysicsResult`, `DesignFormulation`, etc.)
+
+This prevents a Python `EvaluateResponse` field addition or rename — or a shared-type field rename — from silently reaching the frontend without a matching update across the stack.
 
 **Activate after a fresh clone** (post-merge runs it automatically thereafter):
 ```bash
