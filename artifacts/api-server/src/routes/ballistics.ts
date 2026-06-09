@@ -3,8 +3,10 @@ import * as http from "node:http";
 import * as https from "node:https";
 import * as url from "node:url";
 import { normaliseEvaluateResponse } from "../lib/normalise.js";
+import type { NormalisedPhysicsResult } from "@workspace/shared-types";
 
 export { normaliseEvaluateResponse };
+export type { NormalisedPhysicsResult };
 
 const router = Router();
 

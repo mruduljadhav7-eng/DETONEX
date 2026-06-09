@@ -20,6 +20,9 @@
     },
     {
       "path": "../../lib/chart-tokens"
+    },
+    {
+      "path": "../../lib/shared-types"
     }
   ]
 }

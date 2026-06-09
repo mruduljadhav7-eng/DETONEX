@@ -1,5 +1,32 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { CHART_COLORS, CHART_ANNOTATION_COLORS, CHART_REF_CURVE_COLORS } from "@workspace/chart-tokens";
+import type {
+  NormalisedPhysicsResult,
+  ProvenanceTag,
+  IspOfPoint,
+  IspOfCurve,
+  IspEpsPoint,
+  IspEpsCurve,
+  TimeToOnsetPoint,
+  KineticsResult,
+  AgeingCurvePoint,
+  AgeingCurveAtTemp,
+  CompositeTgPoint,
+  CompositeModulusPoint,
+  TempVsLifePoint,
+  AgeingResult,
+  GrainProfilePoint,
+  GrainProfile,
+  JWLIngredientCoverage,
+  JWLResult,
+  DetonationResult,
+  NozzleStation,
+  NozzlePerformance,
+  NozzleStations,
+  SolverProvenance,
+  SolverBlock,
+  SolverBlocks,
+} from "@workspace/shared-types";
 import {
   saveFormulation, saveRecoveryDraft, getRecoveryDraft, clearRecoveryDraft, getSaved,
   type FormulationSnapshot, type RecoveryDraft,
@@ -598,110 +625,6 @@ function IngredientCombobox({
   );
 }
 
-interface ProvenanceTag {
-  metric: string;
-  source: string;
-  label: string;
-  color: string;
-}
-
-interface IspOfPoint {
-  of_ratio: number;
-  isp_s: number;
-}
-
-interface IspOfCurve {
-  curve: IspOfPoint[];
-  current_of: number | null;
-  optimal_of: number | null;
-  optimal_isp_s: number | null;
-  provenance: string;
-  note?: string | null;
-  of_range?: [number, number] | null;
-  propellant_class?: string | null;
-}
-
-interface IspEpsPoint {
-  eps: number;
-  isp_delivered_s: number;
-}
-
-interface IspEpsCurve {
-  curve: IspEpsPoint[];
-  current_eps: number;
-  current_isp_s: number | null;
-  provenance: string;
-}
-
-interface TimeToOnsetPoint {
-  temp_c: number;
-  duration_s: number;
-  duration_human: string;
-}
-
-interface KineticsResult {
-  ea_kj_mol?: number | null;
-  ln_a_s?: number | null;
-  dH_decomp_J_g?: number | null;
-  dsc_onset_c?: number | null;
-  dsc_onset_weighted_c?: number | null;
-  time_to_onset?: TimeToOnsetPoint[];
-  critical_storage_temp_c?: number | null;
-  controlling_component?: string | null;
-  provenance?: string;
-  note?: string | null;
-  references?: string[];
-  n_components_matched?: number;
-  n_components_total?: number;
-}
-
-interface AgeingCurvePoint {
-  year: number;
-  stabiliser_pct: number;
-}
-
-interface AgeingCurveAtTemp {
-  temp_c: number;
-  service_life_years: number;
-  curve: AgeingCurvePoint[];
-}
-
-interface CompositeTgPoint  { year: number; tg_c: number; }
-interface CompositeModulusPoint { year: number; modulus_pct: number; }
-
-interface TempVsLifePoint {
-  temp_c: number;
-  service_life_years: number;
-}
-
-interface AgeingResult {
-  stabiliser_detected: boolean;
-  stabiliser_name?: string | null;
-  stabiliser_mass_fraction?: number;
-  service_life_years?: number | null;
-  service_life_years_50c?: number | null;
-  service_life_years_40c?: number | null;
-  curves?: AgeingCurveAtTemp[];
-  provenance?: string;
-  references?: string[];
-  note?: string | null;
-  mission_profile_monthly_temps?: number[] | null;
-  mission_profile_service_life_years?: number | null;
-  mission_profile_effective_temp_c?: number | null;
-  mode?: string | null;
-  temp_vs_life_curve?: TempVsLifePoint[] | null;
-  is_composite?: boolean;
-  composite_shelf_life_range_years?: [number, number] | null;
-  tg_initial_c?: number | null;
-  tg_shift_curve?: CompositeTgPoint[] | null;
-  modulus_degradation_curve?: CompositeModulusPoint[] | null;
-  debonding_risk?: "low" | "moderate" | "high" | null;
-  max_service_temp_c?: number | null;
-  max_storage_rh_pct?: number | null;
-  composite_note?: string | null;
-  composite_references?: string[];
-}
-
 interface OptimizerPoolRow {
   component: string;
   role: string;
@@ -873,12 +796,6 @@ const DEFAULT_GUN_PARAMS: GunParamsState = {
   projectile_mass_g: "8.0",
 };
 
-interface GrainProfilePoint {
-  web_fraction: number;
-  Ab_cm2: number;
-  Kn: number | null;
-}
-
 interface GeomCompareCurve {
   geometry_type: string;
   label: string;
@@ -898,24 +815,6 @@ const GEOM_COMPARE_COLORS: Record<string, string> = {
   end_burning:      "#ef4444",
 };
 
-interface GrainProfile {
-  points: GrainProfilePoint[];
-  burn_classification: string;
-  web_thickness_mm: number;
-  Ab_initial_cm2: number;
-  Ab_final_cm2: number;
-  Kn_initial: number | null;
-  Kn_final: number | null;
-  throat_area_cm2: number | null;
-  geometry_type: string;
-  provenance: string;
-  outer_diameter_mm?: number | null;
-  port_diameter_mm?: number | null;
-  segment_length_mm?: number | null;
-  n_segments?: number | null;
-  auto_sized?: boolean;
-}
-
 interface OptimizeResult {
   candidates: OptimizationCandidate[];
   n_evaluated: number;
@@ -924,33 +823,6 @@ interface OptimizeResult {
   provenance: string;
   note?: string | null;
   before_after?: BeforeAfterRow[] | null;
-}
-
-interface JWLIngredientCoverage {
-  name: string;
-  mass_fraction: number;
-  has_jwl: boolean;
-  source?: "user" | "database" | "no_data" | "not_applicable";
-  is_detonating?: boolean;
-  role?: string;
-  /** User-supplied JWL parameter values. Only present when source === "user". */
-  user_jwl?: Record<string, number>;
-  /** Built-in DB reference values for the same compound. Only present when
-   *  source === "user" AND a database entry exists, for deviation comparison. */
-  db_jwl?: Record<string, number>;
-}
-
-interface JWLResult {
-  A: number;
-  B: number;
-  R1: number;
-  R2: number;
-  omega: number;
-  E0: number;
-  rho0: number;
-  jwl_coverage_frac: number;
-  source?: string;
-  ingredient_coverage?: JWLIngredientCoverage[];
 }
 
 interface CustomJwlEntry {
@@ -964,153 +836,7 @@ interface CustomJwlEntry {
   rho0: string;
 }
 
-interface DetonationResult {
-  D_m_per_s: number;
-  P_GPa: number;
-  rho_charge_g_cm3: number;
-  tnt_equiv_pct: number;
-  explosive_mass_frac: number;
-  phi?: number | null;
-  N_blend?: number | null;
-  M_blend?: number | null;
-  Q_blend_cal_g?: number | null;
-  n_det_components?: number;
-  notes?: string | null;
-  provenance?: string;
-  references?: string[];
-  jwl?: JWLResult | null;
-}
-
-interface PhysicsData {
-  propellant_class?: string;
-  top_metrics?: Record<string, number | null> & {
-    isp_sl_s?: number | null;
-    isp_sl_altitude_km?: number | null;
-    isp_sl_ambient_pa?: number | null;
-  };
-  sensitivity?: {
-    impact_j?: number | null;
-    friction_n?: number | null;
-    esd_mj?: number | null;
-    dsc_onset_c?: number | null;
-    shelf_life_years?: number | null;
-    provenance?: string;
-    note?: string;
-  };
-  kinetics?: KineticsResult | null;
-  ageing?: AgeingResult | null;
-  detonation?: DetonationResult | null;
-  provenance_tags?: ProvenanceTag[];
-  details?: {
-    regression_coefficients?: {
-      a?: number;
-      n?: number;
-      r2?: number;
-      law_form?: string;
-      reference?: string;
-    };
-    ib_assumptions?: string[];
-    thermochem_provenance?: string;
-    thermochem_note?: string;
-    thermochem_validation_warnings?: string[] | null;
-    detected_propellant_class?: string | null;
-    citations?: string[];
-    charge_mass_g?: number | null;
-    chamber_pressure_mpa?: number | null;
-    correction_breakdown?: {
-      combustion_efficiency_loss_pct?: number;
-      two_phase_drag_loss_pct?: number;
-      divergence_loss_pct?: number;
-      heat_loss_pct?: number;
-      combustion_efficiency?: number;
-      nozzle_expansion_ratio?: number;
-      total_loss_pct?: number;
-      delta_isp_s?: number;
-    } | null;
-    ib_time_series?: {
-      time_s?: number[];
-      pressure_mpa?: number[];
-      velocity_m_s?: number[];
-      position_m?: number[];
-    };
-    rocket_time_series?: {
-      t_ms?: number[];
-      pc_mpa?: number[];
-      thrust_n?: number[];
-      peak_thrust_n?: number | null;
-      total_impulse_ns?: number | null;
-      burn_time_s?: number | null;
-    };
-  };
-  physics_confidence?: number;
-  isp_of_curve?: IspOfCurve | null;
-  isp_eps_sweep?: IspEpsCurve | null;
-  grain_profile?: GrainProfile | null;
-  reference_law?: { a: number; n: number; label: string; pressure_min_mpa?: number | null; pressure_max_mpa?: number | null; citation?: string | null } | null;
-  solverBlocks?: SolverBlocks | null;
-  nozzle_stations?: NozzleStations | null;
-}
-
-interface NozzleStation {
-  P_MPa?: number | null;
-  T_K?: number | null;
-  rho_kg_m3?: number | null;
-  h_kJ_kg?: number | null;
-  u_kJ_kg?: number | null;
-  g_kJ_kg?: number | null;
-  s_kJ_kgK?: number | null;
-  MW?: number | null;
-  Cp_kJ_kgK?: number | null;
-  gamma?: number | null;
-  sonic_vel_m_s?: number | null;
-  mach?: number | null;
-  mu_Pa_s?: number | null;
-  k_W_mK?: number | null;
-  Pr?: number | null;
-  dlnV_dlnP?: number | null;
-  dlnV_dlnT?: number | null;
-}
-
-interface NozzlePerformance {
-  c_star_m_s?: number | null;
-  CF_vac?: number | null;
-  CF_sl?: number | null;
-  Isp_vac_s?: number | null;
-  Isp_sl_s?: number | null;
-  ve_vac_m_s?: number | null;
-  Pc_over_Pe?: number | null;
-  expansion_ratio?: number | null;
-}
-
-interface NozzleStations {
-  chamber: NozzleStation;
-  throat: NozzleStation;
-  exit: NozzleStation;
-  performance: NozzlePerformance;
-  mole_fractions?: Record<string, number>;
-  provenance?: string;
-  note?: string | null;
-  report_text?: string | null;
-}
-
-type SolverProvenance = "physics" | "heuristic" | "not_run";
-
-interface SolverBlock {
-  available: boolean;
-  provenance: SolverProvenance;
-  validInRange?: boolean;
-  validityNotes?: string[];
-  metrics: Record<string, number | string | boolean | null>;
-  curves?: Record<string, unknown>;
-}
-
-interface SolverBlocks {
-  rocketPerformance: SolverBlock;
-  interiorBallistics: SolverBlock;
-  detonation: SolverBlock;
-  stability: SolverBlock;
-  sensitivity: SolverBlock;
-}
+type PhysicsData = NormalisedPhysicsResult;
 
 interface BallisticResult {
   design_summary?: string;

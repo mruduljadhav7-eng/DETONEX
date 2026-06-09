@@ -1,3 +1,5 @@
+import type { NormalisedPhysicsResult } from "@workspace/shared-types";
+
 /**
  * Pure normalisation utilities — no server-side imports so this module can
  * be imported safely in unit tests without pulling in Express/Drizzle etc.
@@ -51,8 +53,8 @@ export function camelCaseSolverBlocks(raw: any) {
  * normalised before), that value is kept as-is so double-normalisation in the
  * precomputed-first code path cannot strip data.
  */
-export function normaliseEvaluateResponse(raw: any): any {
-  if (!raw || typeof raw !== "object") return raw;
+export function normaliseEvaluateResponse(raw: any): NormalisedPhysicsResult {
+  if (!raw || typeof raw !== "object") return raw as unknown as NormalisedPhysicsResult;
 
   const tm = raw.top_metrics ?? {};
   const sens = raw.sensitivity ?? {};

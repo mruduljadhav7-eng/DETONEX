@@ -172,6 +172,9 @@ importers:
       '@workspace/db':
         specifier: workspace:*
         version: link:../../lib/db
+      '@workspace/shared-types':
+        specifier: workspace:*
+        version: link:../../lib/shared-types
       cookie-parser:
         specifier: ^1.4.7
         version: 1.4.7
@@ -302,6 +305,9 @@ importers:
       '@workspace/chart-tokens':
         specifier: workspace:*
         version: link:../../lib/chart-tokens
+      '@workspace/shared-types':
+        specifier: workspace:*
+        version: link:../../lib/shared-types
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1
@@ -661,6 +667,8 @@ importers:
       p-retry:
         specifier: ^7.1.1
         version: 7.1.1
+
+  lib/shared-types: {}
 
   scripts:
     devDependencies:

@@ -67,8 +67,8 @@ interface IbTimeSeries {
 }
 
 interface PhysicsDetails {
-  thermochem_provenance?: string;
-  thermochem_note?: string;
+  thermochem_provenance?: string | null;
+  thermochem_note?: string | null;
   thermochem_validation_warnings?: string[] | null;
   citations?: string[];
   correction_breakdown?: CorrectionBreakdown | null;
