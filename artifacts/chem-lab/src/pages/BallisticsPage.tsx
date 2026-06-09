@@ -11344,11 +11344,11 @@ function FormulationCard({
 
           {/* Predicted performance with provenance badges */}
           {perf && (() => {
-            const validationWarnings: string[] = physics.details?.thermochem_validation_warnings ?? [];
+            const validationWarnings: string[] = physics?.details?.thermochem_validation_warnings ?? [];
             const warnIsp    = isPhysicsComputed && validationWarnings.some(w => /\bIsp_s\b/.test(w));
             const warnCStar  = isPhysicsComputed && validationWarnings.some(w => /\bc_star_m_s\b/.test(w));
             const warnTFlame = isPhysicsComputed && validationWarnings.some(w => /\bT_flame_K\b/.test(w));
-            const detectedClass = physics.details?.detected_propellant_class;
+            const detectedClass = physics?.details?.detected_propellant_class;
             const detectedLabel = detectedClass
               ? (PROPELLANT_CLASS_LABELS[detectedClass] ?? detectedClass.replace(/_/g, "-"))
               : null;
