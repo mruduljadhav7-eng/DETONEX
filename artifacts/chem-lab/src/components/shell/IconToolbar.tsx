@@ -262,7 +262,7 @@ export function IconToolbar() {
       }}
     >
       {/* ── File group ──────────────────────────────────────────────────────── */}
-      <ToolButton icon={IcoNew} label="New" onClick={() => handleNavGuard(() => navigate("/"))} />
+      <ToolButton icon={IcoNew} label="New" onClick={() => handleNavGuard(() => navigate("/"))} enabledTooltip={`New (${mod}+N)`} />
       <ToolButton
         icon={IcoOpen}
         label="Open"
@@ -315,7 +315,7 @@ export function IconToolbar() {
       <Divider />
 
       {/* ── Navigate group ──────────────────────────────────────────────────── */}
-      <ToolButton icon={IcoLab} label="Lab" onClick={() => handleNavGuard(() => navigate("/lab"))} />
+      <ToolButton icon={IcoLab} label="Lab" onClick={() => handleNavGuard(() => navigate("/lab"))} enabledTooltip={`Virtual Lab (${mod}+L)`} />
 
       {/* ── Centre: open formulation name ─────────────────────────────────── */}
       <div className="flex-1 flex items-center justify-center pointer-events-none select-none">
@@ -376,7 +376,7 @@ export function IconToolbar() {
         icon={IcoHelp}
         label="Help"
         onClick={() => setShortcutsOpen(true)}
-        enabledTooltip="Keyboard Shortcuts (F1)"
+        enabledTooltip="Keyboard Shortcuts (F1  ?)"
       />
     </div>
   );
