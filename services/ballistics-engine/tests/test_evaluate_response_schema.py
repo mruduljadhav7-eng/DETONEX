@@ -84,7 +84,7 @@ _NORMALISE_CONTRACT: dict[str, dict] = {
     "sensitivity": {
         "required": True,
         "sub_fields": {"impact_j", "friction_n", "esd_mj", "dsc_onset_c",
-                       "shelf_life_years", "provenance"},
+                       "shelf_life_years", "provenance", "note"},
     },
     "interior_ballistics": {
         "required": False,
@@ -501,6 +501,94 @@ class TestStaticPydanticContract(unittest.TestCase):
             missing,
             msg=(
                 f"ThermochemResult is missing field(s) that normalise.ts reads: {missing}"
+            ),
+        )
+
+    def test_normalise_ts_sub_fields_covered_by_contract(self):
+        """
+        Guard against the contract becoming a *subset* of normalise.ts.
+
+        Parses artifacts/api-server/src/lib/normalise.ts with a regex and
+        collects every property access on each local alias:
+          tm   → top_metrics
+          sens → sensitivity
+          tc   → thermochem
+          ib   → interior_ballistics
+
+        Then asserts that every accessed sub-field key is listed in the
+        corresponding _NORMALISE_CONTRACT[field]["sub_fields"] set.
+
+        Without this check, a developer can add ``tm.new_field`` to normalise.ts
+        and forget to add ``"new_field"`` to the contract.  The reverse-direction
+        live test (test_contract_sub_fields_present_in_live_response) only
+        verifies fields *already in* the contract — so an uncovered key would
+        silently bypass all validation and go undetected if the Python serialiser
+        ever dropped it.
+
+        Alias → contract field mapping
+        --------------------------------
+        normaliseEvaluateResponse declares its local aliases at the top of the
+        function body; this mapping must be kept in step with those declarations.
+        """
+        import re
+
+        _MONOREPO_ROOT = os.path.normpath(os.path.join(_SERVICE_ROOT, "..", ".."))
+        normalise_ts_path = os.path.join(
+            _MONOREPO_ROOT, "artifacts", "api-server", "src", "lib", "normalise.ts"
+        )
+
+        self.assertTrue(
+            os.path.isfile(normalise_ts_path),
+            msg=(
+                f"normalise.ts not found at expected path: {normalise_ts_path}\n"
+                "Update _MONOREPO_ROOT resolution in this test if the file has moved."
+            ),
+        )
+
+        with open(normalise_ts_path, "r", encoding="utf-8") as fh:
+            source = fh.read()
+
+        # Map of alias name used inside normaliseEvaluateResponse → contract key.
+        # Update this dict whenever the local variable names in normalise.ts change.
+        alias_to_contract_field: dict[str, str] = {
+            "tm":   "top_metrics",
+            "sens": "sensitivity",
+            "tc":   "thermochem",
+            "ib":   "interior_ballistics",
+        }
+
+        failures: list[str] = []
+
+        for alias, contract_field in alias_to_contract_field.items():
+            # Match `alias.identifier` only when `alias` is not preceded by
+            # another word character (avoids false matches like `atm.x`).
+            pattern = rf"(?<!\w){re.escape(alias)}\.(\w+)"
+            accessed: set[str] = set(re.findall(pattern, source))
+
+            contract_sub_fields: set = (
+                _NORMALISE_CONTRACT.get(contract_field, {}).get("sub_fields", set())
+            )
+
+            for key in sorted(accessed - contract_sub_fields):
+                failures.append(
+                    f"  • {alias}.{key}  "
+                    f"(contract field: '{contract_field}') — "
+                    f"normalise.ts reads this sub-field but it is absent from "
+                    f"_NORMALISE_CONTRACT['{contract_field}']['sub_fields']"
+                )
+
+        self.assertFalse(
+            failures,
+            msg=(
+                "normalise.ts accesses sub-field(s) that are NOT listed in "
+                "_NORMALISE_CONTRACT.\n"
+                "The reverse-direction live test only validates keys that are in the "
+                "contract, so these uncovered sub-fields will silently escape "
+                "detection if the Python serialiser ever drops them.\n\n"
+                "Sub-fields accessed in normalise.ts but missing from contract:\n"
+                + "\n".join(failures)
+                + "\n\nFor each entry above, add the key to the matching "
+                "_NORMALISE_CONTRACT[field]['sub_fields'] set in this file."
             ),
         )
 
