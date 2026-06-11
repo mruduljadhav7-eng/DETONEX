@@ -467,7 +467,7 @@ function useMergedIngredients(): PropellantIngredient[] {
   useEffect(() => {
     if (_dbIngredientCache !== null) return;
     let cancelled = false;
-    fetch("/api/ballistics/components?limit=200")
+    fetch("/api/ballistics/components?limit=5000")
       .then(r => r.ok ? r.json() : null)
       .then((data: { items?: unknown[] } | null) => {
         if (cancelled || !data?.items) return;
