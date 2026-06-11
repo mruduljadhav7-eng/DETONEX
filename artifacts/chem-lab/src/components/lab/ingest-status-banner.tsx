@@ -226,7 +226,7 @@ export function IngestStatusBanner() {
         <div className="text-xs text-muted-foreground space-y-1">
           <div className="flex justify-between">
             <span>Current table</span>
-            <span className="text-foreground font-medium font-mono text-[10px]">
+            <span className="text-foreground font-medium font-mono text-[12px]">
               {data.build_search.step ?? "…"}
             </span>
           </div>

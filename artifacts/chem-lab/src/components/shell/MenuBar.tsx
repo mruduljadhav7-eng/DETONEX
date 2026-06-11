@@ -91,7 +91,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
 function KbdKey({ children }: { children: React.ReactNode }) {
   return (
     <kbd
-      className="inline-flex items-center justify-center rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none"
+      className="inline-flex items-center justify-center rounded px-1.5 py-0.5 font-mono text-[12px] font-semibold leading-none"
       style={{
         background: "hsl(var(--muted))",
         border: "1px solid hsl(var(--border))",
@@ -147,7 +147,7 @@ function KeyboardShortcutsDialog({ open, onClose }: { open: boolean; onClose: ()
             <Keyboard className="w-4 h-4 text-muted-foreground/70" />
             <div className="flex flex-col">
               <span className="font-semibold text-sm">Keyboard Shortcuts</span>
-              <span className="text-[10px] text-muted-foreground/50 leading-tight">
+              <span className="text-[12px] text-muted-foreground/50 leading-tight">
                 {`${mod}  ·  ${shift}`}
               </span>
             </div>
@@ -210,7 +210,7 @@ function KeyboardShortcutsDialog({ open, onClose }: { open: boolean; onClose: ()
           ) : (
             filtered.map(group => (
               <div key={group.category}>
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/50 mb-2">
+                <p className="text-[12px] font-semibold uppercase tracking-widest text-muted-foreground/50 mb-2">
                   {group.category}
                 </p>
                 <table className="w-full text-sm border-collapse">
@@ -222,7 +222,7 @@ function KeyboardShortcutsDialog({ open, onClose }: { open: boolean; onClose: ()
                           <span className="inline-flex items-center gap-1 justify-end">
                             {entry.keys.map((k, ki) => (
                               <React.Fragment key={ki}>
-                                {ki > 0 && <span className="text-[10px] text-muted-foreground/40">+</span>}
+                                {ki > 0 && <span className="text-[12px] text-muted-foreground/40">+</span>}
                                 <KbdKey>{k}</KbdKey>
                               </React.Fragment>
                             ))}
@@ -239,7 +239,7 @@ function KeyboardShortcutsDialog({ open, onClose }: { open: boolean; onClose: ()
 
         {/* Footer */}
         <div className="px-5 py-2.5 border-t border-border/40 shrink-0">
-          <p className="text-[10px] text-muted-foreground/40 text-center">Press <KbdKey>Esc</KbdKey> to close</p>
+          <p className="text-[12px] text-muted-foreground/40 text-center">Press <KbdKey>Esc</KbdKey> to close</p>
         </div>
       </div>
     </div>
@@ -286,7 +286,7 @@ function AboutModal({ open, onClose }: { open: boolean; onClose: () => void }) {
           <div className="flex gap-3"><dt className="w-24 shrink-0 text-muted-foreground/50">Frontend</dt><dd>React 18 + Vite</dd></div>
           <div className="flex gap-3"><dt className="w-24 shrink-0 text-muted-foreground/50">Build</dt><dd>{new Date().toLocaleDateString("en-GB")}</dd></div>
         </dl>
-        <p className="text-[11px] text-muted-foreground/50 pt-2 border-t border-border/40">
+        <p className="text-[13px] text-muted-foreground/50 pt-2 border-t border-border/40">
           For authorised research use only. All sessions may be audit-logged.
         </p>
       </div>
@@ -448,7 +448,7 @@ function OpenFormulationDialog({
                 >
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{snap.name}</p>
-                    <p className="text-[11px] text-muted-foreground/60 font-mono">
+                    <p className="text-[13px] text-muted-foreground/60 font-mono">
                       {new Date(snap.savedAt).toLocaleString("en-GB", {
                         day: "2-digit", month: "short", year: "numeric",
                         hour: "2-digit", minute: "2-digit",
@@ -460,13 +460,13 @@ function OpenFormulationDialog({
                   {/* Delete with inline confirm */}
                   {confirmDelete === snap.name ? (
                     <div className="flex items-center gap-1 shrink-0">
-                      <span className="text-[11px] text-destructive">Delete?</span>
+                      <span className="text-[13px] text-destructive">Delete?</span>
                       <button
-                        className="text-[11px] px-1.5 py-0.5 rounded bg-destructive text-destructive-foreground hover:bg-destructive/80"
+                        className="text-[13px] px-1.5 py-0.5 rounded bg-destructive text-destructive-foreground hover:bg-destructive/80"
                         onClick={() => handleDelete(snap.name)}
                       >Yes</button>
                       <button
-                        className="text-[11px] px-1.5 py-0.5 rounded border border-border hover:bg-muted"
+                        className="text-[13px] px-1.5 py-0.5 rounded border border-border hover:bg-muted"
                         onClick={() => setConfirmDelete(null)}
                       >No</button>
                     </div>
@@ -530,7 +530,7 @@ function MenuItemRow({
         <span className="w-3.5 h-3.5 shrink-0" />
       )}
       <span className="flex-1">{label}</span>
-      {shortcut && <span className="ml-4 text-[10px] text-muted-foreground/50 font-mono shrink-0">{shortcut}</span>}
+      {shortcut && <span className="ml-4 text-[12px] text-muted-foreground/50 font-mono shrink-0">{shortcut}</span>}
     </DropdownMenuItem>
   );
 }
@@ -822,7 +822,7 @@ export function MenuBar() {
         {/* App logo / name */}
         <div
           className="flex items-center gap-2 px-3 border-r shrink-0"
-          style={{ borderColor: "hsl(var(--shell-fg) / 0.15)", fontSize: 12, fontWeight: 700, letterSpacing: "0.04em" }}
+          style={{ borderColor: "hsl(var(--shell-fg) / 0.15)", fontSize: 14, fontWeight: 700, letterSpacing: "0.04em" }}
         >
           <svg width="14" height="14" viewBox="0 0 40 40" fill="none">
             <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="none" stroke="hsl(var(--shell-fg) / 0.7)" strokeWidth="2" />
@@ -841,7 +841,7 @@ export function MenuBar() {
                   key="About"
                   onClick={() => setAboutOpen(true)}
                   className="flex items-center px-3 h-full transition-colors"
-                  style={{ fontSize: 12, color: SHELL_FG, background: "transparent" }}
+                  style={{ fontSize: 14, color: SHELL_FG, background: "transparent" }}
                   onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "hsl(var(--shell-fg) / 0.15)"; }}
                   onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}
                 >
@@ -854,7 +854,7 @@ export function MenuBar() {
                 <DropdownMenuTrigger asChild>
                   <button
                     className="flex items-center px-3 h-full transition-colors focus:outline-none data-[state=open]:bg-white/15"
-                    style={{ fontSize: 12, color: SHELL_FG, background: "transparent" }}
+                    style={{ fontSize: 14, color: SHELL_FG, background: "transparent" }}
                     onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "hsl(var(--shell-fg) / 0.15)"; }}
                     onMouseLeave={e => {
                       const el = e.currentTarget as HTMLElement;

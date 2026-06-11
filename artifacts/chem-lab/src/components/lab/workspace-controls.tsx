@@ -131,7 +131,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
           <FlaskConical className="text-accent w-4 h-4" />
           <h2 className="text-base font-display tracking-wider">Reaction Setup</h2>
           {steps.length > 1 && (
-            <span className="ml-auto text-[10px] text-muted-foreground/60 font-mono">
+            <span className="ml-auto text-[12px] text-muted-foreground/60 font-mono">
               {steps[activeStepIndex]?.label ?? ""}
             </span>
           )}
@@ -146,7 +146,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
               {tab.icon}
               {tab.label}
               {tab.count !== undefined && (
-                <span className="px-1.5 py-0.5 bg-primary/20 text-primary rounded-full text-[9px] leading-none">{tab.count}</span>
+                <span className="px-1.5 py-0.5 bg-primary/20 text-primary rounded-full text-[11px] leading-none">{tab.count}</span>
               )}
             </button>
           ))}
@@ -173,12 +173,12 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                   <Wind className="w-3.5 h-3.5 text-sky-400" /> Atmosphere
                 </label>
                 <button onClick={() => setShowAtmHint(v => !v)}
-                  className="ml-auto text-[9px] text-muted-foreground/50 hover:text-primary transition-colors">
+                  className="ml-auto text-[11px] text-muted-foreground/50 hover:text-primary transition-colors">
                   {showAtmHint ? "hide hint" : "what is this?"}
                 </button>
               </div>
               {showAtmHint && (
-                <p className="text-[10px] text-muted-foreground/60 mb-2 leading-relaxed bg-sky-500/5 border border-sky-500/15 rounded-lg p-2">
+                <p className="text-[12px] text-muted-foreground/60 mb-2 leading-relaxed bg-sky-500/5 border border-sky-500/15 rounded-lg p-2">
                   {ATMOSPHERES.find(a => a.value === atmosphere)?.hint}
                 </p>
               )}
@@ -228,8 +228,8 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
               <div className="border border-orange-500/25 rounded-xl bg-orange-500/5 p-3 space-y-3">
                 <div className="flex items-center gap-2">
                   <AlertTriangle className="w-3.5 h-3.5 text-orange-400" />
-                  <p className="text-[10px] font-bold text-orange-400 uppercase tracking-wider">Advanced Conditions</p>
-                  <span className="text-[9px] text-orange-400/50">high-pressure equipment detected</span>
+                  <p className="text-[12px] font-bold text-orange-400 uppercase tracking-wider">Advanced Conditions</p>
+                  <span className="text-[11px] text-orange-400/50">high-pressure equipment detected</span>
                 </div>
                 <SliderRow
                   label="System Pressure" unit="atm" color="blue"
@@ -248,7 +248,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                 </h3>
                 {selectedChemicals.length > 0 && (
                   <button onClick={clearWorkspace}
-                    className="text-[10px] text-destructive hover:text-destructive/80 flex items-center gap-1">
+                    className="text-[12px] text-destructive hover:text-destructive/80 flex items-center gap-1">
                     <Trash2 className="w-3 h-3" /> Clear All
                   </button>
                 )}
@@ -276,7 +276,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                             {chem.defaulted && (
                               <span
                                 title="Auto-defaulted amount — please verify before reacting. Edit the amount to clear this warning."
-                                className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-amber-500 dark:text-amber-300 bg-amber-500/15 border border-amber-500/40 rounded-full px-1.5 py-0.5 cursor-help"
+                                className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-amber-500 dark:text-amber-300 bg-amber-500/15 border border-amber-500/40 rounded-full px-1.5 py-0.5 cursor-help"
                               >
                                 <AlertTriangle className="w-2.5 h-2.5" />
                                 verify
@@ -284,7 +284,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                             )}
                           </p>
                           <div className="flex items-center gap-1 mt-0.5">
-                            <span className="text-[10px] text-muted-foreground font-mono">{chem.chemicalData.formula} ·</span>
+                            <span className="text-[12px] text-muted-foreground font-mono">{chem.chemicalData.formula} ·</span>
                             <input
                               type="number"
                               min={0}
@@ -296,13 +296,13 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                               }}
                               title={chem.defaulted ? "Auto-defaulted — edit to confirm the real amount" : "Edit amount"}
                               className={cn(
-                                "w-16 bg-input border rounded px-1 py-0 text-[10px] font-mono text-right focus:outline-none",
+                                "w-16 bg-input border rounded px-1 py-0 text-[12px] font-mono text-right focus:outline-none",
                                 chem.defaulted
                                   ? "border-amber-500/50 text-amber-600 dark:text-amber-300 focus:border-amber-500"
                                   : "border-border text-foreground focus:border-primary/50"
                               )}
                             />
-                            <span className="text-[10px] text-muted-foreground font-mono">{chem.unit}</span>
+                            <span className="text-[12px] text-muted-foreground font-mono">{chem.unit}</span>
                           </div>
                         </div>
                       </div>
@@ -319,11 +319,11 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
             {/* Quick summary chips */}
             {selectedEquipment.length > 0 && (
               <div>
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1.5">Active Equipment</p>
+                <p className="text-[12px] text-muted-foreground uppercase tracking-wider mb-1.5">Active Equipment</p>
                 <div className="flex flex-wrap gap-1">
                   {selectedEquipment.map(eq => (
                     <span key={eq.id} onClick={() => toggleEquipment(eq)}
-                      className="px-1.5 py-0.5 text-[10px] bg-accent/10 border border-accent/20 text-accent rounded cursor-pointer hover:bg-destructive/10 hover:text-destructive hover:border-destructive/20 transition-colors">
+                      className="px-1.5 py-0.5 text-[12px] bg-accent/10 border border-accent/20 text-accent rounded cursor-pointer hover:bg-destructive/10 hover:text-destructive hover:border-destructive/20 transition-colors">
                       {eq.icon} {eq.name}
                     </span>
                   ))}
@@ -332,11 +332,11 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
             )}
             {selectedCharacterizations.length > 0 && (
               <div>
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1.5">Active Characterization</p>
+                <p className="text-[12px] text-muted-foreground uppercase tracking-wider mb-1.5">Active Characterization</p>
                 <div className="flex flex-wrap gap-1">
                   {selectedCharacterizations.map(t => (
                     <span key={t.id} onClick={() => toggleCharacterization(t)}
-                      className={cn("px-1.5 py-0.5 text-[10px] bg-violet-500/10 border border-violet-500/20 rounded cursor-pointer hover:bg-destructive/10 hover:text-destructive hover:border-destructive/20 transition-colors", isDark ? "text-violet-300" : "text-violet-700")}>
+                      className={cn("px-1.5 py-0.5 text-[12px] bg-violet-500/10 border border-violet-500/20 rounded cursor-pointer hover:bg-destructive/10 hover:text-destructive hover:border-destructive/20 transition-colors", isDark ? "text-violet-300" : "text-violet-700")}>
                       {t.icon} {t.abbr}
                     </span>
                   ))}
@@ -349,14 +349,14 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
         {/* ── EQUIPMENT TAB ── */}
         {activeTab === "equipment" && (
           <div className="p-4 space-y-3">
-            <p className="text-[10px] text-muted-foreground leading-relaxed">
+            <p className="text-[12px] text-muted-foreground leading-relaxed">
               Select equipment — the AI factors this into product prediction. Equipment with a ⚙ icon has adjustable parameters.
             </p>
             <div className="flex flex-wrap gap-1">
               {EQUIPMENT_CATEGORIES.map(cat => (
                 <button key={cat.id} onClick={() => setEqFilter(cat.id)}
                   className={cn(
-                    "px-2 py-0.5 rounded-full text-[10px] font-medium border transition-all",
+                    "px-2 py-0.5 rounded-full text-[12px] font-medium border transition-all",
                     eqFilter === cat.id
                       ? "bg-primary/20 border-primary/50 text-primary"
                       : "bg-muted/30 border-border/50 text-muted-foreground hover:border-border/80"
@@ -381,13 +381,13 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                     <div className="flex items-start justify-between mb-1">
                       <span className="text-lg">{eq.icon}</span>
                       <div className="flex gap-1">
-                        {hasParams && <span className="text-[8px] text-muted-foreground/50" title="Has adjustable parameters">⚙</span>}
-                        {isHighP && <span className="text-[8px] text-orange-400/70" title="High-pressure equipment">⬆P</span>}
+                        {hasParams && <span className="text-[10px] text-muted-foreground/50" title="Has adjustable parameters">⚙</span>}
+                        {isHighP && <span className="text-[10px] text-orange-400/70" title="High-pressure equipment">⬆P</span>}
                       </div>
                     </div>
-                    <p className={cn("text-[10px] font-semibold leading-tight", active ? "text-primary" : "text-foreground")}>{eq.name}</p>
-                    <p className="text-[9px] text-muted-foreground/60 mt-0.5 leading-tight">{eq.description}</p>
-                    {active && <div className="mt-1 text-[8px] text-primary font-mono">● ACTIVE</div>}
+                    <p className={cn("text-[12px] font-semibold leading-tight", active ? "text-primary" : "text-foreground")}>{eq.name}</p>
+                    <p className="text-[11px] text-muted-foreground/60 mt-0.5 leading-tight">{eq.description}</p>
+                    {active && <div className="mt-1 text-[10px] text-primary font-mono">● ACTIVE</div>}
                   </button>
                 );
               })}
@@ -403,7 +403,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                   <div key={eq.id} className="bg-muted/25 border border-border/50 rounded-xl p-3 space-y-3">
                     <div className="flex items-center gap-2">
                       <Settings2 className="w-3 h-3 text-primary" />
-                      <p className="text-[10px] font-bold text-primary uppercase tracking-wider">
+                      <p className="text-[12px] font-bold text-primary uppercase tracking-wider">
                         {eq.icon} {eq.name} Parameters
                       </p>
                     </div>
@@ -429,14 +429,14 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
         {/* ── CHARACTERIZATION TAB ── */}
         {activeTab === "characterization" && (
           <div className="p-4 space-y-3">
-            <p className="text-[10px] text-muted-foreground leading-relaxed">
+            <p className="text-[12px] text-muted-foreground leading-relaxed">
               Select techniques — the AI predicts expected spectra, peak positions, and numerical values.
             </p>
             <div className="flex flex-wrap gap-1">
               {CHAR_CATEGORIES.map(cat => (
                 <button key={cat.id} onClick={() => setCharFilter(cat.id)}
                   className={cn(
-                    "px-2 py-0.5 rounded-full text-[10px] font-medium border transition-all",
+                    "px-2 py-0.5 rounded-full text-[12px] font-medium border transition-all",
                     charFilter === cat.id
                       ? cn("bg-violet-500/20 border-violet-500/50", isDark ? "text-violet-300" : "text-violet-700")
                       : "bg-muted/30 border-border/50 text-muted-foreground hover:border-border/80"
@@ -459,11 +459,11 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                     <span className="text-base flex-shrink-0 mt-0.5">{tech.icon}</span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className={cn("text-[11px] font-bold", active ? (isDark ? "text-violet-300" : "text-violet-700") : "text-foreground")}>{tech.abbr}</p>
-                        {active && <span className={cn("text-[8px] font-mono", isDark ? "text-violet-400" : "text-violet-600")}>● SELECTED</span>}
+                        <p className={cn("text-[13px] font-bold", active ? (isDark ? "text-violet-300" : "text-violet-700") : "text-foreground")}>{tech.abbr}</p>
+                        {active && <span className={cn("text-[10px] font-mono", isDark ? "text-violet-400" : "text-violet-600")}>● SELECTED</span>}
                       </div>
-                      <p className="text-[10px] text-muted-foreground/80 leading-tight truncate">{tech.name}</p>
-                      <p className="text-[9px] text-muted-foreground/50 leading-tight mt-0.5">{tech.whatItMeasures}</p>
+                      <p className="text-[12px] text-muted-foreground/80 leading-tight truncate">{tech.name}</p>
+                      <p className="text-[11px] text-muted-foreground/50 leading-tight mt-0.5">{tech.whatItMeasures}</p>
                     </div>
                   </button>
                 );
@@ -476,11 +476,11 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
         {activeTab === "timeline" && (
           <div className="p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-[10px] text-muted-foreground flex items-center gap-1.5">
+              <p className="text-[12px] text-muted-foreground flex items-center gap-1.5">
                 <ListOrdered className="w-3 h-3" /> Steps run sequentially with their own conditions.
               </p>
               <button onClick={addStep}
-                className="flex items-center gap-1 text-[10px] px-2 py-1 bg-primary/15 border border-primary/30 text-primary rounded-lg hover:bg-primary/25 transition-colors">
+                className="flex items-center gap-1 text-[12px] px-2 py-1 bg-primary/15 border border-primary/30 text-primary rounded-lg hover:bg-primary/25 transition-colors">
                 <Plus className="w-3 h-3" /> Add Step
               </button>
             </div>
@@ -496,7 +496,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                     )}>
                     <button className="w-full p-3 flex items-center gap-2 text-left"
                       onClick={() => setActiveStepIndex(index)}>
-                      <div className={cn("w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center flex-shrink-0",
+                      <div className={cn("w-5 h-5 rounded-full text-[12px] font-bold flex items-center justify-center flex-shrink-0",
                         isActive ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
                         {index + 1}
                       </div>
@@ -506,14 +506,14 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                           {defaultedCount > 0 && (
                             <span
                               title={`${defaultedCount} reagent${defaultedCount === 1 ? "" : "s"} have auto-defaulted amounts — verify before reacting.`}
-                              className="inline-flex items-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-500 dark:text-amber-300 bg-amber-500/15 border border-amber-500/40 rounded-full px-1.5 py-0.5 cursor-help"
+                              className="inline-flex items-center gap-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-500 dark:text-amber-300 bg-amber-500/15 border border-amber-500/40 rounded-full px-1.5 py-0.5 cursor-help"
                             >
                               <AlertTriangle className="w-2.5 h-2.5" />
                               {defaultedCount}
                             </span>
                           )}
                         </p>
-                        <p className="text-[10px] text-muted-foreground/60 flex items-center gap-1 mt-0.5">
+                        <p className="text-[12px] text-muted-foreground/60 flex items-center gap-1 mt-0.5">
                           <Clock className="w-2.5 h-2.5" />
                           {fmtDuration(step.duration)} · {step.chemicals.length} reagents · {step.temperature}°C
                         </p>
@@ -524,35 +524,35 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
                     {isActive && (
                       <div className="px-3 pb-3 space-y-2.5 border-t border-border/30 pt-2.5">
                         <div className="flex items-center gap-2">
-                          <label className="text-[10px] text-muted-foreground w-14">Name</label>
+                          <label className="text-[12px] text-muted-foreground w-14">Name</label>
                           <input type="text" value={step.label}
                             onChange={(e) => setStepLabel(index, e.target.value)}
                             className="flex-1 bg-input border border-border rounded px-2 py-1 text-xs text-foreground focus:outline-none focus:border-primary/50" />
                         </div>
                         <div className="flex items-center gap-2">
-                          <label className="text-[10px] text-muted-foreground w-14">Duration</label>
+                          <label className="text-[12px] text-muted-foreground w-14">Duration</label>
                           <input type="number" min={1} max={14400} value={step.duration}
                             onChange={(e) => setStepDuration(index, Math.max(1, Number(e.target.value)))}
                             className="w-20 bg-input border border-border rounded px-2 py-1 text-xs font-mono text-foreground focus:outline-none focus:border-primary/50" />
-                          <span className="text-[10px] text-muted-foreground">min</span>
+                          <span className="text-[12px] text-muted-foreground">min</span>
                         </div>
-                        <div className="text-[10px] text-muted-foreground/60 space-y-0.5">
+                        <div className="text-[12px] text-muted-foreground/60 space-y-0.5">
                           <p>Atmosphere: {step.atmosphere} · Stirring: {step.stirring}</p>
                           {step.chemicals.length > 0 && <p>Reagents: {step.chemicals.map(c => c.chemicalData.name).join(", ")}</p>}
                           <p>Conditions: {step.temperature}°C {step.pressure !== 1 ? `· ${step.pressure} atm` : ""}</p>
                         </div>
                         <div className="flex gap-1.5 pt-1">
                           <button onClick={() => duplicateStep(index)}
-                            className="flex items-center gap-1 text-[10px] px-2 py-1 bg-muted/30 border border-border/50 text-muted-foreground rounded hover:border-border/80 transition-colors">
+                            className="flex items-center gap-1 text-[12px] px-2 py-1 bg-muted/30 border border-border/50 text-muted-foreground rounded hover:border-border/80 transition-colors">
                             <Copy className="w-2.5 h-2.5" /> Duplicate
                           </button>
                           <button onClick={() => { setActiveTab("vessel"); setActiveStepIndex(index); }}
-                            className="flex items-center gap-1 text-[10px] px-2 py-1 bg-primary/10 border border-primary/20 text-primary rounded hover:bg-primary/20 transition-colors">
+                            className="flex items-center gap-1 text-[12px] px-2 py-1 bg-primary/10 border border-primary/20 text-primary rounded hover:bg-primary/20 transition-colors">
                             Edit Step →
                           </button>
                           {steps.length > 1 && (
                             <button onClick={() => deleteStep(index)}
-                              className="ml-auto flex items-center gap-1 text-[10px] px-2 py-1 bg-destructive/10 border border-destructive/20 text-destructive rounded hover:bg-destructive/20 transition-colors">
+                              className="ml-auto flex items-center gap-1 text-[12px] px-2 py-1 bg-destructive/10 border border-destructive/20 text-destructive rounded hover:bg-destructive/20 transition-colors">
                               <Trash2 className="w-2.5 h-2.5" /> Delete
                             </button>
                           )}
@@ -566,7 +566,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
 
             {steps.length > 1 && (
               <div className="p-2.5 bg-primary/5 border border-primary/15 rounded-lg">
-                <p className="text-[10px] text-primary/70">
+                <p className="text-[12px] text-primary/70">
                   {steps.length} steps · Total: {fmtDuration(steps.reduce((s, step) => s + step.duration, 0))}
                 </p>
               </div>
@@ -577,7 +577,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
         {/* ── PRECEDENTS TAB ── */}
         {activeTab === "precedents" && (
           <div className="p-4">
-            <p className="text-[10px] text-muted-foreground mb-3 leading-relaxed">
+            <p className="text-[12px] text-muted-foreground mb-3 leading-relaxed">
               Condition suggestions pulled from the reaction precedent database, ranked by
               Morgan fingerprint similarity. All confidence levels are data-backed.
             </p>
@@ -596,22 +596,22 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
           >
             <AlertTriangle className="w-3.5 h-3.5 text-amber-500 dark:text-amber-300 flex-shrink-0 mt-0.5" />
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-300">
+              <p className="text-[12px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-300">
                 Verify {defaultedReagents.length} reagent{defaultedReagents.length === 1 ? "" : " amounts"} before reacting
               </p>
               <ul className="mt-1 space-y-0.5">
                 {defaultedReagents.slice(0, 4).map((r, i) => (
-                  <li key={i} className="text-[10px] text-amber-700/90 dark:text-amber-200/80 leading-tight font-mono truncate">
+                  <li key={i} className="text-[12px] text-amber-700/90 dark:text-amber-200/80 leading-tight font-mono truncate">
                     • {steps.length > 1 ? `${r.stepLabel}: ` : ""}{r.name} ({r.amount} {r.unit})
                   </li>
                 ))}
                 {defaultedReagents.length > 4 && (
-                  <li className="text-[10px] text-amber-700/70 dark:text-amber-200/60 leading-tight italic">
+                  <li className="text-[12px] text-amber-700/70 dark:text-amber-200/60 leading-tight italic">
                     …and {defaultedReagents.length - 4} more
                   </li>
                 )}
               </ul>
-              <p className="text-[10px] text-amber-700/80 dark:text-amber-200/70 mt-1 leading-tight">
+              <p className="text-[12px] text-amber-700/80 dark:text-amber-200/70 mt-1 leading-tight">
                 Edit each amount to confirm — the reaction is locked until then.
               </p>
             </div>
@@ -637,7 +637,7 @@ export function WorkspaceControls({ onReact }: { onReact: () => void }) {
           {steps.length > 1 ? `RUN ${steps.filter(s => s.chemicals.length > 0).length} STEPS` : "INITIATE REACTION"}
         </button>
         {!hasChemicals && (
-          <p className="text-center text-[10px] text-muted-foreground/40 mt-1.5">Add at least one chemical to a step</p>
+          <p className="text-center text-[12px] text-muted-foreground/40 mt-1.5">Add at least one chemical to a step</p>
         )}
       </div>
     </GlassPanel>

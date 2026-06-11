@@ -148,7 +148,7 @@ function StepSummaryRow({ sr, index }: { sr: StepResult; index: number }) {
         onClick={() => setOpen(v => !v)}
       >
         <div className={cn(
-          "w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center flex-shrink-0",
+          "w-6 h-6 rounded-full text-[12px] font-bold flex items-center justify-center flex-shrink-0",
           r.success ? "bg-primary/20 text-primary" : "bg-destructive/20 text-destructive"
         )}>
           {index + 1}
@@ -183,7 +183,7 @@ function StepSummaryRow({ sr, index }: { sr: StepResult; index: number }) {
                     <div key={i} className="bg-primary/10 border border-primary/20 rounded-lg px-2 py-1.5 flex flex-col gap-0.5">
                       <span className="text-xs font-mono text-primary">{typeof p === "string" ? p : String(p)}</span>
                       {hasYield && (
-                        <span className="text-[9px] text-muted-foreground/60 font-mono">
+                        <span className="text-[11px] text-muted-foreground/60 font-mono">
                           {yld?.moles != null ? `${fmtNum(yld.moles, 3)} mol` : ""}
                           {yld?.grams != null ? ` · ${fmtNum(yld.grams, 2)} g` : ""}
                         </span>
@@ -234,13 +234,13 @@ function StepSummaryRow({ sr, index }: { sr: StepResult; index: number }) {
                         </span>
                         <span className="text-xs text-muted-foreground">{cr.technique}</span>
                       </div>
-                      <p className="text-[11px] text-foreground/80 leading-relaxed mb-2">
+                      <p className="text-[13px] text-foreground/80 leading-relaxed mb-2">
                         {typeof cr.expectedResults === "string" ? cr.expectedResults : String(cr.expectedResults ?? "")}
                       </p>
                       {safePeaks.length > 0 && (
                         <div className="flex flex-wrap gap-1 mb-3">
                           {safePeaks.map((val, j) => (
-                            <span key={j} className={cn("px-1.5 py-0.5 border border-violet-500/20 text-[9px] rounded font-mono", isDark ? "bg-muted/40 text-violet-200" : "bg-violet-100 text-violet-700")}>
+                            <span key={j} className={cn("px-1.5 py-0.5 border border-violet-500/20 text-[11px] rounded font-mono", isDark ? "bg-muted/40 text-violet-200" : "bg-violet-100 text-violet-700")}>
                               {val}
                             </span>
                           ))}
@@ -262,7 +262,7 @@ function StepSummaryRow({ sr, index }: { sr: StepResult; index: number }) {
               <p className="text-xs text-muted-foreground/60 uppercase tracking-wider">Observations</p>
               <ul className="space-y-1">
                 {r.observations.map((o, i) => (
-                  <li key={i} className="text-[11px] text-muted-foreground/70 flex items-start gap-1.5">
+                  <li key={i} className="text-[13px] text-muted-foreground/70 flex items-start gap-1.5">
                     <span className="text-primary/40 flex-shrink-0">›</span>
                     {typeof o === "string" ? o : String(o)}
                   </li>
@@ -285,7 +285,7 @@ function StepSummaryRow({ sr, index }: { sr: StepResult; index: number }) {
                       <FileText className={cn("w-3 h-3 flex-shrink-0 mt-0.5", isDark ? "text-amber-400" : "text-amber-600")} />
                       <div className="flex-1 min-w-0">
                         <p className={cn("text-xs leading-snug", isDark ? "text-amber-200" : "text-amber-800")}>{ref.title}</p>
-                        <p className={cn("text-[10px]", isDark ? "text-amber-400/60" : "text-amber-600/70")}>{ref.authors} · {ref.journal} {ref.year ? `(${ref.year})` : ""}</p>
+                        <p className={cn("text-[12px]", isDark ? "text-amber-400/60" : "text-amber-600/70")}>{ref.authors} · {ref.journal} {ref.year ? `(${ref.year})` : ""}</p>
                       </div>
                       {href && (
                         <a href={href} target="_blank" rel="noopener noreferrer"
@@ -358,31 +358,31 @@ function ReferenceCard({ ref: r, index }: { ref: ReactionReference; index: numbe
         <div className="flex items-start gap-2">
           <p className={cn("text-sm font-medium leading-snug flex-1", isDark ? "text-amber-100" : "text-amber-900")}>{r.title || "Untitled Reference"}</p>
           {isInvalid && (
-            <span className={cn("flex-shrink-0 text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border",
+            <span className={cn("flex-shrink-0 text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border",
               isDark ? "text-red-400 border-red-500/30 bg-red-500/10" : "text-red-600 border-red-300 bg-red-50"
             )}>
               Unverified DOI
             </span>
           )}
           {r.reference_valid === true && (
-            <span className={cn("flex-shrink-0 text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border",
+            <span className={cn("flex-shrink-0 text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border",
               isDark ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10" : "text-emerald-700 border-emerald-300 bg-emerald-50"
             )}>
               ✓ DOI valid
             </span>
           )}
         </div>
-        <p className={cn("text-[11px]", isDark ? "text-amber-400/70" : "text-amber-700/80")}>
+        <p className={cn("text-[13px]", isDark ? "text-amber-400/70" : "text-amber-700/80")}>
           {r.authors || "Authors"} · {r.journal || "Journal"}
           {r.year ? ` (${r.year})` : ""}
         </p>
         {r.doi && (
-          <p className={cn("text-[10px] font-mono", isInvalid ? "text-red-400/60 line-through decoration-dashed" : "text-muted-foreground/50")}>
+          <p className={cn("text-[12px] font-mono", isInvalid ? "text-red-400/60 line-through decoration-dashed" : "text-muted-foreground/50")}>
             DOI: {r.doi}
           </p>
         )}
         {isInvalid && (
-          <p className="text-[10px] text-muted-foreground/50 italic">DOI format could not be verified. Treat this reference with caution.</p>
+          <p className="text-[12px] text-muted-foreground/50 italic">DOI format could not be verified. Treat this reference with caution.</p>
         )}
       </div>
       {href && !isInvalid && (
@@ -461,17 +461,17 @@ function FollowUpSection({ result }: { result: ReactionResult }) {
       >
         <MessageSquare className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0 group-hover:text-primary/60 transition-colors" />
         <div className="flex-1 min-w-0">
-          <span className="text-[11px] font-medium text-muted-foreground/70 group-hover:text-muted-foreground transition-colors">
+          <span className="text-[13px] font-medium text-muted-foreground/70 group-hover:text-muted-foreground transition-colors">
             Have questions or facing issues with this reaction?
           </span>
           {!expanded && (
-            <p className="text-[10px] text-muted-foreground/40 truncate mt-0.5">
+            <p className="text-[12px] text-muted-foreground/40 truncate mt-0.5">
               Ask follow-up questions — simple doubts answered by AI, complex ones forwarded to an MJ Labs consultant.
             </p>
           )}
         </div>
         <div className={cn(
-          "flex items-center gap-1.5 flex-shrink-0 text-[10px] font-medium border rounded-md px-2 py-0.5 transition-all",
+          "flex items-center gap-1.5 flex-shrink-0 text-[12px] font-medium border rounded-md px-2 py-0.5 transition-all",
           expanded
             ? "text-primary/60 border-primary/20 bg-primary/5"
             : "text-muted-foreground/40 border-border/40 group-hover:border-border/60 group-hover:text-muted-foreground/60"
@@ -495,7 +495,7 @@ function FollowUpSection({ result }: { result: ReactionResult }) {
             className="overflow-hidden"
           >
             <div className="px-4 pb-4 space-y-3 border-t border-border/30">
-              <p className="text-[10px] text-muted-foreground/50 pt-3 leading-relaxed">
+              <p className="text-[12px] text-muted-foreground/50 pt-3 leading-relaxed">
                 Describe any doubts, troubleshooting issues, or real-life problems you're facing with this reaction.
                 Our AI will respond first — complex or critical questions may be sent to an MJ Labs consultant for a detailed reply.
               </p>
@@ -529,7 +529,7 @@ function FollowUpSection({ result }: { result: ReactionResult }) {
               </div>
 
               {error && (
-                <p className="text-[10px] text-destructive/80">{error}</p>
+                <p className="text-[12px] text-destructive/80">{error}</p>
               )}
 
               {response && (
@@ -547,13 +547,13 @@ function FollowUpSection({ result }: { result: ReactionResult }) {
                     {isExpert
                       ? <UserCheck className={cn("w-3 h-3 flex-shrink-0", isDark ? "text-amber-400" : "text-amber-600")} />
                       : <Bot className="w-3 h-3 text-primary flex-shrink-0" />}
-                    <p className={cn("text-[10px] font-semibold uppercase tracking-wider",
+                    <p className={cn("text-[12px] font-semibold uppercase tracking-wider",
                       isExpert ? (isDark ? "text-amber-400" : "text-amber-700") : "text-primary/80")}>
                       {isExpert ? "Forwarded to MJ Labs Consultant" : "AI Response"}
                     </p>
                   </div>
                   {isExpert ? (
-                    <p className={cn("text-[11px] leading-relaxed", isDark ? "text-amber-200/70" : "text-amber-800/80")}>
+                    <p className={cn("text-[13px] leading-relaxed", isDark ? "text-amber-200/70" : "text-amber-800/80")}>
                       This looks complex, so we've forwarded it to an MJ Labs consultant for deep research. You'll receive a detailed human-written reply.
                     </p>
                   ) : (
@@ -650,7 +650,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                         <StepSummaryRow key={i} sr={sr} index={i} />
                       ))}
                     </div>
-                    <p className="text-[10px] text-muted-foreground/40 italic">
+                    <p className="text-[12px] text-muted-foreground/40 italic">
                       Final analysis below is based on the last step.
                     </p>
                   </div>
@@ -665,7 +665,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                   >
                     <Beaker className="w-8 h-8 text-violet-400 flex-shrink-0 mt-0.5" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-[10px] text-violet-400/70 uppercase tracking-widest mb-1 font-mono">Sample Compound</p>
+                      <p className="text-[12px] text-violet-400/70 uppercase tracking-widest mb-1 font-mono">Sample Compound</p>
                       <p className="text-lg font-semibold text-foreground leading-tight">{compoundDisplayName}</p>
                       {result.equation && result.equation !== compoundDisplayName && (
                         <p className="text-sm font-mono text-muted-foreground mt-0.5">{result.equation}</p>
@@ -706,10 +706,10 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
 
                             {hasYield && (
                               <div className="border-t border-primary/10 pt-2">
-                                <p className="text-[9px] text-muted-foreground/60 uppercase tracking-wider mb-1 flex items-center gap-1">
+                                <p className="text-[11px] text-muted-foreground/60 uppercase tracking-wider mb-1 flex items-center gap-1">
                                   <Scale className="w-2.5 h-2.5" /> Expected Yield
                                 </p>
-                                <p className="text-[10px] text-primary/80 font-mono">
+                                <p className="text-[12px] text-primary/80 font-mono">
                                   {yld?.moles != null && <span>{fmtNum(yld.moles, 3)} mol</span>}
                                   {yld?.grams != null && yld?.moles != null && <span className="text-muted-foreground"> · </span>}
                                   {yld?.grams != null && <span>{fmtNum(yld.grams, 2)} g</span>}
@@ -751,36 +751,36 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
 
                   <div className="grid grid-cols-2 gap-3">
                     <div className="bg-muted/20 p-3.5 rounded-xl border border-border/30">
-                      <p className="text-[10px] text-muted-foreground uppercase mb-1.5">Reaction Type</p>
+                      <p className="text-[12px] text-muted-foreground uppercase mb-1.5">Reaction Type</p>
                       <p className="font-medium text-sm text-foreground leading-tight">{result.reactionType || "Unknown"}</p>
                     </div>
                     <div className={cn(
                       "bg-muted/20 p-3.5 rounded-xl border",
                       result.isExothermic ? "border-orange-500/30" : "border-blue-500/30"
                     )}>
-                      <p className="text-[10px] text-muted-foreground uppercase mb-1.5 flex items-center gap-1">
+                      <p className="text-[12px] text-muted-foreground uppercase mb-1.5 flex items-center gap-1">
                         <Flame className={cn("w-3 h-3", result.isExothermic ? "text-orange-500" : "text-blue-500")} />
                         ΔH
                       </p>
                       <p className={cn("font-mono font-semibold text-sm", result.isExothermic ? (isDark ? "text-orange-400" : "text-orange-600") : (isDark ? "text-blue-400" : "text-blue-600"))}>
                         {result.enthalpyChange != null ? `${result.enthalpyChange} kJ/mol` : "N/A"}
                       </p>
-                      <p className="text-[10px] text-muted-foreground/60 mt-0.5">{result.isExothermic ? "Exothermic" : "Endothermic"}</p>
+                      <p className="text-[12px] text-muted-foreground/60 mt-0.5">{result.isExothermic ? "Exothermic" : "Endothermic"}</p>
                     </div>
 
                     <div className="col-span-2 flex gap-2 flex-wrap">
                       {result.colorChange && result.colorChange !== "No color change" && result.colorChange !== "No colour change" && (
-                        <span className={cn("flex-1 px-2 py-1.5 bg-yellow-500/10 border border-yellow-500/20 text-[10px] rounded-lg text-center", isDark ? "text-yellow-300" : "text-yellow-700")}>
+                        <span className={cn("flex-1 px-2 py-1.5 bg-yellow-500/10 border border-yellow-500/20 text-[12px] rounded-lg text-center", isDark ? "text-yellow-300" : "text-yellow-700")}>
                           🎨 {result.colorChange}
                         </span>
                       )}
                       {result.precipitate && (
-                        <span className={cn("px-2 py-1.5 bg-slate-500/10 border border-slate-500/20 text-[10px] rounded-lg", isDark ? "text-slate-300" : "text-slate-600")}>
+                        <span className={cn("px-2 py-1.5 bg-slate-500/10 border border-slate-500/20 text-[12px] rounded-lg", isDark ? "text-slate-300" : "text-slate-600")}>
                           ❄️ Precipitate
                         </span>
                       )}
                       {result.gasEvolved && (
-                        <span className={cn("px-2 py-1.5 bg-green-500/10 border border-green-500/20 text-[10px] rounded-lg", isDark ? "text-green-300" : "text-green-700")}>
+                        <span className={cn("px-2 py-1.5 bg-green-500/10 border border-green-500/20 text-[12px] rounded-lg", isDark ? "text-green-300" : "text-green-700")}>
                           💨 Gas evolved
                         </span>
                       )}
@@ -821,7 +821,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                                 {cr.abbr}
                               </span>
                               <span className="text-xs text-muted-foreground flex-1">{cr.technique}</span>
-                              <span className={cn("text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border", trustBadge.cls)}>
+                              <span className={cn("text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border", trustBadge.cls)}>
                                 {trustBadge.label}
                               </span>
                             </div>
@@ -831,7 +831,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                             {safePeaks.length > 0 && (
                               <div className="flex flex-wrap gap-1.5 mb-4">
                                 {safePeaks.map((val, j) => (
-                                  <span key={j} className={cn("px-2 py-1 border border-violet-500/20 text-[10px] rounded-lg font-mono", isDark ? "bg-muted/40 text-violet-200" : "bg-violet-100 text-violet-700")}>
+                                  <span key={j} className={cn("px-2 py-1 border border-violet-500/20 text-[12px] rounded-lg font-mono", isDark ? "bg-muted/40 text-violet-200" : "bg-violet-100 text-violet-700")}>
                                     {val}
                                   </span>
                                 ))}
@@ -839,7 +839,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                             )}
                             {/* Illustrative disclaimer */}
                             {trustLevel === "illustrative_only" && (
-                              <p className={cn("text-[10px] italic mb-3 leading-relaxed border-l-2 pl-2",
+                              <p className={cn("text-[12px] italic mb-3 leading-relaxed border-l-2 pl-2",
                                 isDark ? "text-slate-400 border-slate-500/30" : "text-slate-500 border-slate-300"
                               )}>
                                 {cr.disclaimer_note
@@ -868,13 +868,13 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                         <AlertOctagon className="w-3.5 h-3.5 flex-shrink-0" />
                         Restricted Chemistry Detected
                         {arm.category.length > 0 && (
-                          <span className="ml-auto font-mono text-[10px] bg-red-500/20 border border-red-500/30 rounded px-1.5 py-0.5">
+                          <span className="ml-auto font-mono text-[12px] bg-red-500/20 border border-red-500/30 rounded px-1.5 py-0.5">
                             {arm.category.join(", ")}
                           </span>
                         )}
                       </p>
                       {arm.note && (
-                        <p className={cn("text-[11px] leading-relaxed", isDark ? "text-red-300/80" : "text-red-800/80")}>{arm.note}</p>
+                        <p className={cn("text-[13px] leading-relaxed", isDark ? "text-red-300/80" : "text-red-800/80")}>{arm.note}</p>
                       )}
                     </div>
                   );
@@ -890,7 +890,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                         <Beaker className="w-4 h-4 text-primary/70" /> Quick Summary
                       </p>
                       <div className={cn(
-                        "rounded-xl border p-4 text-[13px] leading-relaxed",
+                        "rounded-xl border p-4 text-[15px] leading-relaxed",
                         isDark ? "bg-primary/5 border-primary/20 text-foreground/90" : "bg-primary/5 border-primary/20 text-foreground/85"
                       )}>
                         {summary}
@@ -932,11 +932,11 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                       <p className="text-sm text-muted-foreground uppercase tracking-wider font-medium">
                         Literature Proof
                       </p>
-                      <span className="ml-auto text-[10px] text-amber-500/60 border border-amber-500/20 rounded px-1.5 py-0.5">
+                      <span className="ml-auto text-[12px] text-amber-500/60 border border-amber-500/20 rounded px-1.5 py-0.5">
                         {reactionRefs.length} paper{reactionRefs.length !== 1 ? "s" : ""}
                       </span>
                     </div>
-                    <p className="text-[11px] text-muted-foreground/50 -mt-2">
+                    <p className="text-[13px] text-muted-foreground/50 -mt-2">
                       Published research papers that support these reaction products and mechanisms.
                     </p>
                     <div className="space-y-2">
@@ -957,7 +957,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                         <GitBranch className="w-4 h-4 text-violet-400" /> Reaction Mechanism
                       </p>
                       <div className={cn(
-                        "rounded-xl border p-4 text-[13px] leading-relaxed text-foreground/85 mb-2",
+                        "rounded-xl border p-4 text-[15px] leading-relaxed text-foreground/85 mb-2",
                         isDark ? "bg-violet-500/5 border-violet-500/20" : "bg-violet-50 border-violet-200"
                       )}>
                         {mech.summary}
@@ -970,15 +970,15 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                               isDark ? "bg-muted/10 border-border/30" : "bg-muted/20 border-border/40"
                             )}>
                               <span className={cn(
-                                "flex-shrink-0 text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center mt-0.5",
+                                "flex-shrink-0 text-[12px] font-bold rounded-full w-5 h-5 flex items-center justify-center mt-0.5",
                                 isDark ? "bg-violet-500/20 text-violet-400" : "bg-violet-100 text-violet-700"
                               )}>
                                 {step.step_index}
                               </span>
                               <div className="flex-1 min-w-0">
-                                <p className="text-[12px] text-foreground/85 leading-snug">{step.description}</p>
+                                <p className="text-[14px] text-foreground/85 leading-snug">{step.description}</p>
                                 <span className={cn(
-                                  "text-[10px] font-mono mt-1 inline-block",
+                                  "text-[12px] font-mono mt-1 inline-block",
                                   isDark ? "text-violet-400/60" : "text-violet-600/70"
                                 )}>
                                   {step.type.replace(/_/g, " ")}
@@ -1021,11 +1021,11 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
 
                         {/* Header badges */}
                         <div className="flex flex-wrap gap-2">
-                          <span className={cn("text-[11px] font-semibold px-2.5 py-1 rounded-full border", hazardColour[level], hazardBg[level])}>
+                          <span className={cn("text-[13px] font-semibold px-2.5 py-1 rounded-full border", hazardColour[level], hazardBg[level])}>
                             {level} HAZARD
                           </span>
                           {expRisk !== "NONE" && (
-                            <span className={cn("text-[11px] font-semibold px-2.5 py-1 rounded-full border", isDark ? "text-red-400 bg-red-500/10 border-red-500/30" : "text-red-700 bg-red-50 border-red-200")}>
+                            <span className={cn("text-[13px] font-semibold px-2.5 py-1 rounded-full border", isDark ? "text-red-400 bg-red-500/10 border-red-500/30" : "text-red-700 bg-red-50 border-red-200")}>
                               EXPLOSIVE RISK: {expRisk}
                             </span>
                           )}
@@ -1047,10 +1047,10 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                                   : (isDark ? "text-amber-400" : "text-amber-700");
                               return (
                                 <div key={i} className={cn("rounded-lg border p-3 space-y-1", sevColour)}>
-                                  <p className={cn("text-[11px] font-semibold flex items-center gap-1.5", sevText)}>
+                                  <p className={cn("text-[13px] font-semibold flex items-center gap-1.5", sevText)}>
                                     <ShieldAlert className="w-3 h-3" /> {issue.severity} — {issue.description}
                                   </p>
-                                  <p className="text-[11px] text-muted-foreground/75 italic">{issue.mitigation}</p>
+                                  <p className="text-[13px] text-muted-foreground/75 italic">{issue.mitigation}</p>
                                 </div>
                               );
                             })}
@@ -1060,10 +1060,10 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
                         {/* PPE */}
                         {structured.ppe.length > 0 && (
                           <div className="flex flex-wrap gap-1.5">
-                            <span className="text-[10px] text-muted-foreground/60 self-center">PPE required:</span>
+                            <span className="text-[12px] text-muted-foreground/60 self-center">PPE required:</span>
                             {structured.ppe.map((p, i) => (
                               <span key={i} className={cn(
-                                "text-[11px] font-medium px-2 py-0.5 rounded border",
+                                "text-[13px] font-medium px-2 py-0.5 rounded border",
                                 isDark ? "bg-muted/20 border-border/30 text-foreground/80" : "bg-muted/30 border-border/50 text-foreground/80"
                               )}>
                                 {p}
@@ -1074,7 +1074,7 @@ export function ResultModal({ result, stepResults = [], isOpen, onClose }: Resul
 
                         {/* Disposal */}
                         {structured.disposal && (
-                          <div className={cn("rounded-lg border p-3 text-[11px] leading-relaxed", isDark ? "bg-muted/10 border-border/30 text-muted-foreground/75" : "bg-muted/20 border-border/40 text-muted-foreground/80")}>
+                          <div className={cn("rounded-lg border p-3 text-[13px] leading-relaxed", isDark ? "bg-muted/10 border-border/30 text-muted-foreground/75" : "bg-muted/20 border-border/40 text-muted-foreground/80")}>
                             <span className="font-semibold text-foreground/70 block mb-1">Disposal &amp; Waste Handling</span>
                             {structured.disposal}
                           </div>

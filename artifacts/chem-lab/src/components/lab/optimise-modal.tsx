@@ -41,17 +41,17 @@ interface OptimiseModalProps {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function safetyFlagBadge(flag: string, isDark: boolean) {
-  if (flag === "OK") return <span className={cn("text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 font-medium", isDark ? "text-emerald-400" : "text-emerald-700")}>OK</span>;
-  if (flag === "CLOSE_TO_DECOMPOSITION") return <span className={cn("text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 font-medium", isDark ? "text-amber-400" : "text-amber-700")}>⚠ Near Limit</span>;
-  if (flag === "EXCEEDS_SAFE_LIMIT") return <span className={cn("text-[10px] px-1.5 py-0.5 rounded bg-orange-500/20 font-medium", isDark ? "text-orange-400" : "text-orange-700")}>⚠ Exceeds Safe</span>;
-  return <span className="text-[10px] px-1.5 py-0.5 rounded bg-destructive/20 text-destructive font-medium">✕ Unsafe</span>;
+  if (flag === "OK") return <span className={cn("text-[12px] px-1.5 py-0.5 rounded bg-emerald-500/20 font-medium", isDark ? "text-emerald-400" : "text-emerald-700")}>OK</span>;
+  if (flag === "CLOSE_TO_DECOMPOSITION") return <span className={cn("text-[12px] px-1.5 py-0.5 rounded bg-amber-500/20 font-medium", isDark ? "text-amber-400" : "text-amber-700")}>⚠ Near Limit</span>;
+  if (flag === "EXCEEDS_SAFE_LIMIT") return <span className={cn("text-[12px] px-1.5 py-0.5 rounded bg-orange-500/20 font-medium", isDark ? "text-orange-400" : "text-orange-700")}>⚠ Exceeds Safe</span>;
+  return <span className="text-[12px] px-1.5 py-0.5 rounded bg-destructive/20 text-destructive font-medium">✕ Unsafe</span>;
 }
 
 function IndexBar({ label, value, color, isDark }: { label: string; value: number; color: string; isDark: boolean }) {
   const pct = Math.round(Math.max(0, Math.min(1, value)) * 100);
   return (
     <div className="space-y-1">
-      <div className="flex justify-between text-[11px]">
+      <div className="flex justify-between text-[13px]">
         <span className="text-muted-foreground">{label}</span>
         <span className="font-mono font-semibold" style={{ color }}>{value.toFixed(2)}</span>
       </div>
@@ -63,9 +63,9 @@ function IndexBar({ label, value, color, isDark }: { label: string; value: numbe
 }
 
 function confidenceBadge(level: string, isDark: boolean) {
-  if (level === "HIGH") return <span className={cn("px-2 py-0.5 text-[10px] rounded-full bg-emerald-500/20 font-semibold", isDark ? "text-emerald-400" : "text-emerald-700")}>HIGH CONFIDENCE</span>;
-  if (level === "MEDIUM") return <span className={cn("px-2 py-0.5 text-[10px] rounded-full bg-amber-500/20 font-semibold", isDark ? "text-amber-400" : "text-amber-700")}>MEDIUM CONFIDENCE</span>;
-  return <span className="px-2 py-0.5 text-[10px] rounded-full bg-destructive/20 text-destructive font-semibold">LOW CONFIDENCE</span>;
+  if (level === "HIGH") return <span className={cn("px-2 py-0.5 text-[12px] rounded-full bg-emerald-500/20 font-semibold", isDark ? "text-emerald-400" : "text-emerald-700")}>HIGH CONFIDENCE</span>;
+  if (level === "MEDIUM") return <span className={cn("px-2 py-0.5 text-[12px] rounded-full bg-amber-500/20 font-semibold", isDark ? "text-amber-400" : "text-amber-700")}>MEDIUM CONFIDENCE</span>;
+  return <span className="px-2 py-0.5 text-[12px] rounded-full bg-destructive/20 text-destructive font-semibold">LOW CONFIDENCE</span>;
 }
 
 // ── PDF export ────────────────────────────────────────────────────────────────
@@ -228,7 +228,7 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
             <Target className="w-3.5 h-3.5" /> Best Conditions
           </p>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary/80">
+            <span className="text-[12px] px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary/80">
               {bc.goal_used?.replace("_", " ")}
             </span>
             {bc.confidence_level && confidenceBadge(bc.confidence_level, isDark)}
@@ -238,25 +238,25 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {bc.recommended_temperature_profile && (
             <div className="bg-muted/20 rounded-lg p-3 space-y-0.5">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Temperature</p>
+              <p className="text-[12px] text-muted-foreground uppercase tracking-wider">Temperature</p>
               <p className="text-sm font-bold text-foreground">
                 {bc.recommended_temperature_profile.start_C === bc.recommended_temperature_profile.end_C
                   ? `${bc.recommended_temperature_profile.end_C} °C`
                   : `${bc.recommended_temperature_profile.start_C}→${bc.recommended_temperature_profile.end_C} °C`}
               </p>
-              <p className="text-[10px] text-muted-foreground/60">{bc.recommended_temperature_profile.type}</p>
+              <p className="text-[12px] text-muted-foreground/60">{bc.recommended_temperature_profile.type}</p>
             </div>
           )}
           <div className="bg-muted/20 rounded-lg p-3 space-y-0.5">
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Time</p>
+            <p className="text-[12px] text-muted-foreground uppercase tracking-wider">Time</p>
             <p className="text-sm font-bold text-foreground">{bc.time_h} h</p>
           </div>
           <div className="bg-muted/20 rounded-lg p-3 space-y-0.5">
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Atmosphere</p>
+            <p className="text-[12px] text-muted-foreground uppercase tracking-wider">Atmosphere</p>
             <p className="text-sm font-bold text-foreground">{bc.atmosphere?.type ?? "—"}</p>
           </div>
           <div className="bg-muted/20 rounded-lg p-3 space-y-0.5">
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Stirring</p>
+            <p className="text-[12px] text-muted-foreground uppercase tracking-wider">Stirring</p>
             <p className="text-sm font-bold text-foreground capitalize">{bc.stirring ?? "—"}</p>
           </div>
         </div>
@@ -270,14 +270,14 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
 
         {/* Atmosphere justification */}
         {bc.atmosphere?.justification && (
-          <p className="text-[11px] text-muted-foreground/70 italic">
+          <p className="text-[13px] text-muted-foreground/70 italic">
             Atmosphere rationale: {bc.atmosphere.justification}
           </p>
         )}
 
         {/* Microwave */}
         {bc.microwave_settings?.use_microwave && (
-          <div className="bg-violet-500/10 border border-violet-500/20 rounded-lg px-3 py-2 text-[11px]">
+          <div className="bg-violet-500/10 border border-violet-500/20 rounded-lg px-3 py-2 text-[13px]">
             <span className={cn("font-semibold", isDark ? "text-violet-400" : "text-violet-700")}>Microwave: </span>
             {bc.microwave_settings.power_W}W, {bc.microwave_settings.time_min} min, {bc.microwave_settings.mode} — {bc.microwave_settings.notes}
           </div>
@@ -304,7 +304,7 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
                     <td className="px-3 py-2 text-muted-foreground capitalize">{rq.role}</td>
                     <td className="px-3 py-2 font-mono">{rq.amount} {rq.unit}</td>
                     <td className="px-3 py-2 font-mono">{rq.equivalents} eq</td>
-                    <td className={cn("px-3 py-2 text-[10px]",
+                    <td className={cn("px-3 py-2 text-[12px]",
                       rq.change_vs_original === "same" ? "text-muted-foreground/50" : (isDark ? "text-amber-400" : "text-amber-700")
                     )}>{rq.change_vs_original}</td>
                   </tr>
@@ -317,7 +317,7 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
 
       {/* Temperature profile notes */}
       {bc.recommended_temperature_profile?.notes && (
-        <p className="text-[11px] text-muted-foreground/70 italic">
+        <p className="text-[13px] text-muted-foreground/70 italic">
           {bc.recommended_temperature_profile.notes}
         </p>
       )}
@@ -327,7 +327,7 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
         <div className="space-y-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Why These Changes?</p>
           {ex.summary && (
-            <p className="text-[12px] text-muted-foreground leading-relaxed">{ex.summary}</p>
+            <p className="text-[14px] text-muted-foreground leading-relaxed">{ex.summary}</p>
           )}
           {ex.per_parameter?.length > 0 && (
             <div className="space-y-2">
@@ -335,10 +335,10 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
                 <div key={i} className="bg-muted/20 rounded-lg p-3 border border-border/30">
                   <div className="flex items-center gap-2 mb-1">
                     <ChevronRight className="w-3 h-3 text-primary/60" />
-                    <span className="text-[11px] font-semibold capitalize text-foreground/90">{pp.parameter}</span>
-                    {pp.change && <span className="text-[10px] font-mono text-primary/70 ml-auto">{pp.change}</span>}
+                    <span className="text-[13px] font-semibold capitalize text-foreground/90">{pp.parameter}</span>
+                    {pp.change && <span className="text-[12px] font-mono text-primary/70 ml-auto">{pp.change}</span>}
                   </div>
-                  <p className="text-[11px] text-muted-foreground/80 pl-5">{pp.reason}</p>
+                  <p className="text-[13px] text-muted-foreground/80 pl-5">{pp.reason}</p>
                 </div>
               ))}
             </div>
@@ -352,9 +352,9 @@ function OverviewTab({ data }: { data: OptimiseResult }) {
           <p className={cn("text-xs font-semibold flex items-center gap-1.5", isDark ? "text-amber-400" : "text-amber-700")}>
             <AlertTriangle className="w-3.5 h-3.5" /> Expert Review Recommended
           </p>
-          <p className={cn("text-[11px]", isDark ? "text-amber-300/80" : "text-amber-800/80")}>{data.human_escalation.message_for_user}</p>
+          <p className={cn("text-[13px]", isDark ? "text-amber-300/80" : "text-amber-800/80")}>{data.human_escalation.message_for_user}</p>
           {data.human_escalation.reason && (
-            <p className={cn("text-[10px] italic", isDark ? "text-amber-300/60" : "text-amber-800/60")}>Reason: {data.human_escalation.reason}</p>
+            <p className={cn("text-[12px] italic", isDark ? "text-amber-300/60" : "text-amber-800/60")}>Reason: {data.human_escalation.reason}</p>
           )}
         </div>
       )}
@@ -388,7 +388,7 @@ function MechanismTab({ data }: { data: OptimiseResult }) {
           "rounded-xl border p-4",
           isDark ? "border-teal-700/30 bg-teal-900/10" : "border-teal-300/40 bg-teal-50/60"
         )}>
-          <p className="text-[12px] leading-relaxed text-foreground/80">{mechSummary}</p>
+          <p className="text-[14px] leading-relaxed text-foreground/80">{mechSummary}</p>
         </div>
       )}
 
@@ -404,7 +404,7 @@ function MechanismTab({ data }: { data: OptimiseResult }) {
                 )}>
                   {mi + 1}.
                 </span>
-                <p className="text-[12px] text-foreground/80 leading-relaxed">{txt}</p>
+                <p className="text-[14px] text-foreground/80 leading-relaxed">{txt}</p>
               </li>
             );
           })}
@@ -486,7 +486,7 @@ function DoeTab({ data }: { data: OptimiseResult }) {
           {doeMatrix.some((e: any) => e.note) && (
             <div className="space-y-1 mt-1">
               {doeMatrix.filter((e: any) => e.note).map((e: any, i: number) => (
-                <p key={i} className="text-[10px] text-muted-foreground/60 italic">
+                <p key={i} className="text-[12px] text-muted-foreground/60 italic">
                   <span className={cn("font-semibold not-italic", isDark ? "text-primary/60" : "text-primary/70")}>{e.experiment_id}:</span> {e.note}
                 </p>
               ))}
@@ -534,7 +534,7 @@ function DoeTab({ data }: { data: OptimiseResult }) {
             </table>
           </div>
           {sp.interpretation && (
-            <p className="text-[11px] text-muted-foreground/80 italic leading-relaxed mt-2">{sp.interpretation}</p>
+            <p className="text-[13px] text-muted-foreground/80 italic leading-relaxed mt-2">{sp.interpretation}</p>
           )}
         </div>
       )}
@@ -544,7 +544,7 @@ function DoeTab({ data }: { data: OptimiseResult }) {
         <div className="space-y-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Safety Constraints</p>
           {sc.temperature_limits && (
-            <div className="bg-muted/20 rounded-lg p-3 border border-border/30 text-[11px] space-y-1">
+            <div className="bg-muted/20 rounded-lg p-3 border border-border/30 text-[13px] space-y-1">
               <p className="font-semibold text-foreground/80">Temperature Window</p>
               <p className="text-muted-foreground">
                 Recommended: <span className="text-foreground font-mono">{sc.temperature_limits.recommended_min_C}–{sc.temperature_limits.recommended_max_C} °C</span>
@@ -554,7 +554,7 @@ function DoeTab({ data }: { data: OptimiseResult }) {
             </div>
           )}
           {sc.pressure_limits_bar && (
-            <div className="bg-muted/20 rounded-lg p-3 border border-border/30 text-[11px]">
+            <div className="bg-muted/20 rounded-lg p-3 border border-border/30 text-[13px]">
               <p className="font-semibold text-foreground/80">Pressure Limits</p>
               <p className="text-muted-foreground">
                 Recommended max: <span className="text-foreground font-mono">{sc.pressure_limits_bar.recommended_max_bar} bar</span>
@@ -565,7 +565,7 @@ function DoeTab({ data }: { data: OptimiseResult }) {
           {sc.atmosphere_constraints?.length > 0 && (
             <div className="space-y-1">
               {sc.atmosphere_constraints.map((c: string, i: number) => (
-                <div key={i} className={cn("flex items-start gap-2 text-[11px]", isDark ? "text-amber-400/80" : "text-amber-700/80")}>
+                <div key={i} className={cn("flex items-start gap-2 text-[13px]", isDark ? "text-amber-400/80" : "text-amber-700/80")}>
                   <AlertTriangle className="w-3 h-3 mt-0.5 flex-shrink-0" />{c}
                 </div>
               ))}
@@ -574,7 +574,7 @@ function DoeTab({ data }: { data: OptimiseResult }) {
           {sc.reagent_constraints?.length > 0 && (
             <div className="space-y-1">
               {sc.reagent_constraints.map((c: string, i: number) => (
-                <div key={i} className={cn("flex items-start gap-2 text-[11px]", isDark ? "text-amber-400/80" : "text-amber-700/80")}>
+                <div key={i} className={cn("flex items-start gap-2 text-[13px]", isDark ? "text-amber-400/80" : "text-amber-700/80")}>
                   <AlertTriangle className="w-3 h-3 mt-0.5 flex-shrink-0" />{c}
                 </div>
               ))}
@@ -583,7 +583,7 @@ function DoeTab({ data }: { data: OptimiseResult }) {
           {sc.equipment_required?.length > 0 && (
             <div className="space-y-1">
               {sc.equipment_required.map((e: string, i: number) => (
-                <div key={i} className="flex items-start gap-2 text-[11px] text-primary/70">
+                <div key={i} className="flex items-start gap-2 text-[13px] text-primary/70">
                   <CheckCircle2 className="w-3 h-3 mt-0.5 flex-shrink-0" />{e.replace(/_/g, " ")}
                 </div>
               ))}
@@ -618,19 +618,19 @@ function SafetyTab({ data }: { data: OptimiseResult }) {
             />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-[13px] font-bold" style={{ color: overallColor }}>
+            <span className="text-[15px] font-bold" style={{ color: overallColor }}>
               {Math.round(si.overall_index * 100)}
             </span>
           </div>
         </div>
         <div>
           <p className="text-sm font-bold text-foreground">Overall Safety Index</p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
+          <p className="text-[13px] text-muted-foreground mt-0.5">
             {si.overall_index >= 0.7 ? "High hazard — exercise strict protocols" :
               si.overall_index >= 0.4 ? "Moderate hazard — standard precautions apply" :
                 "Low hazard — routine safety measures sufficient"}
           </p>
-          <p className="text-[10px] text-muted-foreground/50 mt-1">0 = safest · 1 = most hazardous</p>
+          <p className="text-[12px] text-muted-foreground/50 mt-1">0 = safest · 1 = most hazardous</p>
         </div>
       </div>
 
@@ -650,7 +650,7 @@ function SafetyTab({ data }: { data: OptimiseResult }) {
           {si.flags.map((f: string, i: number) => (
             <div key={i} className="flex items-start gap-2 bg-muted/20 rounded-lg p-2.5 border border-border/30">
               <ShieldAlert className={cn("w-3.5 h-3.5 flex-shrink-0 mt-0.5", isDark ? "text-amber-400" : "text-amber-600")} />
-              <p className="text-[11px] text-muted-foreground/80">{f}</p>
+              <p className="text-[13px] text-muted-foreground/80">{f}</p>
             </div>
           ))}
         </div>
@@ -673,17 +673,17 @@ function SopTab({ data }: { data: OptimiseResult }) {
         {sop.steps?.map((step: any) => (
           <div key={step.step_number} className="rounded-xl border border-border/40 bg-muted/10 overflow-hidden">
             <div className="flex items-center gap-2 px-3 py-2 bg-muted/20 border-b border-border/30">
-              <div className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center flex-shrink-0">
+              <div className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[12px] font-bold flex items-center justify-center flex-shrink-0">
                 {step.step_number}
               </div>
-              <p className="text-[11px] text-muted-foreground uppercase tracking-wider">Step {step.step_number}</p>
+              <p className="text-[13px] text-muted-foreground uppercase tracking-wider">Step {step.step_number}</p>
             </div>
             <div className="p-3 space-y-2">
-              <p className="text-[12px] text-foreground/90 leading-relaxed">{step.instruction}</p>
+              <p className="text-[14px] text-foreground/90 leading-relaxed">{step.instruction}</p>
               {step.equipment?.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                   {step.equipment.map((eq: string, i: number) => (
-                    <span key={i} className="text-[10px] px-1.5 py-0.5 bg-muted/20 border border-border/40 rounded text-muted-foreground">
+                    <span key={i} className="text-[12px] px-1.5 py-0.5 bg-muted/20 border border-border/40 rounded text-muted-foreground">
                       {eq.replace(/_/g, " ")}
                     </span>
                   ))}
@@ -692,7 +692,7 @@ function SopTab({ data }: { data: OptimiseResult }) {
               {step.safety_notes?.length > 0 && (
                 <div className="space-y-1 border-t border-border/30 pt-2 mt-2">
                   {step.safety_notes.map((note: string, i: number) => (
-                    <div key={i} className={cn("flex items-start gap-1.5 text-[10px]", isDark ? "text-amber-400/80" : "text-amber-700/80")}>
+                    <div key={i} className={cn("flex items-start gap-1.5 text-[12px]", isDark ? "text-amber-400/80" : "text-amber-700/80")}>
                       <ShieldAlert className="w-3 h-3 flex-shrink-0 mt-0.5" />{note}
                     </div>
                   ))}
@@ -708,7 +708,7 @@ function SopTab({ data }: { data: OptimiseResult }) {
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Characterisation Sequence</p>
           <ol className="space-y-1.5">
             {sop.characterisation_sequence.map((cs: string, i: number) => (
-              <li key={i} className="flex items-start gap-2 text-[11px] text-muted-foreground/80">
+              <li key={i} className="flex items-start gap-2 text-[13px] text-muted-foreground/80">
                 <span className="text-primary/60 font-mono font-bold flex-shrink-0">{i + 1}.</span>{cs}
               </li>
             ))}
@@ -760,7 +760,7 @@ function ExportTab({ data }: { data: OptimiseResult }) {
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">ELN / LIMS Record Preview</p>
 
           {eln.external_source?.source && (
-            <div className="bg-violet-500/10 border border-violet-500/20 rounded-lg p-3 text-[11px]">
+            <div className="bg-violet-500/10 border border-violet-500/20 rounded-lg p-3 text-[13px]">
               <p className={cn("font-semibold", isDark ? "text-violet-400" : "text-violet-700")}>External Source: {eln.external_source.source}</p>
               {eln.external_source.citation && (
                 <p className="text-muted-foreground/70 mt-0.5">{eln.external_source.citation}</p>
@@ -776,17 +776,17 @@ function ExportTab({ data }: { data: OptimiseResult }) {
             ["Safety Summary", eln.safety_summary],
           ].map(([label, val]) => val ? (
             <div key={label as string} className="bg-muted/20 rounded-lg p-3 border border-border/30">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">{label}</p>
-              <p className="text-[11px] text-foreground/80">{val}</p>
+              <p className="text-[12px] text-muted-foreground uppercase tracking-wider mb-1">{label}</p>
+              <p className="text-[13px] text-foreground/80">{val}</p>
             </div>
           ) : null)}
 
           {eln.characterisation_plan?.length > 0 && (
             <div className="bg-muted/20 rounded-lg p-3 border border-border/30">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">Characterisation Plan</p>
+              <p className="text-[12px] text-muted-foreground uppercase tracking-wider mb-2">Characterisation Plan</p>
               <ul className="space-y-1">
                 {eln.characterisation_plan.map((cp: string, i: number) => (
-                  <li key={i} className="flex items-start gap-1.5 text-[11px] text-foreground/70">
+                  <li key={i} className="flex items-start gap-1.5 text-[13px] text-foreground/70">
                     <span className="text-primary/50">·</span>{cp}
                   </li>
                 ))}
@@ -795,7 +795,7 @@ function ExportTab({ data }: { data: OptimiseResult }) {
           )}
 
           {eln.metadata && (
-            <p className="text-[10px] text-muted-foreground/40 text-right">
+            <p className="text-[12px] text-muted-foreground/40 text-right">
               Generated by {eln.metadata.created_by} · v{eln.metadata.version} · {eln.metadata.created_at_utc}
             </p>
           )}
@@ -821,7 +821,7 @@ function ExportTab({ data }: { data: OptimiseResult }) {
             {data.assessment_result.subscores && (
               <div className="grid grid-cols-2 gap-2">
                 {Object.entries(data.assessment_result.subscores).map(([k, v]) => (
-                  <div key={k} className="bg-muted/20 rounded px-2 py-1.5 text-[10px]">
+                  <div key={k} className="bg-muted/20 rounded px-2 py-1.5 text-[12px]">
                     <span className="text-muted-foreground capitalize">{k.replace("_", " ")}: </span>
                     <span className="font-bold text-foreground">{v as number}</span>
                   </div>
@@ -831,7 +831,7 @@ function ExportTab({ data }: { data: OptimiseResult }) {
             {data.assessment_result.feedback?.length > 0 && (
               <div className="space-y-1.5 border-t border-border/30 pt-3">
                 {data.assessment_result.feedback.map((fb: string, i: number) => (
-                  <div key={i} className="flex items-start gap-1.5 text-[11px] text-muted-foreground">
+                  <div key={i} className="flex items-start gap-1.5 text-[13px] text-muted-foreground">
                     <CheckCircle2 className="w-3 h-3 text-primary/60 flex-shrink-0 mt-0.5" />{fb}
                   </div>
                 ))}
@@ -967,7 +967,7 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
                 </div>
                 <div>
                   <h2 className="text-sm font-bold text-foreground tracking-wide">Reaction Optimisation Engine</h2>
-                  <p className="text-[10px] text-muted-foreground/60">{result.reactionName}</p>
+                  <p className="text-[12px] text-muted-foreground/60">{result.reactionName}</p>
                 </div>
                 <button onClick={onClose} className="ml-auto w-7 h-7 rounded-lg bg-muted/20 hover:bg-muted/40 flex items-center justify-center transition-colors">
                   <X className="w-3.5 h-3.5 text-muted-foreground" />
@@ -979,7 +979,7 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
                 <div className="w-56 flex-shrink-0 border-r border-border/40 bg-muted/10 flex flex-col p-4 gap-4 overflow-y-auto">
                   {/* Mode */}
                   <div className="space-y-2">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Mode</p>
+                    <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Mode</p>
                     {([
                       ["STANDARD", "Standard", Beaker],
                       ["EXTERNAL_ROUTE_STEP", "External Route", FlaskConical],
@@ -989,7 +989,7 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
                         key={m}
                         onClick={() => setMode(m as Mode)}
                         className={cn(
-                          "w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[11px] font-medium transition-colors",
+                          "w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors",
                           mode === m
                             ? "bg-primary/15 border border-primary/30 text-primary"
                             : "bg-muted/10 border border-border/40 text-muted-foreground hover:bg-muted/20"
@@ -1003,7 +1003,7 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
 
                   {/* Goal */}
                   <div className="space-y-2">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Goal</p>
+                    <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Goal</p>
                     {([
                       ["MAX_YIELD", "Max Yield", Target, "text-emerald-400"],
                       ["SAFER_GREENER", "Safer / Greener", Leaf, "text-green-400"],
@@ -1013,7 +1013,7 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
                         key={g}
                         onClick={() => setGoal(g as Goal)}
                         className={cn(
-                          "w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[11px] font-medium transition-colors",
+                          "w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors",
                           goal === g
                             ? "bg-muted/30 border border-border/60 text-foreground"
                             : "bg-muted/10 border border-border/40 text-muted-foreground hover:bg-muted/20"
@@ -1028,19 +1028,19 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
                   {/* External context */}
                   {mode === "EXTERNAL_ROUTE_STEP" && (
                     <div className="space-y-2">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Literature Reference</p>
+                      <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Literature Reference</p>
                       <input
                         value={externalCitation}
                         onChange={e => setExternalCitation(e.target.value)}
                         placeholder="DOI or citation"
-                        className="w-full px-2 py-1.5 bg-background border border-border/50 rounded-lg text-[11px] text-foreground placeholder:text-muted-foreground/40 outline-none focus:border-primary/40"
+                        className="w-full px-2 py-1.5 bg-background border border-border/50 rounded-lg text-[13px] text-foreground placeholder:text-muted-foreground/40 outline-none focus:border-primary/40"
                       />
                       <textarea
                         value={externalConditions}
                         onChange={e => setExternalConditions(e.target.value)}
                         placeholder="Original conditions text…"
                         rows={3}
-                        className="w-full px-2 py-1.5 bg-background border border-border/50 rounded-lg text-[11px] text-foreground placeholder:text-muted-foreground/40 outline-none focus:border-primary/40 resize-none"
+                        className="w-full px-2 py-1.5 bg-background border border-border/50 rounded-lg text-[13px] text-foreground placeholder:text-muted-foreground/40 outline-none focus:border-primary/40 resize-none"
                       />
                     </div>
                   )}
@@ -1049,7 +1049,7 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
                   <button
                     onClick={runOptimisation}
                     disabled={loading}
-                    className="w-full mt-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-[12px] hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="w-full mt-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-[14px] hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     {loading ? (
                       <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Running…</>
@@ -1068,7 +1068,7 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-foreground/70">Configure & Run</p>
-                        <p className="text-[11px] text-muted-foreground/50 mt-1 max-w-xs">
+                        <p className="text-[13px] text-muted-foreground/50 mt-1 max-w-xs">
                           Select a mode and optimisation goal, then click Optimise to get AI-powered condition recommendations, safety analysis, SOP, and ELN export.
                         </p>
                       </div>
@@ -1086,7 +1086,7 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
                     <div className="flex-1 flex items-center justify-center p-8">
                       <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-center max-w-sm">
                         <p className="text-sm text-destructive font-semibold">Optimisation failed</p>
-                        <p className="text-[11px] text-muted-foreground mt-1">{error}</p>
+                        <p className="text-[13px] text-muted-foreground mt-1">{error}</p>
                       </div>
                     </div>
                   )}
@@ -1102,7 +1102,7 @@ export function OptimiseModal({ result, isOpen, onClose }: OptimiseModalProps) {
                               key={tab.id}
                               onClick={() => setActiveTab(tab.id)}
                               className={cn(
-                                "flex items-center gap-1.5 px-3 py-3 text-[11px] font-medium border-b-2 transition-colors whitespace-nowrap",
+                                "flex items-center gap-1.5 px-3 py-3 text-[13px] font-medium border-b-2 transition-colors whitespace-nowrap",
                                 activeTab === tab.id
                                   ? "border-primary text-primary"
                                   : "border-transparent text-muted-foreground hover:text-foreground"

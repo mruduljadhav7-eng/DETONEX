@@ -19,12 +19,12 @@ export function ThemeToggle({ className }: { className?: string }) {
       {theme === "dark" ? (
         <>
           <Sun className="w-3.5 h-3.5" />
-          <span className="text-[11px] font-medium tracking-wide hidden sm:inline">Light</span>
+          <span className="text-[13px] font-medium tracking-wide hidden sm:inline">Light</span>
         </>
       ) : (
         <>
           <Moon className="w-3.5 h-3.5" />
-          <span className="text-[11px] font-medium tracking-wide hidden sm:inline">Dark</span>
+          <span className="text-[13px] font-medium tracking-wide hidden sm:inline">Dark</span>
         </>
       )}
     </button>

@@ -56,14 +56,14 @@ function routingIcon(routing: GuideResponse["routing"]) {
 function routingBadge(routing: GuideResponse["routing"]) {
   if (routing === "NEEDS_EXPERT_REVIEW") {
     return (
-      <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border bg-amber-500/10 text-amber-600 border-amber-500/30 uppercase tracking-wide">
+      <span className="text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded border bg-amber-500/10 text-amber-600 border-amber-500/30 uppercase tracking-wide">
         Expert Review
       </span>
     );
   }
   if (routing === "SAFE_REFUSAL") {
     return (
-      <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border bg-red-500/10 text-red-600 border-red-500/30 uppercase tracking-wide">
+      <span className="text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded border bg-red-500/10 text-red-600 border-red-500/30 uppercase tracking-wide">
         Restricted Topic
       </span>
     );
@@ -113,8 +113,8 @@ function GuideBubble({
       {response.steps && response.steps.length > 0 && (
         <ol className="space-y-1.5 mt-1">
           {response.steps.map((step, i) => (
-            <li key={i} className="flex items-start gap-2 text-[11px] text-foreground/80 leading-relaxed">
-              <span className="flex-shrink-0 w-4 h-4 rounded-full bg-primary/15 text-primary text-[9px] font-bold flex items-center justify-center mt-0.5">
+            <li key={i} className="flex items-start gap-2 text-[13px] text-foreground/80 leading-relaxed">
+              <span className="flex-shrink-0 w-4 h-4 rounded-full bg-primary/15 text-primary text-[11px] font-bold flex items-center justify-center mt-0.5">
                 {i + 1}
               </span>
               {step}
@@ -127,7 +127,7 @@ function GuideBubble({
       {showNav && (
         <button
           onClick={() => response.ui_action.target && onNavigate(response.ui_action.target)}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/12 border border-primary/30 rounded-md text-[10px] text-primary font-semibold hover:bg-primary/20 transition-colors mt-1"
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/12 border border-primary/30 rounded-md text-[12px] text-primary font-semibold hover:bg-primary/20 transition-colors mt-1"
         >
           <ArrowRight className="w-3 h-3" />
           {navLabel}
@@ -138,7 +138,7 @@ function GuideBubble({
       {response.follow_up_suggestion && (
         <div className="flex items-start gap-1.5 pt-2 border-t border-border/30">
           <ChevronRight className="w-3 h-3 text-primary/40 flex-shrink-0 mt-0.5" />
-          <p className="text-[10px] text-muted-foreground/60 italic leading-relaxed">
+          <p className="text-[12px] text-muted-foreground/60 italic leading-relaxed">
             {response.follow_up_suggestion}
           </p>
         </div>
@@ -274,7 +274,7 @@ export function GuideChat({ pageContext }: {
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-foreground">MJ Labs Guide</p>
-                    <p className="text-[9px] text-muted-foreground/55 font-mono">In-app assistant</p>
+                    <p className="text-[11px] text-muted-foreground/55 font-mono">In-app assistant</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
@@ -309,19 +309,19 @@ export function GuideChat({ pageContext }: {
                       <p className="text-xs font-semibold text-foreground">
                         Hi! I'm your MJ Labs guide.
                       </p>
-                      <p className="text-[11px] text-muted-foreground/75 leading-relaxed">
+                      <p className="text-[13px] text-muted-foreground/75 leading-relaxed">
                         Ask me anything about the app — how to run reactions, navigate pages, set up equipment, or use retrosynthesis.
                       </p>
                     </div>
                     <div className="space-y-1.5">
-                      <p className="text-[9px] font-mono font-semibold uppercase tracking-wider text-muted-foreground/50 px-0.5">
+                      <p className="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted-foreground/50 px-0.5">
                         Try asking:
                       </p>
                       {SUGGESTED.map((s, i) => (
                         <button
                           key={i}
                           onClick={() => send(s)}
-                          className="w-full text-left px-3 py-2 text-[11px] text-foreground/80 bg-muted/20 hover:bg-muted/40 border border-border/40 hover:border-border/70 rounded-lg transition-all flex items-center gap-2 group"
+                          className="w-full text-left px-3 py-2 text-[13px] text-foreground/80 bg-muted/20 hover:bg-muted/40 border border-border/40 hover:border-border/70 rounded-lg transition-all flex items-center gap-2 group"
                         >
                           <ChevronRight className="w-3 h-3 text-primary/40 group-hover:text-primary/70 flex-shrink-0 transition-colors" />
                           {s}
@@ -351,12 +351,12 @@ export function GuideChat({ pageContext }: {
                           {msg.loading ? (
                             <div className="flex items-center gap-2">
                               <Loader2 className="w-3.5 h-3.5 text-primary/60 animate-spin" />
-                              <span className="text-[11px] text-muted-foreground/60 font-mono">Thinking…</span>
+                              <span className="text-[13px] text-muted-foreground/60 font-mono">Thinking…</span>
                             </div>
                           ) : msg.error ? (
                             <div className="flex items-start gap-2">
                               <AlertTriangle className="w-3.5 h-3.5 text-amber-500 flex-shrink-0 mt-0.5" />
-                              <p className="text-[11px] text-muted-foreground/70">{msg.text}</p>
+                              <p className="text-[13px] text-muted-foreground/70">{msg.text}</p>
                             </div>
                           ) : msg.response ? (
                             <GuideBubble response={msg.response} onNavigate={handleNavigate} />
@@ -394,7 +394,7 @@ export function GuideChat({ pageContext }: {
                     )}
                   </button>
                 </div>
-                <p className="text-[9px] text-muted-foreground/35 font-mono text-center mt-2">
+                <p className="text-[11px] text-muted-foreground/35 font-mono text-center mt-2">
                   MJ Labs Guide · press Enter to send
                 </p>
               </div>

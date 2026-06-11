@@ -611,7 +611,7 @@ function IngredientCombobox({
                   <div className="flex items-center gap-1 flex-wrap">
                     <span className="text-xs font-medium text-foreground">{ing.name}</span>
                     {chipAliases.map(a => (
-                      <span key={a} className="px-1 py-0 text-[11px] bg-primary/8 border border-primary/15 text-primary/50 rounded font-mono">{a}</span>
+                      <span key={a} className="px-1 py-0 text-[13px] bg-primary/8 border border-primary/15 text-primary/50 rounded font-mono">{a}</span>
                     ))}
                   </div>
                   {matchedAlias && normIngredient(matchedAlias) !== normIngredient(ing.name) && (
@@ -915,7 +915,7 @@ function ProvenanceBadge({ label, color }: { label: string; color: string }) {
   };
   return (
     <span className={cn(
-      "inline-block text-[11px] font-mono font-semibold px-1 py-0.5 rounded border leading-none whitespace-nowrap ml-1 align-middle",
+      "inline-block text-[13px] font-mono font-semibold px-1 py-0.5 rounded border leading-none whitespace-nowrap ml-1 align-middle",
       cls[color] ?? cls.gray,
     )}>
       {label}
@@ -1214,9 +1214,10 @@ function BurnRateCurveChart({
   const { points, isUserCalibrated, refLaw } = chartData;
 
   const axisProps = {
-    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
-    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+    tickMargin: 8,
+    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
   };
 
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
@@ -1225,7 +1226,7 @@ function BurnRateCurveChart({
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 12,
+    fontSize: 14,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -1400,7 +1401,7 @@ function BurnRateCurveChart({
         )}
       </div>
 
-      <div ref={chartRef} className="h-56 w-full" style={{ cursor: "zoom-in", touchAction: "pan-x" }}>
+      <div ref={chartRef} className="h-72 w-full" style={{ cursor: "zoom-in", touchAction: "pan-x" }}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={points} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
             <CartesianGrid {...gridProps} />
@@ -1408,7 +1409,7 @@ function BurnRateCurveChart({
               dataKey="p"
               type="number"
               domain={[pMin, pMax]}
-              label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
@@ -1483,7 +1484,7 @@ function BurnRateCurveChart({
                 stroke={`${CHART_COLORS.tf}40`}
                 strokeDasharray="3 2"
                 strokeWidth={1}
-                label={{ value: "extrapolated", position: "insideTopLeft", fontSize: 8, fill: `${CHART_COLORS.tf}B3` }}
+                label={{ value: "extrapolated", position: "insideTopLeft", fontSize: 10, fill: `${CHART_COLORS.tf}B3` }}
               />
             )}
             {calibratedPMax != null && calibratedPMax < pMax && (
@@ -1494,7 +1495,7 @@ function BurnRateCurveChart({
                 stroke={`${CHART_COLORS.tf}40`}
                 strokeDasharray="3 2"
                 strokeWidth={1}
-                label={{ value: "extrapolated", position: "insideTopRight", fontSize: 8, fill: `${CHART_COLORS.tf}B3` }}
+                label={{ value: "extrapolated", position: "insideTopRight", fontSize: 10, fill: `${CHART_COLORS.tf}B3` }}
               />
             )}
             {isOpPressureInRange && (
@@ -1556,7 +1557,7 @@ const CHART_TOOLTIP_BASE_STYLE: React.CSSProperties = {
   backgroundColor: "hsl(var(--popover))",
   border: "1px solid hsl(var(--border) / 0.6)",
   borderRadius: 6,
-  fontSize: 12,
+  fontSize: 14,
   color: "hsl(var(--foreground))",
   padding: "6px 10px",
 };
@@ -1721,9 +1722,10 @@ function IspVsOfChart({
   if (!chartData) return null;
 
   const axisProps = {
-    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
-    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+    tickMargin: 8,
+    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
   };
 
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
@@ -1732,7 +1734,7 @@ function IspVsOfChart({
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 12,
+    fontSize: 14,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -1772,7 +1774,7 @@ function IspVsOfChart({
           )}
         </div>
       </div>
-      <div className="h-60 w-full" ref={chartRef}>
+      <div className="h-72 w-full" ref={chartRef}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
             <CartesianGrid {...gridProps} />
@@ -1780,7 +1782,7 @@ function IspVsOfChart({
               dataKey="of"
               type="number"
               domain={["dataMin", "dataMax"]}
-              label={{ value: "O/F mass ratio", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={{ value: "O/F mass ratio", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
@@ -1883,16 +1885,17 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
   if (!chartData) return null;
 
   const axisProps = {
-    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
-    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+    tickMargin: 8,
+    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
   };
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 12,
+    fontSize: 14,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -1914,7 +1917,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
           )}
         </div>
       </div>
-      <div className="h-60 w-full" ref={chartRef}>
+      <div className="h-72 w-full" ref={chartRef}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
             <CartesianGrid {...gridProps} />
@@ -1922,7 +1925,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
               dataKey="eps"
               type="number"
               domain={["dataMin", "dataMax"]}
-              label={{ value: "Expansion ratio ε = Ae/At", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={{ value: "Expansion ratio ε = Ae/At", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
@@ -2024,16 +2027,17 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
   if (!chartData) return null;
 
   const axisProps = {
-    tick:     { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+    tick:     { fontSize: 11, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
-    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+    tickMargin: 8,
+    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
   };
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border:          "1px solid hsl(var(--border) / 0.6)",
     borderRadius:    6,
-    fontSize:        10,
+    fontSize: 12,
     color:           "hsl(var(--foreground))",
     padding:         "4px 8px",
   };
@@ -2054,7 +2058,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
       </div>
 
       {/* Ab vs Web Fraction */}
-      <div className="h-52 w-full">
+      <div className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={chartData} margin={{ top: 4, right: 10, bottom: 22, left: 2 }}>
             <CartesianGrid {...gridProps} />
@@ -2062,14 +2066,14 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
               dataKey="wf"
               type="number"
               domain={[0, 1]}
-              label={{ value: "Web Fraction", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={{ value: "Web Fraction", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
               yAxisId="Ab"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Ab (cm²)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={{ value: "Ab (cm²)", angle: -90, position: "insideLeft", offset: 16, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
               width={52}
               {...axisProps}
             />
@@ -2078,7 +2082,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
               orientation="right"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Kn", angle: 90, position: "insideRight", offset: -6, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={{ value: "Kn", angle: 90, position: "insideRight", offset: -6, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
               width={36}
               {...axisProps}
             />
@@ -2095,7 +2099,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
               y={150}
               stroke={CHART_COLORS.tf + "B3"}
               strokeDasharray="5 3"
-              label={{ value: "Kn 150", position: "insideTopRight", fontSize: 8, fill: CHART_COLORS.tf + "CC" }}
+              label={{ value: "Kn 150", position: "insideTopRight", fontSize: 10, fill: CHART_COLORS.tf + "CC" }}
             />
             <Line
               yAxisId="Kn"
@@ -2291,9 +2295,10 @@ function IBTimeSeriesCharts({ ts }: {
   if (!pressureData && !velocityData) return null;
 
   const axisProps = {
-    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
-    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+    tickMargin: 8,
+    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
   };
 
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
@@ -2302,7 +2307,7 @@ function IBTimeSeriesCharts({ ts }: {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 12,
+    fontSize: 14,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -2328,7 +2333,7 @@ function IBTimeSeriesCharts({ ts }: {
               label="Download PNG"
             />
           </div>
-          <div ref={pressureRef} className="h-56 w-full">
+          <div ref={pressureRef} className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={pressureData} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
                 <CartesianGrid {...gridProps} />
@@ -2336,14 +2341,14 @@ function IBTimeSeriesCharts({ ts }: {
                   dataKey="t"
                   type="number"
                   domain={["auto", "auto"]}
-                  label={{ value: "Time (s)", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+                  label={{ value: "Time (s)", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
                   {...axisProps}
                 />
                 <YAxis
                   dataKey="p"
                   type="number"
                   domain={[0, "auto"]}
-                  label={{ value: "Pressure (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+                  label={{ value: "Pressure (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
                   width={52}
                   {...axisProps}
                 />
@@ -2377,7 +2382,7 @@ function IBTimeSeriesCharts({ ts }: {
               label="Download PNG"
             />
           </div>
-          <div ref={velocityRef} className="h-56 w-full">
+          <div ref={velocityRef} className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={velocityData} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
                 <CartesianGrid {...gridProps} />
@@ -2385,14 +2390,14 @@ function IBTimeSeriesCharts({ ts }: {
                   dataKey="x"
                   type="number"
                   domain={["auto", "auto"]}
-                  label={{ value: "Position (m)", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+                  label={{ value: "Position (m)", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
                   {...axisProps}
                 />
                 <YAxis
                   dataKey="v"
                   type="number"
                   domain={[0, "auto"]}
-                  label={{ value: "Velocity (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+                  label={{ value: "Velocity (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
                   width={52}
                   {...axisProps}
                 />
@@ -2503,7 +2508,7 @@ function NfpaClassReferencePanel({ totalImpulseNs }: { totalImpulseNs?: number |
             NFPA / NAR Motor Class Reference
           </span>
           {currentLetter && (
-            <span className="inline-flex items-center px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[11px] font-bold font-mono text-sky-700 dark:text-sky-400 leading-none">
+            <span className="inline-flex items-center px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[13px] font-bold font-mono text-sky-700 dark:text-sky-400 leading-none">
               Class {currentLetter}
             </span>
           )}
@@ -2578,7 +2583,7 @@ function NfpaClassReferencePanel({ totalImpulseNs }: { totalImpulseNs?: number |
 
 const GRAIN_GEOM_LABELS: Record<string, string> = {
   bates: "BATES",
-  cylindrical_core: "Cyl. Core",
+  cylindrical_core: "Cylindrical Core",
   finocyl: "Finocyl",
   star: "Star",
   end_burning: "End-Burning",
@@ -2640,16 +2645,17 @@ function MotorPerformanceChart({
   const burnTime = ts.burn_time_s ?? perf?.burn_time_s;
 
   const axisProps = {
-    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
-    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+    tickMargin: 8,
+    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
   };
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 12,
+    fontSize: 14,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -2761,7 +2767,7 @@ function MotorPerformanceChart({
         </span>
       </div>
 
-      <div ref={chartRef} className="h-64 w-full">
+      <div ref={chartRef} className="h-80 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={chartData} margin={{ top: 6, right: 44, bottom: 22, left: 2 }}>
             <CartesianGrid {...gridProps} />
@@ -2769,7 +2775,7 @@ function MotorPerformanceChart({
               dataKey="t"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Time (ms)", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={{ value: "Time (ms)", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
@@ -2777,7 +2783,7 @@ function MotorPerformanceChart({
               orientation="left"
               type="number"
               domain={[0, "auto"]}
-              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
               width={52}
               {...axisProps}
             />
@@ -2786,7 +2792,7 @@ function MotorPerformanceChart({
               orientation="right"
               type="number"
               domain={[0, "auto"]}
-              label={{ value: "Pc (MPa)", angle: 90, position: "insideRight", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={{ value: "Pc (MPa)", angle: 90, position: "insideRight", offset: 16, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
               width={40}
               {...axisProps}
             />
@@ -2845,7 +2851,7 @@ function MotorPerformanceChart({
               tooltip="∫F dt over the full burn — determines ΔV capability"
               valueExtra={(
                 <span
-                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[11px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none"
+                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[13px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none"
                   title={`NFPA 1125 / NAR Class ${nfpa.letter}: ${rangeLabel}. Each class doubles the previous: A = 0–1.26 N·s, B = 1.26–2.5 N·s … O = 10 240–20 480 N·s.`}
                 >
                   {nfpa.letter}
@@ -2905,16 +2911,17 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
   }, [curves]);
 
   const axisProps = {
-    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
-    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+    tickMargin: 8,
+    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
   };
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 12,
+    fontSize: 14,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -2934,7 +2941,7 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
           <div key={c.geometry_type} className="flex items-center gap-1.5">
             <span className="inline-block w-5 h-0.5 rounded" style={{ backgroundColor: GEOM_COMPARE_COLORS[c.geometry_type] ?? "#888" }} />
             <span className="text-xs font-semibold text-foreground/70">{c.label}</span>
-            <span className={cn("text-[11px] px-1 py-0.5 rounded border font-medium", burnBadgeCls(c.burn_classification))}>
+            <span className={cn("text-[13px] px-1 py-0.5 rounded border font-medium", burnBadgeCls(c.burn_classification))}>
               {c.burn_classification.charAt(0).toUpperCase() + c.burn_classification.slice(1)}
             </span>
           </div>
@@ -2942,7 +2949,7 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
       </div>
 
       {/* Overlaid thrust chart */}
-      <div ref={chartRef} className="h-64 w-full">
+      <div ref={chartRef} className="h-80 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={chartData} margin={{ top: 6, right: 8, bottom: 22, left: 2 }}>
             <CartesianGrid {...gridProps} />
@@ -2950,13 +2957,13 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
               dataKey="t"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Time (ms)", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={{ value: "Time (ms)", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
               type="number"
               domain={[0, "auto"]}
-              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
               width={52}
               {...axisProps}
             />
@@ -3064,16 +3071,17 @@ function GunVelocityPositionChart({
 
   const velColor = CHART_COLORS.isp;
   const axisProps = {
-    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
-    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+    tickMargin: 8,
+    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
   };
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 12,
+    fontSize: 14,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -3096,7 +3104,7 @@ function GunVelocityPositionChart({
         </div>
       </div>
 
-      <div ref={chartRef} style={{ height: 120 }} className="w-full">
+      <div ref={chartRef} style={{ height: 160 }} className="w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={chartData} margin={{ top: 6, right: 8, bottom: 22, left: 2 }}>
             <CartesianGrid {...gridProps} />
@@ -3104,14 +3112,14 @@ function GunVelocityPositionChart({
               dataKey="x"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Position (m)", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={{ value: "Position (m)", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
               yAxisId="vel"
               type="number"
               domain={[0, "auto"]}
-              label={{ value: "v (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={{ value: "v (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
               width={48}
               {...axisProps}
             />
@@ -3127,7 +3135,7 @@ function GunVelocityPositionChart({
                 stroke={velColor}
                 strokeDasharray="4 3"
                 strokeWidth={1}
-                label={{ value: "Muzzle", position: "top", fontSize: 8, fill: velColor }}
+                label={{ value: "Muzzle", position: "top", fontSize: 10, fill: velColor }}
               />
             )}
             <Line
@@ -3267,16 +3275,17 @@ function GunPressureChart({
   const pcColor  = CHART_COLORS.pc;
   const velColor = CHART_COLORS.isp;
   const axisProps = {
-    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
-    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+    tickMargin: 8,
+    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
   };
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 12,
+    fontSize: 14,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -3290,7 +3299,7 @@ function GunPressureChart({
             Ballistic Pressure-Time
           </span>
           {hasVelocity && (
-            <span className="text-[11px] text-muted-foreground/40">+ velocity</span>
+            <span className="text-[13px] text-muted-foreground/40">+ velocity</span>
           )}
         </div>
         <div className="flex items-center gap-1.5">
@@ -3302,7 +3311,7 @@ function GunPressureChart({
         </div>
       </div>
 
-      <div ref={chartRef} style={{ height: 140 }} className="w-full">
+      <div ref={chartRef} style={{ height: 180 }} className="w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={chartData} margin={{ top: 6, right: hasVelocity ? 52 : 8, bottom: 22, left: 2 }}>
             <CartesianGrid {...gridProps} />
@@ -3310,14 +3319,14 @@ function GunPressureChart({
               dataKey="t"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Time (ms)", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={{ value: "Time (ms)", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
               yAxisId="pc"
               type="number"
               domain={[0, "auto"]}
-              label={{ value: "Pc (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              label={{ value: "Pc (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
               width={48}
               {...axisProps}
             />
@@ -3327,9 +3336,9 @@ function GunPressureChart({
                 orientation="right"
                 type="number"
                 domain={[0, "auto"]}
-                label={{ value: "v (m/s)", angle: 90, position: "insideRight", offset: -4, fontSize: 10, fill: velColor + "99" }}
+                label={{ value: "v (m/s)", angle: 90, position: "insideRight", offset: -4, fontSize: 12, fill: velColor + "99" }}
                 width={44}
-                tick={{ fontSize: 9, fill: velColor + "99" }}
+                tick={{ fontSize: 11, fill: velColor + "99" }}
                 tickLine={false}
                 axisLine={{ stroke: velColor + "40" }}
               />
@@ -3351,7 +3360,7 @@ function GunPressureChart({
                 stroke={pcColor}
                 strokeDasharray="4 3"
                 strokeWidth={1}
-                label={{ value: "Peak", position: "top", fontSize: 8, fill: pcColor }}
+                label={{ value: "Peak", position: "top", fontSize: 10, fill: pcColor }}
               />
             )}
             {/* Burn-end annotation */}
@@ -3362,7 +3371,7 @@ function GunPressureChart({
                 stroke="hsl(var(--muted-foreground) / 0.45)"
                 strokeDasharray="3 3"
                 strokeWidth={1}
-                label={{ value: "Burn end", position: "top", fontSize: 8, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                label={{ value: "Burn end", position: "top", fontSize: 10, fill: "hsl(var(--muted-foreground) / 0.5)" }}
               />
             )}
             {/* Bore-exit annotation */}
@@ -3373,7 +3382,7 @@ function GunPressureChart({
                 stroke={CHART_ANNOTATION_COLORS.optimalSubtle}
                 strokeDasharray="4 3"
                 strokeWidth={1}
-                label={{ value: "Bore exit", position: "top", fontSize: 8, fill: CHART_ANNOTATION_COLORS.optimalMuted }}
+                label={{ value: "Bore exit", position: "top", fontSize: 10, fill: CHART_ANNOTATION_COLORS.optimalMuted }}
               />
             )}
             <Line
@@ -3434,7 +3443,7 @@ function GunPressureChart({
       </div>
 
       {hasVelocity && (
-        <div className="flex items-center gap-3 text-[11px] text-muted-foreground/50">
+        <div className="flex items-center gap-3 text-[13px] text-muted-foreground/50">
           <span className="flex items-center gap-1">
             <span className="inline-block w-6 h-px bg-amber-400/70" />
             Pc (MPa)
@@ -3553,7 +3562,7 @@ function ArrheniusPlot({
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 12,
+    fontSize: 14,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -3596,14 +3605,14 @@ function ArrheniusPlot({
         </div>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1">
-            <span className="text-[11px] text-muted-foreground/50 whitespace-nowrap">τ limit:</span>
+            <span className="text-[13px] text-muted-foreground/50 whitespace-nowrap">τ limit:</span>
             <div className="flex rounded overflow-hidden border border-border/40">
               {SAFE_LIFE_OPTIONS.map(opt => (
                 <button
                   key={opt.years}
                   onClick={() => setSafeLifeYears(opt.years)}
                   className={cn(
-                    "px-1.5 py-0.5 text-[11px] leading-none transition-colors",
+                    "px-1.5 py-0.5 text-[13px] leading-none transition-colors",
                     safeLifeYears === opt.years
                       ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-semibold"
                       : "text-muted-foreground/50 hover:bg-muted/30",
@@ -3621,7 +3630,7 @@ function ArrheniusPlot({
           />
         </div>
       </div>
-      <div ref={chartRef} className="h-56 w-full">
+      <div ref={chartRef} className="h-72 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={chartData} margin={{ top: 4, right: 10, bottom: 32, left: 4 }}>
             <CartesianGrid {...gridProps} />
@@ -3635,7 +3644,7 @@ function ArrheniusPlot({
                 value: "Temperature (°C)  /  1000·T⁻¹ (K⁻¹)",
                 position: "insideBottom",
                 offset: -26,
-                fontSize: 9,
+                fontSize: 11,
                 fill: "hsl(var(--muted-foreground) / 0.5)",
               }}
               {...axisProps}
@@ -3649,11 +3658,11 @@ function ArrheniusPlot({
                 angle: -90,
                 position: "insideLeft",
                 offset: 14,
-                fontSize: 9,
+                fontSize: 11,
                 fill: "hsl(var(--muted-foreground) / 0.5)",
               }}
               width={44}
-              tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+              tick={{ fontSize: 11, fill: "hsl(var(--foreground) / 0.85)" }}
               {...axisProps}
             />
             <ReTooltip
@@ -3682,7 +3691,7 @@ function ArrheniusPlot({
                 label={{
                   value: `DSC ${dsc_onset_c!.toFixed(0)}°C`,
                   position: "top",
-                  fontSize: 8,
+                  fontSize: 10,
                   fill: CHART_ANNOTATION_COLORS.danger,
                 }}
               />
@@ -3695,14 +3704,14 @@ function ArrheniusPlot({
               label={{
                 value: `τ = ${safeLifeLabel}`,
                 position: "insideTopRight",
-                fontSize: 8,
+                fontSize: 10,
                 fill: CHART_ANNOTATION_COLORS.optimal,
               }}
             />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <p className="text-[11px] text-muted-foreground/40 mt-0.5 leading-snug">
+      <p className="text-[13px] text-muted-foreground/40 mt-0.5 leading-snug">
         log₁₀(k) = log₁₀(A) − Eₐ/(R·T·ln 10). Straight line confirms Arrhenius behaviour; slope = −Eₐ/(R·ln 10). Dashed red line: DSC onset. Dashed green line: safe-rate threshold (k = 1/τ); temperatures above the intersection mark where storage life falls below τ.
       </p>
     </div>
@@ -4070,7 +4079,7 @@ function ThermalKineticsPanel({
               T_crit Sensitivity — {sensitivityChart.shortName} mass fraction (±20 %)
             </div>
           </div>
-          <div className="h-32 w-full">
+          <div className="h-44 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart
                 data={sensitivityChart.data}
@@ -4084,12 +4093,12 @@ function ThermalKineticsPanel({
                   tickFormatter={(v: number) => `${Number(v).toFixed(0)}%`}
                   tickLine={false}
                   axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
-                  tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+                  tick={{ fontSize: 11, fill: "hsl(var(--foreground) / 0.85)" }}
                   label={{
                     value: `${sensitivityChart.shortName} mass fraction`,
                     position: "insideBottom",
                     offset: -10,
-                    fontSize: 9,
+                    fontSize: 11,
                     fill: "hsl(var(--muted-foreground) / 0.5)",
                   }}
                 />
@@ -4100,14 +4109,14 @@ function ThermalKineticsPanel({
                   tickFormatter={(v: number) => `${Number(v).toFixed(0)}`}
                   tickLine={false}
                   axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
-                  tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+                  tick={{ fontSize: 11, fill: "hsl(var(--foreground) / 0.85)" }}
                   width={36}
                   label={{
                     value: "T_crit (°C)",
                     angle: -90,
                     position: "insideLeft",
                     offset: 12,
-                    fontSize: 9,
+                    fontSize: 11,
                     fill: "hsl(var(--muted-foreground) / 0.5)",
                   }}
                 />
@@ -4116,7 +4125,7 @@ function ThermalKineticsPanel({
                     backgroundColor: "hsl(var(--popover))",
                     border: "1px solid hsl(var(--border) / 0.6)",
                     borderRadius: 6,
-                    fontSize: 12,
+                    fontSize: 14,
                     color: "hsl(var(--foreground))",
                     padding: "4px 8px",
                   }}
@@ -4148,7 +4157,7 @@ function ThermalKineticsPanel({
               </ComposedChart>
             </ResponsiveContainer>
           </div>
-          <p className="text-[11px] text-muted-foreground/40 mt-0.5 leading-snug">
+          <p className="text-[13px] text-muted-foreground/40 mt-0.5 leading-snug">
             Marker = current composition. Other components are rescaled
             proportionally so total mass is preserved. Threshold τ = {storageDays} d.
           </p>
@@ -4179,7 +4188,7 @@ function ThermalKineticsPanel({
               </tbody>
             </table>
           </div>
-          <p className="text-[11px] text-muted-foreground/40 mt-0.5 leading-snug">
+          <p className="text-[13px] text-muted-foreground/40 mt-0.5 leading-snug">
             τ = 1/k(T), k(T) = A·exp(−Eₐ/RT). Time constant for 63% decomposition.
           </p>
         </div>
@@ -4216,7 +4225,7 @@ function ThermalKineticsPanel({
       {(kin.references ?? []).length > 0 && (
         <ul className="mt-1.5 space-y-0.5">
           {(kin.references ?? []).map((r, i) => (
-            <li key={i} className="text-[11px] text-muted-foreground/40 leading-snug">• {r}</li>
+            <li key={i} className="text-[13px] text-muted-foreground/40 leading-snug">• {r}</li>
           ))}
         </ul>
       )}
@@ -4227,9 +4236,10 @@ function ThermalKineticsPanel({
 // ── Shelf Life & Ageing Panel ──────────────────────────────────────────────────
 
 const AGEING_AXIS_PROPS = {
-  tick: { fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.6)" },
+  tick: { fontSize: 11, fill: "hsl(var(--foreground) / 0.85)" },
   tickLine: false as const,
-  axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+  tickMargin: 8,
+  axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
 };
 
 // Client-side Arrhenius constants mirrored from ageing.py STABILISER_KINETICS
@@ -4426,7 +4436,7 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
         {/* Shelf life range */}
         <div className="px-3 py-2.5 bg-muted/10 border border-border/40 rounded-lg">
           <div className="text-xs text-muted-foreground/50 uppercase tracking-wider mb-1">Estimated shelf life</div>
-          <div className="text-[13px] font-semibold text-foreground/90">
+          <div className="text-[15px] font-semibold text-foreground/90">
             {slRange ? `${slRange[0]}–${slRange[1]} yr` : "15–20 yr"}
           </div>
           <div className="text-xs text-muted-foreground/40 mt-0.5">NATO AOP-48 / Sutton RPE §16</div>
@@ -4434,7 +4444,7 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
         {/* Tg initial */}
         <div className="px-3 py-2.5 bg-muted/10 border border-border/40 rounded-lg">
           <div className="text-xs text-muted-foreground/50 uppercase tracking-wider mb-1">Binder Tg (initial)</div>
-          <div className="text-[13px] font-semibold text-foreground/90">
+          <div className="text-[15px] font-semibold text-foreground/90">
             {ageing.tg_initial_c != null ? `${ageing.tg_initial_c.toFixed(0)} °C` : "−73 °C"}
           </div>
           <div className="text-xs text-muted-foreground/40 mt-0.5">HTPB R-45 as-cast (Muthiah 1992)</div>
@@ -4469,11 +4479,11 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
               Tg shift vs age (25 °C)
             </div>
             <svg width="100%" viewBox={`0 0 160 36`} className="overflow-visible" dangerouslySetInnerHTML={{ __html: tgSvg }} />
-            <div className="flex justify-between text-[11px] text-muted-foreground/40 mt-1">
+            <div className="flex justify-between text-[13px] text-muted-foreground/40 mt-1">
               <span>{refTg != null ? `${refTg.toFixed(0)} °C` : "—"} at t=0</span>
               <span>{endTg != null ? `${endTg.toFixed(0)} °C` : "—"} at 20 yr</span>
             </div>
-            <div className="text-[11px] text-muted-foreground/35 mt-0.5">Eₐ ≈ 80 kJ mol⁻¹ (Celina 2005)</div>
+            <div className="text-[13px] text-muted-foreground/35 mt-0.5">Eₐ ≈ 80 kJ mol⁻¹ (Celina 2005)</div>
           </div>
         )}
         {/* Modulus degradation sparkline */}
@@ -4483,11 +4493,11 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
               Modulus vs age (% of initial)
             </div>
             <svg width="100%" viewBox={`0 0 160 36`} className="overflow-visible" dangerouslySetInnerHTML={{ __html: modSvg }} />
-            <div className="flex justify-between text-[11px] text-muted-foreground/40 mt-1">
+            <div className="flex justify-between text-[13px] text-muted-foreground/40 mt-1">
               <span>{refMod != null ? `${refMod.toFixed(0)} %` : "—"} at t=0</span>
               <span>{endMod != null ? `${endMod.toFixed(0)} %` : "—"} at 20 yr</span>
             </div>
-            <div className="text-[11px] text-muted-foreground/35 mt-0.5">Eₐ ≈ 75 kJ mol⁻¹ (Dunn & Wilson 1994)</div>
+            <div className="text-[13px] text-muted-foreground/35 mt-0.5">Eₐ ≈ 75 kJ mol⁻¹ (Dunn & Wilson 1994)</div>
           </div>
         )}
       </div>
@@ -4519,7 +4529,7 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
 
       {/* Technical note */}
       {ageing.composite_note && (
-        <div className="text-[8.5px] text-muted-foreground/40 leading-relaxed px-1">
+        <div className="text-[10.5px] text-muted-foreground/40 leading-relaxed px-1">
           {ageing.composite_note}
         </div>
       )}
@@ -4527,9 +4537,9 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
       {/* References */}
       {(ageing.composite_references ?? []).length > 0 && (
         <div className="border-t border-border/20 pt-2 space-y-0.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/30 mb-1">References</div>
+          <div className="text-[13px] font-semibold uppercase tracking-wider text-muted-foreground/30 mb-1">References</div>
           {(ageing.composite_references ?? []).map((r, i) => (
-            <div key={i} className="text-[11px] text-muted-foreground/40 leading-snug">[{i + 1}] {r}</div>
+            <div key={i} className="text-[13px] text-muted-foreground/40 leading-snug">[{i + 1}] {r}</div>
           ))}
         </div>
       )}
@@ -4562,10 +4572,10 @@ function JWLLowCoverageWarning({ coveragePct, formulationKey, threshold }: { cov
     <div className="flex items-start gap-2.5 px-3 py-2.5 bg-red-500/10 border border-red-500/30 rounded-lg">
       <AlertTriangle className="w-3.5 h-3.5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
       <div className="flex-1 min-w-0">
-        <p className="text-[11px] font-semibold text-red-700 dark:text-red-400 leading-snug">
+        <p className="text-[13px] font-semibold text-red-700 dark:text-red-400 leading-snug">
           Low JWL coverage ({coveragePct}%) — hydrocode results may be unreliable
         </p>
-        <p className="text-[10px] text-red-600/80 dark:text-red-400/70 leading-snug mt-0.5">
+        <p className="text-[12px] text-red-600/80 dark:text-red-400/70 leading-snug mt-0.5">
           Less than {threshold}% of the blend's HE mass has published JWL data. The fitted EOS is poorly
           constrained. Do not use these parameters in production hydrocodes without experimental
           Hugoniot validation.
@@ -4608,10 +4618,10 @@ function JWLAPDeflagrationWarning({ formulationKey }: { formulationKey: string }
     <div id="jwl-ap-advisory" className="flex items-start gap-2.5 px-3 py-2.5 bg-amber-500/10 border border-amber-500/30 rounded-lg">
       <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
       <div className="flex-1 min-w-0">
-        <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 leading-snug">
+        <p className="text-[13px] font-semibold text-amber-700 dark:text-amber-400 leading-snug">
           AP modelled as detonating charge — worst-case hydrocode analysis only
         </p>
-        <p className="text-[10px] text-amber-600/80 dark:text-amber-400/70 leading-snug mt-0.5">
+        <p className="text-[12px] text-amber-600/80 dark:text-amber-400/70 leading-snug mt-0.5">
           Ammonium perchlorate normally deflagrates in composite propellants under motor
           operating conditions. This JWL EOS is valid only for shock-initiation / detonation
           scenarios. Do not use these parameters to model normal rocket motor combustion.
@@ -5228,7 +5238,7 @@ function JWLExportButtons({
                   <button
                     onClick={() => fixField(capturedLineIdx, capturedFieldIdx, capturedSci)}
                     title={`Rewrite as ${capturedSci} (scientific notation — fits in 10 chars)`}
-                    className="inline-flex items-center gap-px px-1 py-px text-[7.5px] font-bold rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/30 transition-colors leading-none select-none cursor-pointer border border-rose-400/30 hover:border-rose-400/60"
+                    className="inline-flex items-center gap-px px-1 py-px text-[9.5px] font-bold rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/30 transition-colors leading-none select-none cursor-pointer border border-rose-400/30 hover:border-rose-400/60"
                   >
                     Fix&nbsp;→
                   </button>
@@ -5249,8 +5259,8 @@ function JWLExportButtons({
               <span
                 className={
                   hasUnfixableOverflow
-                    ? "ml-1.5 text-[9px] font-semibold uppercase tracking-wide select-none text-amber-500 dark:text-amber-400"
-                    : `ml-1.5 text-[9px] font-semibold uppercase tracking-wide select-none ${tc.overflowLabel}`
+                    ? "ml-1.5 text-[11px] font-semibold uppercase tracking-wide select-none text-amber-500 dark:text-amber-400"
+                    : `ml-1.5 text-[11px] font-semibold uppercase tracking-wide select-none ${tc.overflowLabel}`
                 }
                 title={
                   hasUnfixableOverflow
@@ -5310,7 +5320,7 @@ function JWLExportButtons({
               </span>
             );
             parts.push(
-              <span key={k++ + "_lbl"} className={`ml-1 text-[9px] font-semibold uppercase tracking-wide select-none ${tc.overflowLabel}`}>
+              <span key={k++ + "_lbl"} className={`ml-1 text-[11px] font-semibold uppercase tracking-wide select-none ${tc.overflowLabel}`}>
                 value too long
               </span>
             );
@@ -5392,7 +5402,7 @@ function JWLExportButtons({
           onClick={() => doCopy(autodynCard, "AUTODYN", setCopiedAutodyn)}
           title={lowCoverage ? "Copy AUTODYN JWL material card (low coverage — verify before use)" : "Copy AUTODYN JWL material card"}
           className={cn(
-            "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
+            "flex items-center gap-1 px-2 py-0.5 rounded border text-[12px] font-medium transition-colors",
             copiedAutodyn
               ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
               : lowCoverage
@@ -5407,7 +5417,7 @@ function JWLExportButtons({
           onClick={() => doDownload(autodynCard, `jwl_${nameSlug}${apSuffix}_autodyn.txt`)}
           title={lowCoverage ? `Download AUTODYN card as jwl_${nameSlug}${apSuffix}_autodyn.txt (low coverage — verify before use)` : `Download AUTODYN card as jwl_${nameSlug}${apSuffix}_autodyn.txt`}
           className={cn(
-            "flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium transition-colors",
+            "flex items-center gap-1 px-1.5 py-0.5 rounded border text-[12px] font-medium transition-colors",
             lowCoverage
               ? "bg-muted/5 border-border/25 text-muted-foreground/40 hover:border-red-400/30 hover:text-red-600/60"
               : "bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-sky-400/40 hover:text-sky-600/80",
@@ -5420,7 +5430,7 @@ function JWLExportButtons({
             onClick={() => { if (!lsOverflow) doCopy(lsDynaCard, "LS-DYNA", setCopiedLsDyna); }}
             title={lsOverflow ? undefined : lowCoverage ? "Copy LS-DYNA *EOS_JWL block (low coverage — verify before use)" : "Copy LS-DYNA *EOS_JWL block"}
             className={cn(
-              "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
+              "flex items-center gap-1 px-2 py-0.5 rounded border text-[12px] font-medium transition-colors",
               lsOverflow
                 ? "opacity-40 pointer-events-none bg-muted/5 border-border/25 text-muted-foreground/40"
                 : copiedLsDyna
@@ -5439,7 +5449,7 @@ function JWLExportButtons({
             onClick={() => { if (!lsOverflow) doDownload(lsDynaCard, `jwl_${nameSlug}${apSuffix}_lsdyna.txt`); }}
             title={lsOverflow ? undefined : lowCoverage ? `Download LS-DYNA card as jwl_${nameSlug}${apSuffix}_lsdyna.txt (low coverage — verify before use)` : `Download LS-DYNA card as jwl_${nameSlug}${apSuffix}_lsdyna.txt`}
             className={cn(
-              "flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-medium transition-colors",
+              "flex items-center gap-1 px-1.5 py-0.5 rounded border text-[12px] font-medium transition-colors",
               lsOverflow
                 ? "opacity-40 pointer-events-none bg-muted/5 border-border/25 text-muted-foreground/40"
                 : lowCoverage
@@ -5456,7 +5466,7 @@ function JWLExportButtons({
             onClick={() => { if (!lsOverflow) doDownloadZip(); }}
             title={lsOverflow ? undefined : lowCoverage ? `Download both cards as jwl_${nameSlug}${apSuffix}_cards.zip (low coverage — verify before use)` : `Download both cards as jwl_${nameSlug}${apSuffix}_cards.zip`}
             className={cn(
-              "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
+              "flex items-center gap-1 px-2 py-0.5 rounded border text-[12px] font-medium transition-colors",
               lsOverflow
                 ? "opacity-40 pointer-events-none bg-muted/5 border-border/25 text-muted-foreground/40"
                 : lowCoverage
@@ -5477,7 +5487,7 @@ function JWLExportButtons({
               zipOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
             )}
           >
-            <div className="bg-popover border border-border/50 rounded-md shadow-lg px-2.5 py-2 text-[10px] whitespace-nowrap">
+            <div className="bg-popover border border-border/50 rounded-md shadow-lg px-2.5 py-2 text-[12px] whitespace-nowrap">
               <p className="font-semibold text-foreground/70 mb-1 leading-none">Contains 2 files:</p>
               <ul className="space-y-0.5">
                 <li className="flex items-center gap-1.5 text-foreground/60">
@@ -5502,7 +5512,7 @@ function JWLExportButtons({
           onClick={() => setShowPreview(v => !v)}
           title={showPreview ? "Hide card preview" : "Show formatted card text"}
           className={cn(
-            "flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-medium transition-colors",
+            "flex items-center gap-1 px-2 py-0.5 rounded border text-[12px] font-medium transition-colors",
             showPreview
               ? "bg-muted/20 border-border/60 text-foreground/70"
               : "bg-muted/10 border-border/40 text-muted-foreground/50 hover:border-border/60 hover:text-foreground/60",
@@ -5523,7 +5533,7 @@ function JWLExportButtons({
                 key={mode}
                 onClick={() => setPreviewMode(mode)}
                 className={cn(
-                  "px-3 py-1 text-[10px] font-semibold uppercase tracking-wide transition-colors border-r border-border/20 last:border-r-0",
+                  "px-3 py-1 text-[12px] font-semibold uppercase tracking-wide transition-colors border-r border-border/20 last:border-r-0",
                   previewMode === mode
                     ? "bg-muted/25 text-foreground/80"
                     : "text-muted-foreground/50 hover:text-foreground/60 hover:bg-muted/15",
@@ -5534,7 +5544,7 @@ function JWLExportButtons({
                     LS-DYNA
                     {lsDynaOverflowCount > 0 && (
                       <span className={cn(
-                        "inline-flex items-center justify-center min-w-[14px] px-0.5 py-px text-[8px] font-bold leading-none rounded",
+                        "inline-flex items-center justify-center min-w-[14px] px-0.5 py-px text-[10px] font-bold leading-none rounded",
                         PREVIEW_THEMES[previewTheme].overflowLabel,
                       )}>
                         {lsDynaOverflowCount}
@@ -5549,7 +5559,7 @@ function JWLExportButtons({
                 onClick={toggleBg}
                 title={previewBg === "dark" ? "Background: Dark — click for Light" : "Background: Light — click for Dark"}
                 className={cn(
-                  "flex items-center gap-0.5 text-[9px] font-medium transition-colors px-1.5 py-0.5 rounded border",
+                  "flex items-center gap-0.5 text-[11px] font-medium transition-colors px-1.5 py-0.5 rounded border",
                   previewBg === "dark"
                     ? "border-border/30 text-muted-foreground/50 hover:text-foreground/60"
                     : "border-amber-400/50 text-amber-600/80 hover:text-amber-500",
@@ -5563,7 +5573,7 @@ function JWLExportButtons({
                 onClick={cycleTheme}
                 title={`Colour theme: ${PREVIEW_THEME_LABELS[previewTheme]} — click to cycle (Default → Mono → HiCon)`}
                 className={cn(
-                  "flex items-center gap-0.5 text-[9px] font-medium transition-colors px-1.5 py-0.5 rounded border",
+                  "flex items-center gap-0.5 text-[11px] font-medium transition-colors px-1.5 py-0.5 rounded border",
                   previewTheme === "default"
                     ? "border-sky-500/30 text-sky-500/70 hover:text-sky-400"
                     : previewTheme === "monochrome"
@@ -5578,7 +5588,7 @@ function JWLExportButtons({
                   onClick={() => { if (!(previewMode === "lsdyna" && lsOverflow)) doDownload(activeCard, previewMode === "autodyn" ? `jwl_${nameSlug}${apSuffix}_autodyn.txt` : `jwl_${nameSlug}${apSuffix}_lsdyna.txt`); }}
                   title={previewMode === "lsdyna" && lsOverflow ? undefined : `Download card as jwl_${nameSlug}${apSuffix}_${previewMode === "autodyn" ? "autodyn" : "lsdyna"}.txt`}
                   className={cn(
-                    "flex items-center gap-0.5 text-[9px] transition-colors",
+                    "flex items-center gap-0.5 text-[11px] transition-colors",
                     previewMode === "lsdyna" && lsOverflow
                       ? "opacity-40 pointer-events-none text-muted-foreground/30"
                       : "text-muted-foreground/50 hover:text-foreground/60",
@@ -5592,7 +5602,7 @@ function JWLExportButtons({
                 <button
                   onClick={() => { if (!(previewMode === "lsdyna" && lsOverflow)) doCopy(activeCard, previewMode === "autodyn" ? "AUTODYN" : "LS-DYNA", previewMode === "autodyn" ? setCopiedAutodyn : setCopiedLsDyna); }}
                   className={cn(
-                    "flex items-center gap-0.5 text-[9px] transition-colors",
+                    "flex items-center gap-0.5 text-[11px] transition-colors",
                     previewMode === "lsdyna" && lsOverflow
                       ? "opacity-40 pointer-events-none text-muted-foreground/30"
                       : "text-muted-foreground/50 hover:text-foreground/60",
@@ -5606,7 +5616,7 @@ function JWLExportButtons({
                 onClick={doCopyAsImage}
                 title="Copy preview as PNG image — paste into Word, Google Docs, or any report"
                 className={cn(
-                  "flex items-center gap-0.5 text-[9px] transition-colors",
+                  "flex items-center gap-0.5 text-[11px] transition-colors",
                   copiedImg
                     ? "text-emerald-500"
                     : "text-muted-foreground/50 hover:text-foreground/60",
@@ -5620,9 +5630,9 @@ function JWLExportButtons({
           {/* LS-DYNA overflow banner — shown when ≥1 data field exceeds 10 chars */}
           {previewMode === "lsdyna" && lsDynaOverflowCount > 0 && (
             <div className="flex items-start gap-2 px-3 py-2 bg-rose-500/10 border-t border-rose-500/20">
-              <span className="text-rose-500 text-[11px] leading-none mt-px flex-shrink-0">⚠</span>
+              <span className="text-rose-500 text-[13px] leading-none mt-px flex-shrink-0">⚠</span>
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] text-rose-600 dark:text-rose-400 leading-snug">
+                <p className="text-[12px] text-rose-600 dark:text-rose-400 leading-snug">
                   <span className="font-semibold">Field overflow:</span>{" "}
                   {lsDynaOverflowCount} field{lsDynaOverflowCount > 1 ? "s exceed" : " exceeds"} the 10-char
                   column width — the card will not parse correctly in LS-DYNA. Click{" "}
@@ -5633,7 +5643,7 @@ function JWLExportButtons({
                   <button
                     onClick={fixAllFields}
                     title="Rewrite all overflowing fields using scientific notation"
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[9px] font-bold bg-rose-500/15 border-rose-400/40 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25 hover:border-rose-400/60 transition-colors leading-none"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] font-bold bg-rose-500/15 border-rose-400/40 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25 hover:border-rose-400/60 transition-colors leading-none"
                   >
                     Fix all fields →
                   </button>
@@ -5641,7 +5651,7 @@ function JWLExportButtons({
                     <button
                       onClick={resetOverrides}
                       title="Undo all scientific-notation rewrites and restore original values"
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[9px] font-medium bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-border/60 hover:text-foreground/70 transition-colors leading-none"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] font-medium bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-border/60 hover:text-foreground/70 transition-colors leading-none"
                     >
                       Reset
                     </button>
@@ -5653,14 +5663,14 @@ function JWLExportButtons({
           {/* Reset button shown even after all overflows are fixed (so user can undo) */}
           {previewMode === "lsdyna" && lsDynaOverflowCount === 0 && Object.keys(lsDynaOverrides).length > 0 && (
             <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-500/8 border-t border-emerald-500/20">
-              <span className="text-emerald-500 text-[10px] leading-none flex-shrink-0">✓</span>
-              <p className="text-[10px] text-emerald-600 dark:text-emerald-400 leading-snug flex-1">
+              <span className="text-emerald-500 text-[12px] leading-none flex-shrink-0">✓</span>
+              <p className="text-[12px] text-emerald-600 dark:text-emerald-400 leading-snug flex-1">
                 All fields fit — card is ready to copy or download.
               </p>
               <button
                 onClick={resetOverrides}
                 title="Undo all scientific-notation rewrites and restore original values"
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[9px] font-medium bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-border/60 hover:text-foreground/70 transition-colors leading-none flex-shrink-0"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] font-medium bg-muted/10 border-border/40 text-muted-foreground/60 hover:border-border/60 hover:text-foreground/70 transition-colors leading-none flex-shrink-0"
               >
                 Reset
               </button>
@@ -5669,8 +5679,8 @@ function JWLExportButtons({
           {/* AUTODYN value-too-long banner — shown when ≥1 numeric token exceeds 20 chars */}
           {previewMode === "autodyn" && autodynOverflowCount > 0 && (
             <div className="flex items-start gap-2 px-3 py-2 bg-rose-500/10 border-t border-rose-500/20">
-              <span className="text-rose-500 text-[11px] leading-none mt-px flex-shrink-0">⚠</span>
-              <p className="text-[10px] text-rose-600 dark:text-rose-400 leading-snug">
+              <span className="text-rose-500 text-[13px] leading-none mt-px flex-shrink-0">⚠</span>
+              <p className="text-[12px] text-rose-600 dark:text-rose-400 leading-snug">
                 <span className="font-semibold">Value too long:</span>{" "}
                 {autodynOverflowCount} value{autodynOverflowCount > 1 ? "s exceed" : " exceeds"} the 20-char
                 AUTODYN field limit — the card may not parse correctly.
@@ -5678,7 +5688,7 @@ function JWLExportButtons({
             </div>
           )}
           {/* Code block — highlighted spans for display; copy/download use raw activeCard */}
-          <pre ref={previewRef} className={cn("px-3 py-2.5 text-[10px] font-mono overflow-x-auto overflow-y-auto max-h-56 whitespace-pre select-all", PREVIEW_BG_CONTAINER[previewBg])}>
+          <pre ref={previewRef} className={cn("px-3 py-2.5 text-[12px] font-mono overflow-x-auto overflow-y-auto max-h-56 whitespace-pre select-all", PREVIEW_BG_CONTAINER[previewBg])}>
             {highlightedCard}
           </pre>
         </div>
@@ -5866,10 +5876,10 @@ function AgeingTestPlannerUI({
           {showPlanner
             ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />
             : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />}
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+          <span className="text-[13px] font-semibold uppercase tracking-wider text-muted-foreground/70">
             Accelerated Ageing Test Planner
           </span>
-          <span className="text-[10px] font-mono text-muted-foreground/40 ml-1">
+          <span className="text-[12px] font-mono text-muted-foreground/40 ml-1">
             STANAG 4110 / MIL-PRF-10547
           </span>
         </button>
@@ -5903,7 +5913,7 @@ function AgeingTestPlannerUI({
 
           {/* Storage temperature input */}
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wide whitespace-nowrap">
+            <span className="text-[13px] font-semibold text-muted-foreground/60 uppercase tracking-wide whitespace-nowrap">
               Storage temp
             </span>
             <input
@@ -5922,7 +5932,7 @@ function AgeingTestPlannerUI({
                 <span
                   title={zone.full}
                   className={cn(
-                    "inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-semibold cursor-default select-none",
+                    "inline-flex items-center px-1.5 py-0.5 rounded border text-[12px] font-semibold cursor-default select-none",
                     zone.cls,
                   )}
                 >
@@ -5936,7 +5946,7 @@ function AgeingTestPlannerUI({
           {/* Inputs */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <span className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wide block">
+              <span className="text-[13px] font-semibold text-muted-foreground/60 uppercase tracking-wide block">
                 Target service life
               </span>
               <div className="flex items-center gap-1.5">
@@ -5950,7 +5960,7 @@ function AgeingTestPlannerUI({
               </div>
             </div>
             <div className="space-y-1">
-              <span className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wide block">
+              <span className="text-[13px] font-semibold text-muted-foreground/60 uppercase tracking-wide block">
                 Max test duration
               </span>
               <div className="flex items-center gap-1.5">
@@ -5967,7 +5977,7 @@ function AgeingTestPlannerUI({
 
           {/* Oven temp selector */}
           <div>
-            <span className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wide block mb-1.5">
+            <span className="text-[13px] font-semibold text-muted-foreground/60 uppercase tracking-wide block mb-1.5">
               Oven temperatures
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -5992,8 +6002,8 @@ function AgeingTestPlannerUI({
                     )}
                   >
                     {temp}°C
-                    {isNato && <span className="text-[9px] font-bold text-sky-500/80 uppercase tracking-tight">NATO</span>}
-                    {isMil && <span className="text-[9px] font-bold text-orange-500/80 uppercase tracking-tight">MIL</span>}
+                    {isNato && <span className="text-[11px] font-bold text-sky-500/80 uppercase tracking-tight">NATO</span>}
+                    {isMil && <span className="text-[11px] font-bold text-orange-500/80 uppercase tracking-tight">MIL</span>}
                   </button>
                 );
               })}
@@ -6008,7 +6018,7 @@ function AgeingTestPlannerUI({
           )}
           {plannerMatrix && plannerMatrix.rows.length > 0 && (
             <>
-              <p className="text-[11px] text-muted-foreground/55 leading-snug">
+              <p className="text-[13px] text-muted-foreground/55 leading-snug">
                 Simulating{" "}
                 <strong className="text-foreground/70">{targetYears} yr</strong> at{" "}
                 {storageTemp} °C.{" "}
@@ -6029,13 +6039,13 @@ function AgeingTestPlannerUI({
                 <table className="w-full text-xs border-collapse">
                   <thead>
                     <tr className="bg-muted/15 border-b border-border/30">
-                      <th className="text-left px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[10px] tracking-wide whitespace-nowrap">Temp</th>
-                      <th className="text-left px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[10px] tracking-wide whitespace-nowrap">Protocol</th>
-                      <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[10px] tracking-wide whitespace-nowrap">Accel.</th>
-                      <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[10px] tracking-wide whitespace-nowrap">Duration</th>
-                      <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[10px] tracking-wide whitespace-nowrap">Equiv. storage</th>
+                      <th className="text-left px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">Temp</th>
+                      <th className="text-left px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">Protocol</th>
+                      <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">Accel.</th>
+                      <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">Duration</th>
+                      <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">Equiv. storage</th>
                       {showDepletion && (
-                        <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[10px] tracking-wide whitespace-nowrap">Change</th>
+                        <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">Change</th>
                       )}
                     </tr>
                   </thead>
@@ -6052,10 +6062,10 @@ function AgeingTestPlannerUI({
                           ) : (
                             <div className="flex gap-1 flex-wrap">
                               {row.protocols.includes("STANAG 4110") && (
-                                <span className="px-1 py-0 rounded text-[9px] font-bold bg-sky-500/10 border border-sky-500/25 text-sky-600 dark:text-sky-400 uppercase">STANAG</span>
+                                <span className="px-1 py-0 rounded text-[11px] font-bold bg-sky-500/10 border border-sky-500/25 text-sky-600 dark:text-sky-400 uppercase">STANAG</span>
                               )}
                               {row.protocols.includes("MIL-PRF-10547") && (
-                                <span className="px-1 py-0 rounded text-[9px] font-bold bg-orange-500/10 border border-orange-500/25 text-orange-600 dark:text-orange-400 uppercase">MIL</span>
+                                <span className="px-1 py-0 rounded text-[11px] font-bold bg-orange-500/10 border border-orange-500/25 text-orange-600 dark:text-orange-400 uppercase">MIL</span>
                               )}
                             </div>
                           )}
@@ -6066,7 +6076,7 @@ function AgeingTestPlannerUI({
                             ? `${(row.t_actual_days * 24).toFixed(1)} h`
                             : `${row.t_actual_days.toFixed(1)} d`}
                           {!row.feasible && (
-                            <span className="text-[10px] text-muted-foreground/40 ml-1">/ {row.t_full_days.toFixed(0)} d needed</span>
+                            <span className="text-[12px] text-muted-foreground/40 ml-1">/ {row.t_full_days.toFixed(0)} d needed</span>
                           )}
                         </td>
                         <td className="px-2.5 py-1.5 text-right font-mono text-foreground/60 whitespace-nowrap">{_fmtYears(row.equivYrs)}</td>
@@ -6084,7 +6094,7 @@ function AgeingTestPlannerUI({
                 </table>
               </div>
 
-              <p className="text-[10px] text-muted-foreground/40 leading-snug">
+              <p className="text-[12px] text-muted-foreground/40 leading-snug">
                 Equivalence: k(T<sub>acc</sub>)·t<sub>acc</sub> = k(T<sub>storage</sub>)·t<sub>service</sub> (Arrhenius, first-order).{" "}
                 Storage: {storageTemp} °C. {stabLabel}.{" "}
                 Eₐ = {(ea / 1000).toFixed(0)} kJ mol⁻¹.
@@ -6214,27 +6224,27 @@ function TestMatrixPreviewModal({ opts, onClose }: { opts: TestMatrixPDFOpts; on
 
             {/* Header banner */}
             <div style={{ background: "#2563eb", borderRadius: 6, padding: "12px 16px", marginBottom: 20 }}>
-              <div style={{ fontSize: 16, fontWeight: 700, color: "#fff", marginBottom: 2 }}>Virtual Chemistry Lab</div>
-              <div style={{ fontSize: 11, color: "#bae0ff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ fontSize: 18, fontWeight: 700, color: "#fff", marginBottom: 2 }}>Virtual Chemistry Lab</div>
+              <div style={{ fontSize: 13, color: "#bae0ff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span>Accelerated Ageing Test Request — STANAG 4110 Ed. 3 / MIL-PRF-10547E</span>
                 <span style={{ flexShrink: 0, marginLeft: 16 }}>{timestamp}</span>
               </div>
             </div>
 
             {/* Title */}
-            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 6px", color: "#1e293b" }}>
+            <h2 style={{ fontSize: 22, fontWeight: 700, margin: "0 0 6px", color: "#1e293b" }}>
               Accelerated Ageing Test Matrix
             </h2>
-            <p style={{ fontSize: 12, color: "#475569", margin: "0 0 20px" }}>
+            <p style={{ fontSize: 14, color: "#475569", margin: "0 0 20px" }}>
               {opts.formulationName && <><strong>Formulation:</strong> {opts.formulationName} &nbsp;·&nbsp; </>}
               <strong>Stabiliser:</strong> {opts.stabiliserName}
             </p>
 
             {/* Test Parameters */}
             <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8 }}>
-              <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Test Parameters</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Test Parameters</span>
             </div>
-            <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 16, fontSize: 12 }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 16, fontSize: 14 }}>
               <tbody>
                 {paramRows.map(([label, value], i) => (
                   <tr key={i} style={{ background: i % 2 === 0 ? "#fff" : "#f8fafc" }}>
@@ -6246,7 +6256,7 @@ function TestMatrixPreviewModal({ opts, onClose }: { opts: TestMatrixPDFOpts; on
             </table>
 
             {/* Equivalence note */}
-            <p style={{ fontSize: 10, color: "#64748b", fontStyle: "italic", marginBottom: 16, lineHeight: 1.5 }}>
+            <p style={{ fontSize: 12, color: "#64748b", fontStyle: "italic", marginBottom: 16, lineHeight: 1.5 }}>
               Equivalence criterion: k(T<sub>acc</sub>) · t<sub>acc</sub> = k(T<sub>storage</sub>) · t<sub>service</sub> (Arrhenius first-order kinetics).
               Depletion computed from C(t) = C<sub>0</sub> · exp(−k·t).
               ✓ = feasible within max duration; rows without ✓ show partial equivalence achieved in max duration.
@@ -6254,14 +6264,14 @@ function TestMatrixPreviewModal({ opts, onClose }: { opts: TestMatrixPDFOpts; on
 
             {/* Test Matrix table */}
             <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8 }}>
-              <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Test Matrix</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Test Matrix</span>
             </div>
             <div style={{ overflowX: "auto", marginBottom: 16 }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
                 <thead>
                   <tr style={{ background: "#e2e8f0" }}>
                     {["Temp", "Protocol", "Accel. Factor", "Duration", "Equiv. Storage", "Depletion"].map(h => (
-                      <th key={h} style={{ padding: "6px 8px", fontWeight: 700, color: "#334155", fontSize: 11, textAlign: h === "Temp" || h === "Protocol" ? "left" : "right", borderBottom: "2px solid #cbd5e1" }}>{h}</th>
+                      <th key={h} style={{ padding: "6px 8px", fontWeight: 700, color: "#334155", fontSize: 13, textAlign: h === "Temp" || h === "Protocol" ? "left" : "right", borderBottom: "2px solid #cbd5e1" }}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -6299,11 +6309,11 @@ function TestMatrixPreviewModal({ opts, onClose }: { opts: TestMatrixPDFOpts; on
 
             {/* Disclaimer */}
             <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8 }}>
-              <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Disclaimer</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Disclaimer</span>
             </div>
             <div style={{ background: "#fffbeb", border: "1px solid #b45309", borderRadius: 4, padding: "10px 14px", marginBottom: 16 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#b45309", marginBottom: 4 }}>⚠  IMPORTANT</div>
-              <p style={{ fontSize: 11, color: "#5c4008", margin: 0, lineHeight: 1.6 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#b45309", marginBottom: 4 }}>⚠  IMPORTANT</div>
+              <p style={{ fontSize: 13, color: "#5c4008", margin: 0, lineHeight: 1.6 }}>
                 SCREENING ESTIMATES ONLY — NOT VALIDATED TEST DATA. Results are derived from a first-order single-component
                 Arrhenius depletion model. Real propellant formulations may exhibit multi-step degradation pathways not
                 captured by this model. Results do not account for moisture ingress, UV exposure, mechanical stress, or
@@ -6316,9 +6326,9 @@ function TestMatrixPreviewModal({ opts, onClose }: { opts: TestMatrixPDFOpts; on
 
             {/* Standards Referenced */}
             <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8 }}>
-              <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Standards Referenced</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Standards Referenced</span>
             </div>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
               <tbody>
                 {[
                   ["STANAG 4110 Ed. 3", "Explosives — Thermal Stability Requirements and Tests for Munitions"],
@@ -6334,7 +6344,7 @@ function TestMatrixPreviewModal({ opts, onClose }: { opts: TestMatrixPDFOpts; on
             </table>
 
             {/* Footer */}
-            <div style={{ borderTop: "1px solid #cbd5e1", marginTop: 24, paddingTop: 8, fontSize: 9, color: "#94a3b8" }}>
+            <div style={{ borderTop: "1px solid #cbd5e1", marginTop: 24, paddingTop: 8, fontSize: 11, color: "#94a3b8" }}>
               Generated by Virtual Chemistry Lab — for research purposes only. STANAG 4110 Ed. 3 / MIL-PRF-10547E.
             </div>
           </div>
@@ -6530,17 +6540,17 @@ function FormulationReportPreviewModal({
 
             {/* Header banner */}
             <div style={{ background: "#2563eb", borderRadius: 6, padding: "12px 16px", marginBottom: 20 }}>
-              <div style={{ fontSize: 16, fontWeight: 700, color: "#fff", marginBottom: 2 }}>Virtual Chemistry Lab</div>
-              <div style={{ fontSize: 11, color: "#bae0ff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ fontSize: 18, fontWeight: 700, color: "#fff", marginBottom: 2 }}>Virtual Chemistry Lab</div>
+              <div style={{ fontSize: 13, color: "#bae0ff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span>Simulation Report</span>
                 <span style={{ flexShrink: 0, marginLeft: 16 }}>{timestamp}</span>
               </div>
             </div>
 
             {/* Formulation title */}
-            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 4px", color: "#1e293b" }}>{label}</h2>
+            <h2 style={{ fontSize: 22, fontWeight: 700, margin: "0 0 4px", color: "#1e293b" }}>{label}</h2>
             {meta.length > 0 && (
-              <p style={{ fontSize: 12, color: "#475569", margin: "0 0 12px" }}>
+              <p style={{ fontSize: 14, color: "#475569", margin: "0 0 12px" }}>
                 {meta.join("   ·   ")}
               </p>
             )}
@@ -6557,7 +6567,7 @@ function FormulationReportPreviewModal({
                       background: physicsPct >= 70 ? "#22c55e" : physicsPct >= 40 ? "#eab308" : "#ef4444",
                     }} />
                   </div>
-                  <span style={{ fontSize: 11, color: "#64748b", whiteSpace: "nowrap" }}>Physics confidence: {physicsPct}%</span>
+                  <span style={{ fontSize: 13, color: "#64748b", whiteSpace: "nowrap" }}>Physics confidence: {physicsPct}%</span>
                 </div>
               </div>
             )}
@@ -6566,13 +6576,13 @@ function FormulationReportPreviewModal({
             {(f.composition ?? []).length > 0 && (
               <>
                 <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
-                  <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Composition</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Composition</span>
                 </div>
-                <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 8, fontSize: 12 }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 8, fontSize: 14 }}>
                   <thead>
                     <tr style={{ background: "#e2e8f0" }}>
                       {["Component", "CAS", "Role", "Mass %"].map(h => (
-                        <th key={h} style={{ padding: "6px 8px", fontWeight: 700, color: "#334155", fontSize: 11, textAlign: h === "Mass %" ? "right" : "left", borderBottom: "2px solid #cbd5e1" }}>{h}</th>
+                        <th key={h} style={{ padding: "6px 8px", fontWeight: 700, color: "#334155", fontSize: 13, textAlign: h === "Mass %" ? "right" : "left", borderBottom: "2px solid #cbd5e1" }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -6581,7 +6591,7 @@ function FormulationReportPreviewModal({
                       <tr key={i} style={cellStyle(i)}>
                         <td style={{ padding: "5px 8px", color: "#1e293b" }}>
                           {c.component}
-                          {c.notes && <div style={{ fontSize: 10, color: "#64748b", fontStyle: "italic" }}>{c.notes}</div>}
+                          {c.notes && <div style={{ fontSize: 12, color: "#64748b", fontStyle: "italic" }}>{c.notes}</div>}
                         </td>
                         <td style={{ padding: "5px 8px", color: "#64748b", fontStyle: "italic" }}>{c.cas ?? "—"}</td>
                         <td style={{ padding: "5px 8px", color: "#1e293b" }}>{c.role}</td>
@@ -6597,7 +6607,7 @@ function FormulationReportPreviewModal({
                   </tbody>
                 </table>
                 {f.grain_geometry && (
-                  <p style={{ fontSize: 11, color: "#64748b", fontStyle: "italic", margin: "0 0 8px" }}>Grain geometry: {f.grain_geometry}</p>
+                  <p style={{ fontSize: 13, color: "#64748b", fontStyle: "italic", margin: "0 0 8px" }}>Grain geometry: {f.grain_geometry}</p>
                 )}
               </>
             )}
@@ -6606,13 +6616,13 @@ function FormulationReportPreviewModal({
             {perfRows.length > 0 && (
               <>
                 <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
-                  <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Predicted Performance</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Predicted Performance</span>
                 </div>
-                <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 8, fontSize: 12 }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 8, fontSize: 14 }}>
                   <thead>
                     <tr style={{ background: "#e2e8f0" }}>
                       {["Metric", "Value", "Method / Source"].map(h => (
-                        <th key={h} style={{ padding: "6px 8px", fontWeight: 700, color: "#334155", fontSize: 11, textAlign: h === "Value" ? "right" : "left", borderBottom: "2px solid #cbd5e1" }}>{h}</th>
+                        <th key={h} style={{ padding: "6px 8px", fontWeight: 700, color: "#334155", fontSize: 13, textAlign: h === "Value" ? "right" : "left", borderBottom: "2px solid #cbd5e1" }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -6621,7 +6631,7 @@ function FormulationReportPreviewModal({
                       <tr key={i} style={cellStyle(i)}>
                         <td style={{ padding: "5px 8px", color: "#1e293b" }}>{metric}</td>
                         <td style={{ padding: "5px 8px", textAlign: "right", fontWeight: 700, color: "#1e293b" }}>{value}</td>
-                        <td style={{ padding: "5px 8px", color: "#64748b", fontStyle: "italic", fontSize: 11 }}>{source}</td>
+                        <td style={{ padding: "5px 8px", color: "#64748b", fontStyle: "italic", fontSize: 13 }}>{source}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -6633,13 +6643,13 @@ function FormulationReportPreviewModal({
             {sensRows.length > 0 && (
               <>
                 <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
-                  <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Sensitivity Screening</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Sensitivity Screening</span>
                 </div>
-                <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 8, fontSize: 12 }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 8, fontSize: 14 }}>
                   <thead>
                     <tr style={{ background: "#e2e8f0" }}>
                       {["Parameter", "Value", "Risk Level"].map(h => (
-                        <th key={h} style={{ padding: "6px 8px", fontWeight: 700, color: "#334155", fontSize: 11, textAlign: h === "Value" ? "right" : "left", borderBottom: "2px solid #cbd5e1" }}>{h}</th>
+                        <th key={h} style={{ padding: "6px 8px", fontWeight: 700, color: "#334155", fontSize: 13, textAlign: h === "Value" ? "right" : "left", borderBottom: "2px solid #cbd5e1" }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -6654,7 +6664,7 @@ function FormulationReportPreviewModal({
                   </tbody>
                 </table>
                 {sensNote && (
-                  <p style={{ fontSize: 11, color: "#b45309", fontStyle: "italic", margin: "0 0 8px" }}>Note: {sensNote}</p>
+                  <p style={{ fontSize: 13, color: "#b45309", fontStyle: "italic", margin: "0 0 8px" }}>Note: {sensNote}</p>
                 )}
               </>
             )}
@@ -6663,10 +6673,10 @@ function FormulationReportPreviewModal({
             {stab && (stabRows.length > 0 || stab.degradation_notes) && (
               <>
                 <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
-                  <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Chemical Stability</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Chemical Stability</span>
                 </div>
                 {stabRows.length > 0 && (
-                  <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 8, fontSize: 12 }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 8, fontSize: 14 }}>
                     <tbody>
                       {stabRows.map(([label2, value], i) => (
                         <tr key={i} style={cellStyle(i)}>
@@ -6678,7 +6688,7 @@ function FormulationReportPreviewModal({
                   </table>
                 )}
                 {stab.degradation_notes && (
-                  <p style={{ fontSize: 11, color: "#b45309", fontStyle: "italic", margin: "0 0 8px" }}>Degradation: {stab.degradation_notes}</p>
+                  <p style={{ fontSize: 13, color: "#b45309", fontStyle: "italic", margin: "0 0 8px" }}>Degradation: {stab.degradation_notes}</p>
                 )}
               </>
             )}
@@ -6687,9 +6697,9 @@ function FormulationReportPreviewModal({
             {f.manufacturing_considerations && (
               <>
                 <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
-                  <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Manufacturing Considerations</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Manufacturing Considerations</span>
                 </div>
-                <p style={{ fontSize: 12, color: "#1e293b", margin: "0 0 8px", lineHeight: 1.6 }}>{f.manufacturing_considerations}</p>
+                <p style={{ fontSize: 14, color: "#1e293b", margin: "0 0 8px", lineHeight: 1.6 }}>{f.manufacturing_considerations}</p>
               </>
             )}
 
@@ -6697,9 +6707,9 @@ function FormulationReportPreviewModal({
             {f.regulatory_notes && (
               <>
                 <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
-                  <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Regulatory Notes</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Regulatory Notes</span>
                 </div>
-                <p style={{ fontSize: 12, fontWeight: 700, color: "#b91c1c", margin: "0 0 8px", lineHeight: 1.6 }}>{f.regulatory_notes}</p>
+                <p style={{ fontSize: 14, fontWeight: 700, color: "#b91c1c", margin: "0 0 8px", lineHeight: 1.6 }}>{f.regulatory_notes}</p>
               </>
             )}
 
@@ -6707,18 +6717,18 @@ function FormulationReportPreviewModal({
             {hasProvenance && physicsDetails && (
               <>
                 <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
-                  <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Physics &amp; Provenance</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Physics &amp; Provenance</span>
                 </div>
                 {physicsDetails.thermochem_provenance && (
-                  <p style={{ fontSize: 12, color: "#1e293b", margin: "0 0 4px" }}>
+                  <p style={{ fontSize: 14, color: "#1e293b", margin: "0 0 4px" }}>
                     <strong>Thermochemistry source:</strong> {physicsDetails.thermochem_provenance}
                   </p>
                 )}
                 {physicsDetails.thermochem_note && (
-                  <p style={{ fontSize: 11, color: "#64748b", fontStyle: "italic", margin: "0 0 4px", lineHeight: 1.5 }}>{physicsDetails.thermochem_note}</p>
+                  <p style={{ fontSize: 13, color: "#64748b", fontStyle: "italic", margin: "0 0 4px", lineHeight: 1.5 }}>{physicsDetails.thermochem_note}</p>
                 )}
                 {(physicsDetails.citations ?? []).length > 0 && (
-                  <ul style={{ margin: "4px 0 8px", paddingLeft: 18, fontSize: 11, color: "#1e293b" }}>
+                  <ul style={{ margin: "4px 0 8px", paddingLeft: 18, fontSize: 13, color: "#1e293b" }}>
                     {(physicsDetails.citations ?? []).map((cite: string, i: number) => (
                       <li key={i} style={{ marginBottom: 2 }}>{cite}</li>
                     ))}
@@ -6731,13 +6741,13 @@ function FormulationReportPreviewModal({
             {refs.length > 0 && (
               <>
                 <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
-                  <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Literature Basis</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Literature Basis</span>
                 </div>
                 {refs.map((ref: { citation: string; doi?: string | null; relevance: string }, i: number) => (
                   <div key={i} style={{ marginBottom: 10 }}>
-                    <p style={{ fontSize: 12, fontWeight: 600, color: "#1e293b", margin: "0 0 2px" }}>{ref.citation}</p>
-                    {ref.relevance && <p style={{ fontSize: 11, color: "#475569", fontStyle: "italic", margin: "0 0 2px" }}>{ref.relevance}</p>}
-                    {ref.doi && <p style={{ fontSize: 11, color: "#2563eb", margin: 0 }}>DOI: {ref.doi}</p>}
+                    <p style={{ fontSize: 14, fontWeight: 600, color: "#1e293b", margin: "0 0 2px" }}>{ref.citation}</p>
+                    {ref.relevance && <p style={{ fontSize: 13, color: "#475569", fontStyle: "italic", margin: "0 0 2px" }}>{ref.relevance}</p>}
+                    {ref.doi && <p style={{ fontSize: 13, color: "#2563eb", margin: 0 }}>DOI: {ref.doi}</p>}
                   </div>
                 ))}
               </>
@@ -6745,11 +6755,11 @@ function FormulationReportPreviewModal({
 
             {/* Disclaimer */}
             <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 16 }}>
-              <span style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Disclaimer</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Disclaimer</span>
             </div>
             <div style={{ background: "#fffbeb", border: "1px solid #b45309", borderRadius: 4, padding: "10px 14px", marginBottom: 16 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#b45309", marginBottom: 4 }}>⚠  IMPORTANT</div>
-              <p style={{ fontSize: 11, color: "#5c4008", margin: 0, lineHeight: 1.6 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#b45309", marginBottom: 4 }}>⚠  IMPORTANT</div>
+              <p style={{ fontSize: 13, color: "#5c4008", margin: 0, lineHeight: 1.6 }}>
                 SCREENING ESTIMATES ONLY — NOT VALIDATED TEST DATA. All performance and sensitivity values are
                 model-derived predictions. Results do not substitute for laboratory characterisation, live-fire
                 testing, or certified safety evaluations. This document must not be used as the sole basis for
@@ -6759,7 +6769,7 @@ function FormulationReportPreviewModal({
             </div>
 
             {/* Footer */}
-            <div style={{ borderTop: "1px solid #cbd5e1", marginTop: 24, paddingTop: 8, fontSize: 9, color: "#94a3b8" }}>
+            <div style={{ borderTop: "1px solid #cbd5e1", marginTop: 24, paddingTop: 8, fontSize: 11, color: "#94a3b8" }}>
               Generated by Virtual Chemistry Lab — for research purposes only.
             </div>
           </div>
@@ -7029,7 +7039,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 12,
+    fontSize: 14,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -7226,7 +7236,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
               <div
                 title={`Kinetics data confidence: ${_CONFIDENCE_LABEL[kinetics.confidence]}`}
                 className={cn(
-                  "flex items-center gap-1 px-2 py-1 rounded border text-[10px] font-medium",
+                  "flex items-center gap-1 px-2 py-1 rounded border text-[12px] font-medium",
                   _CONFIDENCE_BADGE_CLS[kinetics.confidence],
                 )}
               >
@@ -7289,7 +7299,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                   <span
                     title={zone.full}
                     className={cn(
-                      "inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-semibold cursor-default select-none",
+                      "inline-flex items-center px-1.5 py-0.5 rounded border text-[12px] font-semibold cursor-default select-none",
                       zone.cls,
                     )}
                   >
@@ -7332,7 +7342,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
               <div className="grid grid-cols-6 gap-1 mb-3">
                 {MONTH_LABELS.map((month, i) => (
                   <div key={month} className="flex flex-col items-center gap-0.5">
-                    <span className="text-[11px] text-muted-foreground/50 font-medium">{month}</span>
+                    <span className="text-[13px] text-muted-foreground/50 font-medium">{month}</span>
                     <input
                       type="number"
                       step={1}
@@ -7356,26 +7366,26 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                 <>
                   <div className="grid grid-cols-2 gap-2 mb-2">
                     <div className="px-2.5 py-2 bg-blue-500/8 border border-blue-500/25 rounded">
-                      <div className="text-[11px] text-blue-600/70 dark:text-blue-400/70 uppercase tracking-wider mb-0.5">
+                      <div className="text-[13px] text-blue-600/70 dark:text-blue-400/70 uppercase tracking-wider mb-0.5">
                         Field profile ({selectedRegion})
                       </div>
-                      <div className="text-[13px] font-bold text-blue-700 dark:text-blue-300 font-mono">
+                      <div className="text-[15px] font-bold text-blue-700 dark:text-blue-300 font-mono">
                         {_fmtYears(missionResult.profileSL.serviceLife)}
                       </div>
                       {missionResult.profileSL.effectiveTempC != null && (
-                        <div className="text-[11px] text-muted-foreground/40 mt-0.5">
+                        <div className="text-[13px] text-muted-foreground/40 mt-0.5">
                           eff. {missionResult.profileSL.effectiveTempC}°C
                         </div>
                       )}
                     </div>
                     <div className="px-2.5 py-2 bg-muted/10 border border-border/30 rounded">
-                      <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
+                      <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
                         Constant 25°C
                       </div>
-                      <div className="text-[13px] font-bold text-foreground/70 font-mono">
+                      <div className="text-[15px] font-bold text-foreground/70 font-mono">
                         {_fmtYears(missionResult.constSL)}
                       </div>
-                      <div className="text-[11px] text-muted-foreground/40 mt-0.5">baseline reference</div>
+                      <div className="text-[13px] text-muted-foreground/40 mt-0.5">baseline reference</div>
                     </div>
                   </div>
 
@@ -7448,13 +7458,13 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                     className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded"
                     style={{ borderLeftColor: s.color, borderLeftWidth: 2 }}
                   >
-                    <div className="text-[11px] font-semibold mb-0.5" style={{ color: s.color }}>
+                    <div className="text-[13px] font-semibold mb-0.5" style={{ color: s.color }}>
                       {s.label}
                     </div>
-                    <div className="text-[11px] font-bold font-mono text-foreground/80">
+                    <div className="text-[13px] font-bold font-mono text-foreground/80">
                       {_fmtYears(s.serviceLife)}
                     </div>
-                    <div className="text-[7px] text-muted-foreground/40 mt-0.5">@ {selectedTemp}°C</div>
+                    <div className="text-[9px] text-muted-foreground/40 mt-0.5">@ {selectedTemp}°C</div>
                   </div>
                 ))}
               </div>
@@ -7471,12 +7481,12 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                       dataKey="year"
                       type="number"
                       domain={[0, 30]}
-                      label={{ value: "Years stored", position: "insideBottom", offset: -12, fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                      label={{ value: "Years stored", position: "insideBottom", offset: -12, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
                       {...axisProps}
                     />
                     <YAxis
                       domain={[0, 100]}
-                      label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                      label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
                       width={42}
                       {...axisProps}
                     />
@@ -7494,7 +7504,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                       stroke="hsl(0 80% 55%)"
                       strokeDasharray="4 3"
                       strokeWidth={2.2}
-                      label={{ value: "10% — service life limit", position: "insideTopRight", fontSize: 8, fill: "hsl(0 80% 55%)", dy: -2 }}
+                      label={{ value: "10% — service life limit", position: "insideTopRight", fontSize: 10, fill: "hsl(0 80% 55%)", dy: -2 }}
                     />
                     {/* Service-life vertical crossings with labels */}
                     {compareData.curveSets.map((s, idx) => {
@@ -7511,7 +7521,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                           stroke={s.color}
                           strokeDasharray="3 3"
                           strokeWidth={1}
-                          label={{ value: `${s.label} ${_fmtYears(sl)}`, position: positions[idx % positions.length], fontSize: 7, fill: s.color, dy: -2 }}
+                          label={{ value: `${s.label} ${_fmtYears(sl)}`, position: positions[idx % positions.length], fontSize: 9, fill: s.color, dy: -2 }}
                         />
                       );
                     })}
@@ -7559,22 +7569,22 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
               {/* Summary metrics */}
               <div className="grid grid-cols-2 gap-2 mb-3">
                 <div className="px-2.5 py-2 bg-muted/10 border border-border/30 rounded">
-                  <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
+                  <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
                     Service life @ {selectedTemp}°C
                   </div>
-                  <div className="text-[13px] font-bold text-foreground/80 font-mono">
+                  <div className="text-[15px] font-bold text-foreground/80 font-mono">
                     {_fmtYears(activeCurve.service_life_years)}
                   </div>
-                  <div className="text-[11px] text-muted-foreground/40 mt-0.5">90% depletion threshold</div>
+                  <div className="text-[13px] text-muted-foreground/40 mt-0.5">90% depletion threshold</div>
                 </div>
                 <div className="px-2.5 py-2 bg-amber-500/5 border border-amber-500/20 rounded">
-                  <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
+                  <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
                     Accelerated @ 50°C
                   </div>
-                  <div className="text-[13px] font-bold text-amber-700 dark:text-amber-400 font-mono">
+                  <div className="text-[15px] font-bold text-amber-700 dark:text-amber-400 font-mono">
                     {_fmtYears(ageing.service_life_years_50c)}
                   </div>
-                  <div className="text-[11px] text-muted-foreground/40 mt-0.5">Accelerated ageing ref.</div>
+                  <div className="text-[13px] text-muted-foreground/40 mt-0.5">Accelerated ageing ref.</div>
                 </div>
               </div>
 
@@ -7591,12 +7601,12 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                         dataKey="year"
                         type="number"
                         domain={[0, 30]}
-                        label={{ value: "Years stored", position: "insideBottom", offset: -12, fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                        label={{ value: "Years stored", position: "insideBottom", offset: -12, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
                         {...axisProps}
                       />
                       <YAxis
                         domain={[0, 100]}
-                        label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                        label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
                         width={42}
                         {...axisProps}
                       />
@@ -7620,17 +7630,17 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                             : null;
                           return (
                             <div style={tooltipStyle}>
-                              <div style={{ marginBottom: 2, color: "hsl(var(--muted-foreground) / 0.6)", fontSize: 11 }}>
+                              <div style={{ marginBottom: 2, color: "hsl(var(--muted-foreground) / 0.6)", fontSize: 13 }}>
                                 Year {Number(ttProps.label).toFixed(1)}
                               </div>
                               <div style={{ fontWeight: 600 }}>
                                 Stabiliser remaining: {val.toFixed(1)}%
                               </div>
                               {kinetics && confLabel && (
-                                <div style={{ marginTop: 4, paddingTop: 3, borderTop: "1px solid hsl(var(--border) / 0.4)", fontSize: 11, color: confColor }}>
+                                <div style={{ marginTop: 4, paddingTop: 3, borderTop: "1px solid hsl(var(--border) / 0.4)", fontSize: 13, color: confColor }}>
                                   Kinetics confidence: {confLabel}
                                   {confDesc && (
-                                    <div style={{ fontSize: 10, color: "hsl(var(--muted-foreground) / 0.6)", marginTop: 1 }}>
+                                    <div style={{ fontSize: 12, color: "hsl(var(--muted-foreground) / 0.6)", marginTop: 1 }}>
                                       {confDesc}
                                     </div>
                                   )}
@@ -7646,7 +7656,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                         stroke="hsl(0 80% 55%)"
                         strokeDasharray="4 3"
                         strokeWidth={2.2}
-                        label={{ value: "10% — end of service life", position: "insideTopRight", fontSize: 8, fill: "hsl(0 80% 55%)", dy: -2 }}
+                        label={{ value: "10% — end of service life", position: "insideTopRight", fontSize: 10, fill: "hsl(0 80% 55%)", dy: -2 }}
                       />
                       {/* Service life vertical marker */}
                       {activeCurve.service_life_years > 0 && activeCurve.service_life_years <= 30 && (
@@ -7675,7 +7685,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
           {/* ── Temp vs service-life chart (stabiliser_depletion path) ── */}
           {ageing.temp_vs_life_curve && ageing.temp_vs_life_curve.length > 1 && (
             <div className="mt-3 mb-2">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1.5 flex items-center gap-1">
+              <div className="text-[13px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1.5 flex items-center gap-1">
                 <Thermometer className="w-3 h-3" />
                 Storage Temperature vs Service Life (Arrhenius)
               </div>
@@ -7687,11 +7697,11 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                       dataKey="temp_c"
                       type="number"
                       domain={["dataMin", "dataMax"]}
-                      label={{ value: "Storage temp (°C)", position: "insideBottom", offset: -12, fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                      label={{ value: "Storage temp (°C)", position: "insideBottom", offset: -12, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
                       {...axisProps}
                     />
                     <YAxis
-                      label={{ value: "Service life (yr)", angle: -90, position: "insideLeft", offset: 14, fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                      label={{ value: "Service life (yr)", angle: -90, position: "insideLeft", offset: 14, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
                       width={42}
                       {...axisProps}
                     />
@@ -7715,17 +7725,17 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                           : null;
                         return (
                           <div style={tooltipStyle}>
-                            <div style={{ marginBottom: 2, color: "hsl(var(--muted-foreground) / 0.6)", fontSize: 11 }}>
+                            <div style={{ marginBottom: 2, color: "hsl(var(--muted-foreground) / 0.6)", fontSize: 13 }}>
                               {Number(ttProps.label).toFixed(0)} °C
                             </div>
                             <div style={{ fontWeight: 600 }}>
                               Service life: {val.toFixed(1)} yr
                             </div>
                             {kinetics && confLabel && (
-                              <div style={{ marginTop: 4, paddingTop: 3, borderTop: "1px solid hsl(var(--border) / 0.4)", fontSize: 11, color: confColor }}>
+                              <div style={{ marginTop: 4, paddingTop: 3, borderTop: "1px solid hsl(var(--border) / 0.4)", fontSize: 13, color: confColor }}>
                                 Kinetics confidence: {confLabel}
                                 {confDesc && (
-                                  <div style={{ fontSize: 10, color: "hsl(var(--muted-foreground) / 0.6)", marginTop: 1 }}>
+                                  <div style={{ fontSize: 12, color: "hsl(var(--muted-foreground) / 0.6)", marginTop: 1 }}>
                                     {confDesc}
                                   </div>
                                 )}
@@ -7741,7 +7751,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                         stroke="hsl(30 90% 55%)"
                         strokeDasharray="3 3"
                         strokeWidth={1}
-                        label={{ value: "40°C", position: "insideTopRight", fontSize: 8, fill: "hsl(30 90% 55%)" }}
+                        label={{ value: "40°C", position: "insideTopRight", fontSize: 10, fill: "hsl(30 90% 55%)" }}
                       />
                     )}
                     <Line
@@ -7772,10 +7782,10 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
               {showTestPlanner
                 ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />
                 : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />}
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+              <span className="text-[13px] font-semibold uppercase tracking-wider text-muted-foreground/70">
                 Accelerated Ageing Test Planner
               </span>
-              <span className="text-[10px] font-mono text-muted-foreground/40 ml-1">
+              <span className="text-[12px] font-mono text-muted-foreground/40 ml-1">
                 STANAG 4110 / MIL-PRF-10547
               </span>
             </button>
@@ -7784,7 +7794,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
               <div className="px-3 py-3 space-y-3">
                 {/* Document reference */}
                 <div className="space-y-1">
-                  <span className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wide block">
+                  <span className="text-[13px] font-semibold text-muted-foreground/60 uppercase tracking-wide block">
                     Document / project reference
                     <span className="ml-1 font-normal text-muted-foreground/35 normal-case tracking-normal">optional</span>
                   </span>
@@ -7796,13 +7806,13 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                     maxLength={60}
                     className="w-full px-2 py-1 rounded border border-border/40 bg-muted/10 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 placeholder:text-muted-foreground/30"
                   />
-                  <span className="text-[10px] text-muted-foreground/35">Appears in PDF Test Parameters table and filename — for ISO 9001 / AQAP filing</span>
+                  <span className="text-[12px] text-muted-foreground/35">Appears in PDF Test Parameters table and filename — for ISO 9001 / AQAP filing</span>
                 </div>
 
                 {/* Inputs row */}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <span className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wide block">
+                    <span className="text-[13px] font-semibold text-muted-foreground/60 uppercase tracking-wide block">
                       Target service life
                     </span>
                     <div className="flex items-center gap-1.5">
@@ -7819,7 +7829,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wide block">
+                    <span className="text-[13px] font-semibold text-muted-foreground/60 uppercase tracking-wide block">
                       Max test duration
                     </span>
                     <div className="flex items-center gap-1.5">
@@ -7839,7 +7849,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
 
                 {/* Oven temp selector */}
                 <div>
-                  <span className="text-[11px] font-semibold text-muted-foreground/60 uppercase tracking-wide block mb-1.5">
+                  <span className="text-[13px] font-semibold text-muted-foreground/60 uppercase tracking-wide block mb-1.5">
                     Oven temperatures
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -7867,12 +7877,12 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                         >
                           {temp}°C
                           {isNato && (
-                            <span className="text-[9px] font-bold text-sky-500/80 uppercase tracking-tight">
+                            <span className="text-[11px] font-bold text-sky-500/80 uppercase tracking-tight">
                               NATO
                             </span>
                           )}
                           {isMil && (
-                            <span className="text-[9px] font-bold text-orange-500/80 uppercase tracking-tight">
+                            <span className="text-[11px] font-bold text-orange-500/80 uppercase tracking-tight">
                               MIL
                             </span>
                           )}
@@ -7895,7 +7905,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                 )}
                 {plannerMatrix && plannerMatrix.rows.length > 0 && (
                   <>
-                    <p className="text-[11px] text-muted-foreground/55 leading-snug">
+                    <p className="text-[13px] text-muted-foreground/55 leading-snug">
                       Simulating{" "}
                       <strong className="text-foreground/70">{plannerTargetYears} yr</strong> at{" "}
                       {selectedTemp} °C → target depletion{" "}
@@ -7911,22 +7921,22 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                       <table className="w-full text-xs border-collapse">
                         <thead>
                           <tr className="bg-muted/15 border-b border-border/30">
-                            <th className="text-left px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[10px] tracking-wide whitespace-nowrap">
+                            <th className="text-left px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">
                               Temp
                             </th>
-                            <th className="text-left px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[10px] tracking-wide whitespace-nowrap">
+                            <th className="text-left px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">
                               Protocol
                             </th>
-                            <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[10px] tracking-wide whitespace-nowrap">
+                            <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">
                               Accel.
                             </th>
-                            <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[10px] tracking-wide whitespace-nowrap">
+                            <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">
                               Duration
                             </th>
-                            <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[10px] tracking-wide whitespace-nowrap">
+                            <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">
                               Equiv. storage
                             </th>
-                            <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[10px] tracking-wide whitespace-nowrap">
+                            <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">
                               Depletion
                             </th>
                           </tr>
@@ -7952,12 +7962,12 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                                 ) : (
                                   <div className="flex gap-1 flex-wrap">
                                     {row.protocols.includes("STANAG 4110") && (
-                                      <span className="px-1 py-0 rounded text-[9px] font-bold bg-sky-500/10 border border-sky-500/25 text-sky-600 dark:text-sky-400 uppercase">
+                                      <span className="px-1 py-0 rounded text-[11px] font-bold bg-sky-500/10 border border-sky-500/25 text-sky-600 dark:text-sky-400 uppercase">
                                         STANAG
                                       </span>
                                     )}
                                     {row.protocols.includes("MIL-PRF-10547") && (
-                                      <span className="px-1 py-0 rounded text-[9px] font-bold bg-orange-500/10 border border-orange-500/25 text-orange-600 dark:text-orange-400 uppercase">
+                                      <span className="px-1 py-0 rounded text-[11px] font-bold bg-orange-500/10 border border-orange-500/25 text-orange-600 dark:text-orange-400 uppercase">
                                         MIL
                                       </span>
                                     )}
@@ -7979,7 +7989,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                                   ? `${(row.t_actual_days * 24).toFixed(1)} h`
                                   : `${row.t_actual_days.toFixed(1)} d`}
                                 {!row.feasible && (
-                                  <span className="text-[10px] text-muted-foreground/40 ml-1">
+                                  <span className="text-[12px] text-muted-foreground/40 ml-1">
                                     / {row.t_full_days.toFixed(0)} d needed
                                   </span>
                                 )}
@@ -8003,7 +8013,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                       </table>
                     </div>
 
-                    <p className="text-[10px] text-muted-foreground/40 leading-snug">
+                    <p className="text-[12px] text-muted-foreground/40 leading-snug">
                       Equivalence: k(T<sub>acc</sub>)·t<sub>acc</sub> = k(T<sub>storage</sub>)·t<sub>service</sub> (Arrhenius, first-order).{" "}
                       Storage: {selectedTemp} °C. Stabiliser: {ageing.stabiliser_name ?? "unknown"}.{" "}
                       Eₐ = {kinetics ? (kinetics.ea / 1000).toFixed(0) : "??"} kJ mol⁻¹.
@@ -8086,7 +8096,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
           {(ageing.references ?? []).length > 0 && (
             <ul className="space-y-0.5">
               {(ageing.references ?? []).map((r, i) => (
-                <li key={i} className="text-[11px] text-muted-foreground/40 leading-snug">• {r}</li>
+                <li key={i} className="text-[13px] text-muted-foreground/40 leading-snug">• {r}</li>
               ))}
             </ul>
           )}
@@ -8185,8 +8195,8 @@ function ParallelCoordsChart({
 }) {
   if (!candidates.length) return null;
 
-  const W = 520; const H = 170;
-  const PAD = { top: 18, bottom: 28, left: 32, right: 24 };
+  const W = 520; const H = 260;
+  const PAD = { top: 22, bottom: 36, left: 32, right: 24 };
   const innerW = W - PAD.left - PAD.right;
   const innerH = H - PAD.top - PAD.bottom;
 
@@ -8218,7 +8228,7 @@ function ParallelCoordsChart({
     <svg
       viewBox={`0 0 ${W} ${H}`}
       width="100%"
-      style={{ maxHeight: H, display: "block" }}
+      style={{ maxHeight: H + 30, display: "block" }}
     >
       {/* Axes */}
       {activeAxes.map((ax, i) => (
@@ -8228,8 +8238,8 @@ function ParallelCoordsChart({
             x2={axisX[i]} y2={PAD.top + innerH}
             stroke="hsl(var(--border) / 0.6)" strokeWidth={1}
           />
-          {ax.svgLabel(axisX[i], H - 4, "hsl(var(--muted-foreground) / 0.6)")}
-          <text x={axisX[i]} y={PAD.top - 4} textAnchor="middle" fontSize={7} fill="hsl(var(--muted-foreground) / 0.4)">↑hi</text>
+          {ax.svgLabel(axisX[i], H - 6, "hsl(var(--foreground) / 0.8)")}
+          <text x={axisX[i]} y={PAD.top - 4} textAnchor="middle" fontSize={8} fill="hsl(var(--foreground) / 0.55)">↑hi</text>
         </g>
       ))}
       {/* Polylines — render unselected first, then selected on top */}
@@ -8413,6 +8423,72 @@ const POOL_PRESETS: PoolPreset[] = [
       { component: "BTTN",   role: "plasticiser",  min_fraction: "0",  max_fraction: "15", mass_fraction: "" },
       { component: "DINA",   role: "plasticiser",  min_fraction: "0",  max_fraction: "10", mass_fraction: "" },
       { component: "TAGN",   role: "oxidiser",     min_fraction: "0",  max_fraction: "15", mass_fraction: "" },
+    ],
+  },
+  {
+    id: "rdx_htpb",
+    label: "RDX/HTPB (PBX-type)",
+    description: "Polymer-bonded explosive formulation — RDX high-energy filler, HTPB binder, plasticiser",
+    rows: [
+      { component: "RDX",        role: "filler",      min_fraction: "60", max_fraction: "80", mass_fraction: "" },
+      { component: "HTPB",       role: "binder",      min_fraction: "8",  max_fraction: "20", mass_fraction: "" },
+      { component: "DOA",        role: "plasticiser", min_fraction: "2",  max_fraction: "10", mass_fraction: "" },
+      { component: "Iron oxide", role: "burn_rate_modifier", min_fraction: "0", max_fraction: "2", mass_fraction: "" },
+    ],
+  },
+  {
+    id: "lova",
+    label: "LOVA (Low-Vulnerability)",
+    description: "Low-vulnerability gun propellant — RDX/HTPB/TMETN for cannon and artillery applications",
+    rows: [
+      { component: "RDX",   role: "filler",      min_fraction: "55", max_fraction: "76", mass_fraction: "" },
+      { component: "HTPB",  role: "binder",      min_fraction: "8",  max_fraction: "16", mass_fraction: "" },
+      { component: "TMETN", role: "plasticiser", min_fraction: "8",  max_fraction: "20", mass_fraction: "" },
+      { component: "DPA",   role: "stabiliser",  min_fraction: "0",  max_fraction: "2",  mass_fraction: "" },
+    ],
+  },
+  {
+    id: "triple_base",
+    label: "Triple-Base (NC/NG/NQ)",
+    description: "Triple-base gun propellant — nitrocellulose, nitroglycerin, and nitroguanidine for reduced flash/smoke",
+    rows: [
+      { component: "Nitrocellulose",  role: "binder",      min_fraction: "20", max_fraction: "45", mass_fraction: "" },
+      { component: "Nitroglycerin",   role: "plasticiser", min_fraction: "15", max_fraction: "30", mass_fraction: "" },
+      { component: "Nitroguanidine",  role: "filler",      min_fraction: "25", max_fraction: "55", mass_fraction: "" },
+      { component: "DPA",             role: "stabiliser",  min_fraction: "0",  max_fraction: "2",  mass_fraction: "" },
+      { component: "DBP",             role: "plasticiser", min_fraction: "0",  max_fraction: "5",  mass_fraction: "" },
+    ],
+  },
+  {
+    id: "black_powder",
+    label: "Black Powder (KNO₃/C/S)",
+    description: "Classic black powder — potassium nitrate oxidiser, charcoal fuel, sulfur",
+    rows: [
+      { component: "Potassium nitrate", role: "oxidiser", min_fraction: "68", max_fraction: "78", mass_fraction: "" },
+      { component: "Carbon",            role: "fuel",     min_fraction: "10", max_fraction: "18", mass_fraction: "" },
+      { component: "Sulfur",            role: "fuel",     min_fraction: "8",  max_fraction: "14", mass_fraction: "" },
+    ],
+  },
+  {
+    id: "hmx_htpb",
+    label: "HMX/HTPB (High-Performance Rocket)",
+    description: "High-energy rocket propellant — HMX filler, HTPB binder, aluminium fuel",
+    rows: [
+      { component: "HMX",   role: "filler",   min_fraction: "50", max_fraction: "70", mass_fraction: "" },
+      { component: "HTPB",  role: "binder",   min_fraction: "8",  max_fraction: "18", mass_fraction: "" },
+      { component: "Aluminum", role: "fuel",  min_fraction: "8",  max_fraction: "20", mass_fraction: "" },
+      { component: "Ammonium perchlorate", role: "oxidiser", min_fraction: "5", max_fraction: "20", mass_fraction: "" },
+    ],
+  },
+  {
+    id: "an_htpb",
+    label: "AN/HTPB (Smokeless Rocket)",
+    description: "Reduced-smoke propellant — ammonium nitrate oxidiser, HTPB binder, minimum-signature",
+    rows: [
+      { component: "Ammonium nitrate", role: "oxidiser",          min_fraction: "60", max_fraction: "80", mass_fraction: "" },
+      { component: "HTPB",             role: "binder",            min_fraction: "10", max_fraction: "20", mass_fraction: "" },
+      { component: "Aluminum",         role: "fuel",              min_fraction: "0",  max_fraction: "10", mass_fraction: "" },
+      { component: "Copper chromite",  role: "burn_rate_modifier", min_fraction: "0", max_fraction: "3",  mass_fraction: "" },
     ],
   },
 ];
@@ -8750,7 +8826,7 @@ function OptimizerPanel({
       {/* Component Pool */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/70">
+          <label className="text-[13px] font-semibold uppercase tracking-wider text-foreground/70">
             Component Pool
           </label>
           <div className="flex items-center gap-2">
@@ -8789,12 +8865,12 @@ function OptimizerPanel({
           <table className="w-full text-xs">
             <thead>
               <tr className="bg-muted/20 border-b border-border/40">
-                <th className="text-left px-3 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase">Component</th>
-                <th className="text-left px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase">Role</th>
-                <th className="text-left px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase">Min%</th>
-                <th className="text-left px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase">Max%</th>
+                <th className="text-left px-3 py-1.5 text-xs font-bold text-foreground uppercase">Component</th>
+                <th className="text-left px-2 py-1.5 text-xs font-bold text-foreground uppercase">Role</th>
+                <th className="text-left px-2 py-1.5 text-xs font-bold text-foreground uppercase">Min%</th>
+                <th className="text-left px-2 py-1.5 text-xs font-bold text-foreground uppercase">Max%</th>
                 {allowPinnedFractions && (
-                  <th className="text-left px-2 py-1.5 text-xs font-semibold text-amber-500/70 uppercase" title="Pin this component to an exact mass fraction (%). Leave blank to let the optimiser decide freely.">Pin%</th>
+                  <th className="text-left px-2 py-1.5 text-xs font-bold text-amber-600 uppercase" title="Pin this component to an exact mass fraction (%). Leave blank to let the optimiser decide freely.">Pin%</th>
                 )}
                 <th className="px-2 py-1.5" />
               </tr>
@@ -8864,7 +8940,7 @@ function OptimizerPanel({
 
       {/* Method */}
       <div>
-        <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">Method</label>
+        <label className="text-[13px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">Method</label>
         <select
           value={optimizerMethod}
           onChange={e => setOptimizerMethod(e.target.value)}
@@ -8926,7 +9002,7 @@ function OptimizerPanel({
       {/* Objective */}
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">Objective</label>
+          <label className="text-[13px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">Objective</label>
           <SymbolSelect
             value={objective}
             onChange={setObjective}
@@ -8934,7 +9010,7 @@ function OptimizerPanel({
           />
         </div>
         <div>
-          <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">Propellant Class</label>
+          <label className="text-[13px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">Propellant Class</label>
           <select
             value={propellantClass}
             onChange={e => setPropellantClass(e.target.value)}
@@ -8978,7 +9054,7 @@ function OptimizerPanel({
 
       {/* Chamber Pressure */}
       <div>
-        <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">
+        <label className="text-[13px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">
           Chamber Pressure (MPa)
         </label>
         <input
@@ -8992,7 +9068,7 @@ function OptimizerPanel({
       {/* Constraints */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/70">
+          <label className="text-[13px] font-semibold uppercase tracking-wider text-foreground/70">
             Constraints <span className="text-muted-foreground/40 font-normal">(up to 3)</span>
           </label>
           {constraints.length < 3 && (
@@ -9159,7 +9235,7 @@ function OptimizerPanel({
 
           {/* Parallel coordinates chart */}
           <div className="bg-muted/5 border border-border/30 rounded-lg p-2 overflow-x-auto">
-            <p className="text-xs text-muted-foreground/50 uppercase tracking-wider mb-1">Trade-off view — click a line to select</p>
+            <p className="text-xs text-foreground/70 font-semibold uppercase tracking-wider mb-2">Trade-off view — click a line to select</p>
             <ParallelCoordsChart
               candidates={result.candidates}
               selectedRank={selectedRank}
@@ -9210,7 +9286,7 @@ function OptimizerPanel({
                             const rangeLabel = `${nfpa.minNs}–${nfpa.maxNs} N·s`;
                             return (
                               <span
-                                className="inline-flex items-center px-1 py-0.5 ml-1.5 bg-sky-500/10 border border-sky-500/30 rounded text-[11px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none align-middle"
+                                className="inline-flex items-center px-1 py-0.5 ml-1.5 bg-sky-500/10 border border-sky-500/30 rounded text-[13px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none align-middle"
                                 title={`NFPA 1125 / NAR Class ${nfpa.letter}: ${rangeLabel} (total impulse ${c.total_impulse_ns.toFixed(0)} N·s)`}
                               >
                                 Class {nfpa.letter}
@@ -9221,12 +9297,12 @@ function OptimizerPanel({
                         <td className="px-2 py-1.5 max-w-[180px]">
                           <div className="flex flex-wrap gap-1">
                             {topComps.map((comp, ci) => (
-                              <span key={ci} className="inline-block px-1 py-0.5 bg-muted/20 border border-border/30 rounded text-[11px] font-mono whitespace-nowrap">
+                              <span key={ci} className="inline-block px-1 py-0.5 bg-muted/20 border border-border/30 rounded text-[13px] font-mono whitespace-nowrap">
                                 {comp.component.split(" ").slice(-1)[0]} {(comp.mass_fraction * 100).toFixed(0)}%
                               </span>
                             ))}
                             {c.composition.length > 3 && (
-                              <span className="text-[11px] text-muted-foreground/40">+{c.composition.length - 3}</span>
+                              <span className="text-[13px] text-muted-foreground/40">+{c.composition.length - 3}</span>
                             )}
                           </div>
                         </td>
@@ -9267,7 +9343,7 @@ function OptimizerPanel({
                 <Sliders className="w-3 h-3" />
                 Columns
                 <span className={cn(
-                  "inline-flex items-center justify-center min-w-[14px] h-[14px] px-1 rounded-full text-[7.5px] font-bold leading-none",
+                  "inline-flex items-center justify-center min-w-[14px] h-[14px] px-1 rounded-full text-[9.5px] font-bold leading-none",
                   showColPicker ? "bg-primary/20 text-primary" : "bg-muted/50 text-foreground/50"
                 )}>
                   {selectedExportCols.size}
@@ -9303,7 +9379,7 @@ function OptimizerPanel({
                         setSelectedExportCols(allKeys);
                         saveExportCols(allKeys);
                       }}
-                      className="text-[8.5px] text-primary/70 hover:text-primary transition-colors font-medium"
+                      className="text-[10.5px] text-primary/70 hover:text-primary transition-colors font-medium"
                     >
                       All
                     </button>
@@ -9313,7 +9389,7 @@ function OptimizerPanel({
                         setSelectedExportCols(none);
                         saveExportCols(none);
                       }}
-                      className="text-[8.5px] text-muted-foreground/50 hover:text-foreground/70 transition-colors font-medium"
+                      className="text-[10.5px] text-muted-foreground/50 hover:text-foreground/70 transition-colors font-medium"
                     >
                       None
                     </button>
@@ -9355,7 +9431,7 @@ function OptimizerPanel({
                   })}
                 </div>
                 {selectedExportCols.size === 0 && (
-                  <p className="text-[8.5px] text-amber-500/80 mt-1.5">Select at least one column to export.</p>
+                  <p className="text-[10.5px] text-amber-500/80 mt-1.5">Select at least one column to export.</p>
                 )}
               </div>
             )}
@@ -9392,7 +9468,7 @@ function OptimizerPanel({
 
           {/* Provenance note */}
           {result.note && (
-            <p className="text-[8.5px] text-muted-foreground/40 leading-snug border-t border-border/20 pt-2">{result.note}</p>
+            <p className="text-[10.5px] text-muted-foreground/40 leading-snug border-t border-border/20 pt-2">{result.note}</p>
           )}
 
           {/* Physics placeholder — shown when no candidate has CEA-based thermochemistry */}
@@ -9450,7 +9526,7 @@ function DetailsDrawer({
       >
         <div className="flex items-center gap-2">
           <BookOpen className="w-3.5 h-3.5 text-muted-foreground/50" />
-          <span className="text-[11px] font-semibold text-muted-foreground/70">Physics Details</span>
+          <span className="text-[13px] font-semibold text-muted-foreground/70">Physics Details</span>
           {platformLabel && (
             <span className="text-xs font-semibold px-1.5 py-0.5 rounded border bg-primary/8 text-primary/70 border-primary/20">
               {platformLabel}
@@ -9593,9 +9669,9 @@ function DetailsDrawer({
                         <div className="absolute top-0 h-full w-0.5 bg-emerald-500/60" style={{ left: `${greenPct}%` }} />
                       </div>
                       <div className="flex justify-between mt-0.5">
-                        <span className="text-[11px] text-red-500/60">0</span>
-                        <span className="text-[11px] text-amber-500/60">{t.amber} {t.unit}</span>
-                        <span className="text-[11px] text-emerald-500/60">{t.green} {t.unit}</span>
+                        <span className="text-[13px] text-red-500/60">0</span>
+                        <span className="text-[13px] text-amber-500/60">{t.amber} {t.unit}</span>
+                        <span className="text-[13px] text-emerald-500/60">{t.green} {t.unit}</span>
                       </div>
                     </div>
                   );
@@ -9732,7 +9808,7 @@ function DetailsDrawer({
                             <span className="text-muted-foreground/70">Vacuum <ISp className="text-muted-foreground/70" /> (delivered)</span>
                             <span
                               title="Delivered Isp in vacuum: no ambient back-pressure acts on the nozzle exit. This is the upper-bound performance at high altitude."
-                              className="cursor-help text-[11px] px-1 py-0 rounded border bg-muted/20 border-border/30 text-muted-foreground/40"
+                              className="cursor-help text-[13px] px-1 py-0 rounded border bg-muted/20 border-border/30 text-muted-foreground/40"
                             >?</span>
                           </div>
                           <span className="font-mono font-semibold text-foreground/70">{ispDel.toFixed(0)} s</span>
@@ -9742,7 +9818,7 @@ function DetailsDrawer({
                             <span className="text-sky-600/80 dark:text-sky-400/80 font-medium">{altLabel} <ISp className="text-sky-600/80 dark:text-sky-400/80" /></span>
                             <span
                               title={`Effective Isp at ${altLabel.toLowerCase()} — ambient back-pressure (P_a) acts against the nozzle exit, reducing net thrust. Formula: Isp(h) = Isp_vac − P_a × ε × c* / (P_c × g₀). Source: Sutton RPE §3-3.`}
-                              className="cursor-help text-[11px] px-1 py-0 rounded border bg-sky-500/10 border-sky-500/20 text-sky-600/60 dark:text-sky-400/50"
+                              className="cursor-help text-[13px] px-1 py-0 rounded border bg-sky-500/10 border-sky-500/20 text-sky-600/60 dark:text-sky-400/50"
                             >?</span>
                           </div>
                           <span className="font-mono font-semibold text-sky-600/80 dark:text-sky-400/80">{ispSl.toFixed(0)} s</span>
@@ -10262,7 +10338,7 @@ function SafetyScreeningCard({
                   {measuredDisplay} {t.unit}
                 </span>
                 <span className={cn(
-                  "text-[11px] font-semibold px-1.5 py-0.5 rounded border leading-none w-[60px] text-center flex-shrink-0",
+                  "text-[13px] font-semibold px-1.5 py-0.5 rounded border leading-none w-[60px] text-center flex-shrink-0",
                   measuredSev === "green"
                     ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
                     : measuredSev === "amber"
@@ -10278,7 +10354,7 @@ function SafetyScreeningCard({
                 <div className="flex items-center gap-1.5 pt-0.5">
                   <div className="w-[88px] flex-shrink-0" />
                   <div className={cn(
-                    "flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded border leading-none",
+                    "flex items-center gap-1 text-[13px] font-semibold px-1.5 py-0.5 rounded border leading-none",
                     largeDelta
                       ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30"
                       : "bg-muted/20 text-muted-foreground/55 border-border/30"
@@ -10380,7 +10456,7 @@ function CompareCell({
     >
       {value ?? "—"}
       {isWinner && (
-        <span className="ml-1 text-[9px] text-blue-500 dark:text-blue-400 font-semibold align-super">▲</span>
+        <span className="ml-1 text-[11px] text-blue-500 dark:text-blue-400 font-semibold align-super">▲</span>
       )}
     </td>
   );
@@ -10483,7 +10559,7 @@ function FormulationCompareModal({
     <tr>
       <td
         colSpan={3}
-        className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50 bg-muted/15 border-t border-b border-border/30"
+        className="px-3 py-1.5 text-[12px] font-bold uppercase tracking-widest text-muted-foreground/50 bg-muted/15 border-t border-b border-border/30"
       >
         {title}
       </td>
@@ -10519,7 +10595,7 @@ function FormulationCompareModal({
         <div className="flex items-center gap-1 px-5 py-2 border-b border-border/30 bg-muted/5 text-xs text-muted-foreground/60">
           <span className="inline-block text-blue-500 font-bold mr-0.5">▲</span>
           <span>= better value for that metric</span>
-          <span className="ml-3 text-[10px]">(for sensitivity, higher = less sensitive = safer)</span>
+          <span className="ml-3 text-[12px]">(for sensitivity, higher = less sensitive = safer)</span>
         </div>
 
         {/* Comparison table */}
@@ -10530,7 +10606,7 @@ function FormulationCompareModal({
                 <th className="px-3 py-2.5 text-left text-xs font-semibold text-muted-foreground/70 uppercase tracking-wide w-[36%]">Metric / Component</th>
                 <th className="px-3 py-2.5 text-right text-xs font-semibold text-foreground/80 uppercase tracking-wide w-[32%]">
                   <span className="inline-flex items-center gap-1.5 justify-end">
-                    <span className="w-5 h-5 rounded-md bg-primary/15 text-primary text-[10px] font-bold flex items-center justify-center flex-shrink-0">
+                    <span className="w-5 h-5 rounded-md bg-primary/15 text-primary text-[12px] font-bold flex items-center justify-center flex-shrink-0">
                       {String.fromCharCode(65 + indices[0])}
                     </span>
                     {labelA}
@@ -10538,7 +10614,7 @@ function FormulationCompareModal({
                 </th>
                 <th className="px-3 py-2.5 text-right text-xs font-semibold text-foreground/80 uppercase tracking-wide w-[32%]">
                   <span className="inline-flex items-center gap-1.5 justify-end">
-                    <span className="w-5 h-5 rounded-md bg-muted/40 text-muted-foreground text-[10px] font-bold flex items-center justify-center flex-shrink-0">
+                    <span className="w-5 h-5 rounded-md bg-muted/40 text-muted-foreground text-[12px] font-bold flex items-center justify-center flex-shrink-0">
                       {String.fromCharCode(65 + indices[1])}
                     </span>
                     {labelB}
@@ -10560,7 +10636,7 @@ function FormulationCompareModal({
                     <td className="px-3 py-2 font-medium text-foreground/85">
                       {name}
                       {(cA?.role || cB?.role) && (
-                        <span className="ml-1.5 text-[10px] font-mono text-muted-foreground/50 bg-muted/20 px-1 py-0.5 rounded">
+                        <span className="ml-1.5 text-[12px] font-mono text-muted-foreground/50 bg-muted/20 px-1 py-0.5 rounded">
                           {cA?.role ?? cB?.role}
                         </span>
                       )}
@@ -10647,7 +10723,7 @@ function FormulationCompareModal({
         </div>
 
         <div className="px-5 py-3 border-t border-border/30 bg-muted/5 flex items-center justify-between">
-          <p className="text-[10px] text-muted-foreground/40 leading-snug">
+          <p className="text-[12px] text-muted-foreground/40 leading-snug">
             Sensitivity values are screening estimates. Validate experimentally before use.
           </p>
           <button
@@ -11174,7 +11250,7 @@ function FormulationCard({
                       tooltip="∫F dt over the full burn — determines ΔV capability"
                       valueExtra={nfpa ? (
                         <span
-                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[11px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none"
+                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[13px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none"
                           title={`NFPA 1125 / NAR Class ${nfpa.letter}: ${rangeLabel}. Each class doubles the previous: A = 0–1.26 N·s, B = 1.26–2.5 N·s … O = 10 240–20 480 N·s.`}
                         >
                           {nfpa.letter}
@@ -11303,7 +11379,7 @@ function FormulationCard({
                       reportPopoverOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
                     )}
                   >
-                    <div className="bg-popover border border-border/50 rounded-md shadow-lg px-2.5 py-2 text-[10px] whitespace-nowrap">
+                    <div className="bg-popover border border-border/50 rounded-md shadow-lg px-2.5 py-2 text-[12px] whitespace-nowrap">
                       <p className="font-semibold text-foreground/70 mb-1 leading-none">Saves 1 file:</p>
                       <ul className="space-y-0.5">
                         <li className="flex items-center gap-1.5 text-foreground/60">
@@ -11388,7 +11464,7 @@ function FormulationCard({
                     {geomCompareLoading && (
                       <div className="flex items-center gap-2 py-3">
                         <Loader2 className="w-4 h-4 animate-spin text-primary/50" />
-                        <span className="text-[11px] text-muted-foreground/60">Running 5 geometry configurations…</span>
+                        <span className="text-[13px] text-muted-foreground/60">Running 5 geometry configurations…</span>
                       </div>
                     )}
                     {geomCompareError && (
@@ -11487,13 +11563,13 @@ function FormulationCard({
           {f.manufacturing_considerations && (
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1">Manufacturing</div>
-              <p className="text-[11px] text-foreground/70 leading-relaxed">{f.manufacturing_considerations}</p>
+              <p className="text-[13px] text-foreground/70 leading-relaxed">{f.manufacturing_considerations}</p>
             </div>
           )}
           {f.regulatory_notes && (
             <div className="flex items-start gap-2 px-3 py-2 bg-red-500/8 border border-red-500/25 rounded-md">
               <ShieldAlert className="w-3.5 h-3.5 text-red-600 flex-shrink-0 mt-0.5" />
-              <p className="text-[11px] text-red-700 dark:text-red-400 leading-relaxed">{f.regulatory_notes}</p>
+              <p className="text-[13px] text-red-700 dark:text-red-400 leading-relaxed">{f.regulatory_notes}</p>
             </div>
           )}
 
@@ -11781,7 +11857,7 @@ function SafetyOverviewTable({
                         <td key={row.idx} className="px-3 py-2 text-center border-r border-border/20 last:border-r-0">
                           <div className="flex flex-col items-center gap-0.5">
                             <span className="font-mono font-semibold text-foreground/80">{displayVal}</span>
-                            <span className={cn("text-[11px] font-semibold px-1 py-0.5 rounded border leading-none whitespace-nowrap", cellCls)}>
+                            <span className={cn("text-[13px] font-semibold px-1 py-0.5 rounded border leading-none whitespace-nowrap", cellCls)}>
                               {sevText}
                             </span>
                           </div>
@@ -12174,16 +12250,17 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
   };
 
   const axisProps = {
-    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
-    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+    tickMargin: 8,
+    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
   };
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 12,
+    fontSize: 14,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -12220,7 +12297,7 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
       <div className="flex items-start justify-between gap-2 flex-wrap">
         <div>
           <p className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wide">Parametric Sweep</p>
-          <p className="text-[11px] text-muted-foreground/40 leading-tight mt-0.5">Vary one parameter — see <ISp />, <CStar />, <Tf /></p>
+          <p className="text-[13px] text-muted-foreground/40 leading-tight mt-0.5">Vary one parameter — see <ISp />, <CStar />, <Tf /></p>
         </div>
         <div className="flex items-center gap-px rounded border border-border/30 overflow-hidden text-xs">
           {(["eps", "pc"] as const).map(a => (
@@ -12258,7 +12335,7 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
       {/* Empty loading state */}
       {sweepPoints.length === 0 && loading && (
         <div className="h-32 flex items-center justify-center">
-          <span className="text-[11px] text-muted-foreground/40 animate-pulse">Computing sweep points… ({progress}%)</span>
+          <span className="text-[13px] text-muted-foreground/40 animate-pulse">Computing sweep points… ({progress}%)</span>
         </div>
       )}
 
@@ -12274,10 +12351,10 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
                 {" "}({currentIsp.toFixed(0)} s)
               </span>
             )}
-            {loading && <span className="text-[11px] text-muted-foreground/40 font-mono">{progress}%</span>}
+            {loading && <span className="text-[13px] text-muted-foreground/40 font-mono">{progress}%</span>}
           </div>
 
-          <div className="h-52 w-full" ref={chartRef}>
+          <div className="h-64 w-full" ref={chartRef}>
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart margin={{ top: 6, right: 10, bottom: 24, left: 2 }}>
                 <CartesianGrid {...gridProps} />
@@ -12289,8 +12366,8 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
                     value: axis === "pc" ? "Chamber pressure P_c (MPa)" : "Expansion ratio ε = Ae/At",
                     position: "insideBottom",
                     offset: -13,
-                    fontSize: 12,
-                    fill: "hsl(var(--muted-foreground) / 0.85)",
+                    fontSize: 14,
+                    fill: "hsl(var(--foreground) / 0.85)",
                   }}
                   tickFormatter={(v: number) => v >= 10 ? v.toFixed(0) : v.toFixed(1)}
                   {...axisProps}
@@ -12349,17 +12426,17 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
             <div className="flex gap-2 mt-2 flex-wrap">
               {closestPt.cstar != null && (
                 <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center min-w-[90px]">
-                  <div className="text-[10px] text-muted-foreground/50 uppercase tracking-wide"><CStar /> (at current)</div>
-                  <div className="text-[11px] font-mono font-bold text-foreground/80">
-                    {closestPt.cstar.toFixed(1)} <span className="font-normal text-[10px]">m/s</span>
+                  <div className="text-[12px] text-muted-foreground/50 uppercase tracking-wide"><CStar /> (at current)</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground/80">
+                    {closestPt.cstar.toFixed(1)} <span className="font-normal text-[12px]">m/s</span>
                   </div>
                 </div>
               )}
               {closestPt.T_flame != null && (
                 <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center min-w-[90px]">
-                  <div className="text-[10px] text-muted-foreground/50 uppercase tracking-wide"><Tf /> (at current)</div>
-                  <div className="text-[11px] font-mono font-bold text-foreground/80">
-                    {closestPt.T_flame.toFixed(0)} <span className="font-normal text-[10px]">K</span>
+                  <div className="text-[12px] text-muted-foreground/50 uppercase tracking-wide"><Tf /> (at current)</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground/80">
+                    {closestPt.T_flame.toFixed(0)} <span className="font-normal text-[12px]">K</span>
                   </div>
                 </div>
               )}
@@ -12376,7 +12453,7 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
         </div>
       )}
 
-      <p className="text-[11px] text-muted-foreground/35 leading-snug">
+      <p className="text-[13px] text-muted-foreground/35 leading-snug">
         {N_SWEEP_PTS} points on a logarithmic scale
         {axis === "pc" ? " · P_c 0.5–20 MPa · fixed ε" : " · ε 2–200 · fixed P_c"}.
         Each point runs the full thermochemistry + nozzle-correction pipeline.
@@ -12420,13 +12497,13 @@ function StationMultiPicker({
           >
             {String.fromCharCode(65 + i)}
             {isSelected && shortExtra && (
-              <span className="text-[11px] font-normal text-muted-foreground/70 truncate max-w-[120px]">{shortExtra}</span>
+              <span className="text-[13px] font-normal text-muted-foreground/70 truncate max-w-[120px]">{shortExtra}</span>
             )}
           </button>
         );
       })}
       {selectedIndices.length === 0 && (
-        <span className="text-[11px] text-muted-foreground/40 ml-1">Select candidates to compare</span>
+        <span className="text-[13px] text-muted-foreground/40 ml-1">Select candidates to compare</span>
       )}
     </div>
   );
@@ -12487,7 +12564,7 @@ function NozzleStationsComparePanel({
         <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
           Station Properties — {candidates.length} candidates
           {showDelta && (
-            <span className="ml-2 text-[11px] font-normal text-muted-foreground/40">
+            <span className="ml-2 text-[13px] font-normal text-muted-foreground/40">
               · Δ% highlighted when |diff| &gt; {DELTA_THRESHOLD}%
             </span>
           )}
@@ -12542,13 +12619,13 @@ function NozzleStationsComparePanel({
                   {candidates.map((c, ci) => (
                     <th
                       key={ci}
-                      className="text-right px-2 py-1 font-semibold text-muted-foreground/60 whitespace-nowrap text-[11px] font-sans"
+                      className="text-right px-2 py-1 font-semibold text-muted-foreground/60 whitespace-nowrap text-[13px] font-sans"
                     >
                       {c.label}
                     </th>
                   ))}
                   {showDelta && (
-                    <th className="text-center px-1 py-1 text-muted-foreground/40 whitespace-nowrap text-[11px] font-sans border-r border-border/20 last:border-r-0 font-normal">
+                    <th className="text-center px-1 py-1 text-muted-foreground/40 whitespace-nowrap text-[13px] font-sans border-r border-border/20 last:border-r-0 font-normal">
                       Δ%
                     </th>
                   )}
@@ -12583,7 +12660,7 @@ function NozzleStationsComparePanel({
                         return (
                           <td
                             className={cn(
-                              "px-1 py-1 text-center tabular-nums text-[11px] border-r border-border/20 last:border-r-0",
+                              "px-1 py-1 text-center tabular-nums text-[13px] border-r border-border/20 last:border-r-0",
                               diff == null
                                 ? "text-muted-foreground/30"
                                 : isLarge
@@ -12612,34 +12689,34 @@ function NozzleStationsComparePanel({
           if (!hasAny) return null;
           return (
             <div key={ci}>
-              <div className="text-[11px] font-semibold text-muted-foreground/50 uppercase tracking-wide mb-1">
+              <div className="text-[13px] font-semibold text-muted-foreground/50 uppercase tracking-wide mb-1">
                 {c.label}
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {pf.c_star_m_s != null && (
                   <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-                    <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wide">c*</div>
-                    <div className="text-[11px] font-mono font-bold text-foreground/80">
+                    <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wide">c*</div>
+                    <div className="text-[13px] font-mono font-bold text-foreground/80">
                       {pf.c_star_m_s.toFixed(1)} <span className="font-normal">m/s</span>
                     </div>
                   </div>
                 )}
                 {pf.CF_vac != null && (
                   <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-                    <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wide">C_F (vac)</div>
-                    <div className="text-[11px] font-mono font-bold text-foreground/80">{pf.CF_vac.toFixed(4)}</div>
+                    <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wide">C_F (vac)</div>
+                    <div className="text-[13px] font-mono font-bold text-foreground/80">{pf.CF_vac.toFixed(4)}</div>
                   </div>
                 )}
                 {pf.Pc_over_Pe != null && (
                   <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-                    <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wide">Pc / Pe</div>
-                    <div className="text-[11px] font-mono font-bold text-foreground/80">{pf.Pc_over_Pe.toFixed(2)}</div>
+                    <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wide">Pc / Pe</div>
+                    <div className="text-[13px] font-mono font-bold text-foreground/80">{pf.Pc_over_Pe.toFixed(2)}</div>
                   </div>
                 )}
                 {pf.ve_vac_m_s != null && (
                   <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-                    <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wide">v_e (vac)</div>
-                    <div className="text-[11px] font-mono font-bold text-foreground/80">
+                    <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wide">v_e (vac)</div>
+                    <div className="text-[13px] font-mono font-bold text-foreground/80">
                       {pf.ve_vac_m_s.toFixed(0)} <span className="font-normal">m/s</span>
                     </div>
                   </div>
@@ -12667,7 +12744,7 @@ function NozzleStationsComparePanel({
                 if (Object.keys(mf).length === 0) return null;
                 return (
                   <div key={ci} className="px-3 py-2">
-                    <div className="text-[11px] font-semibold text-muted-foreground/50 uppercase tracking-wide mb-1">
+                    <div className="text-[13px] font-semibold text-muted-foreground/50 uppercase tracking-wide mb-1">
                       {c.label}
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-0.5">
@@ -12742,7 +12819,7 @@ function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: 
       <div className="flex items-center justify-between">
         <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
           Station Properties&nbsp;
-          <span className={`px-1 py-px rounded text-[11px] font-bold ${isCEA ? "bg-green-500/15 text-green-700 dark:text-green-400" : "bg-amber-500/15 text-amber-700 dark:text-amber-400"}`}>
+          <span className={`px-1 py-px rounded text-[13px] font-bold ${isCEA ? "bg-green-500/15 text-green-700 dark:text-green-400" : "bg-amber-500/15 text-amber-700 dark:text-amber-400"}`}>
             {isCEA ? "RocketCEA equilibrium" : "Isentropic estimate"}
           </span>
         </div>
@@ -12800,26 +12877,26 @@ function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {pf.c_star_m_s  != null && (
           <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-            <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wide">c*</div>
-            <div className="text-[11px] font-mono font-bold text-foreground/80">{pf.c_star_m_s.toFixed(1)} <span className="text-[11px] font-normal">m/s</span></div>
+            <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wide">c*</div>
+            <div className="text-[13px] font-mono font-bold text-foreground/80">{pf.c_star_m_s.toFixed(1)} <span className="text-[13px] font-normal">m/s</span></div>
           </div>
         )}
         {pf.CF_vac != null && (
           <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-            <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wide">C_F (vac)</div>
-            <div className="text-[11px] font-mono font-bold text-foreground/80">{pf.CF_vac.toFixed(4)}</div>
+            <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wide">C_F (vac)</div>
+            <div className="text-[13px] font-mono font-bold text-foreground/80">{pf.CF_vac.toFixed(4)}</div>
           </div>
         )}
         {pf.Pc_over_Pe != null && (
           <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-            <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wide">Pc / Pe</div>
-            <div className="text-[11px] font-mono font-bold text-foreground/80">{pf.Pc_over_Pe.toFixed(2)}</div>
+            <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wide">Pc / Pe</div>
+            <div className="text-[13px] font-mono font-bold text-foreground/80">{pf.Pc_over_Pe.toFixed(2)}</div>
           </div>
         )}
         {pf.ve_vac_m_s != null && (
           <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-            <div className="text-[11px] text-muted-foreground/50 uppercase tracking-wide">v_e (vac)</div>
-            <div className="text-[11px] font-mono font-bold text-foreground/80">{pf.ve_vac_m_s.toFixed(0)} <span className="text-[11px] font-normal">m/s</span></div>
+            <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wide">v_e (vac)</div>
+            <div className="text-[13px] font-mono font-bold text-foreground/80">{pf.ve_vac_m_s.toFixed(0)} <span className="text-[13px] font-normal">m/s</span></div>
           </div>
         )}
       </div>
@@ -13053,7 +13130,7 @@ function ResultsModal({
             {/* Candidate picker — for any detail tab with multiple formulations */}
             {activeTab !== "overview" && formulations.length >= 2 && (
               <div className="px-3 py-3 border-t border-border/40 flex-shrink-0">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/50 mb-2">Candidate</p>
+                <p className="text-[12px] font-bold uppercase tracking-wider text-muted-foreground/50 mb-2">Candidate</p>
                 <div className="flex flex-wrap gap-1.5">
                   {formulations.map((f, i) => (
                     <button
@@ -13072,7 +13149,7 @@ function ResultsModal({
                   ))}
                 </div>
                 {formulations[tabCandidateIdx]?.label && (
-                  <p className="text-[11px] text-muted-foreground/60 mt-1.5 truncate leading-tight">
+                  <p className="text-[13px] text-muted-foreground/60 mt-1.5 truncate leading-tight">
                     {formulations[tabCandidateIdx].label}
                   </p>
                 )}
@@ -13300,7 +13377,7 @@ function ResultsModal({
                   ) : (
                     <div className="flex items-start gap-2 px-3 py-3 bg-muted/10 border border-border/30 rounded-lg">
                       <Info className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
-                      <p className="text-[11px] text-muted-foreground/60 leading-relaxed">
+                      <p className="text-[13px] text-muted-foreground/60 leading-relaxed">
                         Select at least one candidate above to view station properties.
                       </p>
                     </div>
@@ -13406,7 +13483,7 @@ function ResultsModal({
                                 tooltip="∫F dt over the full burn — determines ΔV capability"
                                 valueExtra={nfpa ? (
                                   <span
-                                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[11px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none"
+                                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[13px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none"
                                     title={`NFPA 1125 / NAR Class ${nfpa.letter}: ${nfpa.minNs}–${nfpa.maxNs} N·s`}
                                   >
                                     {nfpa.letter}
@@ -13524,7 +13601,7 @@ function ResultsModal({
               ) : (
                 <div className="flex items-start gap-2 px-3 py-3 bg-muted/10 border border-border/30 rounded-lg">
                   <Info className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
-                  <p className="text-[11px] text-muted-foreground/60 leading-relaxed">
+                  <p className="text-[13px] text-muted-foreground/60 leading-relaxed">
                     Physics engine data not available for this candidate. Generate results with the ballistics engine to see CEA thermochemistry metrics here.
                   </p>
                 </div>
@@ -13667,7 +13744,7 @@ function ResultsModal({
               ) : (
                 <div className="flex items-start gap-2 px-3 py-3 bg-muted/10 border border-border/30 rounded-lg">
                   <Info className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
-                  <p className="text-[11px] text-muted-foreground/60 leading-relaxed">
+                  <p className="text-[13px] text-muted-foreground/60 leading-relaxed">
                     Interior ballistics data not available for this candidate. Generate results with the ballistics engine to see thrust and pressure profiles here.
                   </p>
                 </div>
@@ -13713,7 +13790,7 @@ function ResultsModal({
                     </div>
 
                     {/* Secondary parameters */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-[11px]">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-[13px]">
                       <div className="px-3 py-2 bg-muted/8 border border-border/30 rounded-lg space-y-0.5">
                         <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">HE Mass Fraction</p>
                         <p className="font-mono text-foreground/70">{(det.explosive_mass_frac * 100).toFixed(1)} wt%</p>
@@ -13741,14 +13818,14 @@ function ResultsModal({
                       return (
                         <div className="flex items-start gap-2 px-3 py-2.5 bg-amber-500/8 border border-amber-500/20 rounded-lg">
                           <AlertTriangle className="w-3.5 h-3.5 text-amber-600/80 flex-shrink-0 mt-0.5" />
-                          <p className="text-[11px] text-amber-700/80 dark:text-amber-400/70 leading-snug">
+                          <p className="text-[13px] text-amber-700/80 dark:text-amber-400/70 leading-snug">
                             {det.notes}
                             {isApAliasNote && (
                               <span className="inline-flex items-center gap-1 ml-1.5 align-middle">
                                 <Info
                                   className="w-3 h-3 text-amber-600/60 dark:text-amber-400/50 flex-shrink-0"
                                 />
-                                <span className="text-[10px] text-amber-600/60 dark:text-amber-400/50 italic">
+                                <span className="text-[12px] text-amber-600/60 dark:text-amber-400/50 italic">
                                   Use canonical name: <em className="not-italic font-medium">ammonium perchlorate</em>
                                 </span>
                               </span>
@@ -13762,7 +13839,7 @@ function ResultsModal({
                     {det.provenance === "kamlet_jacobs_empirical" && blendContainsAP && (
                       <div className="flex items-start gap-2 px-3 py-2.5 bg-sky-500/8 border border-sky-500/20 rounded-lg">
                         <Info className="w-3.5 h-3.5 text-sky-600/80 dark:text-sky-400/70 flex-shrink-0 mt-0.5" />
-                        <p className="text-[11px] text-sky-700/80 dark:text-sky-400/70 leading-snug">
+                        <p className="text-[13px] text-sky-700/80 dark:text-sky-400/70 leading-snug">
                           <strong>AP blend — detonation-initiation scenario.</strong>{" "}
                           The CJ velocity and pressure are Kamlet-Jacobs upper-bound estimates computed assuming the
                           ammonium perchlorate content contributes fully to the detonation wave.
@@ -13806,7 +13883,7 @@ function ResultsModal({
                             </p>
                             <div className="flex items-center gap-1.5 flex-wrap">
                               {onJwlCoverageThresholdChange && (
-                                <div className="flex items-center gap-1 text-[9px] text-muted-foreground/50" title="Minimum coverage % for the Partial band. Adjust to update all badges instantly.">
+                                <div className="flex items-center gap-1 text-[11px] text-muted-foreground/50" title="Minimum coverage % for the Partial band. Adjust to update all badges instantly.">
                                   <span>Threshold</span>
                                   <input
                                     type="number"
@@ -13819,7 +13896,7 @@ function ResultsModal({
                                       const t = Math.min(95, Math.max(50, parseFloat(e.target.value) || 75));
                                       onJwlCoverageThresholdChange(String(t));
                                     }}
-                                    className="w-10 px-1 py-px rounded border border-border/40 bg-muted/10 text-[9px] font-mono text-center text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30"
+                                    className="w-10 px-1 py-px rounded border border-border/40 bg-muted/10 text-[11px] font-mono text-center text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30"
                                   />
                                   <span>%</span>
                                 </div>
@@ -13827,14 +13904,14 @@ function ResultsModal({
                               {j.source === "user" && (
                                 <span
                                   title="One or more JWL parameters came from user-supplied overrides. These have not been independently validated — verify against experimental Hugoniot data before use."
-                                  className="text-[10px] font-mono px-1.5 py-0.5 rounded border cursor-help bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25"
+                                  className="text-[12px] font-mono px-1.5 py-0.5 rounded border cursor-help bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25"
                                 >
                                   ⚠ User-supplied, not validated
                                 </span>
                               )}
                               <span
                                 title={tooltipText}
-                                className={`text-[10px] font-mono px-1.5 py-0.5 rounded border cursor-help ${badgeClass}`}
+                                className={`text-[12px] font-mono px-1.5 py-0.5 rounded border cursor-help ${badgeClass}`}
                               >
                                 JWL Coverage: {badgeLabel} ({coveragePct}%)
                               </span>
@@ -13869,13 +13946,13 @@ function ResultsModal({
                             containsAP={blendContainsAP}
                           />
                           <div className="overflow-x-auto">
-                            <table className="w-full text-[11px] font-mono border-collapse">
+                            <table className="w-full text-[13px] font-mono border-collapse">
                               <thead>
                                 <tr className="border-b border-border/30">
-                                  <th className="text-left px-2 py-1.5 text-muted-foreground/50 font-semibold uppercase tracking-wide text-[10px]">Parameter</th>
-                                  <th className="text-right px-2 py-1.5 text-muted-foreground/50 font-semibold uppercase tracking-wide text-[10px]">Value</th>
-                                  <th className="text-left px-2 py-1.5 text-muted-foreground/50 font-semibold uppercase tracking-wide text-[10px]">Unit</th>
-                                  <th className="text-left px-2 py-1.5 text-muted-foreground/50 font-semibold uppercase tracking-wide text-[10px] hidden sm:table-cell">Description</th>
+                                  <th className="text-left px-2 py-1.5 text-muted-foreground/50 font-semibold uppercase tracking-wide text-[12px]">Parameter</th>
+                                  <th className="text-right px-2 py-1.5 text-muted-foreground/50 font-semibold uppercase tracking-wide text-[12px]">Value</th>
+                                  <th className="text-left px-2 py-1.5 text-muted-foreground/50 font-semibold uppercase tracking-wide text-[12px]">Unit</th>
+                                  <th className="text-left px-2 py-1.5 text-muted-foreground/50 font-semibold uppercase tracking-wide text-[12px] hidden sm:table-cell">Description</th>
                                 </tr>
                               </thead>
                               <tbody>
@@ -13899,14 +13976,14 @@ function ResultsModal({
                             </table>
                           </div>
                           {!coverageFull && (
-                            <p className={`text-[10px] leading-snug ${coveragePartial ? "text-amber-700/70 dark:text-amber-400/60" : "text-red-700/70 dark:text-red-400/60"}`}>
+                            <p className={`text-[12px] leading-snug ${coveragePartial ? "text-amber-700/70 dark:text-amber-400/60" : "text-red-700/70 dark:text-red-400/60"}`}>
                               ⚠ {coveragePct}% of HE mass covered by JWL database. Components without literature JWL data were excluded from the blend; verify parameters before hydrocode use.
                             </p>
                           )}
                           {j.ingredient_coverage && j.ingredient_coverage.length > 0 && (
                             <BlendCoverageDetails ingredientCoverage={j.ingredient_coverage} />
                           )}
-                          <p className="text-[10px] text-muted-foreground/40 leading-snug">
+                          <p className="text-[12px] text-muted-foreground/40 leading-snug">
                             P(V) = A(1 − ω/R₁V)·e<sup>−R₁V</sup> + B(1 − ω/R₂V)·e<sup>−R₂V</sup> + ωE₀/V, V = v/v₀.
                             Mass-fraction-weighted blend (Lee, Hornig &amp; Kury 1968; LLNL UCRL-50422).
                             Uncertainty ±15–25% on A, B; validate with experimental Hugoniot data before production use.
@@ -13918,7 +13995,7 @@ function ResultsModal({
                     {/* Method + references */}
                     <div className="px-3 py-2.5 bg-muted/8 border border-border/30 rounded-lg space-y-1.5">
                       <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">Method</p>
-                      <p className="text-[11px] text-muted-foreground/60 leading-relaxed">
+                      <p className="text-[13px] text-muted-foreground/60 leading-relaxed">
                         Kamlet-Jacobs (1968) empirical equations: D (km/s) = 1.01 × φ<sup>0.5</sup> × (1 + 1.30ρ₀),
                         P<sub>CJ</sub> (GPa) = ρ₀D²/4. Blend mixing: mass-fraction-weighted N, Q; mole-weighted M.
                         Inert components dilute Q. Aluminium included via empirical afterburning correction (Urbelis 2001).
@@ -13939,7 +14016,7 @@ function ResultsModal({
                   <Info className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
                   <div className="space-y-1">
                     <p className="text-sm text-muted-foreground/70 font-medium">No high-energy filler detected in this formulation.</p>
-                    <p className="text-[11px] text-muted-foreground/50 leading-relaxed">
+                    <p className="text-[13px] text-muted-foreground/50 leading-relaxed">
                       The Chapman–Jouguet solver engages automatically when the composition contains a recognised
                       high-energy filler (RDX, HMX, CL-20, PETN, TATB, NTO, FOX-7, DNAN, or nitroguanidine) with role
                       "high_energy_filler". Add one of these components and re-run the evaluation to see CJ detonation outputs.
@@ -13979,7 +14056,7 @@ function ResultsModal({
               ) : (
                 <div className="flex items-start gap-2 px-3 py-3 bg-muted/10 border border-border/30 rounded-lg">
                   <Info className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
-                  <p className="text-[11px] text-muted-foreground/60 leading-relaxed">
+                  <p className="text-[13px] text-muted-foreground/60 leading-relaxed">
                     Stability & shelf-life results not available for this candidate. Run the ballistics engine with a stabiliser-containing composition to see Arrhenius ageing curves and mission profile service life here.
                   </p>
                 </div>
@@ -14008,7 +14085,7 @@ function ResultsModal({
                 if (!hasSensData) return (
                   <div className="flex items-start gap-2 px-3 py-3 bg-muted/10 border border-border/30 rounded-lg">
                     <Info className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
-                    <p className="text-[11px] text-muted-foreground/60 leading-relaxed">No sensitivity screening data available for this candidate.</p>
+                    <p className="text-[13px] text-muted-foreground/60 leading-relaxed">No sensitivity screening data available for this candidate.</p>
                   </div>
                 );
                 const sensTag = tabPhysics?.provenance_tags?.find(t => t.metric.toLowerCase().includes("impact"));
@@ -14275,7 +14352,7 @@ function CalibrateBurnRatePanel({
       >
         <div className="flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-muted-foreground/60" />
-          <span className="text-sm font-semibold text-foreground">Calibrate Burn-Rate Law</span>
+          <span className="text-sm font-bold text-foreground">Calibrate Burn-Rate Law</span>
           <span className="text-xs text-muted-foreground/50 font-mono">(optional — fit r=aP^n from your own data)</span>
           {isEditMode && (
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded px-1.5 py-0.5 leading-none">
@@ -14289,12 +14366,12 @@ function CalibrateBurnRatePanel({
       {open && (
         <div className="px-4 pb-5 pt-3 space-y-4 border-t border-border/40">
           {isEditMode ? (
-            <p className="text-[11px] text-amber-700 dark:text-amber-400 bg-amber-500/8 border border-amber-500/20 rounded-lg px-3 py-2">
+            <p className="text-[13px] text-amber-700 dark:text-amber-400 bg-amber-500/8 border border-amber-500/20 rounded-lg px-3 py-2">
               <span className="font-semibold">Re-running calibration for "{name}".</span>
               {" "}Enter new measurement data below and submit to overwrite the existing regression law. The name, class, and reference are pre-filled from the library — edit them if needed.
             </p>
           ) : (
-            <p className="text-[11px] text-muted-foreground/60">
+            <p className="text-[13px] text-muted-foreground/60">
               Enter pressure / burn-rate pairs from strand-burner or closed-bomb measurements.
               The engine fits Vieille's law <span className="font-mono">r = a·P^n</span> and persists the calibration for use in future ballistic evaluations.
             </p>
@@ -14302,7 +14379,7 @@ function CalibrateBurnRatePanel({
 
           <div className={cn("grid grid-cols-1 sm:grid-cols-2 gap-3", showR2Warning && "pointer-events-none opacity-50")}>
             <div>
-              <label className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Propellant Name *</label>
+              <label className="text-xs font-bold text-foreground uppercase tracking-wider">Propellant Name *</label>
               <input
                 value={name}
                 onChange={e => handleNameChange(e.target.value)}
@@ -14312,7 +14389,7 @@ function CalibrateBurnRatePanel({
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Propellant Class</label>
+              <label className="text-xs font-bold text-foreground uppercase tracking-wider">Propellant Class</label>
               <select
                 value={propellantClass}
                 onChange={e => handleClassChange(e.target.value)}
@@ -14325,7 +14402,7 @@ function CalibrateBurnRatePanel({
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Reference / Source</label>
+              <label className="text-xs font-bold text-foreground uppercase tracking-wider">Reference / Source</label>
               <input
                 value={reference}
                 onChange={e => setReference(e.target.value)}
@@ -14339,13 +14416,13 @@ function CalibrateBurnRatePanel({
           <div className={cn(showR2Warning && "pointer-events-none opacity-50")}>
             <div className="flex items-center justify-between mb-2">
               <div>
-                <label className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Measurement Data Points</label>
+                <label className="text-xs font-bold text-foreground uppercase tracking-wider">Measurement Data Points</label>
                 <p className="text-xs text-muted-foreground/50 mt-0.5">Minimum 2 points; more points produce a more reliable fit</p>
               </div>
               <button
                 onClick={addRow}
                 disabled={showR2Warning}
-                className="flex items-center gap-1 text-[11px] text-primary/70 hover:text-primary transition-colors font-medium px-2 py-1 rounded hover:bg-primary/8 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-1 text-[13px] text-primary/70 hover:text-primary transition-colors font-medium px-2 py-1 rounded hover:bg-primary/8 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Plus className="w-3 h-3" />
                 Add row
@@ -14437,7 +14514,7 @@ function CalibrateBurnRatePanel({
               {loading ? "Fitting…" : "Fit Regression"}
             </button>
             {!canFit && !loading && (
-              <span className="text-[11px] text-muted-foreground/45">
+              <span className="text-[13px] text-muted-foreground/45">
                 {name.trim() === "" ? "Enter a propellant name" : "Enter at least 2 valid data points"}
               </span>
             )}
@@ -14569,7 +14646,7 @@ function CalibrateBurnRatePanel({
               )}
 
               {fitResult.propellant_id != null && (
-                <div className="flex items-center gap-2 text-[11px] text-muted-foreground/60">
+                <div className="flex items-center gap-2 text-[13px] text-muted-foreground/60">
                   <Database className="w-3 h-3" />
                   <span>Saved to database as propellant #{fitResult.propellant_id} — will be used in future evaluate calls for {fitResult.name}.</span>
                 </div>
@@ -14580,7 +14657,7 @@ function CalibrateBurnRatePanel({
                   <p className="text-xs font-semibold text-muted-foreground/60 uppercase tracking-wider mb-2">
                     Fitted Curve vs. Measured Data
                   </p>
-                  <div className="h-52 w-full">
+                  <div className="h-64 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <ComposedChart margin={{ top: 8, right: 12, bottom: 24, left: 8 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.4)" />
@@ -14588,8 +14665,8 @@ function CalibrateBurnRatePanel({
                           dataKey="p"
                           type="number"
                           domain={["auto", "auto"]}
-                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
-                          tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
+                          tick={{ fontSize: 11, fill: "hsl(var(--foreground) / 0.85)" }}
                           tickLine={false}
                           axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
                         />
@@ -14597,7 +14674,7 @@ function CalibrateBurnRatePanel({
                           type="number"
                           domain={["auto", "auto"]}
                           label={<BurnRateSvgAxisLabel dx={12} />}
-                          tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+                          tick={{ fontSize: 11, fill: "hsl(var(--foreground) / 0.85)" }}
                           tickLine={false}
                           axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
                           width={42}
@@ -14857,7 +14934,7 @@ function CalibrationLibraryPanel({
             <div className="flex flex-col items-center justify-center gap-2 py-10 text-muted-foreground/50">
               <Database className="w-6 h-6" />
               <p className="text-sm">No saved calibrations yet.</p>
-              <p className="text-[11px]">Use the Calibrate Burn-Rate Law panel above to fit and persist a law.</p>
+              <p className="text-[13px]">Use the Calibrate Burn-Rate Law panel above to fit and persist a law.</p>
             </div>
           )}
 
@@ -15063,7 +15140,7 @@ function CalibrationLibraryPanel({
                                 <div className="flex flex-col gap-3">
                                   <div className="flex items-center gap-2">
                                     <BarChart2 className="w-3.5 h-3.5 text-primary/60" />
-                                    <span className="text-[11px] font-semibold text-foreground/70">
+                                    <span className="text-[13px] font-semibold text-foreground/70">
                                       Original calibration data — {dpPoints.length} point{dpPoints.length !== 1 ? "s" : ""}
                                     </span>
                                     <span className="text-xs text-muted-foreground/50 font-mono">ṙ = a·P^n</span>
@@ -15085,15 +15162,15 @@ function CalibrationLibraryPanel({
                                             dataKey="pressure_mpa"
                                             type="number"
                                             domain={["auto", "auto"]}
-                                            tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground)/0.6)" }}
-                                            label={{ value: "P (MPa)", position: "insideBottom", offset: -10, fontSize: 9, fill: "hsl(var(--muted-foreground)/0.5)" }}
+                                            tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground)/0.6)" }}
+                                            label={{ value: "P (MPa)", position: "insideBottom", offset: -10, fontSize: 11, fill: "hsl(var(--muted-foreground)/0.5)" }}
                                           />
                                           <YAxis
-                                            tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground)/0.6)" }}
+                                            tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground)/0.6)" }}
                                             label={<BurnRateSvgAxisLabel fontSize={9} dx={8} />}
                                           />
                                           <ReTooltip
-                                            contentStyle={{ fontSize: 10, borderRadius: 6 }}
+                                            contentStyle={{ fontSize: 12, borderRadius: 6 }}
                                             formatter={(val: number, name: string) =>
                                               name === "fit"
                                                 ? [`${val.toFixed(3)} mm/s`, "Fit ṙ"]
@@ -15283,16 +15360,17 @@ function ReferenceBurnRatePanel() {
   }, [selectedEntries, pMin, pMax]);
 
   const axisProps = {
-    tick: { fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.8)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
-    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+    tickMargin: 8,
+    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
   };
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
     backgroundColor: "hsl(var(--popover))",
     border: "1px solid hsl(var(--border) / 0.6)",
     borderRadius: 6,
-    fontSize: 12,
+    fontSize: 14,
     color: "hsl(var(--foreground))",
     padding: "4px 8px",
   };
@@ -15317,7 +15395,7 @@ function ReferenceBurnRatePanel() {
 
       {open && (
         <div className="border-t border-border/40 px-4 py-4 space-y-4">
-          <p className="text-[11px] text-muted-foreground/60 leading-snug">
+          <p className="text-[13px] text-muted-foreground/60 leading-snug">
             Select one or more reference formulations to plot their Vieille burn-rate curves (r = a·P<sup>n</sup>) side by side.
             No simulation run required.
           </p>
@@ -15413,7 +15491,7 @@ function ReferenceBurnRatePanel() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[11px] font-semibold text-foreground/85 truncate">{entry.name}</span>
+                            <span className="text-[13px] font-semibold text-foreground/85 truncate">{entry.name}</span>
                             <span className="inline-block px-1.5 py-px rounded text-xs font-medium bg-muted/30 text-muted-foreground/60 border border-border/30 whitespace-nowrap">
                               {formatClass(entry.propellant_class)}
                             </span>
@@ -15501,7 +15579,7 @@ function ReferenceBurnRatePanel() {
                     ))}
                   </div>
 
-                  <div className="h-52 w-full">
+                  <div className="h-64 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <ComposedChart data={chartData} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
                         <CartesianGrid {...gridProps} />
@@ -15509,7 +15587,7 @@ function ReferenceBurnRatePanel() {
                           dataKey="p"
                           type="number"
                           domain={[pMin, pMax]}
-                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 12, fill: "hsl(var(--muted-foreground) / 0.85)" }}
+                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
                           {...axisProps}
                         />
                         <YAxis
@@ -15564,7 +15642,7 @@ function ReferenceBurnRatePanel() {
                   </p>
                 </div>
               ) : (
-                <div className="flex items-center gap-2 px-3 py-3 bg-muted/8 border border-border/30 rounded-lg text-[11px] text-muted-foreground/50">
+                <div className="flex items-center gap-2 px-3 py-3 bg-muted/8 border border-border/30 rounded-lg text-[13px] text-muted-foreground/50">
                   <TrendingUp className="w-4 h-4 flex-shrink-0 opacity-50" />
                   Select one or more formulations above to plot their burn-rate curves here.
                 </div>
@@ -15647,7 +15725,7 @@ function SupportedIngredientsPanel() {
     }
     setLoading(true);
     const base = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
-    fetch(`${base}/api/ballistics/components?limit=1000`)
+    fetch(`${base}/api/ballistics/components?limit=2000`)
       .then(r => r.ok ? r.json() : null)
       .then((data: { items?: unknown[]; total?: number } | null) => {
         if (!data?.items) return;
@@ -15733,7 +15811,7 @@ function SupportedIngredientsPanel() {
       _allDbComponentsCache = null;
       _dbIngredientCache = null;
       setLoading(true);
-      const listResp = await fetch(`${base}/api/ballistics/components?limit=1000`);
+      const listResp = await fetch(`${base}/api/ballistics/components?limit=2000`);
       if (listResp.ok) {
         const data = await listResp.json() as { items?: unknown[]; total?: number };
         if (data?.items) {
@@ -15775,7 +15853,7 @@ function SupportedIngredientsPanel() {
       >
         <div className="flex items-center gap-2">
           <Library className="w-4 h-4 text-muted-foreground/60" />
-          <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Supported Ingredients</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-foreground">Supported Ingredients</span>
           <span className="text-xs text-muted-foreground/40">
             {componentLabel}{reactionLabel ? ` · ${reactionLabel}` : ""} · CEA engine reference
           </span>
@@ -15785,7 +15863,7 @@ function SupportedIngredientsPanel() {
 
       {open && (
         <div className="border-t border-border/40 px-4 py-4 space-y-4">
-          <p className="text-[11px] text-muted-foreground/60 leading-snug">
+          <p className="text-[13px] text-muted-foreground/60 leading-snug">
             All ingredients in the component database, grouped by functional category.
             Density and molecular weight values are sourced from CEA thermo card data and peer-reviewed literature.
           </p>
@@ -15813,12 +15891,12 @@ function SupportedIngredientsPanel() {
           {loading && (
             <div className="flex items-center justify-center gap-2 py-6 text-muted-foreground/50">
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span className="text-[11px]">Loading component database…</span>
+              <span className="text-[13px]">Loading component database…</span>
             </div>
           )}
 
           {!loading && filteredByCategory.length === 0 && (
-            <p className="text-[11px] text-muted-foreground/50 italic text-center py-4">No ingredients match your search.</p>
+            <p className="text-[13px] text-muted-foreground/50 italic text-center py-4">No ingredients match your search.</p>
           )}
 
           {!loading && filteredByCategory.map(({ cat, items }) => {
@@ -15847,7 +15925,7 @@ function SupportedIngredientsPanel() {
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="text-xs font-semibold text-foreground leading-snug">{ing.name}</span>
                               {ing.is_custom && (
-                                <span className="px-1.5 py-0 text-[10px] font-bold bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 rounded uppercase tracking-wide leading-4">custom</span>
+                                <span className="px-1.5 py-0 text-[12px] font-bold bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 rounded uppercase tracking-wide leading-4">custom</span>
                               )}
                               {chips.map(a => (
                                 <span key={a} className="px-1.5 py-0 text-xs bg-primary/8 border border-primary/20 text-primary/60 rounded font-mono leading-4">{a}</span>
@@ -15864,13 +15942,13 @@ function SupportedIngredientsPanel() {
                             {ing.density != null && (
                               <div className="text-right">
                                 <div className="text-xs font-mono text-foreground/70 font-semibold">{ing.density.toFixed(3)}</div>
-                                <div className="text-[11px] text-muted-foreground/40 uppercase tracking-wide">g/cm³</div>
+                                <div className="text-[13px] text-muted-foreground/40 uppercase tracking-wide">g/cm³</div>
                               </div>
                             )}
                             {ing.mw != null && (
                               <div className="text-right">
                                 <div className="text-xs font-mono text-foreground/70 font-semibold">{ing.mw.toFixed(1)}</div>
-                                <div className="text-[11px] text-muted-foreground/40 uppercase tracking-wide">g/mol</div>
+                                <div className="text-[13px] text-muted-foreground/40 uppercase tracking-wide">g/mol</div>
                               </div>
                             )}
                             {ing.is_custom && ing.custom_id != null && (
@@ -15907,12 +15985,12 @@ function SupportedIngredientsPanel() {
 
             {showAddForm && (
               <div className="mt-3 rounded-lg border border-primary/20 bg-primary/3 p-4 space-y-3">
-                <p className="text-[11px] text-muted-foreground/60 leading-snug">
+                <p className="text-[13px] text-muted-foreground/60 leading-snug">
                   Add a proprietary or novel compound. A <strong>CEA species alias</strong> maps it to an existing thermo species in the engine for Isp calculations.
                 </p>
                 <div className="grid grid-cols-2 gap-3">
                   <label className="col-span-2 space-y-1">
-                    <span className="text-[11px] font-semibold text-muted-foreground/70 uppercase tracking-wide">Name <span className="text-red-500">*</span></span>
+                    <span className="text-[13px] font-bold text-foreground uppercase tracking-wide">Name <span className="text-red-500">*</span></span>
                     <input
                       type="text"
                       value={addForm.name}
@@ -15922,7 +16000,7 @@ function SupportedIngredientsPanel() {
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[11px] font-semibold text-muted-foreground/70 uppercase tracking-wide">Abbreviation</span>
+                    <span className="text-[13px] font-bold text-foreground uppercase tracking-wide">Abbreviation</span>
                     <input
                       type="text"
                       value={addForm.short}
@@ -15932,7 +16010,7 @@ function SupportedIngredientsPanel() {
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[11px] font-semibold text-muted-foreground/70 uppercase tracking-wide">Formula</span>
+                    <span className="text-[13px] font-bold text-foreground uppercase tracking-wide">Formula</span>
                     <input
                       type="text"
                       value={addForm.formula}
@@ -15942,7 +16020,7 @@ function SupportedIngredientsPanel() {
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[11px] font-semibold text-muted-foreground/70 uppercase tracking-wide">Role <span className="text-red-500">*</span></span>
+                    <span className="text-[13px] font-bold text-foreground uppercase tracking-wide">Role <span className="text-red-500">*</span></span>
                     <select
                       value={addForm.role}
                       onChange={e => setAddForm(f => ({ ...f, role: e.target.value }))}
@@ -15954,7 +16032,7 @@ function SupportedIngredientsPanel() {
                     </select>
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[11px] font-semibold text-muted-foreground/70 uppercase tracking-wide">Density (g/cm³)</span>
+                    <span className="text-[13px] font-bold text-foreground uppercase tracking-wide">Density (g/cm³)</span>
                     <input
                       type="number"
                       value={addForm.density}
@@ -15965,7 +16043,7 @@ function SupportedIngredientsPanel() {
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-[11px] font-semibold text-muted-foreground/70 uppercase tracking-wide">MW (g/mol)</span>
+                    <span className="text-[13px] font-bold text-foreground uppercase tracking-wide">MW (g/mol)</span>
                     <input
                       type="number"
                       value={addForm.mw}
@@ -15976,7 +16054,7 @@ function SupportedIngredientsPanel() {
                     />
                   </label>
                   <label className="col-span-2 space-y-1">
-                    <span className="text-[11px] font-semibold text-muted-foreground/70 uppercase tracking-wide">CEA Species Alias</span>
+                    <span className="text-[13px] font-bold text-foreground uppercase tracking-wide">CEA Species Alias</span>
                     <input
                       type="text"
                       value={addForm.cea_alias}
@@ -16062,7 +16140,7 @@ function BlendCoverageDetails({ ingredientCoverage }: { ingredientCoverage: JWLI
 
   return (
     <details open={open} onToggle={handleToggle} className="space-y-1 group/blendsrc">
-      <summary className="cursor-pointer list-none flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/50 hover:text-foreground/60 transition-colors select-none">
+      <summary className="cursor-pointer list-none flex items-center gap-1 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground/50 hover:text-foreground/60 transition-colors select-none">
         <span className="inline-block transition-transform group-open/blendsrc:rotate-90">›</span>
         Blend Coverage
       </summary>
@@ -16095,7 +16173,7 @@ function BlendCoverageDetails({ ingredientCoverage }: { ingredientCoverage: JWLI
             <div
               key={ing.name}
               className={cn(
-                "flex items-center justify-between gap-2 px-2 py-1 rounded border text-[10px]",
+                "flex items-center justify-between gap-2 px-2 py-1 rounded border text-[12px]",
                 isInert
                   ? "bg-muted/5 border-border/15 opacity-50"
                   : isUser
@@ -16108,7 +16186,7 @@ function BlendCoverageDetails({ ingredientCoverage }: { ingredientCoverage: JWLI
               <div className="flex items-start gap-1.5 min-w-0">
                 <span className="flex-shrink-0 mt-0.5">
                   {isInert
-                    ? <span className="w-2.5 h-2.5 flex items-center justify-center text-muted-foreground/40 text-[9px] font-bold">—</span>
+                    ? <span className="w-2.5 h-2.5 flex items-center justify-center text-muted-foreground/40 text-[11px] font-bold">—</span>
                     : isUser
                     ? <AlertTriangle className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" />
                     : isDb
@@ -16129,7 +16207,7 @@ function BlendCoverageDetails({ ingredientCoverage }: { ingredientCoverage: JWLI
                     {ing.name}
                   </span>
                   {ing.role && (
-                    <span className="text-[9px] text-muted-foreground/40 leading-tight -mt-px">
+                    <span className="text-[11px] text-muted-foreground/40 leading-tight -mt-px">
                       {_humaniseRole(ing.role)}
                     </span>
                   )}
@@ -16140,7 +16218,7 @@ function BlendCoverageDetails({ ingredientCoverage }: { ingredientCoverage: JWLI
                           `${d.param}: user=${d.userVal.toPrecision(4)}, DB=${d.dbVal.toPrecision(4)} (${d.pct > 0 ? "+" : ""}${(d.pct * 100).toFixed(0)}%)`
                         )
                         .join("\n")}
-                      className="mt-0.5 w-fit text-[8px] font-bold uppercase tracking-wide cursor-help px-1 py-px rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30"
+                      className="mt-0.5 w-fit text-[10px] font-bold uppercase tracking-wide cursor-help px-1 py-px rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30"
                     >
                       Δ {deviations.length}&nbsp;param{deviations.length > 1 ? "s" : ""}&nbsp;&gt;20%
                     </span>
@@ -16162,7 +16240,7 @@ function BlendCoverageDetails({ ingredientCoverage }: { ingredientCoverage: JWLI
                       : "No JWL data — excluded from blend EOS"
                   }
                   className={cn(
-                    "px-1.5 rounded border text-[9px] font-bold uppercase cursor-help",
+                    "px-1.5 rounded border text-[11px] font-bold uppercase cursor-help",
                     isInert
                       ? "bg-muted/10 text-muted-foreground/40 border-border/20"
                       : isUser
@@ -17183,18 +17261,18 @@ export default function BallisticsPage() {
 
         {/* ── Designer mode toggle ─────────────────────────────────────────────── */}
         <div className="flex items-center gap-3">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">Mode</span>
-          <div className="flex items-center border border-border/50 rounded-lg overflow-hidden text-xs font-semibold">
+          <span className="text-xs font-bold uppercase tracking-wider text-foreground">Mode</span>
+          <div className="flex items-center border border-border/50 rounded-lg overflow-hidden text-xs">
             {(["simple", "advanced", "expert"] as DesignerMode[]).map((m, i) => (
               <button
                 key={m}
                 onClick={() => setDesignerMode(m)}
                 className={cn(
-                  "px-3 py-1.5 capitalize transition-colors",
+                  "px-3 py-1.5 capitalize transition-colors font-semibold",
                   i > 0 && "border-l border-border/50",
                   designerMode === m
                     ? "bg-primary/10 text-primary border-primary/30"
-                    : "text-muted-foreground/60 hover:bg-muted/15 hover:text-foreground/70"
+                    : "text-foreground/80 hover:bg-muted/15 hover:text-foreground"
                 )}
               >
                 {m}
@@ -17229,7 +17307,7 @@ export default function BallisticsPage() {
                         : "border-border/60 bg-card hover:border-border hover:bg-muted/10 text-foreground"
                     )}
                   >
-                    <Icon className={cn(p.id === "missile" ? "w-9 h-9" : "w-7 h-7", "flex-shrink-0", selected ? p.color : cn(p.color, "opacity-70"))} />
+                    <Icon className={cn(p.id === "missile" ? "w-10 h-10" : "w-7 h-7", "flex-shrink-0", selected ? p.color : cn(p.color, "opacity-70"))} />
                     <div>
                       <p className="text-sm font-semibold leading-snug">{p.label}</p>
                       <p className={cn("text-xs leading-snug", selected ? "text-primary/70" : "text-muted-foreground/50")}>{p.desc}</p>
@@ -17303,7 +17381,7 @@ export default function BallisticsPage() {
           </button>
           {useExistingComp && (
             <div className="px-4 pb-4 pt-3 space-y-3 border-t border-border/40">
-              <p className="text-[11px] text-muted-foreground/60">
+              <p className="text-[13px] text-muted-foreground/60">
                 Enter an existing formulation.
               </p>
               <div className="border border-border/50 rounded-lg overflow-hidden">
@@ -17420,7 +17498,7 @@ export default function BallisticsPage() {
             <div className="px-4 py-4 space-y-4 border-t border-border/40">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
+                  <label className="text-[13px] font-bold uppercase tracking-wider text-foreground">
                     Chamber Pressure (MPa)
                   </label>
                   <p className="text-xs text-muted-foreground/40">Reference pressure for burn-rate regression. Default: 7.0 MPa</p>
@@ -17436,13 +17514,13 @@ export default function BallisticsPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
+                  <label className="text-[13px] font-bold uppercase tracking-wider text-foreground">
                     Pressure Range
                   </label>
                   <p className="text-xs text-muted-foreground/40">
                     Typical ranges: small arms 200–450 MPa · artillery 350–700 MPa · rockets 3.5–21 MPa · mortars 50–300 MPa
                   </p>
-                  <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[11px] text-muted-foreground/60 font-mono">
+                  <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[13px] text-muted-foreground/60 font-mono">
                     {parseFloat(chamberPressureMpa) > 0 && !isNaN(parseFloat(chamberPressureMpa))
                       ? `P_c = ${parseFloat(chamberPressureMpa).toFixed(1)} MPa`
                       : "Enter a value above"}
@@ -17451,7 +17529,7 @@ export default function BallisticsPage() {
               </div>
               <div className="grid grid-cols-2 gap-4 mt-2">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
+                  <label className="text-[13px] font-bold uppercase tracking-wider text-foreground">
                     Nozzle Expansion Ratio (ε)
                   </label>
                   <p className="text-xs text-muted-foreground/40">Ae/At — area ratio of nozzle exit to throat. Default: 10 (typical rocket motor). Range: 2–100</p>
@@ -17467,13 +17545,13 @@ export default function BallisticsPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
+                  <label className="text-[13px] font-bold uppercase tracking-wider text-foreground">
                     Effect on Delivered Isp
                   </label>
                   <p className="text-xs text-muted-foreground/40">
                     Higher ε → smaller bell-nozzle half-angle → lower divergence loss → higher delivered Isp. Typical: ε = 8–40 for solid rockets.
                   </p>
-                  <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[11px] text-muted-foreground/60 font-mono">
+                  <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[13px] text-muted-foreground/60 font-mono">
                     {parseFloat(nozzleExpansionRatio) > 0 && !isNaN(parseFloat(nozzleExpansionRatio))
                       ? `ε = ${parseFloat(nozzleExpansionRatio).toFixed(1)}`
                       : "Enter a value above"}
@@ -17482,7 +17560,7 @@ export default function BallisticsPage() {
               </div>
               <div className="grid grid-cols-2 gap-4 mt-2">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
+                  <label className="text-[13px] font-bold uppercase tracking-wider text-foreground">
                     Altitude (km)
                   </label>
                   <p className="text-xs text-muted-foreground/40">
@@ -17500,13 +17578,13 @@ export default function BallisticsPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
+                  <label className="text-[13px] font-bold uppercase tracking-wider text-foreground">
                     Isp at Altitude
                   </label>
                   <p className="text-xs text-muted-foreground/40">
                     Ambient back-pressure reduces effective Isp at low altitude. Vacuum Isp is the theoretical maximum (no ambient pressure).
                   </p>
-                  <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[11px] text-muted-foreground/60 font-mono">
+                  <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[13px] text-muted-foreground/60 font-mono">
                     {(() => {
                       const v = parseFloat(altitudeKm);
                       if (!isNaN(v) && v >= 0) {
@@ -17523,7 +17601,7 @@ export default function BallisticsPage() {
               {/* ── Propellant Class + O/F Sweep Range ── */}
               <div className="grid grid-cols-2 gap-4 mt-2">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
+                  <label className="text-[13px] font-bold uppercase tracking-wider text-foreground">
                     Propellant Class
                   </label>
                   <p className="text-xs text-muted-foreground/40">
@@ -17540,7 +17618,7 @@ export default function BallisticsPage() {
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
+                  <label className="text-[13px] font-bold uppercase tracking-wider text-foreground">
                     O/F Sweep Range
                   </label>
                   <p className="text-xs text-muted-foreground/40">
@@ -17602,7 +17680,7 @@ export default function BallisticsPage() {
               {/* ── JWL Coverage Threshold ── */}
               <div className="grid grid-cols-2 gap-4 mt-2">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
+                  <label className="text-[13px] font-bold uppercase tracking-wider text-foreground">
                     JWL Coverage Threshold (%)
                   </label>
                   <p className="text-xs text-muted-foreground/40">
@@ -17620,13 +17698,13 @@ export default function BallisticsPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-foreground">
+                  <label className="text-[13px] font-bold uppercase tracking-wider text-foreground">
                     Coverage Bands
                   </label>
                   <p className="text-xs text-muted-foreground/40">
                     How the three badge colours map to your chosen threshold. The Full band (≥95%) is always fixed.
                   </p>
-                  <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[11px] text-muted-foreground/60 font-mono space-y-0.5">
+                  <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[13px] text-muted-foreground/60 font-mono space-y-0.5">
                     {(() => {
                       const t = Math.min(95, Math.max(50, parseFloat(jwlCoverageThreshold) || 75));
                       return (
@@ -17645,7 +17723,7 @@ export default function BallisticsPage() {
               <div className="border-t border-border/30 pt-4 mt-2">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-foreground">Settings Profile</p>
+                    <p className="text-[13px] font-bold uppercase tracking-wider text-foreground">Settings Profile</p>
                     <p className="text-xs text-muted-foreground/40 mt-0.5">Export the current values as a JSON file or import a previously saved profile to restore all fields at once.</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -17699,12 +17777,12 @@ export default function BallisticsPage() {
             <div className="w-full flex items-center justify-between px-4 py-3 bg-muted/10">
               <div className="flex items-center gap-2">
                 <Zap className="w-4 h-4 text-muted-foreground/60" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Grain Geometry</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-foreground">Grain Geometry</span>
                 <span className="text-xs text-muted-foreground/40">burn-back model — rocket / missile</span>
               </div>
             </div>
             <div className="px-4 py-4 space-y-4 border-t border-border/40">
-                <p className="text-[11px] text-muted-foreground/60">
+                <p className="text-[13px] text-muted-foreground/60">
                   Select a grain geometry and enter dimensions. The burn-back model computes Ab vs web fraction
                   and feeds the Ab(web) curve into the quasi-steady IB solver to shape the thrust-time profile.
                 </p>
@@ -17713,7 +17791,7 @@ export default function BallisticsPage() {
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                   {([
                     { type: "bates" as GrainType, label: "BATES", desc: "Bore + ends, neutral" },
-                    { type: "cylindrical_core" as GrainType, label: "Cyl. Core", desc: "Bore only, progressive" },
+                    { type: "cylindrical_core" as GrainType, label: "Cylindrical Core", desc: "Bore only, progressive" },
                     { type: "finocyl" as GrainType, label: "Finocyl", desc: "Fins + cylinder" },
                     { type: "star" as GrainType, label: "Star", desc: "Wagon-wheel port" },
                     { type: "end_burning" as GrainType, label: "End-Burning", desc: "Cigarette type" },
@@ -17733,53 +17811,53 @@ export default function BallisticsPage() {
                         {/* Inline SVG schematic */}
                         <svg width="44" height="44" viewBox="0 0 44 44" fill="none" className="flex-shrink-0">
                           {type === "bates" && <>
-                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
-                            <circle cx="22" cy="22" r="8" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="1.5" fill="hsl(var(--background))" />
+                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
+                            <circle cx="22" cy="22" r="8" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="1.5" fill="hsl(var(--background))" />
                           </>}
                           {type === "cylindrical_core" && <>
                             {/* tube cross-section: solid annulus with inhibited ends shown as caps */}
-                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
-                            <circle cx="22" cy="22" r="9" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="1.5" strokeDasharray="3 2" fill="hsl(var(--background))" />
+                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
+                            <circle cx="22" cy="22" r="9" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="1.5" strokeDasharray="3 2" fill="hsl(var(--background))" />
                             {/* inhibited-end caps (top & bottom) */}
-                            <line x1="10" y1="6" x2="34" y2="6" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="2.5" strokeLinecap="round" />
-                            <line x1="10" y1="38" x2="34" y2="38" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="2.5" strokeLinecap="round" />
+                            <line x1="10" y1="6" x2="34" y2="6" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="2.5" strokeLinecap="round" />
+                            <line x1="10" y1="38" x2="34" y2="38" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="2.5" strokeLinecap="round" />
                           </>}
                           {type === "finocyl" && <>
-                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
-                            <circle cx="22" cy="22" r="8" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="1.5" fill="hsl(var(--background))" />
+                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
+                            <circle cx="22" cy="22" r="8" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="1.5" fill="hsl(var(--background))" />
                             {[0,60,120,180,240,300].map(a => {
                               const r0 = 8, r1 = 13;
                               const x0 = 22 + r0 * Math.cos(a * Math.PI / 180);
                               const y0 = 22 + r0 * Math.sin(a * Math.PI / 180);
                               const x1 = 22 + r1 * Math.cos(a * Math.PI / 180);
                               const y1 = 22 + r1 * Math.sin(a * Math.PI / 180);
-                              return <line key={a} x1={x0} y1={y0} x2={x1} y2={y1} stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="3" />;
+                              return <line key={a} x1={x0} y1={y0} x2={x1} y2={y1} stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="3" />;
                             })}
                           </>}
                           {type === "star" && <>
-                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
+                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
                             <polygon
                               points={Array.from({ length: 10 }, (_, i) => {
                                 const angle = (i * 36 - 90) * Math.PI / 180;
                                 const r = i % 2 === 0 ? 12 : 6;
                                 return `${22 + r * Math.cos(angle)},${22 + r * Math.sin(angle)}`;
                               }).join(" ")}
-                              stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"}
+                              stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"}
                               strokeWidth="1.2"
                               fill="hsl(var(--background))"
                             />
                           </>}
                           {type === "end_burning" && <>
-                            <rect x="6" y="10" width="32" height="24" rx="3" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
-                            <line x1="6" y1="22" x2="38" y2="22" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.5)"} strokeWidth="1" strokeDasharray="3 2" />
+                            <rect x="6" y="10" width="32" height="24" rx="3" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
+                            <line x1="6" y1="22" x2="38" y2="22" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="1" strokeDasharray="3 2" />
                             <polygon points="34,16 40,22 34,28" fill={selected ? "hsl(var(--primary) / 0.6)" : "hsl(var(--muted-foreground) / 0.4)"} />
                           </>}
                         </svg>
-                        <p className="text-[11px] font-semibold leading-none">{label}</p>
+                        <p className="text-[13px] font-semibold leading-none">{label}</p>
                         <p className={cn("text-xs leading-snug", selected ? "text-primary/70" : "text-muted-foreground/50")}>{desc}</p>
                         {GRAIN_BURN_CLASSIFICATION[type] && (
                           <span className={cn(
-                            "inline-flex items-center px-1.5 py-0.5 rounded border text-[11px] font-semibold",
+                            "inline-flex items-center px-1.5 py-0.5 rounded border text-[13px] font-semibold",
                             CLASSIFICATION_COLOR[GRAIN_BURN_CLASSIFICATION[type].key]
                           )}>
                             {GRAIN_BURN_CLASSIFICATION[type].label}
@@ -17794,7 +17872,7 @@ export default function BallisticsPage() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {/* Propellant mass — motor-level sizing parameter */}
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                    <label className="text-xs font-bold uppercase tracking-wider text-foreground">
                       Propellant Mass <span className="font-normal text-muted-foreground/40">(kg)</span>
                     </label>
                     <input
@@ -17833,7 +17911,7 @@ export default function BallisticsPage() {
                     { key: "n_segments", label: "Segments", unit: "#", min: 1, max: 20, isInt: true },
                   ].filter(f => !f.hidden).map(({ key, label, unit, min, max, isInt }) => (
                     <div key={key} className="space-y-1">
-                      <label className="text-xs font-semibold uppercase tracking-wider text-foreground/60">
+                      <label className="text-xs font-bold uppercase tracking-wider text-foreground">
                         {label} <span className="font-normal text-muted-foreground/40">({unit})</span>
                       </label>
                       <input
@@ -17849,8 +17927,8 @@ export default function BallisticsPage() {
                   ))}
                   {grainGeom.geometry_type === "finocyl" && (
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold uppercase tracking-wider text-foreground/60">
-                        Fins <span className="font-normal text-muted-foreground/40">(#)</span>
+                      <label className="text-xs font-bold uppercase tracking-wider text-foreground">
+                        Fins <span className="font-normal text-foreground/50">(#)</span>
                       </label>
                       <input
                         type="number" min={3} max={12} step={1}
@@ -17963,7 +18041,7 @@ export default function BallisticsPage() {
               </button>
             </div>
             <div className="px-4 py-4 space-y-4 border-t border-border/40">
-              <p className="text-[11px] text-muted-foreground/60">
+              <p className="text-[13px] text-muted-foreground/60">
                 Barrel and projectile parameters drive the interior-ballistics ODE (projectile equations of
                 motion under chamber gas pressure). Defaults match a 9 mm pistol configuration.
                 Change them to model small arms, rifles, artillery, or mortars.
@@ -18000,7 +18078,7 @@ export default function BallisticsPage() {
                   },
                 ]).map(({ key, label, unit, min, max, step, hint }) => (
                   <div key={key} className="space-y-1.5">
-                    <label className="text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
+                    <label className="text-[13px] font-semibold uppercase tracking-wider text-foreground/60">
                       {label} <span className="font-normal text-muted-foreground/40">({unit})</span>
                     </label>
                     <p className="text-xs text-muted-foreground/40">{hint}</p>
@@ -18050,10 +18128,10 @@ export default function BallisticsPage() {
           >
             <div className="flex items-center gap-2">
               <Database className="w-4 h-4 text-muted-foreground/60" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Custom JWL Parameters</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-foreground">Custom JWL Parameters</span>
               <span className="text-xs text-muted-foreground/40">power users · unpublished data</span>
               {customJwlEntries.filter(e => e.compound.trim()).length > 0 && (
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25">
+                <span className="text-[12px] font-mono px-1.5 py-0.5 rounded border bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25">
                   {customJwlEntries.filter(e => e.compound.trim()).length} override{customJwlEntries.filter(e => e.compound.trim()).length > 1 ? "s" : ""} active
                 </span>
               )}
@@ -18064,11 +18142,11 @@ export default function BallisticsPage() {
             <div className="px-4 py-4 space-y-4 border-t border-border/40">
               <div className="flex items-start gap-2 px-3 py-2.5 bg-amber-500/8 border border-amber-500/20 rounded-lg">
                 <AlertTriangle className="w-3.5 h-3.5 text-amber-600/80 flex-shrink-0 mt-0.5" />
-                <p className="text-[11px] text-amber-700/80 dark:text-amber-400/70 leading-snug">
+                <p className="text-[13px] text-amber-700/80 dark:text-amber-400/70 leading-snug">
                   User-supplied JWL parameters override the built-in database for the named compound. These values are <strong>not independently validated</strong> — always verify against experimental Hugoniot data before use in production hydrocodes. Results will be flagged <em>"user-supplied, not validated"</em> in the output.
                 </p>
               </div>
-              <p className="text-[11px] text-muted-foreground/60">
+              <p className="text-[13px] text-muted-foreground/60">
                 Enter Hugoniot-derived JWL fits for proprietary or developmental compounds not in the public database. The compound name must match the ingredient name in the composition above (case-insensitive).
               </p>
               {customJwlEntries.map((entry, idx) => {
@@ -18102,7 +18180,7 @@ export default function BallisticsPage() {
                     >✕</button>
                   </div>
                   {_noMatch && (
-                    <p className="text-[10px] text-amber-600 dark:text-amber-400/80 leading-snug pl-0.5">
+                    <p className="text-[12px] text-amber-600 dark:text-amber-400/80 leading-snug pl-0.5">
                       ⚠ No matching ingredient in current blend — this override will be ignored
                     </p>
                   )}
@@ -18130,7 +18208,7 @@ export default function BallisticsPage() {
                       const tooltipText = `${cfg.fullDesc}\nPlausible range: ${cfg.rangeLabel}${state === "invalid" || isApiInvalid ? invalidMsg : state === "marginal" ? "\n⚠ Value is at the margin of the expected range — verify against Hugoniot data." : ""}`;
 
                       const inputCls = cn(
-                        "w-full px-1.5 py-1 bg-background rounded text-[11px] font-mono text-foreground focus:outline-none focus:ring-1 placeholder:text-muted-foreground/35 border transition-colors",
+                        "w-full px-1.5 py-1 bg-background rounded text-[13px] font-mono text-foreground focus:outline-none focus:ring-1 placeholder:text-muted-foreground/35 border transition-colors",
                         state === "invalid" || isApiInvalid
                           ? "border-red-400/80 bg-red-500/5 focus:ring-red-400/40 focus:border-red-400/80"
                           : state === "marginal"
@@ -18139,14 +18217,14 @@ export default function BallisticsPage() {
                       );
                       return (
                       <div key={key} className="space-y-0.5" title={tooltipText}>
-                        <label className="flex items-center gap-0.5 text-[10px] font-semibold uppercase tracking-wider text-foreground/50">
+                        <label className="flex items-center gap-0.5 text-[12px] font-bold uppercase tracking-wider text-foreground">
                           {label}
-                          <span className="font-normal text-muted-foreground/35 text-[9px] ml-0.5">{cfg.unit}</span>
+                          <span className="font-normal text-muted-foreground/35 text-[11px] ml-0.5">{cfg.unit}</span>
                           {(state === "invalid" || isApiInvalid) && (
-                            <span className="ml-auto text-red-500 text-[9px] font-bold leading-none" title={isCrossInvalid ? "R₂ must be less than R₁" : "Out of plausible range"}>⛔</span>
+                            <span className="ml-auto text-red-500 text-[11px] font-bold leading-none" title={isCrossInvalid ? "R₂ must be less than R₁" : "Out of plausible range"}>⛔</span>
                           )}
                           {state === "marginal" && !isApiInvalid && (
-                            <span className="ml-auto text-amber-500 text-[9px] font-bold leading-none" title="Marginal value — verify">⚠</span>
+                            <span className="ml-auto text-amber-500 text-[11px] font-bold leading-none" title="Marginal value — verify">⚠</span>
                           )}
                         </label>
                         <input
@@ -18171,9 +18249,9 @@ export default function BallisticsPage() {
                           className={inputCls}
                         />
                         {isApiInvalid ? (
-                          <p className="text-[9px] text-red-500/90 leading-tight mt-0.5">⛔ {apiFieldError}</p>
+                          <p className="text-[11px] text-red-500/90 leading-tight mt-0.5">⛔ {apiFieldError}</p>
                         ) : (
-                          <p className="text-[9px] text-muted-foreground/35 leading-none">{cfg.rangeLabel}</p>
+                          <p className="text-[11px] text-muted-foreground/35 leading-none">{cfg.rangeLabel}</p>
                         )}
                       </div>
                       );
@@ -18265,7 +18343,7 @@ export default function BallisticsPage() {
           </button>
           {showOptimizer && (
             <div className="px-4 pb-4 pt-3 border-t border-border/40">
-              <p className="text-[11px] text-muted-foreground/60 mb-3">
+              <p className="text-[13px] text-muted-foreground/60 mb-3">
                 Systematically sweep the composition space to find blends that maximise (or balance) your chosen objective.
                 Results can be loaded directly into the Existing Composition panel above.
               </p>
@@ -18295,7 +18373,7 @@ export default function BallisticsPage() {
             {loading ? "Running physics + AI…" : "Generate Formulations"}
           </button>
           {!canSubmit && !loading && (
-            <span className="text-[11px] text-muted-foreground/50">Select a platform and objective to continue</span>
+            <span className="text-[13px] text-muted-foreground/50">Select a platform and objective to continue</span>
           )}
           {result && !showResults && !loading && (
             <button
@@ -18364,7 +18442,7 @@ export default function BallisticsPage() {
       <footer className="border-t border-orange-500/20 bg-orange-500/6 px-4 py-2.5">
         <div className="max-w-5xl mx-auto flex items-start gap-2">
           <ShieldAlert className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400 flex-shrink-0 mt-0.5" />
-          <p className="text-[11px] text-orange-700 dark:text-orange-400 leading-snug">
+          <p className="text-[13px] text-orange-700 dark:text-orange-400 leading-snug">
             <strong>Research-use only.</strong> This tool assists propellant and energetic formulation research.
             All output is computationally generated and must be independently verified by qualified experts before
             any experimental use. Energetic materials carry inherent hazards — consult your institution's safety

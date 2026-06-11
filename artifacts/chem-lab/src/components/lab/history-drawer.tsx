@@ -97,14 +97,14 @@ export function HistoryDrawer() {
                         className="bg-muted/20 border border-border/50 rounded-xl p-3.5 space-y-2.5 hover:bg-muted/30 transition-colors"
                       >
                         <div className="flex justify-between items-start gap-2">
-                          <span className="text-[10px] text-muted-foreground/60 font-mono">
+                          <span className="text-[12px] text-muted-foreground/60 font-mono">
                             {timestamp
                               ? format(new Date(timestamp), "MMM d, yyyy • HH:mm")
                               : "—"}
                           </span>
                           <div className="flex items-center gap-1.5 flex-shrink-0">
                             {hazardLevel && hazardLevel !== "SAFE" && (
-                              <span className={cn("text-[9px] font-mono font-semibold uppercase", hazardColor(hazardLevel))}>
+                              <span className={cn("text-[11px] font-mono font-semibold uppercase", hazardColor(hazardLevel))}>
                                 {hazardLevel}
                               </span>
                             )}
@@ -119,19 +119,19 @@ export function HistoryDrawer() {
                         <div>
                           <p className="text-xs font-semibold text-foreground leading-snug line-clamp-2">{title}</p>
                           {reactionType && (
-                            <span className="text-[10px] text-primary/60 font-mono font-medium">{reactionType}</span>
+                            <span className="text-[12px] text-primary/60 font-mono font-medium">{reactionType}</span>
                           )}
                         </div>
 
                         {equation && (
-                          <p className="font-mono text-[10px] text-primary/75 bg-primary/8 border border-primary/15 px-2 py-1 rounded-md leading-snug">
+                          <p className="font-mono text-[12px] text-primary/75 bg-primary/8 border border-primary/15 px-2 py-1 rounded-md leading-snug">
                             {equation}
                           </p>
                         )}
 
                         {(mainProduct || summary) && (
                           <div className="pt-1.5 border-t border-border/30">
-                            <p className="text-[10px] text-muted-foreground/65 leading-relaxed line-clamp-2">
+                            <p className="text-[12px] text-muted-foreground/65 leading-relaxed line-clamp-2">
                               {mainProduct ? (
                                 <>
                                   <span className="text-foreground/70 font-medium">Main product: </span>

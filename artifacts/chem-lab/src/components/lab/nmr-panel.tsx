@@ -281,7 +281,7 @@ function PeakChip({ peak, color, isHovered, onHover, speciesId }: PeakChipProps)
   const multLabel = peak.multiplicity ? (MULTIPLICITY_LABELS[peak.multiplicity] ?? peak.multiplicity) : null;
   return (
     <div
-      className="flex items-center gap-1 px-2 py-0.5 rounded-full border text-[9px] font-mono cursor-default transition-all"
+      className="flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-mono cursor-default transition-all"
       style={{
         borderColor: isHovered ? color : `${color}55`,
         background: isHovered ? `${color}22` : `${color}0d`,
@@ -355,9 +355,9 @@ export function NmrPanel({ keyPeaks }: NmrPanelProps) {
       border: '1px solid rgba(255,255,255,0.08)',
       borderRadius: 8,
       padding: '5px 9px',
-      fontSize: 10,
+      fontSize: 12,
     },
-    labelStyle: { color: '#9ca3af', fontSize: 9 },
+    labelStyle: { color: '#9ca3af', fontSize: 11 },
     cursor: { stroke: 'rgba(255,255,255,0.15)' },
   };
 
@@ -372,7 +372,7 @@ export function NmrPanel({ keyPeaks }: NmrPanelProps) {
             <button
               key={sp.nucleus}
               onClick={() => setActiveNucleusIdx(i)}
-              className="px-2 py-0.5 rounded text-[9px] font-mono transition-all"
+              className="px-2 py-0.5 rounded text-[11px] font-mono transition-all"
               style={{
                 background: i === activeNucleusIdx ? 'rgba(52,211,153,0.15)' : 'rgba(255,255,255,0.04)',
                 color: i === activeNucleusIdx ? '#34d399' : '#6b7280',
@@ -387,7 +387,7 @@ export function NmrPanel({ keyPeaks }: NmrPanelProps) {
         {hasSideProducts && (
           <button
             onClick={() => setShowSideProducts(v => !v)}
-            className="flex items-center gap-1 px-2 py-0.5 rounded text-[9px] transition-all"
+            className="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] transition-all"
             style={{
               background: showSideProducts ? 'rgba(96,165,250,0.12)' : 'rgba(255,255,255,0.04)',
               color: showSideProducts ? '#60a5fa' : '#6b7280',
@@ -405,7 +405,7 @@ export function NmrPanel({ keyPeaks }: NmrPanelProps) {
 
       {/* Metadata: solvent + field */}
       {(nmrResult.solvent || nmrResult.fieldStrengthMHz) && (
-        <p className="text-[8px] text-muted-foreground/40 font-mono">
+        <p className="text-[10px] text-muted-foreground/40 font-mono">
           {nmrResult.fieldStrengthMHz && `${nmrResult.fieldStrengthMHz} MHz`}
           {nmrResult.solvent && ` · ${nmrResult.solvent}`}
         </p>
@@ -413,7 +413,7 @@ export function NmrPanel({ keyPeaks }: NmrPanelProps) {
 
       {/* Chart */}
       <div className="w-full h-44">
-        <p className="text-[9px] text-muted-foreground/60 mb-1 text-center">
+        <p className="text-[11px] text-muted-foreground/60 mb-1 text-center">
           Intensity (a.u.) vs Chemical Shift (ppm)
         </p>
         <ResponsiveContainer width="100%" height="100%">
@@ -434,20 +434,20 @@ export function NmrPanel({ keyPeaks }: NmrPanelProps) {
               type="number"
               domain={[xMax, xMin]}
               reversed
-              tick={{ fontSize: 8, fill: '#6b7280' }}
+              tick={{ fontSize: 10, fill: '#6b7280' }}
               tickFormatter={(v: number) => v.toFixed(is1H ? 0 : 0)}
               tickCount={is1H ? 7 : 8}
               label={{
                 value: 'Chemical Shift (ppm)',
                 position: 'insideBottom',
                 offset: -4,
-                fontSize: 8,
+                fontSize: 10,
                 fill: '#9ca3af',
               }}
             />
             <YAxis
               domain={[0, yMax]}
-              tick={{ fontSize: 8, fill: '#6b7280' }}
+              tick={{ fontSize: 10, fill: '#6b7280' }}
               width={28}
               tickFormatter={() => ''}
               label={{
@@ -455,7 +455,7 @@ export function NmrPanel({ keyPeaks }: NmrPanelProps) {
                 angle: -90,
                 position: 'insideLeft',
                 offset: 12,
-                fontSize: 8,
+                fontSize: 10,
                 fill: '#9ca3af',
               }}
             />
@@ -508,14 +508,14 @@ export function NmrPanel({ keyPeaks }: NmrPanelProps) {
           {visibleSpecies.map(sp => (
             <span
               key={sp.id}
-              className="flex items-center gap-1 text-[8px] font-mono cursor-default"
+              className="flex items-center gap-1 text-[10px] font-mono cursor-default"
               style={{ color: sp.color }}
               onMouseEnter={() => setHoveredSpeciesId(sp.id)}
               onMouseLeave={() => setHoveredSpeciesId(null)}
             >
               <span className="w-2 h-0.5 rounded-full inline-block" style={{ background: sp.color }} />
               {sp.name}
-              <span className="opacity-50 text-[7px]">({sp.role})</span>
+              <span className="opacity-50 text-[9px]">({sp.role})</span>
             </span>
           ))}
         </div>
@@ -544,11 +544,11 @@ export function NmrPanel({ keyPeaks }: NmrPanelProps) {
       {/* Teaching caption */}
       {spectrum.notes && spectrum.notes.length > 0 && (
         <div className="border border-white/5 rounded-md bg-white/[0.02] p-2 space-y-0.5">
-          <p className="text-[8px] font-semibold text-muted-foreground/50 uppercase tracking-wider mb-1">
+          <p className="text-[10px] font-semibold text-muted-foreground/50 uppercase tracking-wider mb-1">
             {nucleusLabel(spectrum.nucleus)} — Interpretation guide
           </p>
           {spectrum.notes.map((note, i) => (
-            <p key={i} className="text-[8px] text-muted-foreground/50 leading-relaxed">
+            <p key={i} className="text-[10px] text-muted-foreground/50 leading-relaxed">
               · {note}
             </p>
           ))}

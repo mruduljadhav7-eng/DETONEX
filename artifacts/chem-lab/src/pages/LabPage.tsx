@@ -75,14 +75,14 @@ function renderMechanismSteps(res: any) {
     : [];
   return (
     <div>
-      <div style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>Mechanism</div>
-      <p style={{ fontSize: 11, color: "#475569", margin: "0 0 6px", lineHeight: 1.55 }}>{res.reaction_mechanism.summary}</p>
+      <div style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>Mechanism</div>
+      <p style={{ fontSize: 13, color: "#475569", margin: "0 0 6px", lineHeight: 1.55 }}>{res.reaction_mechanism.summary}</p>
       {mechSteps.length > 0 && (
         <ol style={{ margin: 0, padding: 0, listStyle: "none" }}>
           {mechSteps.map((ms: any, mi: number) => {
             const txt = typeof ms === "string" ? ms : ms.description ?? String(ms);
             return (
-              <li key={mi} style={{ fontSize: 11, color: "#334155", padding: "2px 0 2px 24px", position: "relative", lineHeight: 1.5 }}>
+              <li key={mi} style={{ fontSize: 13, color: "#334155", padding: "2px 0 2px 24px", position: "relative", lineHeight: 1.5 }}>
                 <span style={{ position: "absolute", left: 0, color: "#0f766e", fontWeight: 700, minWidth: 18 }}>{mi + 1}.</span>
                 {txt}
               </li>
@@ -310,14 +310,14 @@ function LabReportPreviewModal({
         <div className="p-8">
           {/* Header banner */}
           <div style={{ background: "#0f766e", borderRadius: 6, padding: "12px 16px", marginBottom: 20 }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: "#fff", marginBottom: 2 }}>{labName} — Virtual Chemistry Lab</div>
-            <div style={{ fontSize: 11, color: "#99f6e4", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ fontSize: 18, fontWeight: 700, color: "#fff", marginBottom: 2 }}>{labName} — Virtual Chemistry Lab</div>
+            <div style={{ fontSize: 13, color: "#99f6e4", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span>Reaction Report</span>
               <span style={{ flexShrink: 0, marginLeft: 16 }}>{timestamp}</span>
             </div>
           </div>
 
-          <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 18px", color: "#1e293b" }}>
+          <h2 style={{ fontSize: 22, fontWeight: 700, margin: "0 0 18px", color: "#1e293b" }}>
             Reaction Report
           </h2>
 
@@ -326,21 +326,21 @@ function LabReportPreviewModal({
               const res = step.result as any;
               return (
                 <div key={si} style={{ marginBottom: 20, paddingBottom: 20, borderBottom: si < activeSteps.length - 1 ? "1px solid #e2e8f0" : "none" }}>
-                  <h3 style={{ fontSize: 13, fontWeight: 700, color: "#1e293b", margin: "0 0 8px" }}>
+                  <h3 style={{ fontSize: 15, fontWeight: 700, color: "#1e293b", margin: "0 0 8px" }}>
                     Step {si + 1}: {step.stepLabel}
-                    <span style={{ fontWeight: 400, color: "#64748b", marginLeft: 8, fontSize: 11 }}>({step.stepDuration} min)</span>
+                    <span style={{ fontWeight: 400, color: "#64748b", marginLeft: 8, fontSize: 13 }}>({step.stepDuration} min)</span>
                   </h3>
 
                   {res?.products && Array.isArray(res.products) && res.products.length > 0 && (
                     <div style={{ marginBottom: 10 }}>
-                      <div style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 }}>Products</div>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 }}>Products</div>
                       <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
                         {res.products.map((p: any, pi: number) => (
-                          <li key={pi} style={{ fontSize: 12, color: "#334155", padding: "2px 0 2px 12px", position: "relative" }}>
+                          <li key={pi} style={{ fontSize: 14, color: "#334155", padding: "2px 0 2px 12px", position: "relative" }}>
                             <span style={{ position: "absolute", left: 0, color: "#0f766e" }}>•</span>
                             {p.name ?? String(p)}
                             {p.yield_percent != null && (
-                              <span style={{ marginLeft: 8, fontSize: 11, color: "#64748b" }}>{p.yield_percent}% yield</span>
+                              <span style={{ marginLeft: 8, fontSize: 13, color: "#64748b" }}>{p.yield_percent}% yield</span>
                             )}
                           </li>
                         ))}
@@ -350,12 +350,12 @@ function LabReportPreviewModal({
 
                   {res?.safety_considerations && Array.isArray(res.safety_considerations) && res.safety_considerations.length > 0 && (
                     <div style={{ marginBottom: 10, background: "#fff7ed", borderRadius: 4, padding: "8px 10px" }}>
-                      <div style={{ fontSize: 10, fontWeight: 700, color: "#c2410c", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 }}>Safety</div>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: "#c2410c", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 }}>Safety</div>
                       <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
                         {res.safety_considerations.slice(0, 4).map((s: any, si2: number) => {
                           const txt = typeof s === "string" ? s : s.description ?? String(s);
                           return (
-                            <li key={si2} style={{ fontSize: 11, color: "#7c3c1c", padding: "2px 0 2px 12px", position: "relative" }}>
+                            <li key={si2} style={{ fontSize: 13, color: "#7c3c1c", padding: "2px 0 2px 12px", position: "relative" }}>
                               <span style={{ position: "absolute", left: 0, color: "#c2410c" }}>•</span>
                               {txt}
                             </li>
@@ -376,14 +376,14 @@ function LabReportPreviewModal({
                 <div>
                   {res?.products && Array.isArray(res.products) && (
                     <div style={{ marginBottom: 10 }}>
-                      <div style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 }}>Products</div>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 }}>Products</div>
                       <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
                         {res.products.map((p: any, pi: number) => (
-                          <li key={pi} style={{ fontSize: 12, color: "#334155", padding: "2px 0 2px 12px", position: "relative" }}>
+                          <li key={pi} style={{ fontSize: 14, color: "#334155", padding: "2px 0 2px 12px", position: "relative" }}>
                             <span style={{ position: "absolute", left: 0, color: "#0f766e" }}>•</span>
                             {p.name ?? String(p)}
                             {p.yield_percent != null && (
-                              <span style={{ marginLeft: 8, fontSize: 11, color: "#64748b" }}>{p.yield_percent}% yield</span>
+                              <span style={{ marginLeft: 8, fontSize: 13, color: "#64748b" }}>{p.yield_percent}% yield</span>
                             )}
                           </li>
                         ))}
@@ -393,12 +393,12 @@ function LabReportPreviewModal({
 
                   {res?.safety_considerations && Array.isArray(res.safety_considerations) && res.safety_considerations.length > 0 && (
                     <div style={{ marginBottom: 10, background: "#fff7ed", borderRadius: 4, padding: "8px 10px" }}>
-                      <div style={{ fontSize: 10, fontWeight: 700, color: "#c2410c", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 }}>Safety</div>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: "#c2410c", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 }}>Safety</div>
                       <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
                         {res.safety_considerations.slice(0, 4).map((s: any, si: number) => {
                           const txt = typeof s === "string" ? s : s.description ?? String(s);
                           return (
-                            <li key={si} style={{ fontSize: 11, color: "#7c3c1c", padding: "2px 0 2px 12px", position: "relative" }}>
+                            <li key={si} style={{ fontSize: 13, color: "#7c3c1c", padding: "2px 0 2px 12px", position: "relative" }}>
                               <span style={{ position: "absolute", left: 0, color: "#c2410c" }}>•</span>
                               {txt}
                             </li>
@@ -413,7 +413,7 @@ function LabReportPreviewModal({
               );
             })()
           ) : (
-            <p style={{ fontSize: 12, color: "#94a3b8", fontStyle: "italic" }}>No results to preview.</p>
+            <p style={{ fontSize: 14, color: "#94a3b8", fontStyle: "italic" }}>No results to preview.</p>
           )}
         </div>
       </div>
@@ -457,7 +457,7 @@ function MJLabsLogo() {
         <h1 className="text-sm font-bold tracking-[0.12em] text-foreground/90 leading-none uppercase">
           MJ Labs
         </h1>
-        <p className="text-[9px] text-muted-foreground/60 tracking-[0.15em] uppercase leading-none mt-0.5 font-mono">
+        <p className="text-[11px] text-muted-foreground/60 tracking-[0.15em] uppercase leading-none mt-0.5 font-mono">
           Chemistry Platform
         </p>
       </div>
@@ -918,26 +918,26 @@ function LabContent() {
               </button>
             </div>
             <div className="px-4 py-4 space-y-3">
-              <p className="text-[11px] text-muted-foreground/70 leading-relaxed">
+              <p className="text-[13px] text-muted-foreground/70 leading-relaxed">
                 One or more chemicals in your workspace are classified as <strong className="text-red-400">explosive / restricted</strong>:
               </p>
               <ul className="space-y-1">
                 {explosiveChemicals.map((c, i) => (
-                  <li key={i} className="flex items-center gap-2 text-[11px] font-mono text-red-300/80">
+                  <li key={i} className="flex items-center gap-2 text-[13px] font-mono text-red-300/80">
                     <ShieldAlert className="w-3 h-3 text-red-400/60" />
                     {c.chemicalId}
                   </li>
                 ))}
               </ul>
-              <p className="text-[11px] text-muted-foreground/60 leading-relaxed border-t border-border/30 pt-3">
+              <p className="text-[13px] text-muted-foreground/60 leading-relaxed border-t border-border/30 pt-3">
                 Simulation is only available under <strong className="text-amber-400">Authorized Research Mode (ARM)</strong>. All sessions are audit logged and access is controlled.
               </p>
               <div className="space-y-2">
-                <label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/40">Authorizing Institution</label>
+                <label className="text-[12px] font-mono uppercase tracking-widest text-muted-foreground/40">Authorizing Institution</label>
                 <select
                   value={armInstitution}
                   onChange={e => setArmInstitution(e.target.value)}
-                  className="w-full bg-muted/30 border border-border rounded text-[11px] font-mono px-2 py-1.5 text-foreground/80"
+                  className="w-full bg-muted/30 border border-border rounded text-[13px] font-mono px-2 py-1.5 text-foreground/80"
                 >
                   {APPROVED_INSTITUTIONS_LAB.map(inst => (
                     <option key={inst} value={inst}>{inst}</option>
@@ -947,7 +947,7 @@ function LabContent() {
               <div className="flex gap-2 pt-1">
                 <button
                   onClick={() => setShowArmPanel(false)}
-                  className="flex-1 px-3 py-1.5 rounded border border-border text-[11px] text-muted-foreground hover:bg-muted/20 transition-colors"
+                  className="flex-1 px-3 py-1.5 rounded border border-border text-[13px] text-muted-foreground hover:bg-muted/20 transition-colors"
                 >
                   Cancel
                 </button>
@@ -956,7 +956,7 @@ function LabContent() {
                     setArmEnabled(true);
                     setShowArmPanel(false);
                   }}
-                  className="flex-1 px-3 py-1.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-medium hover:bg-amber-500/25 transition-colors"
+                  className="flex-1 px-3 py-1.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[13px] font-medium hover:bg-amber-500/25 transition-colors"
                 >
                   Enable ARM
                 </button>
@@ -970,12 +970,12 @@ function LabContent() {
       {armEnabled && (
         <div className="flex-shrink-0 z-30 flex items-center gap-2 px-4 py-1.5 bg-amber-500/8 border-b border-amber-500/20 print:hidden">
           <ShieldAlert className="w-3 h-3 text-amber-400/70 flex-shrink-0" />
-          <span className="text-[10px] text-amber-400/80 font-mono">
+          <span className="text-[12px] text-amber-400/80 font-mono">
             ARM ACTIVE — {armInstitution} — All sessions are audit logged
           </span>
           <button
             onClick={() => setArmEnabled(false)}
-            className="ml-auto text-[9px] font-mono text-amber-400/50 hover:text-amber-400 transition-colors flex items-center gap-1"
+            className="ml-auto text-[11px] font-mono text-amber-400/50 hover:text-amber-400 transition-colors flex items-center gap-1"
           >
             <X className="w-2.5 h-2.5" /> Disable
           </button>
@@ -986,12 +986,12 @@ function LabContent() {
       {hasExplosives && !armEnabled && (
         <div className="flex-shrink-0 z-30 flex items-center gap-2 px-4 py-1.5 bg-red-500/8 border-b border-red-500/20 print:hidden">
           <Lock className="w-3 h-3 text-red-400/70 flex-shrink-0" />
-          <span className="text-[10px] text-red-400/70 font-mono">
+          <span className="text-[12px] text-red-400/70 font-mono">
             Restricted compounds detected — simulation blocked until ARM authorization
           </span>
           <button
             onClick={() => setShowArmPanel(true)}
-            className="ml-auto text-[9px] font-mono text-red-400/60 hover:text-red-300 underline underline-offset-2 transition-colors"
+            className="ml-auto text-[11px] font-mono text-red-400/60 hover:text-red-300 underline underline-offset-2 transition-colors"
           >
             Authorize
           </button>
@@ -1003,25 +1003,25 @@ function LabContent() {
         <div className="flex-shrink-0 z-30 flex items-start gap-2 px-4 py-2 bg-sky-500/8 border-b border-sky-500/20 print:hidden">
           <FlaskConical className="w-3 h-3 text-sky-400/70 flex-shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
-            <span className="text-[10px] text-sky-400/80 font-mono">
+            <span className="text-[12px] text-sky-400/80 font-mono">
               {unmatchedImportChemicals.length} chemical{unmatchedImportChemicals.length === 1 ? "" : "s"} not in database:{" "}
               <span className="text-sky-300/60">
                 {unmatchedImportChemicals.slice(0, 5).join(", ")}{unmatchedImportChemicals.length > 5 ? `… +${unmatchedImportChemicals.length - 5} more` : ""}
               </span>
             </span>
-            <span className="text-[9px] text-sky-400/50 font-mono ml-2">— Save as custom materials to enable future matching</span>
+            <span className="text-[11px] text-sky-400/50 font-mono ml-2">— Save as custom materials to enable future matching</span>
           </div>
           <button
             onClick={handleSaveUnmatchedAsCustom}
             disabled={isSavingCustom}
-            className="flex-shrink-0 flex items-center gap-1 text-[9px] font-mono px-2 py-0.5 rounded border border-sky-500/30 bg-sky-500/10 text-sky-300/80 hover:bg-sky-500/20 hover:text-sky-200 transition-colors disabled:opacity-50"
+            className="flex-shrink-0 flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded border border-sky-500/30 bg-sky-500/10 text-sky-300/80 hover:bg-sky-500/20 hover:text-sky-200 transition-colors disabled:opacity-50"
           >
             {isSavingCustom ? <Loader2 className="w-2.5 h-2.5 animate-spin" /> : <FlaskConical className="w-2.5 h-2.5" />}
             {isSavingCustom ? "Saving…" : "Save as custom"}
           </button>
           <button
             onClick={() => setUnmatchedImportChemicals([])}
-            className="flex-shrink-0 text-[9px] font-mono text-sky-400/50 hover:text-sky-400 transition-colors"
+            className="flex-shrink-0 text-[11px] font-mono text-sky-400/50 hover:text-sky-400 transition-colors"
           >
             <X className="w-2.5 h-2.5" />
           </button>
@@ -1085,7 +1085,7 @@ function LabContent() {
                 <div className="h-0.5 bg-border rounded-full overflow-hidden">
                   <div className="h-full bg-primary/70 rounded-full animate-[progress_1.8s_ease-in-out_infinite]" style={{ width: "60%" }} />
                 </div>
-                <p className="text-[10px] text-muted-foreground/50 font-mono">AI analysis in progress</p>
+                <p className="text-[12px] text-muted-foreground/50 font-mono">AI analysis in progress</p>
               </div>
             </div>
           )}
@@ -1104,7 +1104,7 @@ function LabContent() {
               </div>
               {/* Conditions section */}
               <div className="mb-3 border border-gray-200 rounded p-2 bg-gray-50">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 mb-1">Conditions</p>
+                <p className="text-[12px] font-semibold uppercase tracking-wide text-gray-500 mb-1">Conditions</p>
                 <div className="grid grid-cols-3 gap-x-4 gap-y-0.5 text-xs text-gray-700">
                   <div><span className="font-medium text-gray-500">Temperature:</span> {step.temperature}&nbsp;°C</div>
                   <div><span className="font-medium text-gray-500">Pressure:</span> {step.pressure}&nbsp;atm</div>
@@ -1161,7 +1161,7 @@ function LabContent() {
             justify-content: space-between;
             padding: 5px 24px;
             border-top: 1px solid #d1d5db;
-            font-size: 8.5px;
+            font-size: 10.5px;
             color: #6b7280;
             background: white;
           }

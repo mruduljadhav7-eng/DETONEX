@@ -103,7 +103,7 @@ function SupportBadge({ level, compact }: SupportBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[9px] font-semibold uppercase tracking-wider",
+        "inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[11px] font-semibold uppercase tracking-wider",
         supportColor(level)
       )}
     >
@@ -153,7 +153,7 @@ function Reference({ ref }: { ref: string }) {
         href={`https://doi.org/${doi}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-0.5 text-blue-400 hover:underline text-[9px]"
+        className="inline-flex items-center gap-0.5 text-blue-400 hover:underline text-[11px]"
       >
         {ref.slice(0, 30)}…
         <ExternalLink className="w-2.5 h-2.5 flex-shrink-0" />
@@ -161,9 +161,9 @@ function Reference({ ref }: { ref: string }) {
     );
   }
   if (ref.startsWith("US-Patent") || ref.startsWith("US Patent")) {
-    return <span className="text-[9px] text-muted-foreground">{ref}</span>;
+    return <span className="text-[11px] text-muted-foreground">{ref}</span>;
   }
-  return <span className="text-[9px] text-muted-foreground">{ref.slice(0, 40)}</span>;
+  return <span className="text-[11px] text-muted-foreground">{ref.slice(0, 40)}</span>;
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
@@ -268,7 +268,7 @@ export function PrecedentPanel({ chemicalNames, productSmiles, reactantSmiles }:
           <AlertTriangle className="w-3.5 h-3.5 text-orange-400" />
           <span>No precedents found in the database for this reaction setup.</span>
         </div>
-        <p className="text-[10px] text-muted-foreground/60">
+        <p className="text-[12px] text-muted-foreground/60">
           Try adding more chemicals or a product SMILES to improve matching.
           Use the ETL script to load more data (see <code>services/chem-engine/seed_precedents.py</code>).
         </p>
@@ -283,7 +283,7 @@ export function PrecedentPanel({ chemicalNames, productSmiles, reactantSmiles }:
     <div className="flex flex-col gap-3 text-xs">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground flex-wrap">
+        <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground flex-wrap">
           <BookOpen className="w-3.5 h-3.5 flex-shrink-0" />
           <span>{agg.n_precedents} precedent{agg.n_precedents !== 1 ? "s" : ""} found</span>
           {agg.reaction_types?.length ? (
@@ -297,7 +297,7 @@ export function PrecedentPanel({ chemicalNames, productSmiles, reactantSmiles }:
 
       {/* Warnings */}
       {(rec?.warnings ?? agg.warnings ?? []).map((w, i) => (
-        <div key={i} className="flex items-start gap-1.5 text-[10px] text-orange-400 bg-orange-400/5 border border-orange-400/20 rounded px-2 py-1.5">
+        <div key={i} className="flex items-start gap-1.5 text-[12px] text-orange-400 bg-orange-400/5 border border-orange-400/20 rounded px-2 py-1.5">
           <AlertTriangle className="w-3 h-3 mt-0.5 flex-shrink-0" />
           {w}
         </div>
@@ -379,8 +379,8 @@ export function PrecedentPanel({ chemicalNames, productSmiles, reactantSmiles }:
       {/* Yield range */}
       {(rec?.expected_yield_range ?? agg.yield_range) && (
         <div className="flex items-center gap-2">
-          <span className="text-[10px] text-muted-foreground">Expected yield:</span>
-          <span className="text-[10px] font-mono font-semibold text-foreground">
+          <span className="text-[12px] text-muted-foreground">Expected yield:</span>
+          <span className="text-[12px] font-mono font-semibold text-foreground">
             {(() => {
               const yr = rec?.expected_yield_range ?? agg.yield_range;
               if (!yr) return "—";
@@ -394,10 +394,10 @@ export function PrecedentPanel({ chemicalNames, productSmiles, reactantSmiles }:
       {/* Workup hints */}
       {rec?.workup_hints?.length ? (
         <div>
-          <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Workup hints</p>
+          <p className="text-[12px] text-muted-foreground uppercase tracking-wider mb-1">Workup hints</p>
           <ul className="space-y-0.5">
             {rec.workup_hints.map((h, i) => (
-              <li key={i} className="text-[10px] text-muted-foreground flex items-start gap-1">
+              <li key={i} className="text-[12px] text-muted-foreground flex items-start gap-1">
                 <span className="mt-0.5 opacity-50">·</span>
                 {h}
               </li>
@@ -409,7 +409,7 @@ export function PrecedentPanel({ chemicalNames, productSmiles, reactantSmiles }:
       {/* Top references */}
       {(rec?.top_references ?? agg.top_references)?.length ? (
         <div>
-          <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Key references</p>
+          <p className="text-[12px] text-muted-foreground uppercase tracking-wider mb-1">Key references</p>
           <div className="flex flex-col gap-0.5">
             {(rec?.top_references ?? agg.top_references ?? []).slice(0, 4).map((r, i) => (
               <Reference key={i} ref={r} />
@@ -423,7 +423,7 @@ export function PrecedentPanel({ chemicalNames, productSmiles, reactantSmiles }:
         <div className="border-t border-border/30 pt-2">
           <button
             onClick={() => setShowHits((v) => !v)}
-            className="flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground w-full"
+            className="flex items-center gap-1 text-[12px] text-muted-foreground hover:text-foreground w-full"
           >
             {showHits ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
             {hits.length} example precedent{hits.length !== 1 ? "s" : ""}
@@ -436,13 +436,13 @@ export function PrecedentPanel({ chemicalNames, productSmiles, reactantSmiles }:
                 return (
                   <div key={i} className="rounded border border-border/40 bg-muted/10 p-2 space-y-0.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[9px] font-medium text-foreground">
+                      <span className="text-[11px] font-medium text-foreground">
                         {h.reaction_type ? fmtReactionType(h.reaction_type) : "Reaction"}
                       </span>
                       <SupportBadge level={h.tier === 1 ? "strong" : h.tier === 2 ? "moderate" : "weak"} compact />
                     </div>
                     {h.conditions?.temperature_c != null && (
-                      <p className="text-[9px] text-muted-foreground">
+                      <p className="text-[11px] text-muted-foreground">
                         T: {Array.isArray(h.conditions.temperature_c)
                           ? `${h.conditions.temperature_c[0]}–${h.conditions.temperature_c[1]} °C`
                           : `${h.conditions.temperature_c} °C`}
@@ -450,7 +450,7 @@ export function PrecedentPanel({ chemicalNames, productSmiles, reactantSmiles }:
                       </p>
                     )}
                     {h.reference && <Reference ref={h.reference} />}
-                    <p className="text-[9px] text-muted-foreground/50">
+                    <p className="text-[11px] text-muted-foreground/50">
                       {isExact ? "exact match" : `similarity ${(simPct * 100).toFixed(0)}%`}
                       {h.source === "production" && <span className="ml-1 opacity-60">· USPTO</span>}
                     </p>
@@ -462,7 +462,7 @@ export function PrecedentPanel({ chemicalNames, productSmiles, reactantSmiles }:
         </div>
       )}
 
-      <p className="text-[9px] text-muted-foreground/40 mt-1">
+      <p className="text-[11px] text-muted-foreground/40 mt-1">
         Suggestions are data-backed; they are not guaranteed optimal or safe. Always verify conditions experimentally.
       </p>
     </div>
@@ -482,7 +482,7 @@ function Row({
 }) {
   return (
     <div className="flex items-center justify-between px-2.5 py-1.5 gap-2">
-      <span className="text-[10px] text-muted-foreground min-w-[64px]">{label}</span>
+      <span className="text-[12px] text-muted-foreground min-w-[64px]">{label}</span>
       <div className="flex items-center gap-1.5 flex-1 justify-end">
         {children}
         {support && <SupportBadge level={support} compact />}

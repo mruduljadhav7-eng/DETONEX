@@ -33,7 +33,7 @@ export function StatusBar() {
         height: 22,
         background: "hsl(var(--shell-bg))",
         color: "hsl(var(--shell-fg))",
-        fontSize: 11,
+        fontSize: 13,
         fontFamily: "var(--font-mono)",
         borderTop: "1px solid hsl(var(--shell-bg) / 0.6)",
         letterSpacing: "0.01em",

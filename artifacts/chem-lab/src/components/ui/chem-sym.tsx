@@ -133,9 +133,9 @@ export function SymLabel({
 }) {
   return (
     <span className={cn("inline-flex items-baseline gap-1", className)}>
-      <span className="text-[18px] font-bold leading-none">{children}</span>
+      <span className="text-[20px] font-bold leading-none">{children}</span>
       {unit && (
-        <span className="text-[11px] text-muted-foreground font-normal leading-none">
+        <span className="text-[13px] text-muted-foreground font-normal leading-none">
           {unit}
         </span>
       )}

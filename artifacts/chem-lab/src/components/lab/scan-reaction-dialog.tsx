@@ -357,14 +357,14 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
                 <div className="font-semibold text-base">{result.title}</div>
                 {typeof result.overall_confidence === "number" && (
                   <div className={cn(
-                    "flex-shrink-0 flex items-center gap-1.5 text-[10px] font-semibold px-2 py-1 rounded-full border",
+                    "flex-shrink-0 flex items-center gap-1.5 text-[12px] font-semibold px-2 py-1 rounded-full border",
                     result.overall_confidence >= 0.9
                       ? "text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/8"
                       : result.overall_confidence >= 0.7
                       ? "text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/8"
                       : "text-orange-600 dark:text-orange-400 border-orange-500/30 bg-orange-500/8"
                   )}>
-                    <span className="text-[11px]">
+                    <span className="text-[13px]">
                       {result.overall_confidence >= 0.9 ? "●" : result.overall_confidence >= 0.7 ? "◑" : "○"}
                     </span>
                     {Math.round(result.overall_confidence * 100)}% confidence
@@ -389,7 +389,7 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
                 </div>
                 {result.missing_fields && result.missing_fields.length > 0 && (
                   <div className="space-y-0.5">
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Missing values</p>
+                    <p className="text-[12px] uppercase tracking-wider text-muted-foreground mb-1">Missing values</p>
                     {result.missing_fields.slice(0, 6).map((mf, idx) => (
                       <div key={idx} className="flex items-start gap-1.5 text-muted-foreground">
                         <span className="text-orange-500 mt-0.5">⚠</span>
@@ -401,13 +401,13 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
                       </div>
                     ))}
                     {result.missing_fields.length > 6 && (
-                      <p className="text-[10px] text-muted-foreground/60 pl-4">+{result.missing_fields.length - 6} more missing fields</p>
+                      <p className="text-[12px] text-muted-foreground/60 pl-4">+{result.missing_fields.length - 6} more missing fields</p>
                     )}
                   </div>
                 )}
                 {result.ambiguities && result.ambiguities.length > 0 && (
                   <div className="space-y-0.5 border-t border-border/30 pt-1.5">
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Ambiguous values</p>
+                    <p className="text-[12px] uppercase tracking-wider text-muted-foreground mb-1">Ambiguous values</p>
                     {result.ambiguities.slice(0, 4).map((amb, idx) => (
                       <div key={idx} className="flex items-start gap-1.5 text-muted-foreground">
                         <span className="text-blue-400 mt-0.5">?</span>
@@ -416,7 +416,7 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
                           <span className="font-mono text-blue-500 dark:text-blue-400">{amb.field.replace(/_/g, " ")}</span>
                           {" — "}{amb.description}
                           {amb.candidates && amb.candidates.length > 0 && (
-                            <span className="ml-1 text-[10px] font-mono text-blue-400">
+                            <span className="ml-1 text-[12px] font-mono text-blue-400">
                               [{amb.candidates.join(" or ")}]
                             </span>
                           )}
@@ -449,8 +449,8 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
                 <div className="flex items-center justify-between">
                   <span className="font-medium text-foreground">Precedent check</span>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-muted-foreground">{validation.n_precedents} precedent{validation.n_precedents !== 1 ? "s" : ""}</span>
-                    <span className={`text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded border ${
+                    <span className="text-[12px] text-muted-foreground">{validation.n_precedents} precedent{validation.n_precedents !== 1 ? "s" : ""}</span>
+                    <span className={`text-[12px] uppercase font-semibold px-1.5 py-0.5 rounded border ${
                       validation.validation.confidence === "high"
                         ? "text-green-500 border-green-500/30 bg-green-500/10"
                         : validation.validation.confidence === "medium"
@@ -479,12 +479,12 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
                 {/* Suggested fills */}
                 {validation.validation.suggested_fills && Object.keys(validation.validation.suggested_fills).length > 0 && (
                   <div>
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Suggested from precedents</p>
+                    <p className="text-[12px] uppercase tracking-wider text-muted-foreground mb-1">Suggested from precedents</p>
                     <div className="rounded border border-border/40 divide-y divide-border/30">
                       {Object.entries(validation.validation.suggested_fills).map(([field, fill]: [string, any]) => (
                         <div key={field} className="flex items-center justify-between px-2 py-1.5 gap-2">
-                          <span className="text-[10px] text-muted-foreground capitalize">{field.replace(/_/g, " ")}</span>
-                          <span className="text-[10px] font-mono text-foreground">
+                          <span className="text-[12px] text-muted-foreground capitalize">{field.replace(/_/g, " ")}</span>
+                          <span className="text-[12px] font-mono text-foreground">
                             {fill.range ? `${fill.range[0]}–${fill.range[1]}` : fill.value ?? "—"}
                           </span>
                         </div>
@@ -495,7 +495,7 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
 
                 {/* References */}
                 {validation.validation.top_references?.length > 0 && (
-                  <div className="flex items-center gap-2 text-[10px] text-muted-foreground flex-wrap">
+                  <div className="flex items-center gap-2 text-[12px] text-muted-foreground flex-wrap">
                     {validation.validation.top_references.slice(0, 3).map((r: string, i: number) => {
                       const doi = r.startsWith("doi:") ? r.slice(4) : null;
                       return doi ? (
@@ -525,7 +525,7 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
                   {result.unmatched_chemicals.slice(0, 8).join(" · ")}
                   {result.unmatched_chemicals.length > 8 ? ` +${result.unmatched_chemicals.length - 8} more` : ""}
                 </div>
-                <div className="text-[10px] text-muted-foreground/60 mt-1.5">
+                <div className="text-[12px] text-muted-foreground/60 mt-1.5">
                   Placeholders are highlighted in the step list below. Resolve them in the Reagent Library after loading.
                 </div>
               </div>
@@ -561,19 +561,19 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
                         {temp.value != null && (
                           <Badge variant="outline" className={cn(isInferred(temp.source) && "border-dashed opacity-70")}>
                             {temp.value}°C
-                            {isInferred(temp.source) && <span className="ml-1 text-[9px] font-mono opacity-60">~inferred</span>}
+                            {isInferred(temp.source) && <span className="ml-1 text-[11px] font-mono opacity-60">~inferred</span>}
                           </Badge>
                         )}
                         {dur.value != null && (
                           <Badge variant="outline" className={cn(isInferred(dur.source) && "border-dashed opacity-70")}>
                             {dur.value} min
-                            {isInferred(dur.source) && <span className="ml-1 text-[9px] font-mono opacity-60">~inferred</span>}
+                            {isInferred(dur.source) && <span className="ml-1 text-[11px] font-mono opacity-60">~inferred</span>}
                           </Badge>
                         )}
                         {atm.value && (
                           <Badge variant="outline" className={cn(isInferred(atm.source) && "border-dashed opacity-70")}>
                             {atm.value}
-                            {isInferred(atm.source) && <span className="ml-1 text-[9px] font-mono opacity-60">~inferred</span>}
+                            {isInferred(atm.source) && <span className="ml-1 text-[11px] font-mono opacity-60">~inferred</span>}
                           </Badge>
                         )}
                       </div>
@@ -599,12 +599,12 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
                               {amt.value != null && (
                                 <span className={cn("text-muted-foreground", isInferred(amt.source) && "opacity-60 line-through decoration-dashed")}>
                                   — {amt.value} {m.unit}
-                                  {isInferred(amt.source) && <span className="no-underline ml-1 text-[9px] font-mono">~inferred</span>}
+                                  {isInferred(amt.source) && <span className="no-underline ml-1 text-[11px] font-mono">~inferred</span>}
                                 </span>
                               )}
-                              {m.role && <Badge variant="secondary" className="text-[10px] py-0 h-4">{m.role}</Badge>}
+                              {m.role && <Badge variant="secondary" className="text-[12px] py-0 h-4">{m.role}</Badge>}
                               {!resolved && (
-                                <span className="text-[9px] font-mono text-amber-500/80 border border-amber-500/30 rounded px-1 py-0.5 uppercase tracking-wide">
+                                <span className="text-[11px] font-mono text-amber-500/80 border border-amber-500/30 rounded px-1 py-0.5 uppercase tracking-wide">
                                   Unresolved reagent
                                 </span>
                               )}
@@ -617,7 +617,7 @@ export function ScanReactionDialog({ open, onOpenChange, onImport }: ScanReactio
                     {stepMissing.length > 0 && (
                       <div className="mt-2 space-y-0.5">
                         {stepMissing.map((mf, mi) => (
-                          <div key={mi} className="text-[10px] flex items-center gap-1 text-orange-600 dark:text-orange-400">
+                          <div key={mi} className="text-[12px] flex items-center gap-1 text-orange-600 dark:text-orange-400">
                             <span>⚠</span>
                             <span className="font-mono">{mf.field.replace(/_/g, " ")}</span>
                             <span className="text-muted-foreground">— not found in source</span>

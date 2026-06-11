@@ -211,7 +211,7 @@ function originBadge(type: RetroRoute["origin_type"]) {
     AI_PREDICTED: { label: "AI Predicted", cls: "bg-violet-500/15 text-violet-600 border-violet-500/30" },
   }[type] ?? { label: type, cls: "bg-muted/50 text-muted-foreground border-border" };
   return (
-    <span className={cn("text-[10px] font-mono font-semibold tracking-wider uppercase px-2 py-0.5 rounded border", cfg.cls)}>
+    <span className={cn("text-[12px] font-mono font-semibold tracking-wider uppercase px-2 py-0.5 rounded border", cfg.cls)}>
       {cfg.label}
     </span>
   );
@@ -221,7 +221,7 @@ function engineBadge(route: RetroRoute) {
   if (!route.engine_source) return null;
   return (
     <span className={cn(
-      "text-[10px] font-mono font-semibold tracking-wider uppercase px-2 py-0.5 rounded border",
+      "text-[12px] font-mono font-semibold tracking-wider uppercase px-2 py-0.5 rounded border",
       "bg-amber-500/15 text-amber-600 border-amber-500/30"
     )}>
       RDKit Engine
@@ -239,7 +239,7 @@ function tierBadge(tier?: RetroRoute["tier"]) {
   }[tier.level];
   return (
     <span
-      className={cn("text-[11px] font-bold tracking-wide px-2 py-0.5 rounded border", cfg.cls)}
+      className={cn("text-[13px] font-bold tracking-wide px-2 py-0.5 rounded border", cfg.cls)}
       title={tier.description}
     >
       {cfg.label}
@@ -253,14 +253,14 @@ function litLevelBadge(level: "HIGH" | "MEDIUM" | "LOW" | string) {
     MEDIUM: { cls: "text-amber-600", label: "Moderate literature support" },
     LOW: { cls: "text-muted-foreground/80", label: "Limited literature support" },
   }[level] ?? { cls: "text-muted-foreground/70", label: level };
-  return <span className={cn("text-[11px] font-mono font-medium", cfg.cls)}>{cfg.label}</span>;
+  return <span className={cn("text-[13px] font-mono font-medium", cfg.cls)}>{cfg.label}</span>;
 }
 
 function ScoreBar({ label, pct }: { label: string; pct: number }) {
   const c = pct >= 70 ? "bg-emerald-500/80" : pct >= 45 ? "bg-amber-500/80" : "bg-red-500/80";
   return (
     <div className="space-y-1">
-      <div className="flex items-center justify-between text-[11px] text-muted-foreground/80">
+      <div className="flex items-center justify-between text-[13px] text-muted-foreground/80">
         <span className="font-medium">{label}</span>
         <span className="font-mono font-semibold text-foreground/80">{pct}</span>
       </div>
@@ -304,7 +304,7 @@ function MoleculeImage({ name, size = 120 }: { name: string; size?: number }) {
       {status === "error" && (
         <div className="flex flex-col items-center gap-1 p-2 text-center">
           <Beaker className="w-4 h-4 text-muted-foreground/25" />
-          <span className="text-[9px] text-muted-foreground/30 font-mono leading-tight">no structure</span>
+          <span className="text-[11px] text-muted-foreground/30 font-mono leading-tight">no structure</span>
         </div>
       )}
       <img
@@ -356,7 +356,7 @@ function RouteFeedback({ retroId, routeId }: { retroId: string | null; routeId: 
 
   if (done) {
     return (
-      <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/50 font-mono pt-2 border-t border-border/30">
+      <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground/50 font-mono pt-2 border-t border-border/30">
         <CheckCircle2 className="w-3 h-3 text-emerald-500/60" />
         Feedback recorded — thanks
       </div>
@@ -365,14 +365,14 @@ function RouteFeedback({ retroId, routeId }: { retroId: string | null; routeId: 
 
   return (
     <div className="pt-3 border-t border-border/30 space-y-2">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/55">Rate this route</p>
+      <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/55">Rate this route</p>
       <div className="flex items-center gap-2 flex-wrap">
         {ratings.map(r => (
           <button
             key={r.id}
             onClick={() => { setSelected(r.id); setShowNotes(true); }}
             className={cn(
-              "flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-[10px] font-medium transition-all",
+              "flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-[12px] font-medium transition-all",
               selected === r.id ? r.activeCls : r.cls
             )}
           >
@@ -384,7 +384,7 @@ function RouteFeedback({ retroId, routeId }: { retroId: string | null; routeId: 
           <button
             onClick={submit}
             disabled={submitting}
-            className="ml-auto px-3 py-1.5 bg-primary/90 hover:bg-primary text-primary-foreground text-[10px] font-semibold rounded-md transition-colors disabled:opacity-50"
+            className="ml-auto px-3 py-1.5 bg-primary/90 hover:bg-primary text-primary-foreground text-[12px] font-semibold rounded-md transition-colors disabled:opacity-50"
           >
             {submitting ? "Sending…" : "Submit"}
           </button>
@@ -396,7 +396,7 @@ function RouteFeedback({ retroId, routeId }: { retroId: string | null; routeId: 
           onChange={e => setNotes(e.target.value)}
           placeholder="Optional notes (e.g. what was wrong, what looks promising)…"
           rows={2}
-          className="w-full bg-input border border-border/60 rounded-md px-2.5 py-1.5 text-[10px] text-foreground placeholder:text-muted-foreground/35 focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/15 resize-none transition-all"
+          className="w-full bg-input border border-border/60 rounded-md px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground/35 focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/15 resize-none transition-all"
         />
       )}
     </div>
@@ -430,11 +430,11 @@ function DegradationSection({
       >
         <div className="flex items-center gap-2">
           <AlertTriangle className="w-3.5 h-3.5 text-amber-600 flex-shrink-0" />
-          <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+          <span className="text-[13px] font-semibold text-amber-700 dark:text-amber-400">
             Degradation &amp; By-products
           </span>
           {collapsed && (
-            <span className="text-[9px] text-amber-600/60 font-mono ml-1">
+            <span className="text-[11px] text-amber-600/60 font-mono ml-1">
               {(da.byproducts?.length ?? 0) + (da.degradation_products?.length ?? 0)} item{(da.byproducts?.length ?? 0) + (da.degradation_products?.length ?? 0) !== 1 ? "s" : ""}
               {(da.warnings?.length ?? 0) > 0 ? `, ${da.warnings!.length} warning${da.warnings!.length !== 1 ? "s" : ""}` : ""}
             </span>
@@ -447,17 +447,17 @@ function DegradationSection({
           {/* Reaction by-products */}
           {(da.byproducts?.length ?? 0) > 0 && (
             <div className="pt-3">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">Reaction By-products</div>
+              <div className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">Reaction By-products</div>
               <div className="space-y-1.5">
                 {da.byproducts!.map((bp, i) => (
                   <div key={i} className="flex items-start justify-between gap-2 px-2.5 py-2 bg-muted/15 border border-border/40 rounded-md">
                     <div className="flex-1 min-w-0">
                       <span className="text-xs font-semibold text-foreground">{bp.name}</span>
-                      {bp.formed_when && <span className="text-[10px] text-muted-foreground/60 ml-2">· {bp.formed_when}</span>}
-                      {bp.risk_note && <p className="text-[10px] text-amber-700/80 dark:text-amber-400/80 mt-0.5">{bp.risk_note}</p>}
+                      {bp.formed_when && <span className="text-[12px] text-muted-foreground/60 ml-2">· {bp.formed_when}</span>}
+                      {bp.risk_note && <p className="text-[12px] text-amber-700/80 dark:text-amber-400/80 mt-0.5">{bp.risk_note}</p>}
                     </div>
                     {bp.evidence_level && (
-                      <span className={cn("text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border flex-shrink-0", evidenceCls(bp.evidence_level))}>
+                      <span className={cn("text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded border flex-shrink-0", evidenceCls(bp.evidence_level))}>
                         {bp.evidence_level.replace(/_/g, " ")}
                       </span>
                     )}
@@ -469,30 +469,30 @@ function DegradationSection({
           {/* Storage degradation products */}
           {(da.degradation_products?.length ?? 0) > 0 && (
             <div className={cn((da.byproducts?.length ?? 0) > 0 ? "" : "pt-3")}>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">Storage / Stability Degradation</div>
+              <div className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">Storage / Stability Degradation</div>
               <div className="space-y-1.5">
                 {da.degradation_products!.map((dp, i) => (
                   <div key={i} className="px-2.5 py-2 bg-muted/15 border border-border/40 rounded-md space-y-0.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-foreground">{dp.name}</span>
                       {dp.evidence_level && (
-                        <span className={cn("text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border flex-shrink-0", evidenceCls(dp.evidence_level))}>
+                        <span className={cn("text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded border flex-shrink-0", evidenceCls(dp.evidence_level))}>
                           {dp.evidence_level.replace(/_/g, " ")}
                         </span>
                       )}
                     </div>
                     {dp.trigger && (
-                      <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/70">
+                      <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground/70">
                         <Zap className="w-2.5 h-2.5 text-amber-500 flex-shrink-0" />
                         <span>Trigger: <strong>{dp.trigger}</strong></span>
                         {dp.timescale && <span className="text-muted-foreground/50">· {dp.timescale}</span>}
                       </div>
                     )}
                     {dp.mechanism_rationale && (
-                      <p className="text-[10px] text-muted-foreground/55 leading-snug">{dp.mechanism_rationale}</p>
+                      <p className="text-[12px] text-muted-foreground/55 leading-snug">{dp.mechanism_rationale}</p>
                     )}
                     {dp.risk_note && (
-                      <p className="text-[10px] text-amber-700/80 dark:text-amber-400/80">{dp.risk_note}</p>
+                      <p className="text-[12px] text-amber-700/80 dark:text-amber-400/80">{dp.risk_note}</p>
                     )}
                   </div>
                 ))}
@@ -503,7 +503,7 @@ function DegradationSection({
           {(da.warnings?.length ?? 0) > 0 && (
             <div className="space-y-1">
               {da.warnings!.map((w, i) => (
-                <div key={i} className="flex items-start gap-2 px-2.5 py-2 bg-amber-500/8 border border-amber-500/25 rounded-md text-[11px] text-amber-800 dark:text-amber-300 leading-snug">
+                <div key={i} className="flex items-start gap-2 px-2.5 py-2 bg-amber-500/8 border border-amber-500/25 rounded-md text-[13px] text-amber-800 dark:text-amber-300 leading-snug">
                   <ShieldAlert className="w-3 h-3 flex-shrink-0 mt-0.5 text-amber-600" />
                   {w}
                 </div>
@@ -520,7 +520,7 @@ function DegradationSection({
 
 function SopSectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5 mt-3 first:mt-0">
+    <div className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5 mt-3 first:mt-0">
       {children}
     </div>
   );
@@ -530,7 +530,7 @@ function CondBadge({ icon: Icon, label, value }: { icon: React.ElementType; labe
   if (value === undefined || value === null || value === "" || value === false) return null;
   const display = typeof value === "boolean" ? label : `${label}: ${value}`;
   return (
-    <div className="flex items-center gap-1 px-2.5 py-1.5 bg-muted/30 border border-border/50 rounded text-[11px] font-mono text-foreground/80">
+    <div className="flex items-center gap-1 px-2.5 py-1.5 bg-muted/30 border border-border/50 rounded text-[13px] font-mono text-foreground/80">
       <Icon className="w-3 h-3 text-primary/60 flex-shrink-0" />
       {display}
     </div>
@@ -541,7 +541,7 @@ function MaterialsTable({ materials }: { materials: SopMaterial[] }) {
   if (!materials?.length) return null;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-[11px] border-collapse">
+      <table className="w-full text-[13px] border-collapse">
         <thead>
           <tr className="border-b border-border/50">
             <th className="text-left py-1.5 pr-3 font-semibold text-muted-foreground/75 whitespace-nowrap">Chemical</th>
@@ -575,7 +575,7 @@ function EquipmentTable({ items }: { items: SopEquipmentItem[] }) {
   if (!items?.length) return null;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-[11px] border-collapse">
+      <table className="w-full text-[13px] border-collapse">
         <thead>
           <tr className="border-b border-border/50">
             <th className="text-left py-1.5 pr-4 font-semibold text-muted-foreground/75">Equipment</th>
@@ -659,7 +659,7 @@ function LiteratureItem({ ref: r }: { ref: LiteratureRef }) {
           )}
           {/* Validation status badge — always shown */}
           <span className={cn(
-            "inline-flex items-center text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border uppercase tracking-wider",
+            "inline-flex items-center text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded border uppercase tracking-wider",
             sm.cls
           )}>
             {sm.label}
@@ -668,14 +668,14 @@ function LiteratureItem({ ref: r }: { ref: LiteratureRef }) {
 
         {/* Journal / year meta line */}
         {(r.journal || r.year) && (
-          <p className="text-[10px] text-muted-foreground/60 mt-0.5 font-mono">
+          <p className="text-[12px] text-muted-foreground/60 mt-0.5 font-mono">
             {[r.journal, r.year].filter(Boolean).join(", ")}
           </p>
         )}
 
         {/* Citation text */}
         {r.citation_text && (
-          <p className="text-[11px] text-muted-foreground/75 mt-0.5 leading-relaxed italic">{r.citation_text}</p>
+          <p className="text-[13px] text-muted-foreground/75 mt-0.5 leading-relaxed italic">{r.citation_text}</p>
         )}
 
         {/* Badges + search fallback */}
@@ -689,7 +689,7 @@ function LiteratureItem({ ref: r }: { ref: LiteratureRef }) {
                 href={schUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 text-[10px] text-sky-600 hover:text-sky-700 transition-colors font-mono font-medium border border-sky-500/30 hover:border-sky-500/50 px-2 py-0.5 rounded bg-sky-500/8 hover:bg-sky-500/15"
+                className="flex items-center gap-1 text-[12px] text-sky-600 hover:text-sky-700 transition-colors font-mono font-medium border border-sky-500/30 hover:border-sky-500/50 px-2 py-0.5 rounded bg-sky-500/8 hover:bg-sky-500/15"
                 title="Search Google Scholar"
               >
                 <Search className="w-3 h-3" />
@@ -716,7 +716,7 @@ function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number
         onClick={() => setOpen(v => !v)}
         className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted/15 transition-colors group"
       >
-        <div className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/15 border border-primary/35 text-primary text-[11px] font-mono font-bold flex items-center justify-center">
+        <div className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/15 border border-primary/35 text-primary text-[13px] font-mono font-bold flex items-center justify-center">
           {step.step_number}
         </div>
         <div className="flex-1 min-w-0">
@@ -724,19 +724,19 @@ function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number
             {step.step_title || step.transformation || `Step ${step.step_number}`}
           </div>
           {step.step_title && step.transformation && step.transformation !== step.step_title && (
-            <div className="text-[10px] text-muted-foreground/70 mt-0.5 truncate">{step.transformation}</div>
+            <div className="text-[12px] text-muted-foreground/70 mt-0.5 truncate">{step.transformation}</div>
           )}
         </div>
         {yieldPct != null && (
           <div className="flex-shrink-0 text-right">
             <div className={cn("text-xs font-bold tabular-nums", yieldColor)}>{yieldPct}%</div>
-            <div className="text-[9px] text-muted-foreground/60 font-mono">yield</div>
+            <div className="text-[11px] text-muted-foreground/60 font-mono">yield</div>
           </div>
         )}
         {onOptimise && (
           <button
             onClick={e => { e.stopPropagation(); onOptimise(step); }}
-            className="flex-shrink-0 flex items-center gap-1 px-2.5 py-1 bg-primary/10 border border-primary/25 rounded text-[10px] text-primary/80 hover:bg-primary/20 hover:text-primary transition-colors font-mono font-medium"
+            className="flex-shrink-0 flex items-center gap-1 px-2.5 py-1 bg-primary/10 border border-primary/25 rounded text-[12px] text-primary/80 hover:bg-primary/20 hover:text-primary transition-colors font-mono font-medium"
           >
             <Zap className="w-3 h-3" />Optimise
           </button>
@@ -760,7 +760,7 @@ function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number
 
               {/* Scale basis */}
               {step.scale_basis?.limiting_reagent && (
-                <div className="px-3 py-2.5 bg-primary/8 border border-primary/20 rounded-md text-[11px]">
+                <div className="px-3 py-2.5 bg-primary/8 border border-primary/20 rounded-md text-[13px]">
                   <span className="text-muted-foreground/75 font-mono font-medium">Limiting reagent: </span>
                   <span className="font-semibold text-foreground">{step.scale_basis.limiting_reagent.name}</span>
                   {step.scale_basis.limiting_reagent.amount != null && (
@@ -833,7 +833,7 @@ function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number
                   <ol className="space-y-1.5">
                     {step.procedure.map((p, pi) => (
                       <li key={pi} className="flex items-start gap-2.5 text-xs text-foreground/90 leading-relaxed">
-                        <span className="flex-shrink-0 w-5 h-5 rounded bg-primary/12 text-[10px] font-mono font-bold text-primary/80 flex items-center justify-center mt-0.5">{pi + 1}</span>
+                        <span className="flex-shrink-0 w-5 h-5 rounded bg-primary/12 text-[12px] font-mono font-bold text-primary/80 flex items-center justify-center mt-0.5">{pi + 1}</span>
                         {p}
                       </li>
                     ))}
@@ -847,7 +847,7 @@ function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number
                   <SopSectionLabel>Monitoring</SopSectionLabel>
                   <ul className="space-y-1">
                     {step.monitoring.map((m, mi) => (
-                      <li key={mi} className="flex items-start gap-2 text-[11px] text-muted-foreground/85">
+                      <li key={mi} className="flex items-start gap-2 text-[13px] text-muted-foreground/85">
                         <Microscope className="w-3.5 h-3.5 text-primary/50 flex-shrink-0 mt-0.5" />{m}
                       </li>
                     ))}
@@ -888,7 +888,7 @@ function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number
                 <div className="grid grid-cols-1 gap-2">
                   {step.safety_notes && step.safety_notes.length > 0 && (
                     <div className="px-3 py-2.5 bg-amber-500/8 border border-amber-500/25 rounded-md">
-                      <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-700 mb-1.5">Safety</div>
+                      <div className="text-[12px] font-semibold uppercase tracking-wider text-amber-700 mb-1.5">Safety</div>
                       {step.safety_notes.map((s, si) => (
                         <div key={si} className="flex items-start gap-2 text-xs text-amber-800/90 leading-relaxed mb-1">
                           <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-amber-600" />{s}
@@ -898,7 +898,7 @@ function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number
                   )}
                   {step.waste_notes && step.waste_notes.length > 0 && (
                     <div className="px-3 py-2.5 bg-muted/20 border border-border/50 rounded-md">
-                      <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Waste Disposal</div>
+                      <div className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Waste Disposal</div>
                       {step.waste_notes.map((w, wi) => (
                         <div key={wi} className="flex items-start gap-2 text-xs text-muted-foreground/85 mb-1">
                           <ChevronRight className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />{w}
@@ -915,7 +915,7 @@ function SopStepCard({ step, index, onOptimise }: { step: SopStep; index: number
                   <SopSectionLabel>Characterisation (this step)</SopSectionLabel>
                   <div className="flex flex-wrap gap-1.5">
                     {step.characterisation_for_step.map((c, ci) => (
-                      <span key={ci} className="text-[11px] font-mono font-medium px-2.5 py-1 bg-primary/10 border border-primary/25 rounded text-primary/80">{c}</span>
+                      <span key={ci} className="text-[13px] font-mono font-medium px-2.5 py-1 bg-primary/10 border border-primary/25 rounded text-primary/80">{c}</span>
                     ))}
                   </div>
                 </div>
@@ -1010,22 +1010,22 @@ function SopExportBar({ route, target, blocked }: { route: RetroRoute; target: s
   return (
     <div className="flex items-center gap-2 flex-wrap">
       {blocked && (
-        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-[10px] font-mono bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400">
+        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded text-[12px] font-mono bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400">
           <AlertTriangle className="w-3 h-3" />
           Export blocked — step count mismatch
         </div>
       )}
       <button onClick={copyText} disabled={blocked}
-        className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/20 border border-border/50 rounded text-[10px] font-mono text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+        className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/20 border border-border/50 rounded text-[12px] font-mono text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
         {copied ? <ClipboardCheck className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
         {copied ? "Copied!" : "Copy SOP"}
       </button>
       <button onClick={downloadText} disabled={blocked}
-        className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/20 border border-border/50 rounded text-[10px] font-mono text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+        className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/20 border border-border/50 rounded text-[12px] font-mono text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
         <Download className="w-3 h-3" />Export .txt
       </button>
       <button onClick={downloadJSON} disabled={blocked}
-        className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/20 border border-border/50 rounded text-[10px] font-mono text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+        className="flex items-center gap-1.5 px-2.5 py-1.5 bg-muted/20 border border-border/50 rounded text-[12px] font-mono text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
         <Download className="w-3 h-3" />Export .json
       </button>
     </div>
@@ -1135,9 +1135,9 @@ function RouteCard({
         className="w-full flex items-start gap-4 px-4 py-3.5 text-left hover:bg-muted/20 transition-colors group"
       >
         <div className="flex-shrink-0 flex flex-col items-center pt-0.5 w-12">
-          <div className="text-[10px] font-mono font-semibold text-muted-foreground/60">#{rank + 1}</div>
+          <div className="text-[12px] font-mono font-semibold text-muted-foreground/60">#{rank + 1}</div>
           <div className={cn("text-2xl font-bold tabular-nums leading-tight", scoreColor)}>{score}</div>
-          <div className="text-[9px] text-muted-foreground/55 font-mono">/100</div>
+          <div className="text-[11px] text-muted-foreground/55 font-mono">/100</div>
         </div>
 
         <div className="flex-1 min-w-0 space-y-1.5">
@@ -1148,7 +1148,7 @@ function RouteCard({
             {engineBadge(route)}
             {(route.review_flags ?? []).includes("SOP_STEP_COUNT_MISMATCH") && (
               <span
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-700/60"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[12px] font-semibold uppercase tracking-wide bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-700/60"
                 title="SOP step count does not match route forward-step count"
               >
                 <AlertTriangle className="w-2.5 h-2.5" />
@@ -1157,7 +1157,7 @@ function RouteCard({
             )}
             {(route.review_flags ?? []).includes("SOP_TELESCOPED") && (
               <span
-                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide bg-sky-100 text-sky-900 border border-sky-300 dark:bg-sky-950/40 dark:text-sky-200 dark:border-sky-700/60"
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[12px] font-semibold uppercase tracking-wide bg-sky-100 text-sky-900 border border-sky-300 dark:bg-sky-950/40 dark:text-sky-200 dark:border-sky-700/60"
                 title="SOP telescopes multiple route steps into fewer procedures"
               >
                 Telescoped
@@ -1165,7 +1165,7 @@ function RouteCard({
             )}
           </div>
           <p className="text-xs text-muted-foreground/85 leading-relaxed line-clamp-2">{summaryText}</p>
-          <div className="flex items-center gap-2.5 text-[11px] text-muted-foreground/70 font-mono flex-wrap">
+          <div className="flex items-center gap-2.5 text-[13px] text-muted-foreground/70 font-mono flex-wrap">
             <span className="font-medium">{stepCount} step{stepCount !== 1 ? "s" : ""}</span>
             <span>·</span>
             <span className="font-medium">{startingMaterials.length} starting material{startingMaterials.length !== 1 ? "s" : ""}</span>
@@ -1217,7 +1217,7 @@ function RouteCard({
                     <p className="text-sm font-semibold text-orange-700 dark:text-orange-400">
                       Tier 4 · AI-Speculative Route — Not Literature-Verified
                     </p>
-                    <p className="text-[11px] text-orange-700/80 dark:text-orange-300/80 leading-snug">
+                    <p className="text-[13px] text-orange-700/80 dark:text-orange-300/80 leading-snug">
                       This route was computationally proposed with no direct literature precedent. It may contain
                       mechanistic errors, incorrect stoichiometry, or infeasible conditions. <strong>Do not use for
                       synthetic planning without independent expert verification.</strong>
@@ -1225,7 +1225,7 @@ function RouteCard({
                     {route.tier.penalties.length > 0 && (
                       <ul className="mt-1.5 space-y-0.5">
                         {route.tier.penalties.slice(0, 3).map((p, i) => (
-                          <li key={i} className="flex items-center gap-1.5 text-[10px] text-orange-700/70 dark:text-orange-400/70 font-mono">
+                          <li key={i} className="flex items-center gap-1.5 text-[12px] text-orange-700/70 dark:text-orange-400/70 font-mono">
                             <span className="w-1 h-1 rounded-full bg-orange-500 flex-shrink-0" />
                             {p}
                           </li>
@@ -1233,7 +1233,7 @@ function RouteCard({
                       </ul>
                     )}
                   </div>
-                  <span className="flex-shrink-0 text-[9px] font-mono font-bold px-2 py-0.5 rounded border border-orange-500/40 bg-orange-500/15 text-orange-700 dark:text-orange-300 uppercase tracking-wider">
+                  <span className="flex-shrink-0 text-[11px] font-mono font-bold px-2 py-0.5 rounded border border-orange-500/40 bg-orange-500/15 text-orange-700 dark:text-orange-300 uppercase tracking-wider">
                     {route.tier.tier_adjusted_score}/100
                   </span>
                 </div>
@@ -1268,7 +1268,7 @@ function RouteCard({
                     <div className="space-y-4">
                       {/* Starting materials with 2D structure images */}
                       <div>
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Starting Materials</div>
+                        <div className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Starting Materials</div>
                         {startingMaterials.length === 0 ? (
                           <span className="text-xs text-muted-foreground/60 italic">No starting materials listed</span>
                         ) : (
@@ -1276,13 +1276,13 @@ function RouteCard({
                             {startingMaterials.map((sm, i) => (
                               <div key={i} className="flex flex-col items-center gap-1.5 px-2 py-2 bg-muted/25 border border-border/50 rounded-lg text-xs">
                                 <MoleculeImage name={sm.name ?? "Unknown"} size={90} />
-                                <span className="font-semibold text-foreground text-center text-[11px] leading-snug line-clamp-2">{sm.name ?? "Unknown"}</span>
+                                <span className="font-semibold text-foreground text-center text-[13px] leading-snug line-clamp-2">{sm.name ?? "Unknown"}</span>
                                 <div className="flex items-center gap-1.5 flex-wrap justify-center">
                                   {sm.availability && (
-                                    <span className="text-[9px] text-muted-foreground/60 font-mono">{sm.availability}</span>
+                                    <span className="text-[11px] text-muted-foreground/60 font-mono">{sm.availability}</span>
                                   )}
                                   {sm.cost_tier && (
-                                    <span className={cn("font-mono font-semibold text-[9px] px-1.5 py-0.5 rounded border",
+                                    <span className={cn("font-mono font-semibold text-[11px] px-1.5 py-0.5 rounded border",
                                       sm.cost_tier === "low" ? "text-emerald-600 border-emerald-500/30 bg-emerald-500/8" :
                                       sm.cost_tier === "high" ? "text-red-600 border-red-500/30 bg-red-500/8" :
                                       "text-amber-600 border-amber-500/30 bg-amber-500/8"
@@ -1298,18 +1298,18 @@ function RouteCard({
                       {/* Route metrics */}
                       {metrics && (
                         <div>
-                          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Route Metrics</div>
+                          <div className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Route Metrics</div>
                           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                             {metrics.step_count != null && (
                               <div className="px-3 py-2.5 bg-muted/25 border border-border/50 rounded-md text-center">
                                 <div className="text-lg font-bold text-foreground">{metrics.step_count}</div>
-                                <div className="text-[10px] text-muted-foreground/65 font-mono font-medium">steps</div>
+                                <div className="text-[12px] text-muted-foreground/65 font-mono font-medium">steps</div>
                               </div>
                             )}
                             {metrics.expected_overall_yield_percent != null && (
                               <div className="px-3 py-2.5 bg-muted/25 border border-border/50 rounded-md text-center">
                                 <div className="text-lg font-bold text-foreground">{metrics.expected_overall_yield_percent}%</div>
-                                <div className="text-[10px] text-muted-foreground/65 font-mono font-medium">overall yield</div>
+                                <div className="text-[12px] text-muted-foreground/65 font-mono font-medium">overall yield</div>
                               </div>
                             )}
                             {(metrics.literature_support_level || route.origin_type === "AI_PREDICTED") && (
@@ -1322,9 +1322,9 @@ function RouteCard({
                                 )}>
                                   {litLevel === "NONE" ? "None" : litLevel}
                                 </div>
-                                <div className="text-[10px] text-muted-foreground/65 font-mono font-medium">lit. support</div>
+                                <div className="text-[12px] text-muted-foreground/65 font-mono font-medium">lit. support</div>
                                 {litLevel === "NONE" && (
-                                  <div className="text-[9px] text-muted-foreground/40 mt-0.5 leading-tight">AI predicted</div>
+                                  <div className="text-[11px] text-muted-foreground/40 mt-0.5 leading-tight">AI predicted</div>
                                 )}
                               </div>
                             )}
@@ -1338,7 +1338,7 @@ function RouteCard({
                                 )}>
                                   {dbSupport.level.replace(/_/g, " ")}
                                 </div>
-                                <div className="text-[10px] text-muted-foreground/65 font-mono font-medium">
+                                <div className="text-[12px] text-muted-foreground/65 font-mono font-medium">
                                   {dbSupport.n > 0 ? `${dbSupport.n} precedents` : "no precedents"}
                                 </div>
                               </div>
@@ -1349,7 +1349,7 @@ function RouteCard({
                                   metrics.safety_level === "LOW" ? "text-emerald-600" :
                                   metrics.safety_level === "HIGH" ? "text-red-600" : "text-amber-600"
                                 )}>{metrics.safety_level}</div>
-                                <div className="text-[10px] text-muted-foreground/65 font-mono font-medium">hazard level</div>
+                                <div className="text-[12px] text-muted-foreground/65 font-mono font-medium">hazard level</div>
                               </div>
                             )}
                           </div>
@@ -1359,7 +1359,7 @@ function RouteCard({
                       {/* General requirements */}
                       {sop?.general_requirements && (
                         <div>
-                          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">General Requirements</div>
+                          <div className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">General Requirements</div>
                           <div className="flex flex-wrap gap-1.5 mb-2">
                             {sop.general_requirements.fume_hood_required && (
                               <span className="flex items-center gap-1.5 px-2.5 py-1.5 bg-amber-500/10 border border-amber-500/25 rounded text-xs font-semibold text-amber-700">
@@ -1388,7 +1388,7 @@ function RouteCard({
                       {/* Route-level equipment */}
                       {sop?.route_level_equipment && sop.route_level_equipment.length > 0 && (
                         <div>
-                          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Route Equipment</div>
+                          <div className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Route Equipment</div>
                           <div className="border border-border/50 rounded-md overflow-hidden">
                             <div className="px-3 py-2 bg-muted/15">
                               <EquipmentTable items={sop.route_level_equipment} />
@@ -1400,7 +1400,7 @@ function RouteCard({
                       {/* Basis of scaling */}
                       {sop?.basis_of_scaling && (
                         <div>
-                          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Scale Basis</div>
+                          <div className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Scale Basis</div>
                           <div className="flex flex-wrap gap-1.5">
                             <span className="text-xs font-mono font-medium text-foreground/80 px-2.5 py-1.5 bg-muted/25 border border-border/50 rounded">
                               Target: <strong>{sop.basis_of_scaling.target_product_amount} {sop.basis_of_scaling.target_product_unit}</strong>
@@ -1418,12 +1418,12 @@ function RouteCard({
                       {support && supportMeta && (
                         <div className="border border-border/40 rounded-lg overflow-hidden">
                           <div className="flex items-center justify-between px-3 py-2 bg-muted/15 border-b border-border/30">
-                            <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40">Evidence Support</div>
+                            <div className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground/40">Evidence Support</div>
                             <div className="flex items-center gap-2">
                               {support.support_score_0_to_100 != null && (
-                                <span className="text-[9px] font-mono text-muted-foreground/40">{support.support_score_0_to_100}/100</span>
+                                <span className="text-[11px] font-mono text-muted-foreground/40">{support.support_score_0_to_100}/100</span>
                               )}
-                              <span className={cn("text-[9px] font-mono px-1.5 py-0.5 rounded border", supportMeta.color)}>
+                              <span className={cn("text-[11px] font-mono px-1.5 py-0.5 rounded border", supportMeta.color)}>
                                 {supportMeta.label}
                               </span>
                             </div>
@@ -1434,15 +1434,15 @@ function RouteCard({
                               <div className="space-y-1.5 pb-2 mb-1 border-b border-border/30">
                                 <div className="flex items-center gap-2 flex-wrap">
                                   {tierBadge(route.tier)}
-                                  <span className="text-[10px] font-mono text-muted-foreground/70">
+                                  <span className="text-[12px] font-mono text-muted-foreground/70">
                                     Score {route.tier.tier_adjusted_score}/100 (base {route.tier.base_score})
                                   </span>
                                 </div>
-                                <p className="text-[11px] text-foreground/70 leading-snug">{route.tier.description}</p>
+                                <p className="text-[13px] text-foreground/70 leading-snug">{route.tier.description}</p>
                                 {route.tier.penalties.length > 0 && (
                                   <ul className="space-y-0.5">
                                     {route.tier.penalties.map((p, i) => (
-                                      <li key={i} className="flex items-start gap-1.5 text-[10px] text-amber-700 dark:text-amber-400">
+                                      <li key={i} className="flex items-start gap-1.5 text-[12px] text-amber-700 dark:text-amber-400">
                                         <AlertTriangle className="w-2.5 h-2.5 flex-shrink-0 mt-0.5" />
                                         <span>{p}</span>
                                       </li>
@@ -1452,12 +1452,12 @@ function RouteCard({
                               </div>
                             )}
                             {support.trust_label && (
-                              <p className="text-[10px] text-foreground/60 italic">{support.trust_label}</p>
+                              <p className="text-[12px] text-foreground/60 italic">{support.trust_label}</p>
                             )}
                             {(support.support_basis ?? []).length > 0 && (
                               <ul className="space-y-1">
                                 {(support.support_basis ?? []).map((basis, bi) => (
-                                  <li key={bi} className="flex items-start gap-1.5 text-[10px] text-muted-foreground/55">
+                                  <li key={bi} className="flex items-start gap-1.5 text-[12px] text-muted-foreground/55">
                                     <CheckCircle2 className="w-2.5 h-2.5 text-primary/30 flex-shrink-0 mt-0.5" />
                                     {basis}
                                   </li>
@@ -1465,13 +1465,13 @@ function RouteCard({
                               </ul>
                             )}
                             {support.evidence_notes && (
-                              <p className="text-[9px] text-muted-foreground/40 font-mono leading-relaxed border-t border-border/30 pt-2 mt-2">
+                              <p className="text-[11px] text-muted-foreground/40 font-mono leading-relaxed border-t border-border/30 pt-2 mt-2">
                                 {support.evidence_notes}
                               </p>
                             )}
                             <div className="flex items-start gap-1.5 pt-1 border-t border-border/20">
                               <Info className="w-2.5 h-2.5 text-muted-foreground/30 flex-shrink-0 mt-0.5" />
-                              <p className="text-[9px] text-muted-foreground/30 leading-relaxed">
+                              <p className="text-[11px] text-muted-foreground/30 leading-relaxed">
                                 This label reflects the source of confidence for the route. It is not a claim of direct experimental validation unless marked as verified literature or patent supported.
                               </p>
                             </div>
@@ -1570,7 +1570,7 @@ function RouteCard({
                       {sopStatus !== "RESTRICTED" && sop!.final_product_handling && (
                         (sop!.final_product_handling.drying || sop!.final_product_handling.storage) && (
                           <div className="px-3.5 py-3 bg-muted/20 border border-border/55 rounded-lg space-y-1.5">
-                            <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">Final Product Handling</div>
+                            <div className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/70">Final Product Handling</div>
                             {sop!.final_product_handling.drying && (
                               <div className="text-xs text-foreground/85">
                                 <span className="font-mono font-medium text-muted-foreground/70">Drying: </span>{sop!.final_product_handling.drying}
@@ -1588,7 +1588,7 @@ function RouteCard({
                       {/* Final characterisation plan */}
                       {sopStatus !== "RESTRICTED" && sop!.final_characterisation_plan && sop!.final_characterisation_plan.length > 0 && (
                         <div>
-                          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Characterisation Plan</div>
+                          <div className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">Characterisation Plan</div>
                           <div className="space-y-1.5">
                             {sop!.final_characterisation_plan.map((c, ci) => (
                               <div key={ci} className="flex items-start gap-2.5 px-3 py-2 bg-muted/20 border border-border/50 rounded-md">
@@ -1612,17 +1612,17 @@ function RouteCard({
                         <>
                           {/* Verification summary header */}
                           <div className="flex items-center justify-between mb-2">
-                            <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                            <div className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/70">
                               Literature References — {allRefs.length} source{allRefs.length !== 1 ? "s" : ""}
                             </div>
                             <div className="flex items-center gap-1.5">
                               {verifiedRefCount > 0 && (
-                                <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/25 uppercase tracking-wide">
+                                <span className="text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded border text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/25 uppercase tracking-wide">
                                   {verifiedRefCount} verified
                                 </span>
                               )}
                               {allRefs.length - verifiedRefCount > 0 && (
-                                <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border text-muted-foreground/60 bg-muted/25 border-border/40 uppercase tracking-wide">
+                                <span className="text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded border text-muted-foreground/60 bg-muted/25 border-border/40 uppercase tracking-wide">
                                   {allRefs.length - verifiedRefCount} unverified
                                 </span>
                               )}
@@ -1634,7 +1634,7 @@ function RouteCard({
                             </div>
                           ))}
                           {allRefs.every(r => !isRealUrl(r.url)) && (
-                            <div className="flex items-start gap-2 text-[10px] text-muted-foreground/45 px-3 py-2 bg-muted/10 border border-border/30 rounded-lg mt-2">
+                            <div className="flex items-start gap-2 text-[12px] text-muted-foreground/45 px-3 py-2 bg-muted/10 border border-border/30 rounded-lg mt-2">
                               <Info className="w-3 h-3 flex-shrink-0 mt-0.5" />
                               <span>No verified URLs are available for these references. Search by citation text in Google Scholar, PubMed, or a relevant database.</span>
                             </div>
@@ -1649,7 +1649,7 @@ function RouteCard({
                               : "No literature references available for this route."}
                           </p>
                           {route.origin_type === "AI_PREDICTED" && (
-                            <p className="text-[10px] text-muted-foreground/30 max-w-xs leading-relaxed">
+                            <p className="text-[12px] text-muted-foreground/30 max-w-xs leading-relaxed">
                               This route was computationally proposed and may not have published precedent. Treat with appropriate caution.
                             </p>
                           )}
@@ -1662,7 +1662,7 @@ function RouteCard({
                   {tab === "teaching" && hasTeaching && (
                     <div className="space-y-2">
                       {teachingNotes.map((n, ni) => (
-                        <div key={ni} className="flex items-start gap-2 p-2.5 bg-primary/5 border border-primary/15 rounded-md text-[11px] text-foreground/70 leading-relaxed">
+                        <div key={ni} className="flex items-start gap-2 p-2.5 bg-primary/5 border border-primary/15 rounded-md text-[13px] text-foreground/70 leading-relaxed">
                           <BookOpen className="w-3.5 h-3.5 text-primary/40 flex-shrink-0 mt-0.5" />{n}
                         </div>
                       ))}
@@ -1786,7 +1786,7 @@ function MoleculeAutocomplete({
           className="w-full bg-input border border-border/70 rounded-md pl-8 pr-8 py-2 text-xs text-foreground placeholder:text-muted-foreground/35 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/15 transition-all"
         />
       </div>
-      <p className="text-[10px] text-muted-foreground/65 mt-1 font-mono">
+      <p className="text-[12px] text-muted-foreground/65 mt-1 font-mono">
         Search by common name, IUPAC name, or synonym
       </p>
 
@@ -1800,7 +1800,7 @@ function MoleculeAutocomplete({
             className="absolute z-50 w-full mt-1 bg-popover border border-border/60 rounded-lg shadow-xl overflow-hidden"
           >
             {noMatch ? (
-              <div className="px-3 py-2.5 text-[10px] text-muted-foreground/55 italic">
+              <div className="px-3 py-2.5 text-[12px] text-muted-foreground/55 italic">
                 No exact match — press Enter to search this query directly.
               </div>
             ) : (
@@ -1814,10 +1814,10 @@ function MoleculeAutocomplete({
                     )}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-medium text-foreground">{s.display_name}</span>
+                      <span className="text-[13px] font-medium text-foreground">{s.display_name}</span>
                       {s.confidence === "HIGH" && <CheckCircle2 className="w-3 h-3 text-emerald-500/60 flex-shrink-0" />}
                     </div>
-                    <div className="text-[9px] text-muted-foreground/50 font-mono mt-0.5">{s.secondary_text}</div>
+                    <div className="text-[11px] text-muted-foreground/50 font-mono mt-0.5">{s.secondary_text}</div>
                   </li>
                 ))}
               </ul>
@@ -1840,7 +1840,7 @@ function MaxStepsControl({ value, onChange }: { value: number; onChange: (v: num
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">Max Steps</label>
+        <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/70">Max Steps</label>
         <input
           type="number" min={MIN} max={MAX} value={value}
           onChange={e => { const v = parseInt(e.target.value, 10); if (!isNaN(v)) onChange(clamp(v)); }}
@@ -1851,7 +1851,7 @@ function MaxStepsControl({ value, onChange }: { value: number; onChange: (v: num
       <input type="range" min={MIN} max={MAX} value={value}
         onChange={e => onChange(Number(e.target.value))}
         className="w-full cursor-pointer" />
-      <p className="text-[10px] text-muted-foreground/65 font-mono">Preferred maximum number of synthetic steps</p>
+      <p className="text-[12px] text-muted-foreground/65 font-mono">Preferred maximum number of synthetic steps</p>
     </div>
   );
 }
@@ -1869,7 +1869,7 @@ function AmountControl({
 }) {
   return (
     <div className="space-y-1.5">
-      <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">Target Amount</label>
+      <label className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/70">Target Amount</label>
       <div className="flex gap-1.5">
         <input type="number" min={0} step="any" value={amount}
           onChange={e => onAmountChange(e.target.value)} placeholder="optional"
@@ -1880,7 +1880,7 @@ function AmountControl({
           {AMOUNT_UNITS.map(u => <option key={u} value={u}>{u}</option>)}
         </select>
       </div>
-      <p className="text-[10px] text-muted-foreground/65 font-mono">Used for route practicality, scale, and SOP planning</p>
+      <p className="text-[12px] text-muted-foreground/65 font-mono">Used for route practicality, scale, and SOP planning</p>
     </div>
   );
 }
@@ -1888,7 +1888,7 @@ function AmountControl({
 // ── Sidebar helpers ────────────────────────────────────────────────────────────
 
 function SidebarLabel({ children }: { children: React.ReactNode }) {
-  return <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">{children}</div>;
+  return <div className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1.5">{children}</div>;
 }
 
 function SidebarSection({ children }: { children: React.ReactNode }) {
@@ -2112,18 +2112,18 @@ function RetroReportPreviewModal({
         <div className="p-8">
           {/* Header banner */}
           <div style={{ background: "#4f46e5", borderRadius: 6, padding: "12px 16px", marginBottom: 20 }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: "#fff", marginBottom: 2 }}>{labName} — Virtual Chemistry Lab</div>
-            <div style={{ fontSize: 11, color: "#c7d2fe", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ fontSize: 18, fontWeight: 700, color: "#fff", marginBottom: 2 }}>{labName} — Virtual Chemistry Lab</div>
+            <div style={{ fontSize: 13, color: "#c7d2fe", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span>Retrosynthesis Route Report</span>
               <span style={{ flexShrink: 0, marginLeft: 16 }}>{timestamp}</span>
             </div>
           </div>
 
-          <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 4px", color: "#1e293b" }}>
+          <h2 style={{ fontSize: 22, fontWeight: 700, margin: "0 0 4px", color: "#1e293b" }}>
             {result.target_resolution?.resolved_name ?? resolvedQuery}
           </h2>
           {(result.target_resolution?.molecular_formula || result.target_resolution?.formula) && (
-            <p style={{ fontSize: 12, color: "#64748b", fontFamily: "monospace", margin: "0 0 18px" }}>
+            <p style={{ fontSize: 14, color: "#64748b", fontFamily: "monospace", margin: "0 0 18px" }}>
               {result.target_resolution.molecular_formula ?? result.target_resolution.formula}
             </p>
           )}
@@ -2132,57 +2132,57 @@ function RetroReportPreviewModal({
           )}
 
           {routes.length === 0 ? (
-            <p style={{ fontSize: 12, color: "#94a3b8", fontStyle: "italic" }}>No routes available for this target.</p>
+            <p style={{ fontSize: 14, color: "#94a3b8", fontStyle: "italic" }}>No routes available for this target.</p>
           ) : (
             routes.map((route, i) => (
               <div key={route.route_id} style={{ marginBottom: 20, paddingBottom: 20, borderBottom: i < routes.length - 1 ? "1px solid #e2e8f0" : "none" }}>
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 6 }}>
-                  <div style={{ flexShrink: 0, width: 22, height: 22, borderRadius: 11, background: "#4f46e5", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, marginTop: 1 }}>
+                  <div style={{ flexShrink: 0, width: 22, height: 22, borderRadius: 11, background: "#4f46e5", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 700, marginTop: 1 }}>
                     {i + 1}
                   </div>
-                  <h3 style={{ fontSize: 13, fontWeight: 700, color: "#1e293b", margin: 0, flex: 1 }}>{route.label}</h3>
+                  <h3 style={{ fontSize: 15, fontWeight: 700, color: "#1e293b", margin: 0, flex: 1 }}>{route.label}</h3>
                 </div>
 
                 {/* Meta row */}
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8, marginLeft: 32 }}>
-                  <span style={{ fontSize: 11, fontWeight: 600, background: "#f1f5f9", color: "#334155", borderRadius: 4, padding: "2px 7px" }}>
+                  <span style={{ fontSize: 13, fontWeight: 600, background: "#f1f5f9", color: "#334155", borderRadius: 4, padding: "2px 7px" }}>
                     Score: {route.overall_score_0_to_100}/100
                   </span>
                   {route.tier && (
-                    <span style={{ fontSize: 11, fontWeight: 600, borderRadius: 4, padding: "2px 7px", background: `${tierColor(route.tier.level)}18`, color: tierColor(route.tier.level) }}>
+                    <span style={{ fontSize: 13, fontWeight: 600, borderRadius: 4, padding: "2px 7px", background: `${tierColor(route.tier.level)}18`, color: tierColor(route.tier.level) }}>
                       Tier {route.tier.level} — {route.tier.label}
                     </span>
                   )}
-                  <span style={{ fontSize: 11, color: "#64748b", background: "#f8fafc", borderRadius: 4, padding: "2px 7px", border: "1px solid #e2e8f0" }}>
+                  <span style={{ fontSize: 13, color: "#64748b", background: "#f8fafc", borderRadius: 4, padding: "2px 7px", border: "1px solid #e2e8f0" }}>
                     {originLabel(route.origin_type)}
                   </span>
                   {route.route_metrics?.step_count != null && (
-                    <span style={{ fontSize: 11, color: "#64748b", background: "#f8fafc", borderRadius: 4, padding: "2px 7px", border: "1px solid #e2e8f0" }}>
+                    <span style={{ fontSize: 13, color: "#64748b", background: "#f8fafc", borderRadius: 4, padding: "2px 7px", border: "1px solid #e2e8f0" }}>
                       {route.route_metrics.step_count} step{route.route_metrics.step_count !== 1 ? "s" : ""}
                     </span>
                   )}
                   {route.route_metrics?.expected_overall_yield_percent != null && (
-                    <span style={{ fontSize: 11, color: "#64748b", background: "#f8fafc", borderRadius: 4, padding: "2px 7px", border: "1px solid #e2e8f0" }}>
+                    <span style={{ fontSize: 13, color: "#64748b", background: "#f8fafc", borderRadius: 4, padding: "2px 7px", border: "1px solid #e2e8f0" }}>
                       {route.route_metrics.expected_overall_yield_percent}% yield
                     </span>
                   )}
                 </div>
 
                 {(route.summary ?? route.route_summary) && (
-                  <p style={{ fontSize: 12, color: "#475569", margin: "0 0 8px 32px", lineHeight: 1.55 }}>
+                  <p style={{ fontSize: 14, color: "#475569", margin: "0 0 8px 32px", lineHeight: 1.55 }}>
                     {route.summary ?? route.route_summary}
                   </p>
                 )}
 
                 {route.starting_materials?.length > 0 && (
                   <div style={{ marginLeft: 32 }}>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 }}>Starting Materials</div>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 5 }}>Starting Materials</div>
                     <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
                       {route.starting_materials.map((sm, smi) => (
-                        <li key={smi} style={{ fontSize: 12, color: "#334155", padding: "2px 0 2px 12px", position: "relative" }}>
+                        <li key={smi} style={{ fontSize: 14, color: "#334155", padding: "2px 0 2px 12px", position: "relative" }}>
                           <span style={{ position: "absolute", left: 0, color: "#4f46e5" }}>•</span>
                           {sm.name}
-                          <span style={{ fontSize: 11, color: "#94a3b8", marginLeft: 8 }}>[{sm.availability}, {sm.cost_tier}]</span>
+                          <span style={{ fontSize: 13, color: "#94a3b8", marginLeft: 8 }}>[{sm.availability}, {sm.cost_tier}]</span>
                         </li>
                       ))}
                     </ul>
@@ -2770,7 +2770,7 @@ export default function RetroPage() {
               {(["lab", "pilot", "production"] as const).map(s => (
                 <button key={s} onClick={() => setScale(s)}
                   className={cn(
-                    "flex-1 py-1.5 text-[11px] font-mono font-medium rounded border transition-colors capitalize",
+                    "flex-1 py-1.5 text-[13px] font-mono font-medium rounded border transition-colors capitalize",
                     scale === s ? "bg-primary/15 border-primary/35 text-primary shadow-sm" : "border-border/60 text-muted-foreground/70 hover:border-border hover:text-foreground"
                   )}>
                   {s === "lab" ? "Lab" : s === "pilot" ? "Pilot" : "Prod"}
@@ -2808,7 +2808,7 @@ export default function RetroPage() {
             <div className="pt-0.5 pb-1">
               <button
                 onClick={resetToDefaults}
-                className="flex items-center gap-1.5 text-[11px] text-muted-foreground/60 hover:text-foreground transition-colors group"
+                className="flex items-center gap-1.5 text-[13px] text-muted-foreground/60 hover:text-foreground transition-colors group"
               >
                 <RotateCcw className="w-3 h-3 group-hover:text-primary/70 transition-colors" />
                 Restore defaults
@@ -2915,7 +2915,7 @@ export default function RetroPage() {
                     <f.icon className={cn("w-5 h-5", f.color)} />
                     <div>
                       <div className="text-xs font-semibold text-foreground/90">{f.label}</div>
-                      <div className="text-[10px] text-muted-foreground/70 mt-0.5">{f.desc}</div>
+                      <div className="text-[12px] text-muted-foreground/70 mt-0.5">{f.desc}</div>
                     </div>
                   </div>
                 ))}
@@ -2936,7 +2936,7 @@ export default function RetroPage() {
                   animate={{ x: ["-100%", "100%"] }}
                   transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }} />
               </div>
-              <p className="text-[10px] text-muted-foreground/40 font-mono">AI analysis in progress…</p>
+              <p className="text-[12px] text-muted-foreground/40 font-mono">AI analysis in progress…</p>
             </div>
           )}
 
@@ -2970,7 +2970,7 @@ export default function RetroPage() {
                         {result.target_resolution?.resolved_name ?? resolvedQuery}
                       </h2>
                       {result.target_resolution?.classification === "explosive" && (
-                        <span className={cn("flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded border uppercase tracking-wider",
+                        <span className={cn("flex items-center gap-1 text-[11px] font-mono px-1.5 py-0.5 rounded border uppercase tracking-wider",
                           result.routing === "AUTHORIZED_RESEARCH_MODE"
                             ? "bg-amber-500/10 text-amber-400 border-amber-500/20"
                             : "bg-red-500/10 text-red-400 border-red-500/20"
@@ -2985,7 +2985,7 @@ export default function RetroPage() {
                         </span>
                       )}
                       {result.target_resolution?.confidence && result.routing !== "BLOCKED" && (
-                        <span className={cn("text-[9px] px-1.5 py-0.5 rounded border font-mono",
+                        <span className={cn("text-[11px] px-1.5 py-0.5 rounded border font-mono",
                           result.target_resolution.confidence === "HIGH" ? "bg-emerald-500/8 text-emerald-400 border-emerald-500/15" :
                           result.target_resolution.confidence === "MEDIUM" ? "bg-amber-500/8 text-amber-400 border-amber-500/15" :
                           "bg-red-500/8 text-red-400/80 border-red-500/15"
@@ -2993,12 +2993,12 @@ export default function RetroPage() {
                       )}
                     </div>
                     {(result.target_resolution?.synonyms?.length ?? 0) > 0 && (
-                      <p className="text-[10px] text-muted-foreground/50">
+                      <p className="text-[12px] text-muted-foreground/50">
                         Also known as: {result.target_resolution!.synonyms.slice(0, 3).join(", ")}
                       </p>
                     )}
                     {result.target_resolution?.ambiguity_note && (
-                      <p className="text-[10px] text-amber-400/60 italic">{result.target_resolution.ambiguity_note}</p>
+                      <p className="text-[12px] text-amber-400/60 italic">{result.target_resolution.ambiguity_note}</p>
                     )}
                   </div>
                   </div>
@@ -3013,12 +3013,12 @@ export default function RetroPage() {
                       const tier4Count = tierCounts[4] ?? 0;
                       return (
                         <div className="flex flex-col items-end gap-1">
-                          <div className="text-[10px] text-muted-foreground/40 font-mono">{routes.length} route{routes.length !== 1 ? "s" : ""}</div>
+                          <div className="text-[12px] text-muted-foreground/40 font-mono">{routes.length} route{routes.length !== 1 ? "s" : ""}</div>
                           {Object.keys(tierCounts).length > 0 && (
                             <div className="flex items-center gap-1 flex-wrap justify-end">
                               {([1, 2, 3, 4] as const).map(t => tierCounts[t] ? (
                                 <span key={t} className={cn(
-                                  "text-[8px] font-mono font-bold px-1 py-px rounded border",
+                                  "text-[10px] font-mono font-bold px-1 py-px rounded border",
                                   t === 1 ? "text-emerald-600 border-emerald-500/30 bg-emerald-500/8" :
                                   t === 2 ? "text-sky-600 border-sky-500/30 bg-sky-500/8" :
                                   t === 3 ? "text-violet-600 border-violet-500/30 bg-violet-500/8" :
@@ -3030,7 +3030,7 @@ export default function RetroPage() {
                             </div>
                           )}
                           {tier4Count > 0 && (
-                            <div className="flex items-center gap-1 text-[8px] font-mono text-orange-600/70">
+                            <div className="flex items-center gap-1 text-[10px] font-mono text-orange-600/70">
                               <ShieldAlert className="w-2.5 h-2.5" />
                               {tier4Count} speculative
                             </div>
@@ -3039,14 +3039,14 @@ export default function RetroPage() {
                       );
                     })()}
                     {result.engine_info?.python_service_available && (
-                      <div className="text-[9px] font-mono text-amber-500/60 bg-amber-500/8 px-1.5 py-0.5 rounded border border-amber-500/15 whitespace-nowrap">
+                      <div className="text-[11px] font-mono text-amber-500/60 bg-amber-500/8 px-1.5 py-0.5 rounded border border-amber-500/15 whitespace-nowrap">
                         {result.engine_info.python_routes_found} RDKit
                       </div>
                     )}
                   </div>
                 </div>
                 {result.engine_info?.target_smiles && (
-                  <div className="mt-1.5 flex items-center gap-2 text-[10px] text-muted-foreground/40 font-mono">
+                  <div className="mt-1.5 flex items-center gap-2 text-[12px] text-muted-foreground/40 font-mono">
                     <span className="text-muted-foreground/25">SMILES:</span>
                     <span className="select-all">{result.engine_info.target_smiles}</span>
                   </div>
@@ -3061,7 +3061,7 @@ export default function RetroPage() {
                   </div>
                   <div className="space-y-2">
                     <div className="flex items-center justify-center gap-2">
-                      <span className="text-[9px] font-mono uppercase tracking-widest text-red-400/80 bg-red-500/10 border border-red-500/20 px-2 py-0.5 rounded">Access Restricted</span>
+                      <span className="text-[11px] font-mono uppercase tracking-widest text-red-400/80 bg-red-500/10 border border-red-500/20 px-2 py-0.5 rounded">Access Restricted</span>
                     </div>
                     <p className="text-sm font-medium text-foreground/80">This target is restricted and requires authorized research access.</p>
                     <p className="text-xs text-muted-foreground/50 max-w-sm leading-relaxed">
@@ -3069,12 +3069,12 @@ export default function RetroPage() {
                     </p>
                   </div>
                   {result.restricted_research && (
-                    <div className="px-4 py-3 bg-muted/15 border border-border/30 rounded-lg text-[10px] text-muted-foreground/50 font-mono max-w-sm">
+                    <div className="px-4 py-3 bg-muted/15 border border-border/30 rounded-lg text-[12px] text-muted-foreground/50 font-mono max-w-sm">
                       {result.restricted_research.note}
                     </div>
                   )}
                   {result.access_control?.audit_logging && (
-                    <div className="flex items-center gap-1.5 text-[9px] font-mono text-muted-foreground/35">
+                    <div className="flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground/35">
                       <Shield className="w-2.5 h-2.5" />
                       This access attempt has been logged.
                     </div>
@@ -3162,7 +3162,7 @@ export default function RetroPage() {
 
               {/* Ranking basis */}
               {result.routing !== "BLOCKED" && result.ranking_basis?.explanation && (
-                <div className="flex items-start gap-2 px-3 py-2 bg-muted/15 border border-border/30 rounded-lg text-[10px] text-muted-foreground/55">
+                <div className="flex items-start gap-2 px-3 py-2 bg-muted/15 border border-border/30 rounded-lg text-[12px] text-muted-foreground/55">
                   <Info className="w-3 h-3 text-primary/30 flex-shrink-0 mt-0.5" />
                   {result.ranking_basis.explanation}
                 </div>
@@ -3204,7 +3204,7 @@ export default function RetroPage() {
             justify-content: space-between;
             padding: 5px 24px;
             border-top: 1px solid #d1d5db;
-            font-size: 8.5px;
+            font-size: 10.5px;
             color: #6b7280;
             background: white;
           }

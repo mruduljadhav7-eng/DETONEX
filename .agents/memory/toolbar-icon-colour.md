@@ -1,22 +1,28 @@
 ---
 name: Toolbar icon colour
-description: The approved colour scheme for the IconToolbar icons, labels, and SVG arrows.
+description: The approved visual style for IconToolbar icons after the filled-icon redesign.
 ---
 
 ## Rule
-- All inline SVG icons: `stroke="currentColor"` — colour is inherited from the button's CSS `color`.
-- ToolButton className: `text-[hsl(213_57%_68%)] hover:text-[#1e293b]`
-  - Default (rest): faint light-blue `hsl(213 57% 68%)` — drives `currentColor` for SVG strokes
-  - Hover: dark slate `#1e293b` — SVG strokes darken on mouse-over
-- Button labels (`<span>`): always `color: "#1e293b"` — dark in both rest and hover states
-- Centre formulation-name span: `color: "#1e293b"`.
-- Toolbar background: `hsl(var(--toolbar-bg, 200 60% 95%))` — light sky blue, unchanged.
+- **File group (New, Open, Save, Print):** PNG images imported via `@assets/`. No CSS filter.
+  Natural colours show through — do NOT set any filter or currentColor on these.
+- **All other icons (Run, Compare, Export, Lab, Undo, Redo, Help):** Inline SVG with
+  explicit fill colours (gradients). Do NOT use `stroke="currentColor"` — they are
+  fully self-coloured.
+- ToolButton className no longer sets `text-[hsl(213_57%_68%)]` — the `text-*` class
+  is removed because icons no longer inherit colour from the button.
+  Hover state now only applies background: `hover:bg-[hsl(var(--shell-bg)/0.12)]`.
+- Button labels (`<span>`): always `color: "#1e293b"`.
+- Toolbar background: `hsl(var(--toolbar-bg, 200 60% 95%))` — unchanged.
 
 ## Why
-User confirmed: icons should be faint blue at rest, turn dark blue on hover, and labels
-should stay dark (#1e293b) in both states.
+User requested filled, colourful icons matching a reference image set (flat/illustrated
+style). PNG assets supplied for the four file-group buttons; filled SVGs designed to
+match for all others.
 
 ## How to apply
-- Icon colour at rest: `hsl(213 57% 68%)` via button `text-*` class
-- Icon colour on hover: `#1e293b` via `hover:text-[#1e293b]`
-- Labels: always `#1e293b` (explicit inline style, not driven by `currentColor`)
+- Adding a new toolbar icon: use a filled SVG with explicit fill colours or a PNG import.
+  Do NOT use `stroke="currentColor"` — it will render as transparent/invisible since
+  the ToolButton no longer sets a text colour for icons.
+- PNG icons: import via `@assets/filename.png`, render as `<img>` sized by `style.width`.
+- SVG gradient IDs must be unique per icon to avoid cross-icon gradient bleed in the DOM.

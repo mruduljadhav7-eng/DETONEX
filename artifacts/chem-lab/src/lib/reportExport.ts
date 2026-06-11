@@ -463,9 +463,9 @@ export function downloadFormulationPDF(opts: {
         { content: `Total`, colSpan: 3, styles: { fontStyle: "bold" } },
         { content: `${(totalFraction * 100).toFixed(1)}%${fractionOk ? "" : " ⚠"}`, styles: { fontStyle: "bold", textColor: fractionOk ? TABLE_HEAD_TEXT : [185, 28, 28] as [number, number, number] } },
       ]],
-      headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontStyle: "bold", fontSize: 7.5 },
-      footStyles: { fillColor: SECTION_BG, textColor: TABLE_HEAD_TEXT, fontSize: 7.5 },
-      bodyStyles: { textColor: BODY_TEXT, fontSize: 8 },
+      headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontStyle: "bold", fontSize: 9.5 },
+      footStyles: { fillColor: SECTION_BG, textColor: TABLE_HEAD_TEXT, fontSize: 9.5 },
+      bodyStyles: { textColor: BODY_TEXT, fontSize: 10 },
       alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
       margin: { left: 14, right: 14 },
       columnStyles: { 0: { cellWidth: "auto" }, 1: { cellWidth: 28, fontStyle: "italic" }, 2: { cellWidth: 32 }, 3: { cellWidth: 20, halign: "right" } },
@@ -525,11 +525,11 @@ export function downloadFormulationPDF(opts: {
       startY: y,
       head: [["Metric", "Value", "Method / Source"]],
       body: perfRows,
-      headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontStyle: "bold", fontSize: 7.5 },
-      bodyStyles: { textColor: BODY_TEXT, fontSize: 8 },
+      headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontStyle: "bold", fontSize: 9.5 },
+      bodyStyles: { textColor: BODY_TEXT, fontSize: 10 },
       alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
       margin: { left: 14, right: 14 },
-      columnStyles: { 0: { cellWidth: "auto" }, 1: { cellWidth: 35, halign: "right", fontStyle: "bold" }, 2: { cellWidth: 50, fontStyle: "italic", fontSize: 7 } },
+      columnStyles: { 0: { cellWidth: "auto" }, 1: { cellWidth: 35, halign: "right", fontStyle: "bold" }, 2: { cellWidth: 50, fontStyle: "italic", fontSize: 9 } },
       theme: "grid",
     });
 
@@ -641,8 +641,8 @@ export function downloadFormulationPDF(opts: {
       startY: y,
       head: [["Parameter", "Value", "Risk Level"]],
       body: sensRows,
-      headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontStyle: "bold", fontSize: 7.5 },
-      bodyStyles: { textColor: BODY_TEXT, fontSize: 8 },
+      headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontStyle: "bold", fontSize: 9.5 },
+      bodyStyles: { textColor: BODY_TEXT, fontSize: 10 },
       alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
       didDrawCell: (data) => {
         if (data.column.index === 2 && data.section === "body") {
@@ -694,7 +694,7 @@ export function downloadFormulationPDF(opts: {
     autoTable(doc, {
       startY: y,
       body: detRows,
-      bodyStyles: { textColor: BODY_TEXT, fontSize: 8 },
+      bodyStyles: { textColor: BODY_TEXT, fontSize: 10 },
       alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
       margin: { left: 14, right: 14 },
       columnStyles: { 0: { cellWidth: 90, fontStyle: "bold" }, 1: { cellWidth: "auto", halign: "right" } },
@@ -736,8 +736,8 @@ export function downloadFormulationPDF(opts: {
         startY: y,
         head: [["Ingredient", "wt%", "Source"]],
         body: covRows,
-        headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontSize: 7.5, fontStyle: "bold" },
-        bodyStyles: { textColor: BODY_TEXT, fontSize: 7.5 },
+        headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontSize: 9.5, fontStyle: "bold" },
+        bodyStyles: { textColor: BODY_TEXT, fontSize: 9.5 },
         alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
         margin: { left: 14, right: 14 },
         columnStyles: {
@@ -818,7 +818,7 @@ export function downloadFormulationPDF(opts: {
       autoTable(doc, {
         startY: y,
         body: stabRows,
-        bodyStyles: { textColor: BODY_TEXT, fontSize: 8 },
+        bodyStyles: { textColor: BODY_TEXT, fontSize: 10 },
         alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
         margin: { left: 14, right: 14 },
         columnStyles: { 0: { cellWidth: 60, fontStyle: "bold" }, 1: { cellWidth: "auto" } },
@@ -1094,7 +1094,7 @@ export function downloadTestMatrixPDF(opts: TestMatrixPDFOpts): void {
   autoTable(doc, {
     startY: y,
     body: paramRows,
-    bodyStyles: { textColor: BODY_TEXT, fontSize: 8 },
+    bodyStyles: { textColor: BODY_TEXT, fontSize: 10 },
     alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
     margin: { left: 14, right: 14 },
     columnStyles: {
@@ -1156,8 +1156,8 @@ export function downloadTestMatrixPDF(opts: TestMatrixPDFOpts): void {
     startY: y,
     head: [["Temp", "Protocol", "Accel. Factor", "Duration", "Equiv. Storage", "Depletion"]],
     body: tableBody,
-    headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontStyle: "bold", fontSize: 7.5 },
-    bodyStyles: { textColor: BODY_TEXT, fontSize: 8 },
+    headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontStyle: "bold", fontSize: 9.5 },
+    bodyStyles: { textColor: BODY_TEXT, fontSize: 10 },
     alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
     margin: { left: 14, right: 14 },
     columnStyles: {
@@ -1226,7 +1226,7 @@ export function downloadTestMatrixPDF(opts: TestMatrixPDFOpts): void {
   autoTable(doc, {
     startY: y,
     body: stdRows,
-    bodyStyles: { textColor: BODY_TEXT, fontSize: 7.5 },
+    bodyStyles: { textColor: BODY_TEXT, fontSize: 9.5 },
     alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
     margin: { left: 14, right: 14 },
     columnStyles: {

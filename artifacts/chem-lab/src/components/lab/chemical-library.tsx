@@ -391,12 +391,12 @@ export function ChemicalLibrary() {
               <div className="flex items-center gap-1.5 mb-0.5">
                 <h3 className="font-medium text-foreground text-sm leading-tight">{chem.name}</h3>
                 {badge && (
-                  <span className="px-1 py-0.5 text-[8px] bg-sky-500/20 border border-sky-500/30 text-sky-300 rounded font-mono uppercase">{badge}</span>
+                  <span className="px-1 py-0.5 text-[10px] bg-sky-500/20 border border-sky-500/30 text-sky-300 rounded font-mono uppercase">{badge}</span>
                 )}
               </div>
               <span className="font-mono text-xs text-primary/80">{chem.formula}</span>
               {iupac && iupac.toLowerCase() !== chem.name.toLowerCase() && (
-                <p className="text-[9px] text-muted-foreground/40 mt-0.5 leading-tight truncate" title={iupac}>
+                <p className="text-[11px] text-muted-foreground/40 mt-0.5 leading-tight truncate" title={iupac}>
                   {iupac}
                 </p>
               )}
@@ -424,7 +424,7 @@ export function ChemicalLibrary() {
                 .filter(s => s.length <= 12 && s === s.toUpperCase() && /^[A-Z0-9-]+$/.test(s))
                 .slice(0, 4)
                 .map(s => (
-                  <span key={s} className="px-1 py-0.5 text-[8px] bg-primary/5 border border-primary/15 text-primary/50 rounded font-mono">
+                  <span key={s} className="px-1 py-0.5 text-[10px] bg-primary/5 border border-primary/15 text-primary/50 rounded font-mono">
                     {s}
                   </span>
                 ))}
@@ -473,7 +473,7 @@ export function ChemicalLibrary() {
                     key={p}
                     onClick={() => setAmount(p)}
                     className={cn(
-                      "flex-1 text-[10px] rounded py-0.5 border transition-colors font-mono",
+                      "flex-1 text-[12px] rounded py-0.5 border transition-colors font-mono",
                       amount === p
                         ? "bg-primary/30 border-primary/50 text-primary"
                         : "bg-muted/30 border-border/50 text-muted-foreground hover:bg-muted/50"
@@ -591,16 +591,16 @@ export function ChemicalLibrary() {
                         <div className="flex items-center gap-1.5">
                           <span className="text-xs font-medium text-foreground truncate">{r.chem.name}</span>
                           {shortAbbr && (
-                            <span className="text-[8px] font-mono text-primary/50 border border-primary/20 px-1 rounded">
+                            <span className="text-[10px] font-mono text-primary/50 border border-primary/20 px-1 rounded">
                               {shortAbbr.toUpperCase()}
                             </span>
                           )}
                         </div>
-                        <p className="text-[9px] text-muted-foreground/50 truncate font-mono">
+                        <p className="text-[11px] text-muted-foreground/50 truncate font-mono">
                           {r.chem.formula} · {r.chem.state}
                         </p>
                       </div>
-                      <span className="text-[8px] text-muted-foreground/30 capitalize flex-shrink-0">
+                      <span className="text-[10px] text-muted-foreground/30 capitalize flex-shrink-0">
                         {r.chem.category}
                       </span>
                     </button>
@@ -627,7 +627,7 @@ export function ChemicalLibrary() {
         </div>
 
         {!isLoading && (
-          <p className="text-[10px] text-muted-foreground/40 mt-2">
+          <p className="text-[12px] text-muted-foreground/40 mt-2">
             {filteredChemicals.length} of {totalCount} compound{totalCount !== 1 ? "s" : ""}
             {activeCategory !== "all" ? ` in "${activeCategory}"` : ""}
             {search ? ` matching "${search}"` : ""}
@@ -651,7 +651,7 @@ export function ChemicalLibrary() {
                   <Globe className="w-4 h-4 text-sky-400" />
                   <p className="text-xs font-medium text-sky-300">Not found locally</p>
                 </div>
-                <p className="text-[11px] text-muted-foreground/70 leading-relaxed">
+                <p className="text-[13px] text-muted-foreground/70 leading-relaxed">
                   Try abbreviations like "PVDF", "PES", "GO" — or search PubChem online for "{search}".
                 </p>
                 <button onClick={handleLookup} disabled={lookupLoading}
@@ -661,10 +661,10 @@ export function ChemicalLibrary() {
                     : <><Globe className="w-3 h-3" /> Lookup Online</>}
                 </button>
                 {lookupError && (
-                  <div className="flex items-start gap-2 text-[11px] text-destructive bg-destructive/10 border border-destructive/20 rounded-lg p-2">
+                  <div className="flex items-start gap-2 text-[13px] text-destructive bg-destructive/10 border border-destructive/20 rounded-lg p-2">
                     <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
                     {lookupError}
-                    <p className="text-[10px] text-muted-foreground/50 mt-1">
+                    <p className="text-[12px] text-muted-foreground/50 mt-1">
                       No matching chemical found. Try a different spelling or more complete name.
                     </p>
                   </div>
@@ -677,7 +677,7 @@ export function ChemicalLibrary() {
               <div className="border border-sky-500/30 rounded-xl bg-sky-500/5 overflow-hidden">
                 <div className="px-4 pt-3 pb-1 flex items-center gap-2">
                   <Globe className="w-3 h-3 text-sky-400" />
-                  <span className="text-[10px] text-sky-400 font-mono uppercase tracking-wider">PubChem Result</span>
+                  <span className="text-[12px] text-sky-400 font-mono uppercase tracking-wider">PubChem Result</span>
                 </div>
                 <ChemCard chem={onlineResult} badge="online" />
               </div>
@@ -704,14 +704,14 @@ export function ChemicalLibrary() {
                   <span className="text-xs font-semibold text-amber-700 dark:text-amber-400 flex-1 text-left">
                     Custom / Unresolved Materials
                   </span>
-                  <span className="text-[10px] font-mono text-amber-600/70 bg-amber-500/10 border border-amber-500/20 rounded px-1.5 py-0.5">
+                  <span className="text-[12px] font-mono text-amber-600/70 bg-amber-500/10 border border-amber-500/20 rounded px-1.5 py-0.5">
                     {customMaterials.length}
                   </span>
                 </button>
 
                 {customExpanded && (
                   <div className="px-4 pb-4 space-y-2">
-                    <p className="text-[10px] text-muted-foreground/60 mb-2 leading-relaxed">
+                    <p className="text-[12px] text-muted-foreground/60 mb-2 leading-relaxed">
                       Natural substances, plant extracts, biomass, enzymes, or reagents that couldn't be resolved to a catalogue entry. Used as-is in SOP steps.
                     </p>
 
@@ -721,7 +721,7 @@ export function ChemicalLibrary() {
                         <PackagePlus className="w-3 h-3 text-amber-500/70 flex-shrink-0" />
                         <div className="flex-1 min-w-0">
                           <div className="text-xs font-medium text-foreground truncate">{m.name}</div>
-                          <div className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-wide">
+                          <div className="text-[11px] font-mono text-muted-foreground/50 uppercase tracking-wide">
                             {(m.materialClass ?? m.material_class ?? "unknown").replace(/_/g, " ")}
                             {(m.reviewRequired ?? m.review_required) ? " · review required" : ""}
                           </div>
@@ -737,7 +737,7 @@ export function ChemicalLibrary() {
                     ))}
 
                     {customMaterials.length === 0 && (
-                      <div className="text-[10px] text-muted-foreground/40 italic text-center py-2">
+                      <div className="text-[12px] text-muted-foreground/40 italic text-center py-2">
                         No custom materials yet
                       </div>
                     )}
