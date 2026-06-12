@@ -15691,6 +15691,7 @@ function SupportedIngredientsPanel() {
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
+  const [selectedCategories, setSelectedCategories] = useState<Set<string>>(new Set());
   const [allComponents, setAllComponents] = useState<PropellantIngredient[]>(_allDbComponentsCache ?? []);
   const [loading, setLoading] = useState(false);
   const [dbComponentTotal, setDbComponentTotal] = useState<number | null>(
@@ -15747,28 +15748,42 @@ function SupportedIngredientsPanel() {
     ? `${dbReactionCount.toLocaleString()} reactions`
     : null;
 
-  const filteredByCategory = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    // Collect all unique categories from the live data
+  // Sorted list of every category present in the loaded data, for the chip bar
+  const availableCategories = useMemo(() => {
     const catSet = new Set(displayList.map(i => i.category));
-    const orderedCats = [
+    return [
       ...CATEGORY_ORDER.filter(c => catSet.has(c)),
       ...[...catSet].filter(c => !CATEGORY_ORDER.includes(c)).sort(),
     ];
-    return orderedCats.map(cat => {
-      const items = displayList.filter(ing => {
-        if (ing.category !== cat) return false;
-        if (!q) return true;
-        return (
-          ing.name.toLowerCase().includes(q) ||
-          ing.roleHint.toLowerCase().includes(q) ||
-          ing.aliases.some(a => a.toLowerCase().includes(q)) ||
-          (ing.formula ?? "").toLowerCase().includes(q)
-        );
-      });
-      return { cat, items };
-    }).filter(g => g.items.length > 0);
-  }, [searchQuery, displayList]);
+  }, [displayList]);
+
+  const filteredByCategory = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return availableCategories
+      .filter(cat => selectedCategories.size === 0 || selectedCategories.has(cat))
+      .map(cat => {
+        const items = displayList.filter(ing => {
+          if (ing.category !== cat) return false;
+          if (!q) return true;
+          return (
+            ing.name.toLowerCase().includes(q) ||
+            ing.roleHint.toLowerCase().includes(q) ||
+            ing.aliases.some(a => a.toLowerCase().includes(q)) ||
+            (ing.formula ?? "").toLowerCase().includes(q)
+          );
+        });
+        return { cat, items };
+      })
+      .filter(g => g.items.length > 0);
+  }, [searchQuery, displayList, availableCategories, selectedCategories]);
+
+  function toggleCategoryFilter(cat: string) {
+    setSelectedCategories(prev => {
+      const next = new Set(prev);
+      if (next.has(cat)) next.delete(cat); else next.add(cat);
+      return next;
+    });
+  }
 
   function toggleCategory(cat: string) {
     setExpandedCategories(prev => {
@@ -15887,6 +15902,36 @@ function SupportedIngredientsPanel() {
               </button>
             )}
           </div>
+
+          {/* Category filter chips */}
+          {availableCategories.length > 0 && (
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {availableCategories.map(cat => {
+                  const isActive = selectedCategories.has(cat);
+                  const colorBase = CATEGORY_COLORS[cat] ?? "bg-muted/10 border-border/30 text-foreground/60";
+                  // When active: use the coloured style; when inactive: muted
+                  const chipCls = isActive
+                    ? cn("border px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer select-none transition-all", colorBase)
+                    : "border border-border/30 bg-muted/5 px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer select-none text-muted-foreground/50 hover:text-muted-foreground/80 hover:border-border/60 hover:bg-muted/10 transition-all";
+                  return (
+                    <button key={cat} onClick={() => toggleCategoryFilter(cat)} className={chipCls} title={`Filter by ${cat}`}>
+                      {cat}
+                    </button>
+                  );
+                })}
+              </div>
+              {selectedCategories.size > 0 && (
+                <button
+                  onClick={() => setSelectedCategories(new Set())}
+                  className="flex items-center gap-1 text-[11px] text-muted-foreground/50 hover:text-muted-foreground/80 transition-colors"
+                >
+                  <X className="w-3 h-3" />
+                  Clear {selectedCategories.size} filter{selectedCategories.size !== 1 ? "s" : ""}
+                </button>
+              )}
+            </div>
+          )}
 
           {loading && (
             <div className="flex items-center justify-center gap-2 py-6 text-muted-foreground/50">
