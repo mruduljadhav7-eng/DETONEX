@@ -217,6 +217,10 @@ interface PropellantIngredient {
   roleHint: string;
   aliases: string[];
   category: string;
+  /** role_primary from the DB (e.g. "oxidiser", "fuel", "binder"). Derived from category for hardcoded entries. */
+  rolePrimary?: string;
+  /** Chemical family from the DB (e.g. "perchlorate", "nitramine", "polyurethane"). Only set for DB-sourced entries. */
+  family?: string;
   formula?: string;
   density?: number;
   mw?: number;
@@ -449,6 +453,8 @@ function dbItemToIngredient(item: Record<string, unknown>): PropellantIngredient
     roleHint: (item.role_secondary as string | null) ?? (item.role_primary as string),
     aliases: allAliases,
     category: (item.category as string | null) ?? (item.role_primary as string),
+    rolePrimary: (item.role_primary as string | null) ?? undefined,
+    family: (item.family as string | null) ?? undefined,
     formula: (item.formula as string | null) ?? undefined,
     density: (item.density_g_cm3 as number | null) ?? undefined,
     mw: (item.molecular_weight as number | null) ?? undefined,
@@ -15692,6 +15698,8 @@ function SupportedIngredientsPanel() {
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
   const [selectedCategories, setSelectedCategories] = useState<Set<string>>(new Set());
+  const [selectedRoles, setSelectedRoles] = useState<Set<string>>(new Set());
+  const [selectedFamilies, setSelectedFamilies] = useState<Set<string>>(new Set());
   const [allComponents, setAllComponents] = useState<PropellantIngredient[]>(_allDbComponentsCache ?? []);
   const [loading, setLoading] = useState(false);
   const [dbComponentTotal, setDbComponentTotal] = useState<number | null>(
@@ -15748,7 +15756,8 @@ function SupportedIngredientsPanel() {
     ? `${dbReactionCount.toLocaleString()} reactions`
     : null;
 
-  // Sorted list of every category present in the loaded data, for the chip bar
+  // ── Derive ordered available facet values from the loaded dataset ────────────
+
   const availableCategories = useMemo(() => {
     const catSet = new Set(displayList.map(i => i.category));
     return [
@@ -15757,6 +15766,30 @@ function SupportedIngredientsPanel() {
     ];
   }, [displayList]);
 
+  const availableRoles = useMemo(() => {
+    const roleSet = new Set<string>();
+    for (const ing of displayList) {
+      // Prefer explicit rolePrimary from DB; fall back to category→role mapping
+      const r = ing.rolePrimary ?? categoryToRole(ing.category);
+      if (r) roleSet.add(r);
+    }
+    // Return in ROLES order, appending any unknowns alphabetically
+    return [
+      ...ROLES.filter(r => roleSet.has(r)),
+      ...[...roleSet].filter(r => !ROLES.includes(r)).sort(),
+    ];
+  }, [displayList]);
+
+  const availableFamilies = useMemo(() => {
+    const famSet = new Set<string>();
+    for (const ing of displayList) {
+      if (ing.family) famSet.add(ing.family);
+    }
+    return [...famSet].sort();
+  }, [displayList]);
+
+  // ── Combined facet filter ─────────────────────────────────────────────────────
+  // AND across facets (category ∩ role ∩ family), OR within each facet.
   const filteredByCategory = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return availableCategories
@@ -15764,6 +15797,16 @@ function SupportedIngredientsPanel() {
       .map(cat => {
         const items = displayList.filter(ing => {
           if (ing.category !== cat) return false;
+          // Role facet
+          if (selectedRoles.size > 0) {
+            const r = ing.rolePrimary ?? categoryToRole(ing.category);
+            if (!selectedRoles.has(r)) return false;
+          }
+          // Family facet
+          if (selectedFamilies.size > 0) {
+            if (!ing.family || !selectedFamilies.has(ing.family)) return false;
+          }
+          // Text search
           if (!q) return true;
           return (
             ing.name.toLowerCase().includes(q) ||
@@ -15775,14 +15818,23 @@ function SupportedIngredientsPanel() {
         return { cat, items };
       })
       .filter(g => g.items.length > 0);
-  }, [searchQuery, displayList, availableCategories, selectedCategories]);
+  }, [searchQuery, displayList, availableCategories, selectedCategories, selectedRoles, selectedFamilies]);
+
+  const totalActiveFilters = selectedCategories.size + selectedRoles.size + selectedFamilies.size;
 
   function toggleCategoryFilter(cat: string) {
-    setSelectedCategories(prev => {
-      const next = new Set(prev);
-      if (next.has(cat)) next.delete(cat); else next.add(cat);
-      return next;
-    });
+    setSelectedCategories(prev => { const n = new Set(prev); n.has(cat) ? n.delete(cat) : n.add(cat); return n; });
+  }
+  function toggleRoleFilter(role: string) {
+    setSelectedRoles(prev => { const n = new Set(prev); n.has(role) ? n.delete(role) : n.add(role); return n; });
+  }
+  function toggleFamilyFilter(fam: string) {
+    setSelectedFamilies(prev => { const n = new Set(prev); n.has(fam) ? n.delete(fam) : n.add(fam); return n; });
+  }
+  function clearAllFilters() {
+    setSelectedCategories(new Set());
+    setSelectedRoles(new Set());
+    setSelectedFamilies(new Set());
   }
 
   function toggleCategory(cat: string) {
@@ -15903,31 +15955,86 @@ function SupportedIngredientsPanel() {
             )}
           </div>
 
-          {/* Category filter chips */}
+          {/* ── Facet filter chips ────────────────────────────────────────── */}
           {availableCategories.length > 0 && (
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {availableCategories.map(cat => {
-                  const isActive = selectedCategories.has(cat);
-                  const colorBase = CATEGORY_COLORS[cat] ?? "bg-muted/10 border-border/30 text-foreground/60";
-                  // When active: use the coloured style; when inactive: muted
-                  const chipCls = isActive
-                    ? cn("border px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer select-none transition-all", colorBase)
-                    : "border border-border/30 bg-muted/5 px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer select-none text-muted-foreground/50 hover:text-muted-foreground/80 hover:border-border/60 hover:bg-muted/10 transition-all";
-                  return (
-                    <button key={cat} onClick={() => toggleCategoryFilter(cat)} className={chipCls} title={`Filter by ${cat}`}>
-                      {cat}
-                    </button>
-                  );
-                })}
+            <div className="space-y-2 rounded-lg border border-border/30 bg-muted/4 px-3 py-2.5">
+
+              {/* Category row */}
+              <div className="space-y-1">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Category</span>
+                <div className="flex items-center gap-1 flex-wrap">
+                  {availableCategories.map(cat => {
+                    const isActive = selectedCategories.has(cat);
+                    const colorBase = CATEGORY_COLORS[cat] ?? "bg-muted/10 border-border/30 text-foreground/60";
+                    return (
+                      <button
+                        key={cat}
+                        onClick={() => toggleCategoryFilter(cat)}
+                        title={`Filter by category: ${cat}`}
+                        className={isActive
+                          ? cn("border px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer select-none transition-all", colorBase)
+                          : "border border-border/30 bg-muted/5 px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer select-none text-muted-foreground/45 hover:text-muted-foreground/75 hover:border-border/55 hover:bg-muted/10 transition-all"
+                        }
+                      >{cat}</button>
+                    );
+                  })}
+                </div>
               </div>
-              {selectedCategories.size > 0 && (
+
+              {/* Role row */}
+              {availableRoles.length > 0 && (
+                <div className="space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Role</span>
+                  <div className="flex items-center gap-1 flex-wrap">
+                    {availableRoles.map(role => {
+                      const isActive = selectedRoles.has(role);
+                      return (
+                        <button
+                          key={role}
+                          onClick={() => toggleRoleFilter(role)}
+                          title={`Filter by role: ${ROLE_LABELS[role] ?? role}`}
+                          className={isActive
+                            ? "border border-primary/40 bg-primary/10 px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer select-none text-primary transition-all"
+                            : "border border-border/30 bg-muted/5 px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer select-none text-muted-foreground/45 hover:text-muted-foreground/75 hover:border-border/55 hover:bg-muted/10 transition-all"
+                          }
+                        >{ROLE_LABELS[role] ?? role}</button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Family row — only visible when DB items with family data are loaded */}
+              {availableFamilies.length > 0 && (
+                <div className="space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Family</span>
+                  <div className="flex items-center gap-1 flex-wrap">
+                    {availableFamilies.map(fam => {
+                      const isActive = selectedFamilies.has(fam);
+                      return (
+                        <button
+                          key={fam}
+                          onClick={() => toggleFamilyFilter(fam)}
+                          title={`Filter by chemical family: ${fam}`}
+                          className={isActive
+                            ? "border border-teal-500/40 bg-teal-500/10 px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer select-none text-teal-600 dark:text-teal-400 transition-all"
+                            : "border border-border/30 bg-muted/5 px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer select-none text-muted-foreground/45 hover:text-muted-foreground/75 hover:border-border/55 hover:bg-muted/10 transition-all"
+                          }
+                        >{fam}</button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Clear all */}
+              {totalActiveFilters > 0 && (
                 <button
-                  onClick={() => setSelectedCategories(new Set())}
-                  className="flex items-center gap-1 text-[11px] text-muted-foreground/50 hover:text-muted-foreground/80 transition-colors"
+                  onClick={clearAllFilters}
+                  className="flex items-center gap-1 text-[11px] text-muted-foreground/50 hover:text-muted-foreground/80 transition-colors pt-0.5"
                 >
                   <X className="w-3 h-3" />
-                  Clear {selectedCategories.size} filter{selectedCategories.size !== 1 ? "s" : ""}
+                  Clear {totalActiveFilters} filter{totalActiveFilters !== 1 ? "s" : ""}
                 </button>
               )}
             </div>
