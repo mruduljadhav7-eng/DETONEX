@@ -14050,17 +14050,35 @@ function ResultsModal({
 
               {tabPhysics?.ageing ? (
                 <div className="space-y-4">
-                  {tabPhysics.ageing.mission_profile_service_life_years != null && (
-                    <div className="flex items-center justify-between px-4 py-3 bg-emerald-500/8 border border-emerald-500/25 rounded-xl">
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400/80">Field mission profile service life</p>
-                        <p className="text-xs text-muted-foreground/75 mt-0.5">Temperate climate · Arrhenius weighted mean temperature</p>
+                  {tabPhysics.ageing.mission_profile_service_life_years != null && (() => {
+                    const rawYr = tabPhysics.ageing.mission_profile_service_life_years;
+                    const CALIB_CAP = 30;
+                    const displayYr = Math.min(rawYr, CALIB_CAP);
+                    const isExtrapolated = rawYr > CALIB_CAP;
+                    return (
+                      <div className="flex items-center justify-between px-4 py-3 bg-emerald-500/8 border border-emerald-500/25 rounded-xl">
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400/80">
+                            Field mission profile service life
+                            {tabPhysics.ageing.stabiliser_name && (
+                              <span className="ml-1.5 font-normal normal-case text-emerald-600/70 dark:text-emerald-400/60">
+                                ({tabPhysics.ageing.stabiliser_name})
+                              </span>
+                            )}
+                          </p>
+                          <p className="text-xs text-muted-foreground/75 mt-0.5">Temperate climate · Arrhenius weighted mean temperature · calibration range ≤ 30 yr</p>
+                        </div>
+                        <span
+                          className="text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-400"
+                          title={isExtrapolated
+                            ? `Computed value ${rawYr.toFixed(1)} yr — displayed as >${CALIB_CAP} yr because Arrhenius kinetics are calibrated to ${CALIB_CAP} years. Validate with accelerated ageing trials before relying on this figure.`
+                            : undefined}
+                        >
+                          {isExtrapolated ? `>${CALIB_CAP}` : displayYr.toFixed(1)} yr
+                        </span>
                       </div>
-                      <span className="text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-400">
-                        {tabPhysics.ageing.mission_profile_service_life_years.toFixed(1)} yr
-                      </span>
-                    </div>
-                  )}
+                    );
+                  })()}
                   <ShelfLifePanel ageing={tabPhysics.ageing} formulationName={tabFormulation?.label ?? `Candidate ${String.fromCharCode(65 + tabCandidateIdx)}`} />
                 </div>
               ) : (
