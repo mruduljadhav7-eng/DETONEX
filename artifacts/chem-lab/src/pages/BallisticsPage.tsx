@@ -10008,7 +10008,7 @@ function getSeverity(metric: SensMetric, value: number): "green" | "amber" | "re
   return "red";
 }
 
-function SensitivityRow({ metric, value, rowLabel, tooltip }: { metric: SensMetric; value: number; rowLabel?: string; tooltip?: string }) {
+function SensitivityRow({ metric, value, rowLabel, tooltip, displayOverride }: { metric: SensMetric; value: number; rowLabel?: string; tooltip?: string; displayOverride?: string }) {
   const t = SENSITIVITY_THRESHOLDS[metric];
   const sev = getSeverity(metric, value);
 
@@ -10026,7 +10026,7 @@ function SensitivityRow({ metric, value, rowLabel, tooltip }: { metric: SensMetr
 
   const sevLabel = sev === "green" ? t.greenLabel : sev === "amber" ? t.amberLabel : t.redLabel;
   const barPct = Math.min(100, Math.round((value / (t.green * 1.5)) * 100));
-  const displayVal = Number.isInteger(value) ? value : value.toFixed(1);
+  const displayVal = displayOverride ?? (Number.isInteger(value) ? value : value.toFixed(1));
 
   return (
     <div className="flex items-center gap-2.5 py-0.5" title={tooltip ?? t.tooltip}>
@@ -10284,6 +10284,7 @@ function SafetyScreeningCard({
       {/* Metric rows */}
       <div className="px-3 py-2.5 space-y-2.5">
         {(Object.keys(SENSITIVITY_THRESHOLDS) as SensMetric[]).map(k => {
+          const CALIB_CAP = 30;
           if (merged[k] == null) return null;
           const estimatedVal = merged[k]!;
 
@@ -10306,7 +10307,10 @@ function SafetyScreeningCard({
                     metric={k}
                     value={physicsAgeing.mission_profile_service_life_years}
                     rowLabel="Field life (Temperate)"
-                    tooltip="Mission-profile field service life using the Temperate region monthly temperature cycle. Accounts for seasonal variation via Arrhenius ODE averaging. Screening estimate only."
+                    displayOverride={physicsAgeing.mission_profile_service_life_years > CALIB_CAP ? `>${CALIB_CAP}` : undefined}
+                    tooltip={physicsAgeing.mission_profile_service_life_years > CALIB_CAP
+                      ? `Computed value ${physicsAgeing.mission_profile_service_life_years.toFixed(1)} yr — displayed as >${CALIB_CAP} yr because Arrhenius kinetics are calibrated to ${CALIB_CAP} years. Validate with accelerated ageing trials before relying on this figure.`
+                      : "Mission-profile field service life using the Temperate region monthly temperature cycle. Accounts for seasonal variation via Arrhenius ODE averaging. Screening estimate only."}
                   />
                 </div>
               );
@@ -10379,7 +10383,10 @@ function SafetyScreeningCard({
                   metric={k}
                   value={physicsAgeing.mission_profile_service_life_years}
                   rowLabel="Field life (Temperate)"
-                  tooltip="Mission-profile field service life using the Temperate region monthly temperature cycle. Accounts for seasonal variation via Arrhenius ODE averaging. Screening estimate only."
+                  displayOverride={physicsAgeing.mission_profile_service_life_years > CALIB_CAP ? `>${CALIB_CAP}` : undefined}
+                  tooltip={physicsAgeing.mission_profile_service_life_years > CALIB_CAP
+                    ? `Computed value ${physicsAgeing.mission_profile_service_life_years.toFixed(1)} yr — displayed as >${CALIB_CAP} yr because Arrhenius kinetics are calibrated to ${CALIB_CAP} years. Validate with accelerated ageing trials before relying on this figure.`
+                    : "Mission-profile field service life using the Temperate region monthly temperature cycle. Accounts for seasonal variation via Arrhenius ODE averaging. Screening estimate only."}
                 />
               )}
             </div>
