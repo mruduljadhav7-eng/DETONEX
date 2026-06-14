@@ -298,6 +298,7 @@ export interface SolverBlock {
   provenance: SolverProvenance;
   validInRange?: boolean;
   validityNotes?: string[];
+  notRunReason?: string;
   metrics: Record<string, number | string | boolean | null>;
   curves?: Record<string, unknown>;
 }

@@ -12942,7 +12942,9 @@ function SolverProvenanceBanner({ block }: { block: SolverBlock | undefined }) {
   if (block.provenance === "not_run") return (
     <div className="flex items-start gap-2 px-3 py-2.5 bg-muted/8 border border-border/30 rounded-lg mb-1">
       <Info className="w-3.5 h-3.5 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
-      <p className="text-xs text-muted-foreground/50 leading-relaxed">This solver was not run for the current scenario.</p>
+      <p className="text-xs text-muted-foreground/50 leading-relaxed">
+        {block.notRunReason ?? "This solver was not run for the current scenario."}
+      </p>
     </div>
   );
   return (

@@ -299,6 +299,7 @@ def _build_solver_blocks(
     isp_of_curve: "IspOfCurve | None",
     isp_eps_curve: "IspEpsCurve | None",
     detonation: "DetonationResult | None" = None,
+    platform: str = "",
 ) -> SolverBlocks:
     tc_prov = tc.get("provenance", "stub_heuristic")
     rocket_prov = "physics" if tc_prov == "rocketcea" else "heuristic"
@@ -327,6 +328,26 @@ def _build_solver_blocks(
         (is_rocket and bool(ib_result.t_ms)) or (not is_rocket and bool(ib_result.time_s))
     )
     ib_prov_str = "physics" if ib_has_timeseries else ("heuristic" if ib_result else "not_run")
+
+    _plat = platform.lower()
+    _GUN_PLATFORMS = {"small_arms", "artillery", "mortar"}
+    _ROCKET_LIKE = {"rocket", "missile", "gas_generator"}
+    if ib_prov_str == "not_run":
+        if _plat in _ROCKET_LIKE:
+            _ib_not_run_reason = (
+                "Interior ballistics is not computed for this platform. "
+                "Provide grain geometry and propellant charge mass on the IB inputs panel to enable the Noble-Abel integrator."
+            )
+        elif _plat in _GUN_PLATFORMS:
+            _ib_not_run_reason = (
+                "Provide grain geometry and propellant charge mass to run the interior ballistics integrator."
+            )
+        else:
+            _ib_not_run_reason = (
+                "Interior ballistics was not run for the current scenario."
+            )
+    else:
+        _ib_not_run_reason = None
     ib_available = ib_result is not None
     ib_metrics: dict[str, Any] = {}
     ib_curves: dict[str, Any] = {}
@@ -404,12 +425,18 @@ def _build_solver_blocks(
         interior_ballistics=SolverBlock(
             available=ib_available,
             provenance=ib_prov_str,
+            not_run_reason=_ib_not_run_reason,
             metrics=ib_metrics,
             curves=ib_curves,
         ),
         detonation=SolverBlock(
             available=detonation is not None,
             provenance="physics" if detonation is not None else "not_run",
+            not_run_reason=(
+                None if detonation is not None else
+                "No high-explosive filler (RDX, HMX, TNT, PETN, etc.) detected in the composition. "
+                "Add an HE component to run the detonation solver."
+            ),
             metrics={
                 "D_m_per_s": detonation.D_m_per_s,
                 "P_GPa": detonation.P_GPa,
@@ -421,11 +448,20 @@ def _build_solver_blocks(
         stability=SolverBlock(
             available=ageing_available,
             provenance=ageing_prov,
+            not_run_reason=(
+                None if ageing_available else
+                "No recognised stabiliser (DPA, EC, Akardite II, \u2026) or AP/HTPB binder pair found. "
+                "Add a stabiliser component to enable shelf-life modelling."
+            ),
             metrics=ageing_metrics,
         ),
         sensitivity=SolverBlock(
             available=sens_available,
             provenance="heuristic" if sens_available else "not_run",
+            not_run_reason=(
+                None if sens_available else
+                "No sensitivity screening data available for this propellant class in the open-literature database."
+            ),
             metrics=sens_metrics,
         ),
     )
@@ -1360,6 +1396,7 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         isp_of_curve=isp_of_curve,
         isp_eps_curve=isp_eps_curve,
         detonation=detonation,
+        platform=req.platform,
     )
 
     nozzle_stations: NozzleStations | None = None

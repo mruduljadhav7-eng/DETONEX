@@ -439,6 +439,7 @@ class SolverBlock(BaseModel):
     provenance: str
     valid_in_range: bool = True
     validity_notes: list[str] = []
+    not_run_reason: str | None = None
     metrics: dict[str, Any] = {}
     curves: dict[str, Any] = {}
 

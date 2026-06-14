@@ -24,6 +24,7 @@ function camelCaseSolverBlock(b: any) {
     provenance: b.provenance ?? "not_run",
     validInRange: b.valid_in_range ?? true,
     validityNotes: b.validity_notes ?? [],
+    notRunReason: b.not_run_reason ?? undefined,
     metrics: b.metrics ?? {},
     curves: b.curves ?? {},
   };
