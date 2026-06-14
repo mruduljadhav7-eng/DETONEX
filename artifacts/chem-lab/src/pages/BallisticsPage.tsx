@@ -1937,6 +1937,8 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
             <YAxis
               type="number"
               domain={["auto", "auto"]}
+              tickCount={5}
+              tickFormatter={(v: number) => v.toFixed(0)}
               label={<IspSvgAxisLabel prefix="del." />}
               width={46}
               {...axisProps}
@@ -9924,11 +9926,11 @@ function MetricCell({
       )}
       title={tooltip}
     >
-      <p className="metric-value flex items-center justify-center gap-1.5 flex-wrap">
+      <p className="text-lg font-bold font-mono leading-tight flex items-center justify-center gap-1.5 flex-wrap">
         <span>{value}</span>
         {valueExtra}
       </p>
-      <p className="metric-label mt-0.5">
+      <p className="text-sm text-muted-foreground leading-snug mt-0.5">
         {label}
         {badgeLabel && <ProvenanceBadge label={badgeLabel} color={badgeColor ?? "gray"} />}
       </p>

@@ -441,18 +441,6 @@ html {
   font-size: 16px;
 }
 
-.ballistics-results .metric-value {
-  font-size: 18px;
-  font-weight: 700;
-  font-family: var(--font-mono);
-  line-height: 1.2;
-}
-
-.ballistics-results .metric-label {
-  font-size: 14px;
-  color: hsl(var(--muted-foreground));
-  line-height: 1.3;
-}
 
 .ballistics-results h2,
 .ballistics-results .section-title {
