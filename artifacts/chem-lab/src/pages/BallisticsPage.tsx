@@ -1407,9 +1407,9 @@ function BurnRateCurveChart({
         )}
       </div>
 
-      <div ref={chartRef} className="h-52 w-full" style={{ cursor: "zoom-in", touchAction: "pan-x" }}>
+      <div ref={chartRef} className="h-64 w-full" style={{ cursor: "zoom-in", touchAction: "pan-x" }}>
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={points} margin={{ top: 6, right: 10, bottom: 28, left: 10 }}>
+          <ComposedChart data={points} margin={{ top: 6, right: 24, bottom: 28, left: 20 }}>
             <CartesianGrid {...gridProps} />
             <XAxis
               dataKey="p"
@@ -1781,9 +1781,9 @@ function IspVsOfChart({
           )}
         </div>
       </div>
-      <div className="h-52 w-full" ref={chartRef}>
+      <div className="h-64 w-full" ref={chartRef}>
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart margin={{ top: 6, right: 10, bottom: 28, left: 10 }}>
+          <ComposedChart margin={{ top: 6, right: 24, bottom: 28, left: 20 }}>
             <CartesianGrid {...gridProps} />
             <XAxis
               dataKey="of"
@@ -1925,9 +1925,9 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
           )}
         </div>
       </div>
-      <div className="h-52 w-full" ref={chartRef}>
+      <div className="h-64 w-full" ref={chartRef}>
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart margin={{ top: 6, right: 10, bottom: 28, left: 10 }}>
+          <ComposedChart margin={{ top: 6, right: 24, bottom: 28, left: 20 }}>
             <CartesianGrid {...gridProps} />
             <XAxis
               dataKey="eps"
@@ -2068,9 +2068,9 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
       </div>
 
       {/* Ab vs Web Fraction */}
-      <div className="h-52 w-full">
+      <div className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 4, right: 44, bottom: 28, left: 10 }}>
+          <ComposedChart data={chartData} margin={{ top: 4, right: 52, bottom: 28, left: 20 }}>
             <CartesianGrid {...gridProps} />
             <XAxis
               dataKey="wf"
@@ -2345,9 +2345,9 @@ function IBTimeSeriesCharts({ ts }: {
               label="Download PNG"
             />
           </div>
-          <div ref={pressureRef} className="h-52 w-full">
+          <div ref={pressureRef} className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={pressureData} margin={{ top: 6, right: 10, bottom: 28, left: 10 }}>
+              <ComposedChart data={pressureData} margin={{ top: 6, right: 24, bottom: 28, left: 20 }}>
                 <CartesianGrid {...gridProps} />
                 <XAxis
                   dataKey="t"
@@ -2395,9 +2395,9 @@ function IBTimeSeriesCharts({ ts }: {
               label="Download PNG"
             />
           </div>
-          <div ref={velocityRef} className="h-52 w-full">
+          <div ref={velocityRef} className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={velocityData} margin={{ top: 6, right: 10, bottom: 28, left: 10 }}>
+              <ComposedChart data={velocityData} margin={{ top: 6, right: 24, bottom: 28, left: 20 }}>
                 <CartesianGrid {...gridProps} />
                 <XAxis
                   dataKey="x"
@@ -2781,9 +2781,9 @@ function MotorPerformanceChart({
         </span>
       </div>
 
-      <div ref={chartRef} className="h-52 w-full">
+      <div ref={chartRef} className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 6, right: 48, bottom: 28, left: 10 }}>
+          <ComposedChart data={chartData} margin={{ top: 6, right: 56, bottom: 28, left: 20 }}>
             <CartesianGrid {...gridProps} />
             <XAxis
               dataKey="t"
@@ -2965,9 +2965,9 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
       </div>
 
       {/* Overlaid thrust chart */}
-      <div ref={chartRef} className="h-52 w-full">
+      <div ref={chartRef} className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 6, right: 8, bottom: 28, left: 10 }}>
+          <ComposedChart data={chartData} margin={{ top: 6, right: 24, bottom: 28, left: 20 }}>
             <CartesianGrid {...gridProps} />
             <XAxis
               dataKey="t"
@@ -3121,9 +3121,9 @@ function GunVelocityPositionChart({
         </div>
       </div>
 
-      <div ref={chartRef} className="h-44 w-full">
+      <div ref={chartRef} className="h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 6, right: 8, bottom: 28, left: 10 }}>
+          <ComposedChart data={chartData} margin={{ top: 6, right: 24, bottom: 28, left: 20 }}>
             <CartesianGrid {...gridProps} />
             <XAxis
               dataKey="x"
@@ -3329,9 +3329,9 @@ function GunPressureChart({
         </div>
       </div>
 
-      <div ref={chartRef} className="h-44 w-full">
+      <div ref={chartRef} className="h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 6, right: hasVelocity ? 52 : 8, bottom: 28, left: 10 }}>
+          <ComposedChart data={chartData} margin={{ top: 6, right: hasVelocity ? 58 : 24, bottom: 28, left: 20 }}>
             <CartesianGrid {...gridProps} />
             <XAxis
               dataKey="t"
@@ -3649,9 +3649,9 @@ function ArrheniusPlot({
           />
         </div>
       </div>
-      <div ref={chartRef} className="h-52 w-full">
+      <div ref={chartRef} className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 4, right: 10, bottom: 32, left: 4 }}>
+          <ComposedChart data={chartData} margin={{ top: 4, right: 24, bottom: 32, left: 16 }}>
             <CartesianGrid {...gridProps} />
             <XAxis
               dataKey="invT"
@@ -4098,11 +4098,11 @@ function ThermalKineticsPanel({
               T_crit Sensitivity — {sensitivityChart.shortName} mass fraction (±20 %)
             </div>
           </div>
-          <div className="h-44 w-full">
+          <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart
                 data={sensitivityChart.data}
-                margin={{ top: 4, right: 8, bottom: 22, left: 4 }}
+                margin={{ top: 4, right: 24, bottom: 28, left: 16 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.35)" />
                 <XAxis
@@ -7489,11 +7489,11 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
               </div>
 
               {/* Multi-line chart */}
-              <div className="h-44 w-full mb-3">
+              <div className="h-56 w-full mb-3">
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart
                     data={compareData.merged}
-                    margin={{ top: 6, right: 12, bottom: 28, left: 10 }}
+                    margin={{ top: 6, right: 24, bottom: 28, left: 20 }}
                   >
                     <CartesianGrid {...gridProps} />
                     <XAxis
@@ -7610,11 +7610,11 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
 
               {/* Depletion chart */}
               {activeCurve && activeCurve.curve.length > 0 && (
-                <div className="h-44 w-full mb-3">
+                <div className="h-56 w-full mb-3">
                   <ResponsiveContainer width="100%" height="100%">
                     <ComposedChart
                       data={activeCurve.curve}
-                      margin={{ top: 6, right: 12, bottom: 28, left: 10 }}
+                      margin={{ top: 6, right: 24, bottom: 28, left: 20 }}
                     >
                       <CartesianGrid {...gridProps} />
                       <XAxis
@@ -7710,9 +7710,9 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                 <Thermometer className="w-3 h-3" />
                 Storage Temperature vs Service Life (Arrhenius)
               </div>
-              <div className="h-40 w-full">
+              <div className="h-48 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart data={ageing.temp_vs_life_curve} margin={{ top: 6, right: 12, bottom: 28, left: 10 }}>
+                  <ComposedChart data={ageing.temp_vs_life_curve} margin={{ top: 6, right: 24, bottom: 28, left: 20 }}>
                     <CartesianGrid {...gridProps} />
                     <XAxis
                       dataKey="temp_c"
@@ -12380,9 +12380,9 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
             {loading && <span className="text-[13px] text-muted-foreground/40 font-mono">{progress}%</span>}
           </div>
 
-          <div className="h-52 w-full" ref={chartRef}>
+          <div className="h-64 w-full" ref={chartRef}>
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart margin={{ top: 6, right: 10, bottom: 28, left: 10 }}>
+              <ComposedChart margin={{ top: 6, right: 24, bottom: 28, left: 20 }}>
                 <CartesianGrid {...gridProps} />
                 <XAxis
                   dataKey="x"
@@ -14704,9 +14704,9 @@ function CalibrateBurnRatePanel({
                   <p className="text-xs font-semibold text-muted-foreground/60 uppercase tracking-wider mb-2">
                     Fitted Curve vs. Measured Data
                   </p>
-                  <div className="h-52 w-full">
+                  <div className="h-64 w-full">
                     <ResponsiveContainer width="100%" height="100%">
-                      <ComposedChart margin={{ top: 8, right: 12, bottom: 28, left: 10 }}>
+                      <ComposedChart margin={{ top: 8, right: 24, bottom: 28, left: 20 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.4)" />
                         <XAxis
                           dataKey="p"
@@ -15626,9 +15626,9 @@ function ReferenceBurnRatePanel() {
                     ))}
                   </div>
 
-                  <div className="h-52 w-full">
+                  <div className="h-64 w-full">
                     <ResponsiveContainer width="100%" height="100%">
-                      <ComposedChart data={chartData} margin={{ top: 6, right: 10, bottom: 28, left: 10 }}>
+                      <ComposedChart data={chartData} margin={{ top: 6, right: 24, bottom: 28, left: 20 }}>
                         <CartesianGrid {...gridProps} />
                         <XAxis
                           dataKey="p"
