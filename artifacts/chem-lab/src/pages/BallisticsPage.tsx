@@ -1220,7 +1220,7 @@ function BurnRateCurveChart({
   const { points, isUserCalibrated, refLaw } = chartData;
 
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
@@ -1407,22 +1407,23 @@ function BurnRateCurveChart({
         )}
       </div>
 
-      <div ref={chartRef} className="h-72 w-full" style={{ cursor: "zoom-in", touchAction: "pan-x" }}>
+      <div ref={chartRef} className="h-52 w-full" style={{ cursor: "zoom-in", touchAction: "pan-x" }}>
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={points} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
+          <ComposedChart data={points} margin={{ top: 6, right: 10, bottom: 28, left: 10 }}>
             <CartesianGrid {...gridProps} />
             <XAxis
               dataKey="p"
               type="number"
               domain={[pMin, pMax]}
-              label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
               type="number"
               domain={[0, "auto"]}
+              tickCount={5}
               label={<BurnRateSvgAxisLabel />}
-              width={54}
+              width={58}
               {...axisProps}
             />
             <ReTooltip
@@ -1728,7 +1729,7 @@ function IspVsOfChart({
   if (!chartData) return null;
 
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
@@ -1780,22 +1781,23 @@ function IspVsOfChart({
           )}
         </div>
       </div>
-      <div className="h-72 w-full" ref={chartRef}>
+      <div className="h-52 w-full" ref={chartRef}>
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
+          <ComposedChart margin={{ top: 6, right: 10, bottom: 28, left: 10 }}>
             <CartesianGrid {...gridProps} />
             <XAxis
               dataKey="of"
               type="number"
               domain={["dataMin", "dataMax"]}
-              label={{ value: "O/F mass ratio", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "O/F mass ratio", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
               type="number"
               domain={["auto", "auto"]}
+              tickCount={5}
               label={<IspSvgAxisLabel />}
-              width={46}
+              width={56}
               {...axisProps}
             />
             <ReTooltip
@@ -1891,7 +1893,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
   if (!chartData) return null;
 
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
@@ -1923,15 +1925,15 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
           )}
         </div>
       </div>
-      <div className="h-72 w-full" ref={chartRef}>
+      <div className="h-52 w-full" ref={chartRef}>
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
+          <ComposedChart margin={{ top: 6, right: 10, bottom: 28, left: 10 }}>
             <CartesianGrid {...gridProps} />
             <XAxis
               dataKey="eps"
               type="number"
               domain={["dataMin", "dataMax"]}
-              label={{ value: "Expansion ratio ε = Ae/At", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Expansion ratio ε = Ae/At", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
@@ -1940,7 +1942,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
               tickCount={5}
               tickFormatter={(v: number) => v.toFixed(0)}
               label={<IspSvgAxisLabel prefix="del." />}
-              width={46}
+              width={56}
               {...axisProps}
             />
             <ReTooltip
@@ -2066,23 +2068,24 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
       </div>
 
       {/* Ab vs Web Fraction */}
-      <div className="h-64 w-full">
+      <div className="h-52 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 4, right: 10, bottom: 22, left: 2 }}>
+          <ComposedChart data={chartData} margin={{ top: 4, right: 44, bottom: 28, left: 10 }}>
             <CartesianGrid {...gridProps} />
             <XAxis
               dataKey="wf"
               type="number"
               domain={[0, 1]}
-              label={{ value: "Web Fraction", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Web Fraction", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
               yAxisId="Ab"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Ab (cm²)", angle: -90, position: "insideLeft", offset: 16, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
-              width={52}
+              tickCount={5}
+              label={{ value: "Ab (cm²)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              width={58}
               {...axisProps}
             />
             <YAxis
@@ -2090,8 +2093,9 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
               orientation="right"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Kn", angle: 90, position: "insideRight", offset: -6, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
-              width={36}
+              tickCount={5}
+              label={{ value: "Kn", angle: 90, position: "insideRight", offset: -4, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              width={40}
               {...axisProps}
             />
             <ReTooltip
@@ -2303,7 +2307,7 @@ function IBTimeSeriesCharts({ ts }: {
   if (!pressureData && !velocityData) return null;
 
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
@@ -2341,23 +2345,24 @@ function IBTimeSeriesCharts({ ts }: {
               label="Download PNG"
             />
           </div>
-          <div ref={pressureRef} className="h-72 w-full">
+          <div ref={pressureRef} className="h-52 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={pressureData} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
+              <ComposedChart data={pressureData} margin={{ top: 6, right: 10, bottom: 28, left: 10 }}>
                 <CartesianGrid {...gridProps} />
                 <XAxis
                   dataKey="t"
                   type="number"
                   domain={["auto", "auto"]}
-                  label={{ value: "Time (s)", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
+                  label={{ value: "Time (s)", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
                   {...axisProps}
                 />
                 <YAxis
                   dataKey="p"
                   type="number"
                   domain={[0, "auto"]}
-                  label={{ value: "Pressure (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
-                  width={52}
+                  tickCount={5}
+                  label={{ value: "Pressure (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+                  width={58}
                   {...axisProps}
                 />
                 <ReTooltip
@@ -2390,23 +2395,24 @@ function IBTimeSeriesCharts({ ts }: {
               label="Download PNG"
             />
           </div>
-          <div ref={velocityRef} className="h-72 w-full">
+          <div ref={velocityRef} className="h-52 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={velocityData} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
+              <ComposedChart data={velocityData} margin={{ top: 6, right: 10, bottom: 28, left: 10 }}>
                 <CartesianGrid {...gridProps} />
                 <XAxis
                   dataKey="x"
                   type="number"
                   domain={["auto", "auto"]}
-                  label={{ value: "Position (m)", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
+                  label={{ value: "Position (m)", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
                   {...axisProps}
                 />
                 <YAxis
                   dataKey="v"
                   type="number"
                   domain={[0, "auto"]}
-                  label={{ value: "Velocity (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
-                  width={52}
+                  tickCount={5}
+                  label={{ value: "Velocity (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+                  width={58}
                   {...axisProps}
                 />
                 <ReTooltip
@@ -2653,7 +2659,7 @@ function MotorPerformanceChart({
   const burnTime = ts.burn_time_s ?? perf?.burn_time_s;
 
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
@@ -2775,15 +2781,15 @@ function MotorPerformanceChart({
         </span>
       </div>
 
-      <div ref={chartRef} className="h-80 w-full">
+      <div ref={chartRef} className="h-52 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 6, right: 44, bottom: 22, left: 2 }}>
+          <ComposedChart data={chartData} margin={{ top: 6, right: 48, bottom: 28, left: 10 }}>
             <CartesianGrid {...gridProps} />
             <XAxis
               dataKey="t"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Time (ms)", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Time (ms)", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
@@ -2791,8 +2797,9 @@ function MotorPerformanceChart({
               orientation="left"
               type="number"
               domain={[0, "auto"]}
-              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
-              width={52}
+              tickCount={5}
+              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              width={58}
               {...axisProps}
             />
             <YAxis
@@ -2800,8 +2807,9 @@ function MotorPerformanceChart({
               orientation="right"
               type="number"
               domain={[0, "auto"]}
-              label={{ value: "Pc (MPa)", angle: 90, position: "insideRight", offset: 16, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
-              width={40}
+              tickCount={5}
+              label={{ value: "Pc (MPa)", angle: 90, position: "insideRight", offset: 14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              width={44}
               {...axisProps}
             />
             <ReTooltip
@@ -2919,7 +2927,7 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
   }, [curves]);
 
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
@@ -2957,22 +2965,23 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
       </div>
 
       {/* Overlaid thrust chart */}
-      <div ref={chartRef} className="h-80 w-full">
+      <div ref={chartRef} className="h-52 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 6, right: 8, bottom: 22, left: 2 }}>
+          <ComposedChart data={chartData} margin={{ top: 6, right: 8, bottom: 28, left: 10 }}>
             <CartesianGrid {...gridProps} />
             <XAxis
               dataKey="t"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Time (ms)", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Time (ms)", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
               type="number"
               domain={[0, "auto"]}
-              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
-              width={52}
+              tickCount={5}
+              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              width={58}
               {...axisProps}
             />
             <ReTooltip
@@ -3079,7 +3088,7 @@ function GunVelocityPositionChart({
 
   const velColor = CHART_COLORS.isp;
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
@@ -3112,23 +3121,24 @@ function GunVelocityPositionChart({
         </div>
       </div>
 
-      <div ref={chartRef} style={{ height: 160 }} className="w-full">
+      <div ref={chartRef} className="h-44 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 6, right: 8, bottom: 22, left: 2 }}>
+          <ComposedChart data={chartData} margin={{ top: 6, right: 8, bottom: 28, left: 10 }}>
             <CartesianGrid {...gridProps} />
             <XAxis
               dataKey="x"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Position (m)", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Position (m)", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
               yAxisId="vel"
               type="number"
               domain={[0, "auto"]}
-              label={{ value: "v (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
-              width={48}
+              tickCount={5}
+              label={{ value: "v (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              width={56}
               {...axisProps}
             />
             <ReTooltip
@@ -3283,7 +3293,7 @@ function GunPressureChart({
   const pcColor  = CHART_COLORS.pc;
   const velColor = CHART_COLORS.isp;
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
@@ -3319,23 +3329,24 @@ function GunPressureChart({
         </div>
       </div>
 
-      <div ref={chartRef} style={{ height: 180 }} className="w-full">
+      <div ref={chartRef} className="h-44 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 6, right: hasVelocity ? 52 : 8, bottom: 22, left: 2 }}>
+          <ComposedChart data={chartData} margin={{ top: 6, right: hasVelocity ? 52 : 8, bottom: 28, left: 10 }}>
             <CartesianGrid {...gridProps} />
             <XAxis
               dataKey="t"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Time (ms)", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Time (ms)", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
               {...axisProps}
             />
             <YAxis
               yAxisId="pc"
               type="number"
               domain={[0, "auto"]}
-              label={{ value: "Pc (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
-              width={48}
+              tickCount={5}
+              label={{ value: "Pc (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              width={56}
               {...axisProps}
             />
             {hasVelocity && (
@@ -3638,7 +3649,7 @@ function ArrheniusPlot({
           />
         </div>
       </div>
-      <div ref={chartRef} className="h-72 w-full">
+      <div ref={chartRef} className="h-52 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={chartData} margin={{ top: 4, right: 10, bottom: 32, left: 4 }}>
             <CartesianGrid {...gridProps} />
@@ -7478,24 +7489,25 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
               </div>
 
               {/* Multi-line chart */}
-              <div className="h-48 w-full mb-3">
+              <div className="h-44 w-full mb-3">
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart
                     data={compareData.merged}
-                    margin={{ top: 6, right: 12, bottom: 22, left: 2 }}
+                    margin={{ top: 6, right: 12, bottom: 28, left: 10 }}
                   >
                     <CartesianGrid {...gridProps} />
                     <XAxis
                       dataKey="year"
                       type="number"
                       domain={[0, 30]}
-                      label={{ value: "Years stored", position: "insideBottom", offset: -12, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                      label={{ value: "Years stored", position: "insideBottom", offset: -14, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
                       {...axisProps}
                     />
                     <YAxis
                       domain={[0, 100]}
+                      tickCount={5}
                       label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
-                      width={42}
+                      width={48}
                       {...axisProps}
                     />
                     <ReTooltip
@@ -7602,20 +7614,21 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                   <ResponsiveContainer width="100%" height="100%">
                     <ComposedChart
                       data={activeCurve.curve}
-                      margin={{ top: 6, right: 12, bottom: 22, left: 2 }}
+                      margin={{ top: 6, right: 12, bottom: 28, left: 10 }}
                     >
                       <CartesianGrid {...gridProps} />
                       <XAxis
                         dataKey="year"
                         type="number"
                         domain={[0, 30]}
-                        label={{ value: "Years stored", position: "insideBottom", offset: -12, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                        label={{ value: "Years stored", position: "insideBottom", offset: -14, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
                         {...axisProps}
                       />
                       <YAxis
                         domain={[0, 100]}
+                        tickCount={5}
                         label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
-                        width={42}
+                        width={48}
                         {...axisProps}
                       />
                       <ReTooltip
@@ -7699,18 +7712,19 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
               </div>
               <div className="h-40 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart data={ageing.temp_vs_life_curve} margin={{ top: 6, right: 12, bottom: 22, left: 2 }}>
+                  <ComposedChart data={ageing.temp_vs_life_curve} margin={{ top: 6, right: 12, bottom: 28, left: 10 }}>
                     <CartesianGrid {...gridProps} />
                     <XAxis
                       dataKey="temp_c"
                       type="number"
                       domain={["dataMin", "dataMax"]}
-                      label={{ value: "Storage temp (°C)", position: "insideBottom", offset: -12, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                      label={{ value: "Storage temp (°C)", position: "insideBottom", offset: -14, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
                       {...axisProps}
                     />
                     <YAxis
+                      tickCount={5}
                       label={{ value: "Service life (yr)", angle: -90, position: "insideLeft", offset: 14, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
-                      width={42}
+                      width={48}
                       {...axisProps}
                     />
                     <ReTooltip
@@ -12262,7 +12276,7 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
   };
 
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
@@ -12366,9 +12380,9 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
             {loading && <span className="text-[13px] text-muted-foreground/40 font-mono">{progress}%</span>}
           </div>
 
-          <div className="h-64 w-full" ref={chartRef}>
+          <div className="h-52 w-full" ref={chartRef}>
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart margin={{ top: 6, right: 10, bottom: 24, left: 2 }}>
+              <ComposedChart margin={{ top: 6, right: 10, bottom: 28, left: 10 }}>
                 <CartesianGrid {...gridProps} />
                 <XAxis
                   dataKey="x"
@@ -12377,8 +12391,8 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
                   label={{
                     value: axis === "pc" ? "Chamber pressure P_c (MPa)" : "Expansion ratio ε = Ae/At",
                     position: "insideBottom",
-                    offset: -13,
-                    fontSize: 14,
+                    offset: -14,
+                    fontSize: 12,
                     fill: "hsl(var(--foreground) / 0.85)",
                   }}
                   tickFormatter={(v: number) => v >= 10 ? v.toFixed(0) : v.toFixed(1)}
@@ -12387,8 +12401,9 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
                 <YAxis
                   type="number"
                   domain={["auto", "auto"]}
+                  tickCount={5}
                   label={<IspSvgAxisLabel prefix="del." />}
-                  width={46}
+                  width={56}
                   {...axisProps}
                 />
                 <ReTooltip
@@ -14689,15 +14704,15 @@ function CalibrateBurnRatePanel({
                   <p className="text-xs font-semibold text-muted-foreground/60 uppercase tracking-wider mb-2">
                     Fitted Curve vs. Measured Data
                   </p>
-                  <div className="h-64 w-full">
+                  <div className="h-52 w-full">
                     <ResponsiveContainer width="100%" height="100%">
-                      <ComposedChart margin={{ top: 8, right: 12, bottom: 24, left: 8 }}>
+                      <ComposedChart margin={{ top: 8, right: 12, bottom: 28, left: 10 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.4)" />
                         <XAxis
                           dataKey="p"
                           type="number"
                           domain={["auto", "auto"]}
-                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
+                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
                           tick={{ fontSize: 11, fill: "hsl(var(--foreground) / 0.85)" }}
                           tickLine={false}
                           axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
@@ -15392,7 +15407,7 @@ function ReferenceBurnRatePanel() {
   }, [selectedEntries, pMin, pMax]);
 
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
@@ -15611,22 +15626,23 @@ function ReferenceBurnRatePanel() {
                     ))}
                   </div>
 
-                  <div className="h-64 w-full">
+                  <div className="h-52 w-full">
                     <ResponsiveContainer width="100%" height="100%">
-                      <ComposedChart data={chartData} margin={{ top: 6, right: 10, bottom: 22, left: 2 }}>
+                      <ComposedChart data={chartData} margin={{ top: 6, right: 10, bottom: 28, left: 10 }}>
                         <CartesianGrid {...gridProps} />
                         <XAxis
                           dataKey="p"
                           type="number"
                           domain={[pMin, pMax]}
-                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -12, fontSize: 14, fill: "hsl(var(--foreground) / 0.85)" }}
+                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
                           {...axisProps}
                         />
                         <YAxis
                           type="number"
                           domain={[0, "auto"]}
+                          tickCount={5}
                           label={<BurnRateSvgAxisLabel />}
-                          width={54}
+                          width={58}
                           {...axisProps}
                         />
                         <ReTooltip
