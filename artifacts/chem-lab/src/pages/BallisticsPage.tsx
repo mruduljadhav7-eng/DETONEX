@@ -1315,8 +1315,8 @@ function BurnRateCurveChart({
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <p className="text-xs text-muted-foreground/50 font-medium uppercase tracking-wide">
-          <BurnRate className="text-muted-foreground/50" /> vs Chamber Pressure
+        <p className="text-xs text-foreground font-medium uppercase tracking-wide">
+          <BurnRate className="text-foreground" /> vs Chamber Pressure
         </p>
         <div className="flex items-center gap-2">
           <ExportButton
@@ -1366,7 +1366,7 @@ function BurnRateCurveChart({
       {/* Pressure range controls */}
       <div className="flex items-center gap-1.5 mb-2">
         <Sliders className="w-3 h-3 text-muted-foreground/40 shrink-0" />
-        <span className="text-xs text-muted-foreground/50 shrink-0">Range:</span>
+        <span className="text-xs text-foreground shrink-0">Range:</span>
         <input
           type="number"
           min={0.1}
@@ -9548,7 +9548,7 @@ function DetailsDrawer({
       >
         <div className="flex items-center gap-2">
           <BookOpen className="w-3.5 h-3.5 text-muted-foreground/50" />
-          <span className="text-[13px] font-semibold text-muted-foreground/70">Physics Details</span>
+          <span className="text-[13px] font-bold text-foreground">Physics Details</span>
           {platformLabel && (
             <span className="text-xs font-semibold px-1.5 py-0.5 rounded border bg-primary/8 text-primary/70 border-primary/20">
               {platformLabel}
@@ -9562,7 +9562,7 @@ function DetailsDrawer({
           {/* Regression coefficients */}
           {reg && (
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1.5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-foreground mb-1.5">
                 Vieille Burn-Rate Law  <span className="font-mono">r = a · P^n</span>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -11088,7 +11088,7 @@ function FormulationCard({
           {(f.composition?.length ?? 0) > 0 && (
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">Composition</div>
+                <div className="text-xs font-bold uppercase tracking-wider text-foreground">Composition</div>
                 <span className={cn(
                   "text-xs font-mono px-1.5 py-0.5 rounded border",
                   fractionOk ? "text-emerald-600 border-emerald-500/30 bg-emerald-500/8" : "text-red-600 border-red-500/30 bg-red-500/8"
@@ -11100,9 +11100,9 @@ function FormulationCard({
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="bg-muted/20 border-b border-border/40">
-                      <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground/70 uppercase tracking-wide">Component</th>
-                      <th className="text-left px-2 py-2 text-xs font-semibold text-muted-foreground/70 uppercase tracking-wide hidden sm:table-cell">Role</th>
-                      <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground/70 uppercase tracking-wide">Mass %</th>
+                      <th className="text-left px-3 py-2 text-xs font-semibold text-foreground uppercase tracking-wide">Component</th>
+                      <th className="text-left px-2 py-2 text-xs font-semibold text-foreground uppercase tracking-wide hidden sm:table-cell">Role</th>
+                      <th className="text-right px-3 py-2 text-xs font-semibold text-foreground uppercase tracking-wide">Mass %</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/30">
@@ -13299,7 +13299,7 @@ function ResultsModal({
                 <div>
                   <div className="flex items-center gap-2 mb-2">
                     <BookOpen className="w-3.5 h-3.5 text-muted-foreground/50" />
-                    <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">Recommended Characterisation</div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-foreground">Recommended Characterisation</div>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {result.recommended_characterisation!.map((c, i) => (
@@ -13313,7 +13313,7 @@ function ResultsModal({
 
               {(result.next_steps?.length ?? 0) > 0 && (
                 <div>
-                  <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">Recommended Next Steps</div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-foreground mb-2">Recommended Next Steps</div>
                   <div className="space-y-1.5">
                     {result.next_steps!.map((step, i) => (
                       <div key={i} className="flex items-start gap-2.5 px-3 py-2 bg-muted/15 border border-border/40 rounded-md">
@@ -13739,7 +13739,7 @@ function ResultsModal({
                     const reg = tabPhysics.details.regression_coefficients!;
                     return (
                       <div className="px-3 py-2.5 bg-sky-500/5 border border-sky-500/20 rounded-lg">
-                        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">Vieille Burn-Rate Law: r = a · P^n</div>
+                        <div className="text-xs font-semibold uppercase tracking-wider text-foreground mb-1.5">Vieille Burn-Rate Law: r = a · P^n</div>
                         <div className="flex flex-wrap gap-2">
                           {reg.a != null && <div className="px-2 py-1 bg-sky-500/8 border border-sky-500/20 rounded text-xs font-mono">a = <strong>{reg.a}</strong></div>}
                           {reg.n != null && <div className="px-2 py-1 bg-sky-500/8 border border-sky-500/20 rounded text-xs font-mono">n = <strong>{reg.n}</strong></div>}
@@ -15580,7 +15580,7 @@ function ReferenceBurnRatePanel() {
                   {/* Pressure range controls */}
                   <div className="flex items-center gap-1.5">
                     <Sliders className="w-3 h-3 text-muted-foreground/40 shrink-0" />
-                    <span className="text-xs text-muted-foreground/50 shrink-0">Range:</span>
+                    <span className="text-xs text-foreground shrink-0">Range:</span>
                     <input
                       type="number"
                       min={0.1}
