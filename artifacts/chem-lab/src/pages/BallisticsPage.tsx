@@ -1220,10 +1220,10 @@ function BurnRateCurveChart({
   const { points, isUserCalibrated, refLaw } = chartData;
 
   const axisProps = {
-    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
-    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
+    axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
   };
 
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
@@ -1415,7 +1415,7 @@ function BurnRateCurveChart({
               dataKey="p"
               type="number"
               domain={[pMin, pMax]}
-              label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               {...axisProps}
             />
             <YAxis
@@ -1729,10 +1729,10 @@ function IspVsOfChart({
   if (!chartData) return null;
 
   const axisProps = {
-    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
-    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
+    axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
   };
 
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
@@ -1789,7 +1789,7 @@ function IspVsOfChart({
               dataKey="of"
               type="number"
               domain={["dataMin", "dataMax"]}
-              label={{ value: "O/F mass ratio", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "O/F mass ratio", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               {...axisProps}
             />
             <YAxis
@@ -1893,10 +1893,10 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
   if (!chartData) return null;
 
   const axisProps = {
-    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
-    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
+    axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
   };
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
@@ -1933,7 +1933,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
               dataKey="eps"
               type="number"
               domain={["dataMin", "dataMax"]}
-              label={{ value: "Expansion ratio ε = Ae/At", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Expansion ratio ε = Ae/At", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               {...axisProps}
             />
             <YAxis
@@ -2040,7 +2040,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
     tick:     { fontSize: 11, fill: "hsl(var(--foreground) / 0.85)" },
     tickLine: false as const,
     tickMargin: 8,
-    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
+    axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
   };
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
@@ -2076,7 +2076,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
               dataKey="wf"
               type="number"
               domain={[0, 1]}
-              label={{ value: "Web Fraction", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Web Fraction", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               {...axisProps}
             />
             <YAxis
@@ -2084,7 +2084,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
               type="number"
               domain={["auto", "auto"]}
               tickCount={5}
-              label={{ value: "Ab (cm²)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Ab (cm²)", angle: -90, position: "insideLeft", offset: 16, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               width={58}
               {...axisProps}
             />
@@ -2094,7 +2094,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
               type="number"
               domain={["auto", "auto"]}
               tickCount={5}
-              label={{ value: "Kn", angle: 90, position: "insideRight", offset: -4, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Kn", angle: 90, position: "insideRight", offset: -4, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               width={40}
               {...axisProps}
             />
@@ -2307,10 +2307,10 @@ function IBTimeSeriesCharts({ ts }: {
   if (!pressureData && !velocityData) return null;
 
   const axisProps = {
-    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
-    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
+    axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
   };
 
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
@@ -2353,7 +2353,7 @@ function IBTimeSeriesCharts({ ts }: {
                   dataKey="t"
                   type="number"
                   domain={["auto", "auto"]}
-                  label={{ value: "Time (s)", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+                  label={{ value: "Time (s)", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                   {...axisProps}
                 />
                 <YAxis
@@ -2361,7 +2361,7 @@ function IBTimeSeriesCharts({ ts }: {
                   type="number"
                   domain={[0, "auto"]}
                   tickCount={5}
-                  label={{ value: "Pressure (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+                  label={{ value: "Pressure (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                   width={58}
                   {...axisProps}
                 />
@@ -2403,7 +2403,7 @@ function IBTimeSeriesCharts({ ts }: {
                   dataKey="x"
                   type="number"
                   domain={["auto", "auto"]}
-                  label={{ value: "Position (m)", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+                  label={{ value: "Position (m)", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                   {...axisProps}
                 />
                 <YAxis
@@ -2411,7 +2411,7 @@ function IBTimeSeriesCharts({ ts }: {
                   type="number"
                   domain={[0, "auto"]}
                   tickCount={5}
-                  label={{ value: "Velocity (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+                  label={{ value: "Velocity (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                   width={58}
                   {...axisProps}
                 />
@@ -2659,10 +2659,10 @@ function MotorPerformanceChart({
   const burnTime = ts.burn_time_s ?? perf?.burn_time_s;
 
   const axisProps = {
-    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
-    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
+    axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
   };
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
@@ -2789,7 +2789,7 @@ function MotorPerformanceChart({
               dataKey="t"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Time (ms)", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Time (ms)", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               {...axisProps}
             />
             <YAxis
@@ -2798,7 +2798,7 @@ function MotorPerformanceChart({
               type="number"
               domain={[0, "auto"]}
               tickCount={5}
-              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               width={58}
               {...axisProps}
             />
@@ -2808,7 +2808,7 @@ function MotorPerformanceChart({
               type="number"
               domain={[0, "auto"]}
               tickCount={5}
-              label={{ value: "Pc (MPa)", angle: 90, position: "insideRight", offset: 14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Pc (MPa)", angle: 90, position: "insideRight", offset: 14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               width={44}
               {...axisProps}
             />
@@ -2927,10 +2927,10 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
   }, [curves]);
 
   const axisProps = {
-    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
-    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
+    axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
   };
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
@@ -2973,14 +2973,14 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
               dataKey="t"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Time (ms)", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Time (ms)", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               {...axisProps}
             />
             <YAxis
               type="number"
               domain={[0, "auto"]}
               tickCount={5}
-              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               width={58}
               {...axisProps}
             />
@@ -3088,10 +3088,10 @@ function GunVelocityPositionChart({
 
   const velColor = CHART_COLORS.isp;
   const axisProps = {
-    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
-    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
+    axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
   };
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
@@ -3129,7 +3129,7 @@ function GunVelocityPositionChart({
               dataKey="x"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Position (m)", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Position (m)", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               {...axisProps}
             />
             <YAxis
@@ -3137,7 +3137,7 @@ function GunVelocityPositionChart({
               type="number"
               domain={[0, "auto"]}
               tickCount={5}
-              label={{ value: "v (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "v (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               width={56}
               {...axisProps}
             />
@@ -3293,10 +3293,10 @@ function GunPressureChart({
   const pcColor  = CHART_COLORS.pc;
   const velColor = CHART_COLORS.isp;
   const axisProps = {
-    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
-    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
+    axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
   };
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
@@ -3337,7 +3337,7 @@ function GunPressureChart({
               dataKey="t"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Time (ms)", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Time (ms)", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               {...axisProps}
             />
             <YAxis
@@ -3345,7 +3345,7 @@ function GunPressureChart({
               type="number"
               domain={[0, "auto"]}
               tickCount={5}
-              label={{ value: "Pc (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+              label={{ value: "Pc (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               width={56}
               {...axisProps}
             />
@@ -3587,8 +3587,10 @@ function ArrheniusPlot({
   };
 
   const axisProps = {
+    tick: { fontSize: 12, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
-    axisLine: { stroke: "hsl(var(--border) / 0.5)" },
+    tickMargin: 8,
+    axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
   };
 
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
@@ -3681,7 +3683,7 @@ function ArrheniusPlot({
                 fill: "hsl(var(--muted-foreground) / 0.5)",
               }}
               width={44}
-              tick={{ fontSize: 11, fill: "hsl(var(--foreground) / 0.85)" }}
+              tick={{ fontSize: 12, fill: "hsl(var(--foreground))", fontWeight: 700 }}
               {...axisProps}
             />
             <ReTooltip
@@ -4111,8 +4113,8 @@ function ThermalKineticsPanel({
                   domain={["dataMin", "dataMax"]}
                   tickFormatter={(v: number) => `${Number(v).toFixed(0)}%`}
                   tickLine={false}
-                  axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
-                  tick={{ fontSize: 11, fill: "hsl(var(--foreground) / 0.85)" }}
+                  axisLine={{ stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 }}
+                  tick={{ fontSize: 12, fill: "hsl(var(--foreground))", fontWeight: 700 }}
                   label={{
                     value: `${sensitivityChart.shortName} mass fraction`,
                     position: "insideBottom",
@@ -4127,8 +4129,8 @@ function ThermalKineticsPanel({
                   domain={["auto", "auto"]}
                   tickFormatter={(v: number) => `${Number(v).toFixed(0)}`}
                   tickLine={false}
-                  axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
-                  tick={{ fontSize: 11, fill: "hsl(var(--foreground) / 0.85)" }}
+                  axisLine={{ stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 }}
+                  tick={{ fontSize: 12, fill: "hsl(var(--foreground))", fontWeight: 700 }}
                   width={36}
                   label={{
                     value: "T_crit (°C)",
@@ -4255,10 +4257,10 @@ function ThermalKineticsPanel({
 // ── Shelf Life & Ageing Panel ──────────────────────────────────────────────────
 
 const AGEING_AXIS_PROPS = {
-  tick: { fontSize: 11, fill: "hsl(var(--foreground) / 0.85)" },
+  tick: { fontSize: 12, fill: "hsl(var(--foreground))", fontWeight: 700 },
   tickLine: false as const,
   tickMargin: 8,
-  axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
+  axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
 };
 
 // Client-side Arrhenius constants mirrored from ageing.py STABILISER_KINETICS
@@ -7500,13 +7502,13 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                       dataKey="year"
                       type="number"
                       domain={[0, 30]}
-                      label={{ value: "Years stored", position: "insideBottom", offset: -14, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                      label={{ value: "Years stored", position: "insideBottom", offset: -14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground) / 0.75)" }}
                       {...axisProps}
                     />
                     <YAxis
                       domain={[0, 100]}
                       tickCount={5}
-                      label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                      label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground) / 0.75)" }}
                       width={48}
                       {...axisProps}
                     />
@@ -7621,13 +7623,13 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                         dataKey="year"
                         type="number"
                         domain={[0, 30]}
-                        label={{ value: "Years stored", position: "insideBottom", offset: -14, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                        label={{ value: "Years stored", position: "insideBottom", offset: -14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground) / 0.75)" }}
                         {...axisProps}
                       />
                       <YAxis
                         domain={[0, 100]}
                         tickCount={5}
-                        label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                        label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground) / 0.75)" }}
                         width={48}
                         {...axisProps}
                       />
@@ -7718,12 +7720,12 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                       dataKey="temp_c"
                       type="number"
                       domain={["dataMin", "dataMax"]}
-                      label={{ value: "Storage temp (°C)", position: "insideBottom", offset: -14, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                      label={{ value: "Storage temp (°C)", position: "insideBottom", offset: -14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground) / 0.75)" }}
                       {...axisProps}
                     />
                     <YAxis
                       tickCount={5}
-                      label={{ value: "Service life (yr)", angle: -90, position: "insideLeft", offset: 14, fontSize: 11, fill: "hsl(var(--muted-foreground) / 0.5)" }}
+                      label={{ value: "Service life (yr)", angle: -90, position: "insideLeft", offset: 14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground) / 0.75)" }}
                       width={48}
                       {...axisProps}
                     />
@@ -12276,10 +12278,10 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
   };
 
   const axisProps = {
-    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
-    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
+    axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
   };
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
@@ -14712,7 +14714,7 @@ function CalibrateBurnRatePanel({
                           dataKey="p"
                           type="number"
                           domain={["auto", "auto"]}
-                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                           tick={{ fontSize: 11, fill: "hsl(var(--foreground) / 0.85)" }}
                           tickLine={false}
                           axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
@@ -15407,10 +15409,10 @@ function ReferenceBurnRatePanel() {
   }, [selectedEntries, pMin, pMax]);
 
   const axisProps = {
-    tick: { fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" },
+    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
-    axisLine: { stroke: "hsl(var(--foreground) / 0.25)" },
+    axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
   };
   const gridProps = { strokeDasharray: "3 3", stroke: "hsl(var(--border) / 0.6)" };
   const tooltipStyle = {
@@ -15634,7 +15636,7 @@ function ReferenceBurnRatePanel() {
                           dataKey="p"
                           type="number"
                           domain={[pMin, pMax]}
-                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -14, fontSize: 12, fill: "hsl(var(--foreground) / 0.85)" }}
+                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                           {...axisProps}
                         />
                         <YAxis
