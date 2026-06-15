@@ -940,7 +940,7 @@ function PhysicsConfidenceBar({ confidence, tags }: { confidence: number; tags?:
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <Activity className="w-3 h-3 text-muted-foreground/50" />
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+          <span className="text-xs font-bold uppercase tracking-wider text-foreground">
             Physics Confidence
           </span>
         </div>
@@ -6584,13 +6584,13 @@ function FormulationReportPreviewModal({
             {(f.composition ?? []).length > 0 && (
               <>
                 <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Composition</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#000000", textTransform: "uppercase", letterSpacing: "0.06em" }}>Composition</span>
                 </div>
                 <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 8, fontSize: 14 }}>
                   <thead>
                     <tr style={{ background: "#e2e8f0" }}>
                       {["Component", "CAS", "Role", "Mass %"].map(h => (
-                        <th key={h} style={{ padding: "6px 8px", fontWeight: 700, color: "#334155", fontSize: 13, textAlign: h === "Mass %" ? "right" : "left", borderBottom: "2px solid #cbd5e1" }}>{h}</th>
+                        <th key={h} style={{ padding: "6px 8px", fontWeight: 700, color: "#000000", fontSize: 13, textAlign: h === "Mass %" ? "right" : "left", borderBottom: "2px solid #cbd5e1" }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -6624,7 +6624,7 @@ function FormulationReportPreviewModal({
             {perfRows.length > 0 && (
               <>
                 <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Predicted Performance</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#000000", textTransform: "uppercase", letterSpacing: "0.06em" }}>Predicted Performance</span>
                 </div>
                 <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 8, fontSize: 14 }}>
                   <thead>
@@ -10200,9 +10200,6 @@ function SafetyScreeningCard({
         <div className="flex items-center gap-2">
           <ShieldAlert className={cn("w-3.5 h-3.5 flex-shrink-0", headerTextCls)} />
           <span className="text-sm font-semibold text-foreground">Safety Screening</span>
-          {sensTag
-            ? <ProvenanceBadge label={sensTag.label} color={sensTag.color} />
-            : <ProvenanceBadge label="Lit. heuristic" color="amber" />}
           {hasMeasuredEntry && (
             <ProvenanceBadge label="Lab data" color="green" />
           )}
@@ -11163,7 +11160,7 @@ function FormulationCard({
                     <MetricCell
                       label={<><ISp /> (delivered)</>}
                       value={`${ispDel.toFixed(0)} s${delta != null ? `  ·  Δ ${delta.toFixed(0)} s` : ""}`}
-                      badgeLabel="Correction factors (literature)"
+                      badgeLabel="Correction factors"
                       badgeColor="amber"
                       tooltip="Delivered Isp after applying non-equilibrium corrections: combustion efficiency, two-phase Al₂O₃ drag, nozzle divergence, and wall heat loss (Sutton RPE §3)"
                       warn={warnIsp}
@@ -11769,7 +11766,7 @@ function SafetyOverviewTable({
     <div className="border border-border/50 rounded-xl overflow-hidden">
       <div className="flex items-center gap-2 px-4 py-2.5 bg-muted/15 border-b border-border/40">
         <ShieldAlert className="w-3.5 h-3.5 text-muted-foreground/50" />
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+        <span className="text-xs font-bold uppercase tracking-wider text-foreground">
           Safety Overview
         </span>
         <span className="text-xs text-muted-foreground/40 ml-1">— click a row to expand that candidate</span>
@@ -11830,7 +11827,7 @@ function SafetyOverviewTable({
           <table className="w-full text-xs border-collapse">
             <thead>
               <tr className="bg-muted/20">
-                <th className="text-left px-3 py-2 font-semibold text-muted-foreground/60 whitespace-nowrap border-r border-border/30">
+                <th className="text-left px-3 py-2 font-semibold text-foreground whitespace-nowrap border-r border-border/30">
                   Metric
                 </th>
                 {rows.map(row => (
@@ -11847,9 +11844,9 @@ function SafetyOverviewTable({
                 if (!anyHasMetric) return null;
                 return (
                   <tr key={metric} className="hover:bg-muted/5">
-                    <td className="px-3 py-2 font-medium text-muted-foreground/70 whitespace-nowrap border-r border-border/30">
+                    <td className="px-3 py-2 font-medium text-foreground whitespace-nowrap border-r border-border/30">
                       {t.label}
-                      <span className="ml-1 text-muted-foreground/40">({t.unit})</span>
+                      <span className="ml-1 text-foreground/60">({t.unit})</span>
                     </td>
                     {rows.map(row => {
                       const val = row.merged[metric];
@@ -13119,12 +13116,12 @@ function ResultsModal({
                     <button
                       onClick={() => available ? switchTab(tab.id) : undefined}
                       className={cn(
-                        "w-full text-left px-3 py-2 text-sm font-medium rounded-lg transition-colors",
+                        "w-full text-left px-3 py-2 text-sm font-bold rounded-lg transition-colors",
                         !available
                           ? "opacity-35 cursor-not-allowed text-muted-foreground/50"
                           : activeTab === tab.id
-                            ? "bg-primary/10 text-primary font-semibold"
-                            : "text-muted-foreground/70 hover:bg-muted/20 hover:text-foreground",
+                            ? "bg-primary/10 text-foreground font-bold"
+                            : "text-foreground hover:bg-muted/20",
                       )}
                     >
                       {tab.label}
@@ -13444,7 +13441,7 @@ function ResultsModal({
                               <MetricCell
                                 label={<><ISp /> (delivered)</>}
                                 value={`${ispDel.toFixed(0)} s${delta != null ? `  ·  Δ ${delta.toFixed(0)} s` : ""}`}
-                                badgeLabel="Correction factors (literature)"
+                                badgeLabel="Correction factors"
                                 badgeColor="amber"
                                 tooltip="Delivered Isp after non-equilibrium corrections: combustion efficiency, two-phase Al₂O₃ drag, nozzle divergence, wall heat loss"
                                 warn={warnIsp}
