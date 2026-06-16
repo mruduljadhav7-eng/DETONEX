@@ -1315,7 +1315,7 @@ function BurnRateCurveChart({
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <p className="text-xs text-foreground font-medium uppercase tracking-wide">
+        <p className="text-xs text-foreground font-bold uppercase tracking-wide">
           <BurnRate className="text-foreground" /> vs Chamber Pressure
         </p>
         <div className="flex items-center gap-2">
@@ -2808,7 +2808,7 @@ function MotorPerformanceChart({
           <Zap className="w-3 h-3 text-primary/60 mt-0.5 shrink-0" />
           <div className="flex flex-col gap-0.5">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">
+              <span className="text-xs font-semibold uppercase tracking-wider text-foreground">
                 Motor Performance — Thrust &amp; Pressure vs Time
               </span>
               {burnClassification && burnClassBadgeStyle && (
@@ -3172,7 +3172,7 @@ function GunVelocityPositionChart({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <Zap className="w-3 h-3 text-blue-500/70" />
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">
+          <span className="text-xs font-semibold uppercase tracking-wider text-foreground">
             Projectile Velocity vs Position
           </span>
         </div>
@@ -3377,7 +3377,7 @@ function GunPressureChart({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <Gauge className="w-3 h-3 text-amber-500/70" />
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">
+          <span className="text-xs font-semibold uppercase tracking-wider text-foreground">
             Ballistic Pressure-Time
           </span>
           {hasVelocity && (
@@ -7248,14 +7248,14 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
           <div className="grid grid-cols-2 gap-3">
             {ageing.service_life_years != null && (
               <div className="flex flex-col gap-0.5 px-3 py-2.5 bg-muted/10 border border-border/40 rounded-xl">
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">Est. Service Life @ 25 °C</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-foreground">Est. Service Life @ 25 °C</span>
                 <span className="text-xl font-bold font-mono text-amber-600 dark:text-amber-400">{ageing.service_life_years.toFixed(1)} yr</span>
                 <span className="text-xs text-muted-foreground/40">Screening estimate — fallback kinetics</span>
               </div>
             )}
             {ageing.service_life_years_40c != null && (
               <div className="flex flex-col gap-0.5 px-3 py-2.5 bg-muted/10 border border-border/40 rounded-xl">
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">Est. Service Life @ 40 °C</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-foreground">Est. Service Life @ 40 °C</span>
                 <span className="text-xl font-bold font-mono text-rose-600 dark:text-rose-400">{ageing.service_life_years_40c.toFixed(1)} yr</span>
                 <span className="text-xs text-muted-foreground/40">Accelerated storage condition</span>
               </div>
@@ -9782,7 +9782,7 @@ function DetailsDrawer({
           {/* IB model assumptions */}
           {assumptions.length > 0 && (
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-foreground mb-1.5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-foreground mb-1.5">
                 0-D IB Model Assumptions
               </div>
               <ul className="space-y-0.5">
@@ -9818,7 +9818,7 @@ function DetailsDrawer({
             ];
             return (
               <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-foreground mb-1.5">
+                <div className="text-xs font-semibold uppercase tracking-wider text-foreground mb-1.5">
                   Nozzle Loss Breakdown
                   {isRocketOrMissile && cb.nozzle_expansion_ratio != null && (
                     <span className="ml-1.5 font-mono font-normal text-foreground">
@@ -11531,7 +11531,7 @@ function FormulationCard({
                 ) : (
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-foreground">
                         Grain Geometry Comparison
                       </span>
                       <button
@@ -12376,7 +12376,7 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
       {/* Header + toggle */}
       <div className="flex items-start justify-between gap-2 flex-wrap">
         <div>
-          <p className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wide">Parametric Sweep</p>
+          <p className="text-xs font-bold text-foreground uppercase tracking-wide">Parametric Sweep</p>
           <p className="text-[13px] text-muted-foreground/40 leading-tight mt-0.5">Vary one parameter — see <ISp />, <CStar />, <Tf /></p>
         </div>
         <div className="flex items-center gap-px rounded border border-border/30 overflow-hidden text-xs">
@@ -12642,7 +12642,7 @@ function NozzleStationsComparePanel({
     <div className="space-y-3">
       {/* Header */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+        <div className="text-xs font-bold uppercase tracking-wider text-foreground">
           Station Properties — {candidates.length} candidates
           {showDelta && (
             <span className="ml-2 text-[13px] font-normal text-muted-foreground/40">
@@ -12680,7 +12680,7 @@ function NozzleStationsComparePanel({
             <tr className="bg-muted/30 border-b border-border/20">
               <th
                 rowSpan={2}
-                className="text-left px-2 py-1.5 font-semibold text-muted-foreground/70 w-40 font-sans border-r border-border/30 align-middle"
+                className="text-left px-2 py-1.5 font-bold text-foreground w-40 font-sans border-r border-border/30 align-middle"
               >
                 Property
               </th>
@@ -12688,7 +12688,7 @@ function NozzleStationsComparePanel({
                 <th
                   key={key}
                   colSpan={colsPerStation}
-                  className="text-center px-2 py-1 font-semibold text-muted-foreground/70 border-r border-border/30 last:border-r-0 font-sans"
+                  className="text-center px-2 py-1 font-bold text-foreground border-r border-border/30 last:border-r-0 font-sans"
                 >
                   {label}
                 </th>
@@ -12700,13 +12700,13 @@ function NozzleStationsComparePanel({
                   {candidates.map((c, ci) => (
                     <th
                       key={ci}
-                      className="text-right px-2 py-1 font-semibold text-muted-foreground/60 whitespace-nowrap text-[13px] font-sans"
+                      className="text-right px-2 py-1 font-semibold text-foreground whitespace-nowrap text-[13px] font-sans"
                     >
                       {c.label}
                     </th>
                   ))}
                   {showDelta && (
-                    <th className="text-center px-1 py-1 text-muted-foreground/40 whitespace-nowrap text-[13px] font-sans border-r border-border/20 last:border-r-0 font-normal">
+                    <th className="text-center px-1 py-1 text-foreground whitespace-nowrap text-[13px] font-sans border-r border-border/20 last:border-r-0 font-normal">
                       Δ%
                     </th>
                   )}
@@ -12722,9 +12722,9 @@ function NozzleStationsComparePanel({
               if (!anyHasData) return null;
               return (
                 <tr key={key} className={ri % 2 === 0 ? "bg-background/40" : "bg-muted/10"}>
-                  <td className="px-2 py-1 text-muted-foreground/70 font-sans text-xs whitespace-nowrap border-r border-border/30">
+                  <td className="px-2 py-1 text-foreground font-sans text-xs whitespace-nowrap border-r border-border/30">
                     {label}
-                    {unit && <span className="text-muted-foreground/40 ml-0.5">({unit})</span>}
+                    {unit && <span className="text-foreground ml-0.5">({unit})</span>}
                   </td>
                   {NOZZLE_STATIONS_ORDER.map(({ key: sKey }) => (
                     <React.Fragment key={sKey}>
@@ -12770,13 +12770,13 @@ function NozzleStationsComparePanel({
           if (!hasAny) return null;
           return (
             <div key={ci}>
-              <div className="text-[13px] font-semibold text-muted-foreground/50 uppercase tracking-wide mb-1">
+              <div className="text-[13px] font-semibold text-foreground uppercase tracking-wide mb-1">
                 {c.label}
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {pf.c_star_m_s != null && (
                   <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-                    <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wide">c*</div>
+                    <div className="text-[13px] text-foreground uppercase tracking-wide">c*</div>
                     <div className="text-[13px] font-mono font-bold text-foreground/80">
                       {pf.c_star_m_s.toFixed(1)} <span className="font-normal">m/s</span>
                     </div>
@@ -12784,19 +12784,19 @@ function NozzleStationsComparePanel({
                 )}
                 {pf.CF_vac != null && (
                   <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-                    <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wide">C_F (vac)</div>
+                    <div className="text-[13px] text-foreground uppercase tracking-wide">C_F (vac)</div>
                     <div className="text-[13px] font-mono font-bold text-foreground/80">{pf.CF_vac.toFixed(4)}</div>
                   </div>
                 )}
                 {pf.Pc_over_Pe != null && (
                   <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-                    <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wide">Pc / Pe</div>
+                    <div className="text-[13px] text-foreground uppercase tracking-wide">Pc / Pe</div>
                     <div className="text-[13px] font-mono font-bold text-foreground/80">{pf.Pc_over_Pe.toFixed(2)}</div>
                   </div>
                 )}
                 {pf.ve_vac_m_s != null && (
                   <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-                    <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wide">v_e (vac)</div>
+                    <div className="text-[13px] text-foreground uppercase tracking-wide">v_e (vac)</div>
                     <div className="text-[13px] font-mono font-bold text-foreground/80">
                       {pf.ve_vac_m_s.toFixed(0)} <span className="font-normal">m/s</span>
                     </div>
@@ -12813,7 +12813,7 @@ function NozzleStationsComparePanel({
         <div className="rounded-md border border-border/30">
           <button
             onClick={() => setMfExpanded(x => !x)}
-            className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-muted-foreground/70 hover:text-foreground/80 transition-colors"
+            className="w-full flex items-center justify-between px-3 py-2 text-xs font-bold text-foreground hover:text-foreground/80 transition-colors"
           >
             <span>Mole Fractions</span>
             <span>{mfExpanded ? "▲" : "▼"}</span>
@@ -12825,7 +12825,7 @@ function NozzleStationsComparePanel({
                 if (Object.keys(mf).length === 0) return null;
                 return (
                   <div key={ci} className="px-3 py-2">
-                    <div className="text-[13px] font-semibold text-muted-foreground/50 uppercase tracking-wide mb-1">
+                    <div className="text-[13px] font-semibold text-foreground uppercase tracking-wide mb-1">
                       {c.label}
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-0.5">
@@ -12898,7 +12898,7 @@ function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: 
     <div className="space-y-3">
       {/* Header row */}
       <div className="flex items-center justify-between">
-        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+        <div className="text-xs font-bold uppercase tracking-wider text-foreground">
           Station Properties&nbsp;
           <span className={`px-1 py-px rounded text-[13px] font-bold ${isCEA ? "bg-green-500/15 text-green-700 dark:text-green-400" : "bg-amber-500/15 text-amber-700 dark:text-amber-400"}`}>
             {isCEA ? "RocketCEA equilibrium" : "Isentropic estimate"}
@@ -12958,25 +12958,25 @@ function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {pf.c_star_m_s  != null && (
           <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-            <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wide">c*</div>
+            <div className="text-[13px] text-foreground uppercase tracking-wide">c*</div>
             <div className="text-[13px] font-mono font-bold text-foreground/80">{pf.c_star_m_s.toFixed(1)} <span className="text-[13px] font-normal">m/s</span></div>
           </div>
         )}
         {pf.CF_vac != null && (
           <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-            <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wide">C_F (vac)</div>
+            <div className="text-[13px] text-foreground uppercase tracking-wide">C_F (vac)</div>
             <div className="text-[13px] font-mono font-bold text-foreground/80">{pf.CF_vac.toFixed(4)}</div>
           </div>
         )}
         {pf.Pc_over_Pe != null && (
           <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-            <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wide">Pc / Pe</div>
+            <div className="text-[13px] text-foreground uppercase tracking-wide">Pc / Pe</div>
             <div className="text-[13px] font-mono font-bold text-foreground/80">{pf.Pc_over_Pe.toFixed(2)}</div>
           </div>
         )}
         {pf.ve_vac_m_s != null && (
           <div className="px-2 py-1.5 bg-muted/10 border border-border/30 rounded text-center">
-            <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wide">v_e (vac)</div>
+            <div className="text-[13px] text-foreground uppercase tracking-wide">v_e (vac)</div>
             <div className="text-[13px] font-mono font-bold text-foreground/80">{pf.ve_vac_m_s.toFixed(0)} <span className="text-[13px] font-normal">m/s</span></div>
           </div>
         )}
@@ -12987,7 +12987,7 @@ function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: 
         <div className="rounded-md border border-border/30">
           <button
             onClick={() => setMfExpanded(x => !x)}
-            className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-muted-foreground/70 hover:text-foreground/80 transition-colors"
+            className="w-full flex items-center justify-between px-3 py-2 text-xs font-bold text-foreground hover:text-foreground/80 transition-colors"
           >
             <span>Mole Fractions — {Object.keys(mf).length} species</span>
             <span className="text-xs">{mfExpanded ? "▲" : "▼"}</span>
@@ -13643,36 +13643,36 @@ function ResultsModal({
                     const cb = tabPhysics.details.correction_breakdown!;
                     return (
                       <div className="px-3 py-2.5 bg-muted/10 border border-border/30 rounded-lg space-y-1">
-                        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1.5">
+                        <div className="text-xs font-semibold uppercase tracking-wider text-foreground mb-1.5">
                           Non-equilibrium Correction Breakdown (Sutton RPE §3)
                         </div>
                         {cb.combustion_efficiency_loss_pct != null && (
                           <div className="flex justify-between text-xs">
-                            <span className="text-muted-foreground/60">Combustion efficiency loss</span>
+                            <span className="text-foreground">Combustion efficiency loss</span>
                             <span className="font-mono text-foreground/70">{cb.combustion_efficiency_loss_pct.toFixed(1)} %</span>
                           </div>
                         )}
                         {cb.two_phase_drag_loss_pct != null && (
                           <div className="flex justify-between text-xs">
-                            <span className="text-muted-foreground/60">Two-phase drag (Al₂O₃)</span>
+                            <span className="text-foreground">Two-phase drag (Al₂O₃)</span>
                             <span className="font-mono text-foreground/70">{cb.two_phase_drag_loss_pct.toFixed(1)} %</span>
                           </div>
                         )}
                         {cb.divergence_loss_pct != null && (
                           <div className="flex justify-between text-xs">
-                            <span className="text-muted-foreground/60">Nozzle divergence loss</span>
+                            <span className="text-foreground">Nozzle divergence loss</span>
                             <span className="font-mono text-foreground/70">{cb.divergence_loss_pct.toFixed(1)} %</span>
                           </div>
                         )}
                         {cb.heat_loss_pct != null && (
                           <div className="flex justify-between text-xs">
-                            <span className="text-muted-foreground/60">Wall heat loss</span>
+                            <span className="text-foreground">Wall heat loss</span>
                             <span className="font-mono text-foreground/70">{cb.heat_loss_pct.toFixed(1)} %</span>
                           </div>
                         )}
                         {cb.total_loss_pct != null && (
                           <div className="flex justify-between text-xs border-t border-border/30 pt-1 mt-1">
-                            <span className="text-muted-foreground/80 font-semibold">Total loss</span>
+                            <span className="text-foreground font-bold">Total loss</span>
                             <span className="font-mono font-bold text-foreground/80">{cb.total_loss_pct.toFixed(1)} %</span>
                           </div>
                         )}
@@ -13865,7 +13865,7 @@ function ResultsModal({
                         { label: "Charge Density", value: det.rho_charge_g_cm3.toFixed(3), unit: "g/cm³", hint: "Harmonic-mean theoretical maximum density of blend" },
                       ] as const).map(({ label, value, unit, hint }) => (
                         <div key={label} className="flex flex-col gap-0.5 px-3 py-2.5 bg-muted/10 border border-border/40 rounded-xl" title={hint}>
-                          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">{label}</span>
+                          <span className="text-xs font-semibold uppercase tracking-wider text-foreground">{label}</span>
                           <span className={cn("text-xl font-bold font-mono", label === "TNT Equiv." ? tntColor : "text-foreground/80")}>{value}</span>
                           <span className="text-xs text-muted-foreground/50">{unit}</span>
                         </div>
@@ -13875,20 +13875,20 @@ function ResultsModal({
                     {/* Secondary parameters */}
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-[13px]">
                       <div className="px-3 py-2 bg-muted/8 border border-border/30 rounded-lg space-y-0.5">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">HE Mass Fraction</p>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-foreground">HE Mass Fraction</p>
                         <p className="font-mono text-foreground/70">{(det.explosive_mass_frac * 100).toFixed(1)} wt%</p>
                         <p className="text-xs text-muted-foreground/40">Fraction of blend that is high-energy filler</p>
                       </div>
                       {det.phi != null && (
                         <div className="px-3 py-2 bg-muted/8 border border-border/30 rounded-lg space-y-0.5">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">K-J φ Parameter</p>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-foreground">K-J φ Parameter</p>
                           <p className="font-mono text-foreground/70">{det.phi.toFixed(4)}</p>
                           <p className="text-xs text-muted-foreground/40">φ = N·M^0.5·Q^0.5 (blend)</p>
                         </div>
                       )}
                       {det.Q_blend_cal_g != null && (
                         <div className="px-3 py-2 bg-muted/8 border border-border/30 rounded-lg space-y-0.5">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">Heat of Explosion</p>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Heat of Explosion</p>
                           <p className="font-mono text-foreground/70">{det.Q_blend_cal_g.toFixed(0)} cal/g</p>
                           <p className="text-xs text-muted-foreground/40">Mass-fraction weighted Q (HE fraction)</p>
                         </div>
@@ -13961,7 +13961,7 @@ function ResultsModal({
                       return (
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-foreground">
                               JWL Equation of State — Hydrocode Input (AUTODYN / LS-DYNA)
                             </p>
                             <div className="flex items-center gap-1.5 flex-wrap">
@@ -14032,10 +14032,10 @@ function ResultsModal({
                             <table className="w-full text-[13px] font-mono border-collapse">
                               <thead>
                                 <tr className="border-b border-border/30">
-                                  <th className="text-left px-2 py-1.5 text-muted-foreground/50 font-semibold uppercase tracking-wide text-[12px]">Parameter</th>
-                                  <th className="text-right px-2 py-1.5 text-muted-foreground/50 font-semibold uppercase tracking-wide text-[12px]">Value</th>
-                                  <th className="text-left px-2 py-1.5 text-muted-foreground/50 font-semibold uppercase tracking-wide text-[12px]">Unit</th>
-                                  <th className="text-left px-2 py-1.5 text-muted-foreground/50 font-semibold uppercase tracking-wide text-[12px] hidden sm:table-cell">Description</th>
+                                  <th className="text-left px-2 py-1.5 text-foreground font-semibold uppercase tracking-wide text-[12px]">Parameter</th>
+                                  <th className="text-right px-2 py-1.5 text-foreground font-semibold uppercase tracking-wide text-[12px]">Value</th>
+                                  <th className="text-left px-2 py-1.5 text-foreground font-semibold uppercase tracking-wide text-[12px]">Unit</th>
+                                  <th className="text-left px-2 py-1.5 text-foreground font-semibold uppercase tracking-wide text-[12px] hidden sm:table-cell">Description</th>
                                 </tr>
                               </thead>
                               <tbody>
@@ -14077,7 +14077,7 @@ function ResultsModal({
 
                     {/* Method + references */}
                     <div className="px-3 py-2.5 bg-muted/8 border border-border/30 rounded-lg space-y-1.5">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">Method</p>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Method</p>
                       <p className="text-[13px] text-muted-foreground/60 leading-relaxed">
                         Kamlet-Jacobs (1968) empirical equations: D (km/s) = 1.01 × φ<sup>0.5</sup> × (1 + 1.30ρ₀),
                         P<sub>CJ</sub> (GPa) = ρ₀D²/4. Blend mixing: mass-fraction-weighted N, Q; mole-weighted M.
@@ -14169,7 +14169,7 @@ function ResultsModal({
           {activeTab === "sensitivity" && (
             <>
               <ModelSectionHeader
-                title="Sensitivity Screening (Open-Literature Component Correlations)"
+                title="Sensitivity Screening (Literature Component Correlations)"
                 subtitle="Screening model: open literature component class sensitivity correlations (LLNL Dobratz LLNL-PD, Meyer–Köhler–Homburg, UN GHS). Not a substitute for BAM drop-hammer, BAM friction, ESD spark, or DSC onset measurements. Mandatory lab testing required before any experimental work."
                 flag={solverFlags.sensitivity}
               />
@@ -15527,7 +15527,7 @@ function ReferenceBurnRatePanel() {
               {/* Formulation list */}
               <div className="space-y-1">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-foreground">
                     {entries.length} formulation{entries.length !== 1 ? "s" : ""} · click to toggle on chart
                   </span>
                   <div className="flex items-center gap-2">
