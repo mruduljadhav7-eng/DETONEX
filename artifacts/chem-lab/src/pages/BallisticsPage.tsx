@@ -3739,8 +3739,9 @@ function ArrheniusPlot({
               dataKey="logk"
               type="number"
               domain={yDomain}
+              tickCount={5}
+              tickFormatter={(v: number) => Number(v).toFixed(1)}
               label={<GenericYAxisLabelLeft value="log₁₀(k / s⁻¹)" fontSize={12} />}
-              tick={{ fontSize: 12, fill: "hsl(var(--foreground))", fontWeight: 700 }}
               width={76}
               {...axisProps}
             />
