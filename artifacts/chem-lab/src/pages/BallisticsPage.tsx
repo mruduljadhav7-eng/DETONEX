@@ -1626,7 +1626,7 @@ function IspSvgAxisLabel({
 }) {
   if (!viewBox) return null;
   const { x, y, height } = viewBox;
-  const cx = x + 16;
+  const cx = x + 7;
   const cy = y + height / 2;
   return (
     <text
@@ -1635,14 +1635,15 @@ function IspSvgAxisLabel({
       transform={`translate(${cx},${cy}) rotate(-90)`}
       textAnchor="middle"
       dominantBaseline="central"
-      fontSize={12}
-      fill="hsl(var(--muted-foreground) / 0.85)"
+      fontSize={13}
+      fontWeight={700}
+      fill="hsl(var(--foreground))"
       style={{ fontFamily: "inherit" }}
     >
-      {prefix && <tspan>{prefix} </tspan>}
-      <tspan fontWeight={600} fill={CHART_COLORS.isp}>I</tspan>
-      <tspan fontWeight={500} fontSize={9} dy={4} fill={CHART_COLORS.isp}>sp</tspan>
-      <tspan dy={-4} fontWeight={400} fill="hsl(var(--muted-foreground) / 0.85)"> (s)</tspan>
+      {prefix && <tspan fontWeight={700}>{prefix} </tspan>}
+      <tspan fontWeight={700} fill={CHART_COLORS.isp}>I</tspan>
+      <tspan fontWeight={700} fontSize={10} dy={4} fill={CHART_COLORS.isp}>sp</tspan>
+      <tspan dy={-4} fontWeight={700} fill="hsl(var(--foreground))"> (s)</tspan>
     </text>
   );
 }
@@ -1651,13 +1652,13 @@ function IspSvgAxisLabel({
 
 function BurnRateSvgAxisLabel({
   viewBox,
-  fontSize = 12,
-  dx = 16,
+  fontSize = 13,
+  dx = 7,
 }: {
   viewBox?: { x: number; y: number; width: number; height: number };
-  /** Font size passed through to the SVG text element. Defaults to 12. */
+  /** Font size passed through to the SVG text element. Defaults to 13. */
   fontSize?: number;
-  /** Horizontal offset from the left edge of the viewBox. Defaults to 16. */
+  /** Horizontal offset from the left edge of the viewBox. Defaults to 7. */
   dx?: number;
 }) {
   if (!viewBox) return null;
@@ -1672,11 +1673,12 @@ function BurnRateSvgAxisLabel({
       textAnchor="middle"
       dominantBaseline="central"
       fontSize={fontSize}
-      fill="hsl(var(--muted-foreground) / 0.85)"
+      fontWeight={700}
+      fill="hsl(var(--foreground))"
       style={{ fontFamily: "inherit" }}
     >
-      <tspan fontWeight={600} fill={CHART_COLORS.burnRate}>ṙ</tspan>
-      <tspan fontWeight={400} fill="hsl(var(--muted-foreground) / 0.85)"> (mm/s)</tspan>
+      <tspan fontWeight={700} fill={CHART_COLORS.burnRate}>ṙ</tspan>
+      <tspan fontWeight={700} fill="hsl(var(--foreground))"> (mm/s)</tspan>
     </text>
   );
 }
@@ -3665,8 +3667,9 @@ function ArrheniusPlot({
                 value: "Temperature (°C)  /  1000·T⁻¹ (K⁻¹)",
                 position: "insideBottom",
                 offset: -26,
-                fontSize: 11,
-                fill: "hsl(var(--muted-foreground) / 0.5)",
+                fontSize: 12,
+                fontWeight: 700,
+                fill: "hsl(var(--foreground))",
               }}
               {...axisProps}
             />
@@ -3678,12 +3681,13 @@ function ArrheniusPlot({
                 value: "log₁₀(k / s⁻¹)",
                 angle: -90,
                 position: "insideLeft",
-                offset: 14,
-                fontSize: 11,
-                fill: "hsl(var(--muted-foreground) / 0.5)",
+                offset: 16,
+                fontSize: 12,
+                fontWeight: 700,
+                fill: "hsl(var(--foreground))",
               }}
-              width={44}
               tick={{ fontSize: 12, fill: "hsl(var(--foreground))", fontWeight: 700 }}
+              width={76}
               {...axisProps}
             />
             <ReTooltip
@@ -4119,8 +4123,9 @@ function ThermalKineticsPanel({
                     value: `${sensitivityChart.shortName} mass fraction`,
                     position: "insideBottom",
                     offset: -10,
-                    fontSize: 11,
-                    fill: "hsl(var(--muted-foreground) / 0.5)",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    fill: "hsl(var(--foreground))",
                   }}
                 />
                 <YAxis
@@ -4137,8 +4142,9 @@ function ThermalKineticsPanel({
                     angle: -90,
                     position: "insideLeft",
                     offset: 12,
-                    fontSize: 11,
-                    fill: "hsl(var(--muted-foreground) / 0.5)",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    fill: "hsl(var(--foreground))",
                   }}
                 />
                 <ReTooltip
@@ -7502,13 +7508,13 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                       dataKey="year"
                       type="number"
                       domain={[0, 30]}
-                      label={{ value: "Years stored", position: "insideBottom", offset: -14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground) / 0.75)" }}
+                      label={{ value: "Years stored", position: "insideBottom", offset: -14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                       {...axisProps}
                     />
                     <YAxis
                       domain={[0, 100]}
                       tickCount={5}
-                      label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground) / 0.75)" }}
+                      label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                       width={48}
                       {...axisProps}
                     />
@@ -7623,13 +7629,13 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                         dataKey="year"
                         type="number"
                         domain={[0, 30]}
-                        label={{ value: "Years stored", position: "insideBottom", offset: -14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground) / 0.75)" }}
+                        label={{ value: "Years stored", position: "insideBottom", offset: -14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                         {...axisProps}
                       />
                       <YAxis
                         domain={[0, 100]}
                         tickCount={5}
-                        label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground) / 0.75)" }}
+                        label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                         width={48}
                         {...axisProps}
                       />
@@ -7720,12 +7726,12 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                       dataKey="temp_c"
                       type="number"
                       domain={["dataMin", "dataMax"]}
-                      label={{ value: "Storage temp (°C)", position: "insideBottom", offset: -14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground) / 0.75)" }}
+                      label={{ value: "Storage temp (°C)", position: "insideBottom", offset: -14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                       {...axisProps}
                     />
                     <YAxis
                       tickCount={5}
-                      label={{ value: "Service life (yr)", angle: -90, position: "insideLeft", offset: 14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground) / 0.75)" }}
+                      label={{ value: "Service life (yr)", angle: -90, position: "insideLeft", offset: 14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                       width={48}
                       {...axisProps}
                     />
