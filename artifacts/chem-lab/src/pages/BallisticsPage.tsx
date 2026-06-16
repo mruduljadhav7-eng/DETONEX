@@ -1423,7 +1423,7 @@ function BurnRateCurveChart({
               domain={[0, "auto"]}
               tickCount={5}
               label={<BurnRateSvgAxisLabel />}
-              width={58}
+              width={72}
               {...axisProps}
             />
             <ReTooltip
@@ -1683,6 +1683,68 @@ function BurnRateSvgAxisLabel({
   );
 }
 
+// ── Generic Y-axis SVG label components ────────────────────────────────────────
+
+function GenericYAxisLabelLeft({
+  viewBox,
+  value,
+  color,
+  fontSize = 13,
+}: {
+  viewBox?: { x: number; y: number; width: number; height: number };
+  value?: string;
+  color?: string;
+  fontSize?: number;
+}) {
+  if (!viewBox) return null;
+  const { x, y, height } = viewBox;
+  return (
+    <text
+      x={0}
+      y={0}
+      transform={`translate(${x + 7},${y + height / 2}) rotate(-90)`}
+      textAnchor="middle"
+      dominantBaseline="central"
+      fontSize={fontSize}
+      fontWeight={700}
+      fill={color || "hsl(var(--foreground))"}
+      style={{ fontFamily: "inherit" }}
+    >
+      {value}
+    </text>
+  );
+}
+
+function GenericYAxisLabelRight({
+  viewBox,
+  value,
+  color,
+  fontSize = 13,
+}: {
+  viewBox?: { x: number; y: number; width: number; height: number };
+  value?: string;
+  color?: string;
+  fontSize?: number;
+}) {
+  if (!viewBox) return null;
+  const { x, y, width, height } = viewBox;
+  return (
+    <text
+      x={0}
+      y={0}
+      transform={`translate(${x + width - 7},${y + height / 2}) rotate(90)`}
+      textAnchor="middle"
+      dominantBaseline="central"
+      fontSize={fontSize}
+      fontWeight={700}
+      fill={color || "hsl(var(--foreground))"}
+      style={{ fontFamily: "inherit" }}
+    >
+      {value}
+    </text>
+  );
+}
+
 // ── Isp vs O/F Ratio Chart ──────────────────────────────────────────────────────
 
 function IspVsOfChart({
@@ -1799,7 +1861,7 @@ function IspVsOfChart({
               domain={["auto", "auto"]}
               tickCount={5}
               label={<IspSvgAxisLabel />}
-              width={56}
+              width={70}
               {...axisProps}
             />
             <ReTooltip
@@ -1944,7 +2006,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
               tickCount={5}
               tickFormatter={(v: number) => v.toFixed(0)}
               label={<IspSvgAxisLabel prefix="del." />}
-              width={56}
+              width={70}
               {...axisProps}
             />
             <ReTooltip
@@ -2086,8 +2148,8 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
               type="number"
               domain={["auto", "auto"]}
               tickCount={5}
-              label={{ value: "Ab (cm²)", angle: -90, position: "insideLeft", offset: 16, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
-              width={58}
+              label={<GenericYAxisLabelLeft value="Ab (cm²)" />}
+              width={72}
               {...axisProps}
             />
             <YAxis
@@ -2096,8 +2158,8 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
               type="number"
               domain={["auto", "auto"]}
               tickCount={5}
-              label={{ value: "Kn", angle: 90, position: "insideRight", offset: -4, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
-              width={40}
+              label={<GenericYAxisLabelRight value="Kn" />}
+              width={60}
               {...axisProps}
             />
             <ReTooltip
@@ -2363,8 +2425,8 @@ function IBTimeSeriesCharts({ ts }: {
                   type="number"
                   domain={[0, "auto"]}
                   tickCount={5}
-                  label={{ value: "Pressure (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
-                  width={58}
+                  label={<GenericYAxisLabelLeft value="Pressure (MPa)" />}
+                  width={72}
                   {...axisProps}
                 />
                 <ReTooltip
@@ -2413,8 +2475,8 @@ function IBTimeSeriesCharts({ ts }: {
                   type="number"
                   domain={[0, "auto"]}
                   tickCount={5}
-                  label={{ value: "Velocity (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
-                  width={58}
+                  label={<GenericYAxisLabelLeft value="Velocity (m/s)" />}
+                  width={72}
                   {...axisProps}
                 />
                 <ReTooltip
@@ -2800,8 +2862,8 @@ function MotorPerformanceChart({
               type="number"
               domain={[0, "auto"]}
               tickCount={5}
-              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
-              width={58}
+              label={<GenericYAxisLabelLeft value="Thrust (N)" />}
+              width={72}
               {...axisProps}
             />
             <YAxis
@@ -2810,8 +2872,8 @@ function MotorPerformanceChart({
               type="number"
               domain={[0, "auto"]}
               tickCount={5}
-              label={{ value: "Pc (MPa)", angle: 90, position: "insideRight", offset: 14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
-              width={44}
+              label={<GenericYAxisLabelRight value="Pc (MPa)" />}
+              width={60}
               {...axisProps}
             />
             <ReTooltip
@@ -2982,8 +3044,8 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
               type="number"
               domain={[0, "auto"]}
               tickCount={5}
-              label={{ value: "Thrust (N)", angle: -90, position: "insideLeft", offset: 16, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
-              width={58}
+              label={<GenericYAxisLabelLeft value="Thrust (N)" />}
+              width={72}
               {...axisProps}
             />
             <ReTooltip
@@ -3139,8 +3201,8 @@ function GunVelocityPositionChart({
               type="number"
               domain={[0, "auto"]}
               tickCount={5}
-              label={{ value: "v (m/s)", angle: -90, position: "insideLeft", offset: 16, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
-              width={56}
+              label={<GenericYAxisLabelLeft value="v (m/s)" />}
+              width={70}
               {...axisProps}
             />
             <ReTooltip
@@ -3347,8 +3409,8 @@ function GunPressureChart({
               type="number"
               domain={[0, "auto"]}
               tickCount={5}
-              label={{ value: "Pc (MPa)", angle: -90, position: "insideLeft", offset: 16, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
-              width={56}
+              label={<GenericYAxisLabelLeft value="Pc (MPa)" />}
+              width={70}
               {...axisProps}
             />
             {hasVelocity && (
@@ -3357,8 +3419,8 @@ function GunPressureChart({
                 orientation="right"
                 type="number"
                 domain={[0, "auto"]}
-                label={{ value: "v (m/s)", angle: 90, position: "insideRight", offset: -4, fontSize: 12, fill: velColor + "99" }}
-                width={44}
+                label={<GenericYAxisLabelRight value="v (m/s)" color={velColor + "99"} fontSize={12} />}
+                width={60}
                 tick={{ fontSize: 11, fill: velColor + "99" }}
                 tickLine={false}
                 axisLine={{ stroke: velColor + "40" }}
@@ -3677,15 +3739,7 @@ function ArrheniusPlot({
               dataKey="logk"
               type="number"
               domain={yDomain}
-              label={{
-                value: "log₁₀(k / s⁻¹)",
-                angle: -90,
-                position: "insideLeft",
-                offset: 16,
-                fontSize: 12,
-                fontWeight: 700,
-                fill: "hsl(var(--foreground))",
-              }}
+              label={<GenericYAxisLabelLeft value="log₁₀(k / s⁻¹)" fontSize={12} />}
               tick={{ fontSize: 12, fill: "hsl(var(--foreground))", fontWeight: 700 }}
               width={76}
               {...axisProps}
@@ -4136,16 +4190,8 @@ function ThermalKineticsPanel({
                   tickLine={false}
                   axisLine={{ stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 }}
                   tick={{ fontSize: 12, fill: "hsl(var(--foreground))", fontWeight: 700 }}
-                  width={36}
-                  label={{
-                    value: "T_crit (°C)",
-                    angle: -90,
-                    position: "insideLeft",
-                    offset: 12,
-                    fontSize: 12,
-                    fontWeight: 700,
-                    fill: "hsl(var(--foreground))",
-                  }}
+                  width={65}
+                  label={<GenericYAxisLabelLeft value="T_crit (°C)" fontSize={12} />}
                 />
                 <ReTooltip
                   contentStyle={{
@@ -7514,8 +7560,8 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                     <YAxis
                       domain={[0, 100]}
                       tickCount={5}
-                      label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground))" }}
-                      width={48}
+                      label={<GenericYAxisLabelLeft value="Stabiliser (%)" fontSize={12} />}
+                      width={65}
                       {...axisProps}
                     />
                     <ReTooltip
@@ -7635,8 +7681,8 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                       <YAxis
                         domain={[0, 100]}
                         tickCount={5}
-                        label={{ value: "Stabiliser (%)", angle: -90, position: "insideLeft", offset: 14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground))" }}
-                        width={48}
+                        label={<GenericYAxisLabelLeft value="Stabiliser (%)" fontSize={12} />}
+                        width={65}
                         {...axisProps}
                       />
                       <ReTooltip
@@ -7731,8 +7777,8 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                     />
                     <YAxis
                       tickCount={5}
-                      label={{ value: "Service life (yr)", angle: -90, position: "insideLeft", offset: 14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground))" }}
-                      width={48}
+                      label={<GenericYAxisLabelLeft value="Service life (yr)" fontSize={12} />}
+                      width={65}
                       {...axisProps}
                     />
                     <ReTooltip
