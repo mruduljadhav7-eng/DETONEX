@@ -1977,8 +1977,8 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <p className="text-xs text-muted-foreground/50 font-medium uppercase tracking-wide">
-          Delivered <ISp className="text-muted-foreground/50" /> vs Expansion Ratio (<Eps className="text-muted-foreground/50" /> sweep)
+        <p className="text-xs text-foreground font-bold uppercase tracking-wide">
+          Delivered <ISp className="text-foreground" /> vs Expansion Ratio (<Eps className="text-foreground" /> sweep)
         </p>
         <div className="flex items-center gap-2 flex-wrap justify-end">
           {current_eps != null && currentChartIsp != null && (
@@ -2058,7 +2058,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
           label="Download PNG"
         />
       </div>
-      <p className="text-xs text-muted-foreground/40 mt-1 leading-snug">
+      <p className="text-xs text-foreground mt-1 leading-snug">
         Non-equilibrium nozzle model (combustion efficiency + two-phase drag + divergence + heat loss).
         Higher ε increases divergence efficiency but with diminishing returns beyond ε ≈ 20–30.
       </p>
@@ -2123,7 +2123,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-muted-foreground/50 font-medium uppercase tracking-wide">
+        <p className="text-xs text-foreground font-bold uppercase tracking-wide">
           Burn Profile — {geomLabel} Grain
         </p>
         <span className={cn("text-xs font-semibold px-1.5 py-0.5 rounded border", classClr)}>
@@ -3685,12 +3685,12 @@ function ArrheniusPlot({
   return (
     <div className="mb-3">
       <div className="flex items-center justify-between mb-1">
-        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">
+        <div className="text-xs font-bold uppercase tracking-wider text-foreground">
           Arrhenius Plot — log₁₀(k) vs 1000/T
         </div>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1">
-            <span className="text-[13px] text-muted-foreground/50 whitespace-nowrap">τ limit:</span>
+            <span className="text-[13px] text-foreground whitespace-nowrap">τ limit:</span>
             <div className="flex rounded overflow-hidden border border-border/40">
               {SAFE_LIFE_OPTIONS.map(opt => (
                 <button
@@ -3700,7 +3700,7 @@ function ArrheniusPlot({
                     "px-1.5 py-0.5 text-[13px] leading-none transition-colors",
                     safeLifeYears === opt.years
                       ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-semibold"
-                      : "text-muted-foreground/50 hover:bg-muted/30",
+                      : "text-foreground hover:bg-muted/30",
                   )}
                 >
                   {opt.label}
@@ -4033,7 +4033,7 @@ function ThermalKineticsPanel({
 
   return (
     <div>
-      <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2 flex items-center gap-1.5">
+      <div className="text-xs font-bold uppercase tracking-wider text-foreground mb-2 flex items-center gap-1.5">
         <Flame className="w-3 h-3" />
         Thermal Kinetics — Arrhenius Decomposition
         <ProvenanceBadge label="Arrhenius lit." color="amber" />
@@ -4065,12 +4065,12 @@ function ThermalKineticsPanel({
           </div>
         )}
         {kin.dsc_onset_weighted_c != null && kin.dsc_onset_weighted_c !== kin.dsc_onset_c && (
-          <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-xs font-mono text-muted-foreground/60">
+          <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-xs font-mono text-foreground">
             DSC weighted = <strong>{kin.dsc_onset_weighted_c.toFixed(0)} °C</strong>
           </div>
         )}
         {kin.dH_decomp_J_g != null && (
-          <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-xs font-mono text-muted-foreground/60">
+          <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-xs font-mono text-foreground">
             ΔH_decomp = <strong>{kin.dH_decomp_J_g.toFixed(0)} J/g</strong>
           </div>
         )}
@@ -4082,7 +4082,7 @@ function ThermalKineticsPanel({
           {/* Threshold selector — only shown when we have Arrhenius params for client-side recompute */}
           {kin.ea_kj_mol != null && kin.ln_a_s != null && (
             <div className="flex items-center gap-1.5 mb-1.5">
-              <span className="text-xs text-muted-foreground/50 font-medium">Storage threshold:</span>
+              <span className="text-xs text-foreground font-medium">Storage threshold:</span>
               <div className="flex items-center gap-1">
                 {STORAGE_THRESHOLD_OPTIONS.map((d) => (
                   <button
@@ -4092,7 +4092,7 @@ function ThermalKineticsPanel({
                       "px-1.5 py-0.5 rounded text-xs font-medium border transition-colors",
                       storageDays === d
                         ? "bg-primary/15 border-primary/40 text-primary"
-                        : "bg-transparent border-border/30 text-muted-foreground/50 hover:border-border/60 hover:text-muted-foreground/70",
+                        : "bg-transparent border-border/30 text-foreground hover:border-border/60",
                     )}
                   >
                     {d}d
@@ -4154,7 +4154,7 @@ function ThermalKineticsPanel({
         <div className="mb-3">
           <div className="flex items-center gap-1.5 mb-1">
             <Sliders className="w-3 h-3 text-muted-foreground/50" />
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50">
+            <div className="text-xs font-semibold uppercase tracking-wider text-foreground">
               T_crit Sensitivity — {sensitivityChart.shortName} mass fraction (±20 %)
             </div>
           </div>
@@ -5949,7 +5949,7 @@ function AgeingTestPlannerUI({
           {showPlanner
             ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />
             : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />}
-          <span className="text-[13px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+          <span className="text-[13px] font-bold uppercase tracking-wider text-foreground">
             Accelerated Ageing Test Planner
           </span>
           <span className="text-[12px] font-mono text-muted-foreground/40 ml-1">
@@ -6019,7 +6019,7 @@ function AgeingTestPlannerUI({
           {/* Inputs */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <span className="text-[13px] font-semibold text-muted-foreground/60 uppercase tracking-wide block">
+              <span className="text-[13px] font-semibold text-foreground uppercase tracking-wide block">
                 Target service life
               </span>
               <div className="flex items-center gap-1.5">
@@ -6033,7 +6033,7 @@ function AgeingTestPlannerUI({
               </div>
             </div>
             <div className="space-y-1">
-              <span className="text-[13px] font-semibold text-muted-foreground/60 uppercase tracking-wide block">
+              <span className="text-[13px] font-semibold text-foreground uppercase tracking-wide block">
                 Max test duration
               </span>
               <div className="flex items-center gap-1.5">
@@ -6050,7 +6050,7 @@ function AgeingTestPlannerUI({
 
           {/* Oven temp selector */}
           <div>
-            <span className="text-[13px] font-semibold text-muted-foreground/60 uppercase tracking-wide block mb-1.5">
+            <span className="text-[13px] font-semibold text-foreground uppercase tracking-wide block mb-1.5">
               Oven temperatures
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -6091,7 +6091,7 @@ function AgeingTestPlannerUI({
           )}
           {plannerMatrix && plannerMatrix.rows.length > 0 && (
             <>
-              <p className="text-[13px] text-muted-foreground/55 leading-snug">
+              <p className="text-[13px] text-foreground leading-snug">
                 Simulating{" "}
                 <strong className="text-foreground/70">{targetYears} yr</strong> at{" "}
                 {storageTemp} °C.{" "}
@@ -6112,13 +6112,13 @@ function AgeingTestPlannerUI({
                 <table className="w-full text-xs border-collapse">
                   <thead>
                     <tr className="bg-muted/15 border-b border-border/30">
-                      <th className="text-left px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">Temp</th>
-                      <th className="text-left px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">Protocol</th>
-                      <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">Accel.</th>
-                      <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">Duration</th>
-                      <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">Equiv. storage</th>
+                      <th className="text-left px-2.5 py-1.5 font-semibold text-foreground uppercase text-[12px] tracking-wide whitespace-nowrap">Temp</th>
+                      <th className="text-left px-2.5 py-1.5 font-semibold text-foreground uppercase text-[12px] tracking-wide whitespace-nowrap">Protocol</th>
+                      <th className="text-right px-2.5 py-1.5 font-semibold text-foreground uppercase text-[12px] tracking-wide whitespace-nowrap">Accel.</th>
+                      <th className="text-right px-2.5 py-1.5 font-semibold text-foreground uppercase text-[12px] tracking-wide whitespace-nowrap">Duration</th>
+                      <th className="text-right px-2.5 py-1.5 font-semibold text-foreground uppercase text-[12px] tracking-wide whitespace-nowrap">Equiv. storage</th>
                       {showDepletion && (
-                        <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">Change</th>
+                        <th className="text-right px-2.5 py-1.5 font-semibold text-foreground uppercase text-[12px] tracking-wide whitespace-nowrap">Change</th>
                       )}
                     </tr>
                   </thead>
@@ -7223,7 +7223,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
 
   return (
     <div>
-      <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2 flex items-center gap-1.5">
+      <div className="text-xs font-bold uppercase tracking-wider text-foreground mb-2 flex items-center gap-1.5">
         <Clock className="w-3 h-3" />
         Shelf Life &amp; Ageing — Stabiliser Depletion ODE
         <ProvenanceBadge label="Arrhenius lit." color="amber" />
@@ -7301,7 +7301,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
           <div className="flex flex-wrap items-center gap-2 mb-3">
             {ageing.stabiliser_name && (
               <div className="px-2 py-1 bg-emerald-500/8 border border-emerald-500/20 rounded text-xs">
-                <span className="text-muted-foreground/60">Stabiliser: </span>
+                <span className="text-foreground">Stabiliser: </span>
                 <strong className="text-emerald-700 dark:text-emerald-400">{ageing.stabiliser_name}</strong>
               </div>
             )}
@@ -7331,7 +7331,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                 "flex items-center gap-1 px-2 py-1 rounded border text-xs font-medium transition-colors",
                 missionMode
                   ? "bg-blue-500/10 border-blue-500/40 text-blue-600 dark:text-blue-400"
-                  : "bg-muted/10 border-border/40 text-muted-foreground/70 hover:border-blue-400/40 hover:text-blue-500/80",
+                  : "bg-muted/10 border-border/40 text-foreground hover:border-blue-400/40 hover:text-blue-500/80",
               )}
             >
               <Thermometer className="w-3 h-3" />
@@ -7643,22 +7643,22 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
               {/* Summary metrics */}
               <div className="grid grid-cols-2 gap-2 mb-3">
                 <div className="px-2.5 py-2 bg-muted/10 border border-border/30 rounded">
-                  <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
+                  <div className="text-[13px] text-foreground uppercase tracking-wider mb-0.5">
                     Service life @ {selectedTemp}°C
                   </div>
                   <div className="text-[15px] font-bold text-foreground/80 font-mono">
                     {_fmtYears(activeCurve.service_life_years)}
                   </div>
-                  <div className="text-[13px] text-muted-foreground/40 mt-0.5">90% depletion threshold</div>
+                  <div className="text-[13px] text-foreground mt-0.5">90% depletion threshold</div>
                 </div>
                 <div className="px-2.5 py-2 bg-amber-500/5 border border-amber-500/20 rounded">
-                  <div className="text-[13px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">
+                  <div className="text-[13px] text-foreground uppercase tracking-wider mb-0.5">
                     Accelerated @ 50°C
                   </div>
                   <div className="text-[15px] font-bold text-amber-700 dark:text-amber-400 font-mono">
                     {_fmtYears(ageing.service_life_years_50c)}
                   </div>
-                  <div className="text-[13px] text-muted-foreground/40 mt-0.5">Accelerated ageing ref.</div>
+                  <div className="text-[13px] text-foreground mt-0.5">Accelerated ageing ref.</div>
                 </div>
               </div>
 
@@ -7858,7 +7858,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
               {showTestPlanner
                 ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />
                 : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />}
-              <span className="text-[13px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+              <span className="text-[13px] font-bold uppercase tracking-wider text-foreground">
                 Accelerated Ageing Test Planner
               </span>
               <span className="text-[12px] font-mono text-muted-foreground/40 ml-1">
@@ -7870,7 +7870,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
               <div className="px-3 py-3 space-y-3">
                 {/* Document reference */}
                 <div className="space-y-1">
-                  <span className="text-[13px] font-semibold text-muted-foreground/60 uppercase tracking-wide block">
+                  <span className="text-[13px] font-semibold text-foreground uppercase tracking-wide block">
                     Document / project reference
                     <span className="ml-1 font-normal text-muted-foreground/35 normal-case tracking-normal">optional</span>
                   </span>
@@ -7888,7 +7888,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                 {/* Inputs row */}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <span className="text-[13px] font-semibold text-muted-foreground/60 uppercase tracking-wide block">
+                    <span className="text-[13px] font-semibold text-foreground uppercase tracking-wide block">
                       Target service life
                     </span>
                     <div className="flex items-center gap-1.5">
@@ -7905,7 +7905,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[13px] font-semibold text-muted-foreground/60 uppercase tracking-wide block">
+                    <span className="text-[13px] font-semibold text-foreground uppercase tracking-wide block">
                       Max test duration
                     </span>
                     <div className="flex items-center gap-1.5">
@@ -7925,7 +7925,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
 
                 {/* Oven temp selector */}
                 <div>
-                  <span className="text-[13px] font-semibold text-muted-foreground/60 uppercase tracking-wide block mb-1.5">
+                  <span className="text-[13px] font-semibold text-foreground uppercase tracking-wide block mb-1.5">
                     Oven temperatures
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -7981,7 +7981,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                 )}
                 {plannerMatrix && plannerMatrix.rows.length > 0 && (
                   <>
-                    <p className="text-[13px] text-muted-foreground/55 leading-snug">
+                    <p className="text-[13px] text-foreground leading-snug">
                       Simulating{" "}
                       <strong className="text-foreground/70">{plannerTargetYears} yr</strong> at{" "}
                       {selectedTemp} °C → target depletion{" "}
@@ -7997,22 +7997,22 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                       <table className="w-full text-xs border-collapse">
                         <thead>
                           <tr className="bg-muted/15 border-b border-border/30">
-                            <th className="text-left px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">
+                            <th className="text-left px-2.5 py-1.5 font-semibold text-foreground uppercase text-[12px] tracking-wide whitespace-nowrap">
                               Temp
                             </th>
-                            <th className="text-left px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">
+                            <th className="text-left px-2.5 py-1.5 font-semibold text-foreground uppercase text-[12px] tracking-wide whitespace-nowrap">
                               Protocol
                             </th>
-                            <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">
+                            <th className="text-right px-2.5 py-1.5 font-semibold text-foreground uppercase text-[12px] tracking-wide whitespace-nowrap">
                               Accel.
                             </th>
-                            <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">
+                            <th className="text-right px-2.5 py-1.5 font-semibold text-foreground uppercase text-[12px] tracking-wide whitespace-nowrap">
                               Duration
                             </th>
-                            <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">
+                            <th className="text-right px-2.5 py-1.5 font-semibold text-foreground uppercase text-[12px] tracking-wide whitespace-nowrap">
                               Equiv. storage
                             </th>
-                            <th className="text-right px-2.5 py-1.5 font-semibold text-muted-foreground/60 uppercase text-[12px] tracking-wide whitespace-nowrap">
+                            <th className="text-right px-2.5 py-1.5 font-semibold text-foreground uppercase text-[12px] tracking-wide whitespace-nowrap">
                               Depletion
                             </th>
                           </tr>
@@ -9698,7 +9698,7 @@ function DetailsDrawer({
           {/* Detailed sensitivity section */}
           {physics.sensitivity && (
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mb-2 flex items-center gap-1.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-foreground mb-2 flex items-center gap-1.5">
                 <ShieldAlert className="w-3 h-3" />
                 Safety Screening — Threshold Detail
               </div>
@@ -9782,7 +9782,7 @@ function DetailsDrawer({
           {/* IB model assumptions */}
           {assumptions.length > 0 && (
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-foreground mb-1.5">
                 0-D IB Model Assumptions
               </div>
               <ul className="space-y-0.5">
@@ -9818,10 +9818,10 @@ function DetailsDrawer({
             ];
             return (
               <div>
-                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1.5">
+                <div className="text-xs font-bold uppercase tracking-wider text-foreground mb-1.5">
                   Nozzle Loss Breakdown
                   {isRocketOrMissile && cb.nozzle_expansion_ratio != null && (
-                    <span className="ml-1.5 font-mono font-normal text-muted-foreground/40">
+                    <span className="ml-1.5 font-mono font-normal text-foreground">
                       ε = {cb.nozzle_expansion_ratio.toFixed(1)}
                     </span>
                   )}
@@ -10099,7 +10099,7 @@ function SensitivityRow({ metric, value, rowLabel, tooltip, displayOverride }: {
   return (
     <div className="flex items-center gap-2.5 py-0.5" title={tooltip ?? t.tooltip}>
       <div className="w-[96px] flex-shrink-0">
-        <span className="text-xs text-muted-foreground/80 font-medium">{rowLabel ?? t.label}</span>
+        <span className="text-xs text-foreground font-medium">{rowLabel ?? t.label}</span>
       </div>
       <div className="flex-1 h-2 bg-muted/30 rounded-full overflow-hidden">
         <div className={cn("h-full rounded-full transition-all", barCls)} style={{ width: `${barPct}%` }} />
