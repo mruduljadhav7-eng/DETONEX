@@ -196,7 +196,7 @@ def simulate_gun_charge(
         burn_t = t_burn_end if t_burn_end > 0 else t
 
         pressures_mpa = [p / 1e6 for p in pressures]
-        pressures_mpa_smooth = _smooth(pressures_mpa, window=5)
+        pressures_mpa_smooth = _smooth(pressures_mpa, window=21)
 
         series_step = max(1, len(times) // 400)
         return {

@@ -939,7 +939,7 @@ function PhysicsConfidenceBar({ confidence, tags }: { confidence: number; tags?:
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          <Activity className="w-3 h-3 text-muted-foreground/50" />
+          <Activity className="w-4 h-4 text-foreground/70" />
           <span className="text-xs font-bold uppercase tracking-wider text-foreground">
             Physics Confidence
           </span>
@@ -2391,8 +2391,8 @@ function IBTimeSeriesCharts({ ts }: {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 flex items-center gap-1.5">
-          <Activity className="w-3 h-3" />
+        <div className="text-xs font-semibold uppercase tracking-wider text-foreground/70 flex items-center gap-1.5">
+          <Activity className="w-4 h-4 text-foreground/70" />
           Interior Ballistics Time-Series
         </div>
         <ExportButton onClick={handleDownloadCSV} label="Download CSV" />
@@ -3376,7 +3376,7 @@ function GunPressureChart({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          <Gauge className="w-3 h-3 text-amber-500/70" />
+          <Gauge className="w-4 h-4 text-amber-600" />
           <span className="text-xs font-semibold uppercase tracking-wider text-foreground">
             Ballistic Pressure-Time
           </span>
@@ -8272,8 +8272,8 @@ function ParallelCoordsChart({
 }) {
   if (!candidates.length) return null;
 
-  const W = 520; const H = 260;
-  const PAD = { top: 22, bottom: 36, left: 32, right: 24 };
+  const W = 720; const H = 380;
+  const PAD = { top: 22, bottom: 44, left: 40, right: 28 };
   const innerW = W - PAD.left - PAD.right;
   const innerH = H - PAD.top - PAD.bottom;
 
@@ -10640,7 +10640,7 @@ function FormulationCompareModal({
     <tr>
       <td
         colSpan={3}
-        className="px-3 py-1.5 text-[12px] font-bold uppercase tracking-widest text-muted-foreground/50 bg-muted/15 border-t border-b border-border/30"
+        className="px-3 py-1.5 text-[12px] font-bold uppercase tracking-widest text-foreground/80 bg-muted/20 border-t border-b border-border/30"
       >
         {title}
       </td>
@@ -10649,7 +10649,7 @@ function FormulationCompareModal({
 
   return (
     <div
-      className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-start justify-center overflow-y-auto py-8 px-4"
+      className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm flex items-start justify-center overflow-y-auto py-8 pb-16 px-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div className="relative bg-background border border-border/60 w-full max-w-5xl rounded-2xl shadow-2xl overflow-hidden">
@@ -10684,7 +10684,7 @@ function FormulationCompareModal({
           <table className="w-full text-xs border-collapse">
             <thead>
               <tr className="border-b border-border/40 bg-muted/20">
-                <th className="px-3 py-2.5 text-left text-xs font-semibold text-muted-foreground/70 uppercase tracking-wide w-[36%]">Metric / Component</th>
+                <th className="px-3 py-2.5 text-left text-xs font-bold text-foreground uppercase tracking-wide w-[36%]">Metric / Component</th>
                 <th className="px-3 py-2.5 text-right text-xs font-semibold text-foreground/80 uppercase tracking-wide w-[32%]">
                   <span className="inline-flex items-center gap-1.5 justify-end">
                     <span className="w-5 h-5 rounded-md bg-primary/15 text-primary text-[12px] font-bold flex items-center justify-center flex-shrink-0">
@@ -10714,10 +10714,10 @@ function FormulationCompareModal({
                 const w = compareWinner(mfA, mfB, true);
                 return (
                   <tr key={name} className={stripeCls(i)}>
-                    <td className="px-3 py-2 font-medium text-foreground/85">
+                    <td className="px-3 py-2 font-bold text-foreground">
                       {name}
                       {(cA?.role || cB?.role) && (
-                        <span className="ml-1.5 text-[12px] font-mono text-muted-foreground/50 bg-muted/20 px-1 py-0.5 rounded">
+                        <span className="ml-1.5 text-[12px] font-mono text-foreground/50 bg-muted/20 px-1 py-0.5 rounded font-normal">
                           {cA?.role ?? cB?.role}
                         </span>
                       )}
@@ -10736,7 +10736,7 @@ function FormulationCompareModal({
                     const w = compareWinner(row.a, row.b, row.higherIsBetter);
                     return (
                       <tr key={i} className={stripeCls(i)}>
-                        <td className="px-3 py-2 text-foreground/75">{row.label}</td>
+                        <td className="px-3 py-2 font-medium text-foreground">{row.label}</td>
                         <CompareCell
                           value={row.a != null ? row.fmt(row.a) : null}
                           winner={w}
@@ -10761,7 +10761,7 @@ function FormulationCompareModal({
                     const w = compareWinner(row.a, row.b, true);
                     return (
                       <tr key={row.label} className={stripeCls(i)}>
-                        <td className="px-3 py-2 text-foreground/75">{row.label}</td>
+                        <td className="px-3 py-2 font-medium text-foreground">{row.label}</td>
                         <CompareCell
                           value={row.a != null ? row.fmt(row.a) : null}
                           winner={w}
@@ -10785,14 +10785,14 @@ function FormulationCompareModal({
                   {sectionHead("Notes")}
                   {(fA.manufacturing_considerations || fB.manufacturing_considerations) && (
                     <tr className={stripeCls(0)}>
-                      <td className="px-3 py-2 text-foreground/75">Manufacturing</td>
-                      <td className="px-3 py-2 text-xs text-foreground/65 leading-relaxed">{fA.manufacturing_considerations ?? "—"}</td>
-                      <td className="px-3 py-2 text-xs text-foreground/65 leading-relaxed">{fB.manufacturing_considerations ?? "—"}</td>
+                      <td className="px-3 py-2 font-medium text-foreground">Manufacturing</td>
+                      <td className="px-3 py-2 text-xs text-foreground/80 leading-relaxed">{fA.manufacturing_considerations ?? "—"}</td>
+                      <td className="px-3 py-2 text-xs text-foreground/80 leading-relaxed">{fB.manufacturing_considerations ?? "—"}</td>
                     </tr>
                   )}
                   {(fA.regulatory_notes || fB.regulatory_notes) && (
                     <tr className={stripeCls(1)}>
-                      <td className="px-3 py-2 text-foreground/75">Regulatory</td>
+                      <td className="px-3 py-2 font-medium text-foreground">Regulatory</td>
                       <td className="px-3 py-2 text-xs text-red-600/80 leading-relaxed">{fA.regulatory_notes ?? "—"}</td>
                       <td className="px-3 py-2 text-xs text-red-600/80 leading-relaxed">{fB.regulatory_notes ?? "—"}</td>
                     </tr>
@@ -12452,8 +12452,9 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
                   type="number"
                   domain={["auto", "auto"]}
                   tickCount={5}
+                  tickFormatter={(v: number) => v.toFixed(1)}
                   label={<IspSvgAxisLabel prefix="del." />}
-                  width={56}
+                  width={76}
                   {...axisProps}
                 />
                 <ReTooltip
@@ -13240,10 +13241,20 @@ function ResultsModal({
                 </div>
               )}
 
+              {formulations.length >= 2 && (
+                <SafetyOverviewTable
+                  formulations={formulations}
+                  physicsPerFormulation={physicsPerFormulation}
+                  physics={physics}
+                  onSelectCard={handleSelectCard}
+                  recommendedIdx={recommendedIdx}
+                />
+              )}
+
               {(result.safety_warnings?.length ?? 0) > 0 && (
                 <div className="border border-red-500/30 bg-red-500/5 rounded-xl overflow-hidden">
                   <div className="flex items-center gap-2 px-4 py-2.5 border-b border-red-500/20">
-                    <ShieldAlert className="w-4 h-4 text-red-600" />
+                    <ShieldAlert className="w-5 h-5 text-red-600" />
                     <span className="text-xs font-semibold text-red-700 dark:text-red-400 uppercase tracking-wider">Safety Warnings</span>
                   </div>
                   <div className="px-4 py-3 space-y-1.5">
@@ -13255,16 +13266,6 @@ function ResultsModal({
                     ))}
                   </div>
                 </div>
-              )}
-
-              {formulations.length >= 2 && (
-                <SafetyOverviewTable
-                  formulations={formulations}
-                  physicsPerFormulation={physicsPerFormulation}
-                  physics={physics}
-                  onSelectCard={handleSelectCard}
-                  recommendedIdx={recommendedIdx}
-                />
               )}
 
               <div>
@@ -17726,7 +17727,7 @@ export default function BallisticsPage() {
             <div className="px-4 py-4 space-y-4 border-t border-border/40">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-[13px] uppercase tracking-wider text-foreground font-bold">Chamber Pressure ( MPa )</label>
+                  <label className="text-[13px] uppercase tracking-wider text-foreground font-bold">Chamber Pressure (<span className="normal-case">MPa</span>)</label>
                   <p className="text-xs text-muted-foreground/40">Reference pressure for burn-rate regression. Default: 7.0 MPa</p>
                   <input
                     type="number"
