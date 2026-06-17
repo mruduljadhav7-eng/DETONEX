@@ -11127,7 +11127,6 @@ function FormulationCard({
           </button>
         </div>
       </div>
-
       {open && (
         <div className="border-t border-border/40 px-4 pt-3.5 pb-4 space-y-4">
 
@@ -11198,287 +11197,284 @@ function FormulationCard({
               ? (PROPELLANT_CLASS_LABELS[detectedClass] ?? detectedClass.replace(/_/g, "-"))
               : null;
             return (
-            <div>
-              <div className="flex items-center justify-between mb-1.5 gap-2 flex-wrap">
-                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">Predicted Performance</div>
-                {detectedLabel && (
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground/60">
-                    <span className="text-muted-foreground/40">Detected class:</span>
-                    <span className="px-1.5 py-0.5 rounded bg-primary/8 border border-primary/15 font-mono text-primary/70 font-medium">
-                      {detectedLabel}
-                    </span>
-                  </div>
-                )}
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {perf.specific_impulse_s != null && (
-                  <MetricCell
-                    label={<><ISp /> (vac, theor.)</>}
-                    value={`${perf.specific_impulse_s.toFixed(0)} s`}
-                    badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
-                    badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
-                    tooltip="Theoretical vacuum Isp from CEA equilibrium flow — assumes perfect combustion, isentropic expansion, and no nozzle losses"
-                    warn={warnIsp}
-                  />
-                )}
-                {isPhysicsComputed && physics.top_metrics?.isp_delivered_s != null && (() => {
-                  const ispDel   = physics.top_metrics!.isp_delivered_s as number;
-                  const ispTheor = physics.top_metrics?.specific_impulse_s as number | null | undefined;
-                  const delta    = ispTheor != null ? ispDel - ispTheor : null;
-                  return (
+              <div>
+                <div className="flex items-center justify-between mb-1.5 gap-2 flex-wrap">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">Predicted Performance</div>
+                  {detectedLabel && (
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground/60">
+                      <span className="text-muted-foreground/40">Detected class:</span>
+                      <span className="px-1.5 py-0.5 rounded bg-primary/8 border border-primary/15 font-mono text-primary/70 font-medium">
+                        {detectedLabel}
+                      </span>
+                    </div>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {perf.specific_impulse_s != null && (
                     <MetricCell
-                      label={<><ISp /> (delivered)</>}
-                      value={`${ispDel.toFixed(0)} s${delta != null ? `  ·  Δ ${delta.toFixed(0)} s` : ""}`}
-                      badgeLabel="Correction factors"
-                      badgeColor="amber"
-                      tooltip="Delivered Isp after applying non-equilibrium corrections: combustion efficiency, two-phase Al₂O₃ drag, nozzle divergence, and wall heat loss (Sutton RPE §3)"
+                      label={<><ISp /> (vac, theor.)</>}
+                      value={`${perf.specific_impulse_s.toFixed(0)} s`}
+                      badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
+                      badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
+                      tooltip="Theoretical vacuum Isp from CEA equilibrium flow — assumes perfect combustion, isentropic expansion, and no nozzle losses"
                       warn={warnIsp}
                     />
-                  );
-                })()}
-                {perf.c_star_m_s != null && (
-                  <MetricCell
-                    label={<><CStar /> (char. vel.)</>}
-                    value={`${perf.c_star_m_s.toFixed(0)} m/s`}
-                    badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
-                    badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
-                    tooltip="Characteristic velocity — combustion performance independent of nozzle geometry; use for comparing propellant formulations"
-                    warn={warnCStar}
-                  />
-                )}
-                {perf.burning_rate_mm_s != null && (
-                  <MetricCell
-                    label={<><BurnRate /> burn rate</>}
-                    value={`${perf.burning_rate_mm_s.toFixed(1)} mm/s`}
-                    badgeLabel={burnTag?.label ?? (isPhysicsComputed ? "Vieille law" : undefined)}
-                    badgeColor={burnTag?.color ?? (isPhysicsComputed ? "blue" : undefined)}
-                  />
-                )}
-                {perf.reference_pressure_mpa != null && (
-                  <MetricCell
-                    label="Ref. pressure"
-                    value={`${perf.reference_pressure_mpa.toFixed(1)} MPa`}
-                  />
-                )}
-                {perf.pressure_exponent_n != null && (
-                  <MetricCell
-                    label="Pressure exp."
-                    value={perf.pressure_exponent_n.toFixed(3)}
-                    badgeLabel={burnTag?.label ?? (isPhysicsComputed ? "Vieille law" : undefined)}
-                    badgeColor={burnTag?.color ?? (isPhysicsComputed ? "blue" : undefined)}
-                  />
-                )}
-                {perf.flame_temperature_k != null && (
-                  <MetricCell
-                    label={<><Tf /> flame temp.</>}
-                    value={`${perf.flame_temperature_k.toFixed(0)} K`}
-                    badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
-                    badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
-                    warn={warnTFlame}
-                  />
-                )}
-                {perf.density_g_cm3 != null && (
-                  <MetricCell
-                    label={<><Density /> density</>}
-                    value={`${perf.density_g_cm3.toFixed(3)} g/cm³`}
-                    badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
-                    badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
-                  />
-                )}
-                {perf.peak_chamber_pressure_mpa != null && (
-                  <MetricCell
-                    label={<><Pc /> peak pressure</>}
-                    value={`${perf.peak_chamber_pressure_mpa.toFixed(1)} MPa`}
-                    badgeLabel={ibTag?.label ?? (isPhysicsComputed ? "0-D IB" : undefined)}
-                    badgeColor={ibTag?.color ?? (isPhysicsComputed ? "amber" : undefined)}
-                  />
-                )}
-                {perf.muzzle_velocity_m_s != null && (
-                  <MetricCell
-                    label="Muzzle vel."
-                    value={`${perf.muzzle_velocity_m_s.toFixed(0)} m/s`}
-                    badgeLabel={ibTag?.label ?? (isPhysicsComputed ? "0-D IB" : undefined)}
-                    badgeColor={ibTag?.color ?? (isPhysicsComputed ? "amber" : undefined)}
-                  />
-                )}
-                {perf.burn_time_s != null && (
-                  <MetricCell
-                    label="Burn time"
-                    value={`${perf.burn_time_s.toFixed(3)} s`}
-                    badgeLabel={ibTag?.label ?? (isPhysicsComputed ? "0-D IB" : undefined)}
-                    badgeColor={ibTag?.color ?? (isPhysicsComputed ? "amber" : undefined)}
-                  />
-                )}
-                {perf.peak_thrust_n != null && (
-                  <MetricCell
-                    label="Peak thrust"
-                    value={`${perf.peak_thrust_n.toFixed(0)} N`}
-                    badgeLabel={isPhysicsComputed ? "0-D QSS" : undefined}
-                    badgeColor={isPhysicsComputed ? "amber" : undefined}
-                    tooltip="Peak vacuum thrust from quasi-steady solid rocket motor model (Vieille law)"
-                  />
-                )}
-                {perf.total_impulse_ns != null && (() => {
-                  const isRocket = ROCKET_PLATFORMS.has((platform ?? "").toLowerCase());
-                  const nfpa = isRocket ? impulsToNfpaClass(perf.total_impulse_ns!) : null;
-                  const rangeLabel = nfpa ? `${nfpa.minNs}–${nfpa.maxNs} N·s` : "";
-                  return (
+                  )}
+                  {isPhysicsComputed && physics.top_metrics?.isp_delivered_s != null && (() => {
+                    const ispDel   = physics.top_metrics!.isp_delivered_s as number;
+                    const ispTheor = physics.top_metrics?.specific_impulse_s as number | null | undefined;
+                    const delta    = ispTheor != null ? ispDel - ispTheor : null;
+                    return (
+                      <MetricCell
+                        label={<><ISp /> (delivered)</>}
+                        value={`${ispDel.toFixed(0)} s${delta != null ? `  ·  Δ ${delta.toFixed(0)} s` : ""}`}
+                        badgeLabel="Correction factors"
+                        badgeColor="amber"
+                        tooltip="Delivered Isp after applying non-equilibrium corrections: combustion efficiency, two-phase Al₂O₃ drag, nozzle divergence, and wall heat loss (Sutton RPE §3)"
+                        warn={warnIsp}
+                      />
+                    );
+                  })()}
+                  {perf.c_star_m_s != null && (
                     <MetricCell
-                      label="Total impulse"
-                      value={`${perf.total_impulse_ns.toFixed(0)} N·s`}
+                      label={<><CStar /> (char. vel.)</>}
+                      value={`${perf.c_star_m_s.toFixed(0)} m/s`}
+                      badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
+                      badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
+                      tooltip="Characteristic velocity — combustion performance independent of nozzle geometry; use for comparing propellant formulations"
+                      warn={warnCStar}
+                    />
+                  )}
+                  {perf.burning_rate_mm_s != null && (
+                    <MetricCell
+                      label={<><BurnRate /> burn rate</>}
+                      value={`${perf.burning_rate_mm_s.toFixed(1)} mm/s`}
+                      badgeLabel={burnTag?.label ?? (isPhysicsComputed ? "Vieille law" : undefined)}
+                      badgeColor={burnTag?.color ?? (isPhysicsComputed ? "blue" : undefined)}
+                    />
+                  )}
+                  {perf.reference_pressure_mpa != null && (
+                    <MetricCell
+                      label="Ref. pressure"
+                      value={`${perf.reference_pressure_mpa.toFixed(1)} MPa`}
+                    />
+                  )}
+                  {perf.pressure_exponent_n != null && (
+                    <MetricCell
+                      label="Pressure exp."
+                      value={perf.pressure_exponent_n.toFixed(3)}
+                      badgeLabel={burnTag?.label ?? (isPhysicsComputed ? "Vieille law" : undefined)}
+                      badgeColor={burnTag?.color ?? (isPhysicsComputed ? "blue" : undefined)}
+                    />
+                  )}
+                  {perf.flame_temperature_k != null && (
+                    <MetricCell
+                      label={<><Tf /> flame temp.</>}
+                      value={`${perf.flame_temperature_k.toFixed(0)} K`}
+                      badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
+                      badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
+                      warn={warnTFlame}
+                    />
+                  )}
+                  {perf.density_g_cm3 != null && (
+                    <MetricCell
+                      label={<><Density /> density</>}
+                      value={`${perf.density_g_cm3.toFixed(3)} g/cm³`}
+                      badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
+                      badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
+                    />
+                  )}
+                  {perf.peak_chamber_pressure_mpa != null && (
+                    <MetricCell
+                      label={<><Pc /> peak pressure</>}
+                      value={`${perf.peak_chamber_pressure_mpa.toFixed(1)} MPa`}
+                      badgeLabel={ibTag?.label ?? (isPhysicsComputed ? "0-D IB" : undefined)}
+                      badgeColor={ibTag?.color ?? (isPhysicsComputed ? "amber" : undefined)}
+                    />
+                  )}
+                  {perf.muzzle_velocity_m_s != null && (
+                    <MetricCell
+                      label="Muzzle vel."
+                      value={`${perf.muzzle_velocity_m_s.toFixed(0)} m/s`}
+                      badgeLabel={ibTag?.label ?? (isPhysicsComputed ? "0-D IB" : undefined)}
+                      badgeColor={ibTag?.color ?? (isPhysicsComputed ? "amber" : undefined)}
+                    />
+                  )}
+                  {perf.burn_time_s != null && (
+                    <MetricCell
+                      label="Burn time"
+                      value={`${perf.burn_time_s.toFixed(3)} s`}
+                      badgeLabel={ibTag?.label ?? (isPhysicsComputed ? "0-D IB" : undefined)}
+                      badgeColor={ibTag?.color ?? (isPhysicsComputed ? "amber" : undefined)}
+                    />
+                  )}
+                  {perf.peak_thrust_n != null && (
+                    <MetricCell
+                      label="Peak thrust"
+                      value={`${perf.peak_thrust_n.toFixed(0)} N`}
                       badgeLabel={isPhysicsComputed ? "0-D QSS" : undefined}
                       badgeColor={isPhysicsComputed ? "amber" : undefined}
-                      tooltip="∫F dt over the full burn — determines ΔV capability"
-                      valueExtra={nfpa ? (
-                        <span
-                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[13px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none"
-                          title={`NFPA 1125 / NAR Class ${nfpa.letter}: ${rangeLabel}. Each class doubles the previous: A = 0–1.26 N·s, B = 1.26–2.5 N·s … O = 10 240–20 480 N·s.`}
-                        >
-                          {nfpa.letter}
-                        </span>
-                      ) : undefined}
+                      tooltip="Peak vacuum thrust from quasi-steady solid rocket motor model (Vieille law)"
                     />
+                  )}
+                  {perf.total_impulse_ns != null && (() => {
+                    const isRocket = ROCKET_PLATFORMS.has((platform ?? "").toLowerCase());
+                    const nfpa = isRocket ? impulsToNfpaClass(perf.total_impulse_ns!) : null;
+                    const rangeLabel = nfpa ? `${nfpa.minNs}–${nfpa.maxNs} N·s` : "";
+                    return (
+                      <MetricCell
+                        label="Total impulse"
+                        value={`${perf.total_impulse_ns.toFixed(0)} N·s`}
+                        badgeLabel={isPhysicsComputed ? "0-D QSS" : undefined}
+                        badgeColor={isPhysicsComputed ? "amber" : undefined}
+                        tooltip="∫F dt over the full burn — determines ΔV capability"
+                        valueExtra={nfpa ? (
+                          <span
+                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-sky-500/10 border border-sky-500/30 rounded text-[13px] font-bold font-mono text-sky-700 dark:text-sky-400 cursor-default leading-none"
+                            title={`NFPA 1125 / NAR Class ${nfpa.letter}: ${rangeLabel}. Each class doubles the previous: A = 0–1.26 N·s, B = 1.26–2.5 N·s … O = 10 240–20 480 N·s.`}
+                          >
+                            {nfpa.letter}
+                          </span>
+                        ) : undefined}
+                      />
+                    );
+                  })()}
+                </div>
+                {/* Optimal O/F callout — visible when optimal_of differs from current_of by >10% */}
+                {(() => {
+                  const ispOf = physics?.isp_of_curve;
+                  if (!ispOf?.optimal_of || !onApplyOptimalOf) return null;
+                  const currentOf = ispOf.current_of;
+                  if (currentOf == null) return null;
+                  const pctDiff = Math.abs((ispOf.optimal_of - currentOf) / currentOf);
+                  if (pctDiff <= 0.10) return null;
+                  const ispGain = (ispOf.optimal_isp_s != null && ispOf.curve)
+                    ? (() => {
+                        const curIsp = ispOf.curve.find(p => Math.abs(p.of_ratio - currentOf) < 0.051)?.isp_s ?? null;
+                        return curIsp != null ? ispOf.optimal_isp_s! - curIsp : null;
+                      })()
+                    : null;
+                  return (
+                    <div className="mt-2 flex items-center justify-between gap-3 px-3 py-2.5 rounded-md border border-amber-400/40 bg-amber-50/60 dark:bg-amber-900/15 dark:border-amber-500/30">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <TrendingUp className="w-3.5 h-3.5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
+                        <div className="min-w-0">
+                          <span className="text-xs font-semibold text-amber-800 dark:text-amber-300">
+                            Optimal O/F: <span className="font-mono">{ispOf.optimal_of.toFixed(2)}</span>
+                          </span>
+                          <span className="text-xs text-amber-700/70 dark:text-amber-400/60 ml-1.5">
+                            ({Math.round(pctDiff * 100)}% from current {currentOf.toFixed(2)}
+                            {ispGain != null ? `, +${ispGain.toFixed(0)} s Isp` : ""})
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => onApplyOptimalOf(ispOf.optimal_of!)}
+                        className="flex-shrink-0 flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded border bg-amber-500/15 border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 hover:border-amber-500/60 transition-all whitespace-nowrap"
+                      >
+                        Apply
+                      </button>
+                    </div>
                   );
                 })()}
-              </div>
-
-              {/* Optimal O/F callout — visible when optimal_of differs from current_of by >10% */}
-              {(() => {
-                const ispOf = physics?.isp_of_curve;
-                if (!ispOf?.optimal_of || !onApplyOptimalOf) return null;
-                const currentOf = ispOf.current_of;
-                if (currentOf == null) return null;
-                const pctDiff = Math.abs((ispOf.optimal_of - currentOf) / currentOf);
-                if (pctDiff <= 0.10) return null;
-                const ispGain = (ispOf.optimal_isp_s != null && ispOf.curve)
-                  ? (() => {
-                      const curIsp = ispOf.curve.find(p => Math.abs(p.of_ratio - currentOf) < 0.051)?.isp_s ?? null;
-                      return curIsp != null ? ispOf.optimal_isp_s! - curIsp : null;
-                    })()
-                  : null;
-                return (
-                  <div className="mt-2 flex items-center justify-between gap-3 px-3 py-2.5 rounded-md border border-amber-400/40 bg-amber-50/60 dark:bg-amber-900/15 dark:border-amber-500/30">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <TrendingUp className="w-3.5 h-3.5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
-                      <div className="min-w-0">
-                        <span className="text-xs font-semibold text-amber-800 dark:text-amber-300">
-                          Optimal O/F: <span className="font-mono">{ispOf.optimal_of.toFixed(2)}</span>
-                        </span>
-                        <span className="text-xs text-amber-700/70 dark:text-amber-400/60 ml-1.5">
-                          ({Math.round(pctDiff * 100)}% from current {currentOf.toFixed(2)}
-                          {ispGain != null ? `, +${ispGain.toFixed(0)} s Isp` : ""})
-                        </span>
-                      </div>
+                {/* Validation warnings — shown when CEA outputs deviate >15% from published ranges */}
+                {isPhysicsComputed && (physics.details?.thermochem_validation_warnings ?? []).length > 0 && (
+                  <div className="mt-2 rounded-md border border-amber-400/40 bg-amber-50/60 dark:bg-amber-900/15 dark:border-amber-500/30 p-2.5 space-y-1.5">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                      <AlertTriangle className="w-3 h-3 flex-shrink-0" />
+                      Out-of-range warnings
                     </div>
-                    <button
-                      onClick={() => onApplyOptimalOf(ispOf.optimal_of!)}
-                      className="flex-shrink-0 flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded border bg-amber-500/15 border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 hover:border-amber-500/60 transition-all whitespace-nowrap"
-                    >
-                      Apply
-                    </button>
+                    <ul className="space-y-1">
+                      {(physics.details?.thermochem_validation_warnings ?? []).map((w, wi) => {
+                        const humanised = w
+                          .replace(/\bIsp_s\b/g, "Isp")
+                          .replace(/\bc_star_m_s\b/g, "c*")
+                          .replace(/\bT_flame_K\b/g, "T_flame");
+                        return (
+                          <li key={wi} className="flex items-start gap-1.5 text-xs text-amber-800 dark:text-amber-300 leading-snug">
+                            <AlertTriangle className="w-2.5 h-2.5 flex-shrink-0 mt-0.5" />
+                            <span>{humanised}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <p className="text-xs text-amber-600/70 dark:text-amber-400/60 leading-snug">
+                      These metrics deviate &gt;15 % from published reference data. Check CEA card enthalpies and component formulas before using these results.
+                    </p>
                   </div>
-                );
-              })()}
-
-              {/* Validation warnings — shown when CEA outputs deviate >15% from published ranges */}
-              {isPhysicsComputed && (physics.details?.thermochem_validation_warnings ?? []).length > 0 && (
-                <div className="mt-2 rounded-md border border-amber-400/40 bg-amber-50/60 dark:bg-amber-900/15 dark:border-amber-500/30 p-2.5 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                    <AlertTriangle className="w-3 h-3 flex-shrink-0" />
-                    Out-of-range warnings
-                  </div>
-                  <ul className="space-y-1">
-                    {(physics.details?.thermochem_validation_warnings ?? []).map((w, wi) => {
-                      const humanised = w
-                        .replace(/\bIsp_s\b/g, "Isp")
-                        .replace(/\bc_star_m_s\b/g, "c*")
-                        .replace(/\bT_flame_K\b/g, "T_flame");
-                      return (
-                        <li key={wi} className="flex items-start gap-1.5 text-xs text-amber-800 dark:text-amber-300 leading-snug">
-                          <AlertTriangle className="w-2.5 h-2.5 flex-shrink-0 mt-0.5" />
-                          <span>{humanised}</span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  <p className="text-xs text-amber-600/70 dark:text-amber-400/60 leading-snug">
-                    These metrics deviate &gt;15 % from published reference data. Check CEA card enthalpies and component formulas before using these results.
-                  </p>
-                </div>
-              )}
-
-              {/* Action buttons: Copy summary + Download report */}
-              <div className="flex items-center justify-end gap-2 pt-1">
-                <button
-                  onClick={handleCopy}
-                  className={cn(
-                    "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all",
-                    copied
-                      ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-400"
-                      : "bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-muted/35 hover:border-border/60 hover:text-foreground/80",
-                  )}
-                  title="Copy simulation results to clipboard as formatted text"
-                >
-                  {copied
-                    ? <><Check className="w-3 h-3" /> Copied!</>
-                    : <><Copy className="w-3 h-3" /> Copy summary</>
-                  }
-                </button>
-                <input
-                  type="text"
-                  value={ballisticsDocRef}
-                  onChange={e => setBallisticsDocRef(e.target.value)}
-                  placeholder="Reference / Doc No. (optional)"
-                  className="px-2 py-1.5 text-xs rounded-md border border-border/40 bg-background text-foreground/80 placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/40 w-44"
-                  title="Stamp a project reference onto the downloaded PDF"
-                />
-                <button
-                  onClick={() => setShowFormulationPreview(true)}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-muted/35 hover:border-border/60 hover:text-foreground/80"
-                  title="Preview the formulation report before downloading"
-                >
-                  <BookOpen className="w-3 h-3" /> Preview report
-                </button>
-                <div
-                  className="relative"
-                  onMouseEnter={() => setReportPopoverOpen(true)}
-                  onMouseLeave={() => setReportPopoverOpen(false)}
-                >
+                )}
+                {/* Action buttons: Copy summary + Download report */}
+                <div className="flex items-center justify-end gap-2 pt-1">
                   <button
-                    onClick={() => downloadFormulationPDF({ formulation: f, idx, platform, physics: physics ?? null, docReference: ballisticsDocRef || undefined })}
-                    className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-primary/10 hover:border-primary/40 hover:text-primary/80"
-                    title="Download a formatted PDF report of this formulation"
+                    onClick={handleCopy}
+                    className={cn(
+                      "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all",
+                      copied
+                        ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-400"
+                        : "bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-muted/35 hover:border-border/60 hover:text-foreground/80",
+                    )}
+                    title="Copy simulation results to clipboard as formatted text"
                   >
-                    <Download className="w-3 h-3" /> Download report
+                    {copied
+                      ? <><Check className="w-3 h-3" /> Copied!</>
+                      : <><Copy className="w-3 h-3" /> Copy summary</>
+                    }
                   </button>
-                  {/* Hover popover listing the saved file */}
+                  <input
+                    type="text"
+                    value={ballisticsDocRef}
+                    onChange={e => setBallisticsDocRef(e.target.value)}
+                    placeholder="Reference / Doc No. (optional)"
+                    className="px-2 py-1.5 text-xs rounded-md border border-border/40 bg-background text-foreground/80 placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/40 w-44"
+                    title="Stamp a project reference onto the downloaded PDF"
+                  />
+                  <button
+                    onClick={() => setShowFormulationPreview(true)}
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-muted/35 hover:border-border/60 hover:text-foreground/80"
+                    title="Preview the formulation report before downloading"
+                  >
+                    <BookOpen className="w-3 h-3" /> Preview report
+                  </button>
                   <div
+                    className="relative"
                     onMouseEnter={() => setReportPopoverOpen(true)}
                     onMouseLeave={() => setReportPopoverOpen(false)}
-                    className={cn(
-                      "absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-50 transition-opacity duration-150",
-                      reportPopoverOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
-                    )}
                   >
-                    <div className="bg-popover border border-border/50 rounded-md shadow-lg px-2.5 py-2 text-[12px] whitespace-nowrap">
-                      <p className="font-semibold text-foreground/70 mb-1 leading-none">Saves 1 file:</p>
-                      <ul className="space-y-0.5">
-                        <li className="flex items-center gap-1.5 text-foreground/60">
-                          <span className="inline-block w-1.5 h-1.5 rounded-sm bg-blue-400/70 flex-shrink-0" />
-                          {reportFilename}
-                        </li>
-                      </ul>
-                    </div>
-                    {/* Caret */}
-                    <div className="flex justify-center">
-                      <div className="w-2 h-1 overflow-hidden">
-                        <div className="w-2 h-2 bg-popover border-r border-b border-border/50 rotate-45 -translate-y-1/2 mx-auto" />
+                    <button
+                      onClick={() => downloadFormulationPDF({ formulation: f, idx, platform, physics: physics ?? null, docReference: ballisticsDocRef || undefined })}
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-primary/10 hover:border-primary/40 hover:text-primary/80"
+                      title="Download a formatted PDF report of this formulation"
+                    >
+                      <Download className="w-3 h-3" /> Download report
+                    </button>
+                    {/* Hover popover listing the saved file */}
+                    <div
+                      onMouseEnter={() => setReportPopoverOpen(true)}
+                      onMouseLeave={() => setReportPopoverOpen(false)}
+                      className={cn(
+                        "absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-50 transition-opacity duration-150",
+                        reportPopoverOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
+                      )}
+                    >
+                      <div className="bg-popover border border-border/50 rounded-md shadow-lg px-2.5 py-2 text-[12px] whitespace-nowrap">
+                        <p className="font-semibold text-foreground/70 mb-1 leading-none">Saves 1 file:</p>
+                        <ul className="space-y-0.5">
+                          <li className="flex items-center gap-1.5 text-foreground/60">
+                            <span className="inline-block w-1.5 h-1.5 rounded-sm bg-blue-400/70 flex-shrink-0" />
+                            {reportFilename}
+                          </li>
+                        </ul>
+                      </div>
+                      {/* Caret */}
+                      <div className="flex justify-center">
+                        <div className="w-2 h-1 overflow-hidden">
+                          <div className="w-2 h-2 bg-popover border-r border-b border-border/50 rotate-45 -translate-y-1/2 mx-auto" />
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
             );
           })()}
 
@@ -11691,7 +11687,6 @@ function FormulationCard({
           )}
         </div>
       )}
-
       {showFormulationPreview && (
         <FormulationReportPreviewModal
           formulation={f}
@@ -12673,7 +12668,6 @@ function NozzleStationsComparePanel({
           </div>
         )}
       </div>
-
       {/* Comparison table */}
       <div className="overflow-x-auto rounded-md border border-border/30">
         <table className="w-full text-xs font-mono">
@@ -12762,7 +12756,6 @@ function NozzleStationsComparePanel({
           </tbody>
         </table>
       </div>
-
       {/* Performance mini-cards per candidate */}
       <div className="space-y-2">
         {candidates.map((c, ci) => {
@@ -12808,7 +12801,6 @@ function NozzleStationsComparePanel({
           );
         })}
       </div>
-
       {/* Mole fractions per candidate */}
       {candidates.some(c => Object.keys(c.ns.mole_fractions ?? {}).length > 0) && (
         <div className="rounded-md border border-border/30">
@@ -12846,7 +12838,6 @@ function NozzleStationsComparePanel({
           )}
         </div>
       )}
-
       {candidates.some(c => c.ns.note) && (
         <div className="space-y-0.5">
           {candidates.map((c, ci) =>
@@ -12922,7 +12913,6 @@ function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: 
           </button>
         )}
       </div>
-
       {/* Station table */}
       <div className="overflow-x-auto rounded-md border border-border/30">
         <table className="w-full text-xs font-mono">
@@ -12954,7 +12944,6 @@ function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: 
           </tbody>
         </table>
       </div>
-
       {/* Performance mini-cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {pf.c_star_m_s  != null && (
@@ -12982,7 +12971,6 @@ function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: 
           </div>
         )}
       </div>
-
       {/* Mole fractions collapsible */}
       {Object.keys(mf).length > 0 && (
         <div className="rounded-md border border-border/30">
@@ -13005,7 +12993,6 @@ function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: 
           )}
         </div>
       )}
-
       {ns.note && (
         <p className="text-xs text-amber-700 dark:text-amber-400 italic">{ns.note}</p>
       )}
@@ -13143,7 +13130,6 @@ function ResultsModal({
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-start sm:pt-[84px] justify-center">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-
       <div className="ballistics-results relative z-10 w-full bg-background border-t border-border/40 rounded-t-2xl sm:rounded-none shadow-2xl flex flex-col max-h-[90vh] sm:max-h-[calc(100vh-84px)]">
 
         {/* ── Header ─────────────────────────────────────────────────────── */}
@@ -13577,7 +13563,6 @@ function ResultsModal({
                             );
                           })()}
                         </div>
-
                         {validationWarnings.length > 0 && (
                           <div className="rounded-md border border-amber-400/40 bg-amber-50/60 dark:bg-amber-900/15 dark:border-amber-500/30 p-2.5 space-y-1">
                             <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
@@ -13872,7 +13857,6 @@ function ResultsModal({
                         </div>
                       ))}
                     </div>
-
                     {/* Secondary parameters */}
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-[13px]">
                       <div className="px-3 py-2 bg-muted/8 border border-border/30 rounded-lg space-y-0.5">
@@ -13895,7 +13879,6 @@ function ResultsModal({
                         </div>
                       )}
                     </div>
-
                     {/* Notes */}
                     {det.notes && (() => {
                       const isApAliasNote = /AP grade alias/i.test(det.notes!);
@@ -13918,7 +13901,6 @@ function ResultsModal({
                         </div>
                       );
                     })()}
-
                     {/* AP upper-bound footnote */}
                     {det.provenance === "kamlet_jacobs_empirical" && blendContainsAP && (
                       <div className="flex items-start gap-2 px-3 py-2.5 bg-sky-500/8 border border-sky-500/20 rounded-lg">
@@ -13938,7 +13920,6 @@ function ResultsModal({
                         </p>
                       </div>
                     )}
-
                     {/* JWL EOS parameters */}
                     {det.jwl && (() => {
                       const j = det.jwl;
@@ -14075,7 +14056,6 @@ function ResultsModal({
                         </div>
                       );
                     })()}
-
                     {/* Method + references */}
                     <div className="px-3 py-2.5 bg-muted/8 border border-border/30 rounded-lg space-y-1.5">
                       <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Method</p>
@@ -17465,7 +17445,6 @@ export default function BallisticsPage() {
 
   return (
     <div className="ballistics-page h-screen overflow-y-auto bg-background text-foreground" style={{ paddingTop: topOffset, paddingBottom: bottomOffset }}>
-
       <div className="max-w-5xl mx-auto px-4 py-6 space-y-6 pb-12">
 
         {/* ── Recovery draft popup (Chrome-style) ──────────────────────────────── */}
@@ -17747,9 +17726,7 @@ export default function BallisticsPage() {
             <div className="px-4 py-4 space-y-4 border-t border-border/40">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-[13px] font-bold uppercase tracking-wider text-foreground">
-                    Chamber Pressure (MPa)
-                  </label>
+                  <label className="text-[13px] uppercase tracking-wider text-foreground font-bold">Chamber Pressure ( MPa )</label>
                   <p className="text-xs text-muted-foreground/40">Reference pressure for burn-rate regression. Default: 7.0 MPa</p>
                   <input
                     type="number"
@@ -18645,7 +18622,6 @@ export default function BallisticsPage() {
           </div>
         )}
       </div>
-
       {result && showResults && (
         <ResultsModal
           result={result}
@@ -18670,7 +18646,6 @@ export default function BallisticsPage() {
           }
         />
       )}
-
       {sharedReport && (
         <FormulationReportPreviewModal
           formulation={sharedReport.formulation}
@@ -18686,7 +18661,6 @@ export default function BallisticsPage() {
           }}
         />
       )}
-
       {/* ── Research-use footer ──────────────────────────────────────────────── */}
       <footer className="border-t border-orange-500/20 bg-orange-500/6 px-4 py-2.5">
         <div className="max-w-5xl mx-auto flex items-start gap-2">
