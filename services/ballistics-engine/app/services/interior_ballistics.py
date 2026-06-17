@@ -28,6 +28,25 @@ logger = logging.getLogger(__name__)
 GAS_CONSTANT = 8.314  # J/(mol·K)
 
 
+def _smooth(arr: list[float], window: int = 11) -> list[float]:
+    """Apply an edge-preserving rolling mean to a display time-series.
+
+    Pads with edge values before convolving so the curve endpoints are not
+    attenuated.  Call this *after* computing all scalar statistics (peak
+    pressure, total impulse, etc.) from the raw array — smoothing is only
+    for visual output.
+    """
+    n = len(arr)
+    if n < window:
+        return arr
+    a = np.array(arr, dtype=float)
+    pad = window // 2
+    padded = np.pad(a, pad, mode="edge")
+    kernel = np.ones(window, dtype=float) / window
+    smoothed = np.convolve(padded, kernel, mode="valid")
+    return smoothed[:n].tolist()
+
+
 def simulate_gun_charge(
     propellant_params: dict[str, Any],
     gun_params: dict[str, Any],
@@ -157,13 +176,16 @@ def simulate_gun_charge(
         peak_p = float(max(pressures)) / 1e6 if pressures else 0.0
         burn_t = t_burn_end if t_burn_end > 0 else t
 
-        series_step = max(1, len(times) // 200)
+        pressures_mpa = [p / 1e6 for p in pressures]
+        pressures_mpa_smooth = _smooth(pressures_mpa, window=11)
+
+        series_step = max(1, len(times) // 400)
         return {
             "peak_pressure_mpa": round(peak_p, 2),
             "muzzle_velocity_m_s": round(muzzle_v, 1),
             "burn_time_s": round(burn_t, 6),
             "time_s": [round(times[i], 6) for i in range(0, len(times), series_step)],
-            "pressure_mpa": [round(pressures[i] / 1e6, 3) for i in range(0, len(pressures), series_step)],
+            "pressure_mpa": [round(pressures_mpa_smooth[i], 3) for i in range(0, len(pressures_mpa_smooth), series_step)],
             "velocity_m_s": [round(velocities[i], 2) for i in range(0, len(velocities), series_step)],
             "position_m": [round(positions[i], 4) for i in range(0, len(positions), series_step)],
             "provenance": "0d_ib_noble_abel",
@@ -343,16 +365,20 @@ def rocket_motor_time_series(
             peak_thrust = float(max(thrust_list))
             burn_time_s = t_list[-1] / 1000.0
             total_impulse = float(np.trapz(thrust_list, dx=dt))
-            step = max(1, len(t_list) // 200)
+            peak_pc = float(max(pc_list))
+
+            pc_smooth = _smooth(pc_list, window=9)
+            thrust_smooth = _smooth(thrust_list, window=9)
+            step = max(1, len(t_list) // 400)
 
             return {
                 "t_ms": [round(t_list[i], 3) for i in range(0, len(t_list), step)],
-                "pressure_mpa": [pc_list[i] for i in range(0, len(pc_list), step)],
-                "thrust_n": [thrust_list[i] for i in range(0, len(thrust_list), step)],
+                "pressure_mpa": [round(pc_smooth[i], 4) for i in range(0, len(pc_smooth), step)],
+                "thrust_n": [round(thrust_smooth[i], 2) for i in range(0, len(thrust_smooth), step)],
                 "peak_thrust_n": round(peak_thrust, 1),
                 "total_impulse_ns": round(total_impulse, 1),
                 "burn_time_s": round(burn_time_s, 4),
-                "peak_pressure_mpa": round(float(max(pc_list)), 2),
+                "peak_pressure_mpa": round(peak_pc, 2),
                 "muzzle_velocity_m_s": None,
                 "time_s": [],
                 "velocity_m_s": [],
@@ -426,16 +452,20 @@ def rocket_motor_time_series(
         peak_thrust = float(max(thrust_list))
         burn_time_s = t_list[-1] / 1000.0
         total_impulse = float(np.trapz(thrust_list, dx=dt))
-        step = max(1, len(t_list) // 200)
+        peak_pc = float(max(pc_list))
+
+        pc_smooth = _smooth(pc_list, window=9)
+        thrust_smooth = _smooth(thrust_list, window=9)
+        step = max(1, len(t_list) // 400)
 
         return {
             "t_ms": [round(t_list[i], 3) for i in range(0, len(t_list), step)],
-            "pressure_mpa": [pc_list[i] for i in range(0, len(pc_list), step)],
-            "thrust_n": [thrust_list[i] for i in range(0, len(thrust_list), step)],
+            "pressure_mpa": [round(pc_smooth[i], 4) for i in range(0, len(pc_smooth), step)],
+            "thrust_n": [round(thrust_smooth[i], 2) for i in range(0, len(thrust_smooth), step)],
             "peak_thrust_n": round(peak_thrust, 1),
             "total_impulse_ns": round(total_impulse, 1),
             "burn_time_s": round(burn_time_s, 4),
-            "peak_pressure_mpa": round(float(max(pc_list)), 2),
+            "peak_pressure_mpa": round(peak_pc, 2),
             "muzzle_velocity_m_s": None,
             "time_s": [],
             "velocity_m_s": [],
