@@ -9014,7 +9014,6 @@ function OptimizerPanel({
         </div>
         <p className="text-xs text-muted-foreground/40 mt-1">Min/Max are search bounds (%). {allowPinnedFractions && <><span className="text-amber-500/60 font-medium">Pin%</span> fixes a component at an exact fraction — leave blank to let the optimiser decide freely. </>}Toggle <span className="text-amber-500/60 font-medium">Pin%</span> above to enable per-component fraction pinning. Components below 0.01% are excluded from results. {optimizerMethod !== "grid_slsqp" && <span className="text-primary/60">Up to 12 components with Bayesian / Genetic.</span>}</p>
       </div>
-
       {/* Method */}
       <div>
         <label className="text-[13px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">Method</label>
@@ -9028,7 +9027,6 @@ function OptimizerPanel({
           <option value="genetic">Genetic algorithm (up to 12 components)</option>
         </select>
       </div>
-
       {/* Bayesian parameters */}
       {optimizerMethod === "bayesian" && (
         <div className="px-3 py-2 bg-muted/5 border border-border/30 rounded-lg">
@@ -9047,7 +9045,6 @@ function OptimizerPanel({
           <p className="text-xs text-muted-foreground/40 mt-1.5">GP surrogate with UCB acquisition. Total budget ≈ initial + 200 evaluations.</p>
         </div>
       )}
-
       {/* Genetic parameters */}
       {optimizerMethod === "genetic" && (
         <div className="px-3 py-2 bg-muted/5 border border-border/30 rounded-lg">
@@ -9075,7 +9072,6 @@ function OptimizerPanel({
           <p className="text-xs text-muted-foreground/40 mt-1.5">Tournament selection + simplex crossover + Dirichlet mutation. Total budget ≈ population × generations.</p>
         </div>
       )}
-
       {/* Objective */}
       <div className="grid grid-cols-2 gap-3">
         <div>
@@ -9100,7 +9096,6 @@ function OptimizerPanel({
           </select>
         </div>
       </div>
-
       {/* Weighted multi objective weights */}
       {objective === "weighted_multi" && (
         <div className="px-3 py-2 bg-muted/5 border border-border/30 rounded-lg space-y-2">
@@ -9128,7 +9123,6 @@ function OptimizerPanel({
           </div>
         </div>
       )}
-
       {/* Chamber Pressure */}
       <div>
         <label className="text-[13px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">
@@ -9141,7 +9135,6 @@ function OptimizerPanel({
           className="w-32 px-2 py-1.5 bg-background border border-border/60 rounded-lg text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
         />
       </div>
-
       {/* Constraints */}
       <div>
         <div className="flex items-center justify-between mb-2">
@@ -9196,7 +9189,6 @@ function OptimizerPanel({
           ))}
         </div>
       </div>
-
       {/* Run button */}
       <button
         onClick={handleRun}
@@ -9212,7 +9204,6 @@ function OptimizerPanel({
           ? <><Loader2 className="w-4 h-4 animate-spin" />Running optimiser…</>
           : <><Sliders className="w-4 h-4" />Run Composition Optimiser</>}
       </button>
-
       {/* Live progress while optimiser is running */}
       {loading && (
         <div className="space-y-1.5 px-1">
@@ -9248,14 +9239,12 @@ function OptimizerPanel({
           </div>
         </div>
       )}
-
       {error && (
         <div className="flex items-start gap-2 px-3 py-2 bg-red-500/10 border border-red-500/30 rounded-lg">
           <AlertTriangle className="w-3.5 h-3.5 text-red-500 flex-shrink-0 mt-0.5" />
           <p className="text-xs text-red-600/80">{error}</p>
         </div>
       )}
-
       {/* ── Results ── */}
       {result && result.candidates.length > 0 && (
         <div className="space-y-3">
@@ -9311,7 +9300,7 @@ function OptimizerPanel({
           )}
 
           {/* Parallel coordinates chart */}
-          <div className="bg-muted/5 border border-border/30 rounded-lg p-2 overflow-x-auto">
+          <div className="bg-muted/5 border border-border/30 rounded-lg p-2 overflow-x-auto text-[28px] font-semibold text-center border-t-[color:var(--color-black)] border-r-[color:var(--color-black)] border-b-[color:var(--color-black)] border-l-[color:var(--color-black)]">
             <p className="text-xs text-foreground/70 font-semibold uppercase tracking-wider mb-2">Trade-off view — click a line to select</p>
             <ParallelCoordsChart
               candidates={result.candidates}
@@ -9557,7 +9546,6 @@ function OptimizerPanel({
           )}
         </div>
       )}
-
       {result && result.candidates.length === 0 && (
         <div className="flex items-start gap-2 px-3 py-2 bg-amber-500/10 border border-amber-500/25 rounded-lg">
           <Info className="w-3.5 h-3.5 text-amber-500 flex-shrink-0 mt-0.5" />
