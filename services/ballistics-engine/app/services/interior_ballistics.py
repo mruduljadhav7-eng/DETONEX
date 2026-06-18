@@ -397,14 +397,17 @@ def rocket_motor_time_series(
             total_impulse = float(np.trapz(thrust_list, dx=dt))
             peak_pc = float(max(pc_list))
 
-            pc_smooth = _smooth(pc_list, window=9)
-            thrust_smooth = _smooth(thrust_list, window=9)
             step = max(1, len(t_list) // 400)
+            t_sub = t_list[::step]
+            pc_sub = pc_list[::step]
+            thrust_sub = thrust_list[::step]
+            pc_smooth = _smooth(pc_sub, window=9)
+            thrust_smooth = _smooth(thrust_sub, window=9)
 
             return {
-                "t_ms": [round(t_list[i], 3) for i in range(0, len(t_list), step)],
-                "pressure_mpa": [round(pc_smooth[i], 4) for i in range(0, len(pc_smooth), step)],
-                "thrust_n": [round(thrust_smooth[i], 2) for i in range(0, len(thrust_smooth), step)],
+                "t_ms": [round(v, 3) for v in t_sub],
+                "pressure_mpa": [round(v, 5) for v in pc_smooth],
+                "thrust_n": [round(v, 2) for v in thrust_smooth],
                 "peak_thrust_n": round(peak_thrust, 1),
                 "total_impulse_ns": round(total_impulse, 1),
                 "burn_time_s": round(burn_time_s, 4),
@@ -484,14 +487,17 @@ def rocket_motor_time_series(
         total_impulse = float(np.trapz(thrust_list, dx=dt))
         peak_pc = float(max(pc_list))
 
-        pc_smooth = _smooth(pc_list, window=9)
-        thrust_smooth = _smooth(thrust_list, window=9)
         step = max(1, len(t_list) // 400)
+        t_sub = t_list[::step]
+        pc_sub = pc_list[::step]
+        thrust_sub = thrust_list[::step]
+        pc_smooth = _smooth(pc_sub, window=9)
+        thrust_smooth = _smooth(thrust_sub, window=9)
 
         return {
-            "t_ms": [round(t_list[i], 3) for i in range(0, len(t_list), step)],
-            "pressure_mpa": [round(pc_smooth[i], 4) for i in range(0, len(pc_smooth), step)],
-            "thrust_n": [round(thrust_smooth[i], 2) for i in range(0, len(thrust_smooth), step)],
+            "t_ms": [round(v, 3) for v in t_sub],
+            "pressure_mpa": [round(v, 5) for v in pc_smooth],
+            "thrust_n": [round(v, 2) for v in thrust_smooth],
             "peak_thrust_n": round(peak_thrust, 1),
             "total_impulse_ns": round(total_impulse, 1),
             "burn_time_s": round(burn_time_s, 4),
