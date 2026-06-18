@@ -15777,6 +15777,7 @@ function SupportedIngredientsPanel() {
   const [addSaving, setAddSaving] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [familyDropdownOpen, setFamilyDropdownOpen] = useState(false);
 
   // Eager lightweight fetches for the header badge counts
   useEffect(() => {
@@ -16070,25 +16071,41 @@ function SupportedIngredientsPanel() {
                 </div>
               )}
 
-              {/* Family row — only visible when DB items with family data are loaded */}
+              {/* Family row — dropdown */}
               {availableFamilies.length > 0 && (
                 <div className="space-y-1">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Family</span>
-                  <div className="flex items-center gap-1 flex-wrap">
-                    {availableFamilies.map(fam => {
-                      const isActive = selectedFamilies.has(fam);
-                      return (
-                        <button
-                          key={fam}
-                          onClick={() => toggleFamilyFilter(fam)}
-                          title={`Filter by chemical family: ${fam}`}
-                          className={isActive
-                            ? "border border-teal-500/40 bg-teal-500/10 px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer select-none text-teal-600 dark:text-teal-400 transition-all"
-                            : "border border-border/30 bg-muted/5 px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer select-none text-muted-foreground/45 hover:text-muted-foreground/75 hover:border-border/55 hover:bg-muted/10 transition-all"
-                          }
-                        >{fam}</button>
-                      );
-                    })}
+                  <div className="relative">
+                    <button
+                      onClick={() => setFamilyDropdownOpen(p => !p)}
+                      className="flex items-center gap-1.5 border border-border/40 bg-muted/10 hover:bg-muted/20 px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer select-none text-muted-foreground/70 hover:text-muted-foreground transition-all"
+                    >
+                      <span>Family</span>
+                      {selectedFamilies.size > 0 && (
+                        <span className="bg-teal-500/20 text-teal-600 dark:text-teal-400 rounded px-1 text-[10px] font-bold">{selectedFamilies.size}</span>
+                      )}
+                      {familyDropdownOpen ? <ChevronUp className="w-3 h-3 opacity-60" /> : <ChevronDown className="w-3 h-3 opacity-60" />}
+                    </button>
+                    {familyDropdownOpen && (
+                      <div className="absolute z-20 top-full left-0 mt-1 w-72 max-h-56 overflow-y-auto bg-background border border-border/40 rounded-md shadow-lg p-2">
+                        <div className="flex items-center gap-1 flex-wrap">
+                          {availableFamilies.map(fam => {
+                            const isActive = selectedFamilies.has(fam);
+                            return (
+                              <button
+                                key={fam}
+                                onClick={() => toggleFamilyFilter(fam)}
+                                title={`Filter by chemical family: ${fam}`}
+                                className={isActive
+                                  ? "border border-teal-500/40 bg-teal-500/10 px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer select-none text-teal-600 dark:text-teal-400 transition-all"
+                                  : "border border-border/30 bg-muted/5 px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer select-none text-muted-foreground/45 hover:text-muted-foreground/75 hover:border-border/55 hover:bg-muted/10 transition-all"
+                                }
+                              >{fam}</button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
