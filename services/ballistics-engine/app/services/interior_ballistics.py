@@ -196,17 +196,28 @@ def simulate_gun_charge(
         burn_t = t_burn_end if t_burn_end > 0 else t
 
         pressures_mpa = [p / 1e6 for p in pressures]
-        pressures_mpa_smooth = _smooth(pressures_mpa, window=21)
 
-        series_step = max(1, len(times) // 400)
+        # Subsample first to get the display-density series, then smooth.
+        # Smoothing the full raw series (window=21, step=17) leaves adjacent
+        # display points with only ~4 shared raw samples — near-zero effect.
+        # Smoothing the already-subsampled series ensures the window covers
+        # meaningful display-scale variation.
+        series_step = max(1, len(times) // 600)
+        t_sub   = [times[i]        for i in range(0, len(times),        series_step)]
+        p_sub   = [pressures_mpa[i] for i in range(0, len(pressures_mpa), series_step)]
+        v_sub   = [velocities[i]   for i in range(0, len(velocities),   series_step)]
+        x_sub   = [positions[i]    for i in range(0, len(positions),    series_step)]
+
+        p_smooth = _smooth(p_sub, window=11)
+
         return {
             "peak_pressure_mpa": round(peak_p, 2),
             "muzzle_velocity_m_s": round(muzzle_v, 1),
             "burn_time_s": round(burn_t, 6),
-            "time_s": [round(times[i], 6) for i in range(0, len(times), series_step)],
-            "pressure_mpa": [round(pressures_mpa_smooth[i], 3) for i in range(0, len(pressures_mpa_smooth), series_step)],
-            "velocity_m_s": [round(velocities[i], 2) for i in range(0, len(velocities), series_step)],
-            "position_m": [round(positions[i], 4) for i in range(0, len(positions), series_step)],
+            "time_s":        [round(v, 6) for v in t_sub],
+            "pressure_mpa":  [round(v, 5) for v in p_smooth],
+            "velocity_m_s":  [round(v, 4) for v in v_sub],
+            "position_m":    [round(v, 5) for v in x_sub],
             "provenance": "0d_ib_noble_abel",
             "assumptions": [
                 "0-D lumped parameter model (spatial gradients neglected)",
