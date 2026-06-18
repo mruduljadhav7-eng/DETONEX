@@ -1602,7 +1602,7 @@ async def optimize_stream_endpoint(req: OptimizeRequest) -> StreamingResponse:
                 event = await asyncio.wait_for(queue.get(), timeout=0.2)
                 yield f"data: {json.dumps(event)}\n\n"
             except asyncio.TimeoutError:
-                pass
+                yield ": keepalive\n\n"
 
         # Drain any remaining progress events that arrived before future completed
         while not queue.empty():
