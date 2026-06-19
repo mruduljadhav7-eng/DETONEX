@@ -13239,23 +13239,6 @@ function ResultsModal({
                 />
               )}
 
-              {(result.safety_warnings?.length ?? 0) > 0 && (
-                <div className="border border-red-500/30 bg-red-500/5 rounded-xl overflow-hidden">
-                  <div className="flex items-center gap-2 px-4 py-2.5 border-b border-red-500/20">
-                    <ShieldAlert className="w-5 h-5 text-red-600" />
-                    <span className="text-xs font-semibold text-red-700 dark:text-red-400 uppercase tracking-wider">Safety Warnings</span>
-                  </div>
-                  <div className="px-4 py-3 space-y-1.5">
-                    {result.safety_warnings!.map((w, i) => (
-                      <div key={i} className="flex items-start gap-2 text-xs text-red-700/90 dark:text-red-300/90">
-                        <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5 text-red-600" />
-                        {w}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
               <div>
                 <div className="flex items-center justify-between mb-3 gap-3 flex-wrap">
                   <h3 className="text-sm font-bold text-foreground">Candidate Formulations</h3>
@@ -13325,22 +13308,6 @@ function ResultsModal({
                 />
               )}
 
-              {(result.recommended_characterisation?.length ?? 0) > 0 && (
-                <div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <BookOpen className="w-3.5 h-3.5 text-muted-foreground/50" />
-                    <div className="text-xs font-bold uppercase tracking-wider text-foreground">Recommended Characterisation</div>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {result.recommended_characterisation!.map((c, i) => (
-                      <span key={i} className="text-xs font-mono font-medium px-2.5 py-1 bg-primary/8 border border-primary/20 rounded text-primary/80">
-                        {c}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
               {(result.next_steps?.length ?? 0) > 0 && (
                 <div>
                   <div className="text-xs font-bold uppercase tracking-wider text-foreground mb-2">Recommended Next Steps</div>
@@ -13352,6 +13319,39 @@ function ResultsModal({
                         </div>
                         <p className="text-xs text-foreground/80 leading-relaxed">{step}</p>
                       </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {(result.safety_warnings?.length ?? 0) > 0 && (
+                <div className="border border-red-500/30 bg-red-500/5 rounded-xl overflow-hidden">
+                  <div className="flex items-center gap-2 px-4 py-2.5 border-b border-red-500/20">
+                    <ShieldAlert className="w-5 h-5 text-red-600" />
+                    <span className="text-xs font-semibold text-red-700 dark:text-red-400 uppercase tracking-wider">Safety Warnings</span>
+                  </div>
+                  <div className="px-4 py-3 space-y-1.5">
+                    {result.safety_warnings!.map((w, i) => (
+                      <div key={i} className="flex items-start gap-2 text-xs text-red-700/90 dark:text-red-300/90">
+                        <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5 text-red-600" />
+                        {w}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {(result.recommended_characterisation?.length ?? 0) > 0 && (
+                <div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <BookOpen className="w-3.5 h-3.5 text-muted-foreground/50" />
+                    <div className="text-xs font-bold uppercase tracking-wider text-foreground">Recommended Characterisation</div>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {result.recommended_characterisation!.map((c, i) => (
+                      <span key={i} className="text-xs font-mono font-medium px-2.5 py-1 bg-primary/8 border border-primary/20 rounded text-primary/80">
+                        {c}
+                      </span>
                     ))}
                   </div>
                 </div>
