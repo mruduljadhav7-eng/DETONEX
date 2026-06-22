@@ -1354,7 +1354,6 @@ function BurnRateCurveChart({
           </span>
         </div>
       </div>
-
       {/* No class-specific reference notice */}
       {noClassReference && (
         <div className="flex items-center gap-1.5 px-2 py-1.5 mb-2 bg-muted/10 border border-border/30 rounded text-xs text-muted-foreground/60 leading-snug">
@@ -1362,7 +1361,6 @@ function BurnRateCurveChart({
           <span>No class-specific reference curve available — curve shows modeled burn rate only.</span>
         </div>
       )}
-
       {/* Pressure range controls */}
       <div className="flex items-center gap-1.5 mb-2">
         <Sliders className="w-3 h-3 text-muted-foreground/40 shrink-0" />
@@ -1406,8 +1404,7 @@ function BurnRateCurveChart({
           </button>
         )}
       </div>
-
-      <div ref={chartRef} className="h-96 w-full px-16" style={{ cursor: "zoom-in", touchAction: "pan-x" }}>
+      <div ref={chartRef} className="h-96 w-full px-16 text-[24px]" style={{ cursor: "zoom-in", touchAction: "pan-x" }}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={points} margin={{ top: 6, right: 24, bottom: 28, left: 20 }}>
             <CartesianGrid {...gridProps} />
