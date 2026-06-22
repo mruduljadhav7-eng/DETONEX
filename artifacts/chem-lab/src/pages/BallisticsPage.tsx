@@ -1220,7 +1220,7 @@ function BurnRateCurveChart({
   const { points, isUserCalibrated, refLaw } = chartData;
 
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
+    tick: { fontSize: 17, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
@@ -1315,7 +1315,7 @@ function BurnRateCurveChart({
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <p className="text-xs text-foreground font-bold uppercase tracking-wide">
+        <p className="text-xs text-foreground font-bold capitalize tracking-wide">
           <BurnRate className="text-foreground" /> vs Chamber Pressure
         </p>
         <div className="flex items-center gap-2">
@@ -1412,7 +1412,7 @@ function BurnRateCurveChart({
               dataKey="p"
               type="number"
               domain={[pMin, pMax]}
-              label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
+              label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -14, fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               {...axisProps}
             />
             <YAxis
@@ -1790,7 +1790,7 @@ function IspVsOfChart({
   if (!chartData) return null;
 
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
+    tick: { fontSize: 17, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
@@ -1814,7 +1814,7 @@ function IspVsOfChart({
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <p className="text-xs text-muted-foreground/50 font-medium uppercase tracking-wide">
+        <p className="text-xs text-muted-foreground/50 font-medium capitalize tracking-wide">
           <ISp className="text-muted-foreground/50" /> vs O/F Ratio (CEA sweep)
         </p>
         <div className="flex items-center gap-2 flex-wrap justify-end">
@@ -1850,7 +1850,7 @@ function IspVsOfChart({
               dataKey="of"
               type="number"
               domain={["dataMin", "dataMax"]}
-              label={{ value: "O/F mass ratio", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
+              label={{ value: "O/F mass ratio", position: "insideBottom", offset: -14, fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               {...axisProps}
             />
             <YAxis
@@ -1954,7 +1954,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
   if (!chartData) return null;
 
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
+    tick: { fontSize: 17, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
@@ -1974,7 +1974,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <p className="text-xs text-foreground font-bold uppercase tracking-wide">
+        <p className="text-xs text-foreground font-bold capitalize tracking-wide">
           Delivered <ISp className="text-foreground" /> vs Expansion Ratio (<Eps className="text-foreground" /> sweep)
         </p>
         <div className="flex items-center gap-2 flex-wrap justify-end">
@@ -1994,7 +1994,7 @@ function IspVsEpsChart({ ispEpsSweep }: { ispEpsSweep: IspEpsCurve }) {
               dataKey="eps"
               type="number"
               domain={["dataMin", "dataMax"]}
-              label={{ value: "Expansion ratio ε = Ae/At", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
+              label={{ value: "Expansion ratio ε = Ae/At", position: "insideBottom", offset: -14, fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               {...axisProps}
             />
             <YAxis
@@ -2120,7 +2120,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-foreground font-bold uppercase tracking-wide">
+        <p className="text-xs text-foreground font-bold capitalize tracking-wide">
           Burn Profile — {geomLabel} Grain
         </p>
         <span className={cn("text-xs font-semibold px-1.5 py-0.5 rounded border", classClr)}>
@@ -2137,7 +2137,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
               dataKey="wf"
               type="number"
               domain={[0, 1]}
-              label={{ value: "Web Fraction", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
+              label={{ value: "Web Fraction", position: "insideBottom", offset: -14, fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               {...axisProps}
             />
             <YAxis
@@ -2368,7 +2368,7 @@ function IBTimeSeriesCharts({ ts }: {
   if (!pressureData && !velocityData) return null;
 
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
+    tick: { fontSize: 17, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
@@ -2398,7 +2398,7 @@ function IBTimeSeriesCharts({ ts }: {
       {pressureData && (
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <p className="text-xs text-muted-foreground/50 font-medium uppercase tracking-wide">
+            <p className="text-xs text-muted-foreground/50 font-medium capitalize tracking-wide">
               Chamber Pressure vs Time
             </p>
             <ExportButton
@@ -2414,7 +2414,7 @@ function IBTimeSeriesCharts({ ts }: {
                   dataKey="t"
                   type="number"
                   domain={["auto", "auto"]}
-                  label={{ value: "Time (s)", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
+                  label={{ value: "Time (s)", position: "insideBottom", offset: -14, fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                   {...axisProps}
                 />
                 <YAxis
@@ -2448,7 +2448,7 @@ function IBTimeSeriesCharts({ ts }: {
       {velocityData && (
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <p className="text-xs text-muted-foreground/50 font-medium uppercase tracking-wide">
+            <p className="text-xs text-muted-foreground/50 font-medium capitalize tracking-wide">
               Projectile Velocity vs Position
             </p>
             <ExportButton
@@ -2464,7 +2464,7 @@ function IBTimeSeriesCharts({ ts }: {
                   dataKey="x"
                   type="number"
                   domain={["auto", "auto"]}
-                  label={{ value: "Position (m)", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
+                  label={{ value: "Position (m)", position: "insideBottom", offset: -14, fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                   {...axisProps}
                 />
                 <YAxis
@@ -2720,7 +2720,7 @@ function MotorPerformanceChart({
   const burnTime = ts.burn_time_s ?? perf?.burn_time_s;
 
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
+    tick: { fontSize: 17, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
@@ -2805,7 +2805,7 @@ function MotorPerformanceChart({
           <Zap className="w-3 h-3 text-primary/60 mt-0.5 shrink-0" />
           <div className="flex flex-col gap-0.5">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs font-semibold uppercase tracking-wider text-foreground">
+              <span className="text-xs font-semibold capitalize tracking-wider text-foreground">
                 Motor Performance — Thrust &amp; Pressure vs Time
               </span>
               {burnClassification && burnClassBadgeStyle && (
@@ -2850,7 +2850,7 @@ function MotorPerformanceChart({
               dataKey="t"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Time (ms)", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
+              label={{ value: "Time (ms)", position: "insideBottom", offset: -14, fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               {...axisProps}
             />
             <YAxis
@@ -2988,7 +2988,7 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
   }, [curves]);
 
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
+    tick: { fontSize: 17, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
@@ -3034,7 +3034,7 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
               dataKey="t"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Time (ms)", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
+              label={{ value: "Time (ms)", position: "insideBottom", offset: -14, fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               {...axisProps}
             />
             <YAxis
@@ -3149,7 +3149,7 @@ function GunVelocityPositionChart({
 
   const velColor = CHART_COLORS.isp;
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
+    tick: { fontSize: 17, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
@@ -3169,7 +3169,7 @@ function GunVelocityPositionChart({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <Zap className="w-3 h-3 text-blue-500/70" />
-          <span className="text-xs font-semibold uppercase tracking-wider text-foreground">
+          <span className="text-xs font-semibold capitalize tracking-wider text-foreground">
             Projectile Velocity vs Position
           </span>
         </div>
@@ -3190,7 +3190,7 @@ function GunVelocityPositionChart({
               dataKey="x"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Position (m)", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
+              label={{ value: "Position (m)", position: "insideBottom", offset: -14, fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               {...axisProps}
             />
             <YAxis
@@ -3354,7 +3354,7 @@ function GunPressureChart({
   const pcColor  = CHART_COLORS.pc;
   const velColor = CHART_COLORS.isp;
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
+    tick: { fontSize: 17, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
@@ -3398,7 +3398,7 @@ function GunPressureChart({
               dataKey="t"
               type="number"
               domain={["auto", "auto"]}
-              label={{ value: "Time (ms)", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
+              label={{ value: "Time (ms)", position: "insideBottom", offset: -14, fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" }}
               {...axisProps}
             />
             <YAxis
@@ -3648,7 +3648,7 @@ function ArrheniusPlot({
   };
 
   const axisProps = {
-    tick: { fontSize: 12, fill: "hsl(var(--foreground))", fontWeight: 700 },
+    tick: { fontSize: 16, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
@@ -4170,12 +4170,12 @@ function ThermalKineticsPanel({
                   tickFormatter={(v: number) => `${Number(v).toFixed(0)}%`}
                   tickLine={false}
                   axisLine={{ stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 }}
-                  tick={{ fontSize: 12, fill: "hsl(var(--foreground))", fontWeight: 700 }}
+                  tick={{ fontSize: 16, fill: "hsl(var(--foreground))", fontWeight: 700 }}
                   label={{
                     value: `${sensitivityChart.shortName} mass fraction`,
                     position: "insideBottom",
                     offset: -10,
-                    fontSize: 12,
+                    fontSize: 16,
                     fontWeight: 700,
                     fill: "hsl(var(--foreground))",
                   }}
@@ -4187,9 +4187,9 @@ function ThermalKineticsPanel({
                   tickFormatter={(v: number) => `${Number(v).toFixed(0)}`}
                   tickLine={false}
                   axisLine={{ stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 }}
-                  tick={{ fontSize: 12, fill: "hsl(var(--foreground))", fontWeight: 700 }}
+                  tick={{ fontSize: 16, fill: "hsl(var(--foreground))", fontWeight: 700 }}
                   width={65}
-                  label={<GenericYAxisLabelLeft value="T_crit (°C)" fontSize={12} />}
+                  label={<GenericYAxisLabelLeft value="T_crit (°C)" fontSize={16} />}
                 />
                 <ReTooltip
                   contentStyle={{
@@ -12311,7 +12311,7 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
   };
 
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
+    tick: { fontSize: 17, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
@@ -14733,7 +14733,7 @@ function CalibrateBurnRatePanel({
                           dataKey="p"
                           type="number"
                           domain={["auto", "auto"]}
-                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
+                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -14, fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                           tick={{ fontSize: 11, fill: "hsl(var(--foreground) / 0.85)" }}
                           tickLine={false}
                           axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
@@ -15428,7 +15428,7 @@ function ReferenceBurnRatePanel() {
   }, [selectedEntries, pMin, pMax]);
 
   const axisProps = {
-    tick: { fontSize: 13, fill: "hsl(var(--foreground))", fontWeight: 700 },
+    tick: { fontSize: 17, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
@@ -15655,7 +15655,7 @@ function ReferenceBurnRatePanel() {
                           dataKey="p"
                           type="number"
                           domain={[pMin, pMax]}
-                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -14, fontSize: 13, fontWeight: 700, fill: "hsl(var(--foreground))" }}
+                          label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -14, fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                           {...axisProps}
                         />
                         <YAxis
