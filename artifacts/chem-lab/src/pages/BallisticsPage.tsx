@@ -11990,8 +11990,8 @@ function SolverStatusPill({ flags }: { flags: SolverFlags }) {
   ];
   const symbol = (f: SolverFlag) => f === "physics" ? "✓" : f === "heuristic" ? "Δ" : "–";
   const cls    = (f: SolverFlag) =>
-    f === "physics"   ? "text-emerald-600 dark:text-emerald-400" :
-    f === "heuristic" ? "text-amber-600 dark:text-amber-400" :
+    f === "physics"   ? "text-emerald-300" :
+    f === "heuristic" ? "text-blue-300" :
     "text-muted-foreground/35";
   return (
     <span
