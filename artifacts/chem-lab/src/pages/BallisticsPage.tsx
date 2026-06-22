@@ -14970,7 +14970,7 @@ function CalibrationLibraryPanel({
         )}
       >
         <div className="flex items-center gap-2">
-          <Library className={cn("w-4 h-4 transition-colors", highlight ? "text-primary/70" : "text-muted-foreground/60")} />
+          <Library className={cn("w-5 h-5 transition-colors", highlight ? "text-primary/70" : "text-foreground/80")} />
           <span className="text-sm font-semibold text-foreground">Calibration Library</span>
           <span className="text-xs text-muted-foreground/50 font-mono">(browse & manage saved regression laws)</span>
           {highlight && (
@@ -15983,7 +15983,7 @@ function SupportedIngredientsPanel() {
         className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
       >
         <div className="flex items-center gap-2">
-          <Library className="w-4 h-4 text-muted-foreground/60" />
+          <Library className="w-5 h-5 text-foreground/80" />
           <span className="text-xs font-bold uppercase tracking-wider text-foreground">Supported Ingredients</span>
           <span className="text-xs text-muted-foreground/40">
             {componentLabel}{reactionLabel ? ` · ${reactionLabel}` : ""} · CEA engine reference
@@ -17604,7 +17604,7 @@ export default function BallisticsPage() {
             className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
           >
             <div className="flex items-center gap-2">
-              <Settings2 className="w-4 h-4 text-muted-foreground/60" />
+              <Settings2 className="w-5 h-5 text-foreground/80" />
               <span className="text-sm font-semibold text-foreground">Existing Composition</span>
               <span className="text-xs text-muted-foreground/50 font-mono">(optional — enables physics computation)</span>
             </div>
@@ -17719,7 +17719,7 @@ export default function BallisticsPage() {
             className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
           >
             <div className="flex items-center gap-2">
-              <Settings2 className="w-4 h-4 text-muted-foreground/60" />
+              <Settings2 className="w-5 h-5 text-foreground/80" />
               <span className="text-xs font-bold uppercase tracking-wider text-foreground">Advanced Physics Settings</span>
               <span className="text-xs text-muted-foreground/40">optional</span>
             </div>
