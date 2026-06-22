@@ -41,7 +41,7 @@ import {
   Loader2, AlertTriangle, ShieldAlert, ChevronDown, ChevronUp,
   Zap, FlaskConical, Info, CheckCircle2, Target, Settings2,
   Crosshair, Flame, Wind, Gauge, X, BookOpen, Activity,
-  TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Upload, Clock, Sliders, Trophy, Pencil,
+  TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Upload, Clock, Sliders, Trophy, Pencil, Sparkles,
   Copy, Check, Thermometer, LayoutGrid, RotateCcw, Sun, Moon, Columns2, Square, CheckSquare,
   Rocket, Image as ImageIcon,
 } from "lucide-react";
@@ -939,7 +939,7 @@ function PhysicsConfidenceBar({ confidence, tags }: { confidence: number; tags?:
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          <Activity className="w-4 h-4 text-foreground/70" />
+          <Activity className="w-5 h-5 text-foreground" />
           <span className="text-xs font-bold uppercase tracking-wider text-foreground">
             Physics Confidence
           </span>
@@ -4239,7 +4239,7 @@ function ThermalKineticsPanel({
       {ttoRows.length > 0 && (
         <div className="mb-2">
           <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mb-1">
-            Isothermal Time-to-Onset (1st-order estimate)
+            Isothermal Time-to-Onset (First order estimate)
           </div>
           <div className="rounded border border-border/30 overflow-hidden">
             <table className="w-full text-xs">
@@ -7576,7 +7576,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                       stroke="hsl(0 80% 55%)"
                       strokeDasharray="4 3"
                       strokeWidth={2.2}
-                      label={{ value: "10% — service life limit", position: "insideTopRight", fontSize: 10, fill: "hsl(0 80% 55%)", dy: -2 }}
+                      label={{ value: "10% — service life limit", position: "insideTopRight", fontSize: 14, fontWeight: 700, fill: "hsl(0 80% 55%)", dy: -2 }}
                     />
                     {/* Service-life vertical crossings with labels */}
                     {compareData.curveSets.map((s, idx) => {
@@ -7729,7 +7729,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                         stroke="hsl(0 80% 55%)"
                         strokeDasharray="4 3"
                         strokeWidth={2.2}
-                        label={{ value: "10% — end of service life", position: "insideTopRight", fontSize: 10, fill: "hsl(0 80% 55%)", dy: -2 }}
+                        label={{ value: "10% — end of service life", position: "insideTopRight", fontSize: 14, fontWeight: 700, fill: "hsl(0 80% 55%)", dy: -2 }}
                       />
                       {/* Service life vertical marker */}
                       {activeCurve.service_life_years > 0 && activeCurve.service_life_years <= 30 && (
@@ -8907,7 +8907,7 @@ function OptimizerPanel({
             <button
               onClick={() => setAllowPinnedFractions(v => !v)}
               title={allowPinnedFractions ? "Hide pin-fraction controls" : "Show pin-fraction controls (fix a component at an exact wt%)"}
-              className={`text-xs px-2 py-0.5 rounded border font-medium transition-all ${allowPinnedFractions ? "bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-400" : "border-border/50 text-muted-foreground/50 hover:text-muted-foreground/80"}`}
+              className={`text-xs px-2 py-0.5 rounded border font-medium transition-all normal-case ${allowPinnedFractions ? "bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-400" : "border-border/50 text-muted-foreground/50 hover:text-muted-foreground/80"}`}
             >
               Pin%
             </button>
@@ -8944,7 +8944,7 @@ function OptimizerPanel({
                 <th className="text-left px-2 py-1.5 text-xs font-bold text-foreground uppercase">Min%</th>
                 <th className="text-left px-2 py-1.5 text-xs font-bold text-foreground uppercase">Max%</th>
                 {allowPinnedFractions && (
-                  <th className="text-left px-2 py-1.5 text-xs font-bold text-amber-600 uppercase" title="Pin this component to an exact mass fraction (%). Leave blank to let the optimiser decide freely.">Pin%</th>
+                  <th className="text-left px-2 py-1.5 text-xs font-bold text-amber-600" title="Pin this component to an exact mass fraction (%). Leave blank to let the optimiser decide freely.">Pin%</th>
                 )}
                 <th className="px-2 py-1.5" />
               </tr>
@@ -9587,7 +9587,7 @@ function DetailsDrawer({
         className="w-full flex items-center justify-between px-3 py-2 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
       >
         <div className="flex items-center gap-2">
-          <BookOpen className="w-3.5 h-3.5 text-muted-foreground/50" />
+          <BookOpen className="w-5 h-5 text-foreground/80" />
           <span className="text-[13px] font-bold text-foreground">Physics Details</span>
           {platformLabel && (
             <span className="text-xs font-semibold px-1.5 py-0.5 rounded border bg-primary/8 text-primary/70 border-primary/20">
@@ -14419,7 +14419,7 @@ function CalibrateBurnRatePanel({
         className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
       >
         <div className="flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-muted-foreground/60" />
+          <TrendingUp className="w-5 h-5 text-foreground/80" />
           <span className="text-sm font-bold text-foreground">Calibrate Burn-Rate Law</span>
           <span className="text-xs text-muted-foreground/50 font-mono">(optional — fit r=aP^n from your own data)</span>
           {isEditMode && (
@@ -14501,10 +14501,10 @@ function CalibrateBurnRatePanel({
                 <thead>
                   <tr className="bg-muted/20 border-b border-border/40">
                     <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground/60 uppercase">#</th>
-                    <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground/60 uppercase">
+                    <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground/60">
                       Pressure (MPa)
                     </th>
-                    <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground/60 uppercase">
+                    <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground/60">
                       Burn Rate (mm/s)
                     </th>
                     <th className="px-2 py-2 w-8" />
@@ -15454,7 +15454,7 @@ function ReferenceBurnRatePanel() {
         className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
       >
         <div className="flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-muted-foreground/60" />
+          <TrendingUp className="w-5 h-5 text-foreground/80" />
           <span className="text-sm font-semibold text-foreground">Reference Burn-Rate Library</span>
           <span className="text-xs text-muted-foreground/50 font-mono">(browse & compare all reference curves side by side)</span>
         </div>
@@ -16174,13 +16174,13 @@ function SupportedIngredientsPanel() {
                             {ing.density != null && (
                               <div className="text-right">
                                 <div className="text-xs font-mono text-foreground/70 font-semibold">{ing.density.toFixed(3)}</div>
-                                <div className="text-[13px] text-muted-foreground/40 uppercase tracking-wide">g/cm³</div>
+                                <div className="text-[13px] text-muted-foreground/40 tracking-wide">g/cm³</div>
                               </div>
                             )}
                             {ing.mw != null && (
                               <div className="text-right">
                                 <div className="text-xs font-mono text-foreground/70 font-semibold">{ing.mw.toFixed(1)}</div>
-                                <div className="text-[13px] text-muted-foreground/40 uppercase tracking-wide">g/mol</div>
+                                <div className="text-[13px] text-muted-foreground/40 tracking-wide">g/mol</div>
                               </div>
                             )}
                             {ing.is_custom && ing.custom_id != null && (
@@ -18005,7 +18005,7 @@ export default function BallisticsPage() {
           <div className="border border-border/50 rounded-xl overflow-hidden">
             <div className="w-full flex items-center justify-between px-4 py-3 bg-muted/10">
               <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4 text-muted-foreground/60" />
+                <Zap className="w-5 h-5 text-foreground/80" />
                 <span className="text-xs font-bold uppercase tracking-wider text-foreground">Grain Geometry</span>
                 <span className="text-xs text-muted-foreground/40">burn-back model — rocket / missile</span>
               </div>
@@ -18040,45 +18040,45 @@ export default function BallisticsPage() {
                         {/* Inline SVG schematic */}
                         <svg width="44" height="44" viewBox="0 0 44 44" fill="none" className="flex-shrink-0">
                           {type === "bates" && <>
-                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
-                            <circle cx="22" cy="22" r="8" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="1.5" fill="hsl(var(--background))" />
+                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.9)"} strokeWidth="3.5" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
+                            <circle cx="22" cy="22" r="8" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.9)"} strokeWidth="2.5" fill="hsl(var(--background))" />
                           </>}
                           {type === "cylindrical_core" && <>
                             {/* tube cross-section: solid annulus with inhibited ends shown as caps */}
-                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
-                            <circle cx="22" cy="22" r="9" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="1.5" strokeDasharray="3 2" fill="hsl(var(--background))" />
+                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.9)"} strokeWidth="3.5" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
+                            <circle cx="22" cy="22" r="9" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.9)"} strokeWidth="2.5" strokeDasharray="3 2" fill="hsl(var(--background))" />
                             {/* inhibited-end caps (top & bottom) */}
-                            <line x1="10" y1="6" x2="34" y2="6" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="2.5" strokeLinecap="round" />
-                            <line x1="10" y1="38" x2="34" y2="38" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="2.5" strokeLinecap="round" />
+                            <line x1="10" y1="6" x2="34" y2="6" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.9)"} strokeWidth="3.5" strokeLinecap="round" />
+                            <line x1="10" y1="38" x2="34" y2="38" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.9)"} strokeWidth="3.5" strokeLinecap="round" />
                           </>}
                           {type === "finocyl" && <>
-                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
-                            <circle cx="22" cy="22" r="8" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="1.5" fill="hsl(var(--background))" />
+                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.9)"} strokeWidth="3.5" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
+                            <circle cx="22" cy="22" r="8" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.9)"} strokeWidth="2.5" fill="hsl(var(--background))" />
                             {[0,60,120,180,240,300].map(a => {
                               const r0 = 8, r1 = 13;
                               const x0 = 22 + r0 * Math.cos(a * Math.PI / 180);
                               const y0 = 22 + r0 * Math.sin(a * Math.PI / 180);
                               const x1 = 22 + r1 * Math.cos(a * Math.PI / 180);
                               const y1 = 22 + r1 * Math.sin(a * Math.PI / 180);
-                              return <line key={a} x1={x0} y1={y0} x2={x1} y2={y1} stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="3" />;
+                              return <line key={a} x1={x0} y1={y0} x2={x1} y2={y1} stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.9)"} strokeWidth="4" />;
                             })}
                           </>}
                           {type === "star" && <>
-                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
+                            <circle cx="22" cy="22" r="18" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.9)"} strokeWidth="3.5" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
                             <polygon
                               points={Array.from({ length: 10 }, (_, i) => {
                                 const angle = (i * 36 - 90) * Math.PI / 180;
                                 const r = i % 2 === 0 ? 12 : 6;
                                 return `${22 + r * Math.cos(angle)},${22 + r * Math.sin(angle)}`;
                               }).join(" ")}
-                              stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"}
-                              strokeWidth="1.2"
+                              stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.9)"}
+                              strokeWidth="2.5"
                               fill="hsl(var(--background))"
                             />
                           </>}
                           {type === "end_burning" && <>
-                            <rect x="6" y="10" width="32" height="24" rx="3" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="2" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
-                            <line x1="6" y1="22" x2="38" y2="22" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.65)"} strokeWidth="1" strokeDasharray="3 2" />
+                            <rect x="6" y="10" width="32" height="24" rx="3" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.9)"} strokeWidth="3.5" fill={selected ? "hsl(var(--primary) / 0.08)" : "hsl(var(--muted) / 0.2)"} />
+                            <line x1="6" y1="22" x2="38" y2="22" stroke={selected ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.9)"} strokeWidth="2" strokeDasharray="3 2" />
                             <polygon points="34,16 40,22 34,28" fill={selected ? "hsl(var(--primary) / 0.6)" : "hsl(var(--muted-foreground) / 0.4)"} />
                           </>}
                         </svg>
@@ -18356,7 +18356,7 @@ export default function BallisticsPage() {
             className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
           >
             <div className="flex items-center gap-2">
-              <Database className="w-4 h-4 text-muted-foreground/60" />
+              <Database className="w-5 h-5 text-foreground/80" />
               <span className="text-xs font-bold uppercase tracking-wider text-foreground">Custom JWL Parameters</span>
               <span className="text-xs text-muted-foreground/40">power users · unpublished data</span>
               {customJwlEntries.filter(e => e.compound.trim()).length > 0 && (
@@ -18564,7 +18564,7 @@ export default function BallisticsPage() {
             className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
           >
             <div className="flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-muted-foreground/60" />
+              <Sparkles className="w-5 h-5 text-foreground/80" />
               <span className="text-sm font-semibold text-foreground">Composition Optimiser</span>
               <span className="text-xs text-muted-foreground/40">Bayesian · Genetic · Grid sweep</span>
             </div>
