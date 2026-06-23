@@ -6833,7 +6833,7 @@ function FormulationReportPreviewModal({
                 <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
                   <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Manufacturing Considerations</span>
                 </div>
-                <p style={{ fontSize: 14, color: "#1e293b", margin: "0 0 8px", lineHeight: 1.6 }}>{f.manufacturing_considerations}</p>
+                <p style={{ fontSize: 14, color: "#1e293b", margin: "0 0 8px", lineHeight: 1.6, paddingLeft: 8 }}>{f.manufacturing_considerations}</p>
               </>
             )}
 
@@ -6843,7 +6843,7 @@ function FormulationReportPreviewModal({
                 <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
                   <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Regulatory Notes</span>
                 </div>
-                <p style={{ fontSize: 14, fontWeight: 700, color: "#b91c1c", margin: "0 0 8px", lineHeight: 1.6 }}>{f.regulatory_notes}</p>
+                <p style={{ fontSize: 14, fontWeight: 700, color: "#b91c1c", margin: "0 0 8px", lineHeight: 1.6, paddingLeft: 8 }}>{f.regulatory_notes}</p>
               </>
             )}
 
@@ -6853,37 +6853,23 @@ function FormulationReportPreviewModal({
                 <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
                   <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Physics &amp; Provenance</span>
                 </div>
-                {physicsDetails.thermochem_provenance && (
-                  <p style={{ fontSize: 14, color: "#1e293b", margin: "0 0 4px" }}>
-                    <strong>Thermochemistry source:</strong> {physicsDetails.thermochem_provenance}
-                  </p>
-                )}
-                {physicsDetails.thermochem_note && (
-                  <p style={{ fontSize: 13, color: "#64748b", fontStyle: "italic", margin: "0 0 4px", lineHeight: 1.5 }}>{physicsDetails.thermochem_note}</p>
-                )}
-                {(physicsDetails.citations ?? []).length > 0 && (
-                  <ul style={{ margin: "4px 0 8px", paddingLeft: 18, fontSize: 13, color: "#1e293b" }}>
-                    {(physicsDetails.citations ?? []).map((cite: string, i: number) => (
-                      <li key={i} style={{ marginBottom: 2 }}>{cite}</li>
-                    ))}
-                  </ul>
-                )}
-              </>
-            )}
-
-            {/* Literature Basis */}
-            {refs.length > 0 && (
-              <>
-                <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.06em" }}>Literature Basis</span>
+                <div style={{ paddingLeft: 8 }}>
+                  {physicsDetails.thermochem_provenance && (
+                    <p style={{ fontSize: 14, color: "#1e293b", margin: "0 0 4px" }}>
+                      <strong>Thermochemistry source:</strong> {physicsDetails.thermochem_provenance}
+                    </p>
+                  )}
+                  {physicsDetails.thermochem_note && (
+                    <p style={{ fontSize: 13, color: "#64748b", fontStyle: "italic", margin: "0 0 4px", lineHeight: 1.5 }}>{physicsDetails.thermochem_note}</p>
+                  )}
+                  {(physicsDetails.citations ?? []).length > 0 && (
+                    <ul style={{ margin: "4px 0 8px", paddingLeft: 18, fontSize: 13, color: "#1e293b" }}>
+                      {(physicsDetails.citations ?? []).map((cite: string, i: number) => (
+                        <li key={i} style={{ marginBottom: 2 }}>{cite}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-                {refs.map((ref: { citation: string; doi?: string | null; relevance: string }, i: number) => (
-                  <div key={i} style={{ marginBottom: 10 }}>
-                    <p style={{ fontSize: 14, fontWeight: 600, color: "#1e293b", margin: "0 0 2px" }}>{ref.citation}</p>
-                    {ref.relevance && <p style={{ fontSize: 13, color: "#475569", fontStyle: "italic", margin: "0 0 2px" }}>{ref.relevance}</p>}
-                    {ref.doi && <p style={{ fontSize: 13, color: "#2563eb", margin: 0 }}>DOI: {ref.doi}</p>}
-                  </div>
-                ))}
               </>
             )}
 
