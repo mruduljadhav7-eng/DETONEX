@@ -6455,6 +6455,7 @@ function FormulationReportPreviewModal({
   platform,
   physics,
   docReference,
+  autoDownload,
   onClose,
 }: {
   formulation: Formulation;
@@ -6462,6 +6463,7 @@ function FormulationReportPreviewModal({
   platform?: string;
   physics?: PhysicsData;
   docReference?: string;
+  autoDownload?: boolean;
   onClose: () => void;
 }) {
   const label = f.label ?? `Candidate ${String.fromCharCode(65 + idx)}`;
@@ -6469,6 +6471,50 @@ function FormulationReportPreviewModal({
   const isPhysics = physics != null;
   const [linkCopied, setLinkCopied] = useState(false);
   const [pdfDownloading, setPdfDownloading] = useState(false);
+
+  const triggerPdfDownload = useCallback(async () => {
+    const el = document.getElementById("vcl-formulation-preview");
+    if (!el) return;
+    setPdfDownloading(true);
+    const noPrint = el.querySelectorAll<HTMLElement>(".vcl-preview-no-print");
+    noPrint.forEach(e => { e.style.visibility = "hidden"; });
+    try {
+      const canvas = await html2canvas(el, {
+        scale: 2, useCORS: true, logging: false, backgroundColor: "#ffffff",
+      });
+      const { default: JsPDF } = await import("jspdf");
+      const imgData = canvas.toDataURL("image/jpeg", 0.97);
+      const doc = new JsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const imgH = (canvas.height / canvas.width) * pageW;
+      let offset = 0;
+      let first = true;
+      while (offset < imgH) {
+        if (!first) doc.addPage();
+        first = false;
+        doc.addImage(imgData, "JPEG", 0, -offset, pageW, imgH);
+        offset += pageH;
+      }
+      doc.save(buildFormulationReportFilename({
+        label,
+        docReference: docReference || undefined,
+        composition: f.composition as never,
+        physics: physics as never ?? null,
+      }));
+    } finally {
+      noPrint.forEach(e => { e.style.visibility = ""; });
+      setPdfDownloading(false);
+    }
+  }, [label, docReference, f.composition, physics]);
+
+  useEffect(() => {
+    if (!autoDownload) return;
+    const t = setTimeout(() => {
+      triggerPdfDownload().then(() => onClose()).catch(() => onClose());
+    }, 150);
+    return () => clearTimeout(t);
+  }, []);  // eslint-disable-line react-hooks/exhaustive-deps
 
   const timestamp = new Date().toLocaleString("en-GB", {
     day: "2-digit", month: "short", year: "numeric",
@@ -6609,41 +6655,7 @@ function FormulationReportPreviewModal({
               </button>
               <button
                 disabled={pdfDownloading}
-                onClick={async () => {
-                  const el = document.getElementById("vcl-formulation-preview");
-                  if (!el) return;
-                  setPdfDownloading(true);
-                  const noPrint = el.querySelectorAll<HTMLElement>(".vcl-preview-no-print");
-                  noPrint.forEach(e => { e.style.visibility = "hidden"; });
-                  try {
-                    const canvas = await html2canvas(el, {
-                      scale: 2, useCORS: true, logging: false, backgroundColor: "#ffffff",
-                    });
-                    const { default: JsPDF } = await import("jspdf");
-                    const imgData = canvas.toDataURL("image/jpeg", 0.97);
-                    const doc = new JsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
-                    const pageW = doc.internal.pageSize.getWidth();
-                    const pageH = doc.internal.pageSize.getHeight();
-                    const imgH = (canvas.height / canvas.width) * pageW;
-                    let offset = 0;
-                    let first = true;
-                    while (offset < imgH) {
-                      if (!first) doc.addPage();
-                      first = false;
-                      doc.addImage(imgData, "JPEG", 0, -offset, pageW, imgH);
-                      offset += pageH;
-                    }
-                    doc.save(buildFormulationReportFilename({
-                      label,
-                      docReference: docReference || undefined,
-                      composition: f.composition as never,
-                      physics: physics as never ?? null,
-                    }));
-                  } finally {
-                    noPrint.forEach(e => { e.style.visibility = ""; });
-                    setPdfDownloading(false);
-                  }
-                }}
+                onClick={triggerPdfDownload}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-blue-400 bg-blue-600 hover:bg-blue-700 text-white transition-colors disabled:opacity-60 disabled:cursor-wait"
               >
                 {pdfDownloading ? (
@@ -10906,6 +10918,7 @@ function FormulationCard({
 
   const [copied, setCopied] = useState(false);
   const [showFormulationPreview, setShowFormulationPreview] = useState(false);
+  const [autoDownloadPreview, setAutoDownloadPreview] = useState(false);
   const [ballisticsDocRef, setBallisticsDocRef] = useState("");
   const [reportPopoverOpen, setReportPopoverOpen] = useState(false);
 
@@ -11481,7 +11494,7 @@ function FormulationCard({
                     onMouseLeave={() => setReportPopoverOpen(false)}
                   >
                     <button
-                      onClick={() => downloadFormulationPDF({ formulation: f, idx, platform, physics: physics ?? null, docReference: ballisticsDocRef || undefined })}
+                      onClick={() => { setAutoDownloadPreview(true); setShowFormulationPreview(true); }}
                       className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-primary/10 hover:border-primary/40 hover:text-primary/80"
                       title="Download a formatted PDF report of this formulation"
                     >
@@ -11734,7 +11747,8 @@ function FormulationCard({
           platform={platform}
           physics={physics}
           docReference={ballisticsDocRef || undefined}
-          onClose={() => setShowFormulationPreview(false)}
+          autoDownload={autoDownloadPreview}
+          onClose={() => { setShowFormulationPreview(false); setAutoDownloadPreview(false); }}
         />
       )}
     </div>
@@ -16620,6 +16634,7 @@ export default function BallisticsPage() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BallisticResult | null>(null);
   const [physics, setPhysics] = useState<PhysicsData | undefined>(undefined);
+  const [autoExportPdfOpen, setAutoExportPdfOpen] = useState(false);
   const [physicsPerFormulation, setPhysicsPerFormulation] = useState<(NormalisedPhysicsResult | null)[]>([]);
   const [showResults, setShowResults] = useState(false);
   const [showOptimizer, setShowOptimizer] = useState(false);
@@ -17196,12 +17211,7 @@ export default function BallisticsPage() {
         toast.info("Run a design first to generate a report");
         return;
       }
-      downloadFormulationPDF({
-        formulation: r.formulations[0] as never,
-        idx: 1,
-        platform: platformRef.current ?? "",
-        physics: (physicsRef.current ?? null) as never,
-      });
+      setAutoExportPdfOpen(true);
     });
     return () => registerExportPdf(null);
   }, [registerExportPdf]);
@@ -18707,6 +18717,16 @@ export default function BallisticsPage() {
               return { ...prev, formulations: updated };
             })
           }
+        />
+      )}
+      {autoExportPdfOpen && result?.formulations?.[0] && (
+        <FormulationReportPreviewModal
+          formulation={result.formulations[0] as never}
+          idx={0}
+          platform={platform}
+          physics={physics}
+          autoDownload={true}
+          onClose={() => setAutoExportPdfOpen(false)}
         />
       )}
       {sharedReport && (
