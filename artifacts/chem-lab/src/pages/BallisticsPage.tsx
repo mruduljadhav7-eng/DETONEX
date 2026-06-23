@@ -8209,7 +8209,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
 // the chem-sym visual language without needing foreignObject.
 function paraAxisLabel(x: number, y: number, fill: string, children: React.ReactNode) {
   return (
-    <text x={x} y={y} textAnchor="middle" fontSize={8} fill={fill} style={{ fontFamily: "inherit" }}>
+    <text x={x} y={y} textAnchor="middle" fontSize={16} fill={fill} style={{ fontFamily: "inherit" }}>
       {children}
     </text>
   );
@@ -8227,7 +8227,7 @@ const PARA_AXES: Array<{
     label: "Isp (s)",
     svgLabel: (x, y, fill) => paraAxisLabel(x, y, fill, <>
       <tspan fontWeight={700} fill={CHART_COLORS.isp}>I</tspan>
-      <tspan fontSize={6} dy={3} fontWeight={600} fill={CHART_COLORS.isp}>sp</tspan>
+      <tspan fontSize={12} dy={5} fontWeight={600} fill={CHART_COLORS.isp}>sp</tspan>
       <tspan dy={-3} fill={fill}> (s)</tspan>
     </>),
     lo: 180, hi: 320,
@@ -8292,7 +8292,7 @@ function ParallelCoordsChart({
   if (!candidates.length) return null;
 
   const W = 720; const H = 380;
-  const PAD = { top: 22, bottom: 44, left: 40, right: 28 };
+  const PAD = { top: 22, bottom: 62, left: 40, right: 28 };
   const innerW = W - PAD.left - PAD.right;
   const innerH = H - PAD.top - PAD.bottom;
 
@@ -8334,8 +8334,8 @@ function ParallelCoordsChart({
             x2={axisX[i]} y2={PAD.top + innerH}
             stroke="hsl(var(--border) / 0.6)" strokeWidth={1}
           />
-          {ax.svgLabel(axisX[i], H - 6, "hsl(var(--foreground) / 0.8)")}
-          <text x={axisX[i]} y={PAD.top - 4} textAnchor="middle" fontSize={8} fill="hsl(var(--foreground) / 0.55)">↑hi</text>
+          {ax.svgLabel(axisX[i], H - 10, "hsl(var(--foreground) / 0.8)")}
+          <text x={axisX[i]} y={PAD.top - 4} textAnchor="middle" fontSize={12} fill="hsl(var(--foreground) / 0.55)">↑hi</text>
         </g>
       ))}
       {/* Polylines — render unselected first, then selected on top */}
