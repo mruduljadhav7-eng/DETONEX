@@ -96,6 +96,28 @@ import {
   resolveKinetics as _resolveKinetics,
 } from "@/lib/stabiliserKinetics";
 
+// ── Cold-start retry helper ──────────────────────────────────────────────────
+// On first load after idle, Replit spins up the backend services from sleep.
+// The proxy returns 502/503/504 for a few seconds while they boot.
+// This utility retries automatically so the user never sees a raw "HTTP 502".
+async function fetchWithRetry(
+  url: string,
+  init: RequestInit,
+  onRetry?: (attempt: number, maxRetries: number) => void,
+  maxRetries = 4,
+  baseDelayMs = 2500,
+): Promise<Response> {
+  const GATEWAY_ERRORS = new Set([502, 503, 504]);
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const res = await fetch(url, init);
+    if (!GATEWAY_ERRORS.has(res.status)) return res;
+    if (attempt === maxRetries) return res;
+    onRetry?.(attempt + 1, maxRetries);
+    await new Promise(r => setTimeout(r, baseDelayMs + attempt * 1000));
+  }
+  return fetch(url, init);
+}
+
 // ── Types ───────────────────────────────────────────────────────────────────────
 
 const PLATFORMS = [
@@ -8743,24 +8765,28 @@ function OptimizerPanel({
       const msPerEval = optimizerMethod === "bayesian" ? 200 : 20;
       const timeoutMs = Math.max(60_000, estimatedEvals * msPerEval + 30_000);
 
-      const resp = await fetch("/api/ballistics/optimize/stream", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(timeoutMs),
-        body: JSON.stringify({
-          pool: poolPayload,
-          objective,
-          weights: weightsPayload,
-          constraints: constraintsPayload,
-          propellant_class: propellantClass,
-          chamber_pressure_mpa: isNaN(parsedPc) || parsedPc <= 0 ? 7.0 : parsedPc,
-          top_n: 10,
-          method: optimizerMethod,
-          n_initial_points: Math.max(10, Math.min(500, parsedNInitial)),
-          population_size:  Math.max(10, Math.min(300, parsedPopSize)),
-          n_generations:    Math.max(5,  Math.min(200, parsedNGen)),
-        }),
-      });
+      const resp = await fetchWithRetry(
+        "/api/ballistics/optimize/stream",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(timeoutMs),
+          body: JSON.stringify({
+            pool: poolPayload,
+            objective,
+            weights: weightsPayload,
+            constraints: constraintsPayload,
+            propellant_class: propellantClass,
+            chamber_pressure_mpa: isNaN(parsedPc) || parsedPc <= 0 ? 7.0 : parsedPc,
+            top_n: 10,
+            method: optimizerMethod,
+            n_initial_points: Math.max(10, Math.min(500, parsedNInitial)),
+            population_size:  Math.max(10, Math.min(300, parsedPopSize)),
+            n_generations:    Math.max(5,  Math.min(200, parsedNGen)),
+          }),
+        },
+        (attempt, max) => setError(`Engine warming up — retrying (${attempt}/${max})…`),
+      );
 
       if (!resp.ok || !resp.body) {
         const err = await resp.json().catch(() => ({}));
@@ -17058,11 +17084,15 @@ export default function BallisticsPage() {
           }));
         }
       }
-      const res = await fetch("/api/reactions/ballistics/design", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
+      const res = await fetchWithRetry(
+        "/api/reactions/ballistics/design",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        },
+        (attempt, max) => setError(`Engine warming up — retrying (${attempt}/${max})…`),
+      );
 
       // Safely parse response — an empty or non-JSON body (e.g. 502 from proxy)
       // would otherwise throw "Unexpected end of JSON input" from res.json().
