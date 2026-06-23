@@ -845,9 +845,9 @@ export function downloadFormulationPDF(opts: {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
     doc.setTextColor(...BODY_TEXT);
-    const mfgLines = doc.splitTextToSize(f.manufacturing_considerations, pageW - 28);
+    const mfgLines = doc.splitTextToSize(f.manufacturing_considerations, pageW - 33);
     y = checkPageBreak(doc, y, mfgLines.length * 4.5, pageH);
-    doc.text(mfgLines, 14, y);
+    doc.text(mfgLines, 19, y);
     y += mfgLines.length * 4.5 + 4;
   }
 
@@ -857,9 +857,9 @@ export function downloadFormulationPDF(opts: {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8);
     doc.setTextColor(...DANGER_COLOR);
-    const regLines = doc.splitTextToSize(f.regulatory_notes, pageW - 28);
+    const regLines = doc.splitTextToSize(f.regulatory_notes, pageW - 33);
     y = checkPageBreak(doc, y, regLines.length * 4.5, pageH);
-    doc.text(regLines, 14, y);
+    doc.text(regLines, 19, y);
     y += regLines.length * 4.5 + 4;
   }
 
@@ -876,20 +876,20 @@ export function downloadFormulationPDF(opts: {
         doc.setFont("helvetica", "bold");
         doc.setFontSize(7.5);
         doc.setTextColor(...SECTION_TEXT);
-        doc.text("Thermochemistry source:", 14, y);
+        doc.text("Thermochemistry source:", 19, y);
         doc.setFont("helvetica", "normal");
         doc.setTextColor(...BODY_TEXT);
-        doc.text(d.thermochem_provenance, 60, y);
+        doc.text(d.thermochem_provenance, 65, y);
         y += 5;
       }
 
       if (d.thermochem_note) {
-        const noteLines = doc.splitTextToSize(d.thermochem_note, pageW - 28);
+        const noteLines = doc.splitTextToSize(d.thermochem_note, pageW - 33);
         y = checkPageBreak(doc, y, noteLines.length * 4, pageH);
         doc.setFont("helvetica", "italic");
         doc.setFontSize(7.5);
         doc.setTextColor(...SECTION_TEXT);
-        doc.text(noteLines, 14, y);
+        doc.text(noteLines, 19, y);
         y += noteLines.length * 4 + 2;
       }
 
@@ -898,56 +898,19 @@ export function downloadFormulationPDF(opts: {
         doc.setFont("helvetica", "bold");
         doc.setFontSize(7.5);
         doc.setTextColor(...SECTION_TEXT);
-        doc.text("Citations:", 14, y);
+        doc.text("Citations:", 19, y);
         y += 4;
         for (const cite of d.citations!) {
-          const citeLines = doc.splitTextToSize(`• ${cite}`, pageW - 30);
+          const citeLines = doc.splitTextToSize(`• ${cite}`, pageW - 35);
           y = checkPageBreak(doc, y, citeLines.length * 4, pageH);
           doc.setFont("helvetica", "normal");
           doc.setFontSize(7.5);
           doc.setTextColor(...BODY_TEXT);
-          doc.text(citeLines, 16, y);
+          doc.text(citeLines, 21, y);
           y += citeLines.length * 4 + 1;
         }
         y += 2;
       }
-    }
-  }
-
-  // ── Literature basis ──────────────────────────────────────────────────────────
-  const refs = f.literature_basis?.key_references ?? [];
-  if (refs.length > 0) {
-    y = checkPageBreak(doc, y, 15, pageH);
-    y = addSectionHeader(doc, "Literature Basis", y, pageW);
-
-    for (const ref of refs) {
-      y = checkPageBreak(doc, y, 14, pageH);
-
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(8);
-      doc.setTextColor(...BODY_TEXT);
-      const citLines = doc.splitTextToSize(ref.citation, pageW - 28);
-      doc.text(citLines, 14, y);
-      y += citLines.length * 4;
-
-      if (ref.relevance) {
-        doc.setFont("helvetica", "italic");
-        doc.setFontSize(7.5);
-        doc.setTextColor(...SECTION_TEXT);
-        const relLines = doc.splitTextToSize(ref.relevance, pageW - 28);
-        doc.text(relLines, 14, y);
-        y += relLines.length * 4;
-      }
-
-      if (ref.doi) {
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(7.5);
-        doc.setTextColor(...BRAND_COLOR);
-        doc.text(`DOI: ${ref.doi}`, 14, y);
-        y += 4;
-      }
-
-      y += 2;
     }
   }
 
