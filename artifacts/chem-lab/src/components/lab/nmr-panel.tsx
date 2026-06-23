@@ -434,20 +434,21 @@ export function NmrPanel({ keyPeaks }: NmrPanelProps) {
               type="number"
               domain={[xMax, xMin]}
               reversed
-              tick={{ fontSize: 10, fill: '#6b7280' }}
+              tick={{ fontSize: 13, fontWeight: 700, fill: '#6b7280' }}
               tickFormatter={(v: number) => v.toFixed(is1H ? 0 : 0)}
               tickCount={is1H ? 7 : 8}
               label={{
                 value: 'Chemical Shift (ppm)',
                 position: 'insideBottom',
                 offset: -4,
-                fontSize: 10,
+                fontSize: 13,
+                fontWeight: 700,
                 fill: '#9ca3af',
               }}
             />
             <YAxis
               domain={[0, yMax]}
-              tick={{ fontSize: 10, fill: '#6b7280' }}
+              tick={{ fontSize: 13, fontWeight: 700, fill: '#6b7280' }}
               width={28}
               tickFormatter={() => ''}
               label={{
@@ -455,7 +456,8 @@ export function NmrPanel({ keyPeaks }: NmrPanelProps) {
                 angle: -90,
                 position: 'insideLeft',
                 offset: 12,
-                fontSize: 10,
+                fontSize: 13,
+                fontWeight: 700,
                 fill: '#9ca3af',
               }}
             />

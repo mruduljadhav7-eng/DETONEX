@@ -191,14 +191,14 @@ function TgaChart({ data, data2, color, color2 }: { data: any[]; data2: any[]; c
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={merged} margin={{ top: 4, right: 36, left: 2, bottom: 16 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-          <XAxis dataKey="x" tick={{ fontSize: 10, fill: "#6b7280" }}
-            label={{ value: "Temperature (°C)", position: "insideBottom", offset: -6, fontSize: 11, fill: "#9ca3af" }} />
-          <YAxis yAxisId="mass" domain={[0, 100]} tick={{ fontSize: 10, fill: color }}
+          <XAxis dataKey="x" tick={{ fontSize: 13, fontWeight: 700, fill: "#6b7280" }}
+            label={{ value: "Temperature (°C)", position: "insideBottom", offset: -6, fontSize: 13, fontWeight: 700, fill: "#9ca3af" }} />
+          <YAxis yAxisId="mass" domain={[0, 100]} tick={{ fontSize: 13, fontWeight: 700, fill: color }}
             width={32} tickFormatter={(v: number) => `${v}%`} />
           <YAxis yAxisId="dtg" orientation="right" domain={[0, dtgMax]}
-            tick={{ fontSize: 10, fill: color2 }} width={36}
+            tick={{ fontSize: 13, fontWeight: 700, fill: color2 }} width={36}
             tickFormatter={(v: number) => `${v.toFixed(2)}`}
-            label={{ value: "%/°C", angle: 90, position: "insideRight", offset: 4, fontSize: 10, fill: color2 }} />
+            label={{ value: "%/°C", angle: 90, position: "insideRight", offset: 4, fontSize: 13, fontWeight: 700, fill: color2 }} />
           <Tooltip
             contentStyle={{ background: "#0d1117", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8, padding: "5px 9px", fontSize: 12 }}
             labelFormatter={(l: number) => `${l}°C`}
@@ -232,11 +232,11 @@ function TocChart({ data, color }: { data: any[]; color: string }) {
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 4, right: 8, left: 4, bottom: 8 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-          <XAxis dataKey="x" tick={{ fontSize: 11, fill: "#6b7280" }}
+          <XAxis dataKey="x" tick={{ fontSize: 13, fontWeight: 700, fill: "#6b7280" }}
             tickFormatter={(v: number) => TOC_LABELS[v] ?? ""} />
-          <YAxis domain={[0, max]} tick={{ fontSize: 10, fill: "#6b7280" }} width={36}
+          <YAxis domain={[0, max]} tick={{ fontSize: 13, fontWeight: 700, fill: "#6b7280" }} width={36}
             tickFormatter={(v: number) => `${v.toFixed(1)}`}
-            label={{ value: "ppm C", angle: -90, position: "insideLeft", offset: 12, fontSize: 11, fill: "#9ca3af" }} />
+            label={{ value: "ppm C", angle: -90, position: "insideLeft", offset: 12, fontSize: 13, fontWeight: 700, fill: "#9ca3af" }} />
           <Tooltip
             contentStyle={{ background: "#0d1117", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8, padding: "5px 9px", fontSize: 12 }}
             labelFormatter={(l: number) => TOC_LABELS[l] ?? ""}
@@ -279,9 +279,9 @@ function PHChart({ calibData, timeData, color, color2 }: { calibData: any[]; tim
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={calibData} margin={{ top: 4, right: 4, left: -8, bottom: 4 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-              <XAxis dataKey="x" tick={{ fontSize: 9, fill: "#6b7280" }}
+              <XAxis dataKey="x" tick={{ fontSize: 13, fontWeight: 700, fill: "#6b7280" }}
                 ticks={[4, 7, 10]} tickFormatter={(v: number) => `pH ${v}`} />
-              <YAxis tick={{ fontSize: 9, fill: "#6b7280" }} width={28} />
+              <YAxis tick={{ fontSize: 13, fontWeight: 700, fill: "#6b7280" }} width={28} />
               <Tooltip contentStyle={{ background: "#0d1117", border: "none", fontSize: 11 }}
                 labelFormatter={(l: number) => `pH ${l}`}
                 formatter={(v: any) => [`${v} mV`, "Electrode"]} />
@@ -301,8 +301,8 @@ function PHChart({ calibData, timeData, color, color2 }: { calibData: any[]; tim
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-              <XAxis dataKey="x" tick={{ fontSize: 9, fill: "#6b7280" }} tickFormatter={(v: number) => `${v}m`} />
-              <YAxis tick={{ fontSize: 9, fill: "#6b7280" }} width={28}
+              <XAxis dataKey="x" tick={{ fontSize: 13, fontWeight: 700, fill: "#6b7280" }} tickFormatter={(v: number) => `${v}m`} />
+              <YAxis tick={{ fontSize: 13, fontWeight: 700, fill: "#6b7280" }} width={28}
                 domain={["auto", "auto"]} tickFormatter={(v: number) => v.toFixed(2)} />
               <Tooltip contentStyle={{ background: "#0d1117", border: "none", fontSize: 11 }}
                 labelFormatter={(l: number) => `${l} min`}
@@ -349,10 +349,10 @@ function AasChart({ data, color }: { data: any[]; color: string }) {
         <ComposedChart margin={{ top: 4, right: 8, left: 2, bottom: 16 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
           <XAxis dataKey="x" type="number" domain={[0, xMax * 1.05]}
-            tick={{ fontSize: 10, fill: "#6b7280" }}
-            label={{ value: "Concentration (ppm)", position: "insideBottom", offset: -6, fontSize: 11, fill: "#9ca3af" }} />
-          <YAxis tick={{ fontSize: 10, fill: "#6b7280" }} width={32}
-            label={{ value: "Absorbance (AU)", angle: -90, position: "insideLeft", offset: 12, fontSize: 11, fill: "#9ca3af" }} />
+            tick={{ fontSize: 13, fontWeight: 700, fill: "#6b7280" }}
+            label={{ value: "Concentration (ppm)", position: "insideBottom", offset: -6, fontSize: 13, fontWeight: 700, fill: "#9ca3af" }} />
+          <YAxis tick={{ fontSize: 13, fontWeight: 700, fill: "#6b7280" }} width={32}
+            label={{ value: "Absorbance (AU)", angle: -90, position: "insideLeft", offset: 12, fontSize: 13, fontWeight: 700, fill: "#9ca3af" }} />
           <Tooltip
             contentStyle={{ background: "#0d1117", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8, padding: "5px 9px", fontSize: 12 }}
             labelFormatter={(l: number) => `${l} ppm`}
@@ -396,11 +396,11 @@ function HplcChart({ data, color }: { data: any[]; color: string }) {
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-          <XAxis dataKey="x" tick={{ fontSize: 10, fill: "#6b7280" }}
+          <XAxis dataKey="x" tick={{ fontSize: 13, fontWeight: 700, fill: "#6b7280" }}
             tickFormatter={(v: number) => `${v.toFixed(1)}`}
-            label={{ value: "Retention Time (min)", position: "insideBottom", offset: -6, fontSize: 11, fill: "#9ca3af" }} />
-          <YAxis tick={{ fontSize: 10, fill: "#6b7280" }} width={32}
-            label={{ value: "mAU", angle: -90, position: "insideLeft", offset: 12, fontSize: 11, fill: "#9ca3af" }} />
+            label={{ value: "Retention Time (min)", position: "insideBottom", offset: -6, fontSize: 13, fontWeight: 700, fill: "#9ca3af" }} />
+          <YAxis tick={{ fontSize: 13, fontWeight: 700, fill: "#6b7280" }} width={32}
+            label={{ value: "mAU", angle: -90, position: "insideLeft", offset: 12, fontSize: 13, fontWeight: 700, fill: "#9ca3af" }} />
           <Tooltip
             contentStyle={{ background: "#0d1117", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8, padding: "5px 9px", fontSize: 12 }}
             labelFormatter={(l: number) => `RT = ${Number(l).toFixed(3)} min`}
@@ -443,12 +443,12 @@ function RheologyChart({ data, color }: { data: any[]; color: string }) {
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-          <XAxis dataKey="x" tick={{ fontSize: 10, fill: "#6b7280" }}
+          <XAxis dataKey="x" tick={{ fontSize: 13, fontWeight: 700, fill: "#6b7280" }}
             tickFormatter={(v: number) => `10^${v.toFixed(0)}`}
-            label={{ value: "log(γ̇ / s⁻¹)", position: "insideBottom", offset: -6, fontSize: 11, fill: "#9ca3af" }} />
-          <YAxis domain={[yMin, yMax]} tick={{ fontSize: 10, fill: "#6b7280" }} width={36}
+            label={{ value: "log(γ̇ / s⁻¹)", position: "insideBottom", offset: -6, fontSize: 13, fontWeight: 700, fill: "#9ca3af" }} />
+          <YAxis domain={[yMin, yMax]} tick={{ fontSize: 13, fontWeight: 700, fill: "#6b7280" }} width={36}
             tickFormatter={(v: number) => `10^${v.toFixed(0)}`}
-            label={{ value: "log(η / Pa·s)", angle: -90, position: "insideLeft", offset: 14, fontSize: 11, fill: "#9ca3af" }} />
+            label={{ value: "log(η / Pa·s)", angle: -90, position: "insideLeft", offset: 14, fontSize: 13, fontWeight: 700, fill: "#9ca3af" }} />
           <Tooltip
             contentStyle={{ background: "#0d1117", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8, padding: "5px 9px", fontSize: 12 }}
             formatter={(v: any, name: string) => [`10^${Number(v).toFixed(2)} Pa·s`, "Viscosity"]}
@@ -482,10 +482,10 @@ function ECDepChart({ data, color }: { data: any[]; color: string }) {
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-          <XAxis dataKey="x" tick={{ fontSize: 10, fill: "#6b7280" }}
-            label={{ value: "Time (s)", position: "insideBottom", offset: -6, fontSize: 11, fill: "#9ca3af" }} />
-          <YAxis tick={{ fontSize: 10, fill: "#6b7280" }} width={32}
-            label={{ value: "Current (mA)", angle: -90, position: "insideLeft", offset: 12, fontSize: 11, fill: "#9ca3af" }} />
+          <XAxis dataKey="x" tick={{ fontSize: 13, fontWeight: 700, fill: "#6b7280" }}
+            label={{ value: "Time (s)", position: "insideBottom", offset: -6, fontSize: 13, fontWeight: 700, fill: "#9ca3af" }} />
+          <YAxis tick={{ fontSize: 13, fontWeight: 700, fill: "#6b7280" }} width={32}
+            label={{ value: "Current (mA)", angle: -90, position: "insideLeft", offset: 12, fontSize: 13, fontWeight: 700, fill: "#9ca3af" }} />
           <Tooltip
             contentStyle={{ background: "#0d1117", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8, padding: "5px 9px", fontSize: 12 }}
             labelFormatter={(l: number) => `${l} s`}
@@ -591,16 +591,16 @@ export function CharGraph({ abbr, keyPeaks }: CharGraphProps) {
               type="number"
               domain={[0, 1]}
               ticks={[0, 0.2, 0.4, 0.6, 0.8, 1.0]}
-              tick={{ fontSize: 10, fill: "#6b7280" }}
+              tick={{ fontSize: 13, fontWeight: 700, fill: "#6b7280" }}
               tickFormatter={(v: number) => v.toFixed(1)}
-              label={{ value: "P/P₀", position: "insideBottom", offset: -6, fontSize: 11, fill: "#9ca3af" }}
+              label={{ value: "P/P₀", position: "insideBottom", offset: -6, fontSize: 13, fontWeight: 700, fill: "#9ca3af" }}
             />
             <YAxis
               domain={[0, yMax]}
-              tick={{ fontSize: 10, fill: "#6b7280" }}
+              tick={{ fontSize: 13, fontWeight: 700, fill: "#6b7280" }}
               width={36}
               tickFormatter={(v: number) => v >= 1000 ? `${(v / 1000).toFixed(0)}k` : `${v}`}
-              label={{ value: "cm³/g", angle: -90, position: "insideLeft", offset: 12, fontSize: 11, fill: "#9ca3af" }}
+              label={{ value: "cm³/g", angle: -90, position: "insideLeft", offset: 12, fontSize: 13, fontWeight: 700, fill: "#9ca3af" }}
             />
             <Tooltip
               contentStyle={{ background: "#0d1117", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8, padding: "5px 9px", fontSize: 12 }}
@@ -634,7 +634,7 @@ export function CharGraph({ abbr, keyPeaks }: CharGraphProps) {
 
   const labelFmt = `${xLabel} (${xUnit})`;
   const yLabelFmt = `${yLabel}${yUnit ? ` (${yUnit})` : ""}`;
-  const chartStyle = { fontSize: 11, fill: "#6b7280" };
+  const chartStyle = { fontSize: 13, fontWeight: 700, fill: "#6b7280" };
   const tickProps = { tick: { ...chartStyle, fill: "#6b7280" } };
 
   const tooltipStyle = {

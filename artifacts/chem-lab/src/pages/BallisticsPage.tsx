@@ -1671,7 +1671,7 @@ function IspSvgAxisLabel({
 
 function BurnRateSvgAxisLabel({
   viewBox,
-  fontSize = 13,
+  fontSize = 17,
   dx = 7,
 }: {
   viewBox?: { x: number; y: number; width: number; height: number };
@@ -1708,7 +1708,7 @@ function GenericYAxisLabelLeft({
   viewBox,
   value,
   color,
-  fontSize = 13,
+  fontSize = 17,
 }: {
   viewBox?: { x: number; y: number; width: number; height: number };
   value?: string;
@@ -1738,7 +1738,7 @@ function GenericYAxisLabelRight({
   viewBox,
   value,
   color,
-  fontSize = 13,
+  fontSize = 17,
 }: {
   viewBox?: { x: number; y: number; width: number; height: number };
   value?: string;
@@ -2120,7 +2120,7 @@ function AbVsWebChart({ grainProfile }: { grainProfile: GrainProfile }) {
   if (!chartData) return null;
 
   const axisProps = {
-    tick:     { fontSize: 11, fill: "hsl(var(--foreground) / 0.85)" },
+    tick:     { fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
@@ -3438,9 +3438,9 @@ function GunPressureChart({
                 orientation="right"
                 type="number"
                 domain={[0, "auto"]}
-                label={<GenericYAxisLabelRight value="v (m/s)" color={velColor + "99"} fontSize={12} />}
+                label={<GenericYAxisLabelRight value="v (m/s)" color={velColor + "99"} fontSize={17} />}
                 width={60}
-                tick={{ fontSize: 11, fill: velColor + "99" }}
+                tick={{ fontSize: 17, fontWeight: 700, fill: velColor + "99" }}
                 tickLine={false}
                 axisLine={{ stroke: velColor + "40" }}
               />
@@ -3760,7 +3760,7 @@ function ArrheniusPlot({
               domain={yDomain}
               tickCount={5}
               tickFormatter={(v: number) => Number(v).toFixed(1)}
-              label={<GenericYAxisLabelLeft value="log₁₀(k / s⁻¹)" fontSize={12} />}
+              label={<GenericYAxisLabelLeft value="log₁₀(k / s⁻¹)" fontSize={17} />}
               width={76}
               {...axisProps}
             />
@@ -4329,7 +4329,7 @@ function ThermalKineticsPanel({
 // ── Shelf Life & Ageing Panel ──────────────────────────────────────────────────
 
 const AGEING_AXIS_PROPS = {
-  tick: { fontSize: 12, fill: "hsl(var(--foreground))", fontWeight: 700 },
+  tick: { fontSize: 17, fill: "hsl(var(--foreground))", fontWeight: 700 },
   tickLine: false as const,
   tickMargin: 8,
   axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
@@ -7574,13 +7574,13 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                       dataKey="year"
                       type="number"
                       domain={[0, 30]}
-                      label={{ value: "Years stored", position: "insideBottom", offset: -14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground))" }}
+                      label={{ value: "Years stored", position: "insideBottom", offset: -14, fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                       {...axisProps}
                     />
                     <YAxis
                       domain={[0, 100]}
                       tickCount={5}
-                      label={<GenericYAxisLabelLeft value="Stabiliser (%)" fontSize={12} />}
+                      label={<GenericYAxisLabelLeft value="Stabiliser (%)" fontSize={17} />}
                       width={65}
                       {...axisProps}
                     />
@@ -7695,13 +7695,13 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                         dataKey="year"
                         type="number"
                         domain={[0, 30]}
-                        label={{ value: "Years stored", position: "insideBottom", offset: -14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground))" }}
+                        label={{ value: "Years stored", position: "insideBottom", offset: -14, fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                         {...axisProps}
                       />
                       <YAxis
                         domain={[0, 100]}
                         tickCount={5}
-                        label={<GenericYAxisLabelLeft value="Stabiliser (%)" fontSize={12} />}
+                        label={<GenericYAxisLabelLeft value="Stabiliser (%)" fontSize={17} />}
                         width={65}
                         {...axisProps}
                       />
@@ -7792,12 +7792,12 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                       dataKey="temp_c"
                       type="number"
                       domain={["dataMin", "dataMax"]}
-                      label={{ value: "Storage temp (°C)", position: "insideBottom", offset: -14, fontSize: 12, fontWeight: 700, fill: "hsl(var(--foreground))" }}
+                      label={{ value: "Storage temp (°C)", position: "insideBottom", offset: -14, fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                       {...axisProps}
                     />
                     <YAxis
                       tickCount={5}
-                      label={<GenericYAxisLabelLeft value="Service life (yr)" fontSize={12} />}
+                      label={<GenericYAxisLabelLeft value="Service life (yr)" fontSize={17} />}
                       width={65}
                       {...axisProps}
                     />
@@ -12453,8 +12453,9 @@ function StationSweepCard({ components, propellantClass, platform, formName, cur
                     value: axis === "pc" ? "Chamber pressure P_c (MPa)" : "Expansion ratio ε = Ae/At",
                     position: "insideBottom",
                     offset: -14,
-                    fontSize: 12,
-                    fill: "hsl(var(--foreground) / 0.85)",
+                    fontSize: 17,
+                    fontWeight: 700,
+                    fill: "hsl(var(--foreground))",
                   }}
                   tickFormatter={(v: number) => v >= 10 ? v.toFixed(0) : v.toFixed(1)}
                   {...axisProps}
@@ -14760,7 +14761,7 @@ function CalibrateBurnRatePanel({
                           type="number"
                           domain={["auto", "auto"]}
                           label={{ value: "Pressure (MPa)", position: "insideBottom", offset: -14, fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" }}
-                          tick={{ fontSize: 11, fill: "hsl(var(--foreground) / 0.85)" }}
+                          tick={{ fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                           tickLine={false}
                           axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
                         />
@@ -14768,7 +14769,7 @@ function CalibrateBurnRatePanel({
                           type="number"
                           domain={["auto", "auto"]}
                           label={<BurnRateSvgAxisLabel dx={12} />}
-                          tick={{ fontSize: 11, fill: "hsl(var(--foreground) / 0.85)" }}
+                          tick={{ fontSize: 17, fontWeight: 700, fill: "hsl(var(--foreground))" }}
                           tickLine={false}
                           axisLine={{ stroke: "hsl(var(--border) / 0.5)" }}
                           width={42}
@@ -15256,12 +15257,12 @@ function CalibrationLibraryPanel({
                                             dataKey="pressure_mpa"
                                             type="number"
                                             domain={["auto", "auto"]}
-                                            tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground)/0.6)" }}
-                                            label={{ value: "P (MPa)", position: "insideBottom", offset: -10, fontSize: 11, fill: "hsl(var(--muted-foreground)/0.5)" }}
+                                            tick={{ fontSize: 13, fontWeight: 700, fill: "hsl(var(--muted-foreground)/0.8)" }}
+                                            label={{ value: "P (MPa)", position: "insideBottom", offset: -10, fontSize: 13, fontWeight: 700, fill: "hsl(var(--muted-foreground)/0.7)" }}
                                           />
                                           <YAxis
-                                            tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground)/0.6)" }}
-                                            label={<BurnRateSvgAxisLabel fontSize={9} dx={8} />}
+                                            tick={{ fontSize: 13, fontWeight: 700, fill: "hsl(var(--muted-foreground)/0.8)" }}
+                                            label={<BurnRateSvgAxisLabel fontSize={13} dx={8} />}
                                           />
                                           <ReTooltip
                                             contentStyle={{ fontSize: 12, borderRadius: 6 }}
