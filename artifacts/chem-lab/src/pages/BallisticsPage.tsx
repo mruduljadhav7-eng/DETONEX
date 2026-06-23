@@ -6556,7 +6556,6 @@ function FormulationReportPreviewModal({
 
   return (
     <>
-
       <div
         className="fixed inset-0 z-50 bg-black/50 flex items-start justify-center overflow-y-auto py-8 px-4"
         onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
@@ -6724,7 +6723,9 @@ function FormulationReportPreviewModal({
                       <tr key={i} style={cellStyle(i)}>
                         <td style={{ padding: "5px 8px", color: "#1e293b" }}>
                           {c.component}
-                          {c.notes && <div style={{ fontSize: 12, color: "#64748b", fontStyle: "italic" }}>{c.notes}</div>}
+                          {c.notes && <div
+                            style={{ fontSize: 12, color: "#64748b", fontStyle: "italic" }}
+                            className="text-right">{c.notes}</div>}
                         </td>
                         <td style={{ padding: "5px 8px", color: "#64748b", fontStyle: "italic" }}>{c.cas ?? "—"}</td>
                         <td style={{ padding: "5px 8px", color: "#1e293b" }}>{c.role}</td>
