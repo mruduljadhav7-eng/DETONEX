@@ -11498,12 +11498,24 @@ function FormulationCard({
                   >
                     <button
                       disabled={autoDownloadPreview}
-                      onClick={() => { setAutoDownloadPreview(true); setShowFormulationPreview(true); }}
+                      onClick={() => {
+                        setAutoDownloadPreview(true);
+                        try {
+                          downloadFormulationPDF({
+                            formulation: f,
+                            idx,
+                            platform,
+                            physics,
+                            docReference: ballisticsDocRef || undefined,
+                          });
+                        } finally {
+                          setAutoDownloadPreview(false);
+                        }
+                      }}
                       className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-primary/10 hover:border-primary/40 hover:text-primary/80 disabled:opacity-60 disabled:cursor-wait"
                       title="Download a formatted PDF report of this formulation"
                     >
-                      {autoDownloadPreview ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
-                      {autoDownloadPreview ? "Generating…" : "Download report"}
+                      <Download className="w-3 h-3" /> Download report
                     </button>
                     {/* Hover popover listing the saved file */}
                     <div
