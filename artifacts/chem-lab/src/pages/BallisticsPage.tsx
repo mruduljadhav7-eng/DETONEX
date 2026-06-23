@@ -3705,7 +3705,7 @@ function ArrheniusPlot({
     <div className="mb-3">
       <div className="flex items-center justify-between mb-1">
         <div className="text-xs font-bold uppercase tracking-wider text-foreground">
-          Arrhenius Plot — log₁₀(k) vs 1000/T
+          Arrhenius Plot — log₁₀(k) Vs 1000/T
         </div>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1">
