@@ -6587,29 +6587,32 @@ function FormulationReportPreviewModal({
   const physicsPct = (isPhysics && physics.physics_confidence != null) ? Math.round(physics.physics_confidence * 100) : null;
 
   React.useEffect(() => {
+    if (autoDownload) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = prev; };
-  }, []);
+  }, [autoDownload]);
 
   React.useEffect(() => {
+    if (autoDownload) return;
     const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [onClose]);
+  }, [autoDownload, onClose]);
 
   const cellStyle = (i: number): React.CSSProperties => ({ background: i % 2 === 0 ? "#fff" : "#f8fafc" });
 
   return (
     <>
       <div
-        className="fixed inset-0 z-50 bg-black/50 flex items-start justify-center overflow-y-auto py-8 px-4"
-        onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+        className={autoDownload ? "" : "fixed inset-0 z-50 bg-black/50 flex items-start justify-center overflow-y-auto py-8 px-4"}
+        style={autoDownload ? { position: "fixed", top: 0, left: "-10000px", zIndex: -1 } : {}}
+        onClick={autoDownload ? undefined : (e) => { if (e.target === e.currentTarget) onClose(); }}
       >
         <div
           id="vcl-formulation-preview"
-          className="relative bg-white text-slate-800 w-full max-w-3xl rounded shadow-2xl"
-          style={{ fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif" }}
+          className="relative bg-white text-slate-800 rounded shadow-2xl"
+          style={{ fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif", ...(autoDownload ? { width: 900 } : { width: "100%", maxWidth: "48rem" }) }}
         >
           {/* Action bar */}
           <div className="vcl-preview-no-print flex items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t sticky top-0 z-10">
@@ -11494,11 +11497,13 @@ function FormulationCard({
                     onMouseLeave={() => setReportPopoverOpen(false)}
                   >
                     <button
+                      disabled={autoDownloadPreview}
                       onClick={() => { setAutoDownloadPreview(true); setShowFormulationPreview(true); }}
-                      className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-primary/10 hover:border-primary/40 hover:text-primary/80"
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-all bg-muted/20 border-border/40 text-muted-foreground/70 hover:bg-primary/10 hover:border-primary/40 hover:text-primary/80 disabled:opacity-60 disabled:cursor-wait"
                       title="Download a formatted PDF report of this formulation"
                     >
-                      <Download className="w-3 h-3" /> Download report
+                      {autoDownloadPreview ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
+                      {autoDownloadPreview ? "Generating…" : "Download report"}
                     </button>
                     {/* Hover popover listing the saved file */}
                     <div
