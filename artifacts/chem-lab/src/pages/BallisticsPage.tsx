@@ -6468,6 +6468,7 @@ function FormulationReportPreviewModal({
   const perf = f.predicted_performance;
   const isPhysics = physics != null;
   const [linkCopied, setLinkCopied] = useState(false);
+  const [pdfDownloading, setPdfDownloading] = useState(false);
 
   const timestamp = new Date().toLocaleString("en-GB", {
     day: "2-digit", month: "short", year: "numeric",
@@ -6608,15 +6609,54 @@ function FormulationReportPreviewModal({
                 {linkCopied ? "Copied!" : "Copy link"}
               </button>
               <button
-                onClick={() => downloadFormulationPDF({ formulation: f as never, idx, platform, physics: physics as never ?? null, docReference: docReference || undefined })}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-blue-400 bg-blue-600 hover:bg-blue-700 text-white transition-colors"
+                disabled={pdfDownloading}
+                onClick={async () => {
+                  const el = document.getElementById("vcl-formulation-preview");
+                  if (!el) return;
+                  setPdfDownloading(true);
+                  const noPrint = el.querySelectorAll<HTMLElement>(".vcl-preview-no-print");
+                  noPrint.forEach(e => { e.style.visibility = "hidden"; });
+                  try {
+                    const canvas = await html2canvas(el, {
+                      scale: 2, useCORS: true, logging: false, backgroundColor: "#ffffff",
+                    });
+                    const { default: JsPDF } = await import("jspdf");
+                    const imgData = canvas.toDataURL("image/jpeg", 0.97);
+                    const doc = new JsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+                    const pageW = doc.internal.pageSize.getWidth();
+                    const pageH = doc.internal.pageSize.getHeight();
+                    const imgH = (canvas.height / canvas.width) * pageW;
+                    let offset = 0;
+                    let first = true;
+                    while (offset < imgH) {
+                      if (!first) doc.addPage();
+                      first = false;
+                      doc.addImage(imgData, "JPEG", 0, -offset, pageW, imgH);
+                      offset += pageH;
+                    }
+                    doc.save(buildFormulationReportFilename({
+                      label,
+                      docReference: docReference || undefined,
+                      composition: f.composition as never,
+                      physics: physics as never ?? null,
+                    }));
+                  } finally {
+                    noPrint.forEach(e => { e.style.visibility = ""; });
+                    setPdfDownloading(false);
+                  }
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-blue-400 bg-blue-600 hover:bg-blue-700 text-white transition-colors disabled:opacity-60 disabled:cursor-wait"
               >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="7 10 12 15 17 10"/>
-                  <line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
-                Download PDF
+                {pdfDownloading ? (
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                ) : (
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                )}
+                {pdfDownloading ? "Generating…" : "Download PDF"}
               </button>
               <button
                 onClick={onClose}
