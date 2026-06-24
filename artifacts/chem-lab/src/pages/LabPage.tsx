@@ -101,7 +101,7 @@ function downloadLabReportPdf(stepResults: StepResult[], result: ReactionResult 
   let y = 18;
 
   doc.setFontSize(16).setFont("helvetica", "bold");
-  doc.text("Virtual Chemistry Lab — Reaction Report", margin, y);
+  doc.text("Detonex — Reaction Report", margin, y);
   y += 7;
   doc.setFontSize(9).setFont("helvetica", "normal").setTextColor(120);
   doc.text(`Generated: ${new Date().toLocaleString()}`, margin, y);
@@ -183,7 +183,7 @@ function downloadLabReportPdf(stepResults: StepResult[], result: ReactionResult 
   // Stamp footer on every page: border-top line + title left, page N of M right
   const totalPages = doc.internal.getNumberOfPages();
   const pageH = doc.internal.pageSize.getHeight();
-  const footerTitle = "Virtual Chemistry Lab — Reaction Report";
+  const footerTitle = "Detonex — Reaction Report";
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
     doc.setDrawColor(180).setLineWidth(0.3);
@@ -455,10 +455,10 @@ function MJLabsLogo() {
       </svg>
       <div>
         <h1 className="text-sm font-bold tracking-[0.12em] text-foreground/90 leading-none uppercase">
-          MJ Labs
+          Detonex
         </h1>
         <p className="text-[11px] text-muted-foreground/60 tracking-[0.15em] uppercase leading-none mt-0.5 font-mono">
-          Chemistry Platform
+          by Valyris Systems
         </p>
       </div>
     </div>
@@ -617,7 +617,7 @@ function LabContent() {
     setLastAutoSavedAt(new Date());
     setStatusMessage("Auto-saved");
     firstSaveFlashTimerRef.current = setTimeout(() => {
-      setStatusMessage("Virtual Chemistry Lab");
+      setStatusMessage("Detonex");
       firstSaveFlashTimerRef.current = null;
     }, 3000);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -900,7 +900,7 @@ function LabContent() {
       {/* Print-only header — hidden in browser, visible on printed page */}
       <div className="hidden print:flex items-center justify-between px-6 py-4 border-b border-gray-300 mb-4">
         <div>
-          <div className="text-lg font-bold tracking-tight text-gray-900">{labName} — Virtual Chemistry Lab</div>
+          <div className="text-lg font-bold tracking-tight text-gray-900">{labName} — Detonex</div>
           <div className="text-xs text-gray-500 mt-0.5">Printed {new Date().toLocaleString()}</div>
         </div>
         <div className="text-xs text-gray-400 font-mono">mjlabs.io</div>

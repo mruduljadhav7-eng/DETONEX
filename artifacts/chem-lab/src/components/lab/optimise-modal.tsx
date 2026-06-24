@@ -77,7 +77,7 @@ function downloadOptimisePdf(data: OptimiseResult) {
   let y = 18;
 
   doc.setFontSize(16).setFont("helvetica", "bold");
-  doc.text("Optimisation Report — MJ Labs", margin, y); y += 7;
+  doc.text("Optimisation Report — Detonex", margin, y); y += 7;
   doc.setFontSize(9).setFont("helvetica", "normal").setTextColor(120);
   doc.text(`Generated: ${new Date().toLocaleString()}`, margin, y); y += 8;
   doc.setTextColor(0);

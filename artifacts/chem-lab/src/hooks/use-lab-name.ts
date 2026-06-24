@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 
 const LS_KEY = "vcl-lab-name";
-const DEFAULT_NAME = "MJ Labs";
+const DEFAULT_NAME = "Valyris Systems";
 
 let _current: string = (() => {
   try { return localStorage.getItem(LS_KEY) ?? DEFAULT_NAME; } catch { return DEFAULT_NAME; }

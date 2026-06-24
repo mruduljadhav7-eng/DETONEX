@@ -44,12 +44,12 @@ export function StatusBar() {
         className="truncate opacity-90 max-w-[40%] cursor-default"
         title={autoSaveTooltip}
       >
-        {statusMessage || "MJ Labs Virtual Chemistry Lab"}
+        {statusMessage || "Detonex"}
       </span>
 
       {/* Centre — app name */}
       <span className="absolute left-1/2 -translate-x-1/2 opacity-70 hidden sm:block">
-        MJ Labs Virtual Chemistry Lab
+        Detonex
       </span>
 
       {/* Right — engine health + clock */}

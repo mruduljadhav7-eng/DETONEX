@@ -235,7 +235,7 @@ export function GuideChat({ pageContext }: {
       {/* Floating button */}
       <button
         onClick={() => setOpen(v => !v)}
-        aria-label="Open MJ Labs Guide"
+        aria-label="Open Detonex Guide"
         className={cn(
           "fixed bottom-6 left-6 z-40 w-11 h-11 rounded-full border shadow-xl flex items-center justify-center transition-all hover:scale-105",
           open
@@ -273,7 +273,7 @@ export function GuideChat({ pageContext }: {
                     <BookOpen className="w-3.5 h-3.5 text-primary" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-foreground">MJ Labs Guide</p>
+                    <p className="text-xs font-semibold text-foreground">Detonex Guide</p>
                     <p className="text-[11px] text-muted-foreground/55 font-mono">In-app assistant</p>
                   </div>
                 </div>
@@ -307,7 +307,7 @@ export function GuideChat({ pageContext }: {
                   >
                     <div className="px-3.5 py-3 bg-primary/6 border border-primary/15 rounded-xl space-y-1.5">
                       <p className="text-xs font-semibold text-foreground">
-                        Hi! I'm your MJ Labs guide.
+                        Hi! I'm your Detonex guide.
                       </p>
                       <p className="text-[13px] text-muted-foreground/75 leading-relaxed">
                         Ask me anything about the app — how to run reactions, navigate pages, set up equipment, or use retrosynthesis.
@@ -395,7 +395,7 @@ export function GuideChat({ pageContext }: {
                   </button>
                 </div>
                 <p className="text-[11px] text-muted-foreground/35 font-mono text-center mt-2">
-                  MJ Labs Guide · press Enter to send
+                  Detonex Guide · press Enter to send
                 </p>
               </div>
             </motion.div>

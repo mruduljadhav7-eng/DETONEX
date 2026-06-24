@@ -466,7 +466,7 @@ function FollowUpSection({ result }: { result: ReactionResult }) {
           </span>
           {!expanded && (
             <p className="text-[12px] text-muted-foreground/40 truncate mt-0.5">
-              Ask follow-up questions — simple doubts answered by AI, complex ones forwarded to an MJ Labs consultant.
+              Ask follow-up questions — simple doubts answered by AI, complex ones forwarded to a Valyris Systems consultant.
             </p>
           )}
         </div>
@@ -497,7 +497,7 @@ function FollowUpSection({ result }: { result: ReactionResult }) {
             <div className="px-4 pb-4 space-y-3 border-t border-border/30">
               <p className="text-[12px] text-muted-foreground/50 pt-3 leading-relaxed">
                 Describe any doubts, troubleshooting issues, or real-life problems you're facing with this reaction.
-                Our AI will respond first — complex or critical questions may be sent to an MJ Labs consultant for a detailed reply.
+                Our AI will respond first — complex or critical questions may be sent to a Valyris Systems consultant for a detailed reply.
               </p>
 
               <div className="relative">
@@ -549,12 +549,12 @@ function FollowUpSection({ result }: { result: ReactionResult }) {
                       : <Bot className="w-3 h-3 text-primary flex-shrink-0" />}
                     <p className={cn("text-[12px] font-semibold uppercase tracking-wider",
                       isExpert ? (isDark ? "text-amber-400" : "text-amber-700") : "text-primary/80")}>
-                      {isExpert ? "Forwarded to MJ Labs Consultant" : "AI Response"}
+                      {isExpert ? "Forwarded to Valyris Systems Consultant" : "AI Response"}
                     </p>
                   </div>
                   {isExpert ? (
                     <p className={cn("text-[13px] leading-relaxed", isDark ? "text-amber-200/70" : "text-amber-800/80")}>
-                      This looks complex, so we've forwarded it to an MJ Labs consultant for deep research. You'll receive a detailed human-written reply.
+                      This looks complex, so we've forwarded it to a Valyris Systems consultant for deep research. You'll receive a detailed human-written reply.
                     </p>
                   ) : (
                     <p className="text-xs text-foreground/80 leading-relaxed whitespace-pre-wrap">

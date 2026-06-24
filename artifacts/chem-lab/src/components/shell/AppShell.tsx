@@ -28,7 +28,7 @@ import { LS_LAST_AUTOSAVE_KEY } from "@/lib/formulation-storage";
 const PAGE_STATUS: Record<string, string> = {
   "/":           "Ballistics Designer",
   "/ballistics": "Ballistics Designer",
-  "/lab":        "Virtual Chemistry Lab",
+  "/lab":        "Detonex",
   "/retro":      "Retrosynthesis & Route Explorer",
 };
 
@@ -217,9 +217,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Sync document.title with the open formulation name + dirty flag
   useEffect(() => {
     if (currentFormulationName) {
-      document.title = `${isDirty ? "* " : ""}${currentFormulationName} — MJ Labs`;
+      document.title = `${isDirty ? "* " : ""}${currentFormulationName} — Detonex`;
     } else {
-      document.title = "MJ Labs Virtual Chemistry Lab";
+      document.title = "Detonex";
     }
   }, [currentFormulationName, isDirty]);
 

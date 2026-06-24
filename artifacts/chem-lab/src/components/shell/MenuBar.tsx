@@ -274,7 +274,7 @@ function AboutModal({ open, onClose }: { open: boolean; onClose: () => void }) {
             <path d="M15 10 L15 20 L10 30 L30 30 L25 20 L25 10 Z" fill="none" stroke="hsl(var(--primary) / 0.9)" strokeWidth="1.2" strokeLinejoin="round" />
             <path d="M12 26 L28 26 L25 30 L15 30 Z" fill="hsl(var(--primary) / 0.5)" />
           </svg>
-          <span className="font-semibold text-sm">MJ Labs Virtual Chemistry Lab</span>
+          <span className="font-semibold text-sm">Detonex</span>
         </div>
         <p className="text-sm text-muted-foreground mb-3">
           A high-fidelity propellant formulation and ballistics simulation platform.
@@ -770,7 +770,7 @@ export function MenuBar() {
           <MenuItemRow icon={GitCompare} label="Compare Formulations" onClick={soon("Compare Formulations")} />
           <MenuItemRow icon={FlaskConical} label="Retrosynthesis" onClick={() => handleNavGuard(() => navigate("/retro"))} />
           <DropdownMenuSeparator />
-          <MenuItemRow icon={FlaskConical} label="Virtual Chemistry Lab" shortcut={`${mod}+L`} onClick={() => handleNavGuard(() => navigate("/lab"))} />
+          <MenuItemRow icon={FlaskConical} label="Chemistry Lab" shortcut={`${mod}+L`} onClick={() => handleNavGuard(() => navigate("/lab"))} />
           <DropdownMenuSeparator />
           <MenuItemRow icon={TrendingUp} label="Regression Fit" onClick={soon("Regression Fit")} />
           <MenuItemRow icon={Database} label="Calibration Data" onClick={soon("Calibration Data")} />
@@ -829,7 +829,7 @@ export function MenuBar() {
             <path d="M15 10 L15 20 L10 30 L30 30 L25 20 L25 10 Z" fill="none" stroke="hsl(var(--shell-fg) / 0.9)" strokeWidth="1.5" strokeLinejoin="round" />
             <path d="M12 26 L28 26 L25 30 L15 30 Z" fill="hsl(var(--shell-fg) / 0.5)" />
           </svg>
-          <span style={{ color: SHELL_FG }}>MJ Labs</span>
+          <span style={{ color: SHELL_FG }}>Valyris Systems</span>
         </div>
 
         {/* Menu items */}

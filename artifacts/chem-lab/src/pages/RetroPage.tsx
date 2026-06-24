@@ -2112,7 +2112,7 @@ function RetroReportPreviewModal({
         <div className="p-8">
           {/* Header banner */}
           <div style={{ background: "#4f46e5", borderRadius: 6, padding: "12px 16px", marginBottom: 20 }}>
-            <div style={{ fontSize: 18, fontWeight: 700, color: "#fff", marginBottom: 2 }}>{labName} — Virtual Chemistry Lab</div>
+            <div style={{ fontSize: 18, fontWeight: 700, color: "#fff", marginBottom: 2 }}>Detonex</div>
             <div style={{ fontSize: 13, color: "#c7d2fe", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span>Retrosynthesis Route Report</span>
               <span style={{ flexShrink: 0, marginLeft: 16 }}>{timestamp}</span>
