@@ -21,7 +21,8 @@
       "melting_point_c": null,
       "decomp_onset_c": 315,
       "heat_of_explosion_kj_g": 1.55,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Lead styphnate",
@@ -41,7 +42,8 @@
       "melting_point_c": null,
       "decomp_onset_c": 275,
       "heat_of_explosion_kj_g": 1.67,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Mercury fulminate",
@@ -62,7 +64,8 @@
       "melting_point_c": null,
       "decomp_onset_c": 160,
       "heat_of_explosion_kj_g": 1.82,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "DDNP",
@@ -82,7 +85,8 @@
       "melting_point_c": 157,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Silver azide",
@@ -102,7 +106,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Tetrazene",
@@ -122,7 +127,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": "Standard formula (nO−2nC−nH/2) gives −59.5%. Dobratz1985/Meyer2007 cite −114.2%; derivation not documented — may use a different decomposition path for N-rich heterocycles. Pending cross-reference."
     },
     {
       "name": "Copper azide",
@@ -141,7 +147,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "KDNBF",
@@ -161,7 +168,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Lead mononitro resorcinate",
@@ -180,7 +188,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Cyanuric triazide",
@@ -199,7 +208,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "RDX",
@@ -221,7 +231,8 @@
       "melting_point_c": 204.1,
       "decomp_onset_c": 204,
       "heat_of_explosion_kj_g": 5.65,
-      "cea_species": "RDX"
+      "cea_species": "RDX",
+      "ob_note": null
     },
     {
       "name": "HMX",
@@ -243,7 +254,8 @@
       "melting_point_c": 285,
       "decomp_onset_c": 280,
       "heat_of_explosion_kj_g": 5.69,
-      "cea_species": "HMX"
+      "cea_species": "HMX",
+      "ob_note": null
     },
     {
       "name": "ε-CL-20",
@@ -265,7 +277,8 @@
       "melting_point_c": 275,
       "decomp_onset_c": 270,
       "heat_of_explosion_kj_g": 5.96,
-      "cea_species": "CL20"
+      "cea_species": "CL20",
+      "ob_note": null
     },
     {
       "name": "α-CL-20",
@@ -285,7 +298,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "PETN",
@@ -307,7 +321,8 @@
       "melting_point_c": 141.3,
       "decomp_onset_c": 141,
       "heat_of_explosion_kj_g": 5.79,
-      "cea_species": "PETN"
+      "cea_species": "PETN",
+      "ob_note": null
     },
     {
       "name": "TATB",
@@ -329,7 +344,8 @@
       "melting_point_c": 350,
       "decomp_onset_c": 350,
       "heat_of_explosion_kj_g": 4.56,
-      "cea_species": "TATB"
+      "cea_species": "TATB",
+      "ob_note": null
     },
     {
       "name": "NTO",
@@ -350,7 +366,8 @@
       "melting_point_c": 270,
       "decomp_onset_c": 270,
       "heat_of_explosion_kj_g": 2.74,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "FOX-7",
@@ -371,7 +388,8 @@
       "melting_point_c": 234,
       "decomp_onset_c": 234,
       "heat_of_explosion_kj_g": 3.65,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "TNAZ",
@@ -392,7 +410,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "DINGU",
@@ -412,7 +431,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "GUDN",
@@ -432,7 +452,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "BCHMX",
@@ -452,7 +473,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "LLM-105",
@@ -472,7 +494,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "MEDINA",
@@ -491,7 +514,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nitroguanidine",
@@ -512,7 +536,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "HNAB",
@@ -532,7 +557,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "TNT",
@@ -554,7 +580,8 @@
       "melting_point_c": 80.9,
       "decomp_onset_c": 295,
       "heat_of_explosion_kj_g": 4.61,
-      "cea_species": "TNT"
+      "cea_species": "TNT",
+      "ob_note": null
     },
     {
       "name": "Tetryl",
@@ -576,7 +603,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Picric acid",
@@ -598,7 +626,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "DATB",
@@ -619,7 +648,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "HNS",
@@ -640,7 +670,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "DIPAM",
@@ -660,7 +691,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "TNB",
@@ -681,7 +713,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ammonium picrate",
@@ -701,7 +734,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "TNA",
@@ -721,7 +755,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Trinitronaphthalene",
@@ -741,7 +776,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "2,4-Dinitroanisole",
@@ -761,7 +797,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "TACOT",
@@ -781,7 +818,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "DNT",
@@ -801,7 +839,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "PA",
@@ -821,7 +860,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "TETNB",
@@ -841,7 +881,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "HNB",
@@ -861,7 +902,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Hexyl",
@@ -881,7 +923,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "DNAN",
@@ -901,7 +944,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "BTF",
@@ -921,7 +965,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "FEFO",
@@ -929,7 +974,7 @@
       "formula": "C₅H₆F₂N₄O₁₀",
       "hf_kj_mol": -673.2,
       "density_g_cm3": 1.613,
-      "oxygen_balance_pct": -22.4,
+      "oxygen_balance_pct": -6.9,
       "class": "HE_secondary",
       "sources": [
         "Dobratz1985b",
@@ -941,7 +986,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "EDNA",
@@ -961,7 +1007,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Erythritol tetranitrate",
@@ -981,7 +1028,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Mannitol hexanitrate",
@@ -1001,7 +1049,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ammonium perchlorate",
@@ -1023,7 +1072,8 @@
       "melting_point_c": null,
       "decomp_onset_c": 240,
       "heat_of_explosion_kj_g": null,
-      "cea_species": "NH4ClO4(I)"
+      "cea_species": "NH4ClO4(I)",
+      "ob_note": null
     },
     {
       "name": "Ammonium nitrate",
@@ -1044,7 +1094,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Potassium nitrate",
@@ -1065,7 +1116,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Potassium perchlorate",
@@ -1085,7 +1137,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Sodium nitrate",
@@ -1105,7 +1158,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Strontium nitrate",
@@ -1125,7 +1179,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Barium nitrate",
@@ -1145,7 +1200,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Lead nitrate",
@@ -1165,7 +1221,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Potassium chlorate",
@@ -1185,7 +1242,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Sodium perchlorate",
@@ -1204,7 +1262,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Lithium perchlorate",
@@ -1224,7 +1283,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ammonium chlorate",
@@ -1243,7 +1303,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "HAN",
@@ -1263,7 +1324,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "ADN",
@@ -1284,7 +1346,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "TAGN",
@@ -1304,7 +1367,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "BNCP",
@@ -1323,7 +1387,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "HNF",
@@ -1343,7 +1408,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Hydroxylammonium perchlorate",
@@ -1362,7 +1428,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "TEAN",
@@ -1381,7 +1448,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Calcium nitrate",
@@ -1400,7 +1468,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Magnesium perchlorate",
@@ -1419,7 +1488,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Strontium perchlorate",
@@ -1438,7 +1508,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Copper nitrate",
@@ -1457,7 +1528,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Iron(III) nitrate",
@@ -1476,7 +1548,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Potassium permanganate",
@@ -1496,7 +1569,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Copper(II) oxide",
@@ -1516,7 +1590,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Iron(III) oxide",
@@ -1536,7 +1611,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Bismuth(III) oxide",
@@ -1555,7 +1631,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Molybdenum(VI) trioxide",
@@ -1574,7 +1651,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Tungsten(VI) oxide",
@@ -1593,7 +1671,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Manganese dioxide",
@@ -1613,7 +1692,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Aluminum",
@@ -1635,7 +1715,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Magnesium",
@@ -1655,7 +1736,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Boron",
@@ -1676,7 +1758,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Zirconium",
@@ -1696,7 +1779,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Titanium",
@@ -1716,7 +1800,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Silicon",
@@ -1736,7 +1821,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Zinc",
@@ -1756,7 +1842,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Tungsten",
@@ -1775,7 +1862,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Iron",
@@ -1794,7 +1882,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Copper",
@@ -1813,7 +1902,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Tantalum",
@@ -1832,7 +1922,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Bismuth",
@@ -1851,7 +1942,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Lead",
@@ -1870,7 +1962,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Carbon (graphite)",
@@ -1890,7 +1983,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Lithium",
@@ -1909,7 +2003,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Calcium",
@@ -1928,7 +2023,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Hafnium",
@@ -1947,7 +2043,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Manganese",
@@ -1966,7 +2063,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Chromium",
@@ -1985,7 +2083,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nickel",
@@ -2004,7 +2103,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Tin",
@@ -2023,7 +2123,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Antimony",
@@ -2042,7 +2143,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Niobium",
@@ -2061,7 +2163,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Molybdenum",
@@ -2080,7 +2183,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Titanium hydride",
@@ -2100,7 +2204,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Magnesium-Aluminium alloy (50/50)",
@@ -2119,7 +2224,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "HTPB",
@@ -2139,7 +2245,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "PBAN",
@@ -2159,7 +2266,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "GAP",
@@ -2180,7 +2288,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "BDNPA/F",
@@ -2200,7 +2309,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nitrocellulose (12.6% N)",
@@ -2221,7 +2331,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nitrocellulose (13.15% N)",
@@ -2241,7 +2352,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "PBAA",
@@ -2260,7 +2372,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "CTPB",
@@ -2280,7 +2393,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "HEC",
@@ -2299,7 +2413,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Polyurethane binder",
@@ -2319,7 +2434,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "BAMO/AMMO copolymer",
@@ -2339,7 +2455,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "BAMO/NMMO copolymer",
@@ -2359,7 +2476,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Poly-NIMMO",
@@ -2379,7 +2497,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Poly-GLYN",
@@ -2398,7 +2517,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "PEG 400",
@@ -2417,7 +2537,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "PEG 1000",
@@ -2436,7 +2557,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "TPGDN",
@@ -2456,7 +2578,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": "Standard formula gives −102.8%. Meyer2007/Kubota2015 cite −57.0%; may reflect a propellant convention treating the propylene glycol backbone as already partially oxidised. Pending cross-reference against ICT2002 (task #545)."
     },
     {
       "name": "Polycaprolactone (PCL)",
@@ -2475,7 +2598,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nitroglycerin",
@@ -2497,7 +2621,8 @@
       "melting_point_c": 13.5,
       "decomp_onset_c": 50,
       "heat_of_explosion_kj_g": 6.17,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "DEGDN",
@@ -2518,7 +2643,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "TMETN",
@@ -2539,7 +2665,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "TEGDN",
@@ -2559,7 +2686,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "BTTN",
@@ -2580,7 +2708,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Bu-NENA",
@@ -2600,7 +2729,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "TMNTA",
@@ -2619,7 +2749,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "DIANP",
@@ -2638,7 +2769,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "BDNPF",
@@ -2658,7 +2790,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "NGDN",
@@ -2677,7 +2810,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Diethylene glycol dinitrate (DGDN)",
@@ -2697,7 +2831,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "k-DNPF",
@@ -2716,7 +2851,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Dioctyl sebacate",
@@ -2736,7 +2872,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Dioctyl phthalate",
@@ -2755,7 +2892,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Dioctyl adipate",
@@ -2775,7 +2913,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Isodecyl pelargonate",
@@ -2794,7 +2933,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Glycerin",
@@ -2813,7 +2953,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Methanol",
@@ -2832,7 +2973,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Water",
@@ -2851,7 +2993,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Diphenylamine",
@@ -2872,7 +3015,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "2-Nitrodiphenylamine",
@@ -2892,7 +3036,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ethyl centralite",
@@ -2912,7 +3057,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Diethyl centralite",
@@ -2931,7 +3077,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Akardite II",
@@ -2951,7 +3098,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Resorcinol",
@@ -2970,7 +3118,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Magnesium oxide",
@@ -2990,7 +3139,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Calcium carbonate",
@@ -3009,7 +3159,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "N-methyl-p-nitroaniline",
@@ -3028,7 +3179,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "HX-878",
@@ -3047,7 +3199,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Copper chromite",
@@ -3067,7 +3220,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ferrocene",
@@ -3087,7 +3241,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "n-Butyl ferrocene",
@@ -3106,7 +3261,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Catocene",
@@ -3125,7 +3281,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Lead chromate",
@@ -3145,7 +3302,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Lead stearate",
@@ -3164,7 +3322,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Lead salicylate",
@@ -3183,7 +3342,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Copper(II) stearate",
@@ -3202,7 +3362,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Tin(IV) oxide",
@@ -3221,7 +3382,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Lead(II,IV) oxide",
@@ -3241,7 +3403,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Cobalt(II) oxide",
@@ -3260,7 +3423,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Carbon black",
@@ -3279,7 +3443,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "MAPO",
@@ -3298,7 +3463,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "TEPAN",
@@ -3317,7 +3483,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Aluminium oxide",
@@ -3336,7 +3503,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nano-aluminium",
@@ -3356,7 +3524,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nano-boron",
@@ -3375,7 +3544,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nano-bismuth(III) oxide",
@@ -3394,7 +3564,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nano-copper(II) oxide",
@@ -3413,7 +3584,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nano-iron(III) oxide",
@@ -3432,7 +3604,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nano-aluminium oxide",
@@ -3451,7 +3624,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "VGCNF",
@@ -3470,7 +3644,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Silver nanoparticles",
@@ -3489,7 +3664,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nano-molybdenum trioxide",
@@ -3508,7 +3684,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nano-tungsten trioxide",
@@ -3527,7 +3704,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "HX-752",
@@ -3546,7 +3724,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "HX-874",
@@ -3565,7 +3744,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "MTPP",
@@ -3584,7 +3764,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "SPB-100",
@@ -3603,7 +3784,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Polyfunctional aziridine (XM)",
@@ -3622,7 +3804,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Dioctyl adipate (DOA)",
@@ -3641,7 +3824,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Antimony(III) sulfide",
@@ -3661,7 +3845,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Red phosphorus",
@@ -3681,7 +3866,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Dextrin",
@@ -3700,7 +3886,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Shellac",
@@ -3719,7 +3906,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Boron carbide",
@@ -3738,7 +3926,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Strontium carbonate",
@@ -3758,7 +3947,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Barium carbonate",
@@ -3778,7 +3968,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Strontium oxalate",
@@ -3797,7 +3988,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Barium oxalate",
@@ -3816,7 +4008,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Sulfur",
@@ -3836,7 +4029,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Isophorone diisocyanate",
@@ -3856,7 +4050,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Toluene diisocyanate",
@@ -3875,7 +4070,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "MDI",
@@ -3894,7 +4090,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "DDI",
@@ -3913,7 +4110,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ammonium dinitramide (ADN) solution",
@@ -3933,7 +4131,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Acetone",
@@ -3952,7 +4151,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ethyl acetate",
@@ -3971,7 +4171,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Wax (paraffin)",
@@ -3990,7 +4191,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Hydrocarbon fuel oil",
@@ -4009,7 +4211,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ammonium nitrate fuel oil (ANFO)",
@@ -4028,7 +4231,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "DMNB (taggant)",
@@ -4047,7 +4251,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Calcium sulfate (anhydrite)",
@@ -4066,7 +4271,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Silicon dioxide",
@@ -4085,7 +4291,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Unsymmetrical dimethylhydrazine (UDMH)",
@@ -4105,7 +4312,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Monomethylhydrazine (MMH)",
@@ -4125,7 +4333,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Hydrazine (N₂H₄)",
@@ -4145,7 +4354,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nitrogen tetroxide (NTO)",
@@ -4165,7 +4375,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": "Standard formula (nO only) gives +69.6%. Sutton2016 convention assumes 2NO₂ → N₂ + O₂ at combustion, treating some oxygen as bound to N₂ formation; result +26.2%. Both values confirm NTO is oxygen-positive."
     },
     {
       "name": "Nitrous oxide",
@@ -4185,7 +4396,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "High-test peroxide (HTP-98%)",
@@ -4205,7 +4417,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Liquid oxygen (LOX)",
@@ -4225,7 +4438,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ethanol",
@@ -4245,7 +4459,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Methanol",
@@ -4265,7 +4480,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "RP-1 kerosene",
@@ -4284,7 +4500,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Inhibited red fuming nitric acid (IRFNA)",
@@ -4303,7 +4520,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Aerozine-50",
@@ -4322,7 +4540,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Dinitroanisole (DNAN)",
@@ -4342,7 +4561,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Picric acid (trinitrophenol, PA)",
@@ -4362,7 +4582,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Tetryl",
@@ -4382,7 +4603,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "1,3,5-Trinitrobenzene (TNB)",
@@ -4402,7 +4624,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Hexanitrostilbene (HNS)",
@@ -4423,7 +4646,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "FOX-7 (DADNE)",
@@ -4443,7 +4667,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "TATB",
@@ -4464,7 +4689,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Benzotrifuroxan (BTF)",
@@ -4484,7 +4710,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "LLM-105",
@@ -4503,7 +4730,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nitromethane",
@@ -4523,7 +4751,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ethylene glycol dinitrate (EGDN)",
@@ -4543,7 +4772,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nitroguanidine (picrite)",
@@ -4564,7 +4794,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Mercury fulminate",
@@ -4584,7 +4815,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Diazodinitrophenol (DDNP)",
@@ -4604,7 +4836,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Tetrazene",
@@ -4624,7 +4857,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": "Standard formula gives −59.5%. Meyer2007/Akhavan2011 cite −97.0% (differing from Dobratz's −114.2%). Source-table inconsistency across primary references; standard formula value preferred as second reference."
     },
     {
       "name": "Trinitroresorcinate (lead styphnate)",
@@ -4644,7 +4878,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "3-Nitrotriazol-5-one (NTO)",
@@ -4664,7 +4899,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Dinitroglycoluril (DINGU)",
@@ -4683,7 +4919,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "DIPAM",
@@ -4703,7 +4940,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nitrocellulose (12.6% N)",
@@ -4724,7 +4962,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nitrocellulose (13.4% N, guncotton)",
@@ -4744,7 +4983,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Lithium perchlorate",
@@ -4764,7 +5004,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Barium perchlorate",
@@ -4783,7 +5024,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Magnesium perchlorate",
@@ -4802,7 +5044,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Sodium nitrate",
@@ -4822,7 +5065,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Barium nitrate",
@@ -4842,7 +5086,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Strontium nitrate",
@@ -4862,7 +5107,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Potassium chlorate",
@@ -4882,7 +5128,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Sodium chlorate",
@@ -4901,7 +5148,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Chlorine trifluoride",
@@ -4921,7 +5169,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Zirconium",
@@ -4941,7 +5190,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Hafnium",
@@ -4960,7 +5210,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Boron carbide (B₄C)",
@@ -4980,7 +5231,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Titanium hydride",
@@ -5000,7 +5252,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Zirconium hydride",
@@ -5019,7 +5272,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Silicon",
@@ -5039,7 +5293,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Calcium",
@@ -5058,7 +5313,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Zinc powder",
@@ -5078,7 +5334,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Copper powder",
@@ -5097,7 +5354,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Lithium",
@@ -5117,7 +5375,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Tungsten powder",
@@ -5136,7 +5395,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Iron powder",
@@ -5155,7 +5415,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Chromium powder",
@@ -5174,7 +5435,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nickel powder",
@@ -5193,7 +5455,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Aluminium-magnesium alloy (AlMg, 50/50)",
@@ -5212,7 +5475,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Glycidyl azide polymer (GAP)",
@@ -5232,7 +5496,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Hydroxyl-terminated polyether (HTPE)",
@@ -5251,7 +5516,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Poly-BAMO",
@@ -5271,7 +5537,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "PolyNIMMO",
@@ -5291,7 +5558,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Polybutadiene acrylonitrile (PBAN)",
@@ -5311,7 +5579,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Polyethylene glycol (PEG 400)",
@@ -5330,7 +5599,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Cellulose acetate butyrate (CAB)",
@@ -5349,7 +5619,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Polyvinyl alcohol (PVA)",
@@ -5368,7 +5639,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Polystyrene",
@@ -5387,7 +5659,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Paraffin wax",
@@ -5406,7 +5679,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Polyethylene (HDPE)",
@@ -5425,7 +5699,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Castor oil",
@@ -5444,7 +5719,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Hydroxyethyl cellulose (HEC)",
@@ -5463,7 +5739,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "BAMO (bis-azidomethyloxetane)",
@@ -5483,7 +5760,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "AMMO (azidomethyl methyl oxetane)",
@@ -5503,7 +5781,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Triethylene glycol dinitrate (TEGDN)",
@@ -5522,7 +5801,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Trimethylolethane trinitrate (TMETN)",
@@ -5541,7 +5821,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "BuNENA (n-butyl-2-nitratoethylnitramine)",
@@ -5560,7 +5841,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": "Standard formula gives −104.3%. Kubota2015 cites −58.0%; may use a propellant convention treating only the nitrate ester groups as contributing to OB%. Pending cross-reference against ICT2002 (task #545)."
     },
     {
       "name": "DINA (diethylnitramine dinitrate)",
@@ -5579,7 +5861,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "BDNPA/F",
@@ -5598,7 +5881,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Dibutyl phthalate (DBP)",
@@ -5618,7 +5902,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Dioctyl adipate (DOA)",
@@ -5637,7 +5922,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Dioctyl sebacate (DOS)",
@@ -5656,7 +5942,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Acetyltriethyl citrate (ATEC)",
@@ -5675,7 +5962,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Isodecyl pelargonate (IDP)",
@@ -5694,7 +5982,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ferric oxide (Fe₂O₃)",
@@ -5714,7 +6003,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Cupric chromite (CuCr₂O₄)",
@@ -5733,7 +6023,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ammonium copper chromate (ACC)",
@@ -5752,7 +6043,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Lead resorcylate",
@@ -5771,7 +6063,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Bismuth citrate",
@@ -5790,7 +6083,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Bismuth subsalicylate",
@@ -5809,7 +6103,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nickel oxide (NiO)",
@@ -5829,7 +6124,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Vanadium pentoxide (V₂O₅)",
@@ -5848,7 +6144,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Lithium fluoride (LiF)",
@@ -5868,7 +6165,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Copper stearate",
@@ -5887,7 +6185,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Copper salicylate",
@@ -5906,7 +6205,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Iron trichloride (FeCl₃)",
@@ -5925,7 +6225,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "2-Nitrodiphenylamine (2-NDPA)",
@@ -5945,7 +6246,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Akardite II (1,3-dimethyl-1-phenylurea)",
@@ -5964,7 +6266,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Methyl centralite (N,N'-dimethyl-N,N'-diphenylurea)",
@@ -5984,7 +6287,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Sym-diphenylcarbamide (phenyl centralite)",
@@ -6004,7 +6308,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Resorcinol",
@@ -6024,7 +6329,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "N-nitrosodiphenylamine",
@@ -6044,7 +6350,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "HX-752 (isocyanatomethyl-ferrocene derivative)",
@@ -6063,7 +6370,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "MT-4 (maleic acid monoester)",
@@ -6082,7 +6390,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Tepanol (TEPAN)",
@@ -6101,7 +6410,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "MAPO (tris(methylaziridinyl)phosphine oxide)",
@@ -6120,7 +6430,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "MDI (methylene diphenyl diisocyanate)",
@@ -6139,7 +6450,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "TDI (toluene diisocyanate, 80/20)",
@@ -6158,7 +6470,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "N-100 (hexamethylene diisocyanate biuret)",
@@ -6177,7 +6490,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "IPDI (isophorone diisocyanate)",
@@ -6196,7 +6510,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "DDI (dimeryl diisocyanate)",
@@ -6215,7 +6530,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nano-boron (<100 nm)",
@@ -6235,7 +6551,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nano-titanium (<100 nm)",
@@ -6254,7 +6571,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Multi-walled carbon nanotubes (MWCNT)",
@@ -6273,7 +6591,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Carbon nanofibres",
@@ -6292,7 +6611,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nano-copper (<100 nm)",
@@ -6311,7 +6631,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Alumina nanopowder (γ-Al₂O₃)",
@@ -6331,7 +6652,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nano-RDX",
@@ -6351,7 +6673,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nano-HMX",
@@ -6371,7 +6694,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nano-zerovalent iron (nZVI)",
@@ -6390,7 +6714,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Antimony sulfide (Sb₂S₃)",
@@ -6410,7 +6735,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Red phosphorus",
@@ -6430,7 +6756,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Bismuth oxide (Bi₂O₃)",
@@ -6449,7 +6776,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Strontium peroxide (SrO₂)",
@@ -6469,7 +6797,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Barium peroxide (BaO₂)",
@@ -6489,7 +6818,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Calcium silicide (CaSi₂)",
@@ -6508,7 +6838,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Calcium carbide (CaC₂)",
@@ -6527,7 +6858,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Potassium permanganate (KMnO₄)",
@@ -6547,7 +6879,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Manganese dioxide (MnO₂)",
@@ -6567,7 +6900,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Sulfur (rhombic)",
@@ -6587,7 +6921,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Charcoal (wood)",
@@ -6606,7 +6941,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Graphite powder",
@@ -6626,7 +6962,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Carbon black",
@@ -6645,7 +6982,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Sodium azide (NaN₃)",
@@ -6665,7 +7003,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "5-Aminotetrazole (5-AT)",
@@ -6685,7 +7024,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Guanidine nitrate",
@@ -6705,7 +7045,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Azodicarbonamide (ADCA)",
@@ -6724,7 +7065,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "5,5'-Bitetrazole diammonium salt (DABT)",
@@ -6743,7 +7085,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Tetrazole",
@@ -6763,7 +7106,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Potassium azide (KN₃)",
@@ -6782,7 +7126,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Sodium bicarbonate (coolant additive)",
@@ -6801,7 +7146,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Magnesium carbonate",
@@ -6820,7 +7166,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Calcium carbonate",
@@ -6839,7 +7186,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Potassium sulfate",
@@ -6858,7 +7206,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Activated carbon",
@@ -6877,7 +7226,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Stearic acid",
@@ -6897,7 +7247,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Oleic acid",
@@ -6916,7 +7267,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Lecithin (phosphatidylcholine)",
@@ -6935,7 +7287,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Wax (carnauba)",
@@ -6954,7 +7307,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Aluminium stearate",
@@ -6973,7 +7327,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ammonium oxalate",
@@ -6992,7 +7347,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Guanidinium nitroformiate (GNF)",
@@ -7011,7 +7367,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ammonium dinitramide (ADN)",
@@ -7031,7 +7388,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ethylenediamine dinitrate (EDDN)",
@@ -7050,7 +7408,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Hexanitroazobenzene (HNAB)",
@@ -7070,7 +7429,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Propylene glycol dinitrate (PGDN)",
@@ -7089,7 +7449,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Polyurethane (PU binder)",
@@ -7108,7 +7469,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Sodium perchlorate",
@@ -7127,7 +7489,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ammonium phosphate (monobasic)",
@@ -7146,7 +7509,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Propylene glycol",
@@ -7165,7 +7529,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Glycerol (glycerine)",
@@ -7184,7 +7549,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Anthracene",
@@ -7203,7 +7569,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Naphthalene",
@@ -7222,7 +7589,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Acetone (solvent)",
@@ -7241,7 +7609,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Manganese powder",
@@ -7260,7 +7629,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Cobalt powder",
@@ -7279,7 +7649,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Cesium nitrate",
@@ -7298,7 +7669,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Bismuth nitrate pentahydrate",
@@ -7317,7 +7689,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ammonium molybdate",
@@ -7336,7 +7709,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Strontium carbonate",
@@ -7355,7 +7729,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Barium carbonate",
@@ -7374,7 +7749,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Lanthanum oxide (La₂O₃)",
@@ -7393,7 +7769,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Cerium oxide (CeO₂)",
@@ -7412,7 +7789,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "PETN (nano-coated)",
@@ -7432,7 +7810,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Glycidyl nitrate (GlyN)",
@@ -7451,7 +7830,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "FEFO (bis(2-fluoro-2,2-dinitroethyl) formal)",
@@ -7471,7 +7851,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Metriol trinitrate (MTN)",
@@ -7490,7 +7871,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Polycaprolactone (PCL)",
@@ -7509,7 +7891,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Polyvinyl butyral (PVB)",
@@ -7528,7 +7911,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nitrated polyether (PNIMMO)",
@@ -7548,7 +7932,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Fluoroelastomer (Viton A)",
@@ -7567,7 +7952,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Nitrobenzene",
@@ -7586,7 +7972,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Acetyl trinitrate (ATN)",
@@ -7605,7 +7992,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Potassium nitrite",
@@ -7624,7 +8012,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Sodium nitrite",
@@ -7643,7 +8032,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ammonium sulfate",
@@ -7662,7 +8052,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Guanylurea dinitramide (GUDN, FOX-12)",
@@ -7681,7 +8072,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Diaminoglyoxime dioxime (DAAzF)",
@@ -7700,7 +8092,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ferroocene",
@@ -7719,7 +8112,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "n-Butyl ferroocene (n-BF)",
@@ -7738,7 +8132,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Catocene",
@@ -7757,7 +8152,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Dihydroxylammonium 5,5'-bistetrazole-1,1'-diolate (TKX-50)",
@@ -7776,7 +8172,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Dinitramide ammonium (ADN) monohydrate",
@@ -7795,7 +8192,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ammonium picrate (Explosive D)",
@@ -7815,7 +8213,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Sorbitol hexanitrate (SHN)",
@@ -7834,7 +8233,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Ammonium carbamate",
@@ -7853,7 +8253,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     },
     {
       "name": "Urea",
@@ -7872,7 +8273,8 @@
       "melting_point_c": null,
       "decomp_onset_c": null,
       "heat_of_explosion_kj_g": null,
-      "cea_species": null
+      "cea_species": null,
+      "ob_note": null
     }
   ]
 }

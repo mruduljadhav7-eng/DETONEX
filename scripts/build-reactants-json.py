@@ -52,6 +52,10 @@ def main() -> None:
         "impact_sensitivity_h50_cm", "friction_sensitivity_n", "esd_mj",
         "melting_point_c", "decomp_onset_c", "heat_of_explosion_kj_g",
         "cea_species",
+        # OB% annotation: non-null when literature value uses a convention
+        # that differs from the standard formula (1600/MW)*(nO−2nC−nH/2),
+        # e.g. extended metal-oxide formula, or source discrepancy note.
+        "ob_note",
     ]
     normalised = []
     for i, entry in enumerate(data):
