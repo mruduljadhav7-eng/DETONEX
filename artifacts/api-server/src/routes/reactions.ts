@@ -2057,7 +2057,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
     ].filter(Boolean).join("\n\n") + physicsBlock;
 
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-5",
       temperature: 0,
       top_p: 1,
       messages: [
