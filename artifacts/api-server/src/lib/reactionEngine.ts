@@ -310,7 +310,7 @@ async function analyzeCompoundCharacterization(
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: "gpt-5-mini",
       messages: [
         { role: "system", content: COMPOUND_CHARACTERIZATION_SYSTEM_PROMPT },
         { role: "user",   content: userPrompt },
@@ -487,7 +487,7 @@ export async function analyzeReaction(input: ReactionInput): Promise<ReactionOut
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: "gpt-5-mini",
       messages: [
         { role: "system", content: REACTION_SIMULATION_SYSTEM_PROMPT },
         { role: "user", content: userPrompt },

@@ -243,7 +243,7 @@ router.post("/reactions/conditions", async (req, res) => {
     let recommendation: any = null;
     try {
       const resp = await getOpenAI().chat.completions.create({
-        model: "gpt-4o-mini",
+        model: "gpt-5-mini",
         temperature: 0.1,
         max_tokens: 800,
         response_format: { type: "json_object" },
@@ -332,7 +332,7 @@ router.post("/reactions/validate-scan", async (req, res) => {
     const extractedStr = JSON.stringify(extracted_reaction, null, 2);
 
     const resp = await getOpenAI().chat.completions.create({
-      model: "gpt-4o-mini",
+      model: "gpt-5-mini",
       temperature: 0.1,
       max_tokens: 600,
       response_format: { type: "json_object" },

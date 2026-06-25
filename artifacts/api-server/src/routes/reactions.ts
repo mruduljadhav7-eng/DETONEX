@@ -512,7 +512,7 @@ router.post("/reactions/followup", async (req, res) => {
       : question.trim();
 
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: "gpt-5-mini",
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: FOLLOWUP_SYSTEM_PROMPT },
@@ -572,7 +572,7 @@ router.post("/reactions/optimise", async (req, res) => {
     };
 
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: "gpt-5-mini",
       temperature: 0,
       top_p: 1,
       response_format: { type: "json_object" },
@@ -632,7 +632,7 @@ router.post("/reactions/autocomplete", async (req, res) => {
     }
 
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: "gpt-5-mini",
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: AUTOCOMPLETE_SYSTEM_PROMPT },
@@ -881,7 +881,7 @@ If the user asks for synthesis procedures, exact formulations, or CWA details, r
       };
 
       const completion = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: "gpt-5-mini",
         temperature: 0,
         top_p: 1,
         max_tokens: 4096,
@@ -1545,7 +1545,7 @@ router.post("/reactions/scan", async (req, res) => {
     }
 
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: "gpt-5-mini",
       temperature: 0,
       top_p: 1,
       response_format: { type: "json_object" },

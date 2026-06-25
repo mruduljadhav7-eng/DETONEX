@@ -33,7 +33,7 @@ router.post("/guide", async (req, res) => {
     const userContent = contextNote ? `${contextNote}\n\n${message.trim()}` : message.trim();
 
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: "gpt-5-mini",
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: GUIDE_SYSTEM_PROMPT },
