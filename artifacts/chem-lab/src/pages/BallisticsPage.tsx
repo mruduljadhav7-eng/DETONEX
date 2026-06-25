@@ -17359,6 +17359,7 @@ export default function BallisticsPage() {
   ]);
   // Shared last-used class filter across all IngredientCombobox instances on this page
   const [lastPickerCategory, setLastPickerCategory] = useState<string | null>(null);
+  const allIngredientsMerged = useMergedIngredients();
 
   // ── Pending ingredient from database browser ─────────────────────────────
   useEffect(() => {
@@ -18459,10 +18460,15 @@ export default function BallisticsPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/30">
-                    {compositionRows.map((row, i) => (
+                    {compositionRows.map((row, i) => {
+                      const rowIngredient = row.component.trim()
+                        ? allIngredientsMerged.find(ing => ing.name.toLowerCase() === row.component.trim().toLowerCase())
+                        : undefined;
+                      return (
                       <tr key={i}>
                         <td className="px-2 py-1.5">
                           <div className="flex items-center gap-1">
+                            <div className="flex flex-col">
                             <IngredientCombobox
                               value={row.component}
                               onChange={val => {
@@ -18484,6 +18490,20 @@ export default function BallisticsPage() {
                               }}
                               placeholder="e.g. Ammonium perchlorate"
                             />
+                            {rowIngredient && (rowIngredient.ob_pct !== undefined || rowIngredient.density !== undefined) && (
+                              <span className="text-[10px] text-muted-foreground/60 font-mono leading-tight mt-0.5 pl-0.5">
+                                {rowIngredient.ob_pct !== undefined && (
+                                  <span>OB {rowIngredient.ob_pct > 0 ? "+" : ""}{rowIngredient.ob_pct.toFixed(1)}%</span>
+                                )}
+                                {rowIngredient.ob_pct !== undefined && rowIngredient.density !== undefined && (
+                                  <span className="mx-1 opacity-40">·</span>
+                                )}
+                                {rowIngredient.density !== undefined && (
+                                  <span>{rowIngredient.density.toFixed(2)} g/cm³</span>
+                                )}
+                              </span>
+                            )}
+                            </div>
                             {row.tradeNameUsed && row.tradeNameSupplier && (
                               <RadixTooltipProvider delayDuration={200}>
                                 <RadixTooltip>
@@ -18527,7 +18547,7 @@ export default function BallisticsPage() {
                           )}
                         </td>
                       </tr>
-                    ))}
+                    );})}
                   </tbody>
                 </table>
               </div>
