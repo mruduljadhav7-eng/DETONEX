@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from "react"
 import {
   Search, X, Download, ChevronUp, ChevronDown, ChevronsUpDown,
   Database, AlertTriangle, Loader2, Filter, ExternalLink,
-  ChevronLeft, ChevronRight, FlaskConical,
+  ChevronLeft, ChevronRight, FlaskConical, SlidersHorizontal,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useShell } from "@/components/shell/AppShell";
@@ -475,6 +475,30 @@ function DetailPanel({ entry: r, idx, total, onClose, onPrev, onNext }: DetailPa
   );
 }
 
+// ── Range input helper ────────────────────────────────────────────────────────
+
+function RangeInput({
+  label, min, max, onMin, onMax, step = "any", unit = "",
+}: {
+  label: string; min: string; max: string;
+  onMin: (v: string) => void; onMax: (v: string) => void;
+  step?: string; unit?: string;
+}) {
+  const inputCls = "w-20 px-2 py-1 text-xs font-mono bg-background border border-border/60 rounded focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40 text-center placeholder:text-muted-foreground/30 placeholder:font-sans";
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="text-[11px] font-medium text-muted-foreground/55 whitespace-nowrap">
+        {label}{unit && <span className="text-muted-foreground/35"> ({unit})</span>}
+      </span>
+      <input type="number" value={min} onChange={e => onMin(e.target.value)}
+        placeholder="min" step={step} className={inputCls} />
+      <span className="text-muted-foreground/30 text-xs select-none">–</span>
+      <input type="number" value={max} onChange={e => onMax(e.target.value)}
+        placeholder="max" step={step} className={inputCls} />
+    </div>
+  );
+}
+
 // ── Main component ─────────────────────────────────────────────────────────────
 
 export default function ReactantDatabasePage() {
@@ -492,6 +516,15 @@ export default function ReactantDatabasePage() {
   const [search, setSearch]           = useState("");
   const [classFilter, setClassFilter] = useState<string>("");
   const [elementFilter, setElementFilter] = useState("");
+
+  // ── Range filter state ───────────────────────────────────────────────────────
+  const [showRanges, setShowRanges]   = useState(false);
+  const [hfMin, setHfMin]             = useState("");
+  const [hfMax, setHfMax]             = useState("");
+  const [rhoMin, setRhoMin]           = useState("");
+  const [rhoMax, setRhoMax]           = useState("");
+  const [obMin, setObMin]             = useState("");
+  const [obMax, setObMax]             = useState("");
 
   // ── Sort state ──────────────────────────────────────────────────────────────
   const [sortKey, setSortKey]       = useState<SortKey>("name");
@@ -556,10 +589,22 @@ export default function ReactantDatabasePage() {
     const q = search.trim().toLowerCase();
     const elem = elementFilter.trim();
     const elemNorm = elem ? (elem[0].toUpperCase() + elem.slice(1).toLowerCase()) : "";
+    const hfMinN  = hfMin  !== "" ? parseFloat(hfMin)  : null;
+    const hfMaxN  = hfMax  !== "" ? parseFloat(hfMax)  : null;
+    const rhoMinN = rhoMin !== "" ? parseFloat(rhoMin) : null;
+    const rhoMaxN = rhoMax !== "" ? parseFloat(rhoMax) : null;
+    const obMinN  = obMin  !== "" ? parseFloat(obMin)  : null;
+    const obMaxN  = obMax  !== "" ? parseFloat(obMax)  : null;
 
     return allRows
       .filter(r => {
         if (classFilter && r.class !== classFilter) return false;
+        if (hfMinN  !== null && (r.hf_kj_mol          === null || r.hf_kj_mol          < hfMinN))  return false;
+        if (hfMaxN  !== null && (r.hf_kj_mol          === null || r.hf_kj_mol          > hfMaxN))  return false;
+        if (rhoMinN !== null && (r.density_g_cm3      === null || r.density_g_cm3      < rhoMinN)) return false;
+        if (rhoMaxN !== null && (r.density_g_cm3      === null || r.density_g_cm3      > rhoMaxN)) return false;
+        if (obMinN  !== null && (r.oxygen_balance_pct === null || r.oxygen_balance_pct < obMinN))  return false;
+        if (obMaxN  !== null && (r.oxygen_balance_pct === null || r.oxygen_balance_pct > obMaxN))  return false;
         if (elemNorm) {
           const formulaAscii = (r.formula ?? "").replace(/[₀-₉]/g, c => String("₀₁₂₃₄₅₆₇₈₉".indexOf(c)));
           const tokens = new Set((formulaAscii.match(/[A-Z][a-z]?/g) ?? []));
@@ -595,7 +640,7 @@ export default function ReactantDatabasePage() {
           : (av as number) - (bv as number);
         return sortDir === "asc" ? cmp : -cmp;
       });
-  }, [allRows, search, classFilter, elementFilter, sortKey, sortDir]);
+  }, [allRows, search, classFilter, elementFilter, hfMin, hfMax, rhoMin, rhoMax, obMin, obMax, sortKey, sortDir]);
 
   // Close panel when filters change and selected entry is no longer in results
   useEffect(() => {
@@ -645,7 +690,10 @@ export default function ReactantDatabasePage() {
       : <ChevronDown className="w-3 h-3 opacity-80 ml-0.5 flex-shrink-0 text-primary" />;
   }
 
-  const activeFilters = (search.trim() ? 1 : 0) + (classFilter ? 1 : 0) + (elementFilter.trim() ? 1 : 0);
+  const activeRanges = (hfMin !== "" || hfMax !== "" ? 1 : 0)
+    + (rhoMin !== "" || rhoMax !== "" ? 1 : 0)
+    + (obMin  !== "" || obMax  !== "" ? 1 : 0);
+  const activeFilters = (search.trim() ? 1 : 0) + (classFilter ? 1 : 0) + (elementFilter.trim() ? 1 : 0) + activeRanges;
   const panelOpen = selectedIdx !== null && selectedIdx < filteredRows.length;
 
   // ── Render ────────────────────────────────────────────────────────────────────
@@ -724,10 +772,28 @@ export default function ReactantDatabasePage() {
           />
         </div>
 
+        {/* Range filter toggle */}
+        <button
+          onClick={() => setShowRanges(v => !v)}
+          title="Toggle numeric range filters (Hf, density, OB%)"
+          className={cn(
+            "flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-md border transition-colors",
+            showRanges || activeRanges > 0
+              ? "border-primary/50 bg-primary/8 text-primary"
+              : "border-border/60 bg-muted/30 text-muted-foreground/70 hover:bg-muted/60"
+          )}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5" />
+          Ranges{activeRanges > 0 ? ` (${activeRanges})` : ""}
+        </button>
+
         {/* Clear filters */}
         {activeFilters > 0 && (
           <button
-            onClick={() => { setSearch(""); setClassFilter(""); setElementFilter(""); }}
+            onClick={() => {
+              setSearch(""); setClassFilter(""); setElementFilter("");
+              setHfMin(""); setHfMax(""); setRhoMin(""); setRhoMax(""); setObMin(""); setObMax("");
+            }}
             className="flex items-center gap-1 text-[11px] text-muted-foreground/60 hover:text-muted-foreground/90 border border-border/40 rounded px-2 py-1.5 transition-colors"
             title="Clear all filters"
           >
@@ -747,6 +813,44 @@ export default function ReactantDatabasePage() {
           Export CSV
         </button>
       </div>
+
+      {/* ── Range filter bar ─────────────────────────────────────────────────── */}
+      {showRanges && (
+        <div className="flex-shrink-0 flex flex-wrap items-center gap-x-8 gap-y-2 px-4 py-2.5 border-b border-border/30 bg-muted/10">
+          <RangeInput label="Hf" unit="kJ/mol" step="1"
+            min={hfMin} max={hfMax} onMin={setHfMin} onMax={setHfMax} />
+          <RangeInput label="ρ" unit="g/cm³" step="0.01"
+            min={rhoMin} max={rhoMax} onMin={setRhoMin} onMax={setRhoMax} />
+          <div className="flex items-center gap-2">
+            <RangeInput label="OB%" step="1"
+              min={obMin} max={obMax} onMin={setObMin} onMax={setObMax} />
+            <button
+              onClick={() => { setObMin("0"); setObMax(""); }}
+              title="Show only oxygen-positive compounds (OB% ≥ 0)"
+              className={cn(
+                "text-[10px] px-2 py-1 rounded border transition-colors whitespace-nowrap",
+                obMin === "0" && obMax === ""
+                  ? "border-emerald-500/60 bg-emerald-500/12 text-emerald-600 dark:text-emerald-400"
+                  : "border-emerald-500/30 text-emerald-600/80 dark:text-emerald-500/80 hover:bg-emerald-500/8"
+              )}
+            >
+              Oxygen-rich (≥ 0)
+            </button>
+            <button
+              onClick={() => { setObMin(""); setObMax("0"); }}
+              title="Show only oxygen-deficient compounds (OB% ≤ 0)"
+              className={cn(
+                "text-[10px] px-2 py-1 rounded border transition-colors whitespace-nowrap",
+                obMin === "" && obMax === "0"
+                  ? "border-red-500/60 bg-red-500/12 text-red-600 dark:text-red-400"
+                  : "border-red-500/30 text-red-600/80 dark:text-red-500/80 hover:bg-red-500/8"
+              )}
+            >
+              Oxygen-deficient (≤ 0)
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ── Body: table + optional flyout panel ─────────────────────────────── */}
       <div className="flex flex-1 overflow-hidden">
