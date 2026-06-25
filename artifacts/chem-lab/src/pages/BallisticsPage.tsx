@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import React, { useState, useMemo, useEffect, useCallback, useRef, createContext, useContext } from "react";
 import { CHART_COLORS, CHART_ANNOTATION_COLORS, CHART_REF_CURVE_COLORS } from "@workspace/chart-tokens";
 import type {
   NormalisedPhysicsResult,
@@ -597,6 +597,19 @@ function searchIngredients(query: string, list: PropellantIngredient[]): Propell
   return scored.sort((a, b) => b.score - a.score).map(x => x.ing);
 }
 
+// ── PickerCategoryContext ─────────────────────────────────────────────────────
+// Shares the last-used class filter across all IngredientCombobox instances
+// within the same BallisticsPage mount. Resets naturally when the page unmounts
+// (SPA navigation) and can be explicitly cleared via the Reset button.
+interface PickerCategoryCtx {
+  lastCategory: string | null;
+  setLastCategory: (cat: string | null) => void;
+}
+const PickerCategoryContext = createContext<PickerCategoryCtx>({
+  lastCategory: null,
+  setLastCategory: () => {},
+});
+
 // ── IngredientCombobox ────────────────────────────────────────────────────────
 // Replaces the plain <input> in component pool / composition rows.
 // Includes faceted filters: class pills, OB% range, density range.
@@ -621,9 +634,15 @@ function IngredientCombobox({
   className?: string;
   inputClassName?: string;
 }) {
+  const pickerCtx = useContext(PickerCategoryContext);
   const [open, setOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(0);
-  const [filterCategory, setFilterCategory] = useState<string | null>(null);
+  const [filterCategory, setFilterCategoryLocal] = useState<string | null>(pickerCtx.lastCategory);
+  // Wrapper that keeps local state and shared context in sync
+  function setFilterCategory(cat: string | null) {
+    setFilterCategoryLocal(cat);
+    pickerCtx.setLastCategory(cat);
+  }
   const [obMin, setObMin] = useState(PICKER_OB_MIN);
   const [obMax, setObMax] = useState(PICKER_OB_MAX);
   const [densityMin, setDensityMin] = useState(PICKER_DENSITY_MIN);
@@ -17329,6 +17348,8 @@ export default function BallisticsPage() {
   const [compositionRows, setCompositionRows] = useState<CompositionRow[]>([
     { component: "", role: "oxidiser", mass_fraction: "" },
   ]);
+  // Shared last-used class filter across all IngredientCombobox instances on this page
+  const [lastPickerCategory, setLastPickerCategory] = useState<string | null>(null);
 
   // ── Pending ingredient from database browser ─────────────────────────────
   useEffect(() => {
@@ -18249,6 +18270,7 @@ export default function BallisticsPage() {
   }, [designerMode, setStatusMessage]);
 
   return (
+    <PickerCategoryContext.Provider value={{ lastCategory: lastPickerCategory, setLastCategory: setLastPickerCategory }}>
     <div className="ballistics-page h-screen overflow-y-auto bg-background text-foreground" style={{ paddingTop: topOffset, paddingBottom: bottomOffset }}>
       <div className="max-w-5xl mx-auto px-4 py-6 space-y-6 pb-12">
 
@@ -19489,5 +19511,6 @@ export default function BallisticsPage() {
         </div>
       </footer>
     </div>
+    </PickerCategoryContext.Provider>
   );
 }
