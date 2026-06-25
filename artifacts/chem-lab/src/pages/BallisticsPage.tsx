@@ -572,22 +572,25 @@ function useMergedIngredients(): PropellantIngredient[] {
   }, [dbList]);
 }
 
-// Search ingredient list and return ranked matches
+// Search ingredient list and return ranked matches.
+// Searches: name, formula, and all aliases.
 function searchIngredients(query: string, list: PropellantIngredient[]): PropellantIngredient[] {
   const q = query.trim();
   if (!q) return list;
   const qn = normIngredient(q);
   const scored: Array<{ ing: PropellantIngredient; score: number }> = [];
   for (const ing of list) {
-    const tokens = [ing.name, ...ing.aliases].map(t => ({
-      raw: t.toLowerCase(),
-      norm: normIngredient(t),
-    }));
+    // Include formula as a searchable token (formula search scores slightly lower than name/alias)
+    const primaryTokens = [ing.name, ...ing.aliases];
+    const formulaTokens = ing.formula ? [ing.formula] : [];
+    const tokens = primaryTokens.map(t => ({ raw: t.toLowerCase(), norm: normIngredient(t), isFormula: false }))
+      .concat(formulaTokens.map(t => ({ raw: t.toLowerCase(), norm: normIngredient(t), isFormula: true })));
     let best = -1;
-    for (const { raw, norm } of tokens) {
-      if (raw === q.toLowerCase() || norm === qn) { best = 100; break; }
-      if (raw.startsWith(q.toLowerCase()) || norm.startsWith(qn)) { best = Math.max(best, 70); }
-      else if (raw.includes(q.toLowerCase()) || norm.includes(qn)) { best = Math.max(best, 40); }
+    for (const { raw, norm, isFormula } of tokens) {
+      const boost = isFormula ? -5 : 0; // formula matches score slightly lower than name/alias
+      if (raw === q.toLowerCase() || norm === qn) { best = Math.max(best, 100 + boost); break; }
+      if (raw.startsWith(q.toLowerCase()) || norm.startsWith(qn)) { best = Math.max(best, 70 + boost); }
+      else if (raw.includes(q.toLowerCase()) || norm.includes(qn)) { best = Math.max(best, 40 + boost); }
     }
     if (best >= 0) scored.push({ ing, score: best });
   }
@@ -596,6 +599,12 @@ function searchIngredients(query: string, list: PropellantIngredient[]): Propell
 
 // ── IngredientCombobox ────────────────────────────────────────────────────────
 // Replaces the plain <input> in component pool / composition rows.
+// Includes faceted filters: class pills, OB% range, density range.
+
+const PICKER_OB_MIN = -300;
+const PICKER_OB_MAX = 60;
+const PICKER_DENSITY_MIN = 0.5;
+const PICKER_DENSITY_MAX = 6.0;
 
 function IngredientCombobox({
   value,
@@ -614,21 +623,68 @@ function IngredientCombobox({
 }) {
   const [open, setOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(0);
+  const [filterCategory, setFilterCategory] = useState<string | null>(null);
+  const [obMin, setObMin] = useState(PICKER_OB_MIN);
+  const [obMax, setObMax] = useState(PICKER_OB_MAX);
+  const [densityMin, setDensityMin] = useState(PICKER_DENSITY_MIN);
+  const [densityMax, setDensityMax] = useState(PICKER_DENSITY_MAX);
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const allIngredients = useMergedIngredients();
 
-  const suggestions = useMemo(
-    () => searchIngredients(value, allIngredients).slice(0, value.trim() ? 8 : 12),
-    [value, allIngredients]
-  );
+  // Unique categories derived from the full ingredient list
+  const categories = useMemo(() => {
+    const seen = new Set<string>();
+    const result: string[] = [];
+    for (const ing of allIngredients) {
+      if (ing.category && !seen.has(ing.category)) {
+        seen.add(ing.category);
+        result.push(ing.category);
+      }
+    }
+    return result.sort();
+  }, [allIngredients]);
+
+  // Whether OB% or density sliders are non-default
+  const obActive = obMin !== PICKER_OB_MIN || obMax !== PICKER_OB_MAX;
+  const densityActive = densityMin !== PICKER_DENSITY_MIN || densityMax !== PICKER_DENSITY_MAX;
+
+  // Apply category + OB% + density filters, then text search
+  const suggestions = useMemo(() => {
+    let list = allIngredients;
+    if (filterCategory) {
+      list = list.filter(i => i.category === filterCategory);
+    }
+    if (obActive) {
+      list = list.filter(i => i.ob_pct === undefined || (i.ob_pct >= obMin && i.ob_pct <= obMax));
+    }
+    if (densityActive) {
+      list = list.filter(i => i.density === undefined || (i.density >= densityMin && i.density <= densityMax));
+    }
+    return searchIngredients(value, list).slice(0, value.trim() ? 10 : 14);
+  }, [value, allIngredients, filterCategory, obMin, obMax, densityMin, densityMax, obActive, densityActive]);
+
+  function resetFilters() {
+    setFilterCategory(null);
+    setObMin(PICKER_OB_MIN);
+    setObMax(PICKER_OB_MAX);
+    setDensityMin(PICKER_DENSITY_MIN);
+    setDensityMax(PICKER_DENSITY_MAX);
+    setShowAdvanced(false);
+  }
+
+  function closeDropdown() {
+    setOpen(false);
+    resetFilters();
+  }
 
   // Close on outside click
   useEffect(() => {
     function handler(e: MouseEvent) {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setOpen(false);
+        closeDropdown();
       }
     }
     document.addEventListener("mousedown", handler);
@@ -643,15 +699,17 @@ function IngredientCombobox({
       e.preventDefault();
       pick(suggestions[highlighted]);
     }
-    else if (e.key === "Escape") { setOpen(false); }
+    else if (e.key === "Escape") { closeDropdown(); }
   }
 
   function pick(ing: PropellantIngredient) {
     onChange(ing.name);
     onPick?.(ing);
-    setOpen(false);
+    closeDropdown();
     inputRef.current?.focus();
   }
+
+  const anyFilterActive = filterCategory !== null || obActive || densityActive;
 
   return (
     <div ref={wrapRef} className={cn("relative", className)}>
@@ -666,46 +724,187 @@ function IngredientCombobox({
         className={inputClassName ?? "w-full bg-transparent text-foreground focus:outline-none text-xs placeholder:text-muted-foreground/35"}
         autoComplete="off"
       />
-      {open && suggestions.length > 0 && (
+      {open && (
         <div
           ref={listRef}
-          className="absolute left-0 top-full mt-1 z-50 w-64 rounded-lg border border-border/60 bg-popover shadow-xl overflow-hidden"
+          className="absolute left-0 top-full mt-1 z-50 w-80 rounded-lg border border-border/60 bg-popover shadow-xl overflow-hidden"
         >
-          {suggestions.map((ing, i) => {
-            const qn = normIngredient(value);
-            // Find alias matched by the query (if different from the display name)
-            const matchedAlias = value.trim().length > 0 && qn !== normIngredient(ing.name)
-              ? ing.aliases.find(a => normIngredient(a).includes(qn) || normIngredient(a).startsWith(qn))
-              : undefined;
-            // Show short abbreviation aliases as chips (≤ 8 chars, all-caps/alphanumeric)
-            const chipAliases = ing.aliases
-              .filter(a => a.length <= 8 && /^[A-Z0-9₃₂-]+$/.test(a) && normIngredient(a) !== normIngredient(ing.name))
-              .slice(0, 2);
-            return (
-              <div
-                key={ing.name}
-                onMouseDown={e => { e.preventDefault(); pick(ing); }}
-                onMouseEnter={() => setHighlighted(i)}
+          {/* ── Filter panel ── */}
+          <div className="border-b border-border/40 px-2.5 pt-2 pb-1.5 space-y-1.5">
+            {/* Class filter pills */}
+            <div className="flex items-center gap-1 flex-wrap">
+              <button
+                onMouseDown={e => { e.preventDefault(); setFilterCategory(null); }}
                 className={cn(
-                  "px-3 py-1.5 cursor-pointer flex items-start justify-between gap-2 transition-colors",
-                  i === highlighted ? "bg-primary/15" : "hover:bg-muted/40"
+                  "px-2 py-0.5 text-[10px] rounded-full border transition-colors shrink-0",
+                  filterCategory === null
+                    ? "bg-primary/20 border-primary/40 text-primary font-medium"
+                    : "border-border/50 text-muted-foreground hover:border-primary/30 hover:text-foreground"
                 )}
               >
-                <div className="min-w-0 flex flex-col gap-0.5">
-                  <div className="flex items-center gap-1 flex-wrap">
-                    <span className="text-xs font-medium text-foreground">{ing.name}</span>
-                    {chipAliases.map(a => (
-                      <span key={a} className="px-1 py-0 text-[13px] bg-primary/8 border border-primary/15 text-primary/50 rounded font-mono">{a}</span>
-                    ))}
-                  </div>
-                  {matchedAlias && normIngredient(matchedAlias) !== normIngredient(ing.name) && (
-                    <span className="text-xs text-muted-foreground/55 font-mono leading-none">also: {matchedAlias}</span>
+                All
+              </button>
+              {categories.map(cat => (
+                <button
+                  key={cat}
+                  onMouseDown={e => { e.preventDefault(); setFilterCategory(filterCategory === cat ? null : cat); }}
+                  className={cn(
+                    "px-2 py-0.5 text-[10px] rounded-full border transition-colors shrink-0",
+                    filterCategory === cat
+                      ? "bg-primary/20 border-primary/40 text-primary font-medium"
+                      : "border-border/50 text-muted-foreground hover:border-primary/30 hover:text-foreground"
                   )}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            {/* Advanced filters toggle */}
+            <div className="flex items-center justify-between">
+              <button
+                onMouseDown={e => { e.preventDefault(); setShowAdvanced(v => !v); }}
+                className="text-[10px] text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
+              >
+                <svg className={cn("w-2.5 h-2.5 transition-transform", showAdvanced && "rotate-90")} viewBox="0 0 8 8" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d="M2 1l3 3-3 3"/>
+                </svg>
+                OB% &amp; density
+                {(obActive || densityActive) && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary/70 inline-block ml-0.5" />
+                )}
+              </button>
+              {anyFilterActive && (
+                <button
+                  onMouseDown={e => { e.preventDefault(); resetFilters(); }}
+                  className="text-[10px] text-muted-foreground/60 hover:text-destructive transition-colors"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+
+            {/* OB% and density sliders */}
+            {showAdvanced && (
+              <div className="space-y-2 pt-0.5">
+                {/* OB% range */}
+                <div>
+                  <div className="flex items-center justify-between mb-0.5">
+                    <span className="text-[10px] text-muted-foreground">OB%</span>
+                    <span className="text-[10px] font-mono text-muted-foreground">
+                      {obMin === PICKER_OB_MIN ? "−∞" : obMin} → {obMax === PICKER_OB_MAX ? "+∞" : obMax}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="range"
+                      min={PICKER_OB_MIN}
+                      max={PICKER_OB_MAX}
+                      step={5}
+                      value={obMin}
+                      onMouseDown={e => e.stopPropagation()}
+                      onChange={e => { const v = Number(e.target.value); setObMin(Math.min(v, obMax - 5)); }}
+                      className="flex-1 h-1 accent-primary cursor-pointer"
+                    />
+                    <input
+                      type="range"
+                      min={PICKER_OB_MIN}
+                      max={PICKER_OB_MAX}
+                      step={5}
+                      value={obMax}
+                      onMouseDown={e => e.stopPropagation()}
+                      onChange={e => { const v = Number(e.target.value); setObMax(Math.max(v, obMin + 5)); }}
+                      className="flex-1 h-1 accent-primary cursor-pointer"
+                    />
+                  </div>
                 </div>
-                <span className="text-xs text-primary/60 whitespace-nowrap mt-0.5 shrink-0">{ing.roleHint}</span>
+                {/* Density range */}
+                <div>
+                  <div className="flex items-center justify-between mb-0.5">
+                    <span className="text-[10px] text-muted-foreground">Density (g/cm³)</span>
+                    <span className="text-[10px] font-mono text-muted-foreground">
+                      {densityMin === PICKER_DENSITY_MIN ? "—" : densityMin.toFixed(1)} → {densityMax === PICKER_DENSITY_MAX ? "—" : densityMax.toFixed(1)}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="range"
+                      min={PICKER_DENSITY_MIN}
+                      max={PICKER_DENSITY_MAX}
+                      step={0.1}
+                      value={densityMin}
+                      onMouseDown={e => e.stopPropagation()}
+                      onChange={e => { const v = Number(e.target.value); setDensityMin(Math.min(v, densityMax - 0.1)); }}
+                      className="flex-1 h-1 accent-primary cursor-pointer"
+                    />
+                    <input
+                      type="range"
+                      min={PICKER_DENSITY_MIN}
+                      max={PICKER_DENSITY_MAX}
+                      step={0.1}
+                      value={densityMax}
+                      onMouseDown={e => e.stopPropagation()}
+                      onChange={e => { const v = Number(e.target.value); setDensityMax(Math.max(v, densityMin + 0.1)); }}
+                      className="flex-1 h-1 accent-primary cursor-pointer"
+                    />
+                  </div>
+                </div>
               </div>
-            );
-          })}
+            )}
+          </div>
+
+          {/* ── Results list ── */}
+          {suggestions.length === 0 ? (
+            <div className="px-3 py-3 text-xs text-muted-foreground text-center">No matches</div>
+          ) : (
+            suggestions.map((ing, i) => {
+              const qn = normIngredient(value);
+              const matchedAlias = value.trim().length > 0 && qn !== normIngredient(ing.name)
+                ? ing.aliases.find(a => normIngredient(a).includes(qn) || normIngredient(a).startsWith(qn))
+                : undefined;
+              const chipAliases = ing.aliases
+                .filter(a => a.length <= 8 && /^[A-Z0-9₃₂-]+$/.test(a) && normIngredient(a) !== normIngredient(ing.name))
+                .slice(0, 2);
+              return (
+                <div
+                  key={ing.name}
+                  onMouseDown={e => { e.preventDefault(); pick(ing); }}
+                  onMouseEnter={() => setHighlighted(i)}
+                  className={cn(
+                    "px-3 py-1.5 cursor-pointer flex items-start justify-between gap-2 transition-colors",
+                    i === highlighted ? "bg-primary/15" : "hover:bg-muted/40"
+                  )}
+                >
+                  <div className="min-w-0 flex flex-col gap-0.5">
+                    <div className="flex items-center gap-1 flex-wrap">
+                      <span className="text-xs font-medium text-foreground">{ing.name}</span>
+                      {chipAliases.map(a => (
+                        <span key={a} className="px-1 py-0 text-[10px] bg-primary/8 border border-primary/15 text-primary/50 rounded font-mono">{a}</span>
+                      ))}
+                    </div>
+                    {matchedAlias && normIngredient(matchedAlias) !== normIngredient(ing.name) && (
+                      <span className="text-[10px] text-muted-foreground/55 font-mono leading-none">also: {matchedAlias}</span>
+                    )}
+                    {(ing.ob_pct !== undefined || ing.density !== undefined) && (
+                      <div className="flex items-center gap-2 mt-0.5">
+                        {ing.ob_pct !== undefined && (
+                          <span className="text-[10px] font-mono text-muted-foreground/60">
+                            OB {ing.ob_pct > 0 ? "+" : ""}{ing.ob_pct.toFixed(1)}%
+                          </span>
+                        )}
+                        {ing.density !== undefined && (
+                          <span className="text-[10px] font-mono text-muted-foreground/60">
+                            ρ {ing.density.toFixed(2)} g/cm³
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <span className="text-[10px] text-primary/60 whitespace-nowrap mt-0.5 shrink-0 text-right max-w-[100px] leading-tight">{ing.roleHint}</span>
+                </div>
+              );
+            })
+          )}
         </div>
       )}
     </div>
