@@ -16179,11 +16179,67 @@ function _computeEstimatedProducts(composition: { component: string }[], ingredi
   return products;
 }
 
+/** Molecular weights (g/mol) for common NASA CEA exhaust species */
+const CEA_SPECIES_MW: Record<string, number> = {
+  "H2O":   18.015,
+  "CO2":   44.010,
+  "CO":    28.010,
+  "H2":     2.016,
+  "N2":    28.014,
+  "O2":    32.000,
+  "HCl":   36.461,
+  "Cl":    35.453,
+  "Cl2":   70.906,
+  "OH":    17.008,
+  "H":      1.008,
+  "O":     15.999,
+  "N":     14.007,
+  "NO":    30.006,
+  "NO2":   46.005,
+  "Al2O3": 101.961,
+  "AlCl":  62.434,
+  "AlCl2": 97.887,
+  "AlCl3": 133.340,
+  "AlO":   42.981,
+  "Al":    26.982,
+  "AlOH":  43.989,
+  "NH3":   17.031,
+  "CH4":   16.043,
+  "C":     12.011,
+  "HF":    20.006,
+  "Ar":    39.948,
+  "HNO3":  63.012,
+};
+
+/**
+ * Compute estimated HCl emission yield (g HCl / kg propellant burned).
+ *
+ * Method: mass fraction of HCl = x_HCl × MW_HCl / M_mix, scaled to g/kg.
+ * M_mix is the mole-fraction-weighted mean molecular weight of the product mix.
+ * Species without a known MW are excluded from the M_mix estimate.
+ *
+ * Reference: range-safety HCl emission factors use the same mass-fraction approach
+ * (e.g. AFSPCMAN 91-710, NASA EWR 127-1).
+ */
+function computeHclYield(mole_fractions: Record<string, number>): number | null {
+  const x_HCl = mole_fractions["HCl"] ?? 0;
+  if (x_HCl <= 0) return null;
+  let sumXM = 0, sumX = 0;
+  for (const [sp, x] of Object.entries(mole_fractions)) {
+    const mw = CEA_SPECIES_MW[sp];
+    if (mw != null && x > 0) { sumXM += x * mw; sumX += x; }
+  }
+  if (sumX <= 0 || sumXM <= 0) return null;
+  const M_mix = sumXM / sumX;
+  return (x_HCl * 36.461 / M_mix) * 1000;
+}
+
 function CeaProductsPanel({ mole_fractions }: { mole_fractions: Record<string, number> }) {
   const [open, setOpen] = useState(false);
   const entries = Object.entries(mole_fractions).sort((a, b) => b[1] - a[1]);
   if (entries.length === 0) return null;
   const top = entries[0][1];
+  const hclYield = useMemo(() => computeHclYield(mole_fractions), [mole_fractions]);
   return (
     <div className="rounded-lg border border-border/30 bg-muted/5 overflow-hidden">
       <button
@@ -16193,6 +16249,14 @@ function CeaProductsPanel({ mole_fractions }: { mole_fractions: Record<string, n
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold text-foreground/60 uppercase tracking-wider">CEA Combustion Products</span>
           <span className="px-1.5 py-0 text-[11px] font-semibold border rounded bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400">CEA</span>
+          {hclYield != null && !open && (
+            <span
+              className="px-1.5 py-0 text-[11px] font-semibold border rounded bg-orange-500/10 border-orange-500/30 text-orange-700 dark:text-orange-400"
+              title={`Estimated HCl yield: ${hclYield.toFixed(1)} g HCl / kg propellant`}
+            >
+              HCl {hclYield.toFixed(1)} g/kg
+            </span>
+          )}
         </div>
         {open ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/40" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/40" />}
       </button>
@@ -16215,6 +16279,39 @@ function CeaProductsPanel({ mole_fractions }: { mole_fractions: Record<string, n
               );
             })}
           </div>
+          {hclYield != null && (
+            <div
+              className="flex items-start gap-2 mt-1 px-2.5 py-2 rounded-md border border-orange-400/30 bg-orange-500/5"
+              title={[
+                "HCl Emission Yield (estimated)",
+                "",
+                "Method: mass fraction of HCl in exhaust × 1000",
+                "  mass fraction = x_HCl × MW_HCl / M_mix",
+                "  M_mix = Σ(xᵢ × MWᵢ) — mole-fraction-weighted mean molecular weight",
+                "  MW_HCl = 36.461 g/mol",
+                "",
+                "Assumes conservation of mass (1 kg propellant → 1 kg exhaust).",
+                "Ref: AFSPCMAN 91-710 / NASA EWR 127-1 HCl emission factor methodology.",
+              ].join("\n")}
+            >
+              <span className="mt-px text-orange-500/80 shrink-0">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+              </span>
+              <div className="min-w-0">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-xs font-semibold text-orange-700 dark:text-orange-400">HCl yield</span>
+                  <span className="text-sm font-mono font-bold text-orange-700 dark:text-orange-300">{hclYield.toFixed(1)}</span>
+                  <span className="text-xs text-orange-600/70 dark:text-orange-400/70">g HCl / kg propellant</span>
+                </div>
+                <p className="text-[10px] text-muted-foreground/50 leading-snug mt-0.5">
+                  Estimated from CEA exit mole fraction · mean MW · mass-fraction method. Hover for derivation. Ref: AFSPCMAN 91-710.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
