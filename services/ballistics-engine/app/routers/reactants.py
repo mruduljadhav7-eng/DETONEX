@@ -55,9 +55,15 @@ def _load_reactants() -> list[dict[str, Any]]:
 
 
 def _element_in_formula(formula: str | None, element: str) -> bool:
-    """Return True if element symbol appears in the formula."""
+    """Return True if element symbol appears as a distinct token in the formula.
+
+    Parses the formula into element-symbol tokens ([A-Z][a-z]?) so that
+    adjacent symbols are handled correctly, e.g. 'Cl' in 'KClO4' → True,
+    'O' in 'KNO3' → True, 'K' in 'KClO4' → True.
+    """
     if not formula or not element:
         return False
+    # Normalise Unicode subscript digits to ASCII before tokenising
     formula_ascii = (
         formula
         .replace("₀", "0").replace("₁", "1").replace("₂", "2")
@@ -65,7 +71,9 @@ def _element_in_formula(formula: str | None, element: str) -> bool:
         .replace("₆", "6").replace("₇", "7").replace("₈", "8")
         .replace("₉", "9")
     )
-    return bool(re.search(rf"(?<![A-Z]){re.escape(element)}(?![a-z])", formula_ascii))
+    # Extract every element symbol: one uppercase letter + optional lowercase
+    tokens = set(re.findall(r"[A-Z][a-z]?", formula_ascii))
+    return element in tokens
 
 
 def _norm(s: str) -> str:
