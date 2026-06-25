@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -1503,6 +1504,7 @@ def _to_dict(row: Any) -> dict[str, Any]:
     }
     if row.thermochem:
         tc = row.thermochem
+        d["hf_kj_mol"] = tc.delta_hf_kj_mol  # flattened alias for reactant-db consistency
         d["thermochem"] = {
             "delta_hf_kj_mol": tc.delta_hf_kj_mol,
             "delta_hf_cal_mol": tc.delta_hf_cal_mol,
@@ -1515,7 +1517,14 @@ def _to_dict(row: Any) -> dict[str, Any]:
             "gas_products_hint": tc.gas_products_hint,
         }
     else:
+        d["hf_kj_mol"] = None
         d["thermochem"] = None
+    # Flattened sources list (split from sensitivity.source_refs or empty)
+    if row.sensitivity and row.sensitivity.source_refs:
+        raw_refs = row.sensitivity.source_refs
+        d["sources"] = [s.strip() for s in re.split(r"[;,]", raw_refs) if s.strip()] if isinstance(raw_refs, str) else list(raw_refs)
+    else:
+        d["sources"] = []
     if row.sensitivity:
         s = row.sensitivity
         d["sensitivity"] = {

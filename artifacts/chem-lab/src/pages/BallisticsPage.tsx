@@ -13709,13 +13709,17 @@ function ResultsModal({
                     );
                   })()}
 
-                  {/* Estimated combustion products panel */}
-                  {tabFormulation?.composition && tabFormulation.composition.length > 0 && (
-                    <EstimatedProductsPanel
-                      composition={tabFormulation.composition}
-                      ingredients={_allDbComponentsCache ?? PROPELLANT_INGREDIENTS}
-                    />
-                  )}
+                  {/* Combustion products — real CEA species when available, estimated fallback */}
+                  {tabFormulation?.composition && tabFormulation.composition.length > 0 && (() => {
+                    const mf = tabPhysics?.nozzle_stations?.mole_fractions;
+                    const hasCea = mf != null && Object.keys(mf).length > 0;
+                    return hasCea
+                      ? <CeaProductsPanel mole_fractions={mf} />
+                      : <EstimatedProductsPanel
+                          composition={tabFormulation.composition}
+                          ingredients={_allDbComponentsCache ?? PROPELLANT_INGREDIENTS}
+                        />;
+                  })()}
 
                   {/* Optimal O/F callout */}
                   {(() => {
@@ -15953,6 +15957,48 @@ function _computeEstimatedProducts(composition: { component: string }[], ingredi
   if (hasPb) products.push({ formula: "PbO", note: "condensed" });
   if (hasFe) products.push({ formula: "Fe₂O₃", note: "partial" });
   return products;
+}
+
+function CeaProductsPanel({ mole_fractions }: { mole_fractions: Record<string, number> }) {
+  const [open, setOpen] = useState(false);
+  const entries = Object.entries(mole_fractions).sort((a, b) => b[1] - a[1]);
+  if (entries.length === 0) return null;
+  const top = entries[0][1];
+  return (
+    <div className="rounded-lg border border-border/30 bg-muted/5 overflow-hidden">
+      <button
+        onClick={() => setOpen(v => !v)}
+        className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-muted/10 transition-colors"
+      >
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold text-foreground/60 uppercase tracking-wider">CEA Combustion Products</span>
+          <span className="px-1.5 py-0 text-[11px] font-semibold border rounded bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400">CEA</span>
+        </div>
+        {open ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/40" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/40" />}
+      </button>
+      {open && (
+        <div className="px-3 pb-3 space-y-2">
+          <p className="text-[11px] text-muted-foreground/40 leading-snug">
+            Equilibrium mole fractions from NASA CEA at chamber conditions. Top {entries.length} species (&gt;0.01 ppm).
+          </p>
+          <div className="space-y-0.5">
+            {entries.map(([sp, frac]) => {
+              const pct = top > 0 ? frac / top : 0;
+              return (
+                <div key={sp} className="flex items-center gap-2">
+                  <span className="w-20 shrink-0 text-xs font-mono text-foreground/70">{sp}</span>
+                  <div className="flex-1 h-1.5 rounded-full bg-border/20 overflow-hidden">
+                    <div className="h-full rounded-full bg-sky-500/50" style={{ width: `${Math.round(pct * 100)}%` }} />
+                  </div>
+                  <span className="w-16 text-right text-xs font-mono text-muted-foreground/60 shrink-0">{frac.toFixed(5)}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function EstimatedProductsPanel({ composition, ingredients }: { composition: { component: string }[]; ingredients: PropellantIngredient[] }) {
