@@ -653,6 +653,9 @@ function IngredientCombobox({
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  // Stable ref so the open-sync effect always reads the latest context value
+  const pickerCtxRef = useRef(pickerCtx);
+  pickerCtxRef.current = pickerCtx;
   const allIngredients = useMergedIngredients();
 
   // Unique categories derived from the full ingredient list
@@ -745,6 +748,12 @@ function IngredientCombobox({
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
+
+  // Sync class filter from shared context each time the picker opens.
+  // Uses pickerCtxRef so the effect dep array is stable (only `open` changes).
+  useEffect(() => {
+    if (open) { setFilterCategoryLocal(pickerCtxRef.current.lastCategory); }
+  }, [open]);
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (!open) { if (e.key === "ArrowDown") { setOpen(true); setHighlighted(0); } return; }
