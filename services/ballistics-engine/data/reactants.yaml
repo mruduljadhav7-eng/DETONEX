@@ -1213,7 +1213,7 @@
   sources: [Meyer2007, ICT2002]
 
 - name: TMNTA
-  cas: "1,1,1-tris(nitratomethyl)etane"
+  cas: null
   formula: "C₅H₉N₃O₉"
   hf_kj_mol: -419.7
   density_g_cm3: 1.44
