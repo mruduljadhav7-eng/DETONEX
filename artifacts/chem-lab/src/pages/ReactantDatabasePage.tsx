@@ -2,10 +2,13 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from "react"
 import {
   Search, X, Download, ChevronUp, ChevronDown, ChevronsUpDown,
   Database, AlertTriangle, Loader2, Filter, ExternalLink,
-  ChevronLeft, ChevronRight, FlaskConical, SlidersHorizontal,
+  ChevronLeft, ChevronRight, FlaskConical, SlidersHorizontal, Plus,
 } from "lucide-react";
+import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { useShell } from "@/components/shell/AppShell";
+
+const PENDING_INGREDIENT_KEY = "detonex:pending_ingredient:v1";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -201,9 +204,10 @@ interface DetailPanelProps {
   onClose: () => void;
   onPrev: () => void;
   onNext: () => void;
+  onAddToFormulation: (entry: ReactantEntry) => void;
 }
 
-function DetailPanel({ entry: r, idx, total, onClose, onPrev, onNext }: DetailPanelProps) {
+function DetailPanel({ entry: r, idx, total, onClose, onPrev, onNext, onAddToFormulation }: DetailPanelProps) {
   const hfColor = r.hf_kj_mol == null ? "text-muted-foreground/40"
     : r.hf_kj_mol > 0 ? "text-orange-600 dark:text-orange-400"
     : "text-blue-600 dark:text-blue-400";
@@ -256,6 +260,15 @@ function DetailPanel({ entry: r, idx, total, onClose, onPrev, onNext }: DetailPa
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
+
+        {/* Add to formulation */}
+        <button
+          onClick={() => onAddToFormulation(r)}
+          title="Add to formulation"
+          className="p-1 rounded text-sky-500 hover:text-sky-400 hover:bg-sky-500/10 transition-colors"
+        >
+          <Plus className="w-3.5 h-3.5" />
+        </button>
 
         <button
           onClick={onClose}
@@ -502,9 +515,26 @@ function RangeInput({
 // ── Main component ─────────────────────────────────────────────────────────────
 
 export default function ReactantDatabasePage() {
-  const { setStatusMessage, topOffset, bottomOffset } = useShell();
+  const { setStatusMessage, topOffset, bottomOffset, isDirty, setPendingNavAction } = useShell();
+  const [, navigate] = useLocation();
 
   const base = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
+
+  // ── Add to formulation ────────────────────────────────────────────────────
+  function handleAddToFormulation(entry: ReactantEntry) {
+    const doIt = () => {
+      try {
+        sessionStorage.setItem(PENDING_INGREDIENT_KEY, JSON.stringify({ name: entry.name }));
+      } catch { /* ignore quota errors */ }
+      navigate("/");
+    };
+
+    if (isDirty) {
+      setPendingNavAction(doIt);
+    } else {
+      doIt();
+    }
+  }
 
   // ── Data state ──────────────────────────────────────────────────────────────
   const [allRows, setAllRows]       = useState<ReactantEntry[]>([]);
@@ -892,6 +922,7 @@ export default function ReactantDatabasePage() {
                         </span>
                       </th>
                     ))}
+                    <th className="w-10 px-2 py-2 text-center font-semibold text-muted-foreground/50" title="Add to formulation" />
                   </tr>
                 </thead>
 
@@ -899,7 +930,7 @@ export default function ReactantDatabasePage() {
                 <tbody>
                   {filteredRows.length === 0 ? (
                     <tr>
-                      <td colSpan={COLUMNS.length + 1} className="px-4 py-10 text-center text-muted-foreground/40 italic">
+                      <td colSpan={COLUMNS.length + 2} className="px-4 py-10 text-center text-muted-foreground/40 italic">
                         No entries match your filters.
                       </td>
                     </tr>
@@ -916,7 +947,7 @@ export default function ReactantDatabasePage() {
                           ref={isSelected ? selectedRowRef : undefined}
                           onClick={() => setSelectedIdx(isSelected ? null : idx)}
                           className={cn(
-                            "border-b border-border/20 transition-colors cursor-pointer",
+                            "border-b border-border/20 transition-colors cursor-pointer group",
                             isSelected
                               ? "bg-primary/8 ring-1 ring-inset ring-primary/25"
                               : idx % 2 === 0
@@ -981,6 +1012,17 @@ export default function ReactantDatabasePage() {
                               ))
                             }
                           </td>
+
+                          {/* Add to formulation */}
+                          <td className="px-2 py-2 text-center">
+                            <button
+                              title={`Add ${r.name} to formulation`}
+                              onClick={e => { e.stopPropagation(); handleAddToFormulation(r); }}
+                              className="opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex items-center justify-center w-6 h-6 rounded text-sky-500 hover:text-sky-400 hover:bg-sky-500/10 transition-all"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                            </button>
+                          </td>
                         </tr>
                       );
                     })
@@ -1024,6 +1066,7 @@ export default function ReactantDatabasePage() {
               onClose={() => setSelectedIdx(null)}
               onPrev={() => setSelectedIdx(i => Math.max((i ?? 1) - 1, 0))}
               onNext={() => setSelectedIdx(i => Math.min((i ?? 0) + 1, filteredRows.length - 1))}
+              onAddToFormulation={handleAddToFormulation}
             />
           </div>
         )}

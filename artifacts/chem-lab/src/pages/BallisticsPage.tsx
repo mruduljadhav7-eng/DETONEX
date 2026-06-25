@@ -17152,6 +17152,8 @@ function deriveChangeLabel(prev: Record<string, unknown>, next: Record<string, u
   return "edit";
 }
 
+const PENDING_INGREDIENT_KEY = "detonex:pending_ingredient:v1";
+
 export default function BallisticsPage() {
   const [, navigate] = useLocation();
   const { registerRun, registerExportPdf, registerSave, registerLoad, registerPrint, registerUndo, registerRedo, setCanUndo, setCanRedo, setUndoLabel, setRedoLabel, setCurrentFormulationName, setStatusMessage, isDirty, setIsDirty, topOffset, bottomOffset, setLastAutoSavedAt } = useShell();
@@ -17164,6 +17166,25 @@ export default function BallisticsPage() {
   const [compositionRows, setCompositionRows] = useState<CompositionRow[]>([
     { component: "", role: "oxidiser", mass_fraction: "" },
   ]);
+
+  // ── Pending ingredient from database browser ─────────────────────────────
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(PENDING_INGREDIENT_KEY);
+      if (!raw) return;
+      sessionStorage.removeItem(PENDING_INGREDIENT_KEY);
+      const { name } = JSON.parse(raw) as { name: string };
+      if (!name) return;
+      setCompositionRows(prev => {
+        const emptyIdx = prev.findIndex(r => r.component.trim() === "");
+        if (emptyIdx !== -1) {
+          return prev.map((r, i) => i === emptyIdx ? { ...r, component: name } : r);
+        }
+        return [...prev, { component: name, role: "oxidiser", mass_fraction: "" }];
+      });
+    } catch { /* ignore */ }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [useExistingComp, setUseExistingComp] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [chamberPressureMpa, setChamberPressureMpa] = useState<string>("7.0");
