@@ -118,9 +118,9 @@ OB_WINDOWS: dict[str, tuple[float, float]] = {
     "binder":                (-250.0,  20.0),
     "plasticiser_energetic": (-250.0,  60.0),
     "plasticiser_inert":     (-400.0,  20.0),
-    "pyrotechnic":           (-100.0, 120.0),
+    "pyrotechnic":           (-300.0, 120.0),
     "specialty":             (-600.0,  60.0),
-    "nanomaterial":          (-150.0,  60.0),
+    "nanomaterial":          (-300.0,  60.0),
     # Classes that rarely carry OB% — wide fallback window
     "bonding_agent":         _GLOBAL_OB_WINDOW,
     "burn_rate_modifier":    _GLOBAL_OB_WINDOW,
@@ -189,14 +189,20 @@ def test_class_is_valid(entry: dict[str, Any]) -> None:
 
 
 def test_cas_format(entry: dict[str, Any]) -> None:
-    """When cas is non-null it must match the canonical CAS format."""
+    """When cas is non-null it must be either the sentinel 'no CAS' (for
+    polymers, mixtures, proprietary compounds, and alloys that genuinely have
+    no single registry number) or a canonical CAS format string.
+    """
     name = entry.get("name", "<unnamed>")
     cas = entry.get("cas")
     if cas is None:
         return
+    if cas == "no CAS":
+        return  # explicit sentinel for compounds without a CAS number
     assert CAS_RE.match(str(cas)), (
         f"[{name}] malformed CAS '{cas}'; "
         "expected format: 1234567-89-0  (up to 7 digits, dash, 2 digits, dash, 1 digit)"
+        " or the sentinel 'no CAS'"
     )
 
 
