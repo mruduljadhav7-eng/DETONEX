@@ -773,7 +773,7 @@ export function MenuBar() {
           <MenuItemRow icon={FlaskConical} label="Chemistry Lab" shortcut={`${mod}+L`} onClick={() => handleNavGuard(() => navigate("/lab"))} />
           <DropdownMenuSeparator />
           <MenuItemRow icon={TrendingUp} label="Regression Fit" onClick={soon("Regression Fit")} />
-          <MenuItemRow icon={Database} label="Calibration Data" onClick={soon("Calibration Data")} />
+          <MenuItemRow icon={Database} label="Reactant Database" onClick={() => handleNavGuard(() => navigate("/database"))} />
         </>
       ),
     },

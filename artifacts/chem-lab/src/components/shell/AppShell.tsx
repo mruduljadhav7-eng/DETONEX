@@ -30,6 +30,7 @@ const PAGE_STATUS: Record<string, string> = {
   "/ballistics": "Ballistics Designer",
   "/lab":        "Detonex",
   "/retro":      "Retrosynthesis & Route Explorer",
+  "/database":   "Reactant Database Browser",
 };
 
 // ── Shell Context ─────────────────────────────────────────────────────────────

@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/hooks/use-theme.tsx";
 import LabPage from "./pages/LabPage";
 import RetroPage from "./pages/RetroPage";
 import BallisticsPage from "./pages/BallisticsPage";
+import ReactantDatabasePage from "./pages/ReactantDatabasePage";
 import NotFound from "./pages/not-found";
 import { IngestStatusBanner } from "./components/lab/ingest-status-banner";
 import { AppShell } from "./components/shell/AppShell";
@@ -28,6 +29,7 @@ function Router() {
       <Route path="/ballistics" component={BallisticsPage} />
       <Route path="/lab" component={LabPage} />
       <Route path="/retro" component={RetroPage} />
+      <Route path="/database" component={ReactantDatabasePage} />
       <Route component={NotFound} />
     </Switch>
   );

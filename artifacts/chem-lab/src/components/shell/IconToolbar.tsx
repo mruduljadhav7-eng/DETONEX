@@ -152,6 +152,33 @@ function IcoLab({ style, className }: IconProps) {
   );
 }
 
+function IcoDatabase({ style, className }: IconProps) {
+  const sz = (style?.width as number) ?? 28;
+  return (
+    <svg viewBox="0 0 24 24" width={sz} height={sz} className={className} style={style}>
+      <ellipse cx="12" cy="6" rx="8" ry="3" fill="url(#dbTop)" />
+      <path d="M4 6v5c0 1.657 3.582 3 8 3s8-1.343 8-3V6" fill="url(#dbMid)" fillOpacity="0.85" />
+      <path d="M4 11v5c0 1.657 3.582 3 8 3s8-1.343 8-3v-5" fill="url(#dbBot)" fillOpacity="0.7" />
+      <ellipse cx="12" cy="11" rx="8" ry="3" fill="url(#dbTop)" fillOpacity="0.6" />
+      <ellipse cx="12" cy="16" rx="8" ry="3" fill="url(#dbTop)" fillOpacity="0.45" />
+      <defs>
+        <linearGradient id="dbTop" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#93c5fd" />
+          <stop offset="100%" stopColor="#2563eb" />
+        </linearGradient>
+        <linearGradient id="dbMid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#3b82f6" />
+          <stop offset="100%" stopColor="#1d4ed8" />
+        </linearGradient>
+        <linearGradient id="dbBot" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#2563eb" />
+          <stop offset="100%" stopColor="#1e3a8a" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
 function IcoUndo({ style, className }: IconProps) {
   const sz = (style?.width as number) ?? 28;
   return (
@@ -393,6 +420,7 @@ export function IconToolbar() {
 
       {/* ── Navigate group ──────────────────────────────────────────────────── */}
       <ToolButton icon={IcoLab} label="Lab" onClick={() => handleNavGuard(() => navigate("/lab"))} enabledTooltip={`Virtual Lab (${mod}+L)`} />
+      <ToolButton icon={IcoDatabase} label="Database" onClick={() => handleNavGuard(() => navigate("/database"))} enabledTooltip="Reactant Database Browser" />
 
       {/* ── Centre: open formulation name ─────────────────────────────────── */}
       <div className="flex-1 flex items-center justify-center pointer-events-none select-none">
