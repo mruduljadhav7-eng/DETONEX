@@ -2650,7 +2650,8 @@
   formula: "-(C₂H₄)n-"
   hf_kj_mol:
   density_g_cm3: 0.960
-  oxygen_balance_pct:
+  oxygen_balance_pct: -342.2
+  ob_note: "OB% computed from the C₂H₄ repeat unit (MW 28.05) using the standard formula; undefined chain-end groups are negligible at high n. hf_kj_mol is null because ΔHf° is chain-length dependent for polymers."
   class: binder
   sources: [Kubota2015]
 

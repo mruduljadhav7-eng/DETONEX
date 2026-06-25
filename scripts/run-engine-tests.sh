@@ -28,6 +28,9 @@ if [[ ! -d "$ENGINE_DIR/tests" ]]; then
   exit 0
 fi
 
+echo "[run-engine-tests] validating reactants.yaml (CAS + OB%)..."
+python3 scripts/validate-reactants.py
+
 echo "[run-engine-tests] running ballistics-engine pytest suite..."
 cd "$ENGINE_DIR"
 exec python -m pytest tests/ -q --tb=short

@@ -115,7 +115,7 @@ OB_WINDOWS: dict[str, tuple[float, float]] = {
     "HE_secondary":          (-250.0,  60.0),
     "oxidiser":              (-120.0, 150.0),
     "metal_fuel":            (-600.0,  30.0),
-    "binder":                (-250.0,  20.0),
+    "binder":                (-400.0,  20.0),
     "plasticiser_energetic": (-250.0,  60.0),
     "plasticiser_inert":     (-400.0,  20.0),
     "pyrotechnic":           (-300.0, 120.0),
