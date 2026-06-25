@@ -1058,6 +1058,13 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         except Exception as _ns_exc:
             logger.warning("compute_nozzle_stations failed (non-fatal): %s", _ns_exc)
 
+    # Promote equilibrium mole fractions into the thermochem block so they are
+    # always accessible at a stable top-level location, regardless of whether
+    # the full nozzle-station calculation succeeded.
+    _mf = nozzle_stations_raw.get("mole_fractions") or {}
+    if _mf:
+        tc["products_mole_fractions"] = _mf
+
     engine = _get_engine()
     reg_result = _lookup_regression_knn(engine, comps, req.propellant_class)
     if reg_result is None:

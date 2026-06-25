@@ -13711,7 +13711,9 @@ function ResultsModal({
 
                   {/* Combustion products — real CEA species when available, estimated fallback */}
                   {tabFormulation?.composition && tabFormulation.composition.length > 0 && (() => {
-                    const mf = tabPhysics?.nozzle_stations?.mole_fractions;
+                    const mf =
+                      tabPhysics?.products_mole_fractions ??
+                      tabPhysics?.nozzle_stations?.mole_fractions;
                     const hasCea = mf != null && Object.keys(mf).length > 0;
                     return hasCea
                       ? <CeaProductsPanel mole_fractions={mf} />

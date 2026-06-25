@@ -127,6 +127,12 @@ export function normaliseEvaluateResponse(raw: any): NormalisedPhysicsResult {
     kinetics: raw.kinetics ?? null,
     nozzle_stations: raw.nozzle_stations ?? null,
 
+    products_mole_fractions:
+      raw.products_mole_fractions ??
+      raw.thermochem?.products_mole_fractions ??
+      raw.nozzle_stations?.mole_fractions ??
+      null,
+
     solverBlocks:
       raw.solverBlocks ??
       (raw.solver_blocks ? camelCaseSolverBlocks(raw.solver_blocks) : null),

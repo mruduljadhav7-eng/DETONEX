@@ -266,6 +266,7 @@ class ThermochemResult(BaseModel):
     isp_delivered_s: float | None = None
     correction_breakdown: IspCorrectionBreakdown | None = None
     validation_warnings: list[str] = []
+    products_mole_fractions: dict[str, float] = {}
 
 
 class IBResult(BaseModel):

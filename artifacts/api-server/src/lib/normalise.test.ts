@@ -82,6 +82,7 @@ const RAW_PYTHON_PAYLOAD = {
       two_phase_drag_loss_pct: 1.8,
       total_loss_pct: 4.3,
     },
+    products_mole_fractions: { CO2: 0.1521, H2O: 0.3042, N2: 0.3201, CO: 0.0812, H2: 0.0424 },
   },
 
   interior_ballistics: {
@@ -183,7 +184,8 @@ const RAW_PYTHON_PAYLOAD = {
     throat: { P_MPa: 4.0, T_K: 3100, mach: 1.0 },
     exit: { P_MPa: 0.04, T_K: 1800, mach: 3.6 },
     performance: { Isp_vac_s: 282, c_star_m_s: 1585 },
-    provenance: "cea_nozzle",
+    mole_fractions: { CO2: 0.1521, H2O: 0.3042, N2: 0.3201, CO: 0.0812, H2: 0.0424 },
+    provenance: "rocketcea",
   },
 
   solver_blocks: {
@@ -344,6 +346,13 @@ describe("normaliseEvaluateResponse — field-drift guard", () => {
     it("performance.Isp_vac_s", () => expect(result.nozzle_stations?.performance?.Isp_vac_s).toBe(282));
   });
 
+  describe("products_mole_fractions (reads raw.thermochem.products_mole_fractions)", () => {
+    it("is present and non-null", () => expect(result.products_mole_fractions).not.toBeNull());
+    it("CO2 fraction", () => expect(result.products_mole_fractions?.CO2).toBeCloseTo(0.1521));
+    it("H2O fraction", () => expect(result.products_mole_fractions?.H2O).toBeCloseTo(0.3042));
+    it("N2 fraction", () => expect(result.products_mole_fractions?.N2).toBeCloseTo(0.3201));
+  });
+
   describe("solverBlocks (reads raw.solver_blocks.* with camelCase conversion)", () => {
     it("is present and non-null", () => expect(result.solverBlocks).not.toBeNull());
 
@@ -413,6 +422,7 @@ describe("normaliseEvaluateResponse — field-drift guard", () => {
     it("kinetics defaults to null", () => expect(sparse.kinetics).toBeNull());
     it("isp_of_curve defaults to null", () => expect(sparse.isp_of_curve).toBeNull());
     it("nozzle_stations defaults to null", () => expect(sparse.nozzle_stations).toBeNull());
+    it("products_mole_fractions defaults to null", () => expect(sparse.products_mole_fractions).toBeNull());
     it("solverBlocks defaults to null", () => expect(sparse.solverBlocks).toBeNull());
     it("top_metrics numeric fields default to null", () =>
       expect(sparse.top_metrics?.specific_impulse_s).toBeNull());

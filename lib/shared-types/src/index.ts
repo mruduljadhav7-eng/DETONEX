@@ -405,4 +405,5 @@ export interface NormalisedPhysicsResult {
   kinetics?: KineticsResult | null;
   nozzle_stations?: NozzleStations | null;
   solverBlocks?: SolverBlocks | null;
+  products_mole_fractions?: Record<string, number> | null;
 }
