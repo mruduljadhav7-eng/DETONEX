@@ -713,7 +713,7 @@ function IngredientCombobox({
 
   function closeDropdown() {
     setOpen(false);
-    resetFilters();
+    setShowAdvanced(false); // collapse the slider panel; other filters persist
   }
 
   // Close on outside click
