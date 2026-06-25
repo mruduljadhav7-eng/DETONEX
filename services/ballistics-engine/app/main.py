@@ -185,6 +185,13 @@ async def lifespan(app: FastAPI):
         raise
     _seed_components()
     _seed_reactions()
+    # Pre-warm the reactant database cache so first request isn't cold
+    try:
+        from app.routers.reactants import _load_reactants
+        n = len(_load_reactants())
+        logger.info("Reactant database: pre-loaded %d entries.", n)
+    except Exception as exc:
+        logger.warning("Reactant database pre-load skipped: %s", exc)
     yield
 
 

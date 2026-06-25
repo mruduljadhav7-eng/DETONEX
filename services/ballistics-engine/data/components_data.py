@@ -30,6 +30,8 @@ def _c(n: str, s: str, cas: str | None, f: str | None,
        refs: str = "", cea: str | None = None, gas: str | None = None,
        r2: str | None = None, age: tuple | None = None,
        mech: tuple | None = None) -> dict[str, Any]:
+    # Flattened top-level fields for reactant-db API consistency
+    _sources = [s2.strip() for s2 in refs.split(";") if s2.strip()] if refs else []
     entry: dict[str, Any] = {
         "name_common": n, "name_short": s, "cas": cas, "formula": f,
         "role_primary": role, "role_secondary": r2,
@@ -38,6 +40,8 @@ def _c(n: str, s: str, cas: str | None, f: str | None,
         "notes_short": note,
         "density_g_cm3": dens, "molecular_weight": mw,
         "oxygen_balance_co2_pct": ob,
+        "hf_kj_mol": hf,       # flattened alias of thermochem.delta_hf_kj_mol
+        "sources": _sources,   # flattened alias of sensitivity.source_refs (split)
         "thermochem": {
             "delta_hf_kj_mol": hf, "delta_hf_cal_mol": None,
             "q_explosion_kj_kg": qex, "density_crystal_20c": dens,

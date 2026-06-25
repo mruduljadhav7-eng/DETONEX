@@ -15908,6 +15908,25 @@ const CATEGORY_ORDER = [
   "Pyrotechnic", "Primary Explosive", "Gas Generator", "Solvent", "Specialty",
 ];
 
+// Maps component-library category labels → YAML reactant database class values
+const CATEGORY_TO_CLASS: Record<string, string> = {
+  "Oxidiser":                  "oxidiser",
+  "High-energy Filler":        "HE_secondary",
+  "Metal Fuel":                "metal_fuel",
+  "Binder":                    "binder",
+  "Plasticiser (energetic)":   "plasticiser_energetic",
+  "Plasticiser (inert)":       "plasticiser_inert",
+  "Burn-rate Modifier":        "burn_rate_modifier",
+  "Stabiliser":                "stabiliser",
+  "Bonding Agent":             "bonding_agent",
+  "Curing Agent":              "curing_agent",
+  "Nanomaterial":              "nanomaterial",
+  "Pyrotechnic":               "pyrotechnic",
+  "Primary Explosive":         "HE_primary",
+  "Gas Generator":             "specialty",
+  "Specialty":                 "specialty",
+};
+
 // Module-level cache for all DB components (populated once on first panel open)
 let _allDbComponentsCache: PropellantIngredient[] | null = null;
 
@@ -16060,6 +16079,8 @@ function SupportedIngredientsPanel() {
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [familyDropdownOpen, setFamilyDropdownOpen] = useState(false);
   const [reactantMap, setReactantMap] = useState<Map<string, ReactantDbEntry>>(new Map());
+  const [reactantDbResults, setReactantDbResults] = useState<ReactantDbEntry[]>([]);
+  const [reactantDbLoading, setReactantDbLoading] = useState(false);
 
   // Eager lightweight fetches for the header badge counts
   useEffect(() => {
@@ -16102,6 +16123,39 @@ function SupportedIngredientsPanel() {
     const base = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
     _loadReactantDb(base).then(map => setReactantMap(map)).catch(() => {});
   }, [open]);
+
+  // Server-side reactant class filter — fires when search text or category filter changes.
+  // Translates component-library category labels to YAML class keys and calls
+  // /database/reactants?query=...&class=... for precise backend filtering.
+  useEffect(() => {
+    if (!open) return;
+    const q = searchQuery.trim();
+    const cats = [...selectedCategories];
+    if (!q && cats.length === 0) {
+      setReactantDbResults([]);
+      return;
+    }
+    const base = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      setReactantDbLoading(true);
+      const params = new URLSearchParams({ limit: "50" });
+      if (q) params.set("query", q);
+      // When exactly one category chip is active, pass its class to the endpoint
+      if (cats.length === 1) {
+        const cls = CATEGORY_TO_CLASS[cats[0]];
+        if (cls) params.set("class", cls);
+      }
+      fetch(`${base}/api/ballistics/database/reactants?${params}`, { signal: controller.signal })
+        .then(r => r.ok ? r.json() : null)
+        .then((d: { items?: ReactantDbEntry[] } | null) => {
+          if (d?.items) setReactantDbResults(d.items);
+        })
+        .catch(() => {})
+        .finally(() => setReactantDbLoading(false));
+    }, 300);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [open, searchQuery, selectedCategories]);
 
   const displayList = allComponents.length > 0 ? allComponents : PROPELLANT_INGREDIENTS;
 
@@ -16419,8 +16473,50 @@ function SupportedIngredientsPanel() {
             </div>
           )}
 
-          {!loading && filteredByCategory.length === 0 && (
+          {!loading && filteredByCategory.length === 0 && reactantDbResults.length === 0 && !reactantDbLoading && (
             <p className="text-[13px] text-muted-foreground/50 italic text-center py-4">No ingredients match your search.</p>
+          )}
+
+          {/* ── Reactant Database server-side results ──────────────────────── */}
+          {(reactantDbResults.length > 0 || reactantDbLoading) && (
+            <div className="rounded-lg border border-border/40 overflow-hidden">
+              <div className="flex items-center gap-2 px-3 py-2 bg-muted/8 border-b border-border/30">
+                <Database className="w-3.5 h-3.5 text-sky-500/70" />
+                <span className="text-xs font-semibold text-foreground/70">Reactant Database</span>
+                {reactantDbLoading
+                  ? <Loader2 className="w-3 h-3 animate-spin text-muted-foreground/40 ml-auto" />
+                  : <span className="text-xs text-muted-foreground/40 ml-auto">{reactantDbResults.length} entries</span>
+                }
+              </div>
+              <div className="divide-y divide-border/20">
+                {reactantDbResults.slice(0, 30).map(r => (
+                  <div key={r.name} className="px-3 py-2 flex items-start justify-between gap-3 hover:bg-muted/5 transition-colors">
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-xs font-semibold text-foreground leading-snug">{r.name}</span>
+                        {r.class && (
+                          <span className="px-1.5 py-0 text-[10px] font-semibold border rounded bg-sky-500/8 border-sky-500/20 text-sky-600 dark:text-sky-400 leading-4">{r.class}</span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-3 flex-wrap">
+                        {r.cas && (
+                          <span className="text-[11px] font-mono text-muted-foreground/45" title="CAS Registry Number">CAS {r.cas}</span>
+                        )}
+                        {r.hf_kj_mol != null && (
+                          <span className="text-[11px] text-muted-foreground/45">Hf {r.hf_kj_mol > 0 ? "+" : ""}{r.hf_kj_mol.toFixed(1)} kJ/mol</span>
+                        )}
+                        {r.oxygen_balance_pct != null && (
+                          <span className="text-[11px] text-muted-foreground/45">OB% {r.oxygen_balance_pct > 0 ? "+" : ""}{r.oxygen_balance_pct.toFixed(1)}</span>
+                        )}
+                        {r.density_g_cm3 != null && (
+                          <span className="text-[11px] text-muted-foreground/40">{r.density_g_cm3.toFixed(3)} g/cm³</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
 
           {!loading && filteredByCategory.map(({ cat, items }) => {
