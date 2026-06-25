@@ -18,6 +18,14 @@ interface ReactantEntry {
   oxygen_balance_pct: number | null;
   class: string | null;
   sources: string[];
+  // Extended properties (null when not available in literature)
+  impact_sensitivity_h50_cm: number | null;
+  friction_sensitivity_n: number | null;
+  esd_mj: number | null;
+  melting_point_c: number | null;
+  decomp_onset_c: number | null;
+  heat_of_explosion_kj_g: number | null;
+  cea_species: string | null;
 }
 
 type SortKey = "name" | "class" | "formula" | "cas" | "hf_kj_mol" | "density_g_cm3" | "oxygen_balance_pct" | "sources";
@@ -79,6 +87,21 @@ const SOURCE_LABELS: Record<string, string> = {
   Sutton2016:   "Sutton & Biblarz, Rocket Propulsion Elements 9th ed. (2016)",
   ICT2002:      "ICT Thermochemical Tables, Fraunhofer ICT (2002)",
   Teipel2005:   "Teipel, Energetic Materials (2005)",
+};
+
+// External links for each source key (NIST is built dynamically from CAS; null = no link)
+const SOURCE_URLS: Record<string, string | null> = {
+  Dobratz1985:  "https://www.osti.gov/biblio/6952898",
+  Dobratz1985b: "https://www.osti.gov/biblio/4167224",
+  Meyer2007:    "https://search.worldcat.org/search?q=Meyer+Kohler+Homburg+Explosives+6th+edition",
+  Cooper1996:   "https://search.worldcat.org/search?q=Cooper+Explosives+Engineering+Wiley+1996",
+  Kubota2015:   "https://search.worldcat.org/search?q=Kubota+Propellants+Explosives+thermochemical+3rd",
+  NIST:         null,
+  Akhavan2011:  "https://search.worldcat.org/search?q=Akhavan+Chemistry+Explosives+3rd+RSC",
+  Agrawal2010:  "https://search.worldcat.org/search?q=Agrawal+High+Energy+Materials+Wiley+2010",
+  Sutton2016:   "https://search.worldcat.org/search?q=Sutton+Biblarz+Rocket+Propulsion+Elements+9th",
+  ICT2002:      "https://search.worldcat.org/search?q=ICT+Thermochemical+Tables+Fraunhofer",
+  Teipel2005:   "https://search.worldcat.org/search?q=Teipel+Energetic+Materials+Wiley+2005",
 };
 
 const COLUMNS: { key: SortKey; label: string; title: string; align: "left" | "right" | "center"; width: string }[] = [
@@ -287,6 +310,12 @@ function DetailPanel({ entry: r, idx, total, onClose, onPrev, onNext }: DetailPa
                 </span>
               )}
             </Row>
+            <Row label="CEA Species">
+              {r.cea_species
+                ? <span className="font-mono text-foreground/80">{r.cea_species}</span>
+                : <span className="text-muted-foreground/35 italic text-xs">not in CEA database</span>
+              }
+            </Row>
           </div>
         </div>
 
@@ -349,6 +378,58 @@ function DetailPanel({ entry: r, idx, total, onClose, onPrev, onNext }: DetailPa
           </div>
         )}
 
+        {/* Physical Properties */}
+        <div className="mt-4 mb-1">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40 mb-1">Physical Properties</p>
+          <div>
+            <Row label="Melting Point">
+              {r.melting_point_c != null
+                ? <span className="font-mono tabular-nums text-foreground/80">{fmt(r.melting_point_c, 1)} °C</span>
+                : <span className="text-muted-foreground/35">—</span>
+              }
+            </Row>
+            <Row label="Decomp. Onset">
+              {r.decomp_onset_c != null
+                ? <span className="font-mono tabular-nums text-foreground/80">{fmt(r.decomp_onset_c, 0)} °C</span>
+                : <span className="text-muted-foreground/35">—</span>
+              }
+            </Row>
+            <Row label="Heat of Expl.">
+              {r.heat_of_explosion_kj_g != null
+                ? <span className="font-mono tabular-nums text-foreground/80">{fmt(r.heat_of_explosion_kj_g, 2)} kJ/g</span>
+                : <span className="text-muted-foreground/35">—</span>
+              }
+            </Row>
+          </div>
+        </div>
+
+        {/* Sensitivity */}
+        <div className="mt-4 mb-1">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40 mb-1">Sensitivity (BAM)</p>
+          <div>
+            <Row label="Impact h₅₀">
+              {r.impact_sensitivity_h50_cm != null
+                ? <span className="font-mono tabular-nums text-foreground/80">{fmt(r.impact_sensitivity_h50_cm, 1)} cm</span>
+                : <span className="text-muted-foreground/35">—</span>
+              }
+            </Row>
+            <Row label="Friction">
+              {r.friction_sensitivity_n != null
+                ? <span className="font-mono tabular-nums text-foreground/80">{fmt(r.friction_sensitivity_n, 0)} N</span>
+                : <span className="text-muted-foreground/35">—</span>
+              }
+            </Row>
+            <Row label="ESD">
+              {r.esd_mj != null
+                ? <span className="font-mono tabular-nums text-foreground/80">
+                    {r.esd_mj < 1 ? r.esd_mj.toFixed(r.esd_mj < 0.01 ? 4 : 3) : fmt(r.esd_mj, 0)} mJ
+                  </span>
+                : <span className="text-muted-foreground/35">—</span>
+              }
+            </Row>
+          </div>
+        </div>
+
         {/* Sources */}
         <div className="mt-4">
           <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40 mb-2">Literature Sources</p>
@@ -358,8 +439,7 @@ function DetailPanel({ entry: r, idx, total, onClose, onPrev, onNext }: DetailPa
             <ul className="space-y-1.5">
               {r.sources.map((s, i) => {
                 const label = SOURCE_LABELS[s];
-                const isNistSource = s === "NIST";
-                const link = isNistSource ? nist : null;
+                const link = s === "NIST" ? nist : (SOURCE_URLS[s] ?? null);
                 return (
                   <li key={i} className="flex items-start gap-2">
                     <span className="mt-0.5 font-mono text-[10px] bg-muted/30 border border-border/30 rounded px-1.5 py-0 text-muted-foreground/60 flex-shrink-0">

@@ -45,6 +45,10 @@ def main() -> None:
     FIELDS = [
         "name", "cas", "formula", "hf_kj_mol", "density_g_cm3",
         "oxygen_balance_pct", "class", "sources",
+        # Extended properties (null when not available in literature)
+        "impact_sensitivity_h50_cm", "friction_sensitivity_n", "esd_mj",
+        "melting_point_c", "decomp_onset_c", "heat_of_explosion_kj_g",
+        "cea_species",
     ]
     normalised = []
     for i, entry in enumerate(data):

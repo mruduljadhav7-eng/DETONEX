@@ -13,6 +13,15 @@
 #                        bonding_agent | nanomaterial | pyrotechnic | curing_agent | specialty
 #   sources:             list of source keys; see legend below
 #
+# Optional extended properties (null when not in literature):
+#   impact_sensitivity_h50_cm: BAM impact sensitivity — h₅₀ drop height (cm)
+#   friction_sensitivity_n:    BAM friction sensitivity — no-reaction load (N)
+#   esd_mj:                    electrostatic discharge threshold (mJ)
+#   melting_point_c:           melting point (°C); null for materials that decompose before melting
+#   decomp_onset_c:            decomposition onset temperature (°C)
+#   heat_of_explosion_kj_g:    heat of explosion (kJ/g)
+#   cea_species:               NASA CEA thermochemical species name
+#
 # Source legend:
 #   Dobratz1985   — Dobratz & Crawford, LLNL Explosives Handbook (UCRL-52997), 1985
 #   Dobratz1985b  — Dobratz, LLNL Properties of Chemical Explosives (UCRL-51319), 1972/1985
@@ -34,6 +43,13 @@
   hf_kj_mol: 450.0
   density_g_cm3: 4.71
   oxygen_balance_pct: 0.0
+  impact_sensitivity_h50_cm: 2.5
+  friction_sensitivity_n: 0.1
+  esd_mj: 0.006
+  melting_point_c: null
+  decomp_onset_c: 315
+  heat_of_explosion_kj_g: 1.55
+  cea_species: null
   class: HE_primary
   sources: [Dobratz1985, Meyer2007, NIST]
 
@@ -43,6 +59,13 @@
   hf_kj_mol: -664.6
   density_g_cm3: 3.1
   oxygen_balance_pct: -27.4
+  impact_sensitivity_h50_cm: 2.5
+  friction_sensitivity_n: 0.1
+  esd_mj: null
+  melting_point_c: null
+  decomp_onset_c: 275
+  heat_of_explosion_kj_g: 1.67
+  cea_species: null
   class: HE_primary
   sources: [Dobratz1985, Meyer2007]
 
@@ -52,6 +75,13 @@
   hf_kj_mol: +270.0
   density_g_cm3: 4.43
   oxygen_balance_pct: -11.3
+  impact_sensitivity_h50_cm: 1.0
+  friction_sensitivity_n: 0.1
+  esd_mj: 0.006
+  melting_point_c: null
+  decomp_onset_c: 160
+  heat_of_explosion_kj_g: 1.82
+  cea_species: null
   class: HE_primary
   sources: [Dobratz1985, Meyer2007, NIST]
 
@@ -61,6 +91,13 @@
   hf_kj_mol: -25.1
   density_g_cm3: 1.63
   oxygen_balance_pct: -52.4
+  impact_sensitivity_h50_cm: 6.0
+  friction_sensitivity_n: 10
+  esd_mj: null
+  melting_point_c: 157
+  decomp_onset_c: null
+  heat_of_explosion_kj_g: null
+  cea_species: null
   class: HE_primary
   sources: [Dobratz1985, Meyer2007]
 
@@ -126,6 +163,13 @@
   hf_kj_mol: +70.3
   density_g_cm3: 1.806
   oxygen_balance_pct: -21.6
+  impact_sensitivity_h50_cm: 26
+  friction_sensitivity_n: 120
+  esd_mj: 0.2
+  melting_point_c: 204.1
+  decomp_onset_c: 204
+  heat_of_explosion_kj_g: 5.65
+  cea_species: "RDX"
   class: HE_secondary
   sources: [Dobratz1985, NIST, Meyer2007, Cooper1996]
 
@@ -135,6 +179,13 @@
   hf_kj_mol: +74.9
   density_g_cm3: 1.905
   oxygen_balance_pct: -21.6
+  impact_sensitivity_h50_cm: 32
+  friction_sensitivity_n: 120
+  esd_mj: 0.2
+  melting_point_c: 285
+  decomp_onset_c: 280
+  heat_of_explosion_kj_g: 5.69
+  cea_species: "HMX"
   class: HE_secondary
   sources: [Dobratz1985, NIST, Meyer2007, Cooper1996]
 
@@ -144,6 +195,13 @@
   hf_kj_mol: +377.4
   density_g_cm3: 2.044
   oxygen_balance_pct: -11.0
+  impact_sensitivity_h50_cm: 12
+  friction_sensitivity_n: 54
+  esd_mj: 0.04
+  melting_point_c: 275
+  decomp_onset_c: 270
+  heat_of_explosion_kj_g: 5.96
+  cea_species: "CL20"
   class: HE_secondary
   sources: [Dobratz1985b, Meyer2007, Agrawal2010, ICT2002]
 
@@ -162,6 +220,13 @@
   hf_kj_mol: -514.6
   density_g_cm3: 1.778
   oxygen_balance_pct: -10.1
+  impact_sensitivity_h50_cm: 17
+  friction_sensitivity_n: 60
+  esd_mj: 0.063
+  melting_point_c: 141.3
+  decomp_onset_c: 141
+  heat_of_explosion_kj_g: 5.79
+  cea_species: "PETN"
   class: HE_secondary
   sources: [Dobratz1985, NIST, Meyer2007, Cooper1996]
 
@@ -171,6 +236,13 @@
   hf_kj_mol: -139.7
   density_g_cm3: 1.938
   oxygen_balance_pct: -55.8
+  impact_sensitivity_h50_cm: 490
+  friction_sensitivity_n: 353
+  esd_mj: 4000
+  melting_point_c: 350
+  decomp_onset_c: 350
+  heat_of_explosion_kj_g: 4.56
+  cea_species: "TATB"
   class: HE_secondary
   sources: [Dobratz1985, NIST, Meyer2007, Cooper1996]
 
@@ -180,6 +252,13 @@
   hf_kj_mol: -131.4
   density_g_cm3: 1.928
   oxygen_balance_pct: -24.6
+  impact_sensitivity_h50_cm: 71
+  friction_sensitivity_n: 353
+  esd_mj: null
+  melting_point_c: 270
+  decomp_onset_c: 270
+  heat_of_explosion_kj_g: 2.74
+  cea_species: null
   class: HE_secondary
   sources: [Meyer2007, Agrawal2010, ICT2002]
 
@@ -189,6 +268,13 @@
   hf_kj_mol: -133.0
   density_g_cm3: 1.885
   oxygen_balance_pct: -21.6
+  impact_sensitivity_h50_cm: 50
+  friction_sensitivity_n: 120
+  esd_mj: null
+  melting_point_c: 234
+  decomp_onset_c: 234
+  heat_of_explosion_kj_g: 3.65
+  cea_species: null
   class: HE_secondary
   sources: [Meyer2007, Agrawal2010, ICT2002]
 
@@ -272,6 +358,13 @@
   hf_kj_mol: -54.4
   density_g_cm3: 1.654
   oxygen_balance_pct: -74.0
+  impact_sensitivity_h50_cm: 100
+  friction_sensitivity_n: 353
+  esd_mj: 1.26
+  melting_point_c: 80.9
+  decomp_onset_c: 295
+  heat_of_explosion_kj_g: 4.61
+  cea_species: "TNT"
   class: HE_secondary
   sources: [Dobratz1985, NIST, Meyer2007, Cooper1996]
 
@@ -483,6 +576,13 @@
   hf_kj_mol: -295.4
   density_g_cm3: 1.95
   oxygen_balance_pct: +34.0
+  impact_sensitivity_h50_cm: 35
+  friction_sensitivity_n: 353
+  esd_mj: null
+  melting_point_c: null
+  decomp_onset_c: 240
+  heat_of_explosion_kj_g: null
+  cea_species: "NH4ClO4(I)"
   class: oxidiser
   sources: [Dobratz1985, NIST, Kubota2015, Sutton2016]
 
@@ -1164,6 +1264,13 @@
   hf_kj_mol: -370.9
   density_g_cm3: 1.593
   oxygen_balance_pct: +3.5
+  impact_sensitivity_h50_cm: 2.0
+  friction_sensitivity_n: 1
+  esd_mj: 0.0002
+  melting_point_c: 13.5
+  decomp_onset_c: 50
+  heat_of_explosion_kj_g: 6.17
+  cea_species: null
   class: plasticiser_energetic
   sources: [Dobratz1985, NIST, Meyer2007, Kubota2015]
 

@@ -14,7 +14,14 @@
         "Dobratz1985",
         "Meyer2007",
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": 2.5,
+      "friction_sensitivity_n": 0.1,
+      "esd_mj": 0.006,
+      "melting_point_c": null,
+      "decomp_onset_c": 315,
+      "heat_of_explosion_kj_g": 1.55,
+      "cea_species": null
     },
     {
       "name": "Lead styphnate",
@@ -27,7 +34,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": 2.5,
+      "friction_sensitivity_n": 0.1,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": 275,
+      "heat_of_explosion_kj_g": 1.67,
+      "cea_species": null
     },
     {
       "name": "Mercury fulminate",
@@ -41,7 +55,14 @@
         "Dobratz1985",
         "Meyer2007",
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": 1.0,
+      "friction_sensitivity_n": 0.1,
+      "esd_mj": 0.006,
+      "melting_point_c": null,
+      "decomp_onset_c": 160,
+      "heat_of_explosion_kj_g": 1.82,
+      "cea_species": null
     },
     {
       "name": "DDNP",
@@ -54,7 +75,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": 6.0,
+      "friction_sensitivity_n": 10,
+      "esd_mj": null,
+      "melting_point_c": 157,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Silver azide",
@@ -67,7 +95,14 @@
       "sources": [
         "Dobratz1985",
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Tetrazene",
@@ -80,7 +115,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Copper azide",
@@ -92,7 +134,14 @@
       "class": "HE_primary",
       "sources": [
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "KDNBF",
@@ -105,7 +154,14 @@
       "sources": [
         "Meyer2007",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Lead mononitro resorcinate",
@@ -117,7 +173,14 @@
       "class": "HE_primary",
       "sources": [
         "Dobratz1985"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Cyanuric triazide",
@@ -129,7 +192,14 @@
       "class": "HE_primary",
       "sources": [
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "RDX",
@@ -144,7 +214,14 @@
         "NIST",
         "Meyer2007",
         "Cooper1996"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": 26,
+      "friction_sensitivity_n": 120,
+      "esd_mj": 0.2,
+      "melting_point_c": 204.1,
+      "decomp_onset_c": 204,
+      "heat_of_explosion_kj_g": 5.65,
+      "cea_species": "RDX"
     },
     {
       "name": "HMX",
@@ -159,7 +236,14 @@
         "NIST",
         "Meyer2007",
         "Cooper1996"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": 32,
+      "friction_sensitivity_n": 120,
+      "esd_mj": 0.2,
+      "melting_point_c": 285,
+      "decomp_onset_c": 280,
+      "heat_of_explosion_kj_g": 5.69,
+      "cea_species": "HMX"
     },
     {
       "name": "ε-CL-20",
@@ -174,7 +258,14 @@
         "Meyer2007",
         "Agrawal2010",
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": 12,
+      "friction_sensitivity_n": 54,
+      "esd_mj": 0.04,
+      "melting_point_c": 275,
+      "decomp_onset_c": 270,
+      "heat_of_explosion_kj_g": 5.96,
+      "cea_species": "CL20"
     },
     {
       "name": "α-CL-20",
@@ -187,7 +278,14 @@
       "sources": [
         "Meyer2007",
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "PETN",
@@ -202,7 +300,14 @@
         "NIST",
         "Meyer2007",
         "Cooper1996"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": 17,
+      "friction_sensitivity_n": 60,
+      "esd_mj": 0.063,
+      "melting_point_c": 141.3,
+      "decomp_onset_c": 141,
+      "heat_of_explosion_kj_g": 5.79,
+      "cea_species": "PETN"
     },
     {
       "name": "TATB",
@@ -217,7 +322,14 @@
         "NIST",
         "Meyer2007",
         "Cooper1996"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": 490,
+      "friction_sensitivity_n": 353,
+      "esd_mj": 4000,
+      "melting_point_c": 350,
+      "decomp_onset_c": 350,
+      "heat_of_explosion_kj_g": 4.56,
+      "cea_species": "TATB"
     },
     {
       "name": "NTO",
@@ -231,7 +343,14 @@
         "Meyer2007",
         "Agrawal2010",
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": 71,
+      "friction_sensitivity_n": 353,
+      "esd_mj": null,
+      "melting_point_c": 270,
+      "decomp_onset_c": 270,
+      "heat_of_explosion_kj_g": 2.74,
+      "cea_species": null
     },
     {
       "name": "FOX-7",
@@ -245,7 +364,14 @@
         "Meyer2007",
         "Agrawal2010",
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": 50,
+      "friction_sensitivity_n": 120,
+      "esd_mj": null,
+      "melting_point_c": 234,
+      "decomp_onset_c": 234,
+      "heat_of_explosion_kj_g": 3.65,
+      "cea_species": null
     },
     {
       "name": "TNAZ",
@@ -259,7 +385,14 @@
         "Dobratz1985b",
         "Meyer2007",
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "DINGU",
@@ -272,7 +405,14 @@
       "sources": [
         "Meyer2007",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "GUDN",
@@ -285,7 +425,14 @@
       "sources": [
         "Meyer2007",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "BCHMX",
@@ -298,7 +445,14 @@
       "sources": [
         "Meyer2007",
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "LLM-105",
@@ -311,7 +465,14 @@
       "sources": [
         "Agrawal2010",
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "MEDINA",
@@ -323,7 +484,14 @@
       "class": "HE_secondary",
       "sources": [
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nitroguanidine",
@@ -337,7 +505,14 @@
         "Dobratz1985",
         "NIST",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "HNAB",
@@ -350,7 +525,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "TNT",
@@ -365,7 +547,14 @@
         "NIST",
         "Meyer2007",
         "Cooper1996"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": 100,
+      "friction_sensitivity_n": 353,
+      "esd_mj": 1.26,
+      "melting_point_c": 80.9,
+      "decomp_onset_c": 295,
+      "heat_of_explosion_kj_g": 4.61,
+      "cea_species": "TNT"
     },
     {
       "name": "Tetryl",
@@ -380,7 +569,14 @@
         "NIST",
         "Meyer2007",
         "Cooper1996"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Picric acid",
@@ -395,7 +591,14 @@
         "NIST",
         "Meyer2007",
         "Cooper1996"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "DATB",
@@ -409,7 +612,14 @@
         "Dobratz1985",
         "Meyer2007",
         "Cooper1996"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "HNS",
@@ -423,7 +633,14 @@
         "Dobratz1985",
         "Meyer2007",
         "Cooper1996"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "DIPAM",
@@ -436,7 +653,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "TNB",
@@ -450,7 +674,14 @@
         "Dobratz1985",
         "NIST",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ammonium picrate",
@@ -463,7 +694,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "TNA",
@@ -476,7 +714,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Trinitronaphthalene",
@@ -489,7 +734,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "2,4-Dinitroanisole",
@@ -502,7 +754,14 @@
       "sources": [
         "Meyer2007",
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "TACOT",
@@ -515,7 +774,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "DNT",
@@ -528,7 +794,14 @@
       "sources": [
         "NIST",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "PA",
@@ -541,7 +814,14 @@
       "sources": [
         "Dobratz1985",
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "TETNB",
@@ -554,7 +834,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "HNB",
@@ -567,7 +854,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Hexyl",
@@ -580,7 +874,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "DNAN",
@@ -593,7 +894,14 @@
       "sources": [
         "Meyer2007",
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "BTF",
@@ -606,7 +914,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "FEFO",
@@ -619,7 +934,14 @@
       "sources": [
         "Dobratz1985b",
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "EDNA",
@@ -632,7 +954,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Erythritol tetranitrate",
@@ -645,7 +974,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Mannitol hexanitrate",
@@ -658,7 +994,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ammonium perchlorate",
@@ -673,7 +1016,14 @@
         "NIST",
         "Kubota2015",
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": 35,
+      "friction_sensitivity_n": 353,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": 240,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": "NH4ClO4(I)"
     },
     {
       "name": "Ammonium nitrate",
@@ -687,7 +1037,14 @@
         "Dobratz1985",
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Potassium nitrate",
@@ -701,7 +1058,14 @@
         "Dobratz1985",
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Potassium perchlorate",
@@ -714,7 +1078,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Sodium nitrate",
@@ -727,7 +1098,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Strontium nitrate",
@@ -740,7 +1118,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Barium nitrate",
@@ -753,7 +1138,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Lead nitrate",
@@ -766,7 +1158,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Potassium chlorate",
@@ -779,7 +1178,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Sodium perchlorate",
@@ -791,7 +1197,14 @@
       "class": "oxidiser",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Lithium perchlorate",
@@ -804,7 +1217,14 @@
       "sources": [
         "NIST",
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ammonium chlorate",
@@ -816,7 +1236,14 @@
       "class": "oxidiser",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "HAN",
@@ -829,7 +1256,14 @@
       "sources": [
         "Meyer2007",
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "ADN",
@@ -843,7 +1277,14 @@
         "Meyer2007",
         "Agrawal2010",
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "TAGN",
@@ -856,7 +1297,14 @@
       "sources": [
         "Meyer2007",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "BNCP",
@@ -868,7 +1316,14 @@
       "class": "oxidiser",
       "sources": [
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "HNF",
@@ -881,7 +1336,14 @@
       "sources": [
         "Meyer2007",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Hydroxylammonium perchlorate",
@@ -893,7 +1355,14 @@
       "class": "oxidiser",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "TEAN",
@@ -905,7 +1374,14 @@
       "class": "oxidiser",
       "sources": [
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Calcium nitrate",
@@ -917,7 +1393,14 @@
       "class": "oxidiser",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Magnesium perchlorate",
@@ -929,7 +1412,14 @@
       "class": "oxidiser",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Strontium perchlorate",
@@ -941,7 +1431,14 @@
       "class": "oxidiser",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Copper nitrate",
@@ -953,7 +1450,14 @@
       "class": "oxidiser",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Iron(III) nitrate",
@@ -965,7 +1469,14 @@
       "class": "oxidiser",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Potassium permanganate",
@@ -978,7 +1489,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Copper(II) oxide",
@@ -991,7 +1509,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Iron(III) oxide",
@@ -1004,7 +1529,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Bismuth(III) oxide",
@@ -1016,7 +1548,14 @@
       "class": "oxidiser",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Molybdenum(VI) trioxide",
@@ -1028,7 +1567,14 @@
       "class": "oxidiser",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Tungsten(VI) oxide",
@@ -1040,7 +1586,14 @@
       "class": "oxidiser",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Manganese dioxide",
@@ -1053,7 +1606,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Aluminum",
@@ -1068,7 +1628,14 @@
         "NIST",
         "Sutton2016",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Magnesium",
@@ -1081,7 +1648,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Boron",
@@ -1095,7 +1669,14 @@
         "NIST",
         "Kubota2015",
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Zirconium",
@@ -1108,7 +1689,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Titanium",
@@ -1121,7 +1709,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Silicon",
@@ -1134,7 +1729,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Zinc",
@@ -1147,7 +1749,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Tungsten",
@@ -1159,7 +1768,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Iron",
@@ -1171,7 +1787,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Copper",
@@ -1183,7 +1806,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Tantalum",
@@ -1195,7 +1825,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Bismuth",
@@ -1207,7 +1844,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Lead",
@@ -1219,7 +1863,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Carbon (graphite)",
@@ -1232,7 +1883,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Lithium",
@@ -1244,7 +1902,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Calcium",
@@ -1256,7 +1921,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Hafnium",
@@ -1268,7 +1940,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Manganese",
@@ -1280,7 +1959,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Chromium",
@@ -1292,7 +1978,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nickel",
@@ -1304,7 +1997,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Tin",
@@ -1316,7 +2016,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Antimony",
@@ -1328,7 +2035,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Niobium",
@@ -1340,7 +2054,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Molybdenum",
@@ -1352,7 +2073,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Titanium hydride",
@@ -1365,7 +2093,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Magnesium-Aluminium alloy (50/50)",
@@ -1377,7 +2112,14 @@
       "class": "metal_fuel",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "HTPB",
@@ -1390,7 +2132,14 @@
       "sources": [
         "Sutton2016",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "PBAN",
@@ -1403,7 +2152,14 @@
       "sources": [
         "Sutton2016",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "GAP",
@@ -1417,7 +2173,14 @@
         "Meyer2007",
         "Kubota2015",
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "BDNPA/F",
@@ -1430,7 +2193,14 @@
       "sources": [
         "Dobratz1985b",
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nitrocellulose (12.6% N)",
@@ -1444,7 +2214,14 @@
         "Dobratz1985",
         "Kubota2015",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nitrocellulose (13.15% N)",
@@ -1457,7 +2234,14 @@
       "sources": [
         "Dobratz1985",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "PBAA",
@@ -1469,7 +2253,14 @@
       "class": "binder",
       "sources": [
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "CTPB",
@@ -1482,7 +2273,14 @@
       "sources": [
         "Sutton2016",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "HEC",
@@ -1494,7 +2292,14 @@
       "class": "binder",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Polyurethane binder",
@@ -1507,7 +2312,14 @@
       "sources": [
         "Sutton2016",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "BAMO/AMMO copolymer",
@@ -1520,7 +2332,14 @@
       "sources": [
         "Meyer2007",
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "BAMO/NMMO copolymer",
@@ -1533,7 +2352,14 @@
       "sources": [
         "Meyer2007",
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Poly-NIMMO",
@@ -1546,7 +2372,14 @@
       "sources": [
         "Meyer2007",
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Poly-GLYN",
@@ -1558,7 +2391,14 @@
       "class": "binder",
       "sources": [
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "PEG 400",
@@ -1570,7 +2410,14 @@
       "class": "binder",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "PEG 1000",
@@ -1582,7 +2429,14 @@
       "class": "binder",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "TPGDN",
@@ -1595,7 +2449,14 @@
       "sources": [
         "Meyer2007",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Polycaprolactone (PCL)",
@@ -1607,7 +2468,14 @@
       "class": "binder",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nitroglycerin",
@@ -1622,7 +2490,14 @@
         "NIST",
         "Meyer2007",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": 2.0,
+      "friction_sensitivity_n": 1,
+      "esd_mj": 0.0002,
+      "melting_point_c": 13.5,
+      "decomp_onset_c": 50,
+      "heat_of_explosion_kj_g": 6.17,
+      "cea_species": null
     },
     {
       "name": "DEGDN",
@@ -1636,7 +2511,14 @@
         "Dobratz1985",
         "Meyer2007",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "TMETN",
@@ -1650,7 +2532,14 @@
         "Dobratz1985",
         "Meyer2007",
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "TEGDN",
@@ -1663,7 +2552,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "BTTN",
@@ -1677,7 +2573,14 @@
         "Dobratz1985b",
         "Meyer2007",
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Bu-NENA",
@@ -1690,7 +2593,14 @@
       "sources": [
         "Meyer2007",
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "TMNTA",
@@ -1702,7 +2612,14 @@
       "class": "plasticiser_energetic",
       "sources": [
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "DIANP",
@@ -1714,7 +2631,14 @@
       "class": "plasticiser_energetic",
       "sources": [
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "BDNPF",
@@ -1727,7 +2651,14 @@
       "sources": [
         "Dobratz1985b",
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "NGDN",
@@ -1739,7 +2670,14 @@
       "class": "plasticiser_energetic",
       "sources": [
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Diethylene glycol dinitrate (DGDN)",
@@ -1752,7 +2690,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "k-DNPF",
@@ -1764,7 +2709,14 @@
       "class": "plasticiser_energetic",
       "sources": [
         "ICT2002"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Dioctyl sebacate",
@@ -1777,7 +2729,14 @@
       "sources": [
         "Kubota2015",
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Dioctyl phthalate",
@@ -1789,7 +2748,14 @@
       "class": "plasticiser_inert",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Dioctyl adipate",
@@ -1802,7 +2768,14 @@
       "sources": [
         "Kubota2015",
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Isodecyl pelargonate",
@@ -1814,7 +2787,14 @@
       "class": "plasticiser_inert",
       "sources": [
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Glycerin",
@@ -1826,7 +2806,14 @@
       "class": "plasticiser_inert",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Methanol",
@@ -1838,7 +2825,14 @@
       "class": "plasticiser_inert",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Water",
@@ -1850,7 +2844,14 @@
       "class": "plasticiser_inert",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Diphenylamine",
@@ -1864,7 +2865,14 @@
         "NIST",
         "Kubota2015",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "2-Nitrodiphenylamine",
@@ -1877,7 +2885,14 @@
       "sources": [
         "Kubota2015",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ethyl centralite",
@@ -1890,7 +2905,14 @@
       "sources": [
         "Kubota2015",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Diethyl centralite",
@@ -1902,7 +2924,14 @@
       "class": "stabiliser",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Akardite II",
@@ -1915,7 +2944,14 @@
       "sources": [
         "Meyer2007",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Resorcinol",
@@ -1927,7 +2963,14 @@
       "class": "stabiliser",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Magnesium oxide",
@@ -1940,7 +2983,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Calcium carbonate",
@@ -1952,7 +3002,14 @@
       "class": "stabiliser",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "N-methyl-p-nitroaniline",
@@ -1964,7 +3021,14 @@
       "class": "stabiliser",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "HX-878",
@@ -1976,7 +3040,14 @@
       "class": "stabiliser",
       "sources": [
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Copper chromite",
@@ -1989,7 +3060,14 @@
       "sources": [
         "Kubota2015",
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ferrocene",
@@ -2002,7 +3080,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "n-Butyl ferrocene",
@@ -2014,7 +3099,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Catocene",
@@ -2026,7 +3118,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Lead chromate",
@@ -2039,7 +3138,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Lead stearate",
@@ -2051,7 +3157,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Lead salicylate",
@@ -2063,7 +3176,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Copper(II) stearate",
@@ -2075,7 +3195,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Tin(IV) oxide",
@@ -2087,7 +3214,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Lead(II,IV) oxide",
@@ -2100,7 +3234,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Cobalt(II) oxide",
@@ -2112,7 +3253,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Carbon black",
@@ -2124,7 +3272,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "MAPO",
@@ -2136,7 +3291,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "TEPAN",
@@ -2148,7 +3310,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Aluminium oxide",
@@ -2160,7 +3329,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nano-aluminium",
@@ -2173,7 +3349,14 @@
       "sources": [
         "Kubota2015",
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nano-boron",
@@ -2185,7 +3368,14 @@
       "class": "nanomaterial",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nano-bismuth(III) oxide",
@@ -2197,7 +3387,14 @@
       "class": "nanomaterial",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nano-copper(II) oxide",
@@ -2209,7 +3406,14 @@
       "class": "nanomaterial",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nano-iron(III) oxide",
@@ -2221,7 +3425,14 @@
       "class": "nanomaterial",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nano-aluminium oxide",
@@ -2233,7 +3444,14 @@
       "class": "nanomaterial",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "VGCNF",
@@ -2245,7 +3463,14 @@
       "class": "nanomaterial",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Silver nanoparticles",
@@ -2257,7 +3482,14 @@
       "class": "nanomaterial",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nano-molybdenum trioxide",
@@ -2269,7 +3501,14 @@
       "class": "nanomaterial",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nano-tungsten trioxide",
@@ -2281,7 +3520,14 @@
       "class": "nanomaterial",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "HX-752",
@@ -2293,7 +3539,14 @@
       "class": "bonding_agent",
       "sources": [
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "HX-874",
@@ -2305,7 +3558,14 @@
       "class": "bonding_agent",
       "sources": [
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "MTPP",
@@ -2317,7 +3577,14 @@
       "class": "bonding_agent",
       "sources": [
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "SPB-100",
@@ -2329,7 +3596,14 @@
       "class": "bonding_agent",
       "sources": [
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Polyfunctional aziridine (XM)",
@@ -2341,7 +3615,14 @@
       "class": "bonding_agent",
       "sources": [
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Dioctyl adipate (DOA)",
@@ -2353,7 +3634,14 @@
       "class": "bonding_agent",
       "sources": [
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Antimony(III) sulfide",
@@ -2366,7 +3654,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Red phosphorus",
@@ -2379,7 +3674,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Dextrin",
@@ -2391,7 +3693,14 @@
       "class": "pyrotechnic",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Shellac",
@@ -2403,7 +3712,14 @@
       "class": "pyrotechnic",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Boron carbide",
@@ -2415,7 +3731,14 @@
       "class": "pyrotechnic",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Strontium carbonate",
@@ -2428,7 +3751,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Barium carbonate",
@@ -2441,7 +3771,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Strontium oxalate",
@@ -2453,7 +3790,14 @@
       "class": "pyrotechnic",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Barium oxalate",
@@ -2465,7 +3809,14 @@
       "class": "pyrotechnic",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Sulfur",
@@ -2478,7 +3829,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Isophorone diisocyanate",
@@ -2491,7 +3849,14 @@
       "sources": [
         "Sutton2016",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Toluene diisocyanate",
@@ -2503,7 +3868,14 @@
       "class": "curing_agent",
       "sources": [
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "MDI",
@@ -2515,7 +3887,14 @@
       "class": "curing_agent",
       "sources": [
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "DDI",
@@ -2527,7 +3906,14 @@
       "class": "curing_agent",
       "sources": [
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ammonium dinitramide (ADN) solution",
@@ -2540,7 +3926,14 @@
       "sources": [
         "Meyer2007",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Acetone",
@@ -2552,7 +3945,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ethyl acetate",
@@ -2564,7 +3964,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Wax (paraffin)",
@@ -2576,7 +3983,14 @@
       "class": "specialty",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Hydrocarbon fuel oil",
@@ -2588,7 +4002,14 @@
       "class": "specialty",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ammonium nitrate fuel oil (ANFO)",
@@ -2600,7 +4021,14 @@
       "class": "specialty",
       "sources": [
         "Cooper1996"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "DMNB (taggant)",
@@ -2612,7 +4040,14 @@
       "class": "specialty",
       "sources": [
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Calcium sulfate (anhydrite)",
@@ -2624,7 +4059,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Silicon dioxide",
@@ -2636,7 +4078,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Unsymmetrical dimethylhydrazine (UDMH)",
@@ -2649,7 +4098,14 @@
       "sources": [
         "Sutton2016",
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Monomethylhydrazine (MMH)",
@@ -2662,7 +4118,14 @@
       "sources": [
         "Sutton2016",
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Hydrazine (N₂H₄)",
@@ -2675,7 +4138,14 @@
       "sources": [
         "Sutton2016",
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nitrogen tetroxide (NTO)",
@@ -2688,7 +4158,14 @@
       "sources": [
         "Sutton2016",
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nitrous oxide",
@@ -2701,7 +4178,14 @@
       "sources": [
         "Sutton2016",
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "High-test peroxide (HTP-98%)",
@@ -2714,7 +4198,14 @@
       "sources": [
         "Sutton2016",
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Liquid oxygen (LOX)",
@@ -2727,7 +4218,14 @@
       "sources": [
         "Sutton2016",
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ethanol",
@@ -2740,7 +4238,14 @@
       "sources": [
         "NIST",
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Methanol",
@@ -2753,7 +4258,14 @@
       "sources": [
         "NIST",
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "RP-1 kerosene",
@@ -2765,7 +4277,14 @@
       "class": "specialty",
       "sources": [
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Inhibited red fuming nitric acid (IRFNA)",
@@ -2777,7 +4296,14 @@
       "class": "oxidiser",
       "sources": [
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Aerozine-50",
@@ -2789,7 +4315,14 @@
       "class": "specialty",
       "sources": [
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Dinitroanisole (DNAN)",
@@ -2802,7 +4335,14 @@
       "sources": [
         "Agrawal2010",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Picric acid (trinitrophenol, PA)",
@@ -2815,7 +4355,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Tetryl",
@@ -2828,7 +4375,14 @@
       "sources": [
         "Dobratz1985",
         "Akhavan2011"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "1,3,5-Trinitrobenzene (TNB)",
@@ -2841,7 +4395,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Hexanitrostilbene (HNS)",
@@ -2855,7 +4416,14 @@
         "Dobratz1985",
         "Meyer2007",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "FOX-7 (DADNE)",
@@ -2868,7 +4436,14 @@
       "sources": [
         "Agrawal2010",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "TATB",
@@ -2882,7 +4457,14 @@
         "Dobratz1985",
         "Akhavan2011",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Benzotrifuroxan (BTF)",
@@ -2895,7 +4477,14 @@
       "sources": [
         "Agrawal2010",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "LLM-105",
@@ -2907,7 +4496,14 @@
       "class": "HE_secondary",
       "sources": [
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nitromethane",
@@ -2920,7 +4516,14 @@
       "sources": [
         "NIST",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ethylene glycol dinitrate (EGDN)",
@@ -2933,7 +4536,14 @@
       "sources": [
         "Dobratz1985",
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nitroguanidine (picrite)",
@@ -2947,7 +4557,14 @@
         "Dobratz1985",
         "Meyer2007",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Mercury fulminate",
@@ -2960,7 +4577,14 @@
       "sources": [
         "Meyer2007",
         "Akhavan2011"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Diazodinitrophenol (DDNP)",
@@ -2973,7 +4597,14 @@
       "sources": [
         "Meyer2007",
         "Akhavan2011"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Tetrazene",
@@ -2986,7 +4617,14 @@
       "sources": [
         "Meyer2007",
         "Akhavan2011"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Trinitroresorcinate (lead styphnate)",
@@ -2999,7 +4637,14 @@
       "sources": [
         "Meyer2007",
         "Akhavan2011"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "3-Nitrotriazol-5-one (NTO)",
@@ -3012,7 +4657,14 @@
       "sources": [
         "Agrawal2010",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Dinitroglycoluril (DINGU)",
@@ -3024,7 +4676,14 @@
       "class": "HE_secondary",
       "sources": [
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "DIPAM",
@@ -3037,7 +4696,14 @@
       "sources": [
         "Dobratz1985",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nitrocellulose (12.6% N)",
@@ -3051,7 +4717,14 @@
         "Dobratz1985",
         "Kubota2015",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nitrocellulose (13.4% N, guncotton)",
@@ -3064,7 +4737,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Lithium perchlorate",
@@ -3077,7 +4757,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Barium perchlorate",
@@ -3089,7 +4776,14 @@
       "class": "oxidiser",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Magnesium perchlorate",
@@ -3101,7 +4795,14 @@
       "class": "oxidiser",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Sodium nitrate",
@@ -3114,7 +4815,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Barium nitrate",
@@ -3127,7 +4835,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Strontium nitrate",
@@ -3140,7 +4855,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Potassium chlorate",
@@ -3153,7 +4875,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Sodium chlorate",
@@ -3165,7 +4894,14 @@
       "class": "oxidiser",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Chlorine trifluoride",
@@ -3178,7 +4914,14 @@
       "sources": [
         "Sutton2016",
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Zirconium",
@@ -3191,7 +4934,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Hafnium",
@@ -3203,7 +4953,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Boron carbide (B₄C)",
@@ -3216,7 +4973,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Titanium hydride",
@@ -3229,7 +4993,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Zirconium hydride",
@@ -3241,7 +5012,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Silicon",
@@ -3254,7 +5032,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Calcium",
@@ -3266,7 +5051,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Zinc powder",
@@ -3279,7 +5071,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Copper powder",
@@ -3291,7 +5090,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Lithium",
@@ -3304,7 +5110,14 @@
       "sources": [
         "NIST",
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Tungsten powder",
@@ -3316,7 +5129,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Iron powder",
@@ -3328,7 +5148,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Chromium powder",
@@ -3340,7 +5167,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nickel powder",
@@ -3352,7 +5186,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Aluminium-magnesium alloy (AlMg, 50/50)",
@@ -3364,7 +5205,14 @@
       "class": "metal_fuel",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Glycidyl azide polymer (GAP)",
@@ -3377,7 +5225,14 @@
       "sources": [
         "Kubota2015",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Hydroxyl-terminated polyether (HTPE)",
@@ -3389,7 +5244,14 @@
       "class": "binder",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Poly-BAMO",
@@ -3402,7 +5264,14 @@
       "sources": [
         "Kubota2015",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "PolyNIMMO",
@@ -3415,7 +5284,14 @@
       "sources": [
         "Kubota2015",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Polybutadiene acrylonitrile (PBAN)",
@@ -3428,7 +5304,14 @@
       "sources": [
         "Kubota2015",
         "Sutton2016"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Polyethylene glycol (PEG 400)",
@@ -3440,7 +5323,14 @@
       "class": "binder",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Cellulose acetate butyrate (CAB)",
@@ -3452,7 +5342,14 @@
       "class": "binder",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Polyvinyl alcohol (PVA)",
@@ -3464,7 +5361,14 @@
       "class": "binder",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Polystyrene",
@@ -3476,7 +5380,14 @@
       "class": "binder",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Paraffin wax",
@@ -3488,7 +5399,14 @@
       "class": "binder",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Polyethylene (HDPE)",
@@ -3500,7 +5418,14 @@
       "class": "binder",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Castor oil",
@@ -3512,7 +5437,14 @@
       "class": "binder",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Hydroxyethyl cellulose (HEC)",
@@ -3524,7 +5456,14 @@
       "class": "binder",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "BAMO (bis-azidomethyloxetane)",
@@ -3537,7 +5476,14 @@
       "sources": [
         "Kubota2015",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "AMMO (azidomethyl methyl oxetane)",
@@ -3550,7 +5496,14 @@
       "sources": [
         "Kubota2015",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Triethylene glycol dinitrate (TEGDN)",
@@ -3562,7 +5515,14 @@
       "class": "plasticiser_energetic",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Trimethylolethane trinitrate (TMETN)",
@@ -3574,7 +5534,14 @@
       "class": "plasticiser_energetic",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "BuNENA (n-butyl-2-nitratoethylnitramine)",
@@ -3586,7 +5553,14 @@
       "class": "plasticiser_energetic",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "DINA (diethylnitramine dinitrate)",
@@ -3598,7 +5572,14 @@
       "class": "plasticiser_energetic",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "BDNPA/F",
@@ -3610,7 +5591,14 @@
       "class": "plasticiser_energetic",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Dibutyl phthalate (DBP)",
@@ -3623,7 +5611,14 @@
       "sources": [
         "Kubota2015",
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Dioctyl adipate (DOA)",
@@ -3635,7 +5630,14 @@
       "class": "plasticiser_inert",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Dioctyl sebacate (DOS)",
@@ -3647,7 +5649,14 @@
       "class": "plasticiser_inert",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Acetyltriethyl citrate (ATEC)",
@@ -3659,7 +5668,14 @@
       "class": "plasticiser_inert",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Isodecyl pelargonate (IDP)",
@@ -3671,7 +5687,14 @@
       "class": "plasticiser_inert",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ferric oxide (Fe₂O₃)",
@@ -3684,7 +5707,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Cupric chromite (CuCr₂O₄)",
@@ -3696,7 +5726,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ammonium copper chromate (ACC)",
@@ -3708,7 +5745,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Lead resorcylate",
@@ -3720,7 +5764,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Bismuth citrate",
@@ -3732,7 +5783,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Bismuth subsalicylate",
@@ -3744,7 +5802,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nickel oxide (NiO)",
@@ -3757,7 +5822,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Vanadium pentoxide (V₂O₅)",
@@ -3769,7 +5841,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Lithium fluoride (LiF)",
@@ -3782,7 +5861,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Copper stearate",
@@ -3794,7 +5880,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Copper salicylate",
@@ -3806,7 +5899,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Iron trichloride (FeCl₃)",
@@ -3818,7 +5918,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "2-Nitrodiphenylamine (2-NDPA)",
@@ -3831,7 +5938,14 @@
       "sources": [
         "Kubota2015",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Akardite II (1,3-dimethyl-1-phenylurea)",
@@ -3843,7 +5957,14 @@
       "class": "stabiliser",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Methyl centralite (N,N'-dimethyl-N,N'-diphenylurea)",
@@ -3856,7 +5977,14 @@
       "sources": [
         "Kubota2015",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Sym-diphenylcarbamide (phenyl centralite)",
@@ -3869,7 +5997,14 @@
       "sources": [
         "Kubota2015",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Resorcinol",
@@ -3882,7 +6017,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "N-nitrosodiphenylamine",
@@ -3895,7 +6037,14 @@
       "sources": [
         "Kubota2015",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "HX-752 (isocyanatomethyl-ferrocene derivative)",
@@ -3907,7 +6056,14 @@
       "class": "bonding_agent",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "MT-4 (maleic acid monoester)",
@@ -3919,7 +6075,14 @@
       "class": "bonding_agent",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Tepanol (TEPAN)",
@@ -3931,7 +6094,14 @@
       "class": "bonding_agent",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "MAPO (tris(methylaziridinyl)phosphine oxide)",
@@ -3943,7 +6113,14 @@
       "class": "bonding_agent",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "MDI (methylene diphenyl diisocyanate)",
@@ -3955,7 +6132,14 @@
       "class": "curing_agent",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "TDI (toluene diisocyanate, 80/20)",
@@ -3967,7 +6151,14 @@
       "class": "curing_agent",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "N-100 (hexamethylene diisocyanate biuret)",
@@ -3979,7 +6170,14 @@
       "class": "curing_agent",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "IPDI (isophorone diisocyanate)",
@@ -3991,7 +6189,14 @@
       "class": "curing_agent",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "DDI (dimeryl diisocyanate)",
@@ -4003,7 +6208,14 @@
       "class": "curing_agent",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nano-boron (<100 nm)",
@@ -4016,7 +6228,14 @@
       "sources": [
         "Teipel2005",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nano-titanium (<100 nm)",
@@ -4028,7 +6247,14 @@
       "class": "nanomaterial",
       "sources": [
         "Teipel2005"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Multi-walled carbon nanotubes (MWCNT)",
@@ -4040,7 +6266,14 @@
       "class": "nanomaterial",
       "sources": [
         "Teipel2005"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Carbon nanofibres",
@@ -4052,7 +6285,14 @@
       "class": "nanomaterial",
       "sources": [
         "Teipel2005"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nano-copper (<100 nm)",
@@ -4064,7 +6304,14 @@
       "class": "nanomaterial",
       "sources": [
         "Teipel2005"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Alumina nanopowder (γ-Al₂O₃)",
@@ -4077,7 +6324,14 @@
       "sources": [
         "NIST",
         "Teipel2005"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nano-RDX",
@@ -4090,7 +6344,14 @@
       "sources": [
         "Teipel2005",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nano-HMX",
@@ -4103,7 +6364,14 @@
       "sources": [
         "Teipel2005",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nano-zerovalent iron (nZVI)",
@@ -4115,7 +6383,14 @@
       "class": "nanomaterial",
       "sources": [
         "Teipel2005"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Antimony sulfide (Sb₂S₃)",
@@ -4128,7 +6403,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Red phosphorus",
@@ -4141,7 +6423,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Bismuth oxide (Bi₂O₃)",
@@ -4153,7 +6442,14 @@
       "class": "pyrotechnic",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Strontium peroxide (SrO₂)",
@@ -4166,7 +6462,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Barium peroxide (BaO₂)",
@@ -4179,7 +6482,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Calcium silicide (CaSi₂)",
@@ -4191,7 +6501,14 @@
       "class": "pyrotechnic",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Calcium carbide (CaC₂)",
@@ -4203,7 +6520,14 @@
       "class": "pyrotechnic",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Potassium permanganate (KMnO₄)",
@@ -4216,7 +6540,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Manganese dioxide (MnO₂)",
@@ -4229,7 +6560,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Sulfur (rhombic)",
@@ -4242,7 +6580,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Charcoal (wood)",
@@ -4254,7 +6599,14 @@
       "class": "pyrotechnic",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Graphite powder",
@@ -4267,7 +6619,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Carbon black",
@@ -4279,7 +6638,14 @@
       "class": "specialty",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Sodium azide (NaN₃)",
@@ -4292,7 +6658,14 @@
       "sources": [
         "NIST",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "5-Aminotetrazole (5-AT)",
@@ -4305,7 +6678,14 @@
       "sources": [
         "Meyer2007",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Guanidine nitrate",
@@ -4318,7 +6698,14 @@
       "sources": [
         "Meyer2007",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Azodicarbonamide (ADCA)",
@@ -4330,7 +6717,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "5,5'-Bitetrazole diammonium salt (DABT)",
@@ -4342,7 +6736,14 @@
       "class": "specialty",
       "sources": [
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Tetrazole",
@@ -4355,7 +6756,14 @@
       "sources": [
         "NIST",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Potassium azide (KN₃)",
@@ -4367,7 +6775,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Sodium bicarbonate (coolant additive)",
@@ -4379,7 +6794,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Magnesium carbonate",
@@ -4391,7 +6813,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Calcium carbonate",
@@ -4403,7 +6832,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Potassium sulfate",
@@ -4415,7 +6851,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Activated carbon",
@@ -4427,7 +6870,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Stearic acid",
@@ -4440,7 +6890,14 @@
       "sources": [
         "NIST",
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Oleic acid",
@@ -4452,7 +6909,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Lecithin (phosphatidylcholine)",
@@ -4464,7 +6928,14 @@
       "class": "specialty",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Wax (carnauba)",
@@ -4476,7 +6947,14 @@
       "class": "specialty",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Aluminium stearate",
@@ -4488,7 +6966,14 @@
       "class": "specialty",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ammonium oxalate",
@@ -4500,7 +6985,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Guanidinium nitroformiate (GNF)",
@@ -4512,7 +7004,14 @@
       "class": "specialty",
       "sources": [
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ammonium dinitramide (ADN)",
@@ -4525,7 +7024,14 @@
       "sources": [
         "Kubota2015",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ethylenediamine dinitrate (EDDN)",
@@ -4537,7 +7043,14 @@
       "class": "HE_secondary",
       "sources": [
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Hexanitroazobenzene (HNAB)",
@@ -4550,7 +7063,14 @@
       "sources": [
         "Dobratz1985",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Propylene glycol dinitrate (PGDN)",
@@ -4562,7 +7082,14 @@
       "class": "HE_secondary",
       "sources": [
         "Dobratz1985"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Polyurethane (PU binder)",
@@ -4574,7 +7101,14 @@
       "class": "binder",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Sodium perchlorate",
@@ -4586,7 +7120,14 @@
       "class": "oxidiser",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ammonium phosphate (monobasic)",
@@ -4598,7 +7139,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Propylene glycol",
@@ -4610,7 +7158,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Glycerol (glycerine)",
@@ -4622,7 +7177,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Anthracene",
@@ -4634,7 +7196,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Naphthalene",
@@ -4646,7 +7215,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Acetone (solvent)",
@@ -4658,7 +7234,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Manganese powder",
@@ -4670,7 +7253,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Cobalt powder",
@@ -4682,7 +7272,14 @@
       "class": "metal_fuel",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Cesium nitrate",
@@ -4694,7 +7291,14 @@
       "class": "oxidiser",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Bismuth nitrate pentahydrate",
@@ -4706,7 +7310,14 @@
       "class": "pyrotechnic",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ammonium molybdate",
@@ -4718,7 +7329,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Strontium carbonate",
@@ -4730,7 +7348,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Barium carbonate",
@@ -4742,7 +7367,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Lanthanum oxide (La₂O₃)",
@@ -4754,7 +7386,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Cerium oxide (CeO₂)",
@@ -4766,7 +7405,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "PETN (nano-coated)",
@@ -4779,7 +7425,14 @@
       "sources": [
         "Dobratz1985",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Glycidyl nitrate (GlyN)",
@@ -4791,7 +7444,14 @@
       "class": "plasticiser_energetic",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "FEFO (bis(2-fluoro-2,2-dinitroethyl) formal)",
@@ -4804,7 +7464,14 @@
       "sources": [
         "Dobratz1985",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Metriol trinitrate (MTN)",
@@ -4816,7 +7483,14 @@
       "class": "plasticiser_energetic",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Polycaprolactone (PCL)",
@@ -4828,7 +7502,14 @@
       "class": "binder",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Polyvinyl butyral (PVB)",
@@ -4840,7 +7521,14 @@
       "class": "binder",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nitrated polyether (PNIMMO)",
@@ -4853,7 +7541,14 @@
       "sources": [
         "Kubota2015",
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Fluoroelastomer (Viton A)",
@@ -4865,7 +7560,14 @@
       "class": "binder",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Nitrobenzene",
@@ -4877,7 +7579,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Acetyl trinitrate (ATN)",
@@ -4889,7 +7598,14 @@
       "class": "specialty",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Potassium nitrite",
@@ -4901,7 +7617,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Sodium nitrite",
@@ -4913,7 +7636,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ammonium sulfate",
@@ -4925,7 +7655,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Guanylurea dinitramide (GUDN, FOX-12)",
@@ -4937,7 +7674,14 @@
       "class": "oxidiser",
       "sources": [
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Diaminoglyoxime dioxime (DAAzF)",
@@ -4949,7 +7693,14 @@
       "class": "HE_secondary",
       "sources": [
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ferroocene",
@@ -4961,7 +7712,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "n-Butyl ferroocene (n-BF)",
@@ -4973,7 +7731,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Catocene",
@@ -4985,7 +7750,14 @@
       "class": "burn_rate_modifier",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Dihydroxylammonium 5,5'-bistetrazole-1,1'-diolate (TKX-50)",
@@ -4997,7 +7769,14 @@
       "class": "HE_secondary",
       "sources": [
         "Agrawal2010"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Dinitramide ammonium (ADN) monohydrate",
@@ -5009,7 +7788,14 @@
       "class": "oxidiser",
       "sources": [
         "Kubota2015"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ammonium picrate (Explosive D)",
@@ -5022,7 +7808,14 @@
       "sources": [
         "Dobratz1985",
         "Meyer2007"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Sorbitol hexanitrate (SHN)",
@@ -5034,7 +7827,14 @@
       "class": "HE_secondary",
       "sources": [
         "Dobratz1985"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Ammonium carbamate",
@@ -5046,7 +7846,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     },
     {
       "name": "Urea",
@@ -5058,7 +7865,14 @@
       "class": "specialty",
       "sources": [
         "NIST"
-      ]
+      ],
+      "impact_sensitivity_h50_cm": null,
+      "friction_sensitivity_n": null,
+      "esd_mj": null,
+      "melting_point_c": null,
+      "decomp_onset_c": null,
+      "heat_of_explosion_kj_g": null,
+      "cea_species": null
     }
   ]
 }
