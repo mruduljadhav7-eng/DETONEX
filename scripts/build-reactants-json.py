@@ -26,7 +26,10 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent
 YAML_SRC = ROOT / "services" / "ballistics-engine" / "data" / "reactants.yaml"
+# Frontend offline bundle (served by Vite)
 JSON_DST = ROOT / "artifacts" / "chem-lab" / "public" / "reactants.json"
+# Backend sidecar (read by the ballistics-engine API router as fast-path)
+JSON_BACKEND = ROOT / "services" / "ballistics-engine" / "data" / "reactants.json"
 
 
 def main() -> None:
@@ -61,12 +64,17 @@ def main() -> None:
             row["sources"] = [row["sources"]] if row["sources"] else []
         normalised.append(row)
 
+    payload = {"version": 1, "count": len(normalised), "reactants": normalised}
+
     JSON_DST.parent.mkdir(parents=True, exist_ok=True)
     with JSON_DST.open("w", encoding="utf-8") as fh:
-        json.dump({"version": 1, "count": len(normalised), "reactants": normalised},
-                  fh, ensure_ascii=False, indent=2)
-
+        json.dump(payload, fh, ensure_ascii=False, indent=2)
     print(f"Written {len(normalised)} entries → {JSON_DST.relative_to(ROOT)}")
+
+    JSON_BACKEND.parent.mkdir(parents=True, exist_ok=True)
+    with JSON_BACKEND.open("w", encoding="utf-8") as fh:
+        json.dump(payload, fh, ensure_ascii=False, indent=2)
+    print(f"Written {len(normalised)} entries → {JSON_BACKEND.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
