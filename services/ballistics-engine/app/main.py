@@ -21,6 +21,7 @@ from sqlalchemy import create_engine, text as sa_text
 from app.routers.ballistics import router as ballistics_router
 from app.routers.components import router as components_router
 from app.routers.reactions import router as reactions_router
+from app.routers.reactants import router as reactants_router
 
 logger = logging.getLogger(__name__)
 
@@ -210,6 +211,7 @@ app.add_middleware(
 app.include_router(ballistics_router)
 app.include_router(components_router)
 app.include_router(reactions_router)
+app.include_router(reactants_router)
 
 
 @app.get("/health")

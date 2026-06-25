@@ -279,7 +279,8 @@ export function ChemicalLibrary() {
       .map(r => r.chem);
   }, [chemicals, search, activeCategory, searchIndex_memo]);
 
-  const showLookupButton = search.trim().length >= 2 && filteredChemicals.length === 0 && !isLoading;
+  const OFFLINE_MODE = import.meta.env.VITE_OFFLINE_MODE === "true";
+  const showLookupButton = !OFFLINE_MODE && search.trim().length >= 2 && filteredChemicals.length === 0 && !isLoading;
 
   const handleLookup = useCallback(async () => {
     const q = search.trim();

@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""
+Convert services/ballistics-engine/data/reactants.yaml
+→ artifacts/chem-lab/public/reactants.json
+
+Run from workspace root:
+  python3 scripts/build-reactants-json.py
+
+The output JSON is the offline-fallback bundle consumed by the BallisticsPage
+component picker when the ballistics engine is unreachable or
+VITE_OFFLINE_MODE=true is set.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+try:
+    import yaml
+except ImportError:
+    print("ERROR: PyYAML not installed — run: pip install pyyaml", file=sys.stderr)
+    sys.exit(1)
+
+ROOT = Path(__file__).resolve().parent.parent
+YAML_SRC = ROOT / "services" / "ballistics-engine" / "data" / "reactants.yaml"
+JSON_DST = ROOT / "artifacts" / "chem-lab" / "public" / "reactants.json"
+
+
+def main() -> None:
+    if not YAML_SRC.exists():
+        print(f"ERROR: Source not found: {YAML_SRC}", file=sys.stderr)
+        sys.exit(1)
+
+    with YAML_SRC.open(encoding="utf-8") as fh:
+        data = yaml.safe_load(fh)
+
+    if not isinstance(data, list):
+        print("ERROR: YAML root must be a list of reactant entries", file=sys.stderr)
+        sys.exit(1)
+
+    # Normalise each entry: fill missing keys with None so the JSON schema is stable
+    FIELDS = [
+        "name", "cas", "formula", "hf_kj_mol", "density_g_cm3",
+        "oxygen_balance_pct", "class", "sources",
+    ]
+    normalised = []
+    for i, entry in enumerate(data):
+        if not isinstance(entry, dict) or not entry.get("name"):
+            print(f"WARNING: skipping entry {i} — missing 'name'", file=sys.stderr)
+            continue
+        row: dict = {f: entry.get(f) for f in FIELDS}
+        # Ensure sources is always a list
+        if not isinstance(row["sources"], list):
+            row["sources"] = [row["sources"]] if row["sources"] else []
+        normalised.append(row)
+
+    JSON_DST.parent.mkdir(parents=True, exist_ok=True)
+    with JSON_DST.open("w", encoding="utf-8") as fh:
+        json.dump({"version": 1, "count": len(normalised), "reactants": normalised},
+                  fh, ensure_ascii=False, indent=2)
+
+    print(f"Written {len(normalised)} entries → {JSON_DST.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,1922 @@
+# Detonex Reactant / Propellant-Ingredient Database
+# Schema per entry:
+#   name:                canonical display name
+#   cas:                 CAS registry number (string; null if no CAS)
+#   formula:             molecular formula (Unicode subscripts)
+#   hf_kj_mol:          standard enthalpy of formation at 298 K, kJ/mol
+#                        (null for polymers / ill-defined MW)
+#   density_g_cm3:       crystal or liquid density, g/cm³
+#   oxygen_balance_pct:  OB% = (1600/MW)*(O - 2C - H/2) [standard formula]
+#   class:               one of HE_primary | HE_secondary | oxidiser |
+#                        metal_fuel | binder | plasticiser_energetic |
+#                        plasticiser_inert | stabiliser | burn_rate_modifier |
+#                        bonding_agent | nanomaterial | pyrotechnic | curing_agent | specialty
+#   sources:             list of source keys; see legend below
+#
+# Source legend:
+#   Dobratz1985   — Dobratz & Crawford, LLNL Explosives Handbook (UCRL-52997), 1985
+#   Dobratz1985b  — Dobratz, LLNL Properties of Chemical Explosives (UCRL-51319), 1972/1985
+#   Meyer2007     — Meyer, Köhler & Homburg, Explosives 6th ed., Wiley-VCH 2007
+#   Cooper1996    — Cooper, Explosives Engineering, Wiley-VCH 1996
+#   Kubota2015    — Kubota, Propellants and Explosives 3rd ed., Wiley-VCH 2015
+#   NIST          — NIST Chemistry WebBook (webbook.nist.gov)
+#   Akhavan2011   — Akhavan, The Chemistry of Explosives 3rd ed., RSC 2011
+#   Agrawal2010   — Agrawal, High Energy Materials, Wiley-VCH 2010
+#   Sutton2016    — Sutton & Biblarz, Rocket Propulsion Elements 9th ed. 2016
+#   ICT2002       — ICT Thermochemical Tables (Fraunhofer ICT 2002)
+#   Teipel2005    — Teipel, Energetic Materials, Wiley-VCH 2005
+
+# ── Primary Explosives ─────────────────────────────────────────────────────────
+
+- name: Lead azide
+  cas: "13424-46-9"
+  formula: "PbN₆"
+  hf_kj_mol: 450.0
+  density_g_cm3: 4.71
+  oxygen_balance_pct: null
+  class: HE_primary
+  sources: [Dobratz1985, Meyer2007, NIST]
+
+- name: Lead styphnate
+  cas: "15245-44-0"
+  formula: "C₆HN₃O₈Pb"
+  hf_kj_mol: -664.6
+  density_g_cm3: 3.1
+  oxygen_balance_pct: -27.4
+  class: HE_primary
+  sources: [Dobratz1985, Meyer2007]
+
+- name: Mercury fulminate
+  cas: "628-86-4"
+  formula: "C₂HgN₂O₂"
+  hf_kj_mol: +270.0
+  density_g_cm3: 4.43
+  oxygen_balance_pct: -11.3
+  class: HE_primary
+  sources: [Dobratz1985, Meyer2007, NIST]
+
+- name: DDNP
+  cas: "4682-03-5"
+  formula: "C₆H₂N₄O₅"
+  hf_kj_mol: -25.1
+  density_g_cm3: 1.63
+  oxygen_balance_pct: -52.4
+  class: HE_primary
+  sources: [Dobratz1985, Meyer2007]
+
+- name: Silver azide
+  cas: "13863-88-2"
+  formula: "AgN₃"
+  hf_kj_mol: +308.8
+  density_g_cm3: 5.1
+  oxygen_balance_pct: null
+  class: HE_primary
+  sources: [Dobratz1985, NIST]
+
+- name: Tetrazene
+  cas: "31330-63-9"
+  formula: "C₂H₈N₁₀O"
+  hf_kj_mol: +266.9
+  density_g_cm3: 1.65
+  oxygen_balance_pct: -114.2
+  class: HE_primary
+  sources: [Dobratz1985, Meyer2007]
+
+- name: Copper azide
+  cas: "14215-30-6"
+  formula: "Cu(N₃)₂"
+  hf_kj_mol: +418.0
+  density_g_cm3: 2.60
+  oxygen_balance_pct: null
+  class: HE_primary
+  sources: [Meyer2007]
+
+- name: KDNBF
+  cas: "2778-01-5"
+  formula: "C₆HKN₄O₈"
+  hf_kj_mol: -293.7
+  density_g_cm3: 2.00
+  oxygen_balance_pct: -27.8
+  class: HE_primary
+  sources: [Meyer2007, Agrawal2010]
+
+- name: Lead mononitro resorcinate
+  cas: "8049-11-8"
+  formula: "C₆H₃N₁O₄Pb"
+  hf_kj_mol: null
+  density_g_cm3: 3.80
+  oxygen_balance_pct: null
+  class: HE_primary
+  sources: [Dobratz1985]
+
+- name: Cyanuric triazide
+  cas: "1124-45-4"
+  formula: "C₃N₁₂"
+  hf_kj_mol: +784.5
+  density_g_cm3: 1.80
+  oxygen_balance_pct: null
+  class: HE_primary
+  sources: [Meyer2007]
+
+# ── Secondary Explosives — Nitramines ─────────────────────────────────────────
+
+- name: RDX
+  cas: "121-82-4"
+  formula: "C₃H₆N₆O₆"
+  hf_kj_mol: +70.3
+  density_g_cm3: 1.806
+  oxygen_balance_pct: -21.6
+  class: HE_secondary
+  sources: [Dobratz1985, NIST, Meyer2007, Cooper1996]
+
+- name: HMX
+  cas: "2691-41-0"
+  formula: "C₄H₈N₈O₈"
+  hf_kj_mol: +74.9
+  density_g_cm3: 1.905
+  oxygen_balance_pct: -21.6
+  class: HE_secondary
+  sources: [Dobratz1985, NIST, Meyer2007, Cooper1996]
+
+- name: ε-CL-20
+  cas: "135285-90-4"
+  formula: "C₆H₆N₁₂O₁₂"
+  hf_kj_mol: +377.4
+  density_g_cm3: 2.044
+  oxygen_balance_pct: -11.0
+  class: HE_secondary
+  sources: [Dobratz1985b, Meyer2007, Agrawal2010, ICT2002]
+
+- name: α-CL-20
+  cas: "135285-90-4"
+  formula: "C₆H₆N₁₂O₁₂"
+  hf_kj_mol: +375.0
+  density_g_cm3: 1.916
+  oxygen_balance_pct: -11.0
+  class: HE_secondary
+  sources: [Meyer2007, ICT2002]
+
+- name: PETN
+  cas: "78-11-5"
+  formula: "C₅H₈N₄O₁₂"
+  hf_kj_mol: -514.6
+  density_g_cm3: 1.778
+  oxygen_balance_pct: -10.1
+  class: HE_secondary
+  sources: [Dobratz1985, NIST, Meyer2007, Cooper1996]
+
+- name: TATB
+  cas: "3058-38-6"
+  formula: "C₆H₆N₆O₆"
+  hf_kj_mol: -139.7
+  density_g_cm3: 1.938
+  oxygen_balance_pct: -55.8
+  class: HE_secondary
+  sources: [Dobratz1985, NIST, Meyer2007, Cooper1996]
+
+- name: NTO
+  cas: "932-64-9"
+  formula: "C₂H₂N₄O₃"
+  hf_kj_mol: -131.4
+  density_g_cm3: 1.928
+  oxygen_balance_pct: -24.6
+  class: HE_secondary
+  sources: [Meyer2007, Agrawal2010, ICT2002]
+
+- name: FOX-7
+  cas: "145250-81-3"
+  formula: "C₂H₄N₄O₄"
+  hf_kj_mol: -133.0
+  density_g_cm3: 1.885
+  oxygen_balance_pct: -21.6
+  class: HE_secondary
+  sources: [Meyer2007, Agrawal2010, ICT2002]
+
+- name: TNAZ
+  cas: "97645-24-4"
+  formula: "C₃H₄N₄O₈"
+  hf_kj_mol: +14.5
+  density_g_cm3: 1.838
+  oxygen_balance_pct: 0.0
+  class: HE_secondary
+  sources: [Dobratz1985b, Meyer2007, ICT2002]
+
+- name: DINGU
+  cas: "55510-04-8"
+  formula: "C₄H₄N₆O₈"
+  hf_kj_mol: -364.5
+  density_g_cm3: 1.94
+  oxygen_balance_pct: -25.7
+  class: HE_secondary
+  sources: [Meyer2007, Agrawal2010]
+
+- name: GUDN
+  cas: "219464-55-2"
+  formula: "C₂H₆N₆O₄"
+  hf_kj_mol: -195.4
+  density_g_cm3: 1.62
+  oxygen_balance_pct: -31.7
+  class: HE_secondary
+  sources: [Meyer2007, Agrawal2010]
+
+- name: BCHMX
+  cas: "115029-35-1"
+  formula: "C₄H₆N₈O₁₀"
+  hf_kj_mol: -69.4
+  density_g_cm3: 1.96
+  oxygen_balance_pct: -11.9
+  class: HE_secondary
+  sources: [Meyer2007, ICT2002]
+
+- name: LLM-105
+  cas: "152246-16-7"
+  formula: "C₄H₄N₆O₆"
+  hf_kj_mol: +4.6
+  density_g_cm3: 1.913
+  oxygen_balance_pct: -23.9
+  class: HE_secondary
+  sources: [Agrawal2010, ICT2002]
+
+- name: MEDINA
+  cas: "5213-49-0"
+  formula: "CH₄N₄O₄"
+  hf_kj_mol: -163.0
+  density_g_cm3: 1.65
+  oxygen_balance_pct: -14.0
+  class: HE_secondary
+  sources: [Meyer2007]
+
+- name: Nitroguanidine
+  cas: "556-88-7"
+  formula: "CH₄N₄O₂"
+  hf_kj_mol: -93.1
+  density_g_cm3: 1.715
+  oxygen_balance_pct: -30.7
+  class: HE_secondary
+  sources: [Dobratz1985, NIST, Meyer2007]
+
+- name: HNAB
+  cas: "4056-89-7"
+  formula: "C₁₂H₆N₈O₁₀"
+  hf_kj_mol: +88.4
+  density_g_cm3: 1.84
+  oxygen_balance_pct: -32.4
+  class: HE_secondary
+  sources: [Dobratz1985, Meyer2007]
+
+# ── Secondary Explosives — Nitroaromatics ─────────────────────────────────────
+
+- name: TNT
+  cas: "118-96-7"
+  formula: "C₇H₅N₃O₆"
+  hf_kj_mol: -54.4
+  density_g_cm3: 1.654
+  oxygen_balance_pct: -74.0
+  class: HE_secondary
+  sources: [Dobratz1985, NIST, Meyer2007, Cooper1996]
+
+- name: Tetryl
+  cas: "479-45-8"
+  formula: "C₇H₅N₅O₈"
+  hf_kj_mol: +38.0
+  density_g_cm3: 1.73
+  oxygen_balance_pct: -47.4
+  class: HE_secondary
+  sources: [Dobratz1985, NIST, Meyer2007, Cooper1996]
+
+- name: Picric acid
+  cas: "88-89-1"
+  formula: "C₆H₃N₃O₇"
+  hf_kj_mol: -217.9
+  density_g_cm3: 1.763
+  oxygen_balance_pct: -45.5
+  class: HE_secondary
+  sources: [Dobratz1985, NIST, Meyer2007, Cooper1996]
+
+- name: DATB
+  cas: "1630-08-6"
+  formula: "C₆H₅N₅O₆"
+  hf_kj_mol: -55.2
+  density_g_cm3: 1.84
+  oxygen_balance_pct: -67.8
+  class: HE_secondary
+  sources: [Dobratz1985, Meyer2007, Cooper1996]
+
+- name: HNS
+  cas: "20062-22-0"
+  formula: "C₁₄H₆N₆O₁₂"
+  hf_kj_mol: +10.0
+  density_g_cm3: 1.745
+  oxygen_balance_pct: -57.9
+  class: HE_secondary
+  sources: [Dobratz1985, Meyer2007, Cooper1996]
+
+- name: DIPAM
+  cas: "131-73-7"
+  formula: "C₁₂H₅N₇O₁₄"
+  hf_kj_mol: -266.5
+  density_g_cm3: 1.84
+  oxygen_balance_pct: -43.5
+  class: HE_secondary
+  sources: [Dobratz1985, Meyer2007]
+
+- name: TNB
+  cas: "99-35-4"
+  formula: "C₆H₃N₃O₆"
+  hf_kj_mol: +0.0
+  density_g_cm3: 1.69
+  oxygen_balance_pct: -56.3
+  class: HE_secondary
+  sources: [Dobratz1985, NIST, Meyer2007]
+
+- name: Ammonium picrate
+  cas: "131-74-8"
+  formula: "C₆H₆N₄O₇"
+  hf_kj_mol: -384.1
+  density_g_cm3: 1.72
+  oxygen_balance_pct: -52.0
+  class: HE_secondary
+  sources: [Dobratz1985, Meyer2007]
+
+- name: TNA
+  cas: "489-98-5"
+  formula: "C₆H₄N₄O₆"
+  hf_kj_mol: +29.0
+  density_g_cm3: 1.72
+  oxygen_balance_pct: -55.6
+  class: HE_secondary
+  sources: [Dobratz1985, Meyer2007]
+
+- name: Trinitronaphthalene
+  cas: "2243-96-1"
+  formula: "C₁₀H₅N₃O₆"
+  hf_kj_mol: -6.7
+  density_g_cm3: 1.565
+  oxygen_balance_pct: -97.6
+  class: HE_secondary
+  sources: [Dobratz1985, Meyer2007]
+
+- name: 2,4-Dinitroanisole
+  cas: "119-27-7"
+  formula: "C₇H₆N₂O₅"
+  hf_kj_mol: -213.2
+  density_g_cm3: 1.341
+  oxygen_balance_pct: -114.4
+  class: HE_secondary
+  sources: [Meyer2007, NIST]
+
+- name: TACOT
+  cas: "4377-36-6"
+  formula: "C₆H₂N₈O₁₀"
+  hf_kj_mol: +44.8
+  density_g_cm3: 1.84
+  oxygen_balance_pct: -11.6
+  class: HE_secondary
+  sources: [Dobratz1985, Meyer2007]
+
+- name: DNT
+  cas: "121-14-2"
+  formula: "C₇H₆N₂O₄"
+  hf_kj_mol: -164.4
+  density_g_cm3: 1.521
+  oxygen_balance_pct: -114.4
+  class: HE_secondary
+  sources: [NIST, Meyer2007]
+
+- name: PA
+  cas: "131-74-8"
+  formula: "C₆H₃N₃O₇"
+  hf_kj_mol: -218.0
+  density_g_cm3: 1.763
+  oxygen_balance_pct: -45.5
+  class: HE_secondary
+  sources: [Dobratz1985, NIST]
+
+- name: TETNB
+  cas: "3691-39-2"
+  formula: "C₆H₂N₄O₈"
+  hf_kj_mol: +57.0
+  density_g_cm3: 1.93
+  oxygen_balance_pct: -17.5
+  class: HE_secondary
+  sources: [Dobratz1985, Meyer2007]
+
+- name: HNB
+  cas: "4796-01-0"
+  formula: "C₆N₆O₁₂"
+  hf_kj_mol: +228.0
+  density_g_cm3: 2.015
+  oxygen_balance_pct: +14.6
+  class: HE_secondary
+  sources: [Dobratz1985, Meyer2007]
+
+- name: Hexyl
+  cas: "13011-00-4"
+  formula: "C₁₂H₄N₆O₁₂"
+  hf_kj_mol: +25.1
+  density_g_cm3: 1.74
+  oxygen_balance_pct: -64.2
+  class: HE_secondary
+  sources: [Dobratz1985, Meyer2007]
+
+# ── Melt-pour / Insensitive HE matrix ─────────────────────────────────────────
+
+- name: DNAN
+  cas: "119-27-7"
+  formula: "C₇H₆N₂O₅"
+  hf_kj_mol: -213.2
+  density_g_cm3: 1.341
+  oxygen_balance_pct: -114.4
+  class: HE_secondary
+  sources: [Meyer2007, NIST]
+
+- name: BTF
+  cas: "229-15-2"
+  formula: "C₆N₆O₆"
+  hf_kj_mol: +402.0
+  density_g_cm3: 1.918
+  oxygen_balance_pct: +0.0
+  class: HE_secondary
+  sources: [Dobratz1985, Meyer2007]
+
+- name: FEFO
+  cas: "17003-79-1"
+  formula: "C₆H₈F₂N₄O₁₀"
+  hf_kj_mol: -673.2
+  density_g_cm3: 1.613
+  oxygen_balance_pct: -22.4
+  class: HE_secondary
+  sources: [Dobratz1985b, ICT2002]
+
+- name: EDNA
+  cas: "505-71-5"
+  formula: "C₂H₆N₄O₄"
+  hf_kj_mol: -167.8
+  density_g_cm3: 1.65
+  oxygen_balance_pct: -30.8
+  class: HE_secondary
+  sources: [Dobratz1985, Meyer2007]
+
+- name: Erythritol tetranitrate
+  cas: "7297-25-8"
+  formula: "C₄H₆N₄O₁₂"
+  hf_kj_mol: -499.6
+  density_g_cm3: 1.73
+  oxygen_balance_pct: -15.0
+  class: HE_secondary
+  sources: [Dobratz1985, Meyer2007]
+
+- name: Mannitol hexanitrate
+  cas: "15825-70-4"
+  formula: "C₆H₈N₆O₁₈"
+  hf_kj_mol: -791.6
+  density_g_cm3: 1.73
+  oxygen_balance_pct: -10.1
+  class: HE_secondary
+  sources: [Dobratz1985, Meyer2007]
+
+# ── Oxidisers ─────────────────────────────────────────────────────────────────
+
+- name: Ammonium perchlorate
+  cas: "7790-98-9"
+  formula: "NH₄ClO₄"
+  hf_kj_mol: -295.4
+  density_g_cm3: 1.95
+  oxygen_balance_pct: +34.0
+  class: oxidiser
+  sources: [Dobratz1985, NIST, Kubota2015, Sutton2016]
+
+- name: Ammonium nitrate
+  cas: "6484-52-2"
+  formula: "NH₄NO₃"
+  hf_kj_mol: -365.6
+  density_g_cm3: 1.725
+  oxygen_balance_pct: +20.0
+  class: oxidiser
+  sources: [Dobratz1985, NIST, Kubota2015]
+
+- name: Potassium nitrate
+  cas: "7757-79-1"
+  formula: "KNO₃"
+  hf_kj_mol: -494.6
+  density_g_cm3: 2.11
+  oxygen_balance_pct: +39.6
+  class: oxidiser
+  sources: [Dobratz1985, NIST, Kubota2015]
+
+- name: Potassium perchlorate
+  cas: "7778-74-7"
+  formula: "KClO₄"
+  hf_kj_mol: -432.8
+  density_g_cm3: 2.524
+  oxygen_balance_pct: +46.2
+  class: oxidiser
+  sources: [NIST, Kubota2015]
+
+- name: Sodium nitrate
+  cas: "7631-99-4"
+  formula: "NaNO₃"
+  hf_kj_mol: -467.9
+  density_g_cm3: 2.261
+  oxygen_balance_pct: +47.1
+  class: oxidiser
+  sources: [NIST, Kubota2015]
+
+- name: Strontium nitrate
+  cas: "10042-76-9"
+  formula: "Sr(NO₃)₂"
+  hf_kj_mol: -978.9
+  density_g_cm3: 2.986
+  oxygen_balance_pct: +30.0
+  class: oxidiser
+  sources: [NIST, Kubota2015]
+
+- name: Barium nitrate
+  cas: "10022-31-8"
+  formula: "Ba(NO₃)₂"
+  hf_kj_mol: -992.1
+  density_g_cm3: 3.24
+  oxygen_balance_pct: +30.6
+  class: oxidiser
+  sources: [NIST, Kubota2015]
+
+- name: Lead nitrate
+  cas: "10099-74-8"
+  formula: "Pb(NO₃)₂"
+  hf_kj_mol: -451.9
+  density_g_cm3: 4.53
+  oxygen_balance_pct: +30.4
+  class: oxidiser
+  sources: [NIST, Kubota2015]
+
+- name: Potassium chlorate
+  cas: "3811-04-9"
+  formula: "KClO₃"
+  hf_kj_mol: -391.4
+  density_g_cm3: 2.32
+  oxygen_balance_pct: +39.2
+  class: oxidiser
+  sources: [NIST, Kubota2015]
+
+- name: Sodium perchlorate
+  cas: "7601-89-0"
+  formula: "NaClO₄"
+  hf_kj_mol: -382.7
+  density_g_cm3: 2.02
+  oxygen_balance_pct: +46.7
+  class: oxidiser
+  sources: [NIST]
+
+- name: Lithium perchlorate
+  cas: "7791-03-9"
+  formula: "LiClO₄"
+  hf_kj_mol: -380.7
+  density_g_cm3: 2.428
+  oxygen_balance_pct: +60.2
+  class: oxidiser
+  sources: [NIST, Sutton2016]
+
+- name: Ammonium chlorate
+  cas: "10192-29-7"
+  formula: "NH₄ClO₃"
+  hf_kj_mol: -184.0
+  density_g_cm3: 1.80
+  oxygen_balance_pct: +22.2
+  class: oxidiser
+  sources: [Kubota2015]
+
+- name: HAN
+  cas: "13465-08-2"
+  formula: "N₂H₅NO₃"
+  hf_kj_mol: -302.5
+  density_g_cm3: 1.84
+  oxygen_balance_pct: +9.3
+  class: oxidiser
+  sources: [Meyer2007, NIST]
+
+- name: ADN
+  cas: "140456-78-6"
+  formula: "H₄N₄O₄"
+  hf_kj_mol: -148.1
+  density_g_cm3: 1.82
+  oxygen_balance_pct: +25.8
+  class: oxidiser
+  sources: [Meyer2007, Agrawal2010, ICT2002]
+
+- name: TAGN
+  cas: "4000-16-2"
+  formula: "C₂H₉N₇O₃"
+  hf_kj_mol: -186.6
+  density_g_cm3: 1.565
+  oxygen_balance_pct: -28.7
+  class: oxidiser
+  sources: [Meyer2007, Kubota2015]
+
+- name: BNCP
+  cas: "117412-28-9"
+  formula: "C₂H₁₂CoClN₁₄O₆"
+  hf_kj_mol: null
+  density_g_cm3: 1.97
+  oxygen_balance_pct: null
+  class: oxidiser
+  sources: [Agrawal2010]
+
+- name: HNF
+  cas: "20773-28-8"
+  formula: "N₂H₄·HNF₂"
+  hf_kj_mol: -58.2
+  density_g_cm3: 1.87
+  oxygen_balance_pct: +25.0
+  class: oxidiser
+  sources: [Meyer2007, Agrawal2010]
+
+- name: Hydroxylammonium perchlorate
+  cas: "15588-62-2"
+  formula: "NH₄ClO₄·NH₂OH"
+  hf_kj_mol: null
+  density_g_cm3: 1.87
+  oxygen_balance_pct: null
+  class: oxidiser
+  sources: [Kubota2015]
+
+- name: TEAN
+  cas: "27096-29-3"
+  formula: "C₆H₁₅N₃O₁₂"
+  hf_kj_mol: null
+  density_g_cm3: 1.52
+  oxygen_balance_pct: -11.6
+  class: oxidiser
+  sources: [Meyer2007]
+
+- name: Calcium nitrate
+  cas: "10124-37-5"
+  formula: "Ca(NO₃)₂"
+  hf_kj_mol: -938.2
+  density_g_cm3: 2.50
+  oxygen_balance_pct: +48.8
+  class: oxidiser
+  sources: [NIST]
+
+- name: Magnesium perchlorate
+  cas: "10034-81-8"
+  formula: "Mg(ClO₄)₂"
+  hf_kj_mol: -568.9
+  density_g_cm3: 2.21
+  oxygen_balance_pct: +38.7
+  class: oxidiser
+  sources: [NIST]
+
+- name: Strontium perchlorate
+  cas: "13450-97-0"
+  formula: "Sr(ClO₄)₂"
+  hf_kj_mol: -766.0
+  density_g_cm3: 3.03
+  oxygen_balance_pct: +27.0
+  class: oxidiser
+  sources: [NIST]
+
+- name: Copper nitrate
+  cas: "3251-23-8"
+  formula: "Cu(NO₃)₂"
+  hf_kj_mol: -302.9
+  density_g_cm3: 3.05
+  oxygen_balance_pct: +49.1
+  class: oxidiser
+  sources: [NIST]
+
+- name: Iron(III) nitrate
+  cas: "7782-61-8"
+  formula: "Fe(NO₃)₃"
+  hf_kj_mol: -670.7
+  density_g_cm3: 1.68
+  oxygen_balance_pct: +26.0
+  class: oxidiser
+  sources: [NIST]
+
+- name: Potassium permanganate
+  cas: "7722-64-7"
+  formula: "KMnO₄"
+  hf_kj_mol: -837.2
+  density_g_cm3: 2.70
+  oxygen_balance_pct: +40.6
+  class: oxidiser
+  sources: [NIST, Kubota2015]
+
+- name: Copper(II) oxide
+  cas: "1317-38-0"
+  formula: "CuO"
+  hf_kj_mol: -157.3
+  density_g_cm3: 6.31
+  oxygen_balance_pct: +20.1
+  class: oxidiser
+  sources: [NIST, Kubota2015]
+
+- name: Iron(III) oxide
+  cas: "1309-37-1"
+  formula: "Fe₂O₃"
+  hf_kj_mol: -824.2
+  density_g_cm3: 5.25
+  oxygen_balance_pct: +30.1
+  class: oxidiser
+  sources: [NIST, Kubota2015]
+
+- name: Bismuth(III) oxide
+  cas: "1304-76-3"
+  formula: "Bi₂O₃"
+  hf_kj_mol: -573.9
+  density_g_cm3: 8.90
+  oxygen_balance_pct: +13.8
+  class: oxidiser
+  sources: [NIST]
+
+- name: Molybdenum(VI) trioxide
+  cas: "1313-27-5"
+  formula: "MoO₃"
+  hf_kj_mol: -745.1
+  density_g_cm3: 4.69
+  oxygen_balance_pct: +33.3
+  class: oxidiser
+  sources: [NIST]
+
+- name: Tungsten(VI) oxide
+  cas: "1314-35-8"
+  formula: "WO₃"
+  hf_kj_mol: -842.9
+  density_g_cm3: 7.16
+  oxygen_balance_pct: +20.7
+  class: oxidiser
+  sources: [NIST]
+
+- name: Manganese dioxide
+  cas: "1313-13-9"
+  formula: "MnO₂"
+  hf_kj_mol: -520.0
+  density_g_cm3: 5.03
+  oxygen_balance_pct: +36.8
+  class: oxidiser
+  sources: [NIST, Kubota2015]
+
+# ── Metal Fuels ───────────────────────────────────────────────────────────────
+
+- name: Aluminum
+  cas: "7429-90-5"
+  formula: "Al"
+  hf_kj_mol: 0.0
+  density_g_cm3: 2.70
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [Dobratz1985, NIST, Sutton2016, Kubota2015]
+
+- name: Magnesium
+  cas: "7439-95-4"
+  formula: "Mg"
+  hf_kj_mol: 0.0
+  density_g_cm3: 1.74
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST, Kubota2015]
+
+- name: Boron
+  cas: "7440-42-8"
+  formula: "B"
+  hf_kj_mol: 0.0
+  density_g_cm3: 2.34
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST, Kubota2015, Sutton2016]
+
+- name: Zirconium
+  cas: "7440-67-7"
+  formula: "Zr"
+  hf_kj_mol: 0.0
+  density_g_cm3: 6.51
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST, Kubota2015]
+
+- name: Titanium
+  cas: "7440-32-6"
+  formula: "Ti"
+  hf_kj_mol: 0.0
+  density_g_cm3: 4.51
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST, Kubota2015]
+
+- name: Silicon
+  cas: "7440-21-3"
+  formula: "Si"
+  hf_kj_mol: 0.0
+  density_g_cm3: 2.33
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST, Kubota2015]
+
+- name: Zinc
+  cas: "7440-66-6"
+  formula: "Zn"
+  hf_kj_mol: 0.0
+  density_g_cm3: 7.13
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST, Kubota2015]
+
+- name: Tungsten
+  cas: "7440-33-7"
+  formula: "W"
+  hf_kj_mol: 0.0
+  density_g_cm3: 19.25
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST]
+
+- name: Iron
+  cas: "7439-89-6"
+  formula: "Fe"
+  hf_kj_mol: 0.0
+  density_g_cm3: 7.87
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST]
+
+- name: Copper
+  cas: "7440-50-8"
+  formula: "Cu"
+  hf_kj_mol: 0.0
+  density_g_cm3: 8.96
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST]
+
+- name: Tantalum
+  cas: "7440-25-7"
+  formula: "Ta"
+  hf_kj_mol: 0.0
+  density_g_cm3: 16.65
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST]
+
+- name: Bismuth
+  cas: "7440-69-9"
+  formula: "Bi"
+  hf_kj_mol: 0.0
+  density_g_cm3: 9.75
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST]
+
+- name: Lead
+  cas: "7439-92-1"
+  formula: "Pb"
+  hf_kj_mol: 0.0
+  density_g_cm3: 11.34
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST]
+
+- name: Carbon (graphite)
+  cas: "7782-42-5"
+  formula: "C"
+  hf_kj_mol: 0.0
+  density_g_cm3: 2.09
+  oxygen_balance_pct: -266.7
+  class: metal_fuel
+  sources: [NIST, Kubota2015]
+
+- name: Lithium
+  cas: "7439-93-2"
+  formula: "Li"
+  hf_kj_mol: 0.0
+  density_g_cm3: 0.534
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST]
+
+- name: Calcium
+  cas: "7440-70-2"
+  formula: "Ca"
+  hf_kj_mol: 0.0
+  density_g_cm3: 1.55
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST]
+
+- name: Hafnium
+  cas: "7440-58-6"
+  formula: "Hf"
+  hf_kj_mol: 0.0
+  density_g_cm3: 13.31
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST]
+
+- name: Manganese
+  cas: "7439-96-5"
+  formula: "Mn"
+  hf_kj_mol: 0.0
+  density_g_cm3: 7.21
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST]
+
+- name: Chromium
+  cas: "7440-47-3"
+  formula: "Cr"
+  hf_kj_mol: 0.0
+  density_g_cm3: 7.19
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST]
+
+- name: Nickel
+  cas: "7440-02-0"
+  formula: "Ni"
+  hf_kj_mol: 0.0
+  density_g_cm3: 8.91
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST]
+
+- name: Tin
+  cas: "7440-31-5"
+  formula: "Sn"
+  hf_kj_mol: 0.0
+  density_g_cm3: 7.29
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST]
+
+- name: Antimony
+  cas: "7440-36-0"
+  formula: "Sb"
+  hf_kj_mol: 0.0
+  density_g_cm3: 6.68
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST]
+
+- name: Niobium
+  cas: "7440-03-1"
+  formula: "Nb"
+  hf_kj_mol: 0.0
+  density_g_cm3: 8.57
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST]
+
+- name: Molybdenum
+  cas: "7439-98-7"
+  formula: "Mo"
+  hf_kj_mol: 0.0
+  density_g_cm3: 10.22
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST]
+
+- name: Titanium hydride
+  cas: "7704-98-5"
+  formula: "TiH₂"
+  hf_kj_mol: -143.2
+  density_g_cm3: 3.75
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [NIST, Kubota2015]
+
+- name: Magnesium-Aluminium alloy (50/50)
+  cas: null
+  formula: "MgAl"
+  hf_kj_mol: null
+  density_g_cm3: 1.97
+  oxygen_balance_pct: null
+  class: metal_fuel
+  sources: [Kubota2015]
+
+# ── Binders ───────────────────────────────────────────────────────────────────
+
+- name: HTPB
+  cas: "69102-90-5"
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 0.918
+  oxygen_balance_pct: null
+  class: binder
+  sources: [Sutton2016, Kubota2015]
+
+- name: PBAN
+  cas: "25135-51-7"
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 0.930
+  oxygen_balance_pct: null
+  class: binder
+  sources: [Sutton2016, Kubota2015]
+
+- name: GAP
+  cas: "143178-24-9"
+  formula: null
+  hf_kj_mol: +146.0
+  density_g_cm3: 1.30
+  oxygen_balance_pct: null
+  class: binder
+  sources: [Meyer2007, Kubota2015, ICT2002]
+
+- name: BDNPA/F
+  cas: "68724-47-8"
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 1.39
+  oxygen_balance_pct: -49.5
+  class: binder
+  sources: [Dobratz1985b, ICT2002]
+
+- name: Nitrocellulose (12.6% N)
+  cas: "9004-70-0"
+  formula: null
+  hf_kj_mol: -2707.0
+  density_g_cm3: 1.58
+  oxygen_balance_pct: -28.7
+  class: binder
+  sources: [Dobratz1985, Kubota2015, Meyer2007]
+
+- name: Nitrocellulose (13.15% N)
+  cas: "9004-70-0"
+  formula: null
+  hf_kj_mol: -2614.0
+  density_g_cm3: 1.58
+  oxygen_balance_pct: -18.5
+  class: binder
+  sources: [Dobratz1985, Kubota2015]
+
+- name: PBAA
+  cas: "9010-98-4"
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 0.93
+  oxygen_balance_pct: null
+  class: binder
+  sources: [Sutton2016]
+
+- name: CTPB
+  cas: null
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 0.93
+  oxygen_balance_pct: null
+  class: binder
+  sources: [Sutton2016, Kubota2015]
+
+- name: HEC
+  cas: "9004-62-0"
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 1.06
+  oxygen_balance_pct: null
+  class: binder
+  sources: [Kubota2015]
+
+- name: Polyurethane binder
+  cas: null
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 1.10
+  oxygen_balance_pct: null
+  class: binder
+  sources: [Sutton2016, Kubota2015]
+
+- name: BAMO/AMMO copolymer
+  cas: null
+  formula: null
+  hf_kj_mol: +280.0
+  density_g_cm3: 1.30
+  oxygen_balance_pct: null
+  class: binder
+  sources: [Meyer2007, ICT2002]
+
+- name: BAMO/NMMO copolymer
+  cas: null
+  formula: null
+  hf_kj_mol: +120.0
+  density_g_cm3: 1.26
+  oxygen_balance_pct: null
+  class: binder
+  sources: [Meyer2007, ICT2002]
+
+- name: Poly-NIMMO
+  cas: "95154-11-9"
+  formula: null
+  hf_kj_mol: -265.0
+  density_g_cm3: 1.26
+  oxygen_balance_pct: -110.0
+  class: binder
+  sources: [Meyer2007, ICT2002]
+
+- name: Poly-GLYN
+  cas: null
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 1.19
+  oxygen_balance_pct: null
+  class: binder
+  sources: [ICT2002]
+
+- name: PEG 400
+  cas: "25322-68-3"
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 1.13
+  oxygen_balance_pct: null
+  class: binder
+  sources: [Kubota2015]
+
+- name: PEG 1000
+  cas: "25322-68-3"
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 1.21
+  oxygen_balance_pct: null
+  class: binder
+  sources: [Kubota2015]
+
+- name: TPGDN
+  cas: "6316-83-8"
+  formula: "C₉H₁₆N₂O₈"
+  hf_kj_mol: -677.0
+  density_g_cm3: 1.274
+  oxygen_balance_pct: -57.0
+  class: binder
+  sources: [Meyer2007, Kubota2015]
+
+- name: Polycaprolactone (PCL)
+  cas: "24980-41-4"
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 1.145
+  oxygen_balance_pct: null
+  class: binder
+  sources: [Kubota2015]
+
+# ── Energetic Plasticisers ────────────────────────────────────────────────────
+
+- name: Nitroglycerin
+  cas: "55-63-0"
+  formula: "C₃H₅N₃O₉"
+  hf_kj_mol: -370.9
+  density_g_cm3: 1.593
+  oxygen_balance_pct: +3.5
+  class: plasticiser_energetic
+  sources: [Dobratz1985, NIST, Meyer2007, Kubota2015]
+
+- name: DEGDN
+  cas: "693-21-0"
+  formula: "C₄H₈N₂O₇"
+  hf_kj_mol: -505.9
+  density_g_cm3: 1.385
+  oxygen_balance_pct: -58.8
+  class: plasticiser_energetic
+  sources: [Dobratz1985, Meyer2007, Kubota2015]
+
+- name: TMETN
+  cas: "3032-55-1"
+  formula: "C₅H₉N₃O₁₀"
+  hf_kj_mol: -466.0
+  density_g_cm3: 1.47
+  oxygen_balance_pct: -40.7
+  class: plasticiser_energetic
+  sources: [Dobratz1985, Meyer2007, ICT2002]
+
+- name: TEGDN
+  cas: "4821-36-7"
+  formula: "C₆H₁₀N₂O₈"
+  hf_kj_mol: -624.0
+  density_g_cm3: 1.330
+  oxygen_balance_pct: -63.8
+  class: plasticiser_energetic
+  sources: [Dobratz1985, Meyer2007]
+
+- name: BTTN
+  cas: "6659-60-5"
+  formula: "C₄H₇N₃O₁₀"
+  hf_kj_mol: -476.6
+  density_g_cm3: 1.520
+  oxygen_balance_pct: -22.8
+  class: plasticiser_energetic
+  sources: [Dobratz1985b, Meyer2007, ICT2002]
+
+- name: Bu-NENA
+  cas: "82486-82-6"
+  formula: "C₆H₁₃N₃O₄"
+  hf_kj_mol: -200.0
+  density_g_cm3: 1.13
+  oxygen_balance_pct: -93.0
+  class: plasticiser_energetic
+  sources: [Meyer2007, ICT2002]
+
+- name: TMNTA
+  cas: "1,1,1-tris(nitratomethyl)etane"
+  formula: "C₅H₉N₃O₉"
+  hf_kj_mol: -419.7
+  density_g_cm3: 1.44
+  oxygen_balance_pct: -40.0
+  class: plasticiser_energetic
+  sources: [ICT2002]
+
+- name: DIANP
+  cas: "83411-71-6"
+  formula: "C₁₀H₁₆N₄O₁₁"
+  hf_kj_mol: null
+  density_g_cm3: 1.39
+  oxygen_balance_pct: -51.1
+  class: plasticiser_energetic
+  sources: [ICT2002]
+
+- name: BDNPF
+  cas: "68724-47-8"
+  formula: "C₁₀H₁₂N₄O₈"
+  hf_kj_mol: null
+  density_g_cm3: 1.388
+  oxygen_balance_pct: -73.2
+  class: plasticiser_energetic
+  sources: [Dobratz1985b, ICT2002]
+
+- name: NGDN
+  cas: "621-64-7"
+  formula: "C₂H₄N₂O₆"
+  hf_kj_mol: -395.0
+  density_g_cm3: 1.39
+  oxygen_balance_pct: -20.7
+  class: plasticiser_energetic
+  sources: [Meyer2007]
+
+- name: Diethylene glycol dinitrate (DGDN)
+  cas: "693-21-0"
+  formula: "C₄H₈N₂O₇"
+  hf_kj_mol: -504.2
+  density_g_cm3: 1.385
+  oxygen_balance_pct: -58.8
+  class: plasticiser_energetic
+  sources: [Dobratz1985, Meyer2007]
+
+- name: k-DNPF
+  cas: null
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 1.39
+  oxygen_balance_pct: null
+  class: plasticiser_energetic
+  sources: [ICT2002]
+
+# ── Inert Plasticisers ────────────────────────────────────────────────────────
+
+- name: Dioctyl sebacate
+  cas: "122-62-3"
+  formula: "C₂₆H₅₀O₄"
+  hf_kj_mol: null
+  density_g_cm3: 0.912
+  oxygen_balance_pct: null
+  class: plasticiser_inert
+  sources: [Kubota2015, Sutton2016]
+
+- name: Dioctyl phthalate
+  cas: "117-81-7"
+  formula: "C₂₄H₃₈O₄"
+  hf_kj_mol: null
+  density_g_cm3: 0.981
+  oxygen_balance_pct: null
+  class: plasticiser_inert
+  sources: [Kubota2015]
+
+- name: Dioctyl adipate
+  cas: "123-79-5"
+  formula: "C₂₂H₄₂O₄"
+  hf_kj_mol: null
+  density_g_cm3: 0.926
+  oxygen_balance_pct: null
+  class: plasticiser_inert
+  sources: [Kubota2015, Sutton2016]
+
+- name: Isodecyl pelargonate
+  cas: "109-43-3"
+  formula: "C₁₉H₃₈O₂"
+  hf_kj_mol: null
+  density_g_cm3: 0.860
+  oxygen_balance_pct: null
+  class: plasticiser_inert
+  sources: [Sutton2016]
+
+- name: Glycerin
+  cas: "56-81-5"
+  formula: "C₃H₈O₃"
+  hf_kj_mol: -669.6
+  density_g_cm3: 1.261
+  oxygen_balance_pct: -103.6
+  class: plasticiser_inert
+  sources: [NIST]
+
+- name: Methanol
+  cas: "67-56-1"
+  formula: "CH₄O"
+  hf_kj_mol: -238.7
+  density_g_cm3: 0.791
+  oxygen_balance_pct: -149.9
+  class: plasticiser_inert
+  sources: [NIST]
+
+- name: Water
+  cas: "7732-18-5"
+  formula: "H₂O"
+  hf_kj_mol: -285.8
+  density_g_cm3: 1.000
+  oxygen_balance_pct: null
+  class: plasticiser_inert
+  sources: [NIST]
+
+# ── Stabilisers ───────────────────────────────────────────────────────────────
+
+- name: Diphenylamine
+  cas: "122-39-4"
+  formula: "C₁₂H₁₁N"
+  hf_kj_mol: +130.3
+  density_g_cm3: 1.15
+  oxygen_balance_pct: null
+  class: stabiliser
+  sources: [NIST, Kubota2015, Meyer2007]
+
+- name: 2-Nitrodiphenylamine
+  cas: "119-75-5"
+  formula: "C₁₂H₁₀N₂O₂"
+  hf_kj_mol: null
+  density_g_cm3: 1.36
+  oxygen_balance_pct: null
+  class: stabiliser
+  sources: [Kubota2015, Meyer2007]
+
+- name: Ethyl centralite
+  cas: "85-98-3"
+  formula: "C₁₇H₂₀N₂O"
+  hf_kj_mol: null
+  density_g_cm3: 1.14
+  oxygen_balance_pct: null
+  class: stabiliser
+  sources: [Kubota2015, Meyer2007]
+
+- name: Diethyl centralite
+  cas: "85-98-3"
+  formula: "C₁₇H₂₀N₂O"
+  hf_kj_mol: null
+  density_g_cm3: 1.14
+  oxygen_balance_pct: null
+  class: stabiliser
+  sources: [Kubota2015]
+
+- name: Akardite II
+  cas: "2687-25-4"
+  formula: "C₁₅H₁₆N₂O"
+  hf_kj_mol: null
+  density_g_cm3: 1.13
+  oxygen_balance_pct: null
+  class: stabiliser
+  sources: [Meyer2007, Kubota2015]
+
+- name: Resorcinol
+  cas: "108-46-3"
+  formula: "C₆H₆O₂"
+  hf_kj_mol: -303.6
+  density_g_cm3: 1.271
+  oxygen_balance_pct: null
+  class: stabiliser
+  sources: [NIST]
+
+- name: Magnesium oxide
+  cas: "1309-48-4"
+  formula: "MgO"
+  hf_kj_mol: -601.6
+  density_g_cm3: 3.58
+  oxygen_balance_pct: null
+  class: stabiliser
+  sources: [NIST, Kubota2015]
+
+- name: Calcium carbonate
+  cas: "471-34-1"
+  formula: "CaCO₃"
+  hf_kj_mol: -1207.6
+  density_g_cm3: 2.71
+  oxygen_balance_pct: null
+  class: stabiliser
+  sources: [NIST]
+
+- name: N-methyl-p-nitroaniline
+  cas: "100-15-2"
+  formula: "C₇H₈N₂O₂"
+  hf_kj_mol: null
+  density_g_cm3: 1.20
+  oxygen_balance_pct: null
+  class: stabiliser
+  sources: [Kubota2015]
+
+- name: HX-878
+  cas: null
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 1.06
+  oxygen_balance_pct: null
+  class: stabiliser
+  sources: [Sutton2016]
+
+# ── Burn-rate Modifiers ───────────────────────────────────────────────────────
+
+- name: Copper chromite
+  cas: "12053-18-8"
+  formula: "CuCr₂O₄"
+  hf_kj_mol: -1291.2
+  density_g_cm3: 5.40
+  oxygen_balance_pct: null
+  class: burn_rate_modifier
+  sources: [Kubota2015, Sutton2016]
+
+- name: Ferrocene
+  cas: "102-54-5"
+  formula: "C₁₀H₁₀Fe"
+  hf_kj_mol: -156.1
+  density_g_cm3: 1.49
+  oxygen_balance_pct: null
+  class: burn_rate_modifier
+  sources: [NIST, Kubota2015]
+
+- name: n-Butyl ferrocene
+  cas: "31904-29-7"
+  formula: "C₁₄H₁₈Fe"
+  hf_kj_mol: null
+  density_g_cm3: 1.19
+  oxygen_balance_pct: null
+  class: burn_rate_modifier
+  sources: [Kubota2015]
+
+- name: Catocene
+  cas: "12080-32-9"
+  formula: "C₂₄H₂₆Fe₂"
+  hf_kj_mol: null
+  density_g_cm3: 1.31
+  oxygen_balance_pct: null
+  class: burn_rate_modifier
+  sources: [Kubota2015]
+
+- name: Lead chromate
+  cas: "7758-97-6"
+  formula: "PbCrO₄"
+  hf_kj_mol: -930.9
+  density_g_cm3: 6.12
+  oxygen_balance_pct: null
+  class: burn_rate_modifier
+  sources: [NIST, Kubota2015]
+
+- name: Lead stearate
+  cas: "7428-48-0"
+  formula: "C₃₆H₇₀O₄Pb"
+  hf_kj_mol: null
+  density_g_cm3: 1.40
+  oxygen_balance_pct: null
+  class: burn_rate_modifier
+  sources: [Kubota2015]
+
+- name: Lead salicylate
+  cas: "15748-73-9"
+  formula: "C₁₄H₁₀O₆Pb"
+  hf_kj_mol: null
+  density_g_cm3: 2.30
+  oxygen_balance_pct: null
+  class: burn_rate_modifier
+  sources: [Kubota2015]
+
+- name: Copper(II) stearate
+  cas: "660-60-6"
+  formula: "C₃₆H₇₀CuO₄"
+  hf_kj_mol: null
+  density_g_cm3: 1.20
+  oxygen_balance_pct: null
+  class: burn_rate_modifier
+  sources: [Kubota2015]
+
+- name: Tin(IV) oxide
+  cas: "18282-10-5"
+  formula: "SnO₂"
+  hf_kj_mol: -577.6
+  density_g_cm3: 6.95
+  oxygen_balance_pct: null
+  class: burn_rate_modifier
+  sources: [NIST]
+
+- name: Lead(II,IV) oxide
+  cas: "1314-41-6"
+  formula: "Pb₃O₄"
+  hf_kj_mol: -718.7
+  density_g_cm3: 9.07
+  oxygen_balance_pct: null
+  class: burn_rate_modifier
+  sources: [NIST, Kubota2015]
+
+- name: Cobalt(II) oxide
+  cas: "1307-96-6"
+  formula: "CoO"
+  hf_kj_mol: -237.9
+  density_g_cm3: 6.44
+  oxygen_balance_pct: null
+  class: burn_rate_modifier
+  sources: [NIST]
+
+- name: Carbon black
+  cas: "1333-86-4"
+  formula: "C"
+  hf_kj_mol: 0.0
+  density_g_cm3: 1.80
+  oxygen_balance_pct: null
+  class: burn_rate_modifier
+  sources: [Kubota2015]
+
+- name: MAPO
+  cas: "57-39-6"
+  formula: "C₁₂H₂₄N₃O₃P"
+  hf_kj_mol: null
+  density_g_cm3: 1.04
+  oxygen_balance_pct: null
+  class: burn_rate_modifier
+  sources: [Sutton2016]
+
+- name: TEPAN
+  cas: "4097-89-6"
+  formula: "C₁₂H₂₄N₄"
+  hf_kj_mol: null
+  density_g_cm3: 0.92
+  oxygen_balance_pct: null
+  class: burn_rate_modifier
+  sources: [Sutton2016]
+
+- name: Aluminium oxide
+  cas: "1344-28-1"
+  formula: "Al₂O₃"
+  hf_kj_mol: -1675.7
+  density_g_cm3: 3.99
+  oxygen_balance_pct: null
+  class: burn_rate_modifier
+  sources: [NIST]
+
+# ── Nanomaterials ─────────────────────────────────────────────────────────────
+
+- name: Nano-aluminium
+  cas: "7429-90-5"
+  formula: "Al"
+  hf_kj_mol: 0.0
+  density_g_cm3: 2.70
+  oxygen_balance_pct: null
+  class: nanomaterial
+  sources: [Kubota2015, Sutton2016]
+
+- name: Nano-boron
+  cas: "7440-42-8"
+  formula: "B"
+  hf_kj_mol: 0.0
+  density_g_cm3: 2.34
+  oxygen_balance_pct: null
+  class: nanomaterial
+  sources: [Kubota2015]
+
+- name: Nano-bismuth(III) oxide
+  cas: "1304-76-3"
+  formula: "Bi₂O₃"
+  hf_kj_mol: -573.9
+  density_g_cm3: 8.90
+  oxygen_balance_pct: null
+  class: nanomaterial
+  sources: [Kubota2015]
+
+- name: Nano-copper(II) oxide
+  cas: "1317-38-0"
+  formula: "CuO"
+  hf_kj_mol: -157.3
+  density_g_cm3: 6.31
+  oxygen_balance_pct: null
+  class: nanomaterial
+  sources: [Kubota2015]
+
+- name: Nano-iron(III) oxide
+  cas: "1309-37-1"
+  formula: "Fe₂O₃"
+  hf_kj_mol: -824.2
+  density_g_cm3: 5.25
+  oxygen_balance_pct: null
+  class: nanomaterial
+  sources: [Kubota2015]
+
+- name: Nano-aluminium oxide
+  cas: "1344-28-1"
+  formula: "Al₂O₃"
+  hf_kj_mol: -1675.7
+  density_g_cm3: 3.99
+  oxygen_balance_pct: null
+  class: nanomaterial
+  sources: [Kubota2015]
+
+- name: VGCNF
+  cas: null
+  formula: "C"
+  hf_kj_mol: null
+  density_g_cm3: 2.10
+  oxygen_balance_pct: null
+  class: nanomaterial
+  sources: [Kubota2015]
+
+- name: Silver nanoparticles
+  cas: "7440-22-4"
+  formula: "Ag"
+  hf_kj_mol: 0.0
+  density_g_cm3: 10.50
+  oxygen_balance_pct: null
+  class: nanomaterial
+  sources: [Kubota2015]
+
+- name: Nano-molybdenum trioxide
+  cas: "1313-27-5"
+  formula: "MoO₃"
+  hf_kj_mol: -745.1
+  density_g_cm3: 4.69
+  oxygen_balance_pct: null
+  class: nanomaterial
+  sources: [Kubota2015]
+
+- name: Nano-tungsten trioxide
+  cas: "1314-35-8"
+  formula: "WO₃"
+  hf_kj_mol: -842.9
+  density_g_cm3: 7.16
+  oxygen_balance_pct: null
+  class: nanomaterial
+  sources: [Kubota2015]
+
+# ── Bonding Agents ────────────────────────────────────────────────────────────
+
+- name: HX-752
+  cas: null
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 1.05
+  oxygen_balance_pct: null
+  class: bonding_agent
+  sources: [Sutton2016]
+
+- name: HX-874
+  cas: null
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 1.08
+  oxygen_balance_pct: null
+  class: bonding_agent
+  sources: [Sutton2016]
+
+- name: MTPP
+  cas: "791-28-6"
+  formula: "C₁₈H₁₅P"
+  hf_kj_mol: null
+  density_g_cm3: 1.09
+  oxygen_balance_pct: null
+  class: bonding_agent
+  sources: [Sutton2016]
+
+- name: SPB-100
+  cas: null
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 1.04
+  oxygen_balance_pct: null
+  class: bonding_agent
+  sources: [Sutton2016]
+
+- name: Polyfunctional aziridine (XM)
+  cas: null
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 1.06
+  oxygen_balance_pct: null
+  class: bonding_agent
+  sources: [Sutton2016]
+
+- name: Dioctyl adipate (DOA)
+  cas: "123-79-5"
+  formula: "C₂₂H₄₂O₄"
+  hf_kj_mol: null
+  density_g_cm3: 0.926
+  oxygen_balance_pct: null
+  class: bonding_agent
+  sources: [Sutton2016]
+
+# ── Pyrotechnic Ingredients ───────────────────────────────────────────────────
+
+- name: Antimony(III) sulfide
+  cas: "1345-04-6"
+  formula: "Sb₂S₃"
+  hf_kj_mol: -174.9
+  density_g_cm3: 4.56
+  oxygen_balance_pct: null
+  class: pyrotechnic
+  sources: [NIST, Kubota2015]
+
+- name: Red phosphorus
+  cas: "7723-14-0"
+  formula: "P"
+  hf_kj_mol: -17.6
+  density_g_cm3: 2.34
+  oxygen_balance_pct: null
+  class: pyrotechnic
+  sources: [NIST, Kubota2015]
+
+- name: Dextrin
+  cas: "9004-53-9"
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 1.04
+  oxygen_balance_pct: null
+  class: pyrotechnic
+  sources: [Kubota2015]
+
+- name: Shellac
+  cas: "9000-59-3"
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 1.15
+  oxygen_balance_pct: null
+  class: pyrotechnic
+  sources: [Kubota2015]
+
+- name: Boron carbide
+  cas: "12069-32-8"
+  formula: "B₄C"
+  hf_kj_mol: -71.1
+  density_g_cm3: 2.52
+  oxygen_balance_pct: null
+  class: pyrotechnic
+  sources: [NIST]
+
+- name: Strontium carbonate
+  cas: "1633-05-2"
+  formula: "SrCO₃"
+  hf_kj_mol: -1220.1
+  density_g_cm3: 3.74
+  oxygen_balance_pct: null
+  class: pyrotechnic
+  sources: [NIST, Kubota2015]
+
+- name: Barium carbonate
+  cas: "513-77-9"
+  formula: "BaCO₃"
+  hf_kj_mol: -1213.0
+  density_g_cm3: 4.29
+  oxygen_balance_pct: null
+  class: pyrotechnic
+  sources: [NIST, Kubota2015]
+
+- name: Strontium oxalate
+  cas: "814-95-9"
+  formula: "SrC₂O₄"
+  hf_kj_mol: -1381.0
+  density_g_cm3: 2.74
+  oxygen_balance_pct: null
+  class: pyrotechnic
+  sources: [Kubota2015]
+
+- name: Barium oxalate
+  cas: "516-02-9"
+  formula: "BaC₂O₄"
+  hf_kj_mol: -1351.0
+  density_g_cm3: 3.35
+  oxygen_balance_pct: null
+  class: pyrotechnic
+  sources: [Kubota2015]
+
+- name: Sulfur
+  cas: "7704-34-9"
+  formula: "S"
+  hf_kj_mol: 0.0
+  density_g_cm3: 2.07
+  oxygen_balance_pct: null
+  class: pyrotechnic
+  sources: [NIST, Kubota2015]
+
+# ── Curing Agents ─────────────────────────────────────────────────────────────
+
+- name: Isophorone diisocyanate
+  cas: "4098-71-9"
+  formula: "C₁₂H₁₈N₂O₂"
+  hf_kj_mol: null
+  density_g_cm3: 1.062
+  oxygen_balance_pct: null
+  class: curing_agent
+  sources: [Sutton2016, Kubota2015]
+
+- name: Toluene diisocyanate
+  cas: "26471-62-5"
+  formula: "C₉H₆N₂O₂"
+  hf_kj_mol: null
+  density_g_cm3: 1.22
+  oxygen_balance_pct: null
+  class: curing_agent
+  sources: [Sutton2016]
+
+- name: MDI
+  cas: "101-68-8"
+  formula: "C₁₅H₁₀N₂O₂"
+  hf_kj_mol: null
+  density_g_cm3: 1.19
+  oxygen_balance_pct: null
+  class: curing_agent
+  sources: [Sutton2016]
+
+- name: DDI
+  cas: "34403-69-1"
+  formula: "C₁₃H₂₂N₂O₂"
+  hf_kj_mol: null
+  density_g_cm3: 0.98
+  oxygen_balance_pct: null
+  class: curing_agent
+  sources: [Sutton2016]
+
+# ── Specialty / Solvents ─────────────────────────────────────────────────────
+
+- name: Ammonium dinitramide (ADN) solution
+  cas: "140456-78-6"
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 1.40
+  oxygen_balance_pct: null
+  class: specialty
+  sources: [Meyer2007, Agrawal2010]
+
+- name: Acetone
+  cas: "67-64-1"
+  formula: "C₃H₆O"
+  hf_kj_mol: -248.4
+  density_g_cm3: 0.791
+  oxygen_balance_pct: -165.5
+  class: specialty
+  sources: [NIST]
+
+- name: Ethyl acetate
+  cas: "141-78-6"
+  formula: "C₄H₈O₂"
+  hf_kj_mol: -479.0
+  density_g_cm3: 0.902
+  oxygen_balance_pct: -146.0
+  class: specialty
+  sources: [NIST]
+
+- name: Wax (paraffin)
+  cas: "8002-74-2"
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 0.900
+  oxygen_balance_pct: null
+  class: specialty
+  sources: [Kubota2015]
+
+- name: Hydrocarbon fuel oil
+  cas: null
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 0.825
+  oxygen_balance_pct: null
+  class: specialty
+  sources: [Kubota2015]
+
+- name: Ammonium nitrate fuel oil (ANFO)
+  cas: null
+  formula: null
+  hf_kj_mol: null
+  density_g_cm3: 0.85
+  oxygen_balance_pct: null
+  class: specialty
+  sources: [Cooper1996]
+
+- name: DMNB (taggant)
+  cas: "3964-18-9"
+  formula: "C₆H₁₄N₂O₄"
+  hf_kj_mol: null
+  density_g_cm3: 1.05
+  oxygen_balance_pct: null
+  class: specialty
+  sources: [Meyer2007]
+
+- name: Calcium sulfate (anhydrite)
+  cas: "7778-18-9"
+  formula: "CaSO₄"
+  hf_kj_mol: -1434.5
+  density_g_cm3: 2.96
+  oxygen_balance_pct: null
+  class: specialty
+  sources: [NIST]
+
+- name: Silicon dioxide
+  cas: "7631-86-9"
+  formula: "SiO₂"
+  hf_kj_mol: -910.7
+  density_g_cm3: 2.20
+  oxygen_balance_pct: null
+  class: specialty
+  sources: [NIST]

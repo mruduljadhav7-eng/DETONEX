@@ -252,6 +252,14 @@ interface PropellantIngredient {
   tradeNameOf?: string;
   /** Supplier / manufacturer name for trade-name entries (e.g. "Chemring Nobel") */
   supplier?: string;
+  /** CAS registry number (Dobratz / NIST source) */
+  cas?: string;
+  /** Standard enthalpy of formation at 298 K, kJ/mol (Dobratz / NIST) */
+  hf_kj_mol?: number;
+  /** Oxygen balance, % (standard formula: OB% = 1600/MW × (O − 2C − H/2)) */
+  ob_pct?: number;
+  /** Literature source keys (e.g. ["Dobratz1985", "NIST"]) */
+  sources?: string[];
 }
 
 const PROPELLANT_INGREDIENTS: PropellantIngredient[] = [
@@ -482,7 +490,55 @@ function dbItemToIngredient(item: Record<string, unknown>): PropellantIngredient
     mw: (item.molecular_weight as number | null) ?? undefined,
     is_custom: !!(item.is_custom as boolean),
     custom_id: (item.id as number | null) ?? undefined,
+    cas: (item.cas as string | null) ?? undefined,
+    hf_kj_mol: (item.hf_kj_mol as number | null) ?? undefined,
+    ob_pct: (item.oxygen_balance_pct as number | null) ?? undefined,
+    sources: Array.isArray(item.sources) ? (item.sources as string[]) : undefined,
   };
+}
+
+// ── Reactant DB cache (CAS / Hf / OB% / sources from YAML database) ──────────
+// Fetched from /database/reactants; falls back to bundled reactants.json.
+interface ReactantDbEntry {
+  name: string;
+  cas: string | null;
+  hf_kj_mol: number | null;
+  density_g_cm3: number | null;
+  oxygen_balance_pct: number | null;
+  sources: string[];
+  class: string | null;
+}
+let _reactantDbMap: Map<string, ReactantDbEntry> | null = null;
+
+function _normKey(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+async function _loadReactantDb(base: string): Promise<Map<string, ReactantDbEntry>> {
+  if (_reactantDbMap !== null) return _reactantDbMap;
+  let items: ReactantDbEntry[] = [];
+  try {
+    const resp = await fetch(`${base}/api/ballistics/database/reactants?limit=2000`);
+    if (resp.ok) {
+      const data = await resp.json() as { items?: ReactantDbEntry[] };
+      items = data.items ?? [];
+    }
+  } catch { /* fallthrough to offline bundle */ }
+  if (items.length === 0) {
+    try {
+      const resp = await fetch(`${(import.meta.env.BASE_URL ?? "/").replace(/\/$/, "")}/reactants.json`);
+      if (resp.ok) {
+        const data = await resp.json() as { reactants?: ReactantDbEntry[] };
+        items = data.reactants ?? [];
+      }
+    } catch { /* no-op */ }
+  }
+  const map = new Map<string, ReactantDbEntry>();
+  for (const entry of items) {
+    if (entry.name) map.set(_normKey(entry.name), entry);
+  }
+  _reactantDbMap = map;
+  return map;
 }
 
 // Module-level ingredient cache: populated once when the DB fetch succeeds.
@@ -13653,6 +13709,14 @@ function ResultsModal({
                     );
                   })()}
 
+                  {/* Estimated combustion products panel */}
+                  {tabFormulation?.composition && tabFormulation.composition.length > 0 && (
+                    <EstimatedProductsPanel
+                      composition={tabFormulation.composition}
+                      ingredients={_allDbComponentsCache ?? PROPELLANT_INGREDIENTS}
+                    />
+                  )}
+
                   {/* Optimal O/F callout */}
                   {(() => {
                     const ispOf = tabPhysics.isp_of_curve;
@@ -15843,6 +15907,93 @@ const CATEGORY_ORDER = [
 // Module-level cache for all DB components (populated once on first panel open)
 let _allDbComponentsCache: PropellantIngredient[] | null = null;
 
+// ── Estimated combustion products helper ──────────────────────────────────────
+// Simple elemental-balance model: Cl→HCl, H→H₂O, C→CO₂ (O-rich) or CO, N→N₂,
+// Al→Al₂O₃, Mg→MgO, B→B₂O₃.  Results labeled "estimated" — not CEA output.
+interface EstimatedProduct { formula: string; note?: string }
+
+function _computeEstimatedProducts(composition: { component: string }[], ingredients: PropellantIngredient[]): EstimatedProduct[] {
+  const normMap = new Map(ingredients.map(i => [normIngredient(i.name), i]));
+  let hasC = false, hasH = false, hasCl = false, hasAl = false, hasMg = false;
+  let hasB = false, hasSi = false, hasN = false, hasO = false, hasPb = false;
+  let hasSr = false, hasBa = false, hasK = false, hasFe = false;
+
+  for (const row of composition) {
+    const ing = normMap.get(normIngredient(row.component));
+    const formula = ing?.formula ?? "";
+    if (/C/i.test(formula)) hasC = true;
+    if (/H/i.test(formula)) hasH = true;
+    if (/Cl/i.test(formula)) hasCl = true;
+    if (/Al/i.test(formula)) hasAl = true;
+    if (/Mg/i.test(formula)) hasMg = true;
+    if (/\bB\b|B₂|[^a-z]B[^a-z]/.test(formula)) hasB = true;
+    if (/Si/i.test(formula)) hasSi = true;
+    if (/N/i.test(formula)) hasN = true;
+    if (/O/i.test(formula)) hasO = true;
+    if (/Pb/i.test(formula)) hasPb = true;
+    if (/Sr/i.test(formula)) hasSr = true;
+    if (/Ba/i.test(formula)) hasBa = true;
+    if (/\bK\b|K₂|KNO|KClO/.test(formula)) hasK = true;
+    if (/Fe/i.test(formula)) hasFe = true;
+  }
+
+  const products: EstimatedProduct[] = [];
+  if (hasCl && hasH) products.push({ formula: "HCl", note: "from Cl⁻" });
+  if (hasH) products.push({ formula: "H₂O" });
+  if (hasC && hasO) products.push({ formula: "CO₂", note: "O-rich" });
+  if (hasC && !hasO) products.push({ formula: "CO", note: "fuel-rich" });
+  if (hasN) products.push({ formula: "N₂" });
+  if (hasAl) products.push({ formula: "Al₂O₃" });
+  if (hasMg) products.push({ formula: "MgO" });
+  if (hasB) products.push({ formula: "B₂O₃" });
+  if (hasSi) products.push({ formula: "SiO₂" });
+  if (hasK) products.push({ formula: "KCl", note: "or KOH" });
+  if (hasSr) products.push({ formula: "SrO" });
+  if (hasBa) products.push({ formula: "BaO" });
+  if (hasPb) products.push({ formula: "PbO", note: "condensed" });
+  if (hasFe) products.push({ formula: "Fe₂O₃", note: "partial" });
+  return products;
+}
+
+function EstimatedProductsPanel({ composition, ingredients }: { composition: { component: string }[]; ingredients: PropellantIngredient[] }) {
+  const [open, setOpen] = useState(false);
+  const products = useMemo(() => _computeEstimatedProducts(composition, ingredients), [composition, ingredients]);
+  if (products.length === 0) return null;
+  return (
+    <div className="rounded-lg border border-border/30 bg-muted/5 overflow-hidden">
+      <button
+        onClick={() => setOpen(v => !v)}
+        className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-muted/10 transition-colors"
+      >
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold text-foreground/60 uppercase tracking-wider">Estimated Major Products</span>
+          <span className="px-1.5 py-0 text-[11px] font-semibold border rounded bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400">estimated</span>
+        </div>
+        {open ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/40" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/40" />}
+      </button>
+      {open && (
+        <div className="px-3 pb-3 space-y-2">
+          <p className="text-[11px] text-muted-foreground/40 leading-snug">
+            Elemental-balance estimate — not CEA output. Actual equilibrium product mix depends on O/F ratio, pressure, and temperature.
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {products.map(p => (
+              <span
+                key={p.formula}
+                title={p.note}
+                className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mono border rounded bg-sky-500/8 border-sky-500/25 text-sky-700 dark:text-sky-400"
+              >
+                {p.formula}
+                {p.note && <span className="text-[10px] font-sans text-muted-foreground/50">({p.note})</span>}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function SupportedIngredientsPanel() {
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -15862,6 +16013,7 @@ function SupportedIngredientsPanel() {
   const [addError, setAddError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [familyDropdownOpen, setFamilyDropdownOpen] = useState(false);
+  const [reactantMap, setReactantMap] = useState<Map<string, ReactantDbEntry>>(new Map());
 
   // Eager lightweight fetches for the header badge counts
   useEffect(() => {
@@ -15896,6 +16048,13 @@ function SupportedIngredientsPanel() {
       })
       .catch(() => {})
       .finally(() => setLoading(false));
+  }, [open]);
+
+  // Load reactant DB (CAS / Hf / OB% / sources) lazily when panel first opens
+  useEffect(() => {
+    if (!open) return;
+    const base = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
+    _loadReactantDb(base).then(map => setReactantMap(map)).catch(() => {});
   }, [open]);
 
   const displayList = allComponents.length > 0 ? allComponents : PROPELLANT_INGREDIENTS;
@@ -16238,6 +16397,11 @@ function SupportedIngredientsPanel() {
                   <div className="divide-y divide-border/20">
                     {items.map(ing => {
                       const chips = chipAliases(ing);
+                      const rxn = reactantMap.get(_normKey(ing.name));
+                      const cas     = ing.cas     ?? rxn?.cas     ?? null;
+                      const hfKj    = ing.hf_kj_mol ?? rxn?.hf_kj_mol ?? null;
+                      const obPct   = ing.ob_pct  ?? rxn?.oxygen_balance_pct ?? null;
+                      const sources = ing.sources  ?? rxn?.sources ?? [];
                       return (
                         <div key={ing.name} className="px-3 py-2.5 flex items-start justify-between gap-3 hover:bg-muted/5 transition-colors">
                           <div className="min-w-0 flex-1 space-y-0.5">
@@ -16255,7 +16419,25 @@ function SupportedIngredientsPanel() {
                               {ing.formula && (
                                 <span className="text-xs font-mono text-foreground/50">{ing.formula}</span>
                               )}
+                              {cas && (
+                                <span className="text-[11px] font-mono text-muted-foreground/45" title="CAS Registry Number">CAS {cas}</span>
+                              )}
+                              {obPct != null && (
+                                <span
+                                  className={cn("text-[11px] font-mono", obPct >= 0 ? "text-sky-600 dark:text-sky-400" : "text-amber-600 dark:text-amber-400")}
+                                  title="Oxygen balance (%)"
+                                >
+                                  OB {obPct >= 0 ? "+" : ""}{obPct.toFixed(1)}%
+                                </span>
+                              )}
                             </div>
+                            {sources.length > 0 && (
+                              <div className="flex items-center gap-1 flex-wrap mt-0.5">
+                                {sources.map(src => (
+                                  <span key={src} className="text-[10px] px-1 py-0 border rounded bg-violet-500/8 border-violet-500/20 text-violet-600 dark:text-violet-400 font-mono">{src}</span>
+                                ))}
+                              </div>
+                            )}
                           </div>
                           <div className="flex items-center gap-3 shrink-0 text-right">
                             {ing.density != null && (
@@ -16268,6 +16450,12 @@ function SupportedIngredientsPanel() {
                               <div className="text-right">
                                 <div className="text-xs font-mono text-foreground/70 font-semibold">{ing.mw.toFixed(1)}</div>
                                 <div className="text-[13px] text-muted-foreground/40 tracking-wide">g/mol</div>
+                              </div>
+                            )}
+                            {hfKj != null && (
+                              <div className="text-right" title="Standard enthalpy of formation at 298 K">
+                                <div className={cn("text-xs font-mono font-semibold", hfKj < 0 ? "text-sky-700 dark:text-sky-400" : "text-amber-600 dark:text-amber-400")}>{hfKj >= 0 ? "+" : ""}{hfKj.toFixed(1)}</div>
+                                <div className="text-[11px] text-muted-foreground/40 tracking-wide">kJ/mol</div>
                               </div>
                             )}
                             {ing.is_custom && ing.custom_id != null && (

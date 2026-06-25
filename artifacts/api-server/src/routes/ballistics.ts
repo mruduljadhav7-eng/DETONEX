@@ -263,6 +263,19 @@ router.delete("/ballistics/components/custom/:id", async (req, res) => {
   }
 });
 
+// ── Reactant / ingredient database (YAML-sourced) ─────────────────────────────
+router.get("/ballistics/database/reactants", async (req, res) => {
+  try {
+    const qs = new URLSearchParams(req.query as Record<string, string>).toString();
+    const path = `/database/reactants${qs ? `?${qs}` : ""}`;
+    const { data, status } = await proxyToPythonGet(path);
+    res.status(status).json(data);
+  } catch (err: any) {
+    const msg = err?.name === "AbortError" ? "Ballistics engine timed out" : (err?.message ?? "Unknown error");
+    res.status(502).json({ error: "BallisticsEngineError", message: msg });
+  }
+});
+
 router.post("/ballistics/optimize/stream", (req, res) => {
   const parsed = url.parse(BALLISTICS_PY_URL);
   const postBody = JSON.stringify(req.body);
