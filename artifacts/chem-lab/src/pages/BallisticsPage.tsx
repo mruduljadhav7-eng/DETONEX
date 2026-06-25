@@ -629,6 +629,8 @@ function IngredientCombobox({
   const [densityMin, setDensityMin] = useState(PICKER_DENSITY_MIN);
   const [densityMax, setDensityMax] = useState(PICKER_DENSITY_MAX);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [sortKey, setSortKey]   = useState<"name" | "ob" | "density" | null>(null);
+  const [sortDir, setSortDir]   = useState<"asc" | "desc">("asc");
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -663,8 +665,40 @@ function IngredientCombobox({
     if (densityActive) {
       list = list.filter(i => i.density === undefined || (i.density >= densityMin && i.density <= densityMax));
     }
-    return searchIngredients(value, list).slice(0, value.trim() ? 10 : 14);
-  }, [value, allIngredients, filterCategory, obMin, obMax, densityMin, densityMax, obActive, densityActive]);
+    let result = searchIngredients(value, list).slice(0, value.trim() ? 10 : 14);
+
+    // When no query, default to name-alpha; with query, default to relevance.
+    // An explicit sortKey always overrides the default.
+    const key = sortKey ?? (value.trim() ? null : "name");
+    if (key) {
+      const INF = sortDir === "asc" ? Infinity : -Infinity;
+      result = [...result].sort((a, b) => {
+        let cmp = 0;
+        if (key === "name") {
+          cmp = a.name.localeCompare(b.name);
+        } else if (key === "ob") {
+          const av = a.ob_pct ?? INF;
+          const bv = b.ob_pct ?? INF;
+          cmp = av - bv;
+        } else {
+          const av = a.density ?? INF;
+          const bv = b.density ?? INF;
+          cmp = av - bv;
+        }
+        return sortDir === "asc" ? cmp : -cmp;
+      });
+    }
+    return result;
+  }, [value, allIngredients, filterCategory, obMin, obMax, densityMin, densityMax, obActive, densityActive, sortKey, sortDir]);
+
+  function handleSortClick(key: "name" | "ob" | "density") {
+    if (sortKey === key) {
+      if (sortDir === "asc") { setSortDir("desc"); }
+      else { setSortKey(null); setSortDir("asc"); }
+    } else {
+      setSortKey(key); setSortDir("asc");
+    }
+  }
 
   function resetFilters() {
     setFilterCategory(null);
@@ -673,6 +707,8 @@ function IngredientCombobox({
     setDensityMin(PICKER_DENSITY_MIN);
     setDensityMax(PICKER_DENSITY_MAX);
     setShowAdvanced(false);
+    setSortKey(null);
+    setSortDir("asc");
   }
 
   function closeDropdown() {
@@ -852,6 +888,36 @@ function IngredientCombobox({
               </div>
             )}
           </div>
+
+          {/* ── Sort header ── */}
+          {suggestions.length > 0 && (
+            <div className="flex items-center gap-0 px-2 py-1 border-b border-border/25 bg-muted/15">
+              {(["name", "ob", "density"] as const).map(key => {
+                const label = key === "name" ? "Name" : key === "ob" ? "OB%" : "ρ";
+                const active = sortKey === key || (sortKey === null && key === "name" && !value.trim());
+                const dir = active ? (sortKey === null ? "asc" : sortDir) : null;
+                return (
+                  <button
+                    key={key}
+                    onMouseDown={e => { e.preventDefault(); handleSortClick(key); }}
+                    title={`Sort by ${label}`}
+                    className={cn(
+                      "flex items-center gap-0.5 px-2 py-0.5 rounded text-[10px] font-medium transition-colors select-none",
+                      active
+                        ? "text-primary bg-primary/10"
+                        : "text-muted-foreground/50 hover:text-muted-foreground/80 hover:bg-muted/40"
+                    )}
+                  >
+                    {label}
+                    <svg className="w-2.5 h-2.5 ml-0.5 shrink-0" viewBox="0 0 8 10" fill="none" stroke="currentColor" strokeWidth="1.4">
+                      {(!dir || dir === "asc") && <path d="M4 7V2M2 4l2-2 2 2" opacity={dir === "asc" || !dir ? "1" : "0.25"} />}
+                      {(!dir || dir === "desc") && <path d="M4 3v5M2 6l2 2 2-2" opacity={dir === "desc" || !dir ? "1" : "0.25"} />}
+                    </svg>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* ── Results list ── */}
           {suggestions.length === 0 ? (
