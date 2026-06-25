@@ -1,4 +1,6 @@
 {
+  "version": 1,
+  "count": 402,
   "reactants": [
     {
       "name": "Lead azide",
@@ -5058,7 +5060,5 @@
         "NIST"
       ]
     }
-  ],
-  "count": 402,
-  "version": "2.0.0"
+  ]
 }
