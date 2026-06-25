@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import {
   Search, X, Download, ChevronUp, ChevronDown, ChevronsUpDown,
-  Database, AlertTriangle, Loader2, Filter,
+  Database, AlertTriangle, Loader2, Filter, ExternalLink,
+  ChevronLeft, ChevronRight, FlaskConical,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useShell } from "@/components/shell/AppShell";
@@ -65,15 +66,30 @@ const CLASS_COLORS: Record<string, string> = {
   specialty:             "bg-slate-500/10 border-slate-500/30 text-slate-700 dark:text-slate-400",
 };
 
+// Source key → full citation label (for tooltip / panel display)
+const SOURCE_LABELS: Record<string, string> = {
+  Dobratz1985:  "Dobratz & Crawford, LLNL Explosives Handbook (1985)",
+  Dobratz1985b: "Dobratz, LLNL Properties of Chemical Explosives (1972/1985)",
+  Meyer2007:    "Meyer, Köhler & Homburg, Explosives 6th ed. (2007)",
+  Cooper1996:   "Cooper, Explosives Engineering (1996)",
+  Kubota2015:   "Kubota, Propellants and Explosives 3rd ed. (2015)",
+  NIST:         "NIST Chemistry WebBook",
+  Akhavan2011:  "Akhavan, The Chemistry of Explosives 3rd ed. (2011)",
+  Agrawal2010:  "Agrawal, High Energy Materials (2010)",
+  Sutton2016:   "Sutton & Biblarz, Rocket Propulsion Elements 9th ed. (2016)",
+  ICT2002:      "ICT Thermochemical Tables, Fraunhofer ICT (2002)",
+  Teipel2005:   "Teipel, Energetic Materials (2005)",
+};
+
 const COLUMNS: { key: SortKey; label: string; title: string; align: "left" | "right" | "center"; width: string }[] = [
-  { key: "name",               label: "Name",       title: "Compound name",                  align: "left",   width: "w-48"  },
-  { key: "class",              label: "Class",      title: "Functional class",               align: "left",   width: "w-36"  },
-  { key: "formula",            label: "Formula",    title: "Molecular formula",              align: "left",   width: "w-28"  },
-  { key: "cas",                label: "CAS",        title: "CAS Registry Number",            align: "left",   width: "w-24"  },
+  { key: "name",               label: "Name",        title: "Compound name",                  align: "left",   width: "w-48"  },
+  { key: "class",              label: "Class",       title: "Functional class",               align: "left",   width: "w-36"  },
+  { key: "formula",            label: "Formula",     title: "Molecular formula",              align: "left",   width: "w-28"  },
+  { key: "cas",                label: "CAS",         title: "CAS Registry Number",            align: "left",   width: "w-24"  },
   { key: "hf_kj_mol",          label: "Hf (kJ/mol)", title: "Standard enthalpy of formation", align: "right",  width: "w-24"  },
-  { key: "density_g_cm3",      label: "ρ (g/cm³)",  title: "Density at 20 °C",              align: "right",  width: "w-20"  },
-  { key: "oxygen_balance_pct", label: "OB%",        title: "Oxygen balance (CO₂ basis)",     align: "right",  width: "w-16"  },
-  { key: "sources",            label: "Sources",    title: "Literature sources",             align: "left",   width: "w-44"  },
+  { key: "density_g_cm3",      label: "ρ (g/cm³)",   title: "Density at 20 °C",              align: "right",  width: "w-20"  },
+  { key: "oxygen_balance_pct", label: "OB%",         title: "Oxygen balance (CO₂ basis)",     align: "right",  width: "w-16"  },
+  { key: "sources",            label: "Sources",     title: "Literature sources",             align: "left",   width: "w-44"  },
 ];
 
 // ── Utility ───────────────────────────────────────────────────────────────────
@@ -112,6 +128,12 @@ function exportCsv(rows: ReactantEntry[]) {
   URL.revokeObjectURL(url);
 }
 
+// Return a NIST WebBook URL for a CAS number (or null if no valid CAS)
+function nistUrl(cas: string | null): string | null {
+  if (!cas || cas === "no CAS" || !/^\d/.test(cas)) return null;
+  return `https://webbook.nist.gov/cgi/cbook.cgi?ID=${encodeURIComponent(cas)}&Units=SI`;
+}
+
 // ── Data loading ──────────────────────────────────────────────────────────────
 
 let _cachedAll: ReactantEntry[] | null = null;
@@ -147,6 +169,232 @@ async function loadAllReactants(base: string): Promise<ReactantEntry[]> {
   return _cachedAll;
 }
 
+// ── Detail panel ──────────────────────────────────────────────────────────────
+
+interface DetailPanelProps {
+  entry: ReactantEntry;
+  idx: number;
+  total: number;
+  onClose: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+}
+
+function DetailPanel({ entry: r, idx, total, onClose, onPrev, onNext }: DetailPanelProps) {
+  const hfColor = r.hf_kj_mol == null ? "text-muted-foreground/40"
+    : r.hf_kj_mol > 0 ? "text-orange-600 dark:text-orange-400"
+    : "text-blue-600 dark:text-blue-400";
+
+  const obColor = r.oxygen_balance_pct == null ? "text-muted-foreground/40"
+    : r.oxygen_balance_pct > 0 ? "text-emerald-600 dark:text-emerald-400"
+    : r.oxygen_balance_pct < -30 ? "text-red-600 dark:text-red-400"
+    : "text-foreground/70";
+
+  const classCls = r.class ? (CLASS_COLORS[r.class] ?? "bg-muted/10 border-border/30 text-foreground/50") : "";
+  const nist = nistUrl(r.cas);
+
+  function Row({ label, children }: { label: string; children: React.ReactNode }) {
+    return (
+      <div className="flex items-start gap-3 py-2.5 border-b border-border/20 last:border-0">
+        <span className="w-28 flex-shrink-0 text-[11px] font-medium text-muted-foreground/60 pt-px leading-snug">{label}</span>
+        <span className="flex-1 text-sm leading-snug">{children}</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col h-full bg-background border-l border-border/50">
+      {/* Panel header */}
+      <div className="flex items-center gap-2 px-4 py-2.5 border-b border-border/40 bg-muted/20 flex-shrink-0">
+        <FlaskConical className="w-3.5 h-3.5 text-sky-500 flex-shrink-0" />
+        <span className="text-xs font-semibold text-foreground/70 flex-1 truncate" title={r.name}>
+          {r.name}
+        </span>
+
+        {/* Navigation */}
+        <div className="flex items-center gap-1">
+          <button
+            onClick={onPrev}
+            disabled={idx === 0}
+            title="Previous entry (↑)"
+            className="p-1 rounded text-muted-foreground/50 hover:text-foreground hover:bg-muted/50 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </button>
+          <span className="text-[10px] font-mono text-muted-foreground/40 w-14 text-center">
+            {idx + 1} / {total}
+          </span>
+          <button
+            onClick={onNext}
+            disabled={idx === total - 1}
+            title="Next entry (↓)"
+            className="p-1 rounded text-muted-foreground/50 hover:text-foreground hover:bg-muted/50 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
+          >
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <button
+          onClick={onClose}
+          title="Close (Esc)"
+          className="p-1 rounded text-muted-foreground/50 hover:text-foreground hover:bg-muted/50 transition-colors"
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
+      </div>
+
+      {/* Panel body */}
+      <div className="flex-1 overflow-y-auto px-4 py-3">
+
+        {/* Name + class */}
+        <div className="mb-4">
+          <h2 className="text-base font-semibold text-foreground leading-tight mb-2">{r.name}</h2>
+          {r.class && (
+            <span className={cn("px-2 py-0.5 text-[11px] font-semibold rounded border", classCls)}>
+              {CLASS_LABELS[r.class] ?? r.class}
+            </span>
+          )}
+        </div>
+
+        {/* Identity section */}
+        <div className="mb-1">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40 mb-1">Identity</p>
+          <div>
+            <Row label="Formula">
+              {r.formula
+                ? <span className="font-mono text-foreground/80">{r.formula}</span>
+                : <span className="text-muted-foreground/35 italic text-xs">polymer / undefined MW</span>
+              }
+            </Row>
+            <Row label="CAS Number">
+              {r.cas && r.cas !== "no CAS" ? (
+                <span className="flex items-center gap-2">
+                  <span className="font-mono text-foreground/80">{r.cas}</span>
+                  {nist && (
+                    <a
+                      href={nist}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-0.5 text-[11px] text-sky-500 hover:text-sky-400 transition-colors"
+                    >
+                      NIST <ExternalLink className="w-2.5 h-2.5" />
+                    </a>
+                  )}
+                </span>
+              ) : (
+                <span className="text-muted-foreground/35 italic text-xs">
+                  {r.cas === "no CAS" ? "no registry number" : "—"}
+                </span>
+              )}
+            </Row>
+          </div>
+        </div>
+
+        {/* Thermochemical properties */}
+        <div className="mt-4 mb-1">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40 mb-1">Thermochemical Properties</p>
+          <div>
+            <Row label="Hf (kJ/mol)">
+              <span className={cn("font-mono tabular-nums", hfColor)}>
+                {fmt(r.hf_kj_mol, 1, true)}
+              </span>
+              {r.hf_kj_mol != null && (
+                <span className="ml-2 text-[11px] text-muted-foreground/40">
+                  standard enthalpy of formation at 298 K
+                </span>
+              )}
+            </Row>
+            <Row label="Density (g/cm³)">
+              <span className="font-mono tabular-nums text-foreground/80">
+                {fmt(r.density_g_cm3, 3)}
+              </span>
+              {r.density_g_cm3 != null && (
+                <span className="ml-2 text-[11px] text-muted-foreground/40">
+                  crystal / bulk density
+                </span>
+              )}
+            </Row>
+            <Row label="Oxygen Balance">
+              <span className={cn("font-mono tabular-nums", obColor)}>
+                {r.oxygen_balance_pct != null ? `${fmt(r.oxygen_balance_pct, 1, true)} %` : "—"}
+              </span>
+              {r.oxygen_balance_pct != null && (
+                <span className="ml-2 text-[11px] text-muted-foreground/40">
+                  CO₂ basis
+                </span>
+              )}
+            </Row>
+          </div>
+        </div>
+
+        {/* OB colour legend inline */}
+        {r.oxygen_balance_pct != null && (
+          <div className="flex items-center gap-3 mb-4 mt-1 px-1">
+            <span className={cn("text-[10px] font-medium px-2 py-0.5 rounded", obColor,
+              r.oxygen_balance_pct > 0
+                ? "bg-emerald-500/8"
+                : r.oxygen_balance_pct < -30
+                  ? "bg-red-500/8"
+                  : "bg-muted/20"
+            )}>
+              {r.oxygen_balance_pct > 0
+                ? "Oxygen-rich — can act as an oxidiser"
+                : r.oxygen_balance_pct > -15
+                  ? "Near-stoichiometric"
+                  : r.oxygen_balance_pct < -80
+                    ? "Highly oxygen-deficient"
+                    : "Oxygen-deficient"
+              }
+            </span>
+          </div>
+        )}
+
+        {/* Sources */}
+        <div className="mt-4">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40 mb-2">Literature Sources</p>
+          {r.sources.length === 0 ? (
+            <p className="text-xs text-muted-foreground/35 italic">No sources recorded</p>
+          ) : (
+            <ul className="space-y-1.5">
+              {r.sources.map((s, i) => {
+                const label = SOURCE_LABELS[s];
+                const isNistSource = s === "NIST";
+                const link = isNistSource ? nist : null;
+                return (
+                  <li key={i} className="flex items-start gap-2">
+                    <span className="mt-0.5 font-mono text-[10px] bg-muted/30 border border-border/30 rounded px-1.5 py-0 text-muted-foreground/60 flex-shrink-0">
+                      {s}
+                    </span>
+                    <span className="text-xs text-muted-foreground/55 leading-snug">
+                      {label ?? s}
+                      {link && (
+                        <a
+                          href={link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ml-1.5 inline-flex items-center gap-0.5 text-sky-500 hover:text-sky-400 transition-colors"
+                        >
+                          <ExternalLink className="w-2.5 h-2.5" />
+                        </a>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
+        {/* Keyboard hint */}
+        <div className="mt-6 pt-3 border-t border-border/20 flex items-center gap-3 text-[10px] text-muted-foreground/30">
+          <span><kbd className="font-mono bg-muted/40 border border-border/40 rounded px-1">↑</kbd><kbd className="font-mono bg-muted/40 border border-border/40 rounded px-1 ml-0.5">↓</kbd> navigate</span>
+          <span><kbd className="font-mono bg-muted/40 border border-border/40 rounded px-1">Esc</kbd> close</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── Main component ─────────────────────────────────────────────────────────────
 
 export default function ReactantDatabasePage() {
@@ -161,7 +409,7 @@ export default function ReactantDatabasePage() {
   const [error, setError]           = useState<string | null>(null);
 
   // ── Filter state ────────────────────────────────────────────────────────────
-  const [search, setSearch]         = useState("");
+  const [search, setSearch]           = useState("");
   const [classFilter, setClassFilter] = useState<string>("");
   const [elementFilter, setElementFilter] = useState("");
 
@@ -169,7 +417,11 @@ export default function ReactantDatabasePage() {
   const [sortKey, setSortKey]       = useState<SortKey>("name");
   const [sortDir, setSortDir]       = useState<SortDir>("asc");
 
+  // ── Detail panel state ───────────────────────────────────────────────────────
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const selectedRowRef = useRef<HTMLTableRowElement>(null);
 
   // ── Load data ───────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -178,7 +430,6 @@ export default function ReactantDatabasePage() {
     let isLive = true;
 
     const tryLoad = async () => {
-      // Check if API is reachable
       let apiOk = false;
       try {
         const probe = await fetch(`${base}/api/ballistics/database/reactants?limit=1`, { signal: AbortSignal.timeout(3000) });
@@ -266,6 +517,46 @@ export default function ReactantDatabasePage() {
       });
   }, [allRows, search, classFilter, elementFilter, sortKey, sortDir]);
 
+  // Close panel when filters change and selected entry is no longer in results
+  useEffect(() => {
+    if (selectedIdx !== null && selectedIdx >= filteredRows.length) {
+      setSelectedIdx(null);
+    }
+  }, [filteredRows, selectedIdx]);
+
+  // ── Keyboard navigation ───────────────────────────────────────────────────────
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (selectedIdx === null) return;
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setSelectedIdx(null);
+        return;
+      }
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setSelectedIdx(i => Math.min((i ?? 0) + 1, filteredRows.length - 1));
+        return;
+      }
+
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setSelectedIdx(i => Math.max((i ?? 0) - 1, 0));
+        return;
+      }
+    };
+
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [selectedIdx, filteredRows.length]);
+
+  // Scroll selected row into view when navigating with keyboard
+  useEffect(() => {
+    selectedRowRef.current?.scrollIntoView({ block: "nearest" });
+  }, [selectedIdx]);
+
   // ── Sort icon ────────────────────────────────────────────────────────────────
   function SortIcon({ col }: { col: SortKey }) {
     if (sortKey !== col) return <ChevronsUpDown className="w-3 h-3 opacity-30 ml-0.5 flex-shrink-0" />;
@@ -275,6 +566,7 @@ export default function ReactantDatabasePage() {
   }
 
   const activeFilters = (search.trim() ? 1 : 0) + (classFilter ? 1 : 0) + (elementFilter.trim() ? 1 : 0);
+  const panelOpen = selectedIdx !== null && selectedIdx < filteredRows.length;
 
   // ── Render ────────────────────────────────────────────────────────────────────
   return (
@@ -376,144 +668,182 @@ export default function ReactantDatabasePage() {
         </button>
       </div>
 
-      {/* ── Table area ──────────────────────────────────────────────────────── */}
-      {loading ? (
-        <div className="flex-1 flex items-center justify-center gap-3 text-muted-foreground/50">
-          <Loader2 className="w-5 h-5 animate-spin" />
-          <span className="text-sm">Loading reactant database…</span>
-        </div>
-      ) : error ? (
-        <div className="flex-1 flex items-center justify-center gap-3 text-destructive/60">
-          <AlertTriangle className="w-5 h-5" />
-          <span className="text-sm">Failed to load database: {error}</span>
-        </div>
-      ) : (
-        <div className="flex-1 overflow-auto">
-          <table className="w-full text-xs border-collapse min-w-[900px]">
-            {/* ── Column headers ─────────────────────────────────────────────── */}
-            <thead className="sticky top-0 z-10 bg-muted/80 backdrop-blur border-b border-border/50">
-              <tr>
-                <th className="w-8 px-2 py-2 text-left font-semibold text-muted-foreground/50 border-r border-border/20">#</th>
-                {COLUMNS.map(col => (
-                  <th
-                    key={col.key}
-                    className={cn(
-                      "px-3 py-2 font-semibold text-muted-foreground/70 select-none cursor-pointer",
-                      "hover:text-foreground hover:bg-muted/60 transition-colors border-r border-border/20",
-                      col.align === "right" ? "text-right" : col.align === "center" ? "text-center" : "text-left",
-                      col.width,
-                    )}
-                    title={`Sort by ${col.title}`}
-                    onClick={() => handleSort(col.key)}
-                  >
-                    <span className={cn("inline-flex items-center gap-0.5", col.align === "right" ? "flex-row-reverse" : "")}>
-                      {col.label}
-                      <SortIcon col={col.key} />
-                    </span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
+      {/* ── Body: table + optional flyout panel ─────────────────────────────── */}
+      <div className="flex flex-1 overflow-hidden">
 
-            {/* ── Body ──────────────────────────────────────────────────────── */}
-            <tbody>
-              {filteredRows.length === 0 ? (
-                <tr>
-                  <td colSpan={COLUMNS.length + 1} className="px-4 py-10 text-center text-muted-foreground/40 italic">
-                    No entries match your filters.
-                  </td>
-                </tr>
-              ) : (
-                filteredRows.map((r, idx) => {
-                  const classCls = r.class ? (CLASS_COLORS[r.class] ?? "bg-muted/10 border-border/30 text-foreground/50") : "";
-                  const hfColor  = r.hf_kj_mol == null ? "" : r.hf_kj_mol > 0 ? "text-orange-600 dark:text-orange-400" : "text-blue-600 dark:text-blue-400";
-                  const obColor  = r.oxygen_balance_pct == null ? "" : r.oxygen_balance_pct > 0 ? "text-emerald-600 dark:text-emerald-400" : r.oxygen_balance_pct < -30 ? "text-red-600 dark:text-red-400" : "text-foreground/70";
+        {/* ── Table area ──────────────────────────────────────────────────────── */}
+        <div className="flex-1 flex flex-col overflow-hidden">
+          {loading ? (
+            <div className="flex-1 flex items-center justify-center gap-3 text-muted-foreground/50">
+              <Loader2 className="w-5 h-5 animate-spin" />
+              <span className="text-sm">Loading reactant database…</span>
+            </div>
+          ) : error ? (
+            <div className="flex-1 flex items-center justify-center gap-3 text-destructive/60">
+              <AlertTriangle className="w-5 h-5" />
+              <span className="text-sm">Failed to load database: {error}</span>
+            </div>
+          ) : (
+            <div className="flex-1 overflow-auto">
+              <table className="w-full text-xs border-collapse min-w-[900px]">
+                {/* ── Column headers ─────────────────────────────────────────── */}
+                <thead className="sticky top-0 z-10 bg-muted/80 backdrop-blur border-b border-border/50">
+                  <tr>
+                    <th className="w-8 px-2 py-2 text-left font-semibold text-muted-foreground/50 border-r border-border/20">#</th>
+                    {COLUMNS.map(col => (
+                      <th
+                        key={col.key}
+                        className={cn(
+                          "px-3 py-2 font-semibold text-muted-foreground/70 select-none cursor-pointer",
+                          "hover:text-foreground hover:bg-muted/60 transition-colors border-r border-border/20",
+                          col.align === "right" ? "text-right" : col.align === "center" ? "text-center" : "text-left",
+                          col.width,
+                        )}
+                        title={`Sort by ${col.title}`}
+                        onClick={() => handleSort(col.key)}
+                      >
+                        <span className={cn("inline-flex items-center gap-0.5", col.align === "right" ? "flex-row-reverse" : "")}>
+                          {col.label}
+                          <SortIcon col={col.key} />
+                        </span>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
 
-                  return (
-                    <tr
-                      key={`${r.name}-${idx}`}
-                      className={cn(
-                        "border-b border-border/20 transition-colors",
-                        idx % 2 === 0 ? "bg-background" : "bg-muted/5",
-                        "hover:bg-primary/4",
-                      )}
-                    >
-                      {/* Row number */}
-                      <td className="px-2 py-2 text-right text-muted-foreground/25 font-mono border-r border-border/10 tabular-nums">
-                        {idx + 1}
-                      </td>
-
-                      {/* Name */}
-                      <td className="px-3 py-2 font-medium text-foreground leading-snug border-r border-border/10">
-                        {r.name}
-                      </td>
-
-                      {/* Class */}
-                      <td className="px-3 py-2 border-r border-border/10">
-                        {r.class ? (
-                          <span className={cn("px-1.5 py-0.5 text-[11px] font-semibold rounded border", classCls)}>
-                            {CLASS_LABELS[r.class] ?? r.class}
-                          </span>
-                        ) : <span className="text-muted-foreground/30">—</span>}
-                      </td>
-
-                      {/* Formula */}
-                      <td className="px-3 py-2 font-mono text-foreground/70 border-r border-border/10">
-                        {r.formula ?? <span className="text-muted-foreground/30">—</span>}
-                      </td>
-
-                      {/* CAS */}
-                      <td className="px-3 py-2 font-mono text-muted-foreground/60 border-r border-border/10">
-                        {r.cas ?? <span className="text-muted-foreground/30">—</span>}
-                      </td>
-
-                      {/* Hf */}
-                      <td className={cn("px-3 py-2 text-right font-mono tabular-nums border-r border-border/10", hfColor)}>
-                        {fmt(r.hf_kj_mol, 1, true)}
-                      </td>
-
-                      {/* ρ */}
-                      <td className="px-3 py-2 text-right font-mono tabular-nums text-foreground/70 border-r border-border/10">
-                        {fmt(r.density_g_cm3, 3)}
-                      </td>
-
-                      {/* OB% */}
-                      <td className={cn("px-3 py-2 text-right font-mono tabular-nums border-r border-border/10", obColor)}>
-                        {fmt(r.oxygen_balance_pct, 1, true)}
-                      </td>
-
-                      {/* Sources */}
-                      <td className="px-3 py-2 text-muted-foreground/55">
-                        {r.sources.length === 0
-                          ? <span className="text-muted-foreground/25">—</span>
-                          : r.sources.map((s, i) => (
-                            <span key={i} className="inline-block mr-1 mb-0.5 px-1 py-0 text-[10px] bg-muted/30 border border-border/30 rounded font-mono">{s}</span>
-                          ))
-                        }
+                {/* ── Body ──────────────────────────────────────────────────── */}
+                <tbody>
+                  {filteredRows.length === 0 ? (
+                    <tr>
+                      <td colSpan={COLUMNS.length + 1} className="px-4 py-10 text-center text-muted-foreground/40 italic">
+                        No entries match your filters.
                       </td>
                     </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+                  ) : (
+                    filteredRows.map((r, idx) => {
+                      const isSelected = idx === selectedIdx;
+                      const classCls = r.class ? (CLASS_COLORS[r.class] ?? "bg-muted/10 border-border/30 text-foreground/50") : "";
+                      const hfColor  = r.hf_kj_mol == null ? "" : r.hf_kj_mol > 0 ? "text-orange-600 dark:text-orange-400" : "text-blue-600 dark:text-blue-400";
+                      const obColor  = r.oxygen_balance_pct == null ? "" : r.oxygen_balance_pct > 0 ? "text-emerald-600 dark:text-emerald-400" : r.oxygen_balance_pct < -30 ? "text-red-600 dark:text-red-400" : "text-foreground/70";
 
-      {/* ── Footer summary ────────────────────────────────────────────────────── */}
-      {!loading && !error && (
-        <div className="flex-shrink-0 flex items-center gap-4 px-4 py-1.5 border-t border-border/30 bg-muted/10 text-[11px] text-muted-foreground/50">
-          <span className="font-mono">{filteredRows.length.toLocaleString()} of {allRows.length.toLocaleString()} entries</span>
-          {activeFilters > 0 && (
-            <span>{activeFilters} filter{activeFilters > 1 ? "s" : ""} active</span>
+                      return (
+                        <tr
+                          key={`${r.name}-${idx}`}
+                          ref={isSelected ? selectedRowRef : undefined}
+                          onClick={() => setSelectedIdx(isSelected ? null : idx)}
+                          className={cn(
+                            "border-b border-border/20 transition-colors cursor-pointer",
+                            isSelected
+                              ? "bg-primary/8 ring-1 ring-inset ring-primary/25"
+                              : idx % 2 === 0
+                                ? "bg-background hover:bg-primary/4"
+                                : "bg-muted/5 hover:bg-primary/4",
+                          )}
+                          title="Click to view details"
+                        >
+                          {/* Row number */}
+                          <td className="px-2 py-2 text-right text-muted-foreground/25 font-mono border-r border-border/10 tabular-nums">
+                            {idx + 1}
+                          </td>
+
+                          {/* Name */}
+                          <td className="px-3 py-2 font-medium text-foreground leading-snug border-r border-border/10">
+                            {r.name}
+                          </td>
+
+                          {/* Class */}
+                          <td className="px-3 py-2 border-r border-border/10">
+                            {r.class ? (
+                              <span className={cn("px-1.5 py-0.5 text-[11px] font-semibold rounded border", classCls)}>
+                                {CLASS_LABELS[r.class] ?? r.class}
+                              </span>
+                            ) : <span className="text-muted-foreground/30">—</span>}
+                          </td>
+
+                          {/* Formula */}
+                          <td className="px-3 py-2 font-mono text-foreground/70 border-r border-border/10">
+                            {r.formula ?? <span className="text-muted-foreground/30">—</span>}
+                          </td>
+
+                          {/* CAS */}
+                          <td className="px-3 py-2 font-mono text-muted-foreground/60 border-r border-border/10">
+                            {r.cas && r.cas !== "no CAS"
+                              ? r.cas
+                              : <span className="text-muted-foreground/30">{r.cas === "no CAS" ? "no CAS" : "—"}</span>
+                            }
+                          </td>
+
+                          {/* Hf */}
+                          <td className={cn("px-3 py-2 text-right font-mono tabular-nums border-r border-border/10", hfColor)}>
+                            {fmt(r.hf_kj_mol, 1, true)}
+                          </td>
+
+                          {/* ρ */}
+                          <td className="px-3 py-2 text-right font-mono tabular-nums text-foreground/70 border-r border-border/10">
+                            {fmt(r.density_g_cm3, 3)}
+                          </td>
+
+                          {/* OB% */}
+                          <td className={cn("px-3 py-2 text-right font-mono tabular-nums border-r border-border/10", obColor)}>
+                            {fmt(r.oxygen_balance_pct, 1, true)}
+                          </td>
+
+                          {/* Sources */}
+                          <td className="px-3 py-2 text-muted-foreground/55">
+                            {r.sources.length === 0
+                              ? <span className="text-muted-foreground/25">—</span>
+                              : r.sources.map((s, i) => (
+                                <span key={i} className="inline-block mr-1 mb-0.5 px-1 py-0 text-[10px] bg-muted/30 border border-border/30 rounded font-mono">{s}</span>
+                              ))
+                            }
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
           )}
-          <span className="flex-1" />
-          {offline
-            ? <span className="text-amber-500/70">Offline bundle — live data unavailable</span>
-            : <span className="text-emerald-500/70">Live data</span>
-          }
+
+          {/* ── Footer summary ─────────────────────────────────────────────── */}
+          {!loading && !error && (
+            <div className="flex-shrink-0 flex items-center gap-4 px-4 py-1.5 border-t border-border/30 bg-muted/10 text-[11px] text-muted-foreground/50">
+              <span className="font-mono">{filteredRows.length.toLocaleString()} of {allRows.length.toLocaleString()} entries</span>
+              {activeFilters > 0 && (
+                <span>{activeFilters} filter{activeFilters > 1 ? "s" : ""} active</span>
+              )}
+              {panelOpen && (
+                <span className="text-primary/60">
+                  Row {(selectedIdx ?? 0) + 1} selected — ↑↓ navigate · Esc close
+                </span>
+              )}
+              <span className="flex-1" />
+              {!panelOpen && (
+                <span className="text-muted-foreground/30 italic">Click any row to view details</span>
+              )}
+              {offline
+                ? <span className="text-amber-500/70">Offline bundle — live data unavailable</span>
+                : <span className="text-emerald-500/70">Live data</span>
+              }
+            </div>
+          )}
         </div>
-      )}
+
+        {/* ── Detail flyout panel ──────────────────────────────────────────────── */}
+        {panelOpen && selectedIdx !== null && (
+          <div className="w-72 flex-shrink-0 overflow-hidden border-l border-border/40">
+            <DetailPanel
+              entry={filteredRows[selectedIdx]}
+              idx={selectedIdx}
+              total={filteredRows.length}
+              onClose={() => setSelectedIdx(null)}
+              onPrev={() => setSelectedIdx(i => Math.max((i ?? 1) - 1, 0))}
+              onNext={() => setSelectedIdx(i => Math.min((i ?? 0) + 1, filteredRows.length - 1))}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
