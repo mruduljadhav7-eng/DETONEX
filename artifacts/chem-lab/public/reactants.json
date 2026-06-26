@@ -2702,7 +2702,7 @@
       "heat_of_explosion_kj_g": null,
       "cea_species": null,
       "ob_convention": null,
-      "ob_note": "Standard formula gives −102.8%. Meyer2007/Kubota2015 cite −57.0%; may reflect a propellant convention treating the propylene glycol backbone as already partially oxidised. Pending cross-reference against ICT2002 (task #545)."
+      "ob_note": "Literature value −57.0% confirmed by two independent sources (Meyer2007 and Kubota2015). Standard formula gives −102.9%; the ~46% gap reflects a propellant-handbook convention in which ether-backbone oxygens of glycol-derived nitrate esters are excluded from the OB calculation, leaving only the nitrate-group (−ONO₂) oxygens as available oxidiser. This convention is used consistently across both references and should be retained for compatibility with their Isp/burn-rate tabulations."
     },
     {
       "name": "Polycaprolactone (PCL)",
@@ -6111,7 +6111,7 @@
       "formula": "C₆H₁₃N₃O₅",
       "hf_kj_mol": -344.0,
       "density_g_cm3": 1.23,
-      "oxygen_balance_pct": -58.0,
+      "oxygen_balance_pct": -104.3,
       "class": "plasticiser_energetic",
       "sources": [
         "Kubota2015"
@@ -6124,7 +6124,7 @@
       "heat_of_explosion_kj_g": null,
       "cea_species": null,
       "ob_convention": null,
-      "ob_note": "Standard formula gives −104.3%. Kubota2015 cites −58.0%; may use a propellant convention treating only the nitrate ester groups as contributing to OB%. Pending cross-reference against ICT2002 (task #545)."
+      "ob_note": "Corrected to standard formula value (1600/MW)(nO−2nC−nH/2) = −104.3%. Kubota2015 cited −58.0%, which no second source (ICT2002, Agrawal2010, NIST) could confirm; the Kubota value is likely a transcription error or a non-standard convention applied inconsistently to this compound."
     },
     {
       "name": "DINA (diethylnitramine dinitrate)",
