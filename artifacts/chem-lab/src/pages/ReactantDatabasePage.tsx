@@ -2,11 +2,12 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from "react"
 import {
   Search, X, Download, ChevronUp, ChevronDown, ChevronsUpDown,
   Database, AlertTriangle, Loader2, Filter, ExternalLink,
-  ChevronLeft, ChevronRight, FlaskConical, SlidersHorizontal, Plus, Link,
+  ChevronLeft, ChevronRight, FlaskConical, SlidersHorizontal, Plus, Link, ArrowRight,
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { useShell } from "@/components/shell/AppShell";
+import { getRecoveryDraft } from "@/lib/formulation-storage";
 
 const PENDING_INGREDIENT_KEY = "detonex:pending_ingredient:v1";
 
@@ -205,9 +206,10 @@ interface DetailPanelProps {
   onPrev: () => void;
   onNext: () => void;
   onAddToFormulation: (entry: ReactantEntry) => void;
+  hasActive: boolean;
 }
 
-function DetailPanel({ entry: r, idx, total, onClose, onPrev, onNext, onAddToFormulation }: DetailPanelProps) {
+function DetailPanel({ entry: r, idx, total, onClose, onPrev, onNext, onAddToFormulation, hasActive }: DetailPanelProps) {
   const [copied, setCopied] = useState(false);
   function handleCopyLink() {
     navigator.clipboard.writeText(window.location.href).then(() => {
@@ -281,10 +283,10 @@ function DetailPanel({ entry: r, idx, total, onClose, onPrev, onNext, onAddToFor
           }
         </button>
 
-        {/* Add to formulation */}
+        {/* Add to formulation (quick icon) */}
         <button
           onClick={() => onAddToFormulation(r)}
-          title="Add to formulation"
+          title={hasActive ? "Add to formulation" : "Start formulation with this compound"}
           className="p-1 rounded text-sky-500 hover:text-sky-400 hover:bg-sky-500/10 transition-colors"
         >
           <Plus className="w-3.5 h-3.5" />
@@ -498,8 +500,28 @@ function DetailPanel({ entry: r, idx, total, onClose, onPrev, onNext, onAddToFor
           )}
         </div>
 
+        {/* Add to formulation CTA */}
+        <div className="mt-5">
+          <button
+            onClick={() => onAddToFormulation(r)}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md text-sm font-medium bg-sky-500 hover:bg-sky-400 active:bg-sky-600 text-white transition-colors shadow-sm"
+          >
+            {hasActive ? (
+              <>
+                <Plus className="w-4 h-4 flex-shrink-0" />
+                Add to formulation
+              </>
+            ) : (
+              <>
+                <ArrowRight className="w-4 h-4 flex-shrink-0" />
+                Start formulation with this compound
+              </>
+            )}
+          </button>
+        </div>
+
         {/* Keyboard hint */}
-        <div className="mt-6 pt-3 border-t border-border/20 flex items-center gap-3 text-[10px] text-muted-foreground/30">
+        <div className="mt-4 pt-3 border-t border-border/20 flex items-center gap-3 text-[10px] text-muted-foreground/30">
           <span><kbd className="font-mono bg-muted/40 border border-border/40 rounded px-1">↑</kbd><kbd className="font-mono bg-muted/40 border border-border/40 rounded px-1 ml-0.5">↓</kbd> navigate</span>
           <span><kbd className="font-mono bg-muted/40 border border-border/40 rounded px-1">Esc</kbd> close</span>
         </div>
@@ -784,6 +806,17 @@ export default function ReactantDatabasePage() {
     + (obMin  !== "" || obMax  !== "" ? 1 : 0);
   const activeFilters = (search.trim() ? 1 : 0) + (classFilter ? 1 : 0) + (elementFilter.trim() ? 1 : 0) + activeRanges;
   const panelOpen = selectedIdx !== null && selectedIdx < filteredRows.length;
+
+  // Whether the ballistics formulation builder has any non-empty ingredient rows.
+  // Checked each time the panel opens by reading the auto-saved recovery draft.
+  const hasActiveFormulation = useMemo(() => {
+    try {
+      const draft = getRecoveryDraft();
+      return draft?.compositionRows?.some(r => r.component.trim() !== "") ?? false;
+    } catch {
+      return false;
+    }
+  }, [panelOpen]);
 
   // ── Render ────────────────────────────────────────────────────────────────────
   return (
@@ -1168,6 +1201,7 @@ export default function ReactantDatabasePage() {
               onPrev={() => setSelectedIdx(i => Math.max((i ?? 1) - 1, 0))}
               onNext={() => setSelectedIdx(i => Math.min((i ?? 0) + 1, filteredRows.length - 1))}
               onAddToFormulation={handleAddToFormulation}
+              hasActive={hasActiveFormulation}
             />
           </div>
         )}

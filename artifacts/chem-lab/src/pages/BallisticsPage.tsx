@@ -17374,7 +17374,7 @@ export default function BallisticsPage() {
         if (emptyIdx !== -1) {
           return prev.map((r, i) => i === emptyIdx ? { ...r, component: name } : r);
         }
-        return [...prev, { component: name, role: "oxidiser", mass_fraction: "" }];
+        return [...prev, { component: name, role: "oxidiser", mass_fraction: "0.10" }];
       });
     } catch { /* ignore */ }
   // eslint-disable-next-line react-hooks/exhaustive-deps
