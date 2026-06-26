@@ -30,6 +30,11 @@ interface ReactantEntry {
   decomp_onset_c: number | null;
   heat_of_explosion_kj_g: number | null;
   cea_species: string | null;
+  // Non-null when the literature OB% was computed with a formula that differs
+  // from the standard C-H-O-N expression.  Metal fuels always fall into this
+  // category (oxide-formation convention); ob_note carries the detail text for
+  // other entries (e.g. compounds where sources disagree on the convention).
+  ob_note: string | null;
 }
 
 type SortKey = "name" | "class" | "formula" | "cas" | "hf_kj_mol" | "density_g_cm3" | "oxygen_balance_pct" | "sources";
@@ -115,7 +120,7 @@ const COLUMNS: { key: SortKey; label: string; title: string; align: "left" | "ri
   { key: "cas",                label: "CAS",         title: "CAS Registry Number",            align: "left",   width: "w-24"  },
   { key: "hf_kj_mol",          label: "Hf (kJ/mol)", title: "Standard enthalpy of formation", align: "right",  width: "w-24"  },
   { key: "density_g_cm3",      label: "ρ (g/cm³)",   title: "Density at 20 °C",              align: "right",  width: "w-20"  },
-  { key: "oxygen_balance_pct", label: "OB%",         title: "Oxygen balance (CO₂ basis)",     align: "right",  width: "w-16"  },
+  { key: "oxygen_balance_pct", label: "OB%",         title: "Oxygen balance — † extended oxide-formation formula for metal fuels", align: "right",  width: "w-16"  },
   { key: "sources",            label: "Sources",     title: "Literature sources",             align: "left",   width: "w-44"  },
 ];
 
@@ -129,6 +134,13 @@ function fmt(v: number | null, decimals = 1, sign = false): string {
   if (v == null) return "—";
   const s = v.toFixed(decimals);
   return sign && v > 0 ? `+${s}` : s;
+}
+
+// Returns true when the literature OB% was not computed with the standard
+// C-H-O-N expression (1600/MW)*(nO − 2nC − nH/2).  Metal fuels always use
+// the oxide-formation convention instead; other entries signal via ob_note.
+function isExtendedOb(r: ReactantEntry): boolean {
+  return r.class === "metal_fuel" || r.ob_note != null;
 }
 
 function exportCsv(rows: ReactantEntry[]) {
@@ -383,8 +395,8 @@ function DetailPanel({ entry: r, idx, total, onClose, onPrev, onNext, onAddToFor
                 {r.oxygen_balance_pct != null ? `${fmt(r.oxygen_balance_pct, 1, true)} %` : "—"}
               </span>
               {r.oxygen_balance_pct != null && (
-                <span className="ml-2 text-[11px] text-muted-foreground/40">
-                  CO₂ basis
+                <span className={cn("ml-2 text-[11px]", isExtendedOb(r) ? "text-amber-600 dark:text-amber-400 font-medium" : "text-muted-foreground/40")}>
+                  {isExtendedOb(r) ? "oxide convention †" : "CO₂ basis"}
                 </span>
               )}
             </Row>
@@ -393,7 +405,7 @@ function DetailPanel({ entry: r, idx, total, onClose, onPrev, onNext, onAddToFor
 
         {/* OB colour legend inline */}
         {r.oxygen_balance_pct != null && (
-          <div className="flex items-center gap-3 mb-4 mt-1 px-1">
+          <div className="flex items-center gap-3 mb-2 mt-1 px-1">
             <span className={cn("text-[10px] font-medium px-2 py-0.5 rounded", obColor,
               r.oxygen_balance_pct > 0
                 ? "bg-emerald-500/8"
@@ -410,6 +422,19 @@ function DetailPanel({ entry: r, idx, total, onClose, onPrev, onNext, onAddToFor
                     : "Oxygen-deficient"
               }
             </span>
+          </div>
+        )}
+
+        {/* OB% formula-convention callout */}
+        {isExtendedOb(r) && r.oxygen_balance_pct != null && (
+          <div className="flex items-start gap-2 mb-4 px-2 py-2 rounded bg-amber-500/8 border border-amber-500/20">
+            <AlertTriangle className="w-3 h-3 mt-0.5 flex-shrink-0 text-amber-500 dark:text-amber-400" />
+            <p className="text-[11px] leading-snug text-amber-700 dark:text-amber-400">
+              <span className="font-semibold">† Extended OB% formula — </span>
+              {r.class === "metal_fuel"
+                ? "OB% assumes complete oxidation to the most stable metal oxide (e.g. 4Al + 3O₂ → 2Al₂O₃). The standard C-H-O-N expression (1600/MW)×(nO − 2nC − nH/2) does not apply to elemental metals."
+                : (r.ob_note ?? "The OB% formula convention for this compound differs from the standard C-H-O-N expression.")}
+            </p>
           </div>
         )}
 
@@ -1188,7 +1213,17 @@ export default function ReactantDatabasePage() {
 
                           {/* OB% */}
                           <td className={cn("px-3 py-2 text-right font-mono tabular-nums border-r border-border/10", obColor)}>
-                            {fmt(r.oxygen_balance_pct, 1, true)}
+                            <span className="inline-flex items-baseline justify-end gap-0.5">
+                              {fmt(r.oxygen_balance_pct, 1, true)}
+                              {isExtendedOb(r) && r.oxygen_balance_pct != null && (
+                                <span
+                                  title={r.class === "metal_fuel"
+                                    ? "OB% uses oxide-formation convention (metal → highest stable oxide). Standard C-H-O-N formula not applicable to elemental metals."
+                                    : (r.ob_note ?? "OB% formula convention may differ from standard")}
+                                  className="text-[9px] text-amber-500 dark:text-amber-400 cursor-help leading-none"
+                                >†</span>
+                              )}
+                            </span>
                           </td>
 
                           {/* Sources */}

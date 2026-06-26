@@ -6,7 +6,14 @@
 #   hf_kj_mol:          standard enthalpy of formation at 298 K, kJ/mol
 #                        (null for polymers / ill-defined MW)
 #   density_g_cm3:       crystal or liquid density, g/cm³
-#   oxygen_balance_pct:  OB% = (1600/MW)*(O - 2C - H/2) [standard formula]
+#   oxygen_balance_pct:  OB% using the formula appropriate for the compound type:
+#                          • C/H/O/N compounds (standard):
+#                              OB% = (1600/MW)*(nO − 2nC − nH/2)
+#                          • Elemental metals / metal fuels (extended oxide-formation convention):
+#                              OB% computed from 2M + nO/2 · O₂ → M₂Oₙ (most stable oxide);
+#                              the standard formula gives 0% for all metals and is not used.
+#                          See ob_note field for entries where an explicit source discrepancy
+#                          or non-standard derivation has been flagged.
 #   class:               one of HE_primary | HE_secondary | oxidiser |
 #                        metal_fuel | binder | plasticiser_energetic |
 #                        plasticiser_inert | stabiliser | burn_rate_modifier |
@@ -21,6 +28,10 @@
 #   decomp_onset_c:            decomposition onset temperature (°C)
 #   heat_of_explosion_kj_g:    heat of explosion (kJ/g)
 #   cea_species:               NASA CEA thermochemical species name
+#   ob_note:                   (optional) free-text note when the literature OB% was derived
+#                              using a convention that differs from or cannot be reconciled
+#                              with the standard C-H-O-N formula.  Metal fuels do not require
+#                              ob_note — their convention is implied by class: metal_fuel.
 #
 # Source legend:
 #   Dobratz1985   — Dobratz & Crawford, LLNL Explosives Handbook (UCRL-52997), 1985
