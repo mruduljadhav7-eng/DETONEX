@@ -941,6 +941,34 @@ export default function ReactantDatabasePage() {
         </div>
       )}
 
+      {/* ── Active range chips ───────────────────────────────────────────────── */}
+      {activeRanges > 0 && (
+        <div className="flex-shrink-0 flex items-center gap-1.5 flex-wrap px-4 py-1.5 border-b border-border/25 bg-muted/8">
+          {([
+            { label: "Hf",  unit: "kJ/mol", op: "≥" as const, val: hfMin,  clear: () => setHfMin("") },
+            { label: "Hf",  unit: "kJ/mol", op: "≤" as const, val: hfMax,  clear: () => setHfMax("") },
+            { label: "ρ",   unit: "g/cm³",  op: "≥" as const, val: rhoMin, clear: () => setRhoMin("") },
+            { label: "ρ",   unit: "g/cm³",  op: "≤" as const, val: rhoMax, clear: () => setRhoMax("") },
+            { label: "OB%", unit: "",        op: "≥" as const, val: obMin,  clear: () => setObMin("") },
+            { label: "OB%", unit: "",        op: "≤" as const, val: obMax,  clear: () => setObMax("") },
+          ] as const).filter(c => c.val !== "").map(c => (
+            <span
+              key={`${c.label}${c.op}`}
+              className="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-full text-[11px] font-medium bg-primary/10 border border-primary/25 text-primary/80"
+            >
+              <span className="font-mono">{c.label}&nbsp;{c.op}&nbsp;{c.val}{c.unit ? ` ${c.unit}` : ""}</span>
+              <button
+                onClick={c.clear}
+                title={`Clear ${c.label} ${c.op} ${c.val}`}
+                className="w-3.5 h-3.5 flex items-center justify-center rounded-full hover:bg-primary/20 transition-colors text-primary/50 hover:text-primary"
+              >
+                <X className="w-2.5 h-2.5" />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+
       {/* ── Body: table + optional flyout panel ─────────────────────────────── */}
       <div className="flex flex-1 overflow-hidden">
 
