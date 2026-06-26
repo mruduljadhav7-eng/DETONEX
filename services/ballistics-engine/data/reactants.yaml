@@ -28,10 +28,17 @@
 #   decomp_onset_c:            decomposition onset temperature (°C)
 #   heat_of_explosion_kj_g:    heat of explosion (kJ/g)
 #   cea_species:               NASA CEA thermochemical species name
+#   ob_convention:             (optional) "extended" when the OB% was derived using the
+#                              oxide-formation formula rather than the standard C-H-O-N
+#                              expression.  Set on ALL class: metal_fuel entries and on
+#                              named inorganic compounds where Task #529 confirmed the
+#                              extended formula is used (NTO, Barium nitrate, Sodium
+#                              perchlorate).  Null for all other entries.
 #   ob_note:                   (optional) free-text note when the literature OB% was derived
-#                              using a convention that differs from or cannot be reconciled
-#                              with the standard C-H-O-N formula.  Metal fuels do not require
-#                              ob_note — their convention is implied by class: metal_fuel.
+#                              using a convention that cannot be reconciled with the standard
+#                              formula, or when reference sources disagree on the value.
+#                              Metal fuels do not require ob_note — their convention is
+#                              fully captured by ob_convention: extended.
 #
 # Source legend:
 #   Dobratz1985   — Dobratz & Crawford, LLNL Explosives Handbook (UCRL-52997), 1985

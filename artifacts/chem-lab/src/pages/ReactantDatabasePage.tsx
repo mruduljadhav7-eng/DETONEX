@@ -123,7 +123,7 @@ const COLUMNS: { key: SortKey; label: string; title: string; align: "left" | "ri
   { key: "cas",                label: "CAS",         title: "CAS Registry Number",            align: "left",   width: "w-24"  },
   { key: "hf_kj_mol",          label: "Hf (kJ/mol)", title: "Standard enthalpy of formation", align: "right",  width: "w-24"  },
   { key: "density_g_cm3",      label: "ρ (g/cm³)",   title: "Density at 20 °C",              align: "right",  width: "w-20"  },
-  { key: "oxygen_balance_pct", label: "OB%",         title: "Oxygen balance — † extended oxide-formation formula for metal fuels", align: "right",  width: "w-16"  },
+  { key: "oxygen_balance_pct", label: "OB%",         title: "Oxygen balance — † oxide-formation convention (metal fuels and selected inorganic compounds; hover cell for details)", align: "right",  width: "w-16"  },
   { key: "sources",            label: "Sources",     title: "Literature sources",             align: "left",   width: "w-44"  },
 ];
 
