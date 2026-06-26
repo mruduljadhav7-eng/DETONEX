@@ -30,10 +30,13 @@ interface ReactantEntry {
   decomp_onset_c: number | null;
   heat_of_explosion_kj_g: number | null;
   cea_species: string | null;
-  // Non-null when the literature OB% was computed with a formula that differs
-  // from the standard C-H-O-N expression.  Metal fuels always fall into this
-  // category (oxide-formation convention); ob_note carries the detail text for
-  // other entries (e.g. compounds where sources disagree on the convention).
+  // "extended" when the literature OB% uses the oxide-formation convention
+  // rather than the standard C-H-O-N formula.  Set in the YAML on all
+  // metal_fuel entries and specific inorganic compounds (NTO, Ba(NO₃)₂,
+  // NaClO₄).  This is the primary flag checked by isExtendedOb().
+  ob_convention: string | null;
+  // Free-text note for entries where an explicit derivation discrepancy has
+  // been documented (e.g. conflicting OB% values across reference sources).
   ob_note: string | null;
 }
 
@@ -137,10 +140,15 @@ function fmt(v: number | null, decimals = 1, sign = false): string {
 }
 
 // Returns true when the literature OB% was not computed with the standard
-// C-H-O-N expression (1600/MW)*(nO − 2nC − nH/2).  Metal fuels always use
-// the oxide-formation convention instead; other entries signal via ob_note.
+// C-H-O-N expression (1600/MW)*(nO − 2nC − nH/2).
+// Primary signal: ob_convention === "extended" (set in YAML for all metal fuels
+// and specific inorganic compounds: NTO, Ba(NO₃)₂, NaClO₄).
+// Secondary fallback: class === "metal_fuel" catches any metal entry that
+// pre-dates the ob_convention field.
+// ob_note alone is NOT sufficient — it documents source discrepancies, not
+// necessarily a formula change.
 function isExtendedOb(r: ReactantEntry): boolean {
-  return r.class === "metal_fuel" || r.ob_note != null;
+  return r.ob_convention === "extended" || r.class === "metal_fuel";
 }
 
 function exportCsv(rows: ReactantEntry[]) {

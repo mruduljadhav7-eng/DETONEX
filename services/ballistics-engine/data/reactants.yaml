@@ -272,6 +272,7 @@
   heat_of_explosion_kj_g: 2.74
   cea_species: null
   class: HE_secondary
+  ob_convention: extended
   sources: [Meyer2007, Agrawal2010, ICT2002]
 
 - name: FOX-7
@@ -650,6 +651,7 @@
   density_g_cm3: 3.24
   oxygen_balance_pct: +30.6
   class: oxidiser
+  ob_convention: extended
   sources: [NIST, Kubota2015]
 
 - name: Lead nitrate
@@ -677,6 +679,7 @@
   density_g_cm3: 2.02
   oxygen_balance_pct: +46.7
   class: oxidiser
+  ob_convention: extended
   sources: [NIST]
 
 - name: Lithium perchlorate
@@ -877,6 +880,7 @@
   density_g_cm3: 2.70
   oxygen_balance_pct: -88.9
   class: metal_fuel
+  ob_convention: extended
   sources: [Dobratz1985, NIST, Sutton2016, Kubota2015]
 
 - name: Magnesium
@@ -886,6 +890,7 @@
   density_g_cm3: 1.74
   oxygen_balance_pct: -65.8
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST, Kubota2015]
 
 - name: Boron
@@ -895,6 +900,7 @@
   density_g_cm3: 2.34
   oxygen_balance_pct: -222.0
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST, Kubota2015, Sutton2016]
 
 - name: Zirconium
@@ -904,6 +910,7 @@
   density_g_cm3: 6.51
   oxygen_balance_pct: -35.1
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST, Kubota2015]
 
 - name: Titanium
@@ -913,6 +920,7 @@
   density_g_cm3: 4.51
   oxygen_balance_pct: -66.9
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST, Kubota2015]
 
 - name: Silicon
@@ -922,6 +930,7 @@
   density_g_cm3: 2.33
   oxygen_balance_pct: -113.9
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST, Kubota2015]
 
 - name: Zinc
@@ -931,6 +940,7 @@
   density_g_cm3: 7.13
   oxygen_balance_pct: -24.5
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST, Kubota2015]
 
 - name: Tungsten
@@ -940,6 +950,7 @@
   density_g_cm3: 19.25
   oxygen_balance_pct: -26.1
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Iron
@@ -949,6 +960,7 @@
   density_g_cm3: 7.87
   oxygen_balance_pct: -43.0
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Copper
@@ -958,6 +970,7 @@
   density_g_cm3: 8.96
   oxygen_balance_pct: -25.2
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Tantalum
@@ -967,6 +980,7 @@
   density_g_cm3: 16.65
   oxygen_balance_pct: -22.1
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Bismuth
@@ -976,6 +990,7 @@
   density_g_cm3: 9.75
   oxygen_balance_pct: -11.5
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Lead
@@ -985,6 +1000,7 @@
   density_g_cm3: 11.34
   oxygen_balance_pct: -7.7
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Carbon (graphite)
@@ -994,6 +1010,7 @@
   density_g_cm3: 2.09
   oxygen_balance_pct: -266.7
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST, Kubota2015]
 
 - name: Lithium
@@ -1003,6 +1020,7 @@
   density_g_cm3: 0.534
   oxygen_balance_pct: -115.3
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Calcium
@@ -1012,6 +1030,7 @@
   density_g_cm3: 1.55
   oxygen_balance_pct: -39.9
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Hafnium
@@ -1021,6 +1040,7 @@
   density_g_cm3: 13.31
   oxygen_balance_pct: -17.9
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Manganese
@@ -1030,6 +1050,7 @@
   density_g_cm3: 7.21
   oxygen_balance_pct: -38.8
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Chromium
@@ -1039,6 +1060,7 @@
   density_g_cm3: 7.19
   oxygen_balance_pct: -46.2
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Nickel
@@ -1048,6 +1070,7 @@
   density_g_cm3: 8.91
   oxygen_balance_pct: -27.3
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Tin
@@ -1057,6 +1080,7 @@
   density_g_cm3: 7.29
   oxygen_balance_pct: -27.0
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Antimony
@@ -1066,6 +1090,7 @@
   density_g_cm3: 6.68
   oxygen_balance_pct: -19.7
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Niobium
@@ -1075,6 +1100,7 @@
   density_g_cm3: 8.57
   oxygen_balance_pct: -43.1
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Molybdenum
@@ -1084,6 +1110,7 @@
   density_g_cm3: 10.22
   oxygen_balance_pct: -50.0
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Titanium hydride
@@ -1093,6 +1120,7 @@
   density_g_cm3: 3.75
   oxygen_balance_pct: -32.1
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST, Kubota2015]
 
 - name: Magnesium-Aluminium alloy (50/50)
@@ -1102,6 +1130,7 @@
   density_g_cm3: 1.97
   oxygen_balance_pct: -78.0
   class: metal_fuel
+  ob_convention: extended
   sources: [Kubota2015]
 
 # ── Binders ───────────────────────────────────────────────────────────────────
@@ -2389,6 +2418,7 @@
   density_g_cm3: 3.240
   oxygen_balance_pct: 30.6
   class: oxidiser
+  ob_convention: extended
   sources: [NIST, Kubota2015]
 
 - name: Strontium nitrate
@@ -2436,6 +2466,7 @@
   density_g_cm3: 6.500
   oxygen_balance_pct: -35.1
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST, Kubota2015]
 
 - name: Hafnium
@@ -2445,6 +2476,7 @@
   density_g_cm3: 13.310
   oxygen_balance_pct: -17.9
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Boron carbide (B₄C)
@@ -2454,6 +2486,7 @@
   density_g_cm3: 2.520
   oxygen_balance_pct: -57.9
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST, Kubota2015]
 
 - name: Titanium hydride
@@ -2463,6 +2496,7 @@
   density_g_cm3: 3.760
   oxygen_balance_pct: -32.1
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST, Kubota2015]
 
 - name: Zirconium hydride
@@ -2472,6 +2506,7 @@
   density_g_cm3: 5.560
   oxygen_balance_pct: -17.2
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Silicon
@@ -2481,6 +2516,7 @@
   density_g_cm3: 2.330
   oxygen_balance_pct: -113.9
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST, Kubota2015]
 
 - name: Calcium
@@ -2490,6 +2526,7 @@
   density_g_cm3: 1.550
   oxygen_balance_pct: -39.9
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Zinc powder
@@ -2499,6 +2536,7 @@
   density_g_cm3: 7.130
   oxygen_balance_pct: -24.5
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST, Kubota2015]
 
 - name: Copper powder
@@ -2508,6 +2546,7 @@
   density_g_cm3: 8.960
   oxygen_balance_pct: -25.2
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Lithium
@@ -2517,6 +2556,7 @@
   density_g_cm3: 0.534
   oxygen_balance_pct: -115.3
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST, Sutton2016]
 
 - name: Tungsten powder
@@ -2526,6 +2566,7 @@
   density_g_cm3: 19.300
   oxygen_balance_pct: -26.1
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Iron powder
@@ -2535,6 +2576,7 @@
   density_g_cm3: 7.874
   oxygen_balance_pct: -43.0
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Chromium powder
@@ -2544,6 +2586,7 @@
   density_g_cm3: 7.190
   oxygen_balance_pct: -46.2
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Nickel powder
@@ -2553,6 +2596,7 @@
   density_g_cm3: 8.908
   oxygen_balance_pct: -27.3
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Aluminium-magnesium alloy (AlMg, 50/50)
@@ -2562,6 +2606,7 @@
   density_g_cm3: 2.00
   oxygen_balance_pct: -78.0
   class: metal_fuel
+  ob_convention: extended
   sources: [Kubota2015]
 
 # ── Additional Binders ──────────────────────────────────────────────────────────
@@ -3474,6 +3519,7 @@
   density_g_cm3: 2.500
   oxygen_balance_pct: 46.0
   class: oxidiser
+  ob_convention: extended
   sources: [NIST]
 
 - name: Ammonium phosphate (monobasic)
@@ -3537,6 +3583,7 @@
   density_g_cm3: 7.210
   oxygen_balance_pct: -38.8
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Cobalt powder
@@ -3546,6 +3593,7 @@
   density_g_cm3: 8.900
   oxygen_balance_pct: -36.2
   class: metal_fuel
+  ob_convention: extended
   sources: [NIST]
 
 - name: Cesium nitrate

@@ -52,9 +52,14 @@ def main() -> None:
         "impact_sensitivity_h50_cm", "friction_sensitivity_n", "esd_mj",
         "melting_point_c", "decomp_onset_c", "heat_of_explosion_kj_g",
         "cea_species",
-        # OB% annotation: non-null when literature value uses a convention
-        # that differs from the standard formula (1600/MW)*(nO−2nC−nH/2),
-        # e.g. extended metal-oxide formula, or source discrepancy note.
+        # OB% convention metadata.
+        # ob_convention: "extended" when the literature OB% was computed with
+        #   the oxide-formation formula rather than the standard C-H-O-N
+        #   expression.  Set on all metal_fuel entries and specific inorganic
+        #   compounds (NTO, Barium nitrate, Sodium perchlorate).
+        # ob_note: free-text explanation for entries where the derivation needs
+        #   a source-specific note (e.g. conflicting values across references).
+        "ob_convention",
         "ob_note",
     ]
     normalised = []
