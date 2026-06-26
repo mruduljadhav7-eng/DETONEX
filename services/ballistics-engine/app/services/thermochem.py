@@ -1101,23 +1101,43 @@ def _parse_cea_full_output(raw: str) -> dict[str, Any]:
     dt_c, dt_t, dt_e = _parse_row("(dLV/dLT)p")
     out.update({"dlnV_dlnT_c": dt_c, "dlnV_dlnT_t": dt_t, "dlnV_dlnT_e": dt_e})
 
-    # Mole fractions section
-    mole_fracs: dict[str, float] = {}
+    # Mole fractions section — CEA outputs three columns: chamber, throat, exit
+    mf_c: dict[str, float] = {}
+    mf_t: dict[str, float] = {}
+    mf_e: dict[str, float] = {}
     mf_m = _re.search(r"MOLE FRACTIONS(.*?)(?:\n\n|\Z)", raw, _re.DOTALL | _re.IGNORECASE)
     if mf_m:
         for line in mf_m.group(1).splitlines():
             parts = line.split()
-            if len(parts) >= 2:
-                species = parts[0].lstrip("*")
+            if not parts:
+                continue
+            species = parts[0].lstrip("*")
+            if not species or len(species) > 14:
+                continue
+            vals: list[float] = []
+            for p in parts[1:]:
                 try:
-                    frac = float(parts[-1])
-                    if frac > 1e-7 and len(species) <= 14:
-                        mole_fracs[species] = frac
+                    vals.append(float(p))
                 except ValueError:
-                    pass
-    out["mole_fractions"] = dict(
-        sorted(mole_fracs.items(), key=lambda x: -x[1])[:15]
-    )
+                    break
+            if len(vals) == 3:
+                if vals[0] > 1e-7:
+                    mf_c[species] = vals[0]
+                if vals[1] > 1e-7:
+                    mf_t[species] = vals[1]
+                if vals[2] > 1e-7:
+                    mf_e[species] = vals[2]
+            elif len(vals) == 1 and vals[0] > 1e-7:
+                mf_c[species] = mf_t[species] = mf_e[species] = vals[0]
+
+    def _top15(d: dict[str, float]) -> dict[str, float]:
+        return dict(sorted(d.items(), key=lambda x: -x[1])[:15])
+
+    # mole_fractions stays exit-plane for backward compatibility
+    out["mole_fractions"]         = _top15(mf_e)
+    out["mole_fractions_chamber"] = _top15(mf_c)
+    out["mole_fractions_throat"]  = _top15(mf_t)
+    out["mole_fractions_exit"]    = _top15(mf_e)
     return out
 
 

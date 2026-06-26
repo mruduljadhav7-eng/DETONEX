@@ -14004,12 +14004,18 @@ function ResultsModal({
 
                   {/* Combustion products — real CEA species when available, estimated fallback */}
                   {tabFormulation?.composition && tabFormulation.composition.length > 0 && (() => {
+                    const ns = tabPhysics?.nozzle_stations;
                     const mf =
                       tabPhysics?.products_mole_fractions ??
-                      tabPhysics?.nozzle_stations?.mole_fractions;
+                      ns?.mole_fractions;
                     const hasCea = mf != null && Object.keys(mf).length > 0;
                     return hasCea
-                      ? <CeaProductsPanel mole_fractions={mf} />
+                      ? <CeaProductsPanel
+                          mole_fractions={mf}
+                          mole_fractions_chamber={ns?.mole_fractions_chamber}
+                          mole_fractions_throat={ns?.mole_fractions_throat}
+                          mole_fractions_exit={ns?.mole_fractions_exit}
+                        />
                       : <EstimatedProductsPanel
                           composition={tabFormulation.composition}
                           ingredients={_allDbComponentsCache ?? PROPELLANT_INGREDIENTS}
@@ -16328,12 +16334,30 @@ function computeHclYield(mole_fractions: Record<string, number>): number | null 
   return (x_HCl * 36.461 / M_mix) * 1000;
 }
 
-function CeaProductsPanel({ mole_fractions }: { mole_fractions: Record<string, number> }) {
+function CeaProductsPanel({
+  mole_fractions,
+  mole_fractions_chamber,
+  mole_fractions_throat,
+  mole_fractions_exit,
+}: {
+  mole_fractions: Record<string, number>;
+  mole_fractions_chamber?: Record<string, number>;
+  mole_fractions_throat?: Record<string, number>;
+  mole_fractions_exit?: Record<string, number>;
+}) {
   const [open, setOpen] = useState(false);
-  const entries = Object.entries(mole_fractions).sort((a, b) => b[1] - a[1]);
+  // Prefer the explicit exit field; fall back to the legacy mole_fractions (which is also exit-plane)
+  const exitMf = mole_fractions_exit ?? mole_fractions;
+  const entries = Object.entries(exitMf).sort((a, b) => b[1] - a[1]);
   if (entries.length === 0) return null;
   const top = entries[0][1];
-  const hclYield = useMemo(() => computeHclYield(mole_fractions), [mole_fractions]);
+
+  const hclYieldExit    = useMemo(() => computeHclYield(exitMf),                             [exitMf]);
+  const hclYieldChamber = useMemo(() => mole_fractions_chamber ? computeHclYield(mole_fractions_chamber) : null, [mole_fractions_chamber]);
+  const hclYieldThroat  = useMemo(() => mole_fractions_throat  ? computeHclYield(mole_fractions_throat)  : null, [mole_fractions_throat]);
+
+  const hasStationBreakdown = hclYieldChamber != null || hclYieldThroat != null;
+
   return (
     <div className="rounded-lg border border-border/30 bg-muted/5 overflow-hidden">
       <button
@@ -16343,12 +16367,12 @@ function CeaProductsPanel({ mole_fractions }: { mole_fractions: Record<string, n
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold text-foreground/60 uppercase tracking-wider">CEA Combustion Products</span>
           <span className="px-1.5 py-0 text-[11px] font-semibold border rounded bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400">CEA</span>
-          {hclYield != null && !open && (
+          {hclYieldExit != null && !open && (
             <span
               className="px-1.5 py-0 text-[11px] font-semibold border rounded bg-orange-500/10 border-orange-500/30 text-orange-700 dark:text-orange-400"
-              title={`Estimated HCl yield: ${hclYield.toFixed(1)} g HCl / kg propellant`}
+              title={`Exit-plane HCl yield (most relevant for plume modelling): ${hclYieldExit.toFixed(1)} g HCl / kg propellant`}
             >
-              HCl {hclYield.toFixed(1)} g/kg
+              HCl {hclYieldExit.toFixed(1)} g/kg
             </span>
           )}
         </div>
@@ -16357,7 +16381,7 @@ function CeaProductsPanel({ mole_fractions }: { mole_fractions: Record<string, n
       {open && (
         <div className="px-3 pb-3 space-y-2">
           <p className="text-[11px] text-muted-foreground/40 leading-snug">
-            Equilibrium mole fractions from NASA CEA at chamber conditions. Top {entries.length} species (&gt;0.01 ppm).
+            Equilibrium mole fractions from NASA CEA at nozzle exit conditions. Top {entries.length} species (&gt;0.01 ppm).
           </p>
           <div className="space-y-0.5">
             {entries.map(([sp, frac]) => {
@@ -16373,7 +16397,7 @@ function CeaProductsPanel({ mole_fractions }: { mole_fractions: Record<string, n
               );
             })}
           </div>
-          {hclYield != null && (
+          {hclYieldExit != null && (
             <div
               className="flex items-start gap-2 mt-1 px-2.5 py-2 rounded-md border border-orange-400/30 bg-orange-500/5"
               title={[
@@ -16394,15 +16418,50 @@ function CeaProductsPanel({ mole_fractions }: { mole_fractions: Record<string, n
                   <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
                 </svg>
               </span>
-              <div className="min-w-0">
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-xs font-semibold text-orange-700 dark:text-orange-400">HCl yield</span>
-                  <span className="text-sm font-mono font-bold text-orange-700 dark:text-orange-300">{hclYield.toFixed(1)}</span>
-                  <span className="text-xs text-orange-600/70 dark:text-orange-400/70">g HCl / kg propellant</span>
-                </div>
-                <p className="text-[10px] text-muted-foreground/50 leading-snug mt-0.5">
-                  Estimated from CEA exit mole fraction · mean MW · mass-fraction method. Hover for derivation. Ref: AFSPCMAN 91-710.
-                </p>
+              <div className="min-w-0 flex-1">
+                {/* Per-station HCl progression */}
+                {hasStationBreakdown ? (
+                  <>
+                    <div className="text-xs font-semibold text-orange-700 dark:text-orange-400 mb-1.5">HCl yield across nozzle stations</div>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {([
+                        { label: "Chamber", val: hclYieldChamber },
+                        { label: "Throat",  val: hclYieldThroat  },
+                        { label: "Exit",    val: hclYieldExit,    primary: true },
+                      ] as const).map((stn, i, arr) => (
+                        <div key={stn.label} className="flex items-center gap-1.5">
+                          <div className={`flex flex-col items-center px-2 py-1 rounded border ${stn.primary ? "border-orange-400/50 bg-orange-500/10" : "border-border/30 bg-muted/10"}`}>
+                            <span className="text-[10px] text-muted-foreground/50 leading-none mb-0.5">{stn.label}</span>
+                            {stn.val != null
+                              ? <span className={`text-xs font-mono font-bold ${stn.primary ? "text-orange-700 dark:text-orange-300" : "text-foreground/60"}`}>{stn.val.toFixed(1)}</span>
+                              : <span className="text-xs font-mono text-muted-foreground/30">—</span>
+                            }
+                          </div>
+                          {i < arr.length - 1 && (
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground/30 shrink-0">
+                              <polyline points="9 18 15 12 9 6"/>
+                            </svg>
+                          )}
+                        </div>
+                      ))}
+                      <span className="text-[10px] text-muted-foreground/40 ml-1">g HCl / kg</span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground/50 leading-snug mt-1.5">
+                      HCl recombines across the nozzle. Exit-plane value is used for plume and ground-level impact assessment. Ref: AFSPCMAN 91-710.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-xs font-semibold text-orange-700 dark:text-orange-400">HCl yield (exit-plane)</span>
+                      <span className="text-sm font-mono font-bold text-orange-700 dark:text-orange-300">{hclYieldExit.toFixed(1)}</span>
+                      <span className="text-xs text-orange-600/70 dark:text-orange-400/70">g HCl / kg propellant</span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground/50 leading-snug mt-0.5">
+                      Estimated from CEA exit-plane mole fraction · mean MW · mass-fraction method. Hover for derivation. Ref: AFSPCMAN 91-710.
+                    </p>
+                  </>
+                )}
               </div>
             </div>
           )}

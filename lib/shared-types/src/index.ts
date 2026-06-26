@@ -212,7 +212,10 @@ export interface NozzleStations {
   throat: NozzleStation;
   exit: NozzleStation;
   performance: NozzlePerformance;
-  mole_fractions?: Record<string, number>;
+  mole_fractions?: Record<string, number>;          // exit-plane (backward compat)
+  mole_fractions_chamber?: Record<string, number>;
+  mole_fractions_throat?: Record<string, number>;
+  mole_fractions_exit?: Record<string, number>;
   provenance?: string;
   note?: string | null;
   report_text?: string | null;

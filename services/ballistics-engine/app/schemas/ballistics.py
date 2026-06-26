@@ -588,7 +588,10 @@ class NozzleStations(BaseModel):
     throat: NozzleStation
     exit: NozzleStation
     performance: NozzlePerformance
-    mole_fractions: dict[str, float] = {}
+    mole_fractions: dict[str, float] = {}           # exit-plane (backward compat)
+    mole_fractions_chamber: dict[str, float] = {}
+    mole_fractions_throat: dict[str, float] = {}
+    mole_fractions_exit: dict[str, float] = {}
     provenance: str = "rocketcea"
     note: str | None = None
     report_text: str | None = None
