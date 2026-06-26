@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from "react"
 import {
   Search, X, Download, ChevronUp, ChevronDown, ChevronsUpDown,
   Database, AlertTriangle, Loader2, Filter, ExternalLink,
-  ChevronLeft, ChevronRight, FlaskConical, SlidersHorizontal, Plus,
+  ChevronLeft, ChevronRight, FlaskConical, SlidersHorizontal, Plus, Link,
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
@@ -208,6 +208,14 @@ interface DetailPanelProps {
 }
 
 function DetailPanel({ entry: r, idx, total, onClose, onPrev, onNext, onAddToFormulation }: DetailPanelProps) {
+  const [copied, setCopied] = useState(false);
+  function handleCopyLink() {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    }).catch(() => {});
+  }
+
   const hfColor = r.hf_kj_mol == null ? "text-muted-foreground/40"
     : r.hf_kj_mol > 0 ? "text-orange-600 dark:text-orange-400"
     : "text-blue-600 dark:text-blue-400";
@@ -260,6 +268,18 @@ function DetailPanel({ entry: r, idx, total, onClose, onPrev, onNext, onAddToFor
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
+
+        {/* Copy link */}
+        <button
+          onClick={handleCopyLink}
+          title="Copy link to this compound"
+          className="p-1 rounded text-muted-foreground/50 hover:text-foreground hover:bg-muted/50 transition-colors"
+        >
+          {copied
+            ? <span className="text-[10px] text-emerald-500 font-medium px-0.5 leading-none">Copied!</span>
+            : <Link className="w-3.5 h-3.5" />
+          }
+        </button>
 
         {/* Add to formulation */}
         <button
@@ -562,9 +582,14 @@ export default function ReactantDatabasePage() {
 
   // ── Detail panel state ───────────────────────────────────────────────────────
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const [notFoundName, setNotFoundName] = useState<string | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const selectedRowRef = useRef<HTMLTableRowElement>(null);
+  // Holds the ?compound= name read from the URL on mount; resolved after data loads
+  const pendingCompoundRef = useRef<string | null>(
+    new URLSearchParams(window.location.search).get("compound")
+  );
 
   // ── Load data ───────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -711,6 +736,40 @@ export default function ReactantDatabasePage() {
   useEffect(() => {
     selectedRowRef.current?.scrollIntoView({ block: "nearest" });
   }, [selectedIdx]);
+
+  // Auto-select compound from ?compound= URL param once data has loaded.
+  // Uses a ref so this only fires for the original page-load URL, not subsequent navigations.
+  useEffect(() => {
+    if (allRows.length === 0 || pendingCompoundRef.current === null) return;
+    const name = pendingCompoundRef.current;
+    pendingCompoundRef.current = null; // consume it — only runs once
+    const idx = filteredRows.findIndex(r => r.name === name);
+    if (idx >= 0) {
+      setSelectedIdx(idx);
+    } else {
+      const exists = allRows.some(r => r.name === name);
+      if (!exists) {
+        // Name not in database at all — stale link
+        setNotFoundName(name);
+        const url = new URL(window.location.href);
+        url.searchParams.delete("compound");
+        window.history.replaceState(null, "", url.toString());
+      }
+      // else: exists in allRows but filtered out — user can clear filters
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allRows]);
+
+  // Keep URL ?compound= in sync with the selected entry
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (selectedIdx !== null && filteredRows[selectedIdx]) {
+      url.searchParams.set("compound", filteredRows[selectedIdx].name);
+    } else {
+      url.searchParams.delete("compound");
+    }
+    window.history.replaceState(null, "", url.toString());
+  }, [selectedIdx, filteredRows]);
 
   // ── Sort icon ────────────────────────────────────────────────────────────────
   function SortIcon({ col }: { col: SortKey }) {
@@ -887,6 +946,20 @@ export default function ReactantDatabasePage() {
 
         {/* ── Table area ──────────────────────────────────────────────────────── */}
         <div className="flex-1 flex flex-col overflow-hidden">
+          {/* Stale-link warning */}
+          {notFoundName && (
+            <div className="flex-shrink-0 flex items-center gap-2 px-4 py-2 bg-amber-500/10 border-b border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs">
+              <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
+              <span>Compound <strong className="font-semibold">"{notFoundName}"</strong> was not found — this link may be stale.</span>
+              <button
+                onClick={() => setNotFoundName(null)}
+                title="Dismiss"
+                className="ml-auto p-0.5 rounded text-amber-600/60 hover:text-amber-600 transition-colors"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+          )}
           {loading ? (
             <div className="flex-1 flex items-center justify-center gap-3 text-muted-foreground/50">
               <Loader2 className="w-5 h-5 animate-spin" />
