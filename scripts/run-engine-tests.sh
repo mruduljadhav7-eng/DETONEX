@@ -16,6 +16,9 @@
 #   - test_evaluate_response_schema.py    (schema-contract: Python EvaluateResponse
 #                                          vs TypeScript NormalisedPhysicsResult —
 #                                          guards against silent field drift on merge)
+#   - test_ob_pct_verification.py         (OB% formula-vs-stored check for all
+#                                          non-metal non-halogen organic entries;
+#                                          fails on new entries with |Δ| > 5 %)
 #
 # Exit status is propagated so the calling script can fail-fast on regressions.
 # ─────────────────────────────────────────────────────────────────────────────
