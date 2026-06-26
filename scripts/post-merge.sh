@@ -27,17 +27,28 @@ else
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
-# API-server normalisation test gate (task-461)
+# API-server normalisation unit test gate
 #
-# Runs the Node.js unit tests for the ballistics normalisation layer.
-# Catches regressions where snake_case→camelCase conversion breaks solver
-# pills, tab availability, or Detonation tab content in the results modal.
-# No running server required — tests import the module directly via tsx.
+# Runs the two pure-unit-test stages of the API normalisation layer
+# (Vitest field-drift guard + tsx edge-case tests).  Both stages require
+# no running server and catch regressions in the snake_case→camelCase
+# conversion layer.
+#
+# The third stage (ballistics-endpoint.test.ts, HTTP integration tests)
+# is intentionally NOT run here: it requires the full engine stack
+# (api-server + ballistics-engine on 8001) to be running, which is not
+# guaranteed during post-merge setup.  That test is covered by the
+# stabiliser-kinetics validation workflow instead.
 # ─────────────────────────────────────────────────────────────────────────────
-if [[ -x "$SCRIPT_DIR/run-api-tests.sh" ]]; then
-  "$SCRIPT_DIR/run-api-tests.sh"
+API_DIR="artifacts/api-server"
+if [[ -f "$API_DIR/src/lib/normalise.test.ts" ]]; then
+  echo "[post-merge] running normalise field-drift guard (Vitest)..."
+  pnpm --filter @workspace/api-server run test
+
+  echo "[post-merge] running normalise-evaluate edge-case tests (tsx)..."
+  pnpm --filter @workspace/api-server exec tsx tests/normalise-evaluate.test.ts
 else
-  echo "[post-merge] run-api-tests.sh not found or not executable — skipping api tests" >&2
+  echo "[post-merge] normalise.test.ts not found — skipping api unit tests" >&2
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
