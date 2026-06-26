@@ -1372,27 +1372,48 @@ def compute_nozzle_stations(
 
         # ── 9. Mole fractions via structured API ──────────────────────────────
         # get_SpeciesMoleFractions returns (mw_dict, fracs_dict) where
-        # fracs_dict maps species → [chamber, chamber, throat, exit]
-        mole_fracs: dict[str, float] = {}
+        # fracs_dict maps species → [chamber, chamber, throat, exit]  (4 vals)
+        # RocketCEA structured API returns ALL-CAPS for some species (e.g. "HCL",
+        # "CL"); normalise to standard chemical capitalization so the frontend's
+        # case-sensitive lookups (CEA_SPECIES_MW["HCl"], etc.) match correctly.
+        _CEA_NAME_NORM: dict[str, str] = {
+            "HCL": "HCl", "CL": "Cl", "BR": "Br", "HBR": "HBr",
+            "FE": "Fe",   "AL": "Al", "MG": "Mg", "NA": "Na",
+            "AL2O3": "Al2O3", "MGO": "MgO",
+        }
+        mf_station_c: dict[str, float] = {}
+        mf_station_t: dict[str, float] = {}
+        mf_station_e: dict[str, float] = {}
         try:
             _mf_raw = c.get_SpeciesMoleFractions(Pc=Pc, MR=MR, eps=eps, frozen=0, min_fraction=1e-4)
             if isinstance(_mf_raw, (list, tuple)) and len(_mf_raw) >= 2:
                 _fracs_dict = _mf_raw[1]
                 if isinstance(_fracs_dict, dict):
                     for _sp, _vals in _fracs_dict.items():
-                        _sp_clean = str(_sp).lstrip("*").strip()
-                        if not _sp_clean or len(_sp_clean) > 16:
+                        _sp_raw = str(_sp).lstrip("*").strip()
+                        if not _sp_raw or len(_sp_raw) > 16:
                             continue
+                        _sp_clean = _CEA_NAME_NORM.get(_sp_raw, _sp_raw)
                         try:
-                            # column 0 = chamber equilibrium composition
-                            _v = float(_vals[0]) if hasattr(_vals, "__getitem__") else float(_vals)
-                            if _v > 1e-5:
-                                mole_fracs[_sp_clean] = round(_v, 6)
+                            _has_idx = hasattr(_vals, "__getitem__")
+                            # [0]=chamber, [1]=chamber duplicate, [2]=throat, [3]=exit
+                            _vc = float(_vals[0]) if _has_idx else float(_vals)
+                            _vt = float(_vals[2]) if (_has_idx and len(_vals) > 2) else _vc
+                            _ve = float(_vals[3]) if (_has_idx and len(_vals) > 3) else _vc
+                            if _vc > 1e-5: mf_station_c[_sp_clean] = round(_vc, 6)
+                            if _vt > 1e-5: mf_station_t[_sp_clean] = round(_vt, 6)
+                            if _ve > 1e-5: mf_station_e[_sp_clean] = round(_ve, 6)
                         except (TypeError, ValueError, IndexError):
                             pass
-            mole_fracs = dict(sorted(mole_fracs.items(), key=lambda x: -x[1])[:20])
+            def _top20(d: dict[str, float]) -> dict[str, float]:
+                return dict(sorted(d.items(), key=lambda x: -x[1])[:20])
+            mf_station_c = _top20(mf_station_c)
+            mf_station_t = _top20(mf_station_t)
+            mf_station_e = _top20(mf_station_e)
         except Exception as _e:
             logger.debug("get_SpeciesMoleFractions failed: %s", _e)
+        # backward-compat alias points to exit (most relevant for plume modelling)
+        mole_fracs = mf_station_e
 
         # H, U, G, S — not directly available via the units-aware API;
         # set to None so the table shows "—" rather than incorrect values.
@@ -1460,7 +1481,10 @@ def compute_nozzle_stations(
                 "Isp_sl_s": _r(Isp_sl, 1),   "ve_vac_m_s": _r(ve_vac, 1),
                 "Pc_over_Pe": _r(Pc_over_Pe, 3), "expansion_ratio": eps,
             },
-            "mole_fractions": mole_fracs,
+            "mole_fractions": mole_fracs,  # exit-plane (backward compat)
+            "mole_fractions_chamber": mf_station_c,
+            "mole_fractions_throat":  mf_station_t,
+            "mole_fractions_exit":    mf_station_e,
             "propellant_name": prop_name,
             "case_name": case_name, "expansion_ratio": eps,
             "provenance": "rocketcea",

@@ -16346,8 +16346,10 @@ function CeaProductsPanel({
   mole_fractions_exit?: Record<string, number>;
 }) {
   const [open, setOpen] = useState(false);
-  // Prefer the explicit exit field; fall back to the legacy mole_fractions (which is also exit-plane)
-  const exitMf = mole_fractions_exit ?? mole_fractions;
+  // Prefer the explicit exit field when non-empty; fall back to the legacy field
+  const exitMf = (mole_fractions_exit && Object.keys(mole_fractions_exit).length > 0)
+    ? mole_fractions_exit
+    : mole_fractions;
   const entries = Object.entries(exitMf).sort((a, b) => b[1] - a[1]);
   if (entries.length === 0) return null;
   const top = entries[0][1];
@@ -16425,10 +16427,10 @@ function CeaProductsPanel({
                     <div className="text-xs font-semibold text-orange-700 dark:text-orange-400 mb-1.5">HCl yield across nozzle stations</div>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {([
-                        { label: "Chamber", val: hclYieldChamber },
-                        { label: "Throat",  val: hclYieldThroat  },
-                        { label: "Exit",    val: hclYieldExit,    primary: true },
-                      ] as const).map((stn, i, arr) => (
+                        { label: "Chamber", val: hclYieldChamber, primary: false },
+                        { label: "Throat",  val: hclYieldThroat,  primary: false },
+                        { label: "Exit",    val: hclYieldExit,    primary: true  },
+                      ] as Array<{ label: string; val: number | null; primary: boolean }>).map((stn, i, arr) => (
                         <div key={stn.label} className="flex items-center gap-1.5">
                           <div className={`flex flex-col items-center px-2 py-1 rounded border ${stn.primary ? "border-orange-400/50 bg-orange-500/10" : "border-border/30 bg-muted/10"}`}>
                             <span className="text-[10px] text-muted-foreground/50 leading-none mb-0.5">{stn.label}</span>
