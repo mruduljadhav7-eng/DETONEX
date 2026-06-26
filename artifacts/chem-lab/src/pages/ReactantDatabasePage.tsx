@@ -640,6 +640,10 @@ export default function ReactantDatabasePage() {
   const [sortKey, setSortKey]       = useState<SortKey>("name");
   const [sortDir, setSortDir]       = useState<SortDir>("asc");
 
+  // ── Pagination state ─────────────────────────────────────────────────────────
+  const PAGE_SIZE = 50;
+  const [page, setPage] = useState(1);
+
   // ── Detail panel state ───────────────────────────────────────────────────────
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [notFoundName, setNotFoundName] = useState<string | null>(null);
@@ -812,6 +816,24 @@ export default function ReactantDatabasePage() {
       setSelectedIdx(null);
     }
   }, [filteredRows, selectedIdx]);
+
+  // Reset to page 1 whenever any filter or sort changes
+  useEffect(() => {
+    setPage(1);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search, classFilter, elementFilter, hfMin, hfMax, rhoMin, rhoMax, obMin, obMax, sortKey, sortDir]);
+
+  // When selectedIdx changes (keyboard nav, URL deep-link), jump to its page
+  useEffect(() => {
+    if (selectedIdx === null) return;
+    setPage(Math.floor(selectedIdx / PAGE_SIZE) + 1);
+  }, [selectedIdx, PAGE_SIZE]);
+
+  // ── Paged rows ────────────────────────────────────────────────────────────────
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
+  const safePage   = Math.min(page, totalPages);
+  const pageStart  = (safePage - 1) * PAGE_SIZE;
+  const pagedRows  = filteredRows.slice(pageStart, pageStart + PAGE_SIZE);
 
   // ── Keyboard navigation ───────────────────────────────────────────────────────
   useEffect(() => {
@@ -1156,22 +1178,23 @@ export default function ReactantDatabasePage() {
                       </td>
                     </tr>
                   ) : (
-                    filteredRows.map((r, idx) => {
-                      const isSelected = idx === selectedIdx;
+                    pagedRows.map((r, localIdx) => {
+                      const globalIdx = pageStart + localIdx;
+                      const isSelected = globalIdx === selectedIdx;
                       const classCls = r.class ? (CLASS_COLORS[r.class] ?? "bg-muted/10 border-border/30 text-foreground/50") : "";
                       const hfColor  = r.hf_kj_mol == null ? "" : r.hf_kj_mol > 0 ? "text-orange-600 dark:text-orange-400" : "text-blue-600 dark:text-blue-400";
                       const obColor  = r.oxygen_balance_pct == null ? "" : r.oxygen_balance_pct > 0 ? "text-emerald-600 dark:text-emerald-400" : r.oxygen_balance_pct < -30 ? "text-red-600 dark:text-red-400" : "text-foreground/70";
 
                       return (
                         <tr
-                          key={`${r.name}-${idx}`}
+                          key={`${r.name}-${globalIdx}`}
                           ref={isSelected ? selectedRowRef : undefined}
-                          onClick={() => setSelectedIdx(isSelected ? null : idx)}
+                          onClick={() => setSelectedIdx(isSelected ? null : globalIdx)}
                           className={cn(
                             "border-b border-border/20 transition-colors cursor-pointer group",
                             isSelected
                               ? "bg-primary/8 ring-1 ring-inset ring-primary/25"
-                              : idx % 2 === 0
+                              : globalIdx % 2 === 0
                                 ? "bg-background hover:bg-primary/4"
                                 : "bg-muted/5 hover:bg-primary/4",
                           )}
@@ -1179,7 +1202,7 @@ export default function ReactantDatabasePage() {
                         >
                           {/* Row number */}
                           <td className="px-2 py-2 text-right text-muted-foreground/25 font-mono border-r border-border/10 tabular-nums">
-                            {idx + 1}
+                            {globalIdx + 1}
                           </td>
 
                           {/* Name */}
@@ -1263,10 +1286,13 @@ export default function ReactantDatabasePage() {
             </div>
           )}
 
-          {/* ── Footer summary ─────────────────────────────────────────────── */}
+          {/* ── Footer: entry count + pagination + status ────────────────── */}
           {!loading && !error && (
-            <div className="flex-shrink-0 flex items-center gap-4 px-4 py-1.5 border-t border-border/30 bg-muted/10 text-[11px] text-muted-foreground/50">
-              <span className="font-mono">{filteredRows.length.toLocaleString()} of {allRows.length.toLocaleString()} entries</span>
+            <div className="flex-shrink-0 flex items-center gap-3 px-4 py-1.5 border-t border-border/30 bg-muted/10 text-[11px] text-muted-foreground/50">
+              {/* Entry count */}
+              <span className="font-mono tabular-nums">
+                {filteredRows.length.toLocaleString()} of {allRows.length.toLocaleString()} entries
+              </span>
               {activeFilters > 0 && (
                 <span>{activeFilters} filter{activeFilters > 1 ? "s" : ""} active</span>
               )}
@@ -1275,8 +1301,35 @@ export default function ReactantDatabasePage() {
                   Row {(selectedIdx ?? 0) + 1} selected — ↑↓ navigate · Esc close
                 </span>
               )}
+
               <span className="flex-1" />
-              {!panelOpen && (
+
+              {/* Pagination controls — only shown when more than one page */}
+              {totalPages > 1 && (
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => setPage(p => Math.max(1, p - 1))}
+                    disabled={safePage <= 1}
+                    className="inline-flex items-center justify-center w-6 h-5 rounded border border-border/40 bg-background/60 hover:bg-muted/60 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    title="Previous page"
+                  >
+                    <ChevronLeft className="w-3 h-3" />
+                  </button>
+                  <span className="font-mono tabular-nums px-1.5">
+                    {safePage} / {totalPages}
+                  </span>
+                  <button
+                    onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                    disabled={safePage >= totalPages}
+                    className="inline-flex items-center justify-center w-6 h-5 rounded border border-border/40 bg-background/60 hover:bg-muted/60 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    title="Next page"
+                  >
+                    <ChevronRight className="w-3 h-3" />
+                  </button>
+                </div>
+              )}
+
+              {!panelOpen && totalPages <= 1 && (
                 <span className="text-muted-foreground/30 italic">Click any row to view details</span>
               )}
               {offline
