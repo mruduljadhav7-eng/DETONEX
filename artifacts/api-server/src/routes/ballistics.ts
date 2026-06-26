@@ -88,6 +88,15 @@ async function proxyToPythonPatch(
   }
 }
 
+router.get("/ballistics/health", async (_req, res) => {
+  try {
+    const { data, status } = await proxyToPythonGet("/health");
+    res.status(status).json(data);
+  } catch {
+    res.status(502).json({ status: "error", message: "Engine unreachable" });
+  }
+});
+
 router.get("/ballistics/components", async (req, res) => {
   try {
     const qs = new URLSearchParams(req.query as Record<string, string>).toString();
