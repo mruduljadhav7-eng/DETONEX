@@ -16346,19 +16346,38 @@ function CeaProductsPanel({
   mole_fractions_exit?: Record<string, number>;
 }) {
   const [open, setOpen] = useState(false);
+  const [activeStation, setActiveStation] = useState<"chamber" | "throat" | "exit">("exit");
+
   // Prefer the explicit exit field when non-empty; fall back to the legacy field
   const exitMf = (mole_fractions_exit && Object.keys(mole_fractions_exit).length > 0)
     ? mole_fractions_exit
     : mole_fractions;
-  const entries = Object.entries(exitMf).sort((a, b) => b[1] - a[1]);
-  if (entries.length === 0) return null;
-  const top = entries[0][1];
+  const hasChamberMf = !!(mole_fractions_chamber && Object.keys(mole_fractions_chamber).length > 0);
+  const hasThroatMf  = !!(mole_fractions_throat  && Object.keys(mole_fractions_throat).length > 0);
+  const hasStationData = hasChamberMf || hasThroatMf;
+
+  // Resolve the mole fractions shown in the bar chart for the active station
+  const activeMf: Record<string, number> =
+    activeStation === "chamber" && hasChamberMf ? mole_fractions_chamber! :
+    activeStation === "throat"  && hasThroatMf  ? mole_fractions_throat!  :
+    exitMf;
+
+  const entries = Object.entries(activeMf).sort((a, b) => b[1] - a[1]);
+  if (entries.length === 0 && Object.entries(exitMf).length === 0) return null;
+  const top = entries.length > 0 ? entries[0][1] : 0;
 
   const hclYieldExit    = useMemo(() => computeHclYield(exitMf),                             [exitMf]);
   const hclYieldChamber = useMemo(() => mole_fractions_chamber ? computeHclYield(mole_fractions_chamber) : null, [mole_fractions_chamber]);
   const hclYieldThroat  = useMemo(() => mole_fractions_throat  ? computeHclYield(mole_fractions_throat)  : null, [mole_fractions_throat]);
 
   const hasStationBreakdown = hclYieldChamber != null || hclYieldThroat != null;
+
+  const STATION_LABELS: Record<"chamber" | "throat" | "exit", string> = {
+    chamber: "Chamber",
+    throat:  "Throat",
+    exit:    "Exit",
+  };
+  const activeLabel = STATION_LABELS[activeStation];
 
   return (
     <div className="rounded-lg border border-border/30 bg-muted/5 overflow-hidden">
@@ -16382,11 +16401,40 @@ function CeaProductsPanel({
       </button>
       {open && (
         <div className="px-3 pb-3 space-y-2">
+          {/* Station selector — only shown when per-station fractions are available */}
+          {hasStationData && (
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] text-muted-foreground/40 mr-0.5">Station:</span>
+              {(["chamber", "throat", "exit"] as const).map(stn => {
+                const enabled = stn === "exit" || (stn === "chamber" && hasChamberMf) || (stn === "throat" && hasThroatMf);
+                const isActive = activeStation === stn;
+                return (
+                  <button
+                    key={stn}
+                    disabled={!enabled}
+                    onClick={() => setActiveStation(stn)}
+                    className={cn(
+                      "px-2 py-0.5 text-[11px] font-medium rounded border transition-colors",
+                      isActive
+                        ? "bg-sky-500/15 border-sky-500/40 text-sky-700 dark:text-sky-300"
+                        : enabled
+                          ? "bg-muted/10 border-border/30 text-muted-foreground/60 hover:bg-muted/30 hover:text-foreground/70"
+                          : "bg-muted/5 border-border/20 text-muted-foreground/25 cursor-not-allowed",
+                    )}
+                  >
+                    {STATION_LABELS[stn]}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <p className="text-[11px] text-muted-foreground/40 leading-snug">
-            Equilibrium mole fractions from NASA CEA at nozzle exit conditions. Top {entries.length} species (&gt;0.01 ppm).
+            Equilibrium mole fractions from NASA CEA at {hasStationData ? activeLabel.toLowerCase() : "nozzle exit"} conditions. {entries.length} species (&gt;0.01 ppm).
           </p>
           <div className="space-y-0.5">
-            {entries.map(([sp, frac]) => {
+            {entries.length === 0 ? (
+              <p className="text-[11px] text-muted-foreground/30 italic">No data for this station.</p>
+            ) : entries.map(([sp, frac]) => {
               const pct = top > 0 ? frac / top : 0;
               return (
                 <div key={sp} className="flex items-center gap-2">
