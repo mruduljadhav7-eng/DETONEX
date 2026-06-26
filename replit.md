@@ -110,3 +110,46 @@ If the hook fails, fix the divergence:
 3. Update the field-drift Vitest guard (`artifacts/api-server/src/lib/normalise.test.ts`)
 
 The same contract tests also run automatically on every merge via `scripts/post-merge.sh` → `scripts/run-engine-tests.sh` → `pytest tests/`.
+
+## Reactant Database Tooling
+
+Scripts for maintaining `services/ballistics-engine/data/reactants.yaml`.  Run all from the workspace root.
+
+### validate-reactants.py — data-quality gate
+```bash
+python3 scripts/validate-reactants.py
+```
+Checks that every entry has a non-null `cas` field and that every C/H/O-containing formula has a non-null `oxygen_balance_pct`.  Exits non-zero with a clear list of offending entries on failure.  Also runs automatically on every merge via `post-merge.sh`.
+
+### lookup-cas.py — NIST WebBook CAS lookup
+```bash
+# Look up a single compound by name:
+python3 scripts/lookup-cas.py "Ammonium perchlorate"
+
+# Preview which null-CAS entries in reactants.yaml would be filled:
+python3 scripts/lookup-cas.py --fill --dry-run
+
+# Write CAS numbers back to reactants.yaml (then rebuild JSON):
+python3 scripts/lookup-cas.py --fill
+python3 scripts/build-reactants-json.py
+
+# Also attempt entries currently marked "no CAS" (polymers, alloys, etc.):
+python3 scripts/lookup-cas.py --fill --include-no-cas --dry-run
+```
+Queries the NIST Chemistry WebBook (`webbook.nist.gov`) by name.  Inserts a 0.5 s delay between requests.  If NIST returns multiple matches (disambiguation) or no page, the entry is left unchanged and a warning is printed — those compounds need manual lookup.  Never overwrites a CAS that is already set.
+
+### build-reactants-json.py — JSON sidecar rebuild
+```bash
+python3 scripts/build-reactants-json.py
+```
+Regenerates both JSON sidecars from the YAML source:
+- `artifacts/chem-lab/public/reactants.json` (served to the frontend offline bundle)
+- `services/ballistics-engine/data/reactants.json` (read by the Python engine)
+
+Run this after any change to `reactants.yaml`.
+
+### verify-ob-pct.py — OB% cross-check
+```bash
+python3 scripts/verify-ob-pct.py
+```
+Computes the standard C-H-O-N OB% for every entry and flags compounds where the stored value diverges by more than 5 %.  Prints a report of discrepancies and saves a Markdown summary to `scripts/ob-pct-verification-report.md`.  Entries with `ob_convention: extended` (metal fuels, NTO, Ba(NO₃)₂, NaClO₄) are expected to diverge and should be reviewed separately.
