@@ -598,6 +598,11 @@ export default function ReactantDatabasePage() {
   const [obMin, setObMin]             = useState("");
   const [obMax, setObMax]             = useState("");
 
+  // ── Server-side range result (live mode only) ────────────────────────────────
+  // When the engine is reachable, range filters are applied on the server and
+  // the result is stored here.  null → use allRows + client-side range checks.
+  const [serverRangeRows, setServerRangeRows] = useState<ReactantEntry[] | null>(null);
+
   // ── Sort state ──────────────────────────────────────────────────────────────
   const [sortKey, setSortKey]       = useState<SortKey>("name");
   const [sortDir, setSortDir]       = useState<SortDir>("asc");
@@ -649,6 +654,49 @@ export default function ReactantDatabasePage() {
     setStatusMessage(offline ? "Reactant database (offline bundle)" : "Reactant database (live)");
   }, [loading, error, offline, setStatusMessage]);
 
+  // ── Server-side range fetch (live mode, debounced) ───────────────────────────
+  useEffect(() => {
+    // Only delegate to the server when we know the engine is reachable
+    if (offline) {
+      setServerRangeRows(null);
+      return;
+    }
+    const anyRange = hfMin !== "" || hfMax !== "" || rhoMin !== "" || rhoMax !== "" || obMin !== "" || obMax !== "";
+    if (!anyRange) {
+      setServerRangeRows(null);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({ limit: "2000" });
+        if (hfMin  !== "") params.set("min_hf",      hfMin);
+        if (hfMax  !== "") params.set("max_hf",      hfMax);
+        if (rhoMin !== "") params.set("min_density", rhoMin);
+        if (rhoMax !== "") params.set("max_density", rhoMax);
+        if (obMin  !== "") params.set("min_ob",      obMin);
+        if (obMax  !== "") params.set("max_ob",      obMax);
+        const resp = await fetch(`${base}/api/ballistics/database/reactants?${params}`, {
+          signal: AbortSignal.timeout(5000),
+        });
+        if (!resp.ok || cancelled) return;
+        const d = await resp.json();
+        if (!cancelled && Array.isArray(d?.items)) {
+          setServerRangeRows(d.items as ReactantEntry[]);
+        }
+      } catch {
+        // Server unreachable mid-session — fall back to client-side
+        if (!cancelled) setServerRangeRows(null);
+      }
+    }, 300);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [offline, base, hfMin, hfMax, rhoMin, rhoMax, obMin, obMax]);
+
   // ── Sort toggle ──────────────────────────────────────────────────────────────
   const handleSort = useCallback((key: SortKey) => {
     setSortKey(prev => {
@@ -666,14 +714,20 @@ export default function ReactantDatabasePage() {
     const q = search.trim().toLowerCase();
     const elem = elementFilter.trim();
     const elemNorm = elem ? (elem[0].toUpperCase() + elem.slice(1).toLowerCase()) : "";
-    const hfMinN  = hfMin  !== "" ? parseFloat(hfMin)  : null;
-    const hfMaxN  = hfMax  !== "" ? parseFloat(hfMax)  : null;
-    const rhoMinN = rhoMin !== "" ? parseFloat(rhoMin) : null;
-    const rhoMaxN = rhoMax !== "" ? parseFloat(rhoMax) : null;
-    const obMinN  = obMin  !== "" ? parseFloat(obMin)  : null;
-    const obMaxN  = obMax  !== "" ? parseFloat(obMax)  : null;
 
-    return allRows
+    // In live mode with active ranges the server already applied the range
+    // bounds; use its result as the base and skip client-side range checks.
+    const useServerRanges = serverRangeRows !== null;
+    const baseRows = useServerRanges ? serverRangeRows : allRows;
+
+    const hfMinN  = (!useServerRanges && hfMin  !== "") ? parseFloat(hfMin)  : null;
+    const hfMaxN  = (!useServerRanges && hfMax  !== "") ? parseFloat(hfMax)  : null;
+    const rhoMinN = (!useServerRanges && rhoMin !== "") ? parseFloat(rhoMin) : null;
+    const rhoMaxN = (!useServerRanges && rhoMax !== "") ? parseFloat(rhoMax) : null;
+    const obMinN  = (!useServerRanges && obMin  !== "") ? parseFloat(obMin)  : null;
+    const obMaxN  = (!useServerRanges && obMax  !== "") ? parseFloat(obMax)  : null;
+
+    return baseRows
       .filter(r => {
         if (classFilter && r.class !== classFilter) return false;
         if (hfMinN  !== null && (r.hf_kj_mol          === null || r.hf_kj_mol          < hfMinN))  return false;
@@ -717,7 +771,7 @@ export default function ReactantDatabasePage() {
           : (av as number) - (bv as number);
         return sortDir === "asc" ? cmp : -cmp;
       });
-  }, [allRows, search, classFilter, elementFilter, hfMin, hfMax, rhoMin, rhoMax, obMin, obMax, sortKey, sortDir]);
+  }, [allRows, serverRangeRows, search, classFilter, elementFilter, hfMin, hfMax, rhoMin, rhoMax, obMin, obMax, sortKey, sortDir]);
 
   // Close panel when filters change and selected entry is no longer in results
   useEffect(() => {

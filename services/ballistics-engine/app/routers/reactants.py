@@ -5,11 +5,17 @@ GET /database/reactants
     Query the YAML-sourced reactant database (Dobratz LLNL + NIST).
 
 Query params:
-    query / q  — free-text fuzzy search on name / formula / class / CAS
-    cls        — filter by compound class (HE_secondary, oxidiser, metal_fuel, …)
-    element    — filter to entries whose formula contains the given element symbol
-    limit      — max results (default 500, max 2000)
-    offset     — pagination offset (default 0)
+    query / q    — free-text fuzzy search on name / formula / class / CAS
+    cls          — filter by compound class (HE_secondary, oxidiser, metal_fuel, …)
+    element      — filter to entries whose formula contains the given element symbol
+    min_hf       — minimum heat of formation (kJ/mol)
+    max_hf       — maximum heat of formation (kJ/mol)
+    min_density  — minimum density (g/cm³)
+    max_density  — maximum density (g/cm³)
+    min_ob       — minimum oxygen balance (%)
+    max_ob       — maximum oxygen balance (%)
+    limit        — max results (default 500, max 2000)
+    offset       — pagination offset (default 0)
 """
 
 from __future__ import annotations
@@ -137,6 +143,12 @@ def search_reactants(
     q: str = Query("", description="Alias for query"),
     cls: str | None = Query(None, alias="class", description="Compound class filter"),
     element: str | None = Query(None, description="Element symbol filter (e.g. 'Al')"),
+    min_hf: float | None = Query(None, description="Minimum heat of formation (kJ/mol)"),
+    max_hf: float | None = Query(None, description="Maximum heat of formation (kJ/mol)"),
+    min_density: float | None = Query(None, description="Minimum density (g/cm³)"),
+    max_density: float | None = Query(None, description="Maximum density (g/cm³)"),
+    min_ob: float | None = Query(None, description="Minimum oxygen balance (%)"),
+    max_ob: float | None = Query(None, description="Maximum oxygen balance (%)"),
     limit: int = Query(500, ge=1, le=2000, description="Max results"),
     offset: int = Query(0, ge=0, description="Pagination offset"),
 ) -> dict[str, Any]:
@@ -155,6 +167,22 @@ def search_reactants(
             continue
         # Element filter
         if element and not _element_in_formula(r.get("formula"), element):
+            continue
+        # Range filters — entries with null values are excluded when a bound is set
+        hf = r.get("hf_kj_mol")
+        if min_hf is not None and (hf is None or hf < min_hf):
+            continue
+        if max_hf is not None and (hf is None or hf > max_hf):
+            continue
+        density = r.get("density_g_cm3")
+        if min_density is not None and (density is None or density < min_density):
+            continue
+        if max_density is not None and (density is None or density > max_density):
+            continue
+        ob = r.get("oxygen_balance_pct")
+        if min_ob is not None and (ob is None or ob < min_ob):
+            continue
+        if max_ob is not None and (ob is None or ob > max_ob):
             continue
         # Text search / fuzzy
         if q_norm:
