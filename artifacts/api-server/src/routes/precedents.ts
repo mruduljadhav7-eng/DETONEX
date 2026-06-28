@@ -244,7 +244,6 @@ router.post("/reactions/conditions", async (req, res) => {
     try {
       const resp = await getOpenAI().chat.completions.create({
         model: "gpt-5-mini",
-        temperature: 0.1,
         max_tokens: 800,
         response_format: { type: "json_object" },
         messages: [
@@ -333,7 +332,6 @@ router.post("/reactions/validate-scan", async (req, res) => {
 
     const resp = await getOpenAI().chat.completions.create({
       model: "gpt-5-mini",
-      temperature: 0.1,
       max_tokens: 600,
       response_format: { type: "json_object" },
       messages: [

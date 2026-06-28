@@ -573,8 +573,6 @@ router.post("/reactions/optimise", async (req, res) => {
 
     const completion = await openai.chat.completions.create({
       model: "gpt-5-mini",
-      temperature: 0,
-      top_p: 1,
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: OPTIMISATION_SYSTEM_PROMPT },
@@ -882,8 +880,6 @@ If the user asks for synthesis procedures, exact formulations, or CWA details, r
 
       const completion = await openai.chat.completions.create({
         model: "gpt-5-mini",
-        temperature: 0,
-        top_p: 1,
         max_tokens: 4096,
         response_format: { type: "json_object" },
         messages: [
@@ -1546,8 +1542,6 @@ router.post("/reactions/scan", async (req, res) => {
 
     const completion = await openai.chat.completions.create({
       model: "gpt-5-mini",
-      temperature: 0,
-      top_p: 1,
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: SCAN_REACTION_SYSTEM_PROMPT },
@@ -2058,8 +2052,6 @@ router.post("/reactions/ballistics/design", async (req, res) => {
 
     const completion = await openai.chat.completions.create({
       model: "gpt-5",
-      temperature: 0,
-      top_p: 1,
       messages: [
         { role: "system", content: BALLISTICS_DESIGNER_SYSTEM_PROMPT },
         { role: "user", content: userMessage },
