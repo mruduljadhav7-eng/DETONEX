@@ -2086,7 +2086,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
     if (!res.writableEnded) res.write(`data: ${JSON.stringify({ type: "progress", stage: "ai" })}\n\n`);
     const completion = await openai.chat.completions.create({
       model: "gpt-5-mini",
-      max_completion_tokens: 4096,
+      max_completion_tokens: 16384,
       messages: [
         { role: "system", content: BALLISTICS_DESIGNER_SYSTEM_PROMPT },
         { role: "user", content: userMessage },
@@ -2094,12 +2094,16 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       response_format: { type: "json_object" },
     });
 
-    const raw = completion.choices[0]?.message?.content ?? "{}";
+    const rawContent = completion.choices[0]?.message?.content ?? "{}";
+    // Strip markdown code fences in case the model wraps the JSON (defensive)
+    const raw = rawContent.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "").trim();
     let parsed: any;
     try {
       parsed = JSON.parse(raw);
     } catch {
-      sendError({ error: "ParseError", message: "LLM returned invalid JSON" });
+      const snippet = raw.slice(0, 300).replace(/\n/g, " ");
+      console.error("[ballistics/design] ParseError — raw snippet:", snippet);
+      sendError({ error: "ParseError", message: `LLM returned invalid JSON — received: ${snippet}` });
       return;
     }
 
