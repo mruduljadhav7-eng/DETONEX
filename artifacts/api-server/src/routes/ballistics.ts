@@ -4,6 +4,8 @@ import * as https from "node:https";
 import * as url from "node:url";
 import { normaliseEvaluateResponse } from "../lib/normalise.js";
 import type { NormalisedPhysicsResult } from "@workspace/shared-types";
+import { logAudit } from "../lib/auth-db.js";
+import { optionalAuth } from "../middlewares/requireAuth.js";
 
 export { normaliseEvaluateResponse };
 export type { NormalisedPhysicsResult };
@@ -150,7 +152,7 @@ router.post("/ballistics/fit-regression", async (req, res) => {
   }
 });
 
-router.post("/ballistics/evaluate", async (req, res) => {
+router.post("/ballistics/evaluate", optionalAuth, async (req, res) => {
   try {
     const { data, status } = await proxyToPython("/api/ballistics/evaluate", req.body);
     if (status !== 200) {
@@ -158,6 +160,33 @@ router.post("/ballistics/evaluate", async (req, res) => {
       return;
     }
     const normalised = normaliseEvaluateResponse(data);
+
+    const body = req.body as Record<string, unknown> | null | undefined;
+    const formulationSummary = body
+      ? Object.entries(body)
+          .filter(([k]) => !["grain_params", "casing"].includes(k))
+          .map(([k, v]) => `${k}=${JSON.stringify(v)}`)
+          .join(", ")
+          .slice(0, 200)
+      : null;
+    const result = normalised as Record<string, unknown> | null | undefined;
+    const peakPressure = result && typeof result === "object" && "peak_pressure_MPa" in result
+      ? `peak_pressure=${String(result["peak_pressure_MPa"])} MPa`
+      : null;
+
+    try {
+      logAudit({
+        user_id: req.user?.id ?? null,
+        username: req.user?.username ?? "anonymous",
+        action: "ballistics.evaluate",
+        platform: (body?.["platform"] as string | null) ?? null,
+        formulation_summary: formulationSummary,
+        result_summary: peakPressure,
+      });
+    } catch {
+      // audit logging is best-effort — never fail the request
+    }
+
     res.json(normalised);
   } catch (err: any) {
     const msg = err?.name === "AbortError" ? "Ballistics engine timed out" : (err?.message ?? "Unknown error");

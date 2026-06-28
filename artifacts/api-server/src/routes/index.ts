@@ -6,9 +6,15 @@ import guideRouter from "./guide";
 import precedentsRouter from "./precedents";
 import ballisticsRouter from "./ballistics";
 import prefsRouter from "./prefs";
+import authRouter from "./auth";
+import aiRouter from "./ai";
+import adminRouter from "./admin";
 
 const router: IRouter = Router();
 
+router.use(authRouter);
+router.use(aiRouter);
+router.use(adminRouter);
 router.use(healthRouter);
 router.use(chemicalsRouter);
 router.use(reactionsRouter);

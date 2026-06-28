@@ -1,3 +1,4 @@
 - [Results modal layout](results-modal-layout.md) — two-column sidebar+content; w-56 sidebar has vertical tabs + A/B/C candidate buttons; right panel is flex-1 with no max-width.
 - [Toolbar icon colour](toolbar-icon-colour.md) — icons are light-blue (hsl 213 57% 68%); PNG filter must stay unset; label + SVG stroke use same hsl value.
 - [BKW EOS calibration](bkw-eos-calibration.md) — _BKW_P_CORRECTION keys must be _norm()-canonical (no spaces/hyphens); bkw_x denominator is V_molar=V_g/n_gas not V_g; 1 GPa = 1 kJ/cm³.
+- [Detonex desktop auth system](detonex-desktop-auth.md) — use node:sqlite (built-in Node 24, no native compile); jose JWT in HTTP-only cookie; bcryptjs for password hashing; default admin seeded from DETONEX_ADMIN_PASSWORD env var.

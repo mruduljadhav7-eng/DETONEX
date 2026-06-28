@@ -1,0 +1,280 @@
+import { useState, useRef, useEffect, useCallback } from "react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Bot,
+  Loader2,
+  AlertCircle,
+  Send,
+  Square,
+  ChevronDown,
+  ChevronUp,
+  Wifi,
+  WifiOff,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useQuery } from "@tanstack/react-query";
+
+const API = import.meta.env.VITE_API_URL ?? "";
+
+interface AiStatus {
+  ollama: "running" | "unavailable";
+  model: string;
+  edition: string;
+  model_loaded: boolean;
+  available_models: string[];
+}
+
+type QueryType = "explain_results" | "safety_assessment" | "optimisation" | "custom";
+
+interface Props {
+  simulationResult?: Record<string, unknown>;
+  className?: string;
+}
+
+const QUERY_OPTIONS: { value: QueryType; label: string }[] = [
+  { value: "explain_results",   label: "Explain results" },
+  { value: "safety_assessment", label: "Safety & sensitivity assessment" },
+  { value: "optimisation",      label: "Optimisation suggestions" },
+  { value: "custom",            label: "Custom query" },
+];
+
+export function AiAnalysisPanel({ simulationResult, className }: Props) {
+  const [expanded, setExpanded] = useState(false);
+  const [queryType, setQueryType] = useState<QueryType>("explain_results");
+  const [customQuery, setCustomQuery] = useState("");
+  const [streaming, setStreaming] = useState(false);
+  const [output, setOutput] = useState<string>("");
+  const [error, setError] = useState<string | null>(null);
+
+  const abortRef = useRef<AbortController | null>(null);
+  const outputRef = useRef<HTMLDivElement>(null);
+
+  const { data: status, isLoading: statusLoading } = useQuery<AiStatus>({
+    queryKey: ["ai-status"],
+    queryFn: async () => {
+      const res = await fetch(`${API}/api/ai/status`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch AI status");
+      return res.json() as Promise<AiStatus>;
+    },
+    refetchInterval: 30_000,
+    retry: false,
+  });
+
+  useEffect(() => {
+    if (outputRef.current) {
+      outputRef.current.scrollTop = outputRef.current.scrollHeight;
+    }
+  }, [output]);
+
+  const handleAnalyse = useCallback(async () => {
+    if (streaming) {
+      abortRef.current?.abort();
+      return;
+    }
+
+    setOutput("");
+    setError(null);
+    setStreaming(true);
+
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+
+    try {
+      const res = await fetch(`${API}/api/ai/analyze`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query_type: queryType,
+          query: queryType === "custom" ? customQuery : undefined,
+          simulation_result: simulationResult,
+        }),
+        signal: ctrl.signal,
+      });
+
+      if (!res.ok || !res.body) {
+        throw new Error(`Server error: ${res.status}`);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split("\n");
+        buf = lines.pop() ?? "";
+
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          try {
+            const event = JSON.parse(line.slice(6)) as {
+              type: string;
+              content?: string;
+              message?: string;
+            };
+            if (event.type === "token" && event.content) {
+              setOutput((prev) => prev + event.content);
+            } else if (event.type === "error") {
+              setError(event.message ?? "Unknown error");
+            }
+          } catch {
+            // skip malformed
+          }
+        }
+      }
+    } catch (err: unknown) {
+      if ((err as Error).name === "AbortError") return;
+      setError((err as Error).message ?? "Request failed");
+    } finally {
+      setStreaming(false);
+      abortRef.current = null;
+    }
+  }, [streaming, queryType, customQuery, simulationResult]);
+
+  const ollamaOk = status?.ollama === "running";
+  const canRun = !statusLoading && ollamaOk && (queryType !== "custom" || customQuery.trim());
+
+  return (
+    <div
+      className={cn(
+        "rounded-lg border border-white/10 bg-[hsl(220,15%,11%)] overflow-hidden",
+        className
+      )}
+    >
+      <button
+        className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-white/5 transition-colors"
+        onClick={() => setExpanded((v) => !v)}
+      >
+        <div className="flex items-center gap-2">
+          <Bot className="w-4 h-4 text-[hsl(213,57%,68%)]" />
+          <span className="text-sm font-medium text-white/90">DETONEX AI Analysis</span>
+          {statusLoading ? (
+            <Loader2 className="w-3 h-3 animate-spin text-white/40" />
+          ) : ollamaOk ? (
+            <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-emerald-700/50 text-emerald-400">
+              <Wifi className="w-2.5 h-2.5 mr-1" />
+              {status?.model?.split(":")[0]}
+            </Badge>
+          ) : (
+            <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-amber-700/50 text-amber-400">
+              <WifiOff className="w-2.5 h-2.5 mr-1" />
+              Offline
+            </Badge>
+          )}
+        </div>
+        {expanded ? (
+          <ChevronUp className="w-4 h-4 text-white/40" />
+        ) : (
+          <ChevronDown className="w-4 h-4 text-white/40" />
+        )}
+      </button>
+
+      {expanded && (
+        <div className="border-t border-white/10 p-4 space-y-3">
+          {!ollamaOk && !statusLoading && (
+            <div className="flex items-start gap-2 p-3 rounded-md bg-amber-950/30 border border-amber-800/30 text-xs text-amber-300">
+              <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+              <span>
+                Ollama is not running. Start Ollama and pull{" "}
+                <code className="font-mono">{status?.model ?? "the required model"}</code>{" "}
+                to enable AI analysis.
+              </span>
+            </div>
+          )}
+
+          <div className="flex gap-2">
+            <Select value={queryType} onValueChange={(v) => setQueryType(v as QueryType)}>
+              <SelectTrigger className="flex-1 h-8 text-xs bg-white/5 border-white/10 text-white/80">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-[hsl(220,15%,13%)] border-white/10">
+                {QUERY_OPTIONS.map((opt) => (
+                  <SelectItem
+                    key={opt.value}
+                    value={opt.value}
+                    className="text-xs text-white/80 focus:bg-white/10"
+                  >
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Button
+              size="sm"
+              className={cn(
+                "h-8 px-3 text-xs font-medium",
+                streaming
+                  ? "bg-red-900/60 hover:bg-red-800/60 text-red-200"
+                  : "bg-[hsl(213,57%,40%)] hover:bg-[hsl(213,57%,48%)] text-white"
+              )}
+              disabled={!streaming && !canRun}
+              onClick={() => void handleAnalyse()}
+            >
+              {streaming ? (
+                <>
+                  <Square className="w-3 h-3 mr-1.5 fill-current" />
+                  Stop
+                </>
+              ) : (
+                <>
+                  <Send className="w-3 h-3 mr-1.5" />
+                  Analyse
+                </>
+              )}
+            </Button>
+          </div>
+
+          {queryType === "custom" && (
+            <Textarea
+              placeholder="Ask anything about this formulation or results…"
+              value={customQuery}
+              onChange={(e) => setCustomQuery(e.target.value)}
+              rows={2}
+              className="text-xs bg-white/5 border-white/10 text-white/80 placeholder:text-white/30 resize-none"
+            />
+          )}
+
+          {(output || error || streaming) && (
+            <div
+              ref={outputRef}
+              className="rounded-md bg-black/30 border border-white/10 p-3 max-h-72 overflow-y-auto"
+            >
+              {error ? (
+                <div className="flex items-start gap-2 text-xs text-red-400">
+                  <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                  <span>{error}</span>
+                </div>
+              ) : (
+                <pre className="text-xs text-white/80 whitespace-pre-wrap font-sans leading-relaxed">
+                  {output}
+                  {streaming && (
+                    <span className="inline-block w-1.5 h-3.5 bg-[hsl(213,57%,68%)] ml-0.5 animate-pulse align-text-bottom" />
+                  )}
+                </pre>
+              )}
+            </div>
+          )}
+
+          {!simulationResult && !streaming && !output && (
+            <p className="text-xs text-white/30 text-center py-1">
+              Run a simulation first to enable AI analysis of results.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

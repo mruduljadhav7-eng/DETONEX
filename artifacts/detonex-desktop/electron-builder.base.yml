@@ -1,0 +1,46 @@
+appId: com.valyris.detonex
+productName: Detonex
+copyright: "Copyright © 2025 Valyris Systems Ltd"
+
+# Windows only target
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  requestedExecutionLevel: asInvoker
+  artifactName: "${productName}-${version}-${arch}-Setup.exe"
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  allowElevation: true
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Detonex
+  include: build/installer.nsh
+  license: build/LICENSE.rtf
+
+files:
+  - dist/**/*
+  - build/icon.ico
+
+extraResources:
+  - from: resources/engine
+    to: engine
+    filter:
+      - "**/*"
+  - from: resources/renderer
+    to: renderer
+    filter:
+      - "**/*"
+  - from: resources/api-server
+    to: api-server
+    filter:
+      - "**/*"
+
+# Do NOT auto-update (offline product)
+publish: null

@@ -1,0 +1,28 @@
+extends: ../electron-builder.base.yml
+
+productName: "Detonex Standard"
+appId: com.valyris.detonex.standard
+
+extraMetadata:
+  name: detonex-standard
+  description: >
+    Detonex Standard Edition — Offline Ballistics Analysis Suite
+    with Mistral 7B Q4 local AI assistant.
+    Optimised for 16 GB RAM laptops.
+
+win:
+  artifactName: "Detonex-Standard-${version}-Setup.exe"
+
+nsis:
+  shortcutName: "Detonex Standard"
+  installerHeaderBitmap: build/header-standard.bmp
+
+extraFiles:
+  - from: ../../services/ballistics-engine/dist
+    to: resources/engine
+    filter:
+      - "**/*"
+
+# Standard model — bundled separately; installer downloads or prompts user.
+# Model: mistral:7b-instruct-q4_K_M (~4.1 GB)
+# RAM requirement: 16 GB

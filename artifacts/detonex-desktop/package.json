@@ -1,0 +1,69 @@
+{
+  "name": "detonex-desktop",
+  "version": "1.0.0",
+  "description": "Detonex Ballistics Analysis Suite — Offline Desktop Edition",
+  "main": "dist/main.js",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"tsc -w -p tsconfig.json\" \"wait-on dist/main.js && electron .\"",
+    "build:ts": "tsc -p tsconfig.json",
+    "build:standard": "cross-env DETONEX_EDITION=standard npm run build:ts && electron-builder --config editions/standard.yml",
+    "build:professional": "cross-env DETONEX_EDITION=professional npm run build:ts && electron-builder --config editions/professional.yml",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.8.3",
+    "wait-on": "^8.0.3"
+  },
+  "build": {
+    "appId": "com.valyris.detonex",
+    "productName": "Detonex",
+    "copyright": "Copyright © 2025 Valyris Systems Ltd",
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "allowElevation": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Detonex",
+      "include": "build/installer.nsh"
+    },
+    "files": [
+      "dist/**/*",
+      "build/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/engine",
+        "to": "engine",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "resources/renderer",
+        "to": "renderer",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "resources/api-server",
+        "to": "api-server",
+        "filter": ["**/*"]
+      }
+    ]
+  }
+}
