@@ -113,8 +113,8 @@ function startEngine(): Promise<void> {
 function startApiServer(): Promise<void> {
   return new Promise((resolve, reject) => {
     const entryPoint = IS_PACKAGED
-      ? path.join(API_DIR, "index.js")
-      : path.join(__dirname, "..", "..", "api-server", "dist", "index.js");
+      ? path.join(API_DIR, "index.cjs")
+      : path.join(__dirname, "..", "..", "api-server", "dist", "index.cjs");
 
     if (!fs.existsSync(entryPoint)) {
       log(`[API] Entry point not found: ${entryPoint} — skipping embedded server`);
@@ -134,6 +134,8 @@ function startApiServer(): Promise<void> {
         DETONEX_MODEL: MODEL,
         DETONEX_AUTH_DB_PATH: DB_PATH,
         DETONEX_JWT_SECRET: getOrCreateSecret(),
+        DETONEX_RENDERER_DIR: RENDERER_DIR,
+        DETONEX_DESKTOP: "true",
       },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -199,9 +201,9 @@ function createMainWindow(): void {
     },
   });
 
-  const rendererUrl = IS_PACKAGED
-    ? `file://${path.join(RENDERER_DIR, "index.html")}`
-    : `http://localhost:${API_PORT}`;
+  // Always load renderer from the embedded HTTP server so that relative
+  // /api/… fetch calls resolve correctly (file:// breaks same-origin requests).
+  const rendererUrl = `http://localhost:${API_PORT}`;
 
   log(`[MAIN] Loading renderer: ${rendererUrl}`);
   void mainWindow.loadURL(rendererUrl);

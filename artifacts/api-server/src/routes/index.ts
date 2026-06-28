@@ -12,15 +12,21 @@ import adminRouter from "./admin";
 
 const router: IRouter = Router();
 
+// Core routes always mounted
 router.use(authRouter);
 router.use(aiRouter);
 router.use(adminRouter);
 router.use(healthRouter);
-router.use(chemicalsRouter);
-router.use(reactionsRouter);
-router.use(guideRouter);
-router.use(precedentsRouter);
 router.use(ballisticsRouter);
-router.use(prefsRouter);
+
+// Lab routes omitted in desktop mode (ballistics-only product)
+const DESKTOP = process.env.DETONEX_DESKTOP === "true";
+if (!DESKTOP) {
+  router.use(chemicalsRouter);
+  router.use(reactionsRouter);
+  router.use(guideRouter);
+  router.use(precedentsRouter);
+  router.use(prefsRouter);
+}
 
 export default router;

@@ -17,12 +17,6 @@ nsis:
   shortcutName: "Detonex Professional"
   installerHeaderBitmap: build/header-professional.bmp
 
-extraFiles:
-  - from: ../../services/ballistics-engine/dist
-    to: resources/engine
-    filter:
-      - "**/*"
-
-# Professional model — must be pre-pulled via Ollama before install.
-# Model: qwen2.5:14b-q4_K_M (~8.9 GB)
+# Professional model bundled at build time by build-professional.bat
+# Model: qwen2.5:14b-q4_K_M (~8.2 GB) — fully offline, zero internet dependency at install
 # RAM requirement: 32 GB

@@ -5,7 +5,7 @@ import * as url from "node:url";
 import { normaliseEvaluateResponse } from "../lib/normalise.js";
 import type { NormalisedPhysicsResult } from "@workspace/shared-types";
 import { logAudit } from "../lib/auth-db.js";
-import { optionalAuth } from "../middlewares/requireAuth.js";
+import { requireAuth } from "../middlewares/requireAuth.js";
 
 export { normaliseEvaluateResponse };
 export type { NormalisedPhysicsResult };
@@ -152,7 +152,7 @@ router.post("/ballistics/fit-regression", async (req, res) => {
   }
 });
 
-router.post("/ballistics/evaluate", optionalAuth, async (req, res) => {
+router.post("/ballistics/evaluate", requireAuth, async (req, res) => {
   try {
     const { data, status } = await proxyToPython("/api/ballistics/evaluate", req.body);
     if (status !== 200) {

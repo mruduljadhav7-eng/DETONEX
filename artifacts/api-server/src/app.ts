@@ -1,6 +1,8 @@
 import express, { type Express } from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import path from "path";
+import { existsSync } from "fs";
 import router from "./routes";
 
 const app: Express = express();
@@ -17,5 +19,16 @@ app.use(express.json({ limit: "16mb" }));
 app.use(express.urlencoded({ extended: true, limit: "16mb" }));
 
 app.use("/api", router);
+
+// Desktop mode: serve the pre-built renderer (Vite dist) as static files so
+// the Electron window can load via HTTP (same origin as /api/…).
+const rendererDir = process.env.DETONEX_RENDERER_DIR;
+if (rendererDir && existsSync(rendererDir)) {
+  app.use(express.static(rendererDir));
+  // SPA fallback — any non-API, non-asset path returns index.html
+  app.get("*", (_req, res) => {
+    res.sendFile(path.join(rendererDir, "index.html"));
+  });
+}
 
 export default app;

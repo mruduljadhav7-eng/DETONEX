@@ -63,7 +63,7 @@ router.delete("/admin/users/:id", requireRole("admin"), (req, res): void => {
   res.json({ ok: true });
 });
 
-router.get("/admin/audit", requireRole("admin", "senior_analyst"), (req, res) => {
+router.get("/admin/audit", requireRole("admin"), (req, res) => {
   const limit = Math.min(Number(req.query.limit ?? 100), 500);
   const offset = Number(req.query.offset ?? 0);
   const username = req.query.username as string | undefined;

@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from "express";
-import { optionalAuth } from "../middlewares/requireAuth.js";
+import { requireAuth, optionalAuth } from "../middlewares/requireAuth.js";
 
 const router = Router();
 
@@ -76,7 +76,7 @@ router.get("/ai/status", optionalAuth, async (_req: Request, res: Response) => {
   }
 });
 
-router.post("/ai/analyze", optionalAuth, async (req: Request, res: Response): Promise<void> => {
+router.post("/ai/analyze", requireAuth, async (req: Request, res: Response): Promise<void> => {
   const { query_type, query, simulation_result } = req.body ?? {};
 
   if (!query_type) {

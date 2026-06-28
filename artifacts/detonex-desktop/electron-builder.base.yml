@@ -41,6 +41,11 @@ extraResources:
     to: api-server
     filter:
       - "**/*"
+  # Offline bundle: OllamaSetup.exe + model.gguf (downloaded at build time by build-*.bat)
+  - from: build/bundle
+    to: bundle
+    filter:
+      - "**/*"
 
 # Do NOT auto-update (offline product)
 publish: null

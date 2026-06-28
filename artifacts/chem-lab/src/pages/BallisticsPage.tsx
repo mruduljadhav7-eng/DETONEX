@@ -88,6 +88,7 @@ import { toast } from "sonner";
 import { downloadFormulationPDF, downloadTestMatrixPDF, buildFormulationReportFilename, type TestMatrixPDFOpts, type TestMatrixRow } from "@/lib/reportExport";
 import { ISp, CStar, BurnRate, Tf, Density, Pc, Eps } from "@/components/ui/chem-sym";
 import { useShell } from "@/components/shell/AppShell";
+import { AiAnalysisPanel } from "@/components/ballistics/AiAnalysisPanel";
 import {
   type KineticsConfidence,
   CLIENT_STAB_KINETICS as _CLIENT_STAB_KINETICS,
@@ -19636,6 +19637,16 @@ export default function BallisticsPage() {
           }}
         />
       )}
+      {/* ── AI Analysis Panel (desktop mode / when simulation result available) ── */}
+      {physics && import.meta.env.VITE_DESKTOP_MODE === "true" && (
+        <div className="px-4 pb-4">
+          <AiAnalysisPanel
+            simulationResult={physics as unknown as Record<string, unknown>}
+            className="mt-2"
+          />
+        </div>
+      )}
+
       {/* ── Research-use footer ──────────────────────────────────────────────── */}
       <footer className="border-t border-orange-500/20 bg-orange-500/6 px-4 py-2.5">
         <div className="max-w-5xl mx-auto flex items-start gap-2">

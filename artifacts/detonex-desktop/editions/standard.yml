@@ -17,12 +17,6 @@ nsis:
   shortcutName: "Detonex Standard"
   installerHeaderBitmap: build/header-standard.bmp
 
-extraFiles:
-  - from: ../../services/ballistics-engine/dist
-    to: resources/engine
-    filter:
-      - "**/*"
-
-# Standard model — bundled separately; installer downloads or prompts user.
-# Model: mistral:7b-instruct-q4_K_M (~4.1 GB)
+# Standard model bundled at build time by build-standard.bat
+# Model: mistral:7b-instruct-q4_K_M (~4.1 GB) — fully offline, zero internet dependency at install
 # RAM requirement: 16 GB
