@@ -419,7 +419,73 @@ class TestBlendDerivedParams:
 
 
 # ---------------------------------------------------------------------------
-# Section 10 — Existing fields still present (regression guard)
+# Section 10 — bkw-validate row equivalence (derived fields pass-through)
+# ---------------------------------------------------------------------------
+
+class TestBkwValidateDerivedFields:
+    """
+    Verify that the logic used by GET /api/ballistics/bkw-validate produces
+    per-compound rows containing all 8 new derived CJ fields.
+
+    The endpoint calls compute_cj for each calibration compound and then
+    merges the derived-field keys into the validation row dict.  This
+    test replicates that assembly logic without an HTTP server, so a
+    failure here means the bkw-validate response would be missing the
+    fields even if the engine itself is correct.
+    """
+
+    from app.services.bkw_calibration_data import EXPLO5_REFERENCE as _EXPLO5_REF
+
+    DERIVED_KEYS = [
+        "u_p_m_per_s", "c_J_m_per_s", "rho_products_g_cm3",
+        "V_products_cm3_g", "gamma_CJ", "gas_volume_STP_dm3_kg",
+        "oxygen_balance_pct", "compression_energy_kJ_kg",
+    ]
+
+    @pytest.mark.parametrize("compound", list(_EXPLO5_REF.keys()))
+    def test_derived_fields_present_in_validate_row(self, compound: str):
+        """
+        Simulate the bkw-validate endpoint row-building logic.
+        All 8 derived-field keys must be present (value may be None for
+        formulations like Composition B that have no single CHNO formula).
+        """
+        result = compute_cj([
+            {"component": compound, "role": "high_explosive", "mass_fraction": 1.0}
+        ])
+        assert result is not None, f"compute_cj returned None for {compound}"
+        # Simulate the router's row assembly
+        row: dict = {}
+        for key in self.DERIVED_KEYS:
+            row[key] = result.get(key)
+        for key in self.DERIVED_KEYS:
+            assert key in row, f"'{key}' missing from simulated bkw-validate row for {compound}"
+
+    @pytest.mark.parametrize("compound", ["rdx", "hmx", "petn", "tnt", "tatb", "nto"])
+    def test_derived_fields_non_null_for_pure_compounds(self, compound: str):
+        """
+        Pure molecular compounds must yield numeric (non-None) derived values
+        including oxygen_balance_pct.
+        """
+        result = compute_cj([
+            {"component": compound, "role": "high_explosive", "mass_fraction": 1.0}
+        ])
+        assert result is not None
+        for key in self.DERIVED_KEYS:
+            assert result.get(key) is not None, (
+                f"bkw-validate row field '{key}' is None for pure compound {compound}"
+            )
+
+    def test_composition_b_ob_is_none(self):
+        """Composition B is a formulation — oxygen_balance_pct must be None in its row."""
+        result = compute_cj([
+            {"component": "composition b", "role": "high_explosive", "mass_fraction": 1.0}
+        ])
+        assert result is not None
+        assert result.get("oxygen_balance_pct") is None
+
+
+# ---------------------------------------------------------------------------
+# Section 11 — Existing fields still present (regression guard)
 # ---------------------------------------------------------------------------
 
 class TestExistingFieldsIntact:

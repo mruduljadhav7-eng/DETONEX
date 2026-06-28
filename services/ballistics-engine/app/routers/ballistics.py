@@ -1699,6 +1699,13 @@ async def bkw_validate():
         validation["rho_engine_g_cm3"] = round(result["rho_charge_g_cm3"], 3)
         validation["rho_explo5_g_cm3"] = ref["rho0_g_cm3"]
         validation["bkw_p_correction"] = result.get("bkw_p_correction", 1.0)
+        # Append EXPLO5-equivalent derived CJ parameters (KJ γ=3)
+        for _key in (
+            "u_p_m_per_s", "c_J_m_per_s", "rho_products_g_cm3",
+            "V_products_cm3_g", "gamma_CJ", "gas_volume_STP_dm3_kg",
+            "oxygen_balance_pct", "compression_energy_kJ_kg",
+        ):
+            validation[_key] = result.get(_key)
         rows.append(validation)
 
         if not validation.get("overall_pass", True):
