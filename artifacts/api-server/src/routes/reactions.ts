@@ -1964,11 +1964,10 @@ router.post("/reactions/ballistics/design", async (req, res) => {
     }
   };
 
-  const sendError = (payload: unknown) => {
+  const sendError = (payload: Record<string, unknown>) => {
     clearInterval(keepalive);
     if (!res.writableEnded) {
-      res.write(`event: error\n`);
-      res.write(`data: ${JSON.stringify(payload)}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: "error", ...payload })}\n\n`);
       res.write("data: [DONE]\n\n");
       res.end();
     }
