@@ -59,10 +59,10 @@ call pnpm build
 if errorlevel 1 ( echo [ERROR] Frontend build failed & exit /b 1 )
 cd ..\..
 
-:: ── 4b. Verify no CDN font references in built output ────────────────────────
-echo [4b/7] Checking built output for CDN font references...
-node scripts\check-no-cdn-fonts.mjs artifacts\chem-lab\dist\public
-if errorlevel 1 ( echo [ERROR] CDN font reference found in build output & exit /b 1 )
+:: ── 4b. Verify no external CDN references in built output ────────────────────
+echo [4b/7] Checking built output for external CDN references...
+node scripts\check-offline-compliance.mjs artifacts\chem-lab\dist\public
+if errorlevel 1 ( echo [ERROR] External CDN reference found in build output & exit /b 1 )
 
 mkdir artifacts\detonex-desktop\resources\renderer 2>nul
 xcopy /E /Y /Q artifacts\chem-lab\dist\public\* artifacts\detonex-desktop\resources\renderer\
