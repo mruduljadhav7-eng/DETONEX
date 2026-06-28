@@ -2101,7 +2101,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
     try {
       parsed = JSON.parse(raw);
     } catch {
-      const snippet = raw.slice(0, 300).replace(/\n/g, " ");
+      const snippet = raw.slice(0, 500).replace(/\n/g, " ");
       console.error("[ballistics/design] ParseError — raw snippet:", snippet);
       sendError({ error: "ParseError", message: `LLM returned invalid JSON — received: ${snippet}` });
       return;
