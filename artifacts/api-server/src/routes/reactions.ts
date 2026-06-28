@@ -280,6 +280,7 @@ function attachCitations(
 const openai = new OpenAI({
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+  timeout: 120_000,
 });
 
 const FOLLOWUP_SYSTEM_PROMPT = `You are the "Follow-up Reaction Assistant" for the MJ Labs app.
@@ -880,7 +881,7 @@ If the user asks for synthesis procedures, exact formulations, or CWA details, r
 
       const completion = await openai.chat.completions.create({
         model: "gpt-5-mini",
-        max_tokens: 4096,
+        max_completion_tokens: 4096,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: systemPrompt },
@@ -1941,6 +1942,38 @@ function inferPropellantClass(
 }
 
 router.post("/reactions/ballistics/design", async (req, res) => {
+  // ── SSE streaming: gpt-5-mini generating 2–3 full propellant formulations
+  // with a long system prompt takes 30–60 s in non-streaming mode.
+  // SSE keepalive pings (": ping") reset the proxy idle-timeout counter so
+  // the connection is never dropped before the result arrives.
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("X-Accel-Buffering", "no");
+  res.flushHeaders();
+
+  const keepalive = setInterval(() => {
+    if (!res.writableEnded) res.write(": ping\n\n");
+  }, 4000);
+
+  const sendResult = (payload: unknown) => {
+    clearInterval(keepalive);
+    if (!res.writableEnded) {
+      res.write(`data: ${JSON.stringify(payload)}\n\n`);
+      res.write("data: [DONE]\n\n");
+      res.end();
+    }
+  };
+
+  const sendError = (payload: unknown) => {
+    clearInterval(keepalive);
+    if (!res.writableEnded) {
+      res.write(`event: error\n`);
+      res.write(`data: ${JSON.stringify(payload)}\n\n`);
+      res.write("data: [DONE]\n\n");
+      res.end();
+    }
+  };
+
   try {
     const {
       platform,
@@ -1986,7 +2019,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
         : (_req_charge_mass_g ?? null);
 
     if (!platform || !objective) {
-      res.status(400).json({ error: "InvalidRequest", message: "platform and objective are required" });
+      sendError({ error: "InvalidRequest", message: "platform and objective are required" });
       return;
     }
 
@@ -2011,7 +2044,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
         }
       }
       if (violations.length > 0) {
-        res.status(422).json({
+        sendError({
           error: "CustomJwlValidationError",
           message: `Custom JWL validation failed — ${violations.map(v => `'${v.compound}': ${v.message}`).join("; ")}`,
           detail: violations,
@@ -2030,6 +2063,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
     const comps = existingComposition ?? [];
     const propellantClass = inferPropellantClass(platform, comps);
 
+    if (!res.writableEnded) res.write(`data: ${JSON.stringify({ type: "progress", stage: "physics" })}\n\n`);
     let physicsBlock = "";
     let physicsMetadata: any = null;
     if (comps.length > 0) {
@@ -2050,8 +2084,10 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       notes ? `ADDITIONAL NOTES: ${notes}` : null,
     ].filter(Boolean).join("\n\n") + physicsBlock;
 
+    if (!res.writableEnded) res.write(`data: ${JSON.stringify({ type: "progress", stage: "ai" })}\n\n`);
     const completion = await openai.chat.completions.create({
-      model: "gpt-5",
+      model: "gpt-5-mini",
+      max_completion_tokens: 4096,
       messages: [
         { role: "system", content: BALLISTICS_DESIGNER_SYSTEM_PROMPT },
         { role: "user", content: userMessage },
@@ -2064,10 +2100,11 @@ router.post("/reactions/ballistics/design", async (req, res) => {
     try {
       parsed = JSON.parse(raw);
     } catch {
-      res.status(500).json({ error: "ParseError", message: "LLM returned invalid JSON", raw });
+      sendError({ error: "ParseError", message: "LLM returned invalid JSON" });
       return;
     }
 
+    if (!res.writableEnded) res.write(`data: ${JSON.stringify({ type: "progress", stage: "evaluating" })}\n\n`);
     const _motor_params_for_all = _req_motor_params ?? (
       grain_geometry != null || charge_mass_g != null
         ? {
@@ -2098,10 +2135,10 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       physics: physicsMetadata,
       physics_per_formulation: physicsPerFormulation,
     };
-    res.json(designResponse);
+    sendResult({ type: "result", ...designResponse });
   } catch (err: any) {
     console.error("[ballistics/design]", err);
-    res.status(500).json({ error: "InternalError", message: err?.message ?? "Unknown error" });
+    sendError({ error: "InternalError", message: err?.message ?? "Unknown error" });
   }
 });
 

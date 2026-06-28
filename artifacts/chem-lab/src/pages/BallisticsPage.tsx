@@ -18002,44 +18002,52 @@ export default function BallisticsPage() {
           }));
         }
       }
-      const res = await fetchWithRetry(
-        "/api/reactions/ballistics/design",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        },
-        (attempt, max) => setError(`Engine warming up — retrying (${attempt}/${max})…`),
-      );
-
-      // Safely parse response — an empty or non-JSON body (e.g. 502 from proxy)
-      // would otherwise throw "Unexpected end of JSON input" from res.json().
-      const responseText = await res.text();
-      let rawData: Record<string, unknown> = {};
-      try {
-        if (responseText.trim()) rawData = JSON.parse(responseText);
-      } catch {
-        throw new Error(
-          res.ok
-            ? "Server returned an unreadable response — please try again"
-            : `Server error (${res.status}) — the engine may be starting up, please retry in a moment`
-        );
+      // ── SSE stream — server emits ": ping" every 4 s to prevent proxy timeout ──
+      const response = await fetch("/api/reactions/ballistics/design", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!response.ok || !response.body) {
+        const errText = await response.text().catch(() => "{}");
+        let errData: any = {};
+        try { errData = JSON.parse(errText); } catch {}
+        throw new Error((errData.message as string) ?? `HTTP ${response.status}`);
       }
-
-      if (!res.ok) {
-        if (res.status === 422 && rawData.error === "CustomJwlValidationError" && Array.isArray(rawData.detail)) {
-          const apiErrors: Record<string, Record<string, string>> = {};
-          for (const v of rawData.detail as Array<{ compound: string; field: string; message: string }>) {
-            if (!apiErrors[v.compound]) apiErrors[v.compound] = {};
-            apiErrors[v.compound][v.field] = v.message;
+      const sseReader = response.body.getReader();
+      const sseDec = new TextDecoder();
+      let sseBuf = "";
+      let sseResult: NormalisedDesignResponse | null = null;
+      outer: while (true) {
+        const { done, value } = await sseReader.read();
+        if (done) break;
+        sseBuf += sseDec.decode(value, { stream: true });
+        const lines = sseBuf.split("\n");
+        sseBuf = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          const raw = line.slice(6);
+          if (raw === "[DONE]") break outer;
+          let ev: any;
+          try { ev = JSON.parse(raw); } catch { continue; }
+          if (ev.type === "error") {
+            if (ev.error === "CustomJwlValidationError" && Array.isArray(ev.detail)) {
+              const apiErrors: Record<string, Record<string, string>> = {};
+              for (const v of ev.detail as Array<{ compound: string; field: string; message: string }>) {
+                if (!apiErrors[v.compound]) apiErrors[v.compound] = {};
+                apiErrors[v.compound][v.field] = v.message;
+              }
+              setCustomJwlApiErrors(apiErrors);
+              setShowCustomJwl(true);
+              throw new Error("Check your custom JWL inputs below");
+            }
+            throw new Error(ev.message ?? "Design request failed");
           }
-          setCustomJwlApiErrors(apiErrors);
-          setShowCustomJwl(true);
-          throw new Error("Check your custom JWL inputs below");
+          if (ev.type === "result") sseResult = ev as NormalisedDesignResponse;
         }
-        throw new Error((rawData.message as string) ?? `HTTP ${res.status}`);
       }
-      const data = rawData as unknown as NormalisedDesignResponse;
+      if (!sseResult) throw new Error("No result received from server");
+      const data = sseResult;
       const designResult = applyStoredLabels(data.result as BallisticResult);
       setResult(designResult);
       setPhysics(data.physics ?? undefined);
