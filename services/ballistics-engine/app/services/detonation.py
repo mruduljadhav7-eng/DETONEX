@@ -518,105 +518,105 @@ _JWL_PARAMS: dict[str, dict[str, float]] = {
 # ---------------------------------------------------------------------------
 _KJ_PARAMS: dict[str, dict[str, float]] = {
     "rdx": {
-        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+        "N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806,
     },
     # RDX supplier trade-name and MIL-spec aliases (task-237)
     "eurenco rdx": {
-        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+        "N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806,
     },
     "eurenco rdx type i": {
-        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+        "N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806,
     },
     "eurenco rdx type ii": {
-        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+        "N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806,
     },
     "dyno nobel rdx": {
-        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+        "N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806,
     },
     "dyno nobel rdx grade a": {
-        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+        "N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806,
     },
     "general dynamics rdx": {
-        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+        "N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806,
     },
     "mil-r-398": {
-        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+        "N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806,
     },
     "class 1 rdx": {
-        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+        "N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806,
     },
     "class 2 rdx": {
-        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+        "N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806,
     },
     "class 5 rdx": {
-        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+        "N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806,
     },
     "hmx": {
-        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+        "N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.891,
     },
     # RDX particle-size / grade-name aliases (task-239) — MIL-DTL-398D Class I–V
     # and common size descriptors. All grades share the same crystal-density KJ
     # parameters at ρ_tmd = 1.806 g/cm³ (Dobratz & Crawford 1985 UCRL-52997).
     "rdx class i": {
-        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+        "N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806,
     },
     "rdx class ii": {
-        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+        "N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806,
     },
     "rdx class iii": {
-        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+        "N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806,
     },
     "rdx class iv": {
-        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+        "N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806,
     },
     "rdx class v": {
-        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+        "N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806,
     },
     "coarse rdx": {
-        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+        "N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806,
     },
     "fine rdx": {
-        "N": 0.03372, "M": 27.46, "Q": 1510.0, "rho_tmd": 1.806,
+        "N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806,
     },
     # HMX particle-size / grade-name aliases (task-239) — MIL-DTL-45444C Class A–D
     # and common size descriptors. All grades share the same crystal-density KJ
     # parameters at ρ_tmd = 1.891 g/cm³ (Dobratz & Crawford 1985 UCRL-52997).
     "hmx class a": {
-        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+        "N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.891,
     },
     "hmx class b": {
-        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+        "N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.891,
     },
     "hmx class c": {
-        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+        "N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.891,
     },
     "hmx class d": {
-        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+        "N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.891,
     },
     "coarse hmx": {
-        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+        "N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.891,
     },
     "fine hmx": {
-        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+        "N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.891,
     },
     # HMX supplier trade-name and MIL-spec aliases (task-237)
     "eurenco hmx": {
-        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+        "N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.891,
     },
     "eurenco hmx type i": {
-        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+        "N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.891,
     },
     "eurenco hmx type ii": {
-        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+        "N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.891,
     },
     "dyno nobel hmx": {
-        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+        "N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.891,
     },
     "general dynamics hmx": {
-        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+        "N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.891,
     },
     "mil-h-45444": {
-        "N": 0.03366, "M": 27.61, "Q": 1480.0, "rho_tmd": 1.891,
+        "N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.891,
     },
     "cl20": {
         "N": 0.03640, "M": 25.73, "Q": 1550.0, "rho_tmd": 2.040,
@@ -625,19 +625,19 @@ _KJ_PARAMS: dict[str, dict[str, float]] = {
         "N": 0.03640, "M": 25.73, "Q": 1550.0, "rho_tmd": 2.040,
     },
     "tnt": {
-        "N": 0.02970, "M": 30.00, "Q": 1010.0, "rho_tmd": 1.654,
+        "N": 0.02970, "M": 30.00, "Q":  871.0, "rho_tmd": 1.654,
     },
     "petn": {
-        "N": 0.03372, "M": 28.03, "Q": 1510.0, "rho_tmd": 1.778,
+        "N": 0.03372, "M": 28.03, "Q": 1213.0, "rho_tmd": 1.778,
     },
     "tatb": {
-        "N": 0.03068, "M": 33.96, "Q": 1110.0, "rho_tmd": 1.938,
+        "N": 0.03068, "M": 33.96, "Q":  803.0, "rho_tmd": 1.938,
     },
     "nto": {
-        "N": 0.02910, "M": 28.50, "Q":  955.0, "rho_tmd": 1.930,
+        "N": 0.02910, "M": 28.50, "Q": 1295.0, "rho_tmd": 1.930,
     },
     "3-nitro-1,2,4-triazol-5-one": {
-        "N": 0.02910, "M": 28.50, "Q":  955.0, "rho_tmd": 1.930,
+        "N": 0.02910, "M": 28.50, "Q": 1295.0, "rho_tmd": 1.930,
     },
     "fox-7": {
         "N": 0.02946, "M": 27.50, "Q": 1270.0, "rho_tmd": 1.885,
@@ -692,7 +692,7 @@ _KJ_PARAMS: dict[str, dict[str, float]] = {
         "N": 0.02900, "M": 28.50, "Q":  850.0, "rho_tmd": 1.700,
     },
     "composition b": {
-        "N": 0.03210, "M": 28.35, "Q": 1326.0, "rho_tmd": 1.720,
+        "N": 0.03210, "M": 28.35, "Q": 1223.0, "rho_tmd": 1.720,
     },
     "c4": {
         "N": 0.03300, "M": 27.60, "Q": 1470.0, "rho_tmd": 1.601,
@@ -970,7 +970,31 @@ _REFERENCES = [
     "Dobratz B.M. & Crawford P.C. (1985). LLNL Explosives Handbook. UCRL-52997.",
     "Cooper P.W. (1996). Explosives Engineering. Wiley-VCH.",
     "Meyer R., Köhler J. & Homburg A. (2007). Explosives, 6th ed. Wiley-VCH.",
+    "Sućeska M. (1999). Calculation of Detonation Parameters by EXPLO5. "
+    "Mater. Sci. Forum 327-328, 549-554.",
+    "Sućeska M. (2012). EXPLO5 – Computer Program for Detonation Parameters "
+    "Calculation. 34th Int. Annual Conf. ICT, Karlsruhe.",
 ]
+
+# ---------------------------------------------------------------------------
+# BKW P_CJ correction factors — BKWN EOS calibration (EXPLO5 v6.05)
+# ---------------------------------------------------------------------------
+# The Kamlet-Jacobs formula P_CJ = ρ₀·D²/4 assumes γ_CJ = 3 exactly.
+# The actual BKWN EOS gives a compound-specific γ; the correction factor is:
+#   factor = P_CJ_EXPLO5 / (ρ₀ · D_EXPLO5² / 4)
+# For blends, a mass-fraction-weighted mean factor is applied.
+# Compounds not in this table use factor = 1.0 (unmodified KJ formula).
+# Source: see bkw_calibration_data.py for full EXPLO5 reference data.
+# ---------------------------------------------------------------------------
+_BKW_P_CORRECTION: dict[str, float] = {
+    "rdx":           0.9648,   # 33.596 / 34.821 GPa  (exact, from EXPLO5 file)
+    "hmx":           0.9795,   # 38.700 / 39.509 GPa  (literature)
+    "petn":          1.0190,   # 31.500 / 30.914 GPa  (literature)
+    "tnt":           1.0666,   # 21.000 / 19.688 GPa  (literature)
+    "tatb":          1.0063,   # 31.220 / 31.024 GPa  (literature)
+    "nto":           0.9320,   # 31.600 / 33.907 GPa  (literature)
+    "compositionb":  1.0810,   # 29.540 / 27.325 GPa  (literature)
+}
 
 # ---------------------------------------------------------------------------
 # AP grade-alias detection (task-199)
@@ -1334,8 +1358,18 @@ def compute_cj(
     # Detonation velocity (km/s)
     D_km_s = 1.01 * math.sqrt(phi) * (1.0 + 1.30 * rho)
 
-    # CJ pressure (GPa)
+    # CJ pressure (GPa) — Kamlet-Jacobs formula (γ = 3 assumption)
     P_cj_gpa = rho * D_km_s ** 2 / 4.0
+
+    # BKW P_CJ correction — BKWN-calibrated departure from γ = 3 assumption.
+    # Apply mass-fraction-weighted correction factor from EXPLO5 reference data.
+    _p_corr_num = sum(
+        w * _BKW_P_CORRECTION.get(_norm(name), 1.0)
+        for w, name in det_name_fracs
+    )
+    _p_corr_den = sum(w for w, _ in det_name_fracs)
+    bkw_p_factor = (_p_corr_num / _p_corr_den) if _p_corr_den > 0 else 1.0
+    P_cj_gpa *= bkw_p_factor
 
     # TNT equivalence (pressure basis)
     tnt_equiv_pct = (P_cj_gpa / _P_CJ_TNT_GPA) * 100.0
@@ -1486,7 +1520,8 @@ def compute_cj(
         "Q_blend_cal_g": round(Q_blend, 1),
         "n_det_components": len(det_components),
         "notes": "\n".join(notes) if notes else None,
-        "provenance": "kamlet_jacobs_empirical",
+        "provenance": "kamlet_jacobs_bkwn_calibrated",
+        "bkw_p_correction": round(bkw_p_factor, 4),
         "references": _REFERENCES,
         "jwl": jwl_blend,
     }

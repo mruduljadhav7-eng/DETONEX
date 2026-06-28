@@ -1,0 +1,98 @@
+Module 1: BKW EOS Solver
+What to collect: Published experimental detonation parameters for pure compounds
+Exact data points needed per compound:
+Parameter	Symbol	Unit	How measured
+Detonation velocity	D or VoD	m/s	VISAR, streak camera, or pin array
+Chapman-Jouguet pressure	P_CJ	GPa	VISAR / impedance matching
+Heat of detonation	Q_det	kJ/kg	Calorimetric bomb measurement
+Initial density (pressed)	ρ₀	g/cm³	Dimensional weighing
+Detonation products (if available)	species mol fractions	—	Mass spectrometry / gas analysis
+The 12 compounds you need — all have extensively published data:
+Compound	Why include it
+RDX (pure, ρ=1.806)	Most studied HE, primary calibration point
+HMX (β-phase, ρ=1.891)	Tests high-density regime
+PETN (ρ=1.778)	Well-characterised, different C:H:N:O ratio
+TNT (cast, ρ=1.64)	Carbon-rich — tests solid carbon product prediction
+TATB (ρ=1.938)	Insensitive HE — pushes thermodynamic model
+NTO (ρ=1.93)	Increasingly used, less literature — good test
+Comp B (60/40 RDX/TNT)	Mixture — tests mixing rule
+PBXN-110 (88% HMX/HTPB)	Polymer-bonded — tests binder effect
+ANFO (94/6 AN/FO)	Non-ideal — boundary test for ideal solver
+Black powder	Low-VoD — tests low-pressure regime
+NG (nitroglycerin)	Liquid HE — tests density-dependence
+DMDNB	Marker compound — used in taggant regulations
+Where to get this data (all public, all free):
+1.	Dobratz & Crawford, LLNL Explosives Handbook (UCRL-52997) — Available from DTIC (dtic.mil) or direct LLNL archive. Has VoD, Pcj, Q_det for ~300 compounds with density dependence tables.
+2.	Meyer, Köhler, Homburg — Explosives, 7th Edition (Wiley-VCH) — Standard reference. Table entries include D, Pcj, Q_det for all major HE compounds.
+3.	NIST Chemistry WebBook — Hf° values for input validation.
+4.	Cooper & Kurowski — Introduction to the Technology of Explosives — Has full worked examples with input/output that you can replicate exactly.
+Specific numbers to record for your validation table:
+Compound   | ρ₀ (g/cm³) | D_exp (m/s) | Pcj_exp (GPa) | Qdet_exp (kJ/kg)
+-----------+------------+-------------+---------------+-----------------
+RDX        | 1.806      | 8750        | 33.8          | 5360
+HMX        | 1.891      | 9110        | 39.3          | 5670
+PETN       | 1.778      | 8300        | 30.5          | 5800
+TNT        | 1.640      | 6930        | 19.5          | 4520
+TATB       | 1.938      | 7760        | 29.0          | 4520
+Comp B     | 1.717      | 7980        | 27.0          | 5050
+(These are published values from Dobratz — safe to copy into your validation document)
+Acceptance criterion for your BKW solver: VoD within ±2%, Pcj within ±5%, Q_det within ±3% of experimental values.
+________________________________________
+Module 2: Non-Ideal Detonation
+What to collect: Diameter effect data (VoD vs. charge diameter curves)
+Exact data needed:
+Parameter	What it is	Source
+VoD at multiple diameters	D(r) where r = 10, 20, 30, 50, 75, 100, 150 mm	Experimental pin arrays at each diameter
+Failure diameter	D_fail (mm) below which detonation fails	Published for ANFO, emulsions
+Critical diameter	D_crit (mm) for bare charge	Same source
+Confinement condition	Steel pipe / HDPE / bare	Must match experimental conditions
+Best published diameter-effect datasets (all public):
+1.	ANFO — Mader (1998), Shock and Detonation Physics. D_fail ≈ 60–80 mm bare, 20–30 mm in steel. Full D(r) curves published.
+2.	Emulsion explosives — Berta (1990) in Propellants, Explosives, Pyrotechnics journal (PEP). Full diameter curves.
+3.	PBXN-9 — Souers et al., LLNL reports (public). Multiple confinement conditions.
+What to record per test condition:
+Compound | Confinement | Diameter(mm) | VoD_measured(m/s)
+---------+-------------+--------------+------------------
+ANFO     | bare        | 200          | 4600
+ANFO     | bare        | 100          | 4200
+ANFO     | bare        | 60           | 3400  ← near failure
+ANFO     | bare        | 50           | fails
+ANFO     | steel 5mm   | 40           | 4800
+________________________________________
+Module 3: Trauzl / Brisance
+What to collect: Published Trauzl lead-block test results
+Exact data needed per compound:
+Parameter	Unit	Notes
+Trauzl net expansion	mL	At standard 10g charge, 0.5mm lead foil, standard geometry
+Brisance (Kast)	kJ/cm³	Some sources give this directly
+TNT equivalence	%	Useful normalisation
+Published values to use as your ground truth:
+Compound   | Trauzl_net (mL) | Source
+-----------+-----------------+--------
+TNT        | 285–310         | Meyer (standard)
+RDX        | 480–530         | Meyer
+PETN       | 500–523         | Dobratz
+ANFO       | 170–185         | Cooper & Kurowski
+Black powder| 30–40          | Meyer
+NG         | 550–600         | Meyer
+Tetryl     | 420–450         | Meyer
+Acceptance criterion: Within ±15% of published Trauzl values (the test itself has ~10% reproducibility in real labs, so ±15% is realistic).
+________________________________________
+Module 4: Hugoniot Curves
+No experimental data collection needed from you. The Us-Up Hugoniot parameters (c₀, s, Γ) for all common materials are fully tabulated in:
+•	Meyers — Dynamic Behavior of Materials (Wiley, 1994) — Appendix A has c₀/s/ρ₀ for ~150 materials.
+•	van Thiel — Compendium of Shock Wave Data (UCRL-50108) — Public domain LLNL report, complete Hugoniot datasets.
+These are used directly as input constants, not quantities you calibrate.
+________________________________________
+Summary: What to collect and where
+Module	Data needed	Source	Effort to collect
+BKW solver	VoD + Pcj + Q_det for 12 compounds	Dobratz LLNL handbook (free download)	2–3 hours reading, copy into spreadsheet
+Non-ideal detonation	D(r) diameter curves for ANFO + 1 emulsion	Mader (1998) + Berta (1990) PEP journal	1–2 hours, journal access needed
+Trauzl correlations	Net expansion for 8 reference compounds	Meyer 7th Edition	1 hour, copy table
+Hugoniot curves	c₀, s, Γ constants	Meyers (1994) Appendix	Already tabulated, I can embed these directly
+You need exactly zero outputs from EXPLO5. Everything required is in publicly available, peer-reviewed sources that predate EXPLO5 and that EXPLO5 itself was validated against. Your validation will be stronger for it.
+The one thing that would genuinely help is if you can get access to any of these journals (through a university library, ResearchGate, or institutional access):
+•	Propellants, Explosives, Pyrotechnics (Wiley-VCH)
+•	Journal of Energetic Materials (Taylor & Francis)
+•	Combustion and Flame (Elsevier)
+For the Dobratz LLNL handbook specifically — search "UCRL-52997" on dtic.mil. It's a US government document, freely downloadable, and is the single most useful reference for this entire validation effort.

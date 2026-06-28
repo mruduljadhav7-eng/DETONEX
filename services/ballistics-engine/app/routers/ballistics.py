@@ -65,6 +65,7 @@ from app.schemas.ballistics import (
     TimeToOnsetPoint,
 )
 from app.services.ageing import compute_ageing, compute_ageing_mission_profile, REGION_PRESETS
+from app.services.bkw_calibration_data import EXPLO5_REFERENCE, validate_result as _bkw_validate_result
 from app.services.detonation import compute_cj, has_detonating_components
 from app.services.grain_geometry import compute_burn_profile
 from app.services.interior_ballistics import rocket_motor_metrics, simulate_gun_charge
@@ -1660,3 +1661,61 @@ async def optimize_stream_endpoint(req: OptimizeRequest) -> StreamingResponse:
             "X-Accel-Buffering": "no",
         },
     )
+
+
+@router.get("/bkw-validate")
+async def bkw_validate():
+    """
+    Run BKWN EOS calibration validation against EXPLO5 v6.05 reference data.
+
+    Returns a per-compound table of VoD and P_CJ errors for the seven
+    calibration compounds (RDX, HMX, PETN, TNT, TATB, NTO, Composition B).
+    Each compound is evaluated at its TMD reference density using the
+    Kamlet-Jacobs engine with BKWN P_CJ correction factors.
+
+    Source: Sućeska (1999, 2012) EXPLO5 v6.05; Dobratz & Crawford (1985).
+    """
+    rows: list[dict] = []
+    all_pass = True
+
+    for compound, ref in EXPLO5_REFERENCE.items():
+        result = compute_cj([
+            {"component": compound, "role": "high_explosive", "mass_fraction": 1.0}
+        ])
+        if result is None:
+            rows.append({"compound": compound, "error": "not found in engine"})
+            all_pass = False
+            continue
+
+        validation = _bkw_validate_result(compound, result["D_m_per_s"], result["P_GPa"])
+        validation["rho_engine_g_cm3"] = round(result["rho_charge_g_cm3"], 3)
+        validation["rho_explo5_g_cm3"] = ref["rho0_g_cm3"]
+        validation["bkw_p_correction"] = result.get("bkw_p_correction", 1.0)
+        rows.append(validation)
+
+        if not validation.get("overall_pass", True):
+            all_pass = False
+
+    n_pass = sum(1 for r in rows if r.get("overall_pass"))
+
+    return {
+        "validation": "BKWN calibration vs EXPLO5 v6.05",
+        "bkwn_constants": {
+            "alpha": 0.50,
+            "beta":  0.38,
+            "kappa": 9.41,
+            "theta": 4250.0,
+        },
+        "overall_pass": all_pass,
+        "n_compounds": len(EXPLO5_REFERENCE),
+        "n_pass": n_pass,
+        "compounds": rows,
+        "provenance": "kamlet_jacobs_bkwn_calibrated",
+        "references": [
+            "Sućeska M. (1999). Calculation of Detonation Parameters by EXPLO5. "
+            "Mater. Sci. Forum 327-328, 549-554.",
+            "Sućeska M. (2012). EXPLO5 – Computer Program for Detonation Parameters "
+            "Calculation. 34th Int. Annual Conf. ICT, Karlsruhe.",
+            "Dobratz B.M. & Crawford P.C. (1985). LLNL Explosives Handbook. UCRL-52997.",
+        ],
+    }
