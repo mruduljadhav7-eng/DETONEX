@@ -17514,6 +17514,7 @@ export default function BallisticsPage() {
   const [grainGeom, setGrainGeom] = useState<GrainGeometryState>(loadGrainGeometryFromStorage);
   const [motorPropMassKg, setMotorPropMassKg] = useState<string>(loadMotorPropMassFromStorage);
   const [gunParams, setGunParams] = useState<GunParamsState>(DEFAULT_GUN_PARAMS);
+  const [designStage, setDesignStage] = useState<string | null>(null);
 
   // Recovery draft — check once on mount whether we have an unsaved draft newer than any named save
   const [recoveryDraft, setRecoveryDraft] = useState<RecoveryDraft | null>(() => {
@@ -17927,6 +17928,7 @@ export default function BallisticsPage() {
   async function handleDesign() {
     if (!canSubmit) return;
     setLoading(true);
+    setDesignStage(null);
     setError(null);
     setResult(null);
     setPhysics(undefined);
@@ -18030,6 +18032,15 @@ export default function BallisticsPage() {
           if (raw === "[DONE]") break outer;
           let ev: any;
           try { ev = JSON.parse(raw); } catch { continue; }
+          if (ev.type === "progress") {
+            const stageLabels: Record<string, string> = {
+              physics:    "Analysing physics…",
+              ai:         "Generating candidates…",
+              evaluating: "Evaluating formulations…",
+            };
+            setDesignStage(stageLabels[ev.stage as string] ?? null);
+            continue;
+          }
           if (ev.type === "error") {
             if (ev.error === "CustomJwlValidationError" && Array.isArray(ev.detail)) {
               const apiErrors: Record<string, Record<string, string>> = {};
@@ -18059,6 +18070,7 @@ export default function BallisticsPage() {
       setError(e.message ?? "Request failed");
     } finally {
       setLoading(false);
+      setDesignStage(null);
     }
   }
 
@@ -19570,8 +19582,12 @@ export default function BallisticsPage() {
             )}
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Crosshair className="w-4 h-4" />}
-            {loading ? "Running physics + AI…" : "Generate Formulations"}
+            {loading ? "Running…" : "Generate Formulations"}
           </button>
+          {/* Fixed-height stage label — reserves space always to prevent layout shift */}
+          <span className="text-[13px] text-primary/70 font-medium h-5 flex items-center min-w-0">
+            {loading && designStage ? designStage : null}
+          </span>
           {!canSubmit && !loading && (
             <span className="text-[13px] text-muted-foreground/50">Select a platform and objective to continue</span>
           )}
