@@ -997,6 +997,64 @@ _BKW_P_CORRECTION: dict[str, float] = {
 }
 
 # ---------------------------------------------------------------------------
+# CHNO atom counts per pure compound — for oxygen balance calculation.
+# Keys use _norm() convention (lowercase, spaces and hyphens stripped).
+# Only pure, well-defined molecular compounds are listed; formulations
+# (PBX, C4, Comp B, etc.) are absent and yield oxygen_balance_pct = None.
+# Formula: OB % = (O − 2C − H/2) × 1600 / MW
+# Source: IUPAC molecular formulas; MWs from LLNL Explosives Handbook.
+# ---------------------------------------------------------------------------
+_CHNO_FORMULA: dict[str, dict[str, float]] = {
+    # ── Primary HE compounds ────────────────────────────────────────────────
+    "rdx":                       {"C": 3, "H": 6,  "N": 6,  "O": 6,  "MW": 222.12},
+    "cyclotrimethylenetrinitramine": {"C": 3, "H": 6, "N": 6, "O": 6, "MW": 222.12},
+    "hexogen":                   {"C": 3, "H": 6,  "N": 6,  "O": 6,  "MW": 222.12},
+    "hmx":                       {"C": 4, "H": 8,  "N": 8,  "O": 8,  "MW": 296.16},
+    "octogen":                   {"C": 4, "H": 8,  "N": 8,  "O": 8,  "MW": 296.16},
+    "cl20":                      {"C": 6, "H": 6,  "N": 12, "O": 12, "MW": 438.18},
+    "cl20":                      {"C": 6, "H": 6,  "N": 12, "O": 12, "MW": 438.18},
+    "hniw":                      {"C": 6, "H": 6,  "N": 12, "O": 12, "MW": 438.18},
+    "tnt":                       {"C": 7, "H": 5,  "N": 3,  "O": 6,  "MW": 227.13},
+    "petn":                      {"C": 5, "H": 8,  "N": 4,  "O": 12, "MW": 316.14},
+    "tatb":                      {"C": 6, "H": 6,  "N": 6,  "O": 6,  "MW": 258.15},
+    "nto":                       {"C": 2, "H": 2,  "N": 4,  "O": 3,  "MW": 130.08},
+    "3nitro1,2,4triazol5one":    {"C": 2, "H": 2,  "N": 4,  "O": 3,  "MW": 130.08},
+    "fox7":                      {"C": 2, "H": 4,  "N": 4,  "O": 4,  "MW": 148.08},
+    "dadne":                     {"C": 2, "H": 4,  "N": 4,  "O": 4,  "MW": 148.08},
+    "nitroguanidine":            {"C": 1, "H": 4,  "N": 4,  "O": 2,  "MW": 104.07},
+    "nq":                        {"C": 1, "H": 4,  "N": 4,  "O": 2,  "MW": 104.07},
+    "picrite":                   {"C": 1, "H": 4,  "N": 4,  "O": 2,  "MW": 104.07},
+    "tetryl":                    {"C": 7, "H": 5,  "N": 5,  "O": 8,  "MW": 287.14},
+    "dnan":                      {"C": 7, "H": 6,  "N": 2,  "O": 5,  "MW": 198.13},
+    "dinitroanisole":            {"C": 7, "H": 6,  "N": 2,  "O": 5,  "MW": 198.13},
+    "diazodinitrophenol":        {"C": 6, "H": 2,  "N": 4,  "O": 5,  "MW": 210.10},
+    "ddnp":                      {"C": 6, "H": 2,  "N": 4,  "O": 5,  "MW": 210.10},
+    "hexanitrostilbene":         {"C": 14,"H": 6,  "N": 6,  "O": 12, "MW": 450.22},
+    "hns":                       {"C": 14,"H": 6,  "N": 6,  "O": 12, "MW": 450.22},
+    "adnbf":                     {"C": 6, "H": 2,  "N": 6,  "O": 7,  "MW": 286.11},
+    # ── Oxidisers ───────────────────────────────────────────────────────────
+    "ammoniimnitrate":           {"C": 0, "H": 4,  "N": 2,  "O": 3,  "MW":  80.04},
+    "ammoniumnitrate":           {"C": 0, "H": 4,  "N": 2,  "O": 3,  "MW":  80.04},
+    "an":                        {"C": 0, "H": 4,  "N": 2,  "O": 3,  "MW":  80.04},
+    "ammoniumdinitramide":       {"C": 0, "H": 4,  "N": 4,  "O": 4,  "MW": 124.08},
+    "adn":                       {"C": 0, "H": 4,  "N": 4,  "O": 4,  "MW": 124.08},
+    # ── Liquid HE / propellant energetics ───────────────────────────────────
+    "nitroglycerin":             {"C": 3, "H": 5,  "N": 3,  "O": 9,  "MW": 227.09},
+    "ng":                        {"C": 3, "H": 5,  "N": 3,  "O": 9,  "MW": 227.09},
+    "nitroglycerine":            {"C": 3, "H": 5,  "N": 3,  "O": 9,  "MW": 227.09},
+    "egdn":                      {"C": 2, "H": 4,  "N": 2,  "O": 6,  "MW": 152.07},
+    "ethyleneglycoldinitrate":   {"C": 2, "H": 4,  "N": 2,  "O": 6,  "MW": 152.07},
+    "dina":                      {"C": 2, "H": 6,  "N": 4,  "O": 4,  "MW": 150.09},
+    "btnena":                    {"C": 5, "H": 10, "N": 6,  "O": 7,  "MW": 266.16},
+    "tmetn":                     {"C": 4, "H": 7,  "N": 3,  "O": 9,  "MW": 241.11},
+    "metrioltrinitrate":         {"C": 4, "H": 7,  "N": 3,  "O": 9,  "MW": 241.11},
+    "bttn":                      {"C": 4, "H": 7,  "N": 3,  "O": 9,  "MW": 241.11},
+    "butanetrioltrinitrate":     {"C": 4, "H": 7,  "N": 3,  "O": 9,  "MW": 241.11},
+    "hydraziniumnitroformate":   {"C": 1, "H": 5,  "N": 5,  "O": 6,  "MW": 183.09},
+    "hnf":                       {"C": 1, "H": 5,  "N": 5,  "O": 6,  "MW": 183.09},
+}
+
+# ---------------------------------------------------------------------------
 # AP grade-alias detection (task-199)
 #
 # The canonical keys for ammonium perchlorate in _KJ_PARAMS are "ap",
@@ -1508,6 +1566,44 @@ def compute_cj(
         ))
         jwl_blend["ingredient_coverage"] = full_coverage
 
+    # ── Derived CJ parameters (KJ γ = 3 assumption) ──────────────────────────
+    # All fields are pure algebra on values already in scope; no new physics.
+    _D_m_s = D_km_s * 1000.0
+
+    # Particle velocity at CJ (m/s): u_p = D/4  (Rankine-Hugoniot with γ=3)
+    _u_p = _D_m_s / 4.0
+
+    # Sound velocity at CJ (m/s): c_J = 3D/4  (c_J = D − u_p with γ=3)
+    _c_J = 3.0 * _D_m_s / 4.0
+
+    # Density of detonation products (g/cm³): ρ_CJ = 4ρ₀/3
+    _rho_products = 4.0 * rho / 3.0
+
+    # Specific volume of detonation products (cm³/g): V_CJ = 3/(4ρ₀)
+    _V_products = 3.0 / (4.0 * rho)
+
+    # Volume of gaseous products at STP (dm³/kg): N [mol/g] × 22414 [cm³/mol] × (1 dm³/1000 cm³) × 1000 g/kg
+    _gas_volume_STP = N_blend * 22414.0
+
+    # Compression energy (kJ/kg): ½ × P_CJ [GPa] × ΔV [cm³/g] × 1000
+    # ΔV = V₀ − V_CJ = 1/ρ₀ − 3/(4ρ₀) = 1/(4ρ₀)  [cm³/g]
+    # ×1000 converts GPa·cm³/g → kJ/kg  (1 GPa·cm³/g = 1 kJ/g = 1000 kJ/kg)
+    _compression_energy = 0.5 * P_cj_gpa * (1.0 / (4.0 * rho)) * 1000.0
+
+    # Oxygen balance (%) for the detonating blend.
+    # Formula: OB % = (O − 2C − H/2) × 1600 / MW  (exact; weighted per gram of blend)
+    # Returns None if any detonating component lacks CHNO formula data.
+    _ob_sum = 0.0
+    _ob_ok = True
+    for _ob_w, _ob_name in det_name_fracs:
+        _chno = _CHNO_FORMULA.get(_norm(_ob_name))
+        if _chno is None:
+            _ob_ok = False
+            break
+        _w_norm = _ob_w / w_det_total if w_det_total > 0 else 0.0
+        _ob_sum += (_w_norm / _chno["MW"]) * (_chno["O"] - 2.0 * _chno["C"] - 0.5 * _chno["H"])
+    oxygen_balance_pct = round(_ob_sum * 1600.0, 2) if _ob_ok else None
+
     return {
         "D_m_per_s": round(D_km_s * 1000.0, 0),
         "P_GPa": round(P_cj_gpa, 2),
@@ -1524,6 +1620,14 @@ def compute_cj(
         "bkw_p_correction": round(bkw_p_factor, 4),
         "references": _REFERENCES,
         "jwl": jwl_blend,
+        "u_p_m_per_s":              round(_u_p, 1),
+        "c_J_m_per_s":              round(_c_J, 1),
+        "rho_products_g_cm3":       round(_rho_products, 3),
+        "V_products_cm3_g":         round(_V_products, 4),
+        "gamma_CJ":                 3.0,
+        "gas_volume_STP_dm3_kg":    round(_gas_volume_STP, 1),
+        "oxygen_balance_pct":       oxygen_balance_pct,
+        "compression_energy_kJ_kg": round(_compression_energy, 1),
     }
 
 

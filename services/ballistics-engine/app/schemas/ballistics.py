@@ -542,6 +542,7 @@ class DetonationResult(BaseModel):
     n_det_components: int = 0
     notes: str | None = None
     provenance: str = "kamlet_jacobs_empirical"
+    bkw_p_correction: float | None = None
     references: list[str] = []
     jwl: JWLResult | None = Field(
         None,
@@ -550,6 +551,14 @@ class DetonationResult(BaseModel):
             "Mass-fraction-weighted blend over components with literature JWL data."
         ),
     )
+    u_p_m_per_s: float | None = Field(None, description="CJ particle velocity (m/s) = D/4 (KJ γ=3)")
+    c_J_m_per_s: float | None = Field(None, description="CJ sound velocity (m/s) = 3D/4 (KJ γ=3)")
+    rho_products_g_cm3: float | None = Field(None, description="Density of detonation products (g/cm³) = 4ρ₀/3")
+    V_products_cm3_g: float | None = Field(None, description="Specific volume of detonation products (cm³/g) = 3/(4ρ₀)")
+    gamma_CJ: float | None = Field(None, description="Isentropic exponent at CJ state (3.0, KJ assumption)")
+    gas_volume_STP_dm3_kg: float | None = Field(None, description="Volume of gaseous products at STP (dm³/kg)")
+    oxygen_balance_pct: float | None = Field(None, description="Oxygen balance (%) = (O−2C−H/2)×1600/MW; None for formulations")
+    compression_energy_kJ_kg: float | None = Field(None, description="Compression energy (kJ/kg) = ½×P_CJ×ΔV×1000")
 
 
 class NozzleStation(BaseModel):
