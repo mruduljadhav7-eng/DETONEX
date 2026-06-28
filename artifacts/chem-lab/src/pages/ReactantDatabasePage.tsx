@@ -190,7 +190,7 @@ async function loadAllReactants(base: string): Promise<ReactantEntry[]> {
 
   // Try live API first
   try {
-    const resp = await fetch(`${base}/api/ballistics/database/reactants?limit=500`, { signal: AbortSignal.timeout(4000) });
+    const resp = await fetch(`${base}/api/ballistics/database/reactants?limit=2000`, { signal: AbortSignal.timeout(8000) });
     if (resp.ok) {
       const d = await resp.json();
       if (Array.isArray(d?.items) && d.items.length > 0) {

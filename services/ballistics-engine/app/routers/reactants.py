@@ -2,10 +2,10 @@
 Reactant / propellant-ingredient database endpoint.
 
 GET /database/reactants
-    Query the YAML-sourced reactant database (Dobratz LLNL + NIST).
+    Query the components_data.py database (2001 curated entries).
 
 Query params:
-    query / q    — free-text fuzzy search on name / formula / class / CAS
+    query / q    — free-text fuzzy search on name / formula / class / CAS / aliases
     cls          — filter by compound class (HE_secondary, oxidiser, metal_fuel, …)
     element      — filter to entries whose formula contains the given element symbol
     min_hf       — minimum heat of formation (kJ/mol)
@@ -20,56 +20,129 @@ Query params:
 
 from __future__ import annotations
 
-import json
 import re
 import unicodedata
 from functools import lru_cache
-from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Query
 
 router = APIRouter(tags=["database"])
 
-_DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
-_REACTANTS_YAML = _DATA_DIR / "reactants.yaml"
-_REACTANTS_JSON = _DATA_DIR / "reactants.json"
+# ── Category → API class mapping ───────────────────────────────────────────────
+# Maps the human-readable `category` labels used in components_data.py to the
+# machine-readable `class` slugs used by the API and frontend filters.
+_CATEGORY_TO_CLASS: dict[str, str] = {
+    "Oxidiser":              "oxidiser",
+    "Propellant Oxidiser":   "oxidiser",
+    "Pyrotechnic Oxidiser":  "pyrotechnic",
+    "Metal Fuel":            "metal_fuel",
+    "Non-Metal Fuel":        "specialty",
+    "High Explosive":        "HE_secondary",
+    "High-energy Filler":    "HE_secondary",
+    "Primary Explosive":     "HE_primary",
+    "Binder":                "binder",
+    "Energetic Binder":      "binder",
+    "Plasticiser (inert)":   "plasticiser_inert",
+    "Plasticiser (energetic)": "plasticiser_energetic",
+    "Energetic Plasticiser": "plasticiser_energetic",
+    "Stabiliser":            "stabiliser",
+    "Burn-rate Modifier":    "burn_rate_modifier",
+    "Burn Rate Modifier":    "burn_rate_modifier",
+    "Bonding Agent":         "bonding_agent",
+    "Nanomaterial":          "nanomaterial",
+    "Nano-Energetic":        "nanomaterial",
+    "Pyrotechnic":           "pyrotechnic",
+    "Pyrotechnic Component": "pyrotechnic",
+    "Pyrotechnic Colorant":  "pyrotechnic",
+    "Pyrotechnic Fuel":      "pyrotechnic",
+    "Flare Composition":     "pyrotechnic",
+    "Delay Composition":     "pyrotechnic",
+    "Smoke Agent":           "specialty",
+    "Curative":              "curing_agent",
+    "Curing Agent":          "curing_agent",
+    "Solvent":               "specialty",
+    "Gas Generator":         "specialty",
+    "Specialty":             "specialty",
+    "Propellant":            "specialty",
+    "Melt-Pour Matrix":      "specialty",
+    "Energetic Salt":        "specialty",
+    "Sheet Explosive":       "HE_secondary",
+    "Incendiary":            "specialty",
+    "Blasting Agent":        "specialty",
+    "Industrial Explosive":  "HE_secondary",
+    "Energetic Propellant":  "HE_secondary",
+    "Filler":                "specialty",
+    "Igniter":               "specialty",
+    "Historical":            "specialty",
+    "Flame Retardant":       "specialty",
+    # Lowercase variants that appear in the data
+    "pyrotechnic_oxidiser":  "pyrotechnic",
+    "primary_explosive":     "HE_primary",
+}
+
+
+def _normalise_entry(comp: dict[str, Any]) -> dict[str, Any]:
+    """Convert a components_data.py entry to the API response schema."""
+    category = comp.get("category") or ""
+    cls = _CATEGORY_TO_CLASS.get(category, "specialty")
+    # role_primary overrides for metal fuels regardless of category label
+    if comp.get("role_primary") == "metal_fuel":
+        cls = "metal_fuel"
+
+    thermo: dict = comp.get("thermochem") or {}
+    sens: dict = comp.get("sensitivity") or {}
+
+    # heat_of_explosion: components_data stores kJ/kg; API schema uses kJ/g
+    qex_kj_kg = thermo.get("q_explosion_kj_kg")
+    heat_kj_g = round(qex_kj_kg / 1000.0, 4) if qex_kj_kg is not None else None
+
+    return {
+        "name":                      comp.get("name_common") or comp.get("name_short", ""),
+        "cas":                        comp.get("cas"),
+        "formula":                    comp.get("formula"),
+        "hf_kj_mol":                  comp.get("hf_kj_mol"),
+        "density_g_cm3":              comp.get("density_g_cm3"),
+        "oxygen_balance_pct":         comp.get("oxygen_balance_co2_pct"),
+        "class":                      cls,
+        "sources":                    comp.get("sources") or [],
+        "aliases":                    comp.get("aliases") or [],
+        # BAM impact in components_data is in Joules; API field is h50 (cm) — incompatible units
+        "impact_sensitivity_h50_cm":  None,
+        "friction_sensitivity_n":     sens.get("bam_friction_n"),
+        "esd_mj":                     sens.get("esd_mj"),
+        "melting_point_c":            thermo.get("melting_point_c"),
+        "decomp_onset_c":             thermo.get("decomposition_onset_c"),
+        "heat_of_explosion_kj_g":     heat_kj_g,
+        "cea_species":                thermo.get("cea_species_name"),
+        # ob_convention: metal_fuel class is detected by isExtendedOb() in the
+        # frontend via class === "metal_fuel"; no need to duplicate here.
+        "ob_convention":              None,
+        "ob_note":                    None,
+        "ob_auto_computed":           False,
+    }
 
 
 @lru_cache(maxsize=1)
 def _load_reactants() -> list[dict[str, Any]]:
     """
-    Load the reactant database once from JSON sidecar (fast) or YAML fallback.
+    Load all 2001 curated entries from components_data.py and normalise
+    them to the API response schema (field names matching reactants.yaml).
+    Result is cached permanently for the lifetime of the process.
     """
-    if _REACTANTS_JSON.exists():
-        with _REACTANTS_JSON.open(encoding="utf-8") as fh:
-            payload = json.load(fh)
-        return payload.get("reactants", [])
-
-    try:
-        import yaml  # type: ignore
-    except ImportError:
-        return []
-
-    if not _REACTANTS_YAML.exists():
-        return []
-
-    with _REACTANTS_YAML.open(encoding="utf-8") as fh:
-        data = yaml.safe_load(fh)
-
-    return data if isinstance(data, list) else []
+    import sys
+    from pathlib import Path
+    data_dir = Path(__file__).resolve().parent.parent.parent / "data"
+    if str(data_dir) not in sys.path:
+        sys.path.insert(0, str(data_dir))
+    from components_data import get_all_components  # type: ignore
+    return [_normalise_entry(c) for c in get_all_components()]
 
 
 def _element_in_formula(formula: str | None, element: str) -> bool:
-    """Return True if element symbol appears as a distinct token in the formula.
-
-    Parses the formula into element-symbol tokens ([A-Z][a-z]?) so that
-    adjacent symbols are handled correctly, e.g. 'Cl' in 'KClO4' → True,
-    'O' in 'KNO3' → True, 'K' in 'KClO4' → True.
-    """
+    """Return True if element symbol appears as a distinct token in the formula."""
     if not formula or not element:
         return False
-    # Normalise Unicode subscript digits to ASCII before tokenising
     formula_ascii = (
         formula
         .replace("₀", "0").replace("₁", "1").replace("₂", "2")
@@ -77,7 +150,6 @@ def _element_in_formula(formula: str | None, element: str) -> bool:
         .replace("₆", "6").replace("₇", "7").replace("₈", "8")
         .replace("₉", "9")
     )
-    # Extract every element symbol: one uppercase letter + optional lowercase
     tokens = set(re.findall(r"[A-Z][a-z]?", formula_ascii))
     return element in tokens
 
@@ -89,17 +161,13 @@ def _norm(s: str) -> str:
 
 
 def _fuzzy_score(query_norm: str, r: dict[str, Any]) -> int:
-    """
-    Return a score in [0, 100] for how well the record matches the query.
-    0 means no match (record should be excluded).
-    """
+    """Return a score in [0, 100] for how well the record matches the query."""
     haystack_parts = [
         r.get("name", ""),
         r.get("formula", ""),
         r.get("class", ""),
         r.get("cas", "") or "",
     ]
-    # Also check aliases if present
     for alias in r.get("aliases", []):
         haystack_parts.append(alias)
 
@@ -111,21 +179,15 @@ def _fuzzy_score(query_norm: str, r: dict[str, Any]) -> int:
         if not norm_part:
             continue
 
-        # Exact normalised match
         if norm_part == query_norm:
             return 100
-
-        # Prefix match
         if norm_part.startswith(query_norm):
             best = max(best, 85)
             continue
-
-        # Substring match
         if query_norm in norm_part:
             best = max(best, 55)
             continue
 
-        # Token (word) overlap: score by fraction of query tokens found
         q_tokens = re.findall(r"[a-z0-9]+", query_norm)
         h_tokens = set(re.findall(r"[a-z0-9]+", norm_part))
         if q_tokens:
@@ -152,7 +214,6 @@ def search_reactants(
     limit: int = Query(500, ge=1, le=2000, description="Max results"),
     offset: int = Query(0, ge=0, description="Pagination offset"),
 ) -> dict[str, Any]:
-    # Accept either `query` or `q`; `query` takes precedence
     search_text = (query or q).strip()
     q_norm = _norm(search_text)
 
@@ -162,13 +223,10 @@ def search_reactants(
     results: list[tuple[int, dict[str, Any]]] = []
 
     for r in all_reactants:
-        # Class filter (exact)
         if cls_lower and (r.get("class") or "").lower() != cls_lower:
             continue
-        # Element filter
         if element and not _element_in_formula(r.get("formula"), element):
             continue
-        # Range filters — entries with null values are excluded when a bound is set
         hf = r.get("hf_kj_mol")
         if min_hf is not None and (hf is None or hf < min_hf):
             continue
@@ -184,7 +242,6 @@ def search_reactants(
             continue
         if max_ob is not None and (ob is None or ob > max_ob):
             continue
-        # Text search / fuzzy
         if q_norm:
             score = _fuzzy_score(q_norm, r)
             if score == 0:
@@ -193,7 +250,6 @@ def search_reactants(
         else:
             results.append((0, r))
 
-    # Sort by score descending (stable sort preserves YAML order for ties)
     if q_norm:
         results.sort(key=lambda x: -x[0])
 

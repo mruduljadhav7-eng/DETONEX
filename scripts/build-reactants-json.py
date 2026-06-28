@@ -1,144 +1,140 @@
 #!/usr/bin/env python3
 """
-Convert services/ballistics-engine/data/reactants.yaml
-→ artifacts/chem-lab/public/reactants.json
+Build the offline reactant bundle from components_data.py (2001 entries).
+
+Writes two files:
+  artifacts/chem-lab/public/reactants.json   — frontend offline fallback (Vite)
+  services/ballistics-engine/data/reactants.json — engine API fast-path sidecar
 
 Run from workspace root:
   python3 scripts/build-reactants-json.py
 
-The output JSON is the offline-fallback bundle consumed by the BallisticsPage
-component picker when the ballistics engine is unreachable or
-VITE_OFFLINE_MODE=true is set.
-
-OB% auto-computation
----------------------
-When oxygen_balance_pct is null in the YAML *and* the compound does not use the
-extended oxide-formation convention (ob_convention != "extended" and
-class != "metal_fuel"), the script derives OB% from the molecular formula using
-the standard formula:
-
-    OB% = (1600 / MW) * (nO − 2·nC − nH/2)
-
-Auto-computed values are rounded to one decimal place and flagged with
-ob_auto_computed: true in the JSON so consumers can distinguish them from
-hand-entered literature values.  If MW cannot be determined (unknown elements
-or unparsable formula) the field stays null and a warning is printed.
+Field normalisation
+-------------------
+components_data.py uses different field names from the API / YAML schema.
+This script applies the same mapping used in app/routers/reactants.py so that
+the offline bundle is bit-for-bit compatible with the live API response format:
+  name_common              → name
+  category                 → class   (via _CATEGORY_TO_CLASS lookup)
+  oxygen_balance_co2_pct   → oxygen_balance_pct
+  thermochem.q_explosion_kj_kg / 1000  → heat_of_explosion_kj_g
+  thermochem.melting_point_c           → melting_point_c
+  thermochem.decomposition_onset_c     → decomp_onset_c
+  thermochem.cea_species_name          → cea_species
+  sensitivity.bam_friction_n           → friction_sensitivity_n
+  sensitivity.esd_mj                   → esd_mj
+  impact_sensitivity_h50_cm            → null  (units differ: J ≠ cm)
 """
 
 from __future__ import annotations
 
 import json
-import os
 import sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
+ENGINE_DATA = ROOT / "services" / "ballistics-engine" / "data"
+JSON_DST = ROOT / "artifacts" / "chem-lab" / "public" / "reactants.json"
+JSON_BACKEND = ENGINE_DATA / "reactants.json"
+
+# Make components_data importable
+sys.path.insert(0, str(ENGINE_DATA))
 try:
-    import yaml
-except ImportError:
-    print("ERROR: PyYAML not installed — run: pip install pyyaml", file=sys.stderr)
+    from components_data import get_all_components  # type: ignore
+except ImportError as exc:
+    print(f"ERROR: cannot import components_data: {exc}", file=sys.stderr)
     sys.exit(1)
 
-ROOT = Path(__file__).resolve().parent.parent
-YAML_SRC = ROOT / "services" / "ballistics-engine" / "data" / "reactants.yaml"
-# Frontend offline bundle (served by Vite)
-JSON_DST = ROOT / "artifacts" / "chem-lab" / "public" / "reactants.json"
-# Backend sidecar (read by the ballistics-engine API router as fast-path)
-JSON_BACKEND = ROOT / "services" / "ballistics-engine" / "data" / "reactants.json"
+# ── Category → API class slug ──────────────────────────────────────────────────
+_CATEGORY_TO_CLASS: dict[str, str] = {
+    "Oxidiser":              "oxidiser",
+    "Propellant Oxidiser":   "oxidiser",
+    "Pyrotechnic Oxidiser":  "pyrotechnic",
+    "Metal Fuel":            "metal_fuel",
+    "Non-Metal Fuel":        "specialty",
+    "High Explosive":        "HE_secondary",
+    "High-energy Filler":    "HE_secondary",
+    "Primary Explosive":     "HE_primary",
+    "Binder":                "binder",
+    "Energetic Binder":      "binder",
+    "Plasticiser (inert)":   "plasticiser_inert",
+    "Plasticiser (energetic)": "plasticiser_energetic",
+    "Energetic Plasticiser": "plasticiser_energetic",
+    "Stabiliser":            "stabiliser",
+    "Burn-rate Modifier":    "burn_rate_modifier",
+    "Burn Rate Modifier":    "burn_rate_modifier",
+    "Bonding Agent":         "bonding_agent",
+    "Nanomaterial":          "nanomaterial",
+    "Nano-Energetic":        "nanomaterial",
+    "Pyrotechnic":           "pyrotechnic",
+    "Pyrotechnic Component": "pyrotechnic",
+    "Pyrotechnic Colorant":  "pyrotechnic",
+    "Pyrotechnic Fuel":      "pyrotechnic",
+    "Flare Composition":     "pyrotechnic",
+    "Delay Composition":     "pyrotechnic",
+    "Smoke Agent":           "specialty",
+    "Curative":              "curing_agent",
+    "Curing Agent":          "curing_agent",
+    "Solvent":               "specialty",
+    "Gas Generator":         "specialty",
+    "Specialty":             "specialty",
+    "Propellant":            "specialty",
+    "Melt-Pour Matrix":      "specialty",
+    "Energetic Salt":        "specialty",
+    "Sheet Explosive":       "HE_secondary",
+    "Incendiary":            "specialty",
+    "Blasting Agent":        "specialty",
+    "Industrial Explosive":  "HE_secondary",
+    "Energetic Propellant":  "HE_secondary",
+    "Filler":                "specialty",
+    "Igniter":               "specialty",
+    "Historical":            "specialty",
+    "Flame Retardant":       "specialty",
+    "pyrotechnic_oxidiser":  "pyrotechnic",
+    "primary_explosive":     "HE_primary",
+}
 
-# Add scripts/ to path so formula_utils can be imported from either CWD.
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from formula_utils import compute_ob_pct, formula_contains_cho
 
+def _normalise(comp: dict) -> dict:
+    category = comp.get("category") or ""
+    cls = _CATEGORY_TO_CLASS.get(category, "specialty")
+    if comp.get("role_primary") == "metal_fuel":
+        cls = "metal_fuel"
 
-def _should_auto_compute(entry: dict) -> bool:
-    """Return True when OB% auto-computation via the standard formula is appropriate."""
-    if entry.get("ob_convention") == "extended":
-        return False
-    if entry.get("class") == "metal_fuel":
-        return False
-    return True
+    thermo: dict = comp.get("thermochem") or {}
+    sens: dict = comp.get("sensitivity") or {}
+
+    qex_kj_kg = thermo.get("q_explosion_kj_kg")
+    heat_kj_g = round(qex_kj_kg / 1000.0, 4) if qex_kj_kg is not None else None
+
+    return {
+        "name":                      comp.get("name_common") or comp.get("name_short", ""),
+        "cas":                        comp.get("cas"),
+        "formula":                    comp.get("formula"),
+        "hf_kj_mol":                  comp.get("hf_kj_mol"),
+        "density_g_cm3":              comp.get("density_g_cm3"),
+        "oxygen_balance_pct":         comp.get("oxygen_balance_co2_pct"),
+        "class":                      cls,
+        "sources":                    comp.get("sources") or [],
+        "aliases":                    comp.get("aliases") or [],
+        "impact_sensitivity_h50_cm":  None,
+        "friction_sensitivity_n":     sens.get("bam_friction_n"),
+        "esd_mj":                     sens.get("esd_mj"),
+        "melting_point_c":            thermo.get("melting_point_c"),
+        "decomp_onset_c":             thermo.get("decomposition_onset_c"),
+        "heat_of_explosion_kj_g":     heat_kj_g,
+        "cea_species":                thermo.get("cea_species_name"),
+        "ob_convention":              None,
+        "ob_note":                    None,
+        "ob_auto_computed":           False,
+    }
 
 
 def main() -> None:
-    if not YAML_SRC.exists():
-        print(f"ERROR: Source not found: {YAML_SRC}", file=sys.stderr)
-        sys.exit(1)
+    raw = get_all_components()
+    normalised = [_normalise(c) for c in raw]
 
-    with YAML_SRC.open(encoding="utf-8") as fh:
-        data = yaml.safe_load(fh)
-
-    if not isinstance(data, list):
-        print("ERROR: YAML root must be a list of reactant entries", file=sys.stderr)
-        sys.exit(1)
-
-    # Normalise each entry: fill missing keys with None so the JSON schema is stable
-    FIELDS = [
-        "name", "cas", "formula", "hf_kj_mol", "density_g_cm3",
-        "oxygen_balance_pct", "class", "sources",
-        # Extended properties (null when not available in literature)
-        "impact_sensitivity_h50_cm", "friction_sensitivity_n", "esd_mj",
-        "melting_point_c", "decomp_onset_c", "heat_of_explosion_kj_g",
-        "cea_species",
-        # OB% convention metadata.
-        # ob_convention: "extended" when the literature OB% was computed with
-        #   the oxide-formation formula rather than the standard C-H-O-N
-        #   expression.  Set on all metal_fuel entries and specific inorganic
-        #   compounds (NTO, Barium nitrate, Sodium perchlorate).
-        # ob_note: free-text explanation for entries where the derivation needs
-        #   a source-specific note (e.g. conflicting values across references).
-        "ob_convention",
-        "ob_note",
-    ]
-
-    auto_computed: list[str] = []
-    skipped_no_mw: list[str] = []
-
-    normalised = []
-    for i, entry in enumerate(data):
-        if not isinstance(entry, dict) or not entry.get("name"):
-            print(f"WARNING: skipping entry {i} — missing 'name'", file=sys.stderr)
-            continue
-
-        row: dict = {f: entry.get(f) for f in FIELDS}
-        row["ob_auto_computed"] = False
-
-        # Ensure sources is always a list
-        if not isinstance(row["sources"], list):
-            row["sources"] = [row["sources"]] if row["sources"] else []
-
-        # Auto-compute OB% when the YAML omits it and the standard formula applies
-        if row["oxygen_balance_pct"] is None and formula_contains_cho(row["formula"]):
-            if _should_auto_compute(entry):
-                ob = compute_ob_pct(row["formula"])
-                if ob is not None:
-                    row["oxygen_balance_pct"] = ob
-                    row["ob_auto_computed"] = True
-                    auto_computed.append(row["name"])
-                else:
-                    skipped_no_mw.append(row["name"])
-
-        normalised.append(row)
-
-    if auto_computed:
-        print(
-            f"Auto-computed OB% for {len(auto_computed)} entr"
-            f"{'y' if len(auto_computed) == 1 else 'ies'}:",
-            file=sys.stderr,
-        )
-        for n in auto_computed:
-            print(f"  + {n}", file=sys.stderr)
-
-    if skipped_no_mw:
-        print(
-            f"WARNING: Could not compute OB% (MW indeterminate) for "
-            f"{len(skipped_no_mw)} entr"
-            f"{'y' if len(skipped_no_mw) == 1 else 'ies'}:",
-            file=sys.stderr,
-        )
-        for n in skipped_no_mw:
-            print(f"  ? {n}", file=sys.stderr)
-
-    payload = {"version": 1, "count": len(normalised), "reactants": normalised}
+    payload = {"version": 2, "count": len(normalised), "reactants": normalised}
 
     JSON_DST.parent.mkdir(parents=True, exist_ok=True)
     with JSON_DST.open("w", encoding="utf-8") as fh:
