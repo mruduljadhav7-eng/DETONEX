@@ -1,0 +1,101 @@
+                         				24-06-2026
+                         				10:52:24
+                         				==============
+
+
+RESULTS OF CALCULATION:
+------------------------
+  Job title : 
+  Comment   : 
+
+REACTANT INFORMATION:
+------------------------
+      1.  Hexogen (RDX),  100   %
+
+      C(3.000) H(6.000) N(6.000) O(6.000) 
+
+       Molecular weight                  = 222.12
+       Density of reactant               = 1.8   g/cm3
+       Initial pressure                  = 0.1  MPa
+       Oxygen balance                    = -21.60859  %
+       Enthalpy of formation             = 316.55  kJ/kg
+       Energy of formation               = 416.99  kJ/kg
+
+
+DETONATION PARAMETERS (at the C-J point) :
+-------------------------------------------
+       Heat of detonation                = -5724.277   kJ/kg
+       Detonation temperature            = 3737.399   K
+       Detonation pressure               = 33.59613  GPa
+       Detonation velocity               = 8796.549   m/s
+       Particle velocity                 = 2121.794   m/s
+       Sound velocity                    = 6674.755   m/s
+       Density of  products              = 2.37219   g/cm3
+       Volume of  products               = 0.4215514  cm3/g
+       Exponent 'Gamma'                  = 3.145798
+       Moles of gaseous products         = 7.115791   mol/mol explosive
+       Moles of condensed products       = 0.6044437   mol/mol explosive
+       Volume of gas at STP              = 783.4674  dm3/kg
+       Mean molecular mass of gas. prod. = 30.19415  g/mol
+       Mean molecular mass of cond.prod. = 12.011  g/mol
+       Mean molecular mass of all prod.  = 28.77053  g/mol
+       Entropy of products               = 7.0612  kJ/kg K
+       Internal energy of products       = 7975.295   kJ/kg,  i.e.  14.35553  kJ/cm3
+       Compression energy                = 2251.018   kJ/kg,  i.e.  4.051833  kJ/cm3
+
+
+CONCENTRATION Of DETONATION PRODUCTS :  
+  (27  products considered)
+----------------------------------------------------------------------------------
+  PRODUCT               mol/mol exp.    mol/kg expl.     Mol %      Mass % 
+-----------------------------------------------------------------------------------
+  N2 =                 2.971677E+00     1.337870E+01    38.4921    37.4778
+  H2O =                1.683499E+00     7.579231E+00    21.8063    13.6542
+  CH2O2 =              1.215832E+00     5.473764E+00    15.7487    25.1930
+  CO2 =                7.169517E-01     3.227768E+00     9.2867    14.2054
+  C(d) =               6.044437E-01     2.721248E+00     7.8293     3.2685
+  CO =                 4.505798E-01     2.028542E+00     5.8363     5.6819
+  NH3 =                4.804661E-02     2.163093E-01     0.6223     0.3684
+  H2 =                 1.726679E-02     7.773630E-02     0.2237     0.0157
+  HCN =                8.170768E-03     3.678538E-02     0.1058     0.0994
+  CH4 =                2.591037E-03     1.166503E-02     0.0336     0.0187
+  C2H4 =               3.919386E-04     1.764535E-03     0.0051     0.0049
+  C2H6 =               2.583407E-04     1.163068E-03     0.0033     0.0035
+  NO =                 1.430722E-04     6.441211E-04     0.0019     0.0019
+  N2H4 =               1.046472E-04     4.711291E-04     0.0014     0.0015
+  CH3OH =              1.035060E-04     4.659912E-04     0.0013     0.0015
+  NH2 =                5.051645E-05     2.274287E-04     0.0007     0.0004
+  H =                  4.162871E-05     1.874154E-04     0.0005     0.0000
+  CNO =                2.130706E-05     9.592588E-05     0.0003     0.0004
+  O2 =                 1.864181E-05     8.392675E-05     0.0002     0.0003
+  O =                  1.479231E-05     6.659602E-05     0.0002     0.0001
+  OH =                 1.252124E-05     5.637152E-05     0.0002     0.0001
+  H2O2 =               7.440899E-06     3.349946E-05     0.0001     0.0001
+  CH2O =               3.276119E-06     1.474932E-05     0.0000     0.0000
+  N =                  2.457075E-06     1.106193E-05     0.0000     0.0000
+  HCNO =               1.740669E-06     7.836615E-06     0.0000     0.0000
+  N2O =                2.847380E-07     1.281911E-06     0.0000     0.0000
+  C(gr) =              3.201223E-20     1.441213E-19     0.0000     0.0000
+
+Excluded products  (7) : 
+     C; 	C(Liq.1); 	C(Liq.2); 	H2O(l); 	N2O3; 	NO2; 
+     O3; 					
+
+
+Running parameters:
+------------------------
+  DataBase: D:\Explo5 Data HE\HE Data605SRK_HE_PART1 18052026 f.xlsx
+  Equation of state:  BKW EOS
+  'BKWN' set of constants/ Covolumes set 1/ Temp. coorections of H2O and NH3 covolumes applied
+   (Alpha=0.5, Beta=0.38, Kappa=9.41, Theta=4250)
+  Activity : Model 1: Condensed products form pure phase (Default) 
+ 
+  Products concentration threshold (mol)            = 1E-25
+  Sum of amounts of negligible products (mol)       = 1E-25
+  Correction parameter for condensed products (mol) = 1E-20
+  Products convergence tolerance (mol)              = 1E-05
+-------------------------------------------------------------------------------
+
+
+****************************  NEW RUN   **************************** 
+
