@@ -44,6 +44,11 @@ echo [2/7] Installing workspace dependencies...
 call pnpm install --frozen-lockfile
 if errorlevel 1 ( echo [ERROR] pnpm install failed & exit /b 1 )
 
+:: ── 3b. Refresh offline reactant bundle ──────────────────────────────────────
+echo [3b/7] Refreshing offline reactant bundle from components_data.py...
+python scripts\build-reactants-json.py
+if errorlevel 1 ( echo [ERROR] Reactant bundle build failed & exit /b 1 )
+
 :: ── 4. Build React frontend ───────────────────────────────────────────────────
 echo [3/7] Building Detonex frontend (ballistics-only, desktop mode)...
 set VITE_DESKTOP_MODE=true
@@ -52,6 +57,11 @@ cd artifacts\chem-lab
 call pnpm build
 if errorlevel 1 ( echo [ERROR] Frontend build failed & exit /b 1 )
 cd ..\..
+
+:: ── 4b. Verify no CDN font references in built output ────────────────────────
+echo [4b/7] Checking built output for CDN font references...
+node scripts\check-no-cdn-fonts.mjs artifacts\chem-lab\dist\public
+if errorlevel 1 ( echo [ERROR] CDN font reference found in build output & exit /b 1 )
 
 mkdir artifacts\detonex-desktop\resources\renderer 2>nul
 xcopy /E /Y /Q artifacts\chem-lab\dist\public\* artifacts\detonex-desktop\resources\renderer\
