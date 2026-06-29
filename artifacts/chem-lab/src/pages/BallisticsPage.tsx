@@ -13622,7 +13622,7 @@ function ResultsModal({
           </div>
 
           {/* ── Right: scrollable tab content ───────────────────────────── */}
-          <div ref={scrollRef} className="overflow-y-auto flex-1 px-6 py-5 space-y-5">
+          <div ref={scrollRef} className="overflow-y-auto flex-1 px-6 py-5 space-y-5 bg-background">
 
           {/* ── Overview tab ─────────────────────────────────────────────── */}
           {activeTab === "overview" && (
