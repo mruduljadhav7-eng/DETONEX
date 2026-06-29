@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef, createContext, useContext } from "react";
+import { createPortal } from "react-dom";
 import { CHART_COLORS, CHART_ANNOTATION_COLORS, CHART_REF_CURVE_COLORS } from "@workspace/chart-tokens";
 import type {
   NormalisedPhysicsResult,
@@ -637,6 +638,7 @@ function IngredientCombobox({
 }) {
   const pickerCtx = useContext(PickerCategoryContext);
   const [open, setOpen] = useState(false);
+  const [dropPos, setDropPos] = useState<{ top: number; left: number; width: number } | null>(null);
   const [highlighted, setHighlighted] = useState(0);
   const [filterCategory, setFilterCategoryLocal] = useState<string | null>(pickerCtx.lastCategory);
   // Wrapper that keeps local state and shared context in sync
@@ -734,17 +736,27 @@ function IngredientCombobox({
     setSortDir("asc");
   }
 
+  function openDropdown() {
+    if (inputRef.current) {
+      const rect = inputRef.current.getBoundingClientRect();
+      setDropPos({ top: rect.bottom + 4, left: rect.left, width: Math.max(rect.width, 320) });
+    }
+    setOpen(true);
+    setHighlighted(0);
+  }
+
   function closeDropdown() {
     setOpen(false);
     setShowAdvanced(false); // collapse the slider panel; other filters persist
   }
 
-  // Close on outside click
+  // Close on outside click — check both the wrapper and the portal div
   useEffect(() => {
     function handler(e: MouseEvent) {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        closeDropdown();
-      }
+      const target = e.target as Node;
+      const inWrap = wrapRef.current?.contains(target);
+      const inList = listRef.current?.contains(target);
+      if (!inWrap && !inList) closeDropdown();
     }
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
@@ -757,7 +769,7 @@ function IngredientCombobox({
   }, [open]);
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (!open) { if (e.key === "ArrowDown") { setOpen(true); setHighlighted(0); } return; }
+    if (!open) { if (e.key === "ArrowDown") { openDropdown(); } return; }
     if (e.key === "ArrowDown") { e.preventDefault(); setHighlighted(i => Math.min(i + 1, suggestions.length - 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setHighlighted(i => Math.max(i - 1, 0)); }
     else if (e.key === "Enter" && suggestions[highlighted]) {
@@ -783,16 +795,17 @@ function IngredientCombobox({
         type="text"
         value={value}
         placeholder={placeholder}
-        onChange={e => { onChange(e.target.value); setOpen(true); setHighlighted(0); }}
-        onFocus={() => setOpen(true)}
+        onChange={e => { onChange(e.target.value); openDropdown(); }}
+        onFocus={() => openDropdown()}
         onKeyDown={handleKeyDown}
         className={inputClassName ?? "w-full bg-transparent text-foreground focus:outline-none text-xs placeholder:text-muted-foreground/35"}
         autoComplete="off"
       />
-      {open && (
+      {open && dropPos && createPortal(
         <div
           ref={listRef}
-          className="absolute left-0 top-full mt-1 z-[200] w-80 rounded-lg border border-border/60 bg-popover shadow-xl overflow-hidden"
+          style={{ position: "fixed", top: dropPos.top, left: dropPos.left, width: dropPos.width, zIndex: 9999 }}
+          className="rounded-lg border border-border/60 bg-popover shadow-xl overflow-hidden"
         >
           {/* ── Filter panel ── */}
           <div className="border-b border-border/40 px-2.5 pt-2 pb-1.5 space-y-1.5">
@@ -971,7 +984,8 @@ function IngredientCombobox({
               );
             })
           )}
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
