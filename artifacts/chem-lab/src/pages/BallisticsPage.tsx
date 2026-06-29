@@ -3991,7 +3991,7 @@ function ArrheniusPlot({
   };
 
   const axisProps = {
-    tick: { fontSize: 16, fill: "hsl(var(--foreground))", fontWeight: 700 },
+    tick: { fontSize: 17, fill: "hsl(var(--foreground))", fontWeight: 700 },
     tickLine: false as const,
     tickMargin: 8,
     axisLine: { stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 },
@@ -4069,7 +4069,7 @@ function ArrheniusPlot({
                 value: "Temperature (°C)  /  1000·T⁻¹ (K⁻¹)",
                 position: "insideBottom",
                 offset: -26,
-                fontSize: 12,
+                fontSize: 17,
                 fontWeight: 700,
                 fill: "hsl(var(--foreground))",
               }}
@@ -4513,12 +4513,12 @@ function ThermalKineticsPanel({
                   tickFormatter={(v: number) => `${Number(v).toFixed(0)}%`}
                   tickLine={false}
                   axisLine={{ stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 }}
-                  tick={{ fontSize: 16, fill: "hsl(var(--foreground))", fontWeight: 700 }}
+                  tick={{ fontSize: 17, fill: "hsl(var(--foreground))", fontWeight: 700 }}
                   label={{
                     value: `${sensitivityChart.shortName} mass fraction`,
                     position: "insideBottom",
                     offset: -10,
-                    fontSize: 16,
+                    fontSize: 17,
                     fontWeight: 700,
                     fill: "hsl(var(--foreground))",
                   }}
@@ -4530,9 +4530,9 @@ function ThermalKineticsPanel({
                   tickFormatter={(v: number) => `${Number(v).toFixed(0)}`}
                   tickLine={false}
                   axisLine={{ stroke: "hsl(var(--foreground) / 0.7)", strokeWidth: 2 }}
-                  tick={{ fontSize: 16, fill: "hsl(var(--foreground))", fontWeight: 700 }}
+                  tick={{ fontSize: 17, fill: "hsl(var(--foreground))", fontWeight: 700 }}
                   width={65}
-                  label={<GenericYAxisLabelLeft value="T_crit (°C)" fontSize={16} />}
+                  label={<GenericYAxisLabelLeft value="T_crit (°C)" fontSize={17} />}
                 />
                 <ReTooltip
                   contentStyle={{
