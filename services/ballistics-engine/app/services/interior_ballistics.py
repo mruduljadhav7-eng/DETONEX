@@ -52,33 +52,54 @@ def _adaptive_subsample(
     *companions: list[float],
     threshold: float,
     max_points: int = 600,
+    secondary: list[float] | None = None,
+    secondary_threshold: float | None = None,
 ) -> tuple[list[float], ...]:
-    """Retain indices where *primary* changes by >= threshold, cap at max_points.
+    """Retain indices where *primary* (or optional *secondary*) changes >= threshold.
 
     The steep rising edge is naturally denser (many threshold crossings) while
     the flat plateau is thinned, giving faithful representation of both phases
     without exceeding the display budget.
 
+    Uses ceiling-based thinning so output is always <= max_points.
+
     Returns a tuple of (primary_sub, *companions_sub) all at the same indices.
     """
+    import math as _math
     n = len(primary)
     if n == 0:
         return (primary, *companions)
 
     keep: list[int] = [0]
-    last_val = primary[0]
+    last_primary = primary[0]
+    last_secondary = secondary[0] if secondary is not None else None
+
     for i in range(1, n):
-        if abs(primary[i] - last_val) >= threshold:
+        primary_cross = abs(primary[i] - last_primary) >= threshold
+        secondary_cross = (
+            secondary is not None
+            and secondary_threshold is not None
+            and abs(secondary[i] - last_secondary) >= secondary_threshold
+        )
+        if primary_cross or secondary_cross:
             keep.append(i)
-            last_val = primary[i]
+            last_primary = primary[i]
+            if secondary is not None:
+                last_secondary = secondary[i]
     if keep[-1] != n - 1:
         keep.append(n - 1)
 
     if len(keep) > max_points:
-        stride = max(1, len(keep) // max_points)
+        # Ceiling-based stride ensures len(output) <= max_points always.
+        # Reserve one slot for the mandatory last point, then thin the rest.
+        stride = _math.ceil(len(keep) / max_points)
         thinned = keep[::stride]
-        if thinned[-1] != keep[-1]:
-            thinned.append(keep[-1])
+        last = keep[-1]
+        if thinned[-1] != last:
+            if len(thinned) >= max_points:
+                thinned[-1] = last
+            else:
+                thinned.append(last)
         keep = thinned
 
     result: list[list[float]] = [[primary[i] for i in keep]]
@@ -249,6 +270,8 @@ def simulate_gun_charge(
             positions,
             threshold=0.003,
             max_points=600,
+            secondary=velocities,
+            secondary_threshold=0.5,
         )
 
         # Scale the smoothing window to the effective stride so the rolling
@@ -425,8 +448,8 @@ def rocket_motor_time_series(
                 F = Isp_s * G0 * mdot_out
 
                 t_list.append(t * 1000.0)
-                pc_list.append(round(Pc, 4))
-                thrust_list.append(round(F, 2))
+                pc_list.append(Pc)
+                thrust_list.append(F)
 
                 r_ms = a_si * (Pc ** n_exp)
                 # Advance web_fraction proportionally to radial regression
@@ -522,8 +545,8 @@ def rocket_motor_time_series(
             F = Isp_s * G0 * mdot_out
 
             t_list.append(t * 1000.0)
-            pc_list.append(round(Pc, 4))
-            thrust_list.append(round(F, 2))
+            pc_list.append(Pc)
+            thrust_list.append(F)
 
             r_ms = a_si * (Pc ** n_exp)
             dw = r_ms * dt
