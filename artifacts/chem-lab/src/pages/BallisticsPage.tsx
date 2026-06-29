@@ -792,7 +792,7 @@ function IngredientCombobox({
       {open && (
         <div
           ref={listRef}
-          className="absolute left-0 top-full mt-1 z-50 w-80 rounded-lg border border-border/60 bg-popover shadow-xl overflow-hidden"
+          className="absolute left-0 top-full mt-1 z-[200] w-80 rounded-lg border border-border/60 bg-popover shadow-xl overflow-hidden"
         >
           {/* ── Filter panel ── */}
           <div className="border-b border-border/40 px-2.5 pt-2 pb-1.5 space-y-1.5">
