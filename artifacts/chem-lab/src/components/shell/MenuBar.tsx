@@ -829,7 +829,7 @@ export function MenuBar() {
             <path d="M15 10 L15 20 L10 30 L30 30 L25 20 L25 10 Z" fill="none" stroke="hsl(var(--shell-fg) / 0.9)" strokeWidth="1.5" strokeLinejoin="round" />
             <path d="M12 26 L28 26 L25 30 L15 30 Z" fill="hsl(var(--shell-fg) / 0.5)" />
           </svg>
-          <span style={{ color: SHELL_FG }}>Valyris Systems</span>
+          <span style={{ color: SHELL_FG }}>DETONEX</span>
         </div>
 
         {/* Menu items */}
