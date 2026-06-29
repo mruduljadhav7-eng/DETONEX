@@ -182,3 +182,64 @@ class TestRocketMotorSeries:
         assert len(rocket_result["pressure_mpa"]) == len(rocket_result["t_ms"]), (
             "pressure_mpa and t_ms have different lengths"
         )
+
+
+# ── Rocket motor ab_profile tests ─────────────────────────────────────────────
+
+# Representative 5-point burn-back profile: slightly progressive then regressive,
+# matching a finocyl-style grain.  Ab values are in m² (SI).
+AB_PROFILE = [
+    (0.00, 0.0080),
+    (0.25, 0.0090),
+    (0.50, 0.0100),
+    (0.75, 0.0090),
+    (1.00, 0.0010),
+]
+
+ROCKET_MOTOR_WITH_PROFILE = {
+    "propellant_mass_kg": 2.0,
+    "chamber_pressure_mpa": 7.0,
+    "web_thickness_m": 0.040,
+}
+
+
+@pytest.fixture(scope="module")
+def rocket_profile_result():
+    return rocket_motor_time_series(
+        ROCKET_PROPELLANT,
+        ROCKET_MOTOR_WITH_PROFILE,
+        ab_profile=AB_PROFILE,
+    )
+
+
+class TestRocketMotorAbProfileSeries:
+    """Structural checks on the pressure_mpa series produced via the ab_profile path."""
+
+    def test_returns_non_empty_pressure(self, rocket_profile_result):
+        assert len(rocket_profile_result["pressure_mpa"]) > 0, (
+            "rocket_motor_time_series (ab_profile) returned an empty pressure_mpa series"
+        )
+
+    def test_point_budget(self, rocket_profile_result):
+        n = len(rocket_profile_result["pressure_mpa"])
+        assert n <= 400, (
+            f"pressure_mpa has {n} points — exceeds the 400-point display cap "
+            "(regression in _adaptive_subsample max_points, ab_profile path)"
+        )
+
+    def test_no_staircase(self, rocket_profile_result):
+        _check_no_staircase(
+            rocket_profile_result["pressure_mpa"],
+            "rocket_motor_time_series (ab_profile)",
+        )
+
+    def test_monotone_rise(self, rocket_profile_result):
+        _check_monotone_rise(
+            rocket_profile_result["pressure_mpa"],
+            "rocket_motor_time_series (ab_profile)",
+        )
+
+    def test_series_length_matches_time(self, rocket_profile_result):
+        assert len(rocket_profile_result["pressure_mpa"]) == len(
+            rocket_profile_result["t_ms"]
+        ), "pressure_mpa and t_ms have different lengths (ab_profile path)"
