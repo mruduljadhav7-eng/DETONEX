@@ -47,6 +47,46 @@ def _smooth(arr: list[float], window: int = 11) -> list[float]:
     return smoothed[:n].tolist()
 
 
+def _adaptive_subsample(
+    primary: list[float],
+    *companions: list[float],
+    threshold: float,
+    max_points: int = 600,
+) -> tuple[list[float], ...]:
+    """Retain indices where *primary* changes by >= threshold, cap at max_points.
+
+    The steep rising edge is naturally denser (many threshold crossings) while
+    the flat plateau is thinned, giving faithful representation of both phases
+    without exceeding the display budget.
+
+    Returns a tuple of (primary_sub, *companions_sub) all at the same indices.
+    """
+    n = len(primary)
+    if n == 0:
+        return (primary, *companions)
+
+    keep: list[int] = [0]
+    last_val = primary[0]
+    for i in range(1, n):
+        if abs(primary[i] - last_val) >= threshold:
+            keep.append(i)
+            last_val = primary[i]
+    if keep[-1] != n - 1:
+        keep.append(n - 1)
+
+    if len(keep) > max_points:
+        stride = max(1, len(keep) // max_points)
+        thinned = keep[::stride]
+        if thinned[-1] != keep[-1]:
+            thinned.append(keep[-1])
+        keep = thinned
+
+    result: list[list[float]] = [[primary[i] for i in keep]]
+    for comp in companions:
+        result.append([comp[i] for i in keep])
+    return tuple(result)
+
+
 def simulate_gun_charge(
     propellant_params: dict[str, Any],
     gun_params: dict[str, Any],
@@ -197,27 +237,34 @@ def simulate_gun_charge(
 
         pressures_mpa = [p / 1e6 for p in pressures]
 
-        # Subsample first to get the display-density series, then smooth.
-        # Smoothing the full raw series (window=21, step=17) leaves adjacent
-        # display points with only ~4 shared raw samples — near-zero effect.
-        # Smoothing the already-subsampled series ensures the window covers
-        # meaningful display-scale variation.
-        series_step = max(1, len(times) // 600)
-        t_sub   = [times[i]        for i in range(0, len(times),        series_step)]
-        p_sub   = [pressures_mpa[i] for i in range(0, len(pressures_mpa), series_step)]
-        v_sub   = [velocities[i]   for i in range(0, len(velocities),   series_step)]
-        x_sub   = [positions[i]    for i in range(0, len(positions),    series_step)]
+        # Adaptive subsampling: retain every point where pressure shifts by
+        # >= 0.003 MPa (captures the steep rising edge densely) then cap at 600
+        # display points by uniform thinning of any remainder.  This replaces
+        # the old uniform-stride approach which under-sampled the rising edge
+        # and left quantisation staircases visible in the chart.
+        p_sub, t_sub, v_sub, x_sub = _adaptive_subsample(
+            pressures_mpa,
+            times,
+            velocities,
+            positions,
+            threshold=0.003,
+            max_points=600,
+        )
 
-        p_smooth = _smooth(p_sub, window=11)
+        # Scale the smoothing window to the effective stride so the rolling
+        # mean always spans a visually meaningful arc of the display series.
+        effective_stride = max(1, len(pressures_mpa) // max(len(p_sub), 1))
+        smooth_window = max(21, 2 * effective_stride + 1)
+        p_smooth = _smooth(p_sub, window=smooth_window)
 
         return {
             "peak_pressure_mpa": round(peak_p, 2),
             "muzzle_velocity_m_s": round(muzzle_v, 1),
             "burn_time_s": round(burn_t, 6),
-            "time_s":        [round(v, 6) for v in t_sub],
-            "pressure_mpa":  [round(v, 5) for v in p_smooth],
-            "velocity_m_s":  [round(v, 4) for v in v_sub],
-            "position_m":    [round(v, 5) for v in x_sub],
+            "time_s":        t_sub,
+            "pressure_mpa":  p_smooth,
+            "velocity_m_s":  v_sub,
+            "position_m":    x_sub,
             "provenance": "0d_ib_noble_abel",
             "assumptions": [
                 "0-D lumped parameter model (spatial gradients neglected)",
@@ -397,17 +444,22 @@ def rocket_motor_time_series(
             total_impulse = float(np.trapz(thrust_list, dx=dt))
             peak_pc = float(max(pc_list))
 
-            step = max(1, len(t_list) // 400)
-            t_sub = t_list[::step]
-            pc_sub = pc_list[::step]
-            thrust_sub = thrust_list[::step]
-            pc_smooth = _smooth(pc_sub, window=9)
-            thrust_smooth = _smooth(thrust_sub, window=9)
+            pc_sub, t_sub, thrust_sub = _adaptive_subsample(
+                pc_list,
+                t_list,
+                thrust_list,
+                threshold=0.003,
+                max_points=400,
+            )
+            rm_stride = max(1, len(pc_list) // max(len(pc_sub), 1))
+            rm_window = max(15, 2 * rm_stride + 1)
+            pc_smooth = _smooth(pc_sub, window=rm_window)
+            thrust_smooth = _smooth(thrust_sub, window=rm_window)
 
             return {
-                "t_ms": [round(v, 3) for v in t_sub],
-                "pressure_mpa": [round(v, 5) for v in pc_smooth],
-                "thrust_n": [round(v, 2) for v in thrust_smooth],
+                "t_ms": t_sub,
+                "pressure_mpa": pc_smooth,
+                "thrust_n": thrust_smooth,
                 "peak_thrust_n": round(peak_thrust, 1),
                 "total_impulse_ns": round(total_impulse, 1),
                 "burn_time_s": round(burn_time_s, 4),
@@ -487,17 +539,22 @@ def rocket_motor_time_series(
         total_impulse = float(np.trapz(thrust_list, dx=dt))
         peak_pc = float(max(pc_list))
 
-        step = max(1, len(t_list) // 400)
-        t_sub = t_list[::step]
-        pc_sub = pc_list[::step]
-        thrust_sub = thrust_list[::step]
-        pc_smooth = _smooth(pc_sub, window=9)
-        thrust_smooth = _smooth(thrust_sub, window=9)
+        pc_sub, t_sub, thrust_sub = _adaptive_subsample(
+            pc_list,
+            t_list,
+            thrust_list,
+            threshold=0.003,
+            max_points=400,
+        )
+        rm_stride = max(1, len(pc_list) // max(len(pc_sub), 1))
+        rm_window = max(15, 2 * rm_stride + 1)
+        pc_smooth = _smooth(pc_sub, window=rm_window)
+        thrust_smooth = _smooth(thrust_sub, window=rm_window)
 
         return {
-            "t_ms": [round(v, 3) for v in t_sub],
-            "pressure_mpa": [round(v, 5) for v in pc_smooth],
-            "thrust_n": [round(v, 2) for v in thrust_smooth],
+            "t_ms": t_sub,
+            "pressure_mpa": pc_smooth,
+            "thrust_n": thrust_smooth,
             "peak_thrust_n": round(peak_thrust, 1),
             "total_impulse_ns": round(total_impulse, 1),
             "burn_time_s": round(burn_time_s, 4),
