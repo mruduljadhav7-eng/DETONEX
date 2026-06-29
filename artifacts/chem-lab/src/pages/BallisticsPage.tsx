@@ -796,35 +796,6 @@ function IngredientCombobox({
         >
           {/* ── Filter panel ── */}
           <div className="border-b border-border/40 px-2.5 pt-2 pb-1.5 space-y-1.5">
-            {/* Class filter pills */}
-            <div className="flex items-center gap-1 flex-wrap">
-              <button
-                onMouseDown={e => { e.preventDefault(); setFilterCategory(null); }}
-                className={cn(
-                  "px-2 py-0.5 text-[10px] rounded-full border transition-colors shrink-0",
-                  filterCategory === null
-                    ? "bg-primary/20 border-primary/40 text-primary font-medium"
-                    : "border-border/50 text-muted-foreground hover:border-primary/30 hover:text-foreground"
-                )}
-              >
-                All
-              </button>
-              {categories.map(cat => (
-                <button
-                  key={cat}
-                  onMouseDown={e => { e.preventDefault(); setFilterCategory(filterCategory === cat ? null : cat); }}
-                  className={cn(
-                    "px-2 py-0.5 text-[10px] rounded-full border transition-colors shrink-0",
-                    filterCategory === cat
-                      ? "bg-primary/20 border-primary/40 text-primary font-medium"
-                      : "border-border/50 text-muted-foreground hover:border-primary/30 hover:text-foreground"
-                  )}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-
             {/* Advanced filters toggle */}
             <div className="flex items-center justify-between">
               <button
