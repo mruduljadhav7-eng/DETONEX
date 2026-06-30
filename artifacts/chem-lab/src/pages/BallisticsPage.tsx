@@ -2789,7 +2789,7 @@ function IBTimeSeriesCharts({ ts }: {
                   labelFormatter={(l: number) => `t = ${l.toFixed(4)} s`}
                 />
                 <Line
-                  type="monotone"
+                  type="basis"
                   dataKey="p"
                   stroke={CHART_COLORS.pc}
                   strokeWidth={2.2}
@@ -2839,7 +2839,7 @@ function IBTimeSeriesCharts({ ts }: {
                   labelFormatter={(l: number) => `x = ${l.toFixed(4)} m`}
                 />
                 <Line
-                  type="monotone"
+                  type="basis"
                   dataKey="v"
                   stroke={CHART_COLORS.isp}
                   strokeWidth={2.2}
@@ -3239,7 +3239,7 @@ function MotorPerformanceChart({
             />
             <Line
               yAxisId="thrust"
-              type="monotone"
+              type="basis"
               dataKey="thrust"
               stroke={thrustColor}
               strokeWidth={2.2}
@@ -3249,7 +3249,7 @@ function MotorPerformanceChart({
             />
             <Line
               yAxisId="pc"
-              type="monotone"
+              type="basis"
               dataKey="pc"
               stroke={pcColor}
               strokeWidth={2.2}
@@ -3413,7 +3413,7 @@ function CompareGeometriesChart({ curves }: { curves: GeomCompareCurve[] }) {
             {geomKeys.map(key => (
               <Line
                 key={key}
-                type="monotone"
+                type="basis"
                 dataKey={key}
                 stroke={GEOM_COMPARE_COLORS[key] ?? "#888"}
                 strokeWidth={2.2}
