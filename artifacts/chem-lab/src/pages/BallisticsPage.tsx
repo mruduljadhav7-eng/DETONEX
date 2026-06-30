@@ -1672,7 +1672,7 @@ function BurnRateCurveChart({
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <p className="text-xs text-foreground font-bold capitalize tracking-wide">
+        <p className="text-xs text-foreground font-bold tracking-wide">
           <BurnRate className="text-foreground" /> vs Chamber Pressure
         </p>
         <div className="flex items-center gap-2">
@@ -10008,7 +10008,7 @@ function DetailsDrawer({
           {reg && (
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-foreground mb-1.5">
-                Vieille Burn-Rate Law  <span className="font-mono">r = a · P^n</span>
+                Vieille Burn-Rate Law  <span className="font-mono normal-case">r = a · P^n</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {reg.a != null && (
@@ -14207,7 +14207,7 @@ function ResultsModal({
                     const reg = tabPhysics.details.regression_coefficients!;
                     return (
                       <div className="px-3 py-2.5 bg-sky-500/5 border border-sky-500/20 rounded-lg">
-                        <div className="text-xs font-semibold uppercase tracking-wider text-foreground mb-1.5">Vieille Burn-Rate Law: r = a · P^n</div>
+                        <div className="text-xs font-semibold uppercase tracking-wider text-foreground mb-1.5">Vieille Burn-Rate Law: <span className="normal-case">r = a · P^n</span></div>
                         <div className="flex flex-wrap gap-2">
                           {reg.a != null && <div className="px-2 py-1 bg-sky-500/8 border border-sky-500/20 rounded text-xs font-mono">a = <strong>{reg.a}</strong></div>}
                           {reg.n != null && <div className="px-2 py-1 bg-sky-500/8 border border-sky-500/20 rounded text-xs font-mono">n = <strong>{reg.n}</strong></div>}
