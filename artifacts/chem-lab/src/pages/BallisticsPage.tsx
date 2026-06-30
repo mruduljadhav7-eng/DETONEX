@@ -2681,8 +2681,8 @@ function IBTimeSeriesCharts({ ts }: {
     const len = Math.min(t.length, p.length);
     if (len === 0) return null;
     return Array.from({ length: len }, (_, i) => ({
-      t: +t[i].toFixed(4),
-      p: +p[i].toFixed(3),
+      t: t[i],
+      p: p[i],
     }));
   }, [ts]);
 
