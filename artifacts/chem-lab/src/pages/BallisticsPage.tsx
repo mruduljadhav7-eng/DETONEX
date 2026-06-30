@@ -13488,6 +13488,8 @@ function ResultsModal({
     [physicsPerFormulation, physics],
   );
 
+  const { topOffset } = useShell();
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const formulations = result.formulations ?? [];
   const platform = result.platform ?? "";
@@ -13536,9 +13538,9 @@ function ResultsModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-start sm:pt-[84px] justify-center">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-start justify-center" style={{ paddingTop: `${topOffset}px` }}>
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="ballistics-results relative z-10 w-full bg-background border-t border-border/40 rounded-t-2xl sm:rounded-none shadow-2xl flex flex-col max-h-[90vh] sm:h-[calc(100vh-84px)]">
+      <div className="ballistics-results relative z-10 w-full bg-background border-t border-border/40 rounded-t-2xl sm:rounded-none shadow-2xl flex flex-col max-h-[90vh]" style={{ height: `calc(100vh - ${topOffset}px)` }}>
 
         {/* ── Header ─────────────────────────────────────────────────────── */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border/40 flex-shrink-0">
