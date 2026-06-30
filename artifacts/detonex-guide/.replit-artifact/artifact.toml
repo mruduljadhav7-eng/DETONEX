@@ -1,0 +1,31 @@
+kind = "slides"
+previewPath = "/detonex-guide/"
+title = "Detonex Ballistics Designer — User Guide"
+version = "1.0.0"
+id = "artifacts/detonex-guide"
+router = "path"
+
+[[integratedSkills]]
+name = "slides"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/detonex-guide/" ]
+localPort = 22592
+
+[services.development]
+run = "pnpm --filter @workspace/detonex-guide run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/detonex-guide", "run", "build" ]
+publicDir = "artifacts/detonex-guide/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22592"
+BASE_PATH = "/detonex-guide/"
