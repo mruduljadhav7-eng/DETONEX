@@ -1,5 +1,6 @@
+import Callout from "../../components/Callout";
+
 export default function Slide19ResultsModal() {
-  const base = import.meta.env.BASE_URL;
   return (
     <div className="relative w-screen h-screen overflow-hidden" style={{ background: "#1A2332" }}>
       <div className="absolute top-0 left-0 w-full h-[0.5vh]" style={{ background: "#C8A84B" }} />
@@ -12,7 +13,9 @@ export default function Slide19ResultsModal() {
 
         <div className="flex gap-[2.5vw]">
           <div className="w-[46vw] flex-shrink-0 flex flex-col gap-[0.8vh]">
-            <div className="rounded-[0.6vw] overflow-hidden" style={{ border: "1px solid #e2e8f0", background: "#f5f7fa", display: "flex", height: "44vh", fontSize: "1.4vw" }}>
+            {/* Light-theme results modal mockup with Callout overlays */}
+            <div className="relative rounded-[0.6vw] overflow-hidden" style={{ border: "1px solid #e2e8f0", background: "#f5f7fa", display: "flex", height: "44vh", fontSize: "1.4vw" }}>
+              {/* Sidebar */}
               <div style={{ width: "12vw", flexShrink: 0, background: "#eef1f5", borderRight: "1px solid #e2e8f0", display: "flex", flexDirection: "column" }}>
                 <div style={{ padding: "1.2vh 1vw", borderBottom: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <span style={{ color: "#0f172a", fontWeight: 700, fontSize: "1.3vw" }}>⊕ Results</span>
@@ -33,6 +36,7 @@ export default function Slide19ResultsModal() {
                   </div>
                 </div>
               </div>
+              {/* Content panel */}
               <div style={{ flex: 1, padding: "1.2vh 1.2vw", overflowY: "auto" }}>
                 <p style={{ color: "#94a3b8", fontSize: "1vw", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.6vh" }}>Overview — Candidate A</p>
                 <div style={{ display: "flex", gap: "0.8vw", marginBottom: "1.2vh" }}>
@@ -52,6 +56,11 @@ export default function Slide19ResultsModal() {
                   </div>
                 ))}
               </div>
+              {/* Callout overlays */}
+              <Callout number={1} top="14%"  left="1%"  direction="right" lineWidth="0.5vw" label="Six result tabs"         dark />
+              <Callout number={2} top="88%"  left="1%"  direction="right" lineWidth="0.5vw" label="A / B / C candidates"    dark />
+              <Callout number={3} top="25%"  left="27%" direction="right" lineWidth="0.5vw" label="Key performance metrics" dark />
+              <Callout number={4} top="62%"  left="27%" direction="right" lineWidth="0.5vw" label="Ingredient composition"  dark />
             </div>
             <p className="font-body text-[1.7vw] text-center" style={{ color: "rgba(200,168,75,0.6)" }}>Left sidebar · six result tabs · A/B/C candidate selector</p>
           </div>
