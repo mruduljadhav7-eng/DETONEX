@@ -21,11 +21,11 @@ export default function Slide06ChooseMode() {
             <div className="relative rounded-[0.6vw] border" style={{ borderColor: "#CCCAB8" }}>
               <div className="overflow-hidden rounded-[0.6vw]">
                 <img
-                  src={`${base}screenshot-mode-bar.jpg`}
+                  src={`${base}screenshot-main.jpg`}
                   crossOrigin="anonymous"
                   alt="MODE selector"
                   className="w-full"
-                  style={{ height: "28vh", objectFit: "cover", objectPosition: "top" }}
+                  style={{ height: "28vh", objectFit: "cover", objectPosition: "top center" }}
                 />
               </div>
               <Callout number={1} top="22%" left="3%" direction="right" label="MODE selector bar" lineWidth="4vw" />

@@ -30,12 +30,32 @@ export default function Slide20OverviewTab() {
           </div>
 
           <div className="w-[34vw] flex-shrink-0 flex flex-col gap-[1vh]">
-            <img
-              src={`${base}screenshot-results-overview.jpg`}
-              alt="Detonex Results Overview tab showing Isp, density, flame temperature and ingredient composition"
-              className="w-full rounded-[0.6vw]"
-              style={{ border: "1px solid rgba(26,35,50,0.15)" }}
-            />
+            <div className="rounded-[0.6vw] overflow-hidden" style={{ border: "1px solid #e2e8f0", background: "#f5f7fa", fontSize: "1.5vw" }}>
+              <div style={{ background: "#eef1f5", borderBottom: "1px solid #e2e8f0", padding: "0.8vh 1.2vw", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span style={{ color: "#2563be", fontWeight: 700 }}>Overview</span>
+                <span style={{ color: "#94a3b8", fontSize: "1.2vw" }}>Candidate A</span>
+              </div>
+              <div style={{ padding: "1vh 1.2vw" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.8vw", marginBottom: "1.2vh" }}>
+                  {[["Isp","265 s"],["Density","1.72 g/cm³"],["Flame Temp.","3 240 K"]].map(([k,v]) => (
+                    <div key={k} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "0.4vw", padding: "0.8vh 0.8vw" }}>
+                      <p style={{ color: "#94a3b8", fontSize: "1.1vw" }}>{k}</p>
+                      <p style={{ color: "#0f172a", fontWeight: 700, fontSize: "1.7vw", lineHeight: 1.2 }}>{v}</p>
+                    </div>
+                  ))}
+                </div>
+                <p style={{ color: "#64748b", fontSize: "1.1vw", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.6vh" }}>Ingredient Composition</p>
+                {[["RDX","76.0%"],["Paraffin Wax","5.0%"],["Polystyrene","12.0%"],["DOA Plasticizer","7.0%"]].map(([n,p]) => (
+                  <div key={n} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.6vh 0", borderBottom: "1px solid #f0f4f8" }}>
+                    <span style={{ color: "#0f172a" }}>{n}</span>
+                    <span style={{ color: "#5b8cc8", fontWeight: 600 }}>{p}</span>
+                  </div>
+                ))}
+                <div style={{ marginTop: "1.2vh", padding: "0.8vh 1vw", background: "#f0f4ff", borderRadius: "0.4vw", border: "1px solid #c7d7f5" }}>
+                  <p style={{ color: "#64748b", fontSize: "1.2vw" }}>OB%: −24.5 · UN Class: 1.1D · Compliance: ✓ all constraints met</p>
+                </div>
+              </div>
+            </div>
             <p className="font-body text-[1.7vw] text-center" style={{ color: "#4A5568" }}>Overview tab — Isp · Density · Flame Temp · ingredients</p>
           </div>
         </div>

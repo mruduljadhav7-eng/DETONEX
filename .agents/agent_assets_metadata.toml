@@ -77,3 +77,9 @@ id = "UW9UY0SWUk1_3PnVxf8w8"
 uri = "file://.local/outputs/Detonex-Ballistics-Designer-User-Guide.pptx"
 type = "slides"
 title = "Detonex Ballistics Designer User Guide (PPTX)"
+
+[[outputs]]
+id = "ARWTdYAfKeIt430DUn4K4"
+uri = "file://.local/outputs/Chemical-Simulator.pptx"
+type = "slides"
+title = "Chemical Simulator.pptx"

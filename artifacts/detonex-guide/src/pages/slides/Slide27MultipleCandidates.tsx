@@ -36,12 +36,38 @@ export default function Slide27MultipleCandidates() {
           </div>
 
           <div className="w-[36vw] flex-shrink-0 flex flex-col gap-[1vh]">
-            <img
-              src={`${base}screenshot-candidate-panel.jpg`}
-              alt="Detonex Multiple Candidates panel showing A, B, C candidates with Isp, VoD and Impact metrics"
-              className="w-full rounded-[0.6vw]"
-              style={{ border: "1px solid rgba(200,168,75,0.25)" }}
-            />
+            <div className="rounded-[0.6vw] overflow-hidden" style={{ border: "1px solid #e2e8f0", background: "#f5f7fa", fontSize: "1.5vw" }}>
+              <div style={{ background: "#eef1f5", borderBottom: "1px solid #e2e8f0", padding: "0.8vh 1.2vw", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span style={{ color: "#0f172a", fontWeight: 700 }}>Select Candidate</span>
+                <div style={{ display: "flex", gap: "0.5vw" }}>
+                  {[["A","#c8a84b","#1a2332"],["B","#e2e8f0","#64748b"],["C","#e2e8f0","#64748b"]].map(([id,bg,clr]) => (
+                    <span key={id} style={{ padding: "0.3vh 1.2vw", borderRadius: "0.3vw", background: bg as string, color: clr as string, fontWeight: 700, fontSize: "1.3vw" }}>{id}</span>
+                  ))}
+                </div>
+              </div>
+              <div style={{ padding: "0.8vh 1.2vw", display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.8vw" }}>
+                {[
+                  ["A","RDX/Paraffin/PS","#c8a84b","#1a2332","265 s","7 820 m/s","≥ 7 J"],
+                  ["B","RDX/Al/HTPB","#e2e8f0","#64748b","258 s","7 540 m/s","≥ 12 J"],
+                  ["C","HMX/Paraffin/PS","#e2e8f0","#64748b","271 s","8 120 m/s","≥ 4 J"],
+                ].map(([id,comp,bg,clr,isp,vod,imp]) => (
+                  <div key={id as string} style={{ borderRadius: "0.5vw", overflow: "hidden", border: "1px solid #e2e8f0" }}>
+                    <div style={{ background: bg as string, padding: "0.7vh 0.8vw" }}>
+                      <p style={{ color: clr as string, fontWeight: 700, fontSize: "1.4vw" }}>Candidate {id}</p>
+                      <p style={{ color: clr as string, fontSize: "1.1vw", opacity: 0.7 }}>{comp as string}</p>
+                    </div>
+                    <div style={{ background: "#fff", padding: "0.5vh 0.8vw" }}>
+                      {[["Isp", isp],["VoD", vod],["Impact", imp]].map(([mk, mv]) => (
+                        <div key={String(mk)} style={{ fontSize: "1.2vw", padding: "0.3vh 0", borderBottom: "1px solid #f0f4f8", display: "flex", justifyContent: "space-between" }}>
+                          <span style={{ color: "#94a3b8" }}>{mk}</span>
+                          <span style={{ color: "#0f172a", fontWeight: 600 }}>{mv}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
             <p className="font-body text-[1.7vw] text-center" style={{ color: "rgba(200,168,75,0.6)" }}>A · B · C — click to switch all six result tabs</p>
           </div>
         </div>

@@ -28,12 +28,31 @@ export default function Slide25Stability() {
           </div>
 
           <div className="w-[34vw] flex-shrink-0 flex flex-col gap-[1vh]">
-            <img
-              src={`${base}screenshot-results-stability.jpg`}
-              alt="Detonex Stability tab showing shelf life, decomposition onset, compatibility matrix"
-              className="w-full rounded-[0.6vw]"
-              style={{ border: "1px solid rgba(26,35,50,0.15)" }}
-            />
+            <div className="rounded-[0.6vw] overflow-hidden" style={{ border: "1px solid #e2e8f0", background: "#f5f7fa", fontSize: "1.5vw" }}>
+              <div style={{ background: "#eef1f5", borderBottom: "1px solid #e2e8f0", padding: "0.8vh 1.2vw", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span style={{ color: "#2563be", fontWeight: 700 }}>Stability</span>
+                <span style={{ color: "#94a3b8", fontSize: "1.2vw" }}>Candidate A</span>
+              </div>
+              <div style={{ padding: "0.8vh 1.2vw" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.7vw", marginBottom: "0.8vh" }}>
+                  {[["Storage life","18 years"],["Decomp. onset","182 °C"],["Activation energy","124 kJ/mol"],["Condition","Cool, dry, dark"]].map(([k,v]) => (
+                    <div key={k} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "0.4vw", padding: "0.6vh 0.8vw" }}>
+                      <p style={{ color: "#94a3b8", fontSize: "1.1vw" }}>{k}</p>
+                      <p style={{ color: "#0f172a", fontWeight: 700, fontSize: "1.5vw" }}>{v}</p>
+                    </div>
+                  ))}
+                </div>
+                <p style={{ color: "#64748b", fontSize: "1.1vw", marginBottom: "0.4vh" }}>Pairwise compatibility</p>
+                <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "0.4vw", padding: "0.5vh 0.8vw" }}>
+                  {[["RDX","Paraffin Wax","✓ Compatible"],["RDX","Polystyrene","✓ Compatible"],["RDX","DOA","✓ Compatible"],["Paraffin Wax","DOA","⚠ Monitor"]].map(([a,b,flag]) => (
+                    <div key={a+b} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.4vh 0", borderBottom: "1px solid #f0f4f8", fontSize: "1.2vw" }}>
+                      <span style={{ color: "#0f172a" }}>{a} + {b}</span>
+                      <span style={{ color: flag.startsWith("✓") ? "#16a34a" : "#f59e0b", fontWeight: 600 }}>{flag}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
             <p className="font-body text-[1.7vw] text-center" style={{ color: "#4A5568" }}>Shelf life · Decomp. onset · Compatibility matrix</p>
           </div>
         </div>

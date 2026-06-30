@@ -16,8 +16,26 @@ export default function Slide15ExistingComposition() {
 
         <div className="flex gap-[3vw]">
           <div className="flex-1">
-            <div className="rounded-[0.6vw] overflow-hidden border mb-[2vh]" style={{ borderColor: "#CCCAB8" }}>
-              <img src={`${base}screenshot-existing-composition.jpg`} crossOrigin="anonymous" alt="Existing Composition accordion" className="w-full" style={{ height: "28vh", objectFit: "cover", objectPosition: "top center" }} />
+            <div className="rounded-[0.6vw] overflow-hidden mb-[2vh]" style={{ border: "1px solid #e2e8f0", background: "#f5f7fa", fontSize: "1.6vw" }}>
+              <div style={{ background: "#eef1f5", borderBottom: "1px solid #e2e8f0", padding: "1.2vh 1.5vw", display: "flex", alignItems: "center", gap: "0.8vw" }}>
+                <span style={{ color: "#0f172a", display: "inline-block", transform: "rotate(90deg)", lineHeight: 1 }}>›</span>
+                <span style={{ color: "#64748b", fontFamily: "monospace" }}>⚙</span>
+                <span style={{ color: "#0f172a", fontWeight: 600 }}>Existing Composition</span>
+                <span style={{ color: "#94a3b8", fontSize: "1.3vw" }}>(optional — enables physics computation)</span>
+              </div>
+              <div style={{ padding: "1.2vh 1.5vw" }}>
+                <div style={{ display: "flex", gap: "1vw", paddingBottom: "0.8vh", borderBottom: "1px solid #e2e8f0", color: "#94a3b8", fontSize: "1.3vw" }}>
+                  <span style={{ flex: 1 }}>Ingredient</span><span style={{ width: "8vw" }}>Mass %</span><span style={{ width: "3vw" }}></span>
+                </div>
+                {[["RDX","76.0"],["Paraffin Wax","5.0"],["Polystyrene","12.0"],["DOA Plasticizer","7.0"]].map(([n, p]) => (
+                  <div key={n} style={{ display: "flex", alignItems: "center", gap: "1vw", padding: "0.9vh 0", borderBottom: "1px solid #f0f4f8" }}>
+                    <span style={{ flex: 1, color: "#0f172a" }}>{n}</span>
+                    <span style={{ width: "8vw", color: "#0f172a", fontFamily: "monospace" }}>{p}</span>
+                    <span style={{ width: "3vw", color: "#ef4444", fontSize: "1.3vw" }}>✕</span>
+                  </div>
+                ))}
+                <div style={{ paddingTop: "1.2vh", color: "#5b8cc8", cursor: "pointer" }}>+ Add ingredient</div>
+              </div>
             </div>
             <div className="p-[1.5vh_1.5vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
               <p className="font-body text-[2.2vw]" style={{ color: "#4A5568" }}>Click to expand the accordion. Enter ingredient names and mass fractions (%) for your baseline formulation.</p>

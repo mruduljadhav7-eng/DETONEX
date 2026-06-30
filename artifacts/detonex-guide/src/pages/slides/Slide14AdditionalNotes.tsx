@@ -17,7 +17,7 @@ export default function Slide14AdditionalNotes() {
         <div className="flex gap-[3vw]">
           <div className="flex-1">
             <div className="rounded-[0.6vw] overflow-hidden border mb-[2vh]" style={{ borderColor: "#CCCAB8" }}>
-              <img src={`${base}screenshot-additional-notes.jpg`} crossOrigin="anonymous" alt="Additional Notes field" className="w-full" style={{ height: "32vh", objectFit: "cover", objectPosition: "top center" }} />
+              <img src={`${base}screenshot-main.jpg`} crossOrigin="anonymous" alt="Additional Notes field" className="w-full" style={{ height: "32vh", objectFit: "cover", objectPosition: "right 80%" }} />
             </div>
           </div>
 

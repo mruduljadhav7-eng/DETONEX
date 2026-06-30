@@ -12,12 +12,33 @@ export default function Slide22IBPressure() {
 
         <div className="flex gap-[2.5vw]">
           <div className="flex-1">
-            <img
-              src={`${base}screenshot-results-ib.jpg`}
-              alt="Detonex Interior Ballistics tab showing chamber pressure vs time and projectile velocity charts"
-              className="w-full rounded-[0.6vw]"
-              style={{ border: "1px solid rgba(26,35,50,0.15)" }}
-            />
+            <div className="rounded-[0.6vw] overflow-hidden" style={{ border: "1px solid #e2e8f0", background: "#f5f7fa", fontSize: "1.5vw" }}>
+              <div style={{ background: "#eef1f5", borderBottom: "1px solid #e2e8f0", padding: "0.8vh 1.2vw", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span style={{ color: "#2563be", fontWeight: 700 }}>Interior Ballistics</span>
+                <span style={{ color: "#94a3b8", fontSize: "1.2vw" }}>Candidate A</span>
+              </div>
+              <div style={{ padding: "0.8vh 1.2vw" }}>
+                <p style={{ color: "#64748b", fontSize: "1.1vw", marginBottom: "0.4vh" }}>Chamber Pressure vs Time</p>
+                <svg viewBox="0 0 280 72" style={{ width: "100%", display: "block", background: "#fff", border: "1px solid #e2e8f0", borderRadius: "0.4vw", marginBottom: "0.6vh" }}>
+                  <line x1="20" y1="5" x2="20" y2="62" stroke="#e2e8f0" strokeWidth="1"/>
+                  <line x1="20" y1="62" x2="270" y2="62" stroke="#e2e8f0" strokeWidth="1"/>
+                  {[1,2,3].map(i => <line key={i} x1="20" y1={62-i*17} x2="270" y2={62-i*17} stroke="#f0f4f8" strokeWidth="1"/>)}
+                  <polyline points="20,60 38,56 56,38 74,9 90,13 115,30 150,48 185,57 220,60 255,61" fill="none" stroke="#5b8cc8" strokeWidth="2.5" strokeLinejoin="round"/>
+                  <line x1="74" y1="9" x2="74" y2="62" stroke="#ef4444" strokeWidth="1" strokeDasharray="3,2"/>
+                  <text x="72" y="7" fontSize="6" fill="#ef4444" textAnchor="middle">Pmax</text>
+                  <text x="22" y="70" fontSize="6" fill="#94a3b8">0 ms</text>
+                  <text x="238" y="70" fontSize="6" fill="#94a3b8">3 ms</text>
+                </svg>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.6vw" }}>
+                  {[["Pmax","340 MPa"],["Muzzle vel.","910 m/s"],["Burn time","2.6 ms"]].map(([k,v]) => (
+                    <div key={k} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "0.4vw", padding: "0.6vh 0.8vw" }}>
+                      <p style={{ color: "#94a3b8", fontSize: "1.1vw" }}>{k}</p>
+                      <p style={{ color: "#0f172a", fontWeight: 700, fontSize: "1.5vw" }}>{v}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
             <p className="font-body text-[1.7vw] mt-[0.8vh] text-center" style={{ color: "#4A5568" }}>Chamber pressure (top) · Projectile velocity (bottom)</p>
           </div>
 

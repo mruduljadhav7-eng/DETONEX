@@ -29,12 +29,28 @@ export default function Slide26Sensitivity() {
           </div>
 
           <div className="w-[34vw] flex-shrink-0 flex flex-col gap-[1vh]">
-            <img
-              src={`${base}screenshot-results-sensitivity.jpg`}
-              alt="Detonex Sensitivity tab showing impact, friction, ESD and UN class ratings"
-              className="w-full rounded-[0.6vw]"
-              style={{ border: "1px solid rgba(26,35,50,0.15)" }}
-            />
+            <div className="rounded-[0.6vw] overflow-hidden" style={{ border: "1px solid #e2e8f0", background: "#f5f7fa", fontSize: "1.5vw" }}>
+              <div style={{ background: "#eef1f5", borderBottom: "1px solid #e2e8f0", padding: "0.8vh 1.2vw", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span style={{ color: "#2563be", fontWeight: 700 }}>Sensitivity</span>
+                <span style={{ color: "#94a3b8", fontSize: "1.2vw" }}>Candidate A</span>
+              </div>
+              <div style={{ padding: "0.8vh 1.2vw" }}>
+                {[["Impact","≥ 7 J","BAM drop-hammer","#f97316",60],["Friction","≥ 80 N","BAM friction plate","#eab308",72],["ESD","≥ 0.1 mJ","ESD spark gap","#f97316",38],["UN Class","1.1D","Transport hazard class","#64748b",0]].map(([k,v,d,clr,pct]) => (
+                  <div key={String(k)} style={{ display: "flex", alignItems: "center", gap: "1vw", padding: "0.8vh 0.8vw", marginBottom: "0.5vh", background: "#fff", borderRadius: "0.4vw", border: "1px solid #e2e8f0" }}>
+                    <div style={{ width: "5vw", flexShrink: 0 }}>
+                      <p style={{ color: "#94a3b8", fontSize: "1.1vw" }}>{String(k)}</p>
+                      <p style={{ color: clr as string, fontWeight: 700, fontSize: "1.5vw", lineHeight: 1.1 }}>{String(v)}</p>
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ height: "0.8vh", background: "#f0f4f8", borderRadius: "0.5vw", overflow: "hidden" }}>
+                        <div style={{ height: "100%", width: `${pct}%`, background: clr as string, borderRadius: "0.5vw" }}></div>
+                      </div>
+                    </div>
+                    <span style={{ color: "#64748b", fontSize: "1.1vw", width: "9vw", textAlign: "right" }}>{String(d)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
             <p className="font-body text-[1.7vw] text-center" style={{ color: "#4A5568" }}>Impact · Friction · ESD · UN Class · comparative ratings</p>
             <div className="p-[2vh_2vw] rounded-[0.6vw]" style={{ background: "#EDEAE3" }}>
               <p className="font-body text-[2vw]" style={{ color: "#4A5568" }}>Results cross-referenced to BAM Federal Institute test standards for regulatory filings.</p>
