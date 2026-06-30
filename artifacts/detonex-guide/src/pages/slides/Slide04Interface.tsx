@@ -1,4 +1,29 @@
+import Callout from "../../components/Callout";
+
 const base = import.meta.env.BASE_URL;
+
+function NumberBadge({ n }: { n: number }) {
+  return (
+    <div
+      style={{
+        width: "1.8vw",
+        height: "1.8vw",
+        borderRadius: "50%",
+        background: "#C8A84B",
+        color: "#1A2332",
+        flexShrink: 0,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontFamily: "'Barlow Condensed', sans-serif",
+        fontWeight: 800,
+        fontSize: "1.1vw",
+      }}
+    >
+      {n}
+    </div>
+  );
+}
 
 export default function Slide04Interface() {
   return (
@@ -12,29 +37,55 @@ export default function Slide04Interface() {
         <div className="w-[5vw] h-[0.4vh] mb-[2.5vh]" style={{ background: "#C8A84B" }} />
 
         <div className="flex gap-[2.5vw]">
-          <div className="flex-1 rounded-[0.6vw] overflow-hidden border" style={{ borderColor: "#CCCAB8" }}>
-            <img src={`${base}screenshot-home.jpg`} crossOrigin="anonymous" alt="Detonex main interface" className="w-full h-auto" style={{ maxHeight: "55vh", objectFit: "cover", objectPosition: "top" }} />
+          <div className="flex-1 relative rounded-[0.6vw] overflow-hidden border" style={{ borderColor: "#CCCAB8" }}>
+            <img
+              src={`${base}screenshot-home.jpg`}
+              crossOrigin="anonymous"
+              alt="Detonex main interface"
+              className="w-full h-auto"
+              style={{ maxHeight: "55vh", objectFit: "cover", objectPosition: "top" }}
+            />
+            <Callout number={1} top="6%"  left="28%" />
+            <Callout number={2} top="17%" left="8%"  />
+            <Callout number={3} top="42%" left="12%" />
+            <Callout number={4} top="42%" left="62%" />
+            <Callout number={5} top="88%" left="45%" />
           </div>
 
           <div className="w-[30vw] flex flex-col gap-[1.6vh]">
             <div className="p-[1.5vh_1.5vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
-              <p className="font-display font-700 text-[2vw] mb-[0.3vh]" style={{ color: "#1A2332" }}>Toolbar</p>
+              <div className="flex items-center gap-[0.7vw] mb-[0.3vh]">
+                <NumberBadge n={1} />
+                <p className="font-display font-700 text-[2vw]" style={{ color: "#1A2332" }}>Toolbar</p>
+              </div>
               <p className="font-body text-[1.9vw]" style={{ color: "#4A5568" }}>New · Open · Save · Print · Run · Compare · Export · Lab · Database</p>
             </div>
             <div className="p-[1.5vh_1.5vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
-              <p className="font-display font-700 text-[2vw] mb-[0.3vh]" style={{ color: "#1A2332" }}>MODE selector</p>
+              <div className="flex items-center gap-[0.7vw] mb-[0.3vh]">
+                <NumberBadge n={2} />
+                <p className="font-display font-700 text-[2vw]" style={{ color: "#1A2332" }}>MODE selector</p>
+              </div>
               <p className="font-body text-[1.9vw]" style={{ color: "#4A5568" }}>Simple / Advanced / Expert</p>
             </div>
             <div className="p-[1.5vh_1.5vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
-              <p className="font-display font-700 text-[2vw] mb-[0.3vh]" style={{ color: "#1A2332" }}>Left panel</p>
+              <div className="flex items-center gap-[0.7vw] mb-[0.3vh]">
+                <NumberBadge n={3} />
+                <p className="font-display font-700 text-[2vw]" style={{ color: "#1A2332" }}>Left panel</p>
+              </div>
               <p className="font-body text-[1.9vw]" style={{ color: "#4A5568" }}>PLATFORM grid — 7 tiles</p>
             </div>
             <div className="p-[1.5vh_1.5vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
-              <p className="font-display font-700 text-[2vw] mb-[0.3vh]" style={{ color: "#1A2332" }}>Right panel</p>
+              <div className="flex items-center gap-[0.7vw] mb-[0.3vh]">
+                <NumberBadge n={4} />
+                <p className="font-display font-700 text-[2vw]" style={{ color: "#1A2332" }}>Right panel</p>
+              </div>
               <p className="font-body text-[1.9vw]" style={{ color: "#4A5568" }}>Design Objective + Constraints + Additional Notes</p>
             </div>
             <div className="p-[1.5vh_1.5vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
-              <p className="font-display font-700 text-[2vw] mb-[0.3vh]" style={{ color: "#1A2332" }}>Collapsible sections</p>
+              <div className="flex items-center gap-[0.7vw] mb-[0.3vh]">
+                <NumberBadge n={5} />
+                <p className="font-display font-700 text-[2vw]" style={{ color: "#1A2332" }}>Collapsible sections</p>
+              </div>
               <p className="font-body text-[1.9vw]" style={{ color: "#4A5568" }}>Existing Composition · Advanced Physics · JWL · Ingredients</p>
             </div>
           </div>

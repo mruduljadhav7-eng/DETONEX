@@ -1,3 +1,5 @@
+import Callout from "../../components/Callout";
+
 export default function Slide19ResultsModal() {
   return (
     <div className="relative w-screen h-screen overflow-hidden" style={{ background: "#1A2332" }}>
@@ -10,12 +12,14 @@ export default function Slide19ResultsModal() {
         <div className="w-[5vw] h-[0.4vh] mb-[4vh]" style={{ background: "#C8A84B" }} />
 
         <div className="flex gap-[2.5vw]">
-          <div className="w-[22vw] flex flex-col gap-[1.5vh]">
+          <div className="w-[22vw] relative flex flex-col gap-[1.5vh]">
             <p className="font-display font-700 text-[2.2vw] mb-[0.5vh]" style={{ color: "#C8A84B" }}>Left sidebar</p>
-            <div className="p-[1.8vh_1.5vw] rounded-[0.5vw]" style={{ background: "#243044" }}>
+            <div className="relative p-[1.8vh_1.5vw] rounded-[0.5vw]" style={{ background: "#243044" }}>
+              <Callout number={1} top="50%" left="-0.2vw" direction="left" label="Result tabs" dark lineWidth="2.2vw" />
               <p className="font-body text-[2vw]" style={{ color: "rgba(248,247,244,0.85)" }}>Vertical result tabs (Overview, Rocket Performance, IB, Detonation, Stability, Sensitivity)</p>
             </div>
-            <div className="p-[1.8vh_1.5vw] rounded-[0.5vw]" style={{ background: "#243044" }}>
+            <div className="relative p-[1.8vh_1.5vw] rounded-[0.5vw]" style={{ background: "#243044" }}>
+              <Callout number={2} top="50%" left="-0.2vw" direction="left" label="Candidate select" dark lineWidth="2.2vw" />
               <p className="font-body text-[2vw] font-600 mb-[0.5vh]" style={{ color: "#C8A84B" }}>Candidate buttons</p>
               <div className="flex gap-[0.8vw]">
                 <div className="w-[4vw] py-[0.6vh] rounded text-center font-display font-800 text-[2vw]" style={{ background: "#C8A84B", color: "#1A2332" }}>A</div>
@@ -27,12 +31,13 @@ export default function Slide19ResultsModal() {
 
           <div className="flex-1 flex flex-col gap-[1.5vh]">
             <p className="font-display font-700 text-[2.2vw] mb-[0.5vh]" style={{ color: "#C8A84B" }}>Right panel — six result tabs</p>
-            <div className="grid gap-[1vh]" style={{ gridTemplateColumns: "1fr 1fr 1fr" }}>
-              <div className="p-[1.5vh_1.5vw] rounded-[0.5vw]" style={{ background: "#243044" }}>
+            <div className="relative grid gap-[1vh]" style={{ gridTemplateColumns: "1fr 1fr 1fr" }}>
+              <Callout number={3} top="-1.4vh" left="0" direction="right" label="Six independent tabs" dark lineWidth="3vw" />
+              <div className="p-[1.5vh_1.5vw] rounded-[0.5vw] mt-[2.2vh]" style={{ background: "#243044" }}>
                 <p className="font-display font-700 text-[2vw]" style={{ color: "#F8F7F4" }}>Overview</p>
                 <p className="font-body text-[1.8vw] mt-[0.3vh]" style={{ color: "rgba(248,247,244,0.55)" }}>Composition summary</p>
               </div>
-              <div className="p-[1.5vh_1.5vw] rounded-[0.5vw]" style={{ background: "#243044" }}>
+              <div className="p-[1.5vh_1.5vw] rounded-[0.5vw] mt-[2.2vh]" style={{ background: "#243044" }}>
                 <p className="font-display font-700 text-[2vw]" style={{ color: "#F8F7F4" }}>Rocket Perf.</p>
                 <p className="font-body text-[1.8vw] mt-[0.3vh]" style={{ color: "rgba(248,247,244,0.55)" }}>Isp, thrust, C*</p>
               </div>
