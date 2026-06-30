@@ -5,7 +5,7 @@
     "filepath": "src/pages/slides/Slide01Title.tsx",
     "title": "Detonex Ballistics Designer",
     "description": "Title slide — Valyris Systems Operator's User Guide",
-    "speakerNotes": "Welcome to the Detonex Ballistics Designer operator briefing. This guide covers the full simulation workflow from platform selection through to results interpretation and export. All material is classified for authorised research use only — please ensure attendees have the appropriate clearance before proceeding. We will move through 34 slides covering architecture, step-by-step operation, and output reference."
+    "speakerNotes": "Welcome to the Detonex Ballistics Designer operator briefing. All material is classified for authorised research use only — confirm attendee clearance before proceeding. This guide covers the full simulation workflow across 34 slides, from platform selection through to results interpretation and export."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567802",
@@ -13,7 +13,7 @@
     "filepath": "src/pages/slides/Slide02WhatIs.tsx",
     "title": "What Is Detonex?",
     "description": "Platform overview — AI-assisted energetic formulation and ballistics modelling",
-    "speakerNotes": "Detonex combines an AI-assisted formulation engine with physics-based ballistics solvers into a single integrated platform. The system is not a general chemistry tool — it is purpose-built for energetic material design across seven defence-relevant propellant and explosive platforms. The AI component proposes candidate formulations; the physics engines validate performance against real thermodynamic and kinetic models. This distinction from commercial chemistry software is important: every output carries quantified confidence intervals, not just nominal values."
+    "speakerNotes": "Detonex is purpose-built for energetic material design across seven defence platforms — it is not a general chemistry tool. The AI component proposes candidate formulations; the physics engines validate performance against real thermodynamic and kinetic models. Every output carries quantified confidence intervals, which distinguishes it from commercial chemistry software."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567803",
@@ -21,7 +21,7 @@
     "filepath": "src/pages/slides/Slide03Architecture.tsx",
     "title": "Engine Architecture",
     "description": "System architecture — Frontend, Ballistics Engine API, BKW EOS, CEA, IB Solver",
-    "speakerNotes": "The platform is a three-layer architecture: a browser-based React frontend, a FastAPI ballistics engine, and a set of thermodynamic sub-engines. The Becker–Kistiakowsky–Wilson equation of state handles detonation product equilibrium; NASA CEA provides thermochemical reference data; and the interior ballistics solver integrates the Lagrange pressure gradient across the projectile travel. Operators should be aware that the BKW solver is calibrated to the Valyris compound library — results for user-defined custom compounds carry wider uncertainty bounds. Network connectivity to the engine API is required; the UI will display a service-unavailable banner if the connection drops."
+    "speakerNotes": "The platform is a three-layer stack: a React frontend, a FastAPI ballistics engine, and a set of thermodynamic sub-engines — BKW EOS for detonation equilibrium, NASA CEA for thermochemical reference data, and the Lagrange IB solver for gun platforms. Network connectivity to the engine API is required; the UI displays a service-unavailable banner if the connection drops. BKW results for user-defined compounds carry wider uncertainty bounds than library-calibrated ones."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567804",
@@ -29,7 +29,7 @@
     "filepath": "src/pages/slides/Slide04Interface.tsx",
     "title": "Main Interface Overview",
     "description": "Annotated screenshot of the full main window with all panels labelled",
-    "speakerNotes": "The main window is divided into four regions. The top toolbar provides session and simulation controls. The left configuration panel is where all inputs are entered — it scrolls independently of the rest of the UI. The central canvas shows a live platform schematic that updates as parameters change. The right status bar shows engine connectivity, last-run timestamp, and active session name. New users sometimes overlook the right status bar — it is the first place to check if a run appears to have stalled."
+    "speakerNotes": "The main window has four regions: the top toolbar, the left configuration panel (scrolls independently), the central platform schematic, and the right status bar. The status bar shows engine connectivity, last-run timestamp, and active session name — it is the first place to check if a run appears to have stalled."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567805",
@@ -37,7 +37,7 @@
     "filepath": "src/pages/slides/Slide05Toolbar.tsx",
     "title": "Toolbar Reference",
     "description": "All toolbar buttons explained: New, Open, Save, Print, Run, Compare, Export, Lab, Database",
-    "speakerNotes": "There are nine primary toolbar actions. New, Open, and Save manage .dtx session files. Print sends a formatted summary to the system printer — it does not export a PDF. Run launches the simulation and is the only action that contacts the engine API. Compare opens the side-by-side candidate comparison view. Export produces the downloadable report files. Lab opens the Virtual Chemistry Lab for compound validation. Database opens the material library browser. Keyboard shortcuts for the most common actions are shown on hover — Run is Ctrl+Enter on Windows, Cmd+Enter on Mac."
+    "speakerNotes": "Run is the only toolbar action that contacts the engine API; Print sends a formatted summary to the system printer and does not produce a PDF. Lab opens the Virtual Chemistry Lab for compound validation, and Database opens the material library browser. Keyboard shortcuts for the most common actions appear on hover — Run is Ctrl+Enter on Windows, Cmd+Enter on Mac."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567806",
@@ -45,7 +45,7 @@
     "filepath": "src/pages/slides/Slide06ChooseMode.tsx",
     "title": "Step 1 — Choose Your Mode",
     "description": "Simple, Advanced, Expert mode selection with screenshot annotation",
-    "speakerNotes": "Mode selection is the first decision an operator makes and it gates which parameters are visible throughout the session. Simple mode exposes only the inputs needed for a quick feasibility estimate — appropriate for programme-level scoping. Advanced mode adds burn rate law, grain geometry, and sensitivity thresholds. Expert mode unlocks every BKW calibration coefficient, custom JWL parameters, and multi-stage ignition settings. Mode can be changed mid-session but switching downward — for example from Expert to Simple — will silently discard inputs that are not available in the lower mode, so the UI prompts for confirmation before doing so."
+    "speakerNotes": "Mode selection gates which parameters are visible for the entire session: Simple for quick feasibility estimates, Advanced for burn rate law and grain geometry, Expert for full BKW calibration and custom JWL parameters. Switching to a lower mode mid-session silently discards inputs unavailable in that mode, so the UI prompts for confirmation before doing so."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567807",
@@ -53,7 +53,7 @@
     "filepath": "src/pages/slides/Slide07ModeComparison.tsx",
     "title": "Mode Comparison",
     "description": "Three-column comparison: Simple vs Advanced vs Expert feature availability",
-    "speakerNotes": "This table is a useful reference when deciding which mode is appropriate for a given programme phase. During concept studies, Simple mode is sufficient and reduces the risk of over-constraining the AI search. For development-phase validation, Advanced or Expert mode is expected — reviewers will ask for the burn rate law and chamber geometry inputs that only those modes expose. A common question is whether Expert mode affects the AI formulation search: it does, because user-supplied JWL parameters are used directly in the BKW calibration rather than relying on library defaults."
+    "speakerNotes": "Use this table to select the appropriate mode for the programme phase: Simple for concept studies, Advanced or Expert for development-phase validation. Expert mode also affects the AI formulation search — user-supplied JWL parameters are fed directly into BKW calibration rather than using library defaults."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567808",
@@ -61,7 +61,7 @@
     "filepath": "src/pages/slides/Slide08SelectPlatform.tsx",
     "title": "Step 2 — Select a Platform",
     "description": "Platform grid overview — all seven tiles with screenshot",
-    "speakerNotes": "The platform selection determines which physical model the engine uses for the ballistics calculation — this is not just a label. Each tile activates a distinct solver path: gun platforms use the Lagrange interior ballistics integrator, rocket platforms use the BATES grain model, and the detonation-only path skips ballistics entirely and runs the BKW EOS directly. Selecting the wrong platform is the single most common operator error in early training. If results look physically unreasonable, the first diagnostic step is to confirm that the chosen platform matches the actual hardware."
+    "speakerNotes": "Platform selection determines which physical solver the engine uses — it is not just a label. Gun platforms activate the Lagrange IB integrator, rocket platforms activate the BATES grain model, and the detonation-only path skips ballistics and runs the BKW EOS directly. Selecting the wrong platform is the most common operator error in early training."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567809",
@@ -69,7 +69,7 @@
     "filepath": "src/pages/slides/Slide09SmallArmsArtillery.tsx",
     "title": "Small Arms & Artillery",
     "description": "Platform detail — gun interior ballistics solver, Pmax and muzzle velocity outputs",
-    "speakerNotes": "The Small Arms and Artillery platform applies to any tube-launched system where the propellant burns in a closed chamber and drives a projectile through a rifled or smoothbore barrel. The solver integrates chamber pressure, projectile acceleration, and bore friction from ignition through to barrel exit. Key outputs are peak chamber pressure and muzzle velocity — both are compared against NATO STANAG limits by the compliance checker. The solver assumes a single-base or double-base propellant column; stub-charge configurations require the Mortar platform instead."
+    "speakerNotes": "This platform applies to any tube-launched system where propellant burns in a closed chamber and drives a projectile through a barrel. Key outputs are peak chamber pressure and muzzle velocity, both compared against NATO STANAG limits by the compliance checker. Stub-charge configurations should use the Mortar platform, not Small Arms."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567810",
@@ -77,7 +77,7 @@
     "filepath": "src/pages/slides/Slide10RocketMissile.tsx",
     "title": "Rocket Motor & Missile",
     "description": "Platform detail — BATES grain model, Isp, thrust curve, total impulse",
-    "speakerNotes": "Rocket and missile platforms use the BATES cylindrical grain model by default, though end-burning and star-grain configurations are selectable in Advanced and Expert mode. The primary performance metric is specific impulse, which the engine calculates at the specified nozzle expansion ratio and ambient pressure — operators should set the operating altitude correctly, particularly for upper-stage applications where ambient pressure drops significantly. Total impulse and burn time are also reported; burn time is a statistical estimate based on the regression rate law and carries a ±5% uncertainty that is shown in the output."
+    "speakerNotes": "The BATES cylindrical grain model is the default; end-burning and star-grain configurations are selectable in Advanced and Expert mode. Operators should set the operating altitude correctly, as Isp is calculated at the specified ambient pressure and varies significantly for upper-stage applications. Burn time estimates carry a ±5% uncertainty and should not be used as manufacturing tolerances without independent test data."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567811",
@@ -85,7 +85,7 @@
     "filepath": "src/pages/slides/Slide11MortarGasPyro.tsx",
     "title": "Mortar, Gas Generator & Pyrotechnic",
     "description": "Platform detail — three specialised sub-models",
-    "speakerNotes": "These three platforms share a common simplified-burn model but differ in what outputs are prioritised. Mortar optimises for consistent muzzle velocity across a range of ambient temperatures, since mortar propellants are especially temperature-sensitive. Gas generators are optimised for sustained output pressure over time — the flat pressure profile metric is unique to this platform. Pyrotechnic formulations are evaluated primarily on spectral output and burn duration rather than ballistic performance; the compliance checker applies REACH and transport classification rules rather than performance thresholds. Sensitivity outputs are particularly important for pyrotechnic candidates and should always be reviewed before progressing a formulation."
+    "speakerNotes": "Mortar optimises for consistent muzzle velocity across ambient temperatures; gas generators are optimised for a flat output pressure profile over time. Pyrotechnic formulations are evaluated on spectral output and burn duration rather than ballistic performance, and the compliance checker applies REACH and transport classification rules. Sensitivity outputs are particularly critical for pyrotechnic candidates and should always be reviewed before progressing a formulation."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567812",
@@ -93,7 +93,7 @@
     "filepath": "src/pages/slides/Slide12DesignObjective.tsx",
     "title": "Step 3 — Set a Design Objective",
     "description": "Design Objective dropdown — focuses AI formulation search",
-    "speakerNotes": "The Design Objective is the primary signal that guides the AI formulation search. It tells the system which performance metric to treat as the primary optimisation target — for example, maximise specific impulse, minimise sensitivity, or balance performance against cost. Leaving the objective at the default 'General' setting produces balanced candidates but rarely the best result for any specific requirement. The more precisely the objective matches the actual programme need, the more relevant the three AI-generated candidates will be. For systems with strict temperature-stability requirements, 'Thermal Stability Priority' should be selected here rather than relying on the Constraints field alone."
+    "speakerNotes": "The Design Objective is the primary signal guiding the AI formulation search — it tells the system which metric to treat as the primary optimisation target. Leaving the objective at the 'General' default produces balanced candidates but rarely the best result for a specific requirement. For systems with strict temperature-stability requirements, select 'Thermal Stability Priority' here rather than relying on the Constraints field alone."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567813",
@@ -101,7 +101,7 @@
     "filepath": "src/pages/slides/Slide13Constraints.tsx",
     "title": "Step 4 — Define Constraints",
     "description": "Constraints field — regulatory, material, and process limits",
-    "speakerNotes": "Constraints act as hard limits that no candidate may violate, in contrast to the Design Objective which is a soft optimisation target. Common entries include prohibited compound classes, maximum sensitivity thresholds, processing temperature limits, and regulatory restrictions such as REACH or EAR-controlled substance lists. The field accepts natural language — the AI parser extracts structured constraints before the search runs, and a parsed summary is shown below the field for operator confirmation. If a constraint is ambiguous or not recognised, the parser flags it in orange and asks for clarification before allowing the run to proceed."
+    "speakerNotes": "Constraints act as hard limits no candidate may violate, in contrast to the Design Objective which is a soft optimisation target. The field accepts natural language; the AI parser extracts structured constraints and shows a parsed summary for operator confirmation before the run proceeds. If a constraint is ambiguous or unrecognised, it is flagged in orange and requires clarification before the run is allowed to start."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567814",
@@ -109,7 +109,7 @@
     "filepath": "src/pages/slides/Slide14AdditionalNotes.tsx",
     "title": "Step 5 — Additional Notes",
     "description": "Free-form context field for deployment environment and target specs",
-    "speakerNotes": "Additional Notes is a free-form field intended for context that does not fit the structured inputs — for example, altitude of operation, expected temperature range in the deployment theatre, or target effect descriptions. Unlike the Constraints field, notes are not parsed for hard limits; they are used as soft contextual signals to bias the AI search. Operators frequently underuse this field, which can result in candidates that meet all stated constraints but are suboptimal for the actual operating environment. Good practice is to include the expected storage temperature range, altitude, and any known manufacturing process limitations."
+    "speakerNotes": "Additional Notes is a free-form field for context that does not fit the structured inputs — operating altitude, expected temperature range in theatre, or target effect descriptions. Unlike the Constraints field, notes are soft contextual signals used to bias the AI search rather than hard limits. Operators frequently underuse this field; including the storage temperature range and altitude typically improves candidate relevance significantly."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567815",
@@ -117,7 +117,7 @@
     "filepath": "src/pages/slides/Slide15ExistingComposition.tsx",
     "title": "Step 6 — Existing Composition",
     "description": "Optional baseline formulation input — enables reference-point optimisation",
-    "speakerNotes": "If a baseline formulation already exists — for example, a current-service propellant being improved — it can be entered here as a starting reference point. When a baseline is provided, the AI search switches from a free-space exploration to a local optimisation around that formulation, which typically produces candidates that are manufacturable by existing processes and easier to gain approval for. The field accepts component names and weight percentages; the system will validate each component against the material database before allowing the run. If a component is not found in the database, it can be defined in the Virtual Chemistry Lab first and then referenced here."
+    "speakerNotes": "When a baseline formulation is provided, the AI search switches from free-space exploration to local optimisation around that formulation — producing candidates that are manufacturable by existing processes. If a component is not found in the database, it must first be defined in the Virtual Chemistry Lab before it can be referenced here. The system validates each component against the material database before allowing the run."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567816",
@@ -125,7 +125,7 @@
     "filepath": "src/pages/slides/Slide16AdvancedPhysics.tsx",
     "title": "Step 7 — Advanced Physics Settings",
     "description": "Burn rate law, chamber geometry, initial conditions, BKW EOS calibration",
-    "speakerNotes": "Advanced physics settings are only available in Advanced and Expert mode. The burn rate law input accepts Vieille's law coefficients — a and n in the standard r = a·Pⁿ form — and these have a strong effect on predicted chamber pressure profiles. Chamber geometry inputs include bore diameter, chamber volume, and projectile mass for gun platforms, or grain dimensions for rocket platforms. BKW EOS calibration coefficients are Expert-only and should only be adjusted by operators with direct experience of the target compound class; incorrect calibration will produce plausible-looking but systematically biased detonation outputs. The default library values are appropriate for the majority of standard compound classes."
+    "speakerNotes": "Burn rate law inputs accept Vieille's law coefficients in the standard r = a·Pⁿ form; these have a strong effect on predicted chamber pressure profiles. BKW EOS calibration coefficients are Expert-only and should only be adjusted by operators with direct experience of the target compound class — incorrect calibration produces plausible-looking but systematically biased detonation outputs. Default library values are appropriate for the majority of standard compound classes."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567817",
@@ -133,7 +133,7 @@
     "filepath": "src/pages/slides/Slide17RunSimulation.tsx",
     "title": "Step 8 — Run the Simulation",
     "description": "Pre-run checklist and how to launch the simulation",
-    "speakerNotes": "Before clicking Run, confirm that all required fields are green — the platform, mode, and at minimum the Design Objective must be set. A pre-run checklist appears as a tooltip on the Run button if any required field is missing. Simulation typically completes in 15–45 seconds depending on mode; Expert mode with custom BKW coefficients takes the longest because the EOS iteration converges more slowly. The progress indicator in the status bar shows which sub-engine is currently active. If the run exceeds 120 seconds, it has likely timed out — check engine connectivity and retry. Results are not saved automatically after a run; use Ctrl+S immediately to preserve the session."
+    "speakerNotes": "A pre-run checklist appears as a tooltip on the Run button if any required field is missing. Simulation typically completes in 15–45 seconds; Expert mode with custom BKW coefficients takes the longest. If a run exceeds 120 seconds, it has likely timed out — check engine connectivity and retry. Results are not saved automatically; use Ctrl+S immediately after a run you intend to retain."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567818",
@@ -141,7 +141,7 @@
     "filepath": "src/pages/slides/Slide18WhatHappens.tsx",
     "title": "What Happens During Simulation",
     "description": "Six-step process from API request to results modal opening",
-    "speakerNotes": "Understanding the internal sequence is useful for diagnosing slow or failed runs. First, the frontend serialises all inputs and sends a signed request to the Ballistics Engine API. The API routes the request to the appropriate sub-engine — BKW EOS, CEA, or IB Solver — based on platform selection. The AI candidate generation runs in parallel with the physics pre-processing. Once the engine returns all three candidates with their thermodynamic properties, the frontend validates the data schema before rendering the Results Modal. If the schema validation fails, an error card is shown rather than a partial results view — this is intentional to prevent misinterpretation of incomplete outputs."
+    "speakerNotes": "The frontend serialises all inputs, sends a signed request to the Ballistics Engine API, which routes to the appropriate sub-engine based on platform. AI candidate generation runs in parallel with physics pre-processing. If the schema validation of the returned data fails, an error card is shown rather than a partial results view — this is intentional to prevent misinterpretation of incomplete outputs."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567819",
@@ -149,7 +149,7 @@
     "filepath": "src/pages/slides/Slide19ResultsModal.tsx",
     "title": "The Results Modal — Structure",
     "description": "Left sidebar with candidate buttons A/B/C and six result tabs in right panel",
-    "speakerNotes": "The Results Modal is the primary output interface and remains open until explicitly closed — it does not auto-close between re-runs. The left sidebar shows three candidate buttons labelled A, B, and C; these are ordered by the AI's confidence score, so Candidate A is always the highest-confidence recommendation for the stated objective. Clicking a candidate button immediately refreshes all six tabs in the right panel for that candidate. The six tabs — Overview, Rocket Performance, Interior Ballistics, Detonation, Stability, and Sensitivity — are always present but those not applicable to the selected platform are greyed out rather than hidden, to make it clear what data is and is not available."
+    "speakerNotes": "Candidates are ordered by the AI's confidence score — Candidate A is always the highest-confidence recommendation for the stated objective. The six tabs are always present but those not applicable to the selected platform are greyed out rather than hidden, to make clear what data is and is not available. The Results Modal does not auto-close between re-runs; it remains open until explicitly dismissed."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567820",
@@ -157,7 +157,7 @@
     "filepath": "src/pages/slides/Slide20OverviewTab.tsx",
     "title": "Results: Overview Tab",
     "description": "Formulation summary — ingredients, Isp, density, flame temp, compliance notes",
-    "speakerNotes": "The Overview tab is the starting point for evaluating any candidate. It lists all ingredients with their weight percentages, followed by a headline performance summary — specific impulse, density, and adiabatic flame temperature. The compliance panel below the headline metrics shows any flags raised by the regulatory checker; red flags indicate a hard constraint violation, amber flags indicate a caution that requires operator judgement. A formulation with amber flags is not automatically disqualified — the operator must determine whether the flag is relevant to the specific application. The 'Copy Formulation' button at the bottom of this tab copies the ingredient list in a format compatible with the Existing Composition field for future re-runs."
+    "speakerNotes": "The Overview tab lists all ingredients with weight percentages, followed by headline performance metrics and the compliance panel. Red compliance flags indicate a hard constraint violation; amber flags indicate a caution requiring operator judgement — amber does not automatically disqualify a candidate. The 'Copy Formulation' button copies the ingredient list in a format compatible with the Existing Composition field for future re-runs."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567821",
@@ -165,7 +165,7 @@
     "filepath": "src/pages/slides/Slide21RocketPerformance.tsx",
     "title": "Results: Rocket Performance Tab",
     "description": "Isp curve, Cf, C*, total impulse, burn time — rocket and missile platforms",
-    "speakerNotes": "This tab is active only for Rocket Motor and Missile platforms. The specific impulse curve shows Isp as a function of nozzle expansion ratio — operators should read the value at the expansion ratio matching their actual nozzle geometry. Thrust coefficient Cf and characteristic velocity C* are fixed outputs that characterise the nozzle and propellant independently of each other; C* in particular is useful for comparing propellants without confounding nozzle efficiency. Total impulse and burn time are shown at the bottom of the tab; burn time estimates carry the ±5% uncertainty band noted earlier and should not be used as a manufacturing tolerance without independent test data."
+    "speakerNotes": "Read Isp at the expansion ratio matching your actual nozzle geometry, not the headline figure. Characteristic velocity C* characterises propellant energy independently of nozzle efficiency, making it the preferred metric for comparing propellants across different system designs. Burn time carries the ±5% uncertainty noted earlier and should not be used as a manufacturing tolerance without independent test data."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567822",
@@ -173,7 +173,7 @@
     "filepath": "src/pages/slides/Slide22IBPressure.tsx",
     "title": "Results: Interior Ballistics — Pressure",
     "description": "Chamber pressure vs time chart — ignition, Pmax, burnout for gun platforms",
-    "speakerNotes": "The chamber pressure trace is the most critical output for gun platform safety assessment. The chart annotates three key events: ignition onset, peak pressure, and burnout — the point at which the propellant is fully consumed. The shaded region around the trace represents the uncertainty band derived from burn rate law uncertainty propagation. Pmax must remain below the proof pressure of the chamber; if the nominal Pmax is within 10% of the proof pressure, the AI will flag this in the compliance panel as a high-risk caution. The time axis is in milliseconds from ignition; absolute timing depends on primer type and is not modelled."
+    "speakerNotes": "The shaded region around the pressure trace represents the uncertainty band from burn rate law uncertainty propagation. Pmax must remain below the proof pressure of the chamber; if the nominal Pmax is within 10% of proof pressure, the AI will flag this as a high-risk caution in the compliance panel. Time is in milliseconds from ignition; absolute timing depends on primer type and is not modelled."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567823",
@@ -181,7 +181,7 @@
     "filepath": "src/pages/slides/Slide23IBVelocity.tsx",
     "title": "Results: Interior Ballistics — Velocity",
     "description": "Projectile velocity vs time chart — muzzle velocity annotated at barrel exit",
-    "speakerNotes": "The velocity trace integrates directly from the pressure trace and shows how projectile velocity accumulates from rest to barrel exit. The muzzle velocity annotation marks the value at the point corresponding to the specified barrel length. Operators commonly ask why the velocity trace sometimes shows a brief deceleration near barrel exit — this occurs when the pressure has dropped below the level needed to overcome bore friction and the engraving force on the driving band; it is physically real and not a solver artefact. Muzzle velocity from this model should be treated as ±3% of the physical value for propellant comparison purposes."
+    "speakerNotes": "Muzzle velocity is annotated at the point corresponding to the specified barrel length. A brief deceleration near barrel exit is physically real — it occurs when pressure drops below the level needed to overcome bore friction and engraving force, and is not a solver artefact. Muzzle velocity from this model should be treated as ±3% of the physical value for propellant comparison purposes."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567824",
@@ -189,7 +189,7 @@
     "filepath": "src/pages/slides/Slide24Detonation.tsx",
     "title": "Results: Detonation Tab",
     "description": "BKW EOS outputs — VoD, PCJ, heat of detonation, Gurney energy, TNT equivalence",
-    "speakerNotes": "The Detonation tab applies to any platform where explosive performance is relevant — primarily the standalone detonation path but also relevant for warhead-fill applications of other platforms. Velocity of detonation and Chapman-Jouguet pressure are the headline metrics; VoD in particular is experimentally verifiable and is the recommended cross-check for model validation. Gurney energy is used directly in fragmentation and shaped-charge design calculations. TNT equivalence is provided as a convenience metric for blast effect estimation — operators should be aware that the equivalence varies with standoff distance and is not a single fixed value; the figure shown is the near-field pressure equivalence. Heat of detonation is in kJ/kg at standard conditions."
+    "speakerNotes": "Velocity of detonation is the most experimentally accessible metric and is the recommended cross-check for model validation. Gurney energy is used directly in fragmentation and shaped-charge design calculations. TNT equivalence is the near-field pressure equivalence — it varies with standoff distance and is not a single fixed value for all blast effect estimates."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567825",
@@ -197,7 +197,7 @@
     "filepath": "src/pages/slides/Slide25Stability.tsx",
     "title": "Results: Stability & Shelf-Life Tab",
     "description": "Shelf life, decomposition temperature, activation energy, compatibility flags",
-    "speakerNotes": "Shelf-life estimates are derived from Arrhenius decomposition kinetics using the activation energy and pre-exponential factor associated with each ingredient in the compound library. The estimate assumes the storage temperature specified in the Additional Notes field; if no temperature was specified, a default of 25°C is used and this is noted in the output. Decomposition onset temperature is the calculated point at which accelerated self-heating begins — it is distinct from the deflagration point. Compatibility flags identify ingredient pairs with documented adverse interactions from the Valyris compatibility database; these are hard engineering concerns, not theoretical risks. A red compatibility flag should be treated as a blocking issue requiring reformulation."
+    "speakerNotes": "Shelf-life estimates use Arrhenius decomposition kinetics at the storage temperature specified in Additional Notes; if no temperature was entered, 25°C is assumed and noted in the output. Compatibility flags identify ingredient pairs with documented adverse interactions from the Valyris compatibility database — a red flag is a hard engineering concern, not a theoretical risk, and should be treated as blocking. Decomposition onset temperature is distinct from the deflagration point and should not be conflated with it."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567826",
@@ -205,7 +205,7 @@
     "filepath": "src/pages/slides/Slide26Sensitivity.tsx",
     "title": "Results: Sensitivity Tab",
     "description": "Impact, friction, ESD sensitivity and UN transport classification",
-    "speakerNotes": "The Sensitivity tab reports three primary sensitivity metrics: impact sensitivity in Joules, friction sensitivity in Newtons, and electrostatic discharge sensitivity in millijoules. These are estimated values derived from the formulation composition and the compound library sensitivity data — they are not a substitute for standard test procedures such as BAM fall-hammer or Rotter friction testing. The UN transport classification shown is automatically determined from the sensitivity profile and is used for documentation purposes; it must be verified by an approved classification authority before use in shipping documentation. For formulations intended for hot or desert environments, operators should note that ESD sensitivity can degrade significantly above 60°C — this is not currently modelled."
+    "speakerNotes": "Sensitivity values are model estimates derived from compound library data — they are not a substitute for BAM fall-hammer or Rotter friction standard test procedures. The UN transport classification shown must be verified by an approved classification authority before use in shipping documentation. ESD sensitivity can degrade significantly above 60°C in hot environments; this temperature dependence is not currently modelled."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567827",
@@ -213,7 +213,7 @@
     "filepath": "src/pages/slides/Slide27MultipleCandidates.tsx",
     "title": "Working with Multiple Candidates",
     "description": "Switching between A/B/C candidates in the results sidebar",
-    "speakerNotes": "The three candidates generated by each run represent different points on the performance trade-off surface — Candidate A optimises for the stated Design Objective, while B and C explore adjacent regions of the formulation space with different performance balances. Operators should review all three rather than immediately selecting Candidate A, particularly if the Design Objective was set broadly. A common scenario is that Candidate B has slightly lower headline performance than A but significantly better sensitivity or stability — which may be the preferable choice for a programme with strict handling requirements. The sidebar buttons remain accessible even while scrolling through a tab's content, so comparison is quick."
+    "speakerNotes": "The three candidates represent different points on the performance trade-off surface — A optimises for the stated Design Objective, while B and C explore adjacent regions with different performance balances. Candidate B often has lower headline performance than A but significantly better sensitivity or stability, which may be preferable for programmes with strict handling requirements. Operators should review all three candidates rather than immediately selecting A."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567828",
@@ -221,15 +221,15 @@
     "filepath": "src/pages/slides/Slide28CompareTool.tsx",
     "title": "Compare Tool",
     "description": "Side-by-side metric table for two candidates — highlighted winner per metric",
-    "speakerNotes": "The Compare Tool opens a dedicated view showing two candidates side by side with every key metric listed in rows. The cell with the better value for each metric is highlighted in gold — 'better' is defined relative to the selected Design Objective, so for a sensitivity-priority objective, lower impact sensitivity is highlighted even if absolute performance is lower. Operators can select which two candidates to compare using the dropdowns at the top of the Compare view; it is not limited to A vs B — for example, a candidate from a previous session can be loaded and compared against the current run. The Compare view can be exported as a PDF via the toolbar for inclusion in programme documentation."
+    "speakerNotes": "The highlighted 'better' cell is defined relative to the active Design Objective — for a sensitivity-priority objective, lower impact sensitivity is highlighted even if absolute performance is lower. The Compare view is not limited to A vs B; a candidate from a previous session can be loaded and compared against the current run. The Compare view can be exported as a PDF for inclusion in programme documentation."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567829",
     "position": 29,
     "filepath": "src/pages/slides/Slide29ExportTool.tsx",
     "title": "Export Tool",
-    "description": "Four export formats — CSV, JSON, PNG, PDF",
-    "speakerNotes": "The Export Tool provides four output formats for different downstream purposes. CSV export produces a flat table of all numeric metrics for all three candidates — suitable for import into Excel or Python analysis scripts. JSON export produces the full structured result object including uncertainty bounds and metadata — suitable for integration with programme data management systems. PNG export captures the current visible chart as a high-resolution image. PDF export produces a formatted technical report including the formulation summary, all applicable result tabs, and the compliance panel — this is the recommended format for programme records and design reviews. The project reference field in the Export dialog is included in the PDF header and should be set before exporting."
+    "description": "Four export formats — CSV, PNG, JSON, PDF",
+    "speakerNotes": "CSV produces a flat table of numeric metrics for all three candidates; JSON produces the full structured result including uncertainty bounds for integration with data management systems. PDF produces a formatted technical report covering the formulation summary, all applicable tabs, and the compliance panel — the recommended format for programme records and design reviews. The project reference field in the Export dialog is included in the PDF header and should be set before exporting."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567830",
@@ -237,7 +237,7 @@
     "filepath": "src/pages/slides/Slide30SaveSessions.tsx",
     "title": "Save & Open Sessions",
     "description": "Save/Open/Auto-save workflow and .dtx session file format",
-    "speakerNotes": "Sessions are saved as .dtx files which contain the complete input state, all results, and the active mode and platform selection. A session file does not include the engine binary or compound library data — it is a parameter and results snapshot, not a standalone archive. Auto-save writes to a temporary location every five minutes while the application is open; the auto-save location is shown in the status bar. Auto-save files are overwritten each cycle and should not be relied upon as a record — always perform an explicit Save after a run that is worth retaining. Sessions from older versions of Detonex will load in compatibility mode and may not expose all current features."
+    "speakerNotes": "A .dtx session file is a parameter and results snapshot — it does not include the engine binary or compound library data and is not a standalone archive. Auto-save writes every five minutes to a temporary location that is overwritten each cycle; always perform an explicit Save after a run worth retaining. Sessions from older Detonex versions load in compatibility mode and may not expose all current features."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567831",
@@ -245,7 +245,7 @@
     "filepath": "src/pages/slides/Slide31Database.tsx",
     "title": "Database — Material Library",
     "description": "2,001 ingredients, 525 reactions, CEA reference data — search by name or CAS",
-    "speakerNotes": "The material library is the reference backbone of the system. All thermodynamic and sensitivity properties used in simulations are sourced from this database rather than being calculated on-the-fly. Operators can search by common name, IUPAC name, or CAS number. Clicking any entry opens a detail view showing all stored properties with their source references — operators should review these for any compound they are unfamiliar with. The database is updated quarterly; the version and date are shown in the Database header. If a compound is not present in the database, it can be defined in the Virtual Chemistry Lab and submitted for addition in the next update cycle — in the meantime it can be used as a temporary local compound."
+    "speakerNotes": "The material library is the thermodynamic backbone of the system; all properties used in simulations are sourced from this database rather than calculated on-the-fly. Operators can search by common name, IUPAC name, or CAS number; clicking any entry shows all stored properties with their source references. If a compound is absent, it can be defined in the Virtual Chemistry Lab as a temporary local compound and submitted for inclusion in the next quarterly update."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567832",
@@ -253,7 +253,7 @@
     "filepath": "src/pages/slides/Slide32KeyMetrics.tsx",
     "title": "Key Output Metrics — Reference",
     "description": "Quick reference — Isp, VoD, Pmax, C*, PCJ with definitions",
-    "speakerNotes": "This slide is a quick reference for the five most frequently cited output metrics. Specific impulse Isp is the gold-standard efficiency measure for propellants — higher is better for most applications. Velocity of detonation VoD is the primary performance metric for explosives and the most experimentally accessible for model validation. Peak chamber pressure Pmax is the critical safety metric for gun systems and must be interpreted relative to proof pressure. Characteristic velocity C* characterises propellant energy independently of nozzle geometry. Chapman-Jouguet pressure PCJ is the thermodynamic upper bound on detonation pressure and scales directly with Gurney energy. All units in Detonex follow SI with the exception of Isp which is reported in seconds, consistent with standard energetics practice."
+    "speakerNotes": "This slide is a quick reference for the five most-cited metrics. Isp is reported in seconds by standard energetics convention — not SI units. VoD is the most experimentally verifiable metric and the recommended first cross-check when validating the model against physical data. TNT equivalence and PCJ scale directly with Gurney energy and are the key inputs for fragmentation and blast effect design calculations."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567833",
@@ -261,7 +261,7 @@
     "filepath": "src/pages/slides/Slide33BestPractices.tsx",
     "title": "Best Practices",
     "description": "Five operational recommendations for reliable simulation results",
-    "speakerNotes": "The five practices on this slide are drawn from field feedback and recurring operator errors. First: always set the Design Objective and Constraints before entering an existing composition — the AI search space is shaped by these inputs and a later change may invalidate the candidate ordering. Second: use Expert mode only when you have measured BKW calibration data; default library values are more reliable than poorly estimated custom coefficients. Third: cross-check VoD against experimental data for any compound that contributes more than 20% by weight to a formulation. Fourth: export a PDF report immediately after any run you intend to retain — do not rely on session files as long-term records. Fifth: review all three candidates before selecting, even under time pressure — the best programme decision is rarely made by accepting the first recommendation."
+    "speakerNotes": "Set the Design Objective and Constraints before entering an existing composition — these inputs shape the AI search space and a later change may invalidate candidate ordering. Use Expert mode only when you have measured BKW calibration data; default library coefficients are more reliable than poorly estimated custom values. Always export a PDF report immediately after a run you intend to retain, and review all three candidates before selecting — the best programme decision is rarely made by accepting the first recommendation."
   },
   {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567834",
@@ -269,6 +269,6 @@
     "filepath": "src/pages/slides/Slide34ResearchOnly.tsx",
     "title": "Research Use Only",
     "description": "Closing disclaimer — independent verification required, Valyris Systems",
-    "speakerNotes": "This closing disclaimer is not a formality — it defines the legal and technical scope of the platform's outputs. Detonex produces simulation-based estimates; all results require independent experimental verification before use in system design, qualification testing, or procurement decisions. The platform is licensed for authorised research use only — outputs must not be shared with parties outside the approved user list without a data-handling review. If any result appears physically anomalous, it should be reported to Valyris Systems support with the .dtx session file attached rather than being worked around. Questions about licensing, export control, or data classification should be directed to the programme security officer before this briefing session closes."
+    "speakerNotes": "Detonex outputs are simulation-based estimates — all results require independent experimental verification before use in system design, qualification testing, or procurement decisions. Outputs must not be shared with parties outside the approved user list without a data-handling review. Questions about licensing, export control, or data classification should be directed to the programme security officer before this session closes."
   }
 ]
