@@ -37,19 +37,19 @@ export default function Slide04Interface() {
         <div className="w-[5vw] h-[0.4vh] mb-[2.5vh]" style={{ background: "#C8A84B" }} />
 
         <div className="flex gap-[2.5vw]">
-          <div className="flex-1 relative rounded-[0.6vw] overflow-hidden border" style={{ borderColor: "#CCCAB8" }}>
+          <div className="flex-1 relative rounded-[0.6vw] overflow-hidden border" style={{ borderColor: "#CCCAB8", height: "55vh" }}>
             <img
               src={`${base}screenshot-main.jpg`}
               crossOrigin="anonymous"
               alt="Detonex main interface"
-              className="w-full h-auto"
-              style={{ maxHeight: "55vh", objectFit: "cover", objectPosition: "top" }}
+              className="w-full"
+              style={{ height: "100%", objectFit: "cover", objectPosition: "top" }}
             />
-            <Callout number={1} top="6%"  left="28%" />
-            <Callout number={2} top="17%" left="8%"  />
-            <Callout number={3} top="42%" left="12%" />
-            <Callout number={4} top="42%" left="62%" />
-            <Callout number={5} top="88%" left="45%" />
+            <Callout number={1} top="5%"  left="28%" />
+            <Callout number={2} top="14%" left="8%"  />
+            <Callout number={3} top="45%" left="5%"  />
+            <Callout number={4} top="22%" left="57%" />
+            <Callout number={5} top="75%" left="12%" />
           </div>
 
           <div className="w-[30vw] flex flex-col gap-[1.6vh]">
