@@ -1,1 +1,274 @@
-[]
+[
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567801",
+    "position": 1,
+    "filepath": "src/pages/slides/Slide01Title.tsx",
+    "title": "Detonex Ballistics Designer",
+    "description": "Title slide — Valyris Systems Operator's User Guide",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567802",
+    "position": 2,
+    "filepath": "src/pages/slides/Slide02WhatIs.tsx",
+    "title": "What Is Detonex?",
+    "description": "Platform overview — AI-assisted energetic formulation and ballistics modelling",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567803",
+    "position": 3,
+    "filepath": "src/pages/slides/Slide03Architecture.tsx",
+    "title": "Engine Architecture",
+    "description": "System architecture — Frontend, Ballistics Engine API, BKW EOS, CEA, IB Solver",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567804",
+    "position": 4,
+    "filepath": "src/pages/slides/Slide04Interface.tsx",
+    "title": "Main Interface Overview",
+    "description": "Annotated screenshot of the full main window with all panels labelled",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567805",
+    "position": 5,
+    "filepath": "src/pages/slides/Slide05Toolbar.tsx",
+    "title": "Toolbar Reference",
+    "description": "All toolbar buttons explained: New, Open, Save, Print, Run, Compare, Export, Lab, Database",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567806",
+    "position": 6,
+    "filepath": "src/pages/slides/Slide06ChooseMode.tsx",
+    "title": "Step 1 — Choose Your Mode",
+    "description": "Simple, Advanced, Expert mode selection with screenshot annotation",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567807",
+    "position": 7,
+    "filepath": "src/pages/slides/Slide07ModeComparison.tsx",
+    "title": "Mode Comparison",
+    "description": "Three-column comparison: Simple vs Advanced vs Expert feature availability",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567808",
+    "position": 8,
+    "filepath": "src/pages/slides/Slide08SelectPlatform.tsx",
+    "title": "Step 2 — Select a Platform",
+    "description": "Platform grid overview — all seven tiles with screenshot",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567809",
+    "position": 9,
+    "filepath": "src/pages/slides/Slide09SmallArmsArtillery.tsx",
+    "title": "Small Arms & Artillery",
+    "description": "Platform detail — gun interior ballistics solver, Pmax and muzzle velocity outputs",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567810",
+    "position": 10,
+    "filepath": "src/pages/slides/Slide10RocketMissile.tsx",
+    "title": "Rocket Motor & Missile",
+    "description": "Platform detail — BATES grain model, Isp, thrust curve, total impulse",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567811",
+    "position": 11,
+    "filepath": "src/pages/slides/Slide11MortarGasPyro.tsx",
+    "title": "Mortar, Gas Generator & Pyrotechnic",
+    "description": "Platform detail — three specialised sub-models",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567812",
+    "position": 12,
+    "filepath": "src/pages/slides/Slide12DesignObjective.tsx",
+    "title": "Step 3 — Set a Design Objective",
+    "description": "Design Objective dropdown — focuses AI formulation search",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567813",
+    "position": 13,
+    "filepath": "src/pages/slides/Slide13Constraints.tsx",
+    "title": "Step 4 — Define Constraints",
+    "description": "Constraints field — regulatory, material, and process limits",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567814",
+    "position": 14,
+    "filepath": "src/pages/slides/Slide14AdditionalNotes.tsx",
+    "title": "Step 5 — Additional Notes",
+    "description": "Free-form context field for deployment environment and target specs",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567815",
+    "position": 15,
+    "filepath": "src/pages/slides/Slide15ExistingComposition.tsx",
+    "title": "Step 6 — Existing Composition",
+    "description": "Optional baseline formulation input — enables reference-point optimisation",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567816",
+    "position": 16,
+    "filepath": "src/pages/slides/Slide16AdvancedPhysics.tsx",
+    "title": "Step 7 — Advanced Physics Settings",
+    "description": "Burn rate law, chamber geometry, initial conditions, BKW EOS calibration",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567817",
+    "position": 17,
+    "filepath": "src/pages/slides/Slide17RunSimulation.tsx",
+    "title": "Step 8 — Run the Simulation",
+    "description": "Pre-run checklist and how to launch the simulation",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567818",
+    "position": 18,
+    "filepath": "src/pages/slides/Slide18WhatHappens.tsx",
+    "title": "What Happens During Simulation",
+    "description": "Six-step process from API request to results modal opening",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567819",
+    "position": 19,
+    "filepath": "src/pages/slides/Slide19ResultsModal.tsx",
+    "title": "The Results Modal — Structure",
+    "description": "Left sidebar with candidate buttons A/B/C and six result tabs in right panel",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567820",
+    "position": 20,
+    "filepath": "src/pages/slides/Slide20OverviewTab.tsx",
+    "title": "Results: Overview Tab",
+    "description": "Formulation summary — ingredients, Isp, density, flame temp, compliance notes",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567821",
+    "position": 21,
+    "filepath": "src/pages/slides/Slide21RocketPerformance.tsx",
+    "title": "Results: Rocket Performance Tab",
+    "description": "Isp curve, Cf, C*, total impulse, burn time — rocket and missile platforms",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567822",
+    "position": 22,
+    "filepath": "src/pages/slides/Slide22IBPressure.tsx",
+    "title": "Results: Interior Ballistics — Pressure",
+    "description": "Chamber pressure vs time chart — ignition, Pmax, burnout for gun platforms",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567823",
+    "position": 23,
+    "filepath": "src/pages/slides/Slide23IBVelocity.tsx",
+    "title": "Results: Interior Ballistics — Velocity",
+    "description": "Projectile velocity vs time chart — muzzle velocity annotated at barrel exit",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567824",
+    "position": 24,
+    "filepath": "src/pages/slides/Slide24Detonation.tsx",
+    "title": "Results: Detonation Tab",
+    "description": "BKW EOS outputs — VoD, PCJ, heat of detonation, Gurney energy, TNT equivalence",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567825",
+    "position": 25,
+    "filepath": "src/pages/slides/Slide25Stability.tsx",
+    "title": "Results: Stability & Shelf-Life Tab",
+    "description": "Shelf life, decomposition temperature, activation energy, compatibility flags",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567826",
+    "position": 26,
+    "filepath": "src/pages/slides/Slide26Sensitivity.tsx",
+    "title": "Results: Sensitivity Tab",
+    "description": "Impact, friction, ESD sensitivity and UN transport classification",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567827",
+    "position": 27,
+    "filepath": "src/pages/slides/Slide27MultipleCandidates.tsx",
+    "title": "Working with Multiple Candidates",
+    "description": "Switching between A/B/C candidates in the results sidebar",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567828",
+    "position": 28,
+    "filepath": "src/pages/slides/Slide28CompareTool.tsx",
+    "title": "Compare Tool",
+    "description": "Side-by-side metric table for two candidates — highlighted winner per metric",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567829",
+    "position": 29,
+    "filepath": "src/pages/slides/Slide29ExportTool.tsx",
+    "title": "Export Tool",
+    "description": "Four export formats — CSV, PNG, JSON, PDF",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567830",
+    "position": 30,
+    "filepath": "src/pages/slides/Slide30SaveSessions.tsx",
+    "title": "Save & Open Sessions",
+    "description": "Save/Open/Auto-save workflow and .dtx session file format",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567831",
+    "position": 31,
+    "filepath": "src/pages/slides/Slide31Database.tsx",
+    "title": "Database — Material Library",
+    "description": "2,001 ingredients, 525 reactions, CEA reference data — search by name or CAS",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567832",
+    "position": 32,
+    "filepath": "src/pages/slides/Slide32KeyMetrics.tsx",
+    "title": "Key Output Metrics — Reference",
+    "description": "Quick reference — Isp, VoD, Pmax, C*, PCJ with definitions",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567833",
+    "position": 33,
+    "filepath": "src/pages/slides/Slide33BestPractices.tsx",
+    "title": "Best Practices",
+    "description": "Five operational recommendations for reliable simulation results",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567834",
+    "position": 34,
+    "filepath": "src/pages/slides/Slide34ResearchOnly.tsx",
+    "title": "Research Use Only",
+    "description": "Closing disclaimer — independent verification required, Valyris Systems",
+    "speakerNotes": ""
+  }
+]

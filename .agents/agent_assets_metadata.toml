@@ -1,5 +1,4 @@
 uploads = []
-outputs = []
 
 [[generated]]
 id = "ntK-abkJ6IAURS3Ywz_DD"
@@ -66,3 +65,15 @@ id = "v24zsu3rIBZ-9KgYgCw18"
 uri = "file://artifacts/chem-lab/public/tb-help.png"
 type = "image"
 title = "generated_image"
+
+[[outputs]]
+id = "tSyQeuq66QpQmTBP270eR"
+uri = "file://.local/outputs/Detonex-Ballistics-Designer-User-Guide.pdf"
+type = "pdf"
+title = "Detonex Ballistics Designer User Guide (PDF)"
+
+[[outputs]]
+id = "UW9UY0SWUk1_3PnVxf8w8"
+uri = "file://.local/outputs/Detonex-Ballistics-Designer-User-Guide.pptx"
+type = "slides"
+title = "Detonex Ballistics Designer User Guide (PPTX)"

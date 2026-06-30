@@ -1,0 +1,45 @@
+const base = import.meta.env.BASE_URL;
+
+export default function Slide04Interface() {
+  return (
+    <div className="relative w-screen h-screen overflow-hidden" style={{ background: "#F8F7F4" }}>
+      <div className="absolute top-0 left-0 w-[0.6vw] h-full" style={{ background: "#1A2332" }} />
+      <div className="absolute bottom-0 left-0 w-full h-[0.5vh]" style={{ background: "#C8A84B" }} />
+
+      <div className="absolute top-[5vh] left-[5vw] right-[5vw]">
+        <p className="font-display font-600 text-[1.8vw] tracking-widest uppercase mb-[0.6vh]" style={{ color: "#C8A84B", letterSpacing: "0.2em" }}>Interface</p>
+        <h2 className="font-display font-800 text-[4.8vw] leading-none tracking-tight mb-[0.6vh]" style={{ color: "#1A2332" }}>Main Interface Overview</h2>
+        <div className="w-[5vw] h-[0.4vh] mb-[2.5vh]" style={{ background: "#C8A84B" }} />
+
+        <div className="flex gap-[2.5vw]">
+          <div className="flex-1 rounded-[0.6vw] overflow-hidden border" style={{ borderColor: "#CCCAB8" }}>
+            <img src={`${base}screenshot-home.jpg`} crossOrigin="anonymous" alt="Detonex main interface" className="w-full h-auto" style={{ maxHeight: "55vh", objectFit: "cover", objectPosition: "top" }} />
+          </div>
+
+          <div className="w-[30vw] flex flex-col gap-[1.6vh]">
+            <div className="p-[1.5vh_1.5vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
+              <p className="font-display font-700 text-[2vw] mb-[0.3vh]" style={{ color: "#1A2332" }}>Toolbar</p>
+              <p className="font-body text-[1.9vw]" style={{ color: "#4A5568" }}>New · Open · Save · Print · Run · Compare · Export · Lab · Database</p>
+            </div>
+            <div className="p-[1.5vh_1.5vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
+              <p className="font-display font-700 text-[2vw] mb-[0.3vh]" style={{ color: "#1A2332" }}>MODE selector</p>
+              <p className="font-body text-[1.9vw]" style={{ color: "#4A5568" }}>Simple / Advanced / Expert</p>
+            </div>
+            <div className="p-[1.5vh_1.5vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
+              <p className="font-display font-700 text-[2vw] mb-[0.3vh]" style={{ color: "#1A2332" }}>Left panel</p>
+              <p className="font-body text-[1.9vw]" style={{ color: "#4A5568" }}>PLATFORM grid — 7 tiles</p>
+            </div>
+            <div className="p-[1.5vh_1.5vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
+              <p className="font-display font-700 text-[2vw] mb-[0.3vh]" style={{ color: "#1A2332" }}>Right panel</p>
+              <p className="font-body text-[1.9vw]" style={{ color: "#4A5568" }}>Design Objective + Constraints + Additional Notes</p>
+            </div>
+            <div className="p-[1.5vh_1.5vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
+              <p className="font-display font-700 text-[2vw] mb-[0.3vh]" style={{ color: "#1A2332" }}>Collapsible sections</p>
+              <p className="font-body text-[1.9vw]" style={{ color: "#4A5568" }}>Existing Composition · Advanced Physics · JWL · Ingredients</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

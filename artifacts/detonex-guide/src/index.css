@@ -6,6 +6,7 @@
   --color-bg: var(--slide-bg);
   --color-text: var(--slide-text);
   --color-muted: var(--slide-muted);
+  --color-card: var(--slide-card);
   --font-display: var(--font-display-family);
   --font-body: var(--font-body-family);
 
@@ -38,14 +39,14 @@
 }
 
 :root {
-  /* Replace these with brand colors */
-  --slide-primary: #4f46e5;
-  --slide-accent: #06b6d4;
-  --slide-bg: #f8fafc;
-  --slide-text: #0f172a;
-  --slide-muted: #64748b;
-  --font-display-family: "Inter", system-ui, sans-serif;
-  --font-body-family: "Inter", system-ui, sans-serif;
+  --slide-primary: #1A2332;
+  --slide-accent: #C8A84B;
+  --slide-bg: #F8F7F4;
+  --slide-text: #1A2332;
+  --slide-muted: #4A5568;
+  --slide-card: #EDEAE3;
+  --font-display-family: "Barlow Condensed", sans-serif;
+  --font-body-family: "Source Sans 3", sans-serif;
   color-scheme: light;
 }
 
