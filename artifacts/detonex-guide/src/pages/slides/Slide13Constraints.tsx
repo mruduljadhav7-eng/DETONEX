@@ -17,7 +17,7 @@ export default function Slide13Constraints() {
         <div className="flex gap-[3vw]">
           <div className="w-[30vw]">
             <div className="rounded-[0.6vw] overflow-hidden border mb-[2vh]" style={{ borderColor: "#CCCAB8" }}>
-              <img src={`${base}screenshot-home.jpg`} crossOrigin="anonymous" alt="Constraints field" className="w-full" style={{ height: "28vh", objectFit: "cover", objectPosition: "80% 40%" }} />
+              <img src={`${base}screenshot-constraints.jpg`} crossOrigin="anonymous" alt="Constraints field" className="w-full" style={{ height: "28vh", objectFit: "cover", objectPosition: "top center" }} />
             </div>
             <p className="font-body text-[2.2vw] leading-snug" style={{ color: "#4A5568" }}>Enter regulatory, material availability, or process constraints in plain text. The AI engine treats these as hard limits during formulation search.</p>
           </div>

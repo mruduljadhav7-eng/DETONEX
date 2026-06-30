@@ -1,4 +1,5 @@
 export default function Slide21RocketPerformance() {
+  const base = import.meta.env.BASE_URL;
   return (
     <div className="relative w-screen h-screen overflow-hidden" style={{ background: "#F8F7F4" }}>
       <div className="absolute top-0 right-0 w-[0.6vw] h-full" style={{ background: "#C8A84B" }} />
@@ -13,39 +14,29 @@ export default function Slide21RocketPerformance() {
           <div className="flex-1">
             <p className="font-body text-[2.3vw] mb-[2.5vh]" style={{ color: "#4A5568" }}>For Rocket Motor and Missile platforms. Outputs the full propulsive performance envelope.</p>
             <div className="flex flex-col gap-[1.5vh]">
-              <div className="flex items-center gap-[1.5vw] p-[1.5vh_1.8vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
-                <div className="w-[0.5vw] h-[3vh] rounded flex-shrink-0" style={{ background: "#C8A84B" }} />
-                <p className="font-body text-[2.3vw]" style={{ color: "#1A2332" }}>Specific impulse (Isp) vs chamber pressure — chart</p>
-              </div>
-              <div className="flex items-center gap-[1.5vw] p-[1.5vh_1.8vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
-                <div className="w-[0.5vw] h-[3vh] rounded flex-shrink-0" style={{ background: "#C8A84B" }} />
-                <p className="font-body text-[2.3vw]" style={{ color: "#1A2332" }}>Thrust coefficient (Cf) curve over burn time</p>
-              </div>
-              <div className="flex items-center gap-[1.5vw] p-[1.5vh_1.8vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
-                <div className="w-[0.5vw] h-[3vh] rounded flex-shrink-0" style={{ background: "#C8A84B" }} />
-                <p className="font-body text-[2.3vw]" style={{ color: "#1A2332" }}>Characteristic velocity C* (m/s)</p>
-              </div>
-              <div className="flex items-center gap-[1.5vw] p-[1.5vh_1.8vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
-                <div className="w-[0.5vw] h-[3vh] rounded flex-shrink-0" style={{ background: "#C8A84B" }} />
-                <p className="font-body text-[2.3vw]" style={{ color: "#1A2332" }}>Delivered total impulse (N·s)</p>
-              </div>
-              <div className="flex items-center gap-[1.5vw] p-[1.5vh_1.8vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
-                <div className="w-[0.5vw] h-[3vh] rounded flex-shrink-0" style={{ background: "#C8A84B" }} />
-                <p className="font-body text-[2.3vw]" style={{ color: "#1A2332" }}>Burn time (s) and mass flow rate (kg/s)</p>
-              </div>
+              {[
+                "Specific impulse (Isp) vs chamber pressure — chart",
+                "Thrust coefficient (Cf) curve over burn time",
+                "Characteristic velocity C* (m/s)",
+                "Delivered total impulse (N·s)",
+                "Burn time (s) and mass flow rate (kg/s)",
+              ].map((t) => (
+                <div key={t} className="flex items-center gap-[1.5vw] p-[1.5vh_1.8vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
+                  <div className="w-[0.5vw] h-[3vh] rounded flex-shrink-0" style={{ background: "#C8A84B" }} />
+                  <p className="font-body text-[2.3vw]" style={{ color: "#1A2332" }}>{t}</p>
+                </div>
+              ))}
             </div>
           </div>
 
-          <div className="w-[30vw] flex flex-col gap-[2vh]">
-            <div className="p-[2.5vh_2vw] rounded-[0.8vw]" style={{ background: "#1A2332" }}>
-              <p className="font-display font-800 text-[4.5vw] leading-none" style={{ color: "#C8A84B" }}>Isp</p>
-              <p className="font-body text-[2vw] mt-[0.5vh]" style={{ color: "rgba(248,247,244,0.7)" }}>Specific impulse (s)</p>
-              <p className="font-body text-[1.9vw] mt-[1vh]" style={{ color: "rgba(248,247,244,0.5)" }}>Higher = more efficient propellant. Varies with chamber pressure and nozzle expansion ratio.</p>
-            </div>
-            <div className="p-[2vh_2vw] rounded-[0.6vw]" style={{ background: "#EDEAE3" }}>
-              <p className="font-display font-700 text-[2.2vw] mb-[0.4vh]" style={{ color: "#1A2332" }}>Platform availability</p>
-              <p className="font-body text-[2vw]" style={{ color: "#4A5568" }}>This tab is active for Rocket Motor and Missile platforms only. It will be empty for gun-type platforms.</p>
-            </div>
+          <div className="w-[34vw] flex-shrink-0 flex flex-col gap-[1vh]">
+            <img
+              src={`${base}screenshot-results-rocket.jpg`}
+              alt="Detonex Rocket Performance tab showing Isp vs chamber pressure chart and performance metrics"
+              className="w-full rounded-[0.6vw]"
+              style={{ border: "1px solid rgba(26,35,50,0.15)" }}
+            />
+            <p className="font-body text-[1.7vw] text-center" style={{ color: "#4A5568" }}>Isp vs pressure chart · Total impulse · Burn time · C*</p>
           </div>
         </div>
       </div>

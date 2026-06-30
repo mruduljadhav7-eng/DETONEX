@@ -39,7 +39,7 @@ export default function Slide04Interface() {
         <div className="flex gap-[2.5vw]">
           <div className="flex-1 relative rounded-[0.6vw] overflow-hidden border" style={{ borderColor: "#CCCAB8" }}>
             <img
-              src={`${base}screenshot-home.jpg`}
+              src={`${base}screenshot-main.jpg`}
               crossOrigin="anonymous"
               alt="Detonex main interface"
               className="w-full h-auto"

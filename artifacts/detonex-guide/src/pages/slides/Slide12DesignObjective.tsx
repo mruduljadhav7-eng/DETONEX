@@ -17,7 +17,7 @@ export default function Slide12DesignObjective() {
         <div className="flex gap-[3vw]">
           <div className="flex-1">
             <div className="rounded-[0.6vw] overflow-hidden border mb-[2vh]" style={{ borderColor: "#CCCAB8" }}>
-              <img src={`${base}screenshot-home.jpg`} crossOrigin="anonymous" alt="Design Objective dropdown" className="w-full" style={{ height: "30vh", objectFit: "cover", objectPosition: "60% 30%" }} />
+              <img src={`${base}screenshot-design-objective.jpg`} crossOrigin="anonymous" alt="Design Objective dropdown" className="w-full" style={{ height: "30vh", objectFit: "cover", objectPosition: "top center" }} />
             </div>
             <p className="font-body text-[2.4vw] leading-snug" style={{ color: "#1A2332" }}>Select the primary performance goal from the dropdown. The objective focuses the AI formulation search on your specific requirement.</p>
           </div>

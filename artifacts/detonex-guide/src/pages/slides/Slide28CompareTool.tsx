@@ -1,4 +1,5 @@
 export default function Slide28CompareTool() {
+  const base = import.meta.env.BASE_URL;
   return (
     <div className="relative w-screen h-screen overflow-hidden" style={{ background: "#F8F7F4" }}>
       <div className="absolute top-0 left-0 w-[0.6vw] h-full" style={{ background: "#1A2332" }} />
@@ -10,25 +11,15 @@ export default function Slide28CompareTool() {
         <div className="w-[5vw] h-[0.4vh] mb-[3.5vh]" style={{ background: "#C8A84B" }} />
 
         <div className="flex gap-[3vw]">
-          <div className="flex-1">
-            <div className="p-[2.5vh_2.5vw] rounded-[0.8vw] mb-[2vh]" style={{ background: "#1A2332" }}>
-              <p className="font-body text-[2.2vw] mb-[2vh]" style={{ color: "rgba(248,247,244,0.7)" }}>Side-by-side metric table for any two candidates</p>
-              <div className="grid" style={{ gridTemplateColumns: "1fr 1fr 1fr" }}>
-                <div className="p-[1.2vh_1vw] font-display font-700 text-[2vw]" style={{ color: "#C8A84B", borderBottom: "1px solid rgba(200,168,75,0.2)" }}>Metric</div>
-                <div className="p-[1.2vh_1vw] font-display font-700 text-[2vw] text-center" style={{ color: "#C8A84B", borderBottom: "1px solid rgba(200,168,75,0.2)" }}>Candidate A</div>
-                <div className="p-[1.2vh_1vw] font-display font-700 text-[2vw] text-center" style={{ color: "#C8A84B", borderBottom: "1px solid rgba(200,168,75,0.2)" }}>Candidate B</div>
-                <div className="p-[1.2vh_1vw] font-body text-[1.9vw]" style={{ color: "rgba(248,247,244,0.7)", borderBottom: "1px solid rgba(248,247,244,0.08)" }}>Isp (s)</div>
-                <div className="p-[1.2vh_1vw] font-body text-[1.9vw] text-center rounded" style={{ color: "#1A2332", background: "#C8A84B", borderBottom: "1px solid rgba(248,247,244,0.08)" }}>265</div>
-                <div className="p-[1.2vh_1vw] font-body text-[1.9vw] text-center" style={{ color: "rgba(248,247,244,0.6)", borderBottom: "1px solid rgba(248,247,244,0.08)" }}>248</div>
-                <div className="p-[1.2vh_1vw] font-body text-[1.9vw]" style={{ color: "rgba(248,247,244,0.7)", borderBottom: "1px solid rgba(248,247,244,0.08)" }}>Impact (J)</div>
-                <div className="p-[1.2vh_1vw] font-body text-[1.9vw] text-center" style={{ color: "rgba(248,247,244,0.6)", borderBottom: "1px solid rgba(248,247,244,0.08)" }}>12</div>
-                <div className="p-[1.2vh_1vw] font-body text-[1.9vw] text-center rounded" style={{ color: "#1A2332", background: "#C8A84B", borderBottom: "1px solid rgba(248,247,244,0.08)" }}>18</div>
-                <div className="p-[1.2vh_1vw] font-body text-[1.9vw]" style={{ color: "rgba(248,247,244,0.7)" }}>VoD (m/s)</div>
-                <div className="p-[1.2vh_1vw] font-body text-[1.9vw] text-center rounded" style={{ color: "#1A2332", background: "#C8A84B" }}>7850</div>
-                <div className="p-[1.2vh_1vw] font-body text-[1.9vw] text-center" style={{ color: "rgba(248,247,244,0.6)" }}>7610</div>
-              </div>
-            </div>
-            <p className="font-body text-[2.2vw]" style={{ color: "#4A5568" }}>Highlighted cells indicate which candidate wins each metric. Use for trade-off analysis.</p>
+          <div className="flex-1 flex flex-col gap-[1.5vh]">
+            <img
+              src={`${base}screenshot-compare-modal.jpg`}
+              alt="Detonex Compare Tool showing side-by-side metric table for Candidate A vs B"
+              className="w-full rounded-[0.6vw]"
+              style={{ border: "1px solid rgba(26,35,50,0.15)" }}
+            />
+            <p className="font-body text-[1.7vw] text-center" style={{ color: "#4A5568" }}>Highlighted cells indicate which candidate wins each metric</p>
+            <p className="font-body text-[2.2vw]" style={{ color: "#4A5568" }}>Side-by-side metric table for any two candidates. Use for trade-off analysis.</p>
           </div>
 
           <div className="w-[28vw] flex flex-col gap-[2vh] justify-center">
@@ -39,6 +30,10 @@ export default function Slide28CompareTool() {
             <div className="p-[2vh_2vw] rounded-[0.6vw]" style={{ background: "#EDEAE3" }}>
               <p className="font-display font-700 text-[2.2vw] mb-[0.4vh]" style={{ color: "#1A2332" }}>Cross-session</p>
               <p className="font-body text-[2.1vw]" style={{ color: "#4A5568" }}>Compare candidates from different sessions by loading both first.</p>
+            </div>
+            <div className="p-[2vh_2vw] rounded-[0.6vw]" style={{ background: "#EDEAE3" }}>
+              <p className="font-display font-700 text-[2.2vw] mb-[0.4vh]" style={{ color: "#1A2332" }}>All metrics covered</p>
+              <p className="font-body text-[2.1vw]" style={{ color: "#4A5568" }}>Isp, VoD, PCJ, impact, friction, ESD, shelf life, and UN class in one view.</p>
             </div>
           </div>
         </div>

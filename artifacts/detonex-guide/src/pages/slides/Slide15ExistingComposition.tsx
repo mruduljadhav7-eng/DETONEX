@@ -17,7 +17,7 @@ export default function Slide15ExistingComposition() {
         <div className="flex gap-[3vw]">
           <div className="flex-1">
             <div className="rounded-[0.6vw] overflow-hidden border mb-[2vh]" style={{ borderColor: "#CCCAB8" }}>
-              <img src={`${base}screenshot-home.jpg`} crossOrigin="anonymous" alt="Existing Composition accordion" className="w-full" style={{ height: "28vh", objectFit: "cover", objectPosition: "0% 85%" }} />
+              <img src={`${base}screenshot-existing-composition.jpg`} crossOrigin="anonymous" alt="Existing Composition accordion" className="w-full" style={{ height: "28vh", objectFit: "cover", objectPosition: "top center" }} />
             </div>
             <div className="p-[1.5vh_1.5vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
               <p className="font-body text-[2.2vw]" style={{ color: "#4A5568" }}>Click to expand the accordion. Enter ingredient names and mass fractions (%) for your baseline formulation.</p>

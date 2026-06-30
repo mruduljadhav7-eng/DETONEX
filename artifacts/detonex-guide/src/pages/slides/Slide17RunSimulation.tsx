@@ -17,7 +17,7 @@ export default function Slide17RunSimulation() {
         <div className="flex gap-[3vw]">
           <div className="flex-1">
             <div className="rounded-[0.6vw] overflow-hidden border mb-[2.5vh]" style={{ borderColor: "rgba(200,168,75,0.4)" }}>
-              <img src={`${base}screenshot-home.jpg`} crossOrigin="anonymous" alt="Generate Formulations button" className="w-full" style={{ height: "28vh", objectFit: "cover", objectPosition: "0% 85%" }} />
+              <img src={`${base}screenshot-run-button.jpg`} crossOrigin="anonymous" alt="Generate Formulations button" className="w-full" style={{ height: "28vh", objectFit: "cover", objectPosition: "top center" }} />
             </div>
             <p className="font-body text-[2.3vw] leading-snug" style={{ color: "rgba(248,247,244,0.75)" }}>Click Run in the toolbar or the Generate Formulations button at the bottom of the form.</p>
           </div>

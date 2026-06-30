@@ -17,7 +17,7 @@ export default function Slide16AdvancedPhysics() {
         <div className="flex gap-[3vw]">
           <div className="flex-1">
             <div className="rounded-[0.6vw] overflow-hidden border mb-[2vh]" style={{ borderColor: "#CCCAB8" }}>
-              <img src={`${base}screenshot-home.jpg`} crossOrigin="anonymous" alt="Advanced Physics accordion" className="w-full" style={{ height: "28vh", objectFit: "cover", objectPosition: "0% 95%" }} />
+              <img src={`${base}screenshot-advanced-physics.jpg`} crossOrigin="anonymous" alt="Advanced Physics accordion" className="w-full" style={{ height: "28vh", objectFit: "cover", objectPosition: "top center" }} />
             </div>
             <div className="p-[1.5vh_1.5vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
               <p className="font-body text-[2vw]" style={{ color: "#4A5568" }}>Available in Advanced and Expert modes. Expand the accordion below the Constraints field.</p>

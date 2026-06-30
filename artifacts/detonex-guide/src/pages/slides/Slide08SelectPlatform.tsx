@@ -16,7 +16,7 @@ export default function Slide08SelectPlatform() {
 
         <div className="flex gap-[3vw]">
           <div className="flex-1 rounded-[0.6vw] overflow-hidden border" style={{ borderColor: "#CCCAB8" }}>
-            <img src={`${base}screenshot-home.jpg`} crossOrigin="anonymous" alt="Platform selection grid" className="w-full" style={{ height: "48vh", objectFit: "cover", objectPosition: "top left" }} />
+            <img src={`${base}screenshot-platform-grid.jpg`} crossOrigin="anonymous" alt="Platform selection grid" className="w-full" style={{ height: "48vh", objectFit: "cover", objectPosition: "top left" }} />
           </div>
 
           <div className="w-[32vw] flex flex-col justify-center gap-[1.5vh]">

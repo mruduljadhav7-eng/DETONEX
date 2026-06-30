@@ -1,4 +1,5 @@
 export default function Slide25Stability() {
+  const base = import.meta.env.BASE_URL;
   return (
     <div className="relative w-screen h-screen overflow-hidden" style={{ background: "#F8F7F4" }}>
       <div className="absolute top-0 left-0 w-[0.6vw] h-full" style={{ background: "#1A2332" }} />
@@ -12,37 +13,28 @@ export default function Slide25Stability() {
         <div className="flex gap-[3vw]">
           <div className="flex-1 flex flex-col gap-[1.8vh]">
             <p className="font-body text-[2.2vw] mb-[0.5vh]" style={{ color: "#4A5568" }}>Chemical and thermal stability predictions based on Arrhenius kinetics and ingredient compatibility.</p>
-            <div className="flex items-center gap-[1.5vw] p-[1.5vh_1.8vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
-              <div className="w-[0.5vw] h-[3vh] rounded flex-shrink-0" style={{ background: "#C8A84B" }} />
-              <p className="font-body text-[2.3vw]" style={{ color: "#1A2332" }}>Predicted storage life at ambient temperature</p>
-            </div>
-            <div className="flex items-center gap-[1.5vw] p-[1.5vh_1.8vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
-              <div className="w-[0.5vw] h-[3vh] rounded flex-shrink-0" style={{ background: "#C8A84B" }} />
-              <p className="font-body text-[2.3vw]" style={{ color: "#1A2332" }}>Thermal decomposition onset temperature (°C)</p>
-            </div>
-            <div className="flex items-center gap-[1.5vw] p-[1.5vh_1.8vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
-              <div className="w-[0.5vw] h-[3vh] rounded flex-shrink-0" style={{ background: "#C8A84B" }} />
-              <p className="font-body text-[2.3vw]" style={{ color: "#1A2332" }}>Arrhenius activation energy (kJ/mol)</p>
-            </div>
-            <div className="flex items-center gap-[1.5vw] p-[1.5vh_1.8vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
-              <div className="w-[0.5vw] h-[3vh] rounded flex-shrink-0" style={{ background: "#C8A84B" }} />
-              <p className="font-body text-[2.3vw]" style={{ color: "#1A2332" }}>Compatibility flags for ingredient pairs</p>
-            </div>
-            <div className="flex items-center gap-[1.5vw] p-[1.5vh_1.8vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
-              <div className="w-[0.5vw] h-[3vh] rounded flex-shrink-0" style={{ background: "#C8A84B" }} />
-              <p className="font-body text-[2.3vw]" style={{ color: "#1A2332" }}>Recommended storage conditions</p>
-            </div>
+            {[
+              "Predicted storage life at ambient temperature",
+              "Thermal decomposition onset temperature (°C)",
+              "Arrhenius activation energy (kJ/mol)",
+              "Compatibility flags for ingredient pairs",
+              "Recommended storage conditions",
+            ].map((t) => (
+              <div key={t} className="flex items-center gap-[1.5vw] p-[1.5vh_1.8vw] rounded-[0.5vw]" style={{ background: "#EDEAE3" }}>
+                <div className="w-[0.5vw] h-[3vh] rounded flex-shrink-0" style={{ background: "#C8A84B" }} />
+                <p className="font-body text-[2.3vw]" style={{ color: "#1A2332" }}>{t}</p>
+              </div>
+            ))}
           </div>
 
-          <div className="w-[28vw] flex flex-col gap-[2vh]">
-            <div className="p-[3vh_2vw] rounded-[0.8vw] text-center" style={{ background: "#1A2332" }}>
-              <p className="font-display font-800 text-[4vw] leading-none" style={{ color: "#C8A84B" }}>Shelf Life</p>
-              <p className="font-body text-[2.2vw] mt-[0.8vh]" style={{ color: "rgba(248,247,244,0.7)" }}>Years at standard conditions</p>
-            </div>
-            <div className="p-[2vh_2vw] rounded-[0.6vw]" style={{ background: "#EDEAE3" }}>
-              <p className="font-display font-700 text-[2.2vw] mb-[0.4vh]" style={{ color: "#1A2332" }}>Compatibility matrix</p>
-              <p className="font-body text-[2vw]" style={{ color: "#4A5568" }}>Red flags indicate known reactive ingredient pairs that should not be combined.</p>
-            </div>
+          <div className="w-[34vw] flex-shrink-0 flex flex-col gap-[1vh]">
+            <img
+              src={`${base}screenshot-results-stability.jpg`}
+              alt="Detonex Stability tab showing shelf life, decomposition onset, compatibility matrix"
+              className="w-full rounded-[0.6vw]"
+              style={{ border: "1px solid rgba(26,35,50,0.15)" }}
+            />
+            <p className="font-body text-[1.7vw] text-center" style={{ color: "#4A5568" }}>Shelf life · Decomp. onset · Compatibility matrix</p>
           </div>
         </div>
       </div>
