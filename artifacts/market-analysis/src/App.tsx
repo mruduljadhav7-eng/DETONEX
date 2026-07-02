@@ -43,6 +43,10 @@ function SlideEditor() {
       if (event.key === " ") {
         event.preventDefault();
       }
+      if (event.key === "Escape") {
+        navigate(`/slide${slides[0].position}`);
+        return;
+      }
       if ((event.key === "ArrowLeft" || event.key === "ArrowUp") && currentIndex > 0) {
         navigate(`/slide${slides[currentIndex - 1].position}`);
       }
@@ -95,7 +99,29 @@ function SlideEditor() {
     const onTouchEnd = (event: TouchEvent) => {
       const dx = event.changedTouches[0].clientX - touchStartX;
       const dy = event.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) >= 10 || Math.abs(dy) >= 10) return;
+      const adx = Math.abs(dx);
+      const ady = Math.abs(dy);
+
+      // Horizontal swipe: at least 50px, more horizontal than vertical
+      const isSwipe = adx >= 50 && adx > ady;
+
+      if (isSwipe) {
+        touchHandledRef.current = true;
+        if (navigationDisabledRef.current) {
+          window.parent.postMessage({ type: "advanceSlide" }, "*");
+          return;
+        }
+        // Swipe right (dx > 0) → previous slide; swipe left (dx < 0) → next slide
+        if (dx > 0 && currentIndex > 0) {
+          navigate(`/slide${slides[currentIndex - 1].position}`);
+        } else if (dx < 0 && currentIndex < slides.length - 1) {
+          navigate(`/slide${slides[currentIndex + 1].position}`);
+        }
+        return;
+      }
+
+      // Tap: small movement only
+      if (adx >= 10 || ady >= 10) return;
       if (isInteractive(touchTarget)) return;
       touchHandledRef.current = true;
 
@@ -181,7 +207,8 @@ function SlideViewer() {
 
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== " ") return;
+      const forwarded = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " ", "Escape"];
+      if (!forwarded.includes(event.key)) return;
       if (event.key === " ") event.preventDefault();
       iframeRef.current?.contentWindow?.dispatchEvent(
         new KeyboardEvent("keydown", { key: event.key, code: event.code, bubbles: true }),
