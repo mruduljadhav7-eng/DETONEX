@@ -1,0 +1,202 @@
+[
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678901",
+    "position": 1,
+    "filepath": "src/pages/slides/Slide01Title.tsx",
+    "title": "Title — Detonex Market Analysis",
+    "description": "Cover slide: Detonex Market Position & Competitive Analysis for Indian defence and aerospace",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678902",
+    "position": 2,
+    "filepath": "src/pages/slides/Slide02MarketLandscape.tsx",
+    "title": "Global Market Landscape",
+    "description": "Four key market stats: $320M global market, 8-12% CAGR, ₹6.21L Cr India defence budget, 100% import dependency",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678903",
+    "position": 3,
+    "filepath": "src/pages/slides/Slide03Problem.tsx",
+    "title": "The Problem with Existing Tools",
+    "description": "Four pain points: export-controlled tools, single-domain silos, no AI optimiser, no offline UX",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678904",
+    "position": 4,
+    "filepath": "src/pages/slides/Slide04EXPLO5.tsx",
+    "title": "Competitor — EXPLO5 6.x",
+    "description": "EXPLO5 profile: strengths, limitations, domain coverage. ~€8,000/seat, NATO-restricted",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678905",
+    "position": 5,
+    "filepath": "src/pages/slides/Slide05CHEETAH.tsx",
+    "title": "Competitor — CHEETAH 2.0",
+    "description": "CHEETAH profile: gold-standard EOS, US DOE controlled — not available to India under any licence",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678906",
+    "position": 6,
+    "filepath": "src/pages/slides/Slide06ICT.tsx",
+    "title": "Competitor — ICT Thermodynamic Code",
+    "description": "ICT (Fraunhofer) profile: academic thermochem, opaque pricing, no ballistics or optimiser",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678907",
+    "position": 7,
+    "filepath": "src/pages/slides/Slide07ProPEP.tsx",
+    "title": "Competitor — ProPEP / ProPEP3",
+    "description": "ProPEP profile: free, open-source, CLI-only, thermochem only — no support",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678908",
+    "position": 8,
+    "filepath": "src/pages/slides/Slide08BurnSim.tsx",
+    "title": "Competitor — BurnSim / OpenMotor",
+    "description": "BurnSim profile: $49 hobbyist grain simulator, no energetics physics beyond burn rate",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678909",
+    "position": 9,
+    "filepath": "src/pages/slides/Slide09ROCSIM.tsx",
+    "title": "Competitor — ROCSIM",
+    "description": "ROCSIM profile: $125/yr hobby flight simulation, zero energetics coverage",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678910",
+    "position": 10,
+    "filepath": "src/pages/slides/Slide10DomainMatrix.tsx",
+    "title": "Physics Domain Coverage Matrix",
+    "description": "8×7 matrix comparing all tools across all physics domains — Detonex is the only full-coverage platform",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678911",
+    "position": 11,
+    "filepath": "src/pages/slides/Slide11InputParams.tsx",
+    "title": "Input Parameter Depth",
+    "description": "Horizontal bar chart: Detonex accepts 47+ inputs vs. 6-18 for competitors",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678912",
+    "position": 12,
+    "filepath": "src/pages/slides/Slide12OutputMetrics.tsx",
+    "title": "Output Metrics Breadth",
+    "description": "Horizontal bar chart: Detonex produces 35+ output metrics vs. 5-14 for competitors",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678913",
+    "position": 13,
+    "filepath": "src/pages/slides/Slide13NovelFeatures.tsx",
+    "title": "Novel Features — Detonex Only",
+    "description": "Five unique capabilities: AI optimiser, ageing/shelf-life, climate-zone mission profile, 7-platform simultaneous, offline-capable",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678914",
+    "position": 14,
+    "filepath": "src/pages/slides/Slide14UXComparison.tsx",
+    "title": "User Experience Comparison",
+    "description": "Dot-score comparison table across 5 UX axes: ease of use, input flexibility, output richness, workflow integration, offline capability",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678915",
+    "position": 15,
+    "filepath": "src/pages/slides/Slide15Reliability.tsx",
+    "title": "Reliability & Validation",
+    "description": "Accuracy metrics (±2% Isp, ±3% VoD, ±5% burn time) and validation source comparison table",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678916",
+    "position": 16,
+    "filepath": "src/pages/slides/Slide16GlobalPricing.tsx",
+    "title": "Global Pricing Landscape",
+    "description": "Price bar chart: EXPLO5 ~$9k, CHEETAH unavailable, ICT ~$6k, BurnSim $49, ROCSIM $125, ProPEP free",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678917",
+    "position": 17,
+    "filepath": "src/pages/slides/Slide17PricingProposal.tsx",
+    "title": "Detonex Pricing — India Market",
+    "description": "Three pricing tiers: Academic ₹4.5L/seat/yr, Professional ₹12L/seat/yr, Enterprise ₹35L/programme/yr",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678918",
+    "position": 18,
+    "filepath": "src/pages/slides/Slide18TCO.tsx",
+    "title": "5-Year Total Cost of Ownership",
+    "description": "TCO comparison: Legacy stack ₹200L (partial coverage) vs. Detonex Enterprise ₹175L (full coverage)",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678919",
+    "position": 19,
+    "filepath": "src/pages/slides/Slide19CustomerMap.tsx",
+    "title": "Target Customer Map",
+    "description": "Six target organisations: DRDO HEMRL, DRDO ARDE, DRDO DRDL, HAL, Munitions India Ltd, Solar Industries",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678920",
+    "position": 20,
+    "filepath": "src/pages/slides/Slide20MakeInIndia.tsx",
+    "title": "Atmanirbhar Bharat Alignment",
+    "description": "Make in India alignment: 25% domestic procurement reserve, zero domestic competitors, GeM procurement pathway",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678921",
+    "position": 21,
+    "filepath": "src/pages/slides/Slide21Integration.tsx",
+    "title": "Integration & Deployment",
+    "description": "Three deployment modes: Desktop air-gapped, Private cloud on-prem, SaaS India data residency",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678922",
+    "position": 22,
+    "filepath": "src/pages/slides/Slide22Roadmap.tsx",
+    "title": "Product Roadmap — 24 Months",
+    "description": "Four milestone timeline: Q3 2026 launch, Q1 2027 GeM+Enterprise, Q3 2027 API+custom DB, Q2 2028 multi-physics",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678923",
+    "position": 23,
+    "filepath": "src/pages/slides/Slide23WhyDetonexWins.tsx",
+    "title": "Why Detonex Wins",
+    "description": "Six competitive advantages: full coverage, no ITAR risk, lower TCO, air-gap, AI optimiser, Atmanirbhar",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678924",
+    "position": 24,
+    "filepath": "src/pages/slides/Slide24NextSteps.tsx",
+    "title": "Recommended Next Steps",
+    "description": "Three steps: 60-day pilot trial at HEMRL, DPP/GeM programme licence, full deployment and training roll-out",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678925",
+    "position": 25,
+    "filepath": "src/pages/slides/Slide25BackMatter.tsx",
+    "title": "Back Matter — Contact",
+    "description": "Closing slide: Valyris Systems contact details, pilot enquiry address, classification footer",
+    "speakerNotes": ""
+  }
+]

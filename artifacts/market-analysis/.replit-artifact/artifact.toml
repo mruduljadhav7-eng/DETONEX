@@ -1,0 +1,31 @@
+kind = "slides"
+previewPath = "/market-analysis/"
+title = "Detonex — Market Position & Competitive Analysis"
+version = "1.0.0"
+id = "artifacts/market-analysis"
+router = "path"
+
+[[integratedSkills]]
+name = "slides"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/market-analysis/" ]
+localPort = 19657
+
+[services.development]
+run = "pnpm --filter @workspace/market-analysis run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/market-analysis", "run", "build" ]
+publicDir = "artifacts/market-analysis/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19657"
+BASE_PATH = "/market-analysis/"
