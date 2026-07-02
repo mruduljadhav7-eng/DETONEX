@@ -1,80 +1,166 @@
 export default function Slide14UXComparison() {
-  function ScoreRow({ axis, detonex, explo5, cheetah, propep, burnsim }: {
-    axis: string; detonex: number; explo5: number; cheetah: number; propep: number; burnsim: number;
-  }) {
-    function Pip({ score, isDetonex }: { score: number; isDetonex?: boolean }) {
-      return (
-        <div style={{ display: "flex", gap: "0.3vw", alignItems: "center" }}>
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => (
-            <div
-              key={i}
-              style={{
-                width: isDetonex ? "1.3vw" : "1vw",
-                height: isDetonex ? "1.3vw" : "1vw",
-                borderRadius: "50%",
-                background: i <= score ? (isDetonex ? "#C8A84B" : "#1A2332") : "#EDEAE3",
-                opacity: i <= score ? 1 : 1,
-              }}
-            />
-          ))}
-        </div>
-      );
-    }
+  const cx = 50;
+  const cy = 50;
+  const maxR = 38;
 
-    return (
-      <tr style={{ borderBottom: "0.15vh solid #EDEAE3" }}>
-        <td style={{ padding: "1.8vh 1.2vw", fontFamily: "var(--font-body-family)", fontSize: "2.7vw", fontWeight: 600, color: "#1A2332", width: "18vw" }}>{axis}</td>
-        <td style={{ padding: "1.8vh 1.2vw", background: "#f0fdf4" }}><Pip score={detonex} isDetonex /></td>
-        <td style={{ padding: "1.8vh 1.2vw" }}><Pip score={explo5} /></td>
-        <td style={{ padding: "1.8vh 1.2vw" }}><Pip score={cheetah} /></td>
-        <td style={{ padding: "1.8vh 1.2vw" }}><Pip score={propep} /></td>
-        <td style={{ padding: "1.8vh 1.2vw" }}><Pip score={burnsim} /></td>
-      </tr>
-    );
+  const axes = [
+    { label: "Ease of Use", cos: 0, sin: -1 },
+    { label: "Input Flex", cos: 0.951057, sin: -0.309017 },
+    { label: "Output Richness", cos: 0.587785, sin: 0.809017 },
+    { label: "Workflow Integ.", cos: -0.587785, sin: 0.809017 },
+    { label: "Offline Capable", cos: -0.951057, sin: -0.309017 },
+  ];
+
+  function pts(scores: number[]) {
+    return scores
+      .map((v, i) => {
+        const r = (v / 10) * maxR;
+        return `${(cx + r * axes[i].cos).toFixed(1)},${(cy + r * axes[i].sin).toFixed(1)}`;
+      })
+      .join(" ");
   }
+
+  function axisEnd(i: number) {
+    return { x: cx + maxR * axes[i].cos, y: cy + maxR * axes[i].sin };
+  }
+
+  function labelPos(i: number) {
+    const r = maxR + 9;
+    return { x: cx + r * axes[i].cos, y: cy + r * axes[i].sin };
+  }
+
+  const gridRings = [10, 6, 3];
+
+  const series = [
+    { name: "Detonex", scores: [9, 10, 10, 9, 10], color: "#C8A84B", opacity: 0.35, stroke: "#C8A84B", sw: 1.0, zOrder: 5 },
+    { name: "EXPLO5", scores: [5, 5, 5, 3, 7], color: "#1A2332", opacity: 0.18, stroke: "#1A2332", sw: 0.5, zOrder: 4 },
+    { name: "CHEETAH", scores: [2, 4, 4, 2, 6], color: "#6B7280", opacity: 0.15, stroke: "#6B7280", sw: 0.5, zOrder: 3 },
+    { name: "ProPEP", scores: [2, 3, 2, 1, 9], color: "#9CA3AF", opacity: 0.12, stroke: "#9CA3AF", sw: 0.5, zOrder: 2 },
+    { name: "BurnSim", scores: [8, 3, 3, 3, 8], color: "#D1D5DB", opacity: 0.1, stroke: "#D1D5DB", sw: 0.5, zOrder: 1 },
+  ];
+
+  const labelAnchors = ["middle", "start", "start", "end", "end"] as const;
+  const labelDy = ["-0.5em", "0.35em", "0.35em", "0.35em", "0.35em"];
 
   return (
     <div className="relative w-screen h-screen overflow-hidden" style={{ background: "#F8F7F4" }}>
       <div className="absolute top-0 left-0 right-0" style={{ height: "0.5vh", background: "#C8A84B" }} />
-      <div className="relative h-full flex flex-col" style={{ paddingLeft: "6vw", paddingRight: "6vw", paddingTop: "4.5vh", paddingBottom: "4vh" }}>
-        <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2vw", fontWeight: 700, color: "#C8A84B", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "0.8vh" }}>
+
+      <div className="relative h-full flex flex-col" style={{ paddingLeft: "6vw", paddingRight: "6vw", paddingTop: "4vh", paddingBottom: "3.5vh" }}>
+        <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2vw", fontWeight: 700, color: "#C8A84B", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "0.6vh" }}>
           Section 3 — Head-to-Head Comparison
         </div>
-        <div style={{ fontFamily: "var(--font-display-family)", fontSize: "4.8vw", fontWeight: 800, color: "#1A2332", lineHeight: 1, letterSpacing: "-0.01em", marginBottom: "3vh" }}>
-          User Experience Comparison
+        <div style={{ fontFamily: "var(--font-display-family)", fontSize: "4.8vw", fontWeight: 800, color: "#1A2332", lineHeight: 1, letterSpacing: "-0.01em", marginBottom: "2.5vh" }}>
+          User Experience Radar
         </div>
 
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead>
-            <tr style={{ background: "#1A2332" }}>
-              <th style={{ textAlign: "left", padding: "1.4vh 1.2vw", fontFamily: "var(--font-body-family)", fontSize: "2.3vw", fontWeight: 700, color: "#C8A84B", width: "18vw" }}>Attribute</th>
-              <th style={{ textAlign: "center", padding: "1.4vh 1vw", fontFamily: "var(--font-display-family)", fontSize: "2.3vw", fontWeight: 800, color: "#C8A84B" }}>DETONEX</th>
-              <th style={{ textAlign: "center", padding: "1.4vh 1vw", fontFamily: "var(--font-body-family)", fontSize: "2.3vw", fontWeight: 600, color: "rgba(248,247,244,0.75)" }}>EXPLO5</th>
-              <th style={{ textAlign: "center", padding: "1.4vh 1vw", fontFamily: "var(--font-body-family)", fontSize: "2.3vw", fontWeight: 600, color: "rgba(248,247,244,0.75)" }}>CHEETAH</th>
-              <th style={{ textAlign: "center", padding: "1.4vh 1vw", fontFamily: "var(--font-body-family)", fontSize: "2.3vw", fontWeight: 600, color: "rgba(248,247,244,0.75)" }}>ProPEP</th>
-              <th style={{ textAlign: "center", padding: "1.4vh 1vw", fontFamily: "var(--font-body-family)", fontSize: "2.3vw", fontWeight: 600, color: "rgba(248,247,244,0.75)" }}>BurnSim</th>
-            </tr>
-          </thead>
-          <tbody>
-            <ScoreRow axis="Ease of Use" detonex={9} explo5={5} cheetah={2} propep={2} burnsim={8} />
-            <ScoreRow axis="Input Flexibility" detonex={10} explo5={5} cheetah={4} propep={3} burnsim={3} />
-            <ScoreRow axis="Output Richness" detonex={10} explo5={5} cheetah={4} propep={2} burnsim={3} />
-            <ScoreRow axis="Workflow Integration" detonex={9} explo5={3} cheetah={2} propep={1} burnsim={3} />
-            <ScoreRow axis="Offline Capability" detonex={10} explo5={7} cheetah={6} propep={9} burnsim={8} />
-          </tbody>
-        </table>
+        <div style={{ display: "flex", flex: 1, gap: "4vw", alignItems: "center" }}>
+          {/* Radar chart */}
+          <div style={{ flex: "0 0 46vw", height: "62vh" }}>
+            <svg viewBox="-15 -15 130 130" style={{ width: "100%", height: "100%" }}>
+              {/* Grid rings */}
+              {gridRings.map((v) => (
+                <polygon
+                  key={v}
+                  points={pts(axes.map(() => v))}
+                  fill="none"
+                  stroke="#1A2332"
+                  strokeOpacity={0.12}
+                  strokeWidth={0.4}
+                />
+              ))}
+              {/* Outer ring */}
+              <polygon points={pts(axes.map(() => 10))} fill="none" stroke="#1A2332" strokeOpacity={0.2} strokeWidth={0.5} />
 
-        <div style={{ display: "flex", gap: "2vw", marginTop: "3vh", alignItems: "center" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.5vw" }}>
-            <div style={{ width: "1.3vw", height: "1.3vw", borderRadius: "50%", background: "#C8A84B" }} />
-            <span style={{ fontFamily: "var(--font-body-family)", fontSize: "2.3vw", color: "#4A5568" }}>Detonex</span>
+              {/* Axis lines */}
+              {axes.map((_, i) => {
+                const end = axisEnd(i);
+                return (
+                  <line
+                    key={i}
+                    x1={cx}
+                    y1={cy}
+                    x2={end.x}
+                    y2={end.y}
+                    stroke="#1A2332"
+                    strokeOpacity={0.2}
+                    strokeWidth={0.35}
+                  />
+                );
+              })}
+
+              {/* Series polygons — back to front */}
+              {[...series].reverse().map((s) => (
+                <polygon
+                  key={s.name}
+                  points={pts(s.scores)}
+                  fill={s.color}
+                  fillOpacity={s.opacity}
+                  stroke={s.stroke}
+                  strokeWidth={s.sw}
+                  strokeOpacity={0.8}
+                />
+              ))}
+
+              {/* Axis labels */}
+              {axes.map((ax, i) => {
+                const lp = labelPos(i);
+                return (
+                  <text
+                    key={i}
+                    x={lp.x}
+                    y={lp.y}
+                    textAnchor={labelAnchors[i]}
+                    dy={labelDy[i]}
+                    fontSize="4.8"
+                    fontWeight="600"
+                    fill="#1A2332"
+                    fontFamily="var(--font-body-family)"
+                  >
+                    {ax.label}
+                  </text>
+                );
+              })}
+
+              {/* Center dot */}
+              <circle cx={cx} cy={cy} r={0.8} fill="#C8A84B" />
+            </svg>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.5vw" }}>
-            <div style={{ width: "1vw", height: "1vw", borderRadius: "50%", background: "#1A2332" }} />
-            <span style={{ fontFamily: "var(--font-body-family)", fontSize: "2.3vw", color: "#4A5568" }}>Competitor (filled = score out of 10)</span>
-          </div>
-          <div style={{ marginLeft: "auto", fontFamily: "var(--font-body-family)", fontSize: "2.3vw", fontWeight: 700, color: "#16a34a" }}>
-            Detonex leads on 4 of 5 axes — the only platform scoring above 7 across all dimensions
+
+          {/* Legend + key callout */}
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "2.5vh" }}>
+            {series.map((s) => (
+              <div key={s.name} style={{ display: "flex", alignItems: "center", gap: "1.2vw" }}>
+                <div
+                  style={{
+                    width: "2.4vw",
+                    height: "2.4vw",
+                    background: s.color,
+                    opacity: s.name === "Detonex" ? 1 : 0.55,
+                    borderRadius: "0.2vw",
+                    flexShrink: 0,
+                  }}
+                />
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.8vw", fontWeight: s.name === "Detonex" ? 700 : 500, color: "#1A2332" }}>
+                  {s.name}
+                </div>
+                <div style={{ marginLeft: "auto", fontFamily: "var(--font-display-family)", fontSize: "2.6vw", fontWeight: 800, color: s.name === "Detonex" ? "#C8A84B" : "#4A5568" }}>
+                  {s.scores.reduce((a, b) => a + b, 0)}/50
+                </div>
+              </div>
+            ))}
+
+            <div
+              style={{
+                marginTop: "2vh",
+                borderLeft: "0.35vw solid #C8A84B",
+                paddingLeft: "1.5vw",
+              }}
+            >
+              <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.8vw", fontWeight: 700, color: "#1A2332", lineHeight: 1.35 }}>
+                Detonex scores 48/50 — the only platform above 7 on all five axes simultaneously.
+              </div>
+            </div>
           </div>
         </div>
       </div>

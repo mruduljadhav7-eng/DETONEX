@@ -7,7 +7,7 @@ export default function Slide22Roadmap() {
           Section 5 — Strategic Fit
         </div>
         <div style={{ fontFamily: "var(--font-display-family)", fontSize: "4.8vw", fontWeight: 800, color: "#1A2332", lineHeight: 1, letterSpacing: "-0.01em", marginBottom: "5vh" }}>
-          Product Roadmap — 24 Months
+          Product Roadmap — 2025 to 2027
         </div>
 
         {/* Timeline rail */}
@@ -17,43 +17,43 @@ export default function Slide22Roadmap() {
 
           {/* Milestone cards */}
           <div style={{ display: "flex", justifyContent: "space-between", position: "relative", zIndex: 1 }}>
-            {/* Q3 2026 — NOW */}
+            {/* Q3 2026 — LAUNCH */}
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "20vw" }}>
               <div style={{ background: "#1A2332", borderRadius: "0.5vw", padding: "2.5vh 1.5vw", marginBottom: "2.5vh", width: "100%" }}>
                 <div style={{ fontFamily: "var(--font-display-family)", fontSize: "2.6vw", fontWeight: 800, color: "#C8A84B", marginBottom: "0.8vh" }}>Q3 2026 — Now</div>
                 <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.4vw", fontWeight: 700, color: "#F8F7F4", marginBottom: "0.8vh", lineHeight: 1.2 }}>Market Launch</div>
-                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.3vw", color: "rgba(248,247,244,0.7)", lineHeight: 1.3 }}>v1.0 general availability. Academic and Professional tiers. DRDO pilot onboarding.</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.2vw", color: "rgba(248,247,244,0.7)", lineHeight: 1.3 }}>v1.0 GA. Academic + Professional tiers. DRDO HEMRL pilot onboarding begins.</div>
               </div>
               <div style={{ width: "1.2vw", height: "1.2vw", borderRadius: "50%", background: "#C8A84B", border: "0.3vw solid #1A2332" }} />
             </div>
 
-            {/* Q1 2027 */}
+            {/* Q4 2026 — Monte-Carlo */}
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "20vw", marginTop: "15vh" }}>
               <div style={{ width: "1.2vw", height: "1.2vw", borderRadius: "50%", background: "#C8A84B", border: "0.3vw solid #1A2332", marginBottom: "2.5vh" }} />
               <div style={{ background: "#EDEAE3", borderRadius: "0.5vw", padding: "2.5vh 1.5vw", width: "100%", borderLeft: "0.4vw solid #C8A84B" }}>
-                <div style={{ fontFamily: "var(--font-display-family)", fontSize: "2.6vw", fontWeight: 800, color: "#C8A84B", marginBottom: "0.8vh" }}>Q1 2027</div>
-                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.4vw", fontWeight: 700, color: "#1A2332", marginBottom: "0.8vh", lineHeight: 1.2 }}>GeM Registration + Enterprise</div>
-                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.3vw", color: "#4A5568", lineHeight: 1.3 }}>GeM portal listing. Enterprise tier release. OFB/HAL programme procurement track.</div>
+                <div style={{ fontFamily: "var(--font-display-family)", fontSize: "2.6vw", fontWeight: 800, color: "#C8A84B", marginBottom: "0.8vh" }}>Q4 2026</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.4vw", fontWeight: 700, color: "#1A2332", marginBottom: "0.8vh", lineHeight: 1.2 }}>Monte-Carlo Sensitivity Engine</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.2vw", color: "#4A5568", lineHeight: 1.3 }}>Stochastic uncertainty quantification for Isp, VoD, burn time. GeM portal listing and first Enterprise contracts.</div>
               </div>
             </div>
 
-            {/* Q3 2027 */}
+            {/* Q2 2027 — CONOPS */}
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "20vw" }}>
               <div style={{ background: "#EDEAE3", borderRadius: "0.5vw", padding: "2.5vh 1.5vw", marginBottom: "2.5vh", width: "100%", borderLeft: "0.4vw solid #C8A84B" }}>
-                <div style={{ fontFamily: "var(--font-display-family)", fontSize: "2.6vw", fontWeight: 800, color: "#C8A84B", marginBottom: "0.8vh" }}>Q3 2027</div>
-                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.4vw", fontWeight: 700, color: "#1A2332", marginBottom: "0.8vh", lineHeight: 1.2 }}>API + Custom Ingredient DB</div>
-                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.3vw", color: "#4A5568", lineHeight: 1.3 }}>REST API for PLM/PDM integration. Custom classified ingredient databases for Enterprise.</div>
+                <div style={{ fontFamily: "var(--font-display-family)", fontSize: "2.6vw", fontWeight: 800, color: "#C8A84B", marginBottom: "0.8vh" }}>Q2 2027</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.4vw", fontWeight: 700, color: "#1A2332", marginBottom: "0.8vh", lineHeight: 1.2 }}>CONOPS Mission Module</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.2vw", color: "#4A5568", lineHeight: 1.3 }}>Concept-of-operations scenario builder — links weapon system performance to mission parameters end-to-end.</div>
               </div>
               <div style={{ width: "1.2vw", height: "1.2vw", borderRadius: "50%", background: "#C8A84B", border: "0.3vw solid #1A2332" }} />
             </div>
 
-            {/* Q2 2028 */}
+            {/* Q3 2027 — DRDO-Chain API */}
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "20vw", marginTop: "15vh" }}>
               <div style={{ width: "1.2vw", height: "1.2vw", borderRadius: "50%", background: "#1A2332", border: "0.3vw solid #C8A84B", marginBottom: "2.5vh" }} />
               <div style={{ background: "#EDEAE3", borderRadius: "0.5vw", padding: "2.5vh 1.5vw", width: "100%", borderLeft: "0.4vw solid #4A5568" }}>
-                <div style={{ fontFamily: "var(--font-display-family)", fontSize: "2.6vw", fontWeight: 800, color: "#4A5568", marginBottom: "0.8vh" }}>Q2 2028 — Horizon</div>
-                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.4vw", fontWeight: 700, color: "#1A2332", marginBottom: "0.8vh", lineHeight: 1.2 }}>Multi-physics Coupling</div>
-                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.3vw", color: "#4A5568", lineHeight: 1.3 }}>FEA coupling for warhead structural modelling. Export-market preparation for Friendly-Nation partner licences.</div>
+                <div style={{ fontFamily: "var(--font-display-family)", fontSize: "2.6vw", fontWeight: 800, color: "#4A5568", marginBottom: "0.8vh" }}>Q3 2027 — Horizon</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.4vw", fontWeight: 700, color: "#1A2332", marginBottom: "0.8vh", lineHeight: 1.2 }}>DRDO Supply-Chain API</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.2vw", color: "#4A5568", lineHeight: 1.3 }}>REST API integration with DRDO PLM/PDM systems. Classified ingredient database federation for Enterprise.</div>
               </div>
             </div>
           </div>

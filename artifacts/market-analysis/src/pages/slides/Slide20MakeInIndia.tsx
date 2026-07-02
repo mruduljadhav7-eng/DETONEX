@@ -18,21 +18,21 @@ export default function Slide20MakeInIndia() {
         {/* 3 large stat cards */}
         <div style={{ display: "flex", gap: "2vw", marginBottom: "4vh" }}>
           <div style={{ flex: 1, background: "rgba(248,247,244,0.06)", border: "0.15vw solid rgba(200,168,75,0.4)", borderRadius: "0.5vw", padding: "3vh 2vw", textAlign: "center" }}>
-            <div style={{ fontFamily: "var(--font-display-family)", fontSize: "7vw", fontWeight: 800, color: "#C8A84B", lineHeight: 1, marginBottom: "1vh" }}>25%</div>
-            <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.6vw", fontWeight: 600, color: "#F8F7F4", lineHeight: 1.3 }}>
-              Defence procurement reserved for domestic industry under Make in India
+            <div style={{ fontFamily: "var(--font-display-family)", fontSize: "6.5vw", fontWeight: 800, color: "#C8A84B", lineHeight: 1, marginBottom: "1vh" }}>68%</div>
+            <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.5vw", fontWeight: 600, color: "#F8F7F4", lineHeight: 1.3 }}>
+              Of defence simulation tools are dual-use and subject to US/EU export controls — none licensed to Indian agencies
             </div>
           </div>
           <div style={{ flex: 1, background: "rgba(248,247,244,0.06)", border: "0.15vw solid rgba(200,168,75,0.4)", borderRadius: "0.5vw", padding: "3vh 2vw", textAlign: "center" }}>
-            <div style={{ fontFamily: "var(--font-display-family)", fontSize: "7vw", fontWeight: 800, color: "#C8A84B", lineHeight: 1, marginBottom: "1vh" }}>&#8377;0</div>
-            <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.6vw", fontWeight: 600, color: "#F8F7F4", lineHeight: 1.3 }}>
-              Competing India-origin energetics simulation platforms exist — zero domestic supply
+            <div style={{ fontFamily: "var(--font-display-family)", fontSize: "6.5vw", fontWeight: 800, color: "#C8A84B", lineHeight: 1, marginBottom: "1vh" }}>Cat-II</div>
+            <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.5vw", fontWeight: 600, color: "#F8F7F4", lineHeight: 1.3 }}>
+              DAP 2020 classification — Detonex qualifies for Buy (Indian — IDDM) preference in MoD procurement
             </div>
           </div>
           <div style={{ flex: 1, background: "rgba(248,247,244,0.06)", border: "0.15vw solid rgba(200,168,75,0.4)", borderRadius: "0.5vw", padding: "3vh 2vw", textAlign: "center" }}>
-            <div style={{ fontFamily: "var(--font-display-family)", fontSize: "7vw", fontWeight: 800, color: "#C8A84B", lineHeight: 1, marginBottom: "1vh" }}>GeM</div>
-            <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.6vw", fontWeight: 600, color: "#F8F7F4", lineHeight: 1.3 }}>
-              Government e-Marketplace procurement pathway — direct DPSU and government channel
+            <div style={{ fontFamily: "var(--font-display-family)", fontSize: "6.5vw", fontWeight: 800, color: "#C8A84B", lineHeight: 1, marginBottom: "1vh" }}>GeM</div>
+            <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.5vw", fontWeight: 600, color: "#F8F7F4", lineHeight: 1.3 }}>
+              Government e-Marketplace listing enables direct procurement by DPSUs and government laboratories
             </div>
           </div>
         </div>
@@ -42,19 +42,13 @@ export default function Slide20MakeInIndia() {
           <div style={{ display: "flex", alignItems: "flex-start", gap: "1.5vw" }}>
             <div style={{ width: "0.5vw", height: "3vh", background: "#C8A84B", flexShrink: 0, marginTop: "0.3vh" }} />
             <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.8vw", fontWeight: 600, color: "#F8F7F4", lineHeight: 1.4 }}>
-              Developed, maintained, and supported entirely in India — IP sovereign, no foreign technology dependency
+              Developed, maintained, and supported entirely within India — sovereign IP, zero foreign technology dependency
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "flex-start", gap: "1.5vw" }}>
             <div style={{ width: "0.5vw", height: "3vh", background: "#C8A84B", flexShrink: 0, marginTop: "0.3vh" }} />
             <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.8vw", fontWeight: 600, color: "#F8F7F4", lineHeight: 1.4 }}>
-              Eligible for IDDM classification — product can be listed on positive indigenisation list for MoD procurement policy compliance
-            </div>
-          </div>
-          <div style={{ display: "flex", alignItems: "flex-start", gap: "1.5vw" }}>
-            <div style={{ width: "0.5vw", height: "3vh", background: "#C8A84B", flexShrink: 0, marginTop: "0.3vh" }} />
-            <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.8vw", fontWeight: 600, color: "#F8F7F4", lineHeight: 1.4 }}>
-              Removes India's ITAR exposure — no US Department of State involvement in routine energetics design workflow
+              Eliminates ITAR exposure entirely — no US Department of State involvement in routine energetics design workflow
             </div>
           </div>
         </div>
