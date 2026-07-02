@@ -37,6 +37,14 @@ function SlideEditor() {
 
   useEffect(() => {
     if (currentIndex === -1) return;
+    window.parent.postMessage(
+      { type: "slideChanged", position: slides[currentIndex].position },
+      "*",
+    );
+  }, [currentIndex]);
+
+  useEffect(() => {
+    if (currentIndex === -1) return;
 
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (navigationDisabledRef.current) return;
@@ -189,6 +197,9 @@ function AllSlides() {
 // This component is used for the deployed view at `/`
 function SlideViewer() {
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [notesOpen, setNotesOpen] = useState(false);
+
   const [dims, setDims] = useState(() => ({
     width: Math.min(window.innerWidth, window.innerHeight * (16 / 9)),
     height: Math.min(window.innerHeight, window.innerWidth * (9 / 16)),
@@ -205,34 +216,222 @@ function SlideViewer() {
     return () => window.removeEventListener("resize", update);
   }, []);
 
+  const navigateTo = (index: number) => {
+    if (index < 0 || index >= slides.length) return;
+    setCurrentIndex(index);
+    iframeRef.current?.contentWindow?.postMessage(
+      { type: "navigateToSlide", position: slides[index].position },
+      "*",
+    );
+  };
+
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "n" || event.key === "N") {
+        setNotesOpen((prev) => !prev);
+        return;
+      }
       const forwarded = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " ", "Escape"];
       if (!forwarded.includes(event.key)) return;
       if (event.key === " ") event.preventDefault();
-      iframeRef.current?.contentWindow?.dispatchEvent(
-        new KeyboardEvent("keydown", { key: event.key, code: event.code, bubbles: true }),
-      );
+      if (event.key === "Escape") {
+        navigateTo(0);
+        return;
+      }
+      if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        setCurrentIndex((prev) => {
+          const next = Math.max(0, prev - 1);
+          iframeRef.current?.contentWindow?.postMessage(
+            { type: "navigateToSlide", position: slides[next].position },
+            "*",
+          );
+          return next;
+        });
+      } else {
+        setCurrentIndex((prev) => {
+          const next = Math.min(slides.length - 1, prev + 1);
+          iframeRef.current?.contentWindow?.postMessage(
+            { type: "navigateToSlide", position: slides[next].position },
+            "*",
+          );
+          return next;
+        });
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type === "slideChanged" && typeof event.data.position === "number") {
+        const idx = slides.findIndex((s) => s.position === event.data.position);
+        if (idx !== -1) setCurrentIndex(idx);
+      } else if (event.data?.type === "advanceSlide") {
+        setCurrentIndex((prev) => {
+          const next = Math.min(slides.length - 1, prev + 1);
+          iframeRef.current?.contentWindow?.postMessage(
+            { type: "navigateToSlide", position: slides[next].position },
+            "*",
+          );
+          return next;
+        });
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
   const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   const firstPosition = slides.length > 0 ? slides[0].position : 1;
+  const currentSlide = slides[currentIndex];
+  const notes = currentSlide?.speakerNotes ?? "";
 
   return (
     <div
-      className="slide-viewer h-screen w-screen overflow-hidden bg-black flex items-center justify-center"
+      className="slide-viewer h-screen w-screen overflow-hidden bg-black flex flex-col items-center justify-center"
       onClick={() => iframeRef.current?.focus()}
     >
       <iframe
         ref={iframeRef}
         src={`${base}/slide${firstPosition}`}
-        style={{ width: dims.width, height: dims.height, border: "none" }}
+        style={{ width: dims.width, height: dims.height, border: "none", flexShrink: 0 }}
         onLoad={() => iframeRef.current?.focus()}
         title="Slide viewer"
       />
+
+      <button
+        onClick={(e) => { e.stopPropagation(); setNotesOpen((prev) => !prev); }}
+        title="Toggle speaker notes (N)"
+        style={{
+          position: "fixed",
+          bottom: notesOpen ? "calc(11rem + 8px)" : "12px",
+          right: "16px",
+          zIndex: 50,
+          display: "flex",
+          alignItems: "center",
+          gap: "6px",
+          padding: "6px 12px",
+          borderRadius: "6px",
+          fontSize: "12px",
+          fontFamily: "sans-serif",
+          fontWeight: 600,
+          cursor: "pointer",
+          border: "1px solid rgba(255,255,255,0.25)",
+          background: notesOpen ? "rgba(250,204,21,0.15)" : "rgba(255,255,255,0.08)",
+          color: notesOpen ? "#fcd34d" : "rgba(255,255,255,0.6)",
+          backdropFilter: "blur(4px)",
+          transition: "bottom 0.2s ease, background 0.15s ease, color 0.15s ease",
+        }}
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+          <polyline points="10 9 9 9 8 9"/>
+        </svg>
+        Notes
+        <span style={{ opacity: 0.5, fontWeight: 400 }}>[N]</span>
+      </button>
+
+      {notesOpen && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            position: "fixed",
+            bottom: 0,
+            left: 0,
+            right: 0,
+            height: "11rem",
+            background: "rgba(10,10,20,0.92)",
+            borderTop: "1px solid rgba(255,255,255,0.12)",
+            backdropFilter: "blur(8px)",
+            zIndex: 40,
+            display: "flex",
+            flexDirection: "column",
+            padding: "12px 20px 16px",
+            gap: "6px",
+          }}
+        >
+          <div style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            flexShrink: 0,
+          }}>
+            <span style={{
+              fontSize: "11px",
+              fontFamily: "sans-serif",
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "#fcd34d",
+            }}>
+              Speaker Notes
+            </span>
+            <span style={{
+              fontSize: "11px",
+              fontFamily: "sans-serif",
+              color: "rgba(255,255,255,0.35)",
+            }}>
+              Slide {currentIndex + 1} / {slides.length} — {currentSlide?.title}
+            </span>
+          </div>
+          <div style={{
+            flex: 1,
+            overflowY: "auto",
+            fontSize: "13px",
+            lineHeight: "1.6",
+            fontFamily: "sans-serif",
+            color: "rgba(255,255,255,0.82)",
+          }}>
+            {notes || <em style={{ color: "rgba(255,255,255,0.3)" }}>No notes for this slide.</em>}
+          </div>
+          <div style={{
+            flexShrink: 0,
+            display: "flex",
+            gap: "16px",
+            justifyContent: "flex-end",
+            paddingTop: "4px",
+          }}>
+            <button
+              onClick={() => navigateTo(currentIndex - 1)}
+              disabled={currentIndex === 0}
+              style={{
+                padding: "4px 12px",
+                borderRadius: "4px",
+                fontSize: "12px",
+                fontFamily: "sans-serif",
+                cursor: currentIndex === 0 ? "not-allowed" : "pointer",
+                opacity: currentIndex === 0 ? 0.3 : 0.7,
+                background: "rgba(255,255,255,0.08)",
+                border: "1px solid rgba(255,255,255,0.15)",
+                color: "#fff",
+              }}
+            >
+              ← Prev
+            </button>
+            <button
+              onClick={() => navigateTo(currentIndex + 1)}
+              disabled={currentIndex === slides.length - 1}
+              style={{
+                padding: "4px 12px",
+                borderRadius: "4px",
+                fontSize: "12px",
+                fontFamily: "sans-serif",
+                cursor: currentIndex === slides.length - 1 ? "not-allowed" : "pointer",
+                opacity: currentIndex === slides.length - 1 ? 0.3 : 0.7,
+                background: "rgba(255,255,255,0.08)",
+                border: "1px solid rgba(255,255,255,0.15)",
+                color: "#fff",
+              }}
+            >
+              Next →
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
