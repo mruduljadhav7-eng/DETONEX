@@ -107,7 +107,7 @@ export default function Slide03Problem() {
                   lineHeight: 1.4,
                 }}
               >
-                CHEETAH is US-government restricted. EXPLO5 is NATO-allied only. Neither is available to Indian organisations under any commercial licence.
+                CHEETAH is US-government restricted and completely unavailable to India. EXPLO5 requires case-by-case Austrian export approval — select DRDO labs hold individual commercial licences, but programme-wide deployment across sites requires separate negotiation and is routinely denied.
               </div>
             </div>
           </div>

@@ -74,8 +74,8 @@ export default function Slide09ROCSIM() {
               <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.3vw", color: "#9ca3af", fontWeight: 600 }}>Thermochem</div>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: "0.5vw" }}>
-              <div style={{ width: "1.8vw", height: "1.8vw", borderRadius: "50%", background: "#ca8a04", opacity: 0.8 }} />
-              <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.3vw", color: "#1A2332", fontWeight: 600 }}>Rocket IB</div>
+              <div style={{ width: "1.8vw", height: "1.8vw", borderRadius: "50%", background: "#f4f4f5", border: "0.15vw solid #d4d4d8" }} />
+              <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.3vw", color: "#9ca3af", fontWeight: 600 }}>Rocket IB</div>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: "0.5vw" }}>
               <div style={{ width: "1.8vw", height: "1.8vw", borderRadius: "50%", background: "#f4f4f5", border: "0.15vw solid #d4d4d8" }} />

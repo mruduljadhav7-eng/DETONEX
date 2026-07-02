@@ -80,7 +80,7 @@ export default function Slide10DomainMatrix() {
               </tr>
               <tr style={{ borderBottom: "0.15vh solid #EDEAE3", background: "#FAFAF8" }}>
                 <td style={{ padding: "1.1vh 1.2vw", fontFamily: "var(--font-body-family)", fontSize: "2.5vw", fontWeight: 600, color: "#1A2332", borderRight: "0.15vh solid #EDEAE3" }}>Rocket Motor IB</td>
-                <Cell v="G" /><Cell v="R" /><Cell v="R" /><Cell v="R" /><Cell v="A" /><Cell v="G" /><Cell v="A" />
+                <Cell v="G" /><Cell v="R" /><Cell v="R" /><Cell v="R" /><Cell v="A" /><Cell v="G" /><Cell v="R" />
               </tr>
               <tr style={{ borderBottom: "0.15vh solid #EDEAE3" }}>
                 <td style={{ padding: "1.1vh 1.2vw", fontFamily: "var(--font-body-family)", fontSize: "2.5vw", fontWeight: 600, color: "#1A2332", borderRight: "0.15vh solid #EDEAE3" }}>Gun / Mortar IB</td>

@@ -83,3 +83,9 @@ id = "ARWTdYAfKeIt430DUn4K4"
 uri = "file://.local/outputs/Chemical-Simulator.pptx"
 type = "slides"
 title = "Chemical Simulator.pptx"
+
+[[outputs]]
+id = "Uib9DcATGFo8kWG4FFJ6P"
+uri = "file://.local/outputs/Chemical-Simulator.pdf"
+type = "pdf"
+title = "Chemical Simulator.pdf"
