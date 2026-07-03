@@ -20,7 +20,7 @@ export default function Slide20MakeInIndia() {
           <div style={{ flex: 1, background: "rgba(248,247,244,0.06)", border: "0.15vw solid rgba(200,168,75,0.4)", borderRadius: "0.5vw", padding: "3vh 2vw", textAlign: "center" }}>
             <div style={{ fontFamily: "var(--font-display-family)", fontSize: "6.5vw", fontWeight: 800, color: "#C8A84B", lineHeight: 1, marginBottom: "1vh" }}>68%</div>
             <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.5vw", fontWeight: 600, color: "#F8F7F4", lineHeight: 1.3 }}>
-              Of defence simulation tools are dual-use and subject to US/EU export controls — none licensed to Indian agencies
+              Of defence simulation tools are dual-use and subject to US/EU export controls — access is restricted to case-by-case, per-site licences
             </div>
           </div>
           <div style={{ flex: 1, background: "rgba(248,247,244,0.06)", border: "0.15vw solid rgba(200,168,75,0.4)", borderRadius: "0.5vw", padding: "3vh 2vw", textAlign: "center" }}>

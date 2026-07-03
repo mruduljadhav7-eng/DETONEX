@@ -140,7 +140,7 @@ export default function Slide04EXPLO5() {
             <div style={{ display: "flex", flexDirection: "column", gap: "1.8vh" }}>
               <div style={{ display: "flex", alignItems: "flex-start", gap: "1vw" }}>
                 <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.6vw", color: "#dc2626", fontWeight: 700, lineHeight: 1.3, flexShrink: 0 }}>-</div>
-                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.6vw", color: "#1A2332", lineHeight: 1.3 }}>Requires case-by-case Austrian export approval per site — select DRDO labs hold individual licences, but programme-wide multi-site deployment is routinely restricted</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.6vw", color: "#1A2332", lineHeight: 1.3 }}>Already running offline at select DRDO labs, but each new site needs separate Czech/EU dual-use export clearance — not freely deployable programme-wide</div>
               </div>
               <div style={{ display: "flex", alignItems: "flex-start", gap: "1vw" }}>
                 <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.6vw", color: "#dc2626", fontWeight: 700, lineHeight: 1.3, flexShrink: 0 }}>-</div>

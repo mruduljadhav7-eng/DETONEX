@@ -107,7 +107,7 @@ export default function Slide03Problem() {
                   lineHeight: 1.4,
                 }}
               >
-                CHEETAH is US-government restricted and completely unavailable to India. EXPLO5 requires case-by-case Austrian export approval — select DRDO labs hold individual commercial licences, but programme-wide deployment across sites requires separate negotiation and is routinely denied.
+                CHEETAH is US-government restricted and completely unavailable to India. EXPLO5 is already deployed offline at select DRDO labs under individual commercial licences, but each new site requires separate Czech/EU export clearance — it cannot be freely rolled out programme-wide.
               </div>
             </div>
           </div>
