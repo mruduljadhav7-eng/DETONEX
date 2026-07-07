@@ -98,7 +98,7 @@ export default function SlideH_TractionPipeline() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.8vw",
+                    fontSize: "3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -129,7 +129,7 @@ export default function SlideH_TractionPipeline() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.8vw",
+                    fontSize: "3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -160,7 +160,7 @@ export default function SlideH_TractionPipeline() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.8vw",
+                    fontSize: "3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -219,7 +219,7 @@ export default function SlideH_TractionPipeline() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.8vw",
+                    fontSize: "3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -250,7 +250,7 @@ export default function SlideH_TractionPipeline() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.8vw",
+                    fontSize: "3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -281,7 +281,7 @@ export default function SlideH_TractionPipeline() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.8vw",
+                    fontSize: "3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -342,7 +342,7 @@ export default function SlideH_TractionPipeline() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.8vw",
+                    fontSize: "3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -374,7 +374,7 @@ export default function SlideH_TractionPipeline() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.8vw",
+                    fontSize: "3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -406,7 +406,7 @@ export default function SlideH_TractionPipeline() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.8vw",
+                    fontSize: "3vw",
                     color: "#6B7F8E",
                   }}
                 >

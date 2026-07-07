@@ -63,9 +63,9 @@ export default function SlideI_FinancialAnalysis() {
                 <tr style={{ background: "#1C4F6E" }}>
                   <th
                     style={{
-                      padding: "1.8vh 1.8vw",
+                      padding: "1.3vh 1.5vw",
                       textAlign: "left",
-                      fontSize: "2.6vw",
+                      fontSize: "2.2vw",
                       fontWeight: 600,
                       color: "#FFFFFF",
                       letterSpacing: "0.06em",
@@ -76,9 +76,9 @@ export default function SlideI_FinancialAnalysis() {
                   </th>
                   <th
                     style={{
-                      padding: "1.8vh 1.8vw",
+                      padding: "1.3vh 1.5vw",
                       textAlign: "center",
-                      fontSize: "2.6vw",
+                      fontSize: "2.2vw",
                       fontWeight: 600,
                       color: "#FFFFFF",
                       letterSpacing: "0.06em",
@@ -88,9 +88,9 @@ export default function SlideI_FinancialAnalysis() {
                   </th>
                   <th
                     style={{
-                      padding: "1.8vh 1.8vw",
+                      padding: "1.3vh 1.5vw",
                       textAlign: "right",
-                      fontSize: "2.6vw",
+                      fontSize: "2.2vw",
                       fontWeight: 600,
                       color: "#FFFFFF",
                       letterSpacing: "0.06em",
@@ -100,9 +100,9 @@ export default function SlideI_FinancialAnalysis() {
                   </th>
                   <th
                     style={{
-                      padding: "1.8vh 1.8vw",
+                      padding: "1.3vh 1.5vw",
                       textAlign: "right",
-                      fontSize: "2.6vw",
+                      fontSize: "2.2vw",
                       fontWeight: 600,
                       color: "#D4890A",
                       letterSpacing: "0.06em",
@@ -118,7 +118,7 @@ export default function SlideI_FinancialAnalysis() {
                 <tr style={{ background: "#FFFFFF" }}>
                   <td
                     style={{
-                      padding: "2vh 1.8vw",
+                      padding: "1.4vh 1.5vw",
                       fontSize: "3vw",
                       fontWeight: 600,
                       color: "#1C4F6E",
@@ -128,7 +128,7 @@ export default function SlideI_FinancialAnalysis() {
                     1st Year (FY 2026–27)
                     <div
                       style={{
-                        fontSize: "2.5vw",
+                        fontSize: "3vw",
                         fontWeight: 400,
                         color: "#6B7F8E",
                         marginTop: "0.2vh",
@@ -139,7 +139,7 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "2vh 1.8vw",
+                      padding: "1.4vh 1.5vw",
                       textAlign: "center",
                       fontSize: "3.2vw",
                       fontWeight: 700,
@@ -151,7 +151,7 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "2vh 1.8vw",
+                      padding: "1.4vh 1.5vw",
                       textAlign: "right",
                       fontSize: "3.2vw",
                       fontWeight: 700,
@@ -163,7 +163,7 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "2vh 1.8vw",
+                      padding: "1.4vh 1.5vw",
                       textAlign: "right",
                       fontSize: "3.2vw",
                       fontWeight: 700,
@@ -179,7 +179,7 @@ export default function SlideI_FinancialAnalysis() {
                 <tr style={{ background: "rgba(28,79,110,0.03)" }}>
                   <td
                     style={{
-                      padding: "2vh 1.8vw",
+                      padding: "1.4vh 1.5vw",
                       fontSize: "3vw",
                       fontWeight: 600,
                       color: "#1C4F6E",
@@ -189,7 +189,7 @@ export default function SlideI_FinancialAnalysis() {
                     2nd Year (FY 2027–28)
                     <div
                       style={{
-                        fontSize: "2.5vw",
+                        fontSize: "3vw",
                         fontWeight: 400,
                         color: "#6B7F8E",
                         marginTop: "0.2vh",
@@ -200,7 +200,7 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "2vh 1.8vw",
+                      padding: "1.4vh 1.5vw",
                       textAlign: "center",
                       fontSize: "3.2vw",
                       fontWeight: 700,
@@ -212,7 +212,7 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "2vh 1.8vw",
+                      padding: "1.4vh 1.5vw",
                       textAlign: "right",
                       fontSize: "3.2vw",
                       fontWeight: 700,
@@ -224,7 +224,7 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "2vh 1.8vw",
+                      padding: "1.4vh 1.5vw",
                       textAlign: "right",
                       fontSize: "3.2vw",
                       fontWeight: 700,
@@ -240,7 +240,7 @@ export default function SlideI_FinancialAnalysis() {
                 <tr style={{ background: "#FFFFFF" }}>
                   <td
                     style={{
-                      padding: "2vh 1.8vw",
+                      padding: "1.4vh 1.5vw",
                       fontSize: "3vw",
                       fontWeight: 600,
                       color: "#1C4F6E",
@@ -250,7 +250,7 @@ export default function SlideI_FinancialAnalysis() {
                     3rd Year (FY 2028–29)
                     <div
                       style={{
-                        fontSize: "2.5vw",
+                        fontSize: "3vw",
                         fontWeight: 400,
                         color: "#6B7F8E",
                         marginTop: "0.2vh",
@@ -261,7 +261,7 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "2vh 1.8vw",
+                      padding: "1.4vh 1.5vw",
                       textAlign: "center",
                       fontSize: "3.2vw",
                       fontWeight: 700,
@@ -273,7 +273,7 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "2vh 1.8vw",
+                      padding: "1.4vh 1.5vw",
                       textAlign: "right",
                       fontSize: "3.2vw",
                       fontWeight: 700,
@@ -285,7 +285,7 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "2vh 1.8vw",
+                      padding: "1.4vh 1.5vw",
                       textAlign: "right",
                       fontSize: "3.2vw",
                       fontWeight: 700,
@@ -301,7 +301,7 @@ export default function SlideI_FinancialAnalysis() {
                 <tr style={{ background: "rgba(212,137,10,0.1)" }}>
                   <td
                     style={{
-                      padding: "2vh 1.8vw",
+                      padding: "1.4vh 1.5vw",
                       fontSize: "3.2vw",
                       fontWeight: 700,
                       color: "#1C4F6E",
@@ -312,7 +312,7 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "2vh 1.8vw",
+                      padding: "1.4vh 1.5vw",
                       textAlign: "center",
                       fontSize: "3vw",
                       color: "#6B7F8E",
@@ -322,7 +322,7 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "2vh 1.8vw",
+                      padding: "1.4vh 1.5vw",
                       textAlign: "right",
                       fontSize: "3.4vw",
                       fontWeight: 800,
@@ -333,7 +333,7 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "2vh 1.8vw",
+                      padding: "1.4vh 1.5vw",
                       textAlign: "right",
                       fontSize: "3.4vw",
                       fontWeight: 800,

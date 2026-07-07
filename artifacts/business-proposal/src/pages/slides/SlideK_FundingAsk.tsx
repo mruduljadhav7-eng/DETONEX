@@ -106,7 +106,7 @@ export default function SlideK_FundingAsk() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "5vw",
+              fontSize: "4vw",
               fontWeight: 800,
               color: "#D4890A",
               lineHeight: 1,
@@ -155,7 +155,7 @@ export default function SlideK_FundingAsk() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "5vw",
+                fontSize: "4vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1,
@@ -204,7 +204,7 @@ export default function SlideK_FundingAsk() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "5vw",
+                fontSize: "4vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1,
@@ -253,7 +253,7 @@ export default function SlideK_FundingAsk() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "5vw",
+                fontSize: "4vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1,

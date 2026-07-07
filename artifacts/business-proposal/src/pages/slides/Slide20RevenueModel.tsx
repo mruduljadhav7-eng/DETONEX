@@ -225,7 +225,7 @@ export default function Slide20RevenueModel() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 600,
                   color: "#1C4F6E",
                   letterSpacing: "0.1em",
@@ -240,7 +240,7 @@ export default function Slide20RevenueModel() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 600,
                   color: "#1A2B3C",
                   marginBottom: "0.4vh",
@@ -251,7 +251,7 @@ export default function Slide20RevenueModel() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 600,
                   color: "#1A2B3C",
                   marginBottom: "0.4vh",
@@ -262,7 +262,7 @@ export default function Slide20RevenueModel() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 600,
                   color: "#1A2B3C",
                   marginBottom: "1.2vh",

@@ -118,7 +118,7 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.6vw",
+                    fontSize: "3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -149,7 +149,7 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.6vw",
+                    fontSize: "3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -180,7 +180,7 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.6vw",
+                    fontSize: "3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -262,7 +262,7 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.6vw",
+                    fontSize: "3vw",
                     color: "rgba(255,255,255,0.6)",
                   }}
                 >
@@ -293,7 +293,7 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.6vw",
+                    fontSize: "3vw",
                     color: "rgba(255,255,255,0.6)",
                   }}
                 >
@@ -324,7 +324,7 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.6vw",
+                    fontSize: "3vw",
                     color: "rgba(255,255,255,0.6)",
                   }}
                 >
@@ -355,7 +355,7 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.6vw",
+                    fontSize: "3vw",
                     color: "rgba(255,255,255,0.6)",
                   }}
                 >
@@ -438,7 +438,7 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.6vw",
+                    fontSize: "3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -469,7 +469,7 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.6vw",
+                    fontSize: "3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -500,7 +500,7 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.6vw",
+                    fontSize: "3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -520,7 +520,7 @@ export default function SlideC_DetonexArchitecture() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   fontWeight: 600,
                   color: "#D4890A",
                   marginBottom: "0.2vh",
@@ -531,7 +531,7 @@ export default function SlideC_DetonexArchitecture() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.4vw",
+                  fontSize: "3vw",
                   color: "rgba(255,255,255,0.7)",
                 }}
               >

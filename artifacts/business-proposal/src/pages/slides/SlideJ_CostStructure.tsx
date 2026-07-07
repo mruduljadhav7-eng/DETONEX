@@ -121,7 +121,7 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   color: "rgba(255,255,255,0.5)",
                   marginTop: "0.3vh",
                 }}
@@ -177,7 +177,7 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   color: "rgba(255,255,255,0.5)",
                   marginTop: "0.3vh",
                 }}
@@ -233,7 +233,7 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   color: "rgba(255,255,255,0.5)",
                   marginTop: "0.3vh",
                 }}
@@ -289,7 +289,7 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   color: "rgba(255,255,255,0.5)",
                   marginTop: "0.3vh",
                 }}
@@ -306,7 +306,7 @@ export default function SlideJ_CostStructure() {
                 flex: 1,
                 background: "#FFFFFF",
                 borderRadius: "0.7vw",
-                padding: "2.2vh 2.5vw",
+                padding: "1.8vh 2vw",
                 border: "0.15vw solid rgba(28,79,110,0.1)",
                 borderLeft: "0.5vw solid #1C4F6E",
                 overflow: "hidden",
@@ -328,7 +328,7 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3.8vw",
+                  fontSize: "3.2vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,
@@ -354,7 +354,7 @@ export default function SlideJ_CostStructure() {
                 flex: 1,
                 background: "#FFFFFF",
                 borderRadius: "0.7vw",
-                padding: "2.2vh 2.5vw",
+                padding: "1.8vh 2vw",
                 border: "0.15vw solid rgba(28,79,110,0.1)",
                 borderLeft: "0.5vw solid #D4890A",
                 overflow: "hidden",
@@ -376,7 +376,7 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3.8vw",
+                  fontSize: "3.2vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,
@@ -402,7 +402,7 @@ export default function SlideJ_CostStructure() {
                 flex: 1,
                 background: "rgba(212,137,10,0.07)",
                 borderRadius: "0.7vw",
-                padding: "2.2vh 2.5vw",
+                padding: "1.8vh 2vw",
                 border: "0.15vw solid rgba(212,137,10,0.2)",
                 borderLeft: "0.5vw solid #D4890A",
                 overflow: "hidden",
@@ -424,7 +424,7 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3.8vw",
+                  fontSize: "3.2vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,

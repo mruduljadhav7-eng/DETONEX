@@ -92,7 +92,7 @@ export default function SlideG_UnitEconomics() {
                 style={{
                   flex: 1.2,
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   fontWeight: 600,
                   color: "rgba(255,255,255,0.5)",
                   letterSpacing: "0.08em",
@@ -105,7 +105,7 @@ export default function SlideG_UnitEconomics() {
                 style={{
                   flex: 1,
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   fontWeight: 600,
                   color: "rgba(255,255,255,0.5)",
                   letterSpacing: "0.08em",
@@ -119,7 +119,7 @@ export default function SlideG_UnitEconomics() {
                 style={{
                   flex: 1.2,
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   fontWeight: 600,
                   color: "rgba(255,255,255,0.5)",
                   letterSpacing: "0.08em",
@@ -153,7 +153,7 @@ export default function SlideG_UnitEconomics() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.6vw",
+                    fontSize: "3vw",
                     color: "rgba(255,255,255,0.5)",
                   }}
                 >
@@ -208,7 +208,7 @@ export default function SlideG_UnitEconomics() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.6vw",
+                    fontSize: "3vw",
                     color: "rgba(255,255,255,0.5)",
                   }}
                 >
@@ -259,7 +259,7 @@ export default function SlideG_UnitEconomics() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.6vw",
+                    fontSize: "3vw",
                     color: "rgba(255,255,255,0.5)",
                   }}
                 >

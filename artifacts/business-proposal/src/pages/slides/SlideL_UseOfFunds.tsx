@@ -101,7 +101,7 @@ export default function SlideL_UseOfFunds() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.4vw",
+                    fontSize: "3vw",
                     fontWeight: 600,
                     color: "rgba(255,255,255,0.8)",
                   }}
@@ -163,7 +163,7 @@ export default function SlideL_UseOfFunds() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.4vw",
+                    fontSize: "3vw",
                     fontWeight: 600,
                     color: "rgba(255,255,255,0.9)",
                   }}
@@ -225,7 +225,7 @@ export default function SlideL_UseOfFunds() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.4vw",
+                    fontSize: "3vw",
                     fontWeight: 600,
                     color: "rgba(255,255,255,0.8)",
                   }}
@@ -285,7 +285,7 @@ export default function SlideL_UseOfFunds() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.6vw",
+                fontSize: "3vw",
                 color: "#6B7F8E",
                 marginTop: "0.3vh",
               }}
@@ -347,7 +347,7 @@ export default function SlideL_UseOfFunds() {
           style={{
             marginTop: "2.5vh",
             fontFamily: "var(--font-body-family)",
-            fontSize: "2.8vw",
+            fontSize: "3vw",
             color: "#6B7F8E",
             lineHeight: 1.4,
           }}

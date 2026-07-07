@@ -14,8 +14,6 @@ export default function Slide21FinancialProjection() {
         className="absolute top-0 left-0 bottom-0"
         style={{ width: "0.6vw", background: "#1C4F6E" }}
       />
-      {/* REPLACED: numbers updated to market-derived plan figures; .map() loop removed; right panel is now Key Assumptions */}
-
       <div
         className="relative h-full flex flex-col"
         style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
@@ -239,7 +237,7 @@ export default function Slide21FinancialProjection() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.6vw",
+                    fontSize: "3vw",
                     fontWeight: 600,
                     color: "rgba(255,255,255,0.85)",
                     lineHeight: 1.25,
@@ -274,7 +272,7 @@ export default function Slide21FinancialProjection() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.6vw",
+                    fontSize: "3vw",
                     fontWeight: 600,
                     color: "#6B7F8E",
                     lineHeight: 1.25,
