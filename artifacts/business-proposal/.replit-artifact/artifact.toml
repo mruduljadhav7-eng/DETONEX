@@ -1,0 +1,31 @@
+kind = "slides"
+previewPath = "/business-proposal/"
+title = "Valyris Systems — Business Proposal"
+version = "1.0.0"
+id = "artifacts/business-proposal"
+router = "path"
+
+[[integratedSkills]]
+name = "slides"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/business-proposal/" ]
+localPort = 24265
+
+[services.development]
+run = "pnpm --filter @workspace/business-proposal run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/business-proposal", "run", "build" ]
+publicDir = "artifacts/business-proposal/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24265"
+BASE_PATH = "/business-proposal/"
