@@ -29,7 +29,7 @@ export default function Slide05Detonex() {
 
       <div
         className="relative h-full flex"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "6vh", paddingBottom: "5vh", gap: "4vw" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh", gap: "4vw" }}
       >
         {/* Left column — hero */}
         <div

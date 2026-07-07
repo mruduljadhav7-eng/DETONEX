@@ -29,10 +29,10 @@ export default function Slide13Advisors() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "6vh", paddingBottom: "5vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "4vh" }}>
+        <div style={{ marginBottom: "2vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -49,7 +49,7 @@ export default function Slide13Advisors() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "5vw",
+              fontSize: "4.2vw",
               fontWeight: 800,
               color: "#1C4F6E",
               lineHeight: 1.05,
@@ -64,7 +64,7 @@ export default function Slide13Advisors() {
         </div>
 
         {/* Advisor rows */}
-        <div className="flex flex-col flex-1" style={{ gap: "2vh" }}>
+        <div className="flex flex-col flex-1" style={{ gap: "1vh" }}>
           <div className="flex" style={{ gap: "2.5vw" }}>
             {/* Advisor 1 */}
             <div
@@ -74,7 +74,7 @@ export default function Slide13Advisors() {
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #1C4F6E",
                 borderRadius: "0.6vw",
-                padding: "2.2vh 2.2vw",
+                padding: "1.2vh 2vw",
               }}
             >
               <div
@@ -94,7 +94,7 @@ export default function Slide13Advisors() {
                   fontSize: "3vw",
                   fontWeight: 600,
                   color: "#D4890A",
-                  marginBottom: "1vh",
+                  marginBottom: "0.5vh",
                 }}
               >
                 Former Sr. Scientist, DRDO
@@ -108,7 +108,7 @@ export default function Slide13Advisors() {
                   lineHeight: 1.35,
                 }}
               >
-                Energetics chemistry · HE formulation · HEMRL research leadership
+                Energetics chemistry · HE formulation · HEMRL leadership
               </div>
             </div>
 
@@ -120,7 +120,7 @@ export default function Slide13Advisors() {
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #1C4F6E",
                 borderRadius: "0.6vw",
-                padding: "2.2vh 2.2vw",
+                padding: "1.2vh 2vw",
               }}
             >
               <div
@@ -140,7 +140,7 @@ export default function Slide13Advisors() {
                   fontSize: "3vw",
                   fontWeight: 600,
                   color: "#D4890A",
-                  marginBottom: "1vh",
+                  marginBottom: "0.5vh",
                 }}
               >
                 Retd. Controller, DGQA
@@ -154,7 +154,7 @@ export default function Slide13Advisors() {
                   lineHeight: 1.35,
                 }}
               >
-                Quality assurance policy · proof range operations · procurement process navigation
+                Quality assurance · proof range operations · procurement
               </div>
             </div>
           </div>
@@ -168,7 +168,7 @@ export default function Slide13Advisors() {
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #D4890A",
                 borderRadius: "0.6vw",
-                padding: "2.2vh 2.2vw",
+                padding: "1.2vh 2vw",
               }}
             >
               <div
@@ -188,7 +188,7 @@ export default function Slide13Advisors() {
                   fontSize: "3vw",
                   fontWeight: 600,
                   color: "#D4890A",
-                  marginBottom: "1vh",
+                  marginBottom: "0.5vh",
                 }}
               >
                 Industry Partner, Private Sector Munitions
@@ -202,7 +202,7 @@ export default function Slide13Advisors() {
                   lineHeight: 1.35,
                 }}
               >
-                Commercial manufacturing · private defence sector development cycles · end-user requirements
+                Commercial manufacturing · private sector cycles
               </div>
             </div>
 
@@ -214,7 +214,7 @@ export default function Slide13Advisors() {
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #D4890A",
                 borderRadius: "0.6vw",
-                padding: "2.2vh 2.2vw",
+                padding: "1.2vh 2vw",
               }}
             >
               <div
@@ -234,7 +234,7 @@ export default function Slide13Advisors() {
                   fontSize: "3vw",
                   fontWeight: 600,
                   color: "#D4890A",
-                  marginBottom: "1vh",
+                  marginBottom: "0.5vh",
                 }}
               >
                 AI &amp; Software Architecture Lead
@@ -248,7 +248,7 @@ export default function Slide13Advisors() {
                   lineHeight: 1.35,
                 }}
               >
-                Machine learning for physical sciences · secure system design · classified-environment deployment
+                ML for physical sciences · secure system design
               </div>
             </div>
           </div>
@@ -258,7 +258,7 @@ export default function Slide13Advisors() {
               background: "rgba(28,79,110,0.05)",
               border: "0.12vw solid rgba(28,79,110,0.1)",
               borderRadius: "0.5vw",
-              padding: "1.8vh 2vw",
+              padding: "1vh 2vw",
               textAlign: "center",
             }}
           >
@@ -271,7 +271,7 @@ export default function Slide13Advisors() {
                 fontStyle: "italic",
               }}
             >
-              Team and advisor profiles are placeholders — names and biographies will be provided in the final proposal document.
+              Advisor profiles are placeholders — to be confirmed in the final proposal.
             </div>
           </div>
         </div>

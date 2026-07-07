@@ -17,10 +17,10 @@ export default function Slide15TAMSAM() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "6vh", paddingBottom: "5vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "3.5vh" }}>
+        <div style={{ marginBottom: "2.5vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",

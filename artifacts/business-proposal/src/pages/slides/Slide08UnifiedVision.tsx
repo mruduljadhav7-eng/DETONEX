@@ -36,7 +36,7 @@ export default function Slide08UnifiedVision() {
 
       <div
         className="relative h-full flex flex-col items-center justify-center"
-        style={{ paddingLeft: "8vw", paddingRight: "8vw", paddingTop: "6vh", paddingBottom: "5vh", textAlign: "center" }}
+        style={{ paddingLeft: "8vw", paddingRight: "8vw", paddingTop: "5vh", paddingBottom: "4vh", textAlign: "center" }}
       >
         <div
           style={{

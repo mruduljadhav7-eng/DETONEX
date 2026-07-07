@@ -40,10 +40,10 @@ export default function Slide03MissionVision() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "7vh", paddingBottom: "5vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
       >
         {/* Title row */}
-        <div style={{ marginBottom: "5vh" }}>
+        <div style={{ marginBottom: "3vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",

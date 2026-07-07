@@ -29,10 +29,10 @@ export default function Slide09Customers() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "6vh", paddingBottom: "5vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "3.5vh" }}>
+        <div style={{ marginBottom: "1.5vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -49,7 +49,7 @@ export default function Slide09Customers() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "5vw",
+              fontSize: "4.2vw",
               fontWeight: 800,
               color: "#1C4F6E",
               lineHeight: 1.05,
@@ -71,7 +71,7 @@ export default function Slide09Customers() {
               flex: 1,
               background: "#1C4F6E",
               borderRadius: "0.7vw",
-              padding: "2.5vh 2.2vw",
+              padding: "1.5vh 2.2vw",
             }}
           >
             <div
@@ -82,7 +82,7 @@ export default function Slide09Customers() {
                 color: "#D4890A",
                 letterSpacing: "0.14em",
                 textTransform: "uppercase",
-                marginBottom: "1.2vh",
+                marginBottom: "0.3vh",
               }}
             >
               Primary · Research
@@ -94,7 +94,7 @@ export default function Slide09Customers() {
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1.05,
-                marginBottom: "1.5vh",
+                marginBottom: "0.4vh",
               }}
             >
               DRDO
@@ -105,10 +105,10 @@ export default function Slide09Customers() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.7)",
-                lineHeight: 1.4,
+                lineHeight: 1.2,
               }}
             >
-              HEMRL — High-energy materials
+              HEMRL — Energetics
             </div>
             <div
               style={{
@@ -116,10 +116,10 @@ export default function Slide09Customers() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.7)",
-                lineHeight: 1.4,
+                lineHeight: 1.2,
               }}
             >
-              ARDE — Armament systems
+              ARDE — Armament
             </div>
             <div
               style={{
@@ -127,21 +127,10 @@ export default function Slide09Customers() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.7)",
-                lineHeight: 1.4,
+                lineHeight: 1.2,
               }}
             >
-              DRDL — Missile propulsion
-            </div>
-            <div
-              style={{
-                fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
-                fontWeight: 400,
-                color: "rgba(255,255,255,0.7)",
-                lineHeight: 1.4,
-              }}
-            >
-              DRDE — CBRN &amp; materials
+              DRDL — Propulsion
             </div>
           </div>
 
@@ -153,7 +142,7 @@ export default function Slide09Customers() {
               background: "#FFFFFF",
               border: "0.15vw solid #E8EEF4",
               borderRadius: "0.7vw",
-              padding: "2.5vh 2.2vw",
+              padding: "1.5vh 2.2vw",
             }}
           >
             <div
@@ -164,7 +153,7 @@ export default function Slide09Customers() {
                 color: "#6B7F8E",
                 letterSpacing: "0.14em",
                 textTransform: "uppercase",
-                marginBottom: "1.2vh",
+                marginBottom: "0.3vh",
               }}
             >
               Sector 2 · DPSUs
@@ -176,7 +165,7 @@ export default function Slide09Customers() {
                 fontWeight: 800,
                 color: "#1C4F6E",
                 lineHeight: 1.05,
-                marginBottom: "1.5vh",
+                marginBottom: "0.4vh",
               }}
             >
               Public Industry
@@ -187,10 +176,10 @@ export default function Slide09Customers() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
-                lineHeight: 1.4,
+                lineHeight: 1.2,
               }}
             >
-              OFB / Munitions India Ltd
+              Munitions India Ltd
             </div>
             <div
               style={{
@@ -198,10 +187,10 @@ export default function Slide09Customers() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
-                lineHeight: 1.4,
+                lineHeight: 1.2,
               }}
             >
-              HAL — Propulsion divisions
+              HAL — Propulsion
             </div>
             <div
               style={{
@@ -209,21 +198,10 @@ export default function Slide09Customers() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
-                lineHeight: 1.4,
+                lineHeight: 1.2,
               }}
             >
-              ISRO — Propellant labs
-            </div>
-            <div
-              style={{
-                fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
-                fontWeight: 400,
-                color: "#1A2B3C",
-                lineHeight: 1.4,
-              }}
-            >
-              BDL — Missile warheads
+              ISRO — Propellants
             </div>
           </div>
 
@@ -234,7 +212,7 @@ export default function Slide09Customers() {
               flex: 1,
               background: "#D4890A",
               borderRadius: "0.7vw",
-              padding: "2.5vh 2.2vw",
+              padding: "1.5vh 2.2vw",
             }}
           >
             <div
@@ -245,7 +223,7 @@ export default function Slide09Customers() {
                 color: "rgba(255,255,255,0.75)",
                 letterSpacing: "0.14em",
                 textTransform: "uppercase",
-                marginBottom: "1.2vh",
+                marginBottom: "0.3vh",
               }}
             >
               Sector 3 · Assurance
@@ -257,7 +235,7 @@ export default function Slide09Customers() {
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1.05,
-                marginBottom: "1.5vh",
+                marginBottom: "0.4vh",
               }}
             >
               DGQA
@@ -268,7 +246,7 @@ export default function Slide09Customers() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.82)",
-                lineHeight: 1.4,
+                lineHeight: 1.2,
               }}
             >
               CQAs &amp; SQAEs
@@ -279,10 +257,10 @@ export default function Slide09Customers() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.82)",
-                lineHeight: 1.4,
+                lineHeight: 1.2,
               }}
             >
-              Proof ranges &amp; ballistics labs
+              Proof ranges &amp; labs
             </div>
             <div
               style={{
@@ -290,21 +268,10 @@ export default function Slide09Customers() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.82)",
-                lineHeight: 1.4,
+                lineHeight: 1.2,
               }}
             >
-              DTEP — Defence Testing &amp; Eval.
-            </div>
-            <div
-              style={{
-                fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
-                fontWeight: 400,
-                color: "rgba(255,255,255,0.82)",
-                lineHeight: 1.4,
-              }}
-            >
-              Vendor registration cells
+              DTEP — Def. Testing
             </div>
           </div>
 
@@ -317,7 +284,7 @@ export default function Slide09Customers() {
               border: "0.15vw solid #E8EEF4",
               borderLeft: "0.4vw solid #1C4F6E",
               borderRadius: "0.7vw",
-              padding: "2.5vh 2.2vw",
+              padding: "1.5vh 2.2vw",
             }}
           >
             <div
@@ -328,7 +295,7 @@ export default function Slide09Customers() {
                 color: "#6B7F8E",
                 letterSpacing: "0.14em",
                 textTransform: "uppercase",
-                marginBottom: "1.2vh",
+                marginBottom: "0.3vh",
               }}
             >
               Sector 4 · Private
@@ -340,7 +307,7 @@ export default function Slide09Customers() {
                 fontWeight: 800,
                 color: "#1C4F6E",
                 lineHeight: 1.05,
-                marginBottom: "1.5vh",
+                marginBottom: "0.4vh",
               }}
             >
               Private Sector
@@ -351,10 +318,10 @@ export default function Slide09Customers() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
-                lineHeight: 1.4,
+                lineHeight: 1.2,
               }}
             >
-              Solar Industries &amp; subsidiaries
+              Solar Industries
             </div>
             <div
               style={{
@@ -362,10 +329,10 @@ export default function Slide09Customers() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
-                lineHeight: 1.4,
+                lineHeight: 1.2,
               }}
             >
-              Premier Explosives Ltd
+              Premier Explosives
             </div>
             <div
               style={{
@@ -373,21 +340,10 @@ export default function Slide09Customers() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
-                lineHeight: 1.4,
+                lineHeight: 1.2,
               }}
             >
-              Adani Defence — ammunition
-            </div>
-            <div
-              style={{
-                fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
-                fontWeight: 400,
-                color: "#1A2B3C",
-                lineHeight: 1.4,
-              }}
-            >
-              Academic research institutes
+              Adani Defence
             </div>
           </div>
         </div>

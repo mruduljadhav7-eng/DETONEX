@@ -30,10 +30,10 @@ export default function Slide02ExecutiveSummary() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "7vh", paddingBottom: "5vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
       >
         {/* Slide header */}
-        <div style={{ marginBottom: "4vh" }}>
+        <div style={{ marginBottom: "3vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",

@@ -29,10 +29,10 @@ export default function Slide12Team() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "6vh", paddingBottom: "5vh" }}
+        style={{ paddingLeft: "6vw", paddingRight: "6vw", paddingTop: "5vh", paddingBottom: "4vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "4vh" }}>
+        <div style={{ marginBottom: "2.5vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -64,7 +64,7 @@ export default function Slide12Team() {
         </div>
 
         {/* Four placeholder profile cards */}
-        <div className="flex flex-1" style={{ gap: "2.5vw" }}>
+        <div className="flex flex-1" style={{ gap: "1.5vw" }}>
           {/* Card 1 */}
           <div
             className="flex flex-col"
@@ -73,17 +73,17 @@ export default function Slide12Team() {
               background: "#FFFFFF",
               border: "0.15vw solid #E8EEF4",
               borderRadius: "0.8vw",
-              padding: "2.8vh 2.2vw",
+              padding: "1.8vh 2.2vw",
             }}
           >
             <div
               style={{
-                width: "6vw",
-                height: "6vw",
+                width: "4.5vw",
+                height: "4.5vw",
                 borderRadius: "50%",
                 background: "rgba(28,79,110,0.1)",
                 border: "0.2vw solid rgba(28,79,110,0.2)",
-                marginBottom: "2vh",
+                marginBottom: "1vh",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -107,7 +107,7 @@ export default function Slide12Team() {
                 fontSize: "3vw",
                 fontWeight: 800,
                 color: "#1C4F6E",
-                marginBottom: "0.6vh",
+                marginBottom: "0.3vh",
               }}
             >
               Name TBD
@@ -118,7 +118,7 @@ export default function Slide12Team() {
                 fontSize: "3vw",
                 fontWeight: 600,
                 color: "#D4890A",
-                marginBottom: "1.5vh",
+                marginBottom: "0.8vh",
               }}
             >
               Chief Executive Officer
@@ -144,17 +144,17 @@ export default function Slide12Team() {
               background: "#FFFFFF",
               border: "0.15vw solid #E8EEF4",
               borderRadius: "0.8vw",
-              padding: "2.8vh 2.2vw",
+              padding: "1.8vh 2.2vw",
             }}
           >
             <div
               style={{
-                width: "6vw",
-                height: "6vw",
+                width: "4.5vw",
+                height: "4.5vw",
                 borderRadius: "50%",
                 background: "rgba(212,137,10,0.1)",
                 border: "0.2vw solid rgba(212,137,10,0.2)",
-                marginBottom: "2vh",
+                marginBottom: "1vh",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -178,7 +178,7 @@ export default function Slide12Team() {
                 fontSize: "3vw",
                 fontWeight: 800,
                 color: "#1C4F6E",
-                marginBottom: "0.6vh",
+                marginBottom: "0.3vh",
               }}
             >
               Name TBD
@@ -189,7 +189,7 @@ export default function Slide12Team() {
                 fontSize: "3vw",
                 fontWeight: 600,
                 color: "#D4890A",
-                marginBottom: "1.5vh",
+                marginBottom: "0.8vh",
               }}
             >
               Chief Technology Officer
@@ -215,17 +215,17 @@ export default function Slide12Team() {
               background: "#FFFFFF",
               border: "0.15vw solid #E8EEF4",
               borderRadius: "0.8vw",
-              padding: "2.8vh 2.2vw",
+              padding: "1.8vh 2.2vw",
             }}
           >
             <div
               style={{
-                width: "6vw",
-                height: "6vw",
+                width: "4.5vw",
+                height: "4.5vw",
                 borderRadius: "50%",
                 background: "rgba(28,79,110,0.1)",
                 border: "0.2vw solid rgba(28,79,110,0.2)",
-                marginBottom: "2vh",
+                marginBottom: "1vh",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -249,7 +249,7 @@ export default function Slide12Team() {
                 fontSize: "3vw",
                 fontWeight: 800,
                 color: "#1C4F6E",
-                marginBottom: "0.6vh",
+                marginBottom: "0.3vh",
               }}
             >
               Name TBD
@@ -260,7 +260,7 @@ export default function Slide12Team() {
                 fontSize: "3vw",
                 fontWeight: 600,
                 color: "#D4890A",
-                marginBottom: "1.5vh",
+                marginBottom: "0.8vh",
               }}
             >
               Chief Business Officer
@@ -285,17 +285,17 @@ export default function Slide12Team() {
               flex: 1,
               background: "#1C4F6E",
               borderRadius: "0.8vw",
-              padding: "2.8vh 2.2vw",
+              padding: "1.8vh 2.2vw",
             }}
           >
             <div
               style={{
-                width: "6vw",
-                height: "6vw",
+                width: "4.5vw",
+                height: "4.5vw",
                 borderRadius: "50%",
                 background: "rgba(255,255,255,0.1)",
                 border: "0.2vw solid rgba(255,255,255,0.2)",
-                marginBottom: "2vh",
+                marginBottom: "1vh",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -318,7 +318,7 @@ export default function Slide12Team() {
                 fontSize: "3vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
-                marginBottom: "0.6vh",
+                marginBottom: "0.3vh",
               }}
             >
               Name TBD
@@ -329,7 +329,7 @@ export default function Slide12Team() {
                 fontSize: "3vw",
                 fontWeight: 600,
                 color: "#D4890A",
-                marginBottom: "1.5vh",
+                marginBottom: "0.8vh",
               }}
             >
               Head of Science

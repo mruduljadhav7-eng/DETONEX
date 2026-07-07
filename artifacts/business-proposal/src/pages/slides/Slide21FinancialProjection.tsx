@@ -17,10 +17,10 @@ export default function Slide21FinancialProjection() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "6vh", paddingBottom: "5vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "3vh" }}>
+        <div style={{ marginBottom: "2vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -92,7 +92,7 @@ export default function Slide21FinancialProjection() {
                 <div
                   style={{
                     width: "100%",
-                    height: "15vh",
+                    height: "12vh",
                     background: "rgba(28,79,110,0.25)",
                     borderRadius: "0.4vw 0.4vw 0 0",
                     border: "0.15vw solid rgba(28,79,110,0.3)",
@@ -136,7 +136,7 @@ export default function Slide21FinancialProjection() {
                 <div
                   style={{
                     width: "100%",
-                    height: "28vh",
+                    height: "22vh",
                     background: "#D4890A",
                     borderRadius: "0.4vw 0.4vw 0 0",
                     opacity: 0.7,
@@ -180,7 +180,7 @@ export default function Slide21FinancialProjection() {
                 <div
                   style={{
                     width: "100%",
-                    height: "42vh",
+                    height: "34vh",
                     background: "#1C4F6E",
                     borderRadius: "0.4vw 0.4vw 0 0",
                   }}
