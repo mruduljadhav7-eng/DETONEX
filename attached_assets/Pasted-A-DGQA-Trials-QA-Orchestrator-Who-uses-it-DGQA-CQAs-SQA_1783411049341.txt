@@ -1,0 +1,61 @@
+A. DGQA Trials & QA Orchestrator
+Who uses it: DGQA CQAs/SQAEs, DRDO project teams, user directorates.
+
+What it does:
+
+Build ATP/QAPs from templates for a new item, with embedded sampling logic and trace to GSQR requirements.
+
+Plan full test campaigns (lab + field + proof range) with calendar, dependencies, and auto‑generated documentation packs for each facility.
+
+Capture results digitally at test‑point level and auto‑compile DGQA‑format reports and I‑Notes.
+
+Why DGQA will care: Directly supports their mandate to “speed up QA processes and trials and reduce layers of decision‑making”, which is exactly the goal of their 2024 re‑organisation and DTEP.
+
+B. Range & Ballistics Data Workbench
+Who uses it: DGQA proof ranges, DRDO ballistic labs, ammunition OEMs.
+
+What it does:
+
+Standard schema for all firing data (pressures, velocities, dispersion, environmental conditions).
+
+Live dashboards during a trial; post‑trial analytics (consistency, outliers, comparison vs spec and previous lots).
+
+Interfaces to your existing ballistics engine so they can immediately simulate vs measured results and spot systematic deviations.
+
+Why DGQA will care: Makes each proof more informative and builds a long‑term knowledge base instead of one‑off PDF reports.
+
+C. Vendor Quality & Green‑Channel Engine
+Who uses it: DGQA vendor‑registration cells, procurement directorates, controllers.
+
+What it does:
+
+Digitises capacity‑verification and vendor‑assessment forms (VAAR etc.).
+
+Pulls in history of inspections, DRs, audits, and uses a scoring/Analytic Hierarchy Process approach as suggested in the IDSA monograph to assign a quality rank.
+
+Recommends sampling levels and green‑channel eligibility; surfaces early warning when a vendor’s quality rank deteriorates.
+
+D. Lifecycle Quality Intelligence Platform
+Who uses it: DGQA HQ, directorates, AHSPs, DRDO and user maintenance branches.
+
+What it does:
+
+Central DR & failure database linked to procurement and QA data.
+
+Visualises patterns (e.g., “fuze lot X from vendor Y fails at year 8 in hot‑dry storage”).
+
+Suggests where to tighten ATPs, where to change materials/process, and where to adjust shelf‑life or storage conditions.
+
+Why DGQA will care: Addresses one of their admitted weaknesses – turning field feedback into better future QA and procurement.
+
+E. Defence Testing Portal “Pro” Layer (if you can partner with them)
+Who uses it: DGQA DTEP, ranges, labs, and private industry users.
+
+What it does:
+
+Sits on top of or alongside the current DTP, adding richer planning (Gantt view of tests, dependencies, slot optimisation), quoting and automated test‑report delivery.
+
+Could also expose anonymised utilisation stats and “test patterns” (popular test suites) to vendors to help them plan.
+
+Why DGQA will care: Directly strengthens the Directorate of Defence Testing and Evaluation Promotion’s mission to “facilitate transparent allocation of proof ranges and testing facilities” and improve engagement with industry.
+
