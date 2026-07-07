@@ -91,7 +91,7 @@ export default function Slide13Advisors() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   fontWeight: 600,
                   color: "#D4890A",
                   marginBottom: "1vh",
@@ -102,7 +102,7 @@ export default function Slide13Advisors() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
                   lineHeight: 1.35,
@@ -137,7 +137,7 @@ export default function Slide13Advisors() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   fontWeight: 600,
                   color: "#D4890A",
                   marginBottom: "1vh",
@@ -148,7 +148,7 @@ export default function Slide13Advisors() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
                   lineHeight: 1.35,
@@ -185,7 +185,7 @@ export default function Slide13Advisors() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   fontWeight: 600,
                   color: "#D4890A",
                   marginBottom: "1vh",
@@ -196,7 +196,7 @@ export default function Slide13Advisors() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
                   lineHeight: 1.35,
@@ -231,7 +231,7 @@ export default function Slide13Advisors() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   fontWeight: 600,
                   color: "#D4890A",
                   marginBottom: "1vh",
@@ -242,7 +242,7 @@ export default function Slide13Advisors() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
                   lineHeight: 1.35,
@@ -265,7 +265,7 @@ export default function Slide13Advisors() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.6vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
                 fontStyle: "italic",

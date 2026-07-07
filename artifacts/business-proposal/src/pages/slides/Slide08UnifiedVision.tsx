@@ -107,7 +107,7 @@ export default function Slide08UnifiedVision() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.8vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.65)",
                 lineHeight: 1.4,
@@ -152,7 +152,7 @@ export default function Slide08UnifiedVision() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.8vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.65)",
                 lineHeight: 1.4,
@@ -197,7 +197,7 @@ export default function Slide08UnifiedVision() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.8vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.65)",
                 lineHeight: 1.4,
@@ -213,7 +213,7 @@ export default function Slide08UnifiedVision() {
         <div
           style={{
             fontFamily: "var(--font-body-family)",
-            fontSize: "2.6vw",
+            fontSize: "3vw",
             fontWeight: 400,
             color: "rgba(255,255,255,0.45)",
             marginTop: "3vh",

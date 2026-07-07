@@ -73,7 +73,7 @@ export default function Slide22Closing() {
           <div
             style={{
               fontFamily: "var(--font-body-family)",
-              fontSize: "2.4vw",
+              fontSize: "3vw",
               fontWeight: 600,
               color: "#D4890A",
               letterSpacing: "0.14em",
@@ -126,7 +126,7 @@ export default function Slide22Closing() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.4vw",
+                fontSize: "3vw",
                 fontWeight: 600,
                 color: "#1C4F6E",
                 marginBottom: "0.5vh",
@@ -137,7 +137,7 @@ export default function Slide22Closing() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.4vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
               }}

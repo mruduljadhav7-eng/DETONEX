@@ -104,7 +104,7 @@ export default function Slide11DataSecurity() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.9vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.7)",
                 lineHeight: 1.5,
@@ -148,7 +148,7 @@ export default function Slide11DataSecurity() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.9vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.7)",
                 lineHeight: 1.5,
@@ -192,7 +192,7 @@ export default function Slide11DataSecurity() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.9vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.7)",
                 lineHeight: 1.5,

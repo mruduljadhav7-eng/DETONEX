@@ -89,7 +89,7 @@ export default function Slide06CBRN() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.4vw",
+                  fontSize: "3vw",
                   fontWeight: 600,
                   color: "#D4890A",
                   letterSpacing: "0.12em",
@@ -113,7 +113,7 @@ export default function Slide06CBRN() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.7)",
                   marginTop: "0.8vh",
@@ -138,7 +138,7 @@ export default function Slide06CBRN() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 600,
                   color: "#1C4F6E",
                   marginBottom: "0.5vh",
@@ -149,7 +149,7 @@ export default function Slide06CBRN() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   color: "#6B7F8E",
                 }}
               >
@@ -169,7 +169,7 @@ export default function Slide06CBRN() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 600,
                   color: "#1C4F6E",
                   marginBottom: "0.5vh",
@@ -180,7 +180,7 @@ export default function Slide06CBRN() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   color: "#6B7F8E",
                 }}
               >
@@ -200,7 +200,7 @@ export default function Slide06CBRN() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 600,
                   color: "#1C4F6E",
                   marginBottom: "0.5vh",
@@ -211,7 +211,7 @@ export default function Slide06CBRN() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   color: "#6B7F8E",
                 }}
               >
@@ -231,7 +231,7 @@ export default function Slide06CBRN() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 600,
                   color: "#D4890A",
                   marginBottom: "0.5vh",
@@ -242,7 +242,7 @@ export default function Slide06CBRN() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.6vw",
+                  fontSize: "3vw",
                   color: "#6B7F8E",
                 }}
               >

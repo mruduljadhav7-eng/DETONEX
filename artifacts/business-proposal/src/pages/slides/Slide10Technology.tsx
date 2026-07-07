@@ -89,7 +89,7 @@ export default function Slide10Technology() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.8)",
                   lineHeight: 1.45,
@@ -123,7 +123,7 @@ export default function Slide10Technology() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "#1A2B3C",
                   lineHeight: 1.45,
@@ -160,7 +160,7 @@ export default function Slide10Technology() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "#1A2B3C",
                   lineHeight: 1.45,
@@ -193,7 +193,7 @@ export default function Slide10Technology() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.88)",
                   lineHeight: 1.45,
@@ -215,7 +215,7 @@ export default function Slide10Technology() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 600,
                   color: "#1C4F6E",
                   lineHeight: 1.2,

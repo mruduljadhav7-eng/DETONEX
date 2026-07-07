@@ -92,7 +92,7 @@ export default function Slide12Team() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "2.4vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   opacity: 0.4,
@@ -115,7 +115,7 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.6vw",
+                fontSize: "3vw",
                 fontWeight: 600,
                 color: "#D4890A",
                 marginBottom: "1.5vh",
@@ -126,7 +126,7 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.6vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
                 lineHeight: 1.4,
@@ -163,7 +163,7 @@ export default function Slide12Team() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "2.4vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#D4890A",
                   opacity: 0.4,
@@ -186,7 +186,7 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.6vw",
+                fontSize: "3vw",
                 fontWeight: 600,
                 color: "#D4890A",
                 marginBottom: "1.5vh",
@@ -197,7 +197,7 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.6vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
                 lineHeight: 1.4,
@@ -234,7 +234,7 @@ export default function Slide12Team() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "2.4vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   opacity: 0.4,
@@ -257,7 +257,7 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.6vw",
+                fontSize: "3vw",
                 fontWeight: 600,
                 color: "#D4890A",
                 marginBottom: "1.5vh",
@@ -268,7 +268,7 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.6vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
                 lineHeight: 1.4,
@@ -304,7 +304,7 @@ export default function Slide12Team() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "2.4vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "rgba(255,255,255,0.4)",
                 }}
@@ -326,7 +326,7 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.6vw",
+                fontSize: "3vw",
                 fontWeight: 600,
                 color: "#D4890A",
                 marginBottom: "1.5vh",
@@ -337,7 +337,7 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.6vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.65)",
                 lineHeight: 1.4,

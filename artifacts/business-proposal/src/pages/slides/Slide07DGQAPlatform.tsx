@@ -66,7 +66,7 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2vw",
+                  fontSize: "2.2vw",
                   fontWeight: 600,
                   color: "#D4890A",
                   letterSpacing: "0.1em",
@@ -79,7 +79,7 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#FFFFFF",
                   lineHeight: 1.1,
@@ -91,7 +91,7 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.5vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.7)",
                   lineHeight: 1.35,
@@ -114,7 +114,7 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2vw",
+                  fontSize: "2.2vw",
                   fontWeight: 600,
                   color: "#6B7F8E",
                   letterSpacing: "0.1em",
@@ -127,7 +127,7 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1.1,
@@ -139,7 +139,7 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.5vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
                   lineHeight: 1.35,
@@ -162,7 +162,7 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2vw",
+                  fontSize: "2.2vw",
                   fontWeight: 600,
                   color: "#6B7F8E",
                   letterSpacing: "0.1em",
@@ -175,7 +175,7 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1.1,
@@ -187,7 +187,7 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.5vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
                   lineHeight: 1.35,
@@ -211,7 +211,7 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2vw",
+                  fontSize: "2.2vw",
                   fontWeight: 600,
                   color: "rgba(255,255,255,0.75)",
                   letterSpacing: "0.1em",
@@ -224,7 +224,7 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#FFFFFF",
                   lineHeight: 1.1,
@@ -236,7 +236,7 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.5vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.8)",
                   lineHeight: 1.35,
@@ -260,7 +260,7 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2vw",
+                  fontSize: "2.2vw",
                   fontWeight: 600,
                   color: "#D4890A",
                   letterSpacing: "0.1em",
@@ -273,7 +273,7 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1.1,
@@ -285,7 +285,7 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.5vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
                   lineHeight: 1.35,

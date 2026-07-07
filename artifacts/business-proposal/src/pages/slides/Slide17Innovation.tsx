@@ -56,16 +56,17 @@ export default function Slide17Innovation() {
               letterSpacing: "-0.01em",
             }}
           >
-            Five capabilities that exist nowhere else
+            Four capabilities that exist nowhere else in India
           </div>
           <div
             style={{ width: "6vw", height: "0.3vh", background: "#D4890A", marginTop: "1.2vh" }}
           />
         </div>
 
-        {/* 2x2 grid + 1 full-width */}
+        {/* 2x2 grid */}
         <div className="flex flex-col flex-1" style={{ gap: "2vh" }}>
           <div className="flex" style={{ gap: "2.5vw", flex: 1 }}>
+            {/* Card 1 — AI Optimiser */}
             <div
               style={{
                 flex: 1,
@@ -88,17 +89,18 @@ export default function Slide17Innovation() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.72)",
                   lineHeight: 1.4,
                   textWrap: "pretty",
                 }}
               >
-                Bayesian search against user-defined performance targets. 60–70% reduction in iteration cycles compared to manual formulation design.
+                Bayesian search against user-defined performance targets — 60–70% fewer iteration cycles than manual formulation design.
               </div>
             </div>
 
+            {/* Card 2 — BKW EOS */}
             <div
               style={{
                 flex: 1,
@@ -122,19 +124,20 @@ export default function Slide17Innovation() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
                   lineHeight: 1.4,
                   textWrap: "pretty",
                 }}
               >
-                Independently validated equation-of-state at ±2% against LLNL reference data. No foreign EOS dependency — entirely sovereign physics engine.
+                Independently validated equation-of-state at ±2% against LLNL reference data — entirely sovereign physics engine with zero foreign EOS dependency.
               </div>
             </div>
           </div>
 
           <div className="flex" style={{ gap: "2.5vw", flex: 1 }}>
+            {/* Card 3 — Air-Gap Deployment */}
             <div
               style={{
                 flex: 1,
@@ -153,22 +156,23 @@ export default function Slide17Innovation() {
                   marginBottom: "1.2vh",
                 }}
               >
-                7-Platform Simultaneous Analysis
+                Air-Gap Deployment
               </div>
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
                   lineHeight: 1.4,
                   textWrap: "pretty",
                 }}
               >
-                One formulation, seven weapons platforms evaluated in parallel. Cross-programme synergies surfaced automatically within a single audit-trailed session.
+                Full offline / classified-network operation — no internet dependency, no cloud telemetry, deployable inside any secure facility or SCIF-equivalent environment.
               </div>
             </div>
 
+            {/* Card 4 — Sovereign IP */}
             <div
               style={{
                 flex: 1,
@@ -186,19 +190,19 @@ export default function Slide17Innovation() {
                   marginBottom: "1.2vh",
                 }}
               >
-                Ageing &amp; Shelf-Life Modelling
+                Sovereign IP
               </div>
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.8vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
-                  color: "rgba(255,255,255,0.82)",
+                  color: "rgba(255,255,255,0.85)",
                   lineHeight: 1.4,
                   textWrap: "pretty",
                 }}
               >
-                Thermal and chemical degradation modelled over configurable storage timelines — critical for stockpile management and shelf-life certification.
+                Zero ITAR / EAR encumbrance — wholly Indian-owned IP, no foreign licence obligations, DAP-compliant, and fully transferable under Make in India frameworks.
               </div>
             </div>
           </div>

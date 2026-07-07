@@ -93,7 +93,7 @@ export default function Slide15TAMSAM() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.8vw",
+                fontSize: "3vw",
                 fontWeight: 600,
                 color: "#1A2B3C",
                 marginBottom: "1vh",
@@ -104,7 +104,7 @@ export default function Slide15TAMSAM() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.6vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
                 lineHeight: 1.4,
@@ -155,7 +155,7 @@ export default function Slide15TAMSAM() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.8vw",
+                fontSize: "3vw",
                 fontWeight: 600,
                 color: "#1A2B3C",
                 marginBottom: "1vh",
@@ -166,7 +166,7 @@ export default function Slide15TAMSAM() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.6vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
                 lineHeight: 1.4,
@@ -216,7 +216,7 @@ export default function Slide15TAMSAM() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.8vw",
+                fontSize: "3vw",
                 fontWeight: 600,
                 color: "rgba(255,255,255,0.9)",
                 marginBottom: "1vh",
@@ -227,7 +227,7 @@ export default function Slide15TAMSAM() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.6vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.6)",
                 lineHeight: 1.4,
@@ -242,7 +242,7 @@ export default function Slide15TAMSAM() {
         <div
           style={{
             fontFamily: "var(--font-body-family)",
-            fontSize: "2.4vw",
+            fontSize: "3vw",
             fontWeight: 400,
             color: "rgba(107,127,142,0.7)",
             marginTop: "2vh",

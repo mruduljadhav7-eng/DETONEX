@@ -77,7 +77,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2vw",
+                fontSize: "2.2vw",
                 fontWeight: 600,
                 color: "#D4890A",
                 letterSpacing: "0.14em",
@@ -102,7 +102,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.7)",
                 lineHeight: 1.4,
@@ -113,7 +113,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.7)",
                 lineHeight: 1.4,
@@ -124,7 +124,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.7)",
                 lineHeight: 1.4,
@@ -135,7 +135,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.7)",
                 lineHeight: 1.4,
@@ -159,7 +159,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2vw",
+                fontSize: "2.2vw",
                 fontWeight: 600,
                 color: "#6B7F8E",
                 letterSpacing: "0.14em",
@@ -184,7 +184,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
                 lineHeight: 1.4,
@@ -195,7 +195,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
                 lineHeight: 1.4,
@@ -206,7 +206,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
                 lineHeight: 1.4,
@@ -217,7 +217,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
                 lineHeight: 1.4,
@@ -240,7 +240,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2vw",
+                fontSize: "2.2vw",
                 fontWeight: 600,
                 color: "rgba(255,255,255,0.75)",
                 letterSpacing: "0.14em",
@@ -265,7 +265,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.82)",
                 lineHeight: 1.4,
@@ -276,7 +276,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.82)",
                 lineHeight: 1.4,
@@ -287,7 +287,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.82)",
                 lineHeight: 1.4,
@@ -298,7 +298,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.82)",
                 lineHeight: 1.4,
@@ -323,7 +323,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2vw",
+                fontSize: "2.2vw",
                 fontWeight: 600,
                 color: "#6B7F8E",
                 letterSpacing: "0.14em",
@@ -348,7 +348,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
                 lineHeight: 1.4,
@@ -359,7 +359,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
                 lineHeight: 1.4,
@@ -370,7 +370,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
                 lineHeight: 1.4,
@@ -381,7 +381,7 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
                 lineHeight: 1.4,

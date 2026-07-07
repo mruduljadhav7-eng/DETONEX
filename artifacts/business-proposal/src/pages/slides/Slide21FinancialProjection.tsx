@@ -60,7 +60,7 @@ export default function Slide21FinancialProjection() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.4vw",
+                fontSize: "3vw",
                 fontWeight: 600,
                 color: "#1C4F6E",
                 letterSpacing: "0.1em",
@@ -101,7 +101,7 @@ export default function Slide21FinancialProjection() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.8vw",
+                    fontSize: "3vw",
                     fontWeight: 600,
                     color: "#6B7F8E",
                     marginTop: "1.2vh",
@@ -112,7 +112,7 @@ export default function Slide21FinancialProjection() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.4vw",
+                    fontSize: "3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -145,7 +145,7 @@ export default function Slide21FinancialProjection() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.8vw",
+                    fontSize: "3vw",
                     fontWeight: 600,
                     color: "#6B7F8E",
                     marginTop: "1.2vh",
@@ -156,7 +156,7 @@ export default function Slide21FinancialProjection() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.4vw",
+                    fontSize: "3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -188,7 +188,7 @@ export default function Slide21FinancialProjection() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.8vw",
+                    fontSize: "3vw",
                     fontWeight: 600,
                     color: "#6B7F8E",
                     marginTop: "1.2vh",
@@ -199,7 +199,7 @@ export default function Slide21FinancialProjection() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "2.4vw",
+                    fontSize: "3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -236,7 +236,7 @@ export default function Slide21FinancialProjection() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.75)",
                 lineHeight: 1.45,
@@ -248,7 +248,7 @@ export default function Slide21FinancialProjection() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.75)",
                 lineHeight: 1.45,
@@ -260,7 +260,7 @@ export default function Slide21FinancialProjection() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.7vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.75)",
                 lineHeight: 1.45,
@@ -281,7 +281,7 @@ export default function Slide21FinancialProjection() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.5vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.55)",
                   lineHeight: 1.4,

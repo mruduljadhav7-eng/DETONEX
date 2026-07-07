@@ -96,7 +96,7 @@ export default function Slide18Roadmap() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "2vw",
+                  fontSize: "2.2vw",
                   fontWeight: 800,
                   color: "#D4890A",
                 }}
@@ -140,7 +140,7 @@ export default function Slide18Roadmap() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.7vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.7)",
                   lineHeight: 1.4,
@@ -170,7 +170,7 @@ export default function Slide18Roadmap() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "2vw",
+                  fontSize: "2.2vw",
                   fontWeight: 800,
                   color: "#FFFFFF",
                 }}
@@ -215,7 +215,7 @@ export default function Slide18Roadmap() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.7vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
                   lineHeight: 1.4,
@@ -245,7 +245,7 @@ export default function Slide18Roadmap() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "2vw",
+                  fontSize: "2.2vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   opacity: 0.5,
@@ -291,7 +291,7 @@ export default function Slide18Roadmap() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.7vw",
+                  fontSize: "3vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
                   lineHeight: 1.4,
