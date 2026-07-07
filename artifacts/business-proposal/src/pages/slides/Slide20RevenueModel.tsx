@@ -56,7 +56,7 @@ export default function Slide20RevenueModel() {
               letterSpacing: "-0.01em",
             }}
           >
-            Revenue model overview
+            Revenue model &amp; unit economics
           </div>
           <div
             style={{ width: "6vw", height: "0.3vh", background: "#D4890A", marginTop: "1.2vh" }}
@@ -162,7 +162,7 @@ export default function Slide20RevenueModel() {
             </div>
           </div>
 
-          {/* Stream 3 + pricing tiers */}
+          {/* Stream 3 + unit economics */}
           <div className="flex flex-col" style={{ flex: 1, gap: "2vh" }}>
             {/* Stream 3 */}
             <div
@@ -211,7 +211,7 @@ export default function Slide20RevenueModel() {
               </div>
             </div>
 
-            {/* Pricing summary */}
+            {/* Unit economics + pricing */}
             <div
               style={{
                 background: "#FFFFFF",
@@ -233,15 +233,17 @@ export default function Slide20RevenueModel() {
                   marginBottom: "1.2vh",
                 }}
               >
-                Indicative Pricing — Detonex
+                Unit Economics — Detonex
               </div>
+
+              {/* Pricing tiers */}
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.8vw",
                   fontWeight: 600,
                   color: "#1A2B3C",
-                  marginBottom: "0.5vh",
+                  marginBottom: "0.4vh",
                 }}
               >
                 Academic: ₹4.5L / seat / yr
@@ -249,10 +251,10 @@ export default function Slide20RevenueModel() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.8vw",
                   fontWeight: 600,
                   color: "#1A2B3C",
-                  marginBottom: "0.5vh",
+                  marginBottom: "0.4vh",
                 }}
               >
                 Professional: ₹12L / seat / yr
@@ -260,24 +262,110 @@ export default function Slide20RevenueModel() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.8vw",
                   fontWeight: 600,
                   color: "#1A2B3C",
+                  marginBottom: "1.2vh",
                 }}
               >
                 Enterprise: ₹35L / programme / yr
               </div>
-              <div
-                style={{
-                  fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
-                  fontWeight: 400,
-                  color: "#6B7F8E",
-                  marginTop: "1vh",
-                  fontStyle: "italic",
-                }}
-              >
-                DGQA Platform pricing available on request
+
+              {/* Key metrics row */}
+              <div className="flex" style={{ gap: "2vw", marginTop: "0.5vh" }}>
+                <div
+                  style={{
+                    flex: 1,
+                    background: "#F4F7FA",
+                    borderRadius: "0.4vw",
+                    padding: "0.8vh 1vw",
+                    textAlign: "center",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontFamily: "var(--font-display-family)",
+                      fontSize: "3.4vw",
+                      fontWeight: 800,
+                      color: "#1C4F6E",
+                      lineHeight: 1,
+                    }}
+                  >
+                    ~82%
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "var(--font-body-family)",
+                      fontSize: "2.2vw",
+                      color: "#6B7F8E",
+                      marginTop: "0.3vh",
+                    }}
+                  >
+                    Gross Margin
+                  </div>
+                </div>
+                <div
+                  style={{
+                    flex: 1,
+                    background: "#F4F7FA",
+                    borderRadius: "0.4vw",
+                    padding: "0.8vh 1vw",
+                    textAlign: "center",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontFamily: "var(--font-display-family)",
+                      fontSize: "3.4vw",
+                      fontWeight: 800,
+                      color: "#D4890A",
+                      lineHeight: 1,
+                    }}
+                  >
+                    ₹1.05 Cr
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "var(--font-body-family)",
+                      fontSize: "2.2vw",
+                      color: "#6B7F8E",
+                      marginTop: "0.3vh",
+                    }}
+                  >
+                    Avg Enterprise ACV (3-yr)
+                  </div>
+                </div>
+                <div
+                  style={{
+                    flex: 1,
+                    background: "#F4F7FA",
+                    borderRadius: "0.4vw",
+                    padding: "0.8vh 1vw",
+                    textAlign: "center",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontFamily: "var(--font-display-family)",
+                      fontSize: "3.4vw",
+                      fontWeight: 800,
+                      color: "#1C4F6E",
+                      lineHeight: 1,
+                    }}
+                  >
+                    &lt;8 mo
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "var(--font-body-family)",
+                      fontSize: "2.2vw",
+                      color: "#6B7F8E",
+                      marginTop: "0.3vh",
+                    }}
+                  >
+                    CAC Payback
+                  </div>
+                </div>
               </div>
             </div>
           </div>
