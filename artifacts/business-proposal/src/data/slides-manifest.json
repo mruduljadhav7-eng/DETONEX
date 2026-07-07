@@ -16,8 +16,24 @@
     "speakerNotes": ""
   },
   {
-    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000003",
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000023",
     "position": 3,
+    "filepath": "src/pages/slides/SlideA_ProblemDeepDive.tsx",
+    "title": "The Problem — India's Defence Software Gap",
+    "description": "Three pain-point cards: Security Gap (ITAR/EAR), Data Sovereignty (offshore servers), Zero Alternatives (no domestic platform)",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000024",
+    "position": 4,
+    "filepath": "src/pages/slides/SlideB_IndiaPolicyContext.tsx",
+    "title": "India Defence Policy Context",
+    "description": "2x2 grid: Atmanirbhar Bharat Rs 6.21L Cr, DAP 2020, iDEX & DISC Rs 498 Cr, Make in India Defence",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000003",
+    "position": 5,
     "filepath": "src/pages/slides/Slide03MissionVision.tsx",
     "title": "Mission & Vision",
     "description": "Two-column: Mission (sovereign tools for Indian defence scientists) and Vision (default platform for Indian defence programme intelligence)",
@@ -25,23 +41,39 @@
   },
   {
     "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000004",
-    "position": 4,
+    "position": 6,
     "filepath": "src/pages/slides/Slide04ProductsOverview.tsx",
     "title": "Products Overview",
-    "description": "Three product cards: Detonex (live), CBRN Platform (pipeline 2027), DGQA Platform (pipeline 2026–27)",
+    "description": "Three product cards: Detonex (live), CBRN Platform (pipeline 2027), DGQA Platform (pipeline 2026-27)",
     "speakerNotes": ""
   },
   {
     "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000005",
-    "position": 5,
+    "position": 7,
     "filepath": "src/pages/slides/Slide05Detonex.tsx",
     "title": "Detonex — Energetics Simulation Platform",
     "description": "Deep dive: energetics simulation, ballistics & propulsion, AI optimiser, climate-zone profiling",
     "speakerNotes": ""
   },
   {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000025",
+    "position": 8,
+    "filepath": "src/pages/slides/SlideC_DetonexArchitecture.tsx",
+    "title": "Detonex — Technical Architecture",
+    "description": "Three-layer stack: Input (Compound Formulator, Ingredient Library, Climate Profiler), Physics Engine (BKW EOS, CJ, Ballistics, AI), Output (CJ params, P-t profiles, reports)",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000026",
+    "position": 9,
+    "filepath": "src/pages/slides/SlideD_DetonexWorkflow.tsx",
+    "title": "Detonex — Workflow & Use Cases",
+    "description": "Four-step horizontal flow (Define, Run, Validate, Report) with DRDO HEMRL and ARDE use case callouts",
+    "speakerNotes": ""
+  },
+  {
     "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000006",
-    "position": 6,
+    "position": 10,
     "filepath": "src/pages/slides/Slide06CBRN.tsx",
     "title": "CBRN Threat Modelling Platform",
     "description": "Pipeline product for DRDE Gwalior: dispersion modelling, material library, response planning, air-gap deployment",
@@ -49,47 +81,127 @@
   },
   {
     "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000007",
-    "position": 7,
+    "position": 11,
     "filepath": "src/pages/slides/Slide07DGQAPlatform.tsx",
     "title": "DGQA Quality & Trials Intelligence Platform",
-    "description": "Five modules: A) Trials & QA Orchestrator B) Range & Ballistics Workbench C) Vendor Quality Engine D) Lifecycle Quality Intelligence E) Defence Testing Portal Pro",
+    "description": "Five modules overview: Trials & QA, Range & Ballistics, Vendor Quality, Lifecycle Intelligence, Defence Testing Portal",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000027",
+    "position": 12,
+    "filepath": "src/pages/slides/SlideE_DGQAModuleDeepDive.tsx",
+    "title": "DGQA Platform — Module Deep Dive",
+    "description": "Five module cards: A) Trials & QA Orchestrator B) Range & Ballistics Workbench C) Vendor Quality Engine D) Lifecycle Quality Intelligence E) Defence Testing Portal Pro",
     "speakerNotes": ""
   },
   {
     "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000008",
-    "position": 8,
+    "position": 13,
     "filepath": "src/pages/slides/Slide08UnifiedVision.tsx",
     "title": "The Valyris Intelligence Ecosystem",
     "description": "Dark unified vision slide: Design & Simulate (Detonex) + Test & Qualify (DGQA) + Detect & Model (CBRN)",
     "speakerNotes": ""
   },
   {
-    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000009",
-    "position": 9,
-    "filepath": "src/pages/slides/Slide09Customers.tsx",
-    "title": "Customers & Target Segments",
-    "description": "Four segments: DRDO labs, Public industry (OFB/HAL/ISRO/BDL), DGQA, Private sector",
-    "speakerNotes": ""
-  },
-  {
     "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000010",
-    "position": 10,
+    "position": 14,
     "filepath": "src/pages/slides/Slide10Technology.tsx",
     "title": "Technology Overview",
-    "description": "Physics engine (BKW EOS ±2%), AI optimiser, deployment stack, validation standards (LLNL/NASA CEA/STANAG 4489)",
+    "description": "Physics engine (BKW EOS +/-2%), AI optimiser, deployment stack, validation standards (LLNL/NASA CEA/STANAG 4489)",
     "speakerNotes": ""
   },
   {
     "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000011",
-    "position": 11,
+    "position": 15,
     "filepath": "src/pages/slides/Slide11DataSecurity.tsx",
     "title": "Data Security & Sovereignty",
     "description": "Dark slide: air-gap capable, sovereign IP (zero ITAR/EAR), DAP & GeM compliant",
     "speakerNotes": ""
   },
   {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000017",
+    "position": 16,
+    "filepath": "src/pages/slides/Slide17Innovation.tsx",
+    "title": "Innovation Highlights",
+    "description": "Four cards: AI optimiser, BKW EOS solver, 7-platform simultaneous analysis, ageing & shelf-life modelling",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000028",
+    "position": 17,
+    "filepath": "src/pages/slides/SlideF_RegulatoryCompliance.tsx",
+    "title": "Regulatory & Compliance",
+    "description": "Four compliance pillars: ITAR/EAR Free, Air-Gap Capable, DAP 2020 Aligned, GeM Registered",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000014",
+    "position": 18,
+    "filepath": "src/pages/slides/Slide14MarketOpportunity.tsx",
+    "title": "Market Opportunity",
+    "description": "$320M global market + Rs 6.21L Cr India defence budget + four key market drivers",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000015",
+    "position": 19,
+    "filepath": "src/pages/slides/Slide15TAMSAM.tsx",
+    "title": "TAM / SAM / SOM",
+    "description": "Market sizing: TAM $320M global, SAM ~$40M India, SOM ~$8M 3-year realistic capture [indicative]",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000009",
+    "position": 20,
+    "filepath": "src/pages/slides/Slide09Customers.tsx",
+    "title": "Customers & Target Segments",
+    "description": "Four segments: DRDO labs, Public industry (OFB/HAL/ISRO/BDL), DGQA, Private sector",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000016",
+    "position": 21,
+    "filepath": "src/pages/slides/Slide16CompetitiveEdge.tsx",
+    "title": "Competitive Edge",
+    "description": "Comparison table: Valyris vs legacy foreign stack across 6 dimensions",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000020",
+    "position": 22,
+    "filepath": "src/pages/slides/Slide20RevenueModel.tsx",
+    "title": "Revenue Model",
+    "description": "Three revenue streams: software licences, annual maintenance & support, professional services. Detonex indicative pricing Rs 4.5L-Rs 35L",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000019",
+    "position": 23,
+    "filepath": "src/pages/slides/Slide19GoToMarket.tsx",
+    "title": "Go-to-Market",
+    "description": "Three procurement routes: direct institutional sales, GeM procurement, strategic partnerships",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000029",
+    "position": 24,
+    "filepath": "src/pages/slides/SlideG_UnitEconomics.tsx",
+    "title": "Unit Economics",
+    "description": "Pricing tiers table (Rs 4.5L/Rs 12L/Rs 35L) + metrics: 87% gross margin, Rs 18L ACV, Rs 75L-1.8Cr LTV",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000030",
+    "position": 25,
+    "filepath": "src/pages/slides/SlideH_TractionPipeline.tsx",
+    "title": "Traction & Pipeline",
+    "description": "Three columns: Active Pilots, LOIs & MoUs Pending, Target FY2027 — illustrative pipeline",
+    "speakerNotes": ""
+  },
+  {
     "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000012",
-    "position": 12,
+    "position": 26,
     "filepath": "src/pages/slides/Slide12Team.tsx",
     "title": "Leadership Team",
     "description": "Four placeholder profile cards: CEO, CTO, CBO, Head of Science — names TBD",
@@ -97,79 +209,71 @@
   },
   {
     "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000013",
-    "position": 13,
+    "position": 27,
     "filepath": "src/pages/slides/Slide13Advisors.tsx",
     "title": "Advisory Board",
     "description": "Four placeholder advisor cards: Former Sr Scientist DRDO, Retd Controller DGQA, Industry Partner, AI Lead — names TBD",
     "speakerNotes": ""
   },
   {
-    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000014",
-    "position": 14,
-    "filepath": "src/pages/slides/Slide14MarketOpportunity.tsx",
-    "title": "Market Opportunity",
-    "description": "$320M global market + ₹6.21L Cr India defence budget + four key market drivers",
-    "speakerNotes": ""
-  },
-  {
-    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000015",
-    "position": 15,
-    "filepath": "src/pages/slides/Slide15TAMSAM.tsx",
-    "title": "TAM / SAM / SOM",
-    "description": "Market sizing: TAM $320M global, SAM ~$40M India, SOM ~$8M 3-year realistic capture [indicative]",
-    "speakerNotes": ""
-  },
-  {
-    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000016",
-    "position": 16,
-    "filepath": "src/pages/slides/Slide16CompetitiveEdge.tsx",
-    "title": "Competitive Edge",
-    "description": "Comparison table: Valyris vs legacy foreign stack across 6 dimensions",
-    "speakerNotes": ""
-  },
-  {
-    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000017",
-    "position": 17,
-    "filepath": "src/pages/slides/Slide17Innovation.tsx",
-    "title": "Innovation Highlights",
-    "description": "Four cards: AI optimiser, BKW EOS solver, 7-platform simultaneous analysis, ageing & shelf-life modelling",
-    "speakerNotes": ""
-  },
-  {
     "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000018",
-    "position": 18,
+    "position": 28,
     "filepath": "src/pages/slides/Slide18Roadmap.tsx",
     "title": "Roadmap & Timelines",
     "description": "Three-phase roadmap: Phase 1 Detonex launch (2026), Phase 2 DGQA platform (2027), Phase 3 CBRN (2028+)",
     "speakerNotes": ""
   },
   {
-    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000019",
-    "position": 19,
-    "filepath": "src/pages/slides/Slide19GoToMarket.tsx",
-    "title": "Go-to-Market",
-    "description": "Three procurement routes: direct institutional sales, GeM procurement, strategic partnerships",
-    "speakerNotes": ""
-  },
-  {
-    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000020",
-    "position": 20,
-    "filepath": "src/pages/slides/Slide20RevenueModel.tsx",
-    "title": "Revenue Model",
-    "description": "Three revenue streams: software licences, annual maintenance & support, professional services. Detonex indicative pricing ₹4.5L–₹35L",
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000031",
+    "position": 29,
+    "filepath": "src/pages/slides/SlideI_FinancialAnalysis.tsx",
+    "title": "Financial Analysis — Capacity & Revenue Projections",
+    "description": "Styled table: Y1 50% Rs 1.5Cr, Y2 75% Rs 4Cr, Y3 100% Rs 10Cr, Total Rs 15.5Cr with revenue driver callout",
     "speakerNotes": ""
   },
   {
     "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000021",
-    "position": 21,
+    "position": 30,
     "filepath": "src/pages/slides/Slide21FinancialProjection.tsx",
-    "title": "Financial Projections [Indicative]",
-    "description": "Illustrative 3-year revenue: ~₹2–5 Cr (Y1), ~₹10–18 Cr (Y2), ~₹25–40 Cr (Y3) — all indicative and unverified",
+    "title": "Financial Projections — 3-Year ARR Forecast",
+    "description": "Bar chart: Rs 1.5 Cr (Y1), Rs 4 Cr (Y2), Rs 10 Cr (Y3) with key assumptions panel",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000032",
+    "position": 31,
+    "filepath": "src/pages/slides/SlideJ_CostStructure.tsx",
+    "title": "Cost Structure",
+    "description": "Horizontal bars: Team 45%, R&D 25%, Sales 20%, G&A 10%. Right: three burn-rate phases 8->12->20 person team",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000033",
+    "position": 32,
+    "filepath": "src/pages/slides/SlideK_FundingAsk.tsx",
+    "title": "Funding Ask",
+    "description": "Dark slide: Seed/Pre-Series A, 18-month runway, Product/Sales/Team. Valuation TBD. iDEX DISC grant eligibility.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000034",
+    "position": 33,
+    "filepath": "src/pages/slides/SlideL_UseOfFunds.tsx",
+    "title": "Use of Funds",
+    "description": "Horizontal bar chart: Product Dev 40%, BD 25%, Team 20%, Regulatory 10%, Working Capital 5%",
+    "speakerNotes": ""
+  },
+  {
+    "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000035",
+    "position": 34,
+    "filepath": "src/pages/slides/SlideM_MilestonesSeriesA.tsx",
+    "title": "Milestones to Series A",
+    "description": "Three phase cards: Phase 1 (0-6mo) first DRDO customer, Phase 2 (7-18mo) DGQA pilot, Phase 3 (19-36mo) Series A",
     "speakerNotes": ""
   },
   {
     "id": "bp01a2b3-c4d5-e6f7-8901-abcdef000022",
-    "position": 22,
+    "position": 35,
     "filepath": "src/pages/slides/Slide22Closing.tsx",
     "title": "Closing — Call to Action",
     "description": "Closing slide: India's defence deserves sovereign tools. Invitation to pilot/partnership. Contact details.",

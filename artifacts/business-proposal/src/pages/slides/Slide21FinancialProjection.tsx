@@ -14,6 +14,7 @@ export default function Slide21FinancialProjection() {
         className="absolute top-0 left-0 bottom-0"
         style={{ width: "0.6vw", background: "#1C4F6E" }}
       />
+      {/* REPLACED: numbers updated to market-derived plan figures; .map() loop removed; right panel is now Key Assumptions */}
 
       <div
         className="relative h-full flex flex-col"
@@ -76,7 +77,7 @@ export default function Slide21FinancialProjection() {
               className="flex items-end flex-1"
               style={{ gap: "3vw", paddingBottom: "1vh", borderBottom: "0.2vh solid rgba(28,79,110,0.15)" }}
             >
-              {/* Year 1 */}
+              {/* Year 1 — ₹1.5 Cr */}
               <div className="flex flex-col items-center" style={{ flex: 1 }}>
                 <div
                   style={{
@@ -87,12 +88,12 @@ export default function Slide21FinancialProjection() {
                     marginBottom: "1vh",
                   }}
                 >
-                  ₹3.2 Cr
+                  ₹1.5 Cr
                 </div>
                 <div
                   style={{
                     width: "100%",
-                    height: "5vh",
+                    height: "4.5vh",
                     background: "rgba(28,79,110,0.25)",
                     borderRadius: "0.4vw 0.4vw 0 0",
                     border: "0.15vw solid rgba(28,79,110,0.3)",
@@ -120,7 +121,7 @@ export default function Slide21FinancialProjection() {
                 </div>
               </div>
 
-              {/* Year 2 */}
+              {/* Year 2 — ₹4 Cr */}
               <div className="flex flex-col items-center" style={{ flex: 1 }}>
                 <div
                   style={{
@@ -131,15 +132,15 @@ export default function Slide21FinancialProjection() {
                     marginBottom: "1vh",
                   }}
                 >
-                  ₹12.8 Cr
+                  ₹4 Cr
                 </div>
                 <div
                   style={{
                     width: "100%",
-                    height: "20vh",
+                    height: "12vh",
                     background: "#D4890A",
                     borderRadius: "0.4vw 0.4vw 0 0",
-                    opacity: 0.75,
+                    opacity: 0.8,
                   }}
                 />
                 <div
@@ -164,7 +165,7 @@ export default function Slide21FinancialProjection() {
                 </div>
               </div>
 
-              {/* Year 3 */}
+              {/* Year 3 — ₹10 Cr */}
               <div className="flex flex-col items-center" style={{ flex: 1 }}>
                 <div
                   style={{
@@ -175,12 +176,12 @@ export default function Slide21FinancialProjection() {
                     marginBottom: "1vh",
                   }}
                 >
-                  ₹31.5 Cr
+                  ₹10 Cr
                 </div>
                 <div
                   style={{
                     width: "100%",
-                    height: "36vh",
+                    height: "30vh",
                     background: "#1C4F6E",
                     borderRadius: "0.4vw 0.4vw 0 0",
                   }}
@@ -233,7 +234,7 @@ export default function Slide21FinancialProjection() {
                     lineHeight: 1,
                   }}
                 >
-                  214%
+                  158%
                 </div>
                 <div
                   style={{
@@ -244,7 +245,7 @@ export default function Slide21FinancialProjection() {
                     lineHeight: 1.25,
                   }}
                 >
-                  2-year CAGR<br />(FY27 → FY29)
+                  2-year CAGR (FY27 to FY29)
                 </div>
               </div>
               <div
@@ -268,7 +269,7 @@ export default function Slide21FinancialProjection() {
                     lineHeight: 1,
                   }}
                 >
-                  ~10×
+                  6.7×
                 </div>
                 <div
                   style={{
@@ -279,13 +280,13 @@ export default function Slide21FinancialProjection() {
                     lineHeight: 1.25,
                   }}
                 >
-                  ARR growth<br />over 3 years
+                  ARR growth over 3 years
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Funding ask + use of funds */}
+          {/* Key Assumptions */}
           <div
             className="flex flex-col"
             style={{
@@ -293,6 +294,7 @@ export default function Slide21FinancialProjection() {
               background: "#1C4F6E",
               borderRadius: "0.7vw",
               padding: "2.5vh 2.5vw",
+              overflow: "hidden",
             }}
           >
             <div
@@ -303,111 +305,98 @@ export default function Slide21FinancialProjection() {
                 color: "#D4890A",
                 letterSpacing: "0.12em",
                 textTransform: "uppercase",
-                marginBottom: "0.5vh",
-              }}
-            >
-              Funding Ask
-            </div>
-            <div
-              style={{
-                fontFamily: "var(--font-display-family)",
-                fontSize: "6vw",
-                fontWeight: 800,
-                color: "#FFFFFF",
-                lineHeight: 1,
-                marginBottom: "0.3vh",
-              }}
-            >
-              ₹15 Cr
-            </div>
-            <div
-              style={{
-                fontFamily: "var(--font-body-family)",
-                fontSize: "2.8vw",
-                fontWeight: 400,
-                color: "rgba(255,255,255,0.6)",
                 marginBottom: "2.5vh",
               }}
             >
-              Seed round · 18-month runway
+              Key Assumptions
             </div>
 
-            <div
-              style={{
-                fontFamily: "var(--font-body-family)",
-                fontSize: "2.2vw",
-                fontWeight: 600,
-                color: "#D4890A",
-                letterSpacing: "0.1em",
-                textTransform: "uppercase",
-                marginBottom: "1.5vh",
-              }}
-            >
-              Use of Funds
-            </div>
-
-            {/* Use of funds rows */}
-            {[
-              { label: "Product Development", sub: "DGQA platform build-out · CBRN R&D", pct: "40%", amt: "₹6.0 Cr", fill: 0.40 },
-              { label: "Sales & Business Development", sub: "Government BD team · pilot programmes", pct: "25%", amt: "₹3.75 Cr", fill: 0.25 },
-              { label: "Operations & Compliance", sub: "Security certifications · DSIR · GeM", pct: "20%", amt: "₹3.0 Cr", fill: 0.20 },
-              { label: "Team Expansion", sub: "Engineering & domain experts", pct: "15%", amt: "₹2.25 Cr", fill: 0.15 },
-            ].map((item) => (
-              <div key={item.label} style={{ marginBottom: "1.6vh" }}>
-                <div className="flex items-baseline justify-between" style={{ marginBottom: "0.4vh" }}>
-                  <div
-                    style={{
-                      fontFamily: "var(--font-body-family)",
-                      fontSize: "2.8vw",
-                      fontWeight: 600,
-                      color: "#FFFFFF",
-                    }}
-                  >
-                    {item.label}
-                  </div>
-                  <div
-                    style={{
-                      fontFamily: "var(--font-display-family)",
-                      fontSize: "2.8vw",
-                      fontWeight: 800,
-                      color: "#D4890A",
-                      flexShrink: 0,
-                      marginLeft: "1vw",
-                    }}
-                  >
-                    {item.pct}
-                  </div>
-                </div>
-                <div
-                  style={{
-                    fontFamily: "var(--font-body-family)",
-                    fontSize: "2.4vw",
-                    color: "rgba(255,255,255,0.5)",
-                    marginBottom: "0.5vh",
-                  }}
-                >
-                  {item.sub} · {item.amt}
-                </div>
-                {/* Progress bar */}
-                <div
-                  style={{
-                    height: "0.5vh",
-                    background: "rgba(255,255,255,0.12)",
-                    borderRadius: "0.3vw",
-                    overflow: "hidden",
-                  }}
-                >
-                  <div
-                    style={{
-                      height: "100%",
-                      width: `${item.fill * 100}%`,
-                      background: "#D4890A",
-                      borderRadius: "0.3vw",
-                    }}
-                  />
-                </div>
+            {/* Y1 */}
+            <div style={{ marginBottom: "2.5vh" }}>
+              <div
+                style={{
+                  fontFamily: "var(--font-display-family)",
+                  fontSize: "3.8vw",
+                  fontWeight: 800,
+                  color: "#FFFFFF",
+                  lineHeight: 1,
+                  marginBottom: "0.5vh",
+                }}
+              >
+                Year 1 · ₹1.5 Cr
               </div>
-            ))}
+              <div
+                style={{ height: "0.2vh", background: "rgba(212,137,10,0.4)", marginBottom: "0.8vh" }}
+              />
+              <div
+                style={{
+                  fontFamily: "var(--font-body-family)",
+                  fontSize: "3vw",
+                  color: "rgba(255,255,255,0.65)",
+                  lineHeight: 1.4,
+                }}
+              >
+                5–7 Detonex institutional licences plus implementation and onboarding services
+              </div>
+            </div>
+
+            {/* Y2 */}
+            <div style={{ marginBottom: "2.5vh" }}>
+              <div
+                style={{
+                  fontFamily: "var(--font-display-family)",
+                  fontSize: "3.8vw",
+                  fontWeight: 800,
+                  color: "#D4890A",
+                  lineHeight: 1,
+                  marginBottom: "0.5vh",
+                }}
+              >
+                Year 2 · ₹4 Cr
+              </div>
+              <div
+                style={{ height: "0.2vh", background: "rgba(212,137,10,0.4)", marginBottom: "0.8vh" }}
+              />
+              <div
+                style={{
+                  fontFamily: "var(--font-body-family)",
+                  fontSize: "3vw",
+                  color: "rgba(255,255,255,0.65)",
+                  lineHeight: 1.4,
+                }}
+              >
+                DGQA Platform pilot (1 directorate) plus 10 Detonex licences across DRDO network
+              </div>
+            </div>
+
+            {/* Y3 */}
+            <div>
+              <div
+                style={{
+                  fontFamily: "var(--font-display-family)",
+                  fontSize: "3.8vw",
+                  fontWeight: 800,
+                  color: "#FFFFFF",
+                  lineHeight: 1,
+                  marginBottom: "0.5vh",
+                }}
+              >
+                Year 3 · ₹10 Cr
+              </div>
+              <div
+                style={{ height: "0.2vh", background: "rgba(212,137,10,0.4)", marginBottom: "0.8vh" }}
+              />
+              <div
+                style={{
+                  fontFamily: "var(--font-body-family)",
+                  fontSize: "3vw",
+                  color: "rgba(255,255,255,0.65)",
+                  lineHeight: 1.4,
+                }}
+              >
+                2 DGQA directorates live plus 22 Detonex seats plus CBRN beta revenues
+              </div>
+            </div>
           </div>
         </div>
       </div>
