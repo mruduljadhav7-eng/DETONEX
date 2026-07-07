@@ -8,6 +8,11 @@ export default function SlideK_FundingAsk() {
         className="absolute top-0 left-0 right-0"
         style={{ height: "0.5vh", background: "#D4890A" }}
       />
+      {/* Left primary bar */}
+      <div
+        className="absolute top-0 left-0 bottom-0"
+        style={{ width: "0.6vw", background: "rgba(212,137,10,0.5)" }}
+      />
 
       {/* Background geometric circles */}
       <div
@@ -35,10 +40,10 @@ export default function SlideK_FundingAsk() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "9vw", paddingRight: "8vw", paddingTop: "6vh", paddingBottom: "5vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "4vh" }}>
+        <div style={{ marginBottom: "3vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -67,6 +72,58 @@ export default function SlideK_FundingAsk() {
           <div
             style={{ width: "6vw", height: "0.3vh", background: "#D4890A", marginTop: "1.5vh" }}
           />
+        </div>
+
+        {/* Raise amount — To be disclosed */}
+        <div
+          className="flex items-center"
+          style={{
+            marginBottom: "3vh",
+            gap: "2.5vw",
+          }}
+        >
+          <div
+            style={{
+              fontFamily: "var(--font-body-family)",
+              fontSize: "2.2vw",
+              fontWeight: 600,
+              color: "rgba(255,255,255,0.5)",
+              letterSpacing: "0.14em",
+              textTransform: "uppercase",
+              flexShrink: 0,
+            }}
+          >
+            Raise
+          </div>
+          <div
+            style={{
+              height: "0.15vw",
+              width: "2vw",
+              background: "rgba(212,137,10,0.4)",
+              flexShrink: 0,
+            }}
+          />
+          <div
+            style={{
+              fontFamily: "var(--font-display-family)",
+              fontSize: "5vw",
+              fontWeight: 800,
+              color: "#D4890A",
+              lineHeight: 1,
+            }}
+          >
+            To be disclosed
+          </div>
+          <div
+            style={{
+              fontFamily: "var(--font-body-family)",
+              fontSize: "3vw",
+              color: "rgba(255,255,255,0.45)",
+              lineHeight: 1.3,
+            }}
+          >
+            Discussed with qualified investors in confidence
+          </div>
         </div>
 
         {/* Three stat boxes */}

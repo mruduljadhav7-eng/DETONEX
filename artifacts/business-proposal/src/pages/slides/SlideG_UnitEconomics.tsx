@@ -48,11 +48,12 @@ export default function SlideG_UnitEconomics() {
           />
         </div>
 
-        <div className="flex flex-1" style={{ gap: "4vw" }}>
+        <div className="flex flex-1" style={{ gap: "4vw", minHeight: 0, overflow: "hidden" }}>
           {/* Left — Pricing table */}
           <div
             style={{
               flex: 1.2,
+              minHeight: 0,
               background: "#1C4F6E",
               borderRadius: "0.8vw",
               overflow: "hidden",
@@ -291,17 +292,29 @@ export default function SlideG_UnitEconomics() {
             </div>
           </div>
 
-          {/* Right — metrics */}
-          <div className="flex flex-col" style={{ flex: 1, gap: "2vh" }}>
-            {/* Metric 1 */}
+          {/* Right — 2×2 metric grid */}
+          <div
+            style={{
+              flex: 1,
+              minHeight: 0,
+              height: "100%",
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gridTemplateRows: "1fr 1fr",
+              gap: "1.5vh",
+            }}
+          >
+            {/* Metric 1 — Gross Margin */}
             <div
               style={{
-                flex: 1,
                 background: "#FFFFFF",
                 borderRadius: "0.7vw",
-                padding: "2vh 2.5vw",
+                padding: "1.8vh 1.8vw",
                 border: "0.15vw solid rgba(28,79,110,0.1)",
                 overflow: "hidden",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "flex-start",
               }}
             >
               <div
@@ -310,9 +323,10 @@ export default function SlideG_UnitEconomics() {
                   fontSize: "2.2vw",
                   fontWeight: 600,
                   color: "#D4890A",
-                  letterSpacing: "0.12em",
+                  letterSpacing: "0.06em",
                   textTransform: "uppercase",
-                  marginBottom: "0.5vh",
+                  marginBottom: "0.3vh",
+                  whiteSpace: "nowrap",
                 }}
               >
                 Gross Margin
@@ -320,7 +334,7 @@ export default function SlideG_UnitEconomics() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "5.5vw",
+                  fontSize: "4vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,
@@ -334,21 +348,24 @@ export default function SlideG_UnitEconomics() {
                   fontSize: "3vw",
                   color: "#6B7F8E",
                   marginTop: "0.3vh",
+                  lineHeight: 1.25,
                 }}
               >
-                Software-only delivery; zero marginal COGS per new licence
+                Software-only; zero marginal COGS
               </div>
             </div>
 
-            {/* Metric 2 */}
+            {/* Metric 2 — ACV */}
             <div
               style={{
-                flex: 1,
                 background: "#FFFFFF",
                 borderRadius: "0.7vw",
-                padding: "2vh 2.5vw",
+                padding: "1.8vh 1.8vw",
                 border: "0.15vw solid rgba(28,79,110,0.1)",
                 overflow: "hidden",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "flex-start",
               }}
             >
               <div
@@ -357,9 +374,10 @@ export default function SlideG_UnitEconomics() {
                   fontSize: "2.2vw",
                   fontWeight: 600,
                   color: "#D4890A",
-                  letterSpacing: "0.12em",
+                  letterSpacing: "0.06em",
                   textTransform: "uppercase",
-                  marginBottom: "0.5vh",
+                  marginBottom: "0.3vh",
+                  whiteSpace: "nowrap",
                 }}
               >
                 Avg Contract Value
@@ -367,7 +385,7 @@ export default function SlideG_UnitEconomics() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "5.5vw",
+                  fontSize: "4vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,
@@ -381,21 +399,24 @@ export default function SlideG_UnitEconomics() {
                   fontSize: "3vw",
                   color: "#6B7F8E",
                   marginTop: "0.3vh",
+                  lineHeight: 1.25,
                 }}
               >
-                Blended licence + implementation — CAC payback under 8 months
+                Blended licence + implementation
               </div>
             </div>
 
-            {/* Metric 3 */}
+            {/* Metric 3 — CAC */}
             <div
               style={{
-                flex: 1,
-                background: "rgba(212,137,10,0.07)",
+                background: "#FFFFFF",
                 borderRadius: "0.7vw",
-                padding: "2vh 2.5vw",
-                border: "0.15vw solid rgba(212,137,10,0.2)",
+                padding: "1.8vh 1.8vw",
+                border: "0.15vw solid rgba(28,79,110,0.1)",
                 overflow: "hidden",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "flex-start",
               }}
             >
               <div
@@ -404,9 +425,61 @@ export default function SlideG_UnitEconomics() {
                   fontSize: "2.2vw",
                   fontWeight: 600,
                   color: "#D4890A",
-                  letterSpacing: "0.12em",
+                  letterSpacing: "0.06em",
                   textTransform: "uppercase",
-                  marginBottom: "0.5vh",
+                  marginBottom: "0.3vh",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                CAC
+              </div>
+              <div
+                style={{
+                  fontFamily: "var(--font-display-family)",
+                  fontSize: "4vw",
+                  fontWeight: 800,
+                  color: "#1C4F6E",
+                  lineHeight: 1,
+                }}
+              >
+                ₹2–5L
+              </div>
+              <div
+                style={{
+                  fontFamily: "var(--font-body-family)",
+                  fontSize: "3vw",
+                  color: "#6B7F8E",
+                  marginTop: "0.3vh",
+                  lineHeight: 1.25,
+                }}
+              >
+                Payback under 8 months at ACV
+              </div>
+            </div>
+
+            {/* Metric 4 — 5-Year LTV */}
+            <div
+              style={{
+                background: "rgba(212,137,10,0.07)",
+                borderRadius: "0.7vw",
+                padding: "1.8vh 1.8vw",
+                border: "0.15vw solid rgba(212,137,10,0.2)",
+                overflow: "hidden",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "flex-start",
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: "var(--font-body-family)",
+                  fontSize: "2.2vw",
+                  fontWeight: 600,
+                  color: "#D4890A",
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  marginBottom: "0.3vh",
+                  whiteSpace: "nowrap",
                 }}
               >
                 5-Year LTV
@@ -414,7 +487,7 @@ export default function SlideG_UnitEconomics() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "5.5vw",
+                  fontSize: "4vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,
@@ -428,9 +501,10 @@ export default function SlideG_UnitEconomics() {
                   fontSize: "3vw",
                   color: "#1A2B3C",
                   marginTop: "0.3vh",
+                  lineHeight: 1.25,
                 }}
               >
-                Professional to Enterprise tier over 5-year institutional contract
+                Professional to Enterprise · 5-year contract
               </div>
             </div>
           </div>
