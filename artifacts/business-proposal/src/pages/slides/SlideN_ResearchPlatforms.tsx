@@ -15,9 +15,9 @@ export default function SlideN_ResearchPlatforms() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "4vh", paddingBottom: "3vh" }}
       >
-        <div style={{ marginBottom: "2.5vh" }}>
+        <div style={{ marginBottom: "1.5vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -52,12 +52,12 @@ export default function SlideN_ResearchPlatforms() {
               fontSize: "3vw",
               fontWeight: 400,
               color: "#6B7F8E",
-              marginTop: "1.4vh",
-              lineHeight: 1.4,
-              maxWidth: "70vw",
+              marginTop: "1vh",
+              lineHeight: 1.3,
+              maxWidth: "80vw",
             }}
           >
-            Alongside our defence programmes — still the majority of our roadmap — Valyris is building two research-focused platforms for India's academic and R&amp;D institutions.
+            Two platforms for India's academic &amp; R&amp;D institutions.
           </div>
         </div>
 
@@ -69,7 +69,8 @@ export default function SlideN_ResearchPlatforms() {
               flex: 1,
               background: "#1C4F6E",
               borderRadius: "0.7vw",
-              padding: "2.4vh 2.2vw",
+              padding: "1.8vh 2.2vw",
+              minHeight: 0,
               overflow: "hidden",
             }}
           >
@@ -81,7 +82,7 @@ export default function SlideN_ResearchPlatforms() {
                 color: "#D4890A",
                 letterSpacing: "0.12em",
                 textTransform: "uppercase",
-                marginBottom: "1vh",
+                marginBottom: "0.6vh",
               }}
             >
               Platform
@@ -93,7 +94,7 @@ export default function SlideN_ResearchPlatforms() {
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1.1,
-                marginBottom: "1.6vh",
+                marginBottom: "1vh",
               }}
             >
               Retrosynthesis
@@ -105,21 +106,21 @@ export default function SlideN_ResearchPlatforms() {
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.75)",
                 lineHeight: 1.5,
-                marginBottom: "1.6vh",
+                marginBottom: "1vh",
               }}
             >
-              AI-assisted synthesis route planning for research chemists — proposes candidate reaction pathways from target molecules using a sovereign, air-gap capable reasoning engine.
+              Sovereign, air-gap capable AI route planning.
             </div>
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.6vw",
+                fontSize: "3vw",
                 fontWeight: 600,
                 color: "rgba(255,255,255,0.6)",
                 letterSpacing: "0.04em",
               }}
             >
-              Target users: university chemistry departments, CSIR labs
+              Users: universities, CSIR
             </div>
           </div>
 
@@ -130,8 +131,9 @@ export default function SlideN_ResearchPlatforms() {
               flex: 1,
               background: "#FFFFFF",
               borderRadius: "0.7vw",
-              padding: "2.4vh 2.2vw",
+              padding: "1.8vh 2.2vw",
               border: "0.15vw solid rgba(28,79,110,0.12)",
+              minHeight: 0,
               overflow: "hidden",
             }}
           >
@@ -143,7 +145,7 @@ export default function SlideN_ResearchPlatforms() {
                 color: "#D4890A",
                 letterSpacing: "0.12em",
                 textTransform: "uppercase",
-                marginBottom: "1vh",
+                marginBottom: "0.6vh",
               }}
             >
               Platform
@@ -155,7 +157,7 @@ export default function SlideN_ResearchPlatforms() {
                 fontWeight: 800,
                 color: "#1C4F6E",
                 lineHeight: 1.1,
-                marginBottom: "1.6vh",
+                marginBottom: "1vh",
               }}
             >
               Virtual Lab
@@ -167,21 +169,21 @@ export default function SlideN_ResearchPlatforms() {
                 fontWeight: 400,
                 color: "#1A2B3C",
                 lineHeight: 1.5,
-                marginBottom: "1.6vh",
+                marginBottom: "1vh",
               }}
             >
-              Browser-based simulated laboratory for safe, repeatable experiment design and training — no physical reagents or equipment required.
+              Browser-based, safe experiment simulation.
             </div>
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.6vw",
+                fontSize: "3vw",
                 fontWeight: 600,
                 color: "#6B7F8E",
                 letterSpacing: "0.04em",
               }}
             >
-              Target users: academic institutions, student training programmes
+              Users: academia, students
             </div>
           </div>
         </div>
@@ -189,14 +191,14 @@ export default function SlideN_ResearchPlatforms() {
         <div
           style={{
             fontFamily: "var(--font-body-family)",
-            fontSize: "2.6vw",
+            fontSize: "3vw",
             fontWeight: 600,
             color: "#6B7F8E",
-            marginTop: "2vh",
+            marginTop: "1.2vh",
             letterSpacing: "0.02em",
           }}
         >
-          Same sovereign, air-gap capable approach as our defence platforms — applied to a new, growing customer base
+          Same sovereign approach as our defence platforms — for a new customer base.
         </div>
       </div>
     </div>

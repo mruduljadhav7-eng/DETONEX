@@ -82,7 +82,7 @@ export default function Slide03MissionVision() {
             style={{
               background: "#1C4F6E",
               borderRadius: "0.8vw",
-              padding: "2.5vh 3vw",
+              padding: "2.2vh 3vw",
               minHeight: 0,
               overflow: "hidden",
             }}
@@ -90,12 +90,12 @@ export default function Slide03MissionVision() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2vw",
+                fontSize: "2.2vw",
                 fontWeight: 600,
                 color: "#D4890A",
-                letterSpacing: "0.18em",
+                letterSpacing: "0.16em",
                 textTransform: "uppercase",
-                marginBottom: "1.2vh",
+                marginBottom: "0.8vh",
               }}
             >
               Our Mission
@@ -103,12 +103,12 @@ export default function Slide03MissionVision() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.1vw",
+                fontSize: "3.2vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
-                lineHeight: 1.15,
+                lineHeight: 1.1,
                 letterSpacing: "-0.01em",
-                marginBottom: "1.5vh",
+                marginBottom: "1vh",
                 textWrap: "balance",
               }}
             >
@@ -117,14 +117,14 @@ export default function Slide03MissionVision() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.3vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.8)",
-                lineHeight: 1.4,
+                lineHeight: 1.25,
                 textWrap: "pretty",
               }}
             >
-              To design and deliver sovereign software that ends India's reliance on export-controlled foreign tools — for defence first, and for our research institutions.
+              Sovereign software that ends India's reliance on foreign tools — defence first, and now research too.
             </div>
           </div>
 
@@ -135,7 +135,7 @@ export default function Slide03MissionVision() {
               background: "#FFFFFF",
               border: "0.15vw solid #E8EEF4",
               borderRadius: "0.8vw",
-              padding: "2.5vh 3vw",
+              padding: "2.2vh 3vw",
               minHeight: 0,
               overflow: "hidden",
             }}
@@ -143,12 +143,12 @@ export default function Slide03MissionVision() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2vw",
+                fontSize: "2.2vw",
                 fontWeight: 600,
                 color: "#D4890A",
-                letterSpacing: "0.18em",
+                letterSpacing: "0.16em",
                 textTransform: "uppercase",
-                marginBottom: "1.2vh",
+                marginBottom: "0.8vh",
               }}
             >
               Our Vision
@@ -156,12 +156,12 @@ export default function Slide03MissionVision() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.1vw",
+                fontSize: "3.2vw",
                 fontWeight: 800,
                 color: "#1C4F6E",
-                lineHeight: 1.15,
+                lineHeight: 1.1,
                 letterSpacing: "-0.01em",
-                marginBottom: "1.5vh",
+                marginBottom: "1vh",
                 textWrap: "balance",
               }}
             >
@@ -170,14 +170,14 @@ export default function Slide03MissionVision() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.3vw",
+                fontSize: "3vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
-                lineHeight: 1.4,
+                lineHeight: 1.25,
                 textWrap: "pretty",
               }}
             >
-              To build the integrated intelligence layer across energetics, ballistics and trials for defence — while extending sovereign research tools to India's R&amp;D community.
+              The integrated intelligence layer across defence — extended with sovereign research tools for India's R&amp;D community.
             </div>
           </div>
         </div>

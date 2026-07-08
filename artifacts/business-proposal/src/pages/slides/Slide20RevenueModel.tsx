@@ -64,13 +64,13 @@ export default function Slide20RevenueModel() {
           <div
             style={{
               fontFamily: "var(--font-body-family)",
-              fontSize: "1.9vw",
+              fontSize: "3vw",
               fontWeight: 600,
               color: "#6B7F8E",
-              marginTop: "0.7vh",
+              marginTop: "0.5vh",
             }}
           >
-            Plus a smaller, secondary licensing line for Retrosynthesis &amp; Virtual Lab (research customers)
+            Plus a smaller licensing line for research platforms
           </div>
         </div>
 
@@ -122,7 +122,7 @@ export default function Slide20RevenueModel() {
                   lineHeight: 1.4,
                 }}
               >
-                Academic · Professional · Enterprise annual licences across all three platforms. Multi-year commitments available at volume discounts.
+                Three licence tiers.
               </div>
             </div>
 
@@ -172,13 +172,13 @@ export default function Slide20RevenueModel() {
                   lineHeight: 1.4,
                 }}
               >
-                Updates, patch releases, dedicated SLA, on-site technical support for enterprise customers. Bundled with all institutional licences.
+                Updates, SLA &amp; support.
               </div>
             </div>
           </div>
 
           {/* Stream 3 + unit economics */}
-          <div className="flex flex-col" style={{ flex: 1, gap: "2vh" }}>
+          <div className="flex flex-col" style={{ flex: 1, gap: "2vh", minHeight: 0 }}>
             {/* Stream 3 */}
             <div
               style={{
@@ -224,7 +224,7 @@ export default function Slide20RevenueModel() {
                   lineHeight: 1.4,
                 }}
               >
-                On-site deployment, integration with customer data systems, custom compound database build, training programmes, and validation consulting.
+                Deployment &amp; training.
               </div>
             </div>
 
@@ -235,7 +235,7 @@ export default function Slide20RevenueModel() {
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #1C4F6E",
                 borderRadius: "0.7vw",
-                padding: "1.6vh 2.5vw",
+                padding: "1.3vh 2.5vw",
                 flex: 1,
                 minHeight: 0,
                 overflow: "hidden",
@@ -244,12 +244,12 @@ export default function Slide20RevenueModel() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "1.8vw",
+                  fontSize: "2.2vw",
                   fontWeight: 600,
                   color: "#1C4F6E",
                   letterSpacing: "0.08em",
                   textTransform: "uppercase",
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.3vh",
                 }}
               >
                 Unit Economics — Detonex
@@ -262,7 +262,7 @@ export default function Slide20RevenueModel() {
                   fontSize: "2.2vw",
                   fontWeight: 600,
                   color: "#1A2B3C",
-                  marginBottom: "0.3vh",
+                  marginBottom: "0.15vh",
                 }}
               >
                 Academic: ₹4.5L / seat / yr
@@ -273,7 +273,7 @@ export default function Slide20RevenueModel() {
                   fontSize: "2.2vw",
                   fontWeight: 600,
                   color: "#1A2B3C",
-                  marginBottom: "0.3vh",
+                  marginBottom: "0.15vh",
                 }}
               >
                 Professional: ₹12L / seat / yr
@@ -284,20 +284,20 @@ export default function Slide20RevenueModel() {
                   fontSize: "2.2vw",
                   fontWeight: 600,
                   color: "#1A2B3C",
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.4vh",
                 }}
               >
                 Enterprise: ₹35L / programme / yr
               </div>
 
               {/* Key metrics row */}
-              <div className="flex" style={{ gap: "1.5vw", marginTop: "0.3vh" }}>
+              <div className="flex" style={{ gap: "1.5vw", marginTop: "0.15vh" }}>
                 <div
                   style={{
                     flex: 1,
                     background: "#F4F7FA",
                     borderRadius: "0.4vw",
-                    padding: "0.5vh 0.8vw",
+                    padding: "0.3vh 0.8vw",
                     textAlign: "center",
                   }}
                 >
@@ -315,7 +315,7 @@ export default function Slide20RevenueModel() {
                   <div
                     style={{
                       fontFamily: "var(--font-body-family)",
-                      fontSize: "1.6vw",
+                      fontSize: "2.2vw",
                       color: "#6B7F8E",
                       marginTop: "0.3vh",
                     }}
@@ -346,7 +346,7 @@ export default function Slide20RevenueModel() {
                   <div
                     style={{
                       fontFamily: "var(--font-body-family)",
-                      fontSize: "1.6vw",
+                      fontSize: "2.2vw",
                       color: "#6B7F8E",
                       marginTop: "0.3vh",
                     }}
@@ -377,7 +377,7 @@ export default function Slide20RevenueModel() {
                   <div
                     style={{
                       fontFamily: "var(--font-body-family)",
-                      fontSize: "1.6vw",
+                      fontSize: "2.2vw",
                       color: "#6B7F8E",
                       marginTop: "0.3vh",
                     }}
