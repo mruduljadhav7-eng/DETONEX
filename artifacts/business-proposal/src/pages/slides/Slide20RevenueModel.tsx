@@ -32,7 +32,7 @@ export default function Slide20RevenueModel() {
         style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "2.5vh" }}>
+        <div style={{ marginBottom: "1.5vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -49,7 +49,7 @@ export default function Slide20RevenueModel() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "5vw",
+              fontSize: "4.4vw",
               fontWeight: 800,
               color: "#1C4F6E",
               lineHeight: 1.05,
@@ -59,20 +59,33 @@ export default function Slide20RevenueModel() {
             Revenue model &amp; unit economics
           </div>
           <div
-            style={{ width: "6vw", height: "0.3vh", background: "#D4890A", marginTop: "1.2vh" }}
+            style={{ width: "6vw", height: "0.3vh", background: "#D4890A", marginTop: "1vh" }}
           />
+          <div
+            style={{
+              fontFamily: "var(--font-body-family)",
+              fontSize: "1.9vw",
+              fontWeight: 600,
+              color: "#6B7F8E",
+              marginTop: "0.7vh",
+            }}
+          >
+            Plus a smaller, secondary licensing line for Retrosynthesis &amp; Virtual Lab (research customers)
+          </div>
         </div>
 
-        <div className="flex flex-1" style={{ gap: "3vw" }}>
+        <div className="flex flex-1" style={{ gap: "3vw", minHeight: 0 }}>
           {/* Three revenue streams */}
-          <div className="flex flex-col" style={{ flex: 1, gap: "2vh" }}>
+          <div className="flex flex-col" style={{ flex: 1, gap: "1.6vh", minHeight: 0 }}>
             {/* Stream 1 */}
             <div
               style={{
                 background: "#1C4F6E",
                 borderRadius: "0.7vw",
-                padding: "2.8vh 2.5vw",
+                padding: "2.2vh 2.5vw",
                 flex: 1,
+                minHeight: 0,
+                overflow: "hidden",
               }}
             >
               <div
@@ -119,8 +132,10 @@ export default function Slide20RevenueModel() {
                 background: "#FFFFFF",
                 border: "0.12vw solid #E8EEF4",
                 borderRadius: "0.7vw",
-                padding: "2.8vh 2.5vw",
+                padding: "2.2vh 2.5vw",
                 flex: 1,
+                minHeight: 0,
+                overflow: "hidden",
               }}
             >
               <div
@@ -169,8 +184,10 @@ export default function Slide20RevenueModel() {
               style={{
                 background: "#D4890A",
                 borderRadius: "0.7vw",
-                padding: "2.8vh 2.5vw",
+                padding: "2.2vh 2.5vw",
                 flex: 1,
+                minHeight: 0,
+                overflow: "hidden",
               }}
             >
               <div
@@ -218,19 +235,21 @@ export default function Slide20RevenueModel() {
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #1C4F6E",
                 borderRadius: "0.7vw",
-                padding: "2.2vh 2.5vw",
+                padding: "1.6vh 2.5vw",
                 flex: 1,
+                minHeight: 0,
+                overflow: "hidden",
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.2vw",
+                  fontSize: "1.8vw",
                   fontWeight: 600,
                   color: "#1C4F6E",
-                  letterSpacing: "0.1em",
+                  letterSpacing: "0.08em",
                   textTransform: "uppercase",
-                  marginBottom: "1.2vh",
+                  marginBottom: "0.8vh",
                 }}
               >
                 Unit Economics — Detonex
@@ -240,10 +259,10 @@ export default function Slide20RevenueModel() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 600,
                   color: "#1A2B3C",
-                  marginBottom: "0.4vh",
+                  marginBottom: "0.3vh",
                 }}
               >
                 Academic: ₹4.5L / seat / yr
@@ -251,10 +270,10 @@ export default function Slide20RevenueModel() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 600,
                   color: "#1A2B3C",
-                  marginBottom: "0.4vh",
+                  marginBottom: "0.3vh",
                 }}
               >
                 Professional: ₹12L / seat / yr
@@ -262,30 +281,30 @@ export default function Slide20RevenueModel() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 600,
                   color: "#1A2B3C",
-                  marginBottom: "1.2vh",
+                  marginBottom: "0.8vh",
                 }}
               >
                 Enterprise: ₹35L / programme / yr
               </div>
 
               {/* Key metrics row */}
-              <div className="flex" style={{ gap: "2vw", marginTop: "0.5vh" }}>
+              <div className="flex" style={{ gap: "1.5vw", marginTop: "0.3vh" }}>
                 <div
                   style={{
                     flex: 1,
                     background: "#F4F7FA",
                     borderRadius: "0.4vw",
-                    padding: "0.8vh 1vw",
+                    padding: "0.5vh 0.8vw",
                     textAlign: "center",
                   }}
                 >
                   <div
                     style={{
                       fontFamily: "var(--font-display-family)",
-                      fontSize: "3.4vw",
+                      fontSize: "2.6vw",
                       fontWeight: 800,
                       color: "#1C4F6E",
                       lineHeight: 1,
@@ -296,7 +315,7 @@ export default function Slide20RevenueModel() {
                   <div
                     style={{
                       fontFamily: "var(--font-body-family)",
-                      fontSize: "2.2vw",
+                      fontSize: "1.6vw",
                       color: "#6B7F8E",
                       marginTop: "0.3vh",
                     }}
@@ -309,14 +328,14 @@ export default function Slide20RevenueModel() {
                     flex: 1,
                     background: "#F4F7FA",
                     borderRadius: "0.4vw",
-                    padding: "0.8vh 1vw",
+                    padding: "0.5vh 0.8vw",
                     textAlign: "center",
                   }}
                 >
                   <div
                     style={{
                       fontFamily: "var(--font-display-family)",
-                      fontSize: "3.4vw",
+                      fontSize: "2.6vw",
                       fontWeight: 800,
                       color: "#D4890A",
                       lineHeight: 1,
@@ -327,7 +346,7 @@ export default function Slide20RevenueModel() {
                   <div
                     style={{
                       fontFamily: "var(--font-body-family)",
-                      fontSize: "2.2vw",
+                      fontSize: "1.6vw",
                       color: "#6B7F8E",
                       marginTop: "0.3vh",
                     }}
@@ -340,14 +359,14 @@ export default function Slide20RevenueModel() {
                     flex: 1,
                     background: "#F4F7FA",
                     borderRadius: "0.4vw",
-                    padding: "0.8vh 1vw",
+                    padding: "0.5vh 0.8vw",
                     textAlign: "center",
                   }}
                 >
                   <div
                     style={{
                       fontFamily: "var(--font-display-family)",
-                      fontSize: "3.4vw",
+                      fontSize: "2.6vw",
                       fontWeight: 800,
                       color: "#1C4F6E",
                       lineHeight: 1,
@@ -358,7 +377,7 @@ export default function Slide20RevenueModel() {
                   <div
                     style={{
                       fontFamily: "var(--font-body-family)",
-                      fontSize: "2.2vw",
+                      fontSize: "1.6vw",
                       color: "#6B7F8E",
                       marginTop: "0.3vh",
                     }}

@@ -49,21 +49,21 @@ export default function Slide09Customers() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "4.2vw",
+              fontSize: "3.9vw",
               fontWeight: 800,
               color: "#1C4F6E",
               lineHeight: 1.05,
               letterSpacing: "-0.01em",
             }}
           >
-            India's defence R&amp;D and production ecosystem
+            Defence-led, with a growing research base
           </div>
           <div
             style={{ width: "6vw", height: "0.3vh", background: "#D4890A", marginTop: "1.2vh" }}
           />
         </div>
 
-        <div className="flex flex-1" style={{ gap: "2.5vw" }}>
+        <div className="flex flex-1" style={{ gap: "1.8vw", minHeight: 0 }}>
           {/* Segment 1: DRDO */}
           <div
             className="flex flex-col"
@@ -71,16 +71,18 @@ export default function Slide09Customers() {
               flex: 1,
               background: "#1C4F6E",
               borderRadius: "0.7vw",
-              padding: "1.5vh 2.2vw",
+              padding: "1.5vh 1.8vw",
+              minWidth: 0,
+              overflow: "hidden",
             }}
           >
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.2vw",
+                fontSize: "1.6vw",
                 fontWeight: 600,
                 color: "#D4890A",
-                letterSpacing: "0.14em",
+                letterSpacing: "0.06em",
                 textTransform: "uppercase",
                 marginBottom: "0.3vh",
               }}
@@ -90,11 +92,11 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.5vw",
+                fontSize: "3.3vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1.05,
-                marginBottom: "0.4vh",
+                marginBottom: "0.5vh",
               }}
             >
               DRDO
@@ -121,17 +123,6 @@ export default function Slide09Customers() {
             >
               ARDE — Armament
             </div>
-            <div
-              style={{
-                fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
-                fontWeight: 400,
-                color: "rgba(255,255,255,0.7)",
-                lineHeight: 1.2,
-              }}
-            >
-              DRDL — Propulsion
-            </div>
           </div>
 
           {/* Segment 2: Public Industry */}
@@ -142,16 +133,18 @@ export default function Slide09Customers() {
               background: "#FFFFFF",
               border: "0.15vw solid #E8EEF4",
               borderRadius: "0.7vw",
-              padding: "1.5vh 2.2vw",
+              padding: "1.5vh 1.8vw",
+              minWidth: 0,
+              overflow: "hidden",
             }}
           >
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.2vw",
+                fontSize: "1.6vw",
                 fontWeight: 600,
                 color: "#6B7F8E",
-                letterSpacing: "0.14em",
+                letterSpacing: "0.06em",
                 textTransform: "uppercase",
                 marginBottom: "0.3vh",
               }}
@@ -161,11 +154,11 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.5vw",
+                fontSize: "3.3vw",
                 fontWeight: 800,
                 color: "#1C4F6E",
                 lineHeight: 1.05,
-                marginBottom: "0.4vh",
+                marginBottom: "0.5vh",
               }}
             >
               Public Industry
@@ -192,17 +185,6 @@ export default function Slide09Customers() {
             >
               HAL — Propulsion
             </div>
-            <div
-              style={{
-                fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
-                fontWeight: 400,
-                color: "#1A2B3C",
-                lineHeight: 1.2,
-              }}
-            >
-              ISRO — Propellants
-            </div>
           </div>
 
           {/* Segment 3: DGQA */}
@@ -212,16 +194,18 @@ export default function Slide09Customers() {
               flex: 1,
               background: "#D4890A",
               borderRadius: "0.7vw",
-              padding: "1.5vh 2.2vw",
+              padding: "1.5vh 1.8vw",
+              minWidth: 0,
+              overflow: "hidden",
             }}
           >
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.2vw",
+                fontSize: "1.6vw",
                 fontWeight: 600,
                 color: "rgba(255,255,255,0.75)",
-                letterSpacing: "0.14em",
+                letterSpacing: "0.06em",
                 textTransform: "uppercase",
                 marginBottom: "0.3vh",
               }}
@@ -231,11 +215,11 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.5vw",
+                fontSize: "3.3vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1.05,
-                marginBottom: "0.4vh",
+                marginBottom: "0.5vh",
               }}
             >
               DGQA
@@ -262,17 +246,6 @@ export default function Slide09Customers() {
             >
               Proof ranges &amp; labs
             </div>
-            <div
-              style={{
-                fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
-                fontWeight: 400,
-                color: "rgba(255,255,255,0.82)",
-                lineHeight: 1.2,
-              }}
-            >
-              DTEP — Def. Testing
-            </div>
           </div>
 
           {/* Segment 4: Private */}
@@ -284,16 +257,18 @@ export default function Slide09Customers() {
               border: "0.15vw solid #E8EEF4",
               borderLeft: "0.4vw solid #1C4F6E",
               borderRadius: "0.7vw",
-              padding: "1.5vh 2.2vw",
+              padding: "1.5vh 1.8vw",
+              minWidth: 0,
+              overflow: "hidden",
             }}
           >
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.2vw",
+                fontSize: "1.6vw",
                 fontWeight: 600,
                 color: "#6B7F8E",
-                letterSpacing: "0.14em",
+                letterSpacing: "0.06em",
                 textTransform: "uppercase",
                 marginBottom: "0.3vh",
               }}
@@ -303,11 +278,11 @@ export default function Slide09Customers() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.5vw",
+                fontSize: "3.3vw",
                 fontWeight: 800,
                 color: "#1C4F6E",
                 lineHeight: 1.05,
-                marginBottom: "0.4vh",
+                marginBottom: "0.5vh",
               }}
             >
               Private Sector
@@ -334,6 +309,47 @@ export default function Slide09Customers() {
             >
               Premier Explosives
             </div>
+          </div>
+
+          {/* Segment 5: Academic & Research */}
+          <div
+            className="flex flex-col"
+            style={{
+              flex: 1,
+              background: "#FFFFFF",
+              border: "0.15vw solid #E8EEF4",
+              borderLeft: "0.4vw solid #D4890A",
+              borderRadius: "0.7vw",
+              padding: "1.5vh 1.8vw",
+              minWidth: 0,
+              overflow: "hidden",
+            }}
+          >
+            <div
+              style={{
+                fontFamily: "var(--font-body-family)",
+                fontSize: "1.6vw",
+                fontWeight: 600,
+                color: "#D4890A",
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                marginBottom: "0.3vh",
+              }}
+            >
+              Sector 5 · Research
+            </div>
+            <div
+              style={{
+                fontFamily: "var(--font-display-family)",
+                fontSize: "3.3vw",
+                fontWeight: 800,
+                color: "#1C4F6E",
+                lineHeight: 1.05,
+                marginBottom: "0.5vh",
+              }}
+            >
+              Academic Labs
+            </div>
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
@@ -343,7 +359,18 @@ export default function Slide09Customers() {
                 lineHeight: 1.2,
               }}
             >
-              Adani Defence
+              IITs — Retrosynthesis
+            </div>
+            <div
+              style={{
+                fontFamily: "var(--font-body-family)",
+                fontSize: "3vw",
+                fontWeight: 400,
+                color: "#1A2B3C",
+                lineHeight: 1.2,
+              }}
+            >
+              CSIR — Virtual Lab
             </div>
           </div>
         </div>

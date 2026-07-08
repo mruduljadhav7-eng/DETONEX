@@ -29,19 +29,19 @@ export default function Slide04ProductsOverview() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "4vh", paddingBottom: "3vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "3vh" }}>
+        <div style={{ marginBottom: "2vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
-              fontSize: "2.2vw",
+              fontSize: "2vw",
               fontWeight: 600,
               color: "#D4890A",
               letterSpacing: "0.16em",
               textTransform: "uppercase",
-              marginBottom: "0.8vh",
+              marginBottom: "0.6vh",
             }}
           >
             Products &amp; Services
@@ -49,22 +49,22 @@ export default function Slide04ProductsOverview() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "5vw",
+              fontSize: "3.8vw",
               fontWeight: 800,
               color: "#1C4F6E",
               lineHeight: 1.05,
               letterSpacing: "-0.01em",
             }}
           >
-            Three integrated platforms
+            Five platforms, defence-first
           </div>
           <div
-            style={{ width: "6vw", height: "0.3vh", background: "#D4890A", marginTop: "1.2vh" }}
+            style={{ width: "6vw", height: "0.3vh", background: "#D4890A", marginTop: "1vh" }}
           />
         </div>
 
-        {/* Three product cards */}
-        <div className="flex flex-1" style={{ gap: "2vw" }}>
+        {/* Row 1 — Three defence product cards (majority focus) */}
+        <div className="flex" style={{ gap: "2vw", flex: 1.4, minHeight: 0 }}>
           {/* Detonex */}
           <div
             className="flex flex-col"
@@ -72,9 +72,10 @@ export default function Slide04ProductsOverview() {
               flex: 1,
               background: "#1C4F6E",
               borderRadius: "0.8vw",
-              padding: "3vh 2.5vw",
+              padding: "1.8vh 2vw",
               position: "relative",
               overflow: "hidden",
+              minHeight: 0,
             }}
           >
             <div
@@ -91,12 +92,12 @@ export default function Slide04ProductsOverview() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.2vw",
+                fontSize: "1.8vw",
                 fontWeight: 600,
                 color: "#D4890A",
-                letterSpacing: "0.14em",
+                letterSpacing: "0.12em",
                 textTransform: "uppercase",
-                marginBottom: "1vh",
+                marginBottom: "0.6vh",
               }}
             >
               Live · Commercial
@@ -104,12 +105,12 @@ export default function Slide04ProductsOverview() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "4.2vw",
+                fontSize: "3.4vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1.05,
                 letterSpacing: "-0.01em",
-                marginBottom: "1.5vh",
+                marginBottom: "0.8vh",
               }}
             >
               Detonex
@@ -117,10 +118,10 @@ export default function Slide04ProductsOverview() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.4vw",
                 fontWeight: 600,
                 color: "rgba(255,255,255,0.75)",
-                marginBottom: "2vh",
+                marginBottom: "1vh",
               }}
             >
               Energetics Simulation Platform
@@ -128,14 +129,14 @@ export default function Slide04ProductsOverview() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.7)",
-                lineHeight: 1.45,
+                lineHeight: 1.4,
                 textWrap: "pretty",
               }}
             >
-              Full-spectrum ballistics, detonation thermochemistry, and AI-assisted formulation design for explosives and propellants.
+              Ballistics, detonation thermochemistry, and AI-assisted formulation design for explosives and propellants.
             </div>
           </div>
 
@@ -147,9 +148,10 @@ export default function Slide04ProductsOverview() {
               background: "#FFFFFF",
               border: "0.15vw solid #E8EEF4",
               borderRadius: "0.8vw",
-              padding: "3vh 2.5vw",
+              padding: "1.8vh 2vw",
               position: "relative",
               overflow: "hidden",
+              minHeight: 0,
             }}
           >
             <div
@@ -166,12 +168,12 @@ export default function Slide04ProductsOverview() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.2vw",
+                fontSize: "1.8vw",
                 fontWeight: 600,
                 color: "#6B7F8E",
-                letterSpacing: "0.14em",
+                letterSpacing: "0.12em",
                 textTransform: "uppercase",
-                marginBottom: "1vh",
+                marginBottom: "0.6vh",
               }}
             >
               Pipeline · 2027
@@ -179,12 +181,12 @@ export default function Slide04ProductsOverview() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "4.2vw",
+                fontSize: "3.4vw",
                 fontWeight: 800,
                 color: "#1C4F6E",
                 lineHeight: 1.05,
                 letterSpacing: "-0.01em",
-                marginBottom: "1.5vh",
+                marginBottom: "0.8vh",
               }}
             >
               CBRN Platform
@@ -192,10 +194,10 @@ export default function Slide04ProductsOverview() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.4vw",
                 fontWeight: 600,
                 color: "#6B7F8E",
-                marginBottom: "2vh",
+                marginBottom: "1vh",
               }}
             >
               Threat Modelling &amp; Response
@@ -203,14 +205,14 @@ export default function Slide04ProductsOverview() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.3vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
-                lineHeight: 1.45,
+                lineHeight: 1.4,
                 textWrap: "pretty",
               }}
             >
-              Chemical, Biological, Radiological, and Nuclear threat modelling platform for DRDE Gwalior and strategic response teams.
+              CBRN threat modelling platform for DRDE Gwalior and strategic response teams.
             </div>
           </div>
 
@@ -221,9 +223,10 @@ export default function Slide04ProductsOverview() {
               flex: 1,
               background: "#D4890A",
               borderRadius: "0.8vw",
-              padding: "3vh 2.5vw",
+              padding: "1.8vh 2vw",
               position: "relative",
               overflow: "hidden",
+              minHeight: 0,
             }}
           >
             <div
@@ -240,12 +243,12 @@ export default function Slide04ProductsOverview() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.2vw",
+                fontSize: "1.8vw",
                 fontWeight: 600,
                 color: "rgba(255,255,255,0.8)",
-                letterSpacing: "0.14em",
+                letterSpacing: "0.12em",
                 textTransform: "uppercase",
-                marginBottom: "1vh",
+                marginBottom: "0.6vh",
               }}
             >
               Pipeline · 2026–27
@@ -253,12 +256,12 @@ export default function Slide04ProductsOverview() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "4.2vw",
+                fontSize: "3.4vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1.05,
                 letterSpacing: "-0.01em",
-                marginBottom: "1.5vh",
+                marginBottom: "0.8vh",
               }}
             >
               DGQA Platform
@@ -266,10 +269,10 @@ export default function Slide04ProductsOverview() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.4vw",
                 fontWeight: 600,
                 color: "rgba(255,255,255,0.8)",
-                marginBottom: "2vh",
+                marginBottom: "1vh",
               }}
             >
               Quality &amp; Trials Intelligence
@@ -277,14 +280,106 @@ export default function Slide04ProductsOverview() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.82)",
-                lineHeight: 1.45,
+                lineHeight: 1.4,
                 textWrap: "pretty",
               }}
             >
-              Five-module digital transformation of DGQA's trials orchestration, vendor quality management, and lifecycle intelligence.
+              Digital transformation of DGQA's trials orchestration, vendor quality, and lifecycle intelligence.
+            </div>
+          </div>
+        </div>
+
+        {/* Row label — Research software (secondary focus) */}
+        <div
+          style={{
+            fontFamily: "var(--font-body-family)",
+            fontSize: "1.8vw",
+            fontWeight: 600,
+            color: "#6B7F8E",
+            letterSpacing: "0.12em",
+            textTransform: "uppercase",
+            margin: "1.6vh 0 1vh 0",
+          }}
+        >
+          Research Software · Secondary Focus
+        </div>
+
+        {/* Row 2 — Two research product cards */}
+        <div className="flex" style={{ gap: "2vw", flex: 1, minHeight: 0 }}>
+          {/* Retrosynthesis */}
+          <div
+            className="flex items-center"
+            style={{
+              flex: 1,
+              background: "#FFFFFF",
+              border: "0.12vw dashed rgba(28,79,110,0.25)",
+              borderRadius: "0.7vw",
+              padding: "1.4vh 1.8vw",
+              gap: "1.2vw",
+              minHeight: 0,
+            }}
+          >
+            <div
+              style={{
+                fontFamily: "var(--font-display-family)",
+                fontSize: "2.6vw",
+                fontWeight: 800,
+                color: "#1C4F6E",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Retrosynthesis
+            </div>
+            <div
+              style={{
+                fontFamily: "var(--font-body-family)",
+                fontSize: "2.3vw",
+                fontWeight: 400,
+                color: "#6B7F8E",
+                lineHeight: 1.25,
+              }}
+            >
+              AI-assisted route planning for research chemistry teams
+            </div>
+          </div>
+
+          {/* Virtual Lab */}
+          <div
+            className="flex items-center"
+            style={{
+              flex: 1,
+              background: "#FFFFFF",
+              border: "0.12vw dashed rgba(28,79,110,0.25)",
+              borderRadius: "0.7vw",
+              padding: "1.4vh 1.8vw",
+              gap: "1.2vw",
+              minHeight: 0,
+            }}
+          >
+            <div
+              style={{
+                fontFamily: "var(--font-display-family)",
+                fontSize: "2.6vw",
+                fontWeight: 800,
+                color: "#1C4F6E",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Virtual Lab
+            </div>
+            <div
+              style={{
+                fontFamily: "var(--font-body-family)",
+                fontSize: "2.3vw",
+                fontWeight: 400,
+                color: "#6B7F8E",
+                lineHeight: 1.25,
+              }}
+            >
+              Browser-based simulated lab for academic &amp; research training
             </div>
           </div>
         </div>

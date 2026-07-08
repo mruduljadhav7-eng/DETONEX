@@ -215,8 +215,21 @@ export default function Slide08UnifiedVision() {
             fontFamily: "var(--font-body-family)",
             fontSize: "3vw",
             fontWeight: 400,
-            color: "rgba(255,255,255,0.45)",
+            color: "rgba(255,255,255,0.6)",
             marginTop: "3vh",
+            letterSpacing: "0.02em",
+          }}
+        >
+          Plus Valyris Research — retrosynthesis &amp; virtual lab platforms for academic and R&amp;D institutions
+        </div>
+
+        <div
+          style={{
+            fontFamily: "var(--font-body-family)",
+            fontSize: "3vw",
+            fontWeight: 400,
+            color: "rgba(255,255,255,0.45)",
+            marginTop: "1.5vh",
             letterSpacing: "0.06em",
           }}
         >

@@ -186,7 +186,7 @@ export default function Slide02ExecutiveSummary() {
             textWrap: "pretty",
           }}
         >
-          Valyris Systems builds sovereign defence intelligence software — from ballistics and energetics modelling to quality assurance and trials orchestration. Our platforms replace export-controlled foreign tools and fragmented manual workflows with integrated, air-gap capable Indian software.
+          Valyris Systems builds sovereign intelligence software for India — from ballistics, energetics modelling and quality assurance for defence programmes, our primary focus, to retrosynthesis and virtual lab platforms that extend the same sovereign, air-gap capable approach to India's broader research community.
         </div>
       </div>
     </div>

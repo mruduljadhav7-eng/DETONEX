@@ -113,7 +113,7 @@ export default function Slide01Cover() {
               marginBottom: "2.5vh",
             }}
           >
-            Defence Intelligence Software
+            Defence &amp; Research Intelligence Software
           </div>
 
           <div
@@ -154,7 +154,8 @@ export default function Slide01Cover() {
             }}
           >
             Sovereign energetics simulation, quality intelligence and defence
-            testing platforms — designed and built in India.
+            testing platforms — plus retrosynthesis and virtual lab tools for
+            research — designed and built in India.
           </div>
         </div>
 

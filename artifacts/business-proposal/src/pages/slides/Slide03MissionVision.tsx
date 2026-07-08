@@ -82,18 +82,20 @@ export default function Slide03MissionVision() {
             style={{
               background: "#1C4F6E",
               borderRadius: "0.8vw",
-              padding: "3.5vh 3vw",
+              padding: "2.5vh 3vw",
+              minHeight: 0,
+              overflow: "hidden",
             }}
           >
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.2vw",
+                fontSize: "2vw",
                 fontWeight: 600,
                 color: "#D4890A",
                 letterSpacing: "0.18em",
                 textTransform: "uppercase",
-                marginBottom: "2vh",
+                marginBottom: "1.2vh",
               }}
             >
               Our Mission
@@ -101,12 +103,12 @@ export default function Slide03MissionVision() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.8vw",
+                fontSize: "3.1vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1.15,
                 letterSpacing: "-0.01em",
-                marginBottom: "2.5vh",
+                marginBottom: "1.5vh",
                 textWrap: "balance",
               }}
             >
@@ -115,14 +117,14 @@ export default function Slide03MissionVision() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.8)",
-                lineHeight: 1.5,
+                lineHeight: 1.4,
                 textWrap: "pretty",
               }}
             >
-              To design and deliver sovereign simulation and intelligence software that eliminates India's dependency on export-controlled foreign tools — enabling faster development cycles, stronger programme security, and full data sovereignty.
+              To design and deliver sovereign software that ends India's reliance on export-controlled foreign tools — for defence first, and for our research institutions.
             </div>
           </div>
 
@@ -133,18 +135,20 @@ export default function Slide03MissionVision() {
               background: "#FFFFFF",
               border: "0.15vw solid #E8EEF4",
               borderRadius: "0.8vw",
-              padding: "3.5vh 3vw",
+              padding: "2.5vh 3vw",
+              minHeight: 0,
+              overflow: "hidden",
             }}
           >
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.2vw",
+                fontSize: "2vw",
                 fontWeight: 600,
                 color: "#D4890A",
                 letterSpacing: "0.18em",
                 textTransform: "uppercase",
-                marginBottom: "2vh",
+                marginBottom: "1.2vh",
               }}
             >
               Our Vision
@@ -152,12 +156,12 @@ export default function Slide03MissionVision() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.8vw",
+                fontSize: "3.1vw",
                 fontWeight: 800,
                 color: "#1C4F6E",
                 lineHeight: 1.15,
                 letterSpacing: "-0.01em",
-                marginBottom: "2.5vh",
+                marginBottom: "1.5vh",
                 textWrap: "balance",
               }}
             >
@@ -166,14 +170,14 @@ export default function Slide03MissionVision() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.3vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
-                lineHeight: 1.5,
+                lineHeight: 1.4,
                 textWrap: "pretty",
               }}
             >
-              To build the integrated intelligence layer across energetics, ballistics, quality assurance and trials management — becoming the essential digital backbone of India's defence R&amp;D and production ecosystem within this decade.
+              To build the integrated intelligence layer across energetics, ballistics and trials for defence — while extending sovereign research tools to India's R&amp;D community.
             </div>
           </div>
         </div>
