@@ -15,9 +15,9 @@ export default function SlideE_DGQAModuleDeepDive() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "4vh", paddingBottom: "3vh" }}
       >
-        <div style={{ marginBottom: "2.5vh" }}>
+        <div style={{ marginBottom: "1.6vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -34,7 +34,7 @@ export default function SlideE_DGQAModuleDeepDive() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "4.6vw",
+              fontSize: "4vw",
               fontWeight: 800,
               color: "#1C4F6E",
               lineHeight: 1.05,
@@ -49,14 +49,14 @@ export default function SlideE_DGQAModuleDeepDive() {
         </div>
 
         {/* Top row — 3 cards */}
-        <div className="flex" style={{ gap: "2vw", marginBottom: "2vh", flex: 1 }}>
+        <div className="flex" style={{ gap: "2vw", marginBottom: "0.35vh", flex: 1, minHeight: 0 }}>
           {/* Module A */}
           <div
             style={{
               flex: 1,
               background: "#1C4F6E",
               borderRadius: "0.7vw",
-              padding: "2.2vh 2vw",
+              padding: "1vh 1.4vw",
               overflow: "hidden",
             }}
           >
@@ -68,7 +68,7 @@ export default function SlideE_DGQAModuleDeepDive() {
                 color: "#D4890A",
                 letterSpacing: "0.12em",
                 textTransform: "uppercase",
-                marginBottom: "1vh",
+                marginBottom: "0.35vh",
               }}
             >
               Module A
@@ -76,11 +76,11 @@ export default function SlideE_DGQAModuleDeepDive() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.2vw",
+                fontSize: "2.6vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1.1,
-                marginBottom: "1.2vh",
+                marginBottom: "0.35vh",
               }}
             >
               Trials &amp; QA Orchestrator
@@ -91,10 +91,10 @@ export default function SlideE_DGQAModuleDeepDive() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.7)",
-                lineHeight: 1.4,
+                lineHeight: 1.15,
               }}
             >
-              Schedule, assign, track and close proof-trial events with digital sign-off and full audit trail
+              Digital sign-off for trial events
             </div>
           </div>
 
@@ -104,7 +104,7 @@ export default function SlideE_DGQAModuleDeepDive() {
               flex: 1,
               background: "#FFFFFF",
               borderRadius: "0.7vw",
-              padding: "2.2vh 2vw",
+              padding: "1vh 1.4vw",
               border: "0.15vw solid rgba(28,79,110,0.12)",
               overflow: "hidden",
             }}
@@ -117,7 +117,7 @@ export default function SlideE_DGQAModuleDeepDive() {
                 color: "#D4890A",
                 letterSpacing: "0.12em",
                 textTransform: "uppercase",
-                marginBottom: "1vh",
+                marginBottom: "0.35vh",
               }}
             >
               Module B
@@ -125,11 +125,11 @@ export default function SlideE_DGQAModuleDeepDive() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.2vw",
+                fontSize: "2.6vw",
                 fontWeight: 800,
                 color: "#1C4F6E",
                 lineHeight: 1.1,
-                marginBottom: "1.2vh",
+                marginBottom: "0.35vh",
               }}
             >
               Range &amp; Ballistics Workbench
@@ -140,10 +140,10 @@ export default function SlideE_DGQAModuleDeepDive() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
-                lineHeight: 1.4,
+                lineHeight: 1.15,
               }}
             >
-              Import firing-table data, compute proof statistics and conformance against acceptance criteria
+              Proof stats vs. acceptance criteria
             </div>
           </div>
 
@@ -153,7 +153,7 @@ export default function SlideE_DGQAModuleDeepDive() {
               flex: 1,
               background: "rgba(212,137,10,0.07)",
               borderRadius: "0.7vw",
-              padding: "2.2vh 2vw",
+              padding: "1vh 1.4vw",
               border: "0.15vw solid rgba(212,137,10,0.2)",
               overflow: "hidden",
             }}
@@ -166,7 +166,7 @@ export default function SlideE_DGQAModuleDeepDive() {
                 color: "#D4890A",
                 letterSpacing: "0.12em",
                 textTransform: "uppercase",
-                marginBottom: "1vh",
+                marginBottom: "0.35vh",
               }}
             >
               Module C
@@ -174,11 +174,11 @@ export default function SlideE_DGQAModuleDeepDive() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.2vw",
+                fontSize: "2.6vw",
                 fontWeight: 800,
                 color: "#1C4F6E",
                 lineHeight: 1.1,
-                marginBottom: "1.2vh",
+                marginBottom: "0.35vh",
               }}
             >
               Vendor Quality Engine
@@ -189,23 +189,23 @@ export default function SlideE_DGQAModuleDeepDive() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
-                lineHeight: 1.4,
+                lineHeight: 1.15,
               }}
             >
-              Vendor scorecards, NCR tracking, CAPA workflow and supplier grading across procurement categories
+              NCR tracking, CAPA, vendor grading
             </div>
           </div>
         </div>
 
         {/* Bottom row — 2 cards */}
-        <div className="flex" style={{ gap: "2vw", flex: 1 }}>
+        <div className="flex" style={{ gap: "2vw", flex: 1, minHeight: 0 }}>
           {/* Module D */}
           <div
             style={{
               flex: 1,
               background: "#FFFFFF",
               borderRadius: "0.7vw",
-              padding: "2.2vh 2vw",
+              padding: "1vh 1.4vw",
               border: "0.15vw solid rgba(28,79,110,0.12)",
               overflow: "hidden",
             }}
@@ -218,7 +218,7 @@ export default function SlideE_DGQAModuleDeepDive() {
                 color: "#D4890A",
                 letterSpacing: "0.12em",
                 textTransform: "uppercase",
-                marginBottom: "1vh",
+                marginBottom: "0.35vh",
               }}
             >
               Module D
@@ -226,11 +226,11 @@ export default function SlideE_DGQAModuleDeepDive() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.2vw",
+                fontSize: "2.6vw",
                 fontWeight: 800,
                 color: "#1C4F6E",
                 lineHeight: 1.1,
-                marginBottom: "1.2vh",
+                marginBottom: "0.35vh",
               }}
             >
               Lifecycle Quality Intelligence
@@ -241,7 +241,7 @@ export default function SlideE_DGQAModuleDeepDive() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
-                lineHeight: 1.4,
+                lineHeight: 1.15,
               }}
             >
               Fleet-level ageing analytics and shelf-life forecasting for ammunition lots across storage conditions
@@ -254,7 +254,7 @@ export default function SlideE_DGQAModuleDeepDive() {
               flex: 1,
               background: "#1C4F6E",
               borderRadius: "0.7vw",
-              padding: "2.2vh 2vw",
+              padding: "1vh 1.4vw",
               overflow: "hidden",
             }}
           >
@@ -266,7 +266,7 @@ export default function SlideE_DGQAModuleDeepDive() {
                 color: "#D4890A",
                 letterSpacing: "0.12em",
                 textTransform: "uppercase",
-                marginBottom: "1vh",
+                marginBottom: "0.35vh",
               }}
             >
               Module E
@@ -274,11 +274,11 @@ export default function SlideE_DGQAModuleDeepDive() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.2vw",
+                fontSize: "2.6vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1.1,
-                marginBottom: "1.2vh",
+                marginBottom: "0.35vh",
               }}
             >
               Defence Testing Portal Pro
@@ -289,7 +289,7 @@ export default function SlideE_DGQAModuleDeepDive() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.7)",
-                lineHeight: 1.4,
+                lineHeight: 1.15,
               }}
             >
               iDEX/DTEP-aligned vendor self-submission portal for test requests, certification status and MoD interface

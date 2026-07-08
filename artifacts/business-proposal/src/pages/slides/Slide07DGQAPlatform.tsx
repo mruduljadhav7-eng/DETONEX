@@ -17,10 +17,10 @@ export default function Slide07DGQAPlatform() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5.5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "4.5vh", paddingBottom: "3vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "2.5vh" }}>
+        <div style={{ marginBottom: "1.6vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -37,7 +37,7 @@ export default function Slide07DGQAPlatform() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "4.8vw",
+              fontSize: "4vw",
               fontWeight: 800,
               color: "#1C4F6E",
               lineHeight: 1.05,
@@ -52,15 +52,17 @@ export default function Slide07DGQAPlatform() {
         </div>
 
         {/* 5-module grid: 3 top + 2 bottom */}
-        <div className="flex flex-col flex-1" style={{ gap: "1.5vh" }}>
-          <div className="flex" style={{ gap: "1.5vw" }}>
+        <div className="flex flex-col flex-1" style={{ gap: "1.2vh", minHeight: 0 }}>
+          <div className="flex" style={{ gap: "1.5vw", flex: 1, minHeight: 0 }}>
             {/* Module A */}
             <div
               style={{
                 flex: 1,
+                minWidth: 0,
                 background: "#1C4F6E",
                 borderRadius: "0.6vw",
-                padding: "2vh 2vw",
+                padding: "0.9vh 1.4vw",
+                overflow: "hidden",
               }}
             >
               <div
@@ -71,7 +73,7 @@ export default function Slide07DGQAPlatform() {
                   color: "#D4890A",
                   letterSpacing: "0.1em",
                   textTransform: "uppercase",
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.35vh",
                 }}
               >
                 Module A
@@ -79,11 +81,11 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.6vw",
                   fontWeight: 800,
                   color: "#FFFFFF",
                   lineHeight: 1.1,
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.35vh",
                 }}
               >
                 Trials &amp; QA Orchestrator
@@ -94,10 +96,10 @@ export default function Slide07DGQAPlatform() {
                   fontSize: "3vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.7)",
-                  lineHeight: 1.35,
+                  lineHeight: 1.15,
                 }}
               >
-                ATP/QAP from templates · test campaign planning · digital result capture · DGQA-format I-Notes
+                Digital ATP/QAP with audit trail
               </div>
             </div>
 
@@ -105,10 +107,12 @@ export default function Slide07DGQAPlatform() {
             <div
               style={{
                 flex: 1,
+                minWidth: 0,
                 background: "#FFFFFF",
                 border: "0.12vw solid #E8EEF4",
                 borderRadius: "0.6vw",
-                padding: "2vh 2vw",
+                padding: "0.9vh 1.4vw",
+                overflow: "hidden",
               }}
             >
               <div
@@ -119,7 +123,7 @@ export default function Slide07DGQAPlatform() {
                   color: "#6B7F8E",
                   letterSpacing: "0.1em",
                   textTransform: "uppercase",
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.35vh",
                 }}
               >
                 Module B
@@ -127,11 +131,11 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.6vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1.1,
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.35vh",
                 }}
               >
                 Range &amp; Ballistics Workbench
@@ -142,10 +146,10 @@ export default function Slide07DGQAPlatform() {
                   fontSize: "3vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
-                  lineHeight: 1.35,
+                  lineHeight: 1.15,
                 }}
               >
-                Standard firing schema · live trial dashboards · post-trial analytics · Detonex simulation interface
+                Live trial dashboards
               </div>
             </div>
 
@@ -153,10 +157,12 @@ export default function Slide07DGQAPlatform() {
             <div
               style={{
                 flex: 1,
+                minWidth: 0,
                 background: "#FFFFFF",
                 border: "0.12vw solid #E8EEF4",
                 borderRadius: "0.6vw",
-                padding: "2vh 2vw",
+                padding: "0.9vh 1.4vw",
+                overflow: "hidden",
               }}
             >
               <div
@@ -167,7 +173,7 @@ export default function Slide07DGQAPlatform() {
                   color: "#6B7F8E",
                   letterSpacing: "0.1em",
                   textTransform: "uppercase",
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.35vh",
                 }}
               >
                 Module C
@@ -175,11 +181,11 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.6vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1.1,
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.35vh",
                 }}
               >
                 Vendor Quality Engine
@@ -190,22 +196,24 @@ export default function Slide07DGQAPlatform() {
                   fontSize: "3vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
-                  lineHeight: 1.35,
+                  lineHeight: 1.15,
                 }}
               >
-                Digitised VAAR forms · AHP quality scoring · green-channel eligibility · early-warning alerts
+                VAAR scoring &amp; early-warning alerts
               </div>
             </div>
           </div>
 
-          <div className="flex" style={{ gap: "1.5vw" }}>
+          <div className="flex" style={{ gap: "1.5vw", flex: 1, minHeight: 0 }}>
             {/* Module D */}
             <div
               style={{
                 flex: 1,
+                minWidth: 0,
                 background: "#D4890A",
                 borderRadius: "0.6vw",
-                padding: "2vh 2vw",
+                padding: "0.9vh 1.4vw",
+                overflow: "hidden",
               }}
             >
               <div
@@ -216,7 +224,7 @@ export default function Slide07DGQAPlatform() {
                   color: "rgba(255,255,255,0.75)",
                   letterSpacing: "0.1em",
                   textTransform: "uppercase",
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.35vh",
                 }}
               >
                 Module D
@@ -224,11 +232,11 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.6vw",
                   fontWeight: 800,
                   color: "#FFFFFF",
                   lineHeight: 1.1,
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.35vh",
                 }}
               >
                 Lifecycle Quality Intelligence
@@ -239,10 +247,10 @@ export default function Slide07DGQAPlatform() {
                   fontSize: "3vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.8)",
-                  lineHeight: 1.35,
+                  lineHeight: 1.15,
                 }}
               >
-                Central DR &amp; failure database · pattern visualisation · shelf-life recommendations · procurement feedback loop
+                DR database &amp; shelf-life insights
               </div>
             </div>
 
@@ -250,11 +258,13 @@ export default function Slide07DGQAPlatform() {
             <div
               style={{
                 flex: 1,
+                minWidth: 0,
                 background: "#FFFFFF",
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #D4890A",
                 borderRadius: "0.6vw",
-                padding: "2vh 2vw",
+                padding: "0.9vh 1.4vw",
+                overflow: "hidden",
               }}
             >
               <div
@@ -265,7 +275,7 @@ export default function Slide07DGQAPlatform() {
                   color: "#D4890A",
                   letterSpacing: "0.1em",
                   textTransform: "uppercase",
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.35vh",
                 }}
               >
                 Module E
@@ -273,11 +283,11 @@ export default function Slide07DGQAPlatform() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.6vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1.1,
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.35vh",
                 }}
               >
                 Defence Testing Portal Pro
@@ -288,10 +298,10 @@ export default function Slide07DGQAPlatform() {
                   fontSize: "3vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
-                  lineHeight: 1.35,
+                  lineHeight: 1.15,
                 }}
               >
-                Gantt test planning · slot optimisation · automated test-report delivery · DTP enhancement layer
+                Gantt planning, auto test reports
               </div>
             </div>
           </div>

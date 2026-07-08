@@ -15,9 +15,9 @@ export default function SlideI_FinancialAnalysis() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "3.5vh", paddingBottom: "2.5vh" }}
       >
-        <div style={{ marginBottom: "2.5vh" }}>
+        <div style={{ marginBottom: "1.3vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -34,7 +34,7 @@ export default function SlideI_FinancialAnalysis() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "4.6vw",
+              fontSize: "3.4vw",
               fontWeight: 800,
               color: "#1C4F6E",
               lineHeight: 1.05,
@@ -48,9 +48,9 @@ export default function SlideI_FinancialAnalysis() {
           />
         </div>
 
-        <div className="flex flex-1" style={{ gap: "4vw" }}>
+        <div className="flex flex-1" style={{ gap: "4vw", minHeight: 0 }}>
           {/* Table */}
-          <div style={{ flex: 1.6, overflow: "hidden" }}>
+          <div style={{ flex: 1.6, overflow: "hidden", minHeight: 0 }}>
             <table
               style={{
                 width: "100%",
@@ -63,9 +63,9 @@ export default function SlideI_FinancialAnalysis() {
                 <tr style={{ background: "#1C4F6E" }}>
                   <th
                     style={{
-                      padding: "1.3vh 1.5vw",
+                      padding: "0.55vh 1.2vw",
                       textAlign: "left",
-                      fontSize: "2.2vw",
+                      fontSize: "1.5vw",
                       fontWeight: 600,
                       color: "#FFFFFF",
                       letterSpacing: "0.06em",
@@ -76,9 +76,9 @@ export default function SlideI_FinancialAnalysis() {
                   </th>
                   <th
                     style={{
-                      padding: "1.3vh 1.5vw",
+                      padding: "0.55vh 1.2vw",
                       textAlign: "center",
-                      fontSize: "2.2vw",
+                      fontSize: "1.5vw",
                       fontWeight: 600,
                       color: "#FFFFFF",
                       letterSpacing: "0.06em",
@@ -88,9 +88,9 @@ export default function SlideI_FinancialAnalysis() {
                   </th>
                   <th
                     style={{
-                      padding: "1.3vh 1.5vw",
+                      padding: "0.55vh 1.2vw",
                       textAlign: "right",
-                      fontSize: "2.2vw",
+                      fontSize: "1.5vw",
                       fontWeight: 600,
                       color: "#FFFFFF",
                       letterSpacing: "0.06em",
@@ -100,9 +100,9 @@ export default function SlideI_FinancialAnalysis() {
                   </th>
                   <th
                     style={{
-                      padding: "1.3vh 1.5vw",
+                      padding: "0.55vh 1.2vw",
                       textAlign: "right",
-                      fontSize: "2.2vw",
+                      fontSize: "1.5vw",
                       fontWeight: 600,
                       color: "#D4890A",
                       letterSpacing: "0.06em",
@@ -118,8 +118,8 @@ export default function SlideI_FinancialAnalysis() {
                 <tr style={{ background: "#FFFFFF" }}>
                   <td
                     style={{
-                      padding: "1.4vh 1.5vw",
-                      fontSize: "3vw",
+                      padding: "0.55vh 1.2vw",
+                      fontSize: "1.8vw",
                       fontWeight: 600,
                       color: "#1C4F6E",
                       borderBottom: "0.1vw solid rgba(28,79,110,0.08)",
@@ -128,10 +128,11 @@ export default function SlideI_FinancialAnalysis() {
                     1st Year (FY 2026–27)
                     <div
                       style={{
-                        fontSize: "3vw",
+                        fontSize: "1.4vw",
                         fontWeight: 400,
                         color: "#6B7F8E",
-                        marginTop: "0.2vh",
+                        marginTop: "0.1vh",
+                        lineHeight: 1.15,
                       }}
                     >
                       Detonex licences + implementation services
@@ -139,9 +140,9 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "1.4vh 1.5vw",
+                      padding: "0.55vh 1.2vw",
                       textAlign: "center",
-                      fontSize: "3.2vw",
+                      fontSize: "1.9vw",
                       fontWeight: 700,
                       color: "#1C4F6E",
                       borderBottom: "0.1vw solid rgba(28,79,110,0.08)",
@@ -151,9 +152,9 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "1.4vh 1.5vw",
+                      padding: "0.55vh 1.2vw",
                       textAlign: "right",
-                      fontSize: "3.2vw",
+                      fontSize: "1.9vw",
                       fontWeight: 700,
                       color: "#1A2B3C",
                       borderBottom: "0.1vw solid rgba(28,79,110,0.08)",
@@ -163,9 +164,9 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "1.4vh 1.5vw",
+                      padding: "0.55vh 1.2vw",
                       textAlign: "right",
-                      fontSize: "3.2vw",
+                      fontSize: "1.9vw",
                       fontWeight: 700,
                       color: "#1C4F6E",
                       borderBottom: "0.1vw solid rgba(28,79,110,0.08)",
@@ -179,8 +180,8 @@ export default function SlideI_FinancialAnalysis() {
                 <tr style={{ background: "rgba(28,79,110,0.03)" }}>
                   <td
                     style={{
-                      padding: "1.4vh 1.5vw",
-                      fontSize: "3vw",
+                      padding: "0.55vh 1.2vw",
+                      fontSize: "1.8vw",
                       fontWeight: 600,
                       color: "#1C4F6E",
                       borderBottom: "0.1vw solid rgba(28,79,110,0.08)",
@@ -189,10 +190,11 @@ export default function SlideI_FinancialAnalysis() {
                     2nd Year (FY 2027–28)
                     <div
                       style={{
-                        fontSize: "3vw",
+                        fontSize: "1.4vw",
                         fontWeight: 400,
                         color: "#6B7F8E",
-                        marginTop: "0.2vh",
+                        marginTop: "0.1vh",
+                        lineHeight: 1.15,
                       }}
                     >
                       DGQA pilot + 10 Detonex licences + services
@@ -200,9 +202,9 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "1.4vh 1.5vw",
+                      padding: "0.55vh 1.2vw",
                       textAlign: "center",
-                      fontSize: "3.2vw",
+                      fontSize: "1.9vw",
                       fontWeight: 700,
                       color: "#1C4F6E",
                       borderBottom: "0.1vw solid rgba(28,79,110,0.08)",
@@ -212,9 +214,9 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "1.4vh 1.5vw",
+                      padding: "0.55vh 1.2vw",
                       textAlign: "right",
-                      fontSize: "3.2vw",
+                      fontSize: "1.9vw",
                       fontWeight: 700,
                       color: "#1A2B3C",
                       borderBottom: "0.1vw solid rgba(28,79,110,0.08)",
@@ -224,9 +226,9 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "1.4vh 1.5vw",
+                      padding: "0.55vh 1.2vw",
                       textAlign: "right",
-                      fontSize: "3.2vw",
+                      fontSize: "1.9vw",
                       fontWeight: 700,
                       color: "#1C4F6E",
                       borderBottom: "0.1vw solid rgba(28,79,110,0.08)",
@@ -240,8 +242,8 @@ export default function SlideI_FinancialAnalysis() {
                 <tr style={{ background: "#FFFFFF" }}>
                   <td
                     style={{
-                      padding: "1.4vh 1.5vw",
-                      fontSize: "3vw",
+                      padding: "0.55vh 1.2vw",
+                      fontSize: "1.8vw",
                       fontWeight: 600,
                       color: "#1C4F6E",
                       borderBottom: "0.2vw solid rgba(28,79,110,0.15)",
@@ -250,10 +252,11 @@ export default function SlideI_FinancialAnalysis() {
                     3rd Year (FY 2028–29)
                     <div
                       style={{
-                        fontSize: "3vw",
+                        fontSize: "1.4vw",
                         fontWeight: 400,
                         color: "#6B7F8E",
-                        marginTop: "0.2vh",
+                        marginTop: "0.1vh",
+                        lineHeight: 1.15,
                       }}
                     >
                       2 DGQA directorates + 22 Detonex + CBRN beta
@@ -261,9 +264,9 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "1.4vh 1.5vw",
+                      padding: "0.55vh 1.2vw",
                       textAlign: "center",
-                      fontSize: "3.2vw",
+                      fontSize: "1.9vw",
                       fontWeight: 700,
                       color: "#1C4F6E",
                       borderBottom: "0.2vw solid rgba(28,79,110,0.15)",
@@ -273,9 +276,9 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "1.4vh 1.5vw",
+                      padding: "0.55vh 1.2vw",
                       textAlign: "right",
-                      fontSize: "3.2vw",
+                      fontSize: "1.9vw",
                       fontWeight: 700,
                       color: "#1A2B3C",
                       borderBottom: "0.2vw solid rgba(28,79,110,0.15)",
@@ -285,9 +288,9 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "1.4vh 1.5vw",
+                      padding: "0.55vh 1.2vw",
                       textAlign: "right",
-                      fontSize: "3.2vw",
+                      fontSize: "1.9vw",
                       fontWeight: 700,
                       color: "#1C4F6E",
                       borderBottom: "0.2vw solid rgba(28,79,110,0.15)",
@@ -301,8 +304,8 @@ export default function SlideI_FinancialAnalysis() {
                 <tr style={{ background: "rgba(212,137,10,0.1)" }}>
                   <td
                     style={{
-                      padding: "1.4vh 1.5vw",
-                      fontSize: "3.2vw",
+                      padding: "0.55vh 1.2vw",
+                      fontSize: "1.9vw",
                       fontWeight: 700,
                       color: "#1C4F6E",
                       borderRadius: "0 0 0 0.5vw",
@@ -312,9 +315,9 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "1.4vh 1.5vw",
+                      padding: "0.55vh 1.2vw",
                       textAlign: "center",
-                      fontSize: "3vw",
+                      fontSize: "1.8vw",
                       color: "#6B7F8E",
                     }}
                   >
@@ -322,9 +325,9 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "1.4vh 1.5vw",
+                      padding: "0.55vh 1.2vw",
                       textAlign: "right",
-                      fontSize: "3.4vw",
+                      fontSize: "2vw",
                       fontWeight: 800,
                       color: "#1C4F6E",
                     }}
@@ -333,9 +336,9 @@ export default function SlideI_FinancialAnalysis() {
                   </td>
                   <td
                     style={{
-                      padding: "1.4vh 1.5vw",
+                      padding: "0.55vh 1.2vw",
                       textAlign: "right",
-                      fontSize: "3.4vw",
+                      fontSize: "2vw",
                       fontWeight: 800,
                       color: "#D4890A",
                       borderRadius: "0 0 0.5vw 0",
@@ -355,19 +358,20 @@ export default function SlideI_FinancialAnalysis() {
                 flex: 1,
                 background: "#1C4F6E",
                 borderRadius: "0.8vw",
-                padding: "2.5vh 2.5vw",
+                padding: "1.5vh 1.8vw",
                 overflow: "hidden",
+                minHeight: 0,
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.2vw",
+                  fontSize: "1.7vw",
                   fontWeight: 600,
                   color: "#D4890A",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "1.5vh",
+                  marginBottom: "0.8vh",
                 }}
               >
                 Revenue Drivers
@@ -375,11 +379,11 @@ export default function SlideI_FinancialAnalysis() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.6vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.75)",
-                  lineHeight: 1.45,
-                  marginBottom: "1.5vh",
+                  lineHeight: 1.25,
+                  marginBottom: "0.8vh",
                 }}
               >
                 Y1 — 5–7 Detonex institutional licences + implementation services
@@ -387,11 +391,11 @@ export default function SlideI_FinancialAnalysis() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.6vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.75)",
-                  lineHeight: 1.45,
-                  marginBottom: "1.5vh",
+                  lineHeight: 1.25,
+                  marginBottom: "0.8vh",
                 }}
               >
                 Y2 — DGQA Platform pilot (1 directorate) + 10 Detonex licences
@@ -399,10 +403,10 @@ export default function SlideI_FinancialAnalysis() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.6vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.75)",
-                  lineHeight: 1.45,
+                  lineHeight: 1.25,
                 }}
               >
                 Y3 — 2 DGQA directorates + 22 Detonex seats + CBRN beta
@@ -421,12 +425,12 @@ export default function SlideI_FinancialAnalysis() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.2vw",
+                  fontSize: "1.7vw",
                   fontWeight: 600,
                   color: "#D4890A",
                   letterSpacing: "0.1em",
                   textTransform: "uppercase",
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.5vh",
                 }}
               >
                 Margin Expansion
@@ -434,10 +438,10 @@ export default function SlideI_FinancialAnalysis() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.6vw",
                   fontWeight: 400,
                   color: "#1A2B3C",
-                  lineHeight: 1.4,
+                  lineHeight: 1.25,
                 }}
               >
                 Net margin expands from 7% (Y1) to 10% (Y2) to 15% (Y3) as fixed costs amortise across a growing licence base

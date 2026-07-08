@@ -15,9 +15,9 @@ export default function SlideJ_CostStructure() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "3.5vh", paddingBottom: "2.5vh" }}
       >
-        <div style={{ marginBottom: "2.5vh" }}>
+        <div style={{ marginBottom: "1.3vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -34,7 +34,7 @@ export default function SlideJ_CostStructure() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "4.6vw",
+              fontSize: "3.4vw",
               fontWeight: 800,
               color: "#1C4F6E",
               lineHeight: 1.05,
@@ -48,7 +48,7 @@ export default function SlideJ_CostStructure() {
           />
         </div>
 
-        <div className="flex flex-1" style={{ gap: "4vw" }}>
+        <div className="flex flex-1" style={{ gap: "4vw", minHeight: 0 }}>
           {/* Left — cost breakdown bars */}
           <div
             className="flex flex-col"
@@ -56,26 +56,27 @@ export default function SlideJ_CostStructure() {
               flex: 1.3,
               background: "#1C4F6E",
               borderRadius: "0.8vw",
-              padding: "2.5vh 2.5vw",
+              padding: "1.4vh 1.8vw",
               overflow: "hidden",
+              minHeight: 0,
             }}
           >
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.2vw",
+                fontSize: "1.6vw",
                 fontWeight: 600,
                 color: "#D4890A",
                 letterSpacing: "0.14em",
                 textTransform: "uppercase",
-                marginBottom: "2.5vh",
+                marginBottom: "1.1vh",
               }}
             >
               Operating Cost Allocation
             </div>
 
             {/* Bar 1 */}
-            <div style={{ marginBottom: "2.2vh" }}>
+            <div style={{ marginBottom: "1vh" }}>
               <div
                 className="flex justify-between"
                 style={{ marginBottom: "0.6vh" }}
@@ -103,7 +104,7 @@ export default function SlideJ_CostStructure() {
               </div>
               <div
                 style={{
-                  height: "1.2vh",
+                  height: "0.9vh",
                   background: "rgba(255,255,255,0.12)",
                   borderRadius: "0.4vw",
                   overflow: "hidden",
@@ -121,9 +122,9 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.5vw",
                   color: "rgba(255,255,255,0.5)",
-                  marginTop: "0.3vh",
+                  marginTop: "0.2vh",
                 }}
               >
                 Engineering, science and BD talent
@@ -131,7 +132,7 @@ export default function SlideJ_CostStructure() {
             </div>
 
             {/* Bar 2 */}
-            <div style={{ marginBottom: "2.2vh" }}>
+            <div style={{ marginBottom: "1vh" }}>
               <div
                 className="flex justify-between"
                 style={{ marginBottom: "0.6vh" }}
@@ -159,7 +160,7 @@ export default function SlideJ_CostStructure() {
               </div>
               <div
                 style={{
-                  height: "1.2vh",
+                  height: "0.9vh",
                   background: "rgba(255,255,255,0.12)",
                   borderRadius: "0.4vw",
                   overflow: "hidden",
@@ -177,9 +178,9 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.5vw",
                   color: "rgba(255,255,255,0.5)",
-                  marginTop: "0.3vh",
+                  marginTop: "0.2vh",
                 }}
               >
                 Cloud compute, compute servers, toolchain
@@ -187,7 +188,7 @@ export default function SlideJ_CostStructure() {
             </div>
 
             {/* Bar 3 */}
-            <div style={{ marginBottom: "2.2vh" }}>
+            <div style={{ marginBottom: "1vh" }}>
               <div
                 className="flex justify-between"
                 style={{ marginBottom: "0.6vh" }}
@@ -215,7 +216,7 @@ export default function SlideJ_CostStructure() {
               </div>
               <div
                 style={{
-                  height: "1.2vh",
+                  height: "0.9vh",
                   background: "rgba(255,255,255,0.12)",
                   borderRadius: "0.4vw",
                   overflow: "hidden",
@@ -233,9 +234,9 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.5vw",
                   color: "rgba(255,255,255,0.5)",
-                  marginTop: "0.3vh",
+                  marginTop: "0.2vh",
                 }}
               >
                 Government BD, conferences, pilot support
@@ -271,7 +272,7 @@ export default function SlideJ_CostStructure() {
               </div>
               <div
                 style={{
-                  height: "1.2vh",
+                  height: "0.9vh",
                   background: "rgba(255,255,255,0.12)",
                   borderRadius: "0.4vw",
                   overflow: "hidden",
@@ -289,9 +290,9 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.5vw",
                   color: "rgba(255,255,255,0.5)",
-                  marginTop: "0.3vh",
+                  marginTop: "0.2vh",
                 }}
               >
                 IP, certifications, DSIR registration, admin
@@ -315,12 +316,12 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.2vw",
+                  fontSize: "1.5vw",
                   fontWeight: 600,
                   color: "#6B7F8E",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "0.5vh",
+                  marginBottom: "0.3vh",
                 }}
               >
                 Months 1–6 · Seed Ops
@@ -328,11 +329,11 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3.2vw",
+                  fontSize: "2.1vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.4vh",
                 }}
               >
                 8-person team
@@ -340,9 +341,9 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.5vw",
                   color: "#6B7F8E",
-                  lineHeight: 1.35,
+                  lineHeight: 1.2,
                 }}
               >
                 Product hardening, first DRDO pilots, GeM listing, DSIR SIRO registration
@@ -363,12 +364,12 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.2vw",
+                  fontSize: "1.5vw",
                   fontWeight: 600,
                   color: "#6B7F8E",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "0.5vh",
+                  marginBottom: "0.3vh",
                 }}
               >
                 Months 7–18 · DGQA Build
@@ -376,11 +377,11 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3.2vw",
+                  fontSize: "2.1vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.4vh",
                 }}
               >
                 12-person team
@@ -388,9 +389,9 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.5vw",
                   color: "#6B7F8E",
-                  lineHeight: 1.35,
+                  lineHeight: 1.2,
                 }}
               >
                 DGQA Platform development, pilot contract close, iDEX DISC grant execution
@@ -411,12 +412,12 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.2vw",
+                  fontSize: "1.5vw",
                   fontWeight: 600,
                   color: "#6B7F8E",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "0.5vh",
+                  marginBottom: "0.3vh",
                 }}
               >
                 Months 19–36 · Scale
@@ -424,11 +425,11 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3.2vw",
+                  fontSize: "2.1vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.4vh",
                 }}
               >
                 20-person team
@@ -436,9 +437,9 @@ export default function SlideJ_CostStructure() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.5vw",
                   color: "#1A2B3C",
-                  lineHeight: 1.35,
+                  lineHeight: 1.2,
                 }}
               >
                 Multi-product deployment, CBRN beta, private sector expansion, Series A preparation

@@ -40,6 +40,7 @@ export default function Slide05Detonex() {
             borderRadius: "0.8vw",
             padding: "3.5vh 3vw",
             flexShrink: 0,
+            overflow: "hidden",
           }}
         >
           <div>
@@ -87,7 +88,7 @@ export default function Slide05Detonex() {
                 textWrap: "pretty",
               }}
             >
-              India's only sovereign, air-gap capable energetics simulation platform — from compound formulation to ballistic performance prediction.
+              India's only sovereign, air-gap energetics simulation platform.
             </div>
           </div>
           <div>
@@ -106,8 +107,8 @@ export default function Slide05Detonex() {
         </div>
 
         {/* Right column — capability grid */}
-        <div className="flex flex-col flex-1" style={{ gap: "1.5vh" }}>
-          <div style={{ marginBottom: "0.5vh" }}>
+        <div className="flex flex-col flex-1" style={{ gap: "0.7vh", minHeight: 0 }}>
+          <div style={{ marginBottom: "0.3vh" }}>
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
@@ -140,7 +141,8 @@ export default function Slide05Detonex() {
               background: "#FFFFFF",
               border: "0.12vw solid #E8EEF4",
               borderRadius: "0.5vw",
-              padding: "1.8vh 2vw",
+              padding: "1.3vh 2vw",
+              overflow: "hidden",
             }}
           >
             <div
@@ -149,7 +151,8 @@ export default function Slide05Detonex() {
                 fontSize: "3vw",
                 fontWeight: 600,
                 color: "#1C4F6E",
-                marginBottom: "0.5vh",
+                lineHeight: 1.2,
+                marginBottom: "0.3vh",
               }}
             >
               Energetics Simulation
@@ -160,9 +163,10 @@ export default function Slide05Detonex() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
+                lineHeight: 1.2,
               }}
             >
-              BKW EOS · Detonation velocity &amp; pressure · Chapman-Jouguet state · Specific impulse
+              BKW EOS · CJ state · Isp
             </div>
           </div>
 
@@ -171,7 +175,8 @@ export default function Slide05Detonex() {
               background: "#FFFFFF",
               border: "0.12vw solid #E8EEF4",
               borderRadius: "0.5vw",
-              padding: "1.8vh 2vw",
+              padding: "1.3vh 2vw",
+              overflow: "hidden",
             }}
           >
             <div
@@ -180,7 +185,8 @@ export default function Slide05Detonex() {
                 fontSize: "3vw",
                 fontWeight: 600,
                 color: "#1C4F6E",
-                marginBottom: "0.5vh",
+                lineHeight: 1.2,
+                marginBottom: "0.3vh",
               }}
             >
               Ballistics &amp; Propulsion
@@ -191,9 +197,10 @@ export default function Slide05Detonex() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
+                lineHeight: 1.2,
               }}
             >
-              Interior/exterior ballistics · Grain burn simulation · 7-platform simultaneous analysis
+              Interior/exterior · 7 platforms
             </div>
           </div>
 
@@ -202,7 +209,8 @@ export default function Slide05Detonex() {
               background: "#FFFFFF",
               border: "0.12vw solid #E8EEF4",
               borderRadius: "0.5vw",
-              padding: "1.8vh 2vw",
+              padding: "1.3vh 2vw",
+              overflow: "hidden",
             }}
           >
             <div
@@ -211,7 +219,8 @@ export default function Slide05Detonex() {
                 fontSize: "3vw",
                 fontWeight: 600,
                 color: "#1C4F6E",
-                marginBottom: "0.5vh",
+                lineHeight: 1.2,
+                marginBottom: "0.3vh",
               }}
             >
               AI Formulation Optimiser
@@ -222,9 +231,10 @@ export default function Slide05Detonex() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
+                lineHeight: 1.2,
               }}
             >
-              Bayesian search · Target-driven optimisation · 60–70% reduction in iteration cycles
+              Bayesian search, 60–70% faster
             </div>
           </div>
 
@@ -233,7 +243,8 @@ export default function Slide05Detonex() {
               background: "#FFFFFF",
               border: "0.12vw solid #E8EEF4",
               borderRadius: "0.5vw",
-              padding: "1.8vh 2vw",
+              padding: "1.3vh 2vw",
+              overflow: "hidden",
             }}
           >
             <div
@@ -242,10 +253,11 @@ export default function Slide05Detonex() {
                 fontSize: "3vw",
                 fontWeight: 600,
                 color: "#1C4F6E",
-                marginBottom: "0.5vh",
+                lineHeight: 1.2,
+                marginBottom: "0.3vh",
               }}
             >
-              Climate-Zone Mission Profiling
+              Climate Profiling
             </div>
             <div
               style={{
@@ -253,9 +265,10 @@ export default function Slide05Detonex() {
                 fontSize: "3vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
+                lineHeight: 1.2,
               }}
             >
-              Arctic · Temperate · Tropical · Desert — simultaneous multi-zone evaluation
+              4 climate zones + altitude
             </div>
           </div>
         </div>

@@ -29,10 +29,10 @@ export default function Slide13Advisors() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "3.5vh", paddingBottom: "2.5vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "2vh" }}>
+        <div style={{ marginBottom: "1.2vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -49,7 +49,7 @@ export default function Slide13Advisors() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "4.2vw",
+              fontSize: "3.4vw",
               fontWeight: 800,
               color: "#1C4F6E",
               lineHeight: 1.05,
@@ -64,7 +64,7 @@ export default function Slide13Advisors() {
         </div>
 
         {/* Advisor rows */}
-        <div className="flex flex-col flex-1" style={{ gap: "1vh" }}>
+        <div className="flex flex-col flex-1" style={{ gap: "0.9vh", minHeight: 0 }}>
           <div className="flex" style={{ gap: "2.5vw" }}>
             {/* Advisor 1 */}
             <div
@@ -74,16 +74,16 @@ export default function Slide13Advisors() {
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #1C4F6E",
                 borderRadius: "0.6vw",
-                padding: "1.2vh 2vw",
+                padding: "1vh 1.6vw",
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
-                  marginBottom: "0.5vh",
+                  marginBottom: "0.3vh",
                 }}
               >
                 Name TBD
@@ -91,10 +91,10 @@ export default function Slide13Advisors() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.9vw",
                   fontWeight: 600,
                   color: "#D4890A",
-                  marginBottom: "0.5vh",
+                  marginBottom: "0.3vh",
                 }}
               >
                 Former Sr. Scientist, DRDO
@@ -102,10 +102,10 @@ export default function Slide13Advisors() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.7vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
-                  lineHeight: 1.35,
+                  lineHeight: 1.2,
                 }}
               >
                 Energetics chemistry · HE formulation · HEMRL leadership
@@ -120,16 +120,16 @@ export default function Slide13Advisors() {
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #1C4F6E",
                 borderRadius: "0.6vw",
-                padding: "1.2vh 2vw",
+                padding: "1vh 1.6vw",
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
-                  marginBottom: "0.5vh",
+                  marginBottom: "0.3vh",
                 }}
               >
                 Name TBD
@@ -137,10 +137,10 @@ export default function Slide13Advisors() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.9vw",
                   fontWeight: 600,
                   color: "#D4890A",
-                  marginBottom: "0.5vh",
+                  marginBottom: "0.3vh",
                 }}
               >
                 Retd. Controller, DGQA
@@ -148,10 +148,10 @@ export default function Slide13Advisors() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.7vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
-                  lineHeight: 1.35,
+                  lineHeight: 1.2,
                 }}
               >
                 Quality assurance · proof range operations · procurement
@@ -168,16 +168,16 @@ export default function Slide13Advisors() {
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #D4890A",
                 borderRadius: "0.6vw",
-                padding: "1.2vh 2vw",
+                padding: "1vh 1.6vw",
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
-                  marginBottom: "0.5vh",
+                  marginBottom: "0.3vh",
                 }}
               >
                 Name TBD
@@ -185,10 +185,10 @@ export default function Slide13Advisors() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.9vw",
                   fontWeight: 600,
                   color: "#D4890A",
-                  marginBottom: "0.5vh",
+                  marginBottom: "0.3vh",
                 }}
               >
                 Industry Partner, Private Sector Munitions
@@ -196,10 +196,10 @@ export default function Slide13Advisors() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.7vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
-                  lineHeight: 1.35,
+                  lineHeight: 1.2,
                 }}
               >
                 Commercial manufacturing · private sector cycles
@@ -214,16 +214,16 @@ export default function Slide13Advisors() {
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #D4890A",
                 borderRadius: "0.6vw",
-                padding: "1.2vh 2vw",
+                padding: "1vh 1.6vw",
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
-                  marginBottom: "0.5vh",
+                  marginBottom: "0.3vh",
                 }}
               >
                 Name TBD
@@ -231,10 +231,10 @@ export default function Slide13Advisors() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.9vw",
                   fontWeight: 600,
                   color: "#D4890A",
-                  marginBottom: "0.5vh",
+                  marginBottom: "0.3vh",
                 }}
               >
                 AI &amp; Software Architecture Lead
@@ -242,10 +242,10 @@ export default function Slide13Advisors() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.7vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
-                  lineHeight: 1.35,
+                  lineHeight: 1.2,
                 }}
               >
                 ML for physical sciences · secure system design
@@ -258,14 +258,14 @@ export default function Slide13Advisors() {
               background: "rgba(28,79,110,0.05)",
               border: "0.12vw solid rgba(28,79,110,0.1)",
               borderRadius: "0.5vw",
-              padding: "1vh 2vw",
+              padding: "0.7vh 2vw",
               textAlign: "center",
             }}
           >
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "1.7vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
                 fontStyle: "italic",

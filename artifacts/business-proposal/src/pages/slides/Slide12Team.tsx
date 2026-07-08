@@ -29,10 +29,10 @@ export default function Slide12Team() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "6vw", paddingRight: "6vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "6vw", paddingRight: "6vw", paddingTop: "3.5vh", paddingBottom: "2.5vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "2.5vh" }}>
+        <div style={{ marginBottom: "1.4vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -49,7 +49,7 @@ export default function Slide12Team() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "5vw",
+              fontSize: "4vw",
               fontWeight: 800,
               color: "#1C4F6E",
               lineHeight: 1.05,
@@ -64,7 +64,7 @@ export default function Slide12Team() {
         </div>
 
         {/* Four placeholder profile cards */}
-        <div className="flex flex-1" style={{ gap: "1.5vw" }}>
+        <div className="flex flex-1" style={{ gap: "1.5vw", minHeight: 0 }}>
           {/* Card 1 */}
           <div
             className="flex flex-col"
@@ -73,17 +73,19 @@ export default function Slide12Team() {
               background: "#FFFFFF",
               border: "0.15vw solid #E8EEF4",
               borderRadius: "0.8vw",
-              padding: "1.8vh 2.2vw",
+              padding: "1.3vh 1.6vw",
+              minHeight: 0,
+              overflow: "hidden",
             }}
           >
             <div
               style={{
-                width: "4.5vw",
-                height: "4.5vw",
+                width: "3.4vw",
+                height: "3.4vw",
                 borderRadius: "50%",
                 background: "rgba(28,79,110,0.1)",
                 border: "0.2vw solid rgba(28,79,110,0.2)",
-                marginBottom: "1vh",
+                marginBottom: "0.6vh",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -92,7 +94,7 @@ export default function Slide12Team() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   opacity: 0.4,
@@ -104,10 +106,10 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3vw",
+                fontSize: "2.3vw",
                 fontWeight: 800,
                 color: "#1C4F6E",
-                marginBottom: "0.3vh",
+                marginBottom: "0.2vh",
               }}
             >
               Name TBD
@@ -115,10 +117,10 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "1.9vw",
                 fontWeight: 600,
                 color: "#D4890A",
-                marginBottom: "0.8vh",
+                marginBottom: "0.5vh",
               }}
             >
               Chief Executive Officer
@@ -126,13 +128,13 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "1.7vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
-                lineHeight: 1.4,
+                lineHeight: 1.25,
               }}
             >
-              Background: Defence programme management, strategic partnerships, Indian defence ecosystem
+              Defence programme management, strategic partnerships, Indian defence ecosystem
             </div>
           </div>
 
@@ -144,17 +146,19 @@ export default function Slide12Team() {
               background: "#FFFFFF",
               border: "0.15vw solid #E8EEF4",
               borderRadius: "0.8vw",
-              padding: "1.8vh 2.2vw",
+              padding: "1.3vh 1.6vw",
+              minHeight: 0,
+              overflow: "hidden",
             }}
           >
             <div
               style={{
-                width: "4.5vw",
-                height: "4.5vw",
+                width: "3.4vw",
+                height: "3.4vw",
                 borderRadius: "50%",
                 background: "rgba(212,137,10,0.1)",
                 border: "0.2vw solid rgba(212,137,10,0.2)",
-                marginBottom: "1vh",
+                marginBottom: "0.6vh",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -163,7 +167,7 @@ export default function Slide12Team() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 800,
                   color: "#D4890A",
                   opacity: 0.4,
@@ -175,10 +179,10 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3vw",
+                fontSize: "2.3vw",
                 fontWeight: 800,
                 color: "#1C4F6E",
-                marginBottom: "0.3vh",
+                marginBottom: "0.2vh",
               }}
             >
               Name TBD
@@ -186,10 +190,10 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "1.9vw",
                 fontWeight: 600,
                 color: "#D4890A",
-                marginBottom: "0.8vh",
+                marginBottom: "0.5vh",
               }}
             >
               Chief Technology Officer
@@ -197,13 +201,13 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "1.7vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
-                lineHeight: 1.4,
+                lineHeight: 1.25,
               }}
             >
-              Background: Computational physics, energetics modelling, software architecture, R&amp;D leadership
+              Computational physics, energetics modelling, software architecture, R&amp;D
             </div>
           </div>
 
@@ -215,17 +219,19 @@ export default function Slide12Team() {
               background: "#FFFFFF",
               border: "0.15vw solid #E8EEF4",
               borderRadius: "0.8vw",
-              padding: "1.8vh 2.2vw",
+              padding: "1.3vh 1.6vw",
+              minHeight: 0,
+              overflow: "hidden",
             }}
           >
             <div
               style={{
-                width: "4.5vw",
-                height: "4.5vw",
+                width: "3.4vw",
+                height: "3.4vw",
                 borderRadius: "50%",
                 background: "rgba(28,79,110,0.1)",
                 border: "0.2vw solid rgba(28,79,110,0.2)",
-                marginBottom: "1vh",
+                marginBottom: "0.6vh",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -234,7 +240,7 @@ export default function Slide12Team() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   opacity: 0.4,
@@ -246,10 +252,10 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3vw",
+                fontSize: "2.3vw",
                 fontWeight: 800,
                 color: "#1C4F6E",
-                marginBottom: "0.3vh",
+                marginBottom: "0.2vh",
               }}
             >
               Name TBD
@@ -257,10 +263,10 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "1.9vw",
                 fontWeight: 600,
                 color: "#D4890A",
-                marginBottom: "0.8vh",
+                marginBottom: "0.5vh",
               }}
             >
               Chief Business Officer
@@ -268,13 +274,13 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "1.7vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
-                lineHeight: 1.4,
+                lineHeight: 1.25,
               }}
             >
-              Background: Defence procurement, MoD stakeholder relationships, GeM and DAP commercial pathways
+              Defence procurement, MoD relationships, GeM and DAP pathways
             </div>
           </div>
 
@@ -285,17 +291,19 @@ export default function Slide12Team() {
               flex: 1,
               background: "#1C4F6E",
               borderRadius: "0.8vw",
-              padding: "1.8vh 2.2vw",
+              padding: "1.3vh 1.6vw",
+              minHeight: 0,
+              overflow: "hidden",
             }}
           >
             <div
               style={{
-                width: "4.5vw",
-                height: "4.5vw",
+                width: "3.4vw",
+                height: "3.4vw",
                 borderRadius: "50%",
                 background: "rgba(255,255,255,0.1)",
                 border: "0.2vw solid rgba(255,255,255,0.2)",
-                marginBottom: "1vh",
+                marginBottom: "0.6vh",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -304,7 +312,7 @@ export default function Slide12Team() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 800,
                   color: "rgba(255,255,255,0.4)",
                 }}
@@ -315,10 +323,10 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3vw",
+                fontSize: "2.3vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
-                marginBottom: "0.3vh",
+                marginBottom: "0.2vh",
               }}
             >
               Name TBD
@@ -326,10 +334,10 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "1.9vw",
                 fontWeight: 600,
                 color: "#D4890A",
-                marginBottom: "0.8vh",
+                marginBottom: "0.5vh",
               }}
             >
               Head of Science
@@ -337,13 +345,13 @@ export default function Slide12Team() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "1.7vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.65)",
-                lineHeight: 1.4,
+                lineHeight: 1.25,
               }}
             >
-              Background: Ballistics and energetics science, DRDO research background, experimental validation
+              Ballistics and energetics science, DRDO research, experimental validation
             </div>
           </div>
         </div>

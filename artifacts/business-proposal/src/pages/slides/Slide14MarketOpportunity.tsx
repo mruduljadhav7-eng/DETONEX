@@ -29,10 +29,10 @@ export default function Slide14MarketOpportunity() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "3.5vh", paddingBottom: "2.5vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "2.5vh" }}>
+        <div style={{ marginBottom: "1vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -49,7 +49,7 @@ export default function Slide14MarketOpportunity() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "5vw",
+              fontSize: "4.2vw",
               fontWeight: 800,
               color: "#1C4F6E",
               lineHeight: 1.05,
@@ -63,20 +63,20 @@ export default function Slide14MarketOpportunity() {
           />
         </div>
 
-        <div className="flex flex-1" style={{ gap: "3vw" }}>
+        <div className="flex flex-1" style={{ gap: "3vw", minHeight: 0 }}>
           {/* Left: Market stats */}
-          <div className="flex flex-col" style={{ width: "40vw", flexShrink: 0, gap: "2vh" }}>
+          <div className="flex flex-col" style={{ width: "40vw", flexShrink: 0, gap: "1vh", minHeight: 0 }}>
             <div
               style={{
                 background: "#1C4F6E",
                 borderRadius: "0.7vw",
-                padding: "2.5vh 2.5vw",
+                padding: "1.2vh 1.8vw",
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "7vw",
+                  fontSize: "4.4vw",
                   fontWeight: 800,
                   color: "#D4890A",
                   lineHeight: 1,
@@ -88,9 +88,10 @@ export default function Slide14MarketOpportunity() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.3vw",
                   fontWeight: 600,
                   color: "rgba(255,255,255,0.85)",
+                  lineHeight: 1.2,
                 }}
               >
                 Global energetics simulation software market
@@ -98,13 +99,14 @@ export default function Slide14MarketOpportunity() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.55)",
-                  marginTop: "0.8vh",
+                  marginTop: "0.5vh",
+                  lineHeight: 1.2,
                 }}
               >
-                8–12% CAGR · driven by hypersonics and next-gen propulsion
+                8–12% CAGR · hypersonics & next-gen propulsion
               </div>
             </div>
 
@@ -113,13 +115,13 @@ export default function Slide14MarketOpportunity() {
                 background: "#FFFFFF",
                 border: "0.12vw solid #E8EEF4",
                 borderRadius: "0.7vw",
-                padding: "2.5vh 2.5vw",
+                padding: "1.2vh 1.8vw",
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "7vw",
+                  fontSize: "4.4vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,
@@ -131,9 +133,10 @@ export default function Slide14MarketOpportunity() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.3vw",
                   fontWeight: 600,
                   color: "#1A2B3C",
+                  lineHeight: 1.2,
                 }}
               >
                 India defence budget FY 2024–25
@@ -141,28 +144,29 @@ export default function Slide14MarketOpportunity() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
-                  marginTop: "0.8vh",
+                  marginTop: "0.5vh",
+                  lineHeight: 1.2,
                 }}
               >
-                Largest in India's history · 25% Make in India reserve
+                Largest ever · 25% Make in India reserve
               </div>
             </div>
           </div>
 
           {/* Right: Key drivers */}
-          <div className="flex flex-col flex-1" style={{ gap: "1.8vh" }}>
+          <div className="flex flex-col flex-1" style={{ gap: "0.5vh", minHeight: 0 }}>
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.4vw",
                 fontWeight: 600,
                 color: "#1C4F6E",
                 letterSpacing: "0.1em",
                 textTransform: "uppercase",
-                marginBottom: "0.5vh",
+                marginBottom: "0.3vh",
               }}
             >
               Key Market Drivers
@@ -174,13 +178,13 @@ export default function Slide14MarketOpportunity() {
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #D4890A",
                 borderRadius: "0.5vw",
-                padding: "1.8vh 2vw",
+                padding: "0.7vh 1.5vw",
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.4vw",
                   fontWeight: 600,
                   color: "#1A2B3C",
                 }}
@@ -190,12 +194,13 @@ export default function Slide14MarketOpportunity() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.1vw",
                   color: "#6B7F8E",
-                  marginTop: "0.4vh",
+                  marginTop: "0.3vh",
+                  lineHeight: 1.2,
                 }}
               >
-                DAP 2020 Positive Indigenisation Lists — software category inclusion planned
+                DAP 2020 lists set to add software category
               </div>
             </div>
 
@@ -205,13 +210,13 @@ export default function Slide14MarketOpportunity() {
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #D4890A",
                 borderRadius: "0.5vw",
-                padding: "1.8vh 2vw",
+                padding: "0.7vh 1.5vw",
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.4vw",
                   fontWeight: 600,
                   color: "#1A2B3C",
                 }}
@@ -221,8 +226,9 @@ export default function Slide14MarketOpportunity() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.1vw",
                   color: "#6B7F8E",
+                  lineHeight: 1.2,
                   marginTop: "0.4vh",
                 }}
               >
@@ -236,13 +242,13 @@ export default function Slide14MarketOpportunity() {
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #D4890A",
                 borderRadius: "0.5vw",
-                padding: "1.8vh 2vw",
+                padding: "0.7vh 1.5vw",
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.4vw",
                   fontWeight: 600,
                   color: "#1A2B3C",
                 }}
@@ -252,12 +258,13 @@ export default function Slide14MarketOpportunity() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.1vw",
                   color: "#6B7F8E",
-                  marginTop: "0.4vh",
+                  marginTop: "0.3vh",
+                  lineHeight: 1.2,
                 }}
               >
-                2024 re-organisation specifically targets QA process speed and digital tooling
+                2024 reorg targets QA speed and digital tooling
               </div>
             </div>
 
@@ -267,13 +274,13 @@ export default function Slide14MarketOpportunity() {
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #D4890A",
                 borderRadius: "0.5vw",
-                padding: "1.8vh 2vw",
+                padding: "0.7vh 1.5vw",
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.4vw",
                   fontWeight: 600,
                   color: "#1A2B3C",
                 }}
@@ -283,12 +290,13 @@ export default function Slide14MarketOpportunity() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.1vw",
                   color: "#6B7F8E",
-                  marginTop: "0.4vh",
+                  marginTop: "0.3vh",
+                  lineHeight: 1.2,
                 }}
               >
-                New private munitions manufacturers need in-house simulation capability
+                New private munitions makers need in-house simulation
               </div>
             </div>
           </div>

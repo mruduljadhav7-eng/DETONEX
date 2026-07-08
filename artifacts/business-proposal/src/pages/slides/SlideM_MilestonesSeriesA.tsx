@@ -15,9 +15,9 @@ export default function SlideM_MilestonesSeriesA() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "3.5vh", paddingBottom: "2.5vh" }}
       >
-        <div style={{ marginBottom: "2.5vh" }}>
+        <div style={{ marginBottom: "1.3vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -34,7 +34,7 @@ export default function SlideM_MilestonesSeriesA() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "4.6vw",
+              fontSize: "3.4vw",
               fontWeight: 800,
               color: "#1C4F6E",
               lineHeight: 1.05,
@@ -48,7 +48,7 @@ export default function SlideM_MilestonesSeriesA() {
           />
         </div>
 
-        <div className="flex flex-1" style={{ gap: "2.5vw" }}>
+        <div className="flex flex-1" style={{ gap: "2.5vw", minHeight: 0 }}>
           {/* Phase 1 */}
           <div
             className="flex flex-col"
@@ -61,19 +61,19 @@ export default function SlideM_MilestonesSeriesA() {
           >
             <div
               style={{
-                padding: "2.2vh 2.5vw",
+                padding: "1.1vh 1.6vw",
                 borderBottom: "0.15vw solid rgba(255,255,255,0.12)",
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.2vw",
+                  fontSize: "1.4vw",
                   fontWeight: 600,
                   color: "#D4890A",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "0.3vh",
+                  marginBottom: "0.2vh",
                 }}
               >
                 Phase 1
@@ -81,7 +81,7 @@ export default function SlideM_MilestonesSeriesA() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3.8vw",
+                  fontSize: "2.3vw",
                   fontWeight: 800,
                   color: "#FFFFFF",
                   lineHeight: 1,
@@ -93,7 +93,7 @@ export default function SlideM_MilestonesSeriesA() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.4vw",
                   color: "rgba(255,255,255,0.5)",
                 }}
               >
@@ -103,20 +103,20 @@ export default function SlideM_MilestonesSeriesA() {
 
             <div
               className="flex flex-col flex-1"
-              style={{ padding: "2vh 2.5vw", gap: "1.5vh" }}
+              style={{ padding: "1.1vh 1.6vw", gap: "0.7vh", minHeight: 0, overflow: "hidden" }}
             >
               <div
                 style={{
                   background: "rgba(255,255,255,0.08)",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "0.7vh 1vw",
                   overflow: "hidden",
                 }}
               >
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.5vw",
                     fontWeight: 600,
                     color: "#D4890A",
                   }}
@@ -126,7 +126,7 @@ export default function SlideM_MilestonesSeriesA() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.3vw",
                     color: "rgba(255,255,255,0.55)",
                   }}
                 >
@@ -137,14 +137,14 @@ export default function SlideM_MilestonesSeriesA() {
                 style={{
                   background: "rgba(255,255,255,0.08)",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "0.7vh 1vw",
                   overflow: "hidden",
                 }}
               >
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.5vw",
                     fontWeight: 600,
                     color: "#D4890A",
                   }}
@@ -154,7 +154,7 @@ export default function SlideM_MilestonesSeriesA() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.3vw",
                     color: "rgba(255,255,255,0.55)",
                   }}
                 >
@@ -165,14 +165,14 @@ export default function SlideM_MilestonesSeriesA() {
                 style={{
                   background: "rgba(255,255,255,0.08)",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "0.7vh 1vw",
                   overflow: "hidden",
                 }}
               >
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.5vw",
                     fontWeight: 600,
                     color: "#D4890A",
                   }}
@@ -182,7 +182,7 @@ export default function SlideM_MilestonesSeriesA() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.3vw",
                     color: "rgba(255,255,255,0.55)",
                   }}
                 >
@@ -205,7 +205,7 @@ export default function SlideM_MilestonesSeriesA() {
           >
             <div
               style={{
-                padding: "2.2vh 2.5vw",
+                padding: "1.1vh 1.6vw",
                 borderBottom: "0.15vw solid rgba(28,79,110,0.1)",
                 background: "rgba(28,79,110,0.03)",
               }}
@@ -213,12 +213,12 @@ export default function SlideM_MilestonesSeriesA() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.2vw",
+                  fontSize: "1.4vw",
                   fontWeight: 600,
                   color: "#D4890A",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "0.3vh",
+                  marginBottom: "0.2vh",
                 }}
               >
                 Phase 2
@@ -226,7 +226,7 @@ export default function SlideM_MilestonesSeriesA() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3.8vw",
+                  fontSize: "2.3vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,
@@ -238,7 +238,7 @@ export default function SlideM_MilestonesSeriesA() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.4vw",
                   color: "#6B7F8E",
                 }}
               >
@@ -248,13 +248,13 @@ export default function SlideM_MilestonesSeriesA() {
 
             <div
               className="flex flex-col flex-1"
-              style={{ padding: "2vh 2.5vw", gap: "1.5vh" }}
+              style={{ padding: "1.1vh 1.6vw", gap: "0.7vh", minHeight: 0, overflow: "hidden" }}
             >
               <div
                 style={{
                   background: "rgba(28,79,110,0.05)",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "0.7vh 1vw",
                   border: "0.1vw solid rgba(28,79,110,0.1)",
                   overflow: "hidden",
                 }}
@@ -262,7 +262,7 @@ export default function SlideM_MilestonesSeriesA() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.5vw",
                     fontWeight: 600,
                     color: "#1C4F6E",
                   }}
@@ -272,7 +272,7 @@ export default function SlideM_MilestonesSeriesA() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -283,7 +283,7 @@ export default function SlideM_MilestonesSeriesA() {
                 style={{
                   background: "rgba(28,79,110,0.05)",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "0.7vh 1vw",
                   border: "0.1vw solid rgba(28,79,110,0.1)",
                   overflow: "hidden",
                 }}
@@ -291,7 +291,7 @@ export default function SlideM_MilestonesSeriesA() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.5vw",
                     fontWeight: 600,
                     color: "#1C4F6E",
                   }}
@@ -301,7 +301,7 @@ export default function SlideM_MilestonesSeriesA() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -312,7 +312,7 @@ export default function SlideM_MilestonesSeriesA() {
                 style={{
                   background: "rgba(28,79,110,0.05)",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "0.7vh 1vw",
                   border: "0.1vw solid rgba(28,79,110,0.1)",
                   overflow: "hidden",
                 }}
@@ -320,7 +320,7 @@ export default function SlideM_MilestonesSeriesA() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.5vw",
                     fontWeight: 600,
                     color: "#1C4F6E",
                   }}
@@ -330,7 +330,7 @@ export default function SlideM_MilestonesSeriesA() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -353,7 +353,7 @@ export default function SlideM_MilestonesSeriesA() {
           >
             <div
               style={{
-                padding: "2.2vh 2.5vw",
+                padding: "1.1vh 1.6vw",
                 borderBottom: "0.15vw solid rgba(212,137,10,0.15)",
                 background: "rgba(212,137,10,0.05)",
               }}
@@ -361,12 +361,12 @@ export default function SlideM_MilestonesSeriesA() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.2vw",
+                  fontSize: "1.4vw",
                   fontWeight: 600,
                   color: "#D4890A",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "0.3vh",
+                  marginBottom: "0.2vh",
                 }}
               >
                 Phase 3
@@ -374,7 +374,7 @@ export default function SlideM_MilestonesSeriesA() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3.8vw",
+                  fontSize: "2.3vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,
@@ -386,7 +386,7 @@ export default function SlideM_MilestonesSeriesA() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.4vw",
                   color: "#6B7F8E",
                 }}
               >
@@ -396,13 +396,13 @@ export default function SlideM_MilestonesSeriesA() {
 
             <div
               className="flex flex-col flex-1"
-              style={{ padding: "2vh 2.5vw", gap: "1.5vh" }}
+              style={{ padding: "1.1vh 1.6vw", gap: "0.7vh", minHeight: 0, overflow: "hidden" }}
             >
               <div
                 style={{
                   background: "rgba(212,137,10,0.1)",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "0.7vh 1vw",
                   border: "0.1vw solid rgba(212,137,10,0.2)",
                   overflow: "hidden",
                 }}
@@ -410,7 +410,7 @@ export default function SlideM_MilestonesSeriesA() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.5vw",
                     fontWeight: 600,
                     color: "#1C4F6E",
                   }}
@@ -420,7 +420,7 @@ export default function SlideM_MilestonesSeriesA() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -431,7 +431,7 @@ export default function SlideM_MilestonesSeriesA() {
                 style={{
                   background: "rgba(212,137,10,0.1)",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "0.7vh 1vw",
                   border: "0.1vw solid rgba(212,137,10,0.2)",
                   overflow: "hidden",
                 }}
@@ -439,7 +439,7 @@ export default function SlideM_MilestonesSeriesA() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.5vw",
                     fontWeight: 600,
                     color: "#1C4F6E",
                   }}
@@ -449,7 +449,7 @@ export default function SlideM_MilestonesSeriesA() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.3vw",
                     color: "#6B7F8E",
                   }}
                 >
@@ -460,7 +460,7 @@ export default function SlideM_MilestonesSeriesA() {
                 style={{
                   background: "rgba(212,137,10,0.1)",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "0.7vh 1vw",
                   border: "0.1vw solid rgba(212,137,10,0.2)",
                   overflow: "hidden",
                 }}
@@ -468,7 +468,7 @@ export default function SlideM_MilestonesSeriesA() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.5vw",
                     fontWeight: 600,
                     color: "#1C4F6E",
                   }}
@@ -478,7 +478,7 @@ export default function SlideM_MilestonesSeriesA() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.3vw",
                     color: "#6B7F8E",
                   }}
                 >

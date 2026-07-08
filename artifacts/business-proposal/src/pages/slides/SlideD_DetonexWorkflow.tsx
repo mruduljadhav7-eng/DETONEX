@@ -49,7 +49,7 @@ export default function SlideD_DetonexWorkflow() {
         </div>
 
         {/* 4-step flow */}
-        <div className="flex" style={{ gap: "0", marginBottom: "2.5vh" }}>
+        <div className="flex" style={{ gap: "0", marginBottom: "1.5vh" }}>
           {/* Step 1 */}
           <div
             style={{
@@ -94,7 +94,7 @@ export default function SlideD_DetonexWorkflow() {
                 lineHeight: 1.35,
               }}
             >
-              Select ingredients from 300+ compound library, set proportions and density
+              300+ compound library
             </div>
           </div>
 
@@ -157,7 +157,7 @@ export default function SlideD_DetonexWorkflow() {
                 lineHeight: 1.35,
               }}
             >
-              BKW EOS solver computes detonation parameters across all climate zones in seconds
+              BKW EOS solver, all zones
             </div>
           </div>
 
@@ -221,7 +221,7 @@ export default function SlideD_DetonexWorkflow() {
                 lineHeight: 1.35,
               }}
             >
-              Cross-check against STANAG 4489, NASA CEA and LLNL reference datasets automatically
+              Matched to STANAG 4489
             </div>
           </div>
 
@@ -285,7 +285,7 @@ export default function SlideD_DetonexWorkflow() {
                 lineHeight: 1.35,
               }}
             >
-              Signed PDF/XML report with full parameter set, ready for institutional submission
+              Signed PDF/XML report
             </div>
           </div>
         </div>
@@ -324,7 +324,7 @@ export default function SlideD_DetonexWorkflow() {
                 lineHeight: 1.35,
               }}
             >
-              Propellant optimisation for gun propellants — 70% reduction in lab iteration cycles with validated simulation matching live firing data
+              70% fewer lab iteration cycles vs. live firing data
             </div>
           </div>
           <div
@@ -359,7 +359,7 @@ export default function SlideD_DetonexWorkflow() {
                 lineHeight: 1.35,
               }}
             >
-              Warhead characterisation for shaped-charge design — CJ parameters validated against STANAG 4489 with full audit trail
+              CJ parameters validated against STANAG 4489
             </div>
           </div>
         </div>

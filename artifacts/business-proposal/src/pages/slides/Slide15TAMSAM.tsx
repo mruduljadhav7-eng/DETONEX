@@ -17,10 +17,10 @@ export default function Slide15TAMSAM() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "3.5vh", paddingBottom: "2.5vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "2.5vh" }}>
+        <div style={{ marginBottom: "1.4vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -52,7 +52,7 @@ export default function Slide15TAMSAM() {
         </div>
 
         {/* Three market rings — horizontal layout */}
-        <div className="flex flex-1 items-center" style={{ gap: "3vw" }}>
+        <div className="flex flex-1 items-center" style={{ gap: "3vw", minHeight: 0 }}>
           {/* TAM */}
           <div
             className="flex flex-col items-center"
@@ -61,7 +61,7 @@ export default function Slide15TAMSAM() {
               background: "rgba(28,79,110,0.06)",
               border: "0.2vw solid rgba(28,79,110,0.15)",
               borderRadius: "0.8vw",
-              padding: "4vh 2.5vw",
+              padding: "2vh 2vw",
               textAlign: "center",
             }}
           >
@@ -73,7 +73,7 @@ export default function Slide15TAMSAM() {
                 color: "#1C4F6E",
                 letterSpacing: "0.2em",
                 textTransform: "uppercase",
-                marginBottom: "1.5vh",
+                marginBottom: "0.8vh",
               }}
             >
               TAM
@@ -81,11 +81,11 @@ export default function Slide15TAMSAM() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "7.5vw",
+                fontSize: "5.5vw",
                 fontWeight: 800,
                 color: "#1C4F6E",
                 lineHeight: 1,
-                marginBottom: "1.5vh",
+                marginBottom: "0.8vh",
               }}
             >
               $320M
@@ -93,10 +93,10 @@ export default function Slide15TAMSAM() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.3vw",
                 fontWeight: 600,
                 color: "#1A2B3C",
-                marginBottom: "1vh",
+                marginBottom: "0.5vh",
               }}
             >
               Total Addressable Market
@@ -104,14 +104,14 @@ export default function Slide15TAMSAM() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "1.9vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
-                lineHeight: 1.4,
+                lineHeight: 1.2,
                 textWrap: "balance",
               }}
             >
-              Global energetics simulation and defence testing intelligence software
+              Global energetics simulation & defence testing software
             </div>
           </div>
 
@@ -123,7 +123,7 @@ export default function Slide15TAMSAM() {
               background: "rgba(212,137,10,0.07)",
               border: "0.2vw solid rgba(212,137,10,0.2)",
               borderRadius: "0.8vw",
-              padding: "4vh 2.5vw",
+              padding: "2vh 2vw",
               textAlign: "center",
             }}
           >
@@ -135,7 +135,7 @@ export default function Slide15TAMSAM() {
                 color: "#D4890A",
                 letterSpacing: "0.2em",
                 textTransform: "uppercase",
-                marginBottom: "1.5vh",
+                marginBottom: "0.8vh",
               }}
             >
               SAM
@@ -143,11 +143,11 @@ export default function Slide15TAMSAM() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "7.5vw",
+                fontSize: "5.5vw",
                 fontWeight: 800,
                 color: "#D4890A",
                 lineHeight: 1,
-                marginBottom: "1.5vh",
+                marginBottom: "0.8vh",
               }}
             >
               ~$40M
@@ -155,10 +155,10 @@ export default function Slide15TAMSAM() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.3vw",
                 fontWeight: 600,
                 color: "#1A2B3C",
-                marginBottom: "1vh",
+                marginBottom: "0.5vh",
               }}
             >
               Serviceable Addressable Market
@@ -166,14 +166,14 @@ export default function Slide15TAMSAM() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "1.9vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
-                lineHeight: 1.4,
+                lineHeight: 1.2,
                 textWrap: "balance",
               }}
             >
-              Indian defence R&amp;D, DGQA, OFB, DPSUs and private sector — indicative [unverified]
+              Indian defence R&amp;D, DGQA, OFB, DPSUs & private sector [unverified]
             </div>
           </div>
 
@@ -184,7 +184,7 @@ export default function Slide15TAMSAM() {
               flex: 1,
               background: "#1C4F6E",
               borderRadius: "0.8vw",
-              padding: "4vh 2.5vw",
+              padding: "2vh 2vw",
               textAlign: "center",
             }}
           >
@@ -196,7 +196,7 @@ export default function Slide15TAMSAM() {
                 color: "#D4890A",
                 letterSpacing: "0.2em",
                 textTransform: "uppercase",
-                marginBottom: "1.5vh",
+                marginBottom: "0.8vh",
               }}
             >
               SOM
@@ -204,11 +204,11 @@ export default function Slide15TAMSAM() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "7.5vw",
+                fontSize: "5.5vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1,
-                marginBottom: "1.5vh",
+                marginBottom: "0.8vh",
               }}
             >
               ~$8M
@@ -216,10 +216,10 @@ export default function Slide15TAMSAM() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.3vw",
                 fontWeight: 600,
                 color: "rgba(255,255,255,0.9)",
-                marginBottom: "1vh",
+                marginBottom: "0.5vh",
               }}
             >
               Serviceable Obtainable Market
@@ -227,14 +227,14 @@ export default function Slide15TAMSAM() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "1.9vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.6)",
-                lineHeight: 1.4,
+                lineHeight: 1.2,
                 textWrap: "balance",
               }}
             >
-              3-year realistic capture across Detonex, DGQA Platform and early CBRN contracts — indicative [unverified]
+              3-year capture: Detonex, DGQA Platform & early CBRN [unverified]
             </div>
           </div>
         </div>
@@ -242,10 +242,10 @@ export default function Slide15TAMSAM() {
         <div
           style={{
             fontFamily: "var(--font-body-family)",
-            fontSize: "3vw",
+            fontSize: "1.8vw",
             fontWeight: 400,
             color: "rgba(107,127,142,0.7)",
-            marginTop: "2vh",
+            marginTop: "1.2vh",
             textAlign: "center",
             fontStyle: "italic",
           }}

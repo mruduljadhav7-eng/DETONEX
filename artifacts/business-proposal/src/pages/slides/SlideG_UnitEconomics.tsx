@@ -15,9 +15,9 @@ export default function SlideG_UnitEconomics() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "3.5vh", paddingBottom: "2.5vh" }}
       >
-        <div style={{ marginBottom: "2.5vh" }}>
+        <div style={{ marginBottom: "1.3vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -34,7 +34,7 @@ export default function SlideG_UnitEconomics() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "4.6vw",
+              fontSize: "3.6vw",
               fontWeight: 800,
               color: "#1C4F6E",
               lineHeight: 1.05,
@@ -61,7 +61,7 @@ export default function SlideG_UnitEconomics() {
           >
             <div
               style={{
-                padding: "2.2vh 2.5vw",
+                padding: "0.9vh 2vw",
                 borderBottom: "0.15vw solid rgba(255,255,255,0.12)",
               }}
             >
@@ -83,7 +83,7 @@ export default function SlideG_UnitEconomics() {
             <div
               className="flex"
               style={{
-                padding: "1.2vh 2.5vw",
+                padding: "0.6vh 2vw",
                 background: "rgba(255,255,255,0.08)",
                 borderBottom: "0.1vw solid rgba(255,255,255,0.1)",
               }}
@@ -127,7 +127,7 @@ export default function SlideG_UnitEconomics() {
                   textAlign: "right",
                 }}
               >
-                Annual Fee
+                Fee
               </div>
             </div>
 
@@ -135,7 +135,7 @@ export default function SlideG_UnitEconomics() {
             <div
               className="flex items-center"
               style={{
-                padding: "1.8vh 2.5vw",
+                padding: "0.7vh 2vw",
                 borderBottom: "0.1vw solid rgba(255,255,255,0.07)",
               }}
             >
@@ -143,7 +143,7 @@ export default function SlideG_UnitEconomics() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3.2vw",
+                    fontSize: "2.3vw",
                     fontWeight: 600,
                     color: "#FFFFFF",
                   }}
@@ -153,7 +153,7 @@ export default function SlideG_UnitEconomics() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "2vw",
                     color: "rgba(255,255,255,0.5)",
                   }}
                 >
@@ -164,7 +164,7 @@ export default function SlideG_UnitEconomics() {
                 style={{
                   flex: 1,
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2vw",
                   color: "rgba(255,255,255,0.7)",
                   textAlign: "center",
                 }}
@@ -175,7 +175,7 @@ export default function SlideG_UnitEconomics() {
                 style={{
                   flex: 1.2,
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3.8vw",
+                  fontSize: "2.8vw",
                   fontWeight: 800,
                   color: "#D4890A",
                   textAlign: "right",
@@ -198,7 +198,7 @@ export default function SlideG_UnitEconomics() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3.2vw",
+                    fontSize: "2.3vw",
                     fontWeight: 600,
                     color: "#FFFFFF",
                   }}
@@ -208,7 +208,7 @@ export default function SlideG_UnitEconomics() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "2vw",
                     color: "rgba(255,255,255,0.5)",
                   }}
                 >
@@ -219,7 +219,7 @@ export default function SlideG_UnitEconomics() {
                 style={{
                   flex: 1,
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2vw",
                   color: "rgba(255,255,255,0.7)",
                   textAlign: "center",
                 }}
@@ -230,7 +230,7 @@ export default function SlideG_UnitEconomics() {
                 style={{
                   flex: 1.2,
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3.8vw",
+                  fontSize: "2.8vw",
                   fontWeight: 800,
                   color: "#D4890A",
                   textAlign: "right",
@@ -243,13 +243,13 @@ export default function SlideG_UnitEconomics() {
             {/* Row 3 */}
             <div
               className="flex items-center"
-              style={{ padding: "1.8vh 2.5vw" }}
+              style={{ padding: "0.7vh 2vw" }}
             >
               <div style={{ flex: 1.2 }}>
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3.2vw",
+                    fontSize: "2.3vw",
                     fontWeight: 600,
                     color: "#FFFFFF",
                   }}
@@ -259,7 +259,7 @@ export default function SlideG_UnitEconomics() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "2vw",
                     color: "rgba(255,255,255,0.5)",
                   }}
                 >
@@ -270,7 +270,7 @@ export default function SlideG_UnitEconomics() {
                 style={{
                   flex: 1,
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2vw",
                   color: "rgba(255,255,255,0.7)",
                   textAlign: "center",
                 }}
@@ -281,7 +281,7 @@ export default function SlideG_UnitEconomics() {
                 style={{
                   flex: 1.2,
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3.8vw",
+                  fontSize: "2.8vw",
                   fontWeight: 800,
                   color: "#D4890A",
                   textAlign: "right",
@@ -309,7 +309,7 @@ export default function SlideG_UnitEconomics() {
               style={{
                 background: "#FFFFFF",
                 borderRadius: "0.7vw",
-                padding: "1.8vh 1.8vw",
+                padding: "1.4vh 1.4vw",
                 border: "0.15vw solid rgba(28,79,110,0.1)",
                 overflow: "hidden",
                 display: "flex",
@@ -320,10 +320,10 @@ export default function SlideG_UnitEconomics() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.2vw",
+                  fontSize: "1.6vw",
                   fontWeight: 600,
                   color: "#D4890A",
-                  letterSpacing: "0.06em",
+                  letterSpacing: "0.04em",
                   textTransform: "uppercase",
                   marginBottom: "0.3vh",
                   whiteSpace: "nowrap",
@@ -334,7 +334,7 @@ export default function SlideG_UnitEconomics() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "4vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,
@@ -345,13 +345,13 @@ export default function SlideG_UnitEconomics() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.9vw",
                   color: "#6B7F8E",
                   marginTop: "0.3vh",
-                  lineHeight: 1.25,
+                  lineHeight: 1.2,
                 }}
               >
-                Software-only; zero marginal COGS
+                Software-only, zero COGS
               </div>
             </div>
 
@@ -360,7 +360,7 @@ export default function SlideG_UnitEconomics() {
               style={{
                 background: "#FFFFFF",
                 borderRadius: "0.7vw",
-                padding: "1.8vh 1.8vw",
+                padding: "1.4vh 1.4vw",
                 border: "0.15vw solid rgba(28,79,110,0.1)",
                 overflow: "hidden",
                 display: "flex",
@@ -371,10 +371,10 @@ export default function SlideG_UnitEconomics() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.2vw",
+                  fontSize: "1.6vw",
                   fontWeight: 600,
                   color: "#D4890A",
-                  letterSpacing: "0.06em",
+                  letterSpacing: "0.04em",
                   textTransform: "uppercase",
                   marginBottom: "0.3vh",
                   whiteSpace: "nowrap",
@@ -385,7 +385,7 @@ export default function SlideG_UnitEconomics() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "4vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,
@@ -396,13 +396,13 @@ export default function SlideG_UnitEconomics() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.9vw",
                   color: "#6B7F8E",
                   marginTop: "0.3vh",
-                  lineHeight: 1.25,
+                  lineHeight: 1.2,
                 }}
               >
-                Blended licence + implementation
+                Blended licence + setup
               </div>
             </div>
 
@@ -411,7 +411,7 @@ export default function SlideG_UnitEconomics() {
               style={{
                 background: "#FFFFFF",
                 borderRadius: "0.7vw",
-                padding: "1.8vh 1.8vw",
+                padding: "1.4vh 1.4vw",
                 border: "0.15vw solid rgba(28,79,110,0.1)",
                 overflow: "hidden",
                 display: "flex",
@@ -422,10 +422,10 @@ export default function SlideG_UnitEconomics() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.2vw",
+                  fontSize: "1.6vw",
                   fontWeight: 600,
                   color: "#D4890A",
-                  letterSpacing: "0.06em",
+                  letterSpacing: "0.04em",
                   textTransform: "uppercase",
                   marginBottom: "0.3vh",
                   whiteSpace: "nowrap",
@@ -436,7 +436,7 @@ export default function SlideG_UnitEconomics() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "4vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,
@@ -447,13 +447,13 @@ export default function SlideG_UnitEconomics() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.9vw",
                   color: "#6B7F8E",
                   marginTop: "0.3vh",
-                  lineHeight: 1.25,
+                  lineHeight: 1.2,
                 }}
               >
-                Payback under 8 months at ACV
+                Payback under 8 months
               </div>
             </div>
 
@@ -462,7 +462,7 @@ export default function SlideG_UnitEconomics() {
               style={{
                 background: "rgba(212,137,10,0.07)",
                 borderRadius: "0.7vw",
-                padding: "1.8vh 1.8vw",
+                padding: "1.4vh 1.4vw",
                 border: "0.15vw solid rgba(212,137,10,0.2)",
                 overflow: "hidden",
                 display: "flex",
@@ -473,10 +473,10 @@ export default function SlideG_UnitEconomics() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "2.2vw",
+                  fontSize: "1.6vw",
                   fontWeight: 600,
                   color: "#D4890A",
-                  letterSpacing: "0.06em",
+                  letterSpacing: "0.04em",
                   textTransform: "uppercase",
                   marginBottom: "0.3vh",
                   whiteSpace: "nowrap",
@@ -487,7 +487,7 @@ export default function SlideG_UnitEconomics() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "4vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,
@@ -498,13 +498,13 @@ export default function SlideG_UnitEconomics() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.9vw",
                   color: "#1A2B3C",
                   marginTop: "0.3vh",
-                  lineHeight: 1.25,
+                  lineHeight: 1.2,
                 }}
               >
-                Professional to Enterprise · 5-year contract
+                Professional to Enterprise, 5-yr
               </div>
             </div>
           </div>

@@ -29,10 +29,10 @@ export default function Slide10Technology() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "3.5vh", paddingBottom: "2.5vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "2.5vh" }}>
+        <div style={{ marginBottom: "1.6vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -63,14 +63,14 @@ export default function Slide10Technology() {
           />
         </div>
 
-        <div className="flex flex-1" style={{ gap: "3vw" }}>
+        <div className="flex flex-1" style={{ gap: "3vw", minHeight: 0 }}>
           {/* Left column: Physics engine */}
-          <div className="flex flex-col" style={{ flex: 1, gap: "1.8vh" }}>
+          <div className="flex flex-col" style={{ flex: 1, gap: "1.2vh", minHeight: 0 }}>
             <div
               style={{
                 background: "#1C4F6E",
                 borderRadius: "0.6vw",
-                padding: "2.5vh 2.5vw",
+                padding: "1.3vh 1.8vw",
               }}
             >
               <div
@@ -81,7 +81,7 @@ export default function Slide10Technology() {
                   color: "#D4890A",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "1vh",
+                  marginBottom: "0.5vh",
                 }}
               >
                 Physics Engine
@@ -89,10 +89,10 @@ export default function Slide10Technology() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.5vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.8)",
-                  lineHeight: 1.45,
+                  lineHeight: 1.2,
                 }}
               >
                 BKW equation-of-state solver validated to ±2% against LLNL published data. Native ballistics integrator with JWL parameter sets for 60+ compounds.
@@ -104,7 +104,7 @@ export default function Slide10Technology() {
                 background: "#FFFFFF",
                 border: "0.12vw solid #E8EEF4",
                 borderRadius: "0.6vw",
-                padding: "2.5vh 2.5vw",
+                padding: "1.3vh 1.8vw",
               }}
             >
               <div
@@ -115,7 +115,7 @@ export default function Slide10Technology() {
                   color: "#1C4F6E",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "1vh",
+                  marginBottom: "0.5vh",
                 }}
               >
                 AI Optimiser
@@ -123,10 +123,10 @@ export default function Slide10Technology() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.5vw",
                   fontWeight: 400,
                   color: "#1A2B3C",
-                  lineHeight: 1.45,
+                  lineHeight: 1.2,
                 }}
               >
                 Bayesian optimisation engine targets user-defined performance metrics. Reduces manual formulation iteration cycles by 60–70%.
@@ -135,13 +135,13 @@ export default function Slide10Technology() {
           </div>
 
           {/* Right column: Deployment + validation */}
-          <div className="flex flex-col" style={{ flex: 1, gap: "1.8vh" }}>
+          <div className="flex flex-col" style={{ flex: 1, gap: "0.9vh", minHeight: 0 }}>
             <div
               style={{
                 background: "#FFFFFF",
                 border: "0.12vw solid #E8EEF4",
                 borderRadius: "0.6vw",
-                padding: "2.5vh 2.5vw",
+                padding: "1.3vh 1.8vw",
               }}
             >
               <div
@@ -152,7 +152,7 @@ export default function Slide10Technology() {
                   color: "#1C4F6E",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "1vh",
+                  marginBottom: "0.5vh",
                 }}
               >
                 Deployment Stack
@@ -160,13 +160,13 @@ export default function Slide10Technology() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.5vw",
                   fontWeight: 400,
                   color: "#1A2B3C",
-                  lineHeight: 1.45,
+                  lineHeight: 1.2,
                 }}
               >
-                Desktop air-gap · Private on-premises cloud · SaaS India data residency. Identical feature set across all three deployment modes.
+                Desktop air-gap · Private on-premises cloud · SaaS India data residency
               </div>
             </div>
 
@@ -174,7 +174,7 @@ export default function Slide10Technology() {
               style={{
                 background: "#D4890A",
                 borderRadius: "0.6vw",
-                padding: "2.5vh 2.5vw",
+                padding: "1.3vh 1.8vw",
               }}
             >
               <div
@@ -185,7 +185,7 @@ export default function Slide10Technology() {
                   color: "rgba(255,255,255,0.75)",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "1vh",
+                  marginBottom: "0.5vh",
                 }}
               >
                 Validation Standards
@@ -193,13 +193,13 @@ export default function Slide10Technology() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.88)",
-                  lineHeight: 1.45,
+                  lineHeight: 1.15,
                 }}
               >
-                ±2% specific impulse · ±3% detonation velocity · ±5% burn time. Benchmarked against LLNL, NASA CEA, and STANAG 4489 reference data.
+                ±2% specific impulse · ±3% detonation velocity · ±5% burn time vs. LLNL, NASA CEA &amp; STANAG 4489
               </div>
             </div>
 
@@ -209,16 +209,16 @@ export default function Slide10Technology() {
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #1C4F6E",
                 borderRadius: "0.6vw",
-                padding: "2vh 2.5vw",
+                padding: "0.8vh 1.8vw",
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 600,
                   color: "#1C4F6E",
-                  lineHeight: 1.2,
+                  lineHeight: 1.15,
                 }}
               >
                 47+ input parameters · 35+ output metrics · No internet required

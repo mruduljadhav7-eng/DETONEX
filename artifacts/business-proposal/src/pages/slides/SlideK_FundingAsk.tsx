@@ -40,10 +40,10 @@ export default function SlideK_FundingAsk() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "3.5vh", paddingBottom: "2.5vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "3vh" }}>
+        <div style={{ marginBottom: "1.4vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -60,7 +60,7 @@ export default function SlideK_FundingAsk() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "4.6vw",
+              fontSize: "3.4vw",
               fontWeight: 800,
               color: "#FFFFFF",
               lineHeight: 1.05,
@@ -78,7 +78,7 @@ export default function SlideK_FundingAsk() {
         <div
           className="flex items-center"
           style={{
-            marginBottom: "3vh",
+            marginBottom: "1.5vh",
             gap: "2.5vw",
           }}
         >
@@ -106,7 +106,7 @@ export default function SlideK_FundingAsk() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "4vw",
+              fontSize: "3vw",
               fontWeight: 800,
               color: "#D4890A",
               lineHeight: 1,
@@ -117,9 +117,9 @@ export default function SlideK_FundingAsk() {
           <div
             style={{
               fontFamily: "var(--font-body-family)",
-              fontSize: "3vw",
+              fontSize: "1.6vw",
               color: "rgba(255,255,255,0.45)",
-              lineHeight: 1.3,
+              lineHeight: 1.2,
             }}
           >
             Discussed with qualified investors in confidence
@@ -127,14 +127,14 @@ export default function SlideK_FundingAsk() {
         </div>
 
         {/* Three stat boxes */}
-        <div className="flex" style={{ gap: "3vw", marginBottom: "4vh" }}>
+        <div className="flex" style={{ gap: "3vw", marginBottom: "1.6vh", minHeight: 0 }}>
           {/* Box 1 */}
           <div
             style={{
               flex: 1,
               background: "rgba(255,255,255,0.07)",
               borderRadius: "0.8vw",
-              padding: "3vh 2.5vw",
+              padding: "1.1vh 1.6vw",
               border: "0.15vw solid rgba(255,255,255,0.12)",
               overflow: "hidden",
             }}
@@ -142,12 +142,12 @@ export default function SlideK_FundingAsk() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.2vw",
+                fontSize: "1.4vw",
                 fontWeight: 600,
                 color: "#D4890A",
                 letterSpacing: "0.14em",
                 textTransform: "uppercase",
-                marginBottom: "1vh",
+                marginBottom: "0.4vh",
               }}
             >
               Round
@@ -155,11 +155,11 @@ export default function SlideK_FundingAsk() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "4vw",
+                fontSize: "2.2vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1,
-                marginBottom: "0.8vh",
+                marginBottom: "0.4vh",
               }}
             >
               Seed
@@ -167,10 +167,10 @@ export default function SlideK_FundingAsk() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "1.4vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.6)",
-                lineHeight: 1.35,
+                lineHeight: 1.2,
               }}
             >
               Pre-Series A · equity or SAFE instrument
@@ -183,7 +183,7 @@ export default function SlideK_FundingAsk() {
               flex: 1,
               background: "rgba(212,137,10,0.15)",
               borderRadius: "0.8vw",
-              padding: "3vh 2.5vw",
+              padding: "1.1vh 1.6vw",
               border: "0.15vw solid rgba(212,137,10,0.3)",
               overflow: "hidden",
             }}
@@ -191,12 +191,12 @@ export default function SlideK_FundingAsk() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.2vw",
+                fontSize: "1.4vw",
                 fontWeight: 600,
                 color: "#D4890A",
                 letterSpacing: "0.14em",
                 textTransform: "uppercase",
-                marginBottom: "1vh",
+                marginBottom: "0.4vh",
               }}
             >
               Runway
@@ -204,11 +204,11 @@ export default function SlideK_FundingAsk() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "4vw",
+                fontSize: "2.2vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1,
-                marginBottom: "0.8vh",
+                marginBottom: "0.4vh",
               }}
             >
               18 months
@@ -216,10 +216,10 @@ export default function SlideK_FundingAsk() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "1.4vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.6)",
-                lineHeight: 1.35,
+                lineHeight: 1.2,
               }}
             >
               Through to Series A metrics and DGQA pilot close
@@ -232,7 +232,7 @@ export default function SlideK_FundingAsk() {
               flex: 1,
               background: "rgba(255,255,255,0.07)",
               borderRadius: "0.8vw",
-              padding: "3vh 2.5vw",
+              padding: "1.1vh 1.6vw",
               border: "0.15vw solid rgba(255,255,255,0.12)",
               overflow: "hidden",
             }}
@@ -240,12 +240,12 @@ export default function SlideK_FundingAsk() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "2.2vw",
+                fontSize: "1.4vw",
                 fontWeight: 600,
                 color: "#D4890A",
                 letterSpacing: "0.14em",
                 textTransform: "uppercase",
-                marginBottom: "1vh",
+                marginBottom: "0.4vh",
               }}
             >
               Primary Use
@@ -253,11 +253,11 @@ export default function SlideK_FundingAsk() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "4vw",
+                fontSize: "2.2vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1,
-                marginBottom: "0.8vh",
+                marginBottom: "0.4vh",
               }}
             >
               Product · Sales · Team
@@ -265,13 +265,13 @@ export default function SlideK_FundingAsk() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "1.4vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.6)",
-                lineHeight: 1.35,
+                lineHeight: 1.2,
               }}
             >
-              DGQA build-out, BD team hire, regulatory certifications
+              DGQA build-out &amp; BD hire
             </div>
           </div>
         </div>
@@ -295,7 +295,7 @@ export default function SlideK_FundingAsk() {
               lineHeight: 1.4,
             }}
           >
-            Specific round size and valuation to be discussed with qualified investors. iDEX DISC grant eligibility being pursued concurrently as a non-dilutive complement. Valyris is DSIR SIRO registration eligible.
+            Round size and valuation to be discussed with qualified investors. iDEX DISC grant eligibility pursued as a non-dilutive complement.
           </div>
         </div>
       </div>

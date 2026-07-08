@@ -29,10 +29,10 @@ export default function Slide19GoToMarket() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "3.5vh", paddingBottom: "2.5vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "2.5vh" }}>
+        <div style={{ marginBottom: "1.4vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -63,7 +63,7 @@ export default function Slide19GoToMarket() {
           />
         </div>
 
-        <div className="flex flex-1" style={{ gap: "2.5vw" }}>
+        <div className="flex flex-1" style={{ gap: "2.5vw", minHeight: 0 }}>
           {/* Route 1 */}
           <div
             className="flex flex-col"
@@ -71,7 +71,7 @@ export default function Slide19GoToMarket() {
               flex: 1,
               background: "#1C4F6E",
               borderRadius: "0.8vw",
-              padding: "3vh 2.5vw",
+              padding: "1.6vh 1.8vw",
             }}
           >
             <div
@@ -90,11 +90,11 @@ export default function Slide19GoToMarket() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.4vw",
+                fontSize: "2.6vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1.1,
-                marginBottom: "2vh",
+                marginBottom: "0.8vh",
               }}
             >
               Direct Institutional Sales
@@ -102,20 +102,20 @@ export default function Slide19GoToMarket() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.1vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.7)",
-                lineHeight: 1.45,
+                lineHeight: 1.2,
               }}
             >
-              Direct engagement with DRDO programme labs, HAL divisions, and OFB. Pilot agreements leading to multi-year programme licences.
+              Direct engagement with DRDO labs, HAL divisions and OFB — pilots leading to multi-year licences
             </div>
             <div
               style={{
                 marginTop: "auto",
-                paddingTop: "2vh",
+                paddingTop: "1vh",
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.1vw",
                 fontWeight: 600,
                 color: "#D4890A",
               }}
@@ -132,7 +132,7 @@ export default function Slide19GoToMarket() {
               background: "#FFFFFF",
               border: "0.15vw solid #E8EEF4",
               borderRadius: "0.8vw",
-              padding: "3vh 2.5vw",
+              padding: "1.6vh 1.8vw",
             }}
           >
             <div
@@ -151,11 +151,11 @@ export default function Slide19GoToMarket() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.4vw",
+                fontSize: "2.6vw",
                 fontWeight: 800,
                 color: "#1C4F6E",
                 lineHeight: 1.1,
-                marginBottom: "2vh",
+                marginBottom: "0.8vh",
               }}
             >
               GeM Procurement
@@ -163,20 +163,20 @@ export default function Slide19GoToMarket() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.1vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
-                lineHeight: 1.45,
+                lineHeight: 1.2,
               }}
             >
-              Listed on Government e-Marketplace under GFR Rule 149. Enables procurement officers to buy directly without tender. Fastest path to initial government revenue.
+              Listed on GeM under GFR Rule 149 — direct buying without tender, fastest path to revenue
             </div>
             <div
               style={{
                 marginTop: "auto",
-                paddingTop: "2vh",
+                paddingTop: "1vh",
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.1vw",
                 fontWeight: 600,
                 color: "#1C4F6E",
               }}
@@ -192,7 +192,7 @@ export default function Slide19GoToMarket() {
               flex: 1,
               background: "#D4890A",
               borderRadius: "0.8vw",
-              padding: "3vh 2.5vw",
+              padding: "1.6vh 1.8vw",
             }}
           >
             <div
@@ -211,11 +211,11 @@ export default function Slide19GoToMarket() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.4vw",
+                fontSize: "2.6vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1.1,
-                marginBottom: "2vh",
+                marginBottom: "0.8vh",
               }}
             >
               Strategic Partnerships
@@ -223,20 +223,20 @@ export default function Slide19GoToMarket() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.1vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.82)",
-                lineHeight: 1.45,
+                lineHeight: 1.2,
               }}
             >
-              Co-development agreements with DRDO and DGQA under Make I / II. Collaboration with academic institutions for research licencing and platform validation.
+              Co-development with DRDO and DGQA under Make I/II, plus academic research licencing
             </div>
             <div
               style={{
                 marginTop: "auto",
-                paddingTop: "2vh",
+                paddingTop: "1vh",
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.1vw",
                 fontWeight: 600,
                 color: "rgba(255,255,255,0.85)",
               }}

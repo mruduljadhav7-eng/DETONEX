@@ -36,17 +36,17 @@ export default function Slide08UnifiedVision() {
 
       <div
         className="relative h-full flex flex-col items-center justify-center"
-        style={{ paddingLeft: "8vw", paddingRight: "8vw", paddingTop: "5vh", paddingBottom: "4vh", textAlign: "center" }}
+        style={{ paddingLeft: "8vw", paddingRight: "8vw", paddingTop: "3vh", paddingBottom: "2.5vh", textAlign: "center" }}
       >
         <div
           style={{
             fontFamily: "var(--font-body-family)",
-            fontSize: "2.2vw",
+            fontSize: "2vw",
             fontWeight: 600,
             color: "#D4890A",
             letterSpacing: "0.2em",
             textTransform: "uppercase",
-            marginBottom: "2vh",
+            marginBottom: "1vh",
           }}
         >
           The Valyris Intelligence Ecosystem
@@ -55,12 +55,12 @@ export default function Slide08UnifiedVision() {
         <div
           style={{
             fontFamily: "var(--font-display-family)",
-            fontSize: "6vw",
+            fontSize: "4.8vw",
             fontWeight: 800,
             color: "#FFFFFF",
             lineHeight: 1.05,
             letterSpacing: "-0.02em",
-            marginBottom: "1.5vh",
+            marginBottom: "1vh",
             textWrap: "balance",
           }}
         >
@@ -69,7 +69,7 @@ export default function Slide08UnifiedVision() {
         </div>
 
         <div
-          style={{ width: "8vw", height: "0.4vh", background: "#D4890A", marginBottom: "4vh" }}
+          style={{ width: "8vw", height: "0.4vh", background: "#D4890A", marginBottom: "2.5vh" }}
         />
 
         {/* Three pillars */}
@@ -81,7 +81,7 @@ export default function Slide08UnifiedVision() {
               background: "rgba(255,255,255,0.08)",
               border: "0.12vw solid rgba(255,255,255,0.12)",
               borderRadius: "0.8vw",
-              padding: "3vh 2.5vw",
+              padding: "2vh 2vw",
             }}
           >
             <div
@@ -89,16 +89,16 @@ export default function Slide08UnifiedVision() {
                 width: "5vw",
                 height: "0.4vh",
                 background: "#D4890A",
-                marginBottom: "2vh",
+                marginBottom: "1.2vh",
               }}
             />
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.2vw",
+                fontSize: "2.8vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
-                marginBottom: "1.2vh",
+                marginBottom: "0.8vh",
                 textAlign: "center",
               }}
             >
@@ -107,15 +107,15 @@ export default function Slide08UnifiedVision() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.6vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.65)",
-                lineHeight: 1.4,
+                lineHeight: 1.25,
                 textAlign: "center",
                 textWrap: "balance",
               }}
             >
-              Detonex handles formulation, ballistics, and AI-assisted compound design
+              Formulation, ballistics &amp; AI compound design
             </div>
           </div>
 
@@ -126,7 +126,7 @@ export default function Slide08UnifiedVision() {
               background: "rgba(212,137,10,0.15)",
               border: "0.12vw solid rgba(212,137,10,0.3)",
               borderRadius: "0.8vw",
-              padding: "3vh 2.5vw",
+              padding: "2vh 2vw",
             }}
           >
             <div
@@ -134,16 +134,16 @@ export default function Slide08UnifiedVision() {
                 width: "5vw",
                 height: "0.4vh",
                 background: "#D4890A",
-                marginBottom: "2vh",
+                marginBottom: "1.2vh",
               }}
             />
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.2vw",
+                fontSize: "2.8vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
-                marginBottom: "1.2vh",
+                marginBottom: "0.8vh",
                 textAlign: "center",
               }}
             >
@@ -152,15 +152,15 @@ export default function Slide08UnifiedVision() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.6vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.65)",
-                lineHeight: 1.4,
+                lineHeight: 1.25,
                 textAlign: "center",
                 textWrap: "balance",
               }}
             >
-              DGQA Platform orchestrates trials, proof-range firings, and qualification documentation
+              DGQA orchestrates trials &amp; qualification
             </div>
           </div>
 
@@ -171,7 +171,7 @@ export default function Slide08UnifiedVision() {
               background: "rgba(255,255,255,0.08)",
               border: "0.12vw solid rgba(255,255,255,0.12)",
               borderRadius: "0.8vw",
-              padding: "3vh 2.5vw",
+              padding: "2vh 2vw",
             }}
           >
             <div
@@ -179,16 +179,16 @@ export default function Slide08UnifiedVision() {
                 width: "5vw",
                 height: "0.4vh",
                 background: "#D4890A",
-                marginBottom: "2vh",
+                marginBottom: "1.2vh",
               }}
             />
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.2vw",
+                fontSize: "2.8vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
-                marginBottom: "1.2vh",
+                marginBottom: "0.8vh",
                 textAlign: "center",
               }}
             >
@@ -197,15 +197,15 @@ export default function Slide08UnifiedVision() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.6vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.65)",
-                lineHeight: 1.4,
+                lineHeight: 1.25,
                 textAlign: "center",
                 textWrap: "balance",
               }}
             >
-              CBRN Platform addresses threat characterisation, dispersion, and response planning
+              CBRN threat modelling &amp; response planning
             </div>
           </div>
         </div>
@@ -213,27 +213,27 @@ export default function Slide08UnifiedVision() {
         <div
           style={{
             fontFamily: "var(--font-body-family)",
-            fontSize: "3vw",
+            fontSize: "2.2vw",
             fontWeight: 400,
             color: "rgba(255,255,255,0.6)",
-            marginTop: "3vh",
+            marginTop: "2vh",
             letterSpacing: "0.02em",
           }}
         >
-          Plus Valyris Research — retrosynthesis &amp; virtual lab platforms for academic and R&amp;D institutions
+          Plus Valyris Research — retrosynthesis &amp; virtual lab platforms
         </div>
 
         <div
           style={{
             fontFamily: "var(--font-body-family)",
-            fontSize: "3vw",
+            fontSize: "2.2vw",
             fontWeight: 400,
             color: "rgba(255,255,255,0.45)",
-            marginTop: "1.5vh",
+            marginTop: "1vh",
             letterSpacing: "0.06em",
           }}
         >
-          All platforms: air-gap capable · sovereign IP · no ITAR/EAR exposure · GeM procurement eligible
+          Air-gap capable · sovereign IP · no ITAR/EAR exposure · GeM eligible
         </div>
       </div>
     </div>

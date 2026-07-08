@@ -48,15 +48,16 @@ export default function SlideA_ProblemDeepDive() {
           />
         </div>
 
-        <div className="flex flex-1" style={{ gap: "2.5vw" }}>
+        <div className="flex flex-1" style={{ gap: "2.5vw", minHeight: 0 }}>
           {/* Card 1 */}
           <div
             className="flex flex-col"
             style={{
               flex: 1,
+              minHeight: 0,
               background: "#1C4F6E",
               borderRadius: "0.8vw",
-              padding: "3vh 2.5vw",
+              padding: "2.5vh 2.2vw",
               overflow: "hidden",
             }}
           >
@@ -68,7 +69,7 @@ export default function SlideA_ProblemDeepDive() {
                 color: "#D4890A",
                 letterSpacing: "0.14em",
                 textTransform: "uppercase",
-                marginBottom: "1.8vh",
+                marginBottom: "1.4vh",
               }}
             >
               01 · Security Gap
@@ -76,25 +77,25 @@ export default function SlideA_ProblemDeepDive() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "4vw",
+                fontSize: "2.1vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
-                lineHeight: 1.1,
-                marginBottom: "2vh",
+                lineHeight: 1.15,
+                marginBottom: "1.4vh",
               }}
             >
-              ITAR/EAR exposure on every run
+              ITAR/EAR export exposure
             </div>
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.6vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.72)",
-                lineHeight: 1.45,
+                lineHeight: 1.25,
               }}
             >
-              India's defence scientists rely on US-origin simulation tools. Each use risks export-control violation and institutional liability — with no compliant domestic substitute available.
+              US-origin tools risk export-control violations, with no compliant domestic substitute.
             </div>
           </div>
 
@@ -103,9 +104,10 @@ export default function SlideA_ProblemDeepDive() {
             className="flex flex-col"
             style={{
               flex: 1,
+              minHeight: 0,
               background: "#FFFFFF",
               borderRadius: "0.8vw",
-              padding: "3vh 2.5vw",
+              padding: "2.5vh 2.2vw",
               border: "0.15vw solid rgba(28,79,110,0.12)",
               overflow: "hidden",
             }}
@@ -118,7 +120,7 @@ export default function SlideA_ProblemDeepDive() {
                 color: "#D4890A",
                 letterSpacing: "0.14em",
                 textTransform: "uppercase",
-                marginBottom: "1.8vh",
+                marginBottom: "1.4vh",
               }}
             >
               02 · Data Sovereignty
@@ -126,11 +128,11 @@ export default function SlideA_ProblemDeepDive() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "4vw",
+                fontSize: "2.1vw",
                 fontWeight: 800,
                 color: "#1C4F6E",
-                lineHeight: 1.1,
-                marginBottom: "2vh",
+                lineHeight: 1.15,
+                marginBottom: "1.4vh",
               }}
             >
               Classified data on offshore servers
@@ -138,13 +140,13 @@ export default function SlideA_ProblemDeepDive() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.6vw",
                 fontWeight: 400,
                 color: "#6B7F8E",
-                lineHeight: 1.45,
+                lineHeight: 1.25,
               }}
             >
-              Energetics formulations are classified by nature. Foreign cloud-based tools offer no data localisation guarantees — creating a permanent sovereignty and security risk for every lab.
+              Foreign cloud tools offer no data localisation — a permanent sovereignty risk for every lab.
             </div>
           </div>
 
@@ -153,9 +155,10 @@ export default function SlideA_ProblemDeepDive() {
             className="flex flex-col"
             style={{
               flex: 1,
+              minHeight: 0,
               background: "rgba(212,137,10,0.07)",
               borderRadius: "0.8vw",
-              padding: "3vh 2.5vw",
+              padding: "2.5vh 2.2vw",
               border: "0.15vw solid rgba(212,137,10,0.22)",
               overflow: "hidden",
             }}
@@ -168,7 +171,7 @@ export default function SlideA_ProblemDeepDive() {
                 color: "#D4890A",
                 letterSpacing: "0.14em",
                 textTransform: "uppercase",
-                marginBottom: "1.8vh",
+                marginBottom: "1.4vh",
               }}
             >
               03 · Zero Alternatives
@@ -176,11 +179,11 @@ export default function SlideA_ProblemDeepDive() {
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "4vw",
+                fontSize: "2.1vw",
                 fontWeight: 800,
                 color: "#1C4F6E",
-                lineHeight: 1.1,
-                marginBottom: "2vh",
+                lineHeight: 1.15,
+                marginBottom: "1.4vh",
               }}
             >
               No domestic platform exists
@@ -188,13 +191,13 @@ export default function SlideA_ProblemDeepDive() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.6vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
-                lineHeight: 1.45,
+                lineHeight: 1.25,
               }}
             >
-              Not a single domestically developed energetics simulation platform is available in India. Scientists face full vendor lock-in, zero negotiating power, and no fallback option.
+              Scientists face full vendor lock-in, zero negotiating power, and no fallback option.
             </div>
           </div>
         </div>

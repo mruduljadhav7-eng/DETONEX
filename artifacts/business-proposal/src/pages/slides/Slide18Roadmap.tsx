@@ -29,10 +29,10 @@ export default function Slide18Roadmap() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "3.5vh", paddingBottom: "2.5vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "3vh" }}>
+        <div style={{ marginBottom: "1.6vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -49,7 +49,7 @@ export default function Slide18Roadmap() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "5vw",
+              fontSize: "4vw",
               fontWeight: 800,
               color: "#1C4F6E",
               lineHeight: 1.05,
@@ -64,7 +64,7 @@ export default function Slide18Roadmap() {
         </div>
 
         {/* Phase timeline — three phases in columns with connector line */}
-        <div className="flex flex-1" style={{ gap: "0", position: "relative" }}>
+        <div className="flex flex-1" style={{ gap: "0", position: "relative", minHeight: 0 }}>
           {/* Horizontal connector line */}
           <div
             style={{
@@ -78,15 +78,15 @@ export default function Slide18Roadmap() {
           />
 
           {/* Phase 1 */}
-          <div className="flex flex-col" style={{ flex: 1, paddingRight: "2vw" }}>
+          <div className="flex flex-col" style={{ flex: 1, paddingRight: "2vw", minHeight: 0 }}>
             <div
               style={{
-                width: "4vw",
-                height: "4vw",
+                width: "3.2vw",
+                height: "3.2vw",
                 borderRadius: "50%",
                 background: "#1C4F6E",
                 border: "0.3vw solid #D4890A",
-                marginBottom: "2vh",
+                marginBottom: "1.1vh",
                 flexShrink: 0,
                 display: "flex",
                 alignItems: "center",
@@ -108,8 +108,10 @@ export default function Slide18Roadmap() {
               style={{
                 background: "#1C4F6E",
                 borderRadius: "0.7vw",
-                padding: "2.5vh 2.2vw",
+                padding: "1.3vh 1.7vw",
                 flex: 1,
+                minHeight: 0,
+                overflow: "hidden",
               }}
             >
               <div
@@ -128,11 +130,11 @@ export default function Slide18Roadmap() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3.2vw",
+                  fontSize: "2.4vw",
                   fontWeight: 800,
                   color: "#FFFFFF",
                   lineHeight: 1.1,
-                  marginBottom: "1.5vh",
+                  marginBottom: "0.8vh",
                 }}
               >
                 Detonex Commercial Launch
@@ -140,27 +142,27 @@ export default function Slide18Roadmap() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.7vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.7)",
-                  lineHeight: 1.4,
+                  lineHeight: 1.2,
                 }}
               >
-                Full feature set across all deployment modes · DRDO pilot programme · GeM registration · first institutional licences
+                Full feature set, all deployment modes · DRDO pilot · GeM registration
               </div>
             </div>
           </div>
 
           {/* Phase 2 */}
-          <div className="flex flex-col" style={{ flex: 1, paddingRight: "2vw" }}>
+          <div className="flex flex-col" style={{ flex: 1, paddingRight: "2vw", minHeight: 0 }}>
             <div
               style={{
-                width: "4vw",
-                height: "4vw",
+                width: "3.2vw",
+                height: "3.2vw",
                 borderRadius: "50%",
                 background: "#D4890A",
                 border: "0.3vw solid #D4890A",
-                marginBottom: "2vh",
+                marginBottom: "1.1vh",
                 flexShrink: 0,
                 display: "flex",
                 alignItems: "center",
@@ -183,8 +185,10 @@ export default function Slide18Roadmap() {
                 background: "#FFFFFF",
                 border: "0.15vw solid #E8EEF4",
                 borderRadius: "0.7vw",
-                padding: "2.5vh 2.2vw",
+                padding: "1.3vh 1.7vw",
                 flex: 1,
+                minHeight: 0,
+                overflow: "hidden",
               }}
             >
               <div
@@ -203,11 +207,11 @@ export default function Slide18Roadmap() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3.2vw",
+                  fontSize: "2.4vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1.1,
-                  marginBottom: "1.5vh",
+                  marginBottom: "0.8vh",
                 }}
               >
                 DGQA Platform Launch
@@ -215,27 +219,27 @@ export default function Slide18Roadmap() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.7vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
-                  lineHeight: 1.4,
+                  lineHeight: 1.2,
                 }}
               >
-                All 5 modules deployed at pilot DGQA directorate · Detonex enterprise tier · API integration layer · custom compound database
+                All 5 modules at pilot DGQA · Enterprise tier · API integration
               </div>
             </div>
           </div>
 
           {/* Phase 3 */}
-          <div className="flex flex-col" style={{ flex: 1 }}>
+          <div className="flex flex-col" style={{ flex: 1, minHeight: 0 }}>
             <div
               style={{
-                width: "4vw",
-                height: "4vw",
+                width: "3.2vw",
+                height: "3.2vw",
                 borderRadius: "50%",
                 background: "rgba(28,79,110,0.15)",
                 border: "0.3vw solid rgba(28,79,110,0.3)",
-                marginBottom: "2vh",
+                marginBottom: "1.1vh",
                 flexShrink: 0,
                 display: "flex",
                 alignItems: "center",
@@ -259,8 +263,10 @@ export default function Slide18Roadmap() {
                 background: "#FFFFFF",
                 border: "0.15vw solid #E8EEF4",
                 borderRadius: "0.7vw",
-                padding: "2.5vh 2.2vw",
+                padding: "1.3vh 1.7vw",
                 flex: 1,
+                minHeight: 0,
+                overflow: "hidden",
               }}
             >
               <div
@@ -279,11 +285,11 @@ export default function Slide18Roadmap() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3.2vw",
+                  fontSize: "2.4vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1.1,
-                  marginBottom: "1.5vh",
+                  marginBottom: "0.8vh",
                 }}
               >
                 CBRN Platform &amp; Scale
@@ -291,13 +297,13 @@ export default function Slide18Roadmap() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.7vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
-                  lineHeight: 1.4,
+                  lineHeight: 1.2,
                 }}
               >
-                DRDE Gwalior CBRN pilot · multi-physics coupled solver for shaped charges · pan-DRDO enterprise agreement
+                DRDE Gwalior CBRN pilot · coupled solver · pan-DRDO agreement
               </div>
             </div>
           </div>

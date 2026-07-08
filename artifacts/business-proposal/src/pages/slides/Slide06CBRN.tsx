@@ -29,10 +29,10 @@ export default function Slide06CBRN() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "3.5vh", paddingBottom: "2.5vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "2.5vh" }}>
+        <div style={{ marginBottom: "1.4vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -49,7 +49,7 @@ export default function Slide06CBRN() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "5.2vw",
+              fontSize: "3.6vw",
               fontWeight: 800,
               color: "#1C4F6E",
               lineHeight: 1.05,
@@ -65,36 +65,37 @@ export default function Slide06CBRN() {
 
         <div className="flex flex-1" style={{ gap: "4vw" }}>
           {/* Left narrative */}
-          <div className="flex flex-col" style={{ width: "40vw", flexShrink: 0, gap: "2vh" }}>
+          <div className="flex flex-col" style={{ width: "40vw", flexShrink: 0, gap: "1.2vh", minHeight: 0, overflow: "hidden" }}>
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "1.6vw",
                 fontWeight: 400,
                 color: "#1A2B3C",
-                lineHeight: 1.5,
+                lineHeight: 1.3,
                 textWrap: "pretty",
               }}
             >
-              A concept-stage sovereign platform for Chemical, Biological, Radiological, and Nuclear threat scenario modelling — designed to serve strategic response planning, material characterisation, and field simulation requirements.
+              A concept-stage sovereign platform for CBRN threat modelling and response planning.
             </div>
 
             <div
               style={{
                 background: "#1C4F6E",
                 borderRadius: "0.6vw",
-                padding: "2.5vh 2.5vw",
+                padding: "1.3vh 1.6vw",
+                overflow: "hidden",
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.4vw",
                   fontWeight: 600,
                   color: "#D4890A",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "1.2vh",
+                  marginBottom: "0.4vh",
                 }}
               >
                 Primary User
@@ -102,7 +103,7 @@ export default function Slide06CBRN() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3.4vw",
+                  fontSize: "2vw",
                   fontWeight: 800,
                   color: "#FFFFFF",
                   lineHeight: 1.1,
@@ -113,10 +114,10 @@ export default function Slide06CBRN() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.4vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.7)",
-                  marginTop: "0.8vh",
+                  marginTop: "0.4vh",
                 }}
               >
                 Defence Research &amp; Development Establishment
@@ -125,35 +126,38 @@ export default function Slide06CBRN() {
           </div>
 
           {/* Right — four capability pillars */}
-          <div className="flex flex-col flex-1" style={{ gap: "1.5vh" }}>
+          <div className="flex flex-col flex-1" style={{ gap: "0.9vh", minHeight: 0, overflow: "hidden" }}>
             <div
               style={{
                 background: "#FFFFFF",
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #1C4F6E",
                 borderRadius: "0.5vw",
-                padding: "2vh 2vw",
+                padding: "0.9vh 1.5vw",
+                overflow: "hidden",
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.6vw",
                   fontWeight: 600,
                   color: "#1C4F6E",
-                  marginBottom: "0.5vh",
+                  lineHeight: 1.15,
+                  marginBottom: "0.2vh",
                 }}
               >
-                Dispersion &amp; Contamination Modelling
+                Dispersion Modelling
               </div>
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
                   fontSize: "3vw",
                   color: "#6B7F8E",
+                  lineHeight: 1.15,
                 }}
               >
-                Agent dispersion in terrain, weather-dependent spread and contamination area estimation
+                Agent spread across terrain
               </div>
             </div>
 
@@ -163,28 +167,31 @@ export default function Slide06CBRN() {
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #1C4F6E",
                 borderRadius: "0.5vw",
-                padding: "2vh 2vw",
+                padding: "0.9vh 1.5vw",
+                overflow: "hidden",
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.6vw",
                   fontWeight: 600,
                   color: "#1C4F6E",
-                  marginBottom: "0.5vh",
+                  lineHeight: 1.15,
+                  marginBottom: "0.2vh",
                 }}
               >
-                Material Characterisation Library
+                Material Library
               </div>
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
                   fontSize: "3vw",
                   color: "#6B7F8E",
+                  lineHeight: 1.15,
                 }}
               >
-                Sovereign compound database with physical, chemical, and toxicological properties
+                Sovereign compound database
               </div>
             </div>
 
@@ -194,28 +201,31 @@ export default function Slide06CBRN() {
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #1C4F6E",
                 borderRadius: "0.5vw",
-                padding: "2vh 2vw",
+                padding: "0.9vh 1.5vw",
+                overflow: "hidden",
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.6vw",
                   fontWeight: 600,
                   color: "#1C4F6E",
-                  marginBottom: "0.5vh",
+                  lineHeight: 1.15,
+                  marginBottom: "0.2vh",
                 }}
               >
-                Response Planning Simulator
+                Response Planning
               </div>
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
                   fontSize: "3vw",
                   color: "#6B7F8E",
+                  lineHeight: 1.15,
                 }}
               >
-                Casualty estimation, decontamination resource planning and scenario-based exercises
+                Casualty &amp; resource models
               </div>
             </div>
 
@@ -225,28 +235,31 @@ export default function Slide06CBRN() {
                 border: "0.12vw solid #E8EEF4",
                 borderLeft: "0.4vw solid #D4890A",
                 borderRadius: "0.5vw",
-                padding: "2vh 2vw",
+                padding: "0.9vh 1.5vw",
+                overflow: "hidden",
               }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "1.6vw",
                   fontWeight: 600,
                   color: "#D4890A",
-                  marginBottom: "0.5vh",
+                  lineHeight: 1.15,
+                  marginBottom: "0.2vh",
                 }}
               >
-                Air-Gap Deployment · Fully Sovereign
+                Air-Gap Deployment
               </div>
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
                   fontSize: "3vw",
                   color: "#6B7F8E",
+                  lineHeight: 1.15,
                 }}
               >
-                No cloud dependency — all data and compute remain within classified facility boundaries
+                Fully sovereign, no cloud
               </div>
             </div>
           </div>

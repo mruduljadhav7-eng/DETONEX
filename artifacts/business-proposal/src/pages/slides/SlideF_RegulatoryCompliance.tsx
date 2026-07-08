@@ -27,9 +27,9 @@ export default function SlideF_RegulatoryCompliance() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "3.5vh", paddingBottom: "2.5vh" }}
       >
-        <div style={{ marginBottom: "2.5vh" }}>
+        <div style={{ marginBottom: "1.4vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -60,16 +60,16 @@ export default function SlideF_RegulatoryCompliance() {
           />
         </div>
 
-        <div className="flex flex-1" style={{ gap: "2.5vw" }}>
+        <div className="flex flex-1" style={{ gap: "2.5vw", minHeight: 0 }}>
           {/* Left column */}
-          <div className="flex flex-col" style={{ flex: 1, gap: "2.5vh" }}>
+          <div className="flex flex-col" style={{ flex: 1, gap: "1.2vh", minHeight: 0 }}>
             {/* Pillar 1 */}
             <div
               style={{
                 flex: 1,
                 background: "#1C4F6E",
                 borderRadius: "0.8vw",
-                padding: "2.5vh 2.5vw",
+                padding: "1.3vh 1.6vw",
                 overflow: "hidden",
               }}
             >
@@ -81,7 +81,7 @@ export default function SlideF_RegulatoryCompliance() {
                   color: "#D4890A",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "1vh",
+                  marginBottom: "0.3vh",
                 }}
               >
                 ITAR / EAR Free
@@ -89,11 +89,11 @@ export default function SlideF_RegulatoryCompliance() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "4.2vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#FFFFFF",
                   lineHeight: 1.05,
-                  marginBottom: "1.2vh",
+                  marginBottom: "0.4vh",
                 }}
               >
                 100% Indian IP
@@ -101,13 +101,13 @@ export default function SlideF_RegulatoryCompliance() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.7)",
-                  lineHeight: 1.4,
+                  lineHeight: 1.15,
                 }}
               >
-                Zero US export-control encumbrances on any component — every algorithm, model and dataset is Indian origin
+                Zero US export-control encumbrances — every algorithm, model and dataset is Indian origin
               </div>
             </div>
 
@@ -117,7 +117,7 @@ export default function SlideF_RegulatoryCompliance() {
                 flex: 1,
                 background: "#FFFFFF",
                 borderRadius: "0.8vw",
-                padding: "2.5vh 2.5vw",
+                padding: "1.3vh 1.6vw",
                 border: "0.15vw solid rgba(28,79,110,0.12)",
                 overflow: "hidden",
               }}
@@ -130,7 +130,7 @@ export default function SlideF_RegulatoryCompliance() {
                   color: "#D4890A",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "1vh",
+                  marginBottom: "0.3vh",
                 }}
               >
                 Air-Gap Capable
@@ -138,11 +138,11 @@ export default function SlideF_RegulatoryCompliance() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "4.2vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1.05,
-                  marginBottom: "1.2vh",
+                  marginBottom: "0.4vh",
                 }}
               >
                 Offline-first
@@ -150,26 +150,26 @@ export default function SlideF_RegulatoryCompliance() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
-                  lineHeight: 1.4,
+                  lineHeight: 1.15,
                 }}
               >
-                Full functionality without any internet connection — designed for classified lab environments from day one
+                Full functionality with no internet — built for classified lab environments
               </div>
             </div>
           </div>
 
           {/* Right column */}
-          <div className="flex flex-col" style={{ flex: 1, gap: "2.5vh" }}>
+          <div className="flex flex-col" style={{ flex: 1, gap: "1.2vh", minHeight: 0 }}>
             {/* Pillar 3 */}
             <div
               style={{
                 flex: 1,
                 background: "rgba(212,137,10,0.07)",
                 borderRadius: "0.8vw",
-                padding: "2.5vh 2.5vw",
+                padding: "1.3vh 1.6vw",
                 border: "0.15vw solid rgba(212,137,10,0.22)",
                 overflow: "hidden",
               }}
@@ -182,7 +182,7 @@ export default function SlideF_RegulatoryCompliance() {
                   color: "#D4890A",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "1vh",
+                  marginBottom: "0.3vh",
                 }}
               >
                 DAP 2020 Aligned
@@ -190,11 +190,11 @@ export default function SlideF_RegulatoryCompliance() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "4.2vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1.05,
-                  marginBottom: "1.2vh",
+                  marginBottom: "0.4vh",
                 }}
               >
                 Buy Indian First
@@ -202,13 +202,13 @@ export default function SlideF_RegulatoryCompliance() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 400,
                   color: "#1A2B3C",
-                  lineHeight: 1.4,
+                  lineHeight: 1.15,
                 }}
               >
-                Procurement pathway structured for DAP 2020 compliance — eligible for Buy (Indian-IDDM) category contracts
+                DAP 2020-compliant pathway — eligible for Buy (Indian-IDDM) category
               </div>
             </div>
 
@@ -218,7 +218,7 @@ export default function SlideF_RegulatoryCompliance() {
                 flex: 1,
                 background: "#FFFFFF",
                 borderRadius: "0.8vw",
-                padding: "2.5vh 2.5vw",
+                padding: "1.3vh 1.6vw",
                 border: "0.15vw solid rgba(28,79,110,0.12)",
                 overflow: "hidden",
               }}
@@ -231,7 +231,7 @@ export default function SlideF_RegulatoryCompliance() {
                   color: "#D4890A",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "1vh",
+                  marginBottom: "0.3vh",
                 }}
               >
                 GeM Registered
@@ -239,11 +239,11 @@ export default function SlideF_RegulatoryCompliance() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "4.2vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1.05,
-                  marginBottom: "1.2vh",
+                  marginBottom: "0.4vh",
                 }}
               >
                 Direct Purchase
@@ -251,13 +251,13 @@ export default function SlideF_RegulatoryCompliance() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
-                  lineHeight: 1.4,
+                  lineHeight: 1.15,
                 }}
               >
-                Available on Government e-Marketplace — enabling direct institutional procurement without a tender process
+                On GeM — direct institutional procurement without a tender process
               </div>
             </div>
           </div>

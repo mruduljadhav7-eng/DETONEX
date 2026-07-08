@@ -15,7 +15,7 @@ export default function SlideC_DetonexArchitecture() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh", minHeight: 0 }}
       >
         <div style={{ marginBottom: "2vh" }}>
           <div
@@ -49,11 +49,12 @@ export default function SlideC_DetonexArchitecture() {
         </div>
 
         {/* Three layers stacked vertically */}
-        <div className="flex flex-col flex-1" style={{ gap: "1.8vh" }}>
+        <div className="flex flex-col flex-1" style={{ gap: "1.2vh", minHeight: 0 }}>
           {/* Layer 1 — Input */}
           <div
             style={{
               flex: 1,
+              minHeight: 0,
               background: "rgba(28,79,110,0.06)",
               border: "0.15vw solid rgba(28,79,110,0.15)",
               borderRadius: "0.7vw",
@@ -93,13 +94,14 @@ export default function SlideC_DetonexArchitecture() {
             <div
               style={{ width: "0.15vw", alignSelf: "stretch", background: "rgba(28,79,110,0.15)" }}
             />
-            <div className="flex flex-1" style={{ gap: "2vw" }}>
+            <div className="flex flex-1" style={{ gap: "1.2vw", minWidth: 0 }}>
               <div
                 style={{
                   flex: 1,
+                  minWidth: 0,
                   background: "#FFFFFF",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "1.2vh 1.2vw",
                   border: "0.1vw solid rgba(28,79,110,0.1)",
                   overflow: "hidden",
                 }}
@@ -110,27 +112,30 @@ export default function SlideC_DetonexArchitecture() {
                     fontSize: "3vw",
                     fontWeight: 600,
                     color: "#1C4F6E",
+                    lineHeight: 1.15,
                     marginBottom: "0.2vh",
                   }}
                 >
-                  Compound Formulator
+                  Formulator
                 </div>
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
                     fontSize: "3vw",
                     color: "#6B7F8E",
+                    lineHeight: 1.15,
                   }}
                 >
-                  Stoichiometric mix builder
+                  Mix builder
                 </div>
               </div>
               <div
                 style={{
                   flex: 1,
+                  minWidth: 0,
                   background: "#FFFFFF",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "1.2vh 1.2vw",
                   border: "0.1vw solid rgba(28,79,110,0.1)",
                   overflow: "hidden",
                 }}
@@ -141,27 +146,30 @@ export default function SlideC_DetonexArchitecture() {
                     fontSize: "3vw",
                     fontWeight: 600,
                     color: "#1C4F6E",
+                    lineHeight: 1.15,
                     marginBottom: "0.2vh",
                   }}
                 >
-                  Ingredient Library
+                  Ingredients
                 </div>
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
                     fontSize: "3vw",
                     color: "#6B7F8E",
+                    lineHeight: 1.15,
                   }}
                 >
-                  300+ verified compounds
+                  300+ compounds
                 </div>
               </div>
               <div
                 style={{
                   flex: 1,
+                  minWidth: 0,
                   background: "#FFFFFF",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "1.2vh 1.2vw",
                   border: "0.1vw solid rgba(28,79,110,0.1)",
                   overflow: "hidden",
                 }}
@@ -172,6 +180,7 @@ export default function SlideC_DetonexArchitecture() {
                     fontSize: "3vw",
                     fontWeight: 600,
                     color: "#1C4F6E",
+                    lineHeight: 1.15,
                     marginBottom: "0.2vh",
                   }}
                 >
@@ -182,9 +191,10 @@ export default function SlideC_DetonexArchitecture() {
                     fontFamily: "var(--font-body-family)",
                     fontSize: "3vw",
                     color: "#6B7F8E",
+                    lineHeight: 1.15,
                   }}
                 >
-                  7 climate zones + altitude
+                  Multi-zone
                 </div>
               </div>
             </div>
@@ -199,16 +209,17 @@ export default function SlideC_DetonexArchitecture() {
           <div
             style={{
               flex: 1,
+              minHeight: 0,
               background: "#1C4F6E",
               borderRadius: "0.7vw",
-              padding: "1.8vh 2.5vw",
+              padding: "1.8vh 2vw",
               display: "flex",
               alignItems: "center",
-              gap: "3vw",
+              gap: "1.5vw",
               overflow: "hidden",
             }}
           >
-            <div style={{ minWidth: "12vw" }}>
+            <div style={{ minWidth: "9vw", flexShrink: 0 }}>
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
@@ -225,10 +236,10 @@ export default function SlideC_DetonexArchitecture() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3.6vw",
+                  fontSize: "2.6vw",
                   fontWeight: 800,
                   color: "#FFFFFF",
-                  lineHeight: 1,
+                  lineHeight: 1.05,
                 }}
               >
                 Physics Engine
@@ -237,13 +248,14 @@ export default function SlideC_DetonexArchitecture() {
             <div
               style={{ width: "0.15vw", alignSelf: "stretch", background: "rgba(255,255,255,0.2)" }}
             />
-            <div className="flex flex-1" style={{ gap: "2vw" }}>
+            <div className="flex flex-1" style={{ gap: "1vw", minWidth: 0 }}>
               <div
                 style={{
                   flex: 1,
+                  minWidth: 0,
                   background: "rgba(255,255,255,0.1)",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "1.2vh 1vw",
                   border: "0.1vw solid rgba(255,255,255,0.15)",
                   overflow: "hidden",
                 }}
@@ -251,30 +263,33 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "2.2vw",
                     fontWeight: 600,
                     color: "#FFFFFF",
+                    lineHeight: 1.15,
                     marginBottom: "0.2vh",
                   }}
                 >
-                  BKW EOS Solver
+                  BKW Solver
                 </div>
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "2vw",
                     color: "rgba(255,255,255,0.6)",
+                    lineHeight: 1.15,
                   }}
                 >
-                  ±2% validated accuracy
+                  ±2% accuracy
                 </div>
               </div>
               <div
                 style={{
                   flex: 1,
+                  minWidth: 0,
                   background: "rgba(255,255,255,0.1)",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "1.2vh 1vw",
                   border: "0.1vw solid rgba(255,255,255,0.15)",
                   overflow: "hidden",
                 }}
@@ -282,30 +297,33 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "2.2vw",
                     fontWeight: 600,
                     color: "#FFFFFF",
+                    lineHeight: 1.15,
                     marginBottom: "0.2vh",
                   }}
                 >
-                  CJ State Calculator
+                  CJ Calculator
                 </div>
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "2vw",
                     color: "rgba(255,255,255,0.6)",
+                    lineHeight: 1.15,
                   }}
                 >
-                  Chapman-Jouguet detonation
+                  CJ detonation
                 </div>
               </div>
               <div
                 style={{
                   flex: 1,
+                  minWidth: 0,
                   background: "rgba(255,255,255,0.1)",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "1.2vh 1vw",
                   border: "0.1vw solid rgba(255,255,255,0.15)",
                   overflow: "hidden",
                 }}
@@ -313,30 +331,33 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "2.2vw",
                     fontWeight: 600,
                     color: "#FFFFFF",
+                    lineHeight: 1.15,
                     marginBottom: "0.2vh",
                   }}
                 >
-                  Ballistics Engine
+                  Ballistics
                 </div>
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "2vw",
                     color: "rgba(255,255,255,0.6)",
+                    lineHeight: 1.15,
                   }}
                 >
-                  Interior + exterior ballistics
+                  Interior/ext.
                 </div>
               </div>
               <div
                 style={{
                   flex: 1,
+                  minWidth: 0,
                   background: "rgba(212,137,10,0.25)",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "1.2vh 1vw",
                   border: "0.1vw solid rgba(212,137,10,0.4)",
                   overflow: "hidden",
                 }}
@@ -344,9 +365,10 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "2.2vw",
                     fontWeight: 600,
                     color: "#D4890A",
+                    lineHeight: 1.15,
                     marginBottom: "0.2vh",
                   }}
                 >
@@ -355,11 +377,12 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "2vw",
                     color: "rgba(255,255,255,0.6)",
+                    lineHeight: 1.15,
                   }}
                 >
-                  Performance maximisation
+                  Max performance
                 </div>
               </div>
             </div>
@@ -374,17 +397,18 @@ export default function SlideC_DetonexArchitecture() {
           <div
             style={{
               flex: 1,
+              minHeight: 0,
               background: "rgba(212,137,10,0.07)",
               border: "0.15vw solid rgba(212,137,10,0.22)",
               borderRadius: "0.7vw",
-              padding: "1.8vh 2.5vw",
+              padding: "1.8vh 2vw",
               display: "flex",
               alignItems: "center",
-              gap: "3vw",
+              gap: "1.5vw",
               overflow: "hidden",
             }}
           >
-            <div style={{ minWidth: "12vw" }}>
+            <div style={{ minWidth: "9vw", flexShrink: 0 }}>
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
@@ -401,10 +425,10 @@ export default function SlideC_DetonexArchitecture() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "3.6vw",
+                  fontSize: "2.6vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
-                  lineHeight: 1,
+                  lineHeight: 1.05,
                 }}
               >
                 Output
@@ -413,13 +437,14 @@ export default function SlideC_DetonexArchitecture() {
             <div
               style={{ width: "0.15vw", alignSelf: "stretch", background: "rgba(28,79,110,0.15)" }}
             />
-            <div className="flex flex-1" style={{ gap: "2vw" }}>
+            <div className="flex flex-1" style={{ gap: "1vw", minWidth: 0 }}>
               <div
                 style={{
                   flex: 1,
+                  minWidth: 0,
                   background: "#FFFFFF",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "1.2vh 1vw",
                   border: "0.1vw solid rgba(28,79,110,0.1)",
                   overflow: "hidden",
                 }}
@@ -427,19 +452,21 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "2.2vw",
                     fontWeight: 600,
                     color: "#1C4F6E",
+                    lineHeight: 1.15,
                     marginBottom: "0.2vh",
                   }}
                 >
-                  CJ Parameters
+                  CJ Params
                 </div>
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "2vw",
                     color: "#6B7F8E",
+                    lineHeight: 1.15,
                   }}
                 >
                   Vdet, PCJ, TCJ
@@ -448,9 +475,10 @@ export default function SlideC_DetonexArchitecture() {
               <div
                 style={{
                   flex: 1,
+                  minWidth: 0,
                   background: "#FFFFFF",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "1.2vh 1vw",
                   border: "0.1vw solid rgba(28,79,110,0.1)",
                   overflow: "hidden",
                 }}
@@ -458,30 +486,33 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "2.2vw",
                     fontWeight: 600,
                     color: "#1C4F6E",
+                    lineHeight: 1.15,
                     marginBottom: "0.2vh",
                   }}
                 >
-                  Pressure Profiles
+                  Pressure
                 </div>
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "2vw",
                     color: "#6B7F8E",
+                    lineHeight: 1.15,
                   }}
                 >
-                  Time-resolved P-t curves
+                  P-t curves
                 </div>
               </div>
               <div
                 style={{
                   flex: 1,
+                  minWidth: 0,
                   background: "#FFFFFF",
                   borderRadius: "0.5vw",
-                  padding: "1.2vh 1.5vw",
+                  padding: "1.2vh 1vw",
                   border: "0.1vw solid rgba(28,79,110,0.1)",
                   overflow: "hidden",
                 }}
@@ -489,9 +520,10 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "2.2vw",
                     fontWeight: 600,
                     color: "#1C4F6E",
+                    lineHeight: 1.15,
                     marginBottom: "0.2vh",
                   }}
                 >
@@ -500,11 +532,12 @@ export default function SlideC_DetonexArchitecture() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "2vw",
                     color: "#6B7F8E",
+                    lineHeight: 1.15,
                   }}
                 >
-                  PDF / XML / CSV export
+                  PDF/XML/CSV
                 </div>
               </div>
             </div>
@@ -512,7 +545,7 @@ export default function SlideC_DetonexArchitecture() {
               style={{
                 background: "#1C4F6E",
                 borderRadius: "0.5vw",
-                padding: "1.2vh 1.8vw",
+                padding: "1.2vh 1.2vw",
                 flexShrink: 0,
                 overflow: "hidden",
               }}
@@ -520,9 +553,10 @@ export default function SlideC_DetonexArchitecture() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2.2vw",
                   fontWeight: 600,
                   color: "#D4890A",
+                  lineHeight: 1.15,
                   marginBottom: "0.2vh",
                 }}
               >
@@ -531,11 +565,12 @@ export default function SlideC_DetonexArchitecture() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3vw",
+                  fontSize: "2vw",
                   color: "rgba(255,255,255,0.7)",
+                  lineHeight: 1.15,
                 }}
               >
-                Zero cloud dependency
+                No cloud dependency
               </div>
             </div>
           </div>

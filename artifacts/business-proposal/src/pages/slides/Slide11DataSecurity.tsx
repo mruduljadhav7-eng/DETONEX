@@ -35,10 +35,10 @@ export default function Slide11DataSecurity() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "3.5vh", paddingBottom: "2.5vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "2.5vh" }}>
+        <div style={{ marginBottom: "1.6vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -70,15 +70,16 @@ export default function Slide11DataSecurity() {
         </div>
 
         {/* Three pillars */}
-        <div className="flex flex-1" style={{ gap: "2.5vw" }}>
+        <div className="flex flex-1" style={{ gap: "2.5vw", minHeight: 0 }}>
           <div
             className="flex flex-col"
             style={{
               flex: 1,
+              minHeight: 0,
               background: "rgba(255,255,255,0.07)",
               border: "0.12vw solid rgba(255,255,255,0.1)",
               borderRadius: "0.8vw",
-              padding: "3vh 2.5vw",
+              padding: "1.8vh 1.8vw",
             }}
           >
             <div
@@ -86,17 +87,17 @@ export default function Slide11DataSecurity() {
                 width: "4vw",
                 height: "0.4vh",
                 background: "#D4890A",
-                marginBottom: "2vh",
+                marginBottom: "1vh",
               }}
             />
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.4vw",
+                fontSize: "2.8vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1.1,
-                marginBottom: "2vh",
+                marginBottom: "0.8vh",
               }}
             >
               Air-Gap Capable
@@ -104,14 +105,14 @@ export default function Slide11DataSecurity() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.7)",
-                lineHeight: 1.5,
+                lineHeight: 1.25,
                 textWrap: "pretty",
               }}
             >
-              Full installation on classified workstations with no network connection required. No telemetry, no call-home, no remote activation. 100% of computation runs on the customer's own hardware.
+              No network, telemetry, or call-home — 100% runs on your own hardware
             </div>
           </div>
 
@@ -119,10 +120,11 @@ export default function Slide11DataSecurity() {
             className="flex flex-col"
             style={{
               flex: 1,
+              minHeight: 0,
               background: "rgba(212,137,10,0.12)",
               border: "0.12vw solid rgba(212,137,10,0.25)",
               borderRadius: "0.8vw",
-              padding: "3vh 2.5vw",
+              padding: "1.8vh 1.8vw",
             }}
           >
             <div
@@ -130,17 +132,17 @@ export default function Slide11DataSecurity() {
                 width: "4vw",
                 height: "0.4vh",
                 background: "#D4890A",
-                marginBottom: "2vh",
+                marginBottom: "1vh",
               }}
             />
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.4vw",
+                fontSize: "2.8vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1.1,
-                marginBottom: "2vh",
+                marginBottom: "0.8vh",
               }}
             >
               Sovereign IP
@@ -148,14 +150,14 @@ export default function Slide11DataSecurity() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.7)",
-                lineHeight: 1.5,
+                lineHeight: 1.25,
                 textWrap: "pretty",
               }}
             >
-              Entirely Indian-designed and built. Zero US, EU, or NATO components. No ITAR exposure, no EAR licensing risk. Source code ownership remains with Valyris — no dependency on any foreign-origin software stack.
+              Zero US/EU/NATO components. No ITAR/EAR risk. Source code owned by Valyris
             </div>
           </div>
 
@@ -163,10 +165,11 @@ export default function Slide11DataSecurity() {
             className="flex flex-col"
             style={{
               flex: 1,
+              minHeight: 0,
               background: "rgba(255,255,255,0.07)",
               border: "0.12vw solid rgba(255,255,255,0.1)",
               borderRadius: "0.8vw",
-              padding: "3vh 2.5vw",
+              padding: "1.8vh 1.8vw",
             }}
           >
             <div
@@ -174,17 +177,17 @@ export default function Slide11DataSecurity() {
                 width: "4vw",
                 height: "0.4vh",
                 background: "#D4890A",
-                marginBottom: "2vh",
+                marginBottom: "1vh",
               }}
             />
             <div
               style={{
                 fontFamily: "var(--font-display-family)",
-                fontSize: "3.4vw",
+                fontSize: "2.8vw",
                 fontWeight: 800,
                 color: "#FFFFFF",
                 lineHeight: 1.1,
-                marginBottom: "2vh",
+                marginBottom: "0.8vh",
               }}
             >
               DAP &amp; GeM Compliant
@@ -192,14 +195,14 @@ export default function Slide11DataSecurity() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "2.3vw",
                 fontWeight: 400,
                 color: "rgba(255,255,255,0.7)",
-                lineHeight: 1.5,
+                lineHeight: 1.25,
                 textWrap: "pretty",
               }}
             >
-              Qualifies under DAP 2020 Make I / Make II domestically designed category. Registered on Government e-Marketplace for direct procurement under GFR Rule 149. Only domestic option in this software category.
+              DAP 2020 Make I/II category · GeM-listed under GFR Rule 149
             </div>
           </div>
         </div>

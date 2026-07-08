@@ -15,9 +15,9 @@ export default function SlideL_UseOfFunds() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "3.5vh", paddingBottom: "2.5vh" }}
       >
-        <div style={{ marginBottom: "3vh" }}>
+        <div style={{ marginBottom: "1.4vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -34,7 +34,7 @@ export default function SlideL_UseOfFunds() {
           <div
             style={{
               fontFamily: "var(--font-display-family)",
-              fontSize: "4.6vw",
+              fontSize: "3.4vw",
               fontWeight: 800,
               color: "#1C4F6E",
               lineHeight: 1.05,
@@ -49,17 +49,17 @@ export default function SlideL_UseOfFunds() {
         </div>
 
         {/* Bars */}
-        <div className="flex flex-col flex-1" style={{ gap: "2vh", justifyContent: "center" }}>
+        <div className="flex flex-col flex-1" style={{ gap: "1.1vh", justifyContent: "center", minHeight: 0 }}>
           {/* Bar 1 — 40% */}
           <div>
             <div
               className="flex items-baseline justify-between"
-              style={{ marginBottom: "0.8vh" }}
+              style={{ marginBottom: "0.4vh" }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3.2vw",
+                  fontSize: "1.7vw",
                   fontWeight: 600,
                   color: "#1C4F6E",
                 }}
@@ -69,7 +69,7 @@ export default function SlideL_UseOfFunds() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "4vw",
+                  fontSize: "2.2vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   marginLeft: "2vw",
@@ -81,7 +81,7 @@ export default function SlideL_UseOfFunds() {
             </div>
             <div
               style={{
-                height: "3.5vh",
+                height: "3vh",
                 background: "rgba(28,79,110,0.1)",
                 borderRadius: "0.4vw",
                 overflow: "hidden",
@@ -101,9 +101,12 @@ export default function SlideL_UseOfFunds() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.3vw",
                     fontWeight: 600,
-                    color: "rgba(255,255,255,0.8)",
+                    color: "rgba(255,255,255,0.85)",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
                   }}
                 >
                   DGQA build · CBRN R&amp;D
@@ -116,12 +119,12 @@ export default function SlideL_UseOfFunds() {
           <div>
             <div
               className="flex items-baseline justify-between"
-              style={{ marginBottom: "0.8vh" }}
+              style={{ marginBottom: "0.4vh" }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3.2vw",
+                  fontSize: "1.7vw",
                   fontWeight: 600,
                   color: "#1C4F6E",
                 }}
@@ -131,7 +134,7 @@ export default function SlideL_UseOfFunds() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "4vw",
+                  fontSize: "2.2vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   marginLeft: "2vw",
@@ -143,7 +146,7 @@ export default function SlideL_UseOfFunds() {
             </div>
             <div
               style={{
-                height: "3.5vh",
+                height: "3vh",
                 background: "rgba(212,137,10,0.1)",
                 borderRadius: "0.4vw",
                 overflow: "hidden",
@@ -163,9 +166,12 @@ export default function SlideL_UseOfFunds() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.3vw",
                     fontWeight: 600,
                     color: "rgba(255,255,255,0.9)",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
                   }}
                 >
                   Govt BD · pilot programmes
@@ -178,12 +184,12 @@ export default function SlideL_UseOfFunds() {
           <div>
             <div
               className="flex items-baseline justify-between"
-              style={{ marginBottom: "0.8vh" }}
+              style={{ marginBottom: "0.4vh" }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3.2vw",
+                  fontSize: "1.7vw",
                   fontWeight: 600,
                   color: "#1C4F6E",
                 }}
@@ -193,7 +199,7 @@ export default function SlideL_UseOfFunds() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "4vw",
+                  fontSize: "2.2vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   marginLeft: "2vw",
@@ -205,7 +211,7 @@ export default function SlideL_UseOfFunds() {
             </div>
             <div
               style={{
-                height: "3.5vh",
+                height: "3vh",
                 background: "rgba(28,79,110,0.1)",
                 borderRadius: "0.4vw",
                 overflow: "hidden",
@@ -225,9 +231,12 @@ export default function SlideL_UseOfFunds() {
                 <div
                   style={{
                     fontFamily: "var(--font-body-family)",
-                    fontSize: "3vw",
+                    fontSize: "1.3vw",
                     fontWeight: 600,
-                    color: "rgba(255,255,255,0.8)",
+                    color: "rgba(255,255,255,0.85)",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
                   }}
                 >
                   Engineers · domain experts
@@ -240,12 +249,12 @@ export default function SlideL_UseOfFunds() {
           <div>
             <div
               className="flex items-baseline justify-between"
-              style={{ marginBottom: "0.8vh" }}
+              style={{ marginBottom: "0.4vh" }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3.2vw",
+                  fontSize: "1.7vw",
                   fontWeight: 600,
                   color: "#1C4F6E",
                 }}
@@ -255,7 +264,7 @@ export default function SlideL_UseOfFunds() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "4vw",
+                  fontSize: "2.2vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   marginLeft: "2vw",
@@ -267,7 +276,7 @@ export default function SlideL_UseOfFunds() {
             </div>
             <div
               style={{
-                height: "3.5vh",
+                height: "3vh",
                 background: "rgba(212,137,10,0.1)",
                 borderRadius: "0.4vw",
                 overflow: "hidden",
@@ -285,9 +294,9 @@ export default function SlideL_UseOfFunds() {
             <div
               style={{
                 fontFamily: "var(--font-body-family)",
-                fontSize: "3vw",
+                fontSize: "1.4vw",
                 color: "#6B7F8E",
-                marginTop: "0.3vh",
+                marginTop: "0.2vh",
               }}
             >
               IP filings, DSIR SIRO, security certifications, GeM compliance
@@ -298,12 +307,12 @@ export default function SlideL_UseOfFunds() {
           <div>
             <div
               className="flex items-baseline justify-between"
-              style={{ marginBottom: "0.8vh" }}
+              style={{ marginBottom: "0.4vh" }}
             >
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "3.2vw",
+                  fontSize: "1.7vw",
                   fontWeight: 600,
                   color: "#1C4F6E",
                 }}
@@ -313,7 +322,7 @@ export default function SlideL_UseOfFunds() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "4vw",
+                  fontSize: "2.2vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   marginLeft: "2vw",
@@ -325,7 +334,7 @@ export default function SlideL_UseOfFunds() {
             </div>
             <div
               style={{
-                height: "3.5vh",
+                height: "3vh",
                 background: "rgba(28,79,110,0.07)",
                 borderRadius: "0.4vw",
                 overflow: "hidden",
@@ -345,11 +354,11 @@ export default function SlideL_UseOfFunds() {
 
         <div
           style={{
-            marginTop: "2.5vh",
+            marginTop: "1vh",
             fontFamily: "var(--font-body-family)",
-            fontSize: "3vw",
+            fontSize: "1.4vw",
             color: "#6B7F8E",
-            lineHeight: 1.4,
+            lineHeight: 1.2,
           }}
         >
           Allocation based on 18-month operational plan to reach DGQA pilot close and Series A fundraise milestones.

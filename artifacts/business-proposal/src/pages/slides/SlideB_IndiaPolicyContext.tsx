@@ -60,16 +60,18 @@ export default function SlideB_IndiaPolicyContext() {
           />
         </div>
 
-        <div className="flex flex-1" style={{ gap: "2.5vw" }}>
+        <div className="flex flex-1" style={{ gap: "2.5vw", minHeight: 0 }}>
           {/* Left column */}
-          <div className="flex flex-col" style={{ flex: 1, gap: "2.5vh" }}>
+          <div className="flex flex-col" style={{ flex: 1, gap: "2vh", minHeight: 0 }}>
             {/* Card 1 */}
             <div
+              className="flex flex-col"
               style={{
                 flex: 1,
+                minHeight: 0,
                 background: "#1C4F6E",
                 borderRadius: "0.8vw",
-                padding: "2.5vh 2.5vw",
+                padding: "2vh 2.2vw",
                 overflow: "hidden",
               }}
             >
@@ -81,7 +83,7 @@ export default function SlideB_IndiaPolicyContext() {
                   color: "#D4890A",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.6vh",
                 }}
               >
                 Atmanirbhar Bharat
@@ -89,11 +91,11 @@ export default function SlideB_IndiaPolicyContext() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "4.8vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#FFFFFF",
                   lineHeight: 1,
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.6vh",
                 }}
               >
                 ₹6.21L Cr
@@ -104,20 +106,22 @@ export default function SlideB_IndiaPolicyContext() {
                   fontSize: "3vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.68)",
-                  lineHeight: 1.35,
+                  lineHeight: 1.25,
                 }}
               >
-                India's defence budget — 68% earmarked for domestic procurement under the new DAP framework
+                Defence budget — 68% earmarked for domestic procurement
               </div>
             </div>
 
             {/* Card 2 */}
             <div
+              className="flex flex-col"
               style={{
                 flex: 1,
+                minHeight: 0,
                 background: "#FFFFFF",
                 borderRadius: "0.8vw",
-                padding: "2.5vh 2.5vw",
+                padding: "2vh 2.2vw",
                 border: "0.15vw solid rgba(28,79,110,0.12)",
                 overflow: "hidden",
               }}
@@ -130,7 +134,7 @@ export default function SlideB_IndiaPolicyContext() {
                   color: "#D4890A",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.6vh",
                 }}
               >
                 DAP 2020
@@ -138,11 +142,11 @@ export default function SlideB_IndiaPolicyContext() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "4.8vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.6vh",
                 }}
               >
                 Buy Indian
@@ -153,23 +157,25 @@ export default function SlideB_IndiaPolicyContext() {
                   fontSize: "3vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
-                  lineHeight: 1.35,
+                  lineHeight: 1.25,
                 }}
               >
-                Defence Acquisition Procedure mandates preference for Indian-origin vendors across all software and systems categories
+                Preference for Indian-origin vendors, all software categories
               </div>
             </div>
           </div>
 
           {/* Right column */}
-          <div className="flex flex-col" style={{ flex: 1, gap: "2.5vh" }}>
+          <div className="flex flex-col" style={{ flex: 1, gap: "2vh", minHeight: 0 }}>
             {/* Card 3 */}
             <div
+              className="flex flex-col"
               style={{
                 flex: 1,
+                minHeight: 0,
                 background: "rgba(212,137,10,0.07)",
                 borderRadius: "0.8vw",
-                padding: "2.5vh 2.5vw",
+                padding: "2vh 2.2vw",
                 border: "0.15vw solid rgba(212,137,10,0.22)",
                 overflow: "hidden",
               }}
@@ -182,7 +188,7 @@ export default function SlideB_IndiaPolicyContext() {
                   color: "#D4890A",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.6vh",
                 }}
               >
                 iDEX &amp; DISC
@@ -190,11 +196,11 @@ export default function SlideB_IndiaPolicyContext() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "4.8vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.6vh",
                 }}
               >
                 ₹498 Cr
@@ -205,20 +211,22 @@ export default function SlideB_IndiaPolicyContext() {
                   fontSize: "3vw",
                   fontWeight: 400,
                   color: "#1A2B3C",
-                  lineHeight: 1.35,
+                  lineHeight: 1.25,
                 }}
               >
-                Committed to deep-tech defence startups via iDEX; 400+ problem statements issued across all defence domains
+                Committed to deep-tech defence startups via iDEX
               </div>
             </div>
 
             {/* Card 4 */}
             <div
+              className="flex flex-col"
               style={{
                 flex: 1,
+                minHeight: 0,
                 background: "#FFFFFF",
                 borderRadius: "0.8vw",
-                padding: "2.5vh 2.5vw",
+                padding: "2vh 2.2vw",
                 border: "0.15vw solid rgba(28,79,110,0.12)",
                 overflow: "hidden",
               }}
@@ -231,7 +239,7 @@ export default function SlideB_IndiaPolicyContext() {
                   color: "#D4890A",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.6vh",
                 }}
               >
                 Make in India Defence
@@ -239,11 +247,11 @@ export default function SlideB_IndiaPolicyContext() {
               <div
                 style={{
                   fontFamily: "var(--font-display-family)",
-                  fontSize: "4.8vw",
+                  fontSize: "3vw",
                   fontWeight: 800,
                   color: "#1C4F6E",
                   lineHeight: 1,
-                  marginBottom: "0.8vh",
+                  marginBottom: "0.6vh",
                 }}
               >
                 Open Access
@@ -254,10 +262,10 @@ export default function SlideB_IndiaPolicyContext() {
                   fontSize: "3vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
-                  lineHeight: 1.35,
+                  lineHeight: 1.25,
                 }}
               >
-                FDI cap reforms and private sector eligibility now extend to all ordnance and defence software contracts
+                FDI reforms extend to all ordnance and defence software
               </div>
             </div>
           </div>

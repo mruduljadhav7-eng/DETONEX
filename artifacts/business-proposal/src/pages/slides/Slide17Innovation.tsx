@@ -29,10 +29,10 @@ export default function Slide17Innovation() {
 
       <div
         className="relative h-full flex flex-col"
-        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "5vh", paddingBottom: "4vh" }}
+        style={{ paddingLeft: "8vw", paddingRight: "7vw", paddingTop: "3.5vh", paddingBottom: "2.5vh" }}
       >
         {/* Header */}
-        <div style={{ marginBottom: "2.5vh" }}>
+        <div style={{ marginBottom: "1.4vh" }}>
           <div
             style={{
               fontFamily: "var(--font-body-family)",
@@ -64,15 +64,15 @@ export default function Slide17Innovation() {
         </div>
 
         {/* 2x2 grid */}
-        <div className="flex flex-col flex-1" style={{ gap: "2vh" }}>
-          <div className="flex" style={{ gap: "2.5vw", flex: 1 }}>
+        <div className="flex flex-col flex-1" style={{ gap: "1.2vh", minHeight: 0 }}>
+          <div className="flex" style={{ gap: "2.5vw", flex: 1, minHeight: 0 }}>
             {/* Card 1 — AI Optimiser */}
             <div
               style={{
                 flex: 1,
                 background: "#1C4F6E",
                 borderRadius: "0.7vw",
-                padding: "2.8vh 2.5vw",
+                padding: "1.4vh 1.8vw",
               }}
             >
               <div
@@ -92,11 +92,11 @@ export default function Slide17Innovation() {
                   fontSize: "3vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.72)",
-                  lineHeight: 1.4,
+                  lineHeight: 1.2,
                   textWrap: "pretty",
                 }}
               >
-                Bayesian search against user-defined performance targets — 60–70% fewer iteration cycles than manual formulation design.
+                Bayesian search cuts formulation cycles by 60–70%
               </div>
             </div>
 
@@ -107,7 +107,7 @@ export default function Slide17Innovation() {
                 background: "#FFFFFF",
                 border: "0.12vw solid #E8EEF4",
                 borderRadius: "0.7vw",
-                padding: "2.8vh 2.5vw",
+                padding: "1.4vh 1.8vw",
               }}
             >
               <div
@@ -127,16 +127,16 @@ export default function Slide17Innovation() {
                   fontSize: "3vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
-                  lineHeight: 1.4,
+                  lineHeight: 1.2,
                   textWrap: "pretty",
                 }}
               >
-                Independently validated equation-of-state at ±2% against LLNL reference data — entirely sovereign physics engine with zero foreign EOS dependency.
+                Validated to ±2% vs. LLNL — sovereign, zero foreign dependency
               </div>
             </div>
           </div>
 
-          <div className="flex" style={{ gap: "2.5vw", flex: 1 }}>
+          <div className="flex" style={{ gap: "2.5vw", flex: 1, minHeight: 0 }}>
             {/* Card 3 — Air-Gap Deployment */}
             <div
               style={{
@@ -144,7 +144,7 @@ export default function Slide17Innovation() {
                 background: "#FFFFFF",
                 border: "0.12vw solid #E8EEF4",
                 borderRadius: "0.7vw",
-                padding: "2.8vh 2.5vw",
+                padding: "1.4vh 1.8vw",
               }}
             >
               <div
@@ -164,11 +164,11 @@ export default function Slide17Innovation() {
                   fontSize: "3vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
-                  lineHeight: 1.4,
+                  lineHeight: 1.2,
                   textWrap: "pretty",
                 }}
               >
-                Full offline / classified-network operation — no internet dependency, no cloud telemetry, deployable inside any secure facility or SCIF-equivalent environment.
+                Full offline operation — no internet, no telemetry, SCIF-ready
               </div>
             </div>
 
@@ -178,7 +178,7 @@ export default function Slide17Innovation() {
                 flex: 1,
                 background: "#D4890A",
                 borderRadius: "0.7vw",
-                padding: "2.8vh 2.5vw",
+                padding: "1.4vh 1.8vw",
               }}
             >
               <div
@@ -198,11 +198,11 @@ export default function Slide17Innovation() {
                   fontSize: "3vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.85)",
-                  lineHeight: 1.4,
+                  lineHeight: 1.2,
                   textWrap: "pretty",
                 }}
               >
-                Zero ITAR / EAR encumbrance — wholly Indian-owned IP, no foreign licence obligations, DAP-compliant, and fully transferable under Make in India frameworks.
+                Zero ITAR/EAR — wholly Indian-owned, DAP-compliant IP
               </div>
             </div>
           </div>
