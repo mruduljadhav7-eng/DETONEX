@@ -126,6 +126,32 @@ export default function Slide09Customers() {
             >
               ARDE
             </div>
+            <div
+              style={{
+                fontFamily: "var(--font-body-family)",
+                fontSize: "3vw",
+                fontWeight: 400,
+                color: "rgba(255,255,255,0.7)",
+                lineHeight: 1.2,
+                overflowWrap: "anywhere",
+              }}
+            >
+              DRDL
+            </div>
+            <div
+              style={{
+                marginTop: "auto",
+                paddingTop: "1.2vh",
+                borderTop: "0.1vw solid rgba(255,255,255,0.15)",
+                fontFamily: "var(--font-body-family)",
+                fontSize: "1.4vw",
+                fontWeight: 400,
+                color: "rgba(255,255,255,0.55)",
+                lineHeight: 1.3,
+              }}
+            >
+              Plus allied research establishments nationwide
+            </div>
           </div>
 
           {/* Segment 2: DPSUs */}
@@ -191,6 +217,32 @@ export default function Slide09Customers() {
             >
               HAL
             </div>
+            <div
+              style={{
+                fontFamily: "var(--font-body-family)",
+                fontSize: "3vw",
+                fontWeight: 400,
+                color: "#1A2B3C",
+                lineHeight: 1.2,
+                overflowWrap: "anywhere",
+              }}
+            >
+              BDL
+            </div>
+            <div
+              style={{
+                marginTop: "auto",
+                paddingTop: "1.2vh",
+                borderTop: "0.1vw solid #E8EEF4",
+                fontFamily: "var(--font-body-family)",
+                fontSize: "1.4vw",
+                fontWeight: 400,
+                color: "#6B7F8E",
+                lineHeight: 1.3,
+              }}
+            >
+              Public-sector manufacturing partners
+            </div>
           </div>
 
           {/* Segment 3: DGQA */}
@@ -254,6 +306,32 @@ export default function Slide09Customers() {
               }}
             >
               Ranges
+            </div>
+            <div
+              style={{
+                fontFamily: "var(--font-body-family)",
+                fontSize: "3vw",
+                fontWeight: 400,
+                color: "rgba(255,255,255,0.82)",
+                lineHeight: 1.2,
+                overflowWrap: "anywhere",
+              }}
+            >
+              QA Circles
+            </div>
+            <div
+              style={{
+                marginTop: "auto",
+                paddingTop: "1.2vh",
+                borderTop: "0.1vw solid rgba(255,255,255,0.25)",
+                fontFamily: "var(--font-body-family)",
+                fontSize: "1.4vw",
+                fontWeight: 400,
+                color: "rgba(255,255,255,0.7)",
+                lineHeight: 1.3,
+              }}
+            >
+              Nationwide quality directorate network
             </div>
           </div>
 
@@ -321,6 +399,32 @@ export default function Slide09Customers() {
             >
               Premier
             </div>
+            <div
+              style={{
+                fontFamily: "var(--font-body-family)",
+                fontSize: "3vw",
+                fontWeight: 400,
+                color: "#1A2B3C",
+                lineHeight: 1.2,
+                overflowWrap: "anywhere",
+              }}
+            >
+              Kalyani
+            </div>
+            <div
+              style={{
+                marginTop: "auto",
+                paddingTop: "1.2vh",
+                borderTop: "0.1vw solid #E8EEF4",
+                fontFamily: "var(--font-body-family)",
+                fontSize: "1.4vw",
+                fontWeight: 400,
+                color: "#6B7F8E",
+                lineHeight: 1.3,
+              }}
+            >
+              Growing private-sector adoption
+            </div>
           </div>
 
           {/* Segment 5: Academic & Research */}
@@ -386,6 +490,32 @@ export default function Slide09Customers() {
               }}
             >
               CSIR
+            </div>
+            <div
+              style={{
+                fontFamily: "var(--font-body-family)",
+                fontSize: "3vw",
+                fontWeight: 400,
+                color: "#1A2B3C",
+                lineHeight: 1.2,
+                overflowWrap: "anywhere",
+              }}
+            >
+              DIAT
+            </div>
+            <div
+              style={{
+                marginTop: "auto",
+                paddingTop: "1.2vh",
+                borderTop: "0.1vw solid #E8EEF4",
+                fontFamily: "var(--font-body-family)",
+                fontSize: "1.4vw",
+                fontWeight: 400,
+                color: "#6B7F8E",
+                lineHeight: 1.3,
+              }}
+            >
+              Expanding academic research footprint
             </div>
           </div>
         </div>

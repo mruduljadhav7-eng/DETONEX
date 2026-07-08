@@ -123,6 +123,106 @@ export default function Slide06CBRN() {
                 Defence Research &amp; Development Establishment
               </div>
             </div>
+
+            <div
+              style={{
+                background: "#FFFFFF",
+                border: "0.12vw solid #E8EEF4",
+                borderRadius: "0.6vw",
+                padding: "1.3vh 1.6vw",
+                overflow: "hidden",
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: "var(--font-body-family)",
+                  fontSize: "1.4vw",
+                  fontWeight: 600,
+                  color: "#D4890A",
+                  letterSpacing: "0.12em",
+                  textTransform: "uppercase",
+                  marginBottom: "0.4vh",
+                }}
+              >
+                Technology Reuse
+              </div>
+              <div
+                style={{
+                  fontFamily: "var(--font-body-family)",
+                  fontSize: "1.5vw",
+                  fontWeight: 400,
+                  color: "#1A2B3C",
+                  lineHeight: 1.3,
+                }}
+              >
+                Built on Detonex&apos;s validated CJ solver and BKW EOS engine, extended for chemical/biological agent dispersion and casualty modelling.
+              </div>
+            </div>
+
+            <div className="flex" style={{ gap: "1vw" }}>
+              <div
+                style={{
+                  flex: 1,
+                  background: "#FFFFFF",
+                  border: "0.12vw solid #E8EEF4",
+                  borderRadius: "0.5vw",
+                  padding: "1vh 1.2vw",
+                  overflow: "hidden",
+                }}
+              >
+                <div
+                  style={{
+                    fontFamily: "var(--font-display-family)",
+                    fontSize: "2.2vw",
+                    fontWeight: 800,
+                    color: "#1C4F6E",
+                    lineHeight: 1.05,
+                  }}
+                >
+                  4
+                </div>
+                <div
+                  style={{
+                    fontFamily: "var(--font-body-family)",
+                    fontSize: "1.2vw",
+                    color: "#6B7F8E",
+                  }}
+                >
+                  Core modules
+                </div>
+              </div>
+              <div
+                style={{
+                  flex: 1,
+                  background: "#FFFFFF",
+                  border: "0.12vw solid #E8EEF4",
+                  borderRadius: "0.5vw",
+                  padding: "1vh 1.2vw",
+                  overflow: "hidden",
+                }}
+              >
+                <div
+                  style={{
+                    fontFamily: "var(--font-display-family)",
+                    fontSize: "2.2vw",
+                    fontWeight: 800,
+                    color: "#D4890A",
+                    lineHeight: 1.05,
+                  }}
+                >
+                  2027
+                </div>
+                <div
+                  style={{
+                    fontFamily: "var(--font-body-family)",
+                    fontSize: "1.2vw",
+                    color: "#6B7F8E",
+                  }}
+                >
+                  Target pilot
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Right — four capability pillars */}

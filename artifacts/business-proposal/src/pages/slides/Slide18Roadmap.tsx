@@ -142,13 +142,72 @@ export default function Slide18Roadmap() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "1.7vw",
+                  fontSize: "1.5vw",
                   fontWeight: 400,
                   color: "rgba(255,255,255,0.7)",
                   lineHeight: 1.2,
+                  marginBottom: "1vh",
                 }}
               >
                 Full feature set, all deployment modes · DRDO pilot · GeM registration
+              </div>
+              <div className="flex flex-col" style={{ gap: "0.7vh", minHeight: 0, overflow: "hidden" }}>
+                <div
+                  style={{
+                    background: "rgba(255,255,255,0.08)",
+                    borderRadius: "0.5vw",
+                    padding: "0.6vh 0.9vw",
+                    overflow: "hidden",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontFamily: "var(--font-body-family)",
+                      fontSize: "1.4vw",
+                      fontWeight: 600,
+                      color: "#D4890A",
+                    }}
+                  >
+                    GeM catalogue listing
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "var(--font-body-family)",
+                      fontSize: "1.2vw",
+                      color: "rgba(255,255,255,0.55)",
+                    }}
+                  >
+                    Direct government procurement channel
+                  </div>
+                </div>
+                <div
+                  style={{
+                    background: "rgba(255,255,255,0.08)",
+                    borderRadius: "0.5vw",
+                    padding: "0.6vh 0.9vw",
+                    overflow: "hidden",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontFamily: "var(--font-body-family)",
+                      fontSize: "1.4vw",
+                      fontWeight: 600,
+                      color: "#D4890A",
+                    }}
+                  >
+                    Core team hiring
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "var(--font-body-family)",
+                      fontSize: "1.2vw",
+                      color: "rgba(255,255,255,0.55)",
+                    }}
+                  >
+                    Engineering &amp; BD roles filled
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -219,13 +278,74 @@ export default function Slide18Roadmap() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "1.7vw",
+                  fontSize: "1.5vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
                   lineHeight: 1.2,
+                  marginBottom: "1vh",
                 }}
               >
                 All 5 modules at pilot DGQA · Enterprise tier · API integration
+              </div>
+              <div className="flex flex-col" style={{ gap: "0.7vh", minHeight: 0, overflow: "hidden" }}>
+                <div
+                  style={{
+                    background: "rgba(28,79,110,0.05)",
+                    borderRadius: "0.5vw",
+                    padding: "0.6vh 0.9vw",
+                    border: "0.1vw solid rgba(28,79,110,0.1)",
+                    overflow: "hidden",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontFamily: "var(--font-body-family)",
+                      fontSize: "1.4vw",
+                      fontWeight: 600,
+                      color: "#1C4F6E",
+                    }}
+                  >
+                    5-module platform
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "var(--font-body-family)",
+                      fontSize: "1.2vw",
+                      color: "#6B7F8E",
+                    }}
+                  >
+                    Trials, Range, Vendor QA, Lifecycle, Testing Portal
+                  </div>
+                </div>
+                <div
+                  style={{
+                    background: "rgba(28,79,110,0.05)",
+                    borderRadius: "0.5vw",
+                    padding: "0.6vh 0.9vw",
+                    border: "0.1vw solid rgba(28,79,110,0.1)",
+                    overflow: "hidden",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontFamily: "var(--font-body-family)",
+                      fontSize: "1.4vw",
+                      fontWeight: 600,
+                      color: "#1C4F6E",
+                    }}
+                  >
+                    Enterprise tier adoption
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "var(--font-body-family)",
+                      fontSize: "1.2vw",
+                      color: "#6B7F8E",
+                    }}
+                  >
+                    Multi-directorate deployment
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -297,13 +417,74 @@ export default function Slide18Roadmap() {
               <div
                 style={{
                   fontFamily: "var(--font-body-family)",
-                  fontSize: "1.7vw",
+                  fontSize: "1.5vw",
                   fontWeight: 400,
                   color: "#6B7F8E",
                   lineHeight: 1.2,
+                  marginBottom: "1vh",
                 }}
               >
                 DRDE Gwalior CBRN pilot · coupled solver · pan-DRDO agreement
+              </div>
+              <div className="flex flex-col" style={{ gap: "0.7vh", minHeight: 0, overflow: "hidden" }}>
+                <div
+                  style={{
+                    background: "rgba(212,137,10,0.1)",
+                    borderRadius: "0.5vw",
+                    padding: "0.6vh 0.9vw",
+                    border: "0.1vw solid rgba(212,137,10,0.2)",
+                    overflow: "hidden",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontFamily: "var(--font-body-family)",
+                      fontSize: "1.4vw",
+                      fontWeight: 600,
+                      color: "#1C4F6E",
+                    }}
+                  >
+                    Coupled solver rollout
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "var(--font-body-family)",
+                      fontSize: "1.2vw",
+                      color: "#6B7F8E",
+                    }}
+                  >
+                    CBRN + ballistics integrated modelling
+                  </div>
+                </div>
+                <div
+                  style={{
+                    background: "rgba(212,137,10,0.1)",
+                    borderRadius: "0.5vw",
+                    padding: "0.6vh 0.9vw",
+                    border: "0.1vw solid rgba(212,137,10,0.2)",
+                    overflow: "hidden",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontFamily: "var(--font-body-family)",
+                      fontSize: "1.4vw",
+                      fontWeight: 600,
+                      color: "#1C4F6E",
+                    }}
+                  >
+                    Pan-DRDO agreement
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "var(--font-body-family)",
+                      fontSize: "1.2vw",
+                      color: "#6B7F8E",
+                    }}
+                  >
+                    Framework licence across network
+                  </div>
+                </div>
               </div>
             </div>
           </div>

@@ -114,6 +114,38 @@ export default function Slide11DataSecurity() {
             >
               No network, telemetry, or call-home — 100% runs on your own hardware
             </div>
+            <div
+              style={{
+                marginTop: "auto",
+                paddingTop: "1.4vh",
+                borderTop: "0.1vw solid rgba(255,255,255,0.15)",
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: "var(--font-body-family)",
+                  fontSize: "1.3vw",
+                  fontWeight: 600,
+                  color: "#D4890A",
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  marginBottom: "0.4vh",
+                }}
+              >
+                Deployment
+              </div>
+              <div
+                style={{
+                  fontFamily: "var(--font-body-family)",
+                  fontSize: "1.6vw",
+                  fontWeight: 400,
+                  color: "rgba(255,255,255,0.75)",
+                  lineHeight: 1.25,
+                }}
+              >
+                On-prem or classified LAN only — zero external calls
+              </div>
+            </div>
           </div>
 
           <div
@@ -159,6 +191,38 @@ export default function Slide11DataSecurity() {
             >
               Zero US/EU/NATO components. No ITAR/EAR risk. Source code owned by Valyris
             </div>
+            <div
+              style={{
+                marginTop: "auto",
+                paddingTop: "1.4vh",
+                borderTop: "0.1vw solid rgba(255,255,255,0.2)",
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: "var(--font-body-family)",
+                  fontSize: "1.3vw",
+                  fontWeight: 600,
+                  color: "#FFFFFF",
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  marginBottom: "0.4vh",
+                }}
+              >
+                IP Ownership
+              </div>
+              <div
+                style={{
+                  fontFamily: "var(--font-body-family)",
+                  fontSize: "1.6vw",
+                  fontWeight: 400,
+                  color: "rgba(255,255,255,0.75)",
+                  lineHeight: 1.25,
+                }}
+              >
+                100% Indian-owned codebase, filed under DSIR SIRO
+              </div>
+            </div>
           </div>
 
           <div
@@ -203,6 +267,38 @@ export default function Slide11DataSecurity() {
               }}
             >
               DAP 2020 Make I/II category · GeM-listed under GFR Rule 149
+            </div>
+            <div
+              style={{
+                marginTop: "auto",
+                paddingTop: "1.4vh",
+                borderTop: "0.1vw solid rgba(255,255,255,0.15)",
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: "var(--font-body-family)",
+                  fontSize: "1.3vw",
+                  fontWeight: 600,
+                  color: "#D4890A",
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  marginBottom: "0.4vh",
+                }}
+              >
+                Audit Trail
+              </div>
+              <div
+                style={{
+                  fontFamily: "var(--font-body-family)",
+                  fontSize: "1.6vw",
+                  fontWeight: 400,
+                  color: "rgba(255,255,255,0.75)",
+                  lineHeight: 1.25,
+                }}
+              >
+                Full data residency &amp; access logs for every session
+              </div>
             </div>
           </div>
         </div>
