@@ -162,16 +162,6 @@ export function ProductTable({
             </tfoot>
           </table>
 
-          {/* Excluded species footnote */}
-          {excludedSpecies.length > 0 && (
-            <div className="px-3 py-2 border-t border-border/15 bg-muted/5">
-              <p className="text-[11px] text-muted-foreground/40 leading-snug">
-                <span className="font-semibold">Excluded (negligible):</span>{" "}
-                {excludedSpecies.join("; ")}
-              </p>
-            </div>
-          )}
-
           {/* Method note */}
           <div className="px-3 py-1.5 border-t border-border/10">
             <p className="text-[10px] text-muted-foreground/30 leading-snug">

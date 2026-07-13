@@ -626,7 +626,7 @@ def format_product_table(
     entries: list[dict] = []
 
     for sp, mol_g in gaseous.items():
-        if mol_g < 1e-9:          # EXPLO5 rounding threshold: < 1e-9 mol/g → excluded
+        if mol_g < 1e-12:         # hard zero — pure numerical noise
             continue
         mw = _PRODUCT_MW.get(sp, 30.0)
         entries.append({
@@ -639,7 +639,7 @@ def format_product_table(
         })
 
     for sp, mol_g in condensed.items():
-        if mol_g < 1e-9:          # EXPLO5 rounding threshold: < 1e-9 mol/g → excluded
+        if mol_g < 1e-12:         # hard zero — pure numerical noise
             continue
         display = "C(d)" if sp == "C" else sp
         mw = _PRODUCT_MW.get(sp if sp != "C" else "C(d)", 12.011)
@@ -655,13 +655,7 @@ def format_product_table(
     gas_rows  = sorted([e for e in entries if e["phase"] == "gas"],       key=lambda e: -e["mol_pct"])
     cond_rows = sorted([e for e in entries if e["phase"] == "condensed"],  key=lambda e: -e["mass_pct"])
 
-    # Dynamic excluded list: SR candidates not present in computed products
-    produced_names = {e["species"] for e in entries}
-    excluded = [
-        sp for sp in _SR_CANDIDATE_POOL
-        if sp not in produced_names
-    ]
-    return gas_rows + cond_rows, excluded
+    return gas_rows + cond_rows, []
 
 
 def format_product_table_from_mole_fractions(
@@ -698,9 +692,6 @@ def format_product_table_from_mole_fractions(
     if mean_mw_g_mol <= 0:
         mean_mw_g_mol = 25.0
 
-    # Trace threshold: species below this mole fraction are "excluded" (shown in footnote)
-    _TRACE_THRESHOLD = 5e-5   # 0.005% mol fraction
-
     # Normalise so fractions sum to 1
     total_mf = sum(mole_fractions.values()) or 1.0
 
@@ -726,20 +717,14 @@ def format_product_table_from_mole_fractions(
             or 25.0
         )
 
-    # Separate trace species from displayable ones
-    excluded: list[str] = []
-    displayable: dict[str, float] = {}   # {species: normalised mole fraction}
-
+    # Include all species above hard-zero threshold (pure numerical noise cutoff)
+    displayable: dict[str, float] = {}
     for sp, y_raw in mole_fractions.items():
         y = y_raw / total_mf
-        if y < 1e-12:
-            continue           # essentially zero — skip entirely
-        if y < _TRACE_THRESHOLD:
-            excluded.append(sp)   # trace — footnote only
-            continue
-        displayable[sp] = y
+        if y >= 1e-12:
+            displayable[sp] = y
 
-    # Compute gas-phase denominator from displayable species only
+    # Compute gas-phase denominator
     n_gas_total = sum(
         y for sp, y in displayable.items() if not _is_condensed(sp)
     )
@@ -759,7 +744,6 @@ def format_product_table_from_mole_fractions(
         entries.append({
             "species":     sp,
             "phase":       "condensed" if cond else "gas",
-            # mol/mol: moles of species per mole of gas mixture = mole fraction y_i
             "mol_per_mol": round(y, 6),
             "mol_per_kg":  round(mol_g * 1000.0, 4),
             # Mol% on gas-phase basis (condensed species → 0)
@@ -771,11 +755,7 @@ def format_product_table_from_mole_fractions(
     gas_rows  = sorted([e for e in entries if e["phase"] == "gas"],      key=lambda e: -e["mol_pct"])
     cond_rows = sorted([e for e in entries if e["phase"] == "condensed"], key=lambda e: -e["mass_pct"])
 
-    # Merge trace-threshold excluded with CEA's own below-threshold list
-    cea_excl_merged = list(cea_excluded_species) if cea_excluded_species else []
-    # Avoid duplicating species already in the footnote from the threshold pass
-    all_excluded = excluded + [s for s in cea_excl_merged if s not in excluded]
-    return gas_rows + cond_rows, all_excluded
+    return gas_rows + cond_rows, []
 
 
 def density_scale_vod(
