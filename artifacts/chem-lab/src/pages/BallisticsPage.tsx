@@ -13436,7 +13436,7 @@ function SolverProvenanceBanner({ block }: { block: SolverBlock | undefined }) {
   );
 }
 
-type ModalTab = "overview" | "rocket" | "ib" | "detonation" | "stability" | "sensitivity";
+type ModalTab = "overview" | "rocket" | "ib" | "detonation" | "stability" | "sensitivity" | "analysis";
 
 const MODAL_TABS: { id: ModalTab; label: string }[] = [
   { id: "overview",    label: "Overview" },
@@ -13445,6 +13445,7 @@ const MODAL_TABS: { id: ModalTab; label: string }[] = [
   { id: "detonation",  label: "Detonation" },
   { id: "stability",   label: "Stability & Shelf-Life" },
   { id: "sensitivity", label: "Sensitivity" },
+  { id: "analysis",   label: "Analysis" },
 ];
 
 // ── Results Modal ────────────────────────────────────────────────────────────────
@@ -13523,6 +13524,7 @@ function ResultsModal({
       detonation:  true,
       stability:   sb ? sb.stability.available : (tabPhysics?.ageing != null),
       sensitivity: sb ? sb.sensitivity.available : (tabFormulation?.sensitivity != null || tabPhysics?.sensitivity != null),
+      analysis:    true,
     };
   }, [tabPhysics, tabFormulation]);
 
@@ -14640,6 +14642,13 @@ function ResultsModal({
                 );
               })() : null}
             </>
+          )}
+
+          {activeTab === "analysis" && (
+            <AiAnalysisPanel
+              embedded
+              simulationResult={tabPhysics as unknown as Record<string, unknown> | undefined}
+            />
           )}
 
           </div>{/* end right scrollable content */}
@@ -19660,15 +19669,6 @@ export default function BallisticsPage() {
             window.history.replaceState(null, "", url.toString());
           }}
         />
-      )}
-      {/* ── AI Analysis Panel (desktop mode / when simulation result available) ── */}
-      {physics && import.meta.env.VITE_DESKTOP_MODE === "true" && (
-        <div className="px-4 pb-4">
-          <AiAnalysisPanel
-            simulationResult={physics as unknown as Record<string, unknown>}
-            className="mt-2"
-          />
-        </div>
       )}
 
       {/* ── Research-use footer ──────────────────────────────────────────────── */}
