@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from "express";
-import { requireAuth, optionalAuth } from "../middlewares/requireAuth.js";
+import { optionalAuth } from "../middlewares/requireAuth.js";
 import { openai } from "@workspace/integrations-openai-ai-server";
 
 const router = Router();
