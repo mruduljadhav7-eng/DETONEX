@@ -176,16 +176,16 @@ def test_tnt_n_gas_positive():
     assert p.n_gas > 0.0, "n_gas is zero"
 
 
-def test_tnt_pv_correction_lowers_temperature():
-    """T_CJ with PV correction must be lower than without it."""
+def test_tnt_pv_correction_raises_temperature():
+    """Hugoniot PV-work term (D²/32) adds energy → T_CJ must be higher with it."""
     p_with    = predict_products_chno(TNT_FORMULA, TNT_MW,
                                        Q_kJ_g=TNT_Q_KJ_G, rho_g_cm3=TNT_RHO,
                                        D_m_s=TNT_D_M_S)
     p_without = predict_products_chno(TNT_FORMULA, TNT_MW,
                                        Q_kJ_g=TNT_Q_KJ_G, rho_g_cm3=TNT_RHO,
                                        D_m_s=None)
-    assert p_with.t_cj_k < p_without.t_cj_k, (
-        f"PV correction should lower T_CJ: with={p_with.t_cj_k} K "
+    assert p_with.t_cj_k > p_without.t_cj_k, (
+        f"PV work should raise T_CJ: with={p_with.t_cj_k} K "
         f"without={p_without.t_cj_k} K"
     )
 
