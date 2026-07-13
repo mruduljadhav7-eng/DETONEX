@@ -19,6 +19,10 @@
 #   - test_ob_pct_verification.py         (OB% formula-vs-stored check for all
 #                                          non-metal non-halogen organic entries;
 #                                          fails on new entries with |Δ| > 5 %)
+#   - test_gibbs_solver_e2e.py            (Gibbs solver end-to-end: TNT, RDX, HMX,
+#                                          PETN, CL-20; asserts t_cj_k > 1000 K,
+#                                          element balance < 0.1 %, n_gas > 0,
+#                                          no silent SR-fallback)
 #
 # Exit status is propagated so the calling script can fail-fast on regressions.
 # ─────────────────────────────────────────────────────────────────────────────
