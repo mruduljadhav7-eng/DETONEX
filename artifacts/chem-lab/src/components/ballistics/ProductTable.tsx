@@ -9,6 +9,7 @@ interface ProductTableProps {
   title?: string;
   showMolPerMol?: boolean;
   className?: string;
+  method?: "gibbs" | "sr";
 }
 
 export function ProductTable({
@@ -17,6 +18,7 @@ export function ProductTable({
   title = "Product Distribution",
   showMolPerMol = true,
   className,
+  method,
 }: ProductTableProps) {
   const [open, setOpen] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -65,6 +67,22 @@ export function ProductTable({
           <span className="text-[11px] text-muted-foreground/40 font-mono">
             ({gasEntries.length} gas{condEntries.length > 0 ? `, ${condEntries.length} condensed` : ""})
           </span>
+          {method === "gibbs" && (
+            <span
+              className="px-1.5 py-0.5 rounded text-[10px] font-semibold tracking-wide bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+              title="Products computed by Gibbs free-energy minimisation (BKW EOS, 20-species CHNO pool). More accurate than empirical Springall-Roberts priority rules."
+            >
+              BKW Gibbs
+            </span>
+          )}
+          {method === "sr" && (
+            <span
+              className="px-1.5 py-0.5 rounded text-[10px] font-semibold tracking-wide bg-muted/20 text-muted-foreground/50 border border-border/30"
+              title="Products estimated by Springall-Roberts empirical priority rules. Upgrade to Gibbs equilibrium requires Q and ρ data for all HE components."
+            >
+              Springall-Roberts
+            </span>
+          )}
         </div>
         <button
           type="button"
@@ -165,7 +183,12 @@ export function ProductTable({
           {/* Method note */}
           <div className="px-3 py-1.5 border-t border-border/10">
             <p className="text-[10px] text-muted-foreground/30 leading-snug">
-              BKW/Springall-Roberts rules. Mol% on gas-phase basis; condensed phases (italic) contribute to Mass% only.
+              {method === "gibbs"
+                ? "BKW Gibbs equilibrium (20-species CHNO pool, BKW EOS). "
+                : method === "sr"
+                ? "Springall-Roberts empirical priority rules. "
+                : ""}
+              Mol% on gas-phase basis; condensed phases (italic) contribute to Mass% only.
             </p>
           </div>
         </div>

@@ -14508,6 +14508,7 @@ function ResultsModal({
                         excludedSpecies={det.excluded_products ?? []}
                         title="Detonation Products"
                         showMolPerMol={true}
+                        method={det.t_cj_k != null ? "gibbs" : "sr"}
                       />
                     )}
                     {/* Method + references */}
