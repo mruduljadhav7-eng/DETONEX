@@ -1642,6 +1642,7 @@ def compute_cj(
             _blend_formula, 1.0,
             Q_kJ_g=Q_blend * 4.184e-3,
             rho_g_cm3=rho,
+            D_m_s=D_km_s * 1000.0,
         )
         _entries, _excl = _bkw_format_product_table(
             _bkw_prods.gaseous,
