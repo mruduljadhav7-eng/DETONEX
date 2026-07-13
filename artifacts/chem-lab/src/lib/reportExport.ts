@@ -630,6 +630,77 @@ export function downloadFormulationPDF(opts: {
     }
   }
 
+  // ── Combustion Product Distribution Table (EXPLO5-style) ─────────────────────
+  const combProds = (physics as (typeof physics & { combustion_products?: ReportProductEntry[] | null }))?.combustion_products;
+  const combExcl  = (physics as (typeof physics & { combustion_excluded_products?: string[] | null }))?.combustion_excluded_products;
+  if (combProds && combProds.length > 0) {
+    const rowsNeeded = combProds.length * 6 + 28;
+    y = checkPageBreak(doc, y, rowsNeeded, pageH);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    doc.setTextColor(...SECTION_TEXT);
+    doc.text("Combustion Products — Chamber (CEA)", 14, y);
+    y += 4;
+
+    type CPRow = [string, string, string, string];
+    const cpRows: CPRow[] = combProds.map((e: ReportProductEntry): CPRow => [
+      e.species + (e.phase === "condensed" ? " (s)" : ""),
+      e.mol_per_kg.toFixed(2),
+      e.phase === "condensed" ? "—" : e.mol_pct.toFixed(2),
+      e.mass_pct.toFixed(2),
+    ]);
+    const cpTotalMolKg   = combProds.reduce((s: number, e: ReportProductEntry) => s + e.mol_per_kg, 0);
+    const cpTotalMolPct  = combProds.filter((e: ReportProductEntry) => e.phase === "gas").reduce((s: number, e: ReportProductEntry) => s + e.mol_pct, 0);
+    const cpTotalMassPct = combProds.reduce((s: number, e: ReportProductEntry) => s + e.mass_pct, 0);
+    cpRows.push(["Total", cpTotalMolKg.toFixed(2), cpTotalMolPct.toFixed(2), cpTotalMassPct.toFixed(2)]);
+
+    autoTable(doc, {
+      startY: y,
+      head: [["Species", "mol/kg", "Mol%", "Mass%"]],
+      body: cpRows,
+      headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontSize: 9, fontStyle: "bold" },
+      bodyStyles: { textColor: BODY_TEXT, fontSize: 9, font: "courier" },
+      alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
+      margin: { left: 14, right: 14 },
+      columnStyles: {
+        0: { cellWidth: "auto" },
+        1: { cellWidth: 26, halign: "right" },
+        2: { cellWidth: 20, halign: "right" },
+        3: { cellWidth: 20, halign: "right" },
+      },
+      theme: "plain",
+      didParseCell: (data) => {
+        if (data.section === "body" && data.row.index === cpRows.length - 1) {
+          data.cell.styles.fontStyle = "bold";
+          data.cell.styles.textColor = [100, 116, 139] as [number, number, number];
+        }
+        if (data.section === "body" && data.column.index === 0 &&
+            String(data.cell.raw ?? "").endsWith("(s)")) {
+          data.cell.styles.fontStyle = "italic";
+          data.cell.styles.textColor = [100, 116, 139] as [number, number, number];
+        }
+      },
+    });
+    y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 2;
+
+    if (combExcl && combExcl.length > 0) {
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(7);
+      doc.setTextColor(148, 163, 184);
+      const exclLine = `Trace (<0.005% mol): ${combExcl.join("; ")}`;
+      const exclLines = doc.splitTextToSize(exclLine, pageW - 28);
+      doc.text(exclLines, 14, y);
+      y += exclLines.length * 3.5 + 2;
+    }
+
+    doc.setFont("helvetica", "italic");
+    doc.setFontSize(7);
+    doc.setTextColor(148, 163, 184);
+    doc.text("CEA equilibrium chamber products. Mol% gas-phase basis; condensed (s) contribute to Mass% only.", 14, y);
+    y += 5;
+  }
+
   // ── Sensitivity & Safety ─────────────────────────────────────────────────────
   const sensImpact  = physics?.sensitivity?.impact_j  ?? f.sensitivity?.impact_j;
   const sensFrict   = physics?.sensitivity?.friction_n ?? f.sensitivity?.friction_n;

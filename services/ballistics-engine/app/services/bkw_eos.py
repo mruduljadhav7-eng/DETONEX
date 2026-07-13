@@ -259,9 +259,16 @@ def predict_products_chno(
     # Step 1: All N → N₂
     n_N2 = nN / 2.0
 
-    # Step 2: All H → H₂O (uses H/2 oxygen atoms)
-    n_H2O = nH / 2.0
-    O_remaining = nO - nH / 2.0
+    # Step 2: H → H₂O; if O-deficient, excess H → H₂
+    if nO >= nH / 2.0:
+        n_H2O = nH / 2.0
+        n_H2_sr = 0.0
+        O_remaining = nO - nH / 2.0
+    else:
+        # O-deficient: all available O used for H₂O, excess H forms H₂
+        n_H2O = nO            # formula units of H₂O
+        n_H2_sr = nH / 2.0 - nO   # formula units of H₂ (excess H)
+        O_remaining = 0.0
 
     # Step 3: Remaining O oxidises C
     if O_remaining >= 2.0 * nC:
@@ -306,6 +313,8 @@ def predict_products_chno(
         gaseous_mol_g["CO"] = n_CO * scale
     if n_O2 > 0:
         gaseous_mol_g["O2"] = n_O2 * scale
+    if n_H2_sr > 0:
+        gaseous_mol_g["H2"] = n_H2_sr * scale
 
     condensed_mol_g: dict[str, float] = {}
     if n_C_s > 0:
@@ -553,10 +562,12 @@ _PRODUCT_MW: dict[str, float] = {
     "C2H2":     26.038,
 }
 
-# Species the BKW/SR model always considers but cannot produce for CHNO explosives
-# (appears in EXPLO5 "excluded species" list for stoichiometry reasons)
-_SR_EXCLUDED_CANDIDATES: list[str] = [
-    "C(Liq.1)", "C(Liq.2)", "H2O(l)", "N2O3", "NO2", "O3",
+# Full candidate-species pool the BKW/SR model considers for any CHNO explosive.
+# Species not produced for a given stoichiometry appear in the "excluded" list.
+_SR_CANDIDATE_POOL: list[str] = [
+    "N2", "H2O", "CO2", "CO", "O2", "H2", "C(d)",
+    "NH3", "HCN", "NO", "N2O", "CH4", "HCOOH",
+    "H2O(l)", "N2O3", "NO2", "O3", "C(Liq.1)", "C(Liq.2)",
 ]
 
 
@@ -630,7 +641,14 @@ def format_product_table(
 
     gas_rows  = sorted([e for e in entries if e["phase"] == "gas"],       key=lambda e: -e["mol_pct"])
     cond_rows = sorted([e for e in entries if e["phase"] == "condensed"],  key=lambda e: -e["mass_pct"])
-    return gas_rows + cond_rows, list(_SR_EXCLUDED_CANDIDATES)
+
+    # Dynamic excluded list: SR candidates not present in computed products
+    produced_names = {e["species"] for e in entries}
+    excluded = [
+        sp for sp in _SR_CANDIDATE_POOL
+        if sp not in produced_names
+    ]
+    return gas_rows + cond_rows, excluded
 
 
 def format_product_table_from_mole_fractions(
@@ -644,16 +662,23 @@ def format_product_table_from_mole_fractions(
     For combustion products the mol/mol column is omitted (set to 0) because
     the reactant is a formulation, not a single molecule.
 
+    Species with mole fraction below _TRACE_THRESHOLD (0.005%) are considered
+    trace and are excluded from the main table, appearing in the excluded list.
+
     Args:
         mole_fractions: {species: mole_fraction} at chamber station from CEA
         mean_mw_g_mol:  mean molecular weight of the gas mixture (g/mol),
                         taken from CEA chamber station MW field.
 
     Returns:
-        (entries, excluded_species)  — excluded_species is always [] for CEA path
+        (entries, excluded_species)
+        excluded_species: trace species (y < TRACE_THRESHOLD) found in CEA output
     """
     if mean_mw_g_mol <= 0:
         mean_mw_g_mol = 25.0
+
+    # Trace threshold: species below this mole fraction are "excluded" (shown in footnote)
+    _TRACE_THRESHOLD = 5e-5   # 0.005% mol fraction
 
     # Normalise so fractions sum to 1
     total_mf = sum(mole_fractions.values()) or 1.0
@@ -662,45 +687,68 @@ def format_product_table_from_mole_fractions(
     _COND_SUFFIXES = ("(s)", "(l)", "(cr)", "(a)", "(b)", "(ii)", "(iii)")
     _COND_NAMES = frozenset({"C(gr)", "C(s)", "AL2O3", "AL2O3(S)", "MGO(S)", "FE(S)"})
 
+    def _is_condensed(sp: str) -> bool:
+        return (
+            any(sp.lower().endswith(s) for s in _COND_SUFFIXES)
+            or sp.upper() in _COND_NAMES
+        )
+
+    def _get_mw(sp: str) -> float:
+        bare = sp.lower()
+        for sfx in _COND_SUFFIXES:
+            bare = bare.removesuffix(sfx)
+        bare_upper = bare.upper()
+        return (
+            _PRODUCT_MW.get(sp)
+            or _PRODUCT_MW.get(bare)
+            or _PRODUCT_MW.get(bare_upper)
+            or 25.0
+        )
+
+    # Separate trace species from displayable ones
+    excluded: list[str] = []
+    displayable: dict[str, float] = {}   # {species: normalised mole fraction}
+
+    for sp, y_raw in mole_fractions.items():
+        y = y_raw / total_mf
+        if y < 1e-12:
+            continue           # essentially zero — skip entirely
+        if y < _TRACE_THRESHOLD:
+            excluded.append(sp)   # trace — footnote only
+            continue
+        displayable[sp] = y
+
+    # Compute gas-phase denominator from displayable species only
+    n_gas_total = sum(
+        y for sp, y in displayable.items() if not _is_condensed(sp)
+    )
+
+    # Compute total mass weight (Σ y_i × MW_i) for mass% calculation
+    total_mass_weight = sum(
+        y * _get_mw(sp) for sp, y in displayable.items()
+    )
+    if total_mass_weight <= 0:
+        total_mass_weight = mean_mw_g_mol
+
     entries: list[dict] = []
-    n_gas_total = 0.0
-
-    for sp, y_raw in mole_fractions.items():
-        y = y_raw / total_mf
-        if y < 1e-9:
-            continue
-        is_condensed = (
-            any(sp.lower().endswith(s) for s in _COND_SUFFIXES)
-            or sp.upper() in _COND_NAMES
-        )
-        if not is_condensed:
-            n_gas_total += y
-
-    for sp, y_raw in mole_fractions.items():
-        y = y_raw / total_mf
-        if y < 1e-9:
-            continue
-        mw_sp = _PRODUCT_MW.get(sp, _PRODUCT_MW.get(sp.rstrip("(s)").rstrip("(l)"), 25.0))
-        is_condensed = (
-            any(sp.lower().endswith(s) for s in _COND_SUFFIXES)
-            or sp.upper() in _COND_NAMES
-        )
-        mol_g = y / mean_mw_g_mol          # mol per gram of propellant gas mixture
+    for sp, y in displayable.items():
+        cond = _is_condensed(sp)
+        mw_sp = _get_mw(sp)
+        mol_g = y / mean_mw_g_mol   # mol product per gram of propellant
         entries.append({
-            "species":    sp,
-            "phase":      "condensed" if is_condensed else "gas",
-            "mol_per_mol": 0.0,            # not applicable for blended propellant
+            "species":     sp,
+            "phase":       "condensed" if cond else "gas",
+            "mol_per_mol": 0.0,          # not applicable for blended propellant
             "mol_per_kg":  round(mol_g * 1000.0, 4),
-            "mol_pct":     round(y / n_gas_total * 100.0, 4) if (not is_condensed and n_gas_total > 0) else 0.0,
-            "mass_pct":    round(y * mw_sp / mean_mw_g_mol * mean_mw_g_mol, 4),  # = y × MW_sp / mean_MW × 100 … simplified:
+            # Mol% on gas-phase basis (condensed species → 0)
+            "mol_pct":     round(y / n_gas_total * 100.0, 4) if (not cond and n_gas_total > 0) else 0.0,
+            # Mass% = y_i × MW_i / Σ(y_j × MW_j) × 100
+            "mass_pct":    round(y * mw_sp / total_mass_weight * 100.0, 4),
         })
-        # Fix mass_pct: mass fraction of species = y_i × MW_i / Σ(y_j × MW_j) × 100
-        # Since mean_MW = Σ(y_j × MW_j), mass_pct = y_i × MW_i / mean_MW × 100
-        entries[-1]["mass_pct"] = round(y * mw_sp / mean_mw_g_mol * 100.0, 4)
 
     gas_rows  = sorted([e for e in entries if e["phase"] == "gas"],      key=lambda e: -e["mol_pct"])
     cond_rows = sorted([e for e in entries if e["phase"] == "condensed"], key=lambda e: -e["mass_pct"])
-    return gas_rows + cond_rows, []
+    return gas_rows + cond_rows, excluded
 
 
 def density_scale_vod(
