@@ -1105,6 +1105,10 @@ def _parse_cea_full_output(raw: str) -> dict[str, Any]:
     mf_c: dict[str, float] = {}
     mf_t: dict[str, float] = {}
     mf_e: dict[str, float] = {}
+    # Species that CEA converged but below the display threshold (0 < y ≤ 1e-7)
+    # These form the "excluded" species list for the product table footnote.
+    cea_excluded_chamber: list[str] = []
+
     mf_m = _re.search(r"MOLE FRACTIONS(.*?)(?:\n\n|\Z)", raw, _re.DOTALL | _re.IGNORECASE)
     if mf_m:
         for line in mf_m.group(1).splitlines():
@@ -1123,12 +1127,17 @@ def _parse_cea_full_output(raw: str) -> dict[str, Any]:
             if len(vals) == 3:
                 if vals[0] > 1e-7:
                     mf_c[species] = vals[0]
+                elif vals[0] > 0:
+                    cea_excluded_chamber.append(species)
                 if vals[1] > 1e-7:
                     mf_t[species] = vals[1]
                 if vals[2] > 1e-7:
                     mf_e[species] = vals[2]
-            elif len(vals) == 1 and vals[0] > 1e-7:
-                mf_c[species] = mf_t[species] = mf_e[species] = vals[0]
+            elif len(vals) == 1:
+                if vals[0] > 1e-7:
+                    mf_c[species] = mf_t[species] = mf_e[species] = vals[0]
+                elif vals[0] > 0:
+                    cea_excluded_chamber.append(species)
 
     def _top15(d: dict[str, float]) -> dict[str, float]:
         return dict(sorted(d.items(), key=lambda x: -x[1])[:15])
@@ -1140,6 +1149,8 @@ def _parse_cea_full_output(raw: str) -> dict[str, Any]:
     out["mole_fractions_exit"]          = _top15(mf_e)
     # Full (uncapped) chamber fractions — used for product distribution table
     out["mole_fractions_chamber_full"]  = dict(sorted(mf_c.items(), key=lambda x: -x[1]))
+    # Species that appeared in CEA output but below display threshold (0 < y ≤ 1e-7)
+    out["cea_excluded_species"]         = cea_excluded_chamber
     return out
 
 

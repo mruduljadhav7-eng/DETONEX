@@ -562,12 +562,22 @@ _PRODUCT_MW: dict[str, float] = {
     "C2H2":     26.038,
 }
 
-# Full candidate-species pool the BKW/SR model considers for any CHNO explosive.
-# Species not produced for a given stoichiometry appear in the "excluded" list.
+# Full candidate-species pool the BKW/SR model considers for CHNO explosives.
+# Species with mol/g < 1e-9 from the SR rules are "excluded" for a given
+# stoichiometry and appear in the product-table footnote (EXPLO5 convention).
 _SR_CANDIDATE_POOL: list[str] = [
+    # Primary SR products
     "N2", "H2O", "CO2", "CO", "O2", "H2", "C(d)",
-    "NH3", "HCN", "NO", "N2O", "CH4", "HCOOH",
-    "H2O(l)", "N2O3", "NO2", "O3", "C(Liq.1)", "C(Liq.2)",
+    # Nitrogen/hydrogen minor species
+    "NH3", "HCN", "NO", "N2O", "N2H4", "HCNO",
+    # Carbon/hydrogen minor species
+    "CH4", "HCOOH", "CH2O2", "C2H2", "C2H4",
+    # Oxygen/nitrogen oxides
+    "NO2", "N2O3", "N2O4", "O3",
+    # Condensed phases (liquid/high-T)
+    "H2O(l)", "C(Liq.1)", "C(Liq.2)",
+    # Radical/atom species (present at high T in equilibrium calcs)
+    "OH", "H", "O", "N",
 ]
 
 
@@ -613,7 +623,7 @@ def format_product_table(
     entries: list[dict] = []
 
     for sp, mol_g in gaseous.items():
-        if mol_g < 1e-12:
+        if mol_g < 1e-9:          # EXPLO5 rounding threshold: < 1e-9 mol/g → excluded
             continue
         mw = _PRODUCT_MW.get(sp, 30.0)
         entries.append({
@@ -626,7 +636,7 @@ def format_product_table(
         })
 
     for sp, mol_g in condensed.items():
-        if mol_g < 1e-12:
+        if mol_g < 1e-9:          # EXPLO5 rounding threshold: < 1e-9 mol/g → excluded
             continue
         display = "C(d)" if sp == "C" else sp
         mw = _PRODUCT_MW.get(sp if sp != "C" else "C(d)", 12.011)
@@ -654,25 +664,33 @@ def format_product_table(
 def format_product_table_from_mole_fractions(
     mole_fractions: dict[str, float],
     mean_mw_g_mol: float,
+    cea_excluded_species: list[str] | None = None,
 ) -> tuple[list[dict], list[str]]:
     """
     Format CEA combustion products from chamber mole fractions into the same
     EXPLO5-style 4-column table used by format_product_table.
 
-    For combustion products the mol/mol column is omitted (set to 0) because
-    the reactant is a formulation, not a single molecule.
+    Columns:
+      mol/mol mixture  = y_i (mole fraction — moles of species per mole of gas mixture)
+      mol/kg propellant= y_i / mean_mw × 1000
+      Mol%             = gas-phase mole fraction × 100 (condensed → 0)
+      Mass%            = y_i × MW_i / Σ(y_j × MW_j) × 100
 
     Species with mole fraction below _TRACE_THRESHOLD (0.005%) are considered
     trace and are excluded from the main table, appearing in the excluded list.
+    Additionally, species that CEA converged to but reported below its own
+    convergence threshold (0 < y ≤ 1e-7) are accepted via cea_excluded_species
+    and merged into the returned excluded list.
 
     Args:
-        mole_fractions: {species: mole_fraction} at chamber station from CEA
-        mean_mw_g_mol:  mean molecular weight of the gas mixture (g/mol),
-                        taken from CEA chamber station MW field.
+        mole_fractions:      {species: mole_fraction} at chamber station from CEA
+        mean_mw_g_mol:       mean molecular weight of the gas mixture (g/mol)
+        cea_excluded_species: species CEA considered but reported below 1e-7;
+                              passed through directly to the excluded list
 
     Returns:
         (entries, excluded_species)
-        excluded_species: trace species (y < TRACE_THRESHOLD) found in CEA output
+        excluded_species: trace + CEA-below-threshold species (footnote)
     """
     if mean_mw_g_mol <= 0:
         mean_mw_g_mol = 25.0
@@ -738,7 +756,8 @@ def format_product_table_from_mole_fractions(
         entries.append({
             "species":     sp,
             "phase":       "condensed" if cond else "gas",
-            "mol_per_mol": 0.0,          # not applicable for blended propellant
+            # mol/mol: moles of species per mole of gas mixture = mole fraction y_i
+            "mol_per_mol": round(y, 6),
             "mol_per_kg":  round(mol_g * 1000.0, 4),
             # Mol% on gas-phase basis (condensed species → 0)
             "mol_pct":     round(y / n_gas_total * 100.0, 4) if (not cond and n_gas_total > 0) else 0.0,
@@ -748,7 +767,12 @@ def format_product_table_from_mole_fractions(
 
     gas_rows  = sorted([e for e in entries if e["phase"] == "gas"],      key=lambda e: -e["mol_pct"])
     cond_rows = sorted([e for e in entries if e["phase"] == "condensed"], key=lambda e: -e["mass_pct"])
-    return gas_rows + cond_rows, excluded
+
+    # Merge trace-threshold excluded with CEA's own below-threshold list
+    cea_excl_merged = list(cea_excluded_species) if cea_excluded_species else []
+    # Avoid duplicating species already in the footnote from the threshold pass
+    all_excluded = excluded + [s for s in cea_excl_merged if s not in excluded]
+    return gas_rows + cond_rows, all_excluded
 
 
 def density_scale_vod(

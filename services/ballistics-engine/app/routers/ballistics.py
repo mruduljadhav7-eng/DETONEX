@@ -1084,11 +1084,12 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
         _chamber_mw = float(
             (nozzle_stations_raw.get("chamber") or {}).get("MW") or 25.0
         )
+        _cea_excl_sp = nozzle_stations_raw.get("cea_excluded_species") or []
         if _mf_chamber_full and _chamber_mw > 0:
             try:
                 from app.services.bkw_eos import format_product_table_from_mole_fractions
                 _comb_entries, _comb_excl = format_product_table_from_mole_fractions(
-                    _mf_chamber_full, _chamber_mw
+                    _mf_chamber_full, _chamber_mw, cea_excluded_species=_cea_excl_sp
                 )
                 tc["combustion_products"] = [
                     e if isinstance(e, dict) else e.model_dump()
