@@ -53,6 +53,11 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from app.services.bkw_eos import (
+    format_product_table as _bkw_format_product_table,
+    predict_products_chno as _bkw_predict_products,
+)
+
 # ---------------------------------------------------------------------------
 # JWL (Jones-Wilkins-Lee) Equation-of-State parameters per explosive compound
 #
@@ -1604,6 +1609,45 @@ def compute_cj(
         _ob_sum += (_w_norm / _chno["MW"]) * (_chno["O"] - 2.0 * _chno["C"] - 0.5 * _chno["H"])
     oxygen_balance_pct = round(_ob_sum * 1600.0, 2) if _ob_ok else None
 
+    # ── BKW/SR product distribution table (EXPLO5-style) ─────────────────────
+    # Build blend elemental formula per gram of HE fraction, then call
+    # predict_products_chno and format_product_table to get the 4-column table.
+    _det_products: list[dict] | None = None
+    _det_excluded: list[str] | None = None
+    try:
+        _blend_C = _blend_H = _blend_N = _blend_O = 0.0
+        _he_mw_inv = 0.0
+        for _w_norm, _name in det_name_fracs:
+            _chno = _CHNO_FORMULA.get(_norm(_name))
+            if _chno is None:
+                continue
+            _mw = _chno["MW"]
+            _frac_in_he = _w_norm / w_det_total
+            _mol_comp = _frac_in_he / _mw        # mol of compound per g of HE
+            _blend_C  += _mol_comp * _chno.get("C", 0)
+            _blend_H  += _mol_comp * _chno.get("H", 0)
+            _blend_N  += _mol_comp * _chno.get("N", 0)
+            _blend_O  += _mol_comp * _chno.get("O", 0)
+            _he_mw_inv += _frac_in_he / _mw
+        # Effective/harmonic-mean MW of the HE fraction (g/mol)
+        _he_formula_mw = 1.0 / _he_mw_inv if _he_mw_inv > 0 else 100.0
+        # Treat "1 gram of HE blend" as the formula unit (mw_g_mol = 1.0 here
+        # means mol/g × 1 = mol/g; pass effective MW for meaningful mol/mol column)
+        _blend_formula = {
+            "C": _blend_C, "H": _blend_H,
+            "N": _blend_N, "O": _blend_O,
+        }
+        _bkw_prods = _bkw_predict_products(_blend_formula, 1.0)
+        _entries, _excl = _bkw_format_product_table(
+            _bkw_prods.gaseous,
+            _bkw_prods.condensed,
+            _he_formula_mw,
+        )
+        _det_products = _entries
+        _det_excluded = _excl
+    except Exception:
+        pass  # product table is informational — never block the main result
+
     return {
         "D_m_per_s": round(D_km_s * 1000.0, 0),
         "P_GPa": round(P_cj_gpa, 2),
@@ -1628,6 +1672,8 @@ def compute_cj(
         "gas_volume_STP_dm3_kg":    round(_gas_volume_STP, 1),
         "oxygen_balance_pct":       oxygen_balance_pct,
         "compression_energy_kJ_kg": round(_compression_energy, 1),
+        "detonation_products":      _det_products,
+        "excluded_products":        _det_excluded,
     }
 
 

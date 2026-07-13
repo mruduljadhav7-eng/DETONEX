@@ -256,6 +256,16 @@ class IspCorrectionBreakdown(BaseModel):
     delta_isp_s: float | None = None
 
 
+class ProductEntry(BaseModel):
+    """One row in an EXPLO5-style product distribution table."""
+    species: str = Field(..., description="Product species name")
+    phase: str = Field("gas", description="'gas' or 'condensed'")
+    mol_per_mol: float = Field(0.0, description="mol of product per mol of explosive")
+    mol_per_kg: float = Field(0.0, description="mol of product per kg of explosive")
+    mol_pct: float = Field(0.0, description="Mole % (gas-phase basis; 0 for condensed)")
+    mass_pct: float = Field(0.0, description="Mass % of product in total products")
+
+
 class ThermochemResult(BaseModel):
     Isp_s: float | None = None
     c_star_m_s: float | None = None
@@ -267,6 +277,8 @@ class ThermochemResult(BaseModel):
     correction_breakdown: IspCorrectionBreakdown | None = None
     validation_warnings: list[str] = []
     products_mole_fractions: dict[str, float] = {}
+    combustion_products: list[ProductEntry] = []
+    combustion_excluded_products: list[str] = []
 
 
 class IBResult(BaseModel):
@@ -559,6 +571,8 @@ class DetonationResult(BaseModel):
     gas_volume_STP_dm3_kg: float | None = Field(None, description="Volume of gaseous products at STP (dm³/kg)")
     oxygen_balance_pct: float | None = Field(None, description="Oxygen balance (%) = (O−2C−H/2)×1600/MW; None for formulations")
     compression_energy_kJ_kg: float | None = Field(None, description="Compression energy (kJ/kg) = ½×P_CJ×ΔV×1000")
+    detonation_products: list[ProductEntry] | None = Field(None, description="EXPLO5-style product distribution table (BKW/SR rules)")
+    excluded_products: list[str] | None = Field(None, description="Species considered but not produced by SR rules")
 
 
 class NozzleStation(BaseModel):

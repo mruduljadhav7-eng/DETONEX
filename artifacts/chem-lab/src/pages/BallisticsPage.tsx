@@ -30,7 +30,9 @@ import type {
   SolverProvenance,
   SolverBlock,
   SolverBlocks,
+  ProductEntry,
 } from "@workspace/shared-types";
+import { ProductTable } from "@/components/ballistics/ProductTable";
 import {
   saveFormulation, saveRecoveryDraft, getRecoveryDraft, clearRecoveryDraft, getSaved,
   type FormulationSnapshot, type RecoveryDraft,
@@ -14010,6 +14012,16 @@ function ResultsModal({
                         />;
                   })()}
 
+                  {/* EXPLO5-style combustion product distribution table */}
+                  {tabPhysics?.combustion_products && tabPhysics.combustion_products.length > 0 && (
+                    <ProductTable
+                      entries={tabPhysics.combustion_products}
+                      excludedSpecies={tabPhysics.combustion_excluded_products ?? []}
+                      title="Combustion Products (Chamber)"
+                      showMolPerMol={true}
+                    />
+                  )}
+
                   {/* Optimal O/F callout */}
                   {(() => {
                     const ispOf = tabPhysics.isp_of_curve;
@@ -14486,6 +14498,15 @@ function ResultsModal({
                         </div>
                       );
                     })()}
+                    {/* Detonation product distribution table (EXPLO5-style) */}
+                    {det.detonation_products && det.detonation_products.length > 0 && (
+                      <ProductTable
+                        entries={det.detonation_products}
+                        excludedSpecies={det.excluded_products ?? []}
+                        title="Detonation Products"
+                        showMolPerMol={true}
+                      />
+                    )}
                     {/* Method + references */}
                     <div className="px-3 py-2.5 bg-muted/8 border border-border/30 rounded-lg space-y-1.5">
                       <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Method</p>

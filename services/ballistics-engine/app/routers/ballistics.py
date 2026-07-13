@@ -1074,6 +1074,30 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
     if _mf:
         tc["products_mole_fractions"] = _mf
 
+    # Build combustion product distribution table from full chamber mole fractions
+    if is_rocket and nozzle_stations_raw:
+        _mf_chamber_full = (
+            nozzle_stations_raw.get("mole_fractions_chamber_full")
+            or nozzle_stations_raw.get("mole_fractions_chamber")
+            or {}
+        )
+        _chamber_mw = float(
+            (nozzle_stations_raw.get("chamber") or {}).get("MW") or 25.0
+        )
+        if _mf_chamber_full and _chamber_mw > 0:
+            try:
+                from app.services.bkw_eos import format_product_table_from_mole_fractions
+                _comb_entries, _comb_excl = format_product_table_from_mole_fractions(
+                    _mf_chamber_full, _chamber_mw
+                )
+                tc["combustion_products"] = [
+                    e if isinstance(e, dict) else e.model_dump()
+                    for e in _comb_entries
+                ]
+                tc["combustion_excluded_products"] = _comb_excl
+            except Exception as _cpe:
+                logger.warning("Combustion product table failed (non-fatal): %s", _cpe)
+
     engine = _get_engine()
     reg_result = _lookup_regression_knn(engine, comps, req.propellant_class)
     if reg_result is None:

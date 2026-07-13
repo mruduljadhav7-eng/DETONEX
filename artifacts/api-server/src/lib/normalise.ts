@@ -133,6 +133,16 @@ export function normaliseEvaluateResponse(raw: any): NormalisedPhysicsResult {
       raw.nozzle_stations?.mole_fractions ??
       null,
 
+    combustion_products:
+      raw.combustion_products ??
+      raw.thermochem?.combustion_products ??
+      null,
+
+    combustion_excluded_products:
+      raw.combustion_excluded_products ??
+      raw.thermochem?.combustion_excluded_products ??
+      null,
+
     solverBlocks:
       raw.solverBlocks ??
       (raw.solver_blocks ? camelCaseSolverBlocks(raw.solver_blocks) : null),

@@ -90,6 +90,15 @@ interface ReportFormulation {
   literature_basis?: { key_references?: Array<{ citation: string; doi?: string | null; relevance: string }> };
 }
 
+interface ReportProductEntry {
+  species: string;
+  phase: "gas" | "condensed";
+  mol_per_mol: number;
+  mol_per_kg: number;
+  mol_pct: number;
+  mass_pct: number;
+}
+
 interface ReportDetonation {
   D_m_per_s: number;
   P_GPa: number;
@@ -104,6 +113,8 @@ interface ReportDetonation {
     jwl_coverage_frac?: number;
     ingredient_coverage?: Array<{ name: string; mass_fraction: number; source?: string; is_detonating?: boolean }>;
   } | null;
+  detonation_products?: ReportProductEntry[] | null;
+  excluded_products?: string[] | null;
 }
 
 interface ReportPhysicsData {
@@ -800,6 +811,80 @@ export function downloadFormulationPDF(opts: {
       doc.setTextColor(...WARNING_COLOR);
       doc.text(noteLines, 14, y);
       y += noteLines.length * 4 + 3;
+    }
+
+    // ── Detonation product distribution table ─────────────────────────────────
+    if (det.detonation_products && det.detonation_products.length > 0) {
+      const prods = det.detonation_products;
+      const rowsNeeded = prods.length * 6 + 28;
+      y = checkPageBreak(doc, y, rowsNeeded, pageH);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(...SECTION_TEXT);
+      doc.text("Detonation Products (BKW/Springall-Roberts)", 14, y);
+      y += 4;
+
+      type ProdRow = [string, string, string, string, string];
+      const prodRows: ProdRow[] = prods.map((e): ProdRow => [
+        e.species + (e.phase === "condensed" ? " (s)" : ""),
+        e.mol_per_mol > 0 ? e.mol_per_mol.toFixed(4) : "—",
+        e.mol_per_kg.toFixed(2),
+        e.phase === "condensed" ? "—" : e.mol_pct.toFixed(2),
+        e.mass_pct.toFixed(2),
+      ]);
+      // totals row
+      const totalMolKg  = prods.reduce((s, e) => s + e.mol_per_kg, 0);
+      const totalMolPct = prods.filter(e => e.phase === "gas").reduce((s, e) => s + e.mol_pct, 0);
+      const totalMassPct = prods.reduce((s, e) => s + e.mass_pct, 0);
+      prodRows.push(["Total", "—", totalMolKg.toFixed(2), totalMolPct.toFixed(2), totalMassPct.toFixed(2)]);
+
+      autoTable(doc, {
+        startY: y,
+        head: [["Species", "mol/mol", "mol/kg", "Mol%", "Mass%"]],
+        body: prodRows,
+        headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontSize: 9, fontStyle: "bold" },
+        bodyStyles: { textColor: BODY_TEXT, fontSize: 9, font: "courier" },
+        alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
+        margin: { left: 14, right: 14 },
+        columnStyles: {
+          0: { cellWidth: "auto" },
+          1: { cellWidth: 22, halign: "right" },
+          2: { cellWidth: 22, halign: "right" },
+          3: { cellWidth: 18, halign: "right" },
+          4: { cellWidth: 18, halign: "right" },
+        },
+        theme: "plain",
+        didParseCell: (data) => {
+          // bold/grey totals row + italic condensed
+          if (data.section === "body" && data.row.index === prodRows.length - 1) {
+            data.cell.styles.fontStyle = "bold";
+            data.cell.styles.textColor = [100, 116, 139] as [number, number, number];
+          }
+          if (data.section === "body" && data.column.index === 0 &&
+              String(data.cell.raw ?? "").endsWith("(s)")) {
+            data.cell.styles.fontStyle = "italic";
+            data.cell.styles.textColor = [100, 116, 139] as [number, number, number];
+          }
+        },
+      });
+      y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 2;
+
+      if (det.excluded_products && det.excluded_products.length > 0) {
+        doc.setFont("helvetica", "italic");
+        doc.setFontSize(7);
+        doc.setTextColor(148, 163, 184);
+        const exclLine = `Excluded (negligible): ${det.excluded_products.join("; ")}`;
+        const exclLines = doc.splitTextToSize(exclLine, pageW - 28);
+        doc.text(exclLines, 14, y);
+        y += exclLines.length * 3.5 + 2;
+      }
+
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(7);
+      doc.setTextColor(148, 163, 184);
+      doc.text("Mol% on gas-phase basis; condensed phases (s) contribute to Mass% only.", 14, y);
+      y += 5;
     }
   }
 

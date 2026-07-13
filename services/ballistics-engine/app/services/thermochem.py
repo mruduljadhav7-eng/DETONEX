@@ -1134,10 +1134,12 @@ def _parse_cea_full_output(raw: str) -> dict[str, Any]:
         return dict(sorted(d.items(), key=lambda x: -x[1])[:15])
 
     # mole_fractions stays exit-plane for backward compatibility
-    out["mole_fractions"]         = _top15(mf_e)
-    out["mole_fractions_chamber"] = _top15(mf_c)
-    out["mole_fractions_throat"]  = _top15(mf_t)
-    out["mole_fractions_exit"]    = _top15(mf_e)
+    out["mole_fractions"]               = _top15(mf_e)
+    out["mole_fractions_chamber"]       = _top15(mf_c)
+    out["mole_fractions_throat"]        = _top15(mf_t)
+    out["mole_fractions_exit"]          = _top15(mf_e)
+    # Full (uncapped) chamber fractions — used for product distribution table
+    out["mole_fractions_chamber_full"]  = dict(sorted(mf_c.items(), key=lambda x: -x[1]))
     return out
 
 

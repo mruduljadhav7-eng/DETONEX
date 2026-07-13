@@ -507,6 +507,202 @@ def estimate_cj_bkw(
 # Density correction — linear D–ρ scaling from BKW theory
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# EXPLO5-style product table formatting
+# ---------------------------------------------------------------------------
+
+# Extended MW lookup including condensed phases and common CEA/combustion species
+_PRODUCT_MW: dict[str, float] = {
+    **SPECIES_MW,
+    # Condensed carbon phases
+    "C":        12.011,
+    "C(d)":     12.011,
+    "C(gr)":    12.011,
+    "C(s)":     12.011,
+    "C(Liq.1)": 12.011,
+    "C(Liq.2)": 12.011,
+    # Common combustion/detonation products not in SPECIES_MW
+    "OH":       17.008,
+    "H":         1.008,
+    "O":        16.000,
+    "N":        14.007,
+    "NH2":      16.023,
+    "HCl":      36.461,
+    "HF":       20.006,
+    "Cl2":      70.906,
+    "ClO":      51.452,
+    "AlCl":     62.434,
+    "AlCl3":   133.340,
+    "Al2O3":   101.961,
+    "Al2O3(s)":101.961,
+    "AlO":      42.980,
+    "AlOH":     43.988,
+    "MgO":      40.304,
+    "NO2":      46.006,
+    "N2O":      44.013,
+    "N2O3":     76.012,
+    "N2O4":     92.011,
+    "N2H4":     32.045,
+    "H2O(l)":   18.015,
+    "O3":       48.000,
+    "CH2O2":    46.026,
+    "HCOOH":    46.026,
+    "CH3OH":    32.042,
+    "HCNO":     43.025,
+    "CNO":      42.017,
+    "C2H2":     26.038,
+}
+
+# Species the BKW/SR model always considers but cannot produce for CHNO explosives
+# (appears in EXPLO5 "excluded species" list for stoichiometry reasons)
+_SR_EXCLUDED_CANDIDATES: list[str] = [
+    "C(Liq.1)", "C(Liq.2)", "H2O(l)", "N2O3", "NO2", "O3",
+]
+
+
+def format_product_table(
+    gaseous: dict[str, float],
+    condensed: dict[str, float],
+    mw_g_mol: float,
+) -> tuple[list[dict], list[str]]:
+    """
+    Format BKW/SR product distribution into EXPLO5-style 4-column table.
+
+    Columns:
+      mol/mol explosive  = mol_per_g × mw_g_mol
+      mol/kg explosive   = mol_per_g × 1000
+      Mol%               = species_mol_g / total_gas_mol_g × 100  (gas-phase basis)
+      Mass%              = species_mol_g × MW_species / total_product_mass × 100
+
+    Condensed-phase species have Mol% = 0 (excluded from gas-phase denominator).
+    Rows sorted: gas species by Mol% descending, then condensed by Mass% descending.
+
+    Args:
+        gaseous:   {species_name: mol_per_g} for gaseous products
+        condensed: {species_name: mol_per_g} for condensed products
+        mw_g_mol:  formula/molecular weight of reactant explosive (g/mol).
+                   For a blend, pass the harmonic-mean MW of the HE fraction.
+
+    Returns:
+        (entries, excluded_species)
+        entries: list[dict] each with species, phase, mol_per_mol, mol_per_kg,
+                 mol_pct, mass_pct
+        excluded_species: species always excluded by SR rules
+    """
+    n_gas = sum(gaseous.values())
+
+    total_mass = (
+        sum(mol * _PRODUCT_MW.get(sp, 30.0) for sp, mol in gaseous.items())
+        + sum(mol * _PRODUCT_MW.get(sp if sp != "C" else "C(d)", 12.011)
+              for sp, mol in condensed.items())
+    )
+    if total_mass <= 0:
+        total_mass = 1.0
+
+    entries: list[dict] = []
+
+    for sp, mol_g in gaseous.items():
+        if mol_g < 1e-12:
+            continue
+        mw = _PRODUCT_MW.get(sp, 30.0)
+        entries.append({
+            "species": sp,
+            "phase": "gas",
+            "mol_per_mol": round(mol_g * mw_g_mol, 6),
+            "mol_per_kg":  round(mol_g * 1000.0, 4),
+            "mol_pct":     round(mol_g / n_gas * 100.0, 4) if n_gas > 0 else 0.0,
+            "mass_pct":    round(mol_g * mw / total_mass * 100.0, 4),
+        })
+
+    for sp, mol_g in condensed.items():
+        if mol_g < 1e-12:
+            continue
+        display = "C(d)" if sp == "C" else sp
+        mw = _PRODUCT_MW.get(sp if sp != "C" else "C(d)", 12.011)
+        entries.append({
+            "species":    display,
+            "phase":      "condensed",
+            "mol_per_mol": round(mol_g * mw_g_mol, 6),
+            "mol_per_kg":  round(mol_g * 1000.0, 4),
+            "mol_pct":     0.0,
+            "mass_pct":    round(mol_g * mw / total_mass * 100.0, 4),
+        })
+
+    gas_rows  = sorted([e for e in entries if e["phase"] == "gas"],       key=lambda e: -e["mol_pct"])
+    cond_rows = sorted([e for e in entries if e["phase"] == "condensed"],  key=lambda e: -e["mass_pct"])
+    return gas_rows + cond_rows, list(_SR_EXCLUDED_CANDIDATES)
+
+
+def format_product_table_from_mole_fractions(
+    mole_fractions: dict[str, float],
+    mean_mw_g_mol: float,
+) -> tuple[list[dict], list[str]]:
+    """
+    Format CEA combustion products from chamber mole fractions into the same
+    EXPLO5-style 4-column table used by format_product_table.
+
+    For combustion products the mol/mol column is omitted (set to 0) because
+    the reactant is a formulation, not a single molecule.
+
+    Args:
+        mole_fractions: {species: mole_fraction} at chamber station from CEA
+        mean_mw_g_mol:  mean molecular weight of the gas mixture (g/mol),
+                        taken from CEA chamber station MW field.
+
+    Returns:
+        (entries, excluded_species)  — excluded_species is always [] for CEA path
+    """
+    if mean_mw_g_mol <= 0:
+        mean_mw_g_mol = 25.0
+
+    # Normalise so fractions sum to 1
+    total_mf = sum(mole_fractions.values()) or 1.0
+
+    # Patterns that indicate a condensed phase in CEA output
+    _COND_SUFFIXES = ("(s)", "(l)", "(cr)", "(a)", "(b)", "(ii)", "(iii)")
+    _COND_NAMES = frozenset({"C(gr)", "C(s)", "AL2O3", "AL2O3(S)", "MGO(S)", "FE(S)"})
+
+    entries: list[dict] = []
+    n_gas_total = 0.0
+
+    for sp, y_raw in mole_fractions.items():
+        y = y_raw / total_mf
+        if y < 1e-9:
+            continue
+        is_condensed = (
+            any(sp.lower().endswith(s) for s in _COND_SUFFIXES)
+            or sp.upper() in _COND_NAMES
+        )
+        if not is_condensed:
+            n_gas_total += y
+
+    for sp, y_raw in mole_fractions.items():
+        y = y_raw / total_mf
+        if y < 1e-9:
+            continue
+        mw_sp = _PRODUCT_MW.get(sp, _PRODUCT_MW.get(sp.rstrip("(s)").rstrip("(l)"), 25.0))
+        is_condensed = (
+            any(sp.lower().endswith(s) for s in _COND_SUFFIXES)
+            or sp.upper() in _COND_NAMES
+        )
+        mol_g = y / mean_mw_g_mol          # mol per gram of propellant gas mixture
+        entries.append({
+            "species":    sp,
+            "phase":      "condensed" if is_condensed else "gas",
+            "mol_per_mol": 0.0,            # not applicable for blended propellant
+            "mol_per_kg":  round(mol_g * 1000.0, 4),
+            "mol_pct":     round(y / n_gas_total * 100.0, 4) if (not is_condensed and n_gas_total > 0) else 0.0,
+            "mass_pct":    round(y * mw_sp / mean_mw_g_mol * mean_mw_g_mol, 4),  # = y × MW_sp / mean_MW × 100 … simplified:
+        })
+        # Fix mass_pct: mass fraction of species = y_i × MW_i / Σ(y_j × MW_j) × 100
+        # Since mean_MW = Σ(y_j × MW_j), mass_pct = y_i × MW_i / mean_MW × 100
+        entries[-1]["mass_pct"] = round(y * mw_sp / mean_mw_g_mol * 100.0, 4)
+
+    gas_rows  = sorted([e for e in entries if e["phase"] == "gas"],      key=lambda e: -e["mol_pct"])
+    cond_rows = sorted([e for e in entries if e["phase"] == "condensed"], key=lambda e: -e["mass_pct"])
+    return gas_rows + cond_rows, []
+
+
 def density_scale_vod(
     D_ref_m_s: float,
     rho_ref_g_cm3: float,

@@ -133,6 +133,15 @@ export interface JWLResult {
   ingredient_coverage?: JWLIngredientCoverage[];
 }
 
+export interface ProductEntry {
+  species: string;
+  phase: "gas" | "condensed";
+  mol_per_mol: number;
+  mol_per_kg: number;
+  mol_pct: number;
+  mass_pct: number;
+}
+
 export interface DetonationResult {
   D_m_per_s: number;
   P_GPa: number;
@@ -148,6 +157,8 @@ export interface DetonationResult {
   provenance?: string;
   references?: string[];
   jwl?: JWLResult | null;
+  detonation_products?: ProductEntry[] | null;
+  excluded_products?: string[] | null;
 }
 
 export interface GrainProfilePoint {
@@ -409,4 +420,6 @@ export interface NormalisedPhysicsResult {
   nozzle_stations?: NozzleStations | null;
   solverBlocks?: SolverBlocks | null;
   products_mole_fractions?: Record<string, number> | null;
+  combustion_products?: ProductEntry[] | null;
+  combustion_excluded_products?: string[] | null;
 }
