@@ -1609,11 +1609,12 @@ def compute_cj(
         _ob_sum += (_w_norm / _chno["MW"]) * (_chno["O"] - 2.0 * _chno["C"] - 0.5 * _chno["H"])
     oxygen_balance_pct = round(_ob_sum * 1600.0, 2) if _ob_ok else None
 
-    # ── BKW/SR product distribution table (EXPLO5-style) ─────────────────────
+    # ── BKW Gibbs product distribution table (EXPLO5-style) ──────────────────
     # Build blend elemental formula per gram of HE fraction, then call
-    # predict_products_chno and format_product_table to get the 4-column table.
+    # predict_products_chno (Gibbs minimisation) and format_product_table.
     _det_products: list[dict] | None = None
     _det_excluded: list[str] | None = None
+    _bkw_prods: object | None = None
     try:
         _blend_C = _blend_H = _blend_N = _blend_O = 0.0
         _he_mw_inv = 0.0
@@ -1637,7 +1638,11 @@ def compute_cj(
             "C": _blend_C, "H": _blend_H,
             "N": _blend_N, "O": _blend_O,
         }
-        _bkw_prods = _bkw_predict_products(_blend_formula, 1.0)
+        _bkw_prods = _bkw_predict_products(
+            _blend_formula, 1.0,
+            Q_kJ_g=Q_blend * 4.184e-3,
+            rho_g_cm3=rho,
+        )
         _entries, _excl = _bkw_format_product_table(
             _bkw_prods.gaseous,
             _bkw_prods.condensed,
@@ -1674,6 +1679,7 @@ def compute_cj(
         "compression_energy_kJ_kg": round(_compression_energy, 1),
         "detonation_products":      _det_products,
         "excluded_products":        _det_excluded,
+        "t_cj_k":                   (_bkw_prods.t_cj_k if _bkw_prods is not None and _bkw_prods.t_cj_k > 0 else None),
     }
 
 

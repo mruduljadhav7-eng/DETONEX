@@ -573,6 +573,7 @@ class DetonationResult(BaseModel):
     compression_energy_kJ_kg: float | None = Field(None, description="Compression energy (kJ/kg) = ½×P_CJ×ΔV×1000")
     detonation_products: list[ProductEntry] | None = Field(None, description="EXPLO5-style product distribution table (BKW/SR rules)")
     excluded_products: list[str] | None = Field(None, description="Species considered but not produced by SR rules")
+    t_cj_k: float | None = Field(None, description="Chapman-Jouguet temperature (K) from Gibbs equilibrium energy balance")
 
 
 class NozzleStation(BaseModel):

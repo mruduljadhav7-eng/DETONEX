@@ -159,6 +159,7 @@ export interface DetonationResult {
   jwl?: JWLResult | null;
   detonation_products?: ProductEntry[] | null;
   excluded_products?: string[] | null;
+  t_cj_k?: number | null;
 }
 
 export interface GrainProfilePoint {

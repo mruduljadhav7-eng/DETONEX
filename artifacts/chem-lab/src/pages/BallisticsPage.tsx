@@ -14289,6 +14289,7 @@ function ResultsModal({
                       {([
                         { label: "CJ Velocity", value: D_km_s, unit: "km/s", hint: "Chapman-Jouguet detonation front velocity" },
                         { label: "CJ Pressure", value: det.P_GPa.toFixed(2), unit: "GPa", hint: "Chapman-Jouguet pressure at detonation front" },
+                        { label: "CJ Temperature", value: det.t_cj_k != null ? det.t_cj_k.toFixed(0) : "—", unit: "K", hint: "Chapman-Jouguet temperature from Gibbs equilibrium energy balance" },
                         { label: "TNT Equiv.", value: det.tnt_equiv_pct.toFixed(1), unit: "%", hint: "Pressure-basis TNT equivalence (P_CJ / P_CJ,TNT × 100). TNT ref: 21.0 GPa" },
                         { label: "Charge Density", value: det.rho_charge_g_cm3.toFixed(3), unit: "g/cm³", hint: "Harmonic-mean theoretical maximum density of blend" },
                       ] as const).map(({ label, value, unit, hint }) => (

@@ -50,6 +50,8 @@ from __future__ import annotations
 import math
 from typing import NamedTuple
 
+import numpy as _np
+
 # ---------------------------------------------------------------------------
 # BKWN constants (EXPLO5 v6.05 default set)
 # Source: Sućeska (1995); confirmed in attached EXPLO5 output header:
@@ -219,15 +221,16 @@ def bkw_pressure_gpa(
 # ---------------------------------------------------------------------------
 
 class DetonationProducts(NamedTuple):
-    """Product distribution from Modified Springall-Roberts rules."""
+    """Product distribution from Gibbs minimisation (or Modified Springall-Roberts rules)."""
     gaseous: dict[str, float]    # {species: mol per gram explosive}
     condensed: dict[str, float]  # {species: mol per gram explosive}
     n_gas: float                 # total moles gas per gram
     n_cond: float                # total moles condensed per gram
     mean_mw_gas: float           # mean MW of gaseous products (g/mol)
+    t_cj_k: float = 0.0         # Chapman-Jouguet temperature (K); 0 when unavailable
 
 
-def predict_products_chno(
+def _predict_products_sr(
     formula: dict[str, float],
     mw_g_mol: float,
 ) -> DetonationProducts:
@@ -412,7 +415,7 @@ def estimate_cj_bkw(
                         n_gas_mol_g, mean_mw_gas, converged (bool)
     """
     if products is None:
-        products = predict_products_chno(formula, mw_g_mol)
+        products = _predict_products_sr(formula, mw_g_mol)
 
     Q_det_kJ_g = heat_of_detonation_kj_g(hf_kj_mol, mw_g_mol, products)
     if Q_det_kJ_g <= 0:
@@ -800,3 +803,469 @@ def density_scale_vod(
         Scaled detonation velocity (m/s)
     """
     return D_ref_m_s + S * (rho_target_g_cm3 - rho_ref_g_cm3)
+
+
+# =============================================================================
+# Gibbs energy minimisation — BKW-corrected element potential method
+# =============================================================================
+#
+# Reference: White, Johnson & Dantzig (1958) J. Chem. Phys. 28, 751-755;
+#            Sućeska (1995) EXPLO5 manual; McBride & Gordon (1993) NASA RP-1311.
+#
+# Algorithm (outer loop over BKW non-ideality; inner Newton-Raphson):
+#   1. At CJ conditions (T_CJ, V_CJ = 3/(4ρ₀)):
+#      Find πⱼ such that Σᵢ aᵢⱼ exp(Σₖ Aᵢₖ πₖ − G°ᵢ/RT − δᵢ) = bⱼ
+#      where δᵢ = exp(βx)·x·kᵢ(T)/K̄ is the species-specific BKW correction.
+#   2. T_CJ from bisection: Σᵢ nᵢ [H°ᵢ(T_CJ) − H°ᵢ(298.15 K)] = Q_det
+#   3. Condensed carbon: when present, fix π_C = G°_C(gr)(T)/RT and solve
+#      3-element (H, N, O) system; n_C(cond) = b_C − Σ_gas aᵢ_C nᵢ ≥ 0.
+# =============================================================================
+
+# ── 15-species gas pool ─────────────────────────────────────────────────────
+# Element order: C=0, H=1, N=2, O=3
+_EQ_SPECIES: list[str] = [
+    "N2",    "H2O",   "CO2",   "CO",
+    "H2",    "O2",    "NH3",   "HCN",
+    "CH2O2", "CH4",   "OH",    "H",
+    "N",     "O",     "NO",
+]
+
+# Atom matrix rows: [C, H, N, O] per molecule
+_EQ_A_RAW: list[list[int]] = [
+    [0, 0, 2, 0],   # N2
+    [0, 2, 0, 1],   # H2O
+    [1, 0, 0, 2],   # CO2
+    [1, 0, 0, 1],   # CO
+    [0, 2, 0, 0],   # H2
+    [0, 0, 0, 2],   # O2
+    [0, 3, 1, 0],   # NH3
+    [1, 1, 1, 0],   # HCN
+    [1, 2, 0, 2],   # CH2O2 (HCOOH)
+    [1, 4, 0, 0],   # CH4
+    [0, 1, 0, 1],   # OH
+    [0, 1, 0, 0],   # H
+    [0, 0, 1, 0],   # N
+    [0, 0, 0, 1],   # O
+    [0, 0, 1, 1],   # NO
+]
+
+# ── NASA-7 polynomial data (McBride & Gordon 1993; NIST-JANAF 4th ed.) ───────
+# Format: species → (hi_7_coeffs, lo_7_coeffs)
+# hi valid 1000–6000 K; lo valid 200–1000 K.
+_NASA7: dict[str, tuple[tuple, tuple]] = {
+    "N2": (
+        ( 2.95257637,  1.39690040e-3, -4.92631603e-7,  7.86010195e-11, -4.60755204e-15,
+          -9.23948688e+2,  5.87188762),
+        ( 3.53100528, -1.23660988e-4, -5.02999433e-7,  2.43530612e-9, -1.40881235e-12,
+          -1.04697628e+3,  2.96747038),
+    ),
+    "H2O": (
+        ( 2.67703890,  2.97318160e-3, -7.73769690e-7,  9.44334970e-11, -4.26900170e-15,
+          -2.98858940e+4,  6.88255570),
+        ( 4.19864056, -2.03643410e-3,  6.52040211e-6, -5.48797062e-9,  1.77197250e-12,
+          -3.02937267e+4, -8.49032208e-1),
+    ),
+    "CO2": (
+        ( 4.69989610,  2.76109990e-3, -9.98284960e-7,  1.61477570e-10, -9.44303560e-15,
+          -4.87910760e+4, -2.10785760),
+        ( 2.35677352,  8.98459677e-3, -7.12356269e-6,  2.45919022e-9, -1.43699548e-13,
+          -4.83719697e+4,  9.90105222),
+    ),
+    "CO": (
+        ( 2.71518561,  2.06252743e-3, -9.98825771e-7,  2.30053008e-10, -2.03647716e-14,
+          -1.41518724e+4,  7.81868772),
+        ( 3.57953347, -6.10353680e-4,  1.01681433e-6,  9.07005884e-10, -9.04424499e-13,
+          -1.43440860e+4,  3.50840928),
+    ),
+    "H2": (
+        ( 3.33727920, -4.94024731e-5,  4.99456778e-7, -1.79566394e-10,  2.00255376e-14,
+          -9.50158922e+2, -3.20502331),
+        ( 2.34433112,  7.98052075e-3, -1.94781510e-5,  2.01572094e-8, -7.37611761e-12,
+          -9.17935173e+2,  6.83010238e-1),
+    ),
+    "O2": (
+        ( 3.69757819,  6.13519689e-4, -1.25884199e-7,  1.77528148e-11, -1.13643531e-15,
+          -1.23393018e+3,  3.18916558),
+        ( 3.78245636, -2.99673416e-3,  9.84730201e-6, -9.68129509e-9,  3.24372837e-12,
+          -1.06394356e+3,  3.65767573),
+    ),
+    "NH3": (
+        ( 2.63401538,  5.66540916e-3, -1.72762900e-6,  2.38267219e-10, -1.25699705e-14,
+          -6.54074364e+3,  5.75827631),
+        ( 4.30177808, -4.56859174e-3,  2.17403041e-5, -2.28219212e-8,  8.26481031e-12,
+          -6.74072782e+3, -6.21597851e-1),
+    ),
+    "HCN": (
+        ( 3.82517527,  3.16994625e-3, -1.04671920e-6,  1.76234573e-10, -1.11893427e-14,
+           1.44044427e+4,  1.61390983),
+        ( 2.25768010,  1.00512308e-2, -1.33552983e-5,  1.00946699e-8, -3.04030388e-12,
+           1.41891961e+4,  8.94574804),
+    ),
+    "CH2O2": (
+        ( 3.40824622,  8.16071960e-3, -2.77190900e-6,  4.20347510e-10, -2.37010950e-14,
+          -4.83617970e+4,  6.55099070),
+        ( 1.43508144,  1.99202602e-2, -1.99599795e-5,  1.17437593e-8, -3.04876346e-12,
+          -4.79496302e+4,  1.72153616e+1),
+    ),
+    "CH4": (
+        ( 1.65326226,  1.00263099e-2, -3.31661238e-6,  5.36483138e-10, -3.14696758e-14,
+          -1.00095936e+4,  9.90506283),
+        ( 5.14987613, -1.36709788e-2,  4.91800599e-5, -4.84743026e-8,  1.66693956e-11,
+          -1.02466476e+4, -4.64130376),
+    ),
+    "OH": (
+        ( 2.83853033,  1.10741289e-3, -2.94000209e-7,  4.20698729e-11, -2.42289890e-15,
+           3.69780808e+3,  5.84494652),
+        ( 4.12530561, -3.22544939e-3,  6.52764691e-6, -5.79853643e-9,  2.06237379e-12,
+           3.38153812e+3, -6.90289532e-1),
+    ),
+    "H": (
+        ( 2.50000001, -2.30842973e-11,  1.61561948e-14, -4.73515235e-18,  4.98197357e-22,
+           2.54736599e+4, -4.46682914e-1),
+        ( 2.50000000,  0.0,  0.0,  0.0,  0.0,
+           2.54736599e+4, -4.46682914e-1),
+    ),
+    "N": (
+        ( 2.41594400,  1.74890650e-4, -1.19023690e-7,  3.02262450e-11, -2.03609820e-15,
+           5.61337700e+4,  4.64960940),
+        ( 2.50000000,  0.0,  0.0,  0.0,  0.0,
+           5.61046380e+4,  4.19390932),
+    ),
+    "O": (
+        ( 2.54363697, -2.73162486e-5, -4.19029520e-9,  4.95481845e-12, -4.79553694e-16,
+           2.92260120e+4,  4.92229457),
+        ( 3.16826710, -3.27931884e-3,  6.64306396e-6, -6.12806624e-9,  2.11265971e-12,
+           2.91222592e+4,  2.05193346),
+    ),
+    "NO": (
+        ( 3.26071234,  1.19101135e-3, -4.29122646e-7,  6.94481463e-11, -4.03295681e-15,
+           9.92143132e+3,  6.36900469),
+        ( 4.21859896, -4.63988124e-3,  1.10443049e-5, -9.34055507e-9,  2.80541925e-12,
+           9.84523096e+3,  2.28061001),
+    ),
+    "C(gr)": (
+        (-7.52617020e-1,  5.58778210e-3, -1.71629345e-6,  2.43423797e-10, -1.30799399e-14,
+          -1.08367540e+2,  1.20700208e+1),
+        ( 2.22517650,   -5.81383820e-4,  2.27596382e-6, -1.49563946e-9,  3.18609244e-13,
+          -6.07862462e+2,  1.98756434),
+    ),
+}
+
+
+def _nasa7_g_rt(c: tuple, T: float) -> float:
+    """G°/RT from 7-coefficient NASA tuple at temperature T (K)."""
+    a1, a2, a3, a4, a5, a6, a7 = c
+    lT = math.log(T)
+    return (a1 * (1.0 - lT)
+            - a2 * T / 2.0
+            - a3 * T * T / 6.0
+            - a4 * T * T * T / 12.0
+            - a5 * T ** 4 / 20.0
+            + a6 / T
+            - a7)
+
+
+def _nasa7_h_rt(c: tuple, T: float) -> float:
+    """H°/RT from 7-coefficient NASA tuple at temperature T (K)."""
+    a1, a2, a3, a4, a5, a6, a7 = c
+    return (a1
+            + a2 * T / 2.0
+            + a3 * T * T / 3.0
+            + a4 * T * T * T / 4.0
+            + a5 * T ** 4 / 5.0
+            + a6 / T)
+
+
+def _g_rt(species: str, T: float) -> float:
+    """G°/(RT) for *species* at T (K).  Returns large positive for unknowns."""
+    entry = _NASA7.get(species)
+    if entry is None:
+        return 200.0  # penalise unknown species
+    hi, lo = entry
+    return _nasa7_g_rt(hi if T >= 1000.0 else lo, T)
+
+
+def _h_kj_mol(species: str, T: float) -> float:
+    """H°(T) in kJ/mol (absolute enthalpy, includes Δf H° via the a₆ term)."""
+    entry = _NASA7.get(species)
+    if entry is None:
+        return 0.0
+    hi, lo = entry
+    c = hi if T >= 1000.0 else lo
+    return R_GAS * 1e-3 * T * _nasa7_h_rt(c, T)
+
+
+def _sensible_h_kj_mol(species: str, T_K: float, T_ref: float = 298.15) -> float:
+    """H°(T_K) − H°(T_ref) in kJ/mol using NASA-7 absolute enthalpies."""
+    nasa_key = "CH2O2" if species == "HCOOH" else species
+    return _h_kj_mol(nasa_key, T_K) - _h_kj_mol(nasa_key, T_ref)
+
+
+# ── Element-potential Newton-Raphson solver ──────────────────────────────────
+
+def _gibbs_nr(
+    b: "_np.ndarray",
+    A: "_np.ndarray",
+    g_eff: "_np.ndarray",
+    fixed_pots: "dict[int, float] | None" = None,
+    max_iter: int = 120,
+    tol: float = 1e-8,
+) -> "_np.ndarray":
+    """
+    Newton-Raphson for the element-potential equilibrium equations.
+
+    Finds πⱼ (free element potentials) such that
+        nᵢ = exp(Σⱼ Aᵢⱼ πⱼ − g_eff_i)
+    satisfies Σᵢ Aᵢⱼ nᵢ = bⱼ for all free elements j.
+
+    fixed_pots: {element_index: value} for constrained elements.
+    Returns nᵢ (mol/g) array of length n_sp.
+    """
+    n_elem = 4
+    fixed = fixed_pots or {}
+    free = [j for j in range(n_elem) if j not in fixed]
+    n_free = len(free)
+
+    # Adjust g_eff for fixed element potentials
+    g_adj = g_eff.copy()
+    for j_fix, lam_j in fixed.items():
+        g_adj -= A[:, j_fix] * lam_j
+
+    A_f = A[:, free]     # (n_sp, n_free)
+    b_f = b[free]        # (n_free,)
+
+    # Warm-start: pick dominant species for each free element
+    pi = _np.zeros(n_free)
+    for fi, j in enumerate(free):
+        col = A_f[:, fi]
+        k = int(_np.argmax(col))
+        if col[k] > 0:
+            n_guess = max(float(b_f[fi]) / (float(col[k]) ** 2), 1e-20)
+            pi[fi] = (math.log(n_guess) + float(g_adj[k])) / float(col[k])
+
+    n_i = _np.full(A_f.shape[0], 1e-10)
+    for _it in range(max_iter):
+        log_n = A_f @ pi - g_adj
+        _np.clip(log_n, -200.0, 100.0, out=log_n)
+        n_i = _np.exp(log_n)
+
+        R = A_f.T @ n_i - b_f
+        err = float(_np.max(_np.abs(R) / (_np.abs(b_f) + 1e-30)))
+        if err < tol:
+            break
+
+        J = (A_f * n_i[:, None]).T @ A_f   # (n_free, n_free)
+        diag_reg = float(_np.max(_np.abs(J))) * 1e-8 + 1e-30
+        J += _np.eye(n_free) * diag_reg
+
+        try:
+            delta = _np.linalg.solve(J, -R)
+        except _np.linalg.LinAlgError:
+            break
+
+        max_step = float(_np.max(_np.abs(delta)))
+        if max_step > 2.5:
+            delta *= 2.5 / max_step
+        pi += delta
+
+    return n_i
+
+
+# ── BKW-corrected Gibbs solver ────────────────────────────────────────────────
+
+def _solve_gibbs_chno(
+    b: "_np.ndarray",
+    T_K: float,
+    V_cm3_g: float = 0.0,
+    max_bkw_iter: int = 5,
+) -> "tuple[dict[str, float], float]":
+    """
+    Minimise Gibbs energy at (T_K, V_cm3_g) with BKW EOS correction.
+
+    Returns (gas_mol_g, n_C_cond):
+      gas_mol_g  — {species: mol/g of explosive} for gas species
+      n_C_cond   — mol/g for condensed C(gr)
+    """
+    A = _np.array(_EQ_A_RAW, dtype=float)   # (15, 4)
+    n_sp = A.shape[0]
+
+    g_rt_vec = _np.array([_g_rt(sp, T_K) for sp in _EQ_SPECIES])
+    g_C_rt = _g_rt("C(gr)", T_K)
+
+    bkw_corr = _np.zeros(n_sp)
+    n_i = _np.full(n_sp, 1e-10)
+    n_C_cond = 0.0
+
+    for _bkw_it in range(max_bkw_iter if V_cm3_g > 0.0 else 1):
+        g_eff = g_rt_vec + bkw_corr
+
+        # Phase 1: attempt with condensed C (fix π_C = G°_graphite/RT)
+        n_i_new = _gibbs_nr(b, A, g_eff, fixed_pots={0: g_C_rt})
+        n_C_gas = float(A[:, 0] @ n_i_new)
+        n_C_cond_new = b[0] - n_C_gas
+
+        if n_C_cond_new < -1e-9:
+            # Condensed C not stable: solve unconstrained 4-element system
+            n_i_new = _gibbs_nr(b, A, g_eff, fixed_pots=None)
+            n_C_cond_new = 0.0
+
+        n_C_cond = max(0.0, n_C_cond_new)
+
+        if V_cm3_g <= 0.0:
+            n_i = n_i_new
+            break
+
+        # Update BKW correction for next outer iteration
+        n_gas_tot = float(n_i_new.sum())
+        if n_gas_tot < 1e-20:
+            n_i = n_i_new
+            break
+
+        k_vec = _np.array([effective_covolume(sp, T_K) for sp in _EQ_SPECIES])
+        K_bar = float(_np.dot(n_i_new / n_gas_tot, k_vec))
+        V_molar = V_cm3_g / n_gas_tot
+        x = BKWN_KAPPA * K_bar / (V_molar * (T_K + BKWN_THETA) ** BKWN_ALPHA)
+
+        if K_bar > 1e-10:
+            bkw_corr = math.exp(BKWN_BETA * x) * x * k_vec / K_bar
+        else:
+            bkw_corr = _np.zeros(n_sp)
+
+        if _bkw_it > 0 and float(_np.max(_np.abs(n_i_new - n_i) / (n_i + 1e-20))) < 5e-4:
+            n_i = n_i_new
+            break
+
+        n_i = n_i_new
+
+    gas_mol_g: dict[str, float] = {}
+    for k_sp, sp in enumerate(_EQ_SPECIES):
+        mol = float(n_i[k_sp])
+        if mol > 1e-9:
+            key = "HCOOH" if sp == "CH2O2" else sp
+            gas_mol_g[key] = mol
+
+    return gas_mol_g, n_C_cond
+
+
+def _cj_enthalpy_balance(
+    T_K: float,
+    gas_mol_g: "dict[str, float]",
+    n_C_cond: float,
+) -> float:
+    """Σ nᵢ·[H°ᵢ(T_K) − H°ᵢ(298.15 K)] in kJ/g (positive when T_K > 298 K)."""
+    dH = 0.0
+    for sp, n in gas_mol_g.items():
+        dH += n * _sensible_h_kj_mol(sp, T_K)
+    if n_C_cond > 0.0:
+        dH += n_C_cond * _sensible_h_kj_mol("C(gr)", T_K)
+    return dH
+
+
+def _find_tcj(
+    b: "_np.ndarray",
+    Q_kJ_g: float,
+    V_cm3_g: float,
+    T_lo: float = 1200.0,
+    T_hi: float = 6000.0,
+    n_bisect: int = 42,
+) -> "tuple[float, dict[str, float], float]":
+    """
+    Bisect to find T_CJ such that Σ nᵢ·ΔHᵢ(T_CJ) = Q_det (kJ/g).
+    Returns (T_CJ, gas_mol_g, n_C_cond).
+    """
+    def _res(T: float) -> "tuple[float, dict, float]":
+        g, nc = _solve_gibbs_chno(b, T, V_cm3_g)
+        return _cj_enthalpy_balance(T, g, nc) - Q_kJ_g, g, nc
+
+    r_lo, gas_lo, nc_lo = _res(T_lo)
+    if r_lo >= 0:
+        return T_lo, gas_lo, nc_lo
+
+    r_hi, gas_hi, nc_hi = _res(T_hi)
+    if r_hi <= 0:
+        return T_hi, gas_hi, nc_hi
+
+    gas_mid: "dict[str, float]" = {}
+    nc_mid = 0.0
+    T_mid = (T_lo + T_hi) / 2.0
+
+    for _ in range(n_bisect):
+        T_mid = (T_lo + T_hi) / 2.0
+        r_mid, gas_mid, nc_mid = _res(T_mid)
+        if abs(T_hi - T_lo) < 4.0:
+            break
+        if r_mid < 0.0:
+            T_lo = T_mid
+        else:
+            T_hi = T_mid
+
+    return T_mid, gas_mid, nc_mid
+
+
+# ── Public entry point ────────────────────────────────────────────────────────
+
+def predict_products_chno(
+    formula: "dict[str, float]",
+    mw_g_mol: float,
+    Q_kJ_g: "float | None" = None,
+    rho_g_cm3: "float | None" = None,
+) -> DetonationProducts:
+    """
+    Predict CJ detonation products for a CHNO explosive.
+
+    Uses Gibbs energy minimisation (element-potential / Lagrange-multiplier
+    method) with BKW EOS covolume corrections when Q_kJ_g and rho_g_cm3 are
+    supplied, producing EXPLO5-equivalent distributions for major species.
+
+    Falls back silently to Modified Springall-Roberts rules when the
+    thermodynamic inputs are unavailable (e.g. initial KJ-parameter pass).
+
+    Args:
+        formula:   {element: atoms_per_formula_unit}; or atoms/gram if
+                   mw_g_mol = 1.0 (blend-per-gram convention used by compute_cj)
+        mw_g_mol:  formula weight (g/mol); 1.0 for per-gram blends
+        Q_kJ_g:    heat of detonation (kJ/g) from Kamlet-Jacobs Q × 4.184×10⁻³
+        rho_g_cm3: initial charge density (g/cm³) for V_CJ = 3/(4ρ₀)
+
+    Returns:
+        DetonationProducts namedtuple; t_cj_k populated when Q/ρ provided
+    """
+    if Q_kJ_g is None or Q_kJ_g <= 0.0 or rho_g_cm3 is None or rho_g_cm3 <= 0.0:
+        return _predict_products_sr(formula, mw_g_mol)
+
+    scale = 1.0 / mw_g_mol
+    b = _np.array([
+        float(formula.get("C", 0)) * scale,
+        float(formula.get("H", 0)) * scale,
+        float(formula.get("N", 0)) * scale,
+        float(formula.get("O", 0)) * scale,
+    ])
+
+    if b.sum() <= 0.0:
+        return _predict_products_sr(formula, mw_g_mol)
+
+    V_cj = 3.0 / (4.0 * rho_g_cm3)
+
+    try:
+        T_cj, gas_mol_g, n_C_cond = _find_tcj(b, Q_kJ_g, V_cj)
+    except Exception:
+        return _predict_products_sr(formula, mw_g_mol)
+
+    condensed: dict[str, float] = {}
+    if n_C_cond > 1e-9:
+        condensed["C"] = n_C_cond
+
+    n_gas = sum(gas_mol_g.values())
+    mean_mw = (
+        sum(mol * _PRODUCT_MW.get(sp, 30.0) for sp, mol in gas_mol_g.items()) / n_gas
+        if n_gas > 0 else 28.0
+    )
+
+    return DetonationProducts(
+        gaseous=gas_mol_g,
+        condensed=condensed,
+        n_gas=n_gas,
+        n_cond=n_C_cond,
+        mean_mw_gas=mean_mw,
+        t_cj_k=round(T_cj, 1),
+    )
