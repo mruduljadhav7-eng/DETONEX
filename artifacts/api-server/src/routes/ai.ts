@@ -46,7 +46,7 @@ router.get("/ai/status", optionalAuth, (_req: Request, res: Response) => {
   });
 });
 
-router.post("/ai/analyze", requireAuth, async (req: Request, res: Response): Promise<void> => {
+router.post("/ai/analyze", optionalAuth, async (req: Request, res: Response): Promise<void> => {
   const { query_type, query, simulation_result } = req.body ?? {};
 
   if (!query_type) {
