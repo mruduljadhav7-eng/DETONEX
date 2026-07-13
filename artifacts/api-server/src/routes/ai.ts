@@ -1,19 +1,10 @@
 import { Router, type Request, type Response } from "express";
 import { requireAuth, optionalAuth } from "../middlewares/requireAuth.js";
+import { openai } from "@workspace/integrations-openai-ai-server";
 
 const router = Router();
 
-const OLLAMA_URL = process.env.OLLAMA_URL ?? "http://localhost:11434";
-const EDITION = process.env.DETONEX_EDITION ?? "standard";
-
-const MODEL_MAP: Record<string, string> = {
-  standard:     "mistral:7b-instruct-q4_K_M",
-  professional: "qwen2.5:14b-q4_K_M",
-};
-
-function getModel(): string {
-  return process.env.DETONEX_MODEL ?? MODEL_MAP[EDITION] ?? MODEL_MAP.standard;
-}
+const MODEL = "gpt-5.4";
 
 const SYSTEM_PROMPT = `You are DETONEX AI, an expert ballistics and energetic materials analyst embedded in the Detonex Valyris Systems software platform. You assist defence researchers with interpretation of propellant formulation simulation results.
 
@@ -44,36 +35,15 @@ function buildUserPrompt(
   return prompts[queryType] ?? prompts.custom;
 }
 
-router.get("/ai/status", optionalAuth, async (_req: Request, res: Response) => {
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 3000);
-    const ollamaRes = await fetch(`${OLLAMA_URL}/api/tags`, {
-      signal: ctrl.signal,
-    });
-    clearTimeout(timer);
-
-    if (!ollamaRes.ok) throw new Error("Ollama not responding");
-    const data = await ollamaRes.json() as { models?: Array<{ name: string }> };
-    const model = getModel();
-    const loaded = data.models?.some((m) => m.name === model || m.name.startsWith(model.split(":")[0])) ?? false;
-
-    res.json({
-      ollama: "running",
-      model,
-      edition: EDITION,
-      model_loaded: loaded,
-      available_models: data.models?.map((m) => m.name) ?? [],
-    });
-  } catch {
-    res.json({
-      ollama: "unavailable",
-      model: getModel(),
-      edition: EDITION,
-      model_loaded: false,
-      available_models: [],
-    });
-  }
+router.get("/ai/status", optionalAuth, (_req: Request, res: Response) => {
+  res.json({
+    ollama: "running",
+    provider: "replit-ai",
+    model: MODEL,
+    edition: process.env.DETONEX_EDITION ?? "standard",
+    model_loaded: true,
+    available_models: [MODEL],
+  });
 });
 
 router.post("/ai/analyze", requireAuth, async (req: Request, res: Response): Promise<void> => {
@@ -84,13 +54,7 @@ router.post("/ai/analyze", requireAuth, async (req: Request, res: Response): Pro
     return;
   }
 
-  const userMessage = buildUserPrompt(
-    query_type,
-    query,
-    simulation_result
-  );
-
-  const model = getModel();
+  const userMessage = buildUserPrompt(query_type, query, simulation_result);
 
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
@@ -103,63 +67,28 @@ router.post("/ai/analyze", requireAuth, async (req: Request, res: Response): Pro
   };
 
   try {
-    const ollamaRes = await fetch(`${OLLAMA_URL}/api/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model,
-        stream: true,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: userMessage },
-        ],
-        options: {
-          temperature: 0.3,
-          num_predict: 1024,
-        },
-      }),
+    const stream = await openai.chat.completions.create({
+      model: MODEL,
+      max_completion_tokens: 1024,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: userMessage },
+      ],
+      stream: true,
     });
 
-    if (!ollamaRes.ok || !ollamaRes.body) {
-      const errText = await ollamaRes.text().catch(() => "Unknown error");
-      sendEvent({ type: "error", message: `Ollama error: ${errText}` });
-      res.end();
-      return;
-    }
-
-    const reader = ollamaRes.body.getReader();
-    const decoder = new TextDecoder();
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      const chunk = decoder.decode(value, { stream: true });
-      for (const line of chunk.split("\n").filter(Boolean)) {
-        try {
-          const parsed = JSON.parse(line) as {
-            message?: { content?: string };
-            done?: boolean;
-            error?: string;
-          };
-          if (parsed.error) {
-            sendEvent({ type: "error", message: parsed.error });
-            break;
-          }
-          if (parsed.message?.content) {
-            sendEvent({ type: "token", content: parsed.message.content });
-          }
-          if (parsed.done) {
-            sendEvent({ type: "done" });
-          }
-        } catch {
-          // non-JSON line, skip
-        }
+    for await (const chunk of stream) {
+      const content = chunk.choices[0]?.delta?.content;
+      if (content) {
+        sendEvent({ type: "token", content });
       }
     }
+
+    sendEvent({ type: "done" });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Unknown error";
     if (!res.writableEnded) {
-      sendEvent({ type: "error", message: `Failed to connect to Ollama: ${msg}` });
+      sendEvent({ type: "error", message: `AI error: ${msg}` });
     }
   } finally {
     if (!res.writableEnded) res.end();
