@@ -365,10 +365,16 @@ class TempVsLifePoint(BaseModel):
     service_life_years: float
 
 
+class StabiliserComponent(BaseModel):
+    name: str
+    mass_fraction: float
+
+
 class AgeingResult(BaseModel):
     stabiliser_detected: bool
     stabiliser_name: str | None = None
     stabiliser_mass_fraction: float = 0.0
+    stabiliser_components: list[StabiliserComponent] = []
     storage_temp_c: float = 25.0
     service_life_years: float | None = None
     service_life_years_50c: float | None = None

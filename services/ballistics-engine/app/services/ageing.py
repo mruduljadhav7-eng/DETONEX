@@ -216,11 +216,19 @@ STABILISER_KINETICS: dict[str, dict[str, Any]] = {
 # Name normaliser → canonical stabiliser key
 # ---------------------------------------------------------------------------
 STABILISER_NAME_MAP: dict[str, str] = {
-    # DPA
+    # DPA and its primary nitroso stabiliser product
     "diphenylamine": "dpa",
     "dpa": "dpa",
     "n-phenylaniline": "dpa",
     "phenylaniline": "dpa",
+    # N-nitrosodiphenylamine: CAS 86-30-6; DPA's N-nitroso reaction product,
+    # used as a co-stabiliser in some NC-based propellants.
+    # Mapped to DPA kinetics — same Arrhenius parameters within experimental uncertainty.
+    "n-nitrosodiphenylamine": "dpa",
+    "nitrosodiphenylamine": "dpa",
+    "n-nitroso-diphenylamine": "dpa",
+    "ndpa": "dpa",
+    "n-nitrosophenylamine": "dpa",
     # EC
     "ethyl centralite": "ec",
     "ec": "ec",
@@ -515,6 +523,7 @@ def _detect_stabiliser(
     """
     Return (canonical_key, display_name, mass_fraction) for the best-matched
     stabiliser in the component list, or (None, None, 0.0) if none found.
+    Single-stabiliser fast path; see _detect_all_stabilisers for multi-stabiliser.
     """
     best_key: str | None = None
     best_name: str | None = None
@@ -546,6 +555,123 @@ def _detect_stabiliser(
                 best_name = STABILISER_KINETICS[key]["display"]
 
     return best_key, best_name, best_frac
+
+
+def _detect_all_stabilisers(
+    components: list[dict[str, Any]],
+) -> list[tuple[str, str, float]]:
+    """
+    Return [(canonical_key, display_name, mass_fraction)] for ALL recognised
+    stabilisers in the component list.  When the same key appears more than
+    once (e.g. listed twice), mass fractions are summed.
+    Returns an empty list if none are found.
+    """
+    seen: dict[str, float] = {}
+
+    for comp in components:
+        raw = (comp.get("component") or "").strip().lower()
+        role = (comp.get("role") or "").strip().lower()
+        frac = float(comp.get("mass_fraction") or 0.0)
+
+        key = STABILISER_NAME_MAP.get(raw)
+        if key is None:
+            for alias, mapped in STABILISER_NAME_MAP.items():
+                if len(alias) >= 4 and (alias in raw or raw in alias):
+                    key = mapped
+                    break
+        if key is None and role in STABILISER_ROLES:
+            key = "dpa"
+
+        if key is not None:
+            seen[key] = seen.get(key, 0.0) + frac
+
+    return [(k, STABILISER_KINETICS[k]["display"], f) for k, f in seen.items()]
+
+
+# ---------------------------------------------------------------------------
+# Blend helpers — two or more stabilisers present simultaneously
+# ---------------------------------------------------------------------------
+
+def _blend_k_weights(
+    stabilisers: list[tuple[str, str, float]], temp_c: float
+) -> list[tuple[float, float]]:
+    """Return [(weight_i, k_i(T))] for the given temperature."""
+    f_total = sum(f for _, _, f in stabilisers)
+    if f_total <= 0:
+        return []
+    T_K = temp_c + 273.15
+    return [
+        (
+            frac / f_total,
+            math.exp(
+                STABILISER_KINETICS[key]["ln_a_s"]
+                - STABILISER_KINETICS[key]["ea_j_mol"] / (R_GAS * T_K)
+            ),
+        )
+        for key, _, frac in stabilisers
+    ]
+
+
+def _blend_service_life_years(
+    stabilisers: list[tuple[str, str, float]], temp_c: float
+) -> float:
+    """
+    Time (years) when the blended stabiliser pool drops to DEPLETION_THRESHOLD.
+
+    Each stabiliser i depletes independently:
+        S_i(t) = (f_i / f_total) · exp(-k_i(T) · t)
+    Service life = t  where  Σ S_i(t) = DEPLETION_THRESHOLD.
+
+    A sum of exponentials has no closed-form inverse → binary search.
+    """
+    wk = _blend_k_weights(stabilisers, temp_c)
+    if not wk:
+        return 0.0
+
+    t_year_s = 365.25 * 24 * 3600
+    t_lo, t_hi = 0.0, 200.0 * t_year_s  # 200-year window
+
+    for _ in range(60):  # 60 bisections → sub-second precision
+        t_mid = (t_lo + t_hi) / 2.0
+        s = sum(w * math.exp(-k * t_mid) for w, k in wk)
+        if s > DEPLETION_THRESHOLD:
+            t_lo = t_mid
+        else:
+            t_hi = t_mid
+
+    return min(t_hi / t_year_s, 999.0)
+
+
+def _blend_compute_curve(
+    stabilisers: list[tuple[str, str, float]], temp_c: float
+) -> list[dict[str, float]]:
+    """Compute blended stabiliser (%) vs time for TIME_GRID_YEARS at temp_c."""
+    wk = _blend_k_weights(stabilisers, temp_c)
+    dt_yr = TIME_GRID_YEARS / (N_POINTS - 1)
+    dt_s = dt_yr * 365.25 * 24 * 3600
+    curve = []
+    for i in range(N_POINTS):
+        t_s = i * dt_s
+        s_pct = 100.0 * sum(w * math.exp(-k * t_s) for w, k in wk)
+        curve.append({
+            "year": round(i * dt_yr, 3),
+            "stabiliser_pct": round(max(s_pct, 0.0), 4),
+        })
+    return curve
+
+
+def _blend_temp_vs_life_curve(
+    stabilisers: list[tuple[str, str, float]],
+) -> list[dict[str, float]]:
+    """Temperature vs service-life table for a stabiliser blend."""
+    temps = [5.0, 15.0, 25.0, 40.0, 50.0, 60.0]
+    return [
+        {
+            "temp_c": t,
+            "service_life_years": round(_blend_service_life_years(stabilisers, t), 2),
+        }
+        for t in temps
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -584,44 +710,64 @@ def compute_ageing_mission_profile(
     if len(monthly_temps_c) != 12:
         raise ValueError("monthly_temps_c must contain exactly 12 values")
 
-    stab_key, _name, _frac = _detect_stabiliser(components)
-    if stab_key is None:
+    all_stabs = _detect_all_stabilisers(components)
+    if not all_stabs:
         return {"service_life_years": None, "effective_temp_c": None}
 
-    kin = STABILISER_KINETICS[stab_key]
-    ea = kin["ea_j_mol"]
-    ln_a = kin["ln_a_s"]
-
-    # dt for each month (seconds) — use average month length
     dt_month_s = 365.25 * 24 * 3600 / 12.0
     t_year_s = 365.25 * 24 * 3600
 
-    # Sum depletion rate contributions over one year
-    total_rate = sum(_k_at_temp(ea, ln_a, t) * dt_month_s for t in monthly_temps_c)
-    k_eff = total_rate / t_year_s  # effective k in s⁻¹
+    if len(all_stabs) == 1:
+        # Single-stabiliser path — keeps the effective_temp_c calculation
+        stab_key = all_stabs[0][0]
+        kin = STABILISER_KINETICS[stab_key]
+        ea = kin["ea_j_mol"]
+        ln_a = kin["ln_a_s"]
 
-    if k_eff <= 0:
-        return {"service_life_years": 999.0, "effective_temp_c": None}
+        total_rate = sum(_k_at_temp(ea, ln_a, t) * dt_month_s for t in monthly_temps_c)
+        k_eff = total_rate / t_year_s
 
-    sl_s = -math.log(DEPLETION_THRESHOLD) / k_eff
-    sl_yr = min(sl_s / t_year_s, 999.0)
+        if k_eff <= 0:
+            return {"service_life_years": 999.0, "effective_temp_c": None}
 
-    # Back-calculate an "effective temperature" from k_eff using Arrhenius
-    # k_eff = exp(lnA - Ea/(R·T_eff))  →  T_eff = Ea / (R·(lnA - ln(k_eff)))
-    try:
-        denom = ln_a - math.log(k_eff)
-        if denom > 0:
-            t_eff_k = ea / (R_GAS * denom)
-            t_eff_c = round(t_eff_k - 273.15, 1)
-        else:
+        sl_s = -math.log(DEPLETION_THRESHOLD) / k_eff
+        sl_yr = min(sl_s / t_year_s, 999.0)
+
+        try:
+            denom = ln_a - math.log(k_eff)
+            t_eff_c = round(ea / (R_GAS * denom) - 273.15, 1) if denom > 0 else None
+        except (ValueError, ZeroDivisionError):
             t_eff_c = None
-    except (ValueError, ZeroDivisionError):
-        t_eff_c = None
 
-    return {
-        "service_life_years": round(sl_yr, 2),
-        "effective_temp_c": t_eff_c,
-    }
+        return {"service_life_years": round(sl_yr, 2), "effective_temp_c": t_eff_c}
+
+    # Blend path — each stabiliser has its own k_eff under the mission profile.
+    # Per-year survival factor for stabiliser i:
+    #   A_i = exp(-k_eff_i * t_year_s)  where k_eff_i = Σⱼ k_i(Tⱼ)·Δtⱼ / t_year_s
+    # After n years:
+    #   S_blend(n) = Σ (f_i/f_total) · A_i^n
+    # Service life: binary search for n where S_blend(n) = DEPLETION_THRESHOLD.
+    f_total = sum(f for _, _, f in all_stabs)
+    per_stab: list[tuple[float, float]] = []  # (weight, A_i)
+    for key, _, frac in all_stabs:
+        kin = STABILISER_KINETICS[key]
+        ea = kin["ea_j_mol"]
+        ln_a = kin["ln_a_s"]
+        rate = sum(_k_at_temp(ea, ln_a, t) * dt_month_s for t in monthly_temps_c)
+        k_eff_i = rate / t_year_s
+        A_i = math.exp(-k_eff_i * t_year_s) if k_eff_i > 0 else 1.0
+        per_stab.append((frac / f_total, A_i))
+
+    n_lo, n_hi = 0.0, 999.0
+    for _ in range(60):
+        n_mid = (n_lo + n_hi) / 2.0
+        s = sum(w * (A ** n_mid) for w, A in per_stab)
+        if s > DEPLETION_THRESHOLD:
+            n_lo = n_mid
+        else:
+            n_hi = n_mid
+
+    return {"service_life_years": round(n_hi, 2), "effective_temp_c": None}
 
 
 def _temp_vs_life_curve(ea_j_mol: float, ln_a_s: float) -> list[dict[str, float]]:
@@ -658,7 +804,61 @@ def compute_ageing(
     Returns:
         dict ready for AgeingResult schema hydration.
     """
-    stab_key, stab_name, stab_frac = _detect_stabiliser(components)
+    all_stabs = _detect_all_stabilisers(components)
+    stab_key   = all_stabs[0][0] if all_stabs else None
+    stab_name  = all_stabs[0][1] if all_stabs else None
+    stab_frac  = sum(f for _, _, f in all_stabs) if all_stabs else 0.0
+
+    if len(all_stabs) >= 2:
+        # ── Multi-stabiliser blend path ──────────────────────────────────────
+        blend_name = "Blend: " + " + ".join(n for _, n, _ in all_stabs)
+        curves_out: list[dict[str, Any]] = []
+        for t_c in PRECOMPUTE_TEMPS:
+            sl = _blend_service_life_years(all_stabs, t_c)
+            curve = _blend_compute_curve(all_stabs, t_c)
+            curves_out.append({
+                "temp_c": t_c,
+                "service_life_years": round(sl, 2),
+                "curve": curve,
+            })
+        temp_vs_life = _blend_temp_vs_life_curve(all_stabs)
+        sl_at_req = _blend_service_life_years(all_stabs, storage_temp_c)
+        sl_50c    = _blend_service_life_years(all_stabs, 50.0)
+        sl_40c    = _blend_service_life_years(all_stabs, 40.0)
+        # Collect references from all component stabilisers
+        all_refs: list[str] = []
+        seen_refs: set[str] = set()
+        for key, _, _ in all_stabs:
+            for r in STABILISER_KINETICS[key]["refs"]:
+                if r not in seen_refs:
+                    all_refs.append(r)
+                    seen_refs.add(r)
+        return {
+            "stabiliser_detected": True,
+            "stabiliser_name": blend_name,
+            "stabiliser_mass_fraction": round(stab_frac, 4),
+            "stabiliser_components": [
+                {"name": n, "mass_fraction": round(f, 4)}
+                for _, n, f in all_stabs
+            ],
+            "storage_temp_c": storage_temp_c,
+            "service_life_years": round(sl_at_req, 2),
+            "service_life_years_50c": round(sl_50c, 2),
+            "service_life_years_40c": round(sl_40c, 2),
+            "curves": curves_out,
+            "temp_vs_life_curve": temp_vs_life,
+            "provenance": "arrhenius_stabiliser_kinetics",
+            "references": all_refs,
+            "note": (
+                f"Blended stabiliser-depletion ODE (first-order Arrhenius, {len(all_stabs)} stabilisers). "
+                "Each stabiliser depletes independently at its own Arrhenius rate; "
+                "service life is the time for the combined pool to fall to 10 % of its initial total. "
+                "Values are SCREENING ESTIMATES — mandatory STANAG 4110 / MIL-STD-286 "
+                "stability tests required before field use."
+            ),
+            "is_composite": False,
+            "mode": "stabiliser_arrhenius_blend",
+        }
 
     if stab_key is None:
         # Check for composite (AP/HTPB) before falling through
@@ -768,7 +968,7 @@ def compute_ageing(
         "service_life_years_50c": round(sl_50c, 2),
         "service_life_years_40c": round(sl_40c, 2),
         "curves": curves_out,
-        "temp_vs_life": temp_vs_life,
+        "temp_vs_life_curve": temp_vs_life,
         "provenance": "arrhenius_stabiliser_kinetics",
         "references": kin["refs"],
         "note": (
