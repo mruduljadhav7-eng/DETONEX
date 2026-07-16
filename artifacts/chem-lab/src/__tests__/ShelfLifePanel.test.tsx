@@ -1,6 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from "vitest";
 import React from "react";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { AgeingResult } from "@workspace/shared-types";
 
 vi.mock("jszip", () => ({ default: class JSZip {} }));
@@ -185,5 +186,87 @@ describe("ShelfLifePanel — single-species mode", () => {
   it("does NOT show 'Blend — Arrhenius lit.' badge for single-species", () => {
     render(React.createElement(ShelfLifePanel, { ageing: makeSingleSpeciesAgeing("DPA") }));
     expect(screen.queryByText(/Blend — Arrhenius lit\./i)).not.toBeInTheDocument();
+  });
+});
+
+// ── Single-stabiliser planner regression (Task #665 activeKinetics refactor) ───────────
+// These tests exercise the real ShelfLifePanel component (not duplicated helper logic)
+// to confirm that single-species formulations resolve their planner correctly after the
+// activeKinetics refactor: effectiveBlendKinetics must be null (no blend-derived footnote),
+// the acceleration-factor matrix must be non-empty, and the PDF/Preview buttons must render.
+describe("ShelfLifePanel — single-stabiliser planner regression", () => {
+  it("opens the planner and renders a non-empty acceleration-factor matrix for DPA", async () => {
+    const user = userEvent.setup();
+    render(React.createElement(ShelfLifePanel, { ageing: makeSingleSpeciesAgeing("DPA") }));
+
+    // Planner is collapsed by default — toggle it open
+    const toggle = screen.getByText(/Accelerated Ageing Test Planner/i);
+    await user.click(toggle);
+
+    // The table header must appear — confirms the matrix rendered (rows.length > 0)
+    expect(screen.getByText("Accel.")).toBeInTheDocument();
+
+    // At least one acceleration-factor cell must exist (rendered as "{n.n}×")
+    const accelCells = screen.getAllByText(/^\d+(\.\d+)?×$/);
+    expect(accelCells.length).toBeGreaterThan(0);
+
+    // All acceleration factors must be > 1 (test temps default to 65.5, 70, 80 °C > 25 °C storage)
+    for (const cell of accelCells) {
+      const value = parseFloat(cell.textContent!.replace("×", ""));
+      expect(value).toBeGreaterThan(1);
+    }
+  });
+
+  it("does NOT show 'blend-derived' footnote for a single-species formulation", async () => {
+    const user = userEvent.setup();
+    render(React.createElement(ShelfLifePanel, { ageing: makeSingleSpeciesAgeing("DPA") }));
+
+    const toggle = screen.getByText(/Accelerated Ageing Test Planner/i);
+    await user.click(toggle);
+
+    // effectiveBlendKinetics must be null — the footnote "(effective, blend-derived)" must not appear
+    expect(screen.queryByText(/blend-derived/i)).not.toBeInTheDocument();
+    // The blend-mode informational banner must also be absent
+    expect(
+      screen.queryByText(/Effective Eₐ.*back-calculated from blended service-life/i),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows Preview and Download PDF buttons when the single-stabiliser planner has rows", async () => {
+    const user = userEvent.setup();
+    render(React.createElement(ShelfLifePanel, { ageing: makeSingleSpeciesAgeing("DPA") }));
+
+    const toggle = screen.getByText(/Accelerated Ageing Test Planner/i);
+    await user.click(toggle);
+
+    // Both action buttons must be present (they render only when plannerMatrix.rows.length > 0)
+    expect(screen.getByRole("button", { name: /preview/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /download pdf/i })).toBeInTheDocument();
+  });
+
+  it("does NOT show the 'kinetics not available' message for a known single stabiliser", async () => {
+    const user = userEvent.setup();
+    render(React.createElement(ShelfLifePanel, { ageing: makeSingleSpeciesAgeing("DPA") }));
+
+    const toggle = screen.getByText(/Accelerated Ageing Test Planner/i);
+    await user.click(toggle);
+
+    // activeKinetics is non-null for DPA — the fallback message must not appear
+    expect(
+      screen.queryByText(/Client-side kinetics not available/i),
+    ).not.toBeInTheDocument();
+  });
+
+  it("single-stabiliser planner also works for Ethyl Centralite (EC)", async () => {
+    const user = userEvent.setup();
+    render(React.createElement(ShelfLifePanel, { ageing: makeSingleSpeciesAgeing("EC") }));
+
+    const toggle = screen.getByText(/Accelerated Ageing Test Planner/i);
+    await user.click(toggle);
+
+    // EC is a known stabiliser — matrix must render
+    expect(screen.getByText("Accel.")).toBeInTheDocument();
+    const accelCells = screen.getAllByText(/^\d+(\.\d+)?×$/);
+    expect(accelCells.length).toBeGreaterThan(0);
   });
 });
