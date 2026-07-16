@@ -35,4 +35,16 @@ test.describe("stabiliserKinetics module", () => {
     expect(resolveKinetics(undefined)).toBeNull();
     expect(resolveKinetics("")).toBeNull();
   });
+
+  test("resolveKinetics returns null for blend names — never substring-matches single-species keys", () => {
+    // These blend names contain single-species key substrings ("dpa", "ndpa") that would
+    // previously match via the includes() loop — the "Blend:" guard must short-circuit first.
+    expect(resolveKinetics("Blend: DPA + NDPA")).toBeNull();
+    expect(resolveKinetics("Blend: DPA + EC")).toBeNull();
+    expect(resolveKinetics("Blend: EC + Akardite II")).toBeNull();
+    expect(resolveKinetics("blend: DPA + NDPA")).toBeNull();
+    expect(resolveKinetics("BLEND: MNA + PBN")).toBeNull();
+    // Any string starting with "Blend:" (case-insensitive prefix) must return null.
+    expect(resolveKinetics("blend:anything")).toBeNull();
+  });
 });

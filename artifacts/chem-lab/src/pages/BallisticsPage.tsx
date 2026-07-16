@@ -7253,7 +7253,7 @@ function FormulationReportPreviewModal({
   );
 }
 
-function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; formulationName?: string }) {
+export function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; formulationName?: string }) {
   const curves = ageing.curves ?? [];
   const [tempInput, setTempInput] = useState<string>("25");
   const [compareMode, setCompareMode] = useState(false);
