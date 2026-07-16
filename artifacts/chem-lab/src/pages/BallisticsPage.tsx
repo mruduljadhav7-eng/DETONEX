@@ -8426,7 +8426,14 @@ export function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResu
                     Acceleration factors are representative of the blend; validate with isothermal storage data.
                   </p>
                 )}
-                {!activeKinetics && (
+                {ageing.mode === "stabiliser_arrhenius_blend" && !effectiveBlendKinetics && (
+                  <p className="text-[12px] text-amber-600/80 dark:text-amber-400/70 leading-snug bg-amber-500/5 border border-amber-500/20 rounded px-2 py-1.5">
+                    ⚠ Could not derive effective kinetics: the 50 °C service life must be shorter than the
+                    25 °C service life for a valid Arrhenius fit. Check the blend composition or the backend
+                    predictions — the planner cannot run without a physically consistent two-point pair.
+                  </p>
+                )}
+                {!activeKinetics && ageing.mode !== "stabiliser_arrhenius_blend" && (
                   <p className="text-xs text-muted-foreground/50 italic">
                     Client-side kinetics not available for this stabiliser — planner requires Eₐ / ln(A) data.
                   </p>
