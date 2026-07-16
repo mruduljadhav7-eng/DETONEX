@@ -7287,6 +7287,32 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
   // Resolve kinetics for client-side mission profile computation
   const kinetics = useMemo(() => _resolveKinetics(ageing.stabiliser_name), [ageing.stabiliser_name]);
 
+  // For multi-stabiliser blends, back-calculate effective Ea + lnA from the backend's
+  // blended service-life predictions at two temperatures (25 °C and 50 °C).
+  // This lets the accelerated-ageing test planner work for any blend.
+  const effectiveBlendKinetics = useMemo(() => {
+    if (ageing.mode !== "stabiliser_arrhenius_blend") return null;
+    const sl25 = ageing.service_life_years;
+    const sl50 = ageing.service_life_years_50c;
+    if (!sl25 || sl25 <= 0 || !sl50 || sl50 <= 0) return null;
+    const _R = 8.314; // J mol⁻¹ K⁻¹
+    const T1 = 298.15; // 25 °C in K
+    const T2 = 323.15; // 50 °C in K
+    const secPerYear = 365.25 * 86400;
+    // First-order depletion: k = −ln(threshold) / service_life   (threshold = 0.10, so ln(10))
+    const k1 = Math.log(10) / (sl25 * secPerYear); // s⁻¹ at 25 °C
+    const k2 = Math.log(10) / (sl50 * secPerYear); // s⁻¹ at 50 °C
+    if (k2 <= k1) return null; // physically invalid (50 °C must be faster)
+    const ea  = _R * Math.log(k2 / k1) / (1 / T1 - 1 / T2);
+    const lnA = Math.log(k1) + (ea / _R) / T1;
+    if (!isFinite(ea) || !isFinite(lnA) || ea <= 0) return null;
+    return { ea, lnA, confidence: "medium" as const };
+  }, [ageing.mode, ageing.service_life_years, ageing.service_life_years_50c]);
+
+  // Single variable used by the planner: blend effective kinetics when in blend mode,
+  // single-species resolved kinetics otherwise.
+  const activeKinetics = effectiveBlendKinetics ?? kinetics;
+
   // Back-calculate lnA for fallback mode from backend's service_life_years (Ea = 120 kJ/mol)
   const fallbackLnA = useMemo(() => {
     const sl = ageing.service_life_years;
@@ -7410,11 +7436,11 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
 
   // Accelerated ageing test planner matrix
   const plannerMatrix = useMemo(() => {
-    if (!showTestPlanner || !kinetics) return null;
+    if (!showTestPlanner || !activeKinetics) return null;
     const targetYrs = parseFloat(plannerTargetYears);
     const maxDays = parseFloat(plannerMaxDays);
     if (!isFinite(targetYrs) || targetYrs <= 0 || !isFinite(maxDays) || maxDays <= 0) return null;
-    const { ea, lnA } = kinetics;
+    const { ea, lnA } = activeKinetics;
     const kStorage = _clientKAtTemp(ea, lnA, selectedTemp);
     if (kStorage <= 0) return null;
     // Depletion that would be observed after targetYrs at storage temp
@@ -7454,7 +7480,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
       })
       .filter((r): r is NonNullable<typeof r> => r !== null);
     return { rows, depletionAtTarget };
-  }, [showTestPlanner, kinetics, plannerTargetYears, plannerMaxDays, plannerSelectedTemps, selectedTemp]);
+  }, [showTestPlanner, activeKinetics, plannerTargetYears, plannerMaxDays, plannerSelectedTemps, selectedTemp]);
 
   const toggleStab = useCallback((key: string) => {
     setSelectedStabKeys(prev => {
@@ -8394,12 +8420,18 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                 </div>
 
                 {/* Results */}
-                {!kinetics && (
+                {ageing.mode === "stabiliser_arrhenius_blend" && effectiveBlendKinetics && (
+                  <p className="text-[12px] text-blue-600/70 dark:text-blue-400/60 leading-snug bg-blue-500/5 border border-blue-500/15 rounded px-2 py-1.5">
+                    Effective Eₐ / ln(A) back-calculated from blended service-life predictions at 25 °C and 50 °C.
+                    Acceleration factors are representative of the blend; validate with isothermal storage data.
+                  </p>
+                )}
+                {!activeKinetics && (
                   <p className="text-xs text-muted-foreground/50 italic">
                     Client-side kinetics not available for this stabiliser — planner requires Eₐ / ln(A) data.
                   </p>
                 )}
-                {kinetics && plannerMatrix && plannerMatrix.rows.length === 0 && (
+                {activeKinetics && plannerMatrix && plannerMatrix.rows.length === 0 && (
                   <p className="text-xs text-muted-foreground/50 italic">
                     Select at least one oven temperature higher than the current storage temperature ({selectedTemp} °C).
                   </p>
@@ -8517,13 +8549,14 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                     <p className="text-[12px] text-muted-foreground/40 leading-snug">
                       Equivalence: k(T<sub>acc</sub>)·t<sub>acc</sub> = k(T<sub>storage</sub>)·t<sub>service</sub> (Arrhenius, first-order).{" "}
                       Storage: {selectedTemp} °C. Stabiliser: {ageing.stabiliser_name ?? "unknown"}.{" "}
-                      Eₐ = {kinetics ? (kinetics.ea / 1000).toFixed(0) : "??"} kJ mol⁻¹.
+                      Eₐ = {activeKinetics ? (activeKinetics.ea / 1000).toFixed(0) : "??"} kJ mol⁻¹
+                      {effectiveBlendKinetics ? " (effective, blend-derived)" : ""}.
                     </p>
 
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => {
-                          if (!kinetics || !plannerMatrix) return;
+                          if (!activeKinetics || !plannerMatrix) return;
                           setShowMatrixPreview(true);
                         }}
                         className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded border border-border/40 bg-muted/10 hover:bg-muted/20 text-muted-foreground/70 hover:text-foreground/80 transition-colors"
@@ -8535,19 +8568,19 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                       </button>
                       <button
                         onClick={() => {
-                          if (!kinetics || !plannerMatrix) return;
+                          if (!activeKinetics || !plannerMatrix) return;
                           downloadTestMatrixPDF({
                             formulationName: formulationName,
                             docReference: plannerDocRef || undefined,
                             stabiliserName: ageing.stabiliser_name ?? "Unknown",
-                            ea_kJ_mol: kinetics.ea / 1000,
-                            lnA: kinetics.lnA,
+                            ea_kJ_mol: activeKinetics.ea / 1000,
+                            lnA: activeKinetics.lnA,
                             storageTempC: selectedTemp,
                             targetYears: parseFloat(plannerTargetYears),
                             maxDays: parseFloat(plannerMaxDays),
                             depletionAtTarget: plannerMatrix.depletionAtTarget,
                             rows: plannerMatrix.rows,
-                            dataConfidence: kinetics.confidence,
+                            dataConfidence: activeKinetics.confidence,
                           });
                         }}
                         className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded border border-border/40 bg-muted/10 hover:bg-muted/20 text-muted-foreground/70 hover:text-foreground/80 transition-colors"
@@ -8558,20 +8591,20 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                     </div>
 
                     {/* Preview modal */}
-                    {showMatrixPreview && kinetics && plannerMatrix && (
+                    {showMatrixPreview && activeKinetics && plannerMatrix && (
                       <TestMatrixPreviewModal
                         opts={{
                           formulationName: formulationName,
                           docReference: plannerDocRef || undefined,
                           stabiliserName: ageing.stabiliser_name ?? "Unknown",
-                          ea_kJ_mol: kinetics.ea / 1000,
-                          lnA: kinetics.lnA,
+                          ea_kJ_mol: activeKinetics.ea / 1000,
+                          lnA: activeKinetics.lnA,
                           storageTempC: selectedTemp,
                           targetYears: parseFloat(plannerTargetYears),
                           maxDays: parseFloat(plannerMaxDays),
                           depletionAtTarget: plannerMatrix.depletionAtTarget,
                           rows: plannerMatrix.rows,
-                          dataConfidence: kinetics.confidence,
+                          dataConfidence: activeKinetics.confidence,
                         }}
                         onClose={() => setShowMatrixPreview(false)}
                       />
