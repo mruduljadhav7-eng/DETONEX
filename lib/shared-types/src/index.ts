@@ -107,6 +107,7 @@ export interface AgeingResult {
   max_storage_rh_pct?: number | null;
   composite_note?: string | null;
   composite_references?: string[];
+  stabiliser_components?: Array<{ name: string; mass_fraction: number }> | null;
 }
 
 export interface JWLIngredientCoverage {

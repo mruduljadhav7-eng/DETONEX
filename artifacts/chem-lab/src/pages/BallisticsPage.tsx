@@ -46,7 +46,7 @@ import {
   Crosshair, Flame, Wind, Gauge, X, BookOpen, Activity,
   TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Upload, Clock, Sliders, Trophy, Pencil, Sparkles,
   Copy, Check, Thermometer, LayoutGrid, RotateCcw, Sun, Moon, Columns2, Square, CheckSquare,
-  Rocket, Image as ImageIcon,
+  Rocket, Image as ImageIcon, Layers,
 } from "lucide-react";
 
 /* ── Platform icon PNGs ─────────────────────────────────────────────────────── */
@@ -7387,9 +7387,12 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
       selectedRegion === "Temperate" &&
       ageing.mission_profile_service_life_years != null
     ) {
-      const constSL = kinetics
-        ? _clientConstServiceLife(kinetics.ea, kinetics.lnA, 25)
-        : ageing.service_life_years ?? null;
+      const constSL =
+        ageing.mode === "stabiliser_arrhenius_blend"
+          ? (ageing.service_life_years ?? 0)
+          : kinetics
+            ? _clientConstServiceLife(kinetics.ea, kinetics.lnA, 25)
+            : ageing.service_life_years ?? null;
       return {
         profileSL: {
           serviceLife: ageing.mission_profile_service_life_years,
@@ -7706,7 +7709,15 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                 <strong className="text-emerald-700 dark:text-emerald-400">{ageing.stabiliser_name}</strong>
               </div>
             )}
-            {kinetics && (
+            {ageing.mode === "stabiliser_arrhenius_blend" ? (
+              <div
+                title="Blended depletion curve — mass-fraction-weighted Arrhenius kinetics from literature"
+                className="flex items-center gap-1 px-2 py-1 rounded border text-[12px] font-medium bg-blue-500/10 border-blue-500/25 text-blue-700 dark:text-blue-400"
+              >
+                <Layers className="w-2.5 h-2.5" />
+                Blend — Arrhenius lit.
+              </div>
+            ) : kinetics ? (
               <div
                 title={`Kinetics data confidence: ${_CONFIDENCE_LABEL[kinetics.confidence]}`}
                 className={cn(
@@ -7719,7 +7730,7 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
                 {kinetics.confidence === "low"     && <AlertTriangle className="w-2.5 h-2.5" />}
                 {kinetics.confidence === "high" ? "High confidence" : kinetics.confidence === "medium" ? "Medium confidence" : "Low confidence"}
               </div>
-            )}
+            ) : null}
             {ageing.stabiliser_mass_fraction != null && ageing.stabiliser_mass_fraction > 0 && (
               <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-xs font-mono">
                 {(ageing.stabiliser_mass_fraction * 100).toFixed(1)} wt%
@@ -7752,6 +7763,19 @@ function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResult; for
               Compare stabilisers
             </button>
           </div>
+
+          {/* Blend components breakdown — shown only for multi-stabiliser blends */}
+          {ageing.mode === "stabiliser_arrhenius_blend" &&
+            (ageing.stabiliser_components ?? []).length > 0 && (
+            <div className="flex flex-wrap gap-x-4 gap-y-0.5 mb-2 px-0.5 text-xs text-muted-foreground/60">
+              {(ageing.stabiliser_components ?? []).map(c => (
+                <span key={c.name}>
+                  {c.name}{" "}
+                  <span className="font-mono">{(c.mass_fraction * 100).toFixed(1)} wt%</span>
+                </span>
+              ))}
+            </div>
+          )}
 
           {/* Storage temperature inline input — hidden in mission mode */}
           {!missionMode && (
