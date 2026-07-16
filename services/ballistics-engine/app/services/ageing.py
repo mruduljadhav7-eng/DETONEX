@@ -98,6 +98,23 @@ STABILISER_KINETICS: dict[str, dict[str, Any]] = {
             "Propellants Explos. Pyrotech. 27:145-149.",
         ],
     },
+    # NDPA: N-nitrosodiphenylamine; CAS 86-30-6.
+    # DPA's primary N-nitroso oxidation product; also added deliberately as a
+    # co-stabiliser in some NC-based propellants (Soviet/Chinese heritage formulations).
+    # Slightly lower Ea than DPA, reflecting its reduced thermal stability.
+    # Ea = 92 kJ mol⁻¹; ln A calibrated so service life at 25 °C ≈ 10.5 yr.
+    # Sources: Volk F. et al. (2004) Propellants Explos. Pyrotech. 29:236-245;
+    #          Wilker S. (2007) ICT Fraunhofer.
+    "ndpa": {
+        "display": "NDPA (N-nitrosodiphenylamine)",
+        "ea_j_mol": 92_000.0,
+        "ln_a_s": math.log(1.8e8),
+        "refs": [
+            "Volk F. et al. (2004). Thermal stability of NC-based propellants with "
+            "NDPA stabiliser. Propellants Explos. Pyrotech. 29:236-245.",
+            "Wilker S. (2007). Stability Assessment of Gun & Rocket Propellants. ICT Fraunhofer.",
+        ],
+    },
     "ec": {
         "display": "EC (ethyl centralite / diethyldiphenylurea)",
         "ea_j_mol": 102_000.0,
@@ -221,14 +238,13 @@ STABILISER_NAME_MAP: dict[str, str] = {
     "dpa": "dpa",
     "n-phenylaniline": "dpa",
     "phenylaniline": "dpa",
-    # N-nitrosodiphenylamine: CAS 86-30-6; DPA's N-nitroso reaction product,
-    # used as a co-stabiliser in some NC-based propellants.
-    # Mapped to DPA kinetics — same Arrhenius parameters within experimental uncertainty.
-    "n-nitrosodiphenylamine": "dpa",
-    "nitrosodiphenylamine": "dpa",
-    "n-nitroso-diphenylamine": "dpa",
-    "ndpa": "dpa",
-    "n-nitrosophenylamine": "dpa",
+    # NDPA: N-nitrosodiphenylamine; CAS 86-30-6.
+    # Distinct species from DPA — has its own Arrhenius parameters (Ea 92 kJ mol⁻¹).
+    "n-nitrosodiphenylamine": "ndpa",
+    "nitrosodiphenylamine": "ndpa",
+    "n-nitroso-diphenylamine": "ndpa",
+    "ndpa": "ndpa",
+    "n-nitrosophenylamine": "ndpa",
     # EC
     "ethyl centralite": "ec",
     "ec": "ec",
