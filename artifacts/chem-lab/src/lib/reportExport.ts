@@ -133,6 +133,13 @@ interface ReportDetonation {
   detonation_products?: ReportProductEntry[] | null;
   excluded_products?: string[] | null;
   eos_notes?: ReportEosNotes | null;
+  hugoniot_table?: Array<{
+    v_rel: number; V_cm3_g: number; P_GPa: number;
+    U_s_m_s: number; U_p_m_s: number; E_kJ_kg: number; T_K: number; is_cj?: boolean;
+  }> | null;
+  isentrope_table?: Array<{
+    v_rel: number; V_cm3_g: number; P_GPa: number; T_K: number; is_cj?: boolean;
+  }> | null;
 }
 
 interface ReportPhysicsData {
@@ -1023,6 +1030,132 @@ export function downloadFormulationPDF(opts: {
         theme: "plain",
       });
       y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
+    }
+
+    // ── Hugoniot table (condensed — 10-row sample) ───────────────────────────
+    if (det.hugoniot_table && det.hugoniot_table.length > 0) {
+      const ht = det.hugoniot_table;
+      // Sample evenly: always include first, CJ (last), and up to 8 intermediates
+      const step = Math.max(1, Math.floor((ht.length - 1) / 9));
+      const sample: typeof ht = [];
+      for (let i = 0; i < ht.length - 1; i += step) sample.push(ht[i]);
+      if (!sample.includes(ht[ht.length - 1])) sample.push(ht[ht.length - 1]);
+
+      const rowsNeeded = sample.length * 6 + 22;
+      y = checkPageBreak(doc, y, rowsNeeded, pageH);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(...SECTION_TEXT);
+      doc.text("Shock Hugoniot (Rayleigh Line)", 14, y);
+      y += 4;
+
+      type HRow = [string, string, string, string, string, string, string];
+      const hugRows: HRow[] = sample.map((r): HRow => [
+        r.v_rel.toFixed(4),
+        r.V_cm3_g.toFixed(4),
+        r.P_GPa.toFixed(3),
+        r.U_s_m_s.toFixed(0),
+        r.U_p_m_s.toFixed(0),
+        r.E_kJ_kg.toFixed(1),
+        r.T_K.toFixed(0),
+      ]);
+
+      autoTable(doc, {
+        startY: y,
+        head: [["V/V₀", "V (cm³/g)", "P (GPa)", "Us (m/s)", "Up (m/s)", "E (kJ/kg)", "T (K)"]],
+        body: hugRows,
+        headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontSize: 8, fontStyle: "bold" },
+        bodyStyles: { textColor: BODY_TEXT, fontSize: 8, font: "courier" },
+        alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
+        margin: { left: 14, right: 14 },
+        columnStyles: {
+          0: { cellWidth: 18, halign: "right" },
+          1: { cellWidth: 22, halign: "right" },
+          2: { cellWidth: 18, halign: "right" },
+          3: { cellWidth: 20, halign: "right" },
+          4: { cellWidth: 20, halign: "right" },
+          5: { cellWidth: 22, halign: "right" },
+          6: { cellWidth: 18, halign: "right" },
+        },
+        theme: "plain",
+        didParseCell: (data) => {
+          if (data.section === "body") {
+            const rowIdx = data.row.index;
+            if (sample[rowIdx]?.is_cj) {
+              data.cell.styles.fontStyle = "bold";
+              data.cell.styles.textColor = [180, 100, 20] as [number, number, number];
+            }
+          }
+        },
+      });
+      y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 2;
+
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(7);
+      doc.setTextColor(148, 163, 184);
+      doc.text("D = D_CJ for all rows (Rayleigh-line constraint). Highlighted row = CJ state.", 14, y);
+      y += 5;
+    }
+
+    // ── Isentrope table (condensed — 10-row sample) ───────────────────────────
+    if (det.isentrope_table && det.isentrope_table.length > 0) {
+      const it = det.isentrope_table;
+      const step = Math.max(1, Math.floor((it.length - 1) / 9));
+      const sample: typeof it = [];
+      for (let i = 0; i < it.length; i += step) sample.push(it[i]);
+      if (!sample.includes(it[it.length - 1])) sample.push(it[it.length - 1]);
+
+      const rowsNeeded = sample.length * 6 + 22;
+      y = checkPageBreak(doc, y, rowsNeeded, pageH);
+
+      const eosSrc = det.jwl ? "JWL EOS" : "γ-law";
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(...SECTION_TEXT);
+      doc.text(`Expansion Isentrope (${eosSrc})`, 14, y);
+      y += 4;
+
+      type IRow = [string, string, string, string];
+      const isoRows: IRow[] = sample.map((r): IRow => [
+        r.v_rel.toFixed(4),
+        r.V_cm3_g.toFixed(4),
+        r.P_GPa.toFixed(4),
+        r.T_K.toFixed(0),
+      ]);
+
+      autoTable(doc, {
+        startY: y,
+        head: [["V/V₀", "V (cm³/g)", "P (GPa)", "T (K)"]],
+        body: isoRows,
+        headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontSize: 8, fontStyle: "bold" },
+        bodyStyles: { textColor: BODY_TEXT, fontSize: 8, font: "courier" },
+        alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
+        margin: { left: 14, right: 14 },
+        columnStyles: {
+          0: { cellWidth: 20, halign: "right" },
+          1: { cellWidth: 26, halign: "right" },
+          2: { cellWidth: 22, halign: "right" },
+          3: { cellWidth: 20, halign: "right" },
+        },
+        theme: "plain",
+        didParseCell: (data) => {
+          if (data.section === "body") {
+            const rowIdx = data.row.index;
+            if (sample[rowIdx]?.is_cj) {
+              data.cell.styles.fontStyle = "bold";
+              data.cell.styles.textColor = [180, 100, 20] as [number, number, number];
+            }
+          }
+        },
+      });
+      y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 2;
+
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(7);
+      doc.setTextColor(148, 163, 184);
+      doc.text(`V = v/v₀ (relative specific volume). Highlighted row = CJ state. Source: ${eosSrc}.`, 14, y);
+      y += 5;
     }
   }
 

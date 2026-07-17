@@ -1431,6 +1431,120 @@ def _blend_density(components: list[dict[str, Any]]) -> float:
     return 1.0 / accum if accum > 0 else 1.80
 
 
+# ---------------------------------------------------------------------------
+# Hugoniot and isentrope table helpers
+# ---------------------------------------------------------------------------
+_HUG_R_GAS = 8.31446  # J/(mol·K)
+
+
+def _compute_hugoniot_table(
+    rho0_g_cm3: float,
+    D_m_s: float,
+    P_cj_gpa: float,
+    eta_CJ: float,
+    Q_det_kJ_kg: float,
+    n_gas_mol_g: float,
+    T_cj_k: float,
+    n_rows: int = 25,
+) -> list[dict]:
+    """
+    Hugoniot states along the Rayleigh line from (V₀, 0) to (V_CJ, P_CJ).
+
+    In a steady detonation, all states on the Rayleigh line share the same
+    shock velocity D = D_CJ (Rayleigh-line constraint).
+
+    Returns list of dicts with keys:
+        v_rel, V_cm3_g, P_GPa, U_s_m_s, U_p_m_s, E_kJ_kg, T_K, is_cj
+    """
+    V0 = 1.0 / rho0_g_cm3
+    rho0_kg_m3 = rho0_g_cm3 * 1000.0
+    Cv_eff = max(n_gas_mol_g * 3.0 * _HUG_R_GAS, 1.0)  # kJ/(kg·K)
+    denom_CJ = max(1.0 - eta_CJ, 1e-10)
+
+    rows: list[dict] = []
+    for i in range(n_rows):
+        t = i / (n_rows - 1)
+        eta = 1.0 - t * (1.0 - eta_CJ)
+        V_cm3_g = eta * V0
+        P_gpa = P_cj_gpa * (1.0 - eta) / denom_CJ
+        U_s = D_m_s
+        U_p = (P_gpa * 1e9) / max(rho0_kg_m3 * D_m_s, 1.0)
+        E_kJ_kg = 0.5 * P_gpa * (V0 - V_cm3_g) * 1000.0
+        T_K = (Q_det_kJ_kg + E_kJ_kg) / Cv_eff
+        T_K = max(300.0, min(T_K, 12000.0))
+        rows.append({
+            "v_rel":   round(eta, 4),
+            "V_cm3_g": round(V_cm3_g, 4),
+            "P_GPa":   round(P_gpa, 3),
+            "U_s_m_s": round(U_s, 0),
+            "U_p_m_s": round(U_p, 0),
+            "E_kJ_kg": round(E_kJ_kg, 1),
+            "T_K":     round(T_K, 0),
+            "is_cj":   i == (n_rows - 1),
+        })
+    return rows
+
+
+def _compute_isentrope_table(
+    rho0_g_cm3: float,
+    P_cj_gpa: float,
+    eta_CJ: float,
+    gamma_CJ: float,
+    T_cj_k: float,
+    jwl: dict | None,
+    n_rows: int = 25,
+) -> list[dict]:
+    """
+    Isentropic expansion from the CJ state to 5× initial specific volume.
+
+    Uses the JWL principal isentrope when parameters are available:
+        P_s(V) = A·exp(−R₁V) + B·exp(−R₂V) + ω·E₀/V  (V = v/v₀)
+    Falls back to polytropic gamma-law otherwise.
+
+    Returns list of dicts with keys: v_rel, V_cm3_g, P_GPa, T_K, is_cj
+    """
+    V0 = 1.0 / rho0_g_cm3
+    eta_max = 5.0
+
+    use_jwl = jwl is not None
+    A = B = R1 = R2 = omega = E0 = 0.0
+    if use_jwl:
+        A = jwl.get("A", 0.0)
+        B = jwl.get("B", 0.0)
+        R1 = jwl.get("R1", 4.0)
+        R2 = jwl.get("R2", 1.0)
+        omega = jwl.get("omega", 0.3)
+        E0 = jwl.get("E0", 7.0)
+
+    rows: list[dict] = []
+    for i in range(n_rows):
+        t = i / (n_rows - 1)
+        eta = eta_CJ + t * (eta_max - eta_CJ)
+        V_cm3_g = eta * V0
+
+        if use_jwl:
+            P_gpa = (
+                A * math.exp(-R1 * eta)
+                + B * math.exp(-R2 * eta)
+                + omega * E0 / max(eta, 1e-10)
+            )
+        else:
+            P_gpa = P_cj_gpa * (eta_CJ / max(eta, 1e-10)) ** gamma_CJ
+
+        P_gpa = max(P_gpa, 0.0)
+        T_K = T_cj_k * (eta_CJ / max(eta, 1e-10)) ** (gamma_CJ - 1.0)
+        T_K = max(50.0, min(T_K, 12000.0))
+
+        rows.append({
+            "v_rel":   round(eta, 4),
+            "V_cm3_g": round(V_cm3_g, 4),
+            "P_GPa":   round(P_gpa, 4),
+            "T_K":     round(T_K, 0),
+            "is_cj":   i == 0,
+        })
+    return rows
+
+
 def compute_cj(
     components: list[dict[str, Any]],
     custom_jwl: dict[str, dict[str, float]] | None = None,
@@ -1835,6 +1949,39 @@ def compute_cj(
     except Exception:
         pass  # product table is informational — never block the main result
 
+    # ── Hugoniot and isentrope tables ─────────────────────────────────────────
+    _hugoniot_table: list[dict] | None = None
+    _isentrope_table: list[dict] | None = None
+    try:
+        _T_cj_for_tables = (
+            _bkw_prods.t_cj_k
+            if _bkw_prods is not None and getattr(_bkw_prods, "t_cj_k", 0) > 500
+            else max(_Q_det_kJ_kg / max(N_blend * 3.0 * _HUG_R_GAS, 1.0), 1000.0)
+        )
+        _hugoniot_table = _compute_hugoniot_table(
+            rho0_g_cm3=rho,
+            D_m_s=D_km_s * 1000.0,
+            P_cj_gpa=P_cj_gpa,
+            eta_CJ=_eta_CJ,
+            Q_det_kJ_kg=_Q_det_kJ_kg,
+            n_gas_mol_g=N_blend,
+            T_cj_k=_T_cj_for_tables,
+        )
+        _jwl_for_iso = (
+            {k: v for k, v in jwl_blend.items() if k in ("A", "B", "R1", "R2", "omega", "E0")}
+            if jwl_blend is not None else None
+        )
+        _isentrope_table = _compute_isentrope_table(
+            rho0_g_cm3=rho,
+            P_cj_gpa=P_cj_gpa,
+            eta_CJ=_eta_CJ,
+            gamma_CJ=_gamma_CJ,
+            T_cj_k=_T_cj_for_tables,
+            jwl=_jwl_for_iso,
+        )
+    except Exception:
+        pass  # tables are informational — never block the main result
+
     return {
         "D_m_per_s":                round(D_km_s * 1000.0, 0),
         "P_GPa":                    round(P_cj_gpa, 2),
@@ -1878,6 +2025,9 @@ def compute_cj(
         "detonation_products":      _det_products,
         "excluded_products":        _det_excluded,
         "t_cj_k":                   (_bkw_prods.t_cj_k if _bkw_prods is not None and _bkw_prods.t_cj_k > 0 else None),
+        # ── Hugoniot and isentrope tables ───────────────────────────────────
+        "hugoniot_table":           _hugoniot_table,
+        "isentrope_table":          _isentrope_table,
         # ── EOS calculation notes (echoed from solver constants) ────────────
         "eos_notes": {
             "equation_of_state":       "BKW EOS",

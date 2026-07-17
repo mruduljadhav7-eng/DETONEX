@@ -32,6 +32,8 @@ import type {
   SolverBlocks,
   ProductEntry,
   EosNotes,
+  HugoniotRow,
+  IsentropeRow,
 } from "@workspace/shared-types";
 import { ProductTable } from "@/components/ballistics/ProductTable";
 import {
@@ -14684,6 +14686,202 @@ function ResultsModal({
                         method={det.t_cj_k != null ? "gibbs" : "sr"}
                       />
                     )}
+                    {/* ── Hugoniot + isentrope tables + P–V graph ─────── */}
+                    {(det.hugoniot_table || det.isentrope_table) && (() => {
+                      const hug = det.hugoniot_table ?? [];
+                      const iso = det.isentrope_table ?? [];
+
+                      // Build combined chart data: v_rel → {hugP?, isoP?}
+                      const chartMap = new Map<number, {hugP?: number; isoP?: number}>();
+                      hug.forEach(r => { chartMap.set(r.v_rel, {...(chartMap.get(r.v_rel) ?? {}), hugP: r.P_GPa}); });
+                      iso.forEach(r => { chartMap.set(r.v_rel, {...(chartMap.get(r.v_rel) ?? {}), isoP: r.P_GPa}); });
+                      const chartData = Array.from(chartMap.entries())
+                        .map(([v_rel, vals]) => ({v_rel, ...vals}))
+                        .sort((a, b) => a.v_rel - b.v_rel);
+
+                      const cjRow = hug.find(r => r.is_cj);
+
+                      function exportCsv(rows: Record<string, unknown>[], colKeys: string[], colLabels: string[], filename: string) {
+                        const header = colLabels.join(",");
+                        const body = rows.map(r => colKeys.map(k => {
+                          const v = r[k];
+                          return v === undefined || v === null ? "" : String(v);
+                        }).join(",")).join("\n");
+                        const blob = new Blob([header + "\n" + body], { type: "text/csv" });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement("a");
+                        a.href = url; a.download = filename; a.click();
+                        URL.revokeObjectURL(url);
+                      }
+
+                      const CJ_CLASS = "bg-amber-500/15 dark:bg-amber-400/10 font-semibold";
+                      const TH_CLASS = "px-2 py-1 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60 border-b border-border/30";
+                      const TD_CLASS = "px-2 py-1 text-right tabular-nums text-[12px]";
+
+                      return (
+                        <div className="space-y-4">
+                          {/* ── P–V combined graph ─────────────────────────── */}
+                          <div className="border border-border/30 rounded-lg overflow-hidden">
+                            <div className="px-3 pt-2.5 pb-1 flex items-center justify-between">
+                              <p className="text-xs font-semibold uppercase tracking-wider text-foreground">P–V diagram</p>
+                              <p className="text-[11px] text-muted-foreground/50">
+                                Hugoniot (Rayleigh line) &amp; expansion isentrope
+                                {iso.length > 0 && det.jwl ? " · JWL EOS" : " · γ-law"}
+                              </p>
+                            </div>
+                            <ResponsiveContainer width="100%" height={220}>
+                              <ComposedChart data={chartData} margin={{top: 8, right: 20, left: 4, bottom: 4}}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
+                                <XAxis
+                                  dataKey="v_rel"
+                                  type="number"
+                                  domain={["dataMin", "dataMax"]}
+                                  tick={{fontSize: 11}}
+                                  label={{value: "V / V₀", position: "insideBottom", offset: -2, fontSize: 11, fill: "rgba(148,163,184,0.7)"}}
+                                  tickCount={8}
+                                />
+                                <YAxis
+                                  tick={{fontSize: 11}}
+                                  label={{value: "P (GPa)", angle: -90, position: "insideLeft", offset: 12, fontSize: 11, fill: "rgba(148,163,184,0.7)"}}
+                                />
+                                <ReTooltip
+                                  formatter={(val: number, name: string) => [
+                                    `${val.toFixed(3)} GPa`,
+                                    name === "hugP" ? "Hugoniot" : "Isentrope"
+                                  ]}
+                                  labelFormatter={(v: number) => `V/V₀ = ${Number(v).toFixed(4)}`}
+                                  contentStyle={{fontSize: 12, borderRadius: 6, border: "1px solid rgba(148,163,184,0.3)"}}
+                                />
+                                <Legend
+                                  formatter={(v: string) => v === "hugP" ? "Hugoniot" : "Isentrope"}
+                                  wrapperStyle={{fontSize: 11}}
+                                />
+                                {hug.length > 0 && (
+                                  <Line dataKey="hugP" stroke="#60a5fa" strokeWidth={2} dot={false} name="hugP" connectNulls />
+                                )}
+                                {iso.length > 0 && (
+                                  <Line dataKey="isoP" stroke="#34d399" strokeWidth={2} dot={false} name="isoP" connectNulls strokeDasharray="4 2" />
+                                )}
+                                {cjRow && (
+                                  <ReferenceDot
+                                    x={cjRow.v_rel} y={cjRow.P_GPa}
+                                    r={5} fill="#f59e0b" stroke="#92400e" strokeWidth={1}
+                                    label={{value: "CJ", position: "top", fontSize: 11, fill: "#d97706"}}
+                                  />
+                                )}
+                                <ReferenceDot x={1.0} y={0.0} r={4} fill="#94a3b8" stroke="#64748b" strokeWidth={1} />
+                              </ComposedChart>
+                            </ResponsiveContainer>
+                          </div>
+
+                          {/* ── Shock Hugoniot table ────────────────────────── */}
+                          {hug.length > 0 && (
+                            <div className="border border-border/30 rounded-lg overflow-hidden">
+                              <div className="px-3 pt-2.5 pb-1 flex items-center justify-between gap-2">
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Shock Hugoniot</p>
+                                  <p className="text-[11px] text-muted-foreground/50">Rayleigh line states · {hug.length} rows · CJ row highlighted</p>
+                                </div>
+                                <button
+                                  onClick={() => exportCsv(
+                                    hug as unknown as Record<string, unknown>[],
+                                    ["v_rel","V_cm3_g","P_GPa","U_s_m_s","U_p_m_s","E_kJ_kg","T_K"],
+                                    ["V/V0","V (cm3/g)","P (GPa)","Us (m/s)","Up (m/s)","E (kJ/kg)","T (K)"],
+                                    "hugoniot.csv"
+                                  )}
+                                  className="flex items-center gap-1 px-2 py-1 text-[11px] rounded border border-border/40 text-muted-foreground hover:text-foreground hover:border-border/70 transition-colors"
+                                >
+                                  <Download className="w-3 h-3" /> CSV
+                                </button>
+                              </div>
+                              <div className="overflow-x-auto max-h-64">
+                                <table className="w-full text-xs border-collapse min-w-[520px]">
+                                  <thead className="sticky top-0 bg-card z-10">
+                                    <tr>
+                                      {["V/V₀","V (cm³/g)","P (GPa)","U_s (m/s)","U_p (m/s)","E (kJ/kg)","T (K)"].map(h => (
+                                        <th key={h} className={TH_CLASS}>{h}</th>
+                                      ))}
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {hug.map((row, i) => (
+                                      <tr key={i} className={cn(
+                                        "border-b border-border/10 transition-colors",
+                                        row.is_cj ? CJ_CLASS : "hover:bg-muted/10"
+                                      )}>
+                                        <td className={TD_CLASS}>{row.v_rel.toFixed(4)}</td>
+                                        <td className={TD_CLASS}>{row.V_cm3_g.toFixed(4)}</td>
+                                        <td className={cn(TD_CLASS, "text-sky-700 dark:text-sky-400")}>{row.P_GPa.toFixed(3)}</td>
+                                        <td className={TD_CLASS}>{row.U_s_m_s.toFixed(0)}</td>
+                                        <td className={TD_CLASS}>{row.U_p_m_s.toFixed(0)}</td>
+                                        <td className={TD_CLASS}>{row.E_kJ_kg.toFixed(1)}</td>
+                                        <td className={TD_CLASS}>{row.T_K.toFixed(0)}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                              <p className="px-3 py-1.5 text-[10px] text-muted-foreground/40">
+                                Rayleigh-line constraint: D = D_CJ for all rows. U_p = P/(ρ₀·D). E = ½·P·(V₀−V). T from Hugoniot energy balance.
+                              </p>
+                            </div>
+                          )}
+
+                          {/* ── Expansion isentrope table ───────────────────── */}
+                          {iso.length > 0 && (
+                            <div className="border border-border/30 rounded-lg overflow-hidden">
+                              <div className="px-3 pt-2.5 pb-1 flex items-center justify-between gap-2">
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Expansion Isentrope</p>
+                                  <p className="text-[11px] text-muted-foreground/50">
+                                    {det.jwl ? "JWL principal isentrope: P = A·e^(−R₁V) + B·e^(−R₂V) + ωE₀/V" : "Gamma-law: P = P_CJ·(V_CJ/V)^γ"}
+                                    {" · "}{iso.length} rows · CJ row highlighted
+                                  </p>
+                                </div>
+                                <button
+                                  onClick={() => exportCsv(
+                                    iso as unknown as Record<string, unknown>[],
+                                    ["v_rel","V_cm3_g","P_GPa","T_K"],
+                                    ["V/V0","V (cm3/g)","P (GPa)","T (K)"],
+                                    "isentrope.csv"
+                                  )}
+                                  className="flex items-center gap-1 px-2 py-1 text-[11px] rounded border border-border/40 text-muted-foreground hover:text-foreground hover:border-border/70 transition-colors"
+                                >
+                                  <Download className="w-3 h-3" /> CSV
+                                </button>
+                              </div>
+                              <div className="overflow-x-auto max-h-64">
+                                <table className="w-full text-xs border-collapse min-w-[340px]">
+                                  <thead className="sticky top-0 bg-card z-10">
+                                    <tr>
+                                      {["V/V₀","V (cm³/g)","P (GPa)","T (K)"].map(h => (
+                                        <th key={h} className={TH_CLASS}>{h}</th>
+                                      ))}
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {iso.map((row, i) => (
+                                      <tr key={i} className={cn(
+                                        "border-b border-border/10 transition-colors",
+                                        row.is_cj ? CJ_CLASS : "hover:bg-muted/10"
+                                      )}>
+                                        <td className={TD_CLASS}>{row.v_rel.toFixed(4)}</td>
+                                        <td className={TD_CLASS}>{row.V_cm3_g.toFixed(4)}</td>
+                                        <td className={cn(TD_CLASS, "text-emerald-700 dark:text-emerald-400")}>{row.P_GPa.toFixed(4)}</td>
+                                        <td className={TD_CLASS}>{row.T_K.toFixed(0)}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                              <p className="px-3 py-1.5 text-[10px] text-muted-foreground/40">
+                                V = v/v₀ (relative specific volume); v₀ = 1/ρ₀. T from isentropic gamma-law: T = T_CJ·(V_CJ/V)^(γ−1).
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
                     {/* Calculation Notes (EXPLO5-style EOS echo) */}
                     <CalcNotesPanel eosNotes={det.eos_notes} />
                     {/* Method + references */}

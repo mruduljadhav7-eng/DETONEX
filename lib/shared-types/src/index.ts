@@ -160,6 +160,25 @@ export interface EosNotes {
   conv_tolerance: number;
 }
 
+export interface HugoniotRow {
+  v_rel: number;
+  V_cm3_g: number;
+  P_GPa: number;
+  U_s_m_s: number;
+  U_p_m_s: number;
+  E_kJ_kg: number;
+  T_K: number;
+  is_cj: boolean;
+}
+
+export interface IsentropeRow {
+  v_rel: number;
+  V_cm3_g: number;
+  P_GPa: number;
+  T_K: number;
+  is_cj: boolean;
+}
+
 export interface DetonationResult {
   D_m_per_s: number;
   P_GPa: number;
@@ -203,6 +222,9 @@ export interface DetonationResult {
   hf_kJ_kg?: number | null;
   // ── EOS calculation notes ────────────────────────────────────────────────
   eos_notes?: EosNotes | null;
+  // ── Hugoniot and isentrope tables ────────────────────────────────────────
+  hugoniot_table?: HugoniotRow[] | null;
+  isentrope_table?: IsentropeRow[] | null;
 }
 
 export interface GrainProfilePoint {
