@@ -37,7 +37,7 @@ interface PVDiagramChartProps {
   className?: string;
 }
 
-// ── CJ point: square + annotation rendered as an SVG label ───────────────────
+// ── CJ annotation: square + annotation box as SVG label ──────────────────────
 
 function CJLabel(props: {
   viewBox?: { cx: number; cy: number };
@@ -61,66 +61,28 @@ function CJLabel(props: {
   const padX = 7;
   const padY = 5;
   const boxH = lines.length * lineH + padY * 2;
-  // Place box above-right the CJ point
   const bx = cx + 14;
   const by = cy - boxH - 8;
-
   const sq = 9;
 
   return (
     <g>
       {/* Square CJ marker */}
-      <rect
-        x={cx - sq / 2}
-        y={cy - sq / 2}
-        width={sq}
-        height={sq}
-        fill="#f59e0b"
-        stroke="#92400e"
-        strokeWidth={1.5}
-      />
+      <rect x={cx - sq / 2} y={cy - sq / 2} width={sq} height={sq}
+        fill="#f59e0b" stroke="#92400e" strokeWidth={1.5} />
       {/* Annotation box */}
-      <rect
-        x={bx}
-        y={by}
-        width={boxW}
-        height={boxH}
-        rx={4}
-        fill="#1a1d2e"
-        stroke="#d97706"
-        strokeWidth={1}
-        fillOpacity={0.93}
-      />
+      <rect x={bx} y={by} width={boxW} height={boxH} rx={4}
+        fill="#1a1d2e" stroke="#d97706" strokeWidth={1} fillOpacity={0.93} />
       {lines.map((line, i) => (
-        <text
-          key={i}
-          x={bx + padX}
-          y={by + padY + (i + 1) * lineH - 2}
-          fill="#fbbf24"
-          fontSize={11}
-          fontFamily="'Courier New', monospace"
-        >
+        <text key={i} x={bx + padX} y={by + padY + (i + 1) * lineH - 2}
+          fill="#fbbf24" fontSize={11} fontFamily="'Courier New', monospace">
           {line}
         </text>
       ))}
-      {/* Leader dashed line from square to box */}
-      <line
-        x1={cx + sq / 2}
-        y1={cy - sq / 2}
-        x2={bx}
-        y2={by + boxH}
-        stroke="#d97706"
-        strokeWidth={0.8}
-        strokeDasharray="2 2"
-      />
-      {/* CJ label text */}
-      <text
-        x={cx + 4}
-        y={cy - sq / 2 - 4}
-        fill="#d97706"
-        fontSize={10}
-        fontWeight="600"
-      >
+      {/* Leader dashed line */}
+      <line x1={cx + sq / 2} y1={cy - sq / 2} x2={bx} y2={by + boxH}
+        stroke="#d97706" strokeWidth={0.8} strokeDasharray="2 2" />
+      <text x={cx + 4} y={cy - sq / 2 - 4} fill="#d97706" fontSize={10} fontWeight="600">
         CJ point
       </text>
     </g>
@@ -133,19 +95,15 @@ function PVTooltip({ active, payload }: any) {
   if (!active || !payload?.length) return null;
   const d = payload[0]?.payload;
   if (!d) return null;
-  const V = d.V_cm3_g;
-  const P = d.P_GPa;
-  if (V == null || P == null) return null;
+  const hasP = d.P_GPa != null;
+  const hasD = d.D_m_s != null;
   return (
     <div className="bg-card/95 border border-border/50 rounded-lg px-3 py-2 text-xs shadow-lg">
-      <p className="font-mono text-foreground/80">V = {Number(V).toFixed(4)} cm³/g</p>
-      <p className="font-mono text-orange-400">P = {Number(P).toFixed(3)} GPa</p>
-      {d.T_K != null && (
-        <p className="font-mono text-sky-400">T = {Math.round(d.T_K)} K</p>
-      )}
-      {d.U_s_m_s != null && (
-        <p className="font-mono text-muted-foreground/60">U_s = {Math.round(d.U_s_m_s)} m/s</p>
-      )}
+      {d.V_cm3_g != null && <p className="font-mono text-foreground/80">V = {Number(d.V_cm3_g).toFixed(4)} cm³/g</p>}
+      {hasP && <p className="font-mono text-orange-400">P = {Number(d.P_GPa).toFixed(3)} GPa</p>}
+      {hasD && <p className="font-mono text-blue-400">D = {Math.round(d.D_m_s)} m/s</p>}
+      {d.T_K != null && <p className="font-mono text-sky-400">T = {Math.round(d.T_K)} K</p>}
+      {d.U_s_m_s != null && <p className="font-mono text-muted-foreground/60">U_s = {Math.round(d.U_s_m_s)} m/s</p>}
     </div>
   );
 }
@@ -170,41 +128,48 @@ export function PVDiagramChart({
     );
   }
 
-  const cjRow = hugoniot[hugoniot.length - 1];
+  // CJ row: last hugoniot row, or first isentrope row (is_cj flag)
+  const cjRow = hugoniot[hugoniot.length - 1] ?? null;
   const V0 = 1 / rho_g_cm3;
   const V_CJ = cjRow?.V_cm3_g ?? isentrope[0]?.V_cm3_g ?? V0 * 0.75;
 
-  // ── Standardised data (all use V_cm3_g + P_GPa for XAxis/YAxis dataKey) ──
+  // ── Series data ──────────────────────────────────────────────────────────
 
-  // Rayleigh line: two endpoints. Uses same keys as XAxis.
-  const rayleighData: { V_cm3_g: number; P_GPa: number }[] = [
-    { V_cm3_g: V0, P_GPa: 0 },
-    { V_cm3_g: V_CJ, P_GPa: P_cj_GPa },
-  ];
-
-  // Hugoniot scatter (Rayleigh-line states, excluding CJ row which gets its own marker)
+  // Hugoniot scatter dots (left P-axis) — exclude last row (CJ), rendered separately
   const hugScatter = hugoniot
-    .filter(r => !r.is_cj)
+    .filter((_r, i) => i < hugoniot.length - 1)
     .map(r => ({
       V_cm3_g: r.V_cm3_g,
-      P_GPa: r.P_GPa,
-      T_K: r.T_K,
+      P_GPa:   r.P_GPa,
+      T_K:     r.T_K,
       U_s_m_s: r.U_s_m_s,
     }));
 
-  // Isentrope line
+  // Isentrope line (left P-axis)
   const isoLine = isentrope.map(r => ({
     V_cm3_g: r.V_cm3_g,
-    P_GPa: r.P_GPa,
-    T_K: r.T_K,
+    P_GPa:   r.P_GPa,
+    T_K:     r.T_K,
   }));
 
-  // ── Axis domain ───────────────────────────────────────────────────────────
+  // Rayleigh line (right D-axis): straight from (V₀, 0) to (V_CJ, D_CJ)
+  // Binding to the right axis shows D as a function of position along the Rayleigh line
+  const rayleighDData: { V_cm3_g: number; D_m_s: number }[] = [
+    { V_cm3_g: V0,   D_m_s: 0         },
+    { V_cm3_g: V_CJ, D_m_s: D_m_per_s },
+  ];
+
+  // ── Axis domains ─────────────────────────────────────────────────────────
   const allV = [V0, ...hugoniot.map(r => r.V_cm3_g), ...isentrope.map(r => r.V_cm3_g)];
   const allP = [0, ...hugoniot.map(r => r.P_GPa), ...isentrope.map(r => r.P_GPa)];
   const vMin = parseFloat((Math.max(0.05, Math.min(...allV) * 0.97)).toFixed(4));
   const vMax = parseFloat((Math.max(...allV) * 1.02).toFixed(4));
   const pMax = parseFloat((Math.max(...allP) * 1.18).toFixed(3));
+
+  // Right D-axis is co-scaled so D_CJ sits at the same visual height as P_CJ
+  const D_max_right = P_cj_GPa > 0
+    ? parseFloat((D_m_per_s * pMax / P_cj_GPa).toFixed(0))
+    : D_m_per_s * 1.5;
 
   const tickStyle = { fontSize: 10, fill: "rgba(148,163,184,0.8)" };
   const gridColor = "rgba(148,163,184,0.1)";
@@ -221,14 +186,11 @@ export function PVDiagramChart({
         </p>
       </div>
 
-      <ResponsiveContainer width="100%" height={310}>
-        <ComposedChart margin={{ top: 18, right: 16, left: 4, bottom: 28 }}>
+      <ResponsiveContainer width="100%" height={330}>
+        <ComposedChart margin={{ top: 18, right: 60, left: 4, bottom: 28 }}>
           <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
 
-          {/*
-            XAxis and YAxis — type="number" so both Line and Scatter use numeric
-            coordinates. dataKey tells Recharts which field to use as x/y.
-          */}
+          {/* Shared X-axis: specific volume V (cm³/g) */}
           <XAxis
             dataKey="V_cm3_g"
             type="number"
@@ -246,7 +208,10 @@ export function PVDiagramChart({
             allowDataOverflow
           />
 
+          {/* Left Y-axis: P (GPa) — for Hugoniot scatter and isentrope */}
           <YAxis
+            yAxisId="left"
+            orientation="left"
             dataKey="P_GPa"
             type="number"
             domain={[0, pMax]}
@@ -265,6 +230,29 @@ export function PVDiagramChart({
             allowDataOverflow
           />
 
+          {/* Right Y-axis: D (m/s) — for Rayleigh line
+              Co-scaled so D_CJ aligns visually with P_CJ on the left axis. */}
+          <YAxis
+            yAxisId="right"
+            orientation="right"
+            dataKey="D_m_s"
+            type="number"
+            domain={[0, D_max_right]}
+            tick={{ ...tickStyle, fill: "#60a5fa" }}
+            tickCount={7}
+            tickFormatter={(v: number) => Math.round(v).toLocaleString()}
+            width={58}
+            label={{
+              value: "D, m/s",
+              angle: 90,
+              position: "insideRight",
+              offset: -4,
+              fontSize: 11,
+              fill: "#60a5fa",
+            }}
+            allowDataOverflow
+          />
+
           <ReTooltip content={<PVTooltip />} />
 
           <Legend
@@ -272,38 +260,29 @@ export function PVDiagramChart({
             align="right"
             wrapperStyle={{ fontSize: 10, paddingBottom: 4 }}
             formatter={(name: string) =>
-              name === "hugScatter" ? "Rayleigh-line states"
-              : name === "rayleigh"   ? "Hugoniot (Rayleigh line)"
-              : name === "isentrope"  ? "Expansion isentrope"
+              name === "hugScatter" ? "Hugoniot states (P)"
+              : name === "rayleigh"   ? "Rayleigh line (D)"
+              : name === "isentrope"  ? "Expansion isentrope (P)"
               : name
             }
           />
 
-          {/* ── Dashed crosshairs at CJ point ──────────────────────────── */}
+          {/* Dashed CJ crosshairs */}
           {cjRow && (
             <>
-              <ReferenceLine
-                x={V_CJ}
-                stroke="#d97706"
-                strokeDasharray="5 3"
-                strokeWidth={1}
-                strokeOpacity={0.55}
-              />
-              <ReferenceLine
-                y={P_cj_GPa}
-                stroke="#d97706"
-                strokeDasharray="5 3"
-                strokeWidth={1}
-                strokeOpacity={0.55}
-              />
+              <ReferenceLine x={V_CJ}
+                stroke="#d97706" strokeDasharray="5 3" strokeWidth={1} strokeOpacity={0.55} />
+              <ReferenceLine yAxisId="left" y={P_cj_GPa}
+                stroke="#d97706" strokeDasharray="5 3" strokeWidth={1} strokeOpacity={0.55} />
             </>
           )}
 
-          {/* ── Rayleigh line (Hugoniot): straight blue diagonal ────────── */}
+          {/* Rayleigh line → RIGHT D-axis (diagonal from V₀,D=0 to V_CJ,D=D_CJ) */}
           <Line
+            yAxisId="right"
             name="rayleigh"
-            data={rayleighData}
-            dataKey="P_GPa"
+            data={rayleighDData}
+            dataKey="D_m_s"
             stroke="#3b82f6"
             strokeWidth={2}
             dot={false}
@@ -312,9 +291,10 @@ export function PVDiagramChart({
             connectNulls
           />
 
-          {/* ── Expansion isentrope: cyan dashed ────────────────────────── */}
+          {/* Expansion isentrope → LEFT P-axis (cyan dashed) */}
           {isoLine.length > 0 && (
             <Line
+              yAxisId="left"
               name="isentrope"
               data={isoLine}
               dataKey="P_GPa"
@@ -328,9 +308,10 @@ export function PVDiagramChart({
             />
           )}
 
-          {/* ── Hugoniot scatter dots (orange) ───────────────────────────── */}
+          {/* Hugoniot scatter dots → LEFT P-axis (orange) */}
           {hugScatter.length > 0 && (
             <Scatter
+              yAxisId="left"
               name="hugScatter"
               data={hugScatter}
               fill="#f97316"
@@ -342,9 +323,10 @@ export function PVDiagramChart({
             />
           )}
 
-          {/* ── CJ point: amber square + annotation box ──────────────────── */}
+          {/* CJ point: amber square + annotation, anchored to LEFT axis */}
           {cjRow && (
             <ReferenceDot
+              yAxisId="left"
               x={V_CJ}
               y={P_cj_GPa}
               r={0}
@@ -361,8 +343,9 @@ export function PVDiagramChart({
             />
           )}
 
-          {/* ── V₀ initial-state marker ──────────────────────────────────── */}
+          {/* V₀ initial-state reference dot */}
           <ReferenceDot
+            yAxisId="left"
             x={V0}
             y={0}
             r={4}
@@ -381,10 +364,10 @@ export function PVDiagramChart({
 
       {/* Sub-note */}
       <p className="text-[10px] text-muted-foreground/40 leading-snug">
-        Orange dots: BKW-EOS Rayleigh-line states (D = D_CJ constant).
-        Blue line: Hugoniot (Rayleigh line from initial state to CJ).
-        Cyan dashes: {isJwl ? "JWL principal" : "γ-law"} expansion isentrope.
-        Dashed crosshairs mark the CJ point.
+        Orange dots: BKW-EOS Rayleigh-line states (P, left axis).
+        Blue line: Hugoniot / Rayleigh line (D vs V, right axis) — from initial state (D=0) to CJ point (D=D_CJ).
+        Cyan dashes: {isJwl ? "JWL principal" : "γ-law"} expansion isentrope (P, left axis).
+        Dashed crosshairs mark the CJ point; right axis is co-scaled so D_CJ aligns with P_CJ.
       </p>
     </div>
   );

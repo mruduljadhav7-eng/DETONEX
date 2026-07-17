@@ -13504,13 +13504,14 @@ function SolverProvenanceBanner({ block }: { block: SolverBlock | undefined }) {
   );
 }
 
-type ModalTab = "overview" | "rocket" | "ib" | "detonation" | "stability" | "sensitivity" | "analysis";
+type ModalTab = "overview" | "rocket" | "ib" | "detonation" | "pv" | "stability" | "sensitivity" | "analysis";
 
 const MODAL_TABS: { id: ModalTab; label: string }[] = [
   { id: "overview",    label: "Overview" },
   { id: "rocket",      label: "Rocket Performance" },
   { id: "ib",          label: "Interior Ballistics" },
   { id: "detonation",  label: "Detonation" },
+  { id: "pv",          label: "P–V Diagram" },
   { id: "stability",   label: "Stability & Shelf-Life" },
   { id: "sensitivity", label: "Sensitivity" },
   { id: "analysis",   label: "Analysis" },
@@ -13590,6 +13591,7 @@ function ResultsModal({
       rocket:      sb ? sb.rocketPerformance.available : (tabPhysics != null),
       ib:          sb ? sb.interiorBallistics.available : (tabPhysics?.details?.rocket_time_series != null || tabPhysics?.details?.ib_time_series != null),
       detonation:  true,
+      pv:          !!((tabPhysics?.detonation?.hugoniot_table?.length ?? 0) > 0 || (tabPhysics?.detonation?.isentrope_table?.length ?? 0) > 0),
       stability:   sb ? sb.stability.available : (tabPhysics?.ageing != null),
       sensitivity: sb ? sb.sensitivity.available : (tabFormulation?.sensitivity != null || tabPhysics?.sensitivity != null),
       analysis:    true,
@@ -14743,19 +14745,6 @@ function ResultsModal({
 
                       return (
                         <div className="space-y-4">
-                          {/* ── P–V diagram (Shock Adiabat & Expansion Isentrope) ── */}
-                          <div className="border border-border/30 rounded-lg overflow-hidden p-3">
-                            <PVDiagramChart
-                              hugoniot={hug}
-                              isentrope={iso}
-                              D_m_per_s={det.D_m_per_s}
-                              P_cj_GPa={det.P_GPa}
-                              T_cj_K={det.t_cj_k ?? null}
-                              rho_g_cm3={det.rho_charge_g_cm3}
-                              isJwl={!!(det.jwl && iso.length > 0)}
-                            />
-                          </div>
-
                           {/* ── Shock Hugoniot table ────────────────────────── */}
                           {hug.length > 0 && (
                             <div className="border border-border/30 rounded-lg overflow-hidden">
@@ -14898,6 +14887,52 @@ function ResultsModal({
                       "high_energy_filler". Add one of these components and re-run the evaluation to see CJ detonation outputs.
                     </p>
                   </div>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* ── P–V Diagram tab ──────────────────────────────────────────── */}
+          {activeTab === "pv" && (
+            <>
+              <ModelSectionHeader
+                title="Shock Adiabat & Expansion Isentrope (P–V Diagram)"
+                subtitle="BKW-EOS Rayleigh-line states (orange) and Chapman–Jouguet point (amber square). Blue diagonal: Hugoniot / Rayleigh line (D = D_CJ). Cyan dashed: expansion isentrope from CJ state. Right axis: detonation velocity D."
+                flag={undefined}
+              />
+              {tabPhysics?.detonation ? (() => {
+                const det = tabPhysics.detonation;
+                const hug = det.hugoniot_table ?? [];
+                const iso = det.isentrope_table ?? [];
+                if (!hug.length && !iso.length) {
+                  return (
+                    <div className="flex items-start gap-3 px-4 py-4 bg-muted/8 border border-border/30 rounded-xl">
+                      <Info className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
+                      <p className="text-sm text-muted-foreground/60">
+                        Hugoniot / isentrope data not available. Re-run the evaluation with a BKW-EOS high-energy filler to generate the P–V diagram.
+                      </p>
+                    </div>
+                  );
+                }
+                return (
+                  <div className="border border-border/30 rounded-xl overflow-hidden p-4">
+                    <PVDiagramChart
+                      hugoniot={hug}
+                      isentrope={iso}
+                      D_m_per_s={det.D_m_per_s}
+                      P_cj_GPa={det.P_GPa}
+                      T_cj_K={det.t_cj_k ?? null}
+                      rho_g_cm3={det.rho_charge_g_cm3}
+                      isJwl={!!(det.jwl && iso.length > 0)}
+                    />
+                  </div>
+                );
+              })() : (
+                <div className="flex items-start gap-3 px-4 py-4 bg-muted/8 border border-border/30 rounded-xl">
+                  <Info className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
+                  <p className="text-sm text-muted-foreground/60">
+                    No detonation physics available for this candidate.
+                  </p>
                 </div>
               )}
             </>
