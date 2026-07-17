@@ -202,7 +202,7 @@ class TestTNTSpeciesPresence:
             # species, min_mol_per_mol, max_mol_per_mol
             ("N2",    0.5,  2.0),   # SR/Gibbs: ≈ 1.5 mol/mol
             ("H2O",   0.5,  3.0),   # SR/Gibbs: ≈ 1.2–2.5 mol/mol
-            ("CO",    1.5,  6.0),   # dominant gas; SR ≈ 3.5, Gibbs ≈ 3–5 mol/mol
+            ("CO",    0.8,  3.0),   # Gibbs ≈ 1.8 → after CH₂O₂ equil. ≈ 1.1–1.5 mol/mol
         ]
         for sp, lo, hi in checks:
             if sp not in by_sp:

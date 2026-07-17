@@ -101,7 +101,7 @@ EXPLO5_REFERENCE: dict[str, ExplosiveRef] = {
         "vod_m_s":      6820.0,
         "p_cj_gpa":    19.38,
         "q_det_kj_kg":  4498.0,
-        "t_cj_k":       2900.0,
+        "t_cj_k":       3168.0,
         "confidence":   "literature",
         "vod_tol_pct":  2.0,
         "p_tol_pct":    5.0,

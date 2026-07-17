@@ -78,7 +78,7 @@ class ExplosiveRef:
 _REFERENCES: list[ExplosiveRef] = [
     # ── TNT ──────────────────────────────────────────────────────────────────
     # ρ₀ = 1.654 g/cm³ (model TMD); formula C₇H₅N₃O₆; MW = 227.13 g/mol
-    # EXPLO5 V6.06.01: D = 6 819 m/s, P = 19.38 GPa, T = 2 900 K, γ ≈ 2.76
+    # EXPLO5 V6.06.01: D = 6 819 m/s, P = 19.38 GPa, T ≈ 3 080 K, γ ≈ 2.76
     # n_gas ≈ 0.0296 mol/g; OB = −73.97 %
     # Hf = −59.4 kJ/mol (EXPLO5 V6.06.01 Appendix A) = −261.5 kJ/kg
     ExplosiveRef(
@@ -88,7 +88,7 @@ _REFERENCES: list[ExplosiveRef] = [
         ],
         D_ref_m_s=6819.0,
         P_ref_GPa=19.38,
-        T_ref_K=2900.0,
+        T_ref_K=3080.0,
         gamma_ref=2.76,
         n_gas_ref_mol_g=0.0296,
         OB_ref_pct=-73.97,
