@@ -98,17 +98,17 @@ EXPLO5_REFERENCE: dict[str, ExplosiveRef] = {
 
     "tnt": {
         "rho0_g_cm3":   1.640,
-        "vod_m_s":      6930.0,
-        "p_cj_gpa":    21.00,
+        "vod_m_s":      6820.0,
+        "p_cj_gpa":    19.38,
         "q_det_kj_kg":  4498.0,
-        "t_cj_k":       3168.0,
+        "t_cj_k":       2900.0,
         "confidence":   "literature",
         "vod_tol_pct":  2.0,
         "p_tol_pct":    5.0,
         "notes": (
             "TNT (2,4,6-trinitrotoluene) cast density. "
-            "EXPLO5 BKWN: Sućeska (1999, 2012); Dobratz & Crawford (1985). "
-            "Exact xlsx not readable."
+            "EXPLO5 V6.06.01 BKWN: Sućeska (1999, 2012); D and P updated to "
+            "confirmed EXPLO5 V6.06.01 output values."
         ),
     },
 

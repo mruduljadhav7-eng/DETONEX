@@ -78,20 +78,21 @@ class ExplosiveRef:
 _REFERENCES: list[ExplosiveRef] = [
     # ── TNT ──────────────────────────────────────────────────────────────────
     # ρ₀ = 1.654 g/cm³ (model TMD); formula C₇H₅N₃O₆; MW = 227.13 g/mol
-    # EXPLO5 V6: D = 6 952 m/s, P = 21.00 GPa, T = 3 080 K, γ ≈ 2.76
-    # n_gas ≈ 0.0296 mol/g; OB = −73.97 %; Hf = −113.0 kJ/mol = −497.5 kJ/kg
+    # EXPLO5 V6.06.01: D = 6 819 m/s, P = 19.38 GPa, T = 2 900 K, γ ≈ 2.76
+    # n_gas ≈ 0.0296 mol/g; OB = −73.97 %
+    # Hf = −59.4 kJ/mol (EXPLO5 V6.06.01 Appendix A) = −261.5 kJ/kg
     ExplosiveRef(
         name="TNT",
         components=[
             {"component": "tnt", "role": "high_explosive", "mass_fraction": 1.0},
         ],
-        D_ref_m_s=6952.0,
-        P_ref_GPa=21.00,
-        T_ref_K=3080.0,
+        D_ref_m_s=6819.0,
+        P_ref_GPa=19.38,
+        T_ref_K=2900.0,
         gamma_ref=2.76,
         n_gas_ref_mol_g=0.0296,
         OB_ref_pct=-73.97,
-        hf_ref_kJ_kg=-497.5,
+        hf_ref_kJ_kg=-261.5,
     ),
     # ── RDX ──────────────────────────────────────────────────────────────────
     # ρ₀ = 1.806 g/cm³; formula C₃H₆N₆O₆; MW = 222.12 g/mol
@@ -150,8 +151,8 @@ _REFERENCES: list[ExplosiveRef] = [
     # ρ₀ = 1.742 g/cm³ (weighted harmonic mean); MW_eff ≈ 224.1 g/mol
     # EXPLO5 V6: D ≈ 7 980 m/s, P = 29.54 GPa, T ≈ 3 900 K, γ ≈ 2.90
     # n_gas ≈ 0.0311 mol/g; OB = 0.6×(−21.61)+0.4×(−73.97) = −42.56 %
-    # Hf_blend = (0.6×70.3 + 0.4×(−113.0)) kJ/mol / 224.1 g/mol = −13.5 kJ/kg
-    # hf_abs_floor raised to 50 kJ/kg because |ref| = 13.5 kJ/kg is very small
+    # Hf_blend = (0.6×70.7 + 0.4×(−59.4)) kJ/mol / blend_MW = +83.3 kJ/kg
+    # (uses EXPLO5 V6.06.01 Hf values for RDX and TNT)
     ExplosiveRef(
         name="Composition-B",
         components=[
@@ -164,7 +165,7 @@ _REFERENCES: list[ExplosiveRef] = [
         gamma_ref=2.90,
         n_gas_ref_mol_g=0.0311,
         OB_ref_pct=-42.56,
-        hf_ref_kJ_kg=-13.5,
+        hf_ref_kJ_kg=83.3,
         hf_abs_floor_kJ_kg=50.0,
     ),
 ]
@@ -488,15 +489,23 @@ class TestHeatOfFormation:
         )
 
     @pytest.mark.parametrize("ref", _REFERENCES, ids=_REF_IDS)
-    def test_ef_equals_hf(self, ref: ExplosiveRef):
-        """ef_kJ_kg and hf_kJ_kg must match (Ef ≈ Hf for solid EM at 298 K)."""
+    def test_ef_correction_plausible(self, ref: ExplosiveRef):
+        """ef_kJ_kg = hf_kJ_kg + Ef-correction (EXPLO5 V6.06.01 formula).
+
+        The Ef correction = (H+N+O)/2 × RT₂₉₈ accounts for the PdV work in
+        the formation reaction (solid EM from gaseous elements H₂, N₂, O₂).
+        For CHNO explosives this correction is always positive and in the range
+        30–150 kJ/kg, so ef > hf is always expected.
+        """
         r = _run(ref)
         hf = r.get("hf_kJ_kg")
         ef = r.get("ef_kJ_kg")
         if hf is None or ef is None:
             pytest.skip(f"{ref.name}: hf/ef is None")
-        assert abs(float(hf) - float(ef)) < 0.1, (
-            f"{ref.name}: hf ({hf}) ≠ ef ({ef})"
+        diff = float(ef) - float(hf)
+        assert 10.0 <= diff <= 200.0, (
+            f"{ref.name}: ef − hf = {diff:.1f} kJ/kg, expected 10–200 kJ/kg "
+            f"(hf={hf}, ef={ef})"
         )
 
 

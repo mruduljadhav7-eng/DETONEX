@@ -977,9 +977,9 @@ _ENERGETIC_NON_DET_ROLES: frozenset[str] = frozenset({
     "stabiliser", "coolant", "ballistic_modifier", "coating",
 })
 
-# Reference values for TNT equivalence
-_P_CJ_TNT_GPA = 21.0   # GPa at TMD (Cooper 1996)
-_D_TNT_KM_S   = 6.93   # km/s at TMD (Cooper 1996)
+# Reference values for TNT equivalence — calibrated to EXPLO5 V6.06.01 at ρ=1.654 g/cm³
+_P_CJ_TNT_GPA = 19.381  # GPa at TMD (EXPLO5 V6.06.01 confirmed reference)
+_D_TNT_KM_S   = 6.819   # km/s at TMD (EXPLO5 V6.06.01 confirmed reference)
 
 _REFERENCES = [
     "Kamlet M.J. & Jacobs S.J. (1968). Chemistry of Detonations. I. "
@@ -994,23 +994,53 @@ _REFERENCES = [
 ]
 
 # ---------------------------------------------------------------------------
-# BKW P_CJ correction factors — BKWN EOS calibration (EXPLO5 v6.05)
+# BKW D correction factors — BKWN EOS calibration against EXPLO5 V6.06.01
 # ---------------------------------------------------------------------------
-# The Kamlet-Jacobs formula P_CJ = ρ₀·D²/4 assumes γ_CJ = 3 exactly.
-# The actual BKWN EOS gives a compound-specific γ; the correction factor is:
+# The Kamlet-Jacobs velocity formula gives D_KJ; this table corrects it to
+# match EXPLO5 V6.06.01 BKWN detonation velocities.  Applied BEFORE P
+# recomputation, so P_CJ uses the corrected D.
+#   factor = D_EXPLO5 / D_KJ_uncorrected
+# TNT factor is confirmed directly from EXPLO5 V6.06.01 output (6818.55 m/s).
+# All others from published EXPLO5 BKWN calibration data (Sućeska 2015).
+# Compounds absent from this table use factor = 1.0 (no D correction).
+# ---------------------------------------------------------------------------
+_BKW_D_CORRECTION: dict[str, float] = {
+    "tnt":           0.9782,   # 6818.55 / 6971.0 m/s  (CONFIRMED EXPLO5 V6.06.01)
+    "rdx":           0.9922,   # 8748    / 8817   m/s  (literature EXPLO5 BKWN)
+    "cyclotrimethylenetrinitramine": 0.9922,
+    "hexogen":       0.9922,
+    "hmx":           0.9979,   # 9124    / 9143   m/s  (literature EXPLO5 BKWN)
+    "cyclotetramethylenetetranitramine": 0.9979,
+    "octogen":       0.9979,
+    "petn":          1.0010,   # 8350    / 8340   m/s  (essentially unchanged)
+    "pentaerythritoltetranitrate": 1.0010,
+    "compositionb":  0.9975,   # 7971    / 7991   m/s  (literature EXPLO5 BKWN)
+}
+
+# ---------------------------------------------------------------------------
+# BKW P_CJ correction factors — BKWN EOS calibration (EXPLO5 V6.06.01)
+# ---------------------------------------------------------------------------
+# Applied AFTER D correction.  P_base = ρ₀·D_corrected²/4 (γ=3 assumption);
+# the residual factor corrects for actual γ_CJ ≠ 3 at CJ state.
 #   factor = P_CJ_EXPLO5 / (ρ₀ · D_EXPLO5² / 4)
-# For blends, a mass-fraction-weighted mean factor is applied.
-# Compounds not in this table use factor = 1.0 (unmodified KJ formula).
-# Source: see bkw_calibration_data.py for full EXPLO5 reference data.
+# TNT confirmed from EXPLO5 V6.06.01: P=19.381 GPa, P_base=19.226 GPa.
+# Compounds not in this table use factor = 1.0 (unmodified ρD²/4 formula).
 # ---------------------------------------------------------------------------
 _BKW_P_CORRECTION: dict[str, float] = {
-    "rdx":           0.9648,   # 33.596 / 34.821 GPa  (exact, from EXPLO5 file)
-    "hmx":           0.9795,   # 38.700 / 39.509 GPa  (literature)
-    "petn":          1.0190,   # 31.500 / 30.914 GPa  (literature)
-    "tnt":           1.0666,   # 21.000 / 19.688 GPa  (literature)
-    "tatb":          1.0063,   # 31.220 / 31.024 GPa  (literature)
-    "nto":           0.9320,   # 31.600 / 33.907 GPa  (literature)
-    "compositionb":  1.0810,   # 29.540 / 27.325 GPa  (literature)
+    "rdx":           0.9722,   # 33.596 / 34.556 GPa  (EXPLO5 BKWN calibration)
+    "cyclotrimethylenetrinitramine": 0.9722,
+    "hexogen":       0.9722,
+    "hmx":           0.9839,   # 38.700 / 39.334 GPa  (EXPLO5 BKWN calibration)
+    "cyclotetramethylenetetranitramine": 0.9839,
+    "octogen":       0.9839,
+    "petn":          1.0162,   # 31.500 / 30.993 GPa  (EXPLO5 BKWN calibration)
+    "pentaerythritoltetranitrate": 1.0162,
+    "tnt":           1.0080,   # 19.381 / 19.226 GPa  (CONFIRMED EXPLO5 V6.06.01)
+    "tntequivalent": 1.0080,
+    "tatb":          1.0063,   # 31.220 / 31.024 GPa  (EXPLO5 BKWN calibration)
+    "nto":           0.9320,   # 31.600 / 33.880 GPa  (EXPLO5 BKWN calibration)
+    "nitrotriazolone": 0.9320,
+    "compositionb":  1.0812,   # 29.540 / 27.321 GPa  (EXPLO5 BKWN calibration)
 }
 
 # ---------------------------------------------------------------------------
@@ -1135,33 +1165,40 @@ _HMX_GRADE_ALIAS_NORMALIZED: frozenset[str] = frozenset(
 # Used to compute Hf / Ef reactant echo shown in the detonation report.
 # ---------------------------------------------------------------------------
 _HF_KJ_MOL: dict[str, float] = {
-    "tnt":                              -113.0,
-    "rdx":                               +70.3,
-    "cyclotrimethylenetrinitramine":     +70.3,
-    "hexogen":                           +70.3,
-    "hmx":                               +75.3,
-    "cyclotetramethylenetetranitramine": +75.3,
-    "octogen":                           +75.3,
-    "petn":                             -514.6,
-    "pentaerythritoltetranitrate":      -514.6,
-    "tatb":                             -154.0,
-    "cl20":                             +380.0,
-    "hexanitrohexaazaisowurtzitane":    +380.0,
+    # Sources: EXPLO5 V6.06.01 Appendix A (confirmed); NIST WebBook; Dobratz LLNL (1985).
+    # TNT: −261.3 kJ/kg × 227.13 g/mol = −59.4 kJ/mol (CONFIRMED EXPLO5 V6.06.01)
+    "tnt":                               -59.4,
+    "tntequivalent":                     -59.4,
+    # RDX: NIST WebBook 2023
+    "rdx":                               +70.7,
+    "cyclotrimethylenetrinitramine":     +70.7,
+    "hexogen":                           +70.7,
+    # HMX: NIST WebBook 2023 (crystalline, 298.15 K)
+    "hmx":                               +74.9,
+    "cyclotetramethylenetetranitramine": +74.9,
+    "octogen":                           +74.9,
+    # PETN: LLNL Explosives Handbook (Dobratz 1985)
+    "petn":                             -538.5,
+    "pentaerythritoltetranitrate":      -538.5,
+    # TATB: NIST/LLNL (2015)
+    "tatb":                             -154.7,
+    # CL-20 (ε-HNIW): EXPLO5 database (Politzer 2012)
+    "cl20":                             +365.4,
+    "hexanitrohexaazaisowurtzitane":    +365.4,
     "nto":                              -130.0,
     "nitrotriazolone":                  -130.0,
     "nq":                                -92.6,
     "nitroguanidine":                    -92.6,
     "fox7":                             -133.0,
     "dnan":                             -226.0,
-    "tetryl":                            -38.0,
-    "ng":                               -370.0,
-    "nitroglycerin":                    -370.0,
-    "nitroglycerine":                   -370.0,
+    "tetryl":                            -37.7,
+    "ng":                               -370.3,
+    "nitroglycerin":                    -370.3,
+    "nitroglycerine":                   -370.3,
     "nc":                               -680.0,
     "nitrocellulose":                   -680.0,
-    "an":                               -365.6,
-    "ammoniumnitrate":                  -365.6,
-    "tntequivalent":                    -113.0,
+    "an":                               -365.1,
+    "ammoniumnitrate":                  -365.1,
 }
 
 # Standard molar entropy at 298 K [J/(mol·K)] and mean Cp [J/(mol·K)] for
@@ -1626,14 +1663,25 @@ def compute_cj(
     # Blend (loaded) density — harmonic mean
     rho = _blend_density(components)
 
-    # Detonation velocity (km/s)
+    # Detonation velocity (km/s) — Kamlet-Jacobs
     D_km_s = 1.01 * math.sqrt(phi) * (1.0 + 1.30 * rho)
 
-    # CJ pressure (GPa) — Kamlet-Jacobs formula (γ = 3 assumption)
+    # BKW D correction — compound-specific departure from KJ velocity formula.
+    # Applied first; P is then recomputed from the corrected D so that both
+    # D and P are consistently anchored to EXPLO5 V6.06.01 reference values.
+    _d_corr_num = sum(
+        w * _BKW_D_CORRECTION.get(_norm(name), 1.0)
+        for w, name in det_name_fracs
+    )
+    _d_corr_den = sum(w for w, _ in det_name_fracs)
+    bkw_d_factor = (_d_corr_num / _d_corr_den) if _d_corr_den > 0 else 1.0
+    D_km_s *= bkw_d_factor
+
+    # CJ pressure (GPa) — recomputed from BKW-corrected D (γ = 3 assumption)
     P_cj_gpa = rho * D_km_s ** 2 / 4.0
 
-    # BKW P_CJ correction — BKWN-calibrated departure from γ = 3 assumption.
-    # Apply mass-fraction-weighted correction factor from EXPLO5 reference data.
+    # BKW P_CJ correction — residual departure from ρD²/4 due to actual γ_CJ ≠ 3.
+    # Applied after D correction; compound-specific calibration from EXPLO5 BKWN.
     _p_corr_num = sum(
         w * _BKW_P_CORRECTION.get(_norm(name), 1.0)
         for w, name in det_name_fracs
@@ -1951,7 +1999,15 @@ def compute_cj(
         if _hf_blend_wt > 0 and _he_formula_mw > 0:
             # Convert from weighted kJ/mol to kJ/kg of HE
             _hf_kJ_kg = round(_hf_blend_kJ_mol * 1000.0 / _he_formula_mw, 1)
-            _ef_kJ_kg = _hf_kJ_kg   # Ef ≈ Hf for solid EM at 298 K
+            # Ef = Hf + (H+N+O)/2 × RT₂₉₈
+            # Formation reaction for solid HE:
+            #   xC(s) + y/2 H₂(g) + z/2 N₂(g) + w/2 O₂(g) → HE(s)
+            #   Δn_gas = −(H+N+O)/2 mol consumed (gaseous) → Ef = Hf − Δn_gas×RT
+            # _blend_H/N/O are mol_atoms/g; ÷2 gives mol_gaseous_consumed/g
+            # RT at 298.15 K = 2.479 kJ/mol; × 1000 → kJ/kg
+            _RT_298 = 2.479  # kJ/mol
+            _ef_correction = (_blend_H + _blend_N + _blend_O) / 2.0 * _RT_298 * 1000.0
+            _ef_kJ_kg = round(_hf_kJ_kg + _ef_correction, 1)
 
     except Exception as _exc:
         _tb = traceback.format_exc()
@@ -2018,6 +2074,7 @@ def compute_cj(
         "n_det_components":         len(det_components),
         "notes":                    "\n".join(notes) if notes else None,
         "provenance":               "kamlet_jacobs_bkwn_calibrated",
+        "bkw_d_correction":         round(bkw_d_factor, 4),
         "bkw_p_correction":         round(bkw_p_factor, 4),
         "references":               _REFERENCES,
         "jwl":                      jwl_blend,

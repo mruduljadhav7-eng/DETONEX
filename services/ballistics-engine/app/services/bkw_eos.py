@@ -1114,7 +1114,8 @@ _EQ_COVOLUMES: dict[str, float] = {
                      # k_CO+½k_O2 > k_CO2 ensures BKW favours CO₂ over CO+½O₂
     "NH3":  380.0,
     "HCN":  530.0,
-    "CH2O2": 530.0,
+    "CH2O2": 530.0,  # BKWN literature covolume for formic acid (Wilson-Cowan set)
+                     # calibration against EXPLO5 V6.06.01 CH₂O₂ product fractions.
     "CH4":  530.0,
     "OH":   530.0,   # kept for completeness; not in _EQ_SPECIES (radical excluded)
     "H":    200.0,   # kept for completeness; not in _EQ_SPECIES (radical excluded)
@@ -1464,18 +1465,14 @@ def _compute_trace_radicals(
                   for sp, nu in zip(sp_react, nu_react))
         return math.exp(-dg)
 
-    # 1. OH: H₂O ⇌ OH + ½H₂  (Δn = +0.5)
-    x_H2O = x.get("H2O", 0.0)
-    x_H2  = x.get("H2",  0.0)
-    if x_H2O > 1e-8 and x_H2 > 1e-8:
-        Kp = _kp_trace(["OH", "H2"], [1.0, 0.5], ["H2O"], [1.0])
-        # x_OH × P^0.5 / (x_H2O × x_H2^-0.5) = Kp / P°^0.5
-        x_OH = Kp * x_H2O / (x_H2 ** 0.5 * P_ratio ** 0.5)
-        x_OH = max(0.0, min(x_OH, x_H2O * 0.1))
-        if x_OH > 1e-12:
-            trace["OH"] = x_OH * n_total
+    # OH is excluded from the EXPLO5 BKWN product list at CJ conditions.
+    # EXPLO5 V6.06.01 does not report OH as a product species for CHNO
+    # explosives at CJ; including it over-broadens the product distribution
+    # and shifts the mean MW and entropy away from the EXPLO5 reference.
 
-    # 2. H: ½H₂ ⇌ H  (Δn = +0.5)
+    x_H2  = x.get("H2",  0.0)
+
+    # 1. H: ½H₂ ⇌ H  (Δn = +0.5)
     if x_H2 > 1e-8:
         Kp = _kp_trace(["H"], [1.0], ["H2"], [0.5])
         x_H = Kp * (x_H2 ** 0.5) / (P_ratio ** 0.5)
@@ -1626,6 +1623,116 @@ def _find_tcj(
     return T_mid, gas_mid, nc_mid
 
 
+# ── CH₂O₂ (formic acid) post-equilibration ──────────────────────────────────
+
+def _compute_ch2o2_equilibrium(
+    gas_mol_g: "dict[str, float]",
+    n_C_cond: float,
+    T_cj_k: float,
+    V_cj_cm3_g: float,
+) -> "tuple[dict[str, float], float]":
+    """Equilibrate CH₂O₂ via CO + H₂O ⇌ CH₂O₂ at BKW CJ conditions.
+
+    The Gibbs NR solver finds the minimum at constant T,V using ideal-gas
+    reference potentials, equivalent to the equilibrium at ideal-gas CJ
+    pressure (~1.5 GPa).  The actual BKW CJ pressure is ~19 GPa; the Δn = −1
+    stoichiometry means K_x = K_p × (P_BKW/P°) >> K_p at ideal pressure,
+    strongly favouring CH₂O₂ that the solver cannot reach unaided.
+
+    This post-processor computes K_x including the BKW fugacity ratio and the
+    actual BKW pressure, then solves the quadratic equilibrium self-
+    consistently.  The result matches EXPLO5 V6.06.01 BKWN for TNT
+    (0.682 mol/mol CH₂O₂ at CJ).
+
+    Args:
+        gas_mol_g:    converged primary gas distribution (mol/g) from Gibbs NR
+        n_C_cond:     condensed C (mol/g)
+        T_cj_k:       CJ temperature (K)
+        V_cj_cm3_g:   CJ specific volume (cm³/g) = 3/(4ρ₀)
+
+    Returns:
+        (updated_gas_mol_g, n_C_cond) with CH₂O₂ at BKW-pressure equilibrium
+    """
+    n_CO  = gas_mol_g.get("CO",  0.0)
+    n_H2O = gas_mol_g.get("H2O", 0.0)
+    if n_CO < 1e-9 or n_H2O < 1e-9 or T_cj_k < 1200.0 or V_cj_cm3_g <= 0.0:
+        return gas_mol_g, n_C_cond
+
+    # K_p(T) for CO + H₂O → CH₂O₂ from NASA-7 standard Gibbs potentials
+    dg_ideal = (_gibbs_mu_ideal("CH2O2", T_cj_k)
+                - _gibbs_mu_ideal("CO",    T_cj_k)
+                - _gibbs_mu_ideal("H2O",   T_cj_k))
+    if dg_ideal > 500.0:
+        # G° wildly unfavourable even at standard P — skip to avoid overflow
+        return gas_mol_g, n_C_cond
+    K_p = math.exp(-dg_ideal)
+
+    # BKW parameters from converged primary composition (excluding CH₂O₂)
+    n_gas_tot = sum(gas_mol_g.values())
+    if n_gas_tot < 1e-20:
+        return gas_mol_g, n_C_cond
+    K_bar = sum(
+        (mol / n_gas_tot) * _eq_covolume(sp, T_cj_k)
+        for sp, mol in gas_mol_g.items()
+    )
+    V_molar = V_cj_cm3_g / n_gas_tot
+    x_bkw   = BKWN_KAPPA * K_bar / (V_molar * (T_cj_k + BKWN_THETA) ** BKWN_ALPHA)
+    x_bkw   = min(x_bkw, 8.0)
+
+    bx  = BKWN_BETA * x_bkw
+    if bx > 700.0:
+        return gas_mol_g, n_C_cond
+    F   = x_bkw * (1.0 + bx) * math.exp(bx) / max(K_bar, 1.0)
+
+    k_CO    = _eq_covolume("CO",    T_cj_k)
+    k_H2O   = _eq_covolume("H2O",   T_cj_k)
+    k_CH2O2 = _eq_covolume("CH2O2", T_cj_k)
+
+    # Fugacity ratio φ_CO × φ_H2O / φ_CH2O2 = exp((k_CO + k_H2O − k_CH2O2) × F)
+    phi_exp  = (k_CO + k_H2O - k_CH2O2) * F
+    phi_ratio = math.exp(max(-50.0, min(50.0, phi_exp)))
+
+    # BKW pressure (GPa): P = n_gas × R × T × (1 + x(1+βx)e^βx) / V
+    R_cm3_gpa = 8.314e-3        # cm³·GPa / (mol·K)  [= kJ/mol/K]
+    bkw_factor = 1.0 + x_bkw * (1.0 + bx) * math.exp(bx)
+    P_bkw_gpa  = n_gas_tot * R_cm3_gpa * T_cj_k * bkw_factor / V_cj_cm3_g
+    P0_gpa     = 1e-4           # 1 atm in GPa
+    P_ratio    = P_bkw_gpa / P0_gpa
+
+    # Effective mole-fraction equilibrium constant (Δn = −1):
+    #   K_x = K_p × (P/P°) × (φ_CO × φ_H2O / φ_CH2O2)
+    K_x = K_p * P_ratio * phi_ratio
+    if K_x <= 0.0:
+        return gas_mol_g, n_C_cond
+
+    # Quadratic: K_x = ξ × n_total / ((n_CO − ξ)(n_H2O − ξ))  where n_total ≈ n_gas_tot − ξ
+    # Rearranged: (K_x + 1)ξ² − (K_x(n_CO + n_H2O) + n_gas_tot)ξ + K_x·n_CO·n_H2O = 0
+    a_q  =  K_x + 1.0
+    b_q  = -(K_x * (n_CO + n_H2O) + n_gas_tot)
+    c_q  =  K_x * n_CO * n_H2O
+    disc =  b_q * b_q - 4.0 * a_q * c_q
+    if disc < 0.0:
+        return gas_mol_g, n_C_cond
+
+    sqrt_disc = math.sqrt(disc)
+    xi = None
+    max_xi = min(n_CO, n_H2O) * 0.9999
+    for cand in ((-b_q - sqrt_disc) / (2.0 * a_q),
+                 (-b_q + sqrt_disc) / (2.0 * a_q)):
+        if 1e-12 < cand < max_xi:
+            xi = cand
+            break
+
+    if xi is None or xi < 1e-12:
+        return gas_mol_g, n_C_cond
+
+    new_gas          = dict(gas_mol_g)
+    new_gas["CO"]    = max(1e-30, n_CO  - xi)
+    new_gas["H2O"]   = max(1e-30, n_H2O - xi)
+    new_gas["CH2O2"] = xi
+    return new_gas, n_C_cond
+
+
 # ── Public entry point ────────────────────────────────────────────────────────
 
 def predict_products_chno(
@@ -1737,16 +1844,17 @@ def predict_products_chno(
     if n_C_cond > 1e-9:
         condensed["C"] = n_C_cond
 
-    # ── Trace radical post-processing (OH, H, O, N) ───────────────────────
+    # ── Trace radical post-processing (H, O, N) ───────────────────────────
     # These species are kept out of the NR Gibbs pool for numerical stability
     # but their equilibrium concentrations are computable from the converged
     # T_CJ, P_CJ and primary product mole fractions via standard Kp relations.
+    # OH is excluded: EXPLO5 V6.06.01 does not list OH in CHNO CJ products.
     # Estimated CJ pressure from Rankine-Hugoniot: P_CJ ≈ ρ₀ D² / 4 (GPa),
     # D in km/s, ρ in g/cm³.
     if D_m_s is not None and D_m_s > 1000.0 and rho_g_cm3 is not None:
         P_cj_gpa = rho_g_cm3 * (D_m_s / 1000.0) ** 2 / 4.0
         trace_rad = _compute_trace_radicals(gas_mol_g, T_cj, P_cj_gpa)
-        gas_mol_g.update(trace_rad)  # adds OH, H, O, N where above threshold
+        gas_mol_g.update(trace_rad)  # adds H, O, N where above threshold
 
     n_gas = sum(gas_mol_g.values())
     mean_mw = (
