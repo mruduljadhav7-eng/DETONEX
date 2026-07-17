@@ -1204,14 +1204,38 @@ _HF_KJ_MOL: dict[str, float] = {
 # Standard molar entropy at 298 K [J/(mol·K)] and mean Cp [J/(mol·K)] for
 # the principal CJ product species, used for absolute entropy estimation.
 _SPECIES_S0: dict[str, float] = {
-    "N2":  191.61, "H2O": 188.83, "CO2": 213.79, "CO":  197.66,
-    "H2":  130.68, "NH3": 192.78, "CH4": 186.26, "O2":  205.14,
-    "NO":  210.76, "NO2": 240.04, "HNO3": 266.44,
+    "N2":    191.61, "H2O":  188.83, "CO2":   213.79, "CO":   197.66,
+    "H2":    130.68, "NH3":  192.78, "CH4":   186.26, "O2":   205.14,
+    "NO":    210.76, "NO2":  240.04, "HNO3":  266.44,
+    "CH2O2": 248.7,   # formic acid gas, NIST WebBook 2023
 }
 _SPECIES_CP: dict[str, float] = {
-    "N2":  33.0, "H2O": 40.0, "CO2": 54.0, "CO":  33.0,
-    "H2":  31.0, "NH3": 45.0, "CH4": 62.0, "O2":  34.0,
-    "NO":  33.0, "NO2": 42.0, "HNO3": 52.0,
+    "N2":    33.0, "H2O":  40.0, "CO2":   54.0, "CO":   33.0,
+    "H2":    31.0, "NH3":  45.0, "CH4":   62.0, "O2":   34.0,
+    "NO":    33.0, "NO2":  42.0, "HNO3":  52.0,
+    "CH2O2": 45.0,   # formic acid gas, NIST WebBook 2023
+}
+
+# Standard enthalpies of formation at 298.15 K [kJ/mol] for CJ product species.
+# Source: NIST WebBook 2023; JANAF Thermochemical Tables 4th ed.
+# Used to compute thermodynamic Q_det = −(ΣnᵢHf°ᵢ,prod − Hf°,expl/MW).
+# Condensed carbon C(graphite): Hf° = 0 by IUPAC convention — not listed.
+_SPECIES_HF298_KJ_MOL: dict[str, float] = {
+    "CO2":   -393.5,   # carbon dioxide (gas)
+    "CO":    -110.5,   # carbon monoxide (gas)
+    "H2O":   -241.8,   # water (gas) — gas reference consistent with CJ T
+    "H2":       0.0,   # hydrogen (IUPAC reference)
+    "N2":       0.0,   # nitrogen (IUPAC reference)
+    "O2":       0.0,   # oxygen (IUPAC reference)
+    "CH2O2": -362.3,   # formic acid (gas), NIST WebBook 2023
+    "NH3":    -45.9,   # ammonia (gas)
+    "HCN":   +135.1,   # hydrogen cyanide (gas)
+    "NO":    +90.3,    # nitric oxide (gas)
+    "NO2":   +33.2,    # nitrogen dioxide (gas)
+    "N2O":   +82.1,    # nitrous oxide (gas)
+    "CH4":   -74.6,    # methane (gas)
+    "H2O2":  -136.3,   # hydrogen peroxide (gas)
+    "OH":    +39.0,    # hydroxyl radical (gas)
 }
 _R_JMK = 8.314           # J/(mol·K)
 _P_REF_GPA = 1.01325e-4  # 1 atm in GPa
@@ -1975,8 +1999,30 @@ def compute_cj(
             _cond_mass_sum2 = _n_cond_mol_g * (_mean_mw_condensed or 12.011)
             _mean_mw_all = round((_gas_mass_sum + _cond_mass_sum2) / _n_all, 3)
 
-        # ── Internal energy (kJ/kg) = Q_det + Ec ─────────────────────────
-        _internal_energy_kJ_kg = round(_Q_det_kJ_kg + _compression_energy, 1)
+        # ── Internal energy (kJ/kg) = thermodynamic Q_det + Ec ──────────
+        # Q_det_thermo = −(Σnᵢ·Hf°ᵢ(products, 298K) − Hf°(explosive)/MW)
+        # More physical than the empirical KJ Q parameter (calibrated for
+        # D, not energy).  Condensed C(graphite): Hf° = 0 — no contribution.
+        # Falls back to KJ Q when explosive Hf is not in _HF_KJ_MOL lookup.
+        _hf_prod_kJ_g = sum(
+            _ni * _SPECIES_HF298_KJ_MOL.get(_sp, 0.0)
+            for _sp, _ni in _bkw_prods.gaseous.items()
+        )
+        _hf_expl_kJ_mol_ie = 0.0
+        _hf_expl_wt_ie     = 0.0
+        for _ew, _en in det_name_fracs:
+            _ev = _HF_KJ_MOL.get(_norm(_en))
+            if _ev is not None:
+                _hf_expl_kJ_mol_ie += (_ew / w_det_total) * _ev
+                _hf_expl_wt_ie     += _ew / w_det_total
+        if _hf_expl_wt_ie > 0.0 and _he_formula_mw > 0.0:
+            _hf_expl_kJ_g_ie    = _hf_expl_kJ_mol_ie / _he_formula_mw
+            _Q_det_thermo_kJ_kg = (-(_hf_prod_kJ_g - _hf_expl_kJ_g_ie)) * 1000.0
+            _internal_energy_kJ_kg = round(
+                _Q_det_thermo_kJ_kg + _compression_energy, 1
+            )
+        else:
+            _internal_energy_kJ_kg = round(_Q_det_kJ_kg + _compression_energy, 1)
 
         # ── Entropy at CJ from absolute ideal-gas expression ─────────────
         _T_cj_K = _bkw_prods.t_cj_k if _bkw_prods.t_cj_k and _bkw_prods.t_cj_k > 500 else None
