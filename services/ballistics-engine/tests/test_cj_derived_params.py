@@ -1,12 +1,17 @@
 """
 CJ Derived Parameters Test Suite
 ==================================
-Verifies that compute_cj returns the eight EXPLO5-equivalent derived CJ
-parameters that were added alongside the existing output fields.
+Verifies that compute_cj returns the EXPLO5-equivalent derived CJ parameters.
 
-All derived fields are pure algebra on the KJ γ = 3 assumption; the tests
-verify internal consistency (e.g. u_p + c_J ≈ D) and physical reasonableness,
-not exact agreement with EXPLO5 Gibbs-minimisation values.
+Secondary CJ state fields are derived from exact Rankine-Hugoniot relations
+(no γ=3 assumption):
+  Up   = P_CJ / (ρ₀ · D)
+  C_J  = D − Up
+  η    = C_J / D  (compression ratio)
+  ρ_CJ = ρ₀ / η
+  V_CJ = η / ρ₀ = 1 / ρ_CJ
+  γ_CJ = C_J² · ρ_CJ / P_CJ  (≈ 2.5–3.5, NOT fixed at 3.0)
+  Ec   = ½ · P_CJ · (V₀ − V_CJ) · 1000  kJ/kg
 
 Run:
   cd services/ballistics-engine && python -m pytest tests/test_cj_derived_params.py -v
@@ -77,9 +82,29 @@ class TestFieldPresence:
 
 class TestGammaCJ:
     @pytest.mark.parametrize("compound", PURE_COMPOUNDS)
-    def test_gamma_is_3(self, compound: str):
+    def test_gamma_physically_reasonable(self, compound: str):
+        """γ_CJ from R-H is typically 2.5–3.5 for CHNO HE; not fixed at 3.0."""
         r = _run(compound)
-        assert r["gamma_CJ"] == 3.0, f"gamma_CJ must be 3.0 for {compound}"
+        gamma = float(r["gamma_CJ"])
+        assert 2.0 <= gamma <= 4.0, (
+            f"{compound}: gamma_CJ {gamma:.3f} outside physical range [2.0, 4.0]"
+        )
+
+    @pytest.mark.parametrize("compound", PURE_COMPOUNDS)
+    def test_gamma_self_consistent(self, compound: str):
+        """γ_CJ = C_J² · ρ_CJ / P_CJ (units: (m/s)² · (g/cm³) / GPa = kJ/g)."""
+        r = _run(compound)
+        c_J   = float(r["c_J_m_per_s"])
+        rho_p = float(r["rho_products_g_cm3"])
+        P     = float(r["P_GPa"])
+        # Convert: (m/s)² × (g/cm³) / GPa = (m²/s²) × (kg/m³·1e-3) / (N/m²·1e9)
+        # = (m²/s²) × (1e-3 kg/m³) / (1e9 Pa) — simplifies to dimensionless
+        # More directly: c_J [m/s], ρ [g/cm³ = 1000 kg/m³], P [GPa = 1e9 Pa]
+        gamma_check = (c_J ** 2 * rho_p * 1e3) / (P * 1e9)
+        gamma_stored = float(r["gamma_CJ"])
+        assert abs(gamma_check - gamma_stored) < 0.05, (
+            f"{compound}: γ from C_J²ρ/P = {gamma_check:.3f} ≠ stored {gamma_stored:.3f}"
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -102,24 +127,28 @@ class TestParticleAndSoundVelocity:
         )
 
     @pytest.mark.parametrize("compound", PURE_COMPOUNDS)
-    def test_up_equals_D_over_4(self, compound: str):
-        r = _run(compound)
-        D   = float(r["D_m_per_s"])
+    def test_up_equals_rh_formula(self, compound: str):
+        """Up = P_CJ / (ρ₀ · D)  (exact Rankine-Hugoniot, no γ assumption)."""
+        r   = _run(compound)
+        P   = float(r["P_GPa"])         # GPa = 1e9 Pa = 1e9 N/m² = 1e6 kPa
+        rho = float(r["rho_charge_g_cm3"])   # g/cm³ = 1e3 kg/m³
+        D   = float(r["D_m_per_s"])     # m/s
         u_p = float(r["u_p_m_per_s"])
-        assert abs(u_p - D / 4.0) < 0.2, (
-            f"{compound}: u_p {u_p:.1f} ≠ D/4 = {D/4:.1f} m/s"
+        # Up = P [Pa] / (ρ₀ [kg/m³] · D [m/s])
+        expected = (P * 1e9) / (rho * 1e3 * D)
+        assert abs(u_p - expected) < 2.0, (
+            f"{compound}: u_p {u_p:.1f} ≠ R-H formula {expected:.1f} m/s"
         )
 
     @pytest.mark.parametrize("compound", PURE_COMPOUNDS)
-    def test_cj_equals_3D_over_4(self, compound: str):
-        # Tolerance is 0.5 m/s: D_m_per_s is rounded to 0 decimals while c_J
-        # is derived from the unrounded internal D and then rounded to 1 decimal,
-        # so up to ~0.375 m/s rounding residual is expected.
-        r = _run(compound)
+    def test_cj_equals_D_minus_up(self, compound: str):
+        """C_J = D − Up  (exact Rankine-Hugoniot; rounding tol ±1 m/s)."""
+        r   = _run(compound)
         D   = float(r["D_m_per_s"])
+        u_p = float(r["u_p_m_per_s"])
         c_J = float(r["c_J_m_per_s"])
-        assert abs(c_J - 3.0 * D / 4.0) < 0.5, (
-            f"{compound}: c_J {c_J:.1f} ≠ 3D/4 = {3*D/4:.1f} m/s"
+        assert abs(c_J - (D - u_p)) < 1.0, (
+            f"{compound}: c_J {c_J:.1f} ≠ D−Up = {D-u_p:.1f} m/s"
         )
 
     @pytest.mark.parametrize("compound", PURE_COMPOUNDS)
@@ -142,26 +171,30 @@ class TestParticleAndSoundVelocity:
 # ---------------------------------------------------------------------------
 
 class TestProductDensityAndVolume:
-    """ρ_CJ = 4ρ₀/3 and V_CJ = 3/(4ρ₀) with V_CJ × ρ_CJ == 1."""
+    """Exact R-H: ρ_CJ = ρ₀·D/C_J; V_CJ × ρ_CJ = 1."""
 
     @pytest.mark.parametrize("compound", PURE_COMPOUNDS)
-    def test_rho_products_equals_4_rho0_over_3(self, compound: str):
-        r    = _run(compound)
-        rho0 = float(r["rho_charge_g_cm3"])
+    def test_rho_products_from_rh(self, compound: str):
+        """ρ_CJ = ρ₀ / η = ρ₀ · D / C_J  (Rankine-Hugoniot, exact)."""
+        r     = _run(compound)
+        rho0  = float(r["rho_charge_g_cm3"])
+        D     = float(r["D_m_per_s"])
+        c_J   = float(r["c_J_m_per_s"])
         rho_p = float(r["rho_products_g_cm3"])
-        expected = 4.0 * rho0 / 3.0
-        assert abs(rho_p - expected) < 0.001, (
-            f"{compound}: ρ_CJ {rho_p:.4f} ≠ 4ρ₀/3 = {expected:.4f} g/cm³"
+        expected = rho0 * D / c_J
+        assert abs(rho_p - expected) < 0.01, (
+            f"{compound}: ρ_CJ {rho_p:.4f} ≠ ρ₀·D/C_J = {expected:.4f} g/cm³"
         )
 
     @pytest.mark.parametrize("compound", PURE_COMPOUNDS)
-    def test_V_products_equals_3_over_4rho0(self, compound: str):
-        r    = _run(compound)
-        rho0 = float(r["rho_charge_g_cm3"])
-        V_p  = float(r["V_products_cm3_g"])
-        expected = 3.0 / (4.0 * rho0)
-        assert abs(V_p - expected) < 0.0001, (
-            f"{compound}: V_CJ {V_p:.5f} ≠ 3/(4ρ₀) = {expected:.5f} cm³/g"
+    def test_V_products_is_inverse_rho(self, compound: str):
+        """V_CJ = 1 / ρ_CJ  (exact identity; rounding tol 0.001 cm³/g)."""
+        r     = _run(compound)
+        rho_p = float(r["rho_products_g_cm3"])
+        V_p   = float(r["V_products_cm3_g"])
+        expected = 1.0 / rho_p
+        assert abs(V_p - expected) < 0.001, (
+            f"{compound}: V_CJ {V_p:.4f} ≠ 1/ρ_CJ = {expected:.4f} cm³/g"
         )
 
     @pytest.mark.parametrize("compound", PURE_COMPOUNDS)
@@ -213,17 +246,21 @@ class TestGasVolumeSTP:
 # ---------------------------------------------------------------------------
 
 class TestCompressionEnergy:
-    """compression_energy = ½ × P_CJ × ΔV × 1000, ΔV = 1/(4ρ₀)."""
+    """Ec = ½ × P_CJ × (V₀ − V_CJ) × 1000  (exact R-H; V₀=1/ρ₀, V_CJ=1/ρ_CJ)."""
 
     @pytest.mark.parametrize("compound", PURE_COMPOUNDS)
     def test_compression_energy_matches_formula(self, compound: str):
         r    = _run(compound)
         P    = float(r["P_GPa"])
         rho0 = float(r["rho_charge_g_cm3"])
+        rho_p = float(r["rho_products_g_cm3"])
         ce   = float(r["compression_energy_kJ_kg"])
-        expected = 0.5 * P * (1.0 / (4.0 * rho0)) * 1000.0
-        assert abs(ce - expected) < 1.0, (
-            f"{compound}: compression_energy {ce:.1f} ≠ formula {expected:.1f} kJ/kg"
+        V0   = 1.0 / rho0
+        V_cj = 1.0 / rho_p
+        expected = 0.5 * P * (V0 - V_cj) * 1000.0
+        assert abs(ce - expected) < 2.0, (
+            f"{compound}: compression_energy {ce:.1f} ≠ ½·P·ΔV·1000 = {expected:.1f} kJ/kg  "
+            f"(tolerance 2 kJ/kg accounts for rounding in stored ρ_CJ and P_CJ)"
         )
 
     @pytest.mark.parametrize("compound", PURE_COMPOUNDS)
@@ -351,8 +388,10 @@ class TestRdxDerivedExact:
         V_p = float(self.r["V_products_cm3_g"])
         assert 0.30 < V_p < 0.55, f"RDX V_CJ {V_p:.4f} cm³/g outside [0.30, 0.55]"
 
-    def test_gamma_CJ_is_3(self):
-        assert self.r["gamma_CJ"] == 3.0
+    def test_gamma_CJ_physically_reasonable(self):
+        """γ_CJ from exact R-H is ~2.5–3.5 for RDX; not fixed at 3.0."""
+        gamma = float(self.r["gamma_CJ"])
+        assert 2.0 <= gamma <= 4.0, f"RDX gamma_CJ {gamma:.3f} outside [2.0, 4.0]"
 
     def test_gas_volume_STP_range(self):
         gv = float(self.r["gas_volume_STP_dm3_kg"])
@@ -395,8 +434,10 @@ class TestBlendDerivedParams:
         V_p   = float(self.r["V_products_cm3_g"])
         assert abs(rho_p * V_p - 1.0) < 0.001
 
-    def test_gamma_is_3(self):
-        assert self.r["gamma_CJ"] == 3.0
+    def test_gamma_physically_reasonable(self):
+        """γ_CJ from exact R-H is ~2.5–3.5 for CHNO blends; not fixed at 3.0."""
+        gamma = float(self.r["gamma_CJ"])
+        assert 2.0 <= gamma <= 4.0, f"Blend gamma_CJ {gamma:.3f} outside [2.0, 4.0]"
 
     def test_ob_is_not_none_for_rdx_tnt_blend(self):
         """RDX and TNT both have CHNO data, so OB must be computed."""
