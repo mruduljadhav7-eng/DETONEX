@@ -14366,27 +14366,135 @@ function ResultsModal({
                         </div>
                       ))}
                     </div>
-                    {/* Secondary parameters */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-[13px]">
-                      <div className="px-3 py-2 bg-muted/8 border border-border/30 rounded-lg space-y-0.5">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-foreground">HE Mass Fraction</p>
-                        <p className="font-mono text-foreground/70">{(det.explosive_mass_frac * 100).toFixed(1)} wt%</p>
-                        <p className="text-xs text-muted-foreground/40">Fraction of blend that is high-energy filler</p>
+                    {/* Reactant input echo */}
+                    {(det.brutto_formula || det.molar_mass_g_mol != null || det.hf_kJ_kg != null) && (
+                      <div className="border border-border/30 rounded-xl overflow-hidden">
+                        <div className="px-3 py-1.5 bg-muted/15 border-b border-border/20">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Composition of Reactant</p>
+                        </div>
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-[13px] font-mono border-collapse">
+                            <thead>
+                              <tr className="border-b border-border/20">
+                                <th className="text-left px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/60">Parameter</th>
+                                <th className="text-right px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/60">Value</th>
+                                <th className="text-left px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/60 hidden sm:table-cell">Unit</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {det.brutto_formula && (
+                                <tr className="border-b border-border/10 hover:bg-muted/8">
+                                  <td className="px-3 py-1.5 text-foreground/70">Brutto formula</td>
+                                  <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400">{det.brutto_formula}</td>
+                                  <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">—</td>
+                                </tr>
+                              )}
+                              {det.molar_mass_g_mol != null && (
+                                <tr className="border-b border-border/10 hover:bg-muted/8">
+                                  <td className="px-3 py-1.5 text-foreground/70">Molar mass</td>
+                                  <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400">{det.molar_mass_g_mol.toFixed(2)}</td>
+                                  <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">g/mol</td>
+                                </tr>
+                              )}
+                              {det.hf_kJ_kg != null && (
+                                <tr className="border-b border-border/10 hover:bg-muted/8">
+                                  <td className="px-3 py-1.5 text-foreground/70">Heat of formation Hf</td>
+                                  <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400">{det.hf_kJ_kg.toFixed(1)}</td>
+                                  <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">kJ/kg</td>
+                                </tr>
+                              )}
+                              {det.ef_kJ_kg != null && (
+                                <tr className="border-b border-border/10 hover:bg-muted/8">
+                                  <td className="px-3 py-1.5 text-foreground/70">Energy of formation Ef</td>
+                                  <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400">{det.ef_kJ_kg.toFixed(1)}</td>
+                                  <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">kJ/kg</td>
+                                </tr>
+                              )}
+                              {det.oxygen_balance_pct != null && (
+                                <tr className="border-b border-border/10 hover:bg-muted/8">
+                                  <td className="px-3 py-1.5 text-foreground/70">Oxygen balance (OB%)</td>
+                                  <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400">{det.oxygen_balance_pct.toFixed(2)}</td>
+                                  <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">%</td>
+                                </tr>
+                              )}
+                              <tr className="border-b border-border/10 hover:bg-muted/8">
+                                <td className="px-3 py-1.5 text-foreground/70">Charge density ρ₀</td>
+                                <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400">{det.rho_charge_g_cm3.toFixed(3)}</td>
+                                <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">g/cm³</td>
+                              </tr>
+                              <tr className="border-b border-border/10 hover:bg-muted/8">
+                                <td className="px-3 py-1.5 text-foreground/70">HE mass fraction</td>
+                                <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400">{(det.explosive_mass_frac * 100).toFixed(1)}</td>
+                                <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">wt%</td>
+                              </tr>
+                              {det.Q_blend_cal_g != null && (
+                                <tr className="border-b border-border/10 hover:bg-muted/8">
+                                  <td className="px-3 py-1.5 text-foreground/70">Heat of explosion Q</td>
+                                  <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400">{det.Q_blend_cal_g.toFixed(0)}</td>
+                                  <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">cal/g</td>
+                                </tr>
+                              )}
+                              {det.phi != null && (
+                                <tr className="hover:bg-muted/8">
+                                  <td className="px-3 py-1.5 text-foreground/70">K-J φ parameter</td>
+                                  <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400">{det.phi.toFixed(4)}</td>
+                                  <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">—</td>
+                                </tr>
+                              )}
+                            </tbody>
+                          </table>
+                        </div>
                       </div>
-                      {det.phi != null && (
-                        <div className="px-3 py-2 bg-muted/8 border border-border/30 rounded-lg space-y-0.5">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-foreground">K-J φ Parameter</p>
-                          <p className="font-mono text-foreground/70">{det.phi.toFixed(4)}</p>
-                          <p className="text-xs text-muted-foreground/40">φ = N·M^0.5·Q^0.5 (blend)</p>
-                        </div>
-                      )}
-                      {det.Q_blend_cal_g != null && (
-                        <div className="px-3 py-2 bg-muted/8 border border-border/30 rounded-lg space-y-0.5">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Heat of Explosion</p>
-                          <p className="font-mono text-foreground/70">{det.Q_blend_cal_g.toFixed(0)} cal/g</p>
-                          <p className="text-xs text-muted-foreground/40">Mass-fraction weighted Q (HE fraction)</p>
-                        </div>
-                      )}
+                    )}
+
+                    {/* Full CJ parameter table */}
+                    <div className="border border-border/30 rounded-xl overflow-hidden">
+                      <div className="px-3 py-1.5 bg-muted/15 border-b border-border/20">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Chapman-Jouguet State — All Parameters</p>
+                      </div>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-[13px] font-mono border-collapse">
+                          <thead>
+                            <tr className="border-b border-border/20">
+                              <th className="text-left px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/60">Parameter</th>
+                              <th className="text-right px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/60">Value</th>
+                              <th className="text-left px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/60 hidden sm:table-cell">Unit</th>
+                              <th className="text-left px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/60 hidden md:table-cell">Description</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {([
+                              { label: "D",     value: (det.D_m_per_s / 1000).toFixed(3),  unit: "km/s",      desc: "Chapman-Jouguet detonation velocity",             bold: true },
+                              { label: "P_CJ",  value: det.P_GPa.toFixed(2),               unit: "GPa",       desc: "Chapman-Jouguet pressure",                       bold: true },
+                              { label: "T_CJ",  value: det.t_cj_k != null ? det.t_cj_k.toFixed(0) : "—",    unit: "K",     desc: "CJ temperature (Gibbs equilibrium)" },
+                              { label: "ρ₀",    value: det.rho_charge_g_cm3.toFixed(3),    unit: "g/cm³",     desc: "Charge density (initial)" },
+                              { label: "ρ_CJ",  value: det.rho_products_g_cm3 != null ? det.rho_products_g_cm3.toFixed(3) : "—", unit: "g/cm³", desc: "Density of detonation products at CJ" },
+                              { label: "V_CJ",  value: det.V_products_cm3_g != null ? det.V_products_cm3_g.toFixed(4) : "—",   unit: "cm³/g", desc: "Specific volume of products at CJ" },
+                              { label: "U_p",   value: det.u_p_m_per_s != null ? det.u_p_m_per_s.toFixed(0) : "—",            unit: "m/s",   desc: "Particle velocity at CJ (R-H momentum)" },
+                              { label: "C_J",   value: det.c_J_m_per_s != null ? det.c_J_m_per_s.toFixed(0) : "—",            unit: "m/s",   desc: "Sound velocity in products at CJ  (C_J = D − U_p)" },
+                              { label: "γ_CJ",  value: det.gamma_CJ != null ? det.gamma_CJ.toFixed(3) : "—",                   unit: "—",     desc: "Adiabatic exponent γ = C_J²·ρ_CJ / P_CJ" },
+                              { label: "V_gas,STP", value: det.gas_volume_STP_dm3_kg != null ? det.gas_volume_STP_dm3_kg.toFixed(0) : "—", unit: "dm³/kg", desc: "Volume of gas products at STP" },
+                              { label: "n_gas", value: det.moles_gas_mol_mol_em != null ? det.moles_gas_mol_mol_em.toFixed(3) : "—", unit: "mol/mol EM", desc: "Moles of gaseous products per mol of EM" },
+                              { label: "n_cond",value: det.moles_condensed_mol_mol_em != null ? det.moles_condensed_mol_mol_em.toFixed(3) : "—", unit: "mol/mol EM", desc: "Moles of condensed products per mol of EM" },
+                              { label: "M_gas", value: det.mean_mw_gas_g_mol != null ? det.mean_mw_gas_g_mol.toFixed(2) : "—", unit: "g/mol", desc: "Mean molecular weight of gas products" },
+                              { label: "M_cond",value: det.mean_mw_condensed_g_mol != null ? det.mean_mw_condensed_g_mol.toFixed(3) : "—", unit: "g/mol", desc: "Mean molecular weight of condensed products" },
+                              { label: "M_all", value: det.mean_mw_all_g_mol != null ? det.mean_mw_all_g_mol.toFixed(2) : "—", unit: "g/mol", desc: "Mean molecular weight of all products" },
+                              { label: "Q_det", value: det.heat_of_detonation_kJ_kg != null ? det.heat_of_detonation_kJ_kg.toFixed(0) : "—", unit: "kJ/kg", desc: "Heat of detonation (KJ Q estimate)" },
+                              { label: "E_c",   value: det.compression_energy_kJ_kg != null ? det.compression_energy_kJ_kg.toFixed(0) : "—", unit: "kJ/kg", desc: "Compression energy Ec = ½·P·(V₀ − V_CJ)" },
+                              { label: "E_int", value: det.internal_energy_kJ_kg != null ? det.internal_energy_kJ_kg.toFixed(0) : "—", unit: "kJ/kg", desc: "Internal energy of detonation E_int = Q_det + E_c" },
+                              { label: "S",     value: det.entropy_kJ_kg_K != null ? det.entropy_kJ_kg_K.toFixed(3) : "—",     unit: "kJ/(kg·K)", desc: "Entropy of products at CJ (absolute, ideal gas)" },
+                              { label: "TNT eq.",value: det.tnt_equiv_pct.toFixed(1),       unit: "%",         desc: "Pressure-basis TNT equivalence (P_CJ / 21.0 GPa × 100)" },
+                            ] as const).map(({ label, value, unit, desc, ...rest }, i, arr) => (
+                              <tr key={label} className={`${i < arr.length - 1 ? "border-b border-border/10" : ""} hover:bg-muted/8 transition-colors`}>
+                                <td className={`px-3 py-1.5 ${"bold" in rest && rest.bold ? "font-bold text-foreground/80" : "text-foreground/70"}`}>{label}</td>
+                                <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400 tabular-nums">{value}</td>
+                                <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">{unit}</td>
+                                <td className="px-3 py-1.5 text-muted-foreground/40 hidden md:table-cell text-[12px]">{desc}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
                     {/* Notes */}
                     {det.notes && (() => {

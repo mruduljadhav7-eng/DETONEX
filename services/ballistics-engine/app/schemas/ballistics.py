@@ -569,14 +569,30 @@ class DetonationResult(BaseModel):
             "Mass-fraction-weighted blend over components with literature JWL data."
         ),
     )
-    u_p_m_per_s: float | None = Field(None, description="CJ particle velocity (m/s) = D/4 (KJ γ=3)")
-    c_J_m_per_s: float | None = Field(None, description="CJ sound velocity (m/s) = 3D/4 (KJ γ=3)")
-    rho_products_g_cm3: float | None = Field(None, description="Density of detonation products (g/cm³) = 4ρ₀/3")
-    V_products_cm3_g: float | None = Field(None, description="Specific volume of detonation products (cm³/g) = 3/(4ρ₀)")
-    gamma_CJ: float | None = Field(None, description="Isentropic exponent at CJ state (3.0, KJ assumption)")
+    # ── Secondary CJ state (Rankine-Hugoniot, no γ=3 assumption) ───────────
+    u_p_m_per_s: float | None = Field(None, description="CJ particle velocity Up = P_CJ/(ρ₀·D)  (m/s)")
+    c_J_m_per_s: float | None = Field(None, description="CJ sound velocity C_J = D − Up  (m/s)")
+    rho_products_g_cm3: float | None = Field(None, description="Density of detonation products ρ_CJ = ρ₀/η  (g/cm³)")
+    V_products_cm3_g: float | None = Field(None, description="Specific volume of products V_CJ = η/ρ₀  (cm³/g)")
+    gamma_CJ: float | None = Field(None, description="Adiabatic exponent γ = C_J²·ρ_CJ / P_CJ")
     gas_volume_STP_dm3_kg: float | None = Field(None, description="Volume of gaseous products at STP (dm³/kg)")
-    oxygen_balance_pct: float | None = Field(None, description="Oxygen balance (%) = (O−2C−H/2)×1600/MW; None for formulations")
-    compression_energy_kJ_kg: float | None = Field(None, description="Compression energy (kJ/kg) = ½×P_CJ×ΔV×1000")
+    oxygen_balance_pct: float | None = Field(None, description="Oxygen balance (%) = (O−2C−H/2)×1600/MW")
+    compression_energy_kJ_kg: float | None = Field(None, description="Compression energy Ec = ½·P·(V₀−V_CJ) (kJ/kg)")
+    heat_of_detonation_kJ_kg: float | None = Field(None, description="Heat of detonation Q_det (kJ/kg), KJ estimate")
+    internal_energy_kJ_kg: float | None = Field(None, description="Internal energy of detonation E_int = Q_det + Ec (kJ/kg)")
+    # ── Product distribution ────────────────────────────────────────────────
+    moles_gas_mol_mol_em: float | None = Field(None, description="Moles of gaseous products per mol of EM")
+    moles_condensed_mol_mol_em: float | None = Field(None, description="Moles of condensed products per mol of EM")
+    mean_mw_gas_g_mol: float | None = Field(None, description="Mean molecular weight of gas products (g/mol)")
+    mean_mw_condensed_g_mol: float | None = Field(None, description="Mean molecular weight of condensed products (g/mol)")
+    mean_mw_all_g_mol: float | None = Field(None, description="Mean molecular weight of all products (g/mol)")
+    entropy_kJ_kg_K: float | None = Field(None, description="Entropy of products at CJ (kJ/(kg·K)), absolute ideal-gas estimate")
+    # ── Reactant input echo ─────────────────────────────────────────────────
+    brutto_formula: str | None = Field(None, description="Elemental brutto formula of the HE fraction e.g. C(7.000)H(5.000)N(3.000)O(6.000)")
+    molar_mass_g_mol: float | None = Field(None, description="Effective molar mass of the HE fraction (g/mol)")
+    ef_kJ_kg: float | None = Field(None, description="Energy of formation Ef at 298 K (kJ/kg)")
+    hf_kJ_kg: float | None = Field(None, description="Heat of formation Hf at 298 K (kJ/kg)")
+    # ── Products table ──────────────────────────────────────────────────────
     detonation_products: list[ProductEntry] | None = Field(None, description="EXPLO5-style product distribution table (BKW/SR rules)")
     excluded_products: list[str] | None = Field(None, description="Species considered but not produced by SR rules")
     t_cj_k: float | None = Field(None, description="Chapman-Jouguet temperature (K) from Gibbs equilibrium energy balance")

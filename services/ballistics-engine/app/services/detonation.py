@@ -1117,6 +1117,88 @@ _HMX_GRADE_ALIAS_NORMALIZED: frozenset[str] = frozenset(
     and v.get("rho_tmd") == _HMX_KJ_REF["rho_tmd"]
 )
 
+# ---------------------------------------------------------------------------
+# Standard heats of formation (kJ/mol) for common HE compounds.
+# Source: JANAF Thermochemical Tables 4th ed.; Dobratz LLNL Explosives Handbook.
+# Used to compute Hf / Ef reactant echo shown in the detonation report.
+# ---------------------------------------------------------------------------
+_HF_KJ_MOL: dict[str, float] = {
+    "tnt":                              -113.0,
+    "rdx":                               +70.3,
+    "cyclotrimethylenetrinitramine":     +70.3,
+    "hexogen":                           +70.3,
+    "hmx":                               +75.3,
+    "cyclotetramethylenetetranitramine": +75.3,
+    "octogen":                           +75.3,
+    "petn":                             -514.6,
+    "pentaerythritoltetranitrate":      -514.6,
+    "tatb":                             -154.0,
+    "cl20":                             +380.0,
+    "hexanitrohexaazaisowurtzitane":    +380.0,
+    "nto":                              -130.0,
+    "nitrotriazolone":                  -130.0,
+    "nq":                                -92.6,
+    "nitroguanidine":                    -92.6,
+    "fox7":                             -133.0,
+    "dnan":                             -226.0,
+    "tetryl":                            -38.0,
+    "ng":                               -370.0,
+    "nitroglycerin":                    -370.0,
+    "nitroglycerine":                   -370.0,
+    "nc":                               -680.0,
+    "nitrocellulose":                   -680.0,
+    "an":                               -365.6,
+    "ammoniumnitrate":                  -365.6,
+    "tntequivalent":                    -113.0,
+}
+
+# Standard molar entropy at 298 K [J/(mol·K)] and mean Cp [J/(mol·K)] for
+# the principal CJ product species, used for absolute entropy estimation.
+_SPECIES_S0: dict[str, float] = {
+    "N2":  191.61, "H2O": 188.83, "CO2": 213.79, "CO":  197.66,
+    "H2":  130.68, "NH3": 192.78, "CH4": 186.26, "O2":  205.14,
+    "NO":  210.76, "NO2": 240.04, "HNO3": 266.44,
+}
+_SPECIES_CP: dict[str, float] = {
+    "N2":  33.0, "H2O": 40.0, "CO2": 54.0, "CO":  33.0,
+    "H2":  31.0, "NH3": 45.0, "CH4": 62.0, "O2":  34.0,
+    "NO":  33.0, "NO2": 42.0, "HNO3": 52.0,
+}
+_R_JMK = 8.314           # J/(mol·K)
+_P_REF_GPA = 1.01325e-4  # 1 atm in GPa
+
+
+def _compute_entropy_kJ_kg_K(
+    gaseous: dict[str, float],
+    n_gas_mol_g: float,
+    T_cj_K: float,
+    P_cj_gpa: float,
+) -> float:
+    """
+    Estimate absolute entropy of gas-phase detonation products at (T_CJ, P_CJ).
+
+    Uses ideal-gas expression with mixing entropy:
+      S = Σ_i n_i × [S°_i(298) + Cp_i·ln(T/298) − R·ln(P/P_ref) − R·ln(y_i)]
+
+    Returns S in kJ/(kg·K)  (equivalent to J/(g·K)).
+    """
+    import math
+    if n_gas_mol_g <= 0 or T_cj_K <= 0:
+        return 0.0
+    P_ratio = max(P_cj_gpa / _P_REF_GPA, 1.0)
+    log_P   = math.log(P_ratio)
+    log_T   = math.log(max(T_cj_K / 298.15, 1.0))
+    S_sum   = 0.0  # J/(g·K)
+    for sp, n_i in gaseous.items():
+        if n_i < 1e-12:
+            continue
+        y_i = n_i / n_gas_mol_g
+        S0  = _SPECIES_S0.get(sp, 180.0)
+        Cp  = _SPECIES_CP.get(sp,  35.0)
+        S_i = S0 + Cp * log_T - _R_JMK * log_P - _R_JMK * math.log(max(y_i, 1e-12))
+        S_sum += n_i * S_i  # mol/g × J/(mol·K) = J/(g·K) = kJ/(kg·K)
+    return S_sum
+
 
 def _resolve_kj(name: str) -> dict[str, float] | None:
     """Return K-J parameters for a compound by name (case-insensitive).
@@ -1571,29 +1653,38 @@ def compute_cj(
         ))
         jwl_blend["ingredient_coverage"] = full_coverage
 
-    # ── Derived CJ parameters (KJ γ = 3 assumption) ──────────────────────────
-    # All fields are pure algebra on values already in scope; no new physics.
-    _D_m_s = D_km_s * 1000.0
+    # ── Derived CJ parameters via Rankine-Hugoniot relations ─────────────────
+    # Exact R-H algebra given P_CJ and D; no γ=3 assumption.
+    _D_m_s       = D_km_s * 1000.0            # m/s
+    _rho0_kg_m3  = rho * 1000.0               # g/cm³ → kg/m³
+    _P_CJ_Pa     = P_cj_gpa * 1e9             # GPa → Pa
 
-    # Particle velocity at CJ (m/s): u_p = D/4  (Rankine-Hugoniot with γ=3)
-    _u_p = _D_m_s / 4.0
+    # Particle velocity: Up = P_CJ / (ρ₀ · D)  (R-H momentum)
+    _u_p = _P_CJ_Pa / max(_rho0_kg_m3 * _D_m_s, 1.0)   # m/s
 
-    # Sound velocity at CJ (m/s): c_J = 3D/4  (c_J = D − u_p with γ=3)
-    _c_J = 3.0 * _D_m_s / 4.0
+    # Sound velocity at CJ: C_J = D − Up  (CJ sonic condition)
+    _c_J = max(_D_m_s - _u_p, 0.0)                       # m/s
 
-    # Density of detonation products (g/cm³): ρ_CJ = 4ρ₀/3
-    _rho_products = 4.0 * rho / 3.0
+    # Compression ratio: η = V_CJ/V₀ = C_J/D  (mass conservation + CJ)
+    _eta_CJ = max(_c_J / max(_D_m_s, 1.0), 0.50)
 
-    # Specific volume of detonation products (cm³/g): V_CJ = 3/(4ρ₀)
-    _V_products = 3.0 / (4.0 * rho)
+    # Density and specific volume of detonation products at CJ
+    _rho_products = rho / _eta_CJ                         # g/cm³
+    _V_products   = _eta_CJ / rho                         # cm³/g
 
-    # Volume of gaseous products at STP (dm³/kg): N [mol/g] × 22414 [cm³/mol] × (1 dm³/1000 cm³) × 1000 g/kg
-    _gas_volume_STP = N_blend * 22414.0
+    # Adiabatic exponent at CJ: γ = C_J² · ρ_CJ / P_CJ  (isentropic relation)
+    _gamma_CJ = max((_c_J ** 2) * (_rho_products * 1000.0) / max(_P_CJ_Pa, 1.0), 1.1)
 
-    # Compression energy (kJ/kg): ½ × P_CJ [GPa] × ΔV [cm³/g] × 1000
-    # ΔV = V₀ − V_CJ = 1/ρ₀ − 3/(4ρ₀) = 1/(4ρ₀)  [cm³/g]
-    # ×1000 converts GPa·cm³/g → kJ/kg  (1 GPa·cm³/g = 1 kJ/g = 1000 kJ/kg)
-    _compression_energy = 0.5 * P_cj_gpa * (1.0 / (4.0 * rho)) * 1000.0
+    # Volume of gaseous products at STP (dm³/kg): n_gas [mol/g] × 22.414 [dm³/mol] × 1000 g/kg
+    _gas_volume_STP = N_blend * 22414.0                   # dm³/kg
+
+    # Compression energy: Ec = ½ · P_CJ · (V₀ − V_CJ)
+    # V₀ = 1/ρ₀ [cm³/g]; P in GPa = kJ/cm³; × 1000 converts kJ/g → kJ/kg
+    _V0_cm3_g = 1.0 / rho
+    _compression_energy = 0.5 * P_cj_gpa * (_V0_cm3_g - _V_products) * 1000.0  # kJ/kg
+
+    # Heat of detonation from KJ Q parameter: Q_blend [cal/g] × 4.184 → kJ/kg
+    _Q_det_kJ_kg = round(Q_blend * 4.184, 1)              # kJ/kg
 
     # Oxygen balance (%) for the detonating blend.
     # Formula: OB % = (O − 2C − H/2) × 1600 / MW  (exact; weighted per gram of blend)
@@ -1609,12 +1700,27 @@ def compute_cj(
         _ob_sum += (_w_norm / _chno["MW"]) * (_chno["O"] - 2.0 * _chno["C"] - 0.5 * _chno["H"])
     oxygen_balance_pct = round(_ob_sum * 1600.0, 2) if _ob_ok else None
 
-    # ── BKW Gibbs product distribution table (EXPLO5-style) ──────────────────
-    # Build blend elemental formula per gram of HE fraction, then call
+    # ── BKW Gibbs product distribution table + secondary CJ params ───────────
+    # Build blend elemental formula per gram of HE fraction, call
     # predict_products_chno (Gibbs minimisation) and format_product_table.
+    # Secondary outputs (moles, mean MW, entropy, brutto formula, Hf) are
+    # computed here and passed verbatim; all initialised to None so any
+    # failure in this block never blocks the main CJ result.
     _det_products: list[dict] | None = None
     _det_excluded: list[str] | None = None
     _bkw_prods: object | None = None
+    _he_formula_mw: float = 100.0
+    _moles_gas_mol_mol:       float | None = None
+    _moles_condensed_mol_mol: float | None = None
+    _mean_mw_gas:             float | None = None
+    _mean_mw_condensed:       float | None = None
+    _mean_mw_all:             float | None = None
+    _entropy_kJ_kg_K:         float | None = None
+    _brutto_formula:          str   | None = None
+    _molar_mass_g_mol:        float | None = None
+    _ef_kJ_kg:                float | None = None
+    _hf_kJ_kg:                float | None = None
+    _internal_energy_kJ_kg:   float | None = None
     try:
         _blend_C = _blend_H = _blend_N = _blend_O = 0.0
         _he_mw_inv = 0.0
@@ -1651,33 +1757,116 @@ def compute_cj(
         )
         _det_products = _entries
         _det_excluded = _excl
+
+        # ── Brutto formula and molar mass of the HE fraction ─────────────
+        _C_at = round(_blend_C * _he_formula_mw, 3)
+        _H_at = round(_blend_H * _he_formula_mw, 3)
+        _N_at = round(_blend_N * _he_formula_mw, 3)
+        _O_at = round(_blend_O * _he_formula_mw, 3)
+        _bf_parts: list[str] = []
+        if _C_at > 0.001: _bf_parts.append(f"C({_C_at:.3f})")
+        if _H_at > 0.001: _bf_parts.append(f"H({_H_at:.3f})")
+        if _N_at > 0.001: _bf_parts.append(f"N({_N_at:.3f})")
+        if _O_at > 0.001: _bf_parts.append(f"O({_O_at:.3f})")
+        _brutto_formula = "".join(_bf_parts) if _bf_parts else None
+        _molar_mass_g_mol = round(_he_formula_mw, 2)
+
+        # ── Moles per formula unit of EM ─────────────────────────────────
+        _n_gas_mol_g  = _bkw_prods.n_gas          # mol/g of HE
+        _n_cond_mol_g = _bkw_prods.n_cond         # mol/g of HE
+        _moles_gas_mol_mol       = round(_n_gas_mol_g  * _he_formula_mw, 3)
+        _moles_condensed_mol_mol = round(_n_cond_mol_g * _he_formula_mw, 3)
+
+        # ── Mean molecular weights of product phases ──────────────────────
+        if getattr(_bkw_prods, "mean_mw_gas", None):
+            _mean_mw_gas = round(_bkw_prods.mean_mw_gas, 2)
+
+        # Condensed mean MW: weighted sum over condensed species
+        # (only C(graphite) in most SR-based models → MW ≈ 12.011)
+        _COND_MW_FALLBACK: dict[str, float] = {"C": 12.011}
+        _cond_mass_sum = sum(
+            m * _COND_MW_FALLBACK.get(sp, 12.011)
+            for sp, m in _bkw_prods.condensed.items()
+        )
+        _n_cond_total = sum(_bkw_prods.condensed.values())
+        if _n_cond_total > 0:
+            _mean_mw_condensed = round(_cond_mass_sum / _n_cond_total, 3)
+
+        _n_all = _n_gas_mol_g + _n_cond_mol_g
+        if _n_all > 0:
+            _gas_mass_sum  = _n_gas_mol_g  * (_mean_mw_gas       or 28.0)
+            _cond_mass_sum2 = _n_cond_mol_g * (_mean_mw_condensed or 12.011)
+            _mean_mw_all = round((_gas_mass_sum + _cond_mass_sum2) / _n_all, 3)
+
+        # ── Internal energy (kJ/kg) = Q_det + Ec ─────────────────────────
+        _internal_energy_kJ_kg = round(_Q_det_kJ_kg + _compression_energy, 1)
+
+        # ── Entropy at CJ from absolute ideal-gas expression ─────────────
+        _T_cj_K = _bkw_prods.t_cj_k if _bkw_prods.t_cj_k and _bkw_prods.t_cj_k > 500 else None
+        if _T_cj_K and _n_gas_mol_g > 0:
+            _entropy_kJ_kg_K = round(
+                _compute_entropy_kJ_kg_K(
+                    _bkw_prods.gaseous, _n_gas_mol_g, _T_cj_K, P_cj_gpa
+                ),
+                3,
+            )
+
+        # ── Hf / Ef of the HE blend (kJ/kg) from lookup table ────────────
+        _hf_blend_kJ_mol = 0.0
+        _hf_blend_wt     = 0.0
+        for _hf_w, _hf_name in det_name_fracs:
+            _hf_val = _HF_KJ_MOL.get(_norm(_hf_name))
+            if _hf_val is not None:
+                _hf_blend_kJ_mol += (_hf_w / w_det_total) * _hf_val
+                _hf_blend_wt     += _hf_w / w_det_total
+        if _hf_blend_wt > 0 and _he_formula_mw > 0:
+            # Convert from weighted kJ/mol to kJ/kg of HE
+            _hf_kJ_kg = round(_hf_blend_kJ_mol * 1000.0 / _he_formula_mw, 1)
+            _ef_kJ_kg = _hf_kJ_kg   # Ef ≈ Hf for solid EM at 298 K
+
     except Exception:
         pass  # product table is informational — never block the main result
 
     return {
-        "D_m_per_s": round(D_km_s * 1000.0, 0),
-        "P_GPa": round(P_cj_gpa, 2),
-        "rho_charge_g_cm3": round(rho, 3),
-        "tnt_equiv_pct": round(tnt_equiv_pct, 1),
-        "explosive_mass_frac": round(explosive_mass_frac, 4),
-        "phi": round(phi, 4),
-        "N_blend": round(N_blend, 5),
-        "M_blend": round(M_blend, 2),
-        "Q_blend_cal_g": round(Q_blend, 1),
-        "n_det_components": len(det_components),
-        "notes": "\n".join(notes) if notes else None,
-        "provenance": "kamlet_jacobs_bkwn_calibrated",
-        "bkw_p_correction": round(bkw_p_factor, 4),
-        "references": _REFERENCES,
-        "jwl": jwl_blend,
+        "D_m_per_s":                round(D_km_s * 1000.0, 0),
+        "P_GPa":                    round(P_cj_gpa, 2),
+        "rho_charge_g_cm3":         round(rho, 3),
+        "tnt_equiv_pct":            round(tnt_equiv_pct, 1),
+        "explosive_mass_frac":      round(explosive_mass_frac, 4),
+        "phi":                      round(phi, 4),
+        "N_blend":                  round(N_blend, 5),
+        "M_blend":                  round(M_blend, 2),
+        "Q_blend_cal_g":            round(Q_blend, 1),
+        "n_det_components":         len(det_components),
+        "notes":                    "\n".join(notes) if notes else None,
+        "provenance":               "kamlet_jacobs_bkwn_calibrated",
+        "bkw_p_correction":         round(bkw_p_factor, 4),
+        "references":               _REFERENCES,
+        "jwl":                      jwl_blend,
+        # ── CJ state (Rankine-Hugoniot, no γ=3 assumption) ─────────────────
         "u_p_m_per_s":              round(_u_p, 1),
         "c_J_m_per_s":              round(_c_J, 1),
         "rho_products_g_cm3":       round(_rho_products, 3),
         "V_products_cm3_g":         round(_V_products, 4),
-        "gamma_CJ":                 3.0,
+        "gamma_CJ":                 round(_gamma_CJ, 3),
         "gas_volume_STP_dm3_kg":    round(_gas_volume_STP, 1),
         "oxygen_balance_pct":       oxygen_balance_pct,
         "compression_energy_kJ_kg": round(_compression_energy, 1),
+        "heat_of_detonation_kJ_kg": _Q_det_kJ_kg,
+        "internal_energy_kJ_kg":    _internal_energy_kJ_kg,
+        # ── Product distribution (moles, mean MW) ──────────────────────────
+        "moles_gas_mol_mol_em":       _moles_gas_mol_mol,
+        "moles_condensed_mol_mol_em": _moles_condensed_mol_mol,
+        "mean_mw_gas_g_mol":          _mean_mw_gas,
+        "mean_mw_condensed_g_mol":    _mean_mw_condensed,
+        "mean_mw_all_g_mol":          _mean_mw_all,
+        "entropy_kJ_kg_K":            _entropy_kJ_kg_K,
+        # ── Reactant input echo ─────────────────────────────────────────────
+        "brutto_formula":           _brutto_formula,
+        "molar_mass_g_mol":         _molar_mass_g_mol,
+        "ef_kJ_kg":                 _ef_kJ_kg,
+        "hf_kJ_kg":                 _hf_kJ_kg,
+        # ── Products table ──────────────────────────────────────────────────
         "detonation_products":      _det_products,
         "excluded_products":        _det_excluded,
         "t_cj_k":                   (_bkw_prods.t_cj_k if _bkw_prods is not None and _bkw_prods.t_cj_k > 0 else None),

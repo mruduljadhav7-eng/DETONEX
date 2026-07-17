@@ -161,6 +161,29 @@ export interface DetonationResult {
   detonation_products?: ProductEntry[] | null;
   excluded_products?: string[] | null;
   t_cj_k?: number | null;
+  // ── Secondary CJ parameters (Rankine-Hugoniot) ──────────────────────────
+  u_p_m_per_s?: number | null;
+  c_J_m_per_s?: number | null;
+  rho_products_g_cm3?: number | null;
+  V_products_cm3_g?: number | null;
+  gamma_CJ?: number | null;
+  gas_volume_STP_dm3_kg?: number | null;
+  oxygen_balance_pct?: number | null;
+  compression_energy_kJ_kg?: number | null;
+  heat_of_detonation_kJ_kg?: number | null;
+  internal_energy_kJ_kg?: number | null;
+  // ── Product distribution ────────────────────────────────────────────────
+  moles_gas_mol_mol_em?: number | null;
+  moles_condensed_mol_mol_em?: number | null;
+  mean_mw_gas_g_mol?: number | null;
+  mean_mw_condensed_g_mol?: number | null;
+  mean_mw_all_g_mol?: number | null;
+  entropy_kJ_kg_K?: number | null;
+  // ── Reactant input echo ─────────────────────────────────────────────────
+  brutto_formula?: string | null;
+  molar_mass_g_mol?: number | null;
+  ef_kJ_kg?: number | null;
+  hf_kJ_kg?: number | null;
 }
 
 export interface GrainProfilePoint {
