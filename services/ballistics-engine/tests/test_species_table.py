@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from app.services.bkw_eos import (
     predict_products_chno,
+    _predict_products_sr,
     format_product_table,
     _SR_CANDIDATE_POOL,
 )
@@ -86,6 +87,56 @@ class TestFormatProductTableColumns:
         for e in self.entries:
             for col in ("mol_per_mol", "mol_per_kg", "mol_pct", "mass_pct"):
                 assert e[col] >= 0.0, f"{col} is negative for {e['species']}: {e[col]}"
+
+
+class TestHCOOHAlias:
+    """Verify that the HCOOH/CH2O2 alias bug is resolved.
+
+    The Gibbs solver uses 'CH2O2' as the canonical key for formic acid.
+    'HCOOH' must never appear in the product table — only 'CH2O2' is valid.
+    The candidate pool must not contain both names simultaneously.
+    """
+
+    def setup_method(self):
+        prods = predict_products_chno(
+            formula=TNT_FORMULA,
+            mw_g_mol=TNT_MW,
+            Q_kJ_g=TNT_Q_KJ_G,
+            rho_g_cm3=TNT_RHO,
+            D_m_s=TNT_D_M_S,
+        )
+        self.entries, self.excluded = format_product_table(
+            prods.gaseous, prods.condensed, TNT_MW
+        )
+        self.all_species = {e["species"] for e in self.entries} | set(self.excluded)
+
+    def test_hcooh_not_in_product_table(self):
+        """'HCOOH' must never appear in the product table."""
+        species_in_table = {e["species"] for e in self.entries}
+        assert "HCOOH" not in species_in_table, (
+            "HCOOH appeared in product table — use 'CH2O2' as the canonical key"
+        )
+
+    def test_hcooh_not_in_excluded_list(self):
+        """'HCOOH' must not appear in the excluded list (CH2O2 is the canonical name)."""
+        assert "HCOOH" not in self.excluded, (
+            "HCOOH in excluded list — candidate pool should only use 'CH2O2'"
+        )
+
+    def test_no_duplicate_formic_acid_in_pool(self):
+        """_SR_CANDIDATE_POOL must not contain both 'HCOOH' and 'CH2O2'."""
+        has_hcooh  = "HCOOH"  in _SR_CANDIDATE_POOL
+        has_ch2o2  = "CH2O2"  in _SR_CANDIDATE_POOL
+        assert not (has_hcooh and has_ch2o2), (
+            "Both 'HCOOH' and 'CH2O2' are in _SR_CANDIDATE_POOL; "
+            "remove 'HCOOH' to avoid duplicate excluded-species entries"
+        )
+
+    def test_ch2o2_in_candidate_pool(self):
+        """The canonical 'CH2O2' key must be in _SR_CANDIDATE_POOL."""
+        assert "CH2O2" in _SR_CANDIDATE_POOL, (
+            "'CH2O2' (formic acid) missing from _SR_CANDIDATE_POOL"
+        )
 
 
 class TestTNTSpeciesPresence:
@@ -167,12 +218,122 @@ class TestTNTSpeciesPresence:
             assert c_val > 0.5, f"C(d) mol/mol = {c_val:.4f}; expected >0.5 for O-deficient TNT"
 
     def test_secondary_species_coverage(self):
-        """Gibbs equilibrium must produce at least 8 distinct gas species for TNT
-        (the 16-species pool should produce multiple secondary products)."""
+        """Gibbs equilibrium must produce at least 5 distinct gas species for TNT."""
         n_gas = sum(1 for e in self.entries if e["phase"] == "gas")
         assert n_gas >= 5, (
             f"Expected ≥5 distinct gas species from Gibbs solver; got {n_gas}"
         )
+
+    def test_oh_or_h_present_via_trace_equilibria(self):
+        """OH and/or H must appear via trace radical post-processing (Gibbs path
+        with D_m_s provided so P_CJ can be estimated for the Kp calculation)."""
+        radical_present = ("OH" in self.species_set or "H" in self.species_set)
+        assert radical_present, (
+            "Expected at least one of OH/H in Gibbs product table via trace equilibria; "
+            "check _compute_trace_radicals is called from predict_products_chno"
+        )
+
+
+class TestSRSecondarySpecies:
+    """Verify the SR fallback path produces the expected extended secondary species.
+
+    Secondary species split into two formula families:
+    A) O-deficient (nO < nH/2): solid C and H₂ both available → HCN, NH₃, CH₄, C₂H₂, C₂H₄, C₂H₆
+    B) Near-balanced with CO present: CO and H₂O coexist → CH₂O (C(d)+H₂O), CH₂O₂ (CO+H₂O)
+    C) O-rich: free O₂ available → NO, N₂O
+    """
+
+    # O-deficient formula: C₂H₈N₂O₂ — dimethylamine-nitrate-like
+    # nC=2, nH=8, nN=2, nO=2 → nO(2) < nH/2(4): excess H₂ available, solid C deposited
+    O_DEF_FORMULA = {"C": 2, "H": 8, "N": 2, "O": 2}
+    O_DEF_MW      = 90.12   # approximate
+
+    def _sr_species(self, formula, mw):
+        prods = _predict_products_sr(formula, mw)
+        entries, excl = format_product_table(prods.gaseous, prods.condensed, mw)
+        return {e["species"] for e in entries}, entries, excl
+
+    def test_sr_hcn_present_o_deficient(self):
+        """HCN must appear for O-deficient formula: C(d)+½N₂+½H₂ → HCN."""
+        sp_set, _, _ = self._sr_species(self.O_DEF_FORMULA, self.O_DEF_MW)
+        assert "HCN" in sp_set, f"HCN missing from SR; got: {sp_set}"
+
+    def test_sr_nh3_present_o_deficient(self):
+        """NH₃ must appear for O-deficient formula: ½N₂ + 3/2H₂ → NH₃."""
+        sp_set, _, _ = self._sr_species(self.O_DEF_FORMULA, self.O_DEF_MW)
+        assert "NH3" in sp_set, f"NH3 missing from SR; got: {sp_set}"
+
+    def test_sr_ch4_present_o_deficient(self):
+        """CH₄ must appear for O-deficient formula: C(d) + 2H₂ → CH₄."""
+        sp_set, _, _ = self._sr_species(self.O_DEF_FORMULA, self.O_DEF_MW)
+        assert "CH4" in sp_set, f"CH4 missing from SR; got: {sp_set}"
+
+    def test_sr_c2h2_present_o_deficient(self):
+        """C₂H₂ must appear for O-deficient formula: 2C(d) + H₂ → C₂H₂."""
+        sp_set, _, _ = self._sr_species(self.O_DEF_FORMULA, self.O_DEF_MW)
+        assert "C2H2" in sp_set, f"C2H2 missing from SR; got: {sp_set}"
+
+    def test_sr_c2h4_present_o_deficient(self):
+        """C₂H₄ must appear for O-deficient formula: 2C(d) + 2H₂ → C₂H₄."""
+        sp_set, _, _ = self._sr_species(self.O_DEF_FORMULA, self.O_DEF_MW)
+        assert "C2H4" in sp_set, f"C2H4 missing from SR; got: {sp_set}"
+
+    def test_sr_c2h6_present_o_deficient(self):
+        """C₂H₆ must appear for O-deficient formula: 2C(d) + 3H₂ → C₂H₆."""
+        sp_set, _, _ = self._sr_species(self.O_DEF_FORMULA, self.O_DEF_MW)
+        assert "C2H6" in sp_set, f"C2H6 missing from SR; got: {sp_set}"
+
+    def test_sr_ch2o_present_tnt(self):
+        """CH₂O must appear for TNT: C(d) + H₂O → CH₂O (C(d) and H₂O always coexist)."""
+        sp_set, _, _ = self._sr_species(TNT_FORMULA, TNT_MW)
+        assert "CH2O" in sp_set, (
+            f"CH2O missing from TNT SR; C(d) and H₂O coexist. got: {sp_set}"
+        )
+
+    def test_sr_ch2o2_present_tnt(self):
+        """CH₂O₂ (formic acid) must appear for TNT: CO + H₂O → CH₂O₂ (CO and H₂O coexist)."""
+        sp_set, _, _ = self._sr_species(TNT_FORMULA, TNT_MW)
+        assert "CH2O2" in sp_set, (
+            "CH2O2 missing from TNT SR; canonical key 'CH2O2' not 'HCOOH'. "
+            f"got: {sp_set}"
+        )
+
+    def test_sr_n2o_present_o_rich(self):
+        """N₂O must appear for O-rich formula (N₂ + ½O₂ → N₂O, free O₂ available)."""
+        # AN: NH₄NO₃ = H₄N₂O₃, positive oxygen balance
+        formula_o_rich = {"H": 4, "N": 2, "O": 3}
+        sp_set, _, _ = self._sr_species(formula_o_rich, 80.04)
+        assert "N2O" in sp_set, f"N2O missing from O-rich SR; got: {sp_set}"
+
+    def test_sr_hcooh_never_in_table(self):
+        """'HCOOH' must never appear in any SR product table — only 'CH2O2' is canonical."""
+        for formula, mw in [(TNT_FORMULA, TNT_MW), (self.O_DEF_FORMULA, self.O_DEF_MW)]:
+            sp_set, _, _ = self._sr_species(formula, mw)
+            assert "HCOOH" not in sp_set, (
+                f"'HCOOH' appeared in SR product table for {formula}; "
+                "use canonical key 'CH2O2'"
+            )
+
+    def test_sr_produces_seven_or_more_gas_species_o_deficient(self):
+        """O-deficient SR should produce ≥7 gas species (primary 4 + HCN+NH3+CH4+C2H2+…)."""
+        _, entries, _ = self._sr_species(self.O_DEF_FORMULA, self.O_DEF_MW)
+        n_gas = sum(1 for e in entries if e["phase"] == "gas")
+        gas_sp = [e["species"] for e in entries if e["phase"] == "gas"]
+        assert n_gas >= 7, (
+            f"O-deficient SR should produce ≥7 gas species; got {n_gas}: {gas_sp}"
+        )
+
+    def test_sr_no_produced_excluded_overlap(self):
+        """No species may appear in both produced and excluded for any formula."""
+        for formula, mw in [(TNT_FORMULA, TNT_MW), (self.O_DEF_FORMULA, self.O_DEF_MW)]:
+            entries, excl = format_product_table(
+                *(_predict_products_sr(formula, mw)[:2]), mw
+            )
+            produced = {e["species"] for e in entries}
+            overlap  = produced & set(excl)
+            assert not overlap, (
+                f"SR overlap between produced and excluded for {formula}: {overlap}"
+            )
 
 
 class TestExcludedProducts:
@@ -216,6 +377,12 @@ class TestExcludedProducts:
 
     def test_o2_excluded_for_tnt(self):
         assert "O2" in self.excluded, "O2 must be excluded for oxygen-deficient TNT"
+
+    def test_hcooh_not_in_excluded(self):
+        """'HCOOH' must not appear in the excluded list (alias bug guard)."""
+        assert "HCOOH" not in self.excluded, (
+            "'HCOOH' in excluded list — candidate pool has duplicate alias for CH2O2"
+        )
 
     def test_no_excluded_for_balanced(self):
         """For an oxygen-balanced formula the excluded list should still only contain
@@ -267,3 +434,19 @@ class TestRDXSpeciesTable:
             assert abs(ratio - 1000.0 / mw) < 0.5, (
                 f"mol/kg/mol_per_mol should ≈ {1000/mw:.4f} for {e['species']}; got {ratio:.4f}"
             )
+
+    def test_rdx_n2_h2o_co2_present(self):
+        """RDX (oxygen-balanced) must produce N2, H2O, and CO2 as primary products."""
+        for sp in ("N2", "H2O", "CO2"):
+            assert sp in self.species_set, f"Expected primary species '{sp}' missing for RDX"
+
+    def test_rdx_hcooh_not_in_table(self):
+        """HCOOH alias must not appear in RDX product table."""
+        assert "HCOOH" not in self.species_set, (
+            "'HCOOH' in RDX product table — alias bug not fully fixed"
+        )
+
+    def test_rdx_excluded_no_overlap_with_produced(self):
+        produced = {e["species"] for e in self.entries}
+        overlap  = produced & set(self.excluded)
+        assert not overlap, f"RDX: overlap between produced and excluded: {overlap}"

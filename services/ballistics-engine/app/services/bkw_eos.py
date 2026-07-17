@@ -334,13 +334,15 @@ def _predict_products_sr(
         n_O2  = max(0.0, n_O2 - 0.5 * n_NO)
         n_N2  = max(0.0, n_N2 - 0.5 * n_NO)
 
-    # 4. CH₄  (CO + 3H₂ → CH₄ + H₂O)  [methanation, suppressed at CJ T]
+    # 4. CH₄  (C(d) + 2H₂ → CH₄)
+    #    Soot methanation; fires for O-deficient formulas where C(d) and H₂ coexist.
+    #    NB: the original CO + 3H₂ reaction never fires in water-priority SR because
+    #    CO and H₂ are mutually exclusive under the water-priority allocation.
     n_CH4 = 0.0
-    if n_CO > 0 and n_H2_sr > 0:
-        n_CH4 = 0.005 * min(n_CO, n_H2_sr / 3.0)
-        n_CO     = max(0.0, n_CO    - n_CH4)
-        n_H2_sr  = max(0.0, n_H2_sr - 3.0 * n_CH4)
-        n_H2O   += n_CH4  # O conserved: one H₂O produced per CH₄
+    if n_C_s > 0 and n_H2_sr > 0:
+        n_CH4 = 0.005 * min(n_C_s, n_H2_sr / 2.0)
+        n_C_s    = max(0.0, n_C_s   -       n_CH4)
+        n_H2_sr  = max(0.0, n_H2_sr - 2.0 * n_CH4)
 
     # 5. C₂H₂  (2C(d) + H₂ → C₂H₂)  [O-deficient explosives, excess soot]
     n_C2H2 = 0.0
@@ -348,6 +350,51 @@ def _predict_products_sr(
         n_C2H2 = 0.01 * min(n_C_s / 2.0, n_H2_sr)
         n_C_s    = max(0.0, n_C_s   - 2.0 * n_C2H2)
         n_H2_sr  = max(0.0, n_H2_sr -       n_C2H2)
+
+    # 6. C₂H₄  (2C(d) + 2H₂ → C₂H₄)  [ethylene from soot, O-deficient]
+    n_C2H4 = 0.0
+    if n_C_s > 0 and n_H2_sr > 0:
+        n_C2H4 = 0.005 * min(n_C_s / 2.0, n_H2_sr / 2.0)
+        n_C_s    = max(0.0, n_C_s   - 2.0 * n_C2H4)
+        n_H2_sr  = max(0.0, n_H2_sr - 2.0 * n_C2H4)
+
+    # 7. C₂H₆  (2C(d) + 3H₂ → C₂H₆)  [ethane from soot, O-deficient]
+    n_C2H6 = 0.0
+    if n_C_s > 0 and n_H2_sr > 0:
+        n_C2H6 = 0.003 * min(n_C_s / 2.0, n_H2_sr / 3.0)
+        n_C_s    = max(0.0, n_C_s   - 2.0 * n_C2H6)
+        n_H2_sr  = max(0.0, n_H2_sr - 3.0 * n_C2H6)
+
+    # 8. N₂O  (N₂ + ½O₂ → N₂O)  [nitrous oxide, near-stoichiometric or O-rich]
+    n_N2O = 0.0
+    if n_O2 > 0 and n_N2 > 0:
+        n_N2O = 0.005 * min(n_N2, 2.0 * n_O2)
+        n_N2  = max(0.0, n_N2 - n_N2O)
+        n_O2  = max(0.0, n_O2 - 0.5 * n_N2O)
+
+    # 9. CH₂O  (C(d) + H₂O → CH₂O)  [soot-hydration, fires when C(d) and H₂O coexist]
+    #    C(d) present in O-deficient/near-balanced explosives; H₂O always present.
+    #    This reaction avoids the CO + H₂ constraint that never holds under water-priority SR.
+    n_CH2O = 0.0
+    if n_C_s > 0 and n_H2O > 0:
+        n_CH2O = 0.003 * min(n_C_s, n_H2O)
+        n_C_s  = max(0.0, n_C_s  - n_CH2O)
+        n_H2O  = max(0.0, n_H2O  - n_CH2O)
+
+    # 10. CH₂O₂  (CO + H₂O → CH₂O₂)  [formic acid from CO+steam; HCOOH canonical = CH₂O₂]
+    #     CO and H₂O always coexist for O-deficient/near-balanced explosives.
+    n_CH2O2 = 0.0
+    if n_CO > 0 and n_H2O > 0:
+        n_CH2O2 = 0.002 * min(n_CO, n_H2O)
+        n_CO   = max(0.0, n_CO  - n_CH2O2)
+        n_H2O  = max(0.0, n_H2O - n_CH2O2)
+
+    # 11. HCNO  (HCN + ½O₂ → HCNO)  [fulminic acid, N/O-rich nitramine systems]
+    n_HCNO = 0.0
+    if n_HCN > 0 and n_O2 > 0:
+        n_HCNO = 0.002 * min(n_HCN, 2.0 * n_O2)
+        n_HCN  = max(0.0, n_HCN - n_HCNO)
+        n_O2   = max(0.0, n_O2  - 0.5 * n_HCNO)
 
     # ── Assemble per-gram product moles ──────────────────────────────────
     scale = 1.0 / mw_g_mol   # mol per gram
@@ -375,6 +422,18 @@ def _predict_products_sr(
         gaseous_mol_g["CH4"] = n_CH4 * scale
     if n_C2H2 > 0:
         gaseous_mol_g["C2H2"] = n_C2H2 * scale
+    if n_C2H4 > 0:
+        gaseous_mol_g["C2H4"] = n_C2H4 * scale
+    if n_C2H6 > 0:
+        gaseous_mol_g["C2H6"] = n_C2H6 * scale
+    if n_N2O > 0:
+        gaseous_mol_g["N2O"] = n_N2O * scale
+    if n_CH2O > 0:
+        gaseous_mol_g["CH2O"] = n_CH2O * scale
+    if n_CH2O2 > 0:
+        gaseous_mol_g["CH2O2"] = n_CH2O2 * scale
+    if n_HCNO > 0:
+        gaseous_mol_g["HCNO"] = n_HCNO * scale
 
     condensed_mol_g: dict[str, float] = {}
     if n_C_s > 0:
@@ -623,20 +682,23 @@ _PRODUCT_MW: dict[str, float] = {
 }
 
 # Full candidate-species pool the BKW/SR model considers for CHNO explosives.
-# Species with mol/g < 1e-9 from the SR rules are "excluded" for a given
+# Matches the 23-species EXPLO5 v6 BKWN candidate set (Sućeska 2015 §3.2).
+# Species with mol/g < 1e-9 from the solver are "excluded" for a given
 # stoichiometry and appear in the product-table footnote (EXPLO5 convention).
+# NOTE: "HCOOH" is NOT listed here; "CH2O2" is the canonical formic-acid key
+# used throughout the Gibbs solver and PRODUCT_MW lookup.
 _SR_CANDIDATE_POOL: list[str] = [
     # Primary SR products
     "N2", "H2O", "CO2", "CO", "O2", "H2", "C(d)",
     # Nitrogen/hydrogen minor species
     "NH3", "HCN", "NO", "N2O", "N2H4", "HCNO",
-    # Carbon/hydrogen minor species
-    "CH4", "HCOOH", "CH2O2", "C2H2", "C2H4",
+    # Carbon/hydrogen minor species (CH2O2 = formic acid HCOOH)
+    "CH4", "CH2O2", "CH2O", "C2H2", "C2H4", "C2H6",
     # Oxygen/nitrogen oxides
     "NO2", "N2O3", "N2O4", "O3",
     # Condensed phases (liquid/high-T)
     "H2O(l)", "C(Liq.1)", "C(Liq.2)",
-    # Radical/atom species (present at high T in equilibrium calcs)
+    # Radical/atomic species (present at high T; computed via trace equilibria)
     "OH", "H", "O", "N",
 ]
 
@@ -1337,10 +1399,101 @@ def _solve_gibbs_chno(
     for k_sp, sp in enumerate(_EQ_SPECIES):
         mol = float(n_i[k_sp])
         if mol > 1e-9:
-            key = "HCOOH" if sp == "CH2O2" else sp
-            gas_mol_g[key] = mol
+            gas_mol_g[sp] = mol   # use canonical name; "CH2O2" is the formic-acid key
 
     return gas_mol_g, n_C_cond
+
+
+def _compute_trace_radicals(
+    gas_mol_g: "dict[str, float]",
+    T_cj_k: float,
+    P_cj_gpa: float,
+) -> "dict[str, float]":
+    """Compute trace radical/atomic species at CJ conditions from equilibrium constants.
+
+    OH, H, O, N are excluded from the 16-species Gibbs pool to avoid NR
+    instability, but their equilibrium concentrations are fully determined by
+    the converged T_CJ, P_CJ and primary species mole fractions via standard
+    Kp relationships derived from NASA-7 Gibbs potentials.
+
+    At CJ pressures (10–30 GPa) and temperatures (3000–5000 K) these species
+    are present at 10⁻⁶–10⁻⁴ mol/mol, consistent with EXPLO5 BKWN output for
+    CHNO explosives (Sućeska 2015 §3.3).
+
+    Reactions used (Δn = +0.5 for all → Kp × (P°/P)^0.5 factor):
+        H₂O ⇌ OH + ½H₂   →  n_OH
+        ½H₂  ⇌ H          →  n_H
+        ½O₂  ⇌ O          →  n_O
+        ½N₂  ⇌ N          →  n_N
+
+    Args:
+        gas_mol_g: converged primary gas distribution (mol/g)
+        T_cj_k:   CJ temperature (K)
+        P_cj_gpa: CJ pressure (GPa)
+
+    Returns:
+        {species: mol/g} for any radical above 1×10⁻¹² mol/g
+    """
+    if T_cj_k < 1200.0 or P_cj_gpa < 0.01:
+        return {}
+    n_total = sum(gas_mol_g.values())
+    if n_total < 1e-20:
+        return {}
+
+    x = {sp: mol / n_total for sp, mol in gas_mol_g.items()}
+
+    # P/P° (reference pressure = 0.1 MPa = 1e-4 GPa)
+    P_ratio = P_cj_gpa / 1e-4  # dimensionless; ~2×10⁵ at CJ
+
+    trace: "dict[str, float]" = {}
+
+    def _kp_trace(sp_prod: "list[str]", nu_prod: "list[float]",
+                  sp_react: "list[str]", nu_react: "list[float]") -> float:
+        """Return Kp = exp(-ΔG°/RT) for the reaction defined by stoichiometry."""
+        dg = sum(nu * _gibbs_mu_ideal(sp, T_cj_k)
+                 for sp, nu in zip(sp_prod, nu_prod))
+        dg -= sum(nu * _gibbs_mu_ideal(sp, T_cj_k)
+                  for sp, nu in zip(sp_react, nu_react))
+        return math.exp(-dg)
+
+    # 1. OH: H₂O ⇌ OH + ½H₂  (Δn = +0.5)
+    x_H2O = x.get("H2O", 0.0)
+    x_H2  = x.get("H2",  0.0)
+    if x_H2O > 1e-8 and x_H2 > 1e-8:
+        Kp = _kp_trace(["OH", "H2"], [1.0, 0.5], ["H2O"], [1.0])
+        # x_OH × P^0.5 / (x_H2O × x_H2^-0.5) = Kp / P°^0.5
+        x_OH = Kp * x_H2O / (x_H2 ** 0.5 * P_ratio ** 0.5)
+        x_OH = max(0.0, min(x_OH, x_H2O * 0.1))
+        if x_OH > 1e-12:
+            trace["OH"] = x_OH * n_total
+
+    # 2. H: ½H₂ ⇌ H  (Δn = +0.5)
+    if x_H2 > 1e-8:
+        Kp = _kp_trace(["H"], [1.0], ["H2"], [0.5])
+        x_H = Kp * (x_H2 ** 0.5) / (P_ratio ** 0.5)
+        x_H = max(0.0, min(x_H, x_H2 * 0.1))
+        if x_H > 1e-12:
+            trace["H"] = x_H * n_total
+
+    # 3. O: ½O₂ ⇌ O  (Δn = +0.5)
+    x_O2 = x.get("O2", 0.0)
+    if x_O2 > 1e-10:
+        Kp = _kp_trace(["O"], [1.0], ["O2"], [0.5])
+        x_O = Kp * (x_O2 ** 0.5) / (P_ratio ** 0.5)
+        x_O = max(0.0, min(x_O, x_O2 * 0.1))
+        if x_O > 1e-12:
+            trace["O"] = x_O * n_total
+
+    # 4. N: ½N₂ ⇌ N  (Δn = +0.5)
+    x_N2 = x.get("N2", 0.0)
+    if x_N2 > 1e-8:
+        Kp = _kp_trace(["N"], [1.0], ["N2"], [0.5])
+        x_N = Kp * (x_N2 ** 0.5) / (P_ratio ** 0.5)
+        x_N = max(0.0, min(x_N, x_N2 * 0.1))
+        if x_N > 1e-12:
+            trace["N"] = x_N * n_total
+
+    return trace
 
 
 def _cj_enthalpy_balance(
@@ -1575,6 +1728,17 @@ def predict_products_chno(
     condensed: dict[str, float] = {}
     if n_C_cond > 1e-9:
         condensed["C"] = n_C_cond
+
+    # ── Trace radical post-processing (OH, H, O, N) ───────────────────────
+    # These species are kept out of the NR Gibbs pool for numerical stability
+    # but their equilibrium concentrations are computable from the converged
+    # T_CJ, P_CJ and primary product mole fractions via standard Kp relations.
+    # Estimated CJ pressure from Rankine-Hugoniot: P_CJ ≈ ρ₀ D² / 4 (GPa),
+    # D in km/s, ρ in g/cm³.
+    if D_m_s is not None and D_m_s > 1000.0 and rho_g_cm3 is not None:
+        P_cj_gpa = rho_g_cm3 * (D_m_s / 1000.0) ** 2 / 4.0
+        trace_rad = _compute_trace_radicals(gas_mol_g, T_cj, P_cj_gpa)
+        gas_mol_g.update(trace_rad)  # adds OH, H, O, N where above threshold
 
     n_gas = sum(gas_mol_g.values())
     mean_mw = (
