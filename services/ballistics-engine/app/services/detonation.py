@@ -68,6 +68,7 @@ from app.services.bkw_eos import (
     NEGLIGIBLE_SUM as _NEGLIGIBLE_SUM,
     CONDENSED_CORR as _CONDENSED_CORR,
     CONV_TOLERANCE as _CONV_TOLERANCE,
+    _NASA7 as _BKW_NASA7,
 )
 
 # ---------------------------------------------------------------------------
@@ -1246,35 +1247,62 @@ _R_JMK = 8.314  # J/(mol·K)
 _P_REF_GPA = 1.0e-2  # 10 MPa in GPa — EXPLO5 V6 BKW entropy calibration
 
 
+def _nasa7_s0_J_mol_K(species: str, T_K: float) -> float:
+    """S°(T) from NASA-7 polynomial [J/(mol·K)].
+
+    Uses the high-T coefficients when T > 1000 K (always true at CJ conditions).
+    Falls back to the constant-Cp approximation (S0 + Cp·ln(T/298)) when the
+    species is not in the NASA-7 table so that the function is always defined.
+    """
+    import math as _math
+    lo_hi = _BKW_NASA7.get(species)
+    if lo_hi is None:
+        S0 = _SPECIES_S0.get(species, 180.0)
+        Cp = _SPECIES_CP.get(species, 35.0)
+        return S0 + Cp * _math.log(max(T_K / 298.15, 1.0))
+    hi, lo = lo_hi
+    a = hi if T_K > 1000.0 else lo
+    a1, a2, a3, a4, a5, a6, a7 = a
+    s_over_r = (
+        a1 * _math.log(T_K)
+        + a2 * T_K
+        + a3 * T_K ** 2 / 2.0
+        + a4 * T_K ** 3 / 3.0
+        + a5 * T_K ** 4 / 4.0
+        + a7
+    )
+    return s_over_r * _R_JMK
+
+
 def _compute_entropy_kJ_kg_K(
     gaseous: dict[str, float],
     n_gas_mol_g: float,
     T_cj_K: float,
     P_cj_gpa: float,
 ) -> float:
-    """
-    Estimate absolute entropy of gas-phase detonation products at (T_CJ, P_CJ).
+    """Absolute entropy of gas-phase detonation products at (T_CJ, P_CJ).
 
-    Uses ideal-gas expression with mixing entropy:
-      S = Σ_i n_i × [S°_i(298) + Cp_i·ln(T/298) − R·ln(P/P_ref) − R·ln(y_i)]
+    Uses the NASA-7 temperature-dependent S°(T) with ideal-gas mixing entropy:
+      S = Σᵢ nᵢ × [S°ᵢ(T) − R·ln(P/Pref) − R·ln(yᵢ)]
 
-    Returns S in kJ/(kg·K)  (equivalent to J/(g·K)).
+    The NASA-7 polynomial reproduces JANAF tabulated entropies at high T (where
+    the constant-Cp approximation S° + Cp·ln(T/T₀) underestimates the true S°
+    for strongly asymmetric species such as H₂O and CO₂).
+
+    Returns S in kJ/(kg·K) (equivalent to J/(g·K)).
     """
     import math
     if n_gas_mol_g <= 0 or T_cj_K <= 0:
         return 0.0
-    P_ratio = max(P_cj_gpa / _P_REF_GPA, 1.0)
-    log_P   = math.log(P_ratio)
-    log_T   = math.log(max(T_cj_K / 298.15, 1.0))
-    S_sum   = 0.0  # J/(g·K)
+    log_P = math.log(max(P_cj_gpa / _P_REF_GPA, 1.0))
+    S_sum = 0.0
     for sp, n_i in gaseous.items():
         if n_i < 1e-12:
             continue
         y_i = n_i / n_gas_mol_g
-        S0  = _SPECIES_S0.get(sp, 180.0)
-        Cp  = _SPECIES_CP.get(sp,  35.0)
-        S_i = S0 + Cp * log_T - _R_JMK * log_P - _R_JMK * math.log(max(y_i, 1e-12))
-        S_sum += n_i * S_i  # mol/g × J/(mol·K) = J/(g·K) = kJ/(kg·K)
+        S0_T = _nasa7_s0_J_mol_K(sp, T_cj_K)
+        S_i = S0_T - _R_JMK * log_P - _R_JMK * math.log(max(y_i, 1e-12))
+        S_sum += n_i * S_i
     return S_sum
 
 
@@ -1883,6 +1911,9 @@ def compute_cj(
 
     # Compression energy: Ec = ½ · P_CJ · (V₀ − V_CJ)
     # V₀ = 1/ρ₀ [cm³/g]; P in GPa = kJ/cm³; × 1000 converts kJ/g → kJ/kg
+    # Initial estimate uses γ=3 Rankine-Hugoniot V_CJ.  When the BKW
+    # self-consistent V_CJ is available from predict_products_chno (v_cj_cm3_g),
+    # _compression_energy is overwritten inside the BKW try-block below.
     _V0_cm3_g = 1.0 / rho
     _compression_energy = 0.5 * P_cj_gpa * (_V0_cm3_g - _V_products) * 1000.0  # kJ/kg
 
@@ -1976,6 +2007,11 @@ def compute_cj(
         if _O_at > 0.001: _bf_parts.append(f"O({_O_at:.3f})")
         _brutto_formula = "".join(_bf_parts) if _bf_parts else None
         _molar_mass_g_mol = round(_he_formula_mw, 2)
+
+        # ── BKW-consistent Ec: update compression energy if V_CJ available ──
+        _v_cj_bkw = getattr(_bkw_prods, "v_cj_cm3_g", 0.0)
+        if _v_cj_bkw and _v_cj_bkw > 0.0:
+            _compression_energy = 0.5 * P_cj_gpa * (_V0_cm3_g - _v_cj_bkw) * 1000.0
 
         # ── Moles per formula unit of EM ─────────────────────────────────
         _n_gas_mol_g  = _bkw_prods.n_gas          # mol/g of HE
