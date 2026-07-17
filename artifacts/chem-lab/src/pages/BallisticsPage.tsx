@@ -6812,11 +6812,14 @@ function FormulationReportPreviewModal({
   const isPhysics = physics != null;
   const [linkCopied, setLinkCopied] = useState(false);
   const [pdfDownloading, setPdfDownloading] = useState(false);
+  const [pdfForcing, setPdfForcing] = useState(false);
 
   const triggerPdfDownload = useCallback(async () => {
     const el = document.getElementById("vcl-formulation-preview");
     if (!el) return;
     setPdfDownloading(true);
+    setPdfForcing(true);
+    await new Promise(r => setTimeout(r, 50));
     const noPrint = el.querySelectorAll<HTMLElement>(".vcl-preview-no-print");
     noPrint.forEach(e => { e.style.visibility = "hidden"; });
     try {
@@ -6846,6 +6849,7 @@ function FormulationReportPreviewModal({
     } finally {
       noPrint.forEach(e => { e.style.visibility = ""; });
       setPdfDownloading(false);
+      setPdfForcing(false);
     }
   }, [label, docReference, f.composition, physics]);
 
@@ -7130,6 +7134,49 @@ function FormulationReportPreviewModal({
                 </table>
               </>
             )}
+
+            {/* Detonation (Chapman–Jouguet) */}
+            {physics?.detonation && (() => {
+              const det = physics.detonation;
+              const detRows: [string, string, string][] = [
+                ["CJ Velocity", `${(det.D_m_per_s / 1000).toFixed(3)} km/s`, "Kamlet-Jacobs"],
+                ["CJ Pressure", `${det.P_GPa.toFixed(2)} GPa`, "Kamlet-Jacobs"],
+                ...(det.t_cj_k != null ? [["CJ Temperature", `${det.t_cj_k.toFixed(0)} K`, "BKW Gibbs"]] as [string, string, string][] : []),
+                ...(det.gurney_velocity_km_s != null ? [["Gurney velocity √2E_G", `${det.gurney_velocity_km_s.toFixed(3)} km/s`, "CJ-derived"]] as [string, string, string][] : []),
+                ["TNT Equivalence", `${det.tnt_equiv_pct.toFixed(1)} %`, "Pressure basis (P_CJ / 21.0 GPa)"],
+                ["Charge density", `${det.rho_charge_g_cm3.toFixed(3)} g/cm³`, "Harmonic-mean TMD"],
+              ];
+              return (
+                <>
+                  <div style={{ background: "#f1f5f9", borderRadius: 4, padding: "4px 8px", marginBottom: 8, marginTop: 12 }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: "#000000", textTransform: "uppercase", letterSpacing: "0.06em" }}>Detonation (Chapman–Jouguet)</span>
+                  </div>
+                  <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 8, fontSize: 14 }}>
+                    <thead>
+                      <tr style={{ background: "#e2e8f0" }}>
+                        {["Metric", "Value", "Method"].map(h => (
+                          <th key={h} style={{ padding: "6px 8px", fontWeight: 700, color: "#334155", fontSize: 13, textAlign: h === "Value" ? "right" : "left", borderBottom: "2px solid #cbd5e1" }}>{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {detRows.map(([metric, value, method], i) => (
+                        <tr key={metric} style={cellStyle(i)}>
+                          <td style={{ padding: "5px 8px", color: "#1e293b" }}>{metric}</td>
+                          <td style={{ padding: "5px 8px", textAlign: "right", fontWeight: 700, color: "#1e293b" }}>{value}</td>
+                          <td style={{ padding: "5px 8px", color: "#64748b", fontStyle: "italic", fontSize: 13 }}>{method}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {det.eos_notes && (
+                    <div style={{ marginBottom: 8 }}>
+                      <CalcNotesPanel eosNotes={det.eos_notes} forceOpen={pdfForcing} />
+                    </div>
+                  )}
+                </>
+              );
+            })()}
 
             {/* Sensitivity Screening */}
             {sensRows.length > 0 && (
@@ -17858,9 +17905,10 @@ function deriveChangeLabel(prev: Record<string, unknown>, next: Record<string, u
 const PENDING_INGREDIENT_KEY = "detonex:pending_ingredient:v1";
 
 // ── Calculation Notes panel (EXPLO5-style EOS echo) ───────────────────────────
-function CalcNotesPanel({ eosNotes }: { eosNotes: EosNotes | null | undefined }) {
+function CalcNotesPanel({ eosNotes, forceOpen }: { eosNotes: EosNotes | null | undefined; forceOpen?: boolean }) {
   const [open, setOpen] = React.useState(false);
   if (!eosNotes) return null;
+  const isOpen = forceOpen || open;
 
   const en = eosNotes;
   const fmtE = (v: number) =>
@@ -17891,18 +17939,18 @@ function CalcNotesPanel({ eosNotes }: { eosNotes: EosNotes | null | undefined })
       <button
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center justify-between px-3 py-2 bg-muted/8 hover:bg-muted/15 transition-colors text-left"
-        aria-expanded={open}
+        aria-expanded={isOpen}
       >
         <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">
           Calculation Notes
         </span>
-        {open ? (
+        {isOpen ? (
           <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />
         ) : (
           <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />
         )}
       </button>
-      {open && (
+      {isOpen && (
         <div className="px-3 py-2 bg-muted/4">
           <table className="w-full text-[11px] font-mono border-collapse">
             <tbody>
