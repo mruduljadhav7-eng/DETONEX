@@ -50,7 +50,7 @@ import {
   Crosshair, Flame, Wind, Gauge, X, BookOpen, Activity,
   TrendingUp, Database, Plus, Trash2, BarChart2, Library, Download, Upload, Clock, Sliders, Trophy, Pencil, Sparkles,
   Copy, Check, Thermometer, LayoutGrid, RotateCcw, Sun, Moon, Columns2, Square, CheckSquare,
-  Rocket, Image as ImageIcon, Layers,
+  Rocket, Image as ImageIcon, Layers, FileText,
 } from "lucide-react";
 
 /* ── Platform icon PNGs ─────────────────────────────────────────────────────── */
@@ -92,7 +92,7 @@ import {
   TooltipProvider as RadixTooltipProvider,
 } from "@/components/ui/tooltip";
 import { toast } from "sonner";
-import { downloadFormulationPDF, downloadTestMatrixPDF, buildFormulationReportFilename, type TestMatrixPDFOpts, type TestMatrixRow } from "@/lib/reportExport";
+import { downloadFormulationPDF, downloadTestMatrixPDF, buildFormulationReportFilename, downloadComparisonPDF, type TestMatrixPDFOpts, type TestMatrixRow } from "@/lib/reportExport";
 import { ISp, CStar, BurnRate, Tf, Density, Pc, Eps } from "@/components/ui/chem-sym";
 import { useShell } from "@/components/shell/AppShell";
 import { AiAnalysisPanel } from "@/components/ballistics/AiAnalysisPanel";
@@ -11260,6 +11260,37 @@ function FormulationCompareModal({
                 </>
               )}
 
+              {/* ── Detonation (CJ) ── */}
+              {(phA?.detonation || phB?.detonation) && (() => {
+                const dA = phA?.detonation;
+                const dB = phB?.detonation;
+                type DetRowDef = { label: string; a: number | null | undefined; b: number | null | undefined; fmt: (v: number) => string };
+                const detRows: DetRowDef[] = [];
+                const addDet = (label: string, a: number | null | undefined, b: number | null | undefined, fmt: (v: number) => string) => {
+                  if (a != null || b != null) detRows.push({ label, a, b, fmt });
+                };
+                addDet("CJ detonation velocity (D)", dA?.D_m_per_s != null ? dA.D_m_per_s / 1000 : null, dB?.D_m_per_s != null ? dB.D_m_per_s / 1000 : null, v => `${v.toFixed(3)} km/s`);
+                addDet("CJ pressure (P_CJ)", dA?.P_GPa, dB?.P_GPa, v => `${v.toFixed(2)} GPa`);
+                addDet("√2E_G Gurney velocity", dA?.gurney_velocity_km_s, dB?.gurney_velocity_km_s, v => `${v.toFixed(3)} km/s`);
+                addDet("Gurney energy (E_G)", dA?.gurney_energy_kJ_g, dB?.gurney_energy_kJ_g, v => `${v.toFixed(3)} kJ/g`);
+                if (!detRows.length) return null;
+                return (
+                  <>
+                    {sectionHead("Detonation (Chapman–Jouguet)")}
+                    {detRows.map((row, i) => {
+                      const w = compareWinner(row.a, row.b, true);
+                      return (
+                        <tr key={row.label} className={stripeCls(i)}>
+                          <td className="px-3 py-2 font-medium text-foreground">{row.label}</td>
+                          <CompareCell value={row.a != null ? row.fmt(row.a) : null} winner={w} side="a" />
+                          <CompareCell value={row.b != null ? row.fmt(row.b) : null} winner={w} side="b" />
+                        </tr>
+                      );
+                    })}
+                  </>
+                );
+              })()}
+
               {/* ── Sensitivity ── */}
               {sensRows.length > 0 && (
                 <>
@@ -11314,12 +11345,29 @@ function FormulationCompareModal({
           <p className="text-[12px] text-muted-foreground/40 leading-snug">
             Sensitivity values are screening estimates. Validate experimentally before use.
           </p>
-          <button
-            onClick={onClose}
-            className="px-3 py-1.5 text-xs font-medium rounded border border-border/40 bg-background hover:bg-muted/20 text-muted-foreground transition-colors"
-          >
-            Close
-          </button>
+          <div className="flex items-center gap-2">
+            {(phA?.detonation || phB?.detonation) && (
+              <button
+                onClick={() => downloadComparisonPDF({
+                  labelA,
+                  labelB,
+                  platform: platform ?? undefined,
+                  detonationA: phA?.detonation ?? null,
+                  detonationB: phB?.detonation ?? null,
+                })}
+                className="px-3 py-1.5 text-xs font-medium rounded border border-border/40 bg-background hover:bg-muted/20 text-muted-foreground transition-colors flex items-center gap-1.5"
+              >
+                <FileText className="w-3 h-3" />
+                Export PDF
+              </button>
+            )}
+            <button
+              onClick={onClose}
+              className="px-3 py-1.5 text-xs font-medium rounded border border-border/40 bg-background hover:bg-muted/20 text-muted-foreground transition-colors"
+            >
+              Close
+            </button>
+          </div>
         </div>
       </div>
     </div>

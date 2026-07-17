@@ -1330,6 +1330,174 @@ const _CONFIDENCE_PDF_LABEL: Record<"high" | "medium" | "low", string> = {
   low:    "Low — estimated / extrapolated",
 };
 
+// ── Comparison PDF export ─────────────────────────────────────────────────────
+
+interface ComparisonDetonation {
+  D_m_per_s?: number | null;
+  P_GPa?: number | null;
+  gurney_velocity_km_s?: number | null;
+  gurney_energy_kJ_g?: number | null;
+  tnt_equiv_pct?: number | null;
+  rho_charge_g_cm3?: number | null;
+}
+
+export function downloadComparisonPDF(opts: {
+  labelA: string;
+  labelB: string;
+  platform?: string;
+  detonationA?: ComparisonDetonation | null;
+  detonationB?: ComparisonDetonation | null;
+}): void {
+  const { labelA, labelB, platform, detonationA, detonationB } = opts;
+
+  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+  const pageW = doc.internal.pageSize.getWidth();
+  const HEADER_BG: [number, number, number] = [15, 23, 42];
+  const ACCENT:    [number, number, number] = [59, 130, 246];
+  const BODY_C:    [number, number, number] = [30, 41, 59];
+  const MUTED_C:   [number, number, number] = [100, 116, 139];
+  const WIN_C:     [number, number, number] = [37, 99, 235];
+
+  // ── Header band ───────────────────────────────────────────────────────────
+  doc.setFillColor(...HEADER_BG);
+  doc.rect(0, 0, pageW, 22, "F");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.setTextColor(255, 255, 255);
+  doc.text("Formulation Side-by-Side Comparison", 14, 9);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(148, 163, 184);
+  const dateStr = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  const platformLabel = platform ? ` · ${platform.replace(/_/g, " ")}` : "";
+  doc.text(`Valyris Systems — Detonex${platformLabel} · ${dateStr}`, 14, 15);
+  doc.text("RESTRICTED — For authorised research use only", pageW - 14, 15, { align: "right" });
+
+  let y = 28;
+
+  // ── Candidate header ──────────────────────────────────────────────────────
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9);
+  doc.setTextColor(...ACCENT);
+  doc.text("A", 138, y);
+  doc.text("B", 176, y);
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(...BODY_C);
+  doc.setFontSize(9);
+  // Truncate labels if needed
+  const truncA = labelA.length > 22 ? labelA.slice(0, 21) + "…" : labelA;
+  const truncB = labelB.length > 22 ? labelB.slice(0, 21) + "…" : labelB;
+  doc.text(truncA, 138, y + 5);
+  doc.text(truncB, 176, y + 5);
+  y += 11;
+
+  // ── Detonation section ────────────────────────────────────────────────────
+  if (detonationA || detonationB) {
+    const dA = detonationA;
+    const dB = detonationB;
+
+    // Helper to pick winner
+    function winner(a: number | null | undefined, b: number | null | undefined): "a" | "b" | "tie" | null {
+      if (a == null && b == null) return null;
+      if (a == null) return "b";
+      if (b == null) return "a";
+      if (Math.abs(a - b) < 1e-9) return "tie";
+      return a > b ? "a" : "b";
+    }
+    function fmt(v: number | null | undefined, fn: (x: number) => string): string { return v != null ? fn(v) : "—"; }
+
+    const dRows: [string, string, string, "a" | "b" | "tie" | null][] = [
+      ["CJ detonation velocity (D)",
+        fmt(dA?.D_m_per_s, v => `${(v / 1000).toFixed(3)} km/s`),
+        fmt(dB?.D_m_per_s, v => `${(v / 1000).toFixed(3)} km/s`),
+        winner(dA?.D_m_per_s, dB?.D_m_per_s)],
+      ["CJ detonation pressure (P_CJ)",
+        fmt(dA?.P_GPa, v => `${v.toFixed(2)} GPa`),
+        fmt(dB?.P_GPa, v => `${v.toFixed(2)} GPa`),
+        winner(dA?.P_GPa, dB?.P_GPa)],
+      ["√2E_G  Gurney velocity",
+        fmt(dA?.gurney_velocity_km_s, v => `${v.toFixed(3)} km/s`),
+        fmt(dB?.gurney_velocity_km_s, v => `${v.toFixed(3)} km/s`),
+        winner(dA?.gurney_velocity_km_s, dB?.gurney_velocity_km_s)],
+      ["Gurney energy (E_G)",
+        fmt(dA?.gurney_energy_kJ_g, v => `${v.toFixed(3)} kJ/g`),
+        fmt(dB?.gurney_energy_kJ_g, v => `${v.toFixed(3)} kJ/g`),
+        winner(dA?.gurney_energy_kJ_g, dB?.gurney_energy_kJ_g)],
+      ["TNT equivalence (pressure basis)",
+        fmt(dA?.tnt_equiv_pct, v => `${v.toFixed(1)}%`),
+        fmt(dB?.tnt_equiv_pct, v => `${v.toFixed(1)}%`),
+        winner(dA?.tnt_equiv_pct, dB?.tnt_equiv_pct)],
+      ["Charge density (TMD blend)",
+        fmt(dA?.rho_charge_g_cm3, v => `${v.toFixed(3)} g/cm³`),
+        fmt(dB?.rho_charge_g_cm3, v => `${v.toFixed(3)} g/cm³`),
+        winner(dA?.rho_charge_g_cm3, dB?.rho_charge_g_cm3)],
+    ].filter(r => r[1] !== "—" || r[2] !== "—") as [string, string, string, "a" | "b" | "tie" | null][];
+
+    // Section header
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    doc.setTextColor(...MUTED_C);
+    doc.text("DETONATION (CHAPMAN–JOUGUET)", 14, y);
+    y += 3;
+
+    autoTable(doc, {
+      startY: y,
+      head: [["Metric", `A — ${truncA}`, `B — ${truncB}`]],
+      body: dRows.map(([label, a, b, w]) => [
+        label,
+        w === "a" ? `${a} ▲` : a,
+        w === "b" ? `${b} ▲` : b,
+      ]),
+      headStyles: { fillColor: [30, 41, 59], textColor: [148, 163, 184], fontSize: 8, fontStyle: "bold" },
+      bodyStyles: { textColor: BODY_C, fontSize: 9 },
+      alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
+      margin: { left: 14, right: 14 },
+      columnStyles: {
+        0: { cellWidth: 84, fontStyle: "bold" },
+        1: { cellWidth: "auto", halign: "right" },
+        2: { cellWidth: "auto", halign: "right" },
+      },
+      theme: "plain",
+      didParseCell: (data) => {
+        if (data.section === "body") {
+          const row = dRows[data.row.index];
+          const w = row?.[3];
+          if (data.column.index === 1 && w === "a") {
+            data.cell.styles.textColor = WIN_C;
+            data.cell.styles.fontStyle = "bold";
+          } else if (data.column.index === 2 && w === "b") {
+            data.cell.styles.textColor = WIN_C;
+            data.cell.styles.fontStyle = "bold";
+          }
+        }
+      },
+    });
+    y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 5;
+
+    // Note: Gurney formula
+    doc.setFont("helvetica", "italic");
+    doc.setFontSize(7);
+    doc.setTextColor(...MUTED_C);
+    doc.text("√2E_G = D / √(2(γ_CJ+1))  where D = CJ detonation velocity, γ_CJ = CJ product gas adiabatic index.", 14, y);
+    doc.text("▲ = higher value (better metal-driving capability / brisance).", 14, y + 4);
+    y += 10;
+  }
+
+  // ── Footer ────────────────────────────────────────────────────────────────
+  const pageH = doc.internal.pageSize.getHeight();
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(6.5);
+  doc.setTextColor(148, 163, 184);
+  doc.text("Generated by Valyris Systems Detonex — for authorised research use only. Not a substitute for experimental validation.", 14, pageH - 6);
+  doc.text(dateStr, pageW - 14, pageH - 6, { align: "right" });
+
+  // ── Save ──────────────────────────────────────────────────────────────────
+  const slugA = labelA.replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 18);
+  const slugB = labelB.replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 18);
+  const dateSlug = new Date().toISOString().slice(0, 10);
+  doc.save(`detonex-comparison-${slugA}-vs-${slugB}-${dateSlug}.pdf`);
+}
+
 export function downloadTestMatrixPDF(opts: TestMatrixPDFOpts): void {
   const {
     formulationName,
