@@ -655,7 +655,10 @@ def format_product_table(
     gas_rows  = sorted([e for e in entries if e["phase"] == "gas"],       key=lambda e: -e["mol_pct"])
     cond_rows = sorted([e for e in entries if e["phase"] == "condensed"],  key=lambda e: -e["mass_pct"])
 
-    return gas_rows + cond_rows, []
+    produced = {e["species"] for e in entries}
+    excluded = [sp for sp in _SR_CANDIDATE_POOL if sp not in produced]
+
+    return gas_rows + cond_rows, excluded
 
 
 def format_product_table_from_mole_fractions(

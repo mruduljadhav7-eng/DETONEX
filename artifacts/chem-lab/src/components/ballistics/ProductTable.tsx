@@ -180,6 +180,21 @@ export function ProductTable({
             </tfoot>
           </table>
 
+          {/* Excluded products footnote */}
+          {excludedSpecies.length > 0 && (
+            <div className="px-3 py-2 border-t border-border/15 bg-muted/5">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/40 mb-1">
+                Excluded products
+              </p>
+              <p className="text-[11px] font-mono text-muted-foreground/35 leading-relaxed break-words">
+                {excludedSpecies.join("; ")}
+              </p>
+              <p className="text-[10px] text-muted-foreground/25 mt-0.5 leading-snug">
+                Species considered by the solver but absent from this formulation's product distribution (mol/g &lt; 10⁻⁹).
+              </p>
+            </div>
+          )}
+
           {/* Method note */}
           <div className="px-3 py-1.5 border-t border-border/10">
             <p className="text-[10px] text-muted-foreground/30 leading-snug">
