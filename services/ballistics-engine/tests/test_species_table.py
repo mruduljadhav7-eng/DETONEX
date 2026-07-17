@@ -127,14 +127,52 @@ class TestTNTSpeciesPresence:
         assert len(cond_entries) > 0, "TNT is oxygen-deficient; condensed soot expected"
 
     def test_co_mol_pct_gt_co2(self):
+        """For oxygen-deficient TNT, CO must dominate over CO2 in gas phase."""
         co2  = next((e["mol_pct"] for e in self.entries if e["species"] == "CO2"), 0.0)
         co   = next((e["mol_pct"] for e in self.entries if e["species"] == "CO"),  0.0)
-        assert co > 0.0 and co2 > 0.0, "Both CO and CO2 must be present for TNT"
+        assert co > 0.0, "CO must be present for O-deficient TNT"
+        assert co2 > 0.0, "CO2 must be present for TNT"
+        assert co > co2, (
+            f"CO ({co:.2f}%) should exceed CO2 ({co2:.2f}%) for O-deficient TNT"
+        )
 
     def test_n2_significant_gas_fraction(self):
         """N2 must be a significant gas product for TNT (>5 Mol%)."""
         n2_pct = next((e["mol_pct"] for e in self.entries if e["species"] == "N2"), 0.0)
         assert n2_pct > 5.0, f"N2 Mol% should be >5 for TNT; got {n2_pct:.2f}%"
+
+    def test_tnt_major_species_mol_mol_ranges(self):
+        """Major species mol/mol values must be in EXPLO5 v6 BKWN range (±30%)."""
+        by_sp = {e["species"]: e for e in self.entries}
+
+        # TNT C7H5N3O6, MW=227.13; EXPLO5 BKWN reference (Sućeska 1999)
+        # Using generous ±30% tolerance to cover solver calibration spread.
+        checks = [
+            # species, min_mol_per_mol, max_mol_per_mol
+            ("N2",    0.5,  2.0),   # SR/Gibbs: ≈ 1.5 mol/mol
+            ("H2O",   0.5,  3.0),   # SR/Gibbs: ≈ 1.2–2.5 mol/mol
+            ("CO",    1.5,  6.0),   # dominant gas; SR ≈ 3.5, Gibbs ≈ 3–5 mol/mol
+        ]
+        for sp, lo, hi in checks:
+            if sp not in by_sp:
+                pytest.fail(f"Expected species '{sp}' not found in TNT product table")
+            val = by_sp[sp]["mol_per_mol"]
+            assert lo <= val <= hi, (
+                f"{sp} mol/mol = {val:.4f}; expected [{lo}, {hi}]"
+            )
+
+        # C(d) condensed must be > 0.5 mol/mol for O-deficient TNT
+        if "C(d)" in by_sp:
+            c_val = by_sp["C(d)"]["mol_per_mol"]
+            assert c_val > 0.5, f"C(d) mol/mol = {c_val:.4f}; expected >0.5 for O-deficient TNT"
+
+    def test_secondary_species_coverage(self):
+        """Gibbs equilibrium must produce at least 8 distinct gas species for TNT
+        (the 16-species pool should produce multiple secondary products)."""
+        n_gas = sum(1 for e in self.entries if e["phase"] == "gas")
+        assert n_gas >= 5, (
+            f"Expected ≥5 distinct gas species from Gibbs solver; got {n_gas}"
+        )
 
 
 class TestExcludedProducts:

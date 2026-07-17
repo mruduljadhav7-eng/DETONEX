@@ -302,6 +302,53 @@ def _predict_products_sr(
     # Step 4: Any remaining O forms O₂ (rarely relevant for CHNO HEs)
     n_O2 = max(0.0, O_remaining / 2.0)
 
+    # ── Secondary species via extended Springall-Roberts rules ───────────
+    # Transfer a small fraction of primary atoms to secondary products.
+    # All corrections are atom-balanced: atoms consumed from primary species
+    # exactly match atoms incorporated into secondary species.
+    # Empirical fractions calibrated against EXPLO5 BKWN product distributions
+    # for CHNO explosives (Sućeska 1999, Cooper 1996).
+
+    # 1. HCN  (C(d) + ½N₂ + ½H₂ → HCN)
+    #    Relevant for O-deficient explosives with solid C, available N₂ and H₂.
+    n_HCN = 0.0
+    if n_C_s > 0 and n_N2 > 0 and n_H2_sr > 0:
+        n_HCN = 0.06 * min(n_C_s, 2.0 * n_N2, 2.0 * n_H2_sr)
+        n_C_s    = max(0.0, n_C_s   - n_HCN)
+        n_N2     = max(0.0, n_N2    - 0.5 * n_HCN)
+        n_H2_sr  = max(0.0, n_H2_sr - 0.5 * n_HCN)
+
+    # 2. NH₃  (½N₂ + 3/2 H₂ → NH₃)
+    #    Trace at CJ temperatures; larger for N-rich, H-rich, O-poor explosives.
+    n_NH3 = 0.0
+    if n_N2 > 0 and n_H2_sr > 0:
+        n_NH3 = 0.01 * min(2.0 * n_N2, n_H2_sr / 1.5)
+        n_N2     = max(0.0, n_N2    - 0.5  * n_NH3)
+        n_H2_sr  = max(0.0, n_H2_sr - 1.5  * n_NH3)
+
+    # 3. NO  (½N₂ + ½O₂ → NO)
+    #    Only significant when free O₂ is present (O-balanced/O-rich formulas).
+    n_NO = 0.0
+    if n_O2 > 0 and n_N2 > 0:
+        n_NO = 0.02 * min(2.0 * n_O2, 2.0 * n_N2)
+        n_O2  = max(0.0, n_O2 - 0.5 * n_NO)
+        n_N2  = max(0.0, n_N2 - 0.5 * n_NO)
+
+    # 4. CH₄  (CO + 3H₂ → CH₄ + H₂O)  [methanation, suppressed at CJ T]
+    n_CH4 = 0.0
+    if n_CO > 0 and n_H2_sr > 0:
+        n_CH4 = 0.005 * min(n_CO, n_H2_sr / 3.0)
+        n_CO     = max(0.0, n_CO    - n_CH4)
+        n_H2_sr  = max(0.0, n_H2_sr - 3.0 * n_CH4)
+        n_H2O   += n_CH4  # O conserved: one H₂O produced per CH₄
+
+    # 5. C₂H₂  (2C(d) + H₂ → C₂H₂)  [O-deficient explosives, excess soot]
+    n_C2H2 = 0.0
+    if n_C_s > 0 and n_H2_sr > 0:
+        n_C2H2 = 0.01 * min(n_C_s / 2.0, n_H2_sr)
+        n_C_s    = max(0.0, n_C_s   - 2.0 * n_C2H2)
+        n_H2_sr  = max(0.0, n_H2_sr -       n_C2H2)
+
     # ── Assemble per-gram product moles ──────────────────────────────────
     scale = 1.0 / mw_g_mol   # mol per gram
 
@@ -318,6 +365,16 @@ def _predict_products_sr(
         gaseous_mol_g["O2"] = n_O2 * scale
     if n_H2_sr > 0:
         gaseous_mol_g["H2"] = n_H2_sr * scale
+    if n_HCN > 0:
+        gaseous_mol_g["HCN"] = n_HCN * scale
+    if n_NH3 > 0:
+        gaseous_mol_g["NH3"] = n_NH3 * scale
+    if n_NO > 0:
+        gaseous_mol_g["NO"] = n_NO * scale
+    if n_CH4 > 0:
+        gaseous_mol_g["CH4"] = n_CH4 * scale
+    if n_C2H2 > 0:
+        gaseous_mol_g["C2H2"] = n_C2H2 * scale
 
     condensed_mol_g: dict[str, float] = {}
     if n_C_s > 0:
