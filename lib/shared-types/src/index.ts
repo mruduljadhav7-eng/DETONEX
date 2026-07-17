@@ -225,6 +225,8 @@ export interface DetonationResult {
   // ── Hugoniot and isentrope tables ────────────────────────────────────────
   hugoniot_table?: HugoniotRow[] | null;
   isentrope_table?: IsentropeRow[] | null;
+  // ── Non-fatal computation warnings ──────────────────────────────────────
+  detonation_warnings?: string[] | null;
 }
 
 export interface GrainProfilePoint {

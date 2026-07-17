@@ -596,6 +596,14 @@ class DetonationResult(BaseModel):
     detonation_products: list[ProductEntry] | None = Field(None, description="EXPLO5-style product distribution table (BKW/SR rules)")
     excluded_products: list[str] | None = Field(None, description="Species considered but not produced by SR rules")
     t_cj_k: float | None = Field(None, description="Chapman-Jouguet temperature (K) from Gibbs equilibrium energy balance")
+    detonation_warnings: list[str] | None = Field(
+        None,
+        description=(
+            "Non-fatal computation warnings from secondary BKW/Hugoniot blocks. "
+            "Presence indicates a partial result — primary CJ fields (D, P) are valid "
+            "but some secondary outputs (products, tables) may be None."
+        ),
+    )
 
 
 class NozzleStation(BaseModel):

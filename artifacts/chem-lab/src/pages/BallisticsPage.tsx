@@ -14369,6 +14369,20 @@ function ResultsModal({
                         </div>
                       ))}
                     </div>
+                    {/* Partial-result amber badge — shown when secondary BKW/Hugoniot blocks failed */}
+                    {det.detonation_warnings && det.detonation_warnings.length > 0 && (
+                      <div className="flex items-start gap-2 px-3 py-2.5 rounded-md border border-amber-400/50 bg-amber-50/70 dark:bg-amber-900/20 dark:border-amber-500/40">
+                        <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                        <div className="min-w-0 space-y-0.5">
+                          <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">
+                            Partial result — CJ velocity and pressure are valid; some secondary outputs could not be computed.
+                          </p>
+                          {det.detonation_warnings.map((w, i) => (
+                            <p key={i} className="text-xs text-amber-700/80 dark:text-amber-400/70 leading-snug font-mono break-all">{w}</p>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                     {/* Reactant input echo */}
                     {(det.brutto_formula || det.molar_mass_g_mol != null || det.hf_kJ_kg != null) && (
                       <div className="border border-border/30 rounded-xl overflow-hidden">

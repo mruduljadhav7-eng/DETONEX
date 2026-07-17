@@ -50,8 +50,12 @@ JWL Equation of State (Jones-Wilkins-Lee):
 
 from __future__ import annotations
 
+import logging
 import math
+import traceback
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 from app.services.bkw_eos import (
     format_product_table as _bkw_format_product_table,
@@ -1828,6 +1832,9 @@ def compute_cj(
     # Secondary outputs (moles, mean MW, entropy, brutto formula, Hf) are
     # computed here and passed verbatim; all initialised to None so any
     # failure in this block never blocks the main CJ result.
+    # Warnings list: accumulates short human-readable messages for non-fatal
+    # failures so the frontend can show an amber "Partial result" badge.
+    _detonation_warnings: list[str] = []
     _det_products: list[dict] | None = None
     _det_excluded: list[str] | None = None
     _bkw_prods: object | None = None
@@ -1946,8 +1953,11 @@ def compute_cj(
             _hf_kJ_kg = round(_hf_blend_kJ_mol * 1000.0 / _he_formula_mw, 1)
             _ef_kJ_kg = _hf_kJ_kg   # Ef ≈ Hf for solid EM at 298 K
 
-    except Exception:
-        pass  # product table is informational — never block the main result
+    except Exception as _exc:
+        _tb = traceback.format_exc()
+        _msg = f"BKW product-distribution block failed: {type(_exc).__name__}: {_exc}"
+        logger.warning("%s\n%s", _msg, _tb)
+        _detonation_warnings.append(_msg)
 
     # ── Hugoniot and isentrope tables ─────────────────────────────────────────
     _hugoniot_table: list[dict] | None = None
@@ -1979,8 +1989,11 @@ def compute_cj(
             T_cj_k=_T_cj_for_tables,
             jwl=_jwl_for_iso,
         )
-    except Exception:
-        pass  # tables are informational — never block the main result
+    except Exception as _exc:
+        _tb = traceback.format_exc()
+        _msg = f"Hugoniot/isentrope table computation failed: {type(_exc).__name__}: {_exc}"
+        logger.warning("%s\n%s", _msg, _tb)
+        _detonation_warnings.append(_msg)
 
     return {
         "D_m_per_s":                round(D_km_s * 1000.0, 0),
@@ -2028,6 +2041,8 @@ def compute_cj(
         # ── Hugoniot and isentrope tables ───────────────────────────────────
         "hugoniot_table":           _hugoniot_table,
         "isentrope_table":          _isentrope_table,
+        # ── Non-fatal computation warnings ──────────────────────────────────
+        "detonation_warnings":      _detonation_warnings if _detonation_warnings else None,
         # ── EOS calculation notes (echoed from solver constants) ────────────
         "eos_notes": {
             "equation_of_state":       "BKW EOS",
