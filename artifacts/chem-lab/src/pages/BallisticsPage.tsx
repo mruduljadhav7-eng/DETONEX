@@ -92,7 +92,7 @@ import {
   TooltipProvider as RadixTooltipProvider,
 } from "@/components/ui/tooltip";
 import { toast } from "sonner";
-import { downloadFormulationPDF, downloadTestMatrixPDF, buildFormulationReportFilename, downloadComparisonPDF, type TestMatrixPDFOpts, type TestMatrixRow } from "@/lib/reportExport";
+import { downloadFormulationPDF, downloadTestMatrixPDF, buildFormulationReportFilename, downloadComparisonPDF, type TestMatrixPDFOpts, type TestMatrixRow, type GurneyGeometryResult } from "@/lib/reportExport";
 import { ISp, CStar, BurnRate, Tf, Density, Pc, Eps } from "@/components/ui/chem-sym";
 import { useShell } from "@/components/shell/AppShell";
 import { AiAnalysisPanel } from "@/components/ballistics/AiAnalysisPanel";
@@ -11376,6 +11376,49 @@ function FormulationCompareModal({
 
 // ── FormulationCard ───────────────────────────────────────────────────────────────
 
+type GurneyGeometryKey = "cylinder" | "sphere" | "symmetric_sandwich" | "open_sandwich";
+
+// Gurney geometry factors α per Cooper & Kurowski "Introduction to the Technology of Explosives".
+// Symmetric sandwich: both plates accelerated outward, α = 1/3 per plate (M = one plate mass).
+// Open-faced sandwich: one plate only, opposite side free; the Gurney derivation gives the same
+// α = 1/3 because the linear gas velocity profile is identical — the difference is only in how
+// M is defined (one plate vs. two). References: Cooper (1996) §8; Walters & Zukas (1989) §2.
+const GURNEY_ALPHA: Record<GurneyGeometryKey, number> = {
+  cylinder:           0.5,
+  sphere:             0.6,
+  symmetric_sandwich: 1 / 3,
+  open_sandwich:      1 / 3,
+};
+
+const GURNEY_LABEL: Record<GurneyGeometryKey, string> = {
+  cylinder:           "Cylinder",
+  sphere:             "Sphere",
+  symmetric_sandwich: "Symmetric Sandwich",
+  open_sandwich:      "Open-Faced Sandwich",
+};
+
+function computeGurneyResult(
+  sqrt2EG_km_s: number,
+  mc_ratio: number,
+  geometry: GurneyGeometryKey,
+): GurneyGeometryResult | null {
+  if (!isFinite(mc_ratio) || mc_ratio <= 0) return null;
+  const alpha = GURNEY_ALPHA[geometry];
+  const denom = Math.sqrt(mc_ratio + alpha);
+  const v_metal_km_s = sqrt2EG_km_s / denom;
+  const ke_metal_frac = (mc_ratio * v_metal_km_s * v_metal_km_s) / (sqrt2EG_km_s * sqrt2EG_km_s);
+  return {
+    geometry,
+    geometryLabel: GURNEY_LABEL[geometry],
+    mc_ratio,
+    alpha,
+    v_metal_km_s,
+    ke_metal_frac,
+    ke_gas_frac: 1 - ke_metal_frac,
+    sqrt2EG_km_s,
+  };
+}
+
 function FormulationCard({
   f,
   idx,
@@ -11387,6 +11430,8 @@ function FormulationCard({
   isRecommended,
   isSelectedForCompare,
   onToggleCompare,
+  gurneyGeometry,
+  gurneyMC,
 }: {
   f: Formulation;
   idx: number;
@@ -11398,6 +11443,8 @@ function FormulationCard({
   isRecommended?: boolean;
   isSelectedForCompare?: boolean;
   onToggleCompare?: () => void;
+  gurneyGeometry?: GurneyGeometryKey;
+  gurneyMC?: string;
 }) {
   const [open, setOpen] = useState(idx === 0);
 
@@ -12007,6 +12054,12 @@ function FormulationCard({
                             platform,
                             physics,
                             docReference: ballisticsDocRef || undefined,
+                            gurneyGeometryResult: (() => {
+                              const sqrt2EG = physics?.detonation?.gurney_velocity_km_s;
+                              if (sqrt2EG == null || !gurneyGeometry || !gurneyMC) return null;
+                              const mc = parseFloat(gurneyMC);
+                              return computeGurneyResult(sqrt2EG, mc, gurneyGeometry);
+                            })(),
                           });
                         } finally {
                           setAutoDownloadPreview(false);
@@ -13640,6 +13693,8 @@ function ResultsModal({
   const [compareIndices, setCompareIndices] = useState<number[]>([]);
   const [showCompareModal, setShowCompareModal] = useState(false);
   const [stationCompareIndices, setStationCompareIndices] = useState<number[]>([]);
+  const [gurneyGeometry, setGurneyGeometry] = useState<GurneyGeometryKey>("cylinder");
+  const [gurneyMC, setGurneyMC] = useState<string>("1.0");
 
   const recommendedIdx = useMemo(
     () => computeRecommendedIdx(result.formulations ?? [], physicsPerFormulation, physics),
@@ -13880,6 +13935,8 @@ function ResultsModal({
                           return [...prev, i];
                         });
                       } : undefined}
+                      gurneyGeometry={gurneyGeometry}
+                      gurneyMC={gurneyMC}
                     />
                   ))}
                 </div>
@@ -14614,6 +14671,113 @@ function ResultsModal({
                         </table>
                       </div>
                     </div>
+                    {/* Gurney Geometry Calculator */}
+                    {det.gurney_velocity_km_s != null && (() => {
+                      const sqrt2EG = det.gurney_velocity_km_s!;
+                      const mc = parseFloat(gurneyMC);
+                      const gResult = isFinite(mc) && mc > 0
+                        ? computeGurneyResult(sqrt2EG, mc, gurneyGeometry)
+                        : null;
+                      const geoOptions: { value: GurneyGeometryKey; label: string; formula: string; alpha: string; hint: string }[] = [
+                        { value: "cylinder",           label: "Cylinder",           formula: "√(2E_G) / √(M/C + ½)",  alpha: "½",  hint: "Infinite cylindrical charge with surrounding metal tube (M/C = metal mass per unit length ÷ charge mass per unit length)" },
+                        { value: "sphere",             label: "Sphere",             formula: "√(2E_G) / √(M/C + ³⁄₅)", alpha: "³⁄₅", hint: "Spherical charge with spherical metal shell" },
+                        { value: "symmetric_sandwich", label: "Symmetric Sandwich", formula: "√(2E_G) / √(M/C + ⅓)",  alpha: "⅓",  hint: "Flat charge between two identical metal plates; M is mass of ONE plate, C is charge mass" },
+                        { value: "open_sandwich",      label: "Open-Faced Sandwich",formula: "√(2E_G) / √(M/C + ⅓)",  alpha: "⅓",  hint: "Flat charge with one metal plate, opposite side unconstrained; M is plate mass" },
+                      ];
+                      const selectedGeo = geoOptions.find(o => o.value === gurneyGeometry)!;
+                      return (
+                        <div className="border border-border/30 rounded-xl overflow-hidden">
+                          <div className="px-3 py-1.5 bg-muted/15 border-b border-border/20 flex items-center gap-2">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-foreground flex-1">Gurney Geometry — Fragment / Casing Velocity</p>
+                            <span className="text-[11px] text-muted-foreground/40 italic">analytic model</span>
+                          </div>
+                          <div className="px-3 py-3 space-y-3">
+                            <div className="flex flex-wrap gap-3 items-end">
+                              <div className="flex flex-col gap-1">
+                                <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60">Geometry</label>
+                                <select
+                                  value={gurneyGeometry}
+                                  onChange={e => setGurneyGeometry(e.target.value as GurneyGeometryKey)}
+                                  className="px-2 py-1.5 text-[13px] rounded-lg border border-border/40 bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
+                                >
+                                  {geoOptions.map(o => (
+                                    <option key={o.value} value={o.value}>{o.label}</option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div className="flex flex-col gap-1">
+                                <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60">M/C ratio</label>
+                                <div className="flex items-center gap-1.5">
+                                  <input
+                                    type="number"
+                                    min="0.01"
+                                    max="50"
+                                    step="0.1"
+                                    value={gurneyMC}
+                                    onChange={e => setGurneyMC(e.target.value)}
+                                    className="w-24 px-2 py-1.5 text-[13px] font-mono rounded-lg border border-border/40 bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
+                                    placeholder="e.g. 1.0"
+                                  />
+                                  <span className="text-[11px] text-muted-foreground/50">kg/kg</span>
+                                </div>
+                              </div>
+                              <div className="flex flex-col gap-1 self-end pb-0.5">
+                                <span
+                                  className="text-[11px] text-muted-foreground/40 leading-snug max-w-xs cursor-help"
+                                  title={selectedGeo.hint}
+                                >
+                                  V = {selectedGeo.formula} · α = {selectedGeo.alpha}
+                                </span>
+                              </div>
+                            </div>
+                            {gResult ? (() => {
+                              const barMetal = Math.round(gResult.ke_metal_frac * 100);
+                              return (
+                                <div className="space-y-3">
+                                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                    <div className="flex flex-col gap-0.5 px-3 py-2.5 bg-muted/10 border border-border/40 rounded-xl" title="Predicted terminal velocity of metal casing or fragments using the Gurney model for this geometry">
+                                      <span className="text-xs font-semibold uppercase tracking-wider text-foreground">Metal velocity</span>
+                                      <span className="text-xl font-bold font-mono text-foreground/80">{gResult.v_metal_km_s.toFixed(3)}</span>
+                                      <span className="text-xs text-muted-foreground/50">km/s</span>
+                                    </div>
+                                    <div className="flex flex-col gap-0.5 px-3 py-2.5 bg-muted/10 border border-border/40 rounded-xl" title="Fraction of total Gurney energy (E_G) converted to metal kinetic energy">
+                                      <span className="text-xs font-semibold uppercase tracking-wider text-foreground">Energy → metal</span>
+                                      <span className="text-xl font-bold font-mono text-sky-600 dark:text-sky-400">{(gResult.ke_metal_frac * 100).toFixed(1)}</span>
+                                      <span className="text-xs text-muted-foreground/50">%</span>
+                                    </div>
+                                    <div className="flex flex-col gap-0.5 px-3 py-2.5 bg-muted/10 border border-border/40 rounded-xl" title="Fraction of total Gurney energy retained by the expanding gas products">
+                                      <span className="text-xs font-semibold uppercase tracking-wider text-foreground">Energy → gas</span>
+                                      <span className="text-xl font-bold font-mono text-foreground/60">{(gResult.ke_gas_frac * 100).toFixed(1)}</span>
+                                      <span className="text-xs text-muted-foreground/50">%</span>
+                                    </div>
+                                  </div>
+                                  <div className="space-y-1">
+                                    <div className="flex justify-between text-[11px] text-muted-foreground/50 select-none">
+                                      <span>Metal KE ({(gResult.ke_metal_frac * 100).toFixed(1)}%)</span>
+                                      <span>Gas KE ({(gResult.ke_gas_frac * 100).toFixed(1)}%)</span>
+                                    </div>
+                                    <div className="h-2 rounded-full overflow-hidden bg-muted/20 border border-border/30 flex">
+                                      <div
+                                        className="h-full bg-sky-500/60 transition-all duration-300"
+                                        style={{ width: `${barMetal}%` }}
+                                        title={`Metal kinetic energy: ${(gResult.ke_metal_frac * 100).toFixed(1)}% of E_G`}
+                                      />
+                                    </div>
+                                  </div>
+                                  <p className="text-[12px] text-muted-foreground/40 font-mono">
+                                    {gResult.geometryLabel}: V = {gResult.v_metal_km_s.toFixed(3)} km/s at M/C = {gResult.mc_ratio.toFixed(2)} · √2E_G = {gResult.sqrt2EG_km_s.toFixed(3)} km/s
+                                  </p>
+                                </div>
+                              );
+                            })() : (
+                              <p className="text-[13px] text-muted-foreground/50 italic">
+                                Enter a valid M/C ratio (metal mass ÷ explosive mass) to compute fragment velocity and energy partition.
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()}
                     {/* Notes */}
                     {det.notes && (() => {
                       const isApAliasNote = /AP grade alias/i.test(det.notes!);

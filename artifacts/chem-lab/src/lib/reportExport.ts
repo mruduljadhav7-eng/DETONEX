@@ -9,6 +9,17 @@ interface CompositionEntry {
   notes?: string | null;
 }
 
+export interface GurneyGeometryResult {
+  geometry: "cylinder" | "sphere" | "symmetric_sandwich" | "open_sandwich";
+  geometryLabel: string;
+  mc_ratio: number;
+  alpha: number;
+  v_metal_km_s: number;
+  ke_metal_frac: number;
+  ke_gas_frac: number;
+  sqrt2EG_km_s: number;
+}
+
 interface PredictedPerformance {
   specific_impulse_s?: number | null;
   burning_rate_mm_s?: number | null;
@@ -398,8 +409,9 @@ export function downloadFormulationPDF(opts: {
   platform?: string;
   physics?: ReportPhysicsData | null;
   docReference?: string;
+  gurneyGeometryResult?: GurneyGeometryResult | null;
 }): void {
-  const { formulation: f, idx, platform, physics, docReference } = opts;
+  const { formulation: f, idx, platform, physics, docReference, gurneyGeometryResult } = opts;
   const label = f.label ?? `Candidate ${String.fromCharCode(65 + idx)}`;
   const perf = f.predicted_performance;
   const isPhysics = physics != null;
@@ -812,6 +824,40 @@ export function downloadFormulationPDF(opts: {
       theme: "plain",
     });
     y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
+
+    // ── Gurney Geometry Analysis ──────────────────────────────────────────────
+    if (gurneyGeometryResult != null) {
+      const g = gurneyGeometryResult;
+      y = checkPageBreak(doc, y, 30, pageH);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(...SECTION_TEXT);
+      doc.text("Gurney Geometry Analysis", 14, y);
+      y += 4;
+
+      const formulaStr = `Vm = sqrt(2*E_G) / sqrt(M/C + ${g.alpha.toFixed(4)})`;
+      const gurneyRows: [string, string][] = [
+        ["Geometry", g.geometryLabel],
+        ["Metal-to-charge ratio M/C", g.mc_ratio.toFixed(3)],
+        ["\u221A2E_G (Gurney velocity)", `${g.sqrt2EG_km_s.toFixed(3)} km/s`],
+        ["Predicted metal velocity V\u2098", `${g.v_metal_km_s.toFixed(3)} km/s`],
+        ["Energy fraction \u2192 metal (KE\u2098 / E_G)", `${(g.ke_metal_frac * 100).toFixed(1)}%`],
+        ["Energy fraction \u2192 gas", `${(g.ke_gas_frac * 100).toFixed(1)}%`],
+        ["Formula applied", formulaStr],
+      ];
+
+      autoTable(doc, {
+        startY: y,
+        body: gurneyRows,
+        bodyStyles: { textColor: BODY_TEXT, fontSize: 10 },
+        alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
+        margin: { left: 14, right: 14 },
+        columnStyles: { 0: { cellWidth: 90, fontStyle: "bold" }, 1: { cellWidth: "auto", halign: "right" } },
+        theme: "plain",
+      });
+      y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
+    }
 
     // ── Ingredient source provenance table (JWL blend coverage) ──────────────
     // Only rendered when per-ingredient breakdown is available so the assessor
