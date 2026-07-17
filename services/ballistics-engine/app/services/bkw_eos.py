@@ -62,6 +62,14 @@ BKWN_BETA: float = 0.38
 BKWN_KAPPA: float = 9.41
 BKWN_THETA: float = 4250.0
 
+# Numerical tolerances — EXPLO5 v6 default solver settings.
+# Echoed verbatim in the eos_notes field of every CJ detonation result so
+# engineers can cite and reproduce the exact solver configuration used.
+CONC_THRESHOLD: float = 1e-25   # products concentration threshold (mol)
+NEGLIGIBLE_SUM: float = 1e-25   # sum of negligible products (mol)
+CONDENSED_CORR: float = 1e-20   # correction parameter for condensed products
+CONV_TOLERANCE: float = 1e-5    # products convergence tolerance (mol)
+
 # Gas constant (J / mol / K)
 R_GAS: float = 8.31446
 

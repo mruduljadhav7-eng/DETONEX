@@ -31,6 +31,7 @@ import type {
   SolverBlock,
   SolverBlocks,
   ProductEntry,
+  EosNotes,
 } from "@workspace/shared-types";
 import { ProductTable } from "@/components/ballistics/ProductTable";
 import {
@@ -14683,6 +14684,8 @@ function ResultsModal({
                         method={det.t_cj_k != null ? "gibbs" : "sr"}
                       />
                     )}
+                    {/* Calculation Notes (EXPLO5-style EOS echo) */}
+                    <CalcNotesPanel eosNotes={det.eos_notes} />
                     {/* Method + references */}
                     <div className="px-3 py-2.5 bg-muted/8 border border-border/30 rounded-lg space-y-1.5">
                       <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Method</p>
@@ -17636,6 +17639,71 @@ function deriveChangeLabel(prev: Record<string, unknown>, next: Record<string, u
 }
 
 const PENDING_INGREDIENT_KEY = "detonex:pending_ingredient:v1";
+
+// ── Calculation Notes panel (EXPLO5-style EOS echo) ───────────────────────────
+function CalcNotesPanel({ eosNotes }: { eosNotes: EosNotes | null | undefined }) {
+  const [open, setOpen] = React.useState(false);
+  if (!eosNotes) return null;
+
+  const en = eosNotes;
+  const fmtE = (v: number) =>
+    v.toExponential().replace(/e([+-]?)0*(\d+)$/, "E$1$2").toUpperCase();
+
+  const rows: [string, string][] = [
+    ["Equation of state", en.equation_of_state],
+    [
+      "Constant set",
+      `${en.constant_set}: Alpha=${en.alpha}, Beta=${en.beta}, Kappa=${en.kappa}, Theta=${en.theta}`,
+    ],
+    [
+      "Covolumes set",
+      `${en.covolume_set} — temperature corrections for ${en.temperature_corrections.map(s => s.replace("H2O", "H₂O").replace("NH3", "NH₃")).join(", ")} covolumes`,
+    ],
+    [
+      "Activity model",
+      `${en.activity_model} — ${en.activity_model_desc} (Default)`,
+    ],
+    ["Products concentration threshold", `${fmtE(en.conc_threshold)} mol`],
+    ["Sum of negligible products", `${fmtE(en.negligible_sum)} mol`],
+    ["Correction parameter for condensed products", `${fmtE(en.condensed_correction)}`],
+    ["Products convergence tolerance", `${fmtE(en.conv_tolerance)} mol`],
+  ];
+
+  return (
+    <div className="border border-border/30 rounded-lg overflow-hidden">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center justify-between px-3 py-2 bg-muted/8 hover:bg-muted/15 transition-colors text-left"
+        aria-expanded={open}
+      >
+        <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">
+          Calculation Notes
+        </span>
+        {open ? (
+          <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />
+        ) : (
+          <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/50 flex-shrink-0" />
+        )}
+      </button>
+      {open && (
+        <div className="px-3 py-2 bg-muted/4">
+          <table className="w-full text-[11px] font-mono border-collapse">
+            <tbody>
+              {rows.map(([label, value]) => (
+                <tr key={label} className="border-b border-border/20 last:border-0">
+                  <td className="py-1 pr-4 text-muted-foreground/60 whitespace-nowrap font-sans font-medium w-auto">
+                    {label}
+                  </td>
+                  <td className="py-1 text-foreground/80 break-all">{value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function BallisticsPage() {
   const [, navigate] = useLocation();

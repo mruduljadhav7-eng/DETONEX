@@ -56,6 +56,14 @@ from typing import Any
 from app.services.bkw_eos import (
     format_product_table as _bkw_format_product_table,
     predict_products_chno as _bkw_predict_products,
+    BKWN_ALPHA as _BKWN_ALPHA,
+    BKWN_BETA as _BKWN_BETA,
+    BKWN_KAPPA as _BKWN_KAPPA,
+    BKWN_THETA as _BKWN_THETA,
+    CONC_THRESHOLD as _CONC_THRESHOLD,
+    NEGLIGIBLE_SUM as _NEGLIGIBLE_SUM,
+    CONDENSED_CORR as _CONDENSED_CORR,
+    CONV_TOLERANCE as _CONV_TOLERANCE,
 )
 
 # ---------------------------------------------------------------------------
@@ -1870,6 +1878,23 @@ def compute_cj(
         "detonation_products":      _det_products,
         "excluded_products":        _det_excluded,
         "t_cj_k":                   (_bkw_prods.t_cj_k if _bkw_prods is not None and _bkw_prods.t_cj_k > 0 else None),
+        # ── EOS calculation notes (echoed from solver constants) ────────────
+        "eos_notes": {
+            "equation_of_state":       "BKW EOS",
+            "constant_set":            "BKWN",
+            "alpha":                   _BKWN_ALPHA,
+            "beta":                    _BKWN_BETA,
+            "kappa":                   _BKWN_KAPPA,
+            "theta":                   _BKWN_THETA,
+            "covolume_set":            "Set 1",
+            "temperature_corrections": ["H2O", "NH3"],
+            "activity_model":          "Model 1",
+            "activity_model_desc":     "Condensed products form pure phase",
+            "conc_threshold":          _CONC_THRESHOLD,
+            "negligible_sum":          _NEGLIGIBLE_SUM,
+            "condensed_correction":    _CONDENSED_CORR,
+            "conv_tolerance":          _CONV_TOLERANCE,
+        },
     }
 
 

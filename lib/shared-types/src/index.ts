@@ -143,6 +143,23 @@ export interface ProductEntry {
   mass_pct: number;
 }
 
+export interface EosNotes {
+  equation_of_state: string;
+  constant_set: string;
+  alpha: number;
+  beta: number;
+  kappa: number;
+  theta: number;
+  covolume_set: string;
+  temperature_corrections: string[];
+  activity_model: string;
+  activity_model_desc: string;
+  conc_threshold: number;
+  negligible_sum: number;
+  condensed_correction: number;
+  conv_tolerance: number;
+}
+
 export interface DetonationResult {
   D_m_per_s: number;
   P_GPa: number;
@@ -184,6 +201,8 @@ export interface DetonationResult {
   molar_mass_g_mol?: number | null;
   ef_kJ_kg?: number | null;
   hf_kJ_kg?: number | null;
+  // ── EOS calculation notes ────────────────────────────────────────────────
+  eos_notes?: EosNotes | null;
 }
 
 export interface GrainProfilePoint {

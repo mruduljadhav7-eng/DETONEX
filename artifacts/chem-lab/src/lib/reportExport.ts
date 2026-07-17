@@ -99,6 +99,23 @@ interface ReportProductEntry {
   mass_pct: number;
 }
 
+interface ReportEosNotes {
+  equation_of_state: string;
+  constant_set: string;
+  alpha: number;
+  beta: number;
+  kappa: number;
+  theta: number;
+  covolume_set: string;
+  temperature_corrections: string[];
+  activity_model: string;
+  activity_model_desc: string;
+  conc_threshold: number;
+  negligible_sum: number;
+  condensed_correction: number;
+  conv_tolerance: number;
+}
+
 interface ReportDetonation {
   D_m_per_s: number;
   P_GPa: number;
@@ -115,6 +132,7 @@ interface ReportDetonation {
   } | null;
   detonation_products?: ReportProductEntry[] | null;
   excluded_products?: string[] | null;
+  eos_notes?: ReportEosNotes | null;
 }
 
 interface ReportPhysicsData {
@@ -956,6 +974,55 @@ export function downloadFormulationPDF(opts: {
       doc.setTextColor(148, 163, 184);
       doc.text("Mol% on gas-phase basis; condensed phases (s) contribute to Mass% only.", 14, y);
       y += 5;
+    }
+
+    // ── EOS Calculation Notes ─────────────────────────────────────────────────
+    if (det.eos_notes) {
+      const en = det.eos_notes;
+      y = checkPageBreak(doc, y, 48, pageH);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(...SECTION_TEXT);
+      doc.text("Calculation Notes", 14, y);
+      y += 4;
+
+      const fmtE = (v: number) =>
+        v.toExponential().replace(/e([+-]?)0*(\d+)$/, "E$1$2").toUpperCase();
+
+      const notesRows: [string, string][] = [
+        ["Equation of state", en.equation_of_state],
+        [
+          "Constant set",
+          `${en.constant_set}: Alpha=${en.alpha}, Beta=${en.beta}, Kappa=${en.kappa}, Theta=${en.theta}`,
+        ],
+        [
+          "Covolumes set",
+          `${en.covolume_set} - temperature corrections for ${en.temperature_corrections.join(", ")} covolumes`,
+        ],
+        [
+          "Activity model",
+          `${en.activity_model} - ${en.activity_model_desc} (Default)`,
+        ],
+        ["Products concentration threshold", `${fmtE(en.conc_threshold)} mol`],
+        ["Sum of negligible products", `${fmtE(en.negligible_sum)} mol`],
+        ["Correction parameter for condensed products", `${fmtE(en.condensed_correction)}`],
+        ["Products convergence tolerance", `${fmtE(en.conv_tolerance)} mol`],
+      ];
+
+      autoTable(doc, {
+        startY: y,
+        body: notesRows,
+        bodyStyles: { textColor: BODY_TEXT, fontSize: 8, font: "courier" },
+        alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
+        margin: { left: 14, right: 14 },
+        columnStyles: {
+          0: { cellWidth: 82, fontStyle: "bold", font: "helvetica" },
+          1: { cellWidth: "auto" },
+        },
+        theme: "plain",
+      });
+      y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
     }
   }
 
