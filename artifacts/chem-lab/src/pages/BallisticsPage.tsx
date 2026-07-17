@@ -36,6 +36,7 @@ import type {
   IsentropeRow,
 } from "@workspace/shared-types";
 import { ProductTable } from "@/components/ballistics/ProductTable";
+import { PVDiagramChart } from "@/components/ballistics/PVDiagramChart";
 import {
   saveFormulation, saveRecoveryDraft, getRecoveryDraft, clearRecoveryDraft, getSaved,
   type FormulationSnapshot, type RecoveryDraft,
@@ -14742,68 +14743,17 @@ function ResultsModal({
 
                       return (
                         <div className="space-y-4">
-                          {/* ── P–V combined graph ─────────────────────────── */}
-                          <div className="border border-border/30 rounded-lg overflow-hidden">
-                            <div className="px-3 pt-2.5 pb-1 flex items-center justify-between">
-                              <p className="text-xs font-semibold uppercase tracking-wider text-foreground">P–V diagram</p>
-                              <p className="text-[11px] text-muted-foreground/50">
-                                Hugoniot (Rayleigh line) &amp; expansion isentrope
-                                {iso.length > 0 && det.jwl ? " · JWL EOS" : " · γ-law"}
-                              </p>
-                            </div>
-                            <ResponsiveContainer width="100%" height={220}>
-                              <ComposedChart data={chartData} margin={{top: 8, right: 20, left: 4, bottom: 4}}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
-                                <XAxis
-                                  dataKey="V_cm3_g"
-                                  type="number"
-                                  domain={["dataMin", "dataMax"]}
-                                  tick={{fontSize: 11}}
-                                  label={{value: "V (cm³/g)", position: "insideBottom", offset: -2, fontSize: 11, fill: "rgba(148,163,184,0.7)"}}
-                                  tickCount={8}
-                                  tickFormatter={(v: number) => v.toFixed(3)}
-                                />
-                                <YAxis
-                                  tick={{fontSize: 11}}
-                                  label={{value: "P (GPa)", angle: -90, position: "insideLeft", offset: 12, fontSize: 11, fill: "rgba(148,163,184,0.7)"}}
-                                />
-                                <ReTooltip
-                                  formatter={(val: number, name: string) => [
-                                    `${val.toFixed(3)} GPa`,
-                                    name === "hugP" ? "Hugoniot" : "Isentrope"
-                                  ]}
-                                  labelFormatter={(v: number) => `V = ${Number(v).toFixed(4)} cm³/g`}
-                                  contentStyle={{fontSize: 12, borderRadius: 6, border: "1px solid rgba(148,163,184,0.3)"}}
-                                />
-                                <Legend
-                                  formatter={(v: string) => v === "hugP" ? "Hugoniot" : "Isentrope"}
-                                  wrapperStyle={{fontSize: 11}}
-                                />
-                                {hug.length > 0 && (
-                                  <Line dataKey="hugP" stroke="#60a5fa" strokeWidth={2} dot={false} name="hugP" connectNulls />
-                                )}
-                                {iso.length > 0 && (
-                                  <Line dataKey="isoP" stroke="#34d399" strokeWidth={2} dot={false} name="isoP" connectNulls strokeDasharray="4 2" />
-                                )}
-                                {cjRow && (
-                                  <ReferenceDot
-                                    x={cjRow.V_cm3_g} y={cjRow.P_GPa}
-                                    r={5} fill="#f59e0b" stroke="#92400e" strokeWidth={1}
-                                    label={{
-                                      value: `CJ  P=${cjRow.P_GPa.toFixed(1)}GPa  D=${det.D_m_per_s?.toFixed(0)}m/s  T=${cjRow.T_K?.toFixed(0)}K`,
-                                      position: "top", fontSize: 9, fill: "#d97706"
-                                    }}
-                                  />
-                                )}
-                                {hug.length > 0 && (
-                                  <ReferenceDot
-                                    x={hug[0].V_cm3_g} y={0}
-                                    r={4} fill="#94a3b8" stroke="#64748b" strokeWidth={1}
-                                    label={{value: "V₀", position: "bottom", fontSize: 9, fill: "#94a3b8"}}
-                                  />
-                                )}
-                              </ComposedChart>
-                            </ResponsiveContainer>
+                          {/* ── P–V diagram (Shock Adiabat & Expansion Isentrope) ── */}
+                          <div className="border border-border/30 rounded-lg overflow-hidden p-3">
+                            <PVDiagramChart
+                              hugoniot={hug}
+                              isentrope={iso}
+                              D_m_per_s={det.D_m_per_s}
+                              P_cj_GPa={det.P_GPa}
+                              T_cj_K={det.t_cj_k ?? null}
+                              rho_g_cm3={det.rho_charge_g_cm3}
+                              isJwl={!!(det.jwl && iso.length > 0)}
+                            />
                           </div>
 
                           {/* ── Shock Hugoniot table ────────────────────────── */}
