@@ -14354,10 +14354,11 @@ function ResultsModal({
                 return (
                   <div className="space-y-4">
                     {/* Primary metrics row */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                       {([
                         { label: "CJ Velocity", value: D_km_s, unit: "km/s", hint: "Chapman-Jouguet detonation front velocity" },
                         { label: "CJ Pressure", value: det.P_GPa.toFixed(2), unit: "GPa", hint: "Chapman-Jouguet pressure at detonation front" },
+                        { label: "√2E_G (Gurney)", value: det.gurney_velocity_km_s != null ? det.gurney_velocity_km_s.toFixed(3) : "—", unit: "km/s", hint: "Gurney velocity — characterises how fast a surrounding metal casing accelerates. Derived from D and γ_CJ via √(2E_G) = D / √(2(γ_CJ+1))." },
                         { label: "CJ Temperature", value: det.t_cj_k != null ? det.t_cj_k.toFixed(0) : "—", unit: "K", hint: "Chapman-Jouguet temperature from Gibbs equilibrium energy balance" },
                         { label: "TNT Equiv.", value: det.tnt_equiv_pct.toFixed(1), unit: "%", hint: "Pressure-basis TNT equivalence (P_CJ / P_CJ,TNT × 100). TNT ref: 21.0 GPa" },
                         { label: "Charge Density", value: det.rho_charge_g_cm3.toFixed(3), unit: "g/cm³", hint: "Harmonic-mean theoretical maximum density of blend" },
@@ -14483,6 +14484,8 @@ function ResultsModal({
                             {([
                               { label: "D",     value: (det.D_m_per_s / 1000).toFixed(3),  unit: "km/s",      desc: "Chapman-Jouguet detonation velocity",             bold: true },
                               { label: "P_CJ",  value: det.P_GPa.toFixed(2),               unit: "GPa",       desc: "Chapman-Jouguet pressure",                       bold: true },
+                              { label: "√2E_G", value: det.gurney_velocity_km_s != null ? det.gurney_velocity_km_s.toFixed(3) : "—", unit: "km/s", desc: "Gurney velocity — metal-driving capability; √(2E_G) = D / √(2(γ_CJ+1))", bold: true },
+                              { label: "E_G",   value: det.gurney_energy_kJ_g != null ? det.gurney_energy_kJ_g.toFixed(3) : "—",   unit: "kJ/g",  desc: "Gurney energy per unit mass of explosive; E_G = D² / (4(γ_CJ+1))" },
                               { label: "T_CJ",  value: det.t_cj_k != null ? det.t_cj_k.toFixed(0) : "—",    unit: "K",     desc: "CJ temperature (Gibbs equilibrium)" },
                               { label: "ρ₀",    value: det.rho_charge_g_cm3.toFixed(3),    unit: "g/cm³",     desc: "Charge density (initial)" },
                               { label: "ρ_CJ",  value: det.rho_products_g_cm3 != null ? det.rho_products_g_cm3.toFixed(3) : "—", unit: "g/cm³", desc: "Density of detonation products at CJ" },

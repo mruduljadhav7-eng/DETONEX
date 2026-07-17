@@ -197,6 +197,9 @@ export interface DetonationResult {
   detonation_products?: ProductEntry[] | null;
   excluded_products?: string[] | null;
   t_cj_k?: number | null;
+  // ── Gurney metal-driving energy ──────────────────────────────────────────
+  gurney_velocity_km_s?: number | null;
+  gurney_energy_kJ_g?: number | null;
   // ── Secondary CJ parameters (Rankine-Hugoniot) ──────────────────────────
   u_p_m_per_s?: number | null;
   c_J_m_per_s?: number | null;

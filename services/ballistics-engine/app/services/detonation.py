@@ -1995,6 +1995,16 @@ def compute_cj(
         logger.warning("%s\n%s", _msg, _tb)
         _detonation_warnings.append(_msg)
 
+    # ── Gurney energy and velocity ────────────────────────────────────────────
+    # Gurney model: the chemical energy partitions between metal kinetic energy
+    # and product internal energy.  From the isentropic CJ relation:
+    #   √(2E_G) = D / √(2(γ_CJ + 1))   [km/s]
+    #   E_G     = D² / (4(γ_CJ + 1))   [km²/s² ≡ kJ/g]
+    # Reference: Cooper P.W. (1996) Explosives Engineering, Wiley-VCH, ch. 3;
+    #            Gurney R.W. (1943) BRL Report 405.
+    _gurney_velocity_km_s = D_km_s / math.sqrt(2.0 * (_gamma_CJ + 1.0))
+    _gurney_energy_kJ_g   = D_km_s ** 2 / (4.0 * (_gamma_CJ + 1.0))
+
     return {
         "D_m_per_s":                round(D_km_s * 1000.0, 0),
         "P_GPa":                    round(P_cj_gpa, 2),
@@ -2011,6 +2021,9 @@ def compute_cj(
         "bkw_p_correction":         round(bkw_p_factor, 4),
         "references":               _REFERENCES,
         "jwl":                      jwl_blend,
+        # ── Gurney metal-driving energy ─────────────────────────────────────
+        "gurney_velocity_km_s":     round(_gurney_velocity_km_s, 3),
+        "gurney_energy_kJ_g":       round(_gurney_energy_kJ_g, 3),
         # ── CJ state (Rankine-Hugoniot, no γ=3 assumption) ─────────────────
         "u_p_m_per_s":              round(_u_p, 1),
         "c_J_m_per_s":              round(_c_J, 1),

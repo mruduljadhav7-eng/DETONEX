@@ -126,6 +126,8 @@ interface ReportDetonation {
   Q_blend_cal_g?: number | null;
   notes?: string | null;
   provenance?: string;
+  gurney_velocity_km_s?: number | null;
+  gurney_energy_kJ_g?: number | null;
   jwl?: {
     jwl_coverage_frac?: number;
     ingredient_coverage?: Array<{ name: string; mass_fraction: number; source?: string; is_detonating?: boolean }>;
@@ -789,6 +791,8 @@ export function downloadFormulationPDF(opts: {
     const detRows: [string, string][] = [
       ["CJ detonation velocity", `${(det.D_m_per_s / 1000).toFixed(3)} km/s`],
       ["CJ detonation pressure", `${det.P_GPa.toFixed(2)} GPa`],
+      ["Gurney velocity \u221A2E\u2082 (\u221A2E_G)", det.gurney_velocity_km_s != null ? `${det.gurney_velocity_km_s.toFixed(3)} km/s` : "—"],
+      ["Gurney energy E_G", det.gurney_energy_kJ_g != null ? `${det.gurney_energy_kJ_g.toFixed(3)} kJ/g` : "—"],
       ["TNT equivalence (pressure basis)", `${det.tnt_equiv_pct.toFixed(1)}%`],
       ["Charge density (blend TMD)", `${det.rho_charge_g_cm3.toFixed(3)} g/cm³`],
       ["HE mass fraction in blend", `${(det.explosive_mass_frac * 100).toFixed(1)} wt%`],
