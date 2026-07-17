@@ -14691,13 +14691,18 @@ function ResultsModal({
                       const hug = det.hugoniot_table ?? [];
                       const iso = det.isentrope_table ?? [];
 
-                      // Build combined chart data: v_rel → {hugP?, isoP?}
-                      const chartMap = new Map<number, {hugP?: number; isoP?: number}>();
-                      hug.forEach(r => { chartMap.set(r.v_rel, {...(chartMap.get(r.v_rel) ?? {}), hugP: r.P_GPa}); });
-                      iso.forEach(r => { chartMap.set(r.v_rel, {...(chartMap.get(r.v_rel) ?? {}), isoP: r.P_GPa}); });
-                      const chartData = Array.from(chartMap.entries())
-                        .map(([v_rel, vals]) => ({v_rel, ...vals}))
-                        .sort((a, b) => a.v_rel - b.v_rel);
+                      // Build combined chart data: V_cm3_g → {hugP?, isoP?}
+                      const chartMap = new Map<number, {V_cm3_g: number; hugP?: number; isoP?: number}>();
+                      hug.forEach(r => {
+                        const prev = chartMap.get(r.V_cm3_g) ?? {V_cm3_g: r.V_cm3_g};
+                        chartMap.set(r.V_cm3_g, {...prev, hugP: r.P_GPa});
+                      });
+                      iso.forEach(r => {
+                        const prev = chartMap.get(r.V_cm3_g) ?? {V_cm3_g: r.V_cm3_g};
+                        chartMap.set(r.V_cm3_g, {...prev, isoP: r.P_GPa});
+                      });
+                      const chartData = Array.from(chartMap.values())
+                        .sort((a, b) => a.V_cm3_g - b.V_cm3_g);
 
                       const cjRow = hug.find(r => r.is_cj);
 
@@ -14733,12 +14738,13 @@ function ResultsModal({
                               <ComposedChart data={chartData} margin={{top: 8, right: 20, left: 4, bottom: 4}}>
                                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
                                 <XAxis
-                                  dataKey="v_rel"
+                                  dataKey="V_cm3_g"
                                   type="number"
                                   domain={["dataMin", "dataMax"]}
                                   tick={{fontSize: 11}}
-                                  label={{value: "V / V₀", position: "insideBottom", offset: -2, fontSize: 11, fill: "rgba(148,163,184,0.7)"}}
+                                  label={{value: "V (cm³/g)", position: "insideBottom", offset: -2, fontSize: 11, fill: "rgba(148,163,184,0.7)"}}
                                   tickCount={8}
+                                  tickFormatter={(v: number) => v.toFixed(3)}
                                 />
                                 <YAxis
                                   tick={{fontSize: 11}}
@@ -14749,7 +14755,7 @@ function ResultsModal({
                                     `${val.toFixed(3)} GPa`,
                                     name === "hugP" ? "Hugoniot" : "Isentrope"
                                   ]}
-                                  labelFormatter={(v: number) => `V/V₀ = ${Number(v).toFixed(4)}`}
+                                  labelFormatter={(v: number) => `V = ${Number(v).toFixed(4)} cm³/g`}
                                   contentStyle={{fontSize: 12, borderRadius: 6, border: "1px solid rgba(148,163,184,0.3)"}}
                                 />
                                 <Legend
@@ -14764,12 +14770,21 @@ function ResultsModal({
                                 )}
                                 {cjRow && (
                                   <ReferenceDot
-                                    x={cjRow.v_rel} y={cjRow.P_GPa}
+                                    x={cjRow.V_cm3_g} y={cjRow.P_GPa}
                                     r={5} fill="#f59e0b" stroke="#92400e" strokeWidth={1}
-                                    label={{value: "CJ", position: "top", fontSize: 11, fill: "#d97706"}}
+                                    label={{
+                                      value: `CJ  P=${cjRow.P_GPa.toFixed(1)}GPa  D=${det.D_m_per_s?.toFixed(0)}m/s  T=${cjRow.T_K?.toFixed(0)}K`,
+                                      position: "top", fontSize: 9, fill: "#d97706"
+                                    }}
                                   />
                                 )}
-                                <ReferenceDot x={1.0} y={0.0} r={4} fill="#94a3b8" stroke="#64748b" strokeWidth={1} />
+                                {hug.length > 0 && (
+                                  <ReferenceDot
+                                    x={hug[0].V_cm3_g} y={0}
+                                    r={4} fill="#94a3b8" stroke="#64748b" strokeWidth={1}
+                                    label={{value: "V₀", position: "bottom", fontSize: 9, fill: "#94a3b8"}}
+                                  />
+                                )}
                               </ComposedChart>
                             </ResponsiveContainer>
                           </div>
@@ -14795,10 +14810,10 @@ function ResultsModal({
                                 </button>
                               </div>
                               <div className="overflow-x-auto max-h-64">
-                                <table className="w-full text-xs border-collapse min-w-[520px]">
+                                <table className="w-full text-xs border-collapse min-w-[560px]">
                                   <thead className="sticky top-0 bg-card z-10">
                                     <tr>
-                                      {["V/V₀","V (cm³/g)","P (GPa)","U_s (m/s)","U_p (m/s)","E (kJ/kg)","T (K)"].map(h => (
+                                      {["No.","V/V₀","V (cm³/g)","P (GPa)","U_s (m/s)","U_p (m/s)","E (kJ/kg)","T (K)"].map(h => (
                                         <th key={h} className={TH_CLASS}>{h}</th>
                                       ))}
                                     </tr>
@@ -14809,6 +14824,7 @@ function ResultsModal({
                                         "border-b border-border/10 transition-colors",
                                         row.is_cj ? CJ_CLASS : "hover:bg-muted/10"
                                       )}>
+                                        <td className={cn(TD_CLASS, "text-muted-foreground/50")}>{i + 1}</td>
                                         <td className={TD_CLASS}>{row.v_rel.toFixed(4)}</td>
                                         <td className={TD_CLASS}>{row.V_cm3_g.toFixed(4)}</td>
                                         <td className={cn(TD_CLASS, "text-sky-700 dark:text-sky-400")}>{row.P_GPa.toFixed(3)}</td>
@@ -14851,10 +14867,10 @@ function ResultsModal({
                                 </button>
                               </div>
                               <div className="overflow-x-auto max-h-64">
-                                <table className="w-full text-xs border-collapse min-w-[340px]">
+                                <table className="w-full text-xs border-collapse min-w-[380px]">
                                   <thead className="sticky top-0 bg-card z-10">
                                     <tr>
-                                      {["V/V₀","V (cm³/g)","P (GPa)","T (K)"].map(h => (
+                                      {["No.","V/V₀","V (cm³/g)","P (GPa)","T (K)"].map(h => (
                                         <th key={h} className={TH_CLASS}>{h}</th>
                                       ))}
                                     </tr>
@@ -14865,6 +14881,7 @@ function ResultsModal({
                                         "border-b border-border/10 transition-colors",
                                         row.is_cj ? CJ_CLASS : "hover:bg-muted/10"
                                       )}>
+                                        <td className={cn(TD_CLASS, "text-muted-foreground/50")}>{i + 1}</td>
                                         <td className={TD_CLASS}>{row.v_rel.toFixed(4)}</td>
                                         <td className={TD_CLASS}>{row.V_cm3_g.toFixed(4)}</td>
                                         <td className={cn(TD_CLASS, "text-emerald-700 dark:text-emerald-400")}>{row.P_GPa.toFixed(4)}</td>

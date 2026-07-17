@@ -120,6 +120,20 @@ class TestHugoniotTable:
             assert 200 <= row["T_K"] <= 12000, \
                 f"Temperature {row['T_K']} K outside physical range [200, 12000] K"
 
+    def test_all_numeric_fields_finite(self):
+        """Every numeric field in every Hugoniot row must be a finite float."""
+        import math
+        numeric_keys = ["v_rel", "V_cm3_g", "P_GPa", "U_s_m_s", "U_p_m_s", "E_kJ_kg", "T_K"]
+        for i, row in enumerate(self.tbl):
+            for key in numeric_keys:
+                val = row[key]
+                assert isinstance(val, (int, float)), \
+                    f"Row {i} {key} = {val!r} is not numeric"
+                assert math.isfinite(val), \
+                    f"Row {i} {key} = {val} is not finite (inf/nan)"
+                assert val >= 0.0 or key == "E_kJ_kg", \
+                    f"Row {i} {key} = {val} unexpectedly negative"
+
 
 # ---------------------------------------------------------------------------
 # Isentrope table structure and physics
@@ -174,6 +188,20 @@ class TestIsentropeTable:
         for i, row in enumerate(self.tbl):
             assert row["P_GPa"] >= 0.0, \
                 f"Negative pressure {row['P_GPa']:.4f} GPa at row {i}"
+
+    def test_all_numeric_fields_finite(self):
+        """Every numeric field in every isentrope row must be a finite float."""
+        import math
+        numeric_keys = ["v_rel", "V_cm3_g", "P_GPa", "T_K"]
+        for i, row in enumerate(self.tbl):
+            for key in numeric_keys:
+                val = row[key]
+                assert isinstance(val, (int, float)), \
+                    f"Row {i} {key} = {val!r} is not numeric"
+                assert math.isfinite(val), \
+                    f"Row {i} {key} = {val} is not finite (inf/nan)"
+                assert val >= 0.0, \
+                    f"Row {i} {key} = {val} unexpectedly negative"
 
 
 # ---------------------------------------------------------------------------
