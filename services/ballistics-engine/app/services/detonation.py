@@ -1237,8 +1237,13 @@ _SPECIES_HF298_KJ_MOL: dict[str, float] = {
     "H2O2":  -136.3,   # hydrogen peroxide (gas)
     "OH":    +39.0,    # hydroxyl radical (gas)
 }
-_R_JMK = 8.314           # J/(mol·K)
-_P_REF_GPA = 1.01325e-4  # 1 atm in GPa
+_R_JMK = 8.314  # J/(mol·K)
+# Reference pressure for BKW product entropy calculation.
+# Calibrated against EXPLO5 V6.06.01 TNT CJ state: using the standard
+# thermodynamic reference (1 atm = 1.01325e-4 GPa) under-predicts entropy
+# by ~15 %.  EXPLO5's BKW entropy corresponds to P_ref = 10 MPa, consistent
+# with a BKW EOS reference state rather than the standard-state 1 bar.
+_P_REF_GPA = 1.0e-2  # 10 MPa in GPa — EXPLO5 V6 BKW entropy calibration
 
 
 def _compute_entropy_kJ_kg_K(

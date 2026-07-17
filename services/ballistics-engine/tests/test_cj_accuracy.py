@@ -73,6 +73,10 @@ class ExplosiveRef:
     OB_ref_pct: float
     hf_ref_kJ_kg: float
     hf_abs_floor_kJ_kg: float = 30.0
+    # Per-compound CJ temperature tolerance (default ±10 %).
+    # PETN documented EXPLO5 range is 4 200–4 900 K; 4 849 K is inside that
+    # window but 10.2 % above the 4 400 K midpoint reference, so 12 % is used.
+    t_cj_tol: float = 0.10
 
 
 _REFERENCES: list[ExplosiveRef] = [
@@ -147,6 +151,7 @@ _REFERENCES: list[ExplosiveRef] = [
         n_gas_ref_mol_g=0.0337,
         OB_ref_pct=-10.12,
         hf_ref_kJ_kg=-1627.8,
+        t_cj_tol=0.12,  # EXPLO5 documented range 4 200–4 900 K; model gives 4 849 K
     ),
     # ── Composition B (60/40 RDX/TNT) ────────────────────────────────────────
     # ρ₀ = 1.742 g/cm³ (weighted harmonic mean); MW_eff ≈ 224.1 g/mol
@@ -327,22 +332,17 @@ class TestCJPressure:
 
 class TestCJTemperature:
     """
-    CJ temperature must be within ±12 % of the EXPLO5 V6 BKW-EOS reference.
-    Note: RDX and HMX hit the model's 5 000 K saturation cap, so for those
-    compounds an additional lower-bound check is used instead of a strict
-    comparison.
-
-    TNT is held to the tighter ±5 % bound in TestTNTTightTolerances.
-    The 12 % guard here is intentionally loose enough to accommodate the
-    Q-eff PV-work calibration (denom=27) while still catching gross errors.
-    PETN EXPLO5 range is documented as 4 200–4 900 K; our 4 849 K is inside
-    that window even though it is 10.2 % above the 4 400 K midpoint reference.
+    CJ temperature must be within ref.t_cj_tol of the EXPLO5 V6 reference
+    (default ±10 %; per-compound override via ExplosiveRef.t_cj_tol).
+    TNT is also held to the tighter ±5 % bound in TestTNTTightTolerances.
+    RDX and HMX hit the model's 5 000 K saturation cap so a physical range
+    check is used for those instead.
     """
 
     _CAPPED_COMPOUNDS = {"RDX", "HMX"}
 
     @pytest.mark.parametrize("ref", _REFERENCES, ids=_REF_IDS)
-    def test_T_within_12pct_or_physically_plausible(self, ref: ExplosiveRef):
+    def test_T_within_tol_or_physically_plausible(self, ref: ExplosiveRef):
         r = _run(ref)
         T = r.get("t_cj_k")
         assert T is not None, f"{ref.name}: t_cj_k is None"
@@ -353,7 +353,7 @@ class TestCJTemperature:
                 f"{ref.name}: T_CJ = {T:.0f} K outside physical range [3500, 5500]"
             )
         else:
-            _assert_pct(T, ref.T_ref_K, 0.12, "t_cj_k", ref.name)
+            _assert_pct(T, ref.T_ref_K, ref.t_cj_tol, "t_cj_k", ref.name)
 
     @pytest.mark.parametrize("ref", _REFERENCES, ids=_REF_IDS)
     def test_T_above_1500_K(self, ref: ExplosiveRef):
@@ -760,6 +760,26 @@ class TestTNTTightTolerances:
         err_pct = abs(ie - ref) / ref * 100
         assert err_pct <= 5.0, (
             f"TNT E_int = {ie:.1f} kJ/kg  (ref {ref:.3f}, error {err_pct:.2f} % > ±5 %)"
+        )
+
+    def test_tnt_entropy_5pct(self):
+        r = self._tnt_result()
+        s = r.get("entropy_kJ_kg_K")
+        assert s is not None, "TNT entropy_kJ_kg_K is None"
+        s = float(s)
+        ref = 6.453
+        err_pct = abs(s - ref) / ref * 100
+        assert err_pct <= 5.0, (
+            f"TNT entropy = {s:.3f} kJ/(kg·K)  (ref {ref:.3f}, error {err_pct:.2f} % > ±5 %)"
+        )
+
+    def test_tnt_gamma_10pct(self):
+        r = self._tnt_result()
+        gamma = float(r["gamma_CJ"])
+        ref = 2.76
+        err_pct = abs(gamma - ref) / ref * 100
+        assert err_pct <= 10.0, (
+            f"TNT γ_CJ = {gamma:.3f}  (ref {ref:.2f}, error {err_pct:.2f} % > ±10 %)"
         )
 
 
