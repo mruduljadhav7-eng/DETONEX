@@ -195,3 +195,63 @@ class TestBlendGurney:
         vel = float(self.r_blend["gurney_velocity_km_s"])
         E_G = float(self.r_blend["gurney_energy_kJ_g"])
         assert abs(E_G - vel ** 2 / 2.0) < 0.005
+
+
+# ---------------------------------------------------------------------------
+# Section 6 — Diluted-HE blend: non-detonating binder + oxidiser (PBX-style)
+# ---------------------------------------------------------------------------
+
+class TestDilutedHEBlendGurney:
+    """
+    Realistic composite-HE formulation: 70% RDX / 12% HTPB (binder) / 18% AP (oxidiser).
+
+    HTPB (role='binder') and AP (role='oxidiser') are in _ENERGETIC_NON_DET_ROLES —
+    they contribute density and dilute Q but do not drive CJ.  This confirms that
+    inert dilution does not push the Gurney formula toward a degenerate result.
+
+    Expected behaviour:
+      (a) Gurney fields are present and finite (no None / NaN)
+      (b) Gurney velocity is strictly lower than pure RDX (inert dilution reduces D_CJ)
+      (c) E_G = (√2E_G)² / 2 still holds to within rounding tolerance
+    """
+
+    BLEND = [
+        {"component": "rdx",  "role": "high_explosive", "mass_fraction": 0.70},
+        {"component": "htpb", "role": "binder",         "mass_fraction": 0.12},
+        {"component": "ap",   "role": "oxidiser",        "mass_fraction": 0.18},
+    ]
+
+    def setup_method(self):
+        self.r_blend = compute_cj(self.BLEND)
+        self.r_rdx   = _run("rdx")
+        assert self.r_blend is not None, "compute_cj returned None for PBX-style blend"
+
+    def test_gurney_velocity_present_and_finite(self):
+        """(a) gurney_velocity_km_s must be a finite, non-None number."""
+        gv = self.r_blend.get("gurney_velocity_km_s")
+        assert gv is not None, "gurney_velocity_km_s is None for diluted-HE blend"
+        assert math.isfinite(float(gv)), f"gurney_velocity_km_s not finite: {gv}"
+
+    def test_gurney_energy_present_and_finite(self):
+        """(a) gurney_energy_kJ_g must be a finite, non-None number."""
+        E_G = self.r_blend.get("gurney_energy_kJ_g")
+        assert E_G is not None, "gurney_energy_kJ_g is None for diluted-HE blend"
+        assert math.isfinite(float(E_G)), f"gurney_energy_kJ_g not finite: {E_G}"
+
+    def test_gurney_velocity_lower_than_pure_rdx(self):
+        """(b) Inert dilution must reduce Gurney velocity below that of pure RDX."""
+        gv_blend = float(self.r_blend["gurney_velocity_km_s"])
+        gv_rdx   = float(self.r_rdx["gurney_velocity_km_s"])
+        assert gv_blend < gv_rdx, (
+            f"Diluted-HE Gurney vel {gv_blend:.3f} km/s should be < "
+            f"pure RDX {gv_rdx:.3f} km/s"
+        )
+
+    def test_gurney_consistency_eg_half_velocity_squared(self):
+        """(c) E_G = (√2E_G)² / 2 must hold for the diluted blend."""
+        vel = float(self.r_blend["gurney_velocity_km_s"])
+        E_G = float(self.r_blend["gurney_energy_kJ_g"])
+        expected = vel ** 2 / 2.0
+        assert abs(E_G - expected) < 0.005, (
+            f"Diluted-HE blend: E_G {E_G:.4f} ≠ (√2E_G)²/2 = {expected:.4f} kJ/g"
+        )
