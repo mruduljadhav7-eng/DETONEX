@@ -26,7 +26,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from app.services.detonation import compute_cj
+from app.services.detonation import compute_cj, _BKW_P_CORRECTION
 from app.services.bkw_calibration_data import (
     EXPLO5_REFERENCE,
     validate_result,
@@ -400,4 +400,100 @@ class TestBkwCjEstimator:
         r_high = estimate_cj_bkw(**kwargs, rho0_g_cm3=1.80)
         assert r_high["D_m_per_s"] > r_low["D_m_per_s"], (
             "Higher density should give higher VoD in BKW CJ estimator"
+        )
+
+
+# ---------------------------------------------------------------------------
+# Section 9 — _BKW_P_CORRECTION table integrity (drift guard)
+# ---------------------------------------------------------------------------
+# These tests pin the correction-factor table to 4 d.p. and verify each
+# factor against its embedded calibration pair (P_EXPLO5 / P_base from the
+# source comments).  Any silent edit to the table will break at least one
+# of the assertions below.
+# ---------------------------------------------------------------------------
+
+# Hard-coded expected factors (must match _BKW_P_CORRECTION to 4 d.p.).
+# Aliases share the same factor as their canonical key.
+_EXPECTED_P_CORRECTION: dict[str, float] = {
+    "rdx":                              0.9722,
+    "cyclotrimethylenetrinitramine":    0.9722,
+    "hexogen":                          0.9722,
+    "hmx":                              0.9839,
+    "cyclotetramethylenetetranitramine": 0.9839,
+    "octogen":                          0.9839,
+    "petn":                             1.0162,
+    "pentaerythritoltetranitrate":      1.0162,
+    "tnt":                              1.0080,
+    "tntequivalent":                    1.0080,
+    "tatb":                             1.0063,
+    "nto":                              0.9320,
+    "nitrotriazolone":                  0.9320,
+    "compositionb":                     1.0812,
+}
+
+# Calibration source pairs (P_EXPLO5_GPa, P_base_GPa) extracted from the
+# comments in detonation.py.  These encode the EXPLO5 V6 ground truth used
+# to derive each factor.  Only primary (non-alias) keys are listed here.
+_P_CORRECTION_SOURCES: dict[str, tuple[float, float]] = {
+    "rdx":          (33.596, 34.556),   # EXPLO5 BKWN calibration
+    "hmx":          (38.700, 39.334),   # EXPLO5 BKWN calibration
+    "petn":         (31.500, 30.993),   # EXPLO5 BKWN calibration
+    "tnt":          (19.381, 19.226),   # CONFIRMED EXPLO5 V6.06.01
+    "tatb":         (31.220, 31.024),   # EXPLO5 BKWN calibration
+    "nto":          (31.600, 33.880),   # EXPLO5 BKWN calibration
+    "compositionb": (29.540, 27.321),   # EXPLO5 BKWN calibration
+}
+
+
+class TestBkwPCorrectionTableIntegrity:
+    """
+    Pin _BKW_P_CORRECTION to 4 decimal places.
+
+    These tests exist solely to catch accidental or undocumented edits to
+    the calibration table.  If a factor is intentionally updated, this test
+    must be updated in the same commit alongside a revised code comment.
+    """
+
+    def test_table_has_expected_keys(self):
+        """The correction table must contain exactly the expected set of keys."""
+        assert set(_BKW_P_CORRECTION.keys()) == set(_EXPECTED_P_CORRECTION.keys()), (
+            "Key mismatch: _BKW_P_CORRECTION keys differ from expected set. "
+            f"Extra: {set(_BKW_P_CORRECTION) - set(_EXPECTED_P_CORRECTION)}  "
+            f"Missing: {set(_EXPECTED_P_CORRECTION) - set(_BKW_P_CORRECTION)}"
+        )
+
+    @pytest.mark.parametrize("key", list(_EXPECTED_P_CORRECTION.keys()))
+    def test_factor_exact_to_4dp(self, key: str):
+        """Each correction factor must match the expected value to 4 decimal places."""
+        actual   = _BKW_P_CORRECTION[key]
+        expected = _EXPECTED_P_CORRECTION[key]
+        assert actual == pytest.approx(expected, abs=5e-5), (
+            f"_BKW_P_CORRECTION['{key}'] = {actual:.6f} "
+            f"but expected {expected:.4f} (tolerance ±0.00005). "
+            "Update _EXPECTED_P_CORRECTION in this file if the change is intentional."
+        )
+
+
+class TestBkwPCorrectionSourceRoundTrip:
+    """
+    Verify factor × P_base ≈ P_EXPLO5 for every primary calibration compound.
+
+    This test encodes the EXPLO5 V6 ground-truth pairs that are currently
+    embedded only in code comments.  It ensures the stored factor is
+    arithmetically consistent with those reference pressures.
+    """
+
+    @pytest.mark.parametrize("compound", list(_P_CORRECTION_SOURCES.keys()))
+    def test_factor_times_p_base_equals_p_explo5(self, compound: str):
+        """factor × P_base must reproduce P_EXPLO5 to within 0.1%."""
+        p_explo5, p_base = _P_CORRECTION_SOURCES[compound]
+        factor            = _BKW_P_CORRECTION[compound]
+        p_reconstructed   = factor * p_base
+        rel_err           = abs(p_reconstructed - p_explo5) / p_explo5
+        assert rel_err <= 0.001, (
+            f"{compound.upper()}: factor ({factor:.4f}) × P_base ({p_base:.3f} GPa) "
+            f"= {p_reconstructed:.4f} GPa, "
+            f"but P_EXPLO5 reference is {p_explo5:.3f} GPa "
+            f"(relative error {rel_err*100:.3f}% > 0.1%). "
+            "The factor is inconsistent with its calibration source values."
         )
