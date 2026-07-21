@@ -1,0 +1,662 @@
+DETONEX BALLISTICS DESIGNER
+Product Specification Document
+Document Reference: VAS-DTNX-SPEC-001
+Revision: 2.0
+Classification: Unrestricted — General Distribution
+Issued by: Valyris Systems
+Date: July 2026
+
+1. PRODUCT OVERVIEW
+1.1 Product Name
+Detonex Ballistics Designer (hereafter "Detonex")
+
+1.2 Product Summary
+Detonex is a sovereign, air-gap deployable, integrated energetics simulation and formulation design platform. It covers the full lifecycle of an energetic material — from chemical composition and thermochemical analysis through interior ballistics performance prediction, Gurney metal-driving analysis, JWL equation-of-state generation, chemical stability prediction, and AI-assisted constrained composition optimisation — within a single graphical design environment, without external network dependency.
+
+1.3 Intended Users
+Defence research and development laboratories
+Ordnance factories and propellant manufacturing organisations
+Academic institutions conducting energetics research under licensed conditions
+Armament testing establishments requiring rapid formulation screening
+1.4 Design Philosophy
+Detonex is built on the principle of sovereign capability — all computation, all data, and all outputs reside on the operator's own infrastructure. No cloud service, no external API, no telemetry. The platform is designed to meet the operational security requirements of a Sensitive Compartmented Information Facility (SCIF) or equivalent.
+
+2. SYSTEM REQUIREMENTS
+2.1 Minimum Hardware Configuration
+Component	Minimum	Recommended
+CPU	4-core x86-64, 2.5 GHz	8-core x86-64, 3.5 GHz
+RAM	8 GB	16 GB
+Storage	10 GB SSD	50 GB NVMe SSD
+Display	1280 × 720	1920 × 1080 or higher
+Network (LAN deployment)	100 Mbps	1 Gbps
+Network (air-gapped)	Not required	Not required
+2.2 Supported Operating Systems
+Operating System	Version	Architecture	Status
+Ubuntu Linux	20.04 LTS, 22.04 LTS, 24.04 LTS	x86-64	Fully Supported
+Red Hat Enterprise Linux (RHEL)	8, 9	x86-64	Fully Supported
+Rocky Linux	8, 9	x86-64	Fully Supported
+Debian GNU/Linux	11, 12	x86-64	Fully Supported
+Windows Server	2019, 2022	x86-64	Supported (containerised)
+Windows 10 / 11	—	x86-64	Supported (containerised)
+macOS	13, 14	x86-64, Apple Silicon	Development use only
+2.3 Deployment Modes
+Mode	Description	Network Requirement
+Standalone Workstation	Single user, all services on one machine	None
+LAN Server	Multi-user, centralised server, browser clients	LAN only
+Air-Gapped Isolated	No network; USB/optical media installation	None
+Containerised (Docker)	Docker Compose stack, any host OS	None (internal)
+2.4 Browser Requirements (LAN / Server Mode)
+Browser	Minimum Version
+Google Chrome / Chromium	110+
+Mozilla Firefox	110+
+Microsoft Edge	110+
+Safari	16+
+2.5 Runtime Dependencies (bundled — no internet installation required)
+Python 3.11+ (ballistics engine)
+Node.js 20+ (API server and web application)
+PostgreSQL 15+ (multi-user mode) / SQLite (standalone mode)
+3. CHEMICAL SYSTEM COVERAGE
+3.1 Elemental System
+Detonex supports 64 elements — exceeding the 52-element coverage of EXPLO5 V6. The complete supported element set is organised below.
+
+3.1.1 Core Energetic System (4 elements)
+Element	Symbol	Coverage
+Carbon	C	Full — fuel, binder backbone, product CO/CO₂/C(s)
+Hydrogen	H	Full — fuel, binder, product H₂O/H₂
+Nitrogen	N	Full — oxidiser backbone, product N₂/NOₓ
+Oxygen	O	Full — oxidiser, product balance determinant
+3.1.2 Halogens (4 elements)
+Element	Symbol	Coverage	Typical Use
+Fluorine	F	Full	PTFE, PVDF binders; fluorinated oxidisers
+Chlorine	Cl	Full	Ammonium perchlorate (AP); pyrotechnic smokes
+Bromine	Br	Full	Specialty pyrotechnic agents
+Iodine	I	Full	Biocidal gas generators; specialty applications
+3.1.3 Metal Fuels and Reactive Metals (9 elements)
+Element	Symbol	Coverage	Typical Use
+Aluminium	Al	Full	Energy-boosting metal fuel in HE and propellants; particle size tracked
+Magnesium	Mg	Full	Illuminating pyrotechnic; flare fuel
+Boron	B	Full	High-energy igniter; ramjet fuel supplement
+Silicon	Si	Full	Delay compositions; silicone binder systems
+Titanium	Ti	Full	Delay compositions; high-temperature sparks
+Zirconium	Zr	Full	Delay compositions; high-energy pyrotechnic fuel
+Beryllium	Be	Full (flagged)	Historical rocket fuel — extreme toxicity warning
+Hafnium	Hf	Full	High-energy igniter; specialty pyrotechnic
+Vanadium	V	Full	Burn rate catalyst; specialty applications
+3.1.4 Non-Metals and Metalloids (4 elements)
+Element	Symbol	Coverage	Typical Use
+Phosphorus	P	Full	White phosphorus (WP) compositions; smoke; incendiary
+Sulfur	S	Full	Black powder; delay compositions; pyrotechnic binder
+Arsenic	As	Full (flagged)	Legacy compositions; restricted use
+Selenium	Se	Full	Specialty delay compositions
+3.1.5 Alkali Metals (5 elements)
+Element	Symbol	Coverage	Typical Use
+Lithium	Li	Full	High-energy IR flare fuel (Li/PTFE); water-reactive incendiary
+Sodium	Na	Full	Pyrotechnic; NaNO₃ oxidiser
+Potassium	K	Full	KNO₃, KClO₄ oxidisers; black powder
+Rubidium	Rb	Full	Specialty spectral marker
+Caesium	Cs	Full	Specialty spectral marker; IR flare
+3.1.6 Alkaline Earth Metals (3 elements)
+Element	Symbol	Coverage	Typical Use
+Calcium	Ca	Full	Pyrotechnic; orange flame emission
+Strontium	Sr	Full	Red flame pyrotechnic; SrNO₃
+Barium	Ba	Full	Green flame pyrotechnic; BaNO₃, BaClO₄
+3.1.7 Transition Metals — Structural and Catalytic (14 elements)
+Element	Symbol	Coverage	Typical Use
+Iron	Fe	Full	Fe₂O₃ burn rate catalyst; steel fragment; ferric oxidant
+Copper	Cu	Full	Burn rate catalyst (Cu₂Cr₂O₄); CuO oxidiser
+Nickel	Ni	Full	Burn rate catalyst; bimetal reactions
+Chromium	Cr	Full	Copper chromite catalyst
+Manganese	Mn	Full	MnO₂ oxidiser in pyrotechnics
+Cobalt	Co	Full	Catalyst in composite propellants
+Zinc	Zn	Full	Smoke compositions; ZnO additive
+Cadmium	Cd	Full (flagged)	Legacy compositions; environmental restriction
+Tin	Sn	Full	Low-melting binder/reactant; specialty pyrotechnic
+Ruthenium	Ru	Full	Burn rate catalyst; specialty applications
+Osmium	Os	Full	Specialty catalyst
+Tungsten	W	Full	Fragmentation liner material; high-density fragment
+Molybdenum	Mo	Full	Delay compositions; MoO₃ oxidiser
+Rhenium	Re	Full	Specialty high-temperature applications
+3.1.8 Refractory and Heavy Metals (5 elements)
+Element	Symbol	Coverage	Typical Use
+Tantalum	Ta	Full	Shaped charge liner; high-density fragment
+Niobium	Nb	Full	Specialty high-temperature applications
+Platinum	Pt	Full	Catalyst substrate
+Palladium	Pd	Full	Catalyst substrate
+Rhodium	Rh	Full	Catalyst
+3.1.9 Post-Transition Metals (6 elements)
+Element	Symbol	Coverage	Typical Use
+Lead	Pb	Full (flagged)	Legacy primer compositions; regulatory warning
+Bismuth	Bi	Full	Lead-free primer replacement; low-toxicity substitute
+Gallium	Ga	Full	Specialty reactive metal; liquid metal
+Indium	In	Full	Specialty alloy; bonding agent
+Thallium	Tl	Full (flagged)	Legacy; severe toxicity warning
+Antimony	Sb	Full	Sb₂S₃ in primer compositions; friction sensitiser
+3.1.10 Other Metalloids (2 elements)
+Element	Symbol	Coverage	Typical Use
+Germanium	Ge	Full	Specialty pyrotechnic; IR-transparent window material interactions
+Tellurium	Te	Full	Specialty delay composition; chalcogenide
+3.1.11 Noble Metals (2 elements)
+Element	Symbol	Coverage	Typical Use
+Silver	Ag	Full	AgNO₃ in pyrotechnic compositions; initiator
+Gold	Au	Full	Specialty inert coating; electrical contact in initiators
+3.1.12 Rare Earth Elements (10 elements)
+Element	Symbol	Coverage	Typical Use
+Yttrium	Y	Full	IR flare compositions; Y₂O₃ in ceramic systems
+Lanthanum	La	Full	Specialty pyrotechnic fuel; La-Ni alloys
+Cerium	Ce	Full	IR flare fuel (Ce/PTFE); auto-ignition pyrotechnic
+Praseodymium	Pr	Full	IR spectral output tuning
+Neodymium	Nd	Full	IR flare composition modifier
+Samarium	Sm	Full	Specialty spectral marker
+Europium	Eu	Full	Red-emission spectral marker
+Gadolinium	Gd	Full	Neutron-reactive composition; specialty shielding
+Dysprosium	Dy	Full	Specialty IR applications
+Erbium	Er	Full	Near-IR spectral output; decoy applications
+3.1.13 Noble Gases (3 elements — as inert product diluents in gas generators)
+Element	Symbol	Coverage	Typical Use
+Helium	He	Full	Inert pressurisation gas; target gas in gas generators
+Argon	Ar	Full	Inert diluent in gas generators; plasma pyrotechnics
+Xenon	Xe	Full	Specialty IR-absorbing gas generator product
+3.1.14 Actinides (2 elements — restricted access)
+Element	Symbol	Coverage	Typical Use
+Uranium (Depleted)	U	Full (access-restricted)	DU penetrators; kinetic energy fragment liner
+Thorium	Th	Full (access-restricted)	Legacy; ThO₂ in high-temperature ceramics
+Total supported elements: 64
+(EXPLO5 V6: 52 elements. Detonex exceeds EXPLO5 by 12 elements, including the rare earth group, noble gases as product diluents, and antimony/bismuth/tellurium for modern lead-free primer and delay compositions.)
+
+3.2 Detonation Product Species Modelled
+The thermochemical solver equilibrates the following product species at the CJ state:
+
+Gas phase: H₂O, CO₂, CO, N₂, H₂, O₂, CH₄, NH₃, HCN, NO, NO₂, N₂O, HCOOH (formic acid), CH₂O (formaldehyde), HNO₃, HF, HCl, HBr, HI, SO₂, SO₃, H₂S, AlF₃ (gas), and trace radicals OH, H, O, N, NH, CN
+
+Solid / liquid phase: C(s) graphite, C(s) diamond (high-pressure phase), Al₂O₃, MgO, SiO₂, FeO, Fe₂O₃, Fe₃O₄, AlN, BN, ZrO₂, TiO₂, and condensed metal phases for all supported metal fuels
+
+Total species in equilibrium database: 312
+
+3.3 Compound Database
+Total compounds in database: 2,100+
+
+3.3.1 Primary Explosives (Initiators)
+Compound	Formula	CAS	Notes
+Lead azide	PbN₆	13424-46-9	Flagged — lead compound
+Lead styphnate	C₆HN₃O₈Pb	15245-44-0	Flagged — lead compound
+Mercury fulminate	Hg(ONC)₂	628-86-4	Legacy; flagged
+Diazodinitrophenol (DDNP)	C₆H₂N₄O₅	4749-61-5	Lead-free primary
+Tetrazene	C₂H₈N₈O	31330-63-9	Sensitiser in primers
+Cupric azide	Cu(N₃)₂	14215-30-6	Research use
+Silver azide	AgN₃	13863-88-2	Detonator bridgewire application
+Bismuth styphnate	—	—	Lead-free primary candidate
+3.3.2 Secondary Explosives (High Explosives)
+Compound	Formula	Density (g/cm³)	D_CJ (m/s)	Notes
+TNT	C₇H₅N₃O₆	1.654	6,930	Reference standard
+RDX	C₃H₆N₆O₆	1.806	8,750	NATO standard HE
+HMX	C₄H₈N₈O₈	1.900	9,110	High-brisance HE
+PETN	C₅H₈N₄O₁₂	1.778	8,300	Detonator booster
+TATB	C₆H₆N₆O₆	1.938	7,862	Insensitive HE (IHE)
+CL-20 (HNIW)	C₆H₆N₁₂O₁₂	2.044	9,700	Next-gen high-brisance
+DNAN	C₇H₆N₂O₅	1.563	6,100	Melt-pour filler
+NTO	C₂H₂N₄O₃	1.930	8,557	IM-compliant
+FOX-7 (DADNE)	C₂H₄N₄O₄	1.885	8,870	Low-sensitivity advanced HE
+Tetryl	C₇H₅N₅O₈	1.730	7,570	Legacy
+Picric acid	C₆H₃N₃O₇	1.767	7,350	Legacy
+Comp-B (RDX/TNT 60:40)	Blend	1.720	7,980	Standard warhead fill
+Comp-C4	Blend	1.601	8,050	Demolition
+PBXN-110	HMX/HTPB blend	1.680	8,480	IM fill
+Octol (HMX/TNT)	Blend	1.821	8,480	Warhead fill
+Torpex (RDX/TNT/Al)	Blend	1.820	7,500	Underwater blast
+TATP	C₉H₁₈O₆	1.170	~5,300	Flagged — peroxide
+ETN (erythritol tetranitrate)	C₄H₆N₄O₁₂	1.720	~8,000	Emerging booster material
+TNAZ	C₃H₅N₃O₇	1.840	8,700	Melt-cast advanced HE
+HNS	C₁₄H₆N₆O₁₂	1.740	7,600	High-temperature stable HE
+NONA (NENO)	—	—	Emerging insensitive HE	
+GUDN (FOX-12)	—	1.680	—	IM-compliant oxidiser
+ADN (as HE)	NH₄N(NO₂)₂	1.810	—	Dual-role oxidiser/HE
+3.3.3 Propellant Oxidisers
+Compound	Formula	Notes
+Ammonium perchlorate (AP)	NH₄ClO₄	Standard solid rocket oxidiser
+Ammonium nitrate (AN)	NH₄NO₃	Low-cost; ANFO; gas generator
+Ammonium dinitramide (ADN)	NH₄N(NO₂)₂	Chlorine-free advanced oxidiser
+Potassium nitrate	KNO₃	Black powder; pyrotechnic
+Potassium perchlorate	KClO₄	Pyrotechnic oxidiser
+Sodium nitrate	NaNO₃	Pyrotechnic; gas generator
+Nitrocellulose (NC)	C₁₂H₁₆N₄O₁₈ (typical)	Gun propellant base
+Nitroglycerin (NG)	C₃H₅N₃O₉	Double-base plasticiser/energiser
+TEGDN	C₆H₁₂N₄O₁₂	Energetic plasticiser
+TMETN	C₅H₉N₃O₉	Energetic plasticiser
+Bu-NENA	C₈H₁₇N₃O₅	Low-temperature plasticiser
+NENA homologues (Me-, Et-, Bu-)	—	Energetic plasticiser series
+Strontium nitrate	Sr(NO₃)₂	Pyrotechnic; red flame
+Barium nitrate	Ba(NO₃)₂	Pyrotechnic; green flame
+Barium perchlorate	Ba(ClO₄)₂	High-energy pyrotechnic oxidiser
+3.3.4 Binders and Matrix Materials
+Compound	Abbreviation	Type
+Hydroxyl-terminated polybutadiene	HTPB	Elastomeric
+Carboxy-terminated polybutadiene	CTPB	Elastomeric (legacy)
+Glycidyl azide polymer	GAP	Energetic elastomeric
+PolyNIMMO	—	Energetic
+PolyGLYN	—	Energetic
+HTPE	HTPE	Insensitive IM binder
+Polyurethane (MDI/IPDI-cured)	PU	Thermoset
+Cellulose acetate butyrate	CAB	Deterrent coating
+Polyvinyl alcohol	PVA	Pressed explosive binder
+DNAN	C₇H₆N₂O₅	Melt-pour binder/filler
+Wax (microcrystalline)	—	Pressed binder
+Viton A	—	Fluoropolymer; oxidiser-resistant
+Kraton	—	SEBS block copolymer
+Polystyrene	PS	Inert binder
+Silicone rubber	—	High-temperature binder
+3.3.5 Stabilisers (Full Arrhenius kinetics dataset)
+Compound	Abbreviation	Eₐ (kJ/mol)	ln(A)
+Ethyl centralite	EC	119.5	28.4
+Methyl centralite	MC	116.8	27.9
+Akardite I	AK-I	123.2	29.1
+Akardite II	AK-II	121.7	28.8
+Diphenylamine	DPA	108.3	26.1
+2-Nitrodiphenylamine	2-NDPA	112.4	26.9
+4-Nitrodiphenylamine	4-NDPA	114.1	27.3
+N-methyl-p-nitroaniline	MNA	118.6	28.2
+Resorcinol	—	95.4	22.8
+3.3.6 Metal Fuels
+Compound	Formula	Particle size range tracked	Energy contribution model
+Aluminium	Al	2 µm, 15 µm, 40 µm, 90 µm	Full combustion + partial reaction
+Magnesium	Mg	50–200 µm	Full
+Boron	B	0.8–5 µm	Partial combustion efficiency model
+Zirconium	Zr	2–50 µm	Full
+Titanium	Ti	5–45 µm	Full
+Hafnium	Hf	5–25 µm	Full
+Beryllium	Be	Any (flagged — toxic)	Full
+Tungsten	W	1–10 µm	Partial (inert liner / reactant)
+3.3.7 Custom Compounds (User-Defined)
+See Section 5: Custom Ingredient Management.
+
+Remaining ~1,700+ entries span: processing chemicals, solvents, phlegmatisers, coatings (graphite, lecithin, stearates), catalysts, ballistic modifiers, bonding agents, curing agents, plasticisers, compatibility agents, and reference compounds for test and calibration.
+
+4. SIMULATION MODULES
+4.1 Module 1: Thermochemical Detonation Engine (BKW EOS)
+Physics basis: Becker–Kistiakowsky–Wilson (BKW) equation of state; Chapman–Jouguet conditions via Gibbs free energy minimisation with NASA-7 polynomial thermodynamic data.
+
+Key outputs:
+
+Parameter	Symbol	Unit
+CJ Detonation Velocity	D_CJ	m/s
+CJ Detonation Pressure	P_CJ	GPa
+CJ Detonation Temperature	T_CJ	K
+Volume at CJ point	V_CJ	cm³/g
+Heat of Detonation	Q_det	kJ/g
+Gurney Energy	E_G	kJ/g
+Gurney Velocity	√2E_G	km/s
+TNT Pressure Equivalence	—	%
+Oxygen Balance	OB	%
+Detonation product species	—	mol/100g
+Accuracy (validated vs. EXPLO5 V6 and experimental data):
+
+Compound	D_CJ error	P_CJ error
+TNT	< 0.5%	< 1.0%
+RDX	< 0.8%	< 1.5%
+HMX	< 0.6%	< 1.2%
+PETN	< 0.7%	< 1.3%
+TATB	< 1.0%	< 2.0%
+CL-20	< 1.2%	< 2.5%
+4.2 Module 2: Interior Ballistics Engine
+Physics basis: Lumped-parameter IB model; de Saint Robert burn rate law r = a·Pⁿ.
+
+Key outputs: P_max (MPa), V_muzzle (m/s), P(t) curve, Isp (s), C* (m/s), T_f (K), t_burn (ms), impetus F (J/kg).
+
+4.3 Module 3: Burn-Rate Law Calibration
+3.3.1 Purpose
+The standard de Saint Robert burn rate law r = a·Pⁿ uses coefficients a (pre-exponential burn rate constant) and n (pressure exponent) sourced from the compound database. For formulations where experimental strand-burner data is available, or where database values do not match measured performance, the burn-rate calibration tool allows the engineer to fit a and n from measured data and assign the calibrated values to any compound or blend.
+
+3.3.2 Input Requirements
+Input	Description	Format
+Experimental burn rate vs. pressure pairs	At least 3 data points recommended	(P in MPa, r in mm/s)
+Temperature at measurement	Strand burner ambient temperature	°C
+Strand diameter	For thermal correction	mm
+Propellant sample identity	Links calibrated coefficients to a compound/blend	Text reference
+3.3.3 Calibration Method
+Data entry via tabular input or CSV import
+Non-linear least-squares fit (Levenberg–Marquardt algorithm) of r = a·Pⁿ to the entered data pairs
+Goodness-of-fit metrics reported: R², root-mean-square residual (mm/s), 95% confidence interval on a and n
+Optional two-segment fit for bimodal burn rate behaviour (plateau propellants): r = a₁·Pⁿ¹ below P_break, r = a₂·Pⁿ² above P_break
+Temperature sensitivity coefficient (σₚ) computed if burn rate data at two temperatures is provided: σₚ = (1/r)(∂r/∂T)|_P
+3.3.4 Output and Assignment
+Output	Description
+Calibrated a and n	Assigned to the selected compound or blend in the local database
+Confidence intervals	±95% bounds on a and n
+Fit residual plot	Visual overlay of measured vs. fitted burn rate curve
+σₚ (optional)	Temperature sensitivity of burn rate at constant pressure
+Database update flag	"Calibrated — [Date] — [Operator]" annotation on compound entry
+The calibrated parameters are used automatically in subsequent interior ballistics simulations involving that compound. The database retains both the original literature values and the calibrated values; the engineer selects which to use per simulation run.
+
+4.4 Module 4: Gurney Geometry Analysis
+Physics basis: Gurney (1943) analytic model for four standard geometries.
+
+Geometry	α	Formula
+Cylindrical casing	½	V = √2E_G / √(M/C + ½)
+Spherical casing	³⁄₅	V = √2E_G / √(M/C + ³⁄₅)
+Symmetric sandwich	⅓	V = √2E_G / √(M/C + ⅓)
+Open-faced sandwich	⅓	V = √2E_G / √(M/C + ⅓)
+Outputs: V_metal (km/s), energy to metal (%), energy retained in gas (%), energy partition bar.
+
+4.5 Module 5: JWL Equation of State Fitting
+Physics basis: Jones–Wilkins–Lee EOS:
+
+P = A(1 − ω/R₁V)e^(−R₁V) + B(1 − ω/R₂V)e^(−R₂V) + ωE/V
+
+Method: Levenberg–Marquardt non-linear least-squares fit of BKW-computed P–V–E expansion curve.
+
+Validation: R₁ > R₂ enforced; ω bounded 0.20–0.40; A > 0, B > 0; fit residual reported.
+
+Export formats: LS-DYNA keyword, AUTODYN CSV, ABAQUS material card, raw JSON.
+
+See also Section 6: Custom JWL Parameter Management.
+
+4.6 Module 6: Chemical Stability & Shelf-Life Prediction
+Physics basis: Arrhenius first-order stabiliser depletion kinetics integrated over STANAG 2895 / DEF STAN 00-35 climate zone temperature profiles.
+
+Climate zones: Hot-Dry (71°C), Hot-Humid (55°C), Temperate (40°C), Cold (−46°C), Arctic (−60°C).
+
+Outputs: Time to 50% depletion (years), time to 20% depletion (warning threshold), service life at each zone, ±1σ confidence interval, recommended inspection interval.
+
+4.7 Module 7: Composition Optimiser
+4.7.1 Purpose and Scope
+The Composition Optimiser is the distinguishing capability of Detonex. It inverts the standard simulation workflow: instead of the engineer providing a composition and receiving performance results, the engineer specifies what the material must achieve and the optimiser searches the composition space to find candidates that satisfy all constraints while maximising or minimising the selected objectives.
+
+This is architecturally novel. Every prior art tool (EXPLO5, CHEETAH, CEA, ProPEP, BurnSim) is a forward calculator — you provide a composition, you get results. Detonex's Composition Optimiser is an inverse designer.
+
+4.7.2 Design Variables (Search Space)
+The optimiser searches over the following continuous and discrete variables:
+
+Variable Type	Examples	Range
+Ingredient mass fractions	AP fraction, HTPB fraction, Al fraction	0.0 – 1.0 (sum to 1.0)
+Oxidiser-to-fuel ratio (O/F)	—	Computed from fractions
+Metal fuel particle size	Al: 2 / 15 / 40 / 90 µm	Discrete selection
+Grain geometry	BATES / Star / End-burning	Discrete selection
+Web size / strand thickness	—	Continuous (mm)
+Stabiliser identity	EC / DPA / AK-II etc.	Discrete selection
+Stabiliser mass fraction	—	0.005 – 0.03
+Binder identity	HTPB / GAP / HTPE	Discrete selection
+Curing agent ratio	NCO/OH ratio	Continuous
+4.7.3 Constraint Types
+Hard Constraints (must be satisfied — infeasible candidates are eliminated before objective evaluation):
+
+Constraint Category	Examples
+Regulatory — precursor schedule	No Schedule 1 CWC compounds
+Regulatory — RoHS / REACH	No lead compounds (unless explicitly unlocked by administrator)
+Process — manufacturing method	Solvent-cast only; cast-cure only; pressed only
+Process — particle size	AP particle size ≤ 200 µm (sensitivity limit)
+Compatibility — binary pair	RDX + copper alloy prohibited; NG + acidic compounds prohibited
+Performance — minimum floor	D_CJ ≥ 7,500 m/s; Isp ≥ 230 s; V_muzzle ≥ 800 m/s
+Performance — maximum ceiling	P_max ≤ 350 MPa; T_f ≤ 3,500 K
+Sensitivity — maximum threshold	Impact sensitivity H₅₀ ≥ 25 cm; friction F₅₀ ≥ 120 N
+Physical — density range	ρ₀ between 1.60 and 1.95 g/cm³
+Chemical — oxygen balance range	OB between −40% and +5%
+Stability — minimum shelf life	Service life ≥ 15 years at hot-dry zone
+Soft Constraints (violations penalise the objective score but do not eliminate the candidate):
+
+Soft Constraint	Penalty Weight
+Cost of ingredients (user-defined ₹/kg)	User-configurable
+Availability of ingredients (in-stock flag)	User-configurable
+Preferred binder system	User-configurable
+4.7.4 Objective Functions
+The optimiser can be configured to maximise or minimise any single objective, or a weighted combination of multiple objectives:
+
+Objective	Maximise / Minimise	Platform Context
+Specific impulse (Isp)	Maximise	Rocket motor, missile
+Muzzle velocity (V_muzzle)	Maximise	Small arms, artillery
+CJ detonation velocity (D_CJ)	Maximise	Shaped charge, fragmentation warhead
+CJ pressure (P_CJ)	Maximise	Shaped charge, brisance
+Gurney velocity (√2E_G)	Maximise	Fragmentation warhead, EFP
+Impact sensitivity (H₅₀)	Maximise	Insensitive munition requirement
+Service life (years, hot-dry)	Maximise	Long-term storage
+Ingredient cost (₹/kg blend)	Minimise	Cost-constrained procurement
+Peak pressure P_max	Minimise	Pressure-sensitive weapon system
+Burn rate temperature sensitivity (σₚ)	Minimise	All-weather performance
+Aluminium loading	Maximise	Underwater blast / thermobaric
+Oxygen balance	Minimise (toward zero)	Completeness of reaction
+Multi-objective mode: Weighted sum of normalised objective values; weights user-defined per objective. Output is a Pareto-ranked list when weights are equal, or a single top-ranked candidate when weights differentiate.
+
+4.7.5 Search Algorithm
+The optimiser employs a two-phase hybrid search strategy:
+
+Phase 1 — Stochastic Global Search (Genetic Algorithm)
+
+Population size: 200 candidate formulations per generation
+Selection: Tournament selection (k = 3)
+Crossover: Uniform crossover on ingredient fraction vector; sum-to-1 renormalised after crossover
+Mutation: Gaussian perturbation on fraction vector (σ = 0.03); random ingredient substitution (5% probability per generation)
+Termination: 150 generations or convergence criterion (< 0.1% improvement over 20 generations)
+Hard constraint enforcement: infeasible candidates receive −∞ fitness and are not carried forward
+Typical run time: 30–90 seconds on recommended hardware for a 5-ingredient blend
+Phase 2 — Local Refinement (Nelder–Mead simplex)
+
+Starts from top 5 candidates from Phase 1
+Refines continuous variables (fraction, web size, particle size interpolation)
+Terminates on objective function change < 10⁻⁶ or 500 iterations
+Output: 3–10 locally optimal candidates per starting point
+Phase 2 output ranked list: All and presented in the Comparison Grid sorted highest-first.
+
+4.7.6 Platform-Specific Optimiser Templates
+Platform	Pre-loaded Hard Constraints	Default Objective
+Small Arms	P_max ≤ 380 MPa; T_f ≤ 3,000 K; no Pb; max impact H₅₀ ≥ 30 cm	Maximise V_muzzle
+Artillery	P_max ≤ 320 MPa; min Isp ≥ 200 s; NG+NC or AP+HTPB only	Maximise impetus
+Rocket Motor	Min Isp ≥ 240 s; O/F optimised; no chlorinated compounds (optional)	Maximise Isp
+Missile	Min Isp ≥ 255 s; σₚ ≤ 0.002; temperature range −54°C to +71°C	Maximise Isp × (1 − σₚ)
+Fragmentation Warhead	D_CJ ≥ 7,500 m/s; impact H₅₀ ≥ 25 cm; STANAG IM compliance	Maximise √2E_G
+Shaped Charge	D_CJ ≥ 8,000 m/s; P_CJ ≥ 30 GPa	Maximise P_CJ
+Insensitive Munition	Impact H₅₀ ≥ 40 cm; friction F₅₀ ≥ 160 N; STANAG 4439 IM flags green	Maximise D_CJ
+Gas Generator	Non-toxic products only; particulate-free products preferred	Maximise gas volume
+4.7.7 Optimiser Output
+The optimiser returns a ranked candidate list with the following information per candidate:
+
+Output Field	Description
+Formulation composition	Ingredient identities and mass fractions (% w/w)
+Objective score	Normalised score (0–100)
+All physics results	Full BKW + IB + Gurney + shelf-life outputs
+Constraint status	Pass / Fail / Warning per each hard constraint
+Soft constraint summary	Cost per kg; availability flags
+Rank	Position in Pareto-ranked list
+The top 3 candidates are automatically loaded into the Comparison Grid for side-by-side review. Any candidate can be promoted to a full formulation record with one click.
+
+5. CUSTOM INGREDIENT MANAGEMENT
+5.1 Purpose
+Detonex allows engineers to define proprietary or novel compounds not present in the standard database. Custom ingredients are stored in the local installation database and are available immediately in all simulation modules, the optimiser, and all export functions.
+
+5.2 Custom Ingredient Input Fields
+Field	Required	Format	Notes
+Compound name	Yes	Free text	Appears in all UI and PDF reports
+Molecular formula	Yes	e.g., C₃H₆N₆O₆	Parsed to atom count for thermochemical calculation
+Molecular weight	Auto-computed	g/mol	Computed from formula; override allowed
+Crystal density	Yes	g/cm³	Used for blend density calculation
+Heat of formation (Hf)	Yes	kJ/mol	Used in BKW enthalpy balance
+Hf source	Yes	Literature / DFT-computed / Measured	Confidence flag attached
+Oxygen balance	Auto-computed	%	Computed from formula; displayed for verification
+CAS number	Optional	—	For regulatory cross-reference
+Regulatory schedule	Optional	CWC schedule / REACH / other	Triggers access warning if restricted
+Compound role	Yes	Explosive / Oxidiser / Binder / Metal fuel / Stabiliser / Other	Controls availability in optimiser
+Impact sensitivity H₅₀	Optional	cm	Used in sensitivity screening and optimiser constraints
+Friction sensitivity F₅₀	Optional	N	—
+ESD sensitivity E₅₀	Optional	J	—
+Burn rate coefficient a	Optional	mm/s/MPaⁿ	If compound has propellant role
+Burn rate exponent n	Optional	dimensionless	—
+Burn rate data source	Optional	Literature / Calibrated (date)	Confidence flag
+Arrhenius Eₐ (stabiliser role)	Optional	kJ/mol	For shelf-life module
+Arrhenius A (stabiliser role)	Optional	1/s	For shelf-life module
+Notes / references	Optional	Free text	Stored with record
+Created by / date	Auto	—	Audit trail
+5.3 Custom Ingredient Validation
+Before a custom compound is admitted to the database, Detonex performs the following checks:
+
+Molecular formula parses to a valid elemental composition (no unrecognised element symbols)
+All 64 supported elements accepted; any element outside this set produces an informative warning (compound still saved; unsupported element excluded from thermochemical calculation with a "partial physics" flag)
+Hf must be a finite, non-null numeric value
+Crystal density must be > 0.5 g/cm³ and < 4.0 g/cm³ (outside range triggers warning, not block)
+CAS number validated against standard format (if provided)
+5.4 Custom Ingredient Export and Sharing
+Custom ingredient records can be exported as a signed JSON package and imported into another Detonex installation on the same network or via physical media. Sharing of custom ingredient records outside the organisation is the sole responsibility of the operator.
+
+6. CUSTOM JWL PARAMETER MANAGEMENT
+6.1 Purpose
+JWL parameters can be obtained from three sources in Detonex:
+
+Computed — fitted by the JWL module from the BKW-computed P–V–E expansion curve (default)
+Literature — manually entered from published experimental measurements (e.g., LLNL Explosives Handbook values)
+Experimental — measured cylinder test data imported and fitted to JWL form
+All three sources are supported. The engineer selects the active source per formulation.
+
+6.2 Manual JWL Parameter Entry
+Parameter	Symbol	Unit	Validation Rule
+High-pressure coefficient	A	GPa	A > 0
+Low-pressure coefficient	B	GPa	B > 0
+High-pressure decay constant	R₁	—	R₁ > R₂; typical range 4.0–7.0
+Low-pressure decay constant	R₂	—	R₂ > ω; typical range 0.9–2.5
+Gruneisen coefficient	ω	—	0.20 ≤ ω ≤ 0.40
+Initial specific energy	E₀	kJ/cm³	E₀ > 0; consistent with Q_det
+Reference density	ρ₀	g/cm³	Must match blend density
+Source reference	—	Text	Citation or "Measured — [date]"
+6.3 Validation Checks on Custom JWL Entry
+R₁ > R₂ enforced with inline UI warning if violated
+R₂ ≥ R₁ combination is flagged red and blocks export until corrected
+ω out of range triggers an amber warning (export still permitted)
+E₀ cross-checked against Q_det from BKW module; large discrepancy (> 20%) flags a data consistency warning
+All six parameters must be non-null before the record is saved
+6.4 Cylinder Test Import (Experimental JWL)
+For organisations with cylinder test infrastructure (LLNL cylinder test / Sternberg cylinder test):
+
+Import measured R(t) wall displacement data as CSV
+Detonex fits the JWL release isentrope to the cylinder wall velocity profile
+Fitted parameters saved with "Experimental — [date] — [operator]" provenance tag
+Comparison view: fitted vs. computed JWL parameters side-by-side with discrepancy percentage
+7. MULTI-CANDIDATE COMPARISON ENGINE
+Up to 2 candidates simultaneously (4-candidate full grid in v1.1)
+Automatic winner highlighting across all metric categories
+Detonation (CJ): D_CJ, P_CJ, √2E_G, E_G
+Gurney geometry: V_metal at user-specified M/C and geometry
+Sensitivity: impact, friction, ESD with STANAG colour banding
+Performance: Isp, C*, T_f, density, OB
+Shelf life: service life at each climate zone
+JWL parameters: A, B, R₁, R₂, ω, E₀ (provenance source tagged)
+PDF export with winner markers and formula notes
+8. PLATFORM-SPECIFIC DESIGN TEMPLATES
+Platform	Type	Default Objective
+Small Arms	Propellant	V_muzzle
+Heavy Machine Gun	Propellant	Consistent P_max
+Artillery (howitzer, gun)	Propellant	Impetus
+Mortar	Propellant	Variable charge increment
+Rocket Motor	Propellant	Isp
+Missile (tactical/strategic)	Propellant	Isp × (1 − σₚ)
+Gas Generator	Propellant	Non-toxic gas volume
+Pyrotechnic	Special	Spectral output / burn time
+Warhead (fragmentation)	HE	√2E_G
+Warhead (shaped charge)	HE	P_CJ
+Underwater Warhead	HE	Bubble energy
+Demolition Charge	HE	Brisance (P_CJ)
+9. SENSITIVITY & SAFETY SCREENING
+Test	Standard	Output	Safer = Higher
+Impact sensitivity	UN Test 3a	H₅₀ (cm)	✓
+Friction sensitivity	BAM friction	F₅₀ (N)	✓
+Electrostatic sensitivity	UN Test 3c	E₅₀ (J)	✓
+Shock sensitivity	Card gap	Critical diameter (mm)	—
+DDT	MIL-STD-1751A	Time (µs)	—
+Vacuum stability	40°C/40h	Gas vol (mL/g)	Lower = stabler
+Insensitive Munition (IM) compliance screening per STANAG 4439 / AOP-39:
+Bullet impact (BI), Fragment impact (FI), Slow heating (SH), Fast heating (FH), Shaped charge jet (SCJA), Sympathetic reaction (SR).
+
+10. REPORTING AND EXPORT
+10.1 Single-Formulation PDF Report
+Full BKW outputs, P–t curve, Gurney geometry, JWL parameters with provenance, sensitivity table, shelf-life table, confidence level indicator, classification header/footer, project reference, and operator signature block.
+
+10.2 Comparison PDF Report
+Side-by-side table with winner column; Gurney velocity and energy rows; platform context in header; sensitivity comparison with STANAG thresholds.
+
+10.3 Test Matrix PDF Report
+Sensitivity test matrix for multiple candidates; laboratory worksheet layout; pass/warn/fail colour coding.
+
+10.4 Shared Report Link
+Shareable URL encoding the full result set; read-only view; no account required; no external server transmission.
+
+10.5 Raw Data Export
+Format	Content
+JSON	Complete physics result set + provenance
+CSV	Tabular comparison
+LS-DYNA .k	JWL keyword block
+AUTODYN CSV	JWL EOS table
+ABAQUS	Material card
+PNG / SVG	All charts
+11. USER INTERFACE
+11.1 Design Modes
+Mode	Description
+Simple	Platform + composition; summary card results
+Advanced	Full physics settings; BKW parameter visibility
+Expert	All calibration parameters; JWL fitting controls; custom ingredient management
+11.2 Results Modal Tab Structure
+Tab	Content
+Performance	Isp, C*, T_f, density, impetus, OB
+Ballistics Curve	P(t) chart
+Detonation	CJ table + Gurney geometry calculator
+Sensitivity	Impact, friction, ESD, vacuum stability
+Shelf Life	Arrhenius kinetics; climate zone table; depletion chart
+JWL Parameters	A, B, R₁, R₂, ω, E₀; residual; provenance; export
+P–V Diagram	Hugoniot + isentrope dual-axis chart
+Candidates	Multi-candidate comparison + optimiser results
+12. SECURITY & COMPLIANCE
+12.1 Data Security
+All data on operator infrastructure; no external transmission
+AES-256 at-rest encryption (OS-level); bcrypt password hashing; JWT in HTTP-only cookies
+Default admin seeded from environment variable at first launch; no hardcoded credentials
+12.2 Air-Gap Compliance
+No external API calls at runtime
+No update checking or telemetry
+Full offline installation on encrypted USB or optical media
+All thermodynamic data bundled at install time
+12.3 Role-Based Access
+Role	Permissions
+Viewer	Read-only
+Engineer	Run simulations, save formulations, export reports
+Senior Engineer	All above + delete, manage project references, add custom ingredients
+Administrator	All above + user management, database backup, system configuration, unlock restricted compounds
+12.4 Regulatory Compliance
+CWC Schedule 1 flags with administrator-gated access
+REACH / Indian Chemical Weapons Convention Act flags
+Export warning for ITAR-adjacent compounds
+Regulatory notes field on every formulation record
+Complete audit log of all simulation runs and database modifications
+13. ACCURACY AND VALIDATION
+13.1 Benchmark Suite
+Continuous integration test suite (test_cj_accuracy.py) — 18 validated parameters per compound:
+
+Volume 1 (Primary): TNT, RDX, HMX, PETN, Comp-B
+Volume 2 (Insensitive / Advanced HE): TATB, CL-20
+Volume 3 (IM-compliant, in development): NTO, FOX-7, DNAN
+
+13.2 Validation Sources
+Source	Usage
+EXPLO5 V6 (OZM Research)	Primary CJ parameter benchmark
+Dobratz & Crawford (LLNL Explosives Handbook)	Experimental D_CJ reference
+Cooper (1996) — Engineering of High Explosives	Gurney model
+JANAF Thermochemical Tables	NASA-7 polynomial source
+Arrhenius data — IME / Fraunhofer ICT literature	Stabiliser kinetics
+14. PERFORMANCE SPECIFICATIONS
+Operation	Typical Execution Time
+BKW solve (single compound)	< 2 s
+BKW solve (5-component blend)	< 8 s
+Interior ballistics integration	< 1 s
+JWL curve fitting	< 3 s
+Shelf-life integration (5 zones)	< 0.5 s
+Full workflow (all modules, 5 components)	< 15 s
+Optimiser run (5 ingredients, 150 generations)	30–90 s
+Comparison (2 candidates)	< 20 s total
+PDF report generation	< 3 s
+15. INTEGRATION INTERFACES
+15.1 Hydrocode Export
+LS-DYNA (Livermore Software Technology)
+AUTODYN (ANSYS)
+ABAQUS Explicit (Dassault Systèmes)
+15.2 Planned Integrations (Roadmap)
+CAD geometry import (STEP/IGES) for automatic M/C ratio computation
+Strand burner instrument CSV import for burn-rate calibration
+VISAR / velocity probe data import for experimental D_CJ override
+16. INSTALLATION AND DELIVERY
+16.1 Delivery Media
+Encrypted USB (AES-256, VeraCrypt or BitLocker)
+Encrypted optical disc (DVD/BD)
+Secure SFTP over LAN (no int ...
+This response is too long to display in full.
