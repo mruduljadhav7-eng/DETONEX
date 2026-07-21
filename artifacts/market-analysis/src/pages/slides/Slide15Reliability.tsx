@@ -11,19 +11,33 @@ export default function Slide15Reliability() {
         </div>
 
         {/* Accuracy metric cards */}
-        <div style={{ display: "flex", gap: "2vw", marginBottom: "3.5vh" }}>
-          <div style={{ flex: 1, background: "#1A2332", borderRadius: "0.5vw", padding: "2.5vh 2vw", textAlign: "center" }}>
-            <div style={{ fontFamily: "var(--font-display-family)", fontSize: "6vw", fontWeight: 800, color: "#C8A84B", lineHeight: 1, marginBottom: "0.8vh" }}>±2%</div>
-            <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.4vw", fontWeight: 600, color: "#F8F7F4", lineHeight: 1.3 }}>Isp accuracy vs. CEA reference</div>
+        <div style={{ display: "flex", gap: "2vw", marginBottom: "2.5vh" }}>
+          <div style={{ flex: 1, background: "#1A2332", borderRadius: "0.5vw", padding: "2vh 2vw", textAlign: "center" }}>
+            <div style={{ fontFamily: "var(--font-display-family)", fontSize: "5.5vw", fontWeight: 800, color: "#C8A84B", lineHeight: 1, marginBottom: "0.5vh" }}>±2%</div>
+            <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.2vw", fontWeight: 600, color: "#F8F7F4", lineHeight: 1.3 }}>Isp accuracy vs. CEA reference</div>
           </div>
-          <div style={{ flex: 1, background: "#1A2332", borderRadius: "0.5vw", padding: "2.5vh 2vw", textAlign: "center" }}>
-            <div style={{ fontFamily: "var(--font-display-family)", fontSize: "6vw", fontWeight: 800, color: "#C8A84B", lineHeight: 1, marginBottom: "0.8vh" }}>±3%</div>
-            <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.4vw", fontWeight: 600, color: "#F8F7F4", lineHeight: 1.3 }}>VoD accuracy vs. experimental data</div>
+          <div style={{ flex: 1, background: "#1A2332", borderRadius: "0.5vw", padding: "2vh 2vw", textAlign: "center" }}>
+            <div style={{ fontFamily: "var(--font-display-family)", fontSize: "5.5vw", fontWeight: 800, color: "#C8A84B", lineHeight: 1, marginBottom: "0.5vh" }}>±3%</div>
+            <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.2vw", fontWeight: 600, color: "#F8F7F4", lineHeight: 1.3 }}>VoD accuracy vs. experimental data</div>
           </div>
-          <div style={{ flex: 1, background: "#1A2332", borderRadius: "0.5vw", padding: "2.5vh 2vw", textAlign: "center" }}>
-            <div style={{ fontFamily: "var(--font-display-family)", fontSize: "6vw", fontWeight: 800, color: "#C8A84B", lineHeight: 1, marginBottom: "0.8vh" }}>±5%</div>
-            <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.4vw", fontWeight: 600, color: "#F8F7F4", lineHeight: 1.3 }}>Burn time uncertainty bound</div>
+          <div style={{ flex: 1, background: "#1A2332", borderRadius: "0.5vw", padding: "2vh 2vw", textAlign: "center" }}>
+            <div style={{ fontFamily: "var(--font-display-family)", fontSize: "5.5vw", fontWeight: 800, color: "#C8A84B", lineHeight: 1, marginBottom: "0.5vh" }}>±5%</div>
+            <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.2vw", fontWeight: 600, color: "#F8F7F4", lineHeight: 1.3 }}>Burn time uncertainty bound</div>
           </div>
+        </div>
+
+        {/* Speed callouts */}
+        <div style={{ display: "flex", gap: "1.5vw", marginBottom: "2.5vh" }}>
+          {[
+            { label: "< 2 s", desc: "BKW single compound" },
+            { label: "< 15 s", desc: "Full workflow, 5 components" },
+            { label: "< 3 s", desc: "PDF report generated" },
+          ].map((s) => (
+            <div key={s.label} style={{ flex: 1, background: "#EDEAE3", borderRadius: "0.5vw", padding: "1.2vh 1.5vw", display: "flex", alignItems: "center", gap: "1.2vw", borderLeft: "0.4vw solid #C8A84B" }}>
+              <div style={{ fontFamily: "var(--font-display-family)", fontSize: "3.5vw", fontWeight: 800, color: "#C8A84B" }}>{s.label}</div>
+              <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.2vw", color: "#1A2332", fontWeight: 600 }}>{s.desc}</div>
+            </div>
+          ))}
         </div>
 
         {/* Validation source comparison */}

@@ -17,43 +17,47 @@ export default function Slide22Roadmap() {
 
           {/* Milestone cards */}
           <div style={{ display: "flex", justifyContent: "space-between", position: "relative", zIndex: 1 }}>
-            {/* Q3 2026 — LAUNCH */}
+            {/* v1.0 — LAUNCH */}
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "20vw" }}>
               <div style={{ background: "#1A2332", borderRadius: "0.5vw", padding: "2.5vh 1.5vw", marginBottom: "2.5vh", width: "100%" }}>
-                <div style={{ fontFamily: "var(--font-display-family)", fontSize: "2.6vw", fontWeight: 800, color: "#C8A84B", marginBottom: "0.8vh" }}>Q3 2026 — Now</div>
-                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.4vw", fontWeight: 700, color: "#F8F7F4", marginBottom: "0.8vh", lineHeight: 1.2 }}>Market Launch</div>
-                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.2vw", color: "rgba(248,247,244,0.7)", lineHeight: 1.3 }}>v1.0 GA. Academic + Professional tiers. DRDO HEMRL pilot onboarding begins.</div>
+                <div style={{ fontFamily: "var(--font-display-family)", fontSize: "2.6vw", fontWeight: 800, color: "#C8A84B", marginBottom: "0.4vh" }}>Q3 2026 — Now</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "1.9vw", fontWeight: 700, color: "#C8A84B", opacity: 0.7, marginBottom: "0.6vh", letterSpacing: "0.06em" }}>v1.0 GA</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.3vw", fontWeight: 700, color: "#F8F7F4", marginBottom: "0.6vh", lineHeight: 1.2 }}>Market Launch</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2vw", color: "rgba(248,247,244,0.7)", lineHeight: 1.3 }}>Full BKW + IB + Gurney + JWL + shelf-life + AI optimiser. DRDO HEMRL pilot begins.</div>
               </div>
               <div style={{ width: "1.2vw", height: "1.2vw", borderRadius: "50%", background: "#C8A84B", border: "0.3vw solid #1A2332" }} />
             </div>
 
-            {/* Q4 2026 — Monte-Carlo */}
+            {/* v1.1 / v1.2 */}
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "20vw", marginTop: "15vh" }}>
               <div style={{ width: "1.2vw", height: "1.2vw", borderRadius: "50%", background: "#C8A84B", border: "0.3vw solid #1A2332", marginBottom: "2.5vh" }} />
               <div style={{ background: "#EDEAE3", borderRadius: "0.5vw", padding: "2.5vh 1.5vw", width: "100%", borderLeft: "0.4vw solid #C8A84B" }}>
-                <div style={{ fontFamily: "var(--font-display-family)", fontSize: "2.6vw", fontWeight: 800, color: "#C8A84B", marginBottom: "0.8vh" }}>Q4 2026</div>
-                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.4vw", fontWeight: 700, color: "#1A2332", marginBottom: "0.8vh", lineHeight: 1.2 }}>Monte-Carlo Sensitivity Engine</div>
-                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.2vw", color: "#4A5568", lineHeight: 1.3 }}>Stochastic uncertainty quantification for Isp, VoD, burn time. GeM portal listing and first Enterprise contracts.</div>
+                <div style={{ fontFamily: "var(--font-display-family)", fontSize: "2.6vw", fontWeight: 800, color: "#C8A84B", marginBottom: "0.4vh" }}>Q4 2026 – Q1 2027</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "1.9vw", fontWeight: 700, color: "#C8A84B", opacity: 0.8, marginBottom: "0.6vh", letterSpacing: "0.06em" }}>v1.1 → v1.2</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.3vw", fontWeight: 700, color: "#1A2332", marginBottom: "0.6vh", lineHeight: 1.2 }}>Pareto + CAD Import</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2vw", color: "#4A5568", lineHeight: 1.3 }}>4-candidate grid, Pareto-front optimiser (v1.1). CAD geometry STEP/IGES import, ANFO module (v1.2). GeM listing.</div>
               </div>
             </div>
 
-            {/* Q2 2027 — CONOPS */}
+            {/* v1.3 */}
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "20vw" }}>
               <div style={{ background: "#EDEAE3", borderRadius: "0.5vw", padding: "2.5vh 1.5vw", marginBottom: "2.5vh", width: "100%", borderLeft: "0.4vw solid #C8A84B" }}>
-                <div style={{ fontFamily: "var(--font-display-family)", fontSize: "2.6vw", fontWeight: 800, color: "#C8A84B", marginBottom: "0.8vh" }}>Q2 2027</div>
-                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.4vw", fontWeight: 700, color: "#1A2332", marginBottom: "0.8vh", lineHeight: 1.2 }}>CONOPS Mission Module</div>
-                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.2vw", color: "#4A5568", lineHeight: 1.3 }}>Concept-of-operations scenario builder — links weapon system performance to mission parameters end-to-end.</div>
+                <div style={{ fontFamily: "var(--font-display-family)", fontSize: "2.6vw", fontWeight: 800, color: "#C8A84B", marginBottom: "0.4vh" }}>Q3 2027</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "1.9vw", fontWeight: 700, color: "#C8A84B", opacity: 0.8, marginBottom: "0.6vh", letterSpacing: "0.06em" }}>v1.3</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.3vw", fontWeight: 700, color: "#1A2332", marginBottom: "0.6vh", lineHeight: 1.2 }}>Blast &amp; Probe Data</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2vw", color: "#4A5568", lineHeight: 1.3 }}>Underwater blast energy model. VISAR/VOD probe CSV import for experimental D_CJ override and comparison.</div>
               </div>
               <div style={{ width: "1.2vw", height: "1.2vw", borderRadius: "50%", background: "#C8A84B", border: "0.3vw solid #1A2332" }} />
             </div>
 
-            {/* Q3 2027 — DRDO-Chain API */}
+            {/* v2.0 / v2.1 */}
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "20vw", marginTop: "15vh" }}>
               <div style={{ width: "1.2vw", height: "1.2vw", borderRadius: "50%", background: "#1A2332", border: "0.3vw solid #C8A84B", marginBottom: "2.5vh" }} />
               <div style={{ background: "#EDEAE3", borderRadius: "0.5vw", padding: "2.5vh 1.5vw", width: "100%", borderLeft: "0.4vw solid #4A5568" }}>
-                <div style={{ fontFamily: "var(--font-display-family)", fontSize: "2.6vw", fontWeight: 800, color: "#4A5568", marginBottom: "0.8vh" }}>Q3 2027 — Horizon</div>
-                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.4vw", fontWeight: 700, color: "#1A2332", marginBottom: "0.8vh", lineHeight: 1.2 }}>DRDO Supply-Chain API</div>
-                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.2vw", color: "#4A5568", lineHeight: 1.3 }}>REST API integration with DRDO PLM/PDM systems. Classified ingredient database federation for Enterprise.</div>
+                <div style={{ fontFamily: "var(--font-display-family)", fontSize: "2.6vw", fontWeight: 800, color: "#4A5568", marginBottom: "0.4vh" }}>2028 — Horizon</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "1.9vw", fontWeight: 700, color: "#4A5568", opacity: 0.8, marginBottom: "0.6vh", letterSpacing: "0.06em" }}>v2.0 → v2.1</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.3vw", fontWeight: 700, color: "#1A2332", marginBottom: "0.6vh", lineHeight: 1.2 }}>Mobile + Digital Twin</div>
+                <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2vw", color: "#4A5568", lineHeight: 1.3 }}>Mobile companion app + Hindi/Arabic localisation (v2.0). Digital twin with live range data, 80+ elements (v2.1).</div>
               </div>
             </div>
           </div>

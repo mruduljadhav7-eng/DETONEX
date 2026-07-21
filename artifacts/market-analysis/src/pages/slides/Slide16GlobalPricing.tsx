@@ -50,9 +50,18 @@ export default function Slide16GlobalPricing() {
           <PriceBar tool="ProPEP" usd={0} label="Free" note="No GUI, no support" />
         </div>
 
-        <div style={{ borderLeft: "0.3vw solid #C8A84B", paddingLeft: "1.5vw", marginTop: "3vh" }}>
-          <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.6vw", fontWeight: 600, color: "#1A2332", lineHeight: 1.4 }}>
-            The only tools with serious coverage cost $6k–$9k per seat and are inaccessible to India. Tools India can access cover at most 2/8 physics domains.
+        <div style={{ display: "flex", gap: "2vw", marginTop: "3vh" }}>
+          <div style={{ flex: 2, borderLeft: "0.3vw solid #C8A84B", paddingLeft: "1.5vw" }}>
+            <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.5vw", fontWeight: 600, color: "#1A2332", lineHeight: 1.4 }}>
+              The only tools with serious coverage cost $6k–$9k per seat and are inaccessible to India. Tools India can access cover at most 2/8 physics domains.
+            </div>
+          </div>
+          <div style={{ flex: 1, background: "#1A2332", borderRadius: "0.5vw", padding: "1.8vh 1.8vw" }}>
+            <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2vw", fontWeight: 700, color: "#C8A84B", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.8vh" }}>Licensing model matters</div>
+            <div style={{ fontFamily: "var(--font-body-family)", fontSize: "2.2vw", color: "rgba(248,247,244,0.85)", lineHeight: 1.5 }}>
+              EXPLO5: <strong style={{ color: "#ef4444" }}>annual subscription</strong> — budget re-approval every year.<br />
+              Detonex: <strong style={{ color: "#C8A84B" }}>perpetual licence + annual maintenance</strong> — approved once, owned permanently.
+            </div>
           </div>
         </div>
       </div>

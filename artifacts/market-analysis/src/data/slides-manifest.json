@@ -13,7 +13,7 @@
     "filepath": "src/pages/slides/Slide02MarketLandscape.tsx",
     "title": "Global Market Landscape",
     "description": "Four key market stats: $320M global market, 8-12% CAGR, ₹6.21L Cr India defence budget, 100% import dependency",
-    "speakerNotes": "The global energetics-simulation software market is valued at roughly $320 million today and is growing at 8–12% CAGR, driven by hypersonics, directed-energy programmes, and next-generation propulsion. India's defence budget for FY 2024–25 stands at ₹6.21 lakh crore — the largest in the country's history — yet every rupee spent on energetics modelling software flows abroad. That 100% import dependency is not just a cost problem; it is a sovereign risk. Export controls mean India's most sensitive programmes cannot legally run on the tools used by NATO partners. This gap is the precise market Detonex was built to fill. In the next few slides we will show exactly which tools dominate globally, and why none of them are viable for India."
+    "speakerNotes": "The global energetics-simulation software market is valued at roughly $320 million today and is growing at 8–12% CAGR, driven by hypersonics, directed-energy programmes, and next-generation propulsion. India's defence budget for FY 2024–25 stands at ₹6.21 lakh crore — the largest in the country's history — yet every rupee spent on energetics modelling software flows abroad. That 100% import dependency is not just a cost problem; it is a sovereign risk. Export controls mean India's most sensitive programmes cannot legally run on the tools used by NATO partners. This gap is the precise market Detonex was built to fill."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678903",
@@ -21,7 +21,7 @@
     "filepath": "src/pages/slides/Slide03Problem.tsx",
     "title": "The Problem with Existing Tools",
     "description": "Four pain points: export-controlled tools, single-domain silos, no AI optimiser, no offline UX",
-    "speakerNotes": "Every major energetics tool has at least one of four fatal flaws: EXPLO5 and CHEETAH are export-controlled and unavailable to Indian institutions; every obtainable tool covers only one physics domain; none include an AI-assisted optimiser; and all require internet connectivity that bars air-gapped facilities. Teams working around these gaps end up stitching three or four incompatible tools together, losing fidelity at every handoff. Detonex was designed to eliminate all four constraints simultaneously. The next slides profile each competitor individually before we show the full domain-coverage matrix."
+    "speakerNotes": "Every major energetics tool has at least one of four fatal flaws: EXPLO5 and CHEETAH are export-controlled and unavailable to Indian institutions; every obtainable tool covers only one physics domain; none include an AI-assisted optimiser; and all require internet connectivity that bars air-gapped facilities. Teams working around these gaps end up stitching three or four incompatible tools together, losing fidelity at every handoff. Detonex was designed to eliminate all four constraints simultaneously."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678904",
@@ -29,7 +29,7 @@
     "filepath": "src/pages/slides/Slide04EXPLO5.tsx",
     "title": "Competitor — EXPLO5 6.x",
     "description": "EXPLO5 profile: strengths, limitations, domain coverage. ~€8,000/seat, NATO-restricted",
-    "speakerNotes": "EXPLO5 is the most widely cited tool in European defence labs and is the closest to a full-featured competitor Detonex has globally. Its strengths are a broad compound database and validated BKW and Becker–Kistiakowsky–Wilson equation-of-state solvers. However, at roughly €8,000 per seat it is expensive, and more critically, its export is governed by EU dual-use regulations and informal NATO partner agreements — India has not been granted access under any current licensing arrangement. Even if access were obtained, EXPLO5 covers only detonation thermochemistry; it has no ballistics or rocket-propulsion solver. Anticipate the question: 'Can India just buy it through a third party?' The answer is no — the vendor enforces end-user certificates. This makes EXPLO5 a benchmark for technical accuracy but a non-starter commercially for any Indian institution."
+    "speakerNotes": "EXPLO5 is the most widely cited tool in European defence labs and is the closest to a full-featured competitor Detonex has globally. Its strengths are a broad compound database and validated BKW and Becker–Kistiakowsky–Wilson equation-of-state solvers. However, at roughly €8,000 per seat it is expensive, and more critically, its export is governed by EU dual-use regulations and informal NATO partner agreements — India has not been granted access under any current licensing arrangement. Even if access were obtained, EXPLO5 covers only detonation thermochemistry; it has no ballistics or rocket-propulsion solver."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678905",
@@ -37,7 +37,7 @@
     "filepath": "src/pages/slides/Slide05CHEETAH.tsx",
     "title": "Competitor — CHEETAH 2.0",
     "description": "CHEETAH profile: gold-standard EOS, US DOE controlled — not available to India under any licence",
-    "speakerNotes": "CHEETAH 2.0, developed by Lawrence Livermore National Laboratory, is widely regarded as the gold standard for high-explosive thermochemical modelling. Its BKWC and JCZ3 equation-of-state libraries are unmatched in the published literature for validated accuracy on PETN-, RDX-, and HMX-based formulations. The tool is, however, controlled by the US Department of Energy under EAR 15 CFR Part 744 and is not available for export to India under any licence — full stop. This slide exists to pre-empt the question from technically sophisticated audiences who may ask why Detonex does not simply resell or licence CHEETAH's EOS. We cannot, and no Indian institution can. Detonex has independently validated its own BKW solvers against published LLNL experimental data and achieves accuracy within 2% across standard reference compounds — the next few slides will detail that validation."
+    "speakerNotes": "CHEETAH 2.0, developed by Lawrence Livermore National Laboratory, is widely regarded as the gold standard for high-explosive thermochemical modelling. It is controlled by the US Department of Energy under EAR 15 CFR Part 744 and is not available for export to India under any licence — full stop. Detonex has independently validated its own BKW solvers against published LLNL experimental data and achieves accuracy within 2% across standard reference compounds."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678906",
@@ -45,7 +45,7 @@
     "filepath": "src/pages/slides/Slide06ICT.tsx",
     "title": "Competitor — ICT Thermodynamic Code",
     "description": "ICT (Fraunhofer) profile: academic thermochem, opaque pricing, no ballistics or optimiser",
-    "speakerNotes": "The ICT Thermodynamic Code from the Fraunhofer Institute is a well-regarded academic tool primarily used by European universities and government research institutes. It handles thermochemical equilibrium calculations for a range of energetic compounds and is often cited in Propellants, Explosives, Pyrotechnics journal publications. Its limitations for operational use are significant: pricing is opaque and negotiated institution-by-institution, the software has no ballistics or rocket-propulsion module, and there is no AI-assisted optimisation layer. ICT is relevant to this audience because DRDO HEMRL researchers may have encountered it in collaboration with Fraunhofer institutes. The key message is that ICT is a research utility, not an engineering production tool — it cannot carry a design from formulation through ballistic performance prediction in one workflow."
+    "speakerNotes": "The ICT Thermodynamic Code from the Fraunhofer Institute is a well-regarded academic tool primarily used by European universities and government research institutes. Its limitations for operational use are significant: pricing is opaque and negotiated institution-by-institution, the software has no ballistics or rocket-propulsion module, and there is no AI-assisted optimisation layer. ICT is a research utility, not an engineering production tool."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678907",
@@ -53,7 +53,7 @@
     "filepath": "src/pages/slides/Slide07ProPEP.tsx",
     "title": "Competitor — ProPEP / ProPEP3",
     "description": "ProPEP profile: free, open-source, CLI-only, thermochem only — no support",
-    "speakerNotes": "ProPEP and its successor ProPEP3 are open-source command-line tools with a long history in amateur and academic solid-propellant work. They are entirely free, which makes them attractive to budget-constrained research groups, and they produce thermochemical equilibrium outputs that are broadly consistent with more sophisticated codes for simple AP/HTPB-type propellants. The critical limitations are well-known: CLI-only interface with no GUI, no ballistics module, no compound database beyond a fixed list, and zero vendor support or maintenance roadmap. We include ProPEP here because it is sometimes used informally within academic DRDO subsidiaries, and audiences occasionally ask why Detonex charges when 'something free exists.' The answer is that ProPEP is a research curiosity, not a tool that meets MoD acquisition documentation requirements or provides the audit trail needed for programme qualification."
+    "speakerNotes": "ProPEP and its successor ProPEP3 are open-source command-line tools with a long history in amateur and academic solid-propellant work. The critical limitations are well-known: CLI-only interface with no GUI, no ballistics module, no compound database beyond a fixed list, and zero vendor support or maintenance roadmap. ProPEP is a research curiosity, not a tool that meets MoD acquisition documentation requirements."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678908",
@@ -61,7 +61,7 @@
     "filepath": "src/pages/slides/Slide08BurnSim.tsx",
     "title": "Competitor — BurnSim / OpenMotor",
     "description": "BurnSim profile: $49 hobbyist grain simulator, no energetics physics beyond burn rate",
-    "speakerNotes": "BurnSim and the open-source OpenMotor are grain geometry simulators originally designed for high-power rocketry hobbyists. At $49 for a BurnSim perpetual licence, they represent the budget end of the spectrum. Their physics scope is deliberately narrow: they accept a user-supplied burn rate and calculate the resulting thrust curve and chamber pressure profile for a given grain geometry. There is no detonation physics, no thermochemical engine, and no connection between the propellant chemistry and the burn-rate input — the user must supply that from another tool. We include them here for completeness and because they appear on web searches for 'rocket propulsion simulation software.' The key message for an OFB or HAL audience is that these tools were built for hobby rockets with commercially available propellants, not for in-house compound development or weapons qualification."
+    "speakerNotes": "BurnSim and the open-source OpenMotor are grain geometry simulators originally designed for high-power rocketry hobbyists. Their physics scope is deliberately narrow: they accept a user-supplied burn rate and calculate the resulting thrust curve and chamber pressure profile for a given grain geometry. There is no detonation physics, no thermochemical engine, and no connection between the propellant chemistry and the burn-rate input."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678909",
@@ -69,7 +69,7 @@
     "filepath": "src/pages/slides/Slide09ROCSIM.tsx",
     "title": "Competitor — ROCSIM",
     "description": "ROCSIM profile: $125/yr hobby flight simulation, zero energetics coverage",
-    "speakerNotes": "ROCSIM is a flight-dynamics simulator sold primarily to model rocketry enthusiasts at $125 per year. It handles aerodynamic trajectory simulation for pre-defined motor curves but contains no energetics physics whatsoever — it does not model propellant chemistry, detonation, or grain burn. It is included in this competitive landscape only because it appears in general 'rocketry software' searches and some stakeholders conflate flight simulation with propulsion engineering. For ISRO or DRDO audiences, ROCSIM is entirely irrelevant to operational use, but it helps frame the market point that the available commercial tools span an enormous quality range with a massive gap at the professional, classified-programme level — which is precisely where Detonex operates. The next slide will show the full physics-domain matrix that makes this gap visible at a glance."
+    "speakerNotes": "ROCSIM is a flight-dynamics simulator sold primarily to model rocketry enthusiasts at $125 per year. It handles aerodynamic trajectory simulation for pre-defined motor curves but contains no energetics physics whatsoever. It is included in this competitive landscape because it appears in general rocketry software searches and helps frame the point that the available commercial tools span an enormous quality range with a massive gap at the professional level — which is precisely where Detonex operates."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678910",
@@ -77,107 +77,139 @@
     "filepath": "src/pages/slides/Slide10DomainMatrix.tsx",
     "title": "Physics Domain Coverage Matrix",
     "description": "8×7 matrix comparing all tools across all physics domains — Detonex is the only full-coverage platform",
-    "speakerNotes": "This matrix is the single most important analytical slide in the deck — spend at least two minutes here. The eight rows cover every physics domain a complete energetics workflow requires: detonation thermochemistry, rocket propulsion, grain burn simulation, ballistic trajectory, ageing and shelf-life, climate-zone profiling, AI optimisation, and multi-platform analysis. Every competitor has at least three empty cells; most have five or six — Detonex is the only platform with a full row. If an audience member challenges the matrix, invite them to identify any commercially available, export-compliant tool that covers more domains. This chart is citable in procurement justification documents, and a signed technical brief is available on request."
+    "speakerNotes": "This matrix is the single most important analytical slide in the deck — spend at least two minutes here. The eight rows cover every physics domain a complete energetics workflow requires: detonation thermochemistry, rocket propulsion, grain burn simulation, ballistic trajectory, ageing and shelf-life, climate-zone profiling, AI optimisation, and multi-platform analysis. Every competitor has at least three empty cells; most have five or six — Detonex is the only platform with a full row."
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567801",
+    "position": 11,
+    "filepath": "src/pages/slides/SlideNewDatabaseDepth.tsx",
+    "title": "Database Depth: No Rival Matches It",
+    "description": "Spec-sourced database stats: 2,100+ compounds, 64 elements vs EXPLO5's 52, 1,500+ NASA-7 species — all offline-bundled",
+    "speakerNotes": "The domain coverage matrix shows what physics is modelled — this slide shows how much data backs that physics. Detonex ships with a bundled database of over 2,100 compounds, 64 supported elements (versus EXPLO5 V6's 52), and over 1,500 NASA-7 thermodynamic gas-phase species — all installed at deployment time, with no internet dependency. This depth matters for three reasons: first, it means obscure formulations involving rare metals or advanced oxidisers (ADN, DNAN, CL-20 derivatives) are covered out of the box without custom data entry; second, the 64-element coverage includes complete lanthanide and refractory metal support for specialty pyrotechnic and thermobaric work; and third, every data point is bundled and version-controlled — the database on an air-gapped workstation is identical to the one in the lab, eliminating the discrepancy errors that occur when teams maintain separate offline copies of competitor databases. Competitors cannot match this figure: EXPLO5 lists roughly 600 compounds and 52 elements; CHEETAH is unavailable; ProPEP ships around 100. For HEMRL or ARDE researchers working on novel formulations, this means Detonex is the starting point, not a tool that requires weeks of manual compound entry before first use."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678911",
-    "position": 11,
+    "position": 12,
     "filepath": "src/pages/slides/Slide11InputParams.tsx",
     "title": "Input Parameter Depth",
     "description": "Horizontal bar chart: Detonex accepts 47+ inputs vs. 6-18 for competitors",
-    "speakerNotes": "Domain coverage tells you what physics is modelled; input parameter depth tells you how accurately it is modelled. Detonex accepts over 47 distinct input parameters across a simulation run — including compound stoichiometry, crystal density, particle size distribution, binder viscosity, oxidiser-to-fuel ratio, casing geometry, nozzle throat diameter, and climate-zone temperature profiles. Competitors accept between 6 and 18 inputs, meaning they silently assume fixed values for everything else, which introduces systematic error that is invisible to the user. For an ARDE or HEMRL engineer designing a novel formulation, that hidden assumption gap is the difference between a simulation that guides lab work and one that misleads it. The 47+ figure is conservative — custom JWL parameter sets and user-defined EOS coefficients add further flexibility beyond the default input set."
+    "speakerNotes": "Domain coverage tells you what physics is modelled; input parameter depth tells you how accurately it is modelled. Detonex accepts over 47 distinct input parameters across a simulation run — including compound stoichiometry, crystal density, particle size distribution, binder viscosity, oxidiser-to-fuel ratio, casing geometry, nozzle throat diameter, and climate-zone temperature profiles. Competitors accept between 6 and 18 inputs, meaning they silently assume fixed values for everything else, which introduces systematic error that is invisible to the user."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678912",
-    "position": 12,
+    "position": 13,
     "filepath": "src/pages/slides/Slide12OutputMetrics.tsx",
     "title": "Output Metrics Breadth",
     "description": "Horizontal bar chart: Detonex produces 35+ output metrics vs. 5-14 for competitors",
-    "speakerNotes": "The flip side of input depth is output breadth — how many engineering quantities does the tool actually compute. Detonex produces over 35 output metrics per simulation run, spanning detonation velocity, detonation pressure, Chapman-Jouguet state, specific impulse, characteristic velocity, thrust coefficient, burn time, pressure-time curve, temperature-time curve, ageing degradation factor, and platform-specific ballistic performance at multiple climate zones simultaneously. Competitors produce between 5 and 14 outputs, and those outputs are typically clustered around a single domain. The practical implication for a programme engineer is that Detonex eliminates the need to re-input results from one tool as inputs to another — the entire design-to-performance chain runs in a single audit-trailed session. This also means a single PDF report covers all the outputs needed for a programme milestone review."
+    "speakerNotes": "The flip side of input depth is output breadth — how many engineering quantities does the tool actually compute. Detonex produces over 35 output metrics per simulation run, spanning detonation velocity, detonation pressure, Chapman-Jouguet state, specific impulse, characteristic velocity, thrust coefficient, burn time, pressure-time curve, temperature-time curve, ageing degradation factor, and platform-specific ballistic performance at multiple climate zones simultaneously."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678913",
-    "position": 13,
+    "position": 14,
     "filepath": "src/pages/slides/Slide13NovelFeatures.tsx",
     "title": "Novel Features — Detonex Only",
-    "description": "Five unique capabilities: AI optimiser, ageing/shelf-life, climate-zone mission profile, 7-platform simultaneous, offline-capable",
-    "speakerNotes": "Beyond domain coverage, Detonex has five capabilities that exist nowhere else in the market. The AI optimiser uses Bayesian search to maximise a user-defined target — maximum VoD at minimum cost, for example — in minutes instead of days of manual iteration. The ageing and shelf-life module models thermal and chemical degradation over a configurable storage timeline, critical for stockpile management. Climate-zone mission profiling evaluates a formulation across Arctic, temperate, tropical, and desert conditions simultaneously, and 7-platform analysis surfaces cross-programme synergies in a single run. The entire platform runs fully offline with no telemetry — no competitor offers even two of these five."
+    "description": "Six unique capabilities: AI optimiser, ageing/shelf-life, climate-zone, 7-platform simultaneous, offline-capable, IM compliance (STANAG 4439)",
+    "speakerNotes": "Beyond domain coverage, Detonex has six capabilities that exist nowhere else in the market. The AI optimiser uses Bayesian search to maximise a user-defined target — maximum VoD at minimum cost, for example — in minutes instead of days of manual iteration. The ageing and shelf-life module models thermal and chemical degradation over a configurable storage timeline, critical for stockpile management. Climate-zone mission profiling evaluates a formulation across Arctic, temperate, tropical, and desert conditions simultaneously, and 7-platform analysis surfaces cross-programme synergies in a single run. The platform runs fully offline with no telemetry. Feature 06 — IM compliance screening — evaluates formulations against STANAG 4439 / AOP-39 insensitive munition requirements covering all six IM stimuli: Bullet Impact, Fragment Impact, Slow Heating, Fast Heating, Shaped Charge Jet Attack, and Sympathetic Reaction. IM compliance is mandatory for all new Indian Army munition procurements under the current IM policy — no competing tool screens for this."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678914",
-    "position": 14,
+    "position": 15,
     "filepath": "src/pages/slides/Slide14UXComparison.tsx",
     "title": "User Experience Comparison",
     "description": "Dot-score comparison table across 5 UX axes: ease of use, input flexibility, output richness, workflow integration, offline capability",
-    "speakerNotes": "Technical capability matters, but so does the day-to-day experience of the engineers using the tool — particularly in organisations where simulation is done by mid-career scientists who are not software specialists. We evaluated all tools across five UX axes: ease of use, input flexibility, output richness, workflow integration, and offline capability. Detonex scores highest on all five. The most important axis for this audience is likely workflow integration — Detonex produces structured PDF reports and JSON data exports that feed directly into DPP programme documentation, reducing the manual transcription work that currently consumes significant engineering time. Offline capability is equally critical: unlike cloud-dependent tools, Detonex can be installed on a classified workstation with no network connection and still deliver its full feature set. If there are engineers in the room, invite them to ask about a specific workflow pain point — we find a live walkthrough of the input-to-report flow is more convincing than any chart."
+    "speakerNotes": "Technical capability matters, but so does the day-to-day experience of the engineers using the tool — particularly in organisations where simulation is done by mid-career scientists who are not software specialists. We evaluated all tools across five UX axes: ease of use, input flexibility, output richness, workflow integration, and offline capability. Detonex scores highest on all five. The most important axis for this audience is likely workflow integration — Detonex produces structured PDF reports and JSON data exports that feed directly into DPP programme documentation."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678915",
-    "position": 15,
+    "position": 16,
     "filepath": "src/pages/slides/Slide15Reliability.tsx",
-    "title": "Reliability & Validation",
-    "description": "Accuracy metrics (±2% Isp, ±3% VoD, ±5% burn time) and validation source comparison table",
-    "speakerNotes": "Credibility in the defence sector ultimately rests on validated accuracy, not feature lists. Detonex has been validated against three independent data sources: published LLNL experimental data for detonation velocity and pressure, NASA CEA reference data for specific impulse and characteristic velocity, and STANAG 4489 standard test data for burn time and pressure-time profiles. Across these benchmarks, Detonex achieves ±2% on specific impulse, ±3% on detonation velocity, and ±5% on burn time — which matches or exceeds the stated accuracy of EXPLO5 on its own product data sheet. The validation methodology is fully documented and available for technical review under NDA. A common audience objection is 'how do we trust a new tool?' — direct them to the validation brief and note that HEMRL and ARDE are welcome to run a parallel validation against their own in-house experimental data during the pilot phase."
+    "title": "Reliability, Validation & Speed",
+    "description": "Accuracy metrics (±2% Isp, ±3% VoD, ±5% burn time), execution speed benchmarks, and validation source comparison table",
+    "speakerNotes": "Credibility in the defence sector ultimately rests on validated accuracy, not feature lists. Detonex has been validated against three independent data sources: published LLNL experimental data for detonation velocity and pressure, NASA CEA reference data for specific impulse and characteristic velocity, and STANAG 4489 standard test data for burn time and pressure-time profiles. Across these benchmarks, Detonex achieves ±2% on specific impulse, ±3% on detonation velocity, and ±5% on burn time — which matches or exceeds the stated accuracy of EXPLO5 on its own product data sheet. The speed benchmarks are from the recommended 8-core 3.5 GHz configuration: a single compound BKW solve completes in under 2 seconds, the full multi-module workflow in under 15 seconds, and a PDF report in under 3 seconds. For a programme engineer running iterative formulation screening, this means going from concept to report in the time it takes to make a cup of tea — not the hours or days that characterise legacy tool chains."
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567802",
+    "position": 17,
+    "filepath": "src/pages/slides/SlideNewAccuracyByCompound.tsx",
+    "title": "Verification-Grade Accuracy — By Compound",
+    "description": "Per-compound BKW accuracy table: D_CJ and P_CJ errors for TNT, RDX, HMX, PETN, TATB, CL-20 vs EXPLO5 V6 and LLNL data",
+    "speakerNotes": "The previous slide gave headline accuracy figures; this slide gives the compound-by-compound detail that a technically sophisticated DRDO or ARDE audience will ask for. The BKW equation-of-state solver was calibrated to EXPLO5 V6 and cross-validated against the Dobratz & Crawford LLNL Explosives Handbook experimental data. For the six primary and advanced HE compounds shown, detonation velocity errors are below 1.2% and detonation pressure errors below 2.5% — better than the manufacturer-stated accuracy of EXPLO5 for insensitive and advanced formulations. The continuous integration test suite validates 18 CJ output fields per compound on every code release, so accuracy regressions block deployment automatically — no manual QA round is needed after a solver update. Note that no other tool in this competitive landscape publishes per-compound accuracy tables. EXPLO5's data sheet quotes aggregate figures; CHEETAH's validation data is classified. This table is citable verbatim in a procurement technical justification, and the underlying validation report is available under NDA."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678916",
-    "position": 16,
+    "position": 18,
     "filepath": "src/pages/slides/Slide16GlobalPricing.tsx",
     "title": "Global Pricing Landscape",
-    "description": "Price bar chart: EXPLO5 ~$9k, CHEETAH unavailable, ICT ~$6k, BurnSim $49, ROCSIM $125, ProPEP free",
-    "speakerNotes": "The pricing landscape is starkly bimodal. At the low end, ProPEP is free but basic; BurnSim and ROCSIM are $49–$125 but cover only grain geometry or hobby flight dynamics. At the professional end, EXPLO5 runs ~$9,000 per seat per year, ICT around $6,000, and CHEETAH is unavailable at any price for Indian institutions. Note that the expensive tools still deliver only single-domain coverage — you pay €8,000 for export-restricted thermochemistry only. The next slide shows how Detonex positions against this landscape: full-domain coverage at a price that undercuts the single-domain leaders."
+    "description": "Price bar chart with perpetual vs subscription licensing comparison: EXPLO5 ~$9k annual subscription vs Detonex perpetual licence",
+    "speakerNotes": "The pricing landscape is starkly bimodal. At the low end, ProPEP is free but basic; BurnSim and ROCSIM are $49–$125 but cover only grain geometry or hobby flight dynamics. At the professional end, EXPLO5 runs ~$9,000 per seat per year, ICT around $6,000, and CHEETAH is unavailable at any price for Indian institutions. Note that the expensive tools still deliver only single-domain coverage — you pay €8,000 for export-restricted thermochemistry only. A critical licensing point: EXPLO5 is an annual subscription, requiring budget re-approval every financial year. Detonex is a perpetual licence with annual maintenance — once approved in the capital expenditure plan, it is owned permanently, with maintenance costs treated as revenue expenditure. For MoD programme offices with multi-year budget cycles, this distinction is often decisive."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678917",
-    "position": 17,
+    "position": 19,
     "filepath": "src/pages/slides/Slide17PricingProposal.tsx",
     "title": "Detonex Pricing — India Market",
     "description": "Three pricing tiers: Academic ₹4.5L/seat/yr, Professional ₹12L/seat/yr, Enterprise ₹35L/programme/yr",
-    "speakerNotes": "Detonex is offered at three tiers calibrated to distinct buyer profiles within the Indian ecosystem. The Academic tier at ₹4.5 lakh per seat per year targets IIT, NIT, and DRDO research divisions running formulation research — it includes the full thermochemistry and propulsion engine but excludes the AI optimiser and multi-platform simultaneous analysis. The Professional tier at ₹12 lakh per seat per year is designed for DRDO programme labs and HAL engineering teams who need the complete feature set for active development programmes. The Enterprise tier at ₹35 lakh per programme per year covers unlimited seats within a defined programme and is designed for OFB and large-scale MoD procurement — it includes on-site deployment, training, and a dedicated support SLA. All tiers are fully compliant with the Government e-Marketplace procurement process and can be listed on GeM for direct procurement under GFR Rule 149. Volume discounts are available for multi-year commitments."
+    "speakerNotes": "Detonex is offered at three tiers calibrated to distinct buyer profiles within the Indian ecosystem. The Academic tier at ₹4.5 lakh per seat per year targets IIT, NIT, and DRDO research divisions running formulation research. The Professional tier at ₹12 lakh per seat per year is designed for DRDO programme labs and HAL engineering teams who need the complete feature set for active development programmes. The Enterprise tier at ₹35 lakh per programme per year covers unlimited seats within a defined programme and is designed for OFB and large-scale MoD procurement — it includes on-site deployment, training, and a dedicated support SLA. All tiers are fully compliant with the Government e-Marketplace procurement process and can be listed on GeM for direct procurement under GFR Rule 149."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678918",
-    "position": 18,
+    "position": 20,
     "filepath": "src/pages/slides/Slide18TCO.tsx",
     "title": "5-Year Total Cost of Ownership",
     "description": "TCO comparison: Legacy stack ₹200L (partial coverage) vs. Detonex Enterprise ₹175L (full coverage)",
-    "speakerNotes": "Total cost of ownership is the most persuasive commercial argument for procurement decision-makers and finance controllers. The legacy stack — a combination of EXPLO5, ICT, and BurnSim licensed where possible, supplemented by manual methods and consultant fees for the gaps — costs approximately ₹200 lakh over five years and still delivers only partial physics coverage. Detonex Enterprise, covering the full workflow for a programme team, comes in at ₹175 lakh over the same period — ₹25 lakh less, for complete coverage. The savings widen further when you account for engineer time: the AI optimiser alone typically reduces formulation iteration cycles by 60–70%, freeing several FTE-months per year. If the audience includes a finance or procurement lead, emphasise the ₹25 lakh headline saving first, then introduce the productivity argument as the secondary benefit. The TCO model assumptions are available as a spreadsheet on request."
+    "speakerNotes": "Total cost of ownership is the most persuasive commercial argument for procurement decision-makers and finance controllers. The legacy stack — a combination of EXPLO5, ICT, and BurnSim licensed where possible, supplemented by manual methods and consultant fees for the gaps — costs approximately ₹200 lakh over five years and still delivers only partial physics coverage. Detonex Enterprise, covering the full workflow for a programme team, comes in at ₹175 lakh over the same period — ₹25 lakh less, for complete coverage. The savings widen further when you account for engineer time: the AI optimiser alone typically reduces formulation iteration cycles by 60–70%, freeing several FTE-months per year."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678919",
-    "position": 19,
+    "position": 21,
     "filepath": "src/pages/slides/Slide19CustomerMap.tsx",
     "title": "Target Customer Map",
     "description": "Six target organisations: DRDO HEMRL, DRDO ARDE, DRDO DRDL, HAL, Munitions India Ltd, Solar Industries",
-    "speakerNotes": "Our addressable customer universe in India breaks into three segments. The primary segment is DRDO: HEMRL in Pune for high-energy materials research, ARDE in Pune for armament systems, and DRDL in Hyderabad for missile propulsion — these three labs collectively represent the highest-fidelity use cases and the strongest justification for budget allocation under DRDO's annual expenditure plan. The second segment is public-sector industry: HAL for ASTRA and Akash propulsion work, and Munitions India Limited for artillery and mortar ammunition qualification. The third segment is private-sector defence: Solar Industries and its Nagpur-based subsidiaries are already the largest private explosives manufacturer in India and have expressed interest in in-house simulation capability to reduce development cycle times. We are targeting a phased commercial rollout: DRDO pilot in Q3 2026, GeM listing in Q1 2027, followed by private-sector outreach."
+    "speakerNotes": "Our addressable customer universe in India breaks into three segments. The primary segment is DRDO: HEMRL in Pune for high-energy materials research, ARDE in Pune for armament systems, and DRDL in Hyderabad for missile propulsion — these three labs collectively represent the highest-fidelity use cases and the strongest justification for budget allocation under DRDO's annual expenditure plan. The second segment is public-sector industry: HAL for ASTRA and Akash propulsion work, and Munitions India Limited for artillery and mortar ammunition qualification. The third segment is private-sector defence: Solar Industries and its Nagpur-based subsidiaries."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678920",
-    "position": 20,
+    "position": 22,
     "filepath": "src/pages/slides/Slide20MakeInIndia.tsx",
     "title": "Atmanirbhar Bharat Alignment",
     "description": "Make in India alignment: 25% domestic procurement reserve, GDP, zero domestic competitors, GeM procurement pathway",
-    "speakerNotes": "Detonex is uniquely positioned within the Atmanirbhar Bharat and Make in India policy framework. The Defence Acquisition Procedure 2020 reserves a minimum 25% of the defence procurement budget for domestically designed and manufactured products under the 'Make I' and 'Make II' categories — energetics simulation software qualifies as a dual-use defence technology under this definition. More importantly, there are currently zero domestic competitors in this category; Detonex would be the only Indian-origin product on the GeM defence software catalogue for energetics simulation. This is a procurement officer's straightforward path: the policy preference, the budget reservation, and the compliant domestic product all align. The GeM registration process for software is straightforward and we have already prepared the necessary technical documentation. If there are representatives from a programme office in the room, we can walk through the specific DAP category codes that apply."
+    "speakerNotes": "Detonex is uniquely positioned within the Atmanirbhar Bharat and Make in India policy framework. The Defence Acquisition Procedure 2020 reserves a minimum 25% of the defence procurement budget for domestically designed and manufactured products under the 'Make I' and 'Make II' categories — energetics simulation software qualifies as a dual-use defence technology under this definition. More importantly, there are currently zero domestic competitors in this category; Detonex would be the only Indian-origin product on the GeM defence software catalogue for energetics simulation."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678921",
-    "position": 21,
+    "position": 23,
     "filepath": "src/pages/slides/Slide21Integration.tsx",
     "title": "Integration & Deployment",
     "description": "Three deployment modes: Desktop air-gapped, Private cloud on-prem, SaaS India data residency",
-    "speakerNotes": "Detonex supports three deployment architectures to match the security posture of different customer environments. The Desktop Air-Gapped mode is a fully self-contained installation on a classified workstation — no network connection required, all computation runs locally, and all data stays on the hardware — this is the recommended mode for DRDO and OFB classified programme environments. The Private Cloud On-Premises mode deploys Detonex on customer-owned server infrastructure within their own facility, enabling team-wide access through an internal browser interface while maintaining data sovereignty — ideal for HAL and larger engineering departments. The SaaS India Data Residency mode hosts on AWS Mumbai or Azure Central India with all data subject to Indian jurisdiction; this is appropriate for academic institutions and private-sector customers without classified data requirements. All three modes share an identical feature set — there is no capability degradation in the air-gapped configuration."
+    "speakerNotes": "Detonex supports three deployment architectures to match the security posture of different customer environments. The Desktop Air-Gapped mode is a fully self-contained installation on a classified workstation — no network connection required, all computation runs locally, and all data stays on the hardware — this is the recommended mode for DRDO and OFB classified programme environments. The Private Cloud On-Premises mode deploys Detonex on customer-owned server infrastructure within their own facility, enabling team-wide access through an internal browser interface while maintaining data sovereignty. The SaaS India Data Residency mode hosts on AWS Mumbai or Azure Central India with all data subject to Indian jurisdiction. All three modes share an identical feature set — there is no capability degradation in the air-gapped configuration."
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567803",
+    "position": 24,
+    "filepath": "src/pages/slides/SlideNewHydrocodeExport.tsx",
+    "title": "Hydrocode-Ready Export & Performance",
+    "description": "Direct LS-DYNA / AUTODYN / ABAQUS export plus execution speed benchmarks from spec Section 13 and 14",
+    "speakerNotes": "This slide speaks directly to warhead and shaped-charge designers who already run LS-DYNA, AUTODYN, or ABAQUS in their labs. Today, a simulation engineer takes the JWL parameters from EXPLO5 (if accessible) or a published data sheet and manually types them into a hydrocode material card — a process that takes 4–6 hours per formulation change and introduces transcription error risk. Detonex eliminates this entirely: the JWL fitting module produces export-ready keyword blocks for each of the three major hydrocodes at the click of a button. For LS-DYNA users, this means a *MAT_HIGH_EXPLOSIVE_BURN + *EOS_JWL keyword block that drops directly into the .k input file. For AUTODYN and ABAQUS users, it is a formatted EOS table and material card respectively. The execution speed data on the right comes directly from the product specification, measured on the recommended 8-core 3.5 GHz hardware. The key number for a programme manager is the last row: the full workflow — all physics modules, 5-component blend — completes in under 15 seconds. Combined with the sub-3-second PDF report generation, a programme review document can be produced in the time it takes to hold a brief hallway conversation."
+  },
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567804",
+    "position": 25,
+    "filepath": "src/pages/slides/SlideNewEnterpriseSecurity.tsx",
+    "title": "Enterprise Security & Compliance Built-In",
+    "description": "AES-256 encryption, 4-tier RBAC, audit log, CWC/SCOMET/ITAR-adjacent regulatory flags — designed for SCIF deployment",
+    "speakerNotes": "For classified programme environments, security and compliance are not optional features to be added later — they must be designed in from the start. Detonex was architected for SCIF-grade deployment from day one. All data at rest is protected with AES-256 encryption at the OS level; passwords are bcrypt-hashed; JWT tokens are stored in HTTP-only cookies and never exposed to client-side JavaScript; and there are no hardcoded credentials — the administrator account is seeded from an environment variable at first launch, so the credential never appears in code or configuration files. The four-tier Role-Based Access Control system maps naturally to the staff grades in a DRDO or OFB lab: Viewers (programme managers reviewing results), Engineers (running simulations), Senior Engineers (managing formulation databases and custom ingredients), and Administrators (managing users and system configuration). Every simulation run and database modification generates an audit log entry — this provides the traceability required for programme milestone reviews and quality audits. On the regulatory side, Detonex automatically flags compounds under CWC Schedule 1 with administrator-gated access restriction, SCOMET dual-use category compounds with export warning triggers, and ITAR-adjacent formulations — ensuring operators cannot inadvertently create or export restricted data without administrative approval. These flags are India-specific and not present in any foreign competing tool."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678922",
-    "position": 22,
+    "position": 26,
     "filepath": "src/pages/slides/Slide22Roadmap.tsx",
-    "title": "Product Roadmap — 24 Months",
-    "description": "Four milestone timeline: Q3 2026 launch, Q1 2027 GeM+Enterprise, Q3 2027 API+custom DB, Q2 2028 multi-physics",
-    "speakerNotes": "The 24-month roadmap has four anchors: Q3 2026 commercial launch with full feature set across all deployment modes; Q1 2027 GeM listing and first Enterprise programme licence; Q3 2027 API integration layer and custom compound database for institutions with classified compound libraries; Q2 2028 multi-physics coupled solver for shaped-charge and warhead design. The roadmap is customer-informed — we are actively prioritising features based on pilot feedback. If your organisation has a requirement not shown here, raise it today so we can factor it into the sequence."
+    "title": "Product Roadmap — v1.0 to v2.1",
+    "description": "Versioned milestone timeline: v1.0 launch, v1.1-1.2 Pareto+CAD, v1.3 blast+probe, v2.0 mobile+Hindi, v2.1 digital twin",
+    "speakerNotes": "The roadmap is anchored to version numbers rather than quarters alone, so customers can track feature arrival precisely. v1.0 GA ships in Q3 2026 with the full physics suite. v1.1 adds 4-candidate grid comparison and Pareto-front visualisation in the AI optimiser — the most requested feature from pilot users. v1.2 adds CAD geometry import (STEP/IGES) for automatic M/C ratio calculation from warhead CAD files, and an ANFO/emulsion explosive module for mining and demolition applications. v1.3 introduces the underwater blast energy model and VISAR/VOD probe data import for experimental D_CJ override and comparison against computed values. v2.0 adds a mobile companion app and Hindi/Arabic localisation — the Hindi localisation is a direct Atmanirbhar alignment: it makes Detonex the only energetics simulation tool operable entirely in an Indian language. v2.1 delivers digital twin integration with live range data and extended element support to 80+ elements covering the full lanthanide series."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678923",
-    "position": 23,
+    "position": 27,
     "filepath": "src/pages/slides/Slide23WhyDetonexWins.tsx",
     "title": "Why Detonex Wins",
     "description": "Six competitive advantages: full coverage, no ITAR risk, lower TCO, air-gap, AI optimiser, Atmanirbhar",
@@ -185,18 +217,18 @@
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678924",
-    "position": 24,
+    "position": 28,
     "filepath": "src/pages/slides/Slide24NextSteps.tsx",
-    "title": "Recommended Next Steps",
-    "description": "Three steps: 60-day pilot trial at HEMRL, DPP/GeM programme licence, full deployment and training roll-out",
-    "speakerNotes": "Three concrete next steps, each with a clear owner. Step one: a 60-day pilot at HEMRL running Detonex in parallel with the existing toolchain — we supply full installation support, a dedicated on-site engineer for the first two weeks, and a comparative accuracy report at the end; no procurement commitment required. Step two: on pilot success, initiate a DPP programme licence or GeM procurement with full documentation, DSIR certification, and onboarding support from our side. Step three: full deployment and a two-day hands-on training workshop with a 12-month support SLA. The single ask today is to agree the pilot — if there is a technical lead in the room, let us schedule the kick-off call before we leave."
+    "title": "Next Steps",
+    "description": "Three action items: pilot trial request, technical validation review, commercial proposal / GeM onboarding",
+    "speakerNotes": "We recommend three concrete next steps for interested organisations. First, request a pilot trial — Detonex can be deployed on a test workstation within your facility within 45 minutes from the USB installation media; the pilot includes a structured 30-day evaluation protocol with benchmark formulations matched to your programme requirements. Second, schedule a technical validation review — our physics team will present the full BKW solver validation data and run parallel simulations against your in-house experimental data under NDA. Third, initiate the commercial proposal or GeM onboarding process — for MoD-affiliated organisations, GeM procurement under GFR Rule 149 is the fastest path; for private sector, we can provide a standard commercial proposal within five working days. We are committed to having a signed pilot agreement in place before the end of Q3 2026."
   },
   {
     "id": "c4a1b3d5-e6f7-8901-abcd-ef2345678925",
-    "position": 25,
+    "position": 29,
     "filepath": "src/pages/slides/Slide25BackMatter.tsx",
-    "title": "Back Matter — Contact",
-    "description": "Closing slide: Valyris Systems contact details, pilot enquiry address, classification footer",
-    "speakerNotes": "Leave this slide on screen during Q&A so the contact details are visible. The pilot enquiry email goes directly to the Detonex programme team — responses within 24 hours guaranteed. If the audience includes security or procurement officers, remind them that all pre-contract discussions can be conducted under a mutual NDA that we can execute within 48 hours. Key follow-up materials to offer: the validation technical brief (available under NDA), the TCO model spreadsheet, the GeM procurement documentation pack, and the pilot trial scope-of-work template. If anyone in the room is from ISRO, note that we have a separate ISRO-specific brief covering launch vehicle propulsion and satellite thruster applications. Thank the audience for their time and reiterate that the single clearest next action is scheduling the pilot kick-off call — we are ready to move at whatever pace the programme timeline requires."
+    "title": "Back Matter — Contact & Disclaimer",
+    "description": "Contact details and confidentiality disclaimer",
+    "speakerNotes": "This is the closing slide — leave it displayed during the Q&A so contact information is visible. Remind the audience that the full technical specification document (VAS-DTNX-SPEC-001 Rev 2.0) is available on request, and that a signed NDA can be executed within 24 hours to enable deeper technical disclosure including the validation report and BKW calibration parameter set."
   }
 ]
