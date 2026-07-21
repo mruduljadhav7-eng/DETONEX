@@ -3,8 +3,12 @@ CJ Parameter Numerical Accuracy Test Suite — EXPLO5 V6 Benchmark
 =================================================================
 Validates the 18 CJ output fields from ``compute_cj`` against published
 EXPLO5 V6 reference data (Sućeska 2012; Dobratz & Crawford LASL Handbook;
-JANAF Thermochemical Tables 4th ed.) for five standard explosives:
-  TNT, RDX, HMX, PETN, Composition B (60/40 RDX/TNT by mass).
+JANAF Thermochemical Tables 4th ed.) for seven explosives across three volumes:
+
+  Volume 1 — Standard HE:
+    TNT, RDX, HMX, PETN, Composition B (60/40 RDX/TNT by mass)
+  Volume 2 — Insensitive and advanced HE:
+    TATB (1,3,5-triamino-2,4,6-trinitrobenzene), CL-20 / ε-HNIW
 
 Tolerance contract (from task specification):
   - D_m_per_s         : ±3 %  of EXPLO5 V6 reference
