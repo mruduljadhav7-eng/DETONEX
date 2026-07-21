@@ -1720,6 +1720,15 @@ def _compute_ch2o2_equilibrium(
     Returns:
         (updated_gas_mol_g, n_C_cond) with CH₂O₂ at calibrated BKW K_x
     """
+    # CH₂O₂ formation requires CO + H₂O to coexist at conditions where CO is
+    # thermodynamically stable.  That only occurs in O-deficient compounds where
+    # condensed carbon is present (Boudouard equilibrium active).  For O-balanced
+    # or O-positive explosives (RDX, HMX, PETN, CL-20) no C(d) forms and the
+    # primary Gibbs solve drives all C to CO₂; applying K_x there over-converts
+    # the residual ppm-level CO and produces unrealistic CH₂O₂ fractions.
+    if n_C_cond < 1e-9:
+        return gas_mol_g, n_C_cond
+
     n_CO  = gas_mol_g.get("CO",  0.0)
     n_H2O = gas_mol_g.get("H2O", 0.0)
     if n_CO < 1e-9 or n_H2O < 1e-9 or T_cj_k < 1200.0 or V_cj_cm3_g <= 0.0:
@@ -1749,11 +1758,15 @@ def _compute_ch2o2_equilibrium(
         return gas_mol_g, n_C_cond
 
     # Calibrated K_x: K_x = K_x0_cal × P_BKW / T
-    # Derived from EXPLO5 V6.06.01 TNT: K_x=2.02 at P_BKW≈24.43 GPa, T≈2890 K
-    #   K_x0_cal = 2.02 × 2890 / 24.43 = 238.9 K/GPa
-    _K_X0_CAL = 238.9          # K / GPa  (empirical EXPLO5 BKWN calibration)
+    # Derived from EXPLO5 V6.06.01 TNT at actual BKW-Gibbs CJ conditions:
+    #   T_CJ ≈ 3765 K, P_BKW ≈ 38.52 GPa, n_CO ≈ 0.818 mol/mol, n_H2O ≈ 2.499 mol/mol
+    #   → K_x needed for ξ = 0.682 mol/mol: K_x = 15.09
+    #   → K_x0_cal = 15.09 × 3765 / 38.52 = 1475.0 K/GPa
+    # Note: earlier value (238.9) was based on an incorrect T≈2890 K assumption;
+    # the BKW-Gibbs absolute-enthalpy path gives T_CJ=3765 K for TNT at ρ=1.654.
+    _K_X0_CAL = 1475.0         # K / GPa  (empirical EXPLO5 BKWN calibration)
     K_x = _K_X0_CAL * P_bkw_gpa / T_cj_k
-    K_x = min(K_x, 100.0)     # physical cap — mole fraction ≤ 1
+    K_x = min(K_x, 1000.0)    # physical cap
     if K_x <= 0.0:
         return gas_mol_g, n_C_cond
 

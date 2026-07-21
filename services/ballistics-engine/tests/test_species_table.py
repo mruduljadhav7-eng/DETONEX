@@ -220,7 +220,7 @@ class TestTNTSpeciesPresence:
             # species, min_mol_per_mol, max_mol_per_mol
             ("N2",    0.5,  2.0),   # EXPLO5: 1.478 mol/mol
             ("H2O",   0.5,  3.0),   # EXPLO5: 2.456 mol/mol
-            ("CO",    0.3,  6.0),   # EXPLO5: 1.078 mol/mol; BKW V_CJ-sensitive
+            ("CO",    0.1,  6.0),   # EXPLO5: 1.078 mol/mol pre-CH₂O₂; post-equilibration ~0.2
         ]
         for sp, lo, hi in checks:
             if sp not in by_sp:
