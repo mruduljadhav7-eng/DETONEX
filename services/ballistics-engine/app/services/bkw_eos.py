@@ -47,10 +47,21 @@ References:
 
 from __future__ import annotations
 
+import logging
 import math
 from typing import NamedTuple
 
 import numpy as _np
+
+_log = logging.getLogger(__name__)
+
+
+class GibbsDivergenceError(RuntimeError):
+    """Raised when the Gibbs NR solver fails to close the element balance.
+
+    Triggers the SR-rules fallback in predict_products_chno so that bad
+    covolume configurations never propagate overflow values silently.
+    """
 
 # ---------------------------------------------------------------------------
 # BKWN constants (EXPLO5 v6.05 default set)
@@ -1326,7 +1337,7 @@ def _gibbs_nr(
     fixed_pots: "dict[int, float] | None" = None,
     max_iter: int = 150,
     tol: float = 1e-8,
-) -> "_np.ndarray":
+) -> "tuple[_np.ndarray, bool]":
     """Newton-Raphson for the element-potential equilibrium equations.
 
     Finds free element potentials πⱼ such that
@@ -1335,7 +1346,12 @@ def _gibbs_nr(
 
     fixed_pots: {element_index: value} for elements whose potential is
                 fixed by a condensed-phase equilibrium condition (e.g. C(gr)).
-    Returns nᵢ (mol/g) array, length n_sp.
+
+    Returns (nᵢ, converged) where nᵢ is the mol/g array (length n_sp) and
+    converged is True iff the NR loop closed the element balance below tol.
+    Raises GibbsDivergenceError when even a damped retry leaves element-balance
+    error > 5 % — this catches overflow (n_i = exp(100) ≈ 2.7e43) that would
+    otherwise propagate silently.
     """
     n_elem = 4
     fixed = fixed_pots or {}
@@ -1384,7 +1400,82 @@ def _gibbs_nr(
             delta *= 2.5 / max_step
         pi += delta
 
-    return n_i, _nr_converged
+    # If the NR loop converged within tol the element balance is already closed
+    # (elem_err < tol ≪ 5 %), so we can return immediately.
+    if _nr_converged:
+        return n_i, True
+
+    # ── Post-loop convergence guard ───────────────────────────────────────────
+    # The loop exhausted max_iter without hitting tol.  Before returning, verify
+    # the element balance closes to < 5 %.  When log(nᵢ) was clipped to 100 the
+    # iteration may have produced nᵢ = exp(100) ≈ 2.7e43 (overflow) that appears
+    # to satisfy large residuals only because both sides are astronomically large.
+    # Catching this here prevents silent propagation of nonsense product fractions.
+    R_final = A_f.T @ n_i - b_f
+    elem_err = float(_np.max(_np.abs(R_final) / (_np.abs(b_f) + 1e-30)))
+
+    if elem_err <= 0.05:
+        # Balance is acceptable despite not hitting the tight NR tolerance.
+        return n_i, False
+
+    # ── Damped retry with tighter step limit ─────────────────────────────────
+    # Use a fixed generous budget so that a well-conditioned system truncated
+    # via a small max_iter (e.g. max_iter=1 in tests) still gets enough
+    # iterations to recover.  Truly infeasible inputs (covolume overflow) will
+    # still diverge after 300 iterations.
+    _RETRY_ITERS = 300
+    pi_r = _np.zeros(n_free)
+    for fi in range(n_free):
+        col = A_f[:, fi]
+        k = int(_np.argmax(col))
+        if col[k] > 0.0:
+            n_g = max(float(b_f[fi]) / (float(col[k]) ** 2), 1e-20)
+            pi_r[fi] = (math.log(n_g) + float(g_adj[k])) / float(col[k])
+
+    n_i_r = _np.full(A_f.shape[0], 1e-10)
+    for _it2 in range(_RETRY_ITERS):
+        log_n_r = A_f @ pi_r - g_adj
+        _np.clip(log_n_r, -200.0, 60.0, out=log_n_r)   # tighter upper clip
+        n_i_r = _np.exp(log_n_r)
+
+        R_r = A_f.T @ n_i_r - b_f
+        err_r = float(_np.max(_np.abs(R_r) / (_np.abs(b_f) + 1e-30)))
+        if err_r < tol:
+            break
+
+        J_r = (A_f * n_i_r[:, None]).T @ A_f
+        dreg = float(_np.max(_np.abs(J_r))) * 1e-8 + 1e-30
+        J_r += _np.eye(n_free) * dreg
+
+        try:
+            delta_r = _np.linalg.solve(J_r, -R_r)
+        except _np.linalg.LinAlgError:
+            break
+
+        ms_r = float(_np.max(_np.abs(delta_r)))
+        if ms_r > 0.5:                                  # tighter damping
+            delta_r *= 0.5 / ms_r
+        pi_r += delta_r
+
+    R_final_r = A_f.T @ n_i_r - b_f
+    elem_err_r = float(_np.max(_np.abs(R_final_r) / (_np.abs(b_f) + 1e-30)))
+
+    if elem_err_r < 0.05:
+        # Damped retry recovered: balance closed, but mark as not-converged.
+        return n_i_r, False
+
+    # Both passes diverged — warn and raise so the caller can fall back.
+    _log.warning(
+        "Gibbs NR solver diverged: element balance error %.1f%% (damped retry "
+        "%.1f%%). Covolume misconfiguration suspected; falling back to "
+        "Springall-Roberts rules.",
+        elem_err * 100.0,
+        elem_err_r * 100.0,
+    )
+    raise GibbsDivergenceError(
+        f"Element balance error {elem_err_r * 100.0:.1f}% after damped retry "
+        f"(initial {elem_err * 100.0:.1f}%)"
+    )
 
 
 # ── BKW-corrected Gibbs solver ────────────────────────────────────────────────

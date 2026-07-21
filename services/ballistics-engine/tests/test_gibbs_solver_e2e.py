@@ -14,6 +14,7 @@ from __future__ import annotations
 import sys
 import os
 import math
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -22,6 +23,9 @@ import numpy as np
 
 from app.services.bkw_eos import (
     predict_products_chno,
+    GibbsDivergenceError,
+    _gibbs_nr,
+    _solve_gibbs_chno,
     _EQ_SPECIES,
     _EQ_A_RAW,
 )
@@ -270,3 +274,155 @@ class TestNoSrFallbackWithFullInputs:
             f"{name}: t_cj_k == 0 — Gibbs solver threw an exception and fell back "
             f"to SR rules silently. A regression in the NR/bisection code is likely."
         )
+
+
+# ---------------------------------------------------------------------------
+# Convergence guard — overflow / divergence detection
+# ---------------------------------------------------------------------------
+
+class TestGibbsDivergenceGuard:
+    """Verify the post-NR element-balance guard catches divergence before it propagates.
+
+    The guard must fire (raise GibbsDivergenceError) whenever the NR loop leaves
+    the element balance error above 5 % — regardless of whether the failure is
+    caused by an infeasible b vector or by extreme BKW covolume corrections.
+    """
+
+    # -- Infeasible element vector (pure carbon: no gas-phase pure-C species) ---
+
+    def test_guard_fires_on_infeasible_pure_carbon_b(self):
+        """_gibbs_nr must raise GibbsDivergenceError for a pure-carbon b vector.
+
+        With b = [C=0.04, H=0, N=0, O=0] mol/g, every gas species in
+        _EQ_SPECIES contains at least one O or H atom, so the element balance
+        is infeasible in gas-phase space.  The post-NR guard must detect the
+        > 5 % residual and raise GibbsDivergenceError instead of returning
+        n_i = exp(100) ≈ 2.7e43 silently.
+        """
+        A = np.array(_EQ_A_RAW, dtype=float)
+        n_sp = A.shape[0]
+        # Pure carbon — no H, N, O available so all C-bearing species also bring
+        # unwanted O or H atoms; the NR cannot close the balance.
+        b = np.array([0.04, 0.0, 0.0, 0.0])
+        g_eff = np.zeros(n_sp)   # flat free energy → purest test of element balance
+
+        with pytest.raises(GibbsDivergenceError):
+            _gibbs_nr(b, A, g_eff)
+
+    def test_guard_overflow_values_never_returned(self):
+        """_gibbs_nr must never silently return n_i = exp(100) ≈ 2.7e43.
+
+        Overflow values arise when log(n_i) sits at the upper clip boundary.
+        With g_eff ≈ −500 for all species the NR pushes every log(n_i) to the
+        100 clip on the first iteration; element balance error is then ≫ 5 %
+        and the guard must intercept before returning.
+        """
+        A = np.array(_EQ_A_RAW, dtype=float)
+        n_sp = A.shape[0]
+        b = np.array([0.03, 0.06, 0.04, 0.06])   # RDX-like element ratios
+        # Strongly negative g_eff drives log_n = A@pi - g_eff → +inf → clips to 100
+        g_eff = np.full(n_sp, -500.0)
+
+        with pytest.raises(GibbsDivergenceError) as exc_info:
+            _gibbs_nr(b, A, g_eff)
+
+        assert "Element balance error" in str(exc_info.value)
+
+    # -- Misconfigured covolumes trigger the guard in _solve_gibbs_chno ----------
+
+    def test_guard_fires_when_all_carbon_species_overcovolume(self):
+        """Extreme covolumes on ALL carbon-carrying species must trigger GibbsDivergenceError.
+
+        When every C-containing species in _EQ_SPECIES has k_i = 100 000 cm³/mol
+        (≫ any physical value), the BKW fugacity correction suppresses all of
+        them to near zero.  With b_C > 0 (carbon-containing explosive) and no
+        available gas-phase sink for carbon, the element balance for C is
+        infeasible and the NR residual stays ≫ 5 %.  The guard must raise
+        GibbsDivergenceError instead of silently returning n_i = exp(100) ≈ 2.7×10⁴³.
+        """
+        import app.services.bkw_eos as _mod
+
+        # All species in _EQ_SPECIES that carry carbon (A_C > 0)
+        _CARBON_SPECIES = frozenset([
+            "CO2", "CO", "HCN", "CH2O2", "CH4", "C2H2", "C2H4", "C2H6", "CH2O",
+        ])
+        EXTREME_K = 100_000.0
+
+        def _patched_eq_covolume(sp: str, T: float) -> float:
+            if sp in _CARBON_SPECIES:
+                return EXTREME_K
+            return _mod._EQ_COVOLUMES.get(sp, 530.0)
+
+        # PETN element vector (mol/g): b_C > 0 so carbon must go somewhere
+        petn_b = np.array([
+            5.0 / 316.14,    # C
+            8.0 / 316.14,    # H
+            4.0 / 316.14,    # N
+            12.0 / 316.14,   # O
+        ])
+        V_cj = 3.0 / (4.0 * 1.770)   # γ=3 CJ specific volume for PETN
+
+        with patch.object(_mod, "_eq_covolume", side_effect=_patched_eq_covolume):
+            with pytest.raises(GibbsDivergenceError):
+                _solve_gibbs_chno(petn_b, T_K=3800.0, V_cm3_g=V_cj)
+
+    def test_predict_products_falls_back_to_sr_on_divergence(self):
+        """predict_products_chno must fall back to SR rules when _gibbs_nr diverges.
+
+        GibbsDivergenceError is a subclass of RuntimeError and is caught by the
+        bare `except Exception` handler inside predict_products_chno.  The SR
+        fallback returns t_cj_k == 0 and a non-empty gaseous product dict.
+        This test confirms that extreme covolume misconfiguration (all k_C-species
+        ≫ 1000) never causes the API to return astronomically wrong product fractions.
+        """
+        import app.services.bkw_eos as _mod
+
+        _CARBON_SPECIES = frozenset([
+            "CO2", "CO", "HCN", "CH2O2", "CH4", "C2H2", "C2H4", "C2H6", "CH2O",
+        ])
+        EXTREME_K = 100_000.0
+
+        def _patched_eq_covolume(sp: str, T: float) -> float:
+            if sp in _CARBON_SPECIES:
+                return EXTREME_K
+            return _mod._EQ_COVOLUMES.get(sp, 530.0)
+
+        petn = COMPOUNDS["PETN"]
+
+        with patch.object(_mod, "_eq_covolume", side_effect=_patched_eq_covolume):
+            p = predict_products_chno(
+                formula=petn["formula"],
+                mw_g_mol=petn["mw"],
+                Q_kJ_g=petn["Q_kJ_g"],
+                rho_g_cm3=petn["rho"],
+                D_m_s=petn["D_m_s"],
+            )
+
+        # SR fallback indicator: t_cj_k is 0 (Gibbs path not taken)
+        assert p.t_cj_k == 0.0, (
+            f"Expected SR fallback (t_cj_k=0) after Gibbs divergence, "
+            f"got t_cj_k={p.t_cj_k}"
+        )
+        # SR rules still produce a chemically sensible product set
+        assert p.n_gas > 0.0, "SR fallback must return positive gaseous product moles"
+        assert len(p.gaseous) > 0, "SR fallback must return a non-empty product dict"
+
+    def test_no_overflow_values_in_normal_operation(self):
+        """Normal compounds must never produce product fractions above physical limits.
+
+        n_i = exp(100) ≈ 2.7e43 mol/g is unphysical; the guard ensures such
+        values are caught before they reach the caller.
+        """
+        OVERFLOW_THRESHOLD = 1e30   # anything above this is unambiguously overflow
+
+        for name in COMPOUND_NAMES:
+            c = COMPOUNDS[name]
+            p = predict_products_chno(
+                formula=c["formula"], mw_g_mol=c["mw"],
+                Q_kJ_g=c["Q_kJ_g"], rho_g_cm3=c["rho"], D_m_s=c["D_m_s"],
+            )
+            for sp, mol_g in p.gaseous.items():
+                assert mol_g < OVERFLOW_THRESHOLD, (
+                    f"{name}: species {sp} has mol_g={mol_g:.3e} — overflow value "
+                    f"indicates the convergence guard is not working"
+                )
