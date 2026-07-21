@@ -1995,6 +1995,22 @@ def compute_cj(
         _det_products = _entries
         _det_excluded = _excl
 
+        # ── Gibbs solver convergence check ────────────────────────────────────
+        # If any NR/BKW/T-bisection loop exhausted its iteration budget the
+        # product distribution is an approximation, not a fully converged
+        # minimum.  Surface a warning so operators and integration tests can
+        # detect this without inspecting internal solver state.
+        if not getattr(_bkw_prods, "solver_converged", True):
+            _msg = (
+                "Gibbs solver convergence warning: one or more Newton-Raphson / "
+                "BKW-fugacity / T-bisection loops exhausted their iteration budget "
+                "without meeting the convergence criterion. Detonation product "
+                "fractions are approximate. Verify the formulation's elemental "
+                "composition and heat of formation."
+            )
+            logger.warning(_msg)
+            _detonation_warnings.append(_msg)
+
         # ── Brutto formula and molar mass of the HE fraction ─────────────
         _C_at = round(_blend_C * _he_formula_mw, 3)
         _H_at = round(_blend_H * _he_formula_mw, 3)
@@ -2200,6 +2216,7 @@ def compute_cj(
         "isentrope_table":          _isentrope_table,
         # ── Non-fatal computation warnings ──────────────────────────────────
         "detonation_warnings":      _detonation_warnings if _detonation_warnings else None,
+        "gibbs_solver_converged":   getattr(_bkw_prods, "solver_converged", True) if _bkw_prods is not None else None,
         # ── EOS calculation notes (echoed from solver constants) ────────────
         "eos_notes": {
             "equation_of_state":       "BKW EOS",

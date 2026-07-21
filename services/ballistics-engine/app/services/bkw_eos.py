@@ -237,6 +237,7 @@ class DetonationProducts(NamedTuple):
     mean_mw_gas: float           # mean MW of gaseous products (g/mol)
     t_cj_k: float = 0.0         # Chapman-Jouguet temperature (K); 0 when unavailable
     v_cj_cm3_g: float = 0.0     # BKW self-consistent CJ specific volume (cm³/g); 0 when unavailable
+    solver_converged: bool = True  # False if any NR/BKW/T-bisection loop exhausted its budget
 
 
 def _predict_products_sr(
@@ -1357,6 +1358,7 @@ def _gibbs_nr(
             pi[fi] = (math.log(n_g) + float(g_adj[k])) / float(col[k])
 
     n_i = _np.full(A_f.shape[0], 1e-10)
+    _nr_converged = False
     for _it in range(max_iter):
         log_n = A_f @ pi - g_adj
         _np.clip(log_n, -200.0, 100.0, out=log_n)
@@ -1365,6 +1367,7 @@ def _gibbs_nr(
         R = A_f.T @ n_i - b_f
         err = float(_np.max(_np.abs(R) / (_np.abs(b_f) + 1e-30)))
         if err < tol:
+            _nr_converged = True
             break
 
         J = (A_f * n_i[:, None]).T @ A_f
@@ -1381,7 +1384,7 @@ def _gibbs_nr(
             delta *= 2.5 / max_step
         pi += delta
 
-    return n_i
+    return n_i, _nr_converged
 
 
 # ── BKW-corrected Gibbs solver ────────────────────────────────────────────────
@@ -1417,19 +1420,34 @@ def _solve_gibbs_chno(
     O_eff = b[3] - b[1] / 2.0          # O remaining after all H → H₂O
     _allow_C_cond = O_eff < b[0] - 1e-9  # True only when C cannot all go to CO
 
-    for _bkw_it in range(max_bkw_iter if V_cm3_g > 0.0 else 1):
+    # Track NR convergence only.  The BKW outer loop is a successive-substitution
+    # fugacity correction: exhausting max_bkw_iter at temperatures away from T_CJ
+    # (during bisection) is normal — the loop still delivers a valid approximation.
+    # Only Newton-Raphson failure (element-balance residual never below tol) is a
+    # genuine sign of divergence, because that makes the returned mole fractions
+    # unreliable.
+    _any_nr_fail = False
+
+    _bkw_max = max_bkw_iter if V_cm3_g > 0.0 else 1
+    for _bkw_it in range(_bkw_max):
         g_eff = mu0 + bkw_corr
 
         if _allow_C_cond:
-            n_i_new = _gibbs_nr(b, A, g_eff, fixed_pots={0: mu0_C})
+            n_i_new, _ok1 = _gibbs_nr(b, A, g_eff, fixed_pots={0: mu0_C})
+            if not _ok1:
+                _any_nr_fail = True
             n_C_gas = float(A[:, 0] @ n_i_new)
             n_C_cond_new = b[0] - n_C_gas
 
             if n_C_cond_new < -1e-9:
-                n_i_new = _gibbs_nr(b, A, g_eff, fixed_pots=None)
+                n_i_new, _ok2 = _gibbs_nr(b, A, g_eff, fixed_pots=None)
+                if not _ok2:
+                    _any_nr_fail = True
                 n_C_cond_new = 0.0
         else:
-            n_i_new = _gibbs_nr(b, A, g_eff, fixed_pots=None)
+            n_i_new, _ok3 = _gibbs_nr(b, A, g_eff, fixed_pots=None)
+            if not _ok3:
+                _any_nr_fail = True
             n_C_cond_new = 0.0
 
         n_C_cond = max(0.0, n_C_cond_new)
@@ -1469,7 +1487,7 @@ def _solve_gibbs_chno(
         if mol > 1e-9:
             gas_mol_g[sp] = mol   # use canonical name; "CH2O2" is the formic-acid key
 
-    return gas_mol_g, n_C_cond
+    return gas_mol_g, n_C_cond, not _any_nr_fail
 
 
 def _compute_trace_radicals(
@@ -1603,26 +1621,32 @@ def _find_tcj_abs(
     T_lo: float = 1000.0,
     T_hi: float = 5500.0,
     n_bisect: int = 42,
-) -> "tuple[float, dict[str, float], float]":
+) -> "tuple[float, dict[str, float], float, bool]":
     """Bisect to find T_CJ where Σ nᵢ H°ᵢ(T) = ΔHf°(explosive)/MW.
 
     Uses absolute NASA-7 enthalpies (include ΔfH° via a₆).  This path is
     independent of the Kamlet-Jacobs Q_KJ parameter and gives EXPLO5-equivalent
     CJ temperatures when ΔHf°(explosive) is from NIST/Dobratz data.
 
-    Returns (T_CJ, gas_mol_g, n_C_cond).
+    Returns (T_CJ, gas_mol_g, n_C_cond, solver_ok).
+    solver_ok is False if any internal _solve_gibbs_chno call reported divergence.
     """
+    _bisect_solver_ok = True
+
     def _res(T: float) -> "tuple[float, dict, float]":
-        g, nc = _solve_gibbs_chno(b, T, V_cm3_g)
+        nonlocal _bisect_solver_ok
+        g, nc, _ok = _solve_gibbs_chno(b, T, V_cm3_g)
+        if not _ok:
+            _bisect_solver_ok = False
         return _cj_absolute_kj_g(T, g, nc) - hf_explosive_kj_g, g, nc
 
     r_lo, gas_lo, nc_lo = _res(T_lo)
     if r_lo >= 0.0:
-        return T_lo, gas_lo, nc_lo
+        return T_lo, gas_lo, nc_lo, _bisect_solver_ok
 
     r_hi, gas_hi, nc_hi = _res(T_hi)
     if r_hi <= 0.0:
-        return T_hi, gas_hi, nc_hi
+        return T_hi, gas_hi, nc_hi, _bisect_solver_ok
 
     gas_mid: "dict[str, float]" = {}
     nc_mid = 0.0
@@ -1638,7 +1662,7 @@ def _find_tcj_abs(
         else:
             T_hi = T_mid
 
-    return T_mid, gas_mid, nc_mid
+    return T_mid, gas_mid, nc_mid, _bisect_solver_ok
 
 
 def _find_tcj(
@@ -1648,22 +1672,28 @@ def _find_tcj(
     T_lo: float = 1000.0,
     T_hi: float = 5000.0,
     n_bisect: int = 42,
-) -> "tuple[float, dict[str, float], float]":
+) -> "tuple[float, dict[str, float], float, bool]":
     """Bisect to find T_CJ where Σ nᵢ·ΔHᵢ = Q_eff.
 
-    Returns (T_CJ, gas_mol_g, n_C_cond).
+    Returns (T_CJ, gas_mol_g, n_C_cond, solver_ok).
+    solver_ok is False if any internal _solve_gibbs_chno call reported divergence.
     """
+    _bisect_solver_ok = True
+
     def _res(T: float) -> "tuple[float, dict, float]":
-        g, nc = _solve_gibbs_chno(b, T, V_cm3_g)
+        nonlocal _bisect_solver_ok
+        g, nc, _ok = _solve_gibbs_chno(b, T, V_cm3_g)
+        if not _ok:
+            _bisect_solver_ok = False
         return _cj_enthalpy_balance(T, g, nc) - Q_eff_kj_g, g, nc
 
     r_lo, gas_lo, nc_lo = _res(T_lo)
     if r_lo >= 0.0:
-        return T_lo, gas_lo, nc_lo
+        return T_lo, gas_lo, nc_lo, _bisect_solver_ok
 
     r_hi, gas_hi, nc_hi = _res(T_hi)
     if r_hi <= 0.0:
-        return T_hi, gas_hi, nc_hi
+        return T_hi, gas_hi, nc_hi, _bisect_solver_ok
 
     gas_mid: "dict[str, float]" = {}
     nc_mid = 0.0
@@ -1679,7 +1709,7 @@ def _find_tcj(
         else:
             T_hi = T_mid
 
-    return T_mid, gas_mid, nc_mid
+    return T_mid, gas_mid, nc_mid, _bisect_solver_ok
 
 
 # ── CH₂O₂ (formic acid) post-equilibration ──────────────────────────────────
@@ -1895,6 +1925,7 @@ def predict_products_chno(
     # Resolved BKW-consistent CJ volume (set during coupled iteration below).
     v_cj_bkw: float = 0.0
 
+    _solver_ok_all = True   # accumulated convergence flag across all solver calls
     try:
         if hf_known is not None:
             # ── BKW self-consistent CJ iteration ─────────────────────────────
@@ -1913,28 +1944,40 @@ def predict_products_chno(
             pv_abs_kj_g = (D_m_s ** 2 / (300.0 * 1e6)
                            if D_m_s is not None and D_m_s > 1000.0 else 0.0)
             hf_kj_g = hf_known / mw_g_mol + pv_abs_kj_g
-            T_cj, gas_mol_g, n_C_cond = _find_tcj_abs(b, hf_kj_g, V_cj)
+            T_cj, gas_mol_g, n_C_cond, _ok0 = _find_tcj_abs(b, hf_kj_g, V_cj)
+            if not _ok0:
+                _solver_ok_all = False
 
+            _t_loop_converged = True  # assume converged unless outer loop exhausts
             if P_cj_kj_gpa > 0.0:
                 V0 = 1.0 / rho_g_cm3
+                _t_loop_converged = False
                 for _outer in range(4):
                     v_new = _find_vcj_bkw(gas_mol_g, T_cj, P_cj_kj_gpa)
                     if v_new is None:
+                        _t_loop_converged = True  # V_CJ not bracketed → accept current state
                         break
                     pv_new = 0.5 * P_cj_kj_gpa * (V0 - v_new)
-                    T_new, gas_new, nc_new = _find_tcj_abs(
+                    T_new, gas_new, nc_new, _ok_inner = _find_tcj_abs(
                         b, hf_known / mw_g_mol + pv_new, v_new
                     )
+                    if not _ok_inner:
+                        _solver_ok_all = False
                     converged = abs(T_new - T_cj) < 30.0
                     T_cj, gas_mol_g, n_C_cond, v_cj_bkw = (
                         T_new, gas_new, nc_new, v_new
                     )
                     if converged:
+                        _t_loop_converged = True
                         break
+            if not _t_loop_converged:
+                _solver_ok_all = False
         else:
             # Sensible-heat balance: Σ nᵢ ΔH°ᵢ(298→T_CJ) = Q_KJ + PV_work
             Q_eff = Q_kJ_g + pv_kj_g
-            T_cj, gas_mol_g, n_C_cond = _find_tcj(b, Q_eff, V_cj)
+            T_cj, gas_mol_g, n_C_cond, _ok_q = _find_tcj(b, Q_eff, V_cj)
+            if not _ok_q:
+                _solver_ok_all = False
     except Exception:
         return _predict_products_sr(formula, mw_g_mol)
 
@@ -1988,5 +2031,6 @@ def predict_products_chno(
         mean_mw_gas=mean_mw,
         t_cj_k=round(T_cj, 1),
         v_cj_cm3_g=round(v_cj_bkw, 6),
+        solver_converged=_solver_ok_all,
     )
 

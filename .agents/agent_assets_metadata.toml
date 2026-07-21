@@ -89,3 +89,9 @@ id = "Uib9DcATGFo8kWG4FFJ6P"
 uri = "file://.local/outputs/Chemical-Simulator.pdf"
 type = "pdf"
 title = "Chemical Simulator.pdf"
+
+[[outputs]]
+id = "uCr_BsNjMWoyfXSo9J7NW"
+uri = "file://exports/DETONEX_Specification_v2.0.docx"
+type = "word_document"
+title = "Detonex Ballistics Designer — Product Specification v2.0"
