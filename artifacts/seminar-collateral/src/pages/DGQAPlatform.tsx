@@ -152,10 +152,12 @@ export default function DGQAPlatform() {
           <p className="text-base leading-relaxed mb-4">
             Contact us for an early-access discussion. We are looking for 2–3 DGQA establishments to participate in a pilot programme before end-2026.
           </p>
-          <div className="flex items-center gap-6 text-base font-bold">
-            <span className="text-accent">contact@valyris.in</span>
+          <div className="flex items-center gap-4 text-base font-bold flex-wrap">
+            <span className="text-accent">valyrissystems@gmail.com</span>
             <span className="text-white/60">|</span>
-            <span className="text-accent">valyris.in</span>
+            <span className="text-accent">Mrudul Jadhav: 8378086441</span>
+            <span className="text-white/60">|</span>
+            <span className="text-accent">Chetan Bhongale: 9011852526</span>
           </div>
         </div>
 

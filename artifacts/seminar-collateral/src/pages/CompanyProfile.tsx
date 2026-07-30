@@ -103,10 +103,12 @@ export default function CompanyProfile() {
       {/* Contact Block */}
       <div className="bg-accent/10 border-2 border-accent p-6 rounded">
         <div className="text-center">
-          <div className="flex items-center justify-center gap-6 text-lg font-black text-primary mb-2">
-            <span>valyris.in</span>
+          <div className="flex items-center justify-center gap-4 text-base font-black text-primary mb-2 flex-wrap">
+            <span>valyrissystems@gmail.com</span>
             <span className="text-accent">|</span>
-            <span>contact@valyris.in</span>
+            <span>Mrudul Jadhav: 8378086441</span>
+            <span className="text-accent">|</span>
+            <span>Chetan Bhongale: 9011852526</span>
           </div>
           <p className="text-sm font-bold text-primary/70 mt-3">
             Authorised personnel only — Confidential

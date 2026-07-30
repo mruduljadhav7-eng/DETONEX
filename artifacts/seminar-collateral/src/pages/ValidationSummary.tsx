@@ -194,7 +194,7 @@ export default function ValidationSummary() {
             Full validation report including raw solver outputs, EXPLO5 comparison tables, and sensitivity analyses is available to qualified defence establishments under NDA.
           </p>
           <p className="text-base font-bold mt-3 text-accent">
-            Contact: contact@valyris.in
+            Contact: valyrissystems@gmail.com | Mrudul Jadhav: 8378086441 | Chetan Bhongale: 9011852526
           </p>
         </div>
 

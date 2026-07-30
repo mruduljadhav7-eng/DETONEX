@@ -130,7 +130,7 @@ export default function CompetitiveLandscape() {
       <div className="absolute bottom-12 left-12 right-12 pt-4 border-t border-accent">
         <div className="flex items-center justify-between text-sm">
           <div className="text-primary font-semibold">
-            valyris.in
+            valyrissystems@gmail.com &nbsp;|&nbsp; Mrudul Jadhav: 8378086441 &nbsp;|&nbsp; Chetan Bhongale: 9011852526
           </div>
           <div className="text-primary/70 font-medium">
             Confidential — DGQA Seminar, Pune, 31 July 2026

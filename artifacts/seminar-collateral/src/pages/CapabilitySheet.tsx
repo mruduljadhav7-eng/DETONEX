@@ -99,8 +99,9 @@ export default function CapabilitySheet() {
       <div className="absolute bottom-12 left-12 right-12 pt-6 border-t border-accent">
         <div className="flex items-center justify-between text-sm">
           <div className="flex items-center gap-6 text-primary font-semibold">
-            <span>valyris.in</span>
-            <span>contact@valyris.in</span>
+            <span>valyrissystems@gmail.com</span>
+            <span>Mrudul Jadhav: 8378086441</span>
+            <span>Chetan Bhongale: 9011852526</span>
           </div>
           <div className="text-primary/70 font-medium">
             Confidential — DGQA Seminar, Pune, 31 July 2026
