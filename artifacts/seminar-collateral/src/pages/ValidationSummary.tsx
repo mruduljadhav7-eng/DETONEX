@@ -63,27 +63,6 @@ export default function ValidationSummary() {
           </table>
         </div>
 
-        {/* Validation Sources */}
-        <div className="mb-8">
-          <h3 className="text-base font-black text-primary mb-3 tracking-tight">
-            VALIDATION SOURCES
-          </h3>
-          <ul className="space-y-2 text-[15px] text-primary">
-            <li className="flex items-start gap-2">
-              <span className="text-accent font-black">•</span>
-              <span>EXPLO5 V6 (OZM Research, Czech Republic)</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-accent font-black">•</span>
-              <span>Dobratz & Crawford, LLNL Explosives Handbook</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-accent font-black">•</span>
-              <span>JANAF Thermochemical Tables, 4th edition</span>
-            </li>
-          </ul>
-        </div>
-
         {/* Callout */}
         <div className="bg-accent/10 border-2 border-accent p-5 rounded">
           <p className="text-[15px] font-bold text-primary leading-relaxed">
