@@ -1800,14 +1800,36 @@ def _compute_trace_radicals(
     # Physical BKWN covolumes for trace species (k_O2=600, NOT the artificially
     # elevated 1200 used in the Gibbs solver for stability).
     _K_TRACE: "dict[str, float]" = {
+        # Trace radical species (Kp post-processed, not in _EQ_SPECIES)
         "OH": 530.0, "H": 200.0, "O": 200.0, "N": 200.0, "NH2": 200.0,
-        "H2": 176.0, "O2": 600.0, "H2O": 270.0, "N2": 380.0, "NH3": 380.0,
-        "CO": 400.0, "CO2": 600.0, "HCN": 530.0, "CH4": 530.0, "NO": 800.0,
-        "N2O": 530.0, "CH2O": 530.0, "CH2O2": 530.0,
-        # Δn = −2 condensation products — BKW-enhanced but pressure-saturated
+        # Primary Gibbs-pool species (all 19 in _EQ_SPECIES must appear here)
+        "N2": 380.0, "H2O": 270.0, "CO2": 600.0, "CO": 400.0,
+        "H2": 176.0, "O2": 600.0, "NH3": 380.0, "HCN": 530.0,
+        "CH2O2": 530.0, "CH4": 530.0, "NO": 800.0,
+        "C2H4": 530.0,   # ethylene — standard BKWN literature covolume
+        "C2H6": 530.0,   # ethane   — standard BKWN literature covolume
+        "N2O": 530.0, "CH2O": 530.0,
         "N2H4": 380.0,   # hydrazine (BKWN-1 covolume, same as NH₃ family)
         "CH3OH": 530.0,  # methanol (standard BKWN literature covolume)
+        "H2O2": 530.0,   # hydrogen peroxide — standard BKWN covolume
+        "HCNO": 530.0,   # isocyanic acid (HNCO) — standard BKWN covolume
     }
+
+    # Coverage guard: any Gibbs-pool species not in _K_TRACE silently falls
+    # back to k=380 cm³/mol when computing K̄ and the reaction Δk terms.
+    # Log a warning so engineers adding new pool species see an actionable
+    # diagnostic rather than a silent calibration error.
+    _missing_covol = [sp for sp in gas_mol_g if sp not in _K_TRACE]
+    if _missing_covol:
+        _log.warning(
+            "_compute_trace_radicals: species %s have no entry in _K_TRACE; "
+            "BKW fugacity correction falls back to k=380 cm³/mol for these "
+            "species, which may give incorrect trace concentrations and corrupt "
+            "entropy.  Add covolumes to _K_TRACE inside _compute_trace_radicals "
+            "to suppress this warning.",
+            _missing_covol,
+        )
+
     bkw_fx = 0.0   # f(x) = x(1+Bx)exp(Bx); 0 → no BKW correction
     K_bar  = 380.0  # fallback
     if V_cj_cm3_g > 1e-10:
