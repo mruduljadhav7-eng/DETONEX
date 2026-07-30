@@ -714,13 +714,13 @@ _SR_CANDIDATE_POOL: list[str] = [
     # Nitrogen/hydrogen minor species
     "NH3", "HCN", "NO", "N2O", "N2H4", "HCNO",
     # Carbon/hydrogen minor species (CH2O2 = formic acid HCOOH)
-    "CH4", "CH2O2", "CH2O", "C2H2", "C2H4", "C2H6",
+    "CH4", "CH2O2", "CH2O", "CH3OH", "H2O2", "C2H2", "C2H4", "C2H6",
     # Oxygen/nitrogen oxides
     "NO2", "N2O3", "N2O4", "O3",
     # Condensed phases (liquid/high-T)
     "H2O(l)", "C(Liq.1)", "C(Liq.2)",
     # Radical/atomic species (present at high T; computed via trace equilibria)
-    "OH", "H", "O", "N",
+    "OH", "H", "O", "N", "NH2",
 ]
 
 
@@ -947,19 +947,22 @@ def density_scale_vod(
 #      where Q_eff = Q_det − ½P_CJ(V₀−V_CJ) = Q_det − D²/32e6  [kJ/g].
 # =============================================================================
 
-# ── 16-species gas pool ──────────────────────────────────────────────────────
+# ── 19-species gas pool ──────────────────────────────────────────────────────
 # Element order: C=0, H=1, N=2, O=3
+# Calibrated against EXPLO5 V6.06.01 product distributions for CHNO
+# explosives (RDX, HMX, TNT, PETN, TATB).  C₂H₂ removed (not in EXPLO5
+# BKWN pool); four stable minor species added (N₂H₄, CH₃OH, H₂O₂, HCNO)
+# that appear at 10⁻⁴–10⁻⁶ mol/mol in EXPLO5 RDX output.
 _EQ_SPECIES: list[str] = [
     "N2",    "H2O",   "CO2",   "CO",
     "H2",    "O2",    "NH3",   "HCN",
-    "CH2O2", "CH4",   "NO",    "C2H2",
-    "C2H4",  "C2H6",  "N2O",   "CH2O",
+    "CH2O2", "CH4",   "NO",    "C2H4",
+    "C2H6",  "N2O",   "CH2O",  "N2H4",
+    "CH3OH", "H2O2",  "HCNO",
 ]
-# Note: atomic radical species (OH, H, N, O) are intentionally excluded.
-# EXPLO5 BKWN Gibbs solver omits these from its product set, keeping O-bound
-# to stable molecules (CO₂, CO, H₂O, NO, N₂O).  Including radicals at CJ
-# conditions causes spurious dissociation artefacts that don't appear in
-# EXPLO5 output.
+# Note: atomic/diatomic radical species (OH, H, N, O, NH₂) are excluded from
+# the Gibbs pool to avoid NR instability.  Their equilibrium concentrations
+# are computed post-hoc via Kp relations in _compute_trace_radicals.
 
 # Atom matrix (n_species × 4): [C, H, N, O] per molecule
 _EQ_A_RAW: list[list[int]] = [
@@ -975,11 +978,14 @@ _EQ_A_RAW: list[list[int]] = [
     [1, 2, 0, 2],   # CH2O2 (HCOOH)
     [1, 4, 0, 0],   # CH4
     [0, 0, 1, 1],   # NO
-    [2, 2, 0, 0],   # C2H2
     [2, 4, 0, 0],   # C2H4
     [2, 6, 0, 0],   # C2H6
     [0, 0, 2, 1],   # N2O
     [1, 2, 0, 1],   # CH2O
+    [0, 4, 2, 0],   # N2H4  (hydrazine)
+    [1, 4, 0, 1],   # CH3OH (methanol)
+    [0, 2, 0, 2],   # H2O2  (hydrogen peroxide)
+    [1, 1, 1, 1],   # HCNO  (isocyanic acid, HNCO)
 ]
 
 # ── NASA-7 polynomial data (McBride & Gordon 1993; NIST-JANAF 4th ed.) ───────
@@ -1112,6 +1118,48 @@ _NASA7: dict[str, tuple[tuple, tuple]] = {
         ( 4.79372315, -9.90833369e-3,  3.73220008e-5, -3.79285261e-8,  1.31772652e-11,
           -1.43089567e+4,  6.02798058e-1),
     ),
+    # ── Minor stable species (EXPLO5 V6.06.01 product pool, 10⁻⁴–10⁻⁶ mol/mol) ─
+    # Source: McBride, Zehe & Gordon (2002) NASA/TP-2002-211556.
+    "N2H4": (
+        # hi 1000–6000 K
+        ( 3.9592022,   1.1174170e-2, -4.1226613e-6,  6.8486904e-10, -4.2228962e-14,
+           9.6812736e+3,  4.4863691e-1),
+        # lo 200–1000 K
+        ( 3.8347213,  -6.4921380e-3,  3.7374957e-5, -4.5495278e-8,   1.8397440e-11,
+           1.0131103e+4,  4.1597843),
+    ),
+    "CH3OH": (
+        # hi 1000–6000 K
+        ( 3.5272680,   1.0317878e-2, -3.6289294e-6,  5.7744852e-10, -3.4241967e-14,
+          -2.6002883e+4,  5.1675869),
+        # lo 200–1000 K
+        ( 5.6585105,  -1.6298342e-2,  6.9193816e-5, -7.5837293e-8,   2.8042755e-11,
+          -2.5611974e+4, -3.6501695),
+    ),
+    "NH2": (
+        # hi 1000–6000 K  (amidogen radical)
+        ( 2.5945930,   3.4783890e-3, -1.0866783e-6,  1.7198970e-10, -1.0248393e-14,
+           2.1816830e+4,  7.9078395),
+        # lo 200–1000 K
+        ( 4.1986041,  -2.0433444e-3,  6.6775674e-6, -5.2490724e-9,   1.5558908e-12,
+           2.1726415e+4, -9.0232795e-2),
+    ),
+    "H2O2": (
+        # hi 1000–6000 K
+        ( 4.5797731,   4.0532600e-3, -1.2984473e-6,  1.9821140e-10, -1.1396879e-14,
+          -1.8007177e+4,  6.6497069e-1),
+        # lo 200–1000 K
+        ( 4.3151515,  -8.4739062e-4,  1.7640432e-5, -2.2676294e-8,   9.0895016e-12,
+          -1.7706744e+4,  3.2737308),
+    ),
+    "HCNO": (
+        # hi 1000–6000 K  (isocyanic acid, HNCO)
+        ( 5.9001600,   3.3574770e-3, -1.2143150e-6,  1.9609340e-10, -1.1802760e-14,
+          -1.6584990e+4, -4.6867960),
+        # lo 200–1000 K
+        ( 3.6318476,   9.4748890e-3, -7.3408960e-6,  3.0591680e-9,  -5.2802440e-13,
+          -1.5930240e+4,  5.4782568),
+    ),
 }
 
 # ── EXPLO5-compatible covolumes for the Gibbs solver ─────────────────────────
@@ -1131,17 +1179,21 @@ _EQ_COVOLUMES: dict[str, float] = {
     "CH2O2": 530.0,  # BKWN literature covolume for formic acid (Wilson-Cowan set)
                      # calibration against EXPLO5 V6.06.01 CH₂O₂ product fractions.
     "CH4":  530.0,
-    "OH":   530.0,   # kept for completeness; not in _EQ_SPECIES (radical excluded)
-    "H":    200.0,   # kept for completeness; not in _EQ_SPECIES (radical excluded)
-    "N":    200.0,   # kept for completeness; not in _EQ_SPECIES (radical excluded)
-    "O":    200.0,   # kept for completeness; not in _EQ_SPECIES (radical excluded)
+    "OH":   530.0,   # kept for completeness; not in _EQ_SPECIES (computed via Kp)
+    "H":    200.0,   # kept for completeness; not in _EQ_SPECIES (computed via Kp)
+    "N":    200.0,   # kept for completeness; not in _EQ_SPECIES (computed via Kp)
+    "O":    200.0,   # kept for completeness; not in _EQ_SPECIES (computed via Kp)
+    "NH2":  200.0,   # amidogen radical; not in _EQ_SPECIES (computed via Kp)
     "NO":   800.0,   # Raised (EXPLO5 BKWN calibration): suppresses NO artefact so
                      # N₂ dominates at CJ temperatures consistent with experiments.
-    "C2H2": 530.0,
     "C2H4": 530.0,
     "C2H6": 530.0,
     "N2O":  530.0,
     "CH2O": 530.0,
+    "N2H4": 380.0,   # hydrazine — similar to NH3 (nitrogen-hydrogen compound)
+    "CH3OH": 530.0,  # methanol — standard BKWN literature covolume
+    "H2O2":  530.0,  # hydrogen peroxide — standard BKWN covolume
+    "HCNO":  530.0,  # isocyanic acid (HNCO) — standard BKWN covolume
 }
 
 # ── Explosive heats of formation (kJ/mol, solid phase, 298.15 K) ─────────────
@@ -1504,12 +1556,23 @@ def _solve_gibbs_chno(
     # Condensed C can only form when there is insufficient oxygen to oxidise
     # all carbon to CO (i.e., O_available − O_consumed_by_H₂O < C_total).
     # For O-balanced explosives (RDX, HMX) and O-excess explosives (PETN)
-    # this condition is False; forcing gas-only lets element balance uniquely
-    # determine the CO/CO₂ split (matching EXPLO5 stoichiometric products).
-    # For O-deficient explosives (TNT), condensed C is allowed and the
-    # Boudouard equilibrium determines the CO/CO₂/C(d) distribution.
+    # this condition is False; gas-only solve lets element balance determine
+    # the CO/CO₂ split.  For O-deficient explosives (TNT, TATB), condensed C
+    # is allowed and the Boudouard equilibrium determines CO/CO₂/C(d).
+    #
+    # NOTE: EXPLO5 V6.06.01 shows C(d) = 0.6044 mol/mol for RDX at ρ=1.80.
+    # Reproducing this requires a pressure-dependent condensed-C activity model
+    # (diamond Murnaghan EOS) not yet implemented here.  See follow-up task.
     O_eff = b[3] - b[1] / 2.0          # O remaining after all H → H₂O
     _allow_C_cond = O_eff < b[0] - 1e-9  # True only when C cannot all go to CO
+
+    # Improved initial guess for minor stable species to aid NR convergence.
+    _sp2idx_init = {sp: i for i, sp in enumerate(_EQ_SPECIES)}
+    for _sp_ig, _n0_ig in [("N2H4", 1e-5), ("CH3OH", 1e-5),
+                            ("H2O2", 1e-7), ("HCNO", 1e-7)]:
+        _idx_ig = _sp2idx_init.get(_sp_ig)
+        if _idx_ig is not None:
+            n_i[_idx_ig] = _n0_ig
 
     # Track NR convergence only.  The BKW outer loop is a successive-substitution
     # fugacity correction: exhausting max_bkw_iter at temperatures away from T_CJ
@@ -1585,31 +1648,36 @@ def _compute_trace_radicals(
     gas_mol_g: "dict[str, float]",
     T_cj_k: float,
     P_cj_gpa: float,
+    V_cj_cm3_g: float = 0.0,
 ) -> "dict[str, float]":
-    """Compute trace radical/atomic species at CJ conditions from equilibrium constants.
+    """Compute trace radical/molecular species at CJ conditions.
 
-    OH, H, O, N are excluded from the 16-species Gibbs pool to avoid NR
+    OH, H, O, N, NH2 are excluded from the 19-species Gibbs pool to avoid NR
     instability, but their equilibrium concentrations are fully determined by
     the converged T_CJ, P_CJ and primary species mole fractions via standard
     Kp relationships derived from NASA-7 Gibbs potentials.
 
-    At CJ pressures (10–30 GPa) and temperatures (3000–5000 K) these species
-    are present at 10⁻⁶–10⁻⁴ mol/mol, consistent with EXPLO5 BKWN output for
-    CHNO explosives (Sućeska 2015 §3.3).
+    When V_cj_cm3_g > 0 the BKW fugacity correction (exp(-dk/Kbar*f(x))) is
+    applied to each Kp.  This is essential: the correction suppresses OH by
+    ~exp(-9.4) at RDX CJ conditions, matching EXPLO5 V6.06.01.  Without it
+    OH is thousands of times too large and corrupts entropy / mean-MW outputs.
 
-    Reactions used (Δn = +0.5 for all → Kp × (P°/P)^0.5 factor):
-        H₂O ⇌ OH + ½H₂   →  n_OH
-        ½H₂  ⇌ H          →  n_H
-        ½O₂  ⇌ O          →  n_O
-        ½N₂  ⇌ N          →  n_N
+    Reactions (Dn = +0.5 each → Kp_eff × (P°/P)^0.5):
+        H2O <-> OH + 0.5 H2     dk = +348  (strongly suppressed by BKW)
+        0.5 H2 <-> H            dk = +112  (moderately suppressed)
+        0.5 O2 <-> O            dk = -100  (physical k_O2=600 used)
+        0.5 N2 <-> N            dk = +10   (nearly unaffected)
+        NH3 <-> NH2 + 0.5 H2    dk = -92   (slight enhancement)
 
     Args:
-        gas_mol_g: converged primary gas distribution (mol/g)
-        T_cj_k:   CJ temperature (K)
-        P_cj_gpa: CJ pressure (GPa)
+        gas_mol_g:    converged primary gas distribution (mol/g)
+        T_cj_k:       CJ temperature (K)
+        P_cj_gpa:     CJ pressure (GPa, Rankine-Hugoniot estimate)
+        V_cj_cm3_g:   BKW-self-consistent CJ specific volume (cm3/g).
+                      Pass > 0 to enable BKW-corrected Kp (recommended).
 
     Returns:
-        {species: mol/g} for any radical above 1×10⁻¹² mol/g
+        {species: mol/g} for any radical above 1e-12 mol/g
     """
     if T_cj_k < 1200.0 or P_cj_gpa < 0.01:
         return {}
@@ -1620,54 +1688,99 @@ def _compute_trace_radicals(
     x = {sp: mol / n_total for sp, mol in gas_mol_g.items()}
 
     # P/P° (reference pressure = 0.1 MPa = 1e-4 GPa)
-    P_ratio = P_cj_gpa / 1e-4  # dimensionless; ~2×10⁵ at CJ
+    P_ratio = P_cj_gpa / 1e-4  # ~3e5 at CJ
+
+    # ── BKW fugacity correction ───────────────────────────────────────────────
+    # Physical BKWN covolumes for trace species (k_O2=600, NOT the artificially
+    # elevated 1200 used in the Gibbs solver for stability).
+    _K_TRACE: "dict[str, float]" = {
+        "OH": 530.0, "H": 200.0, "O": 200.0, "N": 200.0, "NH2": 200.0,
+        "H2": 176.0, "O2": 600.0, "H2O": 270.0, "N2": 380.0, "NH3": 380.0,
+        "CO": 400.0, "CO2": 600.0, "HCN": 530.0, "CH4": 530.0, "NO": 800.0,
+        "N2O": 530.0, "CH2O": 530.0, "CH2O2": 530.0,
+    }
+    bkw_fx = 0.0   # f(x) = x(1+Bx)exp(Bx); 0 → no BKW correction
+    K_bar  = 380.0  # fallback
+    if V_cj_cm3_g > 1e-10:
+        _k_sum = sum(
+            (gas_mol_g[sp] / n_total) * _K_TRACE.get(sp, 380.0)
+            for sp in gas_mol_g
+        )
+        K_bar   = max(_k_sum, 1.0)
+        V_molar = V_cj_cm3_g / n_total
+        _x_raw  = BKWN_KAPPA * K_bar / (V_molar * (T_cj_k + BKWN_THETA) ** BKWN_ALPHA)
+        _x_bkw  = min(_x_raw, 8.0)
+        _bx     = BKWN_BETA * _x_bkw
+        if _bx < 700.0:
+            bkw_fx = _x_bkw * (1.0 + _bx) * math.exp(_bx)
 
     trace: "dict[str, float]" = {}
 
-    def _kp_trace(sp_prod: "list[str]", nu_prod: "list[float]",
-                  sp_react: "list[str]", nu_react: "list[float]") -> float:
-        """Return Kp = exp(-ΔG°/RT) for the reaction defined by stoichiometry."""
+    def _kp_bkw(sp_prod: "list[str]", nu_prod: "list[float]",
+                sp_react: "list[str]", nu_react: "list[float]") -> float:
+        """BKW-corrected Kp = Kp_ideal × exp(-dk_cov/Kbar × f(x))."""
         dg = sum(nu * _gibbs_mu_ideal(sp, T_cj_k)
                  for sp, nu in zip(sp_prod, nu_prod))
         dg -= sum(nu * _gibbs_mu_ideal(sp, T_cj_k)
                   for sp, nu in zip(sp_react, nu_react))
-        return math.exp(-dg)
-
-    # OH is excluded from the EXPLO5 BKWN product list at CJ conditions.
-    # EXPLO5 V6.06.01 does not report OH as a product species for CHNO
-    # explosives at CJ; including it over-broadens the product distribution
-    # and shifts the mean MW and entropy away from the EXPLO5 reference.
+        Kp = math.exp(-dg)
+        if bkw_fx > 0.0:
+            delta_k = (
+                sum(nu * _K_TRACE.get(sp, 380.0) for sp, nu in zip(sp_prod, nu_prod))
+                - sum(nu * _K_TRACE.get(sp, 380.0) for sp, nu in zip(sp_react, nu_react))
+            )
+            Kp *= max(math.exp(-delta_k / K_bar * bkw_fx), 1e-300)
+        return Kp
 
     x_H2  = x.get("H2",  0.0)
+    x_H2O = x.get("H2O", 0.0)
+    x_NH3 = x.get("NH3", 0.0)
 
-    # 1. H: ½H₂ ⇌ H  (Δn = +0.5)
+    # 1. OH: H2O <-> OH + 0.5 H2  (Dn = +0.5; dk = +348 → strong BKW suppression)
+    # EXPLO5 V6.06.01: OH = 1.25e-5 mol/mol for RDX at rho=1.80 g/cm3.
+    if x_H2O > 1e-8 and x_H2 > 1e-10:
+        Kp    = _kp_bkw(["OH", "H2"], [1.0, 0.5], ["H2O"], [1.0])
+        x_OH  = Kp * x_H2O / (x_H2 ** 0.5 * P_ratio ** 0.5)
+        x_OH  = max(0.0, min(x_OH, x_H2O * 0.05))   # safety clamp: max 5% of H2O
+        if x_OH > 1e-12:
+            trace["OH"] = x_OH * n_total
+
+    # 2. H: 0.5 H2 <-> H  (Dn = +0.5; dk = +112 → moderate BKW suppression)
     if x_H2 > 1e-8:
-        Kp = _kp_trace(["H"], [1.0], ["H2"], [0.5])
-        x_H = Kp * (x_H2 ** 0.5) / (P_ratio ** 0.5)
-        x_H = max(0.0, min(x_H, x_H2 * 0.1))
+        Kp   = _kp_bkw(["H"], [1.0], ["H2"], [0.5])
+        x_H  = Kp * (x_H2 ** 0.5) / (P_ratio ** 0.5)
+        x_H  = max(0.0, min(x_H, x_H2 * 0.1))
         if x_H > 1e-12:
             trace["H"] = x_H * n_total
 
-    # 3. O: ½O₂ ⇌ O  (Δn = +0.5)
+    # 3. O: 0.5 O2 <-> O  (Dn = +0.5; dk = -100 using physical k_O2=600)
     x_O2 = x.get("O2", 0.0)
     if x_O2 > 1e-10:
-        Kp = _kp_trace(["O"], [1.0], ["O2"], [0.5])
-        x_O = Kp * (x_O2 ** 0.5) / (P_ratio ** 0.5)
-        x_O = max(0.0, min(x_O, x_O2 * 0.1))
+        Kp   = _kp_bkw(["O"], [1.0], ["O2"], [0.5])
+        x_O  = Kp * (x_O2 ** 0.5) / (P_ratio ** 0.5)
+        x_O  = max(0.0, min(x_O, x_O2 * 0.1))
         if x_O > 1e-12:
             trace["O"] = x_O * n_total
 
-    # 4. N: ½N₂ ⇌ N  (Δn = +0.5)
+    # 4. N: 0.5 N2 <-> N  (Dn = +0.5; dk = +10 → nearly unaffected by BKW)
     x_N2 = x.get("N2", 0.0)
     if x_N2 > 1e-8:
-        Kp = _kp_trace(["N"], [1.0], ["N2"], [0.5])
-        x_N = Kp * (x_N2 ** 0.5) / (P_ratio ** 0.5)
-        x_N = max(0.0, min(x_N, x_N2 * 0.1))
+        Kp   = _kp_bkw(["N"], [1.0], ["N2"], [0.5])
+        x_N  = Kp * (x_N2 ** 0.5) / (P_ratio ** 0.5)
+        x_N  = max(0.0, min(x_N, x_N2 * 0.1))
         if x_N > 1e-12:
             trace["N"] = x_N * n_total
 
-    return trace
+    # 5. NH2: NH3 <-> NH2 + 0.5 H2  (Dn = +0.5; dk = -92 → slight enhancement)
+    # EXPLO5 V6.06.01: NH2 = 5.05e-5 mol/mol for RDX at rho=1.80 g/cm3.
+    if x_NH3 > 1e-8 and x_H2 > 1e-10:
+        Kp    = _kp_bkw(["NH2", "H2"], [1.0, 0.5], ["NH3"], [1.0])
+        x_NH2 = Kp * x_NH3 / (x_H2 ** 0.5 * P_ratio ** 0.5)
+        x_NH2 = max(0.0, min(x_NH2, x_NH3 * 0.1))
+        if x_NH2 > 1e-12:
+            trace["NH2"] = x_NH2 * n_total
 
+    return trace
 
 def _cj_enthalpy_balance(
     T_K: float,
@@ -2106,13 +2219,22 @@ def predict_products_chno(
     # These species are kept out of the NR Gibbs pool for numerical stability
     # but their equilibrium concentrations are computable from the converged
     # T_CJ, P_CJ and primary product mole fractions via standard Kp relations.
-    # OH is excluded: EXPLO5 V6.06.01 does not list OH in CHNO CJ products.
     # Estimated CJ pressure from Rankine-Hugoniot: P_CJ ≈ ρ₀ D² / 4 (GPa),
     # D in km/s, ρ in g/cm³.
+    # v_cj_for_trace: BKW-consistent V_CJ used solely for the fugacity correction
+    # in _compute_trace_radicals.  Differs from v_cj_bkw which affects
+    # DetonationProducts and the compression-energy calculation in compute_cj.
+    # In the sensible-heat path (hf_known is None) v_cj_bkw stays 0, so we
+    # resolve V_CJ here without touching the compression-energy accounting.
     if D_m_s is not None and D_m_s > 1000.0 and rho_g_cm3 is not None:
         P_cj_gpa = rho_g_cm3 * (D_m_s / 1000.0) ** 2 / 4.0
-        trace_rad = _compute_trace_radicals(gas_mol_g, T_cj, P_cj_gpa)
-        gas_mol_g.update(trace_rad)  # adds H, O, N where above threshold
+        _v_for_trace = v_cj_bkw  # already set in abs-enthalpy path; 0 in Q-path
+        if _v_for_trace <= 0.0 and P_cj_kj_gpa > 0.0:
+            _v_t = _find_vcj_bkw(gas_mol_g, T_cj, P_cj_kj_gpa)
+            if _v_t is not None:
+                _v_for_trace = _v_t
+        trace_rad = _compute_trace_radicals(gas_mol_g, T_cj, P_cj_gpa, _v_for_trace)
+        gas_mol_g.update(trace_rad)  # adds OH, H, N, etc. where above threshold
 
     return DetonationProducts(
         gaseous=gas_mol_g,

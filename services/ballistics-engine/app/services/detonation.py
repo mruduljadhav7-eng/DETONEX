@@ -1237,6 +1237,10 @@ _SPECIES_HF298_KJ_MOL: dict[str, float] = {
     "CH4":   -74.6,    # methane (gas)
     "H2O2":  -136.3,   # hydrogen peroxide (gas)
     "OH":    +39.0,    # hydroxyl radical (gas)
+    "N2H4":  +50.6,    # hydrazine (gas)
+    "CH3OH": -200.7,   # methanol (gas)
+    "NH2":   +188.7,   # amidogen radical (gas)
+    "HCNO":  -116.7,   # isocyanic acid HNCO (gas)
 }
 _R_JMK = 8.314  # J/(mol·K)
 # Reference pressure for BKW product entropy calculation.
