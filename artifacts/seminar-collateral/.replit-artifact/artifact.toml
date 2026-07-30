@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/seminar-collateral/"
+title = "Valyris Systems — DGQA Seminar Collateral"
+version = "1.0.0"
+id = "artifacts/seminar-collateral"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/seminar-collateral/" ]
+localPort = 23590
+
+[services.development]
+run = "pnpm --filter @workspace/seminar-collateral run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/seminar-collateral", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/seminar-collateral/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23590"
+BASE_PATH = "/seminar-collateral/"
