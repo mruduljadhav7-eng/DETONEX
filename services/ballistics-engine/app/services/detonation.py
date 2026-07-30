@@ -2028,11 +2028,6 @@ def compute_cj(
         _brutto_formula = "".join(_bf_parts) if _bf_parts else None
         _molar_mass_g_mol = round(_he_formula_mw, 2)
 
-        # ── BKW-consistent Ec: update compression energy if V_CJ available ──
-        _v_cj_bkw = getattr(_bkw_prods, "v_cj_cm3_g", 0.0)
-        if _v_cj_bkw and _v_cj_bkw > 0.0:
-            _compression_energy = 0.5 * P_cj_gpa * (_V0_cm3_g - _v_cj_bkw) * 1000.0
-
         # ── Moles per formula unit of EM ─────────────────────────────────
         _n_gas_mol_g  = _bkw_prods.n_gas          # mol/g of HE
         _n_cond_mol_g = _bkw_prods.n_cond         # mol/g of HE

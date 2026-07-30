@@ -271,3 +271,91 @@ def test_no_condensed_carbon_gas_only_equilibrium(rdx_prods):
     assert ch2o2 >= 0.608, (
         f"CH2O2 = {ch2o2:.4f} mol/mol; expected ≥ 0.608 (≥ 0.5×EXPLO5 1.216 mol/mol)"
     )
+
+
+# ── 17. Per-gram blend convention regression ──────────────────────────────────
+def test_per_gram_blend_path_matches_direct_call():
+    """
+    Bug-A regression: predict_products_chno called with per-gram blend
+    (mw_g_mol=1.0, atom fractions in mol/g) must give the same product
+    distribution as the direct per-mol call (mw_g_mol=222.12, integer atoms).
+
+    detonation.py's compute_cj ALWAYS calls predict_products_chno with
+    mw_g_mol=1.0 and per-gram b[] fractions.  Before the formula_key
+    scale-invariance fix, this path silently fell to the Q-path (hf_known=None)
+    because round(3/222.12)=round(0.0135)=0, giving formula_key=(0,0,0,0).
+    The fix resolves the correct key via a b-vector tolerance match against
+    the _EXPLOSIVE_DHF_KJ_MOL table.
+
+    Requirements (compared against EXPLO5 V6.06.01 at ρ=1.80 g/cm³):
+      CH2O2 ≥ 0.60 mol/mol  (EXPLO5: 1.216)
+      H2O   ∈ [1.20, 2.20]  (EXPLO5: 1.683)
+      C(d)  ∈ [0.40, 0.85]  (EXPLO5: 0.604)
+      CO    ≥ 0.15 mol/mol  (EXPLO5: 0.450; architecture-limited by γ=3 bootstrap)
+      N2O   < 1e-2 mol/mol  (EXPLO5: ~3e-7; architecture-limited by T_CJ gap
+                             4550 K vs 3737 K; BKW Boudouard exchange gives ~5.6e-3)
+
+    The per-gram and direct calls must also match each other within 1% for
+    all major species (T_CJ, H2O, CH2O2, C(d), CO) — confirming path equivalence.
+    """
+    # Direct call: integer atom counts, explicit MW
+    p_direct = predict_products_chno(
+        RDX_FORMULA, RDX_MW,
+        Q_kJ_g=RDX_Q, rho_g_cm3=RDX_RHO, D_m_s=RDX_D,
+    )
+
+    # Per-gram blend call: mimics detonation.py compute_cj (mw_g_mol=1.0)
+    _mol_comp = 1.0 / RDX_MW
+    _blend = {
+        "C": _mol_comp * 3,
+        "H": _mol_comp * 6,
+        "N": _mol_comp * 6,
+        "O": _mol_comp * 6,
+    }
+    p_blend = predict_products_chno(
+        _blend, 1.0,
+        Q_kJ_g=RDX_Q, rho_g_cm3=RDX_RHO, D_m_s=RDX_D,
+    )
+
+    def mmol(p, sp):
+        return p.gaseous.get(sp, 0.0) * RDX_MW
+
+    # ── EXPLO5 V6.06.01 acceptability bounds (per-gram path) ──────────────
+    assert mmol(p_blend, "CH2O2") >= 0.60, (
+        f"blend: CH2O2 = {mmol(p_blend,'CH2O2'):.4f} mol/mol; expected ≥ 0.60"
+    )
+    h2o_b = mmol(p_blend, "H2O")
+    assert 1.20 <= h2o_b <= 2.20, (
+        f"blend: H2O = {h2o_b:.4f} mol/mol; expected [1.20, 2.20]"
+    )
+    c_cond_b = p_blend.condensed.get("C", 0.0) * RDX_MW
+    assert 0.40 <= c_cond_b <= 0.85, (
+        f"blend: C(d) = {c_cond_b:.4f} mol/mol; expected [0.40, 0.85]"
+    )
+    assert mmol(p_blend, "CO") >= 0.15, (
+        f"blend: CO = {mmol(p_blend,'CO'):.4f} mol/mol; expected ≥ 0.15"
+    )
+    n2o_b = mmol(p_blend, "N2O")
+    assert n2o_b < 1e-2, (
+        f"blend: N2O = {n2o_b:.6f} mol/mol; expected < 1e-2 "
+        f"(architecture-limited: BKW Boudouard exchange at T_CJ≈4550 K → ~5.6e-3; "
+        f"EXPLO5 3737 K gives ~3e-7 but our T_CJ gap prevents matching that level)"
+    )
+
+    # ── Path equivalence: per-gram must match direct within 1 % ──────────
+    def relerr(a, b):
+        return abs(a - b) / max(abs(b), 1e-12)
+
+    assert relerr(p_blend.t_cj_k or 0, p_direct.t_cj_k or 0) < 0.01, (
+        f"T_CJ mismatch: blend={p_blend.t_cj_k:.1f} K, direct={p_direct.t_cj_k:.1f} K"
+    )
+    for sp in ("H2O", "CH2O2", "CO"):
+        bd, dr = mmol(p_blend, sp), mmol(p_direct, sp)
+        assert relerr(bd, dr) < 0.01, (
+            f"{sp}: blend={bd:.5f} direct={dr:.5f} mol/mol — differ by > 1% "
+            f"(Bug-A regression: per-gram path must be equivalent to direct call)"
+        )
+    c_cond_d = p_direct.condensed.get("C", 0.0) * RDX_MW
+    assert relerr(c_cond_b, c_cond_d) < 0.01, (
+        f"C(d): blend={c_cond_b:.5f} direct={c_cond_d:.5f} mol/mol — differ by > 1%"
+    )

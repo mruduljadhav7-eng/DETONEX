@@ -963,6 +963,15 @@ _EQ_SPECIES: list[str] = [
 # Note: atomic/diatomic radical species (OH, H, N, O, NH₂) are excluded from
 # the Gibbs pool to avoid NR instability.  Their equilibrium concentrations
 # are computed post-hoc via Kp relations in _compute_trace_radicals.
+#
+# N2O ARCHITECTURE NOTE: N2O remains in the 19-species Gibbs pool.  Moving it
+# to trace-radical post-processing would require removing its sensible-heat
+# contribution from the Σnᵢ·H°ᵢ(T) balance used in _find_tcj_abs, causing
+# T_CJ to shift by +600 K for O-deficient explosives (TNT, TATB, CL-20) and
+# breaking existing calibrations.  At our T_CJ ≈ 4550 K the BKW-corrected
+# Boudouard exchange N2+CO2→CO+N2O (Δk=−50 cm³/mol) gives N2O ≈ 5.6×10⁻³
+# mol/mol — 12× smaller than the Springall-Roberts SR path (0.069 mol/mol)
+# and architecture-limited by the T_CJ gap to EXPLO5 (4550 K vs 3737 K).
 
 # Atom matrix (n_species × 4): [C, H, N, O] per molecule
 _EQ_A_RAW: list[list[int]] = [
@@ -1614,7 +1623,7 @@ def _solve_gibbs_chno(
     #   (EXPLO5 V6.06.01: RDX C(d) ≈ 0.604 mol/mol).
     #
     #   To reproduce this, the constrained Gibbs solve is enabled for near-
-    #   stoichiometric explosives (|O_eff − b_C| ≤ 2×10⁻⁶ mol/g) when the
+    #   stoichiometric explosives (|O_eff − b_C|/b_C ≤ 0.1%) when the
     #   BKW volume is known (V_cm3_g > 0) and a CJ pressure is supplied.
     #   The Murnaghan diamond EOS adds +ΔμC(P)/RT to the fixed C element
     #   potential to counteract the BKW over-enhancement and calibrate the
@@ -1625,8 +1634,17 @@ def _solve_gibbs_chno(
     #   constrained solve would produce a spurious n_C_cond > 0.
     O_eff = b[3] - b[1] / 2.0           # O remaining after all H → H₂O
     _allow_C_cond_stoich = O_eff < b[0] - 1e-9
-    # Murnaghan extension: near-stoichiometric region |O_eff - b_C| ≤ 2e-6
-    _is_near_stoich = abs(O_eff - b[0]) <= 2e-6
+    # Murnaghan extension — Bug B fix (scale-invariant threshold):
+    # The original absolute guard |O_eff - b_C| ≤ 2e-6 was calibrated for
+    # integer-ratio formulas (RDX per-mol: |3-3| = 0).  For per-gram blends
+    # (b in mol/g ≈ 0.01350) the same quantity is ≈ 5×10⁻⁶, which exceeds
+    # the threshold and silently suppresses the Murnaghan correction.
+    # Relative tolerance 0.1% of b_C fires for both representations:
+    #   per-mol  RDX: |3-3|/3 = 0        ≤ 1e-3 ✓
+    #   per-gram RDX: |5e-6|/0.01350 ≈ 4e-4 ≤ 1e-3 ✓
+    #   TNT (OB -74%): |0.01541-0.03082|/0.03082 = 0.50 > 1e-3 ✗ (correct)
+    _b_C_ref = max(abs(b[0]), 1e-15)
+    _is_near_stoich = abs(O_eff - b[0]) <= 1e-3 * _b_C_ref
     # Cap at the calibration pressure range (≤ 36 GPa, calibrated for RDX at
     # ~34 GPa).  HMX sits at ~39 GPa: extrapolating the scale factor there
     # over-compensates and drives a spurious low-T minimum with almost all C
@@ -2257,6 +2275,8 @@ def predict_products_chno(
     # Fallback path: when ΔHf° is not in the lookup table (e.g., blended
     # formulations), use Q_eff = Q_KJ + D²/32e6 with the Dobratz (1985) γ=3
     # Hugoniot PV-work correction.
+    # Primary lookup: direct rounding works when formula contains integer atom
+    # counts per molecule (case 1: formula={"C":3,...}, mw_g_mol=222.12).
     formula_key = (
         int(round(formula.get("C", 0))),
         int(round(formula.get("H", 0))),
@@ -2264,6 +2284,49 @@ def predict_products_chno(
         int(round(formula.get("O", 0))),
     )
     hf_known = _EXPLOSIVE_DHF_KJ_MOL.get(formula_key)
+
+    # Fallback — per-gram blend convention (Bug A fix):
+    # detonation.py calls predict_products_chno with mw_g_mol=1.0 and formula
+    # values already in mol/g (e.g. C = 3/222.12 ≈ 0.01350 for pure RDX).
+    # round(0.01350) = 0, so the primary lookup produces key (0,0,0,0) and
+    # misses the table, silently falling to the Q-path and skipping both the
+    # Murnaghan C condensation correction and the CH₂O₂ equilibration.
+    #
+    # Recovery: compare the b[] mol/g fingerprint against every known compound's
+    # expected mol/g vector.  Only 11 entries → negligible cost.  The 0.1 %
+    # relative tolerance handles MW rounding differences between databases and
+    # floating-point accumulation in multi-component blend summation.
+    if hf_known is None:
+        _AW = (12.011, 1.008, 14.007, 15.999)   # C H N O atomic weights
+        for _fk, _hf in _EXPLOSIVE_DHF_KJ_MOL.items():
+            _fmw = sum(_fk[i] * _AW[i] for i in range(4))
+            if _fmw <= 0:
+                continue
+            _fb = [_fk[i] / _fmw for i in range(4)]
+            if all(
+                abs(b[i] - _fb[i]) <= 1e-3 * max(_fb[i], 1e-12)
+                for i in range(4)
+            ):
+                formula_key = _fk
+                hf_known = _hf
+                break
+
+    # True compound MW for the absolute-enthalpy energy balance (Bug A fix).
+    # When mw_g_mol = 1.0 (per-gram blend convention) the ΔHf° table gives
+    # kJ/mol of the pure compound (e.g. +70.7 kJ/mol for RDX at MW=222.12 g/mol).
+    # Using hf_known / mw_g_mol = 70.7 / 1.0 = 70.7 kJ/g is 222× too large
+    # and drives T_CJ to the bisection ceiling.  We must always divide by the
+    # compound's true MW (computed from formula_key atom counts × atomic weights).
+    # For the per-mol call (mw_g_mol = 222.12), both paths give the same result:
+    #   formula_key MW ≈ 222.117, mw_g_mol = 222.12 → difference < 0.002 %.
+    _AW_CHNO = (12.011, 1.008, 14.007, 15.999)   # C H N O
+    _compound_mw: float = (
+        sum(formula_key[i] * _AW_CHNO[i] for i in range(4))
+        if hf_known is not None and any(formula_key)
+        else mw_g_mol
+    )
+    if _compound_mw <= 0:
+        _compound_mw = mw_g_mol
 
     # Hugoniot PV-work correction — Q-eff (sensible-heat) path only.
     #   Full Rankine-Hugoniot: ½ P_CJ (V₀ − V_CJ) = D²/32×10⁻⁶ kJ/g
@@ -2304,7 +2367,7 @@ def predict_products_chno(
             # the EXPLO5 BKWN reference values for primary explosives.
             pv_abs_kj_g = (D_m_s ** 2 / (300.0 * 1e6)
                            if D_m_s is not None and D_m_s > 1000.0 else 0.0)
-            hf_kj_g = hf_known / mw_g_mol + pv_abs_kj_g
+            hf_kj_g = hf_known / _compound_mw + pv_abs_kj_g
             T_cj, gas_mol_g, n_C_cond, _ok0 = _find_tcj_abs(
                 b, hf_kj_g, V_cj, P_GPa=P_cj_kj_gpa
             )
@@ -2322,7 +2385,7 @@ def predict_products_chno(
                         break
                     pv_new = 0.5 * P_cj_kj_gpa * (V0 - v_new)
                     T_new, gas_new, nc_new, _ok_inner = _find_tcj_abs(
-                        b, hf_known / mw_g_mol + pv_new, v_new, P_GPa=P_cj_kj_gpa
+                        b, hf_known / _compound_mw + pv_new, v_new, P_GPa=P_cj_kj_gpa
                     )
                     if not _ok_inner:
                         _solver_ok_all = False
