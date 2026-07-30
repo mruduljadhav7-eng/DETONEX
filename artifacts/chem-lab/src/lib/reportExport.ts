@@ -2577,13 +2577,13 @@ export function downloadDetonationSectionPDF(opts: DetonationSectionPDFOpts): vo
     y = addSectionHeader(doc, "JWL Equation of State Parameters", y, pageW);
 
     const jwlRows: [string, string, string][] = [];
-    if (j.A       != null) jwlRows.push(["A",       j.A.toExponential(4) + " GPa",  "Pre-exponential coefficient 1"]);
-    if (j.B       != null) jwlRows.push(["B",       (j as { B?: number }).B!.toExponential(4) + " GPa", "Pre-exponential coefficient 2"]);
-    if (j.R1      != null) jwlRows.push(["R₁",      (j as { R1?: number }).R1!.toFixed(4),               "Exponential decay constant 1"]);
-    if (j.R2      != null) jwlRows.push(["R₂",      (j as { R2?: number }).R2!.toFixed(4),               "Exponential decay constant 2"]);
-    if (j.omega   != null) jwlRows.push(["ω",       (j as { omega?: number }).omega!.toFixed(4),         "Gruneisen coefficient"]);
-    if (j.E0      != null) jwlRows.push(["E₀",      (j as { E0?: number }).E0!.toFixed(4) + " kJ/cm³",  "Chapman–Jouguet energy density"]);
-    if (j.rho0    != null) jwlRows.push(["ρ₀",      (j as { rho0?: number }).rho0!.toFixed(3) + " g/cm³", "Reference density"]);
+    if (j.A               != null) jwlRows.push(["A",            j.A.toExponential(4) + " GPa",              "Pre-exponential coefficient 1"]);
+    if (j.B               != null) jwlRows.push(["B",            j.B.toExponential(4) + " GPa",              "Pre-exponential coefficient 2"]);
+    if (j.R1              != null) jwlRows.push(["R₁",           j.R1.toFixed(4),                            "Exponential decay constant 1"]);
+    if (j.R2              != null) jwlRows.push(["R₂",           j.R2.toFixed(4),                            "Exponential decay constant 2"]);
+    if (j.omega           != null) jwlRows.push(["ω",            j.omega.toFixed(4),                         "Gruneisen coefficient"]);
+    if (j.E0              != null) jwlRows.push(["E₀",           j.E0.toFixed(4) + " kJ/cm³",               "Chapman–Jouguet energy density"]);
+    if (j.rho0            != null) jwlRows.push(["ρ₀",           j.rho0.toFixed(3) + " g/cm³",              "Reference density"]);
     if (j.jwl_coverage_frac != null) jwlRows.push(["JWL coverage", `${(j.jwl_coverage_frac * 100).toFixed(0)} %`, "Mass fraction with JWL data"]);
 
     autoTable(doc, {
@@ -2599,8 +2599,15 @@ export function downloadDetonationSectionPDF(opts: DetonationSectionPDFOpts): vo
     });
     y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
 
-    // LS-DYNA card snippet
-    if (j.A != null && j.R1 != null) {
+    // LS-DYNA card snippet — only rendered when ALL six required parameters are present
+    if (
+      j.A     != null &&
+      j.B     != null &&
+      j.R1    != null &&
+      j.R2    != null &&
+      j.omega != null &&
+      j.E0    != null
+    ) {
       y = checkPageBreak(doc, y, 24, pageH);
       doc.setFont("helvetica", "bold");
       doc.setFontSize(8);
@@ -2615,15 +2622,27 @@ export function downloadDetonationSectionPDF(opts: DetonationSectionPDFOpts): vo
       doc.setTextColor(...BODY_TEXT);
       const lineA = `*EOS_JWL`;
       const lineB = `$# eosid  A          B          R1         R2         OMEG       E0         V0`;
-      const aStr   = (j.A   ?? 0).toExponential(4).padStart(10);
-      const bStr   = ((j as { B?: number }).B   ?? 0).toExponential(4).padStart(10);
-      const r1Str  = ((j as { R1?: number }).R1  ?? 0).toFixed(4).padStart(10);
-      const r2Str  = ((j as { R2?: number }).R2  ?? 0).toFixed(4).padStart(10);
-      const omStr  = ((j as { omega?: number }).omega ?? 0).toFixed(4).padStart(10);
-      const e0Str  = ((j as { E0?: number }).E0  ?? 0).toFixed(4).padStart(10);
+      const aStr  = j.A.toExponential(4).padStart(10);
+      const bStr  = j.B.toExponential(4).padStart(10);
+      const r1Str = j.R1.toFixed(4).padStart(10);
+      const r2Str = j.R2.toFixed(4).padStart(10);
+      const omStr = j.omega.toFixed(4).padStart(10);
+      const e0Str = j.E0.toFixed(4).padStart(10);
       const lineC = `         ${aStr}${bStr}${r1Str}${r2Str}${omStr}${e0Str}    1.0`;
       doc.text([lineA, lineB, lineC], 17, y + 4);
       y += cardH + 4;
+    } else if (jwlRows.length > 0) {
+      // Some parameters are missing — note it in the PDF instead of silently omitting the card
+      y = checkPageBreak(doc, y, 10, pageH);
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(7.5);
+      doc.setTextColor(...WARNING_COLOR);
+      const missingParams = (["A", "B", "R1", "R2", "omega", "E0"] as const)
+        .filter(k => j[k] == null)
+        .map(k => k === "omega" ? "ω" : k === "E0" ? "E₀" : k)
+        .join(", ");
+      doc.text(`LS-DYNA card not generated — incomplete JWL set. Missing: ${missingParams}.`, 14, y);
+      y += 6;
     }
 
     // Ingredient coverage
