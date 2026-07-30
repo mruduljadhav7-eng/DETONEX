@@ -92,7 +92,7 @@ import {
   TooltipProvider as RadixTooltipProvider,
 } from "@/components/ui/tooltip";
 import { toast } from "sonner";
-import { downloadFormulationPDF, downloadTestMatrixPDF, buildFormulationReportFilename, downloadComparisonPDF, type TestMatrixPDFOpts, type TestMatrixRow, type GurneyGeometryResult } from "@/lib/reportExport";
+import { downloadFormulationPDF, downloadTestMatrixPDF, buildFormulationReportFilename, downloadComparisonPDF, downloadRocketPerformancePDF, downloadInteriorBallisticsPDF, downloadDetonationSectionPDF, downloadShelfLifeSectionPDF, downloadSensitivitySectionPDF, type TestMatrixPDFOpts, type TestMatrixRow, type GurneyGeometryResult } from "@/lib/reportExport";
 import { ISp, CStar, BurnRate, Tf, Density, Pc, Eps } from "@/components/ui/chem-sym";
 import { useShell } from "@/components/shell/AppShell";
 import { AiAnalysisPanel } from "@/components/ballistics/AiAnalysisPanel";
@@ -12783,10 +12783,12 @@ function ModelSectionHeader({
   title,
   subtitle,
   flag,
+  actions,
 }: {
   title: string;
   subtitle?: string;
   flag?: SolverFlag;
+  actions?: React.ReactNode;
 }) {
   const flagCls =
     flag === "physics"   ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" :
@@ -12795,11 +12797,14 @@ function ModelSectionHeader({
   const flagLabel = flag === "physics" ? "physics" : flag === "heuristic" ? "heuristic" : "not run";
   return (
     <div className="mb-3">
-      <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-sm font-bold text-foreground">{title}</span>
-        {flag && (
-          <span className={cn("text-xs font-semibold px-1.5 py-0.5 rounded border", flagCls)}>{flagLabel}</span>
-        )}
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center gap-2 flex-wrap flex-1 min-w-0">
+          <span className="text-sm font-bold text-foreground">{title}</span>
+          {flag && (
+            <span className={cn("text-xs font-semibold px-1.5 py-0.5 rounded border flex-shrink-0", flagCls)}>{flagLabel}</span>
+          )}
+        </div>
+        {actions && <div className="flex-shrink-0">{actions}</div>}
       </div>
       {subtitle && (
         <p className="text-xs text-muted-foreground/75 mt-0.5 leading-snug">{subtitle}</p>
@@ -14024,6 +14029,27 @@ function ResultsModal({
                 title="Equilibrium Thermochemistry & Rocket Performance (CEA-based)"
                 subtitle="Validity: single-phase equilibrium flow, P_c 0.1–20 MPa, O/F 0.5–12. Non-equilibrium delivered-Isp corrections applied separately (combustion efficiency, two-phase Al₂O₃ drag, nozzle divergence, wall heat loss — Sutton RPE §3)."
                 flag={solverFlags.rocket}
+                actions={tabPhysics != null ? (
+                  <button
+                    onClick={() => downloadRocketPerformancePDF({
+                      label: tabFormulation?.label ?? `Candidate ${String.fromCharCode(65 + tabCandidateIdx)}`,
+                      platform,
+                      perf: tabPerf,
+                      topMetrics: tabPhysics.top_metrics,
+                      correctionBreakdown: tabPhysics.details?.correction_breakdown,
+                      rocketTimeSeries: tabPhysics.details?.rocket_time_series,
+                      ispOfCurve: tabPhysics.isp_of_curve,
+                      nozzleStations: tabPhysics.nozzle_stations as Parameters<typeof downloadRocketPerformancePDF>[0]["nozzleStations"],
+                      combustionProducts: tabPhysics.combustion_products,
+                      physicsConfidence: tabPhysics.physics_confidence,
+                    })}
+                    className="flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-md border border-border/50 bg-muted/20 text-muted-foreground/70 hover:bg-muted/40 hover:text-foreground transition-colors"
+                    title="Download Rocket Performance PDF"
+                  >
+                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" /></svg>
+                    PDF
+                  </button>
+                ) : undefined}
               />
               <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.rocketPerformance} />
 
@@ -14351,6 +14377,28 @@ function ResultsModal({
                 title="Interior Ballistics (Noble–Abel EOS · Vieille Regression)"
                 subtitle="Quasi-steady 0-D model. Valid for steady-state burn; does not capture ignition transient, erosive burning > ~15 %, or combustion instability. Validate with closed-bomb and strand-burner tests before use."
                 flag={solverFlags.ib}
+                actions={(tabPhysics != null && (tabPhysics.details?.rocket_time_series != null || tabPhysics.details?.ib_time_series != null || tabPerf != null)) ? (
+                  <button
+                    onClick={() => downloadInteriorBallisticsPDF({
+                      label: tabFormulation?.label ?? `Candidate ${String.fromCharCode(65 + tabCandidateIdx)}`,
+                      platform,
+                      perf: tabPerf,
+                      regressionCoefficients: tabPhysics.details?.regression_coefficients,
+                      referenceLaw: tabPhysics.reference_law,
+                      rocketTimeSeries: tabPhysics.details?.rocket_time_series,
+                      ibTimeSeries: tabPhysics.details?.ib_time_series,
+                      grainProfile: tabPhysics.grain_profile,
+                      chargeMassG: tabPhysics.details?.charge_mass_g,
+                      chamberPressureMpa: tabPhysics.details?.chamber_pressure_mpa,
+                      ibAssumptions: tabPhysics.details?.ib_assumptions,
+                    })}
+                    className="flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-md border border-border/50 bg-muted/20 text-muted-foreground/70 hover:bg-muted/40 hover:text-foreground transition-colors"
+                    title="Download Interior Ballistics PDF"
+                  >
+                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" /></svg>
+                    PDF
+                  </button>
+                ) : undefined}
               />
               <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.interiorBallistics} />
 
@@ -14494,6 +14542,20 @@ function ResultsModal({
                 title="Chapman–Jouguet Detonation Model"
                 subtitle="Kamlet-Jacobs empirical equations for CJ detonation velocity and pressure. Engages automatically when the formulation contains a high-energy filler (RDX, HMX, CL-20, PETN, TATB, NTO, FOX-7, DNAN, NQ). Mixing rule: mass-fraction-weighted N·M^0.5·Q^0.5 blend parameter."
                 flag={solverFlags.detonation}
+                actions={tabPhysics?.detonation != null ? (
+                  <button
+                    onClick={() => downloadDetonationSectionPDF({
+                      label: tabFormulation?.label ?? `Candidate ${String.fromCharCode(65 + tabCandidateIdx)}`,
+                      platform,
+                      detonation: tabPhysics.detonation as Parameters<typeof downloadDetonationSectionPDF>[0]["detonation"],
+                    })}
+                    className="flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-md border border-border/50 bg-muted/20 text-muted-foreground/70 hover:bg-muted/40 hover:text-foreground transition-colors"
+                    title="Download Detonation Analysis PDF"
+                  >
+                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" /></svg>
+                    PDF
+                  </button>
+                ) : undefined}
               />
               <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.detonation} />
 
@@ -15204,6 +15266,21 @@ function ResultsModal({
                 title="Stability & Shelf-Life (Arrhenius / Eyring–van't Hoff Kinetics)"
                 subtitle="First-order Arrhenius depletion model for stabiliser concentration. Uncertainty ±30 % typical for extrapolation beyond calibration data. Validate with isothermal storage trials or accelerated ageing per NATO STANAG 4527 / AOP-48."
                 flag={solverFlags.ageing}
+                actions={tabPhysics?.ageing != null ? (
+                  <button
+                    onClick={() => downloadShelfLifeSectionPDF({
+                      label: tabFormulation?.label ?? `Candidate ${String.fromCharCode(65 + tabCandidateIdx)}`,
+                      platform,
+                      ageing: tabPhysics.ageing as Parameters<typeof downloadShelfLifeSectionPDF>[0]["ageing"],
+                      kineticsMolecular: tabPhysics.kinetics,
+                    })}
+                    className="flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-md border border-border/50 bg-muted/20 text-muted-foreground/70 hover:bg-muted/40 hover:text-foreground transition-colors"
+                    title="Download Shelf-Life Report PDF"
+                  >
+                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" /></svg>
+                    PDF
+                  </button>
+                ) : undefined}
               />
               <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.stability} />
 
@@ -15259,6 +15336,22 @@ function ResultsModal({
                 title="Sensitivity Screening (Literature Component Correlations)"
                 subtitle="Screening model: open literature component class sensitivity correlations (LLNL Dobratz LLNL-PD, Meyer–Köhler–Homburg, UN GHS). Not a substitute for BAM drop-hammer, BAM friction, ESD spark, or DSC onset measurements. Mandatory lab testing required before any experimental work."
                 flag={solverFlags.sensitivity}
+                actions={(tabFormulation?.sensitivity != null || tabPhysics?.sensitivity != null) ? (
+                  <button
+                    onClick={() => downloadSensitivitySectionPDF({
+                      label: tabFormulation?.label ?? `Candidate ${String.fromCharCode(65 + tabCandidateIdx)}`,
+                      platform,
+                      formSensitivity: tabFormulation?.sensitivity,
+                      physicsSensitivity: tabPhysics?.sensitivity,
+                      physicsAgeing: tabPhysics?.ageing,
+                    })}
+                    className="flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-md border border-border/50 bg-muted/20 text-muted-foreground/70 hover:bg-muted/40 hover:text-foreground transition-colors"
+                    title="Download Sensitivity Screening PDF"
+                  >
+                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" /></svg>
+                    PDF
+                  </button>
+                ) : undefined}
               />
               <SolverProvenanceBanner block={tabPhysics?.solverBlocks?.sensitivity} />
 
