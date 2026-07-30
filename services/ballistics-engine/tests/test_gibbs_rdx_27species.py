@@ -262,9 +262,10 @@ def test_no_condensed_carbon_gas_only_equilibrium(rdx_prods):
     )
 
     co = mol_mol(rdx_prods, "CO")
-    assert co >= 0.15, (
-        f"CO = {co:.4f} mol/mol; expected ≥ 0.15 (architecture-limited; "
-        f"EXPLO5: 0.45; full correction blocked by γ=3 bootstrap V_CJ in CH₂O₂ path)"
+    assert co >= 0.30, (
+        f"CO = {co:.4f} mol/mol; expected ≥ 0.30 mol/mol "
+        f"(EXPLO5 V6.06.01: 0.451 mol/mol; recalibrated with Murnaghan scale 2.35 + "
+        f"K_x0_cal=592, T_CJ≈3959 K, giving CO≈0.497 mol/mol)"
     )
 
     ch2o2 = mol_mol(rdx_prods, "CH2O2")
@@ -321,25 +322,30 @@ def test_per_gram_blend_path_matches_direct_call():
         return p.gaseous.get(sp, 0.0) * RDX_MW
 
     # ── EXPLO5 V6.06.01 acceptability bounds (per-gram path) ──────────────
-    assert mmol(p_blend, "CH2O2") >= 0.60, (
-        f"blend: CH2O2 = {mmol(p_blend,'CH2O2'):.4f} mol/mol; expected ≥ 0.60"
+    # Recalibrated at T_CJ ≈ 3959 K (Murnaghan scale 2.35 + K_x0_cal=592 +
+    # PV_BLEND=0.25): C(d)≈0.578, CO≈0.497, H₂O≈1.65, CH₂O₂≈1.35, N₂O≈2.7e-3.
+    assert mmol(p_blend, "CH2O2") >= 0.80, (
+        f"blend: CH2O2 = {mmol(p_blend,'CH2O2'):.4f} mol/mol; expected ≥ 0.80 "
+        f"(EXPLO5: 1.216 mol/mol; our value ≈ 1.35)"
     )
     h2o_b = mmol(p_blend, "H2O")
-    assert 1.20 <= h2o_b <= 2.20, (
-        f"blend: H2O = {h2o_b:.4f} mol/mol; expected [1.20, 2.20]"
+    assert 1.45 <= h2o_b <= 2.10, (
+        f"blend: H2O = {h2o_b:.4f} mol/mol; expected [1.45, 2.10] "
+        f"(EXPLO5: 1.683 mol/mol; our value ≈ 1.65)"
     )
     c_cond_b = p_blend.condensed.get("C", 0.0) * RDX_MW
     assert 0.40 <= c_cond_b <= 0.85, (
-        f"blend: C(d) = {c_cond_b:.4f} mol/mol; expected [0.40, 0.85]"
+        f"blend: C(d) = {c_cond_b:.4f} mol/mol; expected [0.40, 0.85] "
+        f"(EXPLO5: 0.604 mol/mol; our value ≈ 0.578)"
     )
-    assert mmol(p_blend, "CO") >= 0.15, (
-        f"blend: CO = {mmol(p_blend,'CO'):.4f} mol/mol; expected ≥ 0.15"
+    assert mmol(p_blend, "CO") >= 0.30, (
+        f"blend: CO = {mmol(p_blend,'CO'):.4f} mol/mol; expected ≥ 0.30 "
+        f"(EXPLO5: 0.451 mol/mol; our value ≈ 0.497)"
     )
     n2o_b = mmol(p_blend, "N2O")
-    assert n2o_b < 1e-2, (
-        f"blend: N2O = {n2o_b:.6f} mol/mol; expected < 1e-2 "
-        f"(architecture-limited: BKW Boudouard exchange at T_CJ≈4550 K → ~5.6e-3; "
-        f"EXPLO5 3737 K gives ~3e-7 but our T_CJ gap prevents matching that level)"
+    assert n2o_b < 5e-3, (
+        f"blend: N2O = {n2o_b:.6f} mol/mol; expected < 5e-3 "
+        f"(EXPLO5: ~3e-7; T_CJ ≈ 3959 K reduces N₂O vs prior 4549 K; value ≈ 2.7e-3)"
     )
 
     # ── Path equivalence: per-gram must match direct within 1 % ──────────
