@@ -1,0 +1,127 @@
+
+Seminar Context at a Glance
+Item	Detail
+Event	National Seminar on Military Explosives & Propellants: Safety & Compliance
+Organiser	CQA (ME) Pune / DGQA
+Date	31 July 2026, Friday
+Venue	Dr APJ Abdul Kalam DRDO Golden Jubilee Auditorium, Pashan, Pune
+Chief Guest	Secretary (Defence Production), MoD
+Key audience	DGQA officers, military explosives manufacturers, DRDO researchers, policymakers, academia
+Documents to Print and Carry
+Print in colour, on A4 glossy or matte coated paper, spiral-bound or in a professional folder. Carry at least 20 copies of each collateral item — the room will have people you cannot predict.
+
+1. Detonex One-Page Capability Sheet (most important)
+What Detonex does in plain language (one headline, four bullet points)
+Physics modules covered: propellant formulation, interior ballistics, detonation, sensitivity screening, shelf-life
+Accuracy claim with a single headline number (e.g. "CJ velocity within ±1.8 % of EXPLO5 reference")
+A clear "Why India needs this" sentence — no import licences, no ITAR restrictions, airgapped deployment
+QR code pointing to your website / contact form (so even without electronics they can scan later)
+Your contact name, phone, and email at the bottom
+2. Detonex Technical Accuracy & Validation Summary (2 pages)
+Table: compound-by-compound CJ velocity comparison vs published experimental data
+Your BKW calibration method — one paragraph, plain language
+Reference to EXPLO5 V6 as the benchmark, and where you agree/diverge and why
+A note that the full validation report is available under NDA
+3. Competitive Landscape Snapshot (1 page)
+The price bar chart from your market-analysis deck (printed): EXPLO5, CHEETAH, JAGUAR, Detonex
+The "Physics coverage vs accessibility for India" matrix
+Key callout: "The only physics-complete tool an Indian defence establishment can legally own, operate offline, and audit"
+4. DGQA Platform Concept Paper (2 pages — see below)
+This is the new product pitch. Keep it to 2 A4 pages. See the section below for content.
+
+5. Company Profile / One-Pager
+Who you are, registered entity, DIAT affiliation (given Mrudul's DIAT affiliation, this is credibility)
+Mission statement
+Contact details, website, LinkedIn
+6. Business Cards
+Carry 50+. The most important thing in any government seminar. Include name, title, phone, email, and the Detonex product name.
+
+7. A Blank Notebook + Pen
+For on-the-spot note-taking. Do not rely on your phone in a no-electronics room.
+
+The DGQA Platform — Concept to Pitch
+This is your second product idea. Frame it as the next step after Detonex, purpose-built for DGQA's compliance and quality assurance workflow. Here is what to communicate:
+
+Working title: DGQA Compliance Intelligence Platform (or similar — finalise a name before printing)
+
+The gap it fills: DGQA today manages quality assurance for 100+ defence establishments using paper trails, manual inspection records, and fragmented spreadsheets. There is no digital system that connects lot acceptance, shelf-life tracking, formulation audit trails, and incident/near-miss logs in one place.
+
+Core modules to describe:
+
+Lot Tracking & Acceptance — digital records of each propellant/explosive lot from manufacture to field deployment; links to the formulation that produced it
+Shelf-Life Monitoring — Arrhenius-model-backed service life projections per lot, automatically flagging lots approaching the service life limit
+Audit Trail — every formulation change, every inspection result, every waiver — immutable, timestamped, searchable
+Incident & Near-Miss Registry — structured capture of accidents, near-misses, root-cause categories; feeds into a national safety analytics dashboard
+Regulatory Compliance Checker — maps each formulation against JSS/DEF STAN/NATO STANAG requirements and flags gaps
+Offline-First, Airgapped Deployment — runs inside a DGQA server room with zero internet dependency; data never leaves the establishment
+Pitch line: "If Detonex is the formulation brain, the DGQA Platform is the compliance spine — every lot, every inspection, every incident, in one auditable system that DGQA owns."
+
+What to Note During the Seminar
+Keep your notebook open at all times. Capture:
+
+Category	What to write down
+Pain points	Any speaker who mentions manual records, paper-based compliance, shelf-life uncertainty, accident investigation difficulty
+Names + designations	Every speaker, every question-asker — note their name, rank/role, and establishment
+Current tools mentioned	If anyone mentions EXPLO5, CHEETAH, or any other software they use
+Policy gaps raised	Any mention of regulatory compliance gaps, data silos, audit challenges
+Buying signals	Phrases like "we need a digital solution", "no tool exists for this", "we rely on foreign software"
+Contact info	Phone numbers, email addresses of anyone who shows interest — write them down immediately
+Questions asked from the floor	These reveal what the audience actually cares about
+The Pitch Plan — How to Execute on the Day
+Before the Seminar
+Arrive 30 minutes early — the hallway/registration desk is your best networking window
+Identify and introduce yourself to the organising committee contact (Dr. T.K. Varadarajan's team)
+Place your one-page capability sheet on seats or registration desk if permitted
+During the Sessions
+Listen actively and annotate your notebook with pain points that map to Detonex or the DGQA platform
+Do not distribute materials during sessions — wait for breaks
+Note any technical claims by other speakers that you can address in conversation
+During Tea/Lunch Breaks — Your Pitch Window
+Approach individuals one at a time, introduce yourself ("I'm building a physics-accurate explosives formulation and compliance platform for Indian defence establishments")
+Lead with a problem statement, not a product name: "I noticed there is no tool in India that can do CJ detonation calculations without an export-controlled licence — we have built one"
+Hand over the one-page capability sheet + business card together
+If they are interested, pull out the DGQA platform concept paper
+Ask: "Who in your establishment handles propellant formulation validation?" — get the right name
+Approaching the Secretary (Defence Production)
+If you get a chance:
+
+Keep it to 30 seconds: "Sir, we are building India's first indigenous explosives formulation and compliance software — no ITAR restrictions, fully airgapped, already validated against EXPLO5 benchmarks. I would be honoured to get 10 minutes with your team to show you."
+Hand over a business card. That is enough. Do not pitch the product in full — just plant the seed.
+Overall Day Plan
+Time	Action
+T-30 min	Arrive, register, identify key attendees, set up any permitted display
+Inaugural session	Listen, take notes, do not approach anyone yet
+First tea break	First pitch window — 2–3 targeted conversations
+Technical sessions	Continue notes, watch for pain points in speaker Q&A
+Lunch break	Main networking window — most extended time available
+Post-lunch sessions	Follow up with anyone you spoke to at lunch
+Valedictory / closing	Approach speakers and session chairs directly
+Post-event hallway	Collect remaining cards, confirm follow-up commitments
+Follow-Up Plan (Write This Down Before You Go)
+After the seminar, within 48 hours:
+
+Send a personalised email to every contact you made — reference the specific conversation
+Attach the Detonex capability sheet as a PDF
+Offer a 30-minute video call or in-person demo
+Note in your CRM (or notebook) what their specific pain point was, so your follow-up is targeted
+Summary — What to Print, Carry, and Do
+Carry:
+
+20× Detonex one-page capability sheet
+20× Technical accuracy/validation summary (2pp)
+20× Competitive landscape snapshot (1pp)
+20× DGQA Platform concept paper (2pp)
+5× Full company profile
+50× Business cards
+1 professional folder or binder
+Blank A5 notebook + 2 pens
+Pitch:
+
+Lead with the problem, not the product
+Use the "no ITAR, no internet, fully Indian" angle — it resonates strongly with DGQA
+The DGQA Platform idea will be new to them — plant it as a vision, not a finished product
+Note:
+
+Every name, rank, pain point, and buying signal
+Follow up within 48 hours while the memory is fresh
+This is a once-in-a-year room of exactly the right people. The preparation above will let you walk in confident and walk out with real leads.
