@@ -1320,6 +1320,89 @@ export function downloadFormulationPDF(opts: {
     }
   }
 
+  // ── Additional section reports appendix ──────────────────────────────────────
+  // Engineers who export via the toolbar Export PDF button may not know the
+  // per-section PDFs exist inside the Results Modal tabs.  This short appendix
+  // at the end of the combined report lists each section report and tells them
+  // exactly how to access it.
+  {
+    const SECTION_REPORTS: Array<{ name: string; nav: string; available: boolean }> = [
+      {
+        name: "Detonation Analysis Report",
+        nav: "Open Results → Detonation tab → Download PDF",
+        available: physics?.detonation != null,
+      },
+      {
+        name: "Rocket Performance Report",
+        nav: "Open Results → Rocket Performance tab → Download PDF",
+        available: isPhysics,
+      },
+      {
+        name: "Interior Ballistics Report",
+        nav: "Open Results → Interior Ballistics tab → Download PDF",
+        available: isPhysics,
+      },
+      {
+        name: "Shelf-Life & Stability Report",
+        nav: "Open Results → Shelf Life tab → Download PDF",
+        available: isPhysics,
+      },
+      {
+        name: "Sensitivity & Safety Report",
+        nav: "Open Results → Sensitivity tab → Download PDF",
+        available: isPhysics,
+      },
+    ];
+
+    y = checkPageBreak(doc, y, 12, pageH);
+    y += 4;
+    y = addSectionHeader(doc, "Additional Section Reports Available", y, pageW);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.5);
+    doc.setTextColor(...BODY_TEXT);
+    const introLines = doc.splitTextToSize(
+      "Detailed per-section PDF reports are available directly from each tab in the Results Modal. " +
+      "Each report includes full tabular data, charts, and supplementary notes not reproduced in this summary.",
+      pageW - 28,
+    );
+    y = checkPageBreak(doc, y, introLines.length * 4.2 + 2, pageH);
+    doc.text(introLines, 14, y);
+    y += introLines.length * 4.2 + 4;
+
+    for (const sr of SECTION_REPORTS) {
+      y = checkPageBreak(doc, y, 10, pageH);
+
+      // Bullet dot
+      doc.setFillColor(...(sr.available ? INFO_COLOR : SECTION_TEXT));
+      doc.circle(17, y - 1.2, 0.9, "F");
+
+      // Report name
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(...(sr.available ? BODY_TEXT : SECTION_TEXT));
+      doc.text(sr.name, 20, y);
+
+      // Navigation instruction
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7);
+      doc.setTextColor(...SECTION_TEXT);
+      doc.text(sr.nav, 20, y + 4);
+
+      if (!sr.available) {
+        doc.setFont("helvetica", "italic");
+        doc.setFontSize(6.5);
+        doc.setTextColor(148, 163, 184);
+        doc.text("(not available for this formulation)", 20, y + 7.5);
+        y += 11;
+      } else {
+        y += 9;
+      }
+    }
+
+    y += 2;
+  }
+
   // ── Footer on every page ──────────────────────────────────────────────────────
   const totalPages = doc.getNumberOfPages();
   for (let p = 1; p <= totalPages; p++) {
