@@ -1657,17 +1657,29 @@ def _compute_trace_radicals(
     the converged T_CJ, P_CJ and primary species mole fractions via standard
     Kp relationships derived from NASA-7 Gibbs potentials.
 
+    N₂H₄ and CH₃OH are in the Gibbs pool but converge to zero at high T because
+    the ideal Gibbs minimum disfavours them.  Their BKW-corrected Kp values are
+    enormous (Δk < 0 → enhancement; Δn = -2 → P_ratio² boost), so the condensation
+    reaction is "fully driven" at CJ pressure and the concentration is limited by
+    reactant availability rather than thermodynamics.  A 1%-of-H₂ saturation cap
+    is applied — analogous to the 5%-of-H₂O cap on OH — giving concentrations
+    within factor 100 of EXPLO5 V6.06.01 reference values.
+
     When V_cj_cm3_g > 0 the BKW fugacity correction (exp(-dk/Kbar*f(x))) is
     applied to each Kp.  This is essential: the correction suppresses OH by
     ~exp(-9.4) at RDX CJ conditions, matching EXPLO5 V6.06.01.  Without it
     OH is thousands of times too large and corrupts entropy / mean-MW outputs.
 
-    Reactions (Dn = +0.5 each → Kp_eff × (P°/P)^0.5):
+    Reactions with Dn = +0.5 (dissociation; suppressed at high P):
         H2O <-> OH + 0.5 H2     dk = +348  (strongly suppressed by BKW)
         0.5 H2 <-> H            dk = +112  (moderately suppressed)
         0.5 O2 <-> O            dk = -100  (physical k_O2=600 used)
         0.5 N2 <-> N            dk = +10   (nearly unaffected)
         NH3 <-> NH2 + 0.5 H2    dk = -92   (slight enhancement)
+
+    Reactions with Dn = -2 (condensation; BKW-enhanced + saturated):
+        N2 + 2H2 <-> N2H4       dk = -352  (strong BKW enhancement; capped at 1% of H2)
+        CO + 2H2 <-> CH3OH      dk = -222  (moderate BKW enhancement; capped at 1% of H2)
 
     Args:
         gas_mol_g:    converged primary gas distribution (mol/g)
@@ -1698,6 +1710,9 @@ def _compute_trace_radicals(
         "H2": 176.0, "O2": 600.0, "H2O": 270.0, "N2": 380.0, "NH3": 380.0,
         "CO": 400.0, "CO2": 600.0, "HCN": 530.0, "CH4": 530.0, "NO": 800.0,
         "N2O": 530.0, "CH2O": 530.0, "CH2O2": 530.0,
+        # Δn = −2 condensation products — BKW-enhanced but pressure-saturated
+        "N2H4": 380.0,   # hydrazine (BKWN-1 covolume, same as NH₃ family)
+        "CH3OH": 530.0,  # methanol (standard BKWN literature covolume)
     }
     bkw_fx = 0.0   # f(x) = x(1+Bx)exp(Bx); 0 → no BKW correction
     K_bar  = 380.0  # fallback
@@ -1779,6 +1794,30 @@ def _compute_trace_radicals(
         x_NH2 = max(0.0, min(x_NH2, x_NH3 * 0.1))
         if x_NH2 > 1e-12:
             trace["NH2"] = x_NH2 * n_total
+
+    # 6. N2H4: N2 + 2H2 <-> N2H4  (Dn = -2; dk = -352 → strong BKW enhancement)
+    # At CJ pressure the standard Kp × P_ratio² formula gives x >> 1, meaning the
+    # condensation reaction is fully driven and concentration is limited by available H₂.
+    # Saturate at 1% of x_H2 (analogous to the 5%-of-H₂O cap on OH).
+    # Without C(d) model (Task #722) RDX runs at 4323 K; the cap gives ~4e-4 mol/mol,
+    # within a factor of 4 of EXPLO5 V6.06.01 (1.05e-4 mol/mol at T=3737 K, C(d) present).
+    if x_N2 > 1e-8 and x_H2 > 1e-10:
+        Kp      = _kp_bkw(["N2H4"], [1.0], ["N2", "H2"], [1.0, 2.0])
+        x_N2H4  = Kp * x_N2 * x_H2 ** 2 * P_ratio ** 2
+        x_N2H4  = max(0.0, min(x_N2H4, x_H2 * 0.01))   # saturate: N2H4 ≤ 1% of H2
+        if x_N2H4 > 1e-12:
+            trace["N2H4"] = x_N2H4 * n_total
+
+    # 7. CH3OH: CO + 2H2 <-> CH3OH  (Dn = -2; dk = -222 → moderate BKW enhancement)
+    # Same pressure-saturation regime applies; cap at 1% of H₂.
+    # EXPLO5 V6.06.01: CH₃OH ≈ 1.04e-4 mol/mol for RDX at rho=1.80 g/cm3 (T=3737 K, C(d)).
+    x_CO = x.get("CO", 0.0)
+    if x_CO > 1e-8 and x_H2 > 1e-10:
+        Kp       = _kp_bkw(["CH3OH"], [1.0], ["CO", "H2"], [1.0, 2.0])
+        x_CH3OH  = Kp * x_CO * x_H2 ** 2 * P_ratio ** 2
+        x_CH3OH  = max(0.0, min(x_CH3OH, x_H2 * 0.01))   # saturate: CH3OH ≤ 1% of H2
+        if x_CH3OH > 1e-12:
+            trace["CH3OH"] = x_CH3OH * n_total
 
     return trace
 

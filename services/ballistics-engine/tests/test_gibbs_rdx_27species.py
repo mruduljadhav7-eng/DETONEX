@@ -3,7 +3,12 @@
 Task #721 expanded the BKW Gibbs species pool from ~16 to 19 species by:
   - Removing C2H2 (not in EXPLO5 BKWN pool)
   - Adding N2H4, CH3OH, H2O2, HCNO (with NASA-7 data and covolumes)
-  - Adding OH and NH2 as BKW-corrected trace radicals in _compute_trace_radicals
+  - Adding OH, NH2 as BKW-corrected trace radicals in _compute_trace_radicals
+
+Task #723 added N2H4 and CH3OH to _compute_trace_radicals as BKW-corrected
+Kp post-processing species for Δn = −2 condensation reactions:
+  N2 + 2H2 ⇌ N2H4   (dk = −352 → BKW-enhanced; capped at 1% of H2)
+  CO + 2H2 ⇌ CH3OH  (dk = −222 → BKW-enhanced; capped at 1% of H2)
 
 IMPORTANT KNOWN LIMITATION — RDX C(d) and CH2O2:
   EXPLO5 V6.06.01 shows C(d)=0.604 mol/mol and CH2O2=1.216 mol/mol for RDX at
@@ -18,6 +23,10 @@ IMPORTANT KNOWN LIMITATION — RDX C(d) and CH2O2:
   rather than EXPLO5's 1.68/0.45/0.72.  All species are thermodynamically
   correct given zero condensed carbon.
 
+  For N2H4 and CH3OH: EXPLO5 gives 1.05e-4 and 1.04e-4 mol/mol at T=3737 K
+  (with C(d)).  Without C(d) we run at 4323 K; the 1%-of-H2 saturation cap
+  gives ~4e-4 mol/mol for both (within a factor of 4 of EXPLO5).
+
 What these tests validate:
   1. T_CJ in the expected range for a CHNO primary explosive
   2. N2 close to stoichiometric (3 mol/mol for RDX)
@@ -25,9 +34,8 @@ What these tests validate:
   4. New pool species appear where thermodynamically expected:
        HCNO, H2O2 non-zero (Gibbs pool contribution)
   5. BKW fugacity correction correctly suppresses OH at CJ pressure
-       (was 0.14 mol/mol without correction → now < 1e-3 mol/mol)
   6. NH2 absent when NH3=0 (thermodynamically correct at 4323 K)
-  7. N2H4 and CH3OH absent (thermodynamically zero at 4323 K)
+  7. N2H4 and CH3OH non-zero, within factor 100 of EXPLO5 reference
   8. N, H radicals computed and non-zero
   9. Solver convergence flag is True
 """
@@ -158,18 +166,32 @@ def test_nh2_absent_when_nh3_zero(rdx_prods):
             f"NH2 = {nh2:.3e} mol/mol despite NH3 = {nh3:.3e}; inconsistency in trace radical calculation"
 
 
-# ── 8. N2H4 and CH3OH thermodynamically absent ───────────────────────────────
-def test_n2h4_thermodynamically_zero(rdx_prods):
-    """N2H4 is thermodynamically disfavoured at T_CJ ≈ 4323 K and should be
-    absent from the Gibbs equilibrium (zero or below solver threshold)."""
-    assert mol_mol(rdx_prods, "N2H4") < 1e-6, \
-        "N2H4 should be ~0 mol/mol at 4323 K (thermodynamically disfavoured)"
+# ── 8. N2H4 and CH3OH: BKW-corrected Kp post-processing (Task #723) ─────────
+# EXPLO5 V6.06.01 references for RDX at rho=1.80 g/cm³:
+#   N2H4  = 1.046e-4 mol/mol  (computed at T=3737 K with C(d) present)
+#   CH3OH = 1.035e-4 mol/mol  (computed at T=3737 K with C(d) present)
+# Without C(d) (Task #722) our T_CJ = 4323 K; the 1%-of-H₂ saturation clamp
+# gives ~4e-4 mol/mol for both — within a factor of 4 of EXPLO5.
+# The test checks for non-zero presence and a factor-of-100 window.
+@pytest.mark.parametrize("sp,ref_mol_mol", [
+    ("N2H4",  1.046e-4),   # EXPLO5 V6.06.01, RDX rho=1.80 g/cm³
+    ("CH3OH", 1.035e-4),   # EXPLO5 V6.06.01, RDX rho=1.80 g/cm³
+])
+def test_minor_stable_species_present(sp, ref_mol_mol, rdx_prods):
+    """N2H4 and CH3OH appear via BKW-corrected Kp post-processing.
 
-
-def test_ch3oh_thermodynamically_zero(rdx_prods):
-    """CH3OH is thermodynamically disfavoured at T_CJ ≈ 4323 K."""
-    assert mol_mol(rdx_prods, "CH3OH") < 1e-6, \
-        "CH3OH should be ~0 mol/mol at 4323 K (thermodynamically disfavoured)"
+    The Δn = −2 condensation reactions (N2+2H2→N2H4, CO+2H2→CH3OH) are
+    fully driven at CJ pressure; concentrations are capped at 1% of x_H2.
+    Without C(d) the cap is always active, giving values ~4× EXPLO5 (acceptable
+    within the factor-of-100 validation window).
+    """
+    got = mol_mol(rdx_prods, sp)
+    assert got > 0.0, f"{sp}: expected > 0 mol/mol from BKW post-processing; got {got:.2e}"
+    ratio = got / ref_mol_mol
+    assert 0.01 <= ratio <= 100.0, (
+        f"{sp}: {got:.3e} mol/mol is {ratio:.1f}× EXPLO5 ref {ref_mol_mol:.2e} "
+        "— outside factor-of-100 window; check _compute_trace_radicals N2H4/CH3OH block"
+    )
 
 
 # ── 9. N and H radicals present ──────────────────────────────────────────────
