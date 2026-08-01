@@ -1,7 +1,43 @@
 import { useState, useCallback } from "react";
+import type { ReactNode } from "react";
 import { ChevronDown, ChevronRight, Copy, Check } from "lucide-react";
 import { cn } from "../../lib/utils";
 import type { ProductEntry } from "@workspace/shared-types";
+
+/**
+ * Render a chemical formula string with proper HTML subscripts.
+ * Digits that appear as part of the chemical formula (not in a parenthetical
+ * phase tag like "(l)", "(d)", "(Liq.1)") are wrapped in <sub> elements.
+ *
+ * Examples:
+ *   "NH3"       → NH<sub>3</sub>
+ *   "N2O"       → N<sub>2</sub>O
+ *   "C2H4"      → C<sub>2</sub>H<sub>4</sub>
+ *   "H2O(l)"    → H<sub>2</sub>O(l)
+ *   "C(d)"      → C(d)
+ *   "C(Liq.1)"  → C(Liq.1)
+ *   "HCNO"      → HCNO
+ */
+function formatSpecies(name: string): ReactNode {
+  // Split off any parenthetical phase suffix like (d), (l), (s), (Liq.1), (Liq.2)
+  const parenIdx = name.indexOf("(");
+  const formula = parenIdx >= 0 ? name.slice(0, parenIdx) : name;
+  const suffix  = parenIdx >= 0 ? name.slice(parenIdx) : "";
+
+  // Tokenise formula into runs of non-digits and runs of digits
+  const tokens = formula.split(/(\d+)/);
+
+  return (
+    <>
+      {tokens.map((tok, idx) =>
+        /^\d+$/.test(tok)
+          ? <sub key={idx}>{tok}</sub>
+          : tok
+      )}
+      {suffix}
+    </>
+  );
+}
 
 interface ProductTableProps {
   entries: ProductEntry[];
@@ -70,7 +106,7 @@ export function ProductTable({
           {method === "gibbs" && (
             <span
               className="px-1.5 py-0.5 rounded text-[10px] font-semibold tracking-wide bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-              title="Products computed by Gibbs free-energy minimisation (BKW EOS, 20-species CHNO pool). More accurate than empirical Springall-Roberts priority rules."
+              title="Products computed by Gibbs free-energy minimisation (BKW EOS, 33-species CHNO pool). More accurate than empirical Springall-Roberts priority rules."
             >
               BKW Gibbs
             </span>
@@ -135,14 +171,22 @@ export function ProductTable({
                     )}
                   >
                     <td className={cn("px-3 py-1.5 text-foreground/85", isCond && "italic text-muted-foreground/70")}>
-                      {entry.species}
+                      {formatSpecies(entry.species)}
                       {isCond && (
                         <span className="ml-1 text-[10px] text-muted-foreground/40 not-italic">(s)</span>
                       )}
                     </td>
                     {showMolPerMol && (
-                      <td className="px-2 py-1.5 text-right tabular-nums text-sky-700 dark:text-sky-400">
-                        {entry.mol_per_mol > 0 ? entry.mol_per_mol.toFixed(4) : "—"}
+                      <td className="px-2 py-1.5 text-right tabular-nums">
+                        {/* Show "0.0000" for zero/trace rows (EXPLO5 convention);
+                            mute them visually so non-zero values stay prominent. */}
+                        {entry.mol_per_mol.toFixed(4) === "0.0000" ? (
+                          <span className="text-muted-foreground/25">0.0000</span>
+                        ) : (
+                          <span className="text-sky-700 dark:text-sky-400">
+                            {entry.mol_per_mol.toFixed(4)}
+                          </span>
+                        )}
                       </td>
                     )}
                     <td className="px-2 py-1.5 text-right tabular-nums text-sky-700 dark:text-sky-400">
@@ -199,7 +243,7 @@ export function ProductTable({
           <div className="px-3 py-1.5 border-t border-border/10">
             <p className="text-[10px] text-muted-foreground/30 leading-snug">
               {method === "gibbs"
-                ? "BKW Gibbs equilibrium (20-species CHNO pool, BKW EOS). "
+                ? "BKW Gibbs equilibrium (33-species CHNO pool, BKW EOS). "
                 : method === "sr"
                 ? "Springall-Roberts empirical priority rules. "
                 : ""}
