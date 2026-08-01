@@ -374,7 +374,13 @@ class TestExcludedProducts:
         assert isinstance(self.excluded, list)
 
     def test_excluded_not_empty_for_tnt(self):
-        assert len(self.excluded) > 0, "TNT should have excluded species (O2, NO, etc.)"
+        # Task #748: format_product_table now returns all _SR_CANDIDATE_POOL species
+        # as rows (zero-valued where not produced), so the excluded list is always
+        # empty — matching EXPLO5 convention where all 27+ species appear in the table.
+        assert len(self.excluded) == 0, (
+            "Task #748 changed format_product_table to show all candidate-pool species "
+            "as rows; excluded must be empty (was previously non-empty for O2, NO, etc.)"
+        )
 
     def test_excluded_are_from_candidate_pool(self):
         for sp in self.excluded:
@@ -394,7 +400,16 @@ class TestExcludedProducts:
             )
 
     def test_o2_excluded_for_tnt(self):
-        assert "O2" in self.excluded, "O2 must be excluded for oxygen-deficient TNT"
+        # Task #748: O2 now appears as a zero-valued row in the table rather than in
+        # the excluded list.  Verify it appears as a row with mol_per_mol = 0.
+        o2_row = next((r for r in self.entries if r["species"] == "O2"), None)
+        assert o2_row is not None, (
+            "O2 must appear as a table row (mol_per_mol=0) for oxygen-deficient TNT; "
+            "Task #748 moved zero-valued species from excluded list to table rows."
+        )
+        assert o2_row["mol_per_mol"] == 0.0, (
+            f"O2 row mol_per_mol = {o2_row['mol_per_mol']}; expected 0.0 for TNT"
+        )
 
     def test_hcooh_not_in_excluded(self):
         """'HCOOH' must not appear in the excluded list (alias bug guard)."""

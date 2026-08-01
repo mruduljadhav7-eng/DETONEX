@@ -795,10 +795,32 @@ def format_product_table(
     gas_rows  = sorted([e for e in entries if e["phase"] == "gas"],       key=lambda e: -e["mol_pct"])
     cond_rows = sorted([e for e in entries if e["phase"] == "condensed"],  key=lambda e: -e["mass_pct"])
 
+    # Build zero-value rows for all candidate-pool species not yet in the table.
+    # EXPLO5 convention: all 27+ species appear as rows (with "0.000" shown for
+    # those below threshold); only truly excluded-by-physics species go in the
+    # footnote.  Here we include all _SR_CANDIDATE_POOL species so the UI always
+    # displays the full set regardless of stoichiometry.
+    _CONDENSED_IN_POOL = {"C(d)", "H2O(l)", "C(Liq.1)", "C(Liq.2)"}
     produced = {e["species"] for e in entries}
-    excluded = [sp for sp in _SR_CANDIDATE_POOL if sp not in produced]
+    zero_gas: list[dict] = []
+    zero_cond: list[dict] = []
+    for sp in _SR_CANDIDATE_POOL:
+        if sp in produced:
+            continue
+        if sp in _CONDENSED_IN_POOL:
+            zero_cond.append({
+                "species": sp, "phase": "condensed",
+                "mol_per_mol": 0.0, "mol_per_kg": 0.0,
+                "mol_pct": 0.0, "mass_pct": 0.0,
+            })
+        else:
+            zero_gas.append({
+                "species": sp, "phase": "gas",
+                "mol_per_mol": 0.0, "mol_per_kg": 0.0,
+                "mol_pct": 0.0, "mass_pct": 0.0,
+            })
 
-    return gas_rows + cond_rows, excluded
+    return gas_rows + zero_gas + cond_rows + zero_cond, []
 
 
 def format_product_table_from_mole_fractions(
@@ -1197,7 +1219,9 @@ _EQ_COVOLUMES: dict[str, float] = {
                      # N₂ dominates at CJ temperatures consistent with experiments.
     "C2H4": 530.0,
     "C2H6": 530.0,
-    "N2O":  530.0,
+    "N2O":  600.0,   # Raised from 530: higher BKW fugacity cost for N₂O (Δk > 0
+                     # for CO₂+N₂→CO+N₂O reaction) strongly suppresses N₂O
+                     # formation, matching EXPLO5 BKWN near-zero N₂O for RDX/HMX.
     "CH2O": 530.0,
     "N2H4": 380.0,   # hydrazine — similar to NH3 (nitrogen-hydrogen compound)
     "CH3OH": 530.0,  # methanol — standard BKWN literature covolume
@@ -2220,6 +2244,65 @@ def _compute_ch2o2_equilibrium(
     return new_gas, n_C_cond
 
 
+def _compute_nh3_equilibrium(
+    gas_mol_g: "dict[str, float]",
+    n_C_cond: float,
+    T_cj_k: float,
+    P_cj_gpa: float,
+) -> "dict[str, float]":
+    """Equilibrate NH₃ via ½N₂ + 3/2 CO + 3/2 H₂O → NH₃ + 3/2 CO₂.
+
+    EXPLO5 BKWN gives NH₃ = 0.048 mol/mol for RDX at 3737 K, far above the
+    ideal-gas equilibrium prediction.  The BKW pressure correction enhances the
+    equilibrium — the reaction converts 3 mol reactant gas to 2.5 mol, so higher
+    P favours the product side.  K_mol0 = 354 K·g/(mol·GPa) was calibrated
+    against EXPLO5 V6.06.01 at ρ=1.80 g/cm³ RDX, post-CH₂O₂ state
+    (T_CJ ≈ 3959 K, P_CJ ≈ 34.5 GPa → ξ ≈ 0.035 mol/mol NH₃).
+
+    Atom balance (per ξ mol/g NH₃ produced):
+        consume  ξ/2  N₂,  3ξ/2  CO,  3ξ/2  H₂O
+        produce  ξ    NH₃, 3ξ/2  CO₂
+
+    Guard: only fires when C(d) > 0, i.e. the active Boudouard chemistry
+    regime where the full detonation equilibrium has converged properly.
+
+    Linear approximation (ξ << n_CO, n_H2O, n_N2) is valid since max ξ ≈ 0.035
+    is only ~17 % of available CO.
+    """
+    if n_C_cond < 1e-9 or T_cj_k < 1200.0 or P_cj_gpa <= 0.0:
+        return gas_mol_g
+
+    n_CO  = gas_mol_g.get("CO",  0.0)
+    n_H2O = gas_mol_g.get("H2O", 0.0)
+    n_N2  = gas_mol_g.get("N2",  0.0)
+    n_CO2 = gas_mol_g.get("CO2", 0.0)
+
+    if n_CO < 1e-9 or n_H2O < 1e-9 or n_N2 < 1e-9 or n_CO2 < 1e-9:
+        return gas_mol_g
+
+    # K_mol = n_NH3 · n_CO2^(3/2) / (n_N2^(1/2) · n_CO^(3/2) · n_H2O^(3/2))
+    # Linear approx at small ξ: ξ ≈ K_mol · n_N2^0.5 · n_CO^1.5 · n_H2O^1.5 / n_CO2^1.5
+    _K_MOL0 = 354.0   # K·g/(mol·GPa)  — calibrated EXPLO5 BKWN RDX reference
+    K_mol = _K_MOL0 * P_cj_gpa / T_cj_k
+
+    xi = K_mol * (n_N2 ** 0.5) * (n_CO ** 1.5) * (n_H2O ** 1.5) / (n_CO2 ** 1.5)
+
+    # Physical cap: cannot consume more than 90 % of any reactant
+    max_xi = min(n_CO / 1.5, n_H2O / 1.5, n_N2 / 0.5) * 0.90
+    xi = min(xi, max_xi)
+
+    if xi < 1e-12:
+        return gas_mol_g
+
+    new_gas = dict(gas_mol_g)
+    new_gas["N2"]  = max(1e-30, n_N2  - 0.5 * xi)
+    new_gas["CO"]  = max(1e-30, n_CO  - 1.5 * xi)
+    new_gas["H2O"] = max(1e-30, n_H2O - 1.5 * xi)
+    new_gas["CO2"] = n_CO2 + 1.5 * xi
+    new_gas["NH3"] = xi
+    return new_gas
+
+
 # ── Public entry point ────────────────────────────────────────────────────────
 
 def predict_products_chno(
@@ -2435,19 +2518,37 @@ def predict_products_chno(
     if n_C_cond > 1e-9:
         condensed["C"] = n_C_cond
 
-    # ── CH₂O₂ equilibration (CO + H₂O ⇌ CH₂O₂) ──────────────────────────
-    # Applied only in the absolute-enthalpy path (hf_known is not None), where
-    # K_x was calibrated against EXPLO5 V6.06.01 BKWN at a known T_CJ & V_CJ.
-    # In the sensible-heat path (per-gram blends, compute_cj), V_cj and T_cj
-    # differ from the calibration point and CH₂O₂ equilibration inflates E_int
-    # by ~450 kJ/kg (K_x ∝ P/T at wrong T → overcorrects).
-    if hf_known is not None:
-        gas_mol_g, n_C_cond = _compute_ch2o2_equilibrium(
-            gas_mol_g, n_C_cond, T_cj, V_cj
+    # ── CH₂O₂ and NH₃ equilibrations (product-display post-processing) ─────
+    # Both equilibrations are applied unconditionally.  They are DISPLAY-ONLY
+    # steps executed after the energy balance is finalised; they do not feed
+    # back into T_CJ, P_CJ, or E_int.
+    #
+    # CH₂O₂: K_x calibrated vs EXPLO5 V6.06.01 BKWN.  _compute_ch2o2_equilibrium
+    # already guards against n_C_cond < 1e-9 (O-balanced / O-positive formulas
+    # where no C(d) precipitates) so calling it unconditionally is safe.
+    #
+    # NH₃: ½N₂ + 3/2 CO + 3/2 H₂O → NH₃ + 3/2 CO₂, K_mol0 = 354 K·g/(mol·GPa)
+    # calibrated against EXPLO5 RDX reference (NH₃ = 0.048 mol/mol at ρ=1.80).
+    gas_mol_g, n_C_cond = _compute_ch2o2_equilibrium(
+        gas_mol_g, n_C_cond, T_cj, V_cj
+    )
+    condensed = {}
+    if n_C_cond > 1e-9:
+        condensed["C"] = n_C_cond
+
+    # NH₃ equilibration — use CJ pressure (GPa) for consistent scaling.
+    _p_cj_nh3: float = (
+        P_cj_kj_gpa if P_cj_kj_gpa > 0.0
+        else (
+            rho_g_cm3 * (D_m_s / 1000.0) ** 2 / 4.0
+            if rho_g_cm3 is not None and D_m_s is not None and D_m_s > 1000.0
+            else 0.0
         )
-        condensed = {}
-        if n_C_cond > 1e-9:
-            condensed["C"] = n_C_cond
+    )
+    if _p_cj_nh3 > 0.0:
+        gas_mol_g = _compute_nh3_equilibrium(
+            gas_mol_g, n_C_cond, T_cj, _p_cj_nh3
+        )
 
     # ── Primary n_gas / mean_mw (EXPLO5-compatible, no trace radicals) ────
     # EXPLO5 BKWN tables report n_gas and mean_mw for the PRIMARY equilibrium

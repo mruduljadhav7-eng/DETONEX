@@ -7,3 +7,5 @@
 - [Detonex desktop auth system](detonex-desktop-auth.md) — use node:sqlite (built-in Node 24, no native compile); jose JWT in HTTP-only cookie; bcryptjs for password hashing; default admin seeded from DETONEX_ADMIN_PASSWORD env var.
 - [IB chart staircase root cause](ib-chart-staircase.md) — the staircase was caused by toFixed(3) in pressureData useMemo, not the backend; always pass raw floats to chart data arrays.
 - [BKW Boudouard inversion](bkw-boudouard-inversion.md) — at V_CJ≈0.39 cm³/g, Boudouard CO/CO₂ inverts (CO₂>CO) due to 2k_CO−k_CO₂=200>0 fugacity term; aggregate EXPLO5 targets still met.
+- [BKW N2O suppression](bkw-n2o-suppression.md) — raise k_N2O in _EQ_COVOLUMES (530→600); higher fugacity cost for N2O suppresses it. Lowering k_N2O has the opposite effect and can cause solver divergence.
+- [BKW NH3 equilibration](bkw-nh3-equilibration.md) — post-processing step after Gibbs solver; reaction N2+CO+H2O→NH3+CO2; K_mol0=354; requires C(d)>0 and P_CJ>0.
