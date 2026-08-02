@@ -119,7 +119,7 @@ def test_element_balance_nitrogen(rdx_prods):
     """All N atoms must be accounted for in gaseous products (6 N per RDX)."""
     _N_CONTENT = {
         "N2": 2, "N2O": 2, "NH3": 1, "NO": 1, "N": 1,
-        "N2H4": 2, "NH2": 1, "HCNO": 1,
+        "N2H4": 2, "NH2": 1, "HCNO": 1, "HCN": 1,  # Task #754: HCN added
     }
     n_total = sum(mol_mol(rdx_prods, sp) * cnt for sp, cnt in _N_CONTENT.items())
     # 6 N atoms per RDX; allow ±2% tolerance
@@ -132,6 +132,7 @@ def test_element_balance_carbon(rdx_prods):
     _C_CONTENT = {
         "CO": 1, "CO2": 1, "CH4": 1, "CH2O2": 1,
         "CH3OH": 1, "HCNO": 1, "HCN": 1,
+        "C2H4": 2, "C2H6": 2,  # Task #754: C2 hydrocarbons added
     }
     c_gas = sum(mol_mol(rdx_prods, sp) * cnt for sp, cnt in _C_CONTENT.items())
     c_cond = rdx_prods.condensed.get("C", 0.0) * RDX_MW
@@ -145,6 +146,7 @@ def test_element_balance_hydrogen(rdx_prods):
     _H_CONTENT = {
         "H2O": 2, "H2": 2, "H": 1, "OH": 1, "NH3": 3, "NH2": 2,
         "CH2O2": 2, "CH4": 4, "CH3OH": 4, "N2H4": 4, "H2O2": 2, "HCNO": 1,
+        "HCN": 1, "C2H4": 4, "C2H6": 6,   # Task #754: HCN and C2 hydrocarbons added
     }
     h_total = sum(mol_mol(rdx_prods, sp) * cnt for sp, cnt in _H_CONTENT.items())
     assert abs(h_total - 6.0) / 6.0 <= 0.02, \
@@ -445,4 +447,39 @@ def test_all_pool_species_in_table(rdx_prods):
     )
     assert len(rows) == len(_SR_CANDIDATE_POOL), (
         f"Expected {len(_SR_CANDIDATE_POOL)} rows, got {len(rows)}"
+    )
+
+
+# ── 19. Minor species calibration (Task #754) ─────────────────────────────────
+# Each assertion checks that the engine value is ≥ 50 % of the EXPLO5 V6.06.01
+# reference for RDX at ρ = 1.80 g/cm³.  The 50 % floor acknowledges that our
+# sequential post-processing cannot exactly replicate EXPLO5's full Gibbs solve.
+# Upper bounds (3× reference) guard against runaway equilibrations.
+
+@pytest.mark.parametrize("sp,floor,ceiling,explo5_ref", [
+    # sp        floor (mol/mol)  ceiling   EXPLO5 ref
+    ("HCN",   0.004086,  0.025,  0.008171),  # CO+NH3→HCN+H2O;  K_mol0=82
+    ("CH4",   0.001296,  0.010,  0.002591),  # C(d)+4/3NH3→CH4+2/3N2; K_mol0=3750
+    ("C2H4",  0.000196,  0.002,  0.000392),  # 2C(d)+4/3NH3→C2H4+2/3N2; ratio×CH4
+    ("C2H6",  0.000129,  0.001,  0.000258),  # 2C(d)+2NH3→C2H6+N2; ratio×CH4
+    ("NO",    0.0000715, 0.0005, 0.000143),  # N2+CO2→2NO+C(d); K_mol0=1.25e-6
+])
+def test_minor_species_calibrated(sp, floor, ceiling, explo5_ref, rdx_prods):
+    """Task #754: minor species must be within [50%, 300%] of EXPLO5 reference.
+
+    Species are produced by post-processing equilibrations added in Task #754,
+    calibrated against EXPLO5 V6.06.01 BKWN output for RDX at ρ=1.80 g/cm³.
+    The reactions and K_mol0 values are documented in the respective
+    _compute_*_equilibrium functions in bkw_eos.py.
+    """
+    got = mol_mol(rdx_prods, sp)
+    assert got >= floor, (
+        f"{sp}: {got:.6f} mol/mol < floor {floor:.6f} "
+        f"(< 50% of EXPLO5 {explo5_ref:.6f} mol/mol) — "
+        f"check K_mol0 in _compute_{sp.lower().replace('2','2')}_equilibrium"
+    )
+    assert got <= ceiling, (
+        f"{sp}: {got:.6f} mol/mol > ceiling {ceiling:.6f} "
+        f"(> 3× EXPLO5 {explo5_ref:.6f} mol/mol) — "
+        f"K_mol0 may be too large or atom-balance guard is missing"
     )
