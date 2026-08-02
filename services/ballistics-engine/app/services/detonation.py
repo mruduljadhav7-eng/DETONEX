@@ -1113,6 +1113,44 @@ _CHNO_FORMULA: dict[str, dict[str, float]] = {
     "butanetrioltrinitrate":     {"C": 4, "H": 7,  "N": 3,  "O": 9,  "MW": 241.11},
     "hydraziniumnitroformate":   {"C": 1, "H": 5,  "N": 5,  "O": 6,  "MW": 183.09},
     "hnf":                       {"C": 1, "H": 5,  "N": 5,  "O": 6,  "MW": 183.09},
+    # ── Inert binders / waxes / polymers ────────────────────────────────────
+    # These carry no KJ parameters (non-energetic) but their CHNO atoms must
+    # be counted when building the elemental blend formula fed to the Gibbs
+    # solver, so that PBX formulations with wax/polymer binders produce the
+    # correct detonation product distribution.
+    #
+    # Special Wax No. 8 (SWAX8): 85 wt% high-melting microcrystalline wax
+    #   + 15 wt% LDPE.  Blend formula C35H72 (MW 492.96, H/C = 2.057).
+    "swax8":                     {"C": 35, "H": 72, "N": 0, "O": 0, "MW": 492.96},
+    "specialwaxno.8":            {"C": 35, "H": 72, "N": 0, "O": 0, "MW": 492.96},
+    "specialwaxno8":             {"C": 35, "H": 72, "N": 0, "O": 0, "MW": 492.96},
+    "specialwax8":               {"C": 35, "H": 72, "N": 0, "O": 0, "MW": 492.96},
+    "waxno.8":                   {"C": 35, "H": 72, "N": 0, "O": 0, "MW": 492.96},
+    "waxno8":                    {"C": 35, "H": 72, "N": 0, "O": 0, "MW": 492.96},
+    "wax8":                      {"C": 35, "H": 72, "N": 0, "O": 0, "MW": 492.96},
+    "ordnancewaxno.8":           {"C": 35, "H": 72, "N": 0, "O": 0, "MW": 492.96},
+    "ordnancewaxno8":            {"C": 35, "H": 72, "N": 0, "O": 0, "MW": 492.96},
+    "militarywaxno.8":           {"C": 35, "H": 72, "N": 0, "O": 0, "MW": 492.96},
+    # Paraffin wax: n-C28H58 representative (MW 394.75)
+    "paraffinwax":               {"C": 28, "H": 58, "N": 0, "O": 0, "MW": 394.75},
+    "paraffin":                  {"C": 28, "H": 58, "N": 0, "O": 0, "MW": 394.75},
+    # Microcrystalline wax: C36H74 (MW 506.98, high-melting grade)
+    "microcrystallinewax":       {"C": 36, "H": 74, "N": 0, "O": 0, "MW": 506.98},
+    "microwax":                  {"C": 36, "H": 74, "N": 0, "O": 0, "MW": 506.98},
+    "mcwax":                     {"C": 36, "H": 74, "N": 0, "O": 0, "MW": 506.98},
+    # LDPE / polyethylene: per-ethylene repeat unit C2H4 (MW 28.05)
+    "ldpe":                      {"C": 2,  "H": 4,  "N": 0, "O": 0, "MW": 28.05},
+    "hdpe":                      {"C": 2,  "H": 4,  "N": 0, "O": 0, "MW": 28.05},
+    "polyethylene":              {"C": 2,  "H": 4,  "N": 0, "O": 0, "MW": 28.05},
+    # HTPB: polybutadiene backbone (C4H6)n repeat unit (MW 54.09)
+    "htpb":                      {"C": 4,  "H": 6,  "N": 0, "O": 0, "MW": 54.09},
+    "hydroxylterminatedpolybutadiene": {"C": 4, "H": 6, "N": 0, "O": 0, "MW": 54.09},
+    # Polypropylene: C3H6 per unit (MW 42.08)
+    "polypropylene":             {"C": 3,  "H": 6,  "N": 0, "O": 0, "MW": 42.08},
+    "pp":                        {"C": 3,  "H": 6,  "N": 0, "O": 0, "MW": 42.08},
+    # Polyisobutylene (PIB): C4H8 per unit (MW 56.11)
+    "polyisobutylene":           {"C": 4,  "H": 8,  "N": 0, "O": 0, "MW": 56.11},
+    "pib":                       {"C": 4,  "H": 8,  "N": 0, "O": 0, "MW": 56.11},
 }
 
 # ---------------------------------------------------------------------------
@@ -2050,6 +2088,37 @@ def compute_cj(
             _he_mw_inv += _frac_in_he / _mw
         # Effective/harmonic-mean MW of the HE fraction (g/mol)
         _he_formula_mw = 1.0 / _he_mw_inv if _he_mw_inv > 0 else 100.0
+
+        # ── Include inert binder / filler CHNO atoms ─────────────────────────
+        # Components without KJ params (waxes, polymers, etc.) are absent from
+        # det_name_fracs, so their C/H atoms are missing from the blend formula.
+        # This causes all product fractions to be zero for PBX formulations with
+        # wax binders.  Fix: iterate over ALL components, skip those already
+        # counted in the HE loop, and add their CHNO atoms scaled to the same
+        # "per gram of HE fraction" basis so the Gibbs solver sees the full
+        # elemental composition of the charge.
+        _det_norm_names: set = {_norm(_n) for _, _n in det_name_fracs}
+        for _comp in components:
+            _cname = (_comp.get("component") or "").strip()
+            if _norm(_cname) in _det_norm_names:
+                continue   # already counted above
+            _cw = float(_comp.get("mass_fraction") or 0)
+            if _cw <= 0:
+                continue
+            _cchno = _CHNO_FORMULA.get(_norm(_cname))
+            if _cchno is None:
+                continue   # no formula data (metal, AP, unknown) — skip
+            _cmw   = _cchno["MW"]
+            # Scale to HE-fraction basis: (w_binder/w_total) / w_det_total
+            # so binder atoms are proportional to the HE reference mass.
+            _cfrac = (_cw / w_total) / (w_det_total if w_det_total > 0 else 1.0)
+            _cmol  = _cfrac / _cmw
+            _blend_C += _cmol * _cchno.get("C", 0)
+            _blend_H += _cmol * _cchno.get("H", 0)
+            _blend_N += _cmol * _cchno.get("N", 0)
+            _blend_O += _cmol * _cchno.get("O", 0)
+            # _he_mw_inv intentionally unchanged: mol/mol column stays on HE basis.
+
         # Treat "1 gram of HE blend" as the formula unit (mw_g_mol = 1.0 here
         # means mol/g × 1 = mol/g; pass effective MW for meaningful mol/mol column)
         _blend_formula = {
