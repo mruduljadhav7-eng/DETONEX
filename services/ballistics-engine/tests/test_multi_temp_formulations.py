@@ -518,3 +518,118 @@ class TestAliasResolution:
                 f"Wax alias inconsistency: first alias D={results_D[0]:.1f}, "
                 f"another D={D:.1f}"
             )
+
+
+# ---------------------------------------------------------------------------
+# Section 7 — Binder detonation-product regression guard
+# ---------------------------------------------------------------------------
+
+# (binder_name, binder_role, binder_frac, he_name, he_frac)
+# Each row pairs one binder type with a representative HE and checks that the
+# Gibbs solver returns a non-trivially-zero product table.  This guards against
+# the class of silent failure where _CHNO_FORMULA is missing a binder entry and
+# the solver sees only the HE atoms — producing zero product fractions because
+# the remaining CHNO vector is under-determined.
+_BINDER_CASES: list[tuple[str, str, float, str, float]] = [
+    # SWAX8 variants
+    ("swax8",                    "binder", 0.05, "hmx", 0.95),
+    ("special wax no. 8",        "binder", 0.05, "hmx", 0.95),
+    ("wax no. 8",                "binder", 0.05, "rdx", 0.95),
+    # Paraffin wax
+    ("paraffin wax",             "binder", 0.05, "rdx", 0.95),
+    ("paraffin",                 "binder", 0.05, "hmx", 0.95),
+    # Microcrystalline wax
+    ("microcrystalline wax",     "binder", 0.05, "hmx", 0.95),
+    ("microwax",                 "binder", 0.05, "rdx", 0.95),
+    # HTPB
+    ("htpb",                     "binder", 0.05, "rdx", 0.95),
+    # LDPE / polyethylene
+    ("ldpe",                     "binder", 0.05, "hmx", 0.95),
+    ("polyethylene",             "binder", 0.05, "rdx", 0.95),
+    # Polypropylene
+    ("polypropylene",            "binder", 0.05, "hmx", 0.95),
+    # Polyisobutylene
+    ("pib",                      "binder", 0.05, "rdx", 0.95),
+    # Higher binder loading — ensures dilution does not collapse product table
+    ("swax8",                    "binder", 0.12, "rdx", 0.88),
+    ("paraffin wax",             "binder", 0.10, "hmx", 0.90),
+]
+
+_BINDER_CASE_IDS = [
+    f"{he}_{binder.replace(' ', '_')}_{int(bf*100)}pct"
+    for binder, _, bf, he, _ in _BINDER_CASES
+]
+
+
+class TestBinderProductTable:
+    """
+    For every HE+binder combination, the detonation product table must be
+    non-trivially populated: at least one gaseous species must have mol_pct > 0
+    and the gas-phase mol% must sum to between 95 % and 105 %.
+
+    This is the regression guard for the class of silent failure where the
+    binder's CHNO atoms are missing from _CHNO_FORMULA, causing the Gibbs
+    solver to see an under-specified elemental blend and return all-zero product
+    fractions without raising any error.
+    """
+
+    @pytest.mark.parametrize(
+        "binder,role,bf,he,hf",
+        _BINDER_CASES,
+        ids=_BINDER_CASE_IDS,
+    )
+    def test_result_not_none(self, binder: str, role: str, bf: float,
+                             he: str, hf: float):
+        """compute_cj must not return None for an HE+binder formulation."""
+        r = compute_cj([
+            {"component": he,     "role": "high_explosive", "mass_fraction": hf},
+            {"component": binder, "role": role,             "mass_fraction": bf},
+        ])
+        assert r is not None, (
+            f"{he}/{binder}: compute_cj returned None — "
+            f"no detonating component resolved"
+        )
+
+    @pytest.mark.parametrize(
+        "binder,role,bf,he,hf",
+        _BINDER_CASES,
+        ids=_BINDER_CASE_IDS,
+    )
+    def test_at_least_one_nonzero_product(self, binder: str, role: str,
+                                          bf: float, he: str, hf: float):
+        """At least one product species must have mol_pct > 0."""
+        r = compute_cj([
+            {"component": he,     "role": "high_explosive", "mass_fraction": hf},
+            {"component": binder, "role": role,             "mass_fraction": bf},
+        ])
+        assert r is not None
+        prods = r.get("detonation_products") or []
+        nonzero = [p for p in prods if float(p.get("mol_pct", 0)) > 0]
+        assert len(nonzero) > 0, (
+            f"{he}/{binder}: all {len(prods)} product species have mol_pct = 0 "
+            f"— binder atoms are probably absent from _CHNO_FORMULA"
+        )
+
+    @pytest.mark.parametrize(
+        "binder,role,bf,he,hf",
+        _BINDER_CASES,
+        ids=_BINDER_CASE_IDS,
+    )
+    def test_gas_mol_pct_sums_to_100(self, binder: str, role: str,
+                                     bf: float, he: str, hf: float):
+        """Gas-phase mol% must sum to 95–105 % (Gibbs solver must converge)."""
+        r = compute_cj([
+            {"component": he,     "role": "high_explosive", "mass_fraction": hf},
+            {"component": binder, "role": role,             "mass_fraction": bf},
+        ])
+        assert r is not None
+        prods = r.get("detonation_products") or []
+        gas_total = sum(
+            float(p.get("mol_pct", 0))
+            for p in prods
+            if p.get("phase") == "gas"
+        )
+        assert 95.0 <= gas_total <= 105.0, (
+            f"{he}/{binder}: gas mol% sum = {gas_total:.2f} % "
+            f"(expected 95–105 % for a converged Gibbs solution)"
+        )
