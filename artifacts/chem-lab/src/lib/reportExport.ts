@@ -745,9 +745,8 @@ export function downloadFormulationPDF(opts: {
   const sensFrict   = physics?.sensitivity?.friction_n ?? f.sensitivity?.friction_n;
   const sensEsd     = physics?.sensitivity?.esd_mj     ?? f.sensitivity?.esd_mj;
   const sensDsc     = physics?.sensitivity?.dsc_onset_c;
-  const sensShelf   = physics?.sensitivity?.shelf_life_years;
 
-  if (sensImpact != null || sensFrict != null || sensEsd != null || sensDsc != null || sensShelf != null) {
+  if (sensImpact != null || sensFrict != null || sensEsd != null || sensDsc != null) {
     y = checkPageBreak(doc, y, 20, pageH);
     y = addSectionHeader(doc, "Sensitivity Screening", y, pageW);
 
@@ -756,7 +755,6 @@ export function downloadFormulationPDF(opts: {
     if (sensFrict  != null) sensRows.push(["Friction sensitivity", `${sensFrict} N`, sensFrict < 10 ? "HIGH SENSITIVITY" : sensFrict < 80 ? "Moderate" : "Low"]);
     if (sensEsd    != null) sensRows.push(["ESD sensitivity", `${sensEsd} mJ`, sensEsd < 0.1 ? "HIGH SENSITIVITY" : sensEsd < 4 ? "Moderate" : "Low"]);
     if (sensDsc    != null) sensRows.push(["DSC onset temperature", `${sensDsc} °C`, ""]);
-    if (sensShelf  != null) sensRows.push(["Estimated shelf life", `${sensShelf} yr`, ""]);
 
     autoTable(doc, {
       startY: y,
@@ -3118,18 +3116,12 @@ export function downloadSensitivitySectionPDF(opts: SensitivitySectionPDFOpts): 
   y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
 
   // ── Thermal stability ────────────────────────────────────────────────────
-  if (dscC != null || physicsAgeing?.service_life_years != null) {
+  if (dscC != null || physicsAgeing?.stabiliser_name) {
     y = checkPageBreak(doc, y, 20, pageH);
     y = addSectionHeader(doc, "Thermal & Chemical Stability", y, pageW);
 
     const stabRows: [string, string, string][] = [];
     if (dscC != null)  stabRows.push(["DSC onset temperature",    `${dscC.toFixed(0)} °C`,  "Exothermic decomposition onset"]);
-    if (physicsSensitivity?.shelf_life_years != null)
-      stabRows.push(["Shelf life (estimated)",    `${physicsSensitivity.shelf_life_years.toFixed(0)} yr`, "Arrhenius stabiliser depletion"]);
-    if (physicsAgeing?.service_life_years != null)
-      stabRows.push(["Service life @ 25 °C",      `${Math.min(physicsAgeing.service_life_years, 30).toFixed(1)} yr`, "Arrhenius ageing"]);
-    if (physicsAgeing?.mission_profile_service_life_years != null)
-      stabRows.push(["Mission profile service life", `${Math.min(physicsAgeing.mission_profile_service_life_years, 30).toFixed(1)} yr`, "Temperate field profile"]);
     if (physicsAgeing?.stabiliser_name)
       stabRows.push(["Stabiliser detected",        physicsAgeing.stabiliser_name, ""]);
 
