@@ -730,3 +730,140 @@ class TestReactantCHNOFallback:
         assert len(unresolved) == 0, (
             f"Pure HMX unexpectedly triggered unresolved-binder warning: {unresolved}"
         )
+
+
+# ---------------------------------------------------------------------------
+# Section 9 — Metal-fuel CHNO coverage and Tween 80 formula fill-in
+# ---------------------------------------------------------------------------
+
+class TestFormulaFillIn:
+    """
+    After extending _ATOMIC_MW with metal/heavy elements and filling in the
+    Tween 80 molecular formula, the following behaviour is required:
+
+      (a) Common metal fuels (Zr, Ti, B, Ni) must be in _REACTANT_CHNO_CACHE
+          with MW > 0 and all CHNO values = 0.
+      (b) Adding a metal-fuel component to an HMX formulation must NOT trigger
+          an unresolved-binder detonation_warning (the metal is correctly
+          characterised as "no CHNO atoms", not "unknown composition").
+      (c) Tween 80 (polysorbate 80) must now be in _REACTANT_CHNO_CACHE with
+          the correct C64H124O26 formula and produce correct products when used
+          as a surfactant/additive in an HMX blend.
+      (d) The check_reactants_formulas.py validation script must exit 0 against
+          the current reactants.json, confirming no unexcepted organic binder
+          entry lacks a parseable formula.
+    """
+
+    # ── (a) Metal fuels in cache ────────────────────────────────────────────
+
+    @pytest.mark.parametrize("element_name,expected_mw", [
+        ("Zr",                  91.224),
+        ("Ti",                  47.867),
+        ("B",                   10.811),
+        ("Ni",                  58.693),
+        ("W",                   183.84),
+        ("Zirconium powder",    91.224),
+        ("Titanium powder",     47.867),
+        ("Boron powder (amorphous)", 10.811),
+    ], ids=["Zr","Ti","B","Ni","W","Zirconium-powder","Titanium-powder","Boron-powder"])
+    def test_metal_fuel_in_cache_with_zero_chno(self, element_name, expected_mw):
+        """Metal/element entries must be in _REACTANT_CHNO_CACHE with C=H=N=O=0."""
+        from app.services.detonation import _REACTANT_CHNO_CACHE, _norm
+        key = _norm(element_name)
+        chno = _REACTANT_CHNO_CACHE.get(key)
+        assert chno is not None, (
+            f"'{element_name}' not found in _REACTANT_CHNO_CACHE after _ATOMIC_MW "
+            "extension — metal fuels should be cached with zero CHNO"
+        )
+        assert chno["C"] == 0.0 and chno["H"] == 0.0, (
+            f"'{element_name}': expected C=H=0, got C={chno['C']}, H={chno['H']}"
+        )
+        assert chno["MW"] == pytest.approx(expected_mw, rel=1e-3), (
+            f"'{element_name}': MW = {chno['MW']} ≠ expected {expected_mw}"
+        )
+
+    # ── (b) No spurious warning for metal-fuel component ───────────────────
+
+    @pytest.mark.parametrize("metal", [
+        "Zirconium powder",
+        "Titanium powder",
+        "Boron powder (amorphous)",
+    ])
+    def test_metal_fuel_does_not_trigger_unresolved_warning(self, metal):
+        """Metal-fuel components must not appear in detonation_warnings as
+        'could not be resolved' — that message is reserved for truly unknown
+        organic binders, not inert metals whose CHNO content is legitimately 0."""
+        r = compute_cj([
+            {"component": "HMX",  "mass_fraction": 0.95},
+            {"component": metal,  "mass_fraction": 0.05},
+        ])
+        assert r is not None
+        warnings = r.get("detonation_warnings") or []
+        spurious = [w for w in warnings if "could not be resolved" in w]
+        assert len(spurious) == 0, (
+            f"HMX + {metal!r}: spurious unresolved-binder warning fired — "
+            f"metal fuels should be silently excluded from the CHNO balance, "
+            f"not warned about. Warnings: {spurious}"
+        )
+
+    # ── (c) Tween 80 formula fill-in ───────────────────────────────────────
+
+    def test_tween80_in_cache_with_correct_formula(self):
+        """Tween 80 must resolve to C64H124O26 (MW≈1310) in _REACTANT_CHNO_CACHE."""
+        from app.services.detonation import _REACTANT_CHNO_CACHE, _norm
+        key = _norm("Tween 80")
+        chno = _REACTANT_CHNO_CACHE.get(key)
+        assert chno is not None, (
+            "Tween 80 not found in _REACTANT_CHNO_CACHE — check that the "
+            "formula in reactants.json is set to 'C64H124O26'"
+        )
+        assert chno["C"] == pytest.approx(64.0), f"C = {chno['C']} ≠ 64"
+        assert chno["H"] == pytest.approx(124.0), f"H = {chno['H']} ≠ 124"
+        assert chno["O"] == pytest.approx(26.0), f"O = {chno['O']} ≠ 26"
+        assert chno["MW"] == pytest.approx(1309.67, rel=1e-3), f"MW = {chno['MW']}"
+
+    def test_tween80_blend_produces_correct_products(self):
+        """HMX + Tween 80 (5 %) must yield a physically correct product table with
+        H2O ≥ 5 mol%, confirming that Tween 80's oxygen atoms reach the solver."""
+        r = compute_cj([
+            {"component": "HMX",     "mass_fraction": 0.95},
+            {"component": "Tween 80","mass_fraction": 0.05},
+        ])
+        assert r is not None
+        prods = r.get("detonation_products") or []
+        gas_total = sum(float(p.get("mol_pct", 0)) for p in prods if p["phase"] == "gas")
+        assert 95.0 <= gas_total <= 105.0, (
+            f"HMX+Tween80: gas mol% = {gas_total:.2f} — CHNO fallback not working"
+        )
+        h2o = next((float(p["mol_pct"]) for p in prods if p["species"] == "H2O"), 0.0)
+        assert h2o >= 5.0, (
+            f"HMX+Tween80: H2O = {h2o:.1f} mol% — expected ≥ 5 % "
+            "(Tween 80 oxygen atoms not reaching solver)"
+        )
+        # No unresolved-binder warning should fire
+        warnings = r.get("detonation_warnings") or []
+        assert not any("Tween" in w for w in warnings), (
+            f"Unexpected warning for Tween 80: {warnings}"
+        )
+
+    # ── (d) Validation script gate ─────────────────────────────────────────
+
+    def test_check_reactants_formulas_script_passes(self):
+        """scripts/check_reactants_formulas.py must exit 0 with the current
+        reactants.json, meaning no unexcepted organic binder lacks a parseable
+        formula."""
+        import subprocess
+        import os
+        script = os.path.join(
+            os.path.dirname(__file__), "..", "scripts", "check_reactants_formulas.py"
+        )
+        result = subprocess.run(
+            ["python3", script],
+            capture_output=True,
+            text=True,
+            cwd=os.path.join(os.path.dirname(__file__), ".."),
+        )
+        assert result.returncode == 0, (
+            f"check_reactants_formulas.py exited {result.returncode}:\n"
+            f"stdout: {result.stdout}\nstderr: {result.stderr}"
+        )

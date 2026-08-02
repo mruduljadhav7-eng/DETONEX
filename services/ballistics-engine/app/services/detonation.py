@@ -1169,15 +1169,33 @@ _CHNO_FORMULA: dict[str, dict[str, float]] = {
 # `_CHNO_FORMULA` entries always win; the cache is the fallback only.
 # ---------------------------------------------------------------------------
 
-# Atomic weights (g/mol) for MW calculation — CHNO + common heteroatoms
+# Atomic weights (g/mol) for MW calculation — CHNO + common heteroatoms.
+#
+# Entries for metal/heavy elements (Ti, Zr, B …) that carry no CHNO atoms
+# are intentionally included so that pure-metal components in the reactants
+# database (metal fuels, ballistic modifiers) receive a non-zero MW and are
+# added to _REACTANT_CHNO_CACHE with C=H=N=O=0.  That prevents the binder
+# loop from classifying them as "unresolvable" and emitting a spurious
+# detonation_warnings entry — which would be misleading, because metal fuels
+# are correctly and completely excluded from the Gibbs-solver C/H/N/O balance.
 _ATOMIC_MW: dict[str, float] = {
-    "H": 1.008,  "C": 12.011, "N": 14.007, "O": 15.999,
-    "F": 18.998, "Na": 22.990, "Mg": 24.305, "Al": 26.982,
-    "Si": 28.086, "P": 30.974, "S": 32.06,  "Cl": 35.45,
-    "K": 39.098, "Ca": 40.078, "Fe": 55.845, "Cu": 63.546,
+    # ── Core CHNO atoms ────────────────────────────────────────────────────
+    "H": 1.008,   "C": 12.011,  "N": 14.007,  "O": 15.999,
+    # ── Common heteroatoms found in explosives/propellant formulas ─────────
+    "F": 18.998,  "Na": 22.990, "Mg": 24.305, "Al": 26.982,
+    "Si": 28.086, "P":  30.974, "S":  32.06,  "Cl": 35.45,
+    "K":  39.098, "Ca": 40.078, "Fe": 55.845, "Cu": 63.546,
     "Zn": 65.38,  "Br": 79.904, "Rb": 85.468, "Sr": 87.62,
-    "Mo": 95.96,  "Cs": 132.905, "Ba": 137.327, "Pb": 207.2,
+    "Mo": 95.96,  "Cs": 132.905,"Ba": 137.327,"Pb": 207.2,
     "Li": 6.941,  "V":  50.942,
+    # ── Metal fuels and ballistic modifiers (no CHNO, included for MW) ─────
+    "B":  10.811, "Ti": 47.867, "Cr": 51.996, "Mn": 54.938,
+    "Co": 58.933, "Ni": 58.693, "Ga": 69.723, "Ge": 72.630,
+    "As": 74.922, "Se": 78.971, "Nb": 92.906, "Ag": 107.868,
+    "Sn": 118.710,"Sb": 121.760,"Hf": 178.49, "W":  183.84,
+    "Re": 186.207,"Hg": 200.592,"In": 114.818,"Bi": 208.980,
+    "Zr": 91.224, "La": 138.905,"Ce": 140.116,"Pr": 140.908,
+    "Nd": 144.242,"Pt": 195.084,"U":  238.029, "Pu": 244.0,
 }
 
 _FORMULA_RE = re.compile(r"([A-Z][a-z]?)(\d*)")
