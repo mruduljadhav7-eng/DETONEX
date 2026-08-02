@@ -1272,7 +1272,7 @@ export function downloadFormulationPDF(opts: {
   // ── Physics details / provenance ──────────────────────────────────────────────
   if (isPhysics && physics.details) {
     const d = physics.details;
-    const hasProvenance = d.thermochem_provenance || d.thermochem_note || (d.citations ?? []).length > 0;
+    const hasProvenance = !!(d.thermochem_provenance || d.thermochem_note);
 
     if (hasProvenance) {
       y = checkPageBreak(doc, y, 15, pageH);
@@ -1297,25 +1297,6 @@ export function downloadFormulationPDF(opts: {
         doc.setTextColor(...SECTION_TEXT);
         doc.text(noteLines, 19, y);
         y += noteLines.length * 4 + 2;
-      }
-
-      if ((d.citations ?? []).length > 0) {
-        y = checkPageBreak(doc, y, 8, pageH);
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(7.5);
-        doc.setTextColor(...SECTION_TEXT);
-        doc.text("Citations:", 19, y);
-        y += 4;
-        for (const cite of d.citations!) {
-          const citeLines = doc.splitTextToSize(`• ${cite}`, pageW - 35);
-          y = checkPageBreak(doc, y, citeLines.length * 4, pageH);
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(7.5);
-          doc.setTextColor(...BODY_TEXT);
-          doc.text(citeLines, 21, y);
-          y += citeLines.length * 4 + 1;
-        }
-        y += 2;
       }
     }
   }
@@ -1833,31 +1814,6 @@ export function downloadTestMatrixPDF(opts: TestMatrixPDFOpts): void {
   doc.text(disclaimerLines, 20, y + 10);
   y += boxH + 6;
 
-  // ── Standards reference ───────────────────────────────────────────────────────
-  y = checkPageBreak(doc, y, 20, pageH);
-  y = addSectionHeader(doc, "Standards Referenced", y, pageW);
-
-  const stdRows: [string, string][] = [
-    ["STANAG 4110 Ed. 3", "Explosives — Thermal Stability Requirements and Tests for Munitions"],
-    ["MIL-PRF-10547E", "Propellants, Solid: General Specification for"],
-    ["NATO AOP-48 Ed. 2", "Explosives Safety Principles for the Evaluation of Munitions"],
-  ];
-
-  autoTable(doc, {
-    startY: y,
-    body: stdRows,
-    bodyStyles: { textColor: BODY_TEXT, fontSize: 9.5 },
-    alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
-    margin: { left: 14, right: 14 },
-    columnStyles: {
-      0: { cellWidth: 48, fontStyle: "bold", textColor: BRAND_COLOR as [number, number, number] },
-      1: { cellWidth: "auto" },
-    },
-    theme: "plain",
-  });
-
-  y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
-
   // ── Footer (and repeat header ref) on every page ─────────────────────────────
   const totalPages = doc.getNumberOfPages();
   for (let p = 1; p <= totalPages; p++) {
@@ -2352,7 +2308,6 @@ export function downloadInteriorBallisticsPDF(opts: InteriorBallisticsPDFOpts): 
     if (rc?.n         != null) coefRows.push(["Exponent n (engine-computed)",    rc.n.toFixed(4)]);
     if (rc?.r2        != null) coefRows.push(["R² (regression fit)",             rc.r2.toFixed(4)]);
     if (rc?.law_form)          coefRows.push(["Law form",                        rc.law_form]);
-    if (rc?.reference)         coefRows.push(["Reference",                       rc.reference]);
     if (rl) {
       coefRows.push(["— Literature reference law —", ""]);
       coefRows.push(["Reference a",  rl.a.toExponential(4)]);
@@ -2360,7 +2315,6 @@ export function downloadInteriorBallisticsPDF(opts: InteriorBallisticsPDFOpts): 
       coefRows.push(["Reference label", rl.label]);
       if (rl.pressure_min_mpa != null && rl.pressure_max_mpa != null)
         coefRows.push(["Valid pressure range", `${rl.pressure_min_mpa.toFixed(1)}–${rl.pressure_max_mpa.toFixed(1)} MPa`]);
-      if (rl.citation) coefRows.push(["Citation", rl.citation]);
     }
     autoTable(doc, {
       startY: y,
@@ -3050,23 +3004,6 @@ export function downloadShelfLifeSectionPDF(opts: ShelfLifeSectionPDFOpts): void
     });
   }
 
-  // ── References ───────────────────────────────────────────────────────────
-  const allRefs = [...(ageing.references ?? []), ...(ageing.composite_references ?? []), ...(km?.references ?? [])];
-  if (allRefs.length > 0) {
-    y = checkPageBreak(doc, y, 14, pageH);
-    y = addSectionHeader(doc, "References", y, pageW);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.setTextColor(...BODY_TEXT);
-    allRefs.forEach((r, i) => {
-      const lines = doc.splitTextToSize(`[${i + 1}] ${r}`, pageW - 28);
-      y = checkPageBreak(doc, y, lines.length * 3.5 + 2, pageH);
-      doc.text(lines, 14, y);
-      y += lines.length * 3.5 + 1.5;
-    });
-    y += 3;
-  }
-
   // ── Disclaimer ───────────────────────────────────────────────────────────
   y = checkPageBreak(doc, y, 22, pageH);
   doc.setFont("helvetica", "italic");
@@ -3146,7 +3083,7 @@ export function downloadSensitivitySectionPDF(opts: SensitivitySectionPDFOpts): 
 
   // ── Risk summary colour-coded table ──────────────────────────────────────
   y = checkPageBreak(doc, y, 28, pageH);
-  y = addSectionHeader(doc, "Sensitivity Risk Summary (UN GHS Class 1.1–1.6 Reference)", y, pageW);
+  y = addSectionHeader(doc, "Sensitivity Risk Summary (UN GHS Class 1.1–1.6)", y, pageW);
 
   const RISK_COLORS: Record<string, [number, number, number]> = {
     "LOW":      [5, 150, 105],
@@ -3157,15 +3094,15 @@ export function downloadSensitivitySectionPDF(opts: SensitivitySectionPDFOpts): 
   };
 
   const sensRows = [
-    ["Impact sensitivity",   impactJ  != null ? `${impactJ.toFixed(1)} J`   : "—",   _sensRisk("impact_j",   impactJ),   "BAM drop hammer; UN GHS thresholds: >40 J LOW, 10–40 J MOD, 2–10 J HIGH, <2 J EXTREME"],
-    ["Friction sensitivity", frictionN != null ? `${frictionN.toFixed(1)} N` : "—",  _sensRisk("friction_n", frictionN), "BAM friction machine; >80 N LOW, 20–80 N MOD, 5–20 N HIGH, <5 N EXTREME"],
-    ["ESD sensitivity",      esdMj    != null ? `${esdMj.toFixed(2)} mJ`    : "—",   _sensRisk("esd_mj",     esdMj),     "Electrostatic spark; >3 mJ LOW, 0.5–3 mJ MOD, 0.1–0.5 mJ HIGH, <0.1 mJ EXTREME"],
-  ] as [string, string, string, string][];
+    ["Impact sensitivity",   impactJ  != null ? `${impactJ.toFixed(1)} J`   : "—",   _sensRisk("impact_j",   impactJ)],
+    ["Friction sensitivity", frictionN != null ? `${frictionN.toFixed(1)} N` : "—",  _sensRisk("friction_n", frictionN)],
+    ["ESD sensitivity",      esdMj    != null ? `${esdMj.toFixed(2)} mJ`    : "—",   _sensRisk("esd_mj",     esdMj)],
+  ] as [string, string, string][];
 
   autoTable(doc, {
     startY: y,
-    head: [["Test", "Measured Value", "Risk Class", "Reference"]],
-    body: sensRows.map(r => r.slice(0, 3)),
+    head: [["Test", "Measured Value", "Risk Class"]],
+    body: sensRows,
     headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontStyle: "bold", fontSize: 9.5 },
     bodyStyles: { textColor: BODY_TEXT, fontSize: 10 },
     margin: { left: 14, right: 14 },
@@ -3178,19 +3115,7 @@ export function downloadSensitivitySectionPDF(opts: SensitivitySectionPDFOpts): 
       }
     },
   });
-  y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 4;
-
-  // Reference row footnotes
-  doc.setFont("helvetica", "italic");
-  doc.setFontSize(7.5);
-  doc.setTextColor(...SECTION_TEXT);
-  sensRows.forEach((r, i) => {
-    if (r[1] !== "—") {
-      doc.text(`[${i + 1}] ${r[3]}`, 14, y);
-      y += 4;
-    }
-  });
-  y += 2;
+  y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
 
   // ── Thermal stability ────────────────────────────────────────────────────
   if (dscC != null || physicsAgeing?.service_life_years != null) {
@@ -3222,7 +3147,7 @@ export function downloadSensitivitySectionPDF(opts: SensitivitySectionPDFOpts): 
 
   // ── UN GHS / NATO reference thresholds table ──────────────────────────────
   y = checkPageBreak(doc, y, 36, pageH);
-  y = addSectionHeader(doc, "UN GHS / BAM Classification Thresholds (Reference)", y, pageW);
+  y = addSectionHeader(doc, "UN GHS / BAM Classification Thresholds", y, pageW);
 
   autoTable(doc, {
     startY: y,
