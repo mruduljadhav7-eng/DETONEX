@@ -808,6 +808,19 @@ _KJ_PARAMS: dict[str, dict[str, float]] = {
     "nc": {
         "N": 0.02900, "M": 26.00, "Q": 1090.0, "rho_tmd": 1.670,
     },
+    # TNC (trinitrocellulose) — Indian ordnance designation for NC 13.45 % N.
+    # Identical KJ parameters to NC-1345. Aliases resolve via _norm() so
+    # "tnc", "trinitrocellulose" and "nc-1345" all hit this entry.
+    # Source: equivalent to NC 13.45 % N (Cooper 1996; Akhavan 2011).
+    "tnc": {
+        "N": 0.02900, "M": 26.00, "Q": 1090.0, "rho_tmd": 1.670,
+    },
+    "trinitrocellulose": {
+        "N": 0.02900, "M": 26.00, "Q": 1090.0, "rho_tmd": 1.670,
+    },
+    "nc-1345": {
+        "N": 0.02900, "M": 26.00, "Q": 1090.0, "rho_tmd": 1.670,
+    },
     "ammonium dinitramide": {
         "N": 0.03450, "M": 21.50, "Q":  900.0, "rho_tmd": 1.812,
     },
@@ -1524,9 +1537,18 @@ def _blend_density(components: list[dict[str, Any]]) -> float:
                 "nc": 1.67, "nitrocellulose": 1.67,
                 "ng": 1.59, "nitroglycerin": 1.59,
                 "doa": 0.92, "dbp": 1.05, "gap": 1.30,
+                # Wax / binder densities for DGQA formulations
+                "wax": 0.92, "swax": 0.92, "paraffin": 0.90,
+                "pu": 1.20, "polyurethane": 1.20,
+                "graphite": 2.20,
             }
+            # Sort by descending key length so longer / more-specific keys
+            # win over short accidental substrings (e.g. "al" in "special",
+            # "nc" in "ordnance").
             rho = next(
-                (v for k, v in _fallback_rho.items() if k in name),
+                (v for k, v in sorted(_fallback_rho.items(),
+                                      key=lambda x: -len(x[0]))
+                 if k in name),
                 1.70,
             )
         accum += (w / w_total) / rho
@@ -1817,7 +1839,17 @@ def compute_cj(
     al_frac = 0.0
     for comp in components:
         cname = (comp.get("component") or "").strip().lower()
-        if any(al in cname for al in ("aluminum", "aluminium", " al", "al ")):
+        # Require "al" as a standalone word token to avoid false matches on
+        # compound names that contain "al" as a substring (e.g. "special wax").
+        _is_al = (
+            "aluminum" in cname
+            or "aluminium" in cname
+            or cname == "al"
+            or cname.startswith("al ")
+            or cname.endswith(" al")
+            or " al " in cname
+        )
+        if _is_al:
             al_frac += float(comp.get("mass_fraction") or 0) / w_total
     if al_frac > 0.02:
         al_boost = min(al_frac * 0.15, 0.04)
