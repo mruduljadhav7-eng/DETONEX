@@ -50,9 +50,12 @@ JWL Equation of State (Jones-Wilkins-Lee):
 
 from __future__ import annotations
 
+import json
 import logging
 import math
+import re
 import traceback
+from pathlib import Path
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -1154,6 +1157,92 @@ _CHNO_FORMULA: dict[str, dict[str, float]] = {
 }
 
 # ---------------------------------------------------------------------------
+# Reactants-database CHNO fallback
+#
+# `_CHNO_FORMULA` covers ~30 hand-curated compounds.  Any binder or inert
+# component whose name is not in that dict would silently contribute zero atoms
+# to the Gibbs solver, producing wrong product distributions (H₂ dominated,
+# no H₂O/N₂/CO₂).
+#
+# Fix: at module load time, parse every `formula` field in the reactants
+# database and build a secondary lookup keyed by _norm(name/alias).
+# `_CHNO_FORMULA` entries always win; the cache is the fallback only.
+# ---------------------------------------------------------------------------
+
+# Atomic weights (g/mol) for MW calculation — CHNO + common heteroatoms
+_ATOMIC_MW: dict[str, float] = {
+    "H": 1.008,  "C": 12.011, "N": 14.007, "O": 15.999,
+    "F": 18.998, "Na": 22.990, "Mg": 24.305, "Al": 26.982,
+    "Si": 28.086, "P": 30.974, "S": 32.06,  "Cl": 35.45,
+    "K": 39.098, "Ca": 40.078, "Fe": 55.845, "Cu": 63.546,
+    "Zn": 65.38,  "Br": 79.904, "Rb": 85.468, "Sr": 87.62,
+    "Mo": 95.96,  "Cs": 132.905, "Ba": 137.327, "Pb": 207.2,
+    "Li": 6.941,  "V":  50.942,
+}
+
+_FORMULA_RE = re.compile(r"([A-Z][a-z]?)(\d*)")
+
+
+def _parse_formula_chno(formula: str) -> "dict[str, float] | None":
+    """Parse a Hill-notation molecular formula into {C, H, N, O, MW}.
+
+    Non-CHNO elements (Cl, K, Al …) contribute to MW only.
+    Returns None when the formula is empty or yields zero MW.
+    """
+    if not formula or not formula.strip():
+        return None
+    counts: dict[str, float] = {}
+    mw = 0.0
+    for element, count_str in _FORMULA_RE.findall(formula):
+        count = float(count_str) if count_str else 1.0
+        counts[element] = counts.get(element, 0.0) + count
+        aw = _ATOMIC_MW.get(element)
+        if aw is not None:
+            mw += aw * count
+    if mw <= 0:
+        return None
+    return {
+        "C":  counts.get("C", 0.0),
+        "H":  counts.get("H", 0.0),
+        "N":  counts.get("N", 0.0),
+        "O":  counts.get("O", 0.0),
+        "MW": round(mw, 4),
+    }
+
+
+def _build_reactant_chno_cache() -> "dict[str, dict[str, float]]":
+    """Load reactants.json and build a {_norm(name): CHNO_dict} lookup.
+
+    Entries already present in _CHNO_FORMULA are intentionally skipped so the
+    hand-curated values always win.  Silently returns an empty dict when the
+    data file cannot be found or parsed.
+    """
+    cache: dict[str, dict[str, float]] = {}
+    data_path = Path(__file__).parent.parent.parent / "data" / "reactants.json"
+    try:
+        with open(data_path, encoding="utf-8") as fh:
+            payload = json.load(fh)
+        for entry in payload.get("reactants", []):
+            formula = entry.get("formula") or ""
+            chno = _parse_formula_chno(formula)
+            if chno is None:
+                continue
+            names: list[str] = [entry.get("name", "")] + list(entry.get("aliases") or [])
+            for name in names:
+                key = _norm(name)
+                if not key:
+                    continue
+                # _CHNO_FORMULA wins — skip if already there
+                if key in _CHNO_FORMULA:
+                    continue
+                if key not in cache:
+                    cache[key] = chno
+    except Exception:  # file missing, JSON error, etc. — non-fatal
+        pass
+    return cache
+
+
+# ---------------------------------------------------------------------------
 # AP grade-alias detection (task-199)
 #
 # The canonical keys for ammonium perchlorate in _KJ_PARAMS are "ap",
@@ -1169,6 +1258,9 @@ _AP_CANONICAL_NORMALIZED: frozenset[str] = frozenset({
 
 def _norm(k: str) -> str:
     return k.strip().lower().replace(" ", "").replace("-", "")
+
+# Built once at module load (after _norm is defined); ~2 ms; never mutated.
+_REACTANT_CHNO_CACHE: dict[str, dict[str, float]] = _build_reactant_chno_cache()
 
 _AP_KJ_REF = _KJ_PARAMS["ap"]
 _AP_GRADE_ALIAS_NORMALIZED: frozenset[str] = frozenset(
@@ -2097,7 +2189,11 @@ def compute_cj(
         # counted in the HE loop, and add their CHNO atoms scaled to the same
         # "per gram of HE fraction" basis so the Gibbs solver sees the full
         # elemental composition of the charge.
+        # Fallback chain: _CHNO_FORMULA → _REACTANT_CHNO_CACHE (reactants.json
+        # parsed at module load).  Truly unresolvable components (≥ 1 % mass
+        # fraction) are collected for a detonation_warnings entry.
         _det_norm_names: set = {_norm(_n) for _, _n in det_name_fracs}
+        _unresolved_binders: list[str] = []
         for _comp in components:
             _cname = (_comp.get("component") or "").strip()
             if _norm(_cname) in _det_norm_names:
@@ -2105,9 +2201,15 @@ def compute_cj(
             _cw = float(_comp.get("mass_fraction") or 0)
             if _cw <= 0:
                 continue
-            _cchno = _CHNO_FORMULA.get(_norm(_cname))
+            _ckey  = _norm(_cname)
+            _cchno = _CHNO_FORMULA.get(_ckey) or _REACTANT_CHNO_CACHE.get(_ckey)
             if _cchno is None:
-                continue   # no formula data (metal, AP, unknown) — skip
+                # Truly unknown — note it for the warning emitted after the loop.
+                if _cw / w_total >= 0.01:   # only warn for ≥ 1 % mass fraction
+                    _unresolved_binders.append(
+                        f"{_cname} ({_cw / w_total * 100:.1f} %)"
+                    )
+                continue
             _cmw   = _cchno["MW"]
             # Scale to HE-fraction basis: (w_binder/w_total) / w_det_total
             # so binder atoms are proportional to the HE reference mass.
@@ -2118,6 +2220,18 @@ def compute_cj(
             _blend_N += _cmol * _cchno.get("N", 0)
             _blend_O += _cmol * _cchno.get("O", 0)
             # _he_mw_inv intentionally unchanged: mol/mol column stays on HE basis.
+
+        # ── Warn about non-metallic components whose CHNO could not be resolved ─
+        if _unresolved_binders:
+            _msg = (
+                "Detonation product distribution may be approximate: the following "
+                "non-detonating component(s) could not be resolved to a CHNO formula "
+                "and their atoms were excluded from the Gibbs solver — "
+                + ", ".join(_unresolved_binders)
+                + ".  Add the component formula to the reactants database for an exact result."
+            )
+            logger.warning(_msg)
+            _detonation_warnings.append(_msg)
 
         # Treat "1 gram of HE blend" as the formula unit (mw_g_mol = 1.0 here
         # means mol/g × 1 = mol/g; pass effective MW for meaningful mol/mol column)

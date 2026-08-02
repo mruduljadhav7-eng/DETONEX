@@ -633,3 +633,100 @@ class TestBinderProductTable:
             f"{he}/{binder}: gas mol% sum = {gas_total:.2f} % "
             f"(expected 95–105 % for a converged Gibbs solution)"
         )
+
+
+# ---------------------------------------------------------------------------
+# Section 8 — _REACTANT_CHNO_CACHE fallback regression guard
+# ---------------------------------------------------------------------------
+
+class TestReactantCHNOFallback:
+    """
+    The _REACTANT_CHNO_CACHE provides CHNO data for any component in the
+    reactants database whose name is not in the hand-curated _CHNO_FORMULA
+    dict.  These tests verify:
+
+      (a) the cache is populated from reactants.json at module load,
+      (b) a binder named only by its reactants.json entry (not in
+          _CHNO_FORMULA) produces a physically correct product distribution,
+      (c) a fully unknown component (not in either lookup) emits a specific
+          detonation_warnings entry naming the unknown component,
+      (d) pure HMX is unaffected (regression guard).
+    """
+
+    def test_cache_is_populated(self):
+        """_REACTANT_CHNO_CACHE must contain at least 1000 entries after import."""
+        from app.services.detonation import _REACTANT_CHNO_CACHE
+        assert len(_REACTANT_CHNO_CACHE) >= 1000, (
+            f"_REACTANT_CHNO_CACHE has only {len(_REACTANT_CHNO_CACHE)} entries — "
+            "reactants.json may not have been found or parsed"
+        )
+
+    def test_cache_does_not_overlap_chno_formula(self):
+        """No key should appear in both _CHNO_FORMULA and _REACTANT_CHNO_CACHE."""
+        from app.services.detonation import _CHNO_FORMULA, _REACTANT_CHNO_CACHE
+        overlap = set(_CHNO_FORMULA) & set(_REACTANT_CHNO_CACHE)
+        assert len(overlap) == 0, (
+            f"Keys appear in both dicts (cache should defer to _CHNO_FORMULA): {overlap}"
+        )
+
+    def test_reactants_only_binder_produces_correct_products(self):
+        """ATEC (Acetyl triethyl citrate, in reactants.json as 'ATEC') must give
+        physically correct products when used as a plasticiser with HMX."""
+        from app.services.detonation import _CHNO_FORMULA, _norm
+        # Confirm ATEC is NOT in the hand-curated dict
+        assert _norm("ATEC") not in _CHNO_FORMULA, (
+            "ATEC has been added to _CHNO_FORMULA — update this test to use a "
+            "different reactants-only component"
+        )
+        r = compute_cj([
+            {"component": "HMX",  "role": "high_explosive",  "mass_fraction": 0.90},
+            {"component": "ATEC", "role": "plasticiser_inert", "mass_fraction": 0.10},
+        ])
+        assert r is not None, "HMX + ATEC: compute_cj returned None"
+        prods = r.get("detonation_products") or []
+        gas_total = sum(
+            float(p.get("mol_pct", 0)) for p in prods if p.get("phase") == "gas"
+        )
+        assert 95.0 <= gas_total <= 105.0, (
+            f"HMX+ATEC: gas mol% sum = {gas_total:.2f} — CHNO fallback not working"
+        )
+        # H2O must be a significant gas product (proves solver got correct O atoms)
+        h2o_pct = next(
+            (float(p["mol_pct"]) for p in prods if p["species"] == "H2O"), 0.0
+        )
+        assert h2o_pct >= 10.0, (
+            f"HMX+ATEC: H2O = {h2o_pct:.1f} mol% — expected ≥10% (got only H₂ → "
+            "CHNO oxygen atoms from ATEC are not reaching the solver)"
+        )
+
+    def test_unknown_component_triggers_warning(self):
+        """A binder with a name absent from both dicts and ≥ 1 % mass fraction
+        must produce a detonation_warnings entry naming the unknown component."""
+        r = compute_cj([
+            {"component": "HMX",              "role": "high_explosive", "mass_fraction": 0.95},
+            {"component": "UnknownBinderXYZ", "role": "binder",         "mass_fraction": 0.05},
+        ])
+        assert r is not None
+        warnings = r.get("detonation_warnings") or []
+        assert any("UnknownBinderXYZ" in w for w in warnings), (
+            "No detonation_warnings entry mentioning 'UnknownBinderXYZ' — "
+            "engineers will not be alerted that this component was excluded"
+        )
+
+    def test_pure_hmx_no_regression(self):
+        """Pure HMX must still produce a fully converged product table."""
+        r = compute_cj([{"component": "HMX", "mass_fraction": 1.0}])
+        assert r is not None
+        prods = r.get("detonation_products") or []
+        gas_total = sum(
+            float(p.get("mol_pct", 0)) for p in prods if p.get("phase") == "gas"
+        )
+        assert 95.0 <= gas_total <= 105.0, (
+            f"Pure HMX regression: gas mol% = {gas_total:.2f} (expected 95–105)"
+        )
+        # Must have no unresolved-binder warning
+        warnings = r.get("detonation_warnings") or []
+        unresolved = [w for w in warnings if "could not be resolved" in w]
+        assert len(unresolved) == 0, (
+            f"Pure HMX unexpectedly triggered unresolved-binder warning: {unresolved}"
+        )
