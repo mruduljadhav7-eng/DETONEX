@@ -112,6 +112,16 @@ let evaluateResult: { status: number; body: any } | null = null;
   if (serverAvailable) {
     try {
       evaluateResult = await fetchEvaluate(AP_HTPB_PAYLOAD);
+      // If the server is auth-protected (401/403) in this environment, the
+      // integration tests cannot run without credentials.  Mark the result
+      // null so every downstream test skips gracefully rather than failing.
+      if (evaluateResult.status === 401 || evaluateResult.status === 403) {
+        console.warn(
+          `  [warn] evaluate returned HTTP ${evaluateResult.status} — ` +
+          `endpoint is auth-protected; all integration tests will skip`,
+        );
+        evaluateResult = null;
+      }
     } catch (err: any) {
       console.warn(`  [warn] evaluate call failed: ${err.message} — all integration tests will skip`);
     }

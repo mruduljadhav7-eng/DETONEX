@@ -1704,10 +1704,19 @@ def _solve_gibbs_chno(
     _b_C_ref = max(abs(b[0]), 1e-15)
     _is_near_stoich = abs(O_eff - b[0]) <= 1e-3 * _b_C_ref
     # Cap at the calibration pressure range (≤ 36 GPa, calibrated for RDX at
-    # ~34 GPa).  HMX sits at ~39 GPa: extrapolating the scale factor there
-    # over-compensates and drives a spurious low-T minimum with almost all C
-    # condensed.  Explosives above 36 GPa (HMX, etc.) fall back to the
-    # stoichiometric criterion (no Murnaghan), which gives C(d) = 0 for them.
+    # ~34 GPa).  HMX sits at ~39 GPa.  Attempts to extend the correction to
+    # HMX by raising the cap produce C(d) ≈ 1.5 mol/mol (vs EXPLO5 ~0.8),
+    # because the Boudouard equilibrium is highly non-linear in dmu_C/RT and
+    # HMX's smaller V_CJ (higher density, 1.90 vs 1.80 g/cm³) shifts the
+    # whole BKW equilibrium relative to the RDX calibration point.  Correctly
+    # extending the Murnaghan path to HMX requires a density-aware or
+    # pressure-normalised recalibration — see follow-up task tracker.
+    # ── HMX architectural consequence (Task #756): ────────────────────────────
+    # Because C(d)=0 for HMX, all C(d)-gated post-processing steps
+    # (_compute_nh3_equilibrium, _compute_hcn_equilibrium,
+    # _compute_ch4_c2hx_equilibrium) do not fire.  This means NH3, HCN, CH4,
+    # C2H4, C2H6 are all zero for HMX output — a known limitation documented
+    # in test_multi_explosive_minor_species.py.
     _MURNAGHAN_P_MAX_GPA = 36.0
     _murnaghan_active = (
         _is_near_stoich and V_cm3_g > 0.0
