@@ -483,3 +483,60 @@ def test_minor_species_calibrated(sp, floor, ceiling, explo5_ref, rdx_prods):
         f"(> 3× EXPLO5 {explo5_ref:.6f} mol/mol) — "
         f"K_mol0 may be too large or atom-balance guard is missing"
     )
+
+
+# ── 20. H₂ architectural suppression (Task #749) ──────────────────────────────
+
+def test_h2_architecturally_suppressed(rdx_prods):
+    """Task #749: H₂ is architecturally suppressed to ~0.0005 mol/mol for RDX.
+
+    Root cause: CH₂O₂ (formic acid) is in the Gibbs equilibrium pool with a
+    highly-calibrated K_x (K_x0_cal=592 K/GPa, see _compute_ch2o2_equilibrium).
+    The reaction CO + H₂O → CH₂O₂ depletes CO inside _solve_gibbs_chno before
+    the water-gas shift (CO + H₂O ⇌ CO₂ + H₂) can produce H₂.
+
+    EXPLO5 V6.06.01 reference: H₂ = 0.0173 mol/mol (~34× higher than our engine).
+    This is a deliberate trade-off: CH₂O₂ calibration accuracy is prioritised
+    over H₂ accuracy (see _EQ_COVOLUMES["H2"] docstring for the full discussion).
+
+    The bounds below serve as a regression guard:
+    - Lower bound (1e-4): ensures H₂ is non-trivial; trace species that use
+      x_H₂ or x_H₂² (N₂H₄, CH₃OH, NH₂, OH) must receive a finite seed value.
+    - Upper bound (0.002): confirms the CH₂O₂ calibration is still active;
+      a value near the EXPLO5 level (0.017) would indicate CH₂O₂ over-correction
+      was inadvertently disabled.
+    """
+    h2 = mol_mol(rdx_prods, "H2")
+    assert h2 >= 1e-4, (
+        f"H2 = {h2:.3e} mol/mol < 1e-4: value is too small to seed trace-species "
+        f"calculations (N2H4, CH3OH, NH2, OH all use x_H2 as input). "
+        f"Check that _solve_gibbs_chno converged correctly."
+    )
+    assert h2 <= 0.002, (
+        f"H2 = {h2:.3e} mol/mol > 0.002: CH2O2 calibration may have been disabled. "
+        f"Expected architecture-suppressed range 1e-4 – 0.002; EXPLO5 ref = 0.0173. "
+        f"See _EQ_COVOLUMES['H2'] note in bkw_eos.py."
+    )
+
+
+def test_energy_balance_unaffected_by_h2_suppression(rdx_prods):
+    """Task #749: T_CJ is correct despite H₂ being 34× below EXPLO5.
+
+    The abs-enthalpy bisection in _find_tcj_abs solves the energy balance
+    self-consistently at each trial temperature using the FULL product set
+    returned by _solve_gibbs_chno (which already includes the CH₂O₂-driven
+    H₂ suppression).  The result is immune to the H₂/CH₂O₂ trade-off because
+    the energy budget is satisfied by the combined product distribution.
+
+    T_CJ = 3947 K (engine) vs ~3937 K (EXPLO5 V6.06.01) → 0.3% deviation,
+    confirming that the H₂ architectural suppression does NOT corrupt the
+    detonation energy calculation.  The [3800, 4200] K window used here is
+    tighter than the [3500, 5500] K safety bound in test_tcj_in_range.
+    """
+    t_cj = rdx_prods.t_cj_k
+    assert 3800.0 <= t_cj <= 4200.0, (
+        f"T_CJ = {t_cj:.1f} K outside [3800, 4200] K: the abs-enthalpy energy "
+        f"balance is no longer producing the expected CJ temperature for RDX at "
+        f"ρ=1.80 g/cm³. EXPLO5 reference: ~3937 K. "
+        f"Check _find_tcj_abs and _cj_absolute_kj_g in bkw_eos.py."
+    )

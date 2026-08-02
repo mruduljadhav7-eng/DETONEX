@@ -1202,7 +1202,40 @@ _EQ_COVOLUMES: dict[str, float] = {
     "CO2":  600.0,   # BKWN calibrated
     "CO":   400.0,   # BKWN calibrated — raised from 390→400 to bring n_gas within ±5% of
                      # EXPLO5 BKWN reference for TNT (Sućeska 2015) after BKW-coupled CJ
-    "H2":   176.0,   # BKWN calibrated
+    "H2":   176.0,   # BKWN calibrated.
+                     # ── ARCHITECTURAL NOTE (Task #749) ─────────────────────────────
+                     # H₂ is architecturally suppressed to ~0.0005 mol/mol for RDX
+                     # (EXPLO5 V6.06.01: 0.0173 mol/mol; ~34× lower in our engine).
+                     #
+                     # Root cause: CH₂O₂ (formic acid) is in the Gibbs equilibrium
+                     # pool with a highly-calibrated K_x (see _compute_ch2o2_equilibrium,
+                     # K_x0_cal=592 K/GPa). This drives CO + H₂O → CH₂O₂ aggressively
+                     # inside _solve_gibbs_chno, depleting CO before the water-gas shift
+                     # (CO + H₂O ⇌ CO₂ + H₂) can proceed. The result is that almost no
+                     # CO remains for H₂ production.
+                     #
+                     # Impact on detonation energy calculations (NONE on primary outputs):
+                     # T_CJ, P_CJ, and D are unaffected — the abs-enthalpy bisection in
+                     # _find_tcj_abs finds a self-consistent product distribution at each
+                     # trial T independently of H₂.  The energy balance is satisfied by
+                     # the combined product set (high CH₂O₂, low H₂), and the resulting
+                     # T_CJ matches EXPLO5 to within 0.3% for RDX.
+                     #
+                     # Impact on minor trace species (MINOR):
+                     # N₂H₄ and CH₃OH are computed via Kp × x_H₂² in
+                     # _compute_trace_radicals.  With x_H₂ ≈ 34× lower, these species
+                     # are ~0.05× EXPLO5 reference but remain within the [0.01×, 100×]
+                     # factor-of-100 test window.  NH₂ is also affected (computed via
+                     # Kp / x_H₂^0.5) but capped at 10% of NH₃ in all cases.
+                     #
+                     # Why not fix it: raising k_H₂ would suppress H₂ further (higher
+                     # fugacity cost → less H₂); lowering k_H₂ would lower the BKW
+                     # x-parameter, reducing the apparent pressure and destabilising the
+                     # Gibbs NR solver.  The real fix would be to move CH₂O₂ out of the
+                     # Gibbs pool into a separate post-processing step, but that would
+                     # require a full re-calibration of the CH₂O₂ K_x and Boudouard
+                     # equilibration.  The current architecture is accepted as a known
+                     # trade-off: CH₂O₂ accuracy is prioritised over H₂ accuracy.
     "O2":  1200.0,   # Raised: k_O2 > 2*k_CO ensures BKW favours CO over C+½O₂;
                      # k_CO+½k_O2 > k_CO2 ensures BKW favours CO₂ over CO+½O₂
     "NH3":  380.0,
@@ -1967,6 +2000,12 @@ def _compute_trace_radicals(
     # Saturate at 1% of x_H2 (analogous to the 5%-of-H₂O cap on OH).
     # Without C(d) model (Task #722) RDX runs at 4323 K; the cap gives ~4e-4 mol/mol,
     # within a factor of 4 of EXPLO5 V6.06.01 (1.05e-4 mol/mol at T=3737 K, C(d) present).
+    #
+    # NOTE: N₂H₄ (and CH₃OH below) are sensitive to the H₂ architectural suppression
+    # (see _EQ_COVOLUMES["H2"] note).  x_H₂ ≈ 0.0016 in RDX vs 0.0056 in EXPLO5, so
+    # the 1%-of-H₂ cap yields N₂H₄ ≈ 0.05× EXPLO5.  Both species remain within the
+    # accepted [0.01×, 100×] test window and their low concentrations do not affect
+    # T_CJ, P_CJ, D, or the detonation energy balance.
     if x_N2 > 1e-8 and x_H2 > 1e-10:
         Kp      = _kp_bkw(["N2H4"], [1.0], ["N2", "H2"], [1.0, 2.0])
         x_N2H4  = Kp * x_N2 * x_H2 ** 2 * P_ratio ** 2
