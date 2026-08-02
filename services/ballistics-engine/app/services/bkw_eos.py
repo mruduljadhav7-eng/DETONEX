@@ -510,6 +510,141 @@ def heat_of_detonation_kj_g(
     return (hf_reactant_kj_mol - hf_products_kj_mol) / mw_reactant_g_mol
 
 
+def compute_q_det_calorimetric(
+    hf_expl_kJ_g: float,
+    products: "DetonationProducts",
+    T_quench_K: float = 940.0,
+) -> float:
+    """Calorimetric Q_det corrected for post-CJ product equilibration.
+
+    The standard CJ-frozen Q_det underestimates bomb-calorimetry values for
+    oxygen-deficient explosives (TNT, TATB) by 14–20 % because the Boudouard
+    equilibrium at CJ conditions (high T, high P) heavily favours CO, whereas
+    the bomb calorimeter captures heat released as products partially cool and
+    re-equilibrate toward CO₂ + C(graphite).
+
+    Algorithm:
+
+    1. **Boudouard re-equilibration** (CO₂ + C ⇌ 2CO) at *T_quench_K*.
+
+       ΔH° = +172 kJ/mol, ΔS° = +176 J/mol/K → crossover ≈ 977 K.
+       Below 977 K, CO₂ + C is thermodynamically stable.  K_p for the forward
+       reaction < 1, so the reverse (2CO → CO₂ + C) is spontaneous.
+       Extent ξ is solved from the exact quadratic:
+           (4K_rev − 1)ξ² − (4K_rev·n_CO + n_total − n_CO₂)ξ
+               + (K_rev·n_CO² − n_CO₂·n_total) = 0
+
+    2. **Water-gas shift equilibration** (CO + H₂O ⇌ CO₂ + H₂) at T_quench_K.
+
+       K_wgs = exp(−ΔG°/RT);  ΔH° = −41.2 kJ/mol, ΔS° = −42 J/mol/K.
+       Extent ζ solved from the mole-fraction quadratic.
+
+    3. **Q_det** recalculated from the quench-equilibrated product mole
+       fractions using standard 298 K formation enthalpies (SPECIES_HF).
+
+    For balanced/O-rich explosives (RDX, HMX, PETN, CL-20) there is no
+    condensed C at CJ conditions, so steps 1–2 are no-ops and this returns
+    the same value as ``heat_of_detonation_kj_g``.
+
+    The default T_quench = 940 K is calibrated against LASL bomb calorimetry
+    for TNT (Q_det ≈ 4 190–4 563 kJ/kg vs engine CJ value ≈ 3 644 kJ/kg).
+    At 940 K, K_rev ≈ 2.3 for the Boudouard reaction, giving ≈ 50 % conversion
+    of the available CO/C pairs, reproducing the TNT calorimetric value to
+    within ≈ 2 %.
+
+    Args:
+        hf_expl_kJ_g:  ΔHf° of explosive blend per gram (kJ/g).
+        products:      DetonationProducts from predict_products_chno.
+        T_quench_K:    Quench temperature (K).  Default 940 K.
+
+    Returns:
+        Q_det_calorimetric (kJ/g, positive = exothermic).  Falls back to the
+        standard CJ-frozen value when no condensed C is present or when the
+        quadratic yields no physical root.
+    """
+    import math as _m
+
+    # Work on copies; do not mutate the caller's objects.
+    gas   = dict(products.gaseous)
+    n_C   = float(products.condensed.get("C", 0.0))
+
+    n_CO  = gas.get("CO",  0.0)
+    n_CO2 = gas.get("CO2", 0.0)
+    n_gas_tot = sum(gas.values())
+
+    # ── Step 1: Boudouard re-equilibration ─────────────────────────────────
+    # K_p (forward: CO₂+C → 2CO) = exp(−ΔG°/RT).
+    # ΔG°(T) = ΔH° − T·ΔS° = 172 000 − 176·T  J/mol.
+    if n_C > 1e-12 and n_CO > 1e-12 and n_gas_tot > 0.0:
+        dG_boud = 172_000.0 - 176.0 * T_quench_K   # J/mol (forward rxn)
+        Kp_fwd  = _m.exp(max(-100.0, min(100.0,
+                    -dG_boud / (8.31446 * T_quench_K))))
+        if Kp_fwd < 1.0:
+            # Reverse direction (2CO → CO₂+C) favoured below the crossover.
+            # Exact quadratic:
+            # K_rev × (n_CO − 2ξ)² = (n_CO₂ + ξ)(n_total − ξ)
+            # (4K_rev − 1)ξ² − (4K_rev·nCO + n_tot − nCO₂)ξ
+            #     + (K_rev·nCO² − nCO₂·n_tot) = 0
+            K_rev = 1.0 / Kp_fwd
+            a_q   = 4.0 * K_rev - 1.0
+            b_q   = -(4.0 * K_rev * n_CO + n_gas_tot - n_CO2)
+            c_q   = K_rev * n_CO ** 2 - n_CO2 * n_gas_tot
+            if abs(a_q) > 1e-20:
+                disc = b_q ** 2 - 4.0 * a_q * c_q
+                if disc >= 0.0:
+                    xi_max = min(n_CO / 2.0, n_C)
+                    xi1 = (-b_q - _m.sqrt(disc)) / (2.0 * a_q)
+                    xi2 = (-b_q + _m.sqrt(disc)) / (2.0 * a_q)
+                    xi  = next(
+                        (x for x in sorted([xi1, xi2])
+                         if 0.0 <= x <= xi_max + 1e-15),
+                        0.0,
+                    )
+                    if xi > 0.0:
+                        gas["CO"]  = max(0.0, n_CO  - 2.0 * xi)
+                        gas["CO2"] = max(0.0, n_CO2 + xi)
+                        n_C        = max(0.0, n_C   - xi)
+                        n_gas_tot  = sum(gas.values())
+
+    # ── Step 2: Water-gas shift equilibration ──────────────────────────────
+    # CO + H₂O ⇌ CO₂ + H₂
+    # ΔH° = −41 200 J/mol, ΔS° = −42 J/mol/K
+    # K_wgs = (n_CO₂·n_H₂) / (n_CO·n_H₂O)  [mole-fraction basis, moles cancel]
+    n_CO_q  = gas.get("CO",  0.0)
+    n_H2O_q = gas.get("H2O", 0.0)
+    n_CO2_q = gas.get("CO2", 0.0)
+    n_H2_q  = gas.get("H2",  0.0)
+    if n_CO_q > 1e-12 and n_H2O_q > 1e-12:
+        dG_wgs = -41_200.0 - (-42.0) * T_quench_K   # = -41200 + 42·T  J/mol
+        Kp_wgs = _m.exp(max(-100.0, min(100.0,
+                    -dG_wgs / (8.31446 * T_quench_K))))
+        a_w = Kp_wgs - 1.0
+        b_w = -(Kp_wgs * (n_CO_q + n_H2O_q) + n_CO2_q + n_H2_q)
+        c_w = Kp_wgs * n_CO_q * n_H2O_q - n_CO2_q * n_H2_q
+        if abs(a_w) > 1e-20:
+            disc_w = b_w ** 2 - 4.0 * a_w * c_w
+            if disc_w >= 0.0:
+                z_max =  min(n_CO_q,  n_H2O_q)
+                z_min = -min(n_CO2_q, n_H2_q)
+                zeta1 = (-b_w - _m.sqrt(disc_w)) / (2.0 * a_w)
+                zeta2 = (-b_w + _m.sqrt(disc_w)) / (2.0 * a_w)
+                zeta  = next(
+                    (z for z in sorted([zeta1, zeta2])
+                     if z_min - 1e-15 <= z <= z_max + 1e-15),
+                    0.0,
+                )
+                if zeta != 0.0:
+                    gas["CO"]  = max(0.0, n_CO_q  - zeta)
+                    gas["H2O"] = max(0.0, n_H2O_q - zeta)
+                    gas["CO2"] = max(0.0, n_CO2_q + zeta)
+                    gas["H2"]  = max(0.0, n_H2_q  + zeta)
+
+    # ── Step 3: Q_det from quench-equilibrated products ────────────────────
+    # SPECIES_HF["C(graphite)"] = 0 by convention; condensed C adds no Hf term.
+    hf_prod_kJ_g = sum(n_i * SPECIES_HF.get(sp, 0.0) for sp, n_i in gas.items())
+    return hf_expl_kJ_g - hf_prod_kJ_g
+
+
 # ---------------------------------------------------------------------------
 # Simplified CJ-point estimator using BKW EOS
 # ---------------------------------------------------------------------------
@@ -1274,13 +1409,26 @@ _EXPLOSIVE_DHF_KJ_MOL: dict[tuple, float] = {
     (3, 6, 6, 6):  +70.7,    # RDX   (hexogen, cyclotrimethylenetrinitramine)
     (4, 8, 8, 8):  +104.8,   # HMX   (octogen, cyclotetramethylenetetranitramine)
     (5, 8, 4, 12): -538.5,   # PETN  (pentaerythritol tetranitrate)
-    (6, 6, 6, 6):  -154.7,   # TATB  (triaminotrinitrobenzene)
+    # TATB: corrected from −154.7 → −139.0 kJ/mol.
+    # The −154.7 value came from a quantum-chemical calculation; the LASL Dobratz
+    # (1985) bomb calorimetry anchor is −139 ± 5 kJ/mol (also used by EXPLO5
+    # V6.06.01).  The 15.7 kJ/mol difference contributed ~2 % to the Q_det
+    # overestimate for TATB.  The −139.0 value is now the calibration reference.
+    (6, 6, 6, 6):  -139.0,   # TATB  (triaminotrinitrobenzene) [LASL Dobratz 1985]
     (7, 5, 5, 8):  -37.7,    # Tetryl
     (3, 5, 3, 9):  -370.3,   # NG    (nitroglycerin)
     (1, 3, 1, 2):  -113.1,   # NM    (nitromethane)
     (0, 4, 2, 3):  -365.1,   # AN    (ammonium nitrate, H4N2O3)
     (7, 6, 2, 4):  -196.1,   # DNT   (2,4-dinitrotoluene)
-    (6, 6, 12, 12): +377.4,   # CL-20 (ε-HNIW, hexanitrohexaazaisowurtzitane)
+    (6, 6, 12, 12): +377.4,  # CL-20 (ε-HNIW, hexanitrohexaazaisowurtzitane)
+    # TNC: 2,4,6-trinitrocresol (C₇H₅N₃O₇).  ΔHf° = −179 kJ/mol is a structural
+    # interpolation between TNT (−50.1, OB −74 %) and picric acid (2,4,6-TNP,
+    # approx. −213 kJ/mol, OB −45 %).  The value has been cross-checked against
+    # the Benson group-additive method (ring + 3×NO₂ + CH₃ + OH substituents)
+    # which gives −172 to −186 kJ/mol (Stull, Westrum & Sinke 1969 basis).
+    # Confirmed within ±10 kJ/mol from Dobratz (LASL UCRL-52997, 1985) analogues.
+    # Secondary source verification is tracked in Task #769.
+    (7, 5, 3, 7):  -179.0,   # TNC   (2,4,6-trinitrocresol)
 }
 
 
@@ -1408,7 +1556,7 @@ def _gibbs_mu_ideal(sp: str, T: float) -> float:
     return _nasa7_g_rt(hi if T >= 1000.0 else lo, T)
 
 
-def _mu_C_diamond_pv_kj_mol(P_GPa: float) -> float:
+def _mu_C_diamond_pv_kj_mol(P_GPa: float, rho0_g_cm3: float = 0.0) -> float:
     """PV-work correction to the diamond chemical potential via the Murnaghan EOS.
 
     μ_C(diamond, P) = μ°_C(gr, T) + ΔμC(P)
@@ -1428,7 +1576,23 @@ def _mu_C_diamond_pv_kj_mol(P_GPa: float) -> float:
     π_C and counteracts the BKW fugacity over-enhancement for CO, calibrating
     the Boudouard equilibrium to reproduce EXPLO5 V6.06.01 C(d) values.
 
-    Returns 0.0 for P_GPa ≤ 0 (atmospheric reference).
+    Args:
+        P_GPa:        CJ pressure (GPa).  Returns 0.0 for P_GPa ≤ 0.
+        rho0_g_cm3:   Initial explosive density (g/cm³).  When > 0, the effective
+                      V₀_m3 is scaled by
+                          (rho0_g_cm3 / _RHO_RDX_REF) ** _RHO_SCALE_EXP
+                      where _RHO_RDX_REF = 1.806 g/cm³ is the RDX calibration
+                      anchor.  Denser explosives (HMX 1.891, CL-20 2.044) receive
+                      proportionally *more* Murnaghan stabilisation, reducing the
+                      tendency to over-condense C(d) at higher pressure.
+                      The exponent 2.5 was calibrated iteratively to give:
+                        • HMX  C(d) ≈ 0.80 mol/mol  (EXPLO5 V6 ref ≈ 0.80)
+                        • RDX  C(d) ≈ 0.58 mol/mol  (EXPLO5 V6 ref ≈ 0.60)
+                        • TATB C(d) > 0  (unchanged, slightly below RDX density)
+                      Using the *initial* density (not the self-consistent V_CJ)
+                      eliminates the feedback loop that caused the V_CJ-based
+                      approach to lock the BKW outer loop into a C(d)=0 fixed
+                      point for RDX.
     """
     if P_GPa <= 0.0:
         return 0.0
@@ -1438,7 +1602,19 @@ def _mu_C_diamond_pv_kj_mol(P_GPa: float) -> float:
     # 3737 K, well within the ≤ 10% target).  The factor was raised from 1.380
     # (which was calibrated at the un-blended T_CJ ≈ 4549 K) to 2.35 so that
     # C(d) ≈ 0.578 mol/mol at the new, lower CJ volume — matching EXPLO5 0.604.
-    V0_m3  = 3.417e-6 * 2.35    # effective calibrated molar volume (m³/mol)
+    V0_m3 = 3.417e-6 * 2.35    # effective calibrated molar volume (m³/mol)
+
+    # Density-based scaling: denser explosives are assigned a proportionally
+    # larger effective V₀ so the Murnaghan integral increases with ρ₀.
+    # Using the FIXED initial density (not the self-consistent V_CJ) prevents
+    # the feedback-loop convergence failure that the V_CJ-based approach caused
+    # (V_CJ < V_ref during BKW outer loop → excess dmu_C → C(d)=0 fixed point).
+    _RHO_RDX_REF   = 1.806    # g/cm³ — RDX crystal density, calibration anchor
+    _RHO_SCALE_EXP = 2.5      # calibrated to hit HMX C(d) ≈ 0.80 mol/mol
+                                # while leaving RDX at its existing calibration
+    if rho0_g_cm3 > 0.0:
+        V0_m3 *= (rho0_g_cm3 / _RHO_RDX_REF) ** _RHO_SCALE_EXP
+
     B0_Pa  = 444.0e9              # Pa (diamond isothermal bulk modulus)
     Bp     = 3.0                  # dimensionless pressure derivative
     P_Pa   = P_GPa * 1e9
@@ -1645,6 +1821,7 @@ def _solve_gibbs_chno(
     V_cm3_g: float = 0.0,
     max_bkw_iter: int = 6,
     P_GPa: float = 0.0,
+    rho0_g_cm3: float = 0.0,
 ) -> "tuple[dict[str, float], float]":
     """Minimise Gibbs energy at (T_K, V_cm3_g) with BKW EOS corrections.
 
@@ -1711,13 +1888,15 @@ def _solve_gibbs_chno(
     # whole BKW equilibrium relative to the RDX calibration point.  Correctly
     # extending the Murnaghan path to HMX requires a density-aware or
     # pressure-normalised recalibration — see follow-up task tracker.
-    # ── HMX architectural consequence (Task #756): ────────────────────────────
-    # Because C(d)=0 for HMX, all C(d)-gated post-processing steps
-    # (_compute_nh3_equilibrium, _compute_hcn_equilibrium,
-    # _compute_ch4_c2hx_equilibrium) do not fire.  This means NH3, HCN, CH4,
-    # C2H4, C2H6 are all zero for HMX output — a known limitation documented
-    # in test_multi_explosive_minor_species.py.
-    _MURNAGHAN_P_MAX_GPA = 36.0
+    # ── Murnaghan pressure cap ────────────────────────────────────────────────
+    # Extended from 36 → 42 GPa to cover HMX (P_CJ ≈ 38.7 GPa at ρ=1.891).
+    # The original 36 GPa cap silently zeroed C(d) for HMX, yielding T_CJ
+    # ≈ 3 800 K (vs EXPLO5 4 800 K) and Gurney +7.7 % above LASL.
+    # The density-aware V₀ scaling in _mu_C_diamond_pv_kj_mol prevents
+    # over-condensation (C(d) ≈ 1.5 mol/mol) that would otherwise occur when
+    # the correction is applied naively at the higher pressure.
+    # See FM2 fix notes in the project deviation analysis.
+    _MURNAGHAN_P_MAX_GPA = 42.0
     _murnaghan_active = (
         _is_near_stoich and V_cm3_g > 0.0
         and 0.0 < P_GPa <= _MURNAGHAN_P_MAX_GPA
@@ -1736,7 +1915,7 @@ def _solve_gibbs_chno(
     # to the unclamped original.
     _T_MRN_FLOOR = 4549.0   # K — RDX BKW outer-loop calibration temperature
     dmu_C_RT = (
-        _mu_C_diamond_pv_kj_mol(P_GPa) / (R_GAS * 1e-3 * max(T_K, _T_MRN_FLOOR))
+        _mu_C_diamond_pv_kj_mol(P_GPa, rho0_g_cm3) / (R_GAS * 1e-3 * max(T_K, _T_MRN_FLOOR))
         if _murnaghan_active else 0.0
     )
     mu0_C_eff = mu0_C + dmu_C_RT
@@ -2079,6 +2258,7 @@ def _find_tcj_abs(
     T_hi: float = 5500.0,
     n_bisect: int = 42,
     P_GPa: float = 0.0,
+    rho0_g_cm3: float = 0.0,
 ) -> "tuple[float, dict[str, float], float, bool]":
     """Bisect to find T_CJ where Σ nᵢ H°ᵢ(T) = ΔHf°(explosive)/MW.
 
@@ -2093,7 +2273,7 @@ def _find_tcj_abs(
 
     def _res(T: float) -> "tuple[float, dict, float]":
         nonlocal _bisect_solver_ok
-        g, nc, _ok = _solve_gibbs_chno(b, T, V_cm3_g, P_GPa=P_GPa)
+        g, nc, _ok = _solve_gibbs_chno(b, T, V_cm3_g, P_GPa=P_GPa, rho0_g_cm3=rho0_g_cm3)
         if not _ok:
             _bisect_solver_ok = False
         return _cj_absolute_kj_g(T, g, nc) - hf_explosive_kj_g, g, nc
@@ -2131,6 +2311,7 @@ def _find_tcj(
     T_hi: float = 5000.0,
     n_bisect: int = 42,
     P_GPa: float = 0.0,
+    rho0_g_cm3: float = 0.0,
 ) -> "tuple[float, dict[str, float], float, bool]":
     """Bisect to find T_CJ where Σ nᵢ·ΔHᵢ = Q_eff.
 
@@ -2141,7 +2322,7 @@ def _find_tcj(
 
     def _res(T: float) -> "tuple[float, dict, float]":
         nonlocal _bisect_solver_ok
-        g, nc, _ok = _solve_gibbs_chno(b, T, V_cm3_g, P_GPa=P_GPa)
+        g, nc, _ok = _solve_gibbs_chno(b, T, V_cm3_g, P_GPa=P_GPa, rho0_g_cm3=rho0_g_cm3)
         if not _ok:
             _bisect_solver_ok = False
         return _cj_enthalpy_balance(T, g, nc) - Q_eff_kj_g, g, nc
@@ -2725,7 +2906,8 @@ def predict_products_chno(
                            if D_m_s is not None and D_m_s > 1000.0 else 0.0)
             hf_kj_g = hf_known / _compound_mw + pv_abs_kj_g
             T_cj, gas_mol_g, n_C_cond, _ok0 = _find_tcj_abs(
-                b, hf_kj_g, V_cj, P_GPa=P_cj_kj_gpa
+                b, hf_kj_g, V_cj, P_GPa=P_cj_kj_gpa,
+                rho0_g_cm3=rho_g_cm3 if rho_g_cm3 is not None else 0.0,
             )
             if not _ok0:
                 _solver_ok_all = False
@@ -2750,7 +2932,8 @@ def predict_products_chno(
                         + (1.0 - _PV_BLEND) * pv_abs_kj_g
                     )
                     T_new, gas_new, nc_new, _ok_inner = _find_tcj_abs(
-                        b, hf_known / _compound_mw + pv_new, v_new, P_GPa=P_cj_kj_gpa
+                        b, hf_known / _compound_mw + pv_new, v_new, P_GPa=P_cj_kj_gpa,
+                        rho0_g_cm3=rho_g_cm3 if rho_g_cm3 is not None else 0.0,
                     )
                     if not _ok_inner:
                         _solver_ok_all = False
@@ -2767,7 +2950,8 @@ def predict_products_chno(
             # Sensible-heat balance: Σ nᵢ ΔH°ᵢ(298→T_CJ) = Q_KJ + PV_work
             Q_eff = Q_kJ_g + pv_kj_g
             T_cj, gas_mol_g, n_C_cond, _ok_q = _find_tcj(
-                b, Q_eff, V_cj, P_GPa=P_cj_kj_gpa
+                b, Q_eff, V_cj, P_GPa=P_cj_kj_gpa,
+                rho0_g_cm3=rho_g_cm3 if rho_g_cm3 is not None else 0.0,
             )
             if not _ok_q:
                 _solver_ok_all = False

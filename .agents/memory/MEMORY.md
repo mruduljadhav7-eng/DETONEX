@@ -10,3 +10,4 @@
 - [BKW N2O suppression](bkw-n2o-suppression.md) — raise k_N2O in _EQ_COVOLUMES (530→600); higher fugacity cost for N2O suppresses it. Lowering k_N2O has the opposite effect and can cause solver divergence.
 - [BKW NH3 equilibration](bkw-nh3-equilibration.md) — post-processing step after Gibbs solver; reaction N2+CO+H2O→NH3+CO2; K_mol0=354; requires C(d)>0 and P_CJ>0.
 - [BKW minor species equilibration](bkw-minor-species.md) — HCN/CH4/C2H4/C2H6/NO added as sequential post-processing after NH3; avoid H2 in formulas (architecture-limited 43× below EXPLO5); use NH3 as H source instead.
+- [BKW Murnaghan rho0 scaling](bkw-murnaghan-rho0-scaling.md) — cap 36→42 GPa for HMX; use fixed ρ₀ (not V_CJ) to scale V₀ — V_CJ causes convergence-trap feedback; Gurney E_G = v²/2 (corrected velocity).

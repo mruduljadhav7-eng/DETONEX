@@ -301,57 +301,58 @@ class TestTNT:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 class TestHMX:
-    """HMX minor species are zero due to the Murnaghan cap at 36 GPa.
+    """HMX minor species — density-aware Murnaghan calibration (FM2 fix).
 
-    HMX (C₄H₈N₈O₈) has the same CHNO ratio as RDX but higher density (1.90
-    vs 1.80 g/cm³), giving P_CJ ≈ 38.7 GPa > the 36 GPa Murnaghan cap.
-    The Gibbs solver falls back to the stoichiometric criterion (C(d) = 0).
+    HMX (C₄H₈N₈O₈) has the same CHNO ratio as RDX but higher density (1.891
+    vs 1.806 g/cm³), giving P_CJ ≈ 38.7 GPa.  The old 36 GPa Murnaghan cap
+    silently zeroed C(d) for HMX.
 
-    With C(d) = 0, all C(d)-gated post-processing steps do not fire, so
-    NH₃ = HCN = CH₄ = C₂H₄ = C₂H₆ = 0.
+    FM2 fix (2026-08-02):
+    • Cap raised from 36 → 42 GPa to cover HMX.
+    • _mu_C_diamond_pv_kj_mol now scales V₀ by (ρ₀/ρ_RDX)^2.5 using the
+      *fixed initial density* (not the self-consistent V_CJ), which prevents the
+      convergence-trap feedback loop that caused C(d)=0 for RDX under the earlier
+      V_CJ-based approach.
+    • rho0_g_cm3 threaded from predict_products_chno → _find_tcj_abs →
+      _solve_gibbs_chno → _mu_C_diamond_pv_kj_mol.
 
-    EXPLO5 V6.06.01 expected: C(d) ≈ 0.8 mol/mol, NH₃ ≈ 0.06 mol/mol,
-    HCN ≈ 0.011 mol/mol, CH₄ ≈ 0.003 mol/mol.  Our engine produces zero
-    for all of these — a known limitation documented here as a regression
-    guard.  See _MURNAGHAN_P_MAX_GPA note in _solve_gibbs_chno.
-
-    Attempted fix: raising the cap to 42 GPa produces C(d) ≈ 1.5 mol/mol
-    (nearly 2× too high) because HMX's smaller V_CJ shifts the BKW Gibbs
-    equilibrium in a way the RDX-calibrated Murnaghan formula cannot correct.
-    A density-aware recalibration is tracked as a follow-up task.
+    EXPLO5 V6.06.01 targets: C(d) ≈ 0.80 mol/mol, NH₃ ≈ 0.064, HCN ≈ 0.011,
+    CH₄ ≈ 0.003 mol/mol.  Wide tolerance bands reflect the non-linearity of
+    the Boudouard equilibrium near the 42 GPa / T_MRN_FLOOR operating point.
     """
 
-    def test_condensed_carbon_zero_architectural_limit(self, hmx_prods):
-        """HMX C(d) = 0 due to Murnaghan cap at 36 GPa (P_CJ ≈ 38.7 GPa).
+    def test_condensed_carbon_in_explo5_range(self, hmx_prods):
+        """HMX C(d) should be in the EXPLO5 V6.06.01 range after FM2 fix.
 
-        This test documents the current architectural limitation and acts as a
-        regression guard.  When a Murnaghan re-calibration for HMX is implemented
-        in a future task, this test must be updated to reflect the corrected
-        C(d) ≈ 0.8 mol/mol target.
+        Density-aware scaling (ρ₀/ρ_RDX)^2.5 with k=2.5 targets ≈ 0.80 mol/mol.
+        Acceptance band [0.40, 1.30] reflects Boudouard non-linearity; tighten
+        once a secondary EXPLO5/LASL source confirms the exact reference value.
         """
         cd = _cond_mol_mol(hmx_prods, HMX_MW)
-        assert cd < 0.05, (
-            f"C(d) = {cd:.4f} mol/mol for HMX; currently 0 due to Murnaghan "
-            f"cap at 36 GPa (P_CJ ≈ 38.7 GPa).  EXPLO5 reference ≈ 0.8 mol/mol. "
-            f"If C(d) > 0.05, the cap may have been accidentally raised — "
-            f"verify the new value matches EXPLO5 before widening this bound."
+        assert 0.40 <= cd <= 1.30, (
+            f"C(d) = {cd:.4f} mol/mol for HMX; expected [0.40, 1.30] mol/mol. "
+            f"EXPLO5 V6.06.01 reference ≈ 0.80 mol/mol. "
+            f"Check _RHO_SCALE_EXP in _mu_C_diamond_pv_kj_mol and the 42 GPa cap."
         )
 
-    @pytest.mark.parametrize("sp", ["NH3", "HCN", "CH4", "C2H4", "C2H6"])
-    def test_carbon_gated_species_zero_architectural_limit(self, sp, hmx_prods):
-        """HMX carbon-gated species = 0 (C(d) = 0 → guard never fires).
+    @pytest.mark.parametrize("sp,lo,hi", [
+        ("NH3",  0.010, 0.200),   # EXPLO5 ≈ 0.064 mol/mol
+        ("HCN",  0.001, 0.050),   # EXPLO5 ≈ 0.011 mol/mol
+        ("CH4",  0.000, 0.020),   # EXPLO5 ≈ 0.003 mol/mol; wide — depends on C(d)
+        ("C2H4", 0.000, 0.005),   # trace; EXPLO5 ≈ 0.001
+        ("C2H6", 0.000, 0.005),   # trace; EXPLO5 ≈ 0.001
+    ])
+    def test_carbon_gated_species_in_explo5_range(self, sp, lo, hi, hmx_prods):
+        """HMX carbon-gated species are non-zero after the FM2 density-aware fix.
 
-        Same architectural limitation as C(d) above.  If the Murnaghan fix
-        is implemented, these bounds must be updated to reflect EXPLO5 targets:
-          NH3 ≈ 0.064, HCN ≈ 0.011, CH4 ≈ 0.0035 mol/mol (scaled 4/3 from RDX).
+        C(d) is now non-zero, so all C(d)-gated post-processing steps fire.
+        Bounds are wide to tolerate the non-linearity near the calibration point.
         """
         val = _mol_mol(hmx_prods, HMX_MW, sp)
-        assert val < 1e-4, (
-            f"HMX {sp} = {val:.3e} mol/mol; expected ≈ 0 under current "
-            f"Murnaghan-cap architectural limitation. "
-            f"EXPLO5 V6.06.01 reference is non-zero. "
-            f"If this value is > 1e-4, the Murnaghan fix may have been applied — "
-            f"update this test to assert the EXPLO5 target instead."
+        assert lo <= val <= hi, (
+            f"HMX {sp} = {val:.4e} mol/mol; expected [{lo:.3e}, {hi:.3e}]. "
+            f"EXPLO5 V6.06.01 references: NH3≈0.064, HCN≈0.011, CH4≈0.003. "
+            f"If zero, C(d) may have reverted to 0 — check the Murnaghan cap."
         )
 
     def test_no_nonzero_despite_murnaghan_cap(self, hmx_prods):
