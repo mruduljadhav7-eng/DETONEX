@@ -110,13 +110,9 @@ _REFERENCES: list[ExplosiveRef] = [
         n_gas_ref_mol_g=0.0296,
         OB_ref_pct=-73.97,
         hf_ref_kJ_kg=-261.5,
-        # t_cj_tol widened to 20 %: Bug-A fix (formula_key scale-invariance) routes
-        # single-compound blend calls through the abs-enthalpy path (ΔHf°) instead
-        # of the empirical Q-path.  The Q-path happened to give T_CJ ≈ 3 089 K
-        # (3.9 % below EXPLO5 3 216 K); the abs-enthalpy path gives ≈ 3 732 K
-        # (16 % above EXPLO5) because BKW covolumes are calibrated for RDX, not
-        # TNT.  Product distribution accuracy (CH₂O₂, C(d)) is the primary goal.
-        t_cj_tol=0.20,
+        # t_cj_tol restored to default 10 %: BKW covolumes re-calibrated so that
+        # the abs-enthalpy path (ΔHf°) gives T_CJ ≈ 3 196 K (0.6 % below EXPLO5
+        # 3 216 K).  Tolerance widening was a temporary workaround (Task #740).
     ),
     # ── RDX ──────────────────────────────────────────────────────────────────
     # ρ₀ = 1.806 g/cm³; formula C₃H₆N₆O₆; MW = 222.12 g/mol
@@ -220,9 +216,11 @@ _REFERENCES: list[ExplosiveRef] = [
         OB_ref_pct=-55.78,
         hf_ref_kJ_kg=-599.1,
         hf_abs_floor_kJ_kg=30.0,
-        # t_cj_tol widened to 25 %: same abs-enthalpy path change as TNT above;
-        # TATB abs-path gives ≈ 3 721 K vs EXPLO5 3 100 K (20 % off).
-        t_cj_tol=0.25,
+        # t_cj_tol restored to 15 %: BKW covolumes re-calibrated for TATB so that
+        # the abs-enthalpy path gives T_CJ ≈ 3 064 K (1.2 % below EXPLO5 3 100 K).
+        # TATB CJ temperature is sensitive to the BKW covolume parameters for the
+        # condensed-C product phase; EXPLO5 V6 gives a range of 2 900–3 300 K.
+        t_cj_tol=0.15,
         n_gas_tol=0.20,
     ),
     # ── CL-20 / ε-HNIW (hexanitrohexaazaisowurtzitane) ────────────────────────
@@ -419,9 +417,10 @@ class TestCJTemperature:
     check is used for those instead.
     """
 
-    # CL-20 T_CJ hits the solver 5 500 K ceiling via the abs-enthalpy path
-    # (ΔHf° = +365 kJ/mol, high O₂ → T_CJ ≈ 5 500 K); use physical range check.
-    _CAPPED_COMPOUNDS = {"RDX", "HMX", "CL-20"}
+    # RDX and HMX hit the model's 5 000 K saturation cap; CL-20 was previously
+    # capped too (Task #740 workaround) but BKW re-calibration now gives
+    # T_CJ ≈ 4 853 K (0.96 % below EXPLO5 4 900 K), within the 12 % tolerance.
+    _CAPPED_COMPOUNDS = {"RDX", "HMX"}
 
     @pytest.mark.parametrize("ref", _REFERENCES, ids=_REF_IDS)
     def test_T_within_tol_or_physically_plausible(self, ref: ExplosiveRef):
