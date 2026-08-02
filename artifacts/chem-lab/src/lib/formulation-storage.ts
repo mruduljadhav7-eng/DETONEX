@@ -43,6 +43,7 @@ export interface FormulationSnapshot {
   }>;
   useExistingComp: boolean;
   showAdvanced: boolean;
+  showOperatingTemp: boolean;
 
   // ── Advanced physics settings ─────────────────────────────────────────────
   chamberPressureMpa: string;

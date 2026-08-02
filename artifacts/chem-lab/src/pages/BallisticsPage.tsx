@@ -18323,6 +18323,7 @@ export default function BallisticsPage() {
   }, []);
   const [useExistingComp, setUseExistingComp] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showOperatingTemp, setShowOperatingTemp] = useState(false);
   const [chamberPressureMpa, setChamberPressureMpa] = useState<string>("7.0");
   const [nozzleExpansionRatio, setNozzleExpansionRatio] = useState<string>("10.0");
   const [altitudeKm, setAltitudeKm] = useState<string>("0");
@@ -18961,6 +18962,7 @@ export default function BallisticsPage() {
     compositionRows,
     useExistingComp,
     showAdvanced,
+    showOperatingTemp,
     chamberPressureMpa,
     nozzleExpansionRatio,
     altitudeKm,
@@ -18983,6 +18985,7 @@ export default function BallisticsPage() {
       compositionRows,
       useExistingComp,
       showAdvanced,
+      showOperatingTemp,
       chamberPressureMpa,
       nozzleExpansionRatio,
       altitudeKm,
@@ -19049,7 +19052,7 @@ export default function BallisticsPage() {
     setRedoLabel(null);
   }, [
     designerMode, platform, objective, customObjective, constraints, notes,
-    compositionRows, useExistingComp, showAdvanced, chamberPressureMpa,
+    compositionRows, useExistingComp, showAdvanced, showOperatingTemp, chamberPressureMpa,
     nozzleExpansionRatio, altitudeKm, propellantClass, ofMin, ofMax,
     grainGeom, motorPropMassKg, gunParams, customJwlEntries,
   ]);
@@ -19090,6 +19093,7 @@ export default function BallisticsPage() {
     if (Array.isArray(snap.compositionRows)) setCompositionRows(snap.compositionRows as never);
     setUseExistingComp(snap.useExistingComp ?? false);
     if (snap.showAdvanced !== undefined) setShowAdvanced(snap.showAdvanced);
+    if (snap.showOperatingTemp !== undefined) setShowOperatingTemp(snap.showOperatingTemp);
     if (snap.chamberPressureMpa) setChamberPressureMpa(snap.chamberPressureMpa);
     if (snap.nozzleExpansionRatio) setNozzleExpansionRatio(snap.nozzleExpansionRatio);
     if (snap.altitudeKm) setAltitudeKm(snap.altitudeKm);
@@ -19528,6 +19532,91 @@ export default function BallisticsPage() {
           )}
         </div>
 
+        {/* ── Operating Temperature ── */}
+        {designerMode !== "simple" && (
+        <div className="border border-border/50 rounded-xl overflow-hidden">
+          <button
+            onClick={() => setShowOperatingTemp(v => !v)}
+            className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
+          >
+            <div className="flex items-center gap-2">
+              <Thermometer className="w-5 h-5 text-sky-500/80" />
+              <span className="text-xs font-bold uppercase tracking-wider text-foreground">Operating Temperature</span>
+              {parseFloat(initialTempC) !== 25 && !isNaN(parseFloat(initialTempC)) && (
+                <span className="text-xs px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 font-mono border border-sky-500/20">
+                  {parseFloat(initialTempC).toFixed(0)} °C
+                </span>
+              )}
+            </div>
+            {showOperatingTemp ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
+          </button>
+          {showOperatingTemp && (
+            <div className="px-4 py-4 space-y-3 border-t border-border/40">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-1.5">
+                    <Thermometer className="w-3.5 h-3.5 text-sky-500/70" />
+                    <label className="text-[13px] font-bold uppercase tracking-wider text-foreground">
+                      Initial Temperature (°C)
+                    </label>
+                  </div>
+                  <p className="text-xs text-muted-foreground/40">
+                    Storage / deployment temperature for detonation calculations. Affects reactant density and CJ parameters. Range: −80 to +100 °C.
+                  </p>
+                  <input
+                    type="number"
+                    min="-80"
+                    max="100"
+                    step="1"
+                    value={initialTempC}
+                    onChange={e => setInitialTempC(e.target.value)}
+                    className="w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/50"
+                    placeholder="25"
+                  />
+                  {/* Quick-set preset buttons */}
+                  <div className="flex gap-2 pt-1">
+                    {([["Arctic", "-30"], ["Standard", "25"], ["Desert", "+55"]] as const).map(([label, val]) => (
+                      <button
+                        key={val}
+                        onClick={() => setInitialTempC(val.replace("+", ""))}
+                        className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                          parseFloat(initialTempC) === parseFloat(val)
+                            ? "bg-sky-500/20 border-sky-500/40 text-sky-300"
+                            : "bg-muted/20 border-border/50 text-muted-foreground/70 hover:bg-muted/40 hover:text-foreground"
+                        }`}
+                      >
+                        {label}
+                        <span className="block text-[10px] font-mono opacity-70">{val} °C</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[13px] font-bold uppercase tracking-wider text-foreground">
+                    Correction Applied
+                  </label>
+                  <p className="text-xs text-muted-foreground/40">
+                    Lower temperature → higher TMD density → higher D and P_CJ. Higher temperature → lower density → reduced performance.
+                  </p>
+                  <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[13px] text-muted-foreground/60 font-mono min-h-[2.5rem] flex items-center">
+                    {(() => {
+                      const v = parseFloat(initialTempC);
+                      if (!isNaN(v)) {
+                        const dT = v - 25;
+                        const pct = Math.abs(dT * 5e-4 * 100).toFixed(2);
+                        if (Math.abs(dT) < 0.5) return "Reference conditions (25 °C)";
+                        return `ΔT = ${dT > 0 ? "+" : ""}${dT.toFixed(0)} K  →  ρ ${dT > 0 ? "−" : "+"}${pct} %`;
+                      }
+                      return "Enter temperature above";
+                    })()}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+        )}
+
         {/* ── Advanced Physics Settings ── */}
         {designerMode !== "simple" && (
         <div className="border border-border/50 rounded-xl overflow-hidden">
@@ -19643,51 +19732,6 @@ export default function BallisticsPage() {
                   </div>
                 </div>
               </div>
-              {/* ── Initial Temperature (detonation CJ model) ── */}
-              <div className="grid grid-cols-2 gap-4 mt-2">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-1.5">
-                    <Thermometer className="w-3.5 h-3.5 text-sky-500/70" />
-                    <label className="text-[13px] font-bold uppercase tracking-wider text-foreground">
-                      Initial Temperature (°C)
-                    </label>
-                  </div>
-                  <p className="text-xs text-muted-foreground/40">
-                    Storage / deployment temperature for detonation calculations. Affects reactant density and heat of detonation. Default: 25 °C. Range: −80 to +100 °C.
-                  </p>
-                  <input
-                    type="number"
-                    min="-80"
-                    max="100"
-                    step="1"
-                    value={initialTempC}
-                    onChange={e => setInitialTempC(e.target.value)}
-                    className="w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
-                    placeholder="25"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-[13px] font-bold uppercase tracking-wider text-foreground">
-                    Correction Applied
-                  </label>
-                  <p className="text-xs text-muted-foreground/40">
-                    Lower temperature → higher TMD density → higher D and P_CJ. Higher temperature → more stored thermal energy → higher effective Q.
-                  </p>
-                  <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[13px] text-muted-foreground/60 font-mono">
-                    {(() => {
-                      const v = parseFloat(initialTempC);
-                      if (!isNaN(v)) {
-                        const dT = v - 25;
-                        const pct = Math.abs(dT * 2e-4 * 100).toFixed(2);
-                        if (Math.abs(dT) < 0.5) return "Reference conditions (25 °C)";
-                        return `ΔT = ${dT > 0 ? "+" : ""}${dT.toFixed(0)} K  →  ρ ${dT > 0 ? "−" : "+"}${pct} %`;
-                      }
-                      return "Enter temperature above";
-                    })()}
-                  </div>
-                </div>
-              </div>
-
               {/* ── Propellant Class + O/F Sweep Range ── */}
               <div className="grid grid-cols-2 gap-4 mt-2">
                 <div className="space-y-1.5">
