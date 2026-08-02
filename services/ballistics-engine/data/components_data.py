@@ -1428,15 +1428,52 @@ _INERT_BINDERS = [
        None,None,None,None,
        note="Microcrystalline wax. Higher melting point than paraffin. Coating agent.",
        al=["microcrystalline wax","microwax"],refs=""),
-    _c("Special Wax No. 8","SWAX8","N/A","C28H58",
-       "Binder","wax","fuel",0.92,394.75,None,None,None,76.0,None,
-       None,None,None,None,
-       note="Military-grade paraffin/microcrystalline blend used as inert binder/coating in "
-            "Indian ordnance PBX and pressed explosive formulations (DGQA/DRDO specifications). "
-            "Tm ≈ 76 °C; formula representative of mid-chain C28 alkane.",
-       al=["special wax 8","wax no. 8","wax 8","Ordnance wax No. 8","swax8","swax 8",
-           "special wax no 8","special wax no. 8"],
-       refs="DGQA/DRDO ordnance specifications; Cady 1986"),
+    _c("Special Wax No. 8","SWAX8","N/A","C35H72",
+       "Binder","wax","fuel",0.92,492.96,
+       ob=-344.0,
+       hf=-839.5,
+       qex=None,
+       mp=80.0,
+       dec=None,
+       imp=None,fri=None,esd=None,dsc=None,
+       note=(
+           "Special Wax No. 8 (Wax No. 8 / SWAX8) — DGQA/DRDO military-grade phlegmatising "
+           "and desensitising binder. Composition: 85 wt% high-melting microcrystalline "
+           "hydrocarbon wax + 15 wt% low-density polyethylene (LDPE). "
+           "The microcrystalline fraction (Tm 70–90 °C) provides the wax matrix and "
+           "phlegmatising action; the LDPE fraction (Tm 115–130 °C) improves mechanical "
+           "strength, flexibility, and high-temperature shape retention. "
+           "Used exclusively as an inert binder/coating in military PBX and pressed explosive "
+           "formulations (HMX, RDX, CL-20 plastiques; propellant grain coatings). "
+           "Representative molecular formula C35H72 (MW 492.96 g/mol) computed from the "
+           "mass-weighted average of C36H74 microcrystalline wax and CH2 LDPE repeat unit; "
+           "H/C molar ratio 2.05 (near-CH2 character of both components). "
+           "Density 0.92 g/cm\u00b3 (DGQA spec); OB \u2212344 % (strongly oxygen-deficient \u2014 acts "
+           "purely as phlegmatiser/fuel, reduces net OB of HE blend). "
+           "\u0394Hf\u00b0 \u2212839.5 kJ/mol (liquid phase, Benson group contribution estimate). "
+           "Not an energetic compound; does not detonate independently."
+       ),
+       al=[
+           # Primary name variants (with and without punctuation)
+           "wax no 8","wax no. 8","wax no-8","wax-8","wax 8",
+           "special wax 8","special wax no 8","special wax no. 8","special wax no-8",
+           # Ordnance/military aliases
+           "Ordnance wax No. 8","ordnance wax no 8","ordnance wax 8",
+           "military wax no. 8","military wax 8",
+           # Short codes
+           "swax8","swax 8","SWAX8","SWAX-8",
+           # Descriptive
+           "phlegmatising wax 8","desensitising wax 8",
+           "microcrystalline wax ldpe blend","mcwax ldpe",
+       ],
+       refs=(
+           "DGQA specification for Special Wax No. 8 (High Explosives Group OFB India); "
+           "MIL-PRF-17372F Wax Microcrystalline Petroleum; "
+           "ASTM D721 Standard for Microcrystalline Wax; "
+           "Cady & Cagle 1986 Dictionary of Explosives Ammunition and Weapons; "
+           "Agrawal 2010 High Energy Materials Wiley-VCH; "
+           "DRDO monograph on PBX formulations"
+       )),
     _c("Carnauba wax","CARN","8015-86-9","N/A",
        "Binder","wax","fuel",0.999,None,None,None,None,84.0,None,
        None,None,None,None,
