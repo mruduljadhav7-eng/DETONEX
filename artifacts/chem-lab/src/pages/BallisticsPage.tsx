@@ -13681,6 +13681,7 @@ function ResultsModal({
   jwlCoverageThreshold = "75",
   onJwlCoverageThresholdChange,
   onRenameFormulation,
+  resultsStale = false,
 }: {
   result: BallisticResult;
   physics?: PhysicsData;
@@ -13690,6 +13691,7 @@ function ResultsModal({
   jwlCoverageThreshold?: string;
   onJwlCoverageThresholdChange?: (v: string) => void;
   onRenameFormulation?: (idx: number, newLabel: string) => void;
+  resultsStale?: boolean;
 }) {
   const [openCardSeq, setOpenCardSeq] = useState<{ idx: number; seq: number } | null>(null);
   const [activeTab, setActiveTab] = useState<ModalTab>("overview");
@@ -14573,6 +14575,15 @@ function ResultsModal({
                 ) ?? false;
                 return (
                   <div className="space-y-4">
+                    {/* Stale-results banner — shown when inputs changed since the last run */}
+                    {resultsStale && (
+                      <div className="flex items-center gap-2 px-3 py-2.5 rounded-md border border-amber-400/50 bg-amber-50/70 dark:bg-amber-900/20 dark:border-amber-500/40">
+                        <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
+                        <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">
+                          Inputs have changed since this run — re-run to update results.
+                        </p>
+                      </div>
+                    )}
                     {/* Primary metrics row */}
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                       {([
@@ -15034,13 +15045,18 @@ function ResultsModal({
                     })()}
                     {/* Detonation product distribution table (EXPLO5-style) */}
                     {det.detonation_products && det.detonation_products.length > 0 && (
-                      <ProductTable
-                        entries={det.detonation_products}
-                        excludedSpecies={det.excluded_products ?? []}
-                        title="Detonation Products"
-                        showMolPerMol={true}
-                        method={det.t_cj_k != null ? "gibbs" : "sr"}
-                      />
+                      <div className="space-y-1.5">
+                        <ProductTable
+                          entries={det.detonation_products}
+                          excludedSpecies={det.excluded_products ?? []}
+                          title="Detonation Products"
+                          showMolPerMol={true}
+                          method={det.t_cj_k != null ? "gibbs" : "sr"}
+                        />
+                        <p className="text-[11px] text-muted-foreground/45 leading-snug px-1">
+                          Species mol% are computed at the CJ temperature (~{det.t_cj_k != null ? Math.round(det.t_cj_k / 100) * 100 : 3000} K) and are not sensitive to the ±80 °C initial-temperature range — only D and P<sub>CJ</sub> change with initial temperature.
+                        </p>
+                      </div>
                     )}
                     {/* ── Hugoniot + isentrope tables + P–V graph ─────── */}
                     {(det.hugoniot_table || det.isentrope_table) && (() => {
@@ -18331,6 +18347,9 @@ export default function BallisticsPage() {
   const [nozzleExpansionRatio, setNozzleExpansionRatio] = useState<string>("10.0");
   const [altitudeKm, setAltitudeKm] = useState<string>("0");
   const [initialTempC, setInitialTempC] = useState<string>("25");
+  // Fingerprint of {compositionRows, initialTempC} at the time the last run completed.
+  // When it differs from the current inputs (and physics is present), results are stale.
+  const [lastRunInputs, setLastRunInputs] = useState<string | null>(null);
   const [propellantClass, setPropellantClass] = useState<string>("composite");
   const [jwlCoverageThreshold, setJwlCoverageThreshold] = useState<string>(
     () => { try { return window.localStorage.getItem("jwl_coverageThreshold") ?? "75"; } catch { return "75"; } }
@@ -18346,6 +18365,9 @@ export default function BallisticsPage() {
   const [physics, setPhysics] = useState<PhysicsData | undefined>(undefined);
   const [autoExportPdfOpen, setAutoExportPdfOpen] = useState(false);
   const [physicsPerFormulation, setPhysicsPerFormulation] = useState<(NormalisedPhysicsResult | null)[]>([]);
+  // True when physics results exist but the current inputs differ from the last run.
+  const resultsStale = physics != null && lastRunInputs !== null &&
+    JSON.stringify({ compositionRows, initialTempC }) !== lastRunInputs;
   const [showResults, setShowResults] = useState(false);
   const [showOptimizer, setShowOptimizer] = useState(false);
   const [grainGeom, setGrainGeom] = useState<GrainGeometryState>(loadGrainGeometryFromStorage);
@@ -18901,6 +18923,7 @@ export default function BallisticsPage() {
       setResult(designResult);
       setPhysics(data.physics ?? undefined);
       setPhysicsPerFormulation(data.physics_per_formulation ?? []);
+      setLastRunInputs(JSON.stringify({ compositionRows, initialTempC }));
       setShowResults(true);
       // Persist to recent formulations list
       addToRecent(`${platform || "formulation"} · ${(objective === "custom" ? customObjective : objective).replace(/_/g, " ").slice(0, 40)} — ${new Date().toLocaleDateString()}`);
@@ -20546,6 +20569,7 @@ export default function BallisticsPage() {
           onApplyOptimalOf={handleApplyOptimalOf}
           jwlCoverageThreshold={jwlCoverageThreshold}
           onJwlCoverageThresholdChange={setJwlCoverageThreshold}
+          resultsStale={resultsStale}
           onRenameFormulation={(idx, newLabel) =>
             setResult(prev => {
               if (!prev?.formulations) return prev;
