@@ -2451,6 +2451,7 @@ export interface DetonationSectionPDFOpts {
     ef_kJ_kg?: number | null;
     phi?: number | null;
     Q_blend_cal_g?: number | null;
+    initial_temp_c?: number | null;
     notes?: string | null;
     provenance?: string;
     detonation_warnings?: string[] | null;
@@ -2491,6 +2492,30 @@ export function downloadDetonationSectionPDF(opts: DetonationSectionPDFOpts): vo
 
   _sectionPDFHeader(doc, "Detonation Analysis Report", "Chapman–Jouguet Model · BKW EOS · Kamlet–Jacobs Empirical Equations", label, platform);
   let y = 52;
+
+  // ── Operating temperature banner (non-standard conditions only) ──────────
+  if (det.initial_temp_c != null && Math.round(det.initial_temp_c) !== 25) {
+    const tc = det.initial_temp_c;
+    const zoneLabel = tc <= -15 ? "Arctic condition" : tc >= 45 ? "Hot-desert condition" : "Non-standard temperature";
+    const sign = tc > 0 ? "+" : "";
+    const tempStr = `${sign}${tc.toFixed(0)} °C`;
+    const bannerText = `Operating Temperature: ${tempStr}  (${zoneLabel}) — results computed at this initial charge temperature, not at the standard 25 °C reference`;
+    const lines = doc.splitTextToSize(bannerText, pageW - 36);
+    const boxH = lines.length * 4.2 + 8;
+    doc.setFillColor(239, 246, 255);
+    doc.setDrawColor(59, 130, 246);
+    doc.setLineWidth(0.4);
+    doc.rect(14, y, pageW - 28, boxH, "FD");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.5);
+    doc.setTextColor(29, 78, 216);
+    doc.text(`\u26A0  ${tempStr} — ${zoneLabel}`, 20, y + 5);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7);
+    doc.setTextColor(30, 64, 175);
+    if (lines.length > 1) doc.text(lines.slice(1), 20, y + 10);
+    y += boxH + 5;
+  }
 
   // ── Warnings banner ──────────────────────────────────────────────────────
   if (det.detonation_warnings && det.detonation_warnings.length > 0) {

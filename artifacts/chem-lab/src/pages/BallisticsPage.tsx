@@ -14547,7 +14547,10 @@ function ResultsModal({
                     onClick={() => downloadDetonationSectionPDF({
                       label: tabFormulation?.label ?? `Candidate ${String.fromCharCode(65 + tabCandidateIdx)}`,
                       platform,
-                      detonation: tabPhysics.detonation as Parameters<typeof downloadDetonationSectionPDF>[0]["detonation"],
+                      detonation: {
+                        ...(tabPhysics.detonation as Parameters<typeof downloadDetonationSectionPDF>[0]["detonation"]),
+                        initial_temp_c: (tabPhysics.detonation as any).initial_temp_c ?? null,
+                      },
                     })}
                     className="flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-md border border-border/50 bg-muted/20 text-muted-foreground/70 hover:bg-muted/40 hover:text-foreground transition-colors"
                     title="Download Detonation Analysis PDF"
