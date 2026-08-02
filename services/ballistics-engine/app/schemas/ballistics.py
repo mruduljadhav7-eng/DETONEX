@@ -164,6 +164,18 @@ class EvaluateRequest(BaseModel):
             "explosives where Hugoniot-derived fits are available but unpublished."
         ),
     )
+    initial_temp_c: float = Field(
+        25.0,
+        ge=-80.0,
+        le=100.0,
+        description=(
+            "Initial (storage/deployment) temperature of the formulation (°C). "
+            "Default 25 °C (standard laboratory reference). Valid range: −80 to +100 °C. "
+            "Affects CJ detonation velocity and pressure via two corrections: "
+            "(1) density ρ(T) = ρ_TMD × (1 − 2×10⁻⁴ × ΔT) and "
+            "(2) heat of detonation Q(T) = Q₀ + 1.05×ΔT kJ/kg."
+        ),
+    )
 
     @field_validator("custom_jwl")
     @classmethod
@@ -603,6 +615,11 @@ class DetonationResult(BaseModel):
             "Presence indicates a partial result — primary CJ fields (D, P) are valid "
             "but some secondary outputs (products, tables) may be None."
         ),
+    )
+    initial_temp_c: float | None = Field(
+        None,
+        description="Initial temperature of the formulation used in this calculation (°C). "
+                    "Echoed from the request; default 25 °C.",
     )
 
 

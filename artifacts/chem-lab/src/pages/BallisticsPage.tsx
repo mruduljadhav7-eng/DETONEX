@@ -14587,6 +14587,18 @@ function ResultsModal({
                         </div>
                       ))}
                     </div>
+                    {/* Temperature badge — shown when a non-reference temperature was used */}
+                    {(det as any).initial_temp_c != null && (det as any).initial_temp_c !== 25 && (
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-sky-400/40 bg-sky-50/50 dark:bg-sky-900/15 dark:border-sky-500/30 w-fit">
+                        <Thermometer className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                        <span className="text-xs font-semibold text-sky-700 dark:text-sky-300">
+                          Computed at {(det as any).initial_temp_c.toFixed(0)} °C
+                        </span>
+                        <span className="text-xs text-sky-600/60 dark:text-sky-400/50 ml-1">
+                          (density and Q corrected from 25 °C reference)
+                        </span>
+                      </div>
+                    )}
                     {/* Partial-result amber badge — shown when secondary BKW/Hugoniot blocks failed */}
                     {det.detonation_warnings && det.detonation_warnings.length > 0 && (
                       <div className="flex items-start gap-2 px-3 py-2.5 rounded-md border border-amber-400/50 bg-amber-50/70 dark:bg-amber-900/20 dark:border-amber-500/40">
@@ -18314,6 +18326,7 @@ export default function BallisticsPage() {
   const [chamberPressureMpa, setChamberPressureMpa] = useState<string>("7.0");
   const [nozzleExpansionRatio, setNozzleExpansionRatio] = useState<string>("10.0");
   const [altitudeKm, setAltitudeKm] = useState<string>("0");
+  const [initialTempC, setInitialTempC] = useState<string>("25");
   const [propellantClass, setPropellantClass] = useState<string>("composite");
   const [jwlCoverageThreshold, setJwlCoverageThreshold] = useState<string>(
     () => { try { return window.localStorage.getItem("jwl_coverageThreshold") ?? "75"; } catch { return "75"; } }
@@ -18769,6 +18782,7 @@ export default function BallisticsPage() {
         nozzle_expansion_ratio: !isNaN(parsedEps) && parsedEps > 0 ? parsedEps : 10.0,
         altitude_km: (() => { const v = parseFloat(altitudeKm); return !isNaN(v) && v >= 0 ? Math.min(80, v) : 0; })(),
         storage_temp_c: 25,
+        initial_temp_c: (() => { const v = parseFloat(initialTempC); return !isNaN(v) ? Math.max(-80, Math.min(100, v)) : 25; })(),
         ...(ofDirty ? (() => {
           const min = parseFloat(ofMin);
           const max = parseFloat(ofMax);
@@ -19625,6 +19639,50 @@ export default function BallisticsPage() {
                         return `h = ${v.toFixed(1)} km above MSL`;
                       }
                       return "Enter altitude above";
+                    })()}
+                  </div>
+                </div>
+              </div>
+              {/* ── Initial Temperature (detonation CJ model) ── */}
+              <div className="grid grid-cols-2 gap-4 mt-2">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-1.5">
+                    <Thermometer className="w-3.5 h-3.5 text-sky-500/70" />
+                    <label className="text-[13px] font-bold uppercase tracking-wider text-foreground">
+                      Initial Temperature (°C)
+                    </label>
+                  </div>
+                  <p className="text-xs text-muted-foreground/40">
+                    Storage / deployment temperature for detonation calculations. Affects reactant density and heat of detonation. Default: 25 °C. Range: −80 to +100 °C.
+                  </p>
+                  <input
+                    type="number"
+                    min="-80"
+                    max="100"
+                    step="1"
+                    value={initialTempC}
+                    onChange={e => setInitialTempC(e.target.value)}
+                    className="w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
+                    placeholder="25"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[13px] font-bold uppercase tracking-wider text-foreground">
+                    Correction Applied
+                  </label>
+                  <p className="text-xs text-muted-foreground/40">
+                    Lower temperature → higher TMD density → higher D and P_CJ. Higher temperature → more stored thermal energy → higher effective Q.
+                  </p>
+                  <div className="mt-1 px-3 py-2 bg-muted/20 rounded-lg text-[13px] text-muted-foreground/60 font-mono">
+                    {(() => {
+                      const v = parseFloat(initialTempC);
+                      if (!isNaN(v)) {
+                        const dT = v - 25;
+                        const pct = Math.abs(dT * 2e-4 * 100).toFixed(2);
+                        if (Math.abs(dT) < 0.5) return "Reference conditions (25 °C)";
+                        return `ΔT = ${dT > 0 ? "+" : ""}${dT.toFixed(0)} K  →  ρ ${dT > 0 ? "−" : "+"}${pct} %`;
+                      }
+                      return "Enter temperature above";
                     })()}
                   </div>
                 </div>

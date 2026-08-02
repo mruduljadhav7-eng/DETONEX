@@ -12,3 +12,4 @@
 - [BKW minor species equilibration](bkw-minor-species.md) — HCN/CH4/C2H4/C2H6/NO added as sequential post-processing after NH3; avoid H2 in formulas (architecture-limited 43× below EXPLO5); use NH3 as H source instead.
 - [BKW Murnaghan rho0 scaling](bkw-murnaghan-rho0-scaling.md) — cap 36→42 GPa for HMX; use fixed ρ₀ (not V_CJ) to scale V₀ — V_CJ causes convergence-trap feedback; Gurney E_G = v²/2 (corrected velocity).
 - [BKW T_CJ calibration](bkw-t-cj-calibration.md) — per-compound _PV_BLEND_MAP + nitramine V_CJ suppression + blend ΔHf° decomposition; all 7 refs ±5 % EXPLO5 V6.
+- [Temperature correction in compute_cj](temp-correction-compute-cj.md) — uses α_vol = 5×10⁻⁴ K⁻¹ (volumetric, NOT linear 2×10⁻⁴); no Q/Cp correction (density dominates; Cp term inverts D sign).

@@ -1421,7 +1421,11 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
     # ── CJ detonation model (Kamlet-Jacobs, high-energy formulations only) ─
     detonation: DetonationResult | None = None
     try:
-        det_raw = compute_cj(comps, custom_jwl=dict(req.custom_jwl) if req.custom_jwl else None)
+        det_raw = compute_cj(
+            comps,
+            custom_jwl=dict(req.custom_jwl) if req.custom_jwl else None,
+            initial_temp_c=req.initial_temp_c,
+        )
         if det_raw is not None:
             detonation = DetonationResult(**det_raw)
     except Exception as _det_exc:
