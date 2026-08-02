@@ -12,7 +12,8 @@ the BKW covolume fugacity correction and does NOT indicate a bug in the aggregat
 
 **Why:** The Boudouard reaction CO₂ + C(gr) ⇌ 2CO has a BKW free-energy penalty:
   ΔG_BKW ∝ x(1+βx)exp(βx) × (2k_CO − k_CO₂) / K̄
-With k_CO=400 and k_CO₂=600: 2×400 − 600 = 200 > 0, so BKW suppresses CO at compressed V.
+With k_CO=400 and k_CO₂=650 (Fix F): 2×400 − 650 = 150 > 0, so BKW suppresses CO at compressed V.
+(Was 200 when k_CO₂=600; reduced to 150 after Fix F raised k_CO₂ to 650.)
 At V=0.39, x is large enough to overwhelm the thermodynamic preference for CO at T≈3793 K.
 The crossover (CO = CO₂) occurs at V≈0.42 cm³/g.
 

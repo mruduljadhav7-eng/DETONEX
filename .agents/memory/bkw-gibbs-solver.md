@@ -13,7 +13,7 @@ description: Design decisions and known limitations in the bkw_eos.py Gibbs prod
 **Calibrated covolumes for `_eq_covolume()` (as of EXPLO5 V6 calibration):**
 - k_H₂O = **270 cm³/mol constant** (no T-correction). The T-corrected formula 1000×(890/(T+890))² collapses to ~14 cm³/mol at CJ T, making H₂O nearly ideal-gas; this over-suppresses CO₂ and drives TNT CO₂ below 0.8 mol/mol. Constant 270 (BKWN Wilson-Cowan reference) gives the right Boudouard balance for TNT.
 - k_NH₃ = **380 cm³/mol constant** (no T-correction). T-correction gives ~20 cm³/mol at CJ T — near-zero BKW penalty that causes spurious NH₃ at high x values (RDX/HMX cases). Constant 380 eliminates the artefact.
-- k_CO₂ = 600, **k_CO = 400** (raised from 390→400 for EXPLO5 n_gas calibration), k_N₂ = 380, k_NO = 800.
+- k_CO₂ = **650** (raised 600→650 as Fix F — reduces Boudouard BKW penalty Δk from 200→150), **k_CO = 400**, k_N₂ = 380, k_NO = 800.
 
 **EXPLO5 V6 calibration results — TNT at ρ=1.654 g/cm³:**
 | Metric    | EXPLO5 ref | Achieved | Error | Tolerance |

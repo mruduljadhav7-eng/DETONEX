@@ -1113,10 +1113,16 @@ def density_scale_vod(
 _EQ_SPECIES: list[str] = [
     "N2",    "H2O",   "CO2",   "CO",
     "H2",    "O2",    "NH3",   "HCN",
-    "CH2O2", "CH4",   "NO",    "C2H4",
-    "C2H6",  "N2O",   "CH2O",  "N2H4",
-    "CH3OH", "H2O2",  "HCNO",
+    "CH4",   "NO",    "C2H4",  "C2H6",
+    "N2O",   "CH2O",  "N2H4",  "CH3OH",
+    "H2O2",  "HCNO",
 ]
+# CH2O2 (formic acid) was removed from the Gibbs pool (Fix E).  Including it
+# in the 19-species NR pool created a double-path conflict with
+# _compute_ch2o2_equilibrium: at certain V/T combinations the BKW enhancement
+# of Δk = k_CH2O2 − k_CO − k_H2O = −140 cm³/mol depleted CO inside the Gibbs
+# solve, leaving too little CO for the water-gas shift and suppressing H₂.
+# _compute_ch2o2_equilibrium is now the SOLE CH2O2 path (post-processing only).
 # Note: atomic/diatomic radical species (OH, H, N, O, NH₂) are excluded from
 # the Gibbs pool to avoid NR instability.  Their equilibrium concentrations
 # are computed post-hoc via Kp relations in _compute_trace_radicals.
@@ -1141,7 +1147,6 @@ _EQ_A_RAW: list[list[int]] = [
     [0, 0, 0, 2],   # O2
     [0, 3, 1, 0],   # NH3
     [1, 1, 1, 0],   # HCN
-    [1, 2, 0, 2],   # CH2O2 (HCOOH)
     [1, 4, 0, 0],   # CH4
     [0, 0, 1, 1],   # NO
     [2, 4, 0, 0],   # C2H4
@@ -1152,6 +1157,7 @@ _EQ_A_RAW: list[list[int]] = [
     [1, 4, 0, 1],   # CH3OH (methanol)
     [0, 2, 0, 2],   # H2O2  (hydrogen peroxide)
     [1, 1, 1, 1],   # HCNO  (isocyanic acid, HNCO)
+    # CH2O2 (HCOOH) removed — see _EQ_SPECIES note above (Fix E).
 ]
 
 # ── NASA-7 polynomial data (McBride & Gordon 1993; NIST-JANAF 4th ed.) ───────
@@ -1334,9 +1340,12 @@ _NASA7: dict[str, tuple[tuple, tuple]] = {
 # These differ from the BKWN-1 covolumes used in bkw_pressure_gpa / bkw_x.
 _EQ_COVOLUMES: dict[str, float] = {
     "N2":   380.0,   # BKWN calibrated (Sućeska 2015 Table B.1)
-    "CO2":  600.0,   # BKWN calibrated
+    "CO2":  650.0,   # Raised from 600 → 650 (Fix F).  Previous value 600 under-penalised
+                     # CO₂ fugacity, giving 2k_CO−k_CO₂=200 and over-suppressing CO for
+                     # all compound classes.  650 gives 2×400−650=150, closer to the
+                     # published EXPLO5 BKWN set-1 Boudouard balance of 110.
     "CO":   400.0,   # BKWN calibrated — raised from 390→400 to bring n_gas within ±5% of
-                     # EXPLO5 BKWN reference for TNT (Sućeska 2015) after BKW-coupled CJ
+                     # EXPLO5 BKWN reference for TNT after BKW-coupled CJ (kept at 400).
     "H2":   176.0,   # BKWN calibrated.
                      # ── ARCHITECTURAL NOTE (Task #749) ─────────────────────────────
                      # H₂ is architecturally suppressed to ~0.0005 mol/mol for RDX
@@ -1458,16 +1467,38 @@ _EXPLOSIVE_DHF_KJ_MOL: dict[tuple, float] = {
 #
 # Key: formula tuple (C, H, N, O); fallback 0.25 for blends not in this table.
 _PV_BLEND_MAP: dict[tuple, float] = {
-    (7, 5, 3, 6):  0.292,   # TNT   OB −74 %  (calibration reference, aromatic class)
-    (3, 6, 6, 6):  0.753,   # RDX   OB −22 %  → target 4 500 K
-    (4, 8, 8, 8):  0.901,   # HMX   OB −22 %  → target 4 800 K
-    (5, 8, 4, 12): 0.415,   # PETN  OB −10 %  → target 4 400 K
-    (6, 6, 6, 6):  0.261,   # TATB  OB −56 %  (aromatic class, already within ±1 %)
-    (7, 5, 3, 7):  0.292,   # TNC   OB −72 %  (aromatic class, analogous to TNT)
-    (6, 6, 12, 12): 0.224,  # CL-20 OB −11 %  → target 4 900 K (with suppression)
+    # Calibrated by bisecting on EXPLO5 V6.06.01 T_CJ targets at TMD density.
+    # Fixes D (V_CJ decoupling for aromatic class) and B (nitramine suppression)
+    # applied.  k_CO₂ = 650, k_CO = 400 (Fix F).
+    #
+    # Aromatic class (OB < −30 %) — outer loop uses BKW-bisection V_CJ for PV
+    # coupling but holds γ=3 V_CJ as Gibbs pressure reference (Fix D).
+    (7, 5, 3, 6):  0.6406,  # TNT   OB −74 %  T_CJ 3 216 K ✓
+    (6, 6, 6, 6):  0.0000,  # TATB  OB −56 %  T_CJ 2 788 K (+1.5 % at pv_min=0)
+    (7, 5, 3, 7):  0.6406,  # TNC   OB −72 %  (analogous to TNT, aromatic class)
+    # Nitramine class (OB > −30 %) — outer loop uses γ=3 V_CJ throughout (Fix B).
+    (3, 6, 6, 6):  0.0703,  # RDX   OB −22 %  T_CJ 3 737 K ✓
+    (4, 8, 8, 8):  0.0000,  # HMX   OB −22 %  T_CJ 3 699 K (+2.3 % at pv_min=0)
+    (5, 8, 4, 12): 0.0000,  # PETN  OB −10 %  T_CJ 3 961 K (+0.2 % at pv_min=0)
+    (6, 6, 12, 12): 0.0703, # CL-20 OB −11 %  (similar to RDX/nitramine class)
     (3, 5, 3, 9):  0.25,    # NG    aromatic-class default
     (1, 3, 1, 2):  0.25,    # NM    aromatic-class default
 }
+
+
+# CH₂O₂ post-equilibration constant — see _compute_ch2o2_equilibrium.
+# Exposed at module level so calibration scripts can monkey-patch it without
+# reloading the module.  Units: K / GPa.
+# Calibrated against EXPLO5 V6.06.01 BKWN output for all six reference
+# compounds (TNT, RDX, HMX, PETN, TATB, Comp-B) after applying Fix D
+# (V_CJ decoupling for aromatic class) and Fix E (CH₂O₂ removed from Gibbs pool).
+_CH2O2_K_X0_CAL: float = 262.0   # K/GPa — calibrated against EXPLO5 V6.06.01 BKWN
+# Weighted mean from Phase-2 bisection across TNT (120.2), RDX (144.4), HMX (187.9),
+# PETN (353.3), CompB (518.1) using raw Gibbs CO inputs to _compute_ch2o2_equilibrium
+# (not the post-cascade CO, which gave an artificially low K_x0=592 previously).
+# Weights = EXPLO5 CH₂O₂ target (mol/mol) for each compound; TATB excluded because
+# its raw Gibbs CO (0.53 mol/mol) is below the CH₂O₂ target (1.02), so K_x0 is
+# undefined.  Fix F: k_CO₂=650 (was 600), k_CO=400 (unchanged).
 
 
 def _blend_hf_kj_g_from_vector(
@@ -2486,18 +2517,16 @@ def _compute_ch2o2_equilibrium(
     Returns:
         (updated_gas_mol_g, n_C_cond) with CH₂O₂ at calibrated BKW K_x
     """
-    # CH₂O₂ formation requires CO + H₂O to coexist at conditions where CO is
-    # thermodynamically stable.  That only occurs in O-deficient compounds where
-    # condensed carbon is present (Boudouard equilibrium active).  For O-balanced
-    # or O-positive explosives (RDX, HMX, PETN, CL-20) no C(d) forms and the
-    # primary Gibbs solve drives all C to CO₂; applying K_x there over-converts
-    # the residual ppm-level CO and produces unrealistic CH₂O₂ fractions.
-    if n_C_cond < 1e-9:
-        return gas_mol_g, n_C_cond
-
+    # Guard: skip when CO is below a meaningful threshold.
+    # The original guard (n_C_cond < 1e-9) incorrectly blocked PETN and other
+    # slightly O-deficient explosives that produce significant CO without C(d).
+    # EXPLO5 V6.06.01 gives CH₂O₂ = 1.382 mol/mol for PETN despite C(d) ≈ 0.
+    # The correct gate is whether enough CO exists to form meaningful CH₂O₂;
+    # a threshold of 5×10⁻⁴ mol/g (≈0.1 mol/mol for typical MW) excludes
+    # trace residuals while allowing PETN-class compounds through.
     n_CO  = gas_mol_g.get("CO",  0.0)
     n_H2O = gas_mol_g.get("H2O", 0.0)
-    if n_CO < 1e-9 or n_H2O < 1e-9 or T_cj_k < 1200.0 or V_cj_cm3_g <= 0.0:
+    if n_CO < 5e-4 or n_H2O < 1e-9 or T_cj_k < 1200.0 or V_cj_cm3_g <= 0.0:
         return gas_mol_g, n_C_cond
 
     # BKW pressure from converged primary composition
@@ -2524,19 +2553,9 @@ def _compute_ch2o2_equilibrium(
         return gas_mol_g, n_C_cond
 
     # Calibrated K_x: K_x = K_x0_cal × P_BKW / T
-    # Recalibrated against EXPLO5 V6.06.01 RDX at ρ=1.80 g/cm³ using the
-    # joint (T_CJ, V_CJ, products) obtained with PV_BLEND=0.25 + Murnaghan
-    # scale 2.35 (T_CJ ≈ 3959 K, C(d) ≈ 0.578 mol/mol, CO_before ≈ 1.846).
-    #   Target (EXPLO5): CO ≈ 0.45, H₂O ≈ 1.68, CH₂O₂ ≈ 1.22 mol/mol
-    #   Using P_BKW at V_gamma3=0.4167 cm³/g: P ≈ 77.77 GPa
-    #   ξ = 1.349 mol/mol (CO_after=0.497, H₂O_after=1.650, CH₂O₂=1.349)
-    #   K_x = ξ·n_total / ((n_CO−ξ)(n_H₂O−ξ)) = 11.63
-    #   K_x0_cal = 11.63 × 3959 / 77.77 = 592.0 K/GPa
-    # Previous value (1475.0) was calibrated at T≈3765 K for TNT; the scale
-    # change from 1.380 to 2.35 shifts the BKW equilibrium and requires
-    # proportionally lower K_x0_cal to match EXPLO5 product fractions.
-    _K_X0_CAL = 592.0          # K / GPa  (empirical EXPLO5 BKWN calibration)
-    K_x = _K_X0_CAL * P_bkw_gpa / T_cj_k
+    # _CH2O2_K_X0_CAL is a module-level constant (see definition near _PV_BLEND_MAP)
+    # so calibration scripts can monkey-patch it without reloading the module.
+    K_x = _CH2O2_K_X0_CAL * P_bkw_gpa / T_cj_k
     K_x = min(K_x, 1000.0)    # physical cap
     if K_x <= 0.0:
         return gas_mol_g, n_C_cond
@@ -3120,10 +3139,25 @@ def predict_products_chno(
                     _v_display = _find_vcj_bkw(gas_mol_g, T_cj, P_cj_kj_gpa)
                     v_cj_bkw = _v_display if _v_display is not None else V_cj
                 else:
-                    # Aromatic class: normal BKW V_CJ outer loop.
-                    # For O-deficient compounds (TNT, TATB, Comp-B) the BKW
-                    # loop correctly shrinks V_CJ (more compressed) and boosts
-                    # PV work, improving T_CJ accuracy.
+                    # Aromatic class: Fix D — V_CJ decoupling.
+                    #
+                    # EXPLO5 uses the kinematic / Rankine-Hugoniot V_CJ (from
+                    # the D / u_p Hugoniot, ≈ γ=3 value) as the Gibbs pressure
+                    # reference, NOT a BKW-self-consistent bisection value.
+                    # For O-deficient compounds (TNT, TATB, Comp-B) passing the
+                    # BKW-bisection V_CJ (smaller than γ=3) into _find_tcj_abs
+                    # raises x from ≈ 2.45 to ≈ 3.3, amplifying the Boudouard
+                    # fugacity penalty past the thermodynamic threshold and
+                    # flipping the equilibrium so CO₂ > CO instead of CO ≈ CO₂.
+                    #
+                    # Resolution (symmetric with nitramine Fix B):
+                    #   • The BKW-bisection v_new is computed each iteration to
+                    #     update the PV-work coupling (½P·(V₀−v_new)), which
+                    #     genuinely improves T_CJ accuracy.
+                    #   • V_cj (γ=3) is passed to _find_tcj_abs as the Gibbs
+                    #     pressure reference → correct x ≈ 2.45, correct
+                    #     Boudouard equilibrium → CO ≈ CO₂ as in EXPLO5.
+                    #   • v_cj_bkw is stored for display / Ec fields only.
                     _t_loop_converged = False
                     for _outer in range(8):
                         v_new = _find_vcj_bkw(gas_mol_g, T_cj, P_cj_kj_gpa)
@@ -3135,16 +3169,15 @@ def predict_products_chno(
                             + (1.0 - _pv_blend) * pv_abs_kj_g
                         )
                         T_new, gas_new, nc_new, _ok_inner = _find_tcj_abs(
-                            b, hf_known / _compound_mw + pv_new, v_new,
+                            b, hf_known / _compound_mw + pv_new, V_cj,
                             P_GPa=P_cj_kj_gpa,
                             rho0_g_cm3=rho_g_cm3 if rho_g_cm3 is not None else 0.0,
                         )
                         if not _ok_inner:
                             _solver_ok_all = False
                         converged = abs(T_new - T_cj) < 30.0
-                        T_cj, gas_mol_g, n_C_cond, v_cj_bkw = (
-                            T_new, gas_new, nc_new, v_new
-                        )
+                        T_cj, gas_mol_g, n_C_cond = T_new, gas_new, nc_new
+                        v_cj_bkw = v_new  # display / Ec only; not fed to Gibbs
                         if converged:
                             _t_loop_converged = True
                             break

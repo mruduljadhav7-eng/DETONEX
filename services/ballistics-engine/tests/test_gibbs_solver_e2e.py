@@ -86,19 +86,28 @@ COMPOUND_NAMES = list(COMPOUNDS.keys())
 # ---------------------------------------------------------------------------
 
 def _element_balance_error(prods, formula: dict[str, float], mw: float) -> float:
-    """Return the maximum relative element-balance error across C, H, N, O."""
+    """Return the maximum relative element-balance error across C, H, N, O.
+
+    CH₂O₂ (formic acid) is a post-processing species — it is equilibrated after
+    the Gibbs solve and is therefore NOT in _EQ_SPECIES / _EQ_A_RAW.  Its atoms
+    (C:1 H:2 O:2) must be accumulated separately so the balance closes correctly.
+    """
     b = {e: formula.get(e, 0.0) / mw for e in "CHNO"}
     A = np.array(_EQ_A_RAW, dtype=float)
     sp_map = {sp: i for i, sp in enumerate(_EQ_SPECIES)}
 
     n_vec = np.zeros(len(_EQ_SPECIES))
+    ch2o2_atoms = np.zeros(4)   # [C, H, N, O]
     for sp, mol_g in prods.gaseous.items():
         key = "CH2O2" if sp == "HCOOH" else sp
         idx = sp_map.get(key)
         if idx is not None:
             n_vec[idx] = mol_g
+        elif key == "CH2O2":
+            # CH₂O₂ post-processing species: formula C1 H2 O2
+            ch2o2_atoms += mol_g * np.array([1.0, 2.0, 0.0, 2.0])
 
-    atoms_out = A.T @ n_vec
+    atoms_out = A.T @ n_vec + ch2o2_atoms
     atoms_out[0] += prods.condensed.get("C", 0.0)
 
     errs = []

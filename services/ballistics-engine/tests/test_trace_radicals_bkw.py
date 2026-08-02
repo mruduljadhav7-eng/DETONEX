@@ -119,9 +119,13 @@ class TestKTraceCompleteness:
         )
 
     def test_eq_species_coverage_count(self):
-        """Smoke-test: _EQ_SPECIES must have exactly 19 entries (pool size guard)."""
-        assert len(_EQ_SPECIES) == 19, (
-            f"_EQ_SPECIES has {len(_EQ_SPECIES)} entries; expected 19.  "
+        """Smoke-test: _EQ_SPECIES must have exactly 18 entries (pool size guard).
+
+        CH₂O₂ was moved from the Gibbs pool to a post-processing step; the pool
+        now holds 18 species.  Update this count if the pool size changes again.
+        """
+        assert len(_EQ_SPECIES) == 18, (
+            f"_EQ_SPECIES has {len(_EQ_SPECIES)} entries; expected 18.  "
             "Update this test if the pool size is intentionally changed."
         )
 
