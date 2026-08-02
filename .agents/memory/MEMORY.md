@@ -11,3 +11,4 @@
 - [BKW NH3 equilibration](bkw-nh3-equilibration.md) — post-processing step after Gibbs solver; reaction N2+CO+H2O→NH3+CO2; K_mol0=354; requires C(d)>0 and P_CJ>0.
 - [BKW minor species equilibration](bkw-minor-species.md) — HCN/CH4/C2H4/C2H6/NO added as sequential post-processing after NH3; avoid H2 in formulas (architecture-limited 43× below EXPLO5); use NH3 as H source instead.
 - [BKW Murnaghan rho0 scaling](bkw-murnaghan-rho0-scaling.md) — cap 36→42 GPa for HMX; use fixed ρ₀ (not V_CJ) to scale V₀ — V_CJ causes convergence-trap feedback; Gurney E_G = v²/2 (corrected velocity).
+- [BKW T_CJ calibration](bkw-t-cj-calibration.md) — per-compound _PV_BLEND_MAP + nitramine V_CJ suppression + blend ΔHf° decomposition; all 7 refs ±5 % EXPLO5 V6.

@@ -256,35 +256,37 @@ class TestSensibleHeatVCJIsolation:
       - entropy for Comp B is physically plausible     ← trace correction worked
     """
 
-    def test_blend_vcj_is_zero(self):
-        """Comp B DetonationProducts must have v_cj_cm3_g = 0 (Q-path isolation)."""
-        # Use predict_products_chno directly to inspect the DetonationProducts.
-        # Blend formula for 60/40 RDX/TNT by mass, per-gram representation:
-        # MW_eff = 1 (per-gram), formula is fractional atoms/g.
-        # This exactly mirrors the internal call in compute_cj for a 2-component blend.
-        import math
+    def test_blend_vcj_nonzero(self):
+        """Comp B DetonationProducts must now have v_cj_cm3_g > 0 (abs-enthalpy path).
+
+        After the _blend_hf_kj_g_from_vector decomposition (Fix C / Task #771),
+        Composition B (60 % RDX + 40 % TNT) is identified as a two-component
+        convex combination of known pure-compound element vectors and routed to
+        the absolute-enthalpy T_CJ path, just like a pure compound.  The BKW
+        outer loop then sets v_cj_bkw (and therefore v_cj_cm3_g) to the
+        BKW-consistent V_CJ — exactly what the compression-energy accounting
+        in compute_cj expects.
+        """
         mw_rdx, mw_tnt = 222.12, 227.13
         wt_rdx, wt_tnt = 0.60, 0.40
-        # atoms/g of blend
         formula_blend: dict[str, float] = {}
         for elem, n in {"C": 3, "H": 6, "N": 6, "O": 6}.items():
             formula_blend[elem] = formula_blend.get(elem, 0.0) + wt_rdx * n / mw_rdx
         for elem, n in {"C": 7, "H": 5, "N": 3, "O": 6}.items():
             formula_blend[elem] = formula_blend.get(elem, 0.0) + wt_tnt * n / mw_tnt
-        # Blend Q (kJ/g) and density  (approximate Comp-B values)
         Q_rdx = 2.100; Q_tnt = 3.601
         Q_blend = wt_rdx * Q_rdx + wt_tnt * Q_tnt
-        rho_blend = 1.0 / (wt_rdx / 1.806 + wt_tnt / 1.654)   # harmonic mean
-        D_blend = 7980.0   # m/s (from EXPLO5 reference)
+        rho_blend = 1.0 / (wt_rdx / 1.806 + wt_tnt / 1.654)
+        D_blend = 7980.0
 
         p = predict_products_chno(
-            formula_blend, 1.0,   # mw=1 for per-gram blend
+            formula_blend, 1.0,
             Q_kJ_g=Q_blend, rho_g_cm3=rho_blend, D_m_s=D_blend,
         )
-        assert p.v_cj_cm3_g == 0.0, (
-            f"Comp B (Q-path): v_cj_cm3_g = {p.v_cj_cm3_g}; expected 0.0.  "
-            "The sensible-heat path must not set v_cj_cm3_g to avoid corrupting "
-            "the compression-energy accounting in compute_cj."
+        assert p.v_cj_cm3_g > 0.0, (
+            f"Comp B (abs-enthalpy path): v_cj_cm3_g = {p.v_cj_cm3_g}; expected > 0.  "
+            "Fix C routes Comp B through the abs-enthalpy path so the BKW outer "
+            "loop sets v_cj_bkw; if 0.0 the blend decomposition failed."
         )
 
     def test_rdx_vcj_nonzero(self):
