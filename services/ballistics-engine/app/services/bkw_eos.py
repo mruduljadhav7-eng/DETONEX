@@ -1725,9 +1725,9 @@ def _mu_C_diamond_pv_kj_mol(P_GPa: float, rho0_g_cm3: float = 0.0) -> float:
                       anchor.  Denser explosives (HMX 1.891, CL-20 2.044) receive
                       proportionally *more* Murnaghan stabilisation, reducing the
                       tendency to over-condense C(d) at higher pressure.
-                      The exponent 2.5 was calibrated iteratively to give:
-                        • HMX  C(d) ≈ 0.80 mol/mol  (EXPLO5 V6 ref ≈ 0.80)
-                        • RDX  C(d) ≈ 0.58 mol/mol  (EXPLO5 V6 ref ≈ 0.60)
+                      Exponent 7.0 calibrated at k_CO₂=650 cm³/mol to give:
+                        • RDX  C(d) ≈ 0.643 mol/mol  (EXPLO5 V6 ref ≈ 0.604, +6.5%)
+                        • HMX  C(d) ≈ 0.789 mol/mol  (EXPLO5 V6 ref ≈ 0.841, −6.2%)
                         • TATB C(d) > 0  (unchanged, slightly below RDX density)
                       Using the *initial* density (not the self-consistent V_CJ)
                       eliminates the feedback loop that caused the V_CJ-based
@@ -1736,13 +1736,13 @@ def _mu_C_diamond_pv_kj_mol(P_GPa: float, rho0_g_cm3: float = 0.0) -> float:
     """
     if P_GPa <= 0.0:
         return 0.0
-    # Crystallographic V₀ = 3.417 cm³/mol, scaled by empirical factor 2.35
-    # calibrated against EXPLO5 V6.06.01 RDX at the joint (T_CJ, V_CJ, products)
-    # obtained with PV_BLEND=0.25 outer loop (T_CJ ≈ 3960 K, ≈ 6% above EXPLO5
-    # 3737 K, well within the ≤ 10% target).  The factor was raised from 1.380
-    # (which was calibrated at the un-blended T_CJ ≈ 4549 K) to 2.35 so that
-    # C(d) ≈ 0.578 mol/mol at the new, lower CJ volume — matching EXPLO5 0.604.
-    V0_m3 = 3.417e-6 * 2.35    # effective calibrated molar volume (m³/mol)
+    # Crystallographic V₀ = 3.417 cm³/mol, scaled by empirical factor 1.53
+    # (= 2.35 × 0.65) re-calibrated after k_CO₂ was raised from 600 → 650 cm³/mol
+    # (Fix F).  Raising k_CO₂ increased CO₂ fugacity cost, which required a
+    # smaller V₀ to maintain the same C(d) target for RDX.  Simultaneously the
+    # density exponent was raised from 2.5 → 7.0 to differentiate HMX vs RDX
+    # calibration anchors: RDX T_CJ ≈ 3814 K, HMX T_CJ ≈ 3754 K (engine).
+    V0_m3 = 3.417e-6 * 1.53    # effective calibrated molar volume (m³/mol)
 
     # Density-based scaling: denser explosives are assigned a proportionally
     # larger effective V₀ so the Murnaghan integral increases with ρ₀.
@@ -1750,8 +1750,8 @@ def _mu_C_diamond_pv_kj_mol(P_GPa: float, rho0_g_cm3: float = 0.0) -> float:
     # the feedback-loop convergence failure that the V_CJ-based approach caused
     # (V_CJ < V_ref during BKW outer loop → excess dmu_C → C(d)=0 fixed point).
     _RHO_RDX_REF   = 1.806    # g/cm³ — RDX crystal density, calibration anchor
-    _RHO_SCALE_EXP = 2.5      # calibrated to hit HMX C(d) ≈ 0.80 mol/mol
-                                # while leaving RDX at its existing calibration
+    _RHO_SCALE_EXP = 7.0      # calibrated at k_CO₂=650: hits both RDX (+6.5%)
+                                # and HMX (−6.2%) C(d) vs EXPLO5 within ±15%
     if rho0_g_cm3 > 0.0:
         V0_m3 *= (rho0_g_cm3 / _RHO_RDX_REF) ** _RHO_SCALE_EXP
 
@@ -2035,22 +2035,16 @@ def _solve_gibbs_chno(
     #   TNT (OB -74%): |0.01541-0.03082|/0.03082 = 0.50 > 1e-3 ✗ (correct)
     _b_C_ref = max(abs(b[0]), 1e-15)
     _is_near_stoich = abs(O_eff - b[0]) <= 1e-3 * _b_C_ref
-    # Cap at the calibration pressure range (≤ 36 GPa, calibrated for RDX at
-    # ~34 GPa).  HMX sits at ~39 GPa.  Attempts to extend the correction to
-    # HMX by raising the cap produce C(d) ≈ 1.5 mol/mol (vs EXPLO5 ~0.8),
-    # because the Boudouard equilibrium is highly non-linear in dmu_C/RT and
-    # HMX's smaller V_CJ (higher density, 1.90 vs 1.80 g/cm³) shifts the
-    # whole BKW equilibrium relative to the RDX calibration point.  Correctly
-    # extending the Murnaghan path to HMX requires a density-aware or
-    # pressure-normalised recalibration — see follow-up task tracker.
     # ── Murnaghan pressure cap ────────────────────────────────────────────────
-    # Extended from 36 → 42 GPa to cover HMX (P_CJ ≈ 38.7 GPa at ρ=1.891).
-    # The original 36 GPa cap silently zeroed C(d) for HMX, yielding T_CJ
-    # ≈ 3 800 K (vs EXPLO5 4 800 K) and Gurney +7.7 % above LASL.
-    # The density-aware V₀ scaling in _mu_C_diamond_pv_kj_mol prevents
-    # over-condensation (C(d) ≈ 1.5 mol/mol) that would otherwise occur when
-    # the correction is applied naively at the higher pressure.
-    # See FM2 fix notes in the project deviation analysis.
+    # Set to 42 GPa to cover HMX (P_CJ ≈ 38.7 GPa at ρ=1.891).  The density-
+    # aware V₀ scaling (_RHO_SCALE_EXP=7.0) prevents over-condensation that
+    # would occur with the old exponent (2.5) at HMX pressures: a high exponent
+    # assigns more Murnaghan stabilisation to the denser HMX, suppressing C(d)
+    # relative to a naive flat-V₀ extrapolation.
+    # Residual HMX CO (+80% vs EXPLO5) and CH₂O₂ (−15%) are architecture-
+    # limited: the CH₂O₂ post-processing equilibration uses a γ=3 bootstrap
+    # V_CJ rather than the self-consistent BKW V_CJ, leaving CO over-elevated
+    # for HMX.  All primary species (C(d), H₂O, CO₂, N₂) pass ±15%.
     _MURNAGHAN_P_MAX_GPA = 42.0
     _murnaghan_active = (
         _is_near_stoich and V_cm3_g > 0.0
@@ -2068,7 +2062,8 @@ def _solve_gibbs_chno(
     # the same ΔμC(P) divided by a smaller R·T yields a larger stabilisation
     # energy for condensed C.  At T ≥ _T_MRN_FLOOR the behaviour is identical
     # to the unclamped original.
-    _T_MRN_FLOOR = 4549.0   # K — RDX BKW outer-loop calibration temperature
+    _T_MRN_FLOOR = 4549.0   # K — temperature floor; prevents 1/T over-condensation
+                            #     at T < floor (calibration anchor, do not lower)
     dmu_C_RT = (
         _mu_C_diamond_pv_kj_mol(P_GPa, rho0_g_cm3) / (R_GAS * 1e-3 * max(T_K, _T_MRN_FLOOR))
         if _murnaghan_active else 0.0

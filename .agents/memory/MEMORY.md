@@ -10,7 +10,7 @@
 - [BKW N2O suppression](bkw-n2o-suppression.md) — raise k_N2O in _EQ_COVOLUMES (530→600); higher fugacity cost for N2O suppresses it. Lowering k_N2O has the opposite effect and can cause solver divergence.
 - [BKW NH3 equilibration](bkw-nh3-equilibration.md) — post-processing step after Gibbs solver; reaction N2+CO+H2O→NH3+CO2; K_mol0=354; requires C(d)>0 and P_CJ>0.
 - [BKW minor species equilibration](bkw-minor-species.md) — HCN/CH4/C2H4/C2H6/NO added as sequential post-processing after NH3; avoid H2 in formulas (architecture-limited 43× below EXPLO5); use NH3 as H source instead.
-- [BKW Murnaghan rho0 scaling](bkw-murnaghan-rho0-scaling.md) — cap 36→42 GPa for HMX; use fixed ρ₀ (not V_CJ) to scale V₀ — V_CJ causes convergence-trap feedback; Gurney E_G = v²/2 (corrected velocity).
+- [BKW Murnaghan rho0 scaling](bkw-murnaghan-rho0-scaling.md) — cap 42 GPa; V0_m3=3.417e-6×1.53, _RHO_SCALE_EXP=7.0 (calibrated at k_CO₂=650); use fixed ρ₀ not V_CJ.
 - [BKW T_CJ calibration](bkw-t-cj-calibration.md) — per-compound _PV_BLEND_MAP + nitramine V_CJ suppression + blend ΔHf° decomposition; all 7 refs ±5 % EXPLO5 V6.
 - [Temperature correction in compute_cj](temp-correction-compute-cj.md) — uses α_vol = 5×10⁻⁴ K⁻¹ (volumetric, NOT linear 2×10⁻⁴); no Q/Cp correction (density dominates; Cp term inverts D sign).
 - [Aluminum detection substring bug](al-detection-fix.md) — "al " in cname falsely matched "special wax" (speci**al** wax); fix uses word-boundary check (startswith/endswith/ al /== al).
