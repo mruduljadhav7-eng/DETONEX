@@ -1,0 +1,391 @@
+For TNT, RDX and HMX your CJ pressure/velocity are already very close to EXPLO5, but the detonation products in DETONEX are not the same equilibrium solution that EXPLO5’s BKW+Gibbs solver is finding, and in the HMX case DETONEX isn’t solving for products at all (everything is zero). To match EXPLO5 and experiments, you need one common thermochemical kernel (species set + Gibbs minimiser + BKW EOS) and per‑explosive input data, instead of hard‑coded TNT‑like distributions.
+
+Below I’ll compare TNT/RDX/HMX side‑by‑side, then give the logic and a Replit‑ready way to organise the solution.
+
+TNT: DETONEX vs EXPLO5
+Species comparison (mol/mol of explosive)
+Species	DETONEX TNT (pressed TNT report)	EXPLO5 TNT‑8
+N2	1.435 mol/mol_EM
+1.471 mol/mol
+H2O	1.274
+1.658
+CH2O2	1.043
+0.682
+CO2	0.671
+1.030
+CO	1.298
+0.918
+HCN	0.121
+0.0104
+NH3	0.008
+0.0470
+CH4	0.041
+0.0142
+C(d)	3.804 (condensed)
+4.091 (condensed)
+Detonation parameters are almost identical: D≈6.82–6.82 km/s, P_CJ≈19.4 GPa, T_CJ≈3.22 kK in both codes.
+
+Pattern
+
+Macroscopic CJ state is consistent (because both use Kamlet–Jacobs + BKWN), but product distribution differs, especially in how much carbon stays condensed vs in CO/CO₂/CH₂O₂/HCN.
+
+This indicates your CJ iteration is tuned, but the Gibbs minimiser + database are not identical to EXPLO5’s.
+
+RDX: DETONEX vs EXPLO5
+For RDX (C₃H₆N₆O₆, ρ₀≈1.80 g/cm³), EXPLO5 gives the following CJ products:
+
+Species	EXPLO5 RDX‑6 mol/mol
+N2	2.972
+H2O	1.683
+CH2O2	1.216
+CO2	0.717
+C(d)	0.604
+CO	0.451
+NH3	0.0480
+H2	0.0173
+HCN	0.0082
+Your DETONEX “Pressed RDX” run reports:
+
+Species	DETONEX RDX mol/mol
+N2	2.784
+CH2O2	1.498
+H2O	0.949
+CO2	0.933
+NH3	0.277
+CO	0.188
+HCN	0.154
+C(d)	0.191 (condensed)
+Detonation parameters again agree very well: D≈8.75 vs 8.80 km/s, P_CJ≈33.6 GPa, T_CJ≈3.74 kK.
+
+Patterns
+
+DETONEX RDX composition is not RDX‑like, it is much closer to your “TNT‑style” distribution: high CH₂O₂ and NH₃, low condensed carbon.
+
+EXPLO5 RDX keeps more condensed carbon and more H₂O, with less CH₂O₂ and NH₃.
+
+So your RDX implementation is almost certainly reusing a generic product pattern (tuned on one case) instead of running a full Gibbs equilibrium with RDX elemental totals.
+
+HMX: DETONEX vs EXPLO5
+For HMX (C₄H₈N₈O₈, ρ₀≈1.905 g/cm³), EXPLO5 HMX‑3 gives:
+
+Species	EXPLO5 HMX‑3 mol/mol
+N2	3.975
+H2O	2.055
+CH2O2	1.861
+CO2	0.932
+C(d)	0.841
+CO	0.359
+NH3	0.0447
+H2	0.0109
+HCN	0.0049
+Your DETONEX “β‑HMX (physics‑evaluated)” report lists all product mole numbers as zero, with only JWL parameters populated and no CJ detonation composition table.
+
+Patterns
+
+For HMX, DETONEX is not running a thermochemical equilibrium solver at all in this candidate; only the empirical/JWL EOS is used.
+
+EXPLO5 runs the same BKWN Gibbs equilibrium algorithm it uses for TNT and RDX, with full species composition.
+
+What this tells us about your current DETONEX logic
+From TNT, RDX, and HMX together we can infer:
+
+CJ macro properties (D, P, T) in DETONEX are driven by Kamlet–Jacobs + BKW, and are already close to EXPLO5 for TNT and RDX.
+
+Product distributions in DETONEX are not coming from the same Gibbs+BKW equilibrium as EXPLO5:
+
+RDX is using a TNT‑like pattern; HMX doesn’t compute composition at all.
+
+EXPLO5 uses one common thermochemical core for all CHNO explosives:
+
+Gibbs free energy minimisation with a fixed species set (≈27 gases, several condensed) and element balance.
+
+BKWN EOS (α=0.5, β=0.38, κ=9.41, Θ=4250 K) with covolume set 1 and temperature‑corrected H₂O/NH₃ covolumes.
+
+CJ Hugoniot + sonic condition, not a per‑explosive hard‑coded product split.
+
+So to bring DETONEX to EXPLO5/experiment accuracy for TNT, RDX, HMX, you need to:
+
+Unify the thermochemical solver (same species set, same EOS, same algorithm) and
+
+Feed explosive‑specific input (C,H,N,O counts, ρ₀, heats of formation) rather than changing the algorithm for each explosive.
+
+Unified logic you should implement
+1. Common species set and element balance
+Use the same 27 product species that appear in the EXPLO5 sheets (N₂, H₂O, CH₂O₂, CO₂, CO, NH₃, H₂, HCN, CH₄, C₂H₄, C₂H₆, NO, N₂H₄, CH₃OH, CH₂O, HCNO, CNO, H₂O₂, OH, H, N, O₂, O, N₂O, plus condensed C(d)/C(gr)).
+
+Build an element matrix 
+A
+j
+i
+A 
+ji
+​
+  (j = C,H,N,O; i = species) once, and per explosive set element totals 
+b
+j
+b 
+j
+​
+  from its formula (TNT: 7‑5‑3‑6, RDX: 3‑6‑6‑6, HMX: 4‑8‑8‑8).
+
+This guarantees chemical stoichiometry is enforced correctly for all explosives.
+
+2. BKWN equation of state
+Adopt the same BKWN parameters and covolumes EXPLO5 uses:
+
+α = 0.5
+
+β = 0.38
+
+κ = 9.41
+
+Θ = 4250 K
+
+and covolume set 1, including the temperature corrections for H₂O and NH₃ covolumes called out in the NOTES section.
+
+The BKW EOS couples gas composition to P–V–T; if you use different constants, your Gibbs minimum moves and carbon condenses differently.
+
+3. Gibbs free energy minimisation at fixed T, P (or T, V)
+At a trial T, P (or T, V) near CJ, solve:
+
+Minimise total Gibbs energy
+
+G
+=
+∑
+i
+n
+i
+μ
+i
+(
+T
+,
+P
+,
+n
+)
+G= 
+i
+∑
+​
+ n 
+i
+​
+ μ 
+i
+​
+ (T,P,n)
+subject to 
+A
+n
+=
+b
+An=b and 
+n
+i
+≥
+0
+n 
+i
+​
+ ≥0.
+
+Implementation details you should follow:
+
+Work in log‑moles 
+y
+i
+=
+ln
+⁡
+n
+i
+y 
+i
+​
+ =lnn 
+i
+​
+  to keep 
+n
+i
+>
+0
+n 
+i
+​
+ >0.
+
+Use standard Gibbs energies μᵢ°(T) from the same JANAF/thermo database EXPLO5 uses (or a modern equivalent).
+
+For gases, include activity term 
+R
+T
+ln
+⁡
+(
+y
+i
+P
+/
+P
+∘
+)
+RTln(y 
+i
+​
+ P/P 
+∘
+ ).
+
+Include BKW corrections in μᵢ for consistency with the EOS (Cowan–Fickett / Mader derivation).
+
+Treat condensed species as pure phases with activities = 1 (“Model 1: condensed products form pure phase”).
+
+You can code this as a constrained optimisation (e.g. SLSQP) or a dedicated Newton–Raphson (White–Mader) solver.
+
+4. CJ condition search
+Use the same algorithm for TNT, RDX, HMX:
+
+Choose a trial specific volume V (or density ρ) along the product Hugoniot.
+
+At that V, iterate T until both EOS and Hugoniot energy balance are satisfied.
+
+At each T, compute equilibrium composition via the Gibbs solver above, then pressure P(V,T).
+
+Adjust V until the Rayleigh line is tangent to the Hugoniot (equivalently, flow is sonic at the front). This gives CJ V, T, P and composition.
+
+EXPLO5 also uses Kamlet–Jacobs equations to generate a very good initial guess for D and P:
+
+D
+=
+1.01
+ 
+ϕ
+1
+/
+2
+(
+1
++
+1.30
+ρ
+0
+)
+,
+P
+=
+1.558
+ρ
+0
+2
+ϕ
+D=1.01ϕ 
+1/2
+ (1+1.30ρ 
+0
+​
+ ),P=1.558ρ 
+0
+2
+​
+ ϕ
+with 
+ϕ
+=
+N
+M
+1
+/
+2
+Q
+1
+/
+2
+ϕ=NM 
+1/2
+ Q 
+1/2
+ , so you can mirror that for efficiency.
+
+How to organise this for multiple explosives (Replit‑ready structure)
+Building on the skeleton I gave you earlier, you can parameterise each explosive like this:
+
+python
+from dataclasses import dataclass
+import numpy as np
+
+@dataclass
+class Explosive:
+    name: str
+    formula: dict     # e.g. {"C":7, "H":5, "N":3, "O":6}
+    rho0_g_cm3: float
+    Hf_kJ_kg: float   # heat of formation
+    Ef_kJ_kg: float   # formation energy if needed
+    Qdet_kJ_kg: float # heat of detonation from EXPLO5
+    kj_phi: float     # Kamlet–Jacobs phi if you precompute
+
+# Example data extracted from EXPLO5 sheets:
+TNT = Explosive(
+    name="TNT",
+    formula={"C":7, "H":5, "N":3, "O":6},
+    rho0_g_cm3=1.654,
+    Hf_kJ_kg=-261.29,
+    Ef_kJ_kg=-184.89,
+    Qdet_kJ_kg=4414.51,
+    kj_phi=4.8009  # from your TNT Detonex report
+)
+
+RDX = Explosive(
+    name="RDX",
+    formula={"C":3, "H":6, "N":6, "O":6},
+    rho0_g_cm3=1.80,
+    Hf_kJ_kg=316.55,
+    Ef_kJ_kg=416.99,
+    Qdet_kJ_kg=5724.28,
+    kj_phi=6.8000
+)
+
+HMX = Explosive(
+    name="HMX",
+    formula={"C":4, "H":8, "N":8, "O":8},
+    rho0_g_cm3=1.905,
+    Hf_kJ_kg=252.55,
+    Ef_kJ_kg=352.99,
+    Qdet_kJ_kg=5683.69,
+    kj_phi=6.8523
+)
+You then:
+
+Build element totals b from formula for each explosive.
+
+Run the same Gibbs+BKW+CJ solver for each Explosive instance.
+
+Compare the resulting mol/mol species with the EXPLO5 sheets TNT‑8, RDX‑6, HMX‑3 and minimise RMS error by fixing bugs or calibrating minor database differences (not by hard‑coding species fractions).
+
+Specific fixes for each explosive
+TNT
+You are already close; focus on:
+
+Matching EXPLO5’s thermo data for C(d), CO₂, CO, H₂O, CH₂O₂, NH₃, HCN.
+
+Ensuring your minimiser is actually converged and honours the element balances precisely.
+
+Using the exact BKWN parameters and covolumes from TNT‑8, which you already read.
+
+RDX
+Replace the current “TNT‑like” product split with a call to the common Gibbs solver using RDX’s element totals and Q.
+
+Ensure condensed carbon C(d) can grow to ≈0.6 mol/mol and CH₂O₂ drops to ≈1.22, as EXPLO5 shows.
+
+Once you do that, D and P should barely change (they are already matched via KJ); only composition and γ shift slightly.
+
+HMX
+At the moment, DETONEX does not compute equilibrium products for this candidate at all; you need to:
+
+Register β‑HMX in your thermochemical database with the correct formula, density and formation enthalpy from HMX‑3.xlsx.
+
+Enable the same Gibbs solver for HMX as for TNT/RDX; don’t rely solely on JWL.
+
+After that, your code should naturally reproduce N₂≈3.98, H₂O≈2.05, C(d)≈0.84, etc., when driven by the shared kernel.

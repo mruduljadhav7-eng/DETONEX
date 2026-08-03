@@ -1,0 +1,838 @@
+Your TNT products differ from EXPLO5 mainly because the equilibrium solver, EOS parameters, species set, and thermodynamic database in DETONEX are not identical to EXPLO5, not because of one simple formula error. To get very close to EXPLO5 and to experiments, you must (1) replicate its thermochemical model and data, and (2) add a calibration layer that checks your output against EXPLO5/experimental “gold cases”.
+
+Below I’ll do three things:
+
+Compare your TNT products to EXPLO5 so you see exactly where the mismatch is.
+
+Explain the full logic EXPLO5 uses (Gibbs minimisation + BKW + CJ condition + Kamlet–Jacobs).
+
+Give you Replit‑ready Python scaffolding for:
+
+Kamlet–Jacobs D,P,
+
+a Gibbs minimisation solver structure, and
+
+an error/calibration framework to pull DETONEX towards EXPLO5.
+
+1. What your TNT products vs EXPLO5 look like
+Your DETONEX TNT products (as pasted)
+(Selected major species, mol/mol basis)
+
+Species	Your DETONEX mol/mol	Your Mol %
+N2	2.7842	40.70
+CH2O2	1.4976	21.89
+H2O	0.9489	13.87
+CO2	0.9335	13.65
+NH3	0.2767	4.05
+CO	0.1884	2.75
+HCN	0.1544	2.26
+C(d)	0.1907	—
+(plus trace species)
+
+EXPLO5 TNT products for same case (TNT‑8.xlsx)
+EXPLO5 (BKWN, covolume set 1) at the TNT CJ point for ρ=1.654 g/cm³ gives for TNT:
+
+Species	Phase	mol/mol	Mol %	Mass %
+C(d)	solid	4.0911	40.03	21.63
+H2O	gas	1.6579	16.22	13.15
+N2	gas	1.4713	14.40	18.15
+CO2	gas	1.0297	10.08	19.95
+CO	gas	0.9176	8.98	11.32
+CH2O2	gas	0.6823	6.68	13.83
+(others)	gas/tr.	…	<1	<1
+Detonation parameters from the same sheet (for context): D = 6818.6 m/s, P_CJ = 19.38 GPa, T_CJ = 3216 K, γ ≈ 2.968.
+
+Detonex’s own TNT baseline report (PDF you attached) is also close to this: same EOS (BKW), similar D, P, T, but slightly different CJ products (e.g. C(d) = 3.804 mol/mol, H2O = 1.274, CH2O2 = 1.043).
+
+Diagnosis:
+
+Your pasted DETONEX numbers push too much nitrogen and formic acid and far too little condensed carbon, compared with both EXPLO5 and the Valyris Detonex output.
+
+Gas totals and γ will therefore differ strongly (your γ≈3.15 vs 2.97), which then shifts D, P and thermodynamic properties.
+
+This kind of pattern almost always means:
+
+different species list / excluded-products list,
+
+different Gibbs minimisation objective or constraints, and/or
+
+different BKW parameters/covolumes and thermo database.
+
+2. What EXPLO5 actually does (logic and equations)
+2.1 Chemical equilibrium: Gibbs free energy minimisation
+At the CJ state, EXPLO5 finds an equilibrium mixture of products by minimising total Gibbs free energy under element balance constraints.
+
+For N chemical species, possibly in several phases:
+
+Variables: 
+n
+i
+k
+n 
+i
+k
+​
+  = moles of product i in phase k.
+
+Minimise total Gibbs energy
+
+G
+(
+T
+,
+P
+,
+{
+n
+i
+k
+}
+)
+=
+∑
+i
+,
+k
+n
+i
+k
+μ
+i
+k
+(
+T
+,
+P
+)
+G(T,P,{n 
+i
+k
+​
+ })= 
+i,k
+∑
+​
+ n 
+i
+k
+​
+ μ 
+i
+k
+​
+ (T,P)
+subject to:
+
+∑
+i
+a
+j
+i
+ 
+n
+i
+=
+b
+j
+for each element 
+j
+i
+∑
+​
+ a 
+ji
+​
+ n 
+i
+​
+ =b 
+j
+​
+ for each element j
+and 
+n
+i
+k
+≥
+0
+n 
+i
+k
+​
+ ≥0. Here
+
+a
+j
+i
+a 
+ji
+​
+  is stoichiometric coefficient of element j in species i,
+
+b
+j
+b 
+j
+​
+  is total moles of element j in the explosive molecule per kg (from C,H,N,O counts).
+
+The chemical potentials are:
+
+μ
+i
+k
+(
+T
+,
+P
+)
+=
+μ
+i
+∘
+(
+T
+)
++
+R
+T
+ln
+⁡
+a
+i
+k
+μ 
+i
+k
+​
+ (T,P)=μ 
+i
+∘
+​
+ (T)+RTlna 
+i
+k
+​
+ 
+where 
+μ
+i
+∘
+(
+T
+)
+μ 
+i
+∘
+​
+ (T) comes from JANAF‑type thermo polynomials and 
+a
+i
+k
+a 
+i
+k
+​
+  is activity; for ideal gases, 
+a
+i
+=
+y
+i
+P
+/
+P
+∘
+a 
+i
+​
+ =y 
+i
+​
+ P/P 
+∘
+ .
+
+EXPLO5 uses the White–Mader algorithm: a Newton‑type method that solves the KKT system for equilibrium (logarithms of mole numbers) while enforcing elemental balance.
+
+2.2 Equation of state: BKW with “BKWN” parameters
+The gas mixture obeys the Becker–Kistiakowsky–Wilson (BKW) EOS. In the modern Mader/Cowan–Fickett form used in many codes:
+
+P
+V
+R
+T
+=
+1
++
+x
++
+α
+x
+2
++
+β
+x
+3
+RT
+PV
+​
+ =1+x+αx 
+2
+ +βx 
+3
+ 
+where
+
+x
+=
+K
+∑
+i
+k
+i
+n
+i
+V
+(
+T
++
+Θ
+)
+δ
+x= 
+V(T+Θ) 
+δ
+ 
+K∑ 
+i
+​
+ k 
+i
+​
+ n 
+i
+​
+ 
+​
+ 
+P, V, T: pressure, molar volume, temperature.
+
+n
+i
+n 
+i
+​
+ : moles of gas species i.
+
+k
+i
+k 
+i
+​
+ : covolume of species i (database).
+
+α
+,
+β
+,
+K
+,
+Θ
+α,β,K,Θ: BKW parameters.
+
+Your TNT‑8 sheet shows EXPLO5 is using “BKWN” constants, covolume set 1, with temperature corrections on H2O and NH3 covolumes:
+
+α = 0.5
+
+β = 0.38
+
+κ (K) = 9.41
+
+Θ = 4250 K
+
+These match a modern TNT‑tuned BKW parameterisation documented in the detonation EOS literature.
+
+Condensed products (solid carbon, etc.) are treated with a separate condensed‑phase EOS (Cowan–Fickett‑type polynomial in compression).
+
+2.3 CJ condition: Hugoniot + sonic condition
+CJ state is found by solving the Rankine–Hugoniot relations between initial state (ρ₀, P₀, E₀) and products (ρ, P, E) plus the condition that the detonation front is exactly sonic with respect to the products.
+
+For a guessed specific volume 
+V
+V (density ρ = 1/V):
+
+Use Gibbs minimiser + BKW EOS to compute equilibrium composition, pressure P(V,T), and internal energy E(V,T).
+
+Enforce Hugoniot:
+
+E
+−
+E
+0
+=
+1
+2
+(
+P
++
+P
+0
+)
+(
+V
+0
+−
+V
+)
+E−E 
+0
+​
+ = 
+2
+1
+​
+ (P+P 
+0
+​
+ )(V 
+0
+​
+ −V)
+The CJ point is where the Rayleigh line is tangent to Hugoniot; an equivalent condition is:
+
+d
+P
+d
+V
+∣
+Hugoniot
+=
+d
+P
+d
+V
+∣
+Rayleigh
+dV
+dP
+​
+  
+​
+  
+Hugoniot
+​
+ = 
+dV
+dP
+​
+  
+​
+  
+Rayleigh
+​
+ 
+Numerically, hydrocodes and thermochem codes iterate on V (and T) until both Hugoniot and sonic condition hold.
+
+Once CJ state is found, D, U_p, U_s are derived from mass and momentum conservation across the front.
+
+2.4 Kamlet–Jacobs equations (for consistency checks)
+EXPLO5 also implements classic Kamlet–Jacobs formulas as a quick check / initialisation:
+
+Let
+
+ρ₀: initial density (g/cm³)
+
+N: moles of gaseous products per gram explosive (mol/g)
+
+M: average molecular weight of gaseous products (g/mol)
+
+Q: detonation energy (chemical energy of reaction) (kJ/g or cal/g)
+
+Then for CHNO explosives at ρ₀ > 1 g/cm³:
+
+D
+=
+1.01
+ 
+ϕ
+1
+/
+2
+(
+1
++
+1.30
+ρ
+0
+)
+[
+km/s
+]
+(1)
+D=1.01ϕ 
+1/2
+ (1+1.30ρ 
+0
+​
+ )[km/s](1)
+P
+=
+1.558
+ 
+ρ
+0
+2
+ 
+ϕ
+[
+GPa
+]
+(2)
+P=1.558ρ 
+0
+2
+​
+ ϕ[GPa](2)
+with
+
+ϕ
+=
+N
+ 
+M
+1
+/
+2
+ 
+Q
+1
+/
+2
+ϕ=NM 
+1/2
+ Q 
+1/2
+ 
+These give close agreement (~2% error) to BKW‑based CJ predictions for near‑ideal CHNO explosives like TNT, RDX.
+
+3. Why your composition is off
+Given the above and your files, the most likely reasons your DETONEX TNT products differ from EXPLO5 are:
+
+Different species set / exclusions
+EXPLO5 TNT‑8 uses 23 explicit detonation products plus 11 “excluded” products; carbon is present as both C(d) and C(gr) depending on database.
+
+Your table includes species like CH2O2 and NH3, but the relative amount of C(d) is far smaller than in EXPLO5, so your equilibrium solver is favouring gas‑phase oxygenated species over condensed carbon.
+
+Different equilibrium objective or solver
+
+If you’re not actually minimising Gibbs free energy with the same standard Gibbs data and EOS correction terms, you will land on a different optimum composition.
+
+Common pitfalls: minimising ∑μᵢ only for gases, treating condensed phases incorrectly, or not enforcing elemental balance strictly.
+
+Different BKW parameters / covolumes
+
+EXPLO5 clearly states BKWN constants and covolume set 1 with temperature corrections for H₂O and NH₃.
+
+If your DETONEX uses older BKW parameters or different covolumes, the pressure–volume–temperature relationship changes, which shifts the thermodynamic minimum and carbon condensation point.
+
+Database differences (heats of formation, Cp, etc.)
+
+Formation enthalpies and Cp polynomials for CO₂, CO, H₂O, C(s), CH₂O₂, etc. directly control Q and μᵢ°(T). Differences of a few kJ/mol are enough to move carbon between condensed and gas species.
+
+Cut‑offs and convergence tolerances
+
+EXPLO5 clearly lists thresholds: product concentration threshold 1e−25 mol, Gibbs tolerances 1e−5, etc.
+
+If your thresholds or convergence criteria differ, small but non‑zero species can be dropped or mis‑normalised, slightly distorting totals.
+
+4. Step‑by‑step plan to bring DETONEX close to EXPLO5
+Step 1: Lock your TNT thermodynamic data and EOS to EXPLO5 settings
+From TNT‑8 and your TNT Detonex report:
+
+Use exact same elemental composition and density: C₇H₅N₃O₆, ρ₀ = 1.654 g/cm³.
+
+Use BKWN parameters: α = 0.5, β = 0.38, κ = 9.41, Θ = 4250 K.
+
+Use covolume set 1, with the same temperature corrections for H₂O and NH₃ as stated in the TNT‑8 NOTES line.
+
+Use the same species list (23 products) and treat condensed phases as “pure phase model 1” (as EXPLO5 notes).
+
+If you do just that and keep your solver logic correct, your TNT composition should already get very close to TNT‑8.xlsx.
+
+Step 2: Implement proper Gibbs minimisation (if not already)
+A robust pattern you can follow:
+
+Work in log mole numbers 
+y
+i
+=
+ln
+⁡
+n
+i
+y 
+i
+​
+ =lnn 
+i
+​
+  to enforce positivity.
+
+Define objective:
+
+F
+(
+y
+)
+=
+∑
+i
+exp
+⁡
+(
+y
+i
+)
+μ
+i
+(
+T
+,
+P
+)
+F(y)= 
+i
+∑
+​
+ exp(y 
+i
+​
+ )μ 
+i
+​
+ (T,P)
+Enforce element constraints with Lagrange multipliers λ_j, or use a constrained optimiser (scipy.optimize.minimizescipy.optimize.minimize with linear equality constraints).
+
+Use White–Mader style Newton iterations: update y based on gradient (chemical potentials) and Hessian approximations.
+
+The chemical potential of each species must include BKW EOS corrections where appropriate; the detailed expressions are in Mader, Cowan–Fickett, and derived formulas EXPLO5 uses.
+
+5. Replit‑ready code scaffolding
+Below is Python scaffolding you can paste into Replit. It does not reproduce EXPLO5 in full (that would be thousands of lines and proprietary), but it gives you a solid, extensible structure:
+
+Kamlet–Jacobs equations (for consistency checks).
+
+A skeleton Gibbs minimiser with linear constraints.
+
+An error function comparing your DETONEX TNT to EXPLO5 TNT‑8 for calibration.
+
+You can adapt the internals to your exact database and EOS.
+
+5.1 Kamlet–Jacobs D, P (consistency check)
+python
+import math
+from dataclasses import dataclass
+
+@dataclass
+class KJInputs:
+    rho0_g_cm3: float  # initial density
+    N_mol_g: float     # moles of gas per gram explosive
+    M_g_mol: float     # mean MW of gas products
+    Q_kJ_g: float      # chemical energy (kJ/g)
+
+def kamlet_jacobs(inputs: KJInputs):
+    """Return detonation velocity D [km/s] and pressure P [GPa] using Kamlet–Jacobs."""
+    # Convert Q to cal/g if you like; here assume Q_kJ_g already appropriate
+    phi = inputs.N_mol_g * math.sqrt(inputs.M_g_mol) * math.sqrt(inputs.Q_kJ_g)
+    rho0 = inputs.rho0_g_cm3
+
+    D_km_s = 1.01 * math.sqrt(phi) * (1.0 + 1.30 * rho0)   # Eq. (1)
+    P_GPa  = 1.558 * rho0**2 * phi                         # Eq. (2)
+    return D_km_s, P_GPa
+
+# Example: plug EXPLO5 TNT numbers approximately.
+# You can get N and M from TNT-8.xlsx, Q from Ef/Hf data.
+tnt_inputs = KJInputs(
+    rho0_g_cm3=1.654,
+    N_mol_g=5.881 / 227.128,    # rough: moles gas per mol / molar mass
+    M_g_mol=29.763,
+    Q_kJ_g=4.41451              # 4414.51 kJ/kg
+)
+print(kamlet_jacobs(tnt_inputs))
+Use this to verify that your Q, N, M are consistent with D≈6.8 km/s and P≈19–21 GPa.
+
+5.2 Species and element balance setup
+python
+import numpy as np
+
+# Example species list for TNT products, simplified
+species = [
+    "N2", "H2O", "CH2O2", "CO2", "CO",
+    "HCN", "NH3", "CH4", "C2H4", "C2H6",
+    "H2", "NH2", "CH3OH", "C(d)"
+]
+
+# Element matrix a[j, i] : moles of element j in species i
+elements = ["C", "H", "N", "O"]
+A = np.array([
+    [0, 0, 1, 1, 1, 1, 0, 1, 2, 2, 0, 0, 1, 1],  # C
+    [0, 2, 2, 0, 0, 1, 3, 4, 4, 6, 2, 2, 4, 0],  # H
+    [2, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0],  # N
+    [0, 1, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0],  # O
+], dtype=float)
+
+# Element totals for TNT (per mol)
+b = np.array([7.0, 5.0, 3.0, 6.0], dtype=float)
+5.3 Skeleton Gibbs minimiser (you will insert EOS and thermo)
+This is deliberately generic; you must fill in standard_mu_i(T) and the BKW‑corrected chemical potentials.
+
+python
+from typing import Callable
+from math import log, exp
+
+def standard_mu_i(i: int, T: float) -> float:
+    """
+    Placeholder: standard molar Gibbs energy mu_i^0(T) [J/mol].
+    In practice, read Cp/Hf polynomials and integrate.
+    """
+    raise NotImplementedError
+
+def mu_i(i: int, T: float, P: float, n: np.ndarray) -> float:
+    """
+    Chemical potential mu_i(T, P, composition) with BKW corrections.
+    For ideal gas:
+        mu = mu0(T) + R*T*ln(y_i * P / P0)
+    For BKW mixture:
+        additional terms come from EOS, see Mader/Cowan-Fickett.
+    """
+    R = 8.314462618
+    y = n[i] / n.sum()
+    return standard_mu_i(i, T) + R*T*log(max(y, 1e-30) * P / 1.0e5)
+
+def gibbs_objective(y_log: np.ndarray, T: float, P: float) -> float:
+    """Objective G(T,P,n) in terms of log mole numbers y_log."""
+    n = np.exp(y_log)
+    G = 0.0
+    for i in range(len(species)):
+        G += n[i] * mu_i(i, T, P, n)
+    return G
+
+def element_constraints(y_log: np.ndarray) -> np.ndarray:
+    n = np.exp(y_log)
+    return A @ n - b  # should be zero at optimum
+
+def minimise_gibbs(T: float, P: float, y0_log: np.ndarray):
+    """
+    Constrained minimisation of G with element balance A n = b.
+    You can use scipy.optimize.minimize with constraints.
+    """
+    import scipy.optimize as opt
+
+    cons = {
+        "type": "eq",
+        "fun": lambda y: element_constraints(y),
+    }
+
+    result = opt.minimize(
+        fun=lambda y: gibbs_objective(y, T, P),
+        x0=y0_log,
+        constraints=[cons],
+        method="SLSQP",
+        options={"ftol": 1e-9, "maxiter": 500}
+    )
+    if not result.success:
+        print("Equilibrium solver failed:", result.message)
+    n_eq = np.exp(result.x)
+    return n_eq, result
+You would call minimise_gibbs inside your CJ iteration loop for each trial T, P (or T, V). The essential logic is that this solver will converge to the same equilibrium composition as EXPLO5 provided:
+
+standard_mu_i uses the same thermodynamic polynomials,
+
+mu_i includes the same BKW EOS contributions, and
+
+your BKW parameters and covolumes match.
+
+5.4 Comparing your DETONEX TNT to EXPLO5 TNT‑8
+This small script quantifies how far you are from EXPLO5 and will be useful for calibration:
+
+python
+import numpy as np
+
+# EXPLO5 mol/mol for TNT from TNT-8.xlsx (subset)
+exp_tnt = {
+    "N2":   1.4712836742,
+    "H2O":  1.6578824520,
+    "CH2O2":0.6823440790,
+    "CO2":  1.0297206640,
+    "CO":   0.9175583124,
+    "HCN":  0.0103770364,
+    "NH3":  0.0469612665,
+    "CH4":  0.0142094288,
+    "C2H4": 0.0018394842,
+    "C2H6": 0.0016429973,
+    "H2":   0.0462255217,
+    "NH2":  0.0000347469,
+    "CH3OH":0.0003755376,
+    "C(d)": 4.0911002159,
+}
+
+# Your DETONEX mol/mol from the message (fill all you have)
+detonex_tnt = {
+    "N2":   2.7842,
+    "CH2O2":1.4976,
+    "H2O":  0.9489,
+    "CO2":  0.9335,
+    "NH3":  0.2767,
+    "CO":   0.1884,
+    "HCN":  0.1544,
+    "C(d)": 0.1907,
+    # etc...
+}
+
+def rms_relative_error(ref, pred):
+    errs = []
+    for sp, v_ref in ref.items():
+        if sp not in pred:
+            continue
+        v_pred = pred[sp]
+        if v_ref > 0:
+            errs.append(((v_pred - v_ref) / v_ref) ** 2)
+    return np.sqrt(sum(errs) / len(errs))
+
+print("RMS relative error in mol/mol:", rms_relative_error(exp_tnt, detonex_tnt))
+
+for sp in exp_tnt:
+    if sp in detonex_tnt:
+        print(f"{sp:4s}: your={detonex_tnt[sp]:.4f}, EXPLO5={exp_tnt[sp]:.4f}")
+Run this each time you change BKW parameters, database entries, or solver settings, and aim to drive the RMS error down.
+
+6. How to systematically “fix” DETONEX
+Putting it all together, here is a practical workflow:
+
+Clone EXPLO5’s TNT conditions exactly
+Same density, same composition, same database formation enthalpies, same BKWN constants and covolumes, same species list and activity model.
+
+Replace your current equilibrium step by a Gibbs minimiser structured as in 5.3, with carefully implemented chemical potentials including BKW EOS corrections, following Mader/Cowan–Fickett formulas.
+
+Implement CJ search
+For TNT, start from Kamlet–Jacobs D,P as an initial guess (5.1), then iterate V and T until Hugoniot and sonic conditions are satisfied.
+
+Validate on TNT only first
+
+Use the comparison script (5.4) to confirm mol/mol products match TNT‑8 within, say, 1–2%.
+
+Check that D, P, T, ρ_products, γ_CJ also match TNT‑8.
+
+Generalise to other explosives (RDX, HMX, Comp‑B, PETN, TATB)
+
+Use the same procedure with their respective EXPLO5 sheets (you attached RDX, HMX, etc.).
+
+If a single set of BKW parameters cannot fit all, follow the literature (e.g. BKW‑TNT vs RDX‑style parameter sets) and implement per‑class parameter sets as many codes do.
+
+Tie to experimental data
+
+For each explosive where you have experimental D,P, build an error function mixing EXPLO5 and experimental targets.
+
+Calibrate only within small ranges (e.g. slight tweaks to covolumes or formation enthalpies within their uncertainties) so you don’t break physical consistency.
+
