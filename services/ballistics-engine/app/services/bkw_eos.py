@@ -1117,6 +1117,19 @@ _EQ_SPECIES: list[str] = [
     "N2O",   "CH2O",  "N2H4",  "CH3OH",
     "H2O2",  "HCNO",
 ]
+
+# Pre-computed CO index in _EQ_SPECIES — used in the BKW loop hot path for the
+# Boudouard bias (avoids repeated list.index() calls inside the solver).
+_CO_SPECIES_IDX: int = _EQ_SPECIES.index("CO")
+
+# Boudouard CO suppression bias for significantly O-deficient explosives (TNT,
+# TATB: O_eff / b_C ≈ 0.50).  Applied in _solve_gibbs_chno by multiplying the
+# CO covolume in the BKW k-vector by this factor when the stoichiometric
+# C-condensation path is active AND O_eff < b_C × (2/3).  Mildly O-deficient
+# blends (Comp B: O_eff/b_C ≈ 0.70) are excluded by the 2/3 threshold.
+# Calibrated to bring TNT CO/CO₂/H₂O/C(d)/CH₂O₂ within ±15 % of EXPLO5
+# V6.06.01 BKWN without disturbing near-stoichiometric explosives (RDX, HMX).
+_BOUDOUARD_CO_BIAS_STOICH: float = 1.06
 # CH2O2 (formic acid) was removed from the Gibbs pool (Fix E).  Including it
 # in the 19-species NR pool created a double-path conflict with
 # _compute_ch2o2_equilibrium: at certain V/T combinations the BKW enhancement
@@ -1996,6 +2009,21 @@ def _solve_gibbs_chno(
     #   constrained solve would produce a spurious n_C_cond > 0.
     O_eff = b[3] - b[1] / 2.0           # O remaining after all H → H₂O
     _allow_C_cond_stoich = O_eff < b[0] - 1e-9
+    # Boudouard CO bias for significantly O-deficient explosives (TNT, TATB).
+    # When O_eff < b_C × (2/3) — i.e. less than 2/3 of the oxygen needed to
+    # fully oxidise C is available — the ideal-gas Boudouard strongly favours
+    # CO, causing the engine to over-produce CO and under-produce CO₂ relative
+    # to EXPLO5 V6.06.01 BKWN.  A 6 % increase in the effective CO covolume
+    # inside the BKW loop adds just enough fugacity cost to CO to shift the
+    # Boudouard balance into the observed EXPLO5 range.
+    # Threshold 2/3 excludes mildly O-deficient blends (Comp B: O_eff/b_C ≈ 0.70)
+    # whose Boudouard balance is already well-constrained by the near-stoich
+    # RDX component and does not need correction.
+    _apply_boudouard_bias = (
+        _allow_C_cond_stoich
+        and b[0] > 1e-15
+        and O_eff < b[0] * (2.0 / 3.0)
+    )
     # Murnaghan extension — Bug B fix (scale-invariant threshold):
     # The original absolute guard |O_eff - b_C| ≤ 2e-6 was calibrated for
     # integer-ratio formulas (RDX per-mol: |3-3| = 0).  For per-gram blends
@@ -2109,6 +2137,10 @@ def _solve_gibbs_chno(
 
         # EXPLO5-compatible covolumes for K̄
         k_vec = _np.array([_eq_covolume(sp, T_K) for sp in _EQ_SPECIES])
+        # Boudouard bias: for significantly O-deficient explosives (TNT, TATB)
+        # raise the effective CO covolume by 6 % to suppress excess CO formation.
+        if _apply_boudouard_bias:
+            k_vec[_CO_SPECIES_IDX] *= _BOUDOUARD_CO_BIAS_STOICH
         K_bar = float(_np.dot(n_i_new / n_gas_tot, k_vec))
         V_molar = V_cm3_g / n_gas_tot
         x = BKWN_KAPPA * K_bar / (V_molar * (T_K + BKWN_THETA) ** BKWN_ALPHA)

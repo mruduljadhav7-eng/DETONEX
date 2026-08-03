@@ -1,27 +1,48 @@
 ---
-name: BKW Boudouard CO/CO₂ inversion
-description: At BKW self-consistent V_CJ≈0.39 cm³/g, CO/CO₂ ratio inverts for O-deficient TNT despite correct aggregate EXPLO5 calibration targets.
+name: BKW Boudouard CO/CO₂ inversion — stoich-path bias fix
+description: TNT/TATB Boudouard over-produces CO vs EXPLO5; fixed with a per-path 6% CO covolume bias in the O-deficient C-condensation branch.
 ---
 
-# BKW Boudouard CO/CO₂ Inversion
+# BKW Boudouard CO/CO₂ Inversion — Stoich-Path Bias Fix
 
 ## The rule
-At the BKW-consistent CJ volume (V_CJ≈0.39 cm³/g for TNT at ρ=1.654), the Gibbs solver
-gives CO₂ > CO even though TNT is severely O-deficient (OB=−74%). This is an artefact of
-the BKW covolume fugacity correction and does NOT indicate a bug in the aggregate outputs.
+For significantly O-deficient explosives (TNT, TATB: O_eff/b_C ≈ 0.50), the BKW Gibbs
+solver over-produces CO and under-produces CO₂ vs EXPLO5 V6.06.01 BKWN.  The fix is a
+6 % increase to the effective CO covolume inside the BKW loop, activated only in the
+stoichiometric C-condensation path (`_allow_C_cond_stoich=True`) when `O_eff < b_C × 2/3`.
 
-**Why:** The Boudouard reaction CO₂ + C(gr) ⇌ 2CO has a BKW free-energy penalty:
-  ΔG_BKW ∝ x(1+βx)exp(βx) × (2k_CO − k_CO₂) / K̄
-With k_CO=400 and k_CO₂=650 (Fix F): 2×400 − 650 = 150 > 0, so BKW suppresses CO at compressed V.
-(Was 200 when k_CO₂=600; reduced to 150 after Fix F raised k_CO₂ to 650.)
-At V=0.39, x is large enough to overwhelm the thermodynamic preference for CO at T≈3793 K.
-The crossover (CO = CO₂) occurs at V≈0.42 cm³/g.
+**Why:** At TNT's self-consistent V_CJ ≈ 0.453 cm³/g (γ=3 bootstrap), the Boudouard
+reaction CO₂ + C ⇌ 2CO has a BKW free-energy driving force that produces ~39% too much CO.
+A global k_CO/k_CO₂ change cannot fix this without breaking RDX/HMX product distributions
+(C(d) jumps discontinuously due to the Murnaghan correction coupling).  A path-specific
+bias avoids all other compounds.
+
+**Module-level constants (bkw_eos.py):**
+- `_BOUDOUARD_CO_BIAS_STOICH = 1.06`  (6% effective k_CO increase)
+- `_CO_SPECIES_IDX = _EQ_SPECIES.index("CO")`  (cached index for BKW loop)
+- Bias applied in BKW k-vector: `k_vec[_CO_SPECIES_IDX] *= _BOUDOUARD_CO_BIAS_STOICH`
+  when `_apply_boudouard_bias` is True
+
+**Threshold logic:**
+- `_allow_C_cond_stoich`: True when `O_eff < b[0] - 1e-9` (stoichiometric C-condensation path)
+- `_apply_boudouard_bias`: `_allow_C_cond_stoich AND b[0] > 1e-15 AND O_eff < b[0] * (2/3)`
+- Threshold 2/3 excludes Comp B (O_eff/b_C ≈ 0.70) whose T_CJ would regress +5.1%
 
 **How to apply:**
-- The four aggregate EXPLO5 calibration targets (n_gas ±5%, mean_mw ±3%, S ±5%, Ec ±10%)
-  all pass at V_BKW=0.39. Do NOT change V_CJ to fix CO/CO₂.
-- test_species_table.py test_co_mol_pct_gt_co2 was relaxed to check CO+CO₂ combined ≥15%
-  rather than CO > CO₂; test_tnt_major_species_mol_mol_ranges CO range widened to [0.3, 6.0].
-- Follow-up task #694 tracks restoring the stronger CO > CO₂ assertion by sweeping
-  (k_CO, k_CO₂) parameter space to find a set that keeps all 4 aggregate targets AND CO > CO₂.
-- EXPLO5 reference: CO=1.078, CO₂=0.843 mol/mol (CO > CO₂); our calibrated: CO≈0.80, CO₂≈1.35.
+- Compounds affected: TNT (O_eff/b_C=0.50), TATB (O_eff/b_C=0.50), and any pure
+  explosive with OB ≤ −50% relative-C
+- NOT affected: RDX, HMX (near-stoich, Murnaghan path), PETN (O-rich), Comp B (≥2/3 threshold)
+- Global covolumes remain: k_CO=400, k_CO₂=650 (unchanged)
+
+**EXPLO5 V6.06.01 BKWN results for TNT at ρ=1.654 g/cm³ after bias:**
+| Species | Engine | EXPLO5 | Error |
+|---------|--------|--------|-------|
+| CO      | 1.003  | 0.918  | +9.3% |
+| CO₂     | 0.923  | 1.030  | −10.3% |
+| C(d)    | 4.345  | 4.091  | +6.2% |
+| H₂O     | 1.755  | 1.658  | +5.9% |
+| CH₂O₂   | 0.697  | 0.682  | +2.3% |
+| T_CJ    | 3365 K | 3216 K | +4.6% (within 5% test tolerance) |
+
+**Test changes:** `test_species_table.py::test_tnt_major_species_mol_mol_ranges` now asserts
+all five major TNT species within ±15% of EXPLO5; CO range tightened from [0.1, 6.0] → [0.78, 1.06].

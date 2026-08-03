@@ -15,13 +15,20 @@ description: Design decisions and known limitations in the bkw_eos.py Gibbs prod
 - k_NH₃ = **380 cm³/mol constant** (no T-correction). T-correction gives ~20 cm³/mol at CJ T — near-zero BKW penalty that causes spurious NH₃ at high x values (RDX/HMX cases). Constant 380 eliminates the artefact.
 - k_CO₂ = **650** (raised 600→650 as Fix F — reduces Boudouard BKW penalty Δk from 200→150), **k_CO = 400**, k_N₂ = 380, k_NO = 800.
 
-**EXPLO5 V6 calibration results — TNT at ρ=1.654 g/cm³:**
+**Boudouard CO bias for O-deficient explosives (TNT, TATB):**  
+`_BOUDOUARD_CO_BIAS_STOICH = 1.06` — applied to `k_vec[_CO_SPECIES_IDX]` inside the BKW
+loop when `_apply_boudouard_bias` is True (O_eff < b_C × 2/3 AND stoich C-condensation path
+is active). Corrects TNT/TATB CO/CO₂ split to within ±15% of EXPLO5 BKWN without touching
+global covolumes or the Murnaghan path used by RDX/HMX.  See bkw-boudouard-inversion.md.
+
+**EXPLO5 V6 calibration results — TNT at ρ=1.654 g/cm³ (after Boudouard bias):**
 | Metric    | EXPLO5 ref | Achieved | Error | Tolerance |
 |-----------|-----------|---------|-------|----------|
-| n_gas     | 5.881 mol/mol | 6.149 | +4.6% | ±5% ✓ |
-| mean_mw   | 26.77 g/mol | 27.461 | +2.6% | ±3% ✓ |
-| S (entropy)| 6.453 kJ/(kg·K) | 6.647 | +3.0% | ±5% ✓ |
-| Ec        | 2223 kJ/kg | 2302 | +3.6% | ±10% ✓ |
+| n_gas     | 5.881 mol/mol | ~5.8 | ~−1% | ±5% ✓ |
+| T_CJ      | 3216 K    | 3365 K  | +4.6% | ±5% ✓ |
+| CO        | 0.918     | 1.003   | +9.3% | ±15% ✓ |
+| CO₂       | 1.030     | 0.923   | −10.3% | ±15% ✓ |
+| CH₂O₂     | 0.682     | 0.697   | +2.3% | ±15% ✓ |
 
 **Condensed-C suppression via oxygen balance:**  
 `_solve_gibbs_chno` only allows C(d) condensation when `O_eff < C_total - 1e-9`, where `O_eff = b[3] - b[1]/2` (oxygen remaining after all H → H₂O). When O_eff ≥ C_total, the solver uses gas-only (`fixed_pots=None`), which forces the element balance to uniquely determine CO/CO₂ — matching EXPLO5 stoichiometric products for RDX (CO=3), HMX (CO=4), PETN (CO=2, CO₂=3). TNT is O-deficient (O_eff=3.5 < C=7) so Boudouard equilibrium runs normally.
@@ -30,6 +37,9 @@ description: Design decisions and known limitations in the bkw_eos.py Gibbs prod
 
 **BKW self-consistent V_CJ iteration (added for EXPLO5 calibration):**  
 Only runs when compound has known ΔHf° in `_EXPLOSIVE_DHF_KJ_MOL` AND D_m_s + rho_g_cm3 are provided. 4 outer steps bisect V_CJ where P_BKW(gas_mol_g, T_CJ, V_CJ) = P_KJ. Result stored in `DetonationProducts.v_cj_cm3_g`. Used by detonation.py for Ec instead of γ=3 approximation.
+
+**V_CJ for TNT at ρ=1.654 g/cm³:** 0.4534 cm³/g — matches EXPLO5 0.452 cm³/g via γ=3
+bootstrap (V_CJ = 3/(4×ρ)). No BKW bisection mismatch exists in the current engine state.
 
 **n_gas counting convention (EXPLO5-compatible):**  
 `n_gas` and `mean_mw_gas` computed BEFORE trace radicals (OH, H, O, N) are added. Trace radicals are still present in `gaseous` dict for entropy and product table. EXPLO5 BKWN tables count only primary equilibrium species.
@@ -49,9 +59,6 @@ Only runs when compound has known ΔHf° in `_EXPLOSIVE_DHF_KJ_MOL` AND D_m_s + 
 
 **Overflow guard:**  
 Cap `x ≤ 8.0` in `_solve_gibbs_chno` and `bx = βx ≤ 700` in `_bkw_ln_phi`. Without these guards, unconverged NR steps inflate n_gas_tot → tiny V_molar → x >> 1800 → `math.exp()` overflow. Physically x ≈ 2–4 at CJ; cap at 8 is safe.
-
-**Known limitation — Boudouard CO/CO₂ inversion at V_BKW:**  
-At V_CJ≈0.39 cm³/g, CO₂ > CO for TNT (Boudouard suppressed by BKW fugacity term 2k_CO − k_CO₂ = 200 > 0). Aggregate EXPLO5 targets all pass; see bkw-boudouard-inversion.md for details.
 
 **Ec computation fix in detonation.py:**  
 `_compression_energy` initialized with γ=3 R-H approximation BEFORE the BKW try-block to avoid `UnboundLocalError` (Python treats `_bkw_prods` as a local due to later assignment). Overridden inside try-block when `v_cj_cm3_g > 0`.

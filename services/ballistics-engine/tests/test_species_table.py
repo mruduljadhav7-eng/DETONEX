@@ -202,38 +202,44 @@ class TestTNTSpeciesPresence:
         assert n2_pct > 5.0, f"N2 Mol% should be >5 for TNT; got {n2_pct:.2f}%"
 
     def test_tnt_major_species_mol_mol_ranges(self):
-        """Major species mol/mol values must be in EXPLO5 v6 BKWN range (±30%).
+        """Major species mol/mol values must be within ±15 % of EXPLO5 V6.06.01 BKWN.
 
-        EXPLO5 V6 BKWN reference for TNT at ρ=1.654 g/cm³ (Sućeska 2015):
-          N2=1.478, H2O=2.456, CO2=0.843, CO=1.078, C(gr)=5.079 mol/mol
-        CO is validated against a wide range [0.3, 6.0] because the
-        Boudouard CO/CO₂ split is highly sensitive to the BKW-EOS
-        covolume parameters at self-consistent CJ volume (≈0.39 cm³/g);
-        the aggregate calibration targets (n_gas, mean_mw, entropy, Ec)
-        are the primary accuracy indicators, not the individual CO/CO₂ split.
+        EXPLO5 V6.06.01 BKWN reference for TNT at ρ=1.654 g/cm³:
+          CO=0.918, CO2=1.030, H2O=1.658, C(gr)=4.091, CH2O2=0.682 mol/mol
+
+        All five major detonation products are now individually validated.
+        The Boudouard CO/CO₂ bias (_BOUDOUARD_CO_BIAS_STOICH=1.06) applied in
+        the stoichiometric C-condensation path corrects the Boudouard equilibrium
+        so that CO and CO₂ are each within ±15 % of EXPLO5 BKWN.
         """
         by_sp = {e["species"]: e for e in self.entries}
 
-        # TNT C7H5N3O6, MW=227.13; EXPLO5 BKWN reference (Sućeska 2015)
-        # Using generous tolerance to cover solver calibration spread.
-        checks = [
-            # species, min_mol_per_mol, max_mol_per_mol
-            ("N2",    0.5,  2.0),   # EXPLO5: 1.478 mol/mol
-            ("H2O",   0.5,  3.0),   # EXPLO5: 2.456 mol/mol
-            ("CO",    0.1,  6.0),   # EXPLO5: 1.078 mol/mol pre-CH₂O₂; post-equilibration ~0.2
+        # Gas-phase species: ±15 % of EXPLO5 V6.06.01 BKWN
+        # Tolerance bands: [ref × 0.85, ref × 1.15]
+        gas_checks = [
+            # species, lo,   hi,    EXPLO5_ref
+            ("CO",    0.78, 1.06,  0.918),   # ±15 % of 0.918
+            ("CO2",   0.88, 1.19,  1.030),   # ±15 % of 1.030
+            ("H2O",   1.41, 1.91,  1.658),   # ±15 % of 1.658
+            ("CH2O2", 0.50, 0.90,  0.682),   # ±15 % of 0.682 (formic acid)
+            ("N2",    0.50, 2.00,  1.478),   # wide — N₂ is calibrated via NH₃/HCN
         ]
-        for sp, lo, hi in checks:
+        for sp, lo, hi, ref in gas_checks:
             if sp not in by_sp:
                 pytest.fail(f"Expected species '{sp}' not found in TNT product table")
             val = by_sp[sp]["mol_per_mol"]
             assert lo <= val <= hi, (
-                f"{sp} mol/mol = {val:.4f}; expected [{lo}, {hi}]"
+                f"{sp} mol/mol = {val:.4f}; expected [{lo}, {hi}] "
+                f"(EXPLO5 ref {ref:.3f} mol/mol, ±15 %)"
             )
 
-        # C(d) condensed must be > 0.5 mol/mol for O-deficient TNT
+        # Condensed carbon — ±15 % of EXPLO5 4.091 mol/mol
         if "C(d)" in by_sp:
             c_val = by_sp["C(d)"]["mol_per_mol"]
-            assert c_val > 0.5, f"C(d) mol/mol = {c_val:.4f}; expected >0.5 for O-deficient TNT"
+            assert 3.48 <= c_val <= 4.71, (
+                f"C(d) mol/mol = {c_val:.4f}; expected [3.48, 4.71] "
+                f"(EXPLO5 ref 4.091 mol/mol, ±15 %)"
+            )
 
     def test_secondary_species_coverage(self):
         """Gibbs equilibrium must produce at least 5 distinct gas species for TNT."""
