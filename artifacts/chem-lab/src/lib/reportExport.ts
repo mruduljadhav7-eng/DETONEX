@@ -2597,39 +2597,6 @@ export function downloadDetonationSectionPDF(opts: DetonationSectionPDFOpts): vo
     y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 5;
   }
 
-  // ── Detonation products ──────────────────────────────────────────────────
-  if (det.detonation_products && det.detonation_products.length > 0) {
-    y = checkPageBreak(doc, y, 20, pageH);
-    y = addSectionHeader(doc, "CJ Detonation Products (Equilibrium)", y, pageW);
-
-    autoTable(doc, {
-      startY: y,
-      head: [["Species", "Phase", "mol/mol_EM", "mol/kg", "Mol %", "Mass %"]],
-      body: det.detonation_products.map(p => [
-        p.species,
-        p.phase,
-        p.mol_per_mol.toFixed(3),
-        p.mol_per_kg.toFixed(2),
-        p.phase === "condensed" ? "—" : p.mol_pct.toFixed(2),
-        p.mass_pct.toFixed(2),
-      ]),
-      headStyles: { fillColor: TABLE_HEAD_BG, textColor: TABLE_HEAD_TEXT, fontStyle: "bold", fontSize: 9 },
-      bodyStyles: { textColor: BODY_TEXT, fontSize: 9 },
-      alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
-      margin: { left: 14, right: 14 },
-      columnStyles: {
-        0: { cellWidth: "auto", fontStyle: "bold" },
-        1: { cellWidth: 18 },
-        2: { cellWidth: 22, halign: "right" },
-        3: { cellWidth: 22, halign: "right" },
-        4: { cellWidth: 18, halign: "right" },
-        5: { cellWidth: 18, halign: "right" },
-      },
-      theme: "grid",
-    });
-    y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 5;
-  }
-
   // ── JWL parameters ───────────────────────────────────────────────────────
   if (det.jwl && (det.jwl.A != null || det.jwl.R1 != null)) {
     const j = det.jwl;
