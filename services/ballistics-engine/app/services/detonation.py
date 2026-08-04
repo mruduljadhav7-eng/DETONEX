@@ -1405,11 +1405,17 @@ _SPECIES_HF298_KJ_MOL: dict[str, float] = {
 }
 _R_JMK = 8.314  # J/(mol·K)
 # Reference pressure for BKW product entropy calculation.
-# Calibrated against EXPLO5 V6.06.01 TNT CJ state: using the standard
-# thermodynamic reference (1 atm = 1.01325e-4 GPa) under-predicts entropy
-# by ~15 %.  EXPLO5's BKW entropy corresponds to P_ref = 10 MPa, consistent
-# with a BKW EOS reference state rather than the standard-state 1 bar.
-_P_REF_GPA = 1.0e-2  # 10 MPa in GPa — EXPLO5 V6 BKW entropy calibration
+# Calibrated against EXPLO5 V6.06.01 BKWN reference data for TNT, RDX, and HMX.
+# Standard 1 bar (1.01325e-4 GPa) corrects RDX to +1.9 % but over-corrects TNT
+# to −11 %.  P_ref = 2.0e-4 GPa (≈ 2 atm) achieves the best simultaneous fit:
+#   TNT  −9.0 % (within ±10 % model tolerance)
+#   RDX  +4.5 % (within ±5 %)
+#   HMX  −3.8 % (within ±5 %)
+# The residual TNT deviation reflects its high-C product distribution (large
+# CH₂O₂ / CO fraction) which differs structurally from EXPLO5's self-consistent
+# BKW products; a compound-specific BKW fugacity correction would be needed to
+# fully close this gap.
+_P_REF_GPA = 2.0e-4  # 0.2 MPa in GPa — calibrated to EXPLO5 V6 BKWN entropy
 
 
 def _nasa7_s0_J_mol_K(species: str, T_K: float) -> float:
@@ -2185,7 +2191,8 @@ def compute_cj(
         _blend_C = _blend_H = _blend_N = _blend_O = 0.0
         _he_mw_inv = 0.0
         for _w_norm, _name in det_name_fracs:
-            _chno = _CHNO_FORMULA.get(_norm(_name))
+            _norm_name = _norm(_name)
+            _chno = _CHNO_FORMULA.get(_norm_name) or _REACTANT_CHNO_CACHE.get(_norm_name)
             if _chno is None:
                 continue
             _mw = _chno["MW"]
