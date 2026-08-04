@@ -489,20 +489,21 @@ class TestAliasResolution:
         assert r is not None, "swax8 not recognised as inert — blend returned None"
         assert float(r["D_m_per_s"]) > 7000
 
-    def test_tnc_resolves_as_detonating_compound(self):
-        """Pure TNC must resolve to NC 13.45 % KJ parameters and detonate."""
-        r = compute_cj([_he("tnc", 1.0)])
-        assert r is not None, "tnc alias not resolved — compute_cj returned None"
+    def test_trinitrocellulose_resolves_as_detonating_compound(self):
+        """Trinitrocellulose must retain its NC 13.45 % KJ parameters."""
+        r = compute_cj([_he("trinitrocellulose", 1.0)])
+        assert r is not None, "trinitrocellulose not resolved — compute_cj returned None"
         assert float(r["D_m_per_s"]) > 5000
 
-    def test_trinitrocellulose_alias_matches_tnc(self):
-        """'trinitrocellulose' alias must give the same result as 'tnc'."""
-        r_tnc  = compute_cj([_he("tnc",              1.0)])
+    def test_trinitrocellulose_alias_matches_nc_1345(self):
+        """Trinitrocellulose must remain an alias for NC-1345, not TNC."""
+        r_nc   = compute_cj([_he("nc-1345",           1.0)])
         r_full = compute_cj([_he("trinitrocellulose", 1.0)])
-        assert r_tnc  is not None
+        assert r_nc   is not None
         assert r_full is not None
-        assert abs(float(r_tnc["D_m_per_s"]) - float(r_full["D_m_per_s"])) < 1.0, (
-            f"'tnc' D={r_tnc['D_m_per_s']:.1f} ≠ 'trinitrocellulose' D={r_full['D_m_per_s']:.1f}"
+        assert abs(float(r_nc["D_m_per_s"]) - float(r_full["D_m_per_s"])) < 1.0, (
+            f"'nc-1345' D={r_nc['D_m_per_s']:.1f} ≠ "
+            f"'trinitrocellulose' D={r_full['D_m_per_s']:.1f}"
         )
 
     def test_special_wax_name_variants(self):

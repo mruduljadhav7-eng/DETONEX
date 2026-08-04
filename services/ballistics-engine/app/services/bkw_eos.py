@@ -1442,6 +1442,9 @@ _EXPLOSIVE_DHF_KJ_MOL: dict[tuple, float] = {
     # overestimate for TATB.  The −139.0 value is now the calibration reference.
     (6, 6, 6, 6):  -139.0,   # TATB  (triaminotrinitrobenzene) [LASL Dobratz 1985]
     (7, 5, 5, 8):  -37.7,    # Tetryl
+    # 1,3,6,8-tetranitrocarbazole (TNC): Šarlauskas et al. (2025),
+    # Central European Journal of Energetic Materials 22(4), 470–495.
+    (12, 5, 5, 8): -18.9,
     (3, 5, 3, 9):  -370.3,   # NG    (nitroglycerin)
     (1, 3, 1, 2):  -113.1,   # NM    (nitromethane)
     (0, 4, 2, 3):  -365.1,   # AN    (ammonium nitrate, H4N2O3)

@@ -811,12 +811,18 @@ _KJ_PARAMS: dict[str, dict[str, float]] = {
     "nc": {
         "N": 0.02900, "M": 26.00, "Q": 1090.0, "rho_tmd": 1.670,
     },
-    # TNC (trinitrocellulose) — Indian ordnance designation for NC 13.45 % N.
-    # Identical KJ parameters to NC-1345. Aliases resolve via _norm() so
-    # "tnc", "trinitrocellulose" and "nc-1345" all hit this entry.
-    # Source: equivalent to NC 13.45 % N (Cooper 1996; Akhavan 2011).
+    # TNC — 1,3,6,8-tetranitrocarbazole. The KJ values below are *derived*
+    # screening inputs: N/M from generic BKW product allocation and Q from
+    # its published ΔHf° (Šarlauskas et al. 2025), not fitted test data.
+    # Never map this abbreviation to trinitrocellulose.
     "tnc": {
-        "N": 0.02900, "M": 26.00, "Q": 1090.0, "rho_tmd": 1.670,
+        "N": 0.03023, "M": 25.64, "Q": 819.2, "rho_tmd": 1.730,
+    },
+    "1,3,6,8-tetranitrocarbazole": {
+        "N": 0.03023, "M": 25.64, "Q": 819.2, "rho_tmd": 1.730,
+    },
+    "nirosan": {
+        "N": 0.03023, "M": 25.64, "Q": 819.2, "rho_tmd": 1.730,
     },
     "trinitrocellulose": {
         "N": 0.02900, "M": 26.00, "Q": 1090.0, "rho_tmd": 1.670,
@@ -1089,6 +1095,12 @@ _CHNO_FORMULA: dict[str, dict[str, float]] = {
     "nq":                        {"C": 1, "H": 4,  "N": 4,  "O": 2,  "MW": 104.07},
     "picrite":                   {"C": 1, "H": 4,  "N": 4,  "O": 2,  "MW": 104.07},
     "tetryl":                    {"C": 7, "H": 5,  "N": 5,  "O": 8,  "MW": 287.14},
+    # TNC is 1,3,6,8-tetranitrocarbazole — never the legacy abbreviations
+    # for trinitrocellulose or trinitrocresol.
+    "tnc":                       {"C": 12,"H": 5,  "N": 5,  "O": 8,  "MW": 347.20},
+    "1,3,6,8tetranitrocarbazole":{"C": 12,"H": 5,  "N": 5,  "O": 8,  "MW": 347.20},
+    "1,3,6,8tetranitro9hcarbazole":{"C": 12,"H": 5,"N": 5,  "O": 8,  "MW": 347.20},
+    "nirosan":                   {"C": 12,"H": 5,  "N": 5,  "O": 8,  "MW": 347.20},
     "dnan":                      {"C": 7, "H": 6,  "N": 2,  "O": 5,  "MW": 198.13},
     "dinitroanisole":            {"C": 7, "H": 6,  "N": 2,  "O": 5,  "MW": 198.13},
     "diazodinitrophenol":        {"C": 6, "H": 2,  "N": 4,  "O": 5,  "MW": 210.10},
@@ -1354,6 +1366,11 @@ _HF_KJ_MOL: dict[str, float] = {
     "fox7":                             -133.0,
     "dnan":                             -226.0,
     "tetryl":                            -37.7,
+    # 1,3,6,8-tetranitrocarbazole: Šarlauskas et al. (2025), CEJEM 22(4).
+    "tnc":                               -18.9,
+    "1,3,6,8tetranitrocarbazole":        -18.9,
+    "1,3,6,8tetranitro9hcarbazole":      -18.9,
+    "nirosan":                           -18.9,
     "ng":                               -370.3,
     "nitroglycerin":                    -370.3,
     "nitroglycerine":                   -370.3,
@@ -1362,6 +1379,10 @@ _HF_KJ_MOL: dict[str, float] = {
     "an":                               -365.1,
     "ammoniumnitrate":                  -365.1,
 }
+
+_SCREENING_DERIVED_KJ_NAMES: frozenset[str] = frozenset({
+    "tnc", "1,3,6,8tetranitrocarbazole", "nirosan",
+})
 
 # Standard molar entropy at 298 K [J/(mol·K)] and mean Cp [J/(mol·K)] for
 # the principal CJ product species, used for absolute entropy estimation.
@@ -2474,6 +2495,16 @@ def compute_cj(
     # (Using the formula-based velocity would break that identity.)
     _gurney_energy_kJ_g = _gurney_velocity_km_s ** 2 / 2.0
 
+    _uses_screening_derived_tnc = any(
+        _norm(name) in _SCREENING_DERIVED_KJ_NAMES
+        for _, name in det_name_fracs
+    )
+    if _uses_screening_derived_tnc:
+        notes.append(
+            "TNC detonation inputs are formula/ΔHf-derived screening values "
+            "(CEJEM 2025), not a measured or EXPLO5-calibrated TNC dataset."
+        )
+
     return {
         "D_m_per_s":                round(D_km_s * 1000.0, 0),
         "P_GPa":                    round(P_cj_gpa, 2),
@@ -2486,7 +2517,10 @@ def compute_cj(
         "Q_blend_cal_g":            round(Q_blend, 1),
         "n_det_components":         len(det_components),
         "notes":                    "\n".join(notes) if notes else None,
-        "provenance":               "kamlet_jacobs_bkwn_calibrated",
+        "provenance": (
+            "kamlet_jacobs_bkwn_screening_derived"
+            if _uses_screening_derived_tnc else "kamlet_jacobs_bkwn_calibrated"
+        ),
         "bkw_d_correction":         round(bkw_d_factor, 4),
         "bkw_p_correction":         round(bkw_p_factor, 4),
         "references":               _REFERENCES,

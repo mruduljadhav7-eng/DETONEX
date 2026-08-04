@@ -52,6 +52,8 @@
 #   Sutton2016    — Sutton & Biblarz, Rocket Propulsion Elements 9th ed. 2016
 #   ICT2002       — ICT Thermochemical Tables (Fraunhofer ICT 2002)
 #   Teipel2005    — Teipel, Energetic Materials, Wiley-VCH 2005
+#   CEJEM2025     — Šarlauskas et al., Central European Journal of Energetic
+#                    Materials 22(4), 470–495 (2025), doi:10.22211/cejem/215879
 
 # ── Primary Explosives ─────────────────────────────────────────────────────────
 
@@ -387,6 +389,22 @@
   cea_species: "TNT"
   class: HE_secondary
   sources: [Dobratz1985, NIST, Meyer2007, Cooper1996]
+
+- name: 1,3,6,8-Tetranitrocarbazole
+  cas: "4543-33-3"
+  formula: "C₁₂H₅N₅O₈"
+  hf_kj_mol: -18.9
+  density_g_cm3: 1.73
+  oxygen_balance_pct: -85.3
+  impact_sensitivity_h50_cm: null
+  friction_sensitivity_n: null
+  esd_mj: null
+  melting_point_c: 296
+  decomp_onset_c: null
+  heat_of_explosion_kj_g: null
+  cea_species: null
+  class: HE_secondary
+  sources: [NIST, CEJEM2025]
 
 - name: Tetryl
   cas: "479-45-8"

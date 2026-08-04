@@ -631,6 +631,8 @@ def estimate_sensitivity(
     min_esd = 1000.0
     weighted_dsc = 0.0
     dsc_total_frac = 0.0
+    source_matched_components: list[str] = []
+    role_fallback_components: list[str] = []
 
     for comp in components:
         key = comp.get("component", "").lower().strip()
@@ -639,6 +641,7 @@ def estimate_sensitivity(
 
         # 1. Exact name lookup
         data: dict[str, Any] = COMPONENT_SENSITIVITY.get(key, {})
+        matched_source_data = bool(data)
 
         # 2. Prefix-based name match (exact-match-first to avoid short aliases
         #    resolving to longer compound names; mirrors the _resolve_kj/_resolve_jwl
@@ -651,6 +654,7 @@ def estimate_sensitivity(
                     k_norm = k.replace("-", "").replace("_", "").replace(" ", "")
                     if k_norm.startswith(key_norm):
                         data = COMPONENT_SENSITIVITY[k]
+                        matched_source_data = True
                         break
                 # Pass 2b — DB key is a prefix of the lookup key
                 if not data:
@@ -658,6 +662,7 @@ def estimate_sensitivity(
                         k_norm = k.replace("-", "").replace("_", "").replace(" ", "")
                         if len(k_norm) >= 2 and key_norm.startswith(k_norm):
                             data = COMPONENT_SENSITIVITY[k]
+                            matched_source_data = True
                             break
 
         # 3. Role-based fallback — differentiates by energetic role
@@ -665,8 +670,11 @@ def estimate_sensitivity(
             role_data = _ROLE_SENSITIVITY_DEFAULTS.get(role)
             if role_data:
                 data = role_data
+                role_fallback_components.append(comp.get("component", ""))
 
         if data:
+            if matched_source_data:
+                source_matched_components.append(comp.get("component", ""))
             min_impact = min(min_impact, data.get("impact_j", 100.0))
             min_friction = min(min_friction, data.get("friction_n", 360.0))
             min_esd = min(min_esd, data.get("esd_mj", 1000.0))
@@ -690,6 +698,14 @@ def estimate_sensitivity(
     else:
         shelf = 10.0
 
+    fallback_note = ""
+    if role_fallback_components:
+        fallback_note = (
+            " No material-specific sensitivity data were found for: "
+            + ", ".join(role_fallback_components)
+            + "; role-class values were used only as screening fallbacks."
+        )
+
     return {
         "impact_j": round(min_impact, 1),
         "friction_n": round(min_friction, 1),
@@ -697,11 +713,15 @@ def estimate_sensitivity(
         "dsc_onset_c": round(weighted_dsc / dsc_total_frac, 1),
         "shelf_life_years": shelf,
         "provenance": "open_literature_heuristic",
+        "source_matched_components": source_matched_components,
+        "role_fallback_components": role_fallback_components,
+        "material_specific_data_available": bool(source_matched_components),
         "note": (
             "SCREENING ESTIMATES ONLY. Values derived from component-class "
             "sensitivity data in open literature (Cooper 1996, Akhavan 2011, "
             "Agrawal 2010, NATO AOP-7). These are NOT validated test results. "
             "Mandatory laboratory testing (BAM drop-hammer, BAM friction, ESD, "
             "DSC) required before any experimental work."
+            + fallback_note
         ),
     }

@@ -852,7 +852,7 @@ _HE_NITRATE_ESTERS = [
        3.0,360.0,None,175.0,
        note="High-nitrogen NC. Main ingredient of single-base and double-base propellants.",
        al=["NC","nitrocellulose 13.45","gun cotton","pyroxylin","13.45% N NC",
-           "TNC","trinitrocellulose","tri-nitrocellulose","NC-1345","nc-1345"],
+           "trinitrocellulose","tri-nitrocellulose","NC-1345","nc-1345"],
        refs="Agrawal 2010; NATO AOP-48",cea="NC",gas="N2, CO2, H2O, CO",
        age=(110,1e11,20.0,"Nitrate ester denitration / acid autocatalysis")),
     _c("Nitrocellulose (13.3% N)","NC-133","9004-70-0","[C6H7(NO3)2.79O2]n",
@@ -962,6 +962,22 @@ _HE_NITROAROMATICS = [
        note="2,4,6-Trinitrotoluene. Classic military/mining explosive and melt-pour medium.",
        al=["TNT","trinitrotoluene","2,4,6-trinitrotoluene","trotyl"],
        refs="Cooper 1996; Akhavan 2011",cea="TNT",gas="CO2, H2O, N2, CO"),
+    _c("1,3,6,8-Tetranitrocarbazole","TNC","4543-33-3","C12H5N5O8",
+       "High-energy Filler","nitroaromatic","fuel",1.73,347.21,-85.3,-18.9,None,296.0,None,
+       None,None,None,None,
+       note=(
+           "TNC is 1,3,6,8-tetranitrocarbazole (not trinitrocellulose or "
+           "trinitrocresol). Density is pycnometric at 20 °C; XRD gives "
+           "1.765 g/cm³ at −100 °C. Direct BAM/ESD, decomposition-kinetics, "
+           "heat-of-explosion, and burn-rate data were not reported and remain unavailable."
+       ),
+       al=[
+           "TNC", "1,3,6,8-tetranitrocarbazole",
+           "1,3,6,8-tetranitro-9H-carbazole",
+           "1,3,6,8-tetranitrocarbazole (TNC)",
+           "9H-carbazole, 1,3,6,8-tetranitro-", "Nirosan",
+       ],
+       refs="NIST WebBook; CEJEM2025"),
     _c("TNT (melt-pour grade)","TNT-MP","118-96-7","C7H5N3O6",
        "High-energy Filler","nitroaromatic","oxidiser",1.654,227.13,-74.0,-295.4,4185.0,80.2,None,
        15.0,353.0,1950.0,None,
@@ -7270,8 +7286,8 @@ _POLYMER_EXT = [
        "Bonding Agent","nonionic_surfactant","bonding_agent",0.99,428.62,None,None,None,-10.0,None,
        None,None,None,None,"liquid",
        note="Span 80. Non-ionic surfactant for emulsification.",al=["Span 80","sorbitan monooleate"],refs=""),
-    _c("Tween 80 (polyoxyethylene sorbitan monooleate)","TW80","9005-65-6","CnHmOp",
-       "Bonding Agent","nonionic_surfactant","bonding_agent",1.07,None,None,None,None,-20.0,None,
+    _c("Tween 80 (polyoxyethylene sorbitan monooleate)","TW80","9005-65-6","C64H124O26",
+       "Bonding Agent","nonionic_surfactant","bonding_agent",1.07,1310.0,None,None,None,-20.0,None,
        None,None,None,None,"liquid",
        note="Tween 80. Emulsifier and bonding agent.",al=["Tween 80","polysorbate 80"],refs=""),
     _c("Dowanol PM (1-methoxypropanol-2)","DPM","107-98-2","C4H10O2",
