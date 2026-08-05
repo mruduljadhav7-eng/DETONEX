@@ -1836,6 +1836,7 @@ def _gibbs_nr(
     fixed_pots: "dict[int, float] | None" = None,
     max_iter: int = 150,
     tol: float = 1e-8,
+    pi0: "_np.ndarray | None" = None,
 ) -> "tuple[_np.ndarray, bool]":
     """Newton-Raphson for the element-potential equilibrium equations.
 
@@ -1845,6 +1846,22 @@ def _gibbs_nr(
 
     fixed_pots: {element_index: value} for elements whose potential is
                 fixed by a condensed-phase equilibrium condition (e.g. C(gr)).
+    pi0: optional warm-start for the free element potentials (length
+         len(free)). When provided (and correctly sized), this replaces the
+         from-scratch argmax-heuristic initial guess. Used by
+         `_solve_gibbs_chno`'s BKW successive-substitution outer loop via
+         `_recover_pi_estimate` (below): the heuristic guess is recomputed
+         from `b`/`g_adj` alone every call and ignores how far the previous
+         outer iteration's fugacity correction has already moved the
+         solution, which can strand the NR far from the new equilibrium for
+         heavily-diluted / high-C(d) blends and trigger spurious catastrophic
+         divergence (task 822). Continuing from the previous iterate is a
+         standard successive-substitution warm start and avoids that
+         instability without changing the converged answer for well-behaved
+         inputs. This parameter is additive and defaults to the original
+         from-scratch behaviour, so existing callers/tests (including tests
+         that monkeypatch `_gibbs_nr` with a fixed `return_value`) are
+         unaffected.
 
     Returns (nᵢ, converged) where nᵢ is the mol/g array (length n_sp) and
     converged is True iff the NR loop closed the element balance below tol.
@@ -1864,40 +1881,69 @@ def _gibbs_nr(
     A_f = A[:, free]
     b_f = b[free]
 
-    pi = _np.zeros(n_free)
-    for fi, j in enumerate(free):
-        col = A_f[:, fi]
-        k = int(_np.argmax(col))
-        if col[k] > 0.0:
-            n_g = max(float(b_f[fi]) / (float(col[k]) ** 2), 1e-20)
-            pi[fi] = (math.log(n_g) + float(g_adj[k])) / float(col[k])
+    def _heuristic_pi0() -> "_np.ndarray":
+        pi_h = _np.zeros(n_free)
+        for fi, j in enumerate(free):
+            col = A_f[:, fi]
+            k = int(_np.argmax(col))
+            if col[k] > 0.0:
+                n_g = max(float(b_f[fi]) / (float(col[k]) ** 2), 1e-20)
+                pi_h[fi] = (math.log(n_g) + float(g_adj[k])) / float(col[k])
+        return pi_h
 
-    n_i = _np.full(A_f.shape[0], 1e-10)
-    _nr_converged = False
-    for _it in range(max_iter):
-        log_n = A_f @ pi - g_adj
-        _np.clip(log_n, -200.0, 100.0, out=log_n)
-        n_i = _np.exp(log_n)
+    def _nr_pass(pi_start: "_np.ndarray") -> "tuple[_np.ndarray, bool, float]":
+        """Run the core NR loop from a given starting guess.
 
-        R = A_f.T @ n_i - b_f
-        err = float(_np.max(_np.abs(R) / (_np.abs(b_f) + 1e-30)))
-        if err < tol:
-            _nr_converged = True
-            break
+        Returns (n_i, converged, elem_err) — elem_err is always computed so
+        callers can compare two candidate passes even when neither converged.
+        """
+        pi_l = pi_start.copy()
+        n_i_l = _np.full(A_f.shape[0], 1e-10)
+        converged_l = False
+        for _it in range(max_iter):
+            log_n = A_f @ pi_l - g_adj
+            _np.clip(log_n, -200.0, 100.0, out=log_n)
+            n_i_l = _np.exp(log_n)
 
-        J = (A_f * n_i[:, None]).T @ A_f
-        diag_reg = float(_np.max(_np.abs(J))) * 1e-8 + 1e-30
-        J += _np.eye(n_free) * diag_reg
+            R = A_f.T @ n_i_l - b_f
+            err = float(_np.max(_np.abs(R) / (_np.abs(b_f) + 1e-30)))
+            if err < tol:
+                converged_l = True
+                break
 
-        try:
-            delta = _np.linalg.solve(J, -R)
-        except _np.linalg.LinAlgError:
-            break
+            J = (A_f * n_i_l[:, None]).T @ A_f
+            diag_reg = float(_np.max(_np.abs(J))) * 1e-8 + 1e-30
+            J += _np.eye(n_free) * diag_reg
 
-        max_step = float(_np.max(_np.abs(delta)))
-        if max_step > 2.5:
-            delta *= 2.5 / max_step
-        pi += delta
+            try:
+                delta = _np.linalg.solve(J, -R)
+            except _np.linalg.LinAlgError:
+                break
+
+            max_step = float(_np.max(_np.abs(delta)))
+            if max_step > 2.5:
+                delta *= 2.5 / max_step
+            pi_l += delta
+
+        R_final_l = A_f.T @ n_i_l - b_f
+        elem_err_l = float(_np.max(_np.abs(R_final_l) / (_np.abs(b_f) + 1e-30)))
+        return n_i_l, converged_l, elem_err_l
+
+    _use_warm_start = pi0 is not None and pi0.shape == (n_free,) and _np.all(_np.isfinite(pi0))
+
+    n_i, _nr_converged, elem_err = _nr_pass(pi0 if _use_warm_start else _heuristic_pi0())
+
+    # When a warm start was supplied but didn't converge, ALSO try the
+    # from-scratch heuristic guess and keep whichever candidate is better
+    # (task 822). This guarantees warm-starting can only ever match or beat
+    # the pi0=None baseline: a warm start that helps (e.g. avoiding the
+    # successive-substitution instability described above) wins; a warm
+    # start that happens to be a poor seed for this particular (T, V) never
+    # makes the result worse than always starting cold.
+    if _use_warm_start and not _nr_converged:
+        n_i_cold, _conv_cold, elem_err_cold = _nr_pass(_heuristic_pi0())
+        if _conv_cold or elem_err_cold < elem_err:
+            n_i, _nr_converged, elem_err = n_i_cold, _conv_cold, elem_err_cold
 
     # If the NR loop converged within tol the element balance is already closed
     # (elem_err < tol ≪ 5 %), so we can return immediately.
@@ -1905,14 +1951,12 @@ def _gibbs_nr(
         return n_i, True
 
     # ── Post-loop convergence guard ───────────────────────────────────────────
-    # The loop exhausted max_iter without hitting tol.  Before returning, verify
-    # the element balance closes to < 5 %.  When log(nᵢ) was clipped to 100 the
-    # iteration may have produced nᵢ = exp(100) ≈ 2.7e43 (overflow) that appears
-    # to satisfy large residuals only because both sides are astronomically large.
-    # Catching this here prevents silent propagation of nonsense product fractions.
-    R_final = A_f.T @ n_i - b_f
-    elem_err = float(_np.max(_np.abs(R_final) / (_np.abs(b_f) + 1e-30)))
-
+    # Neither pass hit the tight NR tolerance within max_iter. Before
+    # returning, verify the element balance closes to < 5 %.  When log(nᵢ)
+    # was clipped to 100 the iteration may have produced nᵢ = exp(100) ≈
+    # 2.7e43 (overflow) that appears to satisfy large residuals only because
+    # both sides are astronomically large. Catching this here prevents silent
+    # propagation of nonsense product fractions.
     if elem_err <= 0.05:
         # Balance is acceptable despite not hitting the tight NR tolerance.
         return n_i, False
@@ -1975,6 +2019,38 @@ def _gibbs_nr(
         f"Element balance error {elem_err_r * 100.0:.1f}% after damped retry "
         f"(initial {elem_err * 100.0:.1f}%)"
     )
+
+
+def _recover_pi_estimate(
+    A: "_np.ndarray",
+    g_eff: "_np.ndarray",
+    n_i: "_np.ndarray",
+    fixed_pots: "dict[int, float] | None" = None,
+) -> "_np.ndarray":
+    """Recover an estimate of the free element potentials π from a solved nᵢ.
+
+    `_gibbs_nr` only returns (nᵢ, converged) — it does not expose its internal
+    π vector, because that return signature is a stable, test-patched public
+    contract (see `_gibbs_nr` docstring). To warm-start the NEXT BKW
+    outer-loop iteration's initial guess (task 822) without touching that
+    contract, back out a π estimate here via least-squares on the same
+    log nᵢ = A_f·π − g_adj relationship `_gibbs_nr` itself solves. For a
+    converged nᵢ this recovers π almost exactly; for a non-converged nᵢ it is
+    a reasonable continuation point, which is all a warm start needs to be.
+    """
+    n_elem = 4
+    fixed = fixed_pots or {}
+    free = [j for j in range(n_elem) if j not in fixed]
+
+    g_adj = g_eff.copy()
+    for j_fix, lam_j in fixed.items():
+        g_adj -= A[:, j_fix] * lam_j
+
+    A_f = A[:, free]
+    log_n = _np.log(_np.clip(n_i, 1e-300, None))
+    rhs = log_n + g_adj
+    pi, _resid, _rank, _sv = _np.linalg.lstsq(A_f, rhs, rcond=None)
+    return pi
 
 
 # ── BKW-corrected Gibbs solver ────────────────────────────────────────────────
@@ -2110,12 +2186,31 @@ def _solve_gibbs_chno(
     # unreliable.
     _any_nr_fail = False
 
+    # Warm-start potentials for the BKW outer loop (task 822).
+    #
+    # Each `_gibbs_nr` call previously rebuilt its initial guess from scratch
+    # via an argmax heuristic on (b, g_adj) alone, ignoring where the *previous*
+    # outer-loop iterate already stood. For heavily-diluted / high-C(d) blends
+    # (e.g. RDX/Wax at >~30% binder) the fugacity correction between outer
+    # iterations can shift g_eff enough that the from-scratch guess lands far
+    # from the new equilibrium, causing the NR (and its damped retry) to
+    # overflow and raise GibbsDivergenceError even though the *previous*
+    # iteration had already found a well-conditioned solution nearby.
+    # Continuing from the prior iteration's converged potentials (standard
+    # successive-substitution warm-starting) keeps each step a small
+    # perturbation of the last and avoids that spurious divergence. Tracked
+    # separately for the constrained (C fixed) and unconstrained free-element
+    # layouts since they have different dimensionality.
+    _pi_constrained: "_np.ndarray | None" = None
+    _pi_unconstrained: "_np.ndarray | None" = None
+
     _bkw_max = max_bkw_iter if V_cm3_g > 0.0 else 1
     for _bkw_it in range(_bkw_max):
         g_eff = mu0 + bkw_corr
 
         if _allow_C_cond:
-            n_i_new, _ok1 = _gibbs_nr(b, A, g_eff, fixed_pots={0: mu0_C_eff})
+            _fixed1 = {0: mu0_C_eff}
+            n_i_new, _ok1 = _gibbs_nr(b, A, g_eff, fixed_pots=_fixed1, pi0=_pi_constrained)
             n_C_gas = float(A[:, 0] @ n_i_new)
             n_C_cond_new = b[0] - n_C_gas
 
@@ -2125,10 +2220,11 @@ def _solve_gibbs_chno(
                 # explosives at temperatures above the Boudouard crossover.
                 # Fall back to unconstrained; don't count the constrained
                 # NR non-convergence (_ok1) as a solver failure here.
-                n_i_new, _ok2 = _gibbs_nr(b, A, g_eff, fixed_pots=None)
+                n_i_new, _ok2 = _gibbs_nr(b, A, g_eff, fixed_pots=None, pi0=_pi_unconstrained)
                 if not _ok2:
                     _any_nr_fail = True
                 n_C_cond_new = 0.0
+                _pi_unconstrained = _recover_pi_estimate(A, g_eff, n_i_new, None)
             else:
                 # Constrained solve produced valid C(d) ≥ 0.  Track NR
                 # convergence so that forced-failure detection works: if the
@@ -2137,11 +2233,13 @@ def _solve_gibbs_chno(
                 # In normal operation, _gibbs_nr returns ok=True here.
                 if not _ok1:
                     _any_nr_fail = True
+                _pi_constrained = _recover_pi_estimate(A, g_eff, n_i_new, _fixed1)
         else:
-            n_i_new, _ok3 = _gibbs_nr(b, A, g_eff, fixed_pots=None)
+            n_i_new, _ok3 = _gibbs_nr(b, A, g_eff, fixed_pots=None, pi0=_pi_unconstrained)
             if not _ok3:
                 _any_nr_fail = True
             n_C_cond_new = 0.0
+            _pi_unconstrained = _recover_pi_estimate(A, g_eff, n_i_new, None)
 
         n_C_cond = max(0.0, n_C_cond_new)
 
@@ -3286,7 +3384,16 @@ def predict_products_chno(
             hf_known, _compound_mw, _pv_blend_from_decomp, formula_key
         )
     except Exception:
-        return _predict_products_sr(formula, mw_g_mol)
+        # The T_CJ solve raised (e.g. GibbsDivergenceError from a truly
+        # infeasible element balance at extreme dilution — task 822). The
+        # Springall-Roberts fallback below has no T_CJ estimate of its own
+        # (DetonationProducts.t_cj_k defaults to 0.0, which detonation.py
+        # then surfaces as t_cj_k=None), and DetonationProducts.solver_converged
+        # defaults to True. Left uncorrected that combination silently reports
+        # a "converged" result with no temperature and no warning. Mark it
+        # not-converged explicitly so callers see solver_converged=False and
+        # surface a convergence warning instead of a silent null.
+        return _predict_products_sr(formula, mw_g_mol)._replace(solver_converged=False)
 
     # ── hf_match_formula fallback tier (diluted single-HE + inert binder) ───
     # The solve above used ΔHf° attribution resolved from the *diluted* `b`
