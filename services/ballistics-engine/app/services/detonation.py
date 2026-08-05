@@ -1744,6 +1744,153 @@ _BINDER_DHF_KJ_G: dict[str, float] = {
     "htpbmdipu":                 -0.20,
     # Raw HTPB prepolymer (uncured) — same order of magnitude as cured PU.
     "htpb":                      -0.22,
+
+    # -------------------------------------------------------------------
+    # Task #829: heat-of-formation coverage for additional common binders
+    # that previously fell through to Q=0 in the diluent path above (their
+    # gas-mole contribution was already fixed by task #828's CHNO lookup,
+    # but their heat contribution silently defaulted to zero — same class
+    # of understatement as the pre-fix beeswax gap, just for Q instead of N).
+    # -------------------------------------------------------------------
+
+    # Nitrocellulose (NC): ΔHf° becomes LESS negative as %N (nitration
+    # degree) increases — replacing a cellulose −OH with a nitrate ester
+    # −O-NO2 raises the enthalpy of the repeat unit, since the nitrate
+    # ester is a higher-energy group than the parent hydroxyl. This is the
+    # same well-established direction used for every other nitrate ester
+    # in this file (NG at −370.3 kJ/mol is far less negative per unit mass
+    # than its non-nitrated glycerol precursor).  Values below are banded
+    # (not finely interpolated, to avoid false precision) around the
+    # commonly cited ≈ −700 cal/g (−2.9 kJ/g) figure for high-nitration
+    # "guncotton"-grade NC (Cooper 1996 Explosives Engineering — the same
+    # source already used for this file's "nitrocellulose"/"nc" JWL entry;
+    # Agrawal 2010 — already cited for the 13.45 %N reactants.json entry),
+    # shifted more negative for lower-%N grades per the trend above.
+    # Band 1: 13.0-13.45 %N (near-fully-nitrated, "guncotton"-class)
+    "nitrocellulose":                   -2.90,
+    "nc":                               -2.90,
+    "nitrocellulose(13.45%n)":          -2.90,
+    "nitrocellulose13.45":              -2.90,
+    "guncotton":                        -2.90,
+    "pyroxylin":                        -2.90,
+    "13.45%nnc":                        -2.90,
+    "trinitrocellulose":                -2.90,
+    "nc1345":                           -2.90,
+    "nitrocellulose(13.3%n)":           -2.90,
+    "nc13.3":                           -2.90,
+    "nitrocellulose13.3%":              -2.90,
+    "nitrocellulose(13.15%n)":          -2.90,
+    "nc13.15":                          -2.90,
+    "nitrocellulose13.15%":             -2.90,
+    "nitrocellulose(13.0%n)":           -2.90,
+    "nc13.0":                           -2.90,
+    "nitrocellulose13%":                -2.90,
+    "nitrocellulose(highviscosity)":    -2.90,
+    "nchighviscosity":                  -2.90,
+    "nchv":                             -2.90,
+    "highviscositynitrocellulose":      -2.90,
+    "nitrocellulose(mediumviscosity)":  -2.90,
+    "ncmediumviscosity":                -2.90,
+    "ncmv":                             -2.90,
+    "nitrocellulose(lowviscosity)":     -2.90,
+    "nclowviscosity":                   -2.90,
+    "nclv":                             -2.90,
+    # Band 2: 12.0-12.99 %N (standard single/double-base propellant grade)
+    "nitrocellulose(12.6%n)":           -3.30,
+    "nc12.6":                           -3.30,
+    "nitrocellulose12.6%":              -3.30,
+    "lacquernc":                        -3.30,
+    "nitrocellulose(12.2%n)":           -3.30,
+    "nc12.2":                           -3.30,
+    "nitrocellulose12.2%":              -3.30,
+    "nitrocellulose(12.0%n)":           -3.30,
+    "nc12.0":                           -3.30,
+    "nitrocellulose12%":                -3.30,
+    # Band 3: 10.7-11.99 %N (lower-nitration, collodion-type)
+    "nitrocellulose(11.5%n)":           -3.90,
+    "nc11.5":                           -3.90,
+    "nitrocellulose11.5%":              -3.90,
+    "nitrocellulose(11.0%n)":           -3.90,
+    "nc11.0":                           -3.90,
+    "nitrocellulose11%":                -3.90,
+    "nitrocellulose(10.7%n)":           -3.90,
+    "nc10.7":                           -3.90,
+    "nitrocellulose10.7%":              -3.90,
+
+    # CTPB (carboxyl-terminated polybutadiene): same polybutadiene backbone
+    # as HTPB above, differing only in end-group chemistry (-COOH vs -OH).
+    # Sutton & Biblarz (Rocket Propulsion Elements) and Kubota (Propellants
+    # and Explosives) place composite-propellant polybutadiene binders in a
+    # narrow ΔHf° band regardless of end-group, since the backbone (>90 %
+    # of the polymer mass) dominates; use the same order of magnitude as
+    # HTPB, matching the codebase's existing PU-family treatment.
+    # NOTE: CTPB's formula (C4H6)n has no oxygen, so the simple per-component
+    # _kj_heat_of_decomposition_cal_g() model below can only form H2/solid
+    # carbon from it (no CO2/H2O), which always has zero product enthalpy —
+    # Q clamps to 0 there regardless of this value's sign, matching genuine
+    # pyrolysis-without-oxidiser thermochemistry. The real effect of this
+    # entry is on the separate direct mass-weighted ΔHf° energy balance
+    # (`_binder_hf_kj_g_he` / `hf_direct_kj_g_he`, task #820 Fix G) that
+    # feeds the BKW T_CJ estimate — verified to shift T_CJ for an RDX/CTPB
+    # blend (see test_kj_diluent_decomposition.py).
+    "ctpb(r45ctpb)":                     -0.20,
+    "ctpb":                              -0.20,
+    "carboxylterminatedpolybutadiene":   -0.20,
+    "r45ctpb":                           -0.20,
+    "ctpb(carboxylterminatedpolybutadiene)": -0.20,
+
+    # PBAA (polybutadiene acrylic acid copolymer): polybutadiene backbone
+    # with acrylic-acid comonomer (no acrylonitrile); the carbonyl oxygen
+    # of the acid group shifts ΔHf° slightly less negative than pure
+    # HTPB/CTPB, consistent with the direction PBAN shows below.
+    # NOTE: PBAA's reactants.json formula uses "-"-joined copolymer notation
+    # ("C4H6-C3H4O2)n"), which _parse_formula_chno() deliberately refuses to
+    # resolve (unspecified monomer ratio — see that function's docstring).
+    # Until a hand-curated fixed-ratio CHNO entry is added for PBAA (real
+    # industrial molar ratios would need sourcing first), this ΔHf° value
+    # has no computed effect on either heat path; it is recorded now so the
+    # only remaining gap is the CHNO ratio, not a missing ΔHf°.
+    "pbaa(polybutadieneacrylicacid)":    -0.15,
+    "pbaa":                              -0.15,
+    "polybutadieneacrylicacid":          -0.15,
+    "pbaa/ctpbblend":                    -0.15,
+    "pbaactpbblend":                     -0.15,
+
+    # PBAN (polybutadiene-acrylonitrile-acrylic acid terpolymer): already
+    # documented elsewhere in this file (_KJ_PARAMS "pban") as "marginally
+    # energetic" because its acrylonitrile comonomer's nitrile group is
+    # less stable than the polybutadiene backbone it replaces, pulling
+    # ΔHf° toward (and slightly past) zero relative to HTPB/CTPB/PBAA —
+    # consistent with that existing characterisation.
+    # NOTE: same "-"-joined copolymer notation issue as PBAA above — PBAN's
+    # formula also fails _parse_formula_chno() until a curated fixed-ratio
+    # entry is sourced, so this value has no computed effect yet either.
+    "pban(thiokoltph1898)":                      0.05,
+    "pban":                                       0.05,
+    "tph1898":                                    0.05,
+    "polybutadieneacrylonitrileacrylicacid":      0.05,
+    "pban(polybutadieneacrylicacidacrylonitrile)":0.05,
+    "polybutadieneacrylicacidacrylonitrile":      0.05,
+
+    # PTFE (polytetrafluoroethylene / Teflon): derived directly from this
+    # repo's own sourced reactants.json entry ("PTFE (polytetrafluoro-
+    # ethylene)", hf_kj_mol = -763.0 for the (CF2)n repeat unit, MW 50.007
+    # g/mol) -> -763.0 / 50.007 = -15.26 kJ/g. The very large negative
+    # value reflects the exceptional stability of the C-F bond.
+    # NOTE: PTFE's formula has no C-H-N-O oxygen either (only C and the
+    # MW-only element F — see _parse_formula_chno docstring), so, like
+    # CTPB above, its Q contribution via _kj_heat_of_decomposition_cal_g()
+    # clamps to 0; the real effect is on the direct energy-balance path.
+    "ptfe(teflon)micropowder":            -15.26,
+    "ptfe":                               -15.26,
+    "teflon":                             -15.26,
+    "polytetrafluoroethylene":            -15.26,
+    "ptfemp":                             -15.26,
+    "ptfe(teflon)finepowder":             -15.26,
+    "ptfefinepowder":                     -15.26,
+    "tf1750":                             -15.26,
+    "ptfe(polytetrafluoroethylene)":      -15.26,
+    "teflon(ptfe,finepowder)":            -15.26,
 }
 
 

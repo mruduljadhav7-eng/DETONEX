@@ -18,4 +18,4 @@
 - [DGQA component aliases](dgqa-aliases.md) — SWAX8/TNC aliasing, PU CHNO resolution, two-ΔHf°-table sync rule, Tetryl sign-bug fix (was -37.7, correct is +33.7 kJ/mol).
 - [T_CJ dilution retry](tcj-dilution-retry.md) — diluted single-HE+binder ΔHf° attribution is unsolved for some blends (HMX/PU/Wax/Graphite, CL-20/Wax); two heuristics already ruled out.
 - [CHNO formula parser](chno-formula-parser.md) — placeholder/template/copolymer rejection rules, KNOWN_EXCEPTIONS gate pattern; Kamlet-Jacobs D/P ignores binder CHNO entirely (separate code path).
-- [KJ diluent decomposition](kj-diluent-decomposition.md) — binders/fillers now contribute real gas/heat to Kamlet-Jacobs D/P via per-component arbitrary O-balance decomposition, not treated as inert.
+- [KJ diluent decomposition](kj-diluent-decomposition.md) — binder gas/heat via per-component O-balance; O-free binders (CTPB/PTFE) can't show Q; PBAN/PBAA CHNO unresolved (zero effect).

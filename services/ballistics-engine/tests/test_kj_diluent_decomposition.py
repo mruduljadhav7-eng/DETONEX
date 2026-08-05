@@ -27,6 +27,7 @@ from __future__ import annotations
 import math
 import sys
 import os
+from unittest import mock
 
 import pytest
 
@@ -37,6 +38,7 @@ from app.services.detonation import (
     _kj_arbitrary_decomposition,
     _kj_gas_yield,
     _kj_heat_of_decomposition_cal_g,
+    _BINDER_DHF_KJ_G,
 )
 
 
@@ -201,3 +203,83 @@ class TestDilutedBlendAccuracy:
             {"component": "Beeswax", "role": "binder", "mass_fraction": 0.20},
         ])
         assert float(r_20pct["D_m_per_s"]) < float(r_5pct["D_m_per_s"])
+
+
+# ---------------------------------------------------------------------------
+# Section 4 — Task #829: binder ΔHf° coverage (heat term was silently zero)
+# ---------------------------------------------------------------------------
+
+class TestBinderHeatCoverage:
+    """
+    Task #828 gave diluent binders a real CHNO-based gas-mole contribution
+    but left their heat contribution (`_BINDER_DHF_KJ_G`) undefined, so Q
+    silently defaulted to 0 for any binder not already covered (same class
+    of understatement as the pre-828 beeswax gas gap, just for heat).
+    Task #829 adds ΔHf° coverage for nitrocellulose (all grades), CTPB,
+    PBAA, PBAN and PTFE.
+
+    Nitrocellulose is the cleanest binder to regress against: unlike CTPB/
+    PTFE (no O -> the arbitrary-decomposition model can only form H2/solid
+    carbon, whose product enthalpy is 0, so Q clamps to 0 regardless of
+    this fix — see the code comments above `_BINDER_DHF_KJ_G`), NC has
+    substantial internal oxygen and genuinely forms CO2/H2O, so its heat
+    contribution is real and observable end-to-end through Q_blend, D and P.
+    """
+
+    def test_nc_diluent_Q_blend_exceeds_naive_zero_heat_baseline(self):
+        """RDX(85%)/NC-12%N(15%) Q_blend must exceed the naive baseline that
+        assumes the binder contributes zero heat (0.85 * pure-RDX Q)."""
+        r = compute_cj([
+            {"component": "RDX", "role": "explosive", "mass_fraction": 0.85},
+            {"component": "Nitrocellulose (12.0% N)", "role": "binder", "mass_fraction": 0.15},
+        ])
+        assert r is not None
+        naive_Q_blend = 0.85 * 1492.0
+        assert float(r["Q_blend_cal_g"]) > naive_Q_blend, (
+            f"Q_blend={r['Q_blend_cal_g']} did not exceed the naive zero-heat "
+            f"baseline {naive_Q_blend:.1f} cal/g"
+        )
+
+    def test_nc_diluent_D_and_P_exceed_naive_zero_heat_baseline(self):
+        """D/P for the same blend must also exceed the values computed when
+        NC's ΔHf° is unset (simulating the pre-#829 zero-heat behaviour),
+        confirming the fix reaches the final CJ outputs, not just Q_blend."""
+        comps = [
+            {"component": "RDX", "role": "explosive", "mass_fraction": 0.85},
+            {"component": "Nitrocellulose (12.0% N)", "role": "binder", "mass_fraction": 0.15},
+        ]
+        r_with_hf = compute_cj(comps)
+        patched = dict(_BINDER_DHF_KJ_G)
+        for key in ("nitrocellulose(12.0%n)", "nc12.0", "nitrocellulose12%"):
+            patched.pop(key, None)
+        with mock.patch("app.services.detonation._BINDER_DHF_KJ_G", patched):
+            r_naive = compute_cj(comps)
+        assert float(r_with_hf["D_m_per_s"]) > float(r_naive["D_m_per_s"])
+        assert float(r_with_hf["P_GPa"]) > float(r_naive["P_GPa"])
+
+    def test_ctpb_direct_energy_balance_shifts_t_cj(self):
+        """CTPB's formula (C4H6)n has no oxygen, so its Q_blend contribution
+        via the simple decomposition model clamps to 0 (documented in the
+        code) — but its ΔHf° still feeds the separate direct mass-weighted
+        energy balance that calibrates T_CJ (task #820 Fix G). Confirm that
+        path is actually reached: T_CJ with the real ΔHf° must differ from
+        T_CJ computed with CTPB treated as having no ΔHf° (pre-#829)."""
+        comps = [
+            {"component": "RDX", "role": "explosive", "mass_fraction": 0.90},
+            {"component": "CTPB (R-45 CTPB)", "role": "binder", "mass_fraction": 0.10},
+        ]
+        r_with_hf = compute_cj(comps)
+        patched = dict(_BINDER_DHF_KJ_G)
+        patched.pop("ctpb(r45ctpb)", None)
+        with mock.patch("app.services.detonation._BINDER_DHF_KJ_G", patched):
+            r_naive = compute_cj(comps)
+        assert r_with_hf["t_cj_k"] != pytest.approx(r_naive["t_cj_k"], rel=1e-6), (
+            "CTPB's ΔHf° entry did not change T_CJ; the direct energy-balance "
+            "path was not reached"
+        )
+        # Q_blend/D/P are unaffected by this O-free binder, as documented —
+        # lock that in explicitly so a future change to the clamp rule is
+        # a conscious decision, not an accidental regression.
+        assert float(r_with_hf["Q_blend_cal_g"]) == pytest.approx(
+            float(r_naive["Q_blend_cal_g"]), rel=1e-9
+        )
