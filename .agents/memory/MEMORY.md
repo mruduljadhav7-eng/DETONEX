@@ -17,3 +17,4 @@
 - [Aluminum detection substring bug](al-detection-fix.md) — "al " in cname falsely matched "special wax" (speci**al** wax); fix uses word-boundary check (startswith/endswith/ al /== al).
 - [DGQA component aliases](dgqa-aliases.md) — SWAX8/TNC aliasing, PU CHNO resolution, two-ΔHf°-table sync rule, Tetryl sign-bug fix (was -37.7, correct is +33.7 kJ/mol).
 - [T_CJ dilution retry](tcj-dilution-retry.md) — diluted single-HE+binder ΔHf° attribution is unsolved for some blends (HMX/PU/Wax/Graphite, CL-20/Wax); two heuristics already ruled out.
+- [CHNO formula parser](chno-formula-parser.md) — placeholder/template/copolymer rejection rules, KNOWN_EXCEPTIONS gate pattern; Kamlet-Jacobs D/P ignores binder CHNO entirely (separate code path).

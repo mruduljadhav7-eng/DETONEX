@@ -3473,10 +3473,19 @@ _EXTRA_POLYMERS = [
        "Binder","silicone","fuel",0.97,None,None,None,None,-50.0,None,
        None,None,None,None,"liquid",
        note="PDMS diol. Silicone-based binder component. Low Tg.",al=["PDMS diol","silicone diol"],refs="",mech=(0.2,-120.0,"")),
-    _c("Beeswax","BEEWAX","8012-89-3","N/A",
-       "Binder","wax","fuel",0.96,None,None,None,None,62.0,None,
+    # Beeswax's dominant component is myricyl palmitate (myricin), the wax
+    # ester of palmitic acid (C16) with the C30 alcohol myricyl/triacontanol
+    # alcohol — C46H92O2, MW 677.24. Using "N/A" here previously caused
+    # task #823's RDX/Beeswax bug: the literal "N" in "N/A" silently
+    # misparsed as elemental nitrogen instead of triggering the
+    # could-not-be-resolved warning.
+    _c("Beeswax","BEEWAX","8012-89-3","C46H92O2",
+       "Binder","wax","fuel",0.96,677.24,None,None,None,62.0,None,
        None,None,None,None,
-       note="Beeswax. Natural wax. Historical coating and binder.",al=["beeswax","natural wax"],refs=""),
+       note="Beeswax. Natural wax. Historical coating and binder. Formula "
+            "approximated as myricyl palmitate (C46H92O2, MW 677.24), the "
+            "dominant wax ester (Tulloch, 1971 J. Am. Oil Chem. Soc.).",
+       al=["beeswax","natural wax"],refs=""),
     _c("Mineral oil","MINO","8042-47-5","CnH2n+2",
        "Plasticiser (inert)","hydrocarbon","fuel",0.87,None,None,None,None,None,None,
        None,None,None,None,"liquid",

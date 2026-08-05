@@ -113,6 +113,53 @@ KNOWN_EXCEPTIONS: frozenset[str] = frozenset(
         # Other generics / mixtures
         "Turpentine",
         "BITA (bisaziridinyl)",
+        # Multi-monomer copolymers whose composition is a variable mole
+        # ratio set by the manufacturing grade, not a fixed molecular
+        # formula. _parse_formula_chno deliberately refuses to guess a
+        # ratio for "(A-B-C)n"/"(A\u00b7B\u00b7C)n"-style catalog formulas
+        # (task #823) rather than silently mis-parsing them the way the
+        # old regex parser did, so these fall through to this exception
+        # list and are excluded from the Gibbs solver with a warning
+        # instead of contributing wrong atom counts.
+        "PBAN (Thiokol TP-H-1898)",
+        "PBAN (polybutadiene acrylic acid acrylonitrile)",
+        "PBAA (polybutadiene acrylic acid)",
+        "PBAA/CTPB blend",
+        "CTPB (carboxyl-terminated polybutadiene)",
+        "ATPB (amine-terminated polybutadiene)",
+        "Nitrile butadiene rubber",
+        "Styrene-butadiene rubber",
+        "SEBS (styrene-ethylene-butylene-styrene)",
+        "SBS (styrene-butadiene-styrene)",
+        "Kraton G1650 (SEBS)",
+        "Kraton D1101 (SBS)",
+        "Hydrogenated polyisoprene (SEPS)",
+        "Viton A (fluoroelastomer)",
+        "Viton A (FKM)",
+        "Viton A (FKM fluoroelastomer)",
+        "Viton B (fluoroelastomer)",
+        "Kel-F 800 (CTFE/VDF copolymer)",
+        "Kel-F 800 (PCTFE/VF2 copolymer)",
+        "Estane 5703 (TPU)",
+        "Estane 5702-F1 (TPU)",
+        "Cellulose acetate butyrate",
+        "Ethyl cellulose",
+        "Chlorosulfonated polyethylene",
+        # Energetic (azide/nitrato-ether) copolymer binders — proprietary
+        # or lot-variable co-monomer ratios, no single published formula.
+        "BAMO-THF copolymer (50:50)",
+        "BAMO-THF copolymer (75:25)",
+        "BAMO-AMMO copolymer (50:50)",
+        "BAMO/THF copolymer",
+        "BAMO/AMMO copolymer",
+        "GLYN-GAP copolymer",
+        "GAP-THF copolymer",
+        "PDADN (polyDian-diamine nitrate)",
+        "Energetic thermoplastic elastomer (ETPE)",
+        "Nitrated HTPB (NHTPB)",
+        "PolyGLYN-co-NiMMO",
+        "Polyazidopropanol (PAMP)",
+        "Azidomethylazide polyether",
     ]
 )
 

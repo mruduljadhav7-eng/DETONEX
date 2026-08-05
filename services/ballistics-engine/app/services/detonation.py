@@ -1233,6 +1233,65 @@ _CHNO_FORMULA: dict[str, dict[str, float]] = {
     "pumdi":                     {"C": 7.107, "H": 10.383, "N": 0.080, "O": 0.191, "MW": 100.0},
     "htpbmdibdo":                {"C": 7.107, "H": 10.383, "N": 0.080, "O": 0.191, "MW": 100.0},
     "htpbmdipu":                 {"C": 7.107, "H": 10.383, "N": 0.080, "O": 0.191, "MW": 100.0},
+    # ── Natural waxes / hydrocarbon fuels with a single defensible ──────────
+    # representative formula (found by task #823's formula-coverage audit
+    # carrying the "N/A"/"CnH2n+2"-style placeholders that used to silently
+    # mis-parse). Same treatment as the Beeswax fix: a literature-standard
+    # single-molecule stand-in, not a certified assay of a real natural
+    # product/refined-fuel mixture.
+    # Carnauba wax: predominantly wax esters of C20-C28 fatty acids with
+    # C30-C34 fatty alcohols (Vandenburg & Wilder 1970, J. Am. Oil Chem.
+    # Soc.). Representative ester: lignoceric acid (C24) + ceryl alcohol
+    # (C26) -> C51H100O2 (MW 745.36).
+    "carnaubawax":               {"C": 51, "H": 100, "N": 0, "O": 2, "MW": 745.36},
+    "brazilwax":                 {"C": 51, "H": 100, "N": 0, "O": 2, "MW": 745.36},
+    # Kerosene / RP-1: average empirical formula ~C12H24 (H/C = 2.0, MW
+    # ~168), the standard representative used in Sutton & Biblarz, "Rocket
+    # Propulsion Elements", for RP-1-class kerosene fuels.
+    "kerosene":                  {"C": 12, "H": 24, "N": 0, "O": 0, "MW": 168.32},
+    "kerosenerp1":               {"C": 12, "H": 24, "N": 0, "O": 0, "MW": 168.32},
+    "kerosene(rp1)":             {"C": 12, "H": 24, "N": 0, "O": 0, "MW": 168.32},
+    "rp1":                       {"C": 12, "H": 24, "N": 0, "O": 0, "MW": 168.32},
+    # Petrolatum (petroleum jelly): USP white petrolatum is a purified blend
+    # of C25-C40 saturated paraffinic/microcrystalline hydrocarbons,
+    # average MW commonly cited ~420-430 g/mol -> representative C30H62
+    # (MW 422.79), n-triacontane-like.
+    "petrolatum":                {"C": 30, "H": 62, "N": 0, "O": 0, "MW": 422.79},
+    "vaseline":                  {"C": 30, "H": 62, "N": 0, "O": 0, "MW": 422.79},
+    "petrolatumvaseline":        {"C": 30, "H": 62, "N": 0, "O": 0, "MW": 422.79},
+    "petrolatum(vaseline)":      {"C": 30, "H": 62, "N": 0, "O": 0, "MW": 422.79},
+    # ── Polyethylene glycol (PEG) plasticiser grades ────────────────────────
+    # Formula HO-(C2H4O)n-H; n derived from the grade's own stated average
+    # MW (n = (MW-18.02)/44.05), so these are NOT arbitrary guesses -- the
+    # grade number in the catalog name IS the calibration data. Same
+    # fractional-atom-count style already used for the PU binder entries
+    # above.
+    "polyethyleneglycol400":     {"C": 17.343, "H": 36.686, "N": 0, "O": 9.672,  "MW": 400.0},
+    "peg400":                    {"C": 17.343, "H": 36.686, "N": 0, "O": 9.672,  "MW": 400.0},
+    "polyethyleneglycolpeg400":  {"C": 17.343, "H": 36.686, "N": 0, "O": 9.672,  "MW": 400.0},
+    "polyethyleneglycol(peg400)":{"C": 17.343, "H": 36.686, "N": 0, "O": 9.672,  "MW": 400.0},
+    "polyethyleneglycol600":     {"C": 26.424, "H": 54.847, "N": 0, "O": 14.212, "MW": 600.0},
+    "peg600":                    {"C": 26.424, "H": 54.847, "N": 0, "O": 14.212, "MW": 600.0},
+    "polyethyleneglycolpeg600":  {"C": 26.424, "H": 54.847, "N": 0, "O": 14.212, "MW": 600.0},
+    "polyethyleneglycol(peg600)":{"C": 26.424, "H": 54.847, "N": 0, "O": 14.212, "MW": 600.0},
+    "polyethyleneglycol1000":    {"C": 44.585, "H": 91.170, "N": 0, "O": 23.292, "MW": 1000.0},
+    "peg1000":                   {"C": 44.585, "H": 91.170, "N": 0, "O": 23.292, "MW": 1000.0},
+    "polyethyleneglycolpeg1000": {"C": 44.585, "H": 91.170, "N": 0, "O": 23.292, "MW": 1000.0},
+    "polyethyleneglycol(peg1000)":{"C": 44.585,"H": 91.170, "N": 0, "O": 23.292, "MW": 1000.0},
+    "polyethyleneglycol2000":    {"C": 89.988, "H": 181.975,"N": 0, "O": 45.994, "MW": 2000.0},
+    "peg2000":                   {"C": 89.988, "H": 181.975,"N": 0, "O": 45.994, "MW": 2000.0},
+    "polyethyleneglycolpeg2000": {"C": 89.988, "H": 181.975,"N": 0, "O": 45.994, "MW": 2000.0},
+    "polyethyleneglycol(peg2000)":{"C": 89.988,"H": 181.975,"N": 0, "O": 45.994, "MW": 2000.0},
+    "polyethyleneglycol4000":    {"C": 180.794,"H": 363.587,"N": 0, "O": 91.397, "MW": 4000.0},
+    "peg4000":                   {"C": 180.794,"H": 363.587,"N": 0, "O": 91.397, "MW": 4000.0},
+    "polyethyleneglycolpeg4000": {"C": 180.794,"H": 363.587,"N": 0, "O": 91.397, "MW": 4000.0},
+    "polyethyleneglycol(peg4000)":{"C": 180.794,"H": 363.587,"N": 0,"O": 91.397, "MW": 4000.0},
+    "polyethyleneglycol6000":    {"C": 271.600,"H": 545.199,"N": 0, "O": 136.800,"MW": 6000.0},
+    "peg6000":                   {"C": 271.600,"H": 545.199,"N": 0, "O": 136.800,"MW": 6000.0},
+    "polyethyleneglycolpeg6000": {"C": 271.600,"H": 545.199,"N": 0, "O": 136.800,"MW": 6000.0},
+    "polyethyleneglycol(peg6000)":{"C": 271.600,"H": 545.199,"N": 0,"O": 136.800,"MW": 6000.0},
+    "polyethyleneglycol8000":    {"C": 362.405,"H": 726.811,"N": 0, "O": 182.203,"MW": 8000.0},
+    "peg8000":                   {"C": 362.405,"H": 726.811,"N": 0, "O": 182.203,"MW": 8000.0},
 }
 
 # ---------------------------------------------------------------------------
@@ -1266,7 +1325,7 @@ _ATOMIC_MW: dict[str, float] = {
     "K":  39.098, "Ca": 40.078, "Fe": 55.845, "Cu": 63.546,
     "Zn": 65.38,  "Br": 79.904, "Rb": 85.468, "Sr": 87.62,
     "Mo": 95.96,  "Cs": 132.905,"Ba": 137.327,"Pb": 207.2,
-    "Li": 6.941,  "V":  50.942,
+    "Li": 6.941,  "V":  50.942,  "I":  126.904,
     # ── Metal fuels and ballistic modifiers (no CHNO, included for MW) ─────
     "B":  10.811, "Ti": 47.867, "Cr": 51.996, "Mn": 54.938,
     "Co": 58.933, "Ni": 58.693, "Ga": 69.723, "Ge": 72.630,
@@ -1277,33 +1336,158 @@ _ATOMIC_MW: dict[str, float] = {
     "Nd": 144.242,"Pt": 195.084,"U":  238.029, "Pu": 244.0,
 }
 
-_FORMULA_RE = re.compile(r"([A-Z][a-z]?)(\d*)")
+_ELEMENT_TOKEN_RE = re.compile(r"[A-Z][a-z]?")
+_LEADING_NUMBER_RE = re.compile(r"\d+(?:\.\d+)?")
+
+# Formula strings that are placeholders / "no data" markers rather than real
+# chemistry — must never reach the tokenizer.  Matched case-insensitively
+# against the whole (trimmed) string.  "N/A" is the big one: the naive regex
+# used to match the literal "N" inside "N/A" as elemental nitrogen, silently
+# turning every "no formula on file" component into 1 mol of pure N per
+# formula unit (task #823 — this is what corrupted RDX/Beeswax results).
+_PLACEHOLDER_FORMULAS: frozenset[str] = frozenset({
+    "n/a", "na", "n.a.", "none", "unknown", "tbd", "n.d.", "nd", "-",
+    "variable", "proprietary", "mixture", "n/d", "?",
+})
+
+
+def _parse_formula_segment(s: str) -> "tuple[dict[str, float], float, bool]":
+    """Parse one Hill-notation segment (no top-level '·' adducts).
+
+    Handles nested parenthesised/bracketed groups with an integer or decimal
+    multiplier (e.g. "(NO3)2.83", "Ca(OH)2"), and polymer repeat-unit
+    notation with an unspecified degree of polymerisation ("(C4H6)n") — the
+    per-gram elemental *ratio* of a repeat unit is exact regardless of chain
+    length, so stripping a bare trailing "n"/"m"/"x" multiplier is valid.
+
+    Returns (counts, mw, ok).  ok=False means the segment contains something
+    that cannot be resolved to a definite formula without more information
+    — a variable subscript ("CnH2n+2"), an unspecified-ratio copolymer list
+    ("(A-B-C)n"), an unknown element symbol, or stray characters — and the
+    caller must treat the whole formula as unresolved rather than guess.
+    """
+    counts: dict[str, float] = {}
+    mw = 0.0
+    if "-" in s:
+        # Copolymer / monomer-list notation (e.g. "(C4H6-C3H3N)n") — the
+        # relative ratio of monomers is not encoded in the string, so the
+        # per-gram composition is genuinely indeterminate. Bail out rather
+        # than silently summing atoms as if it were one repeat unit.
+        return counts, 0.0, False
+    i, n = 0, len(s)
+    while i < n:
+        ch = s[i]
+        if ch in "([":
+            close = ")" if ch == "(" else "]"
+            depth = 1
+            j = i + 1
+            while j < n and depth > 0:
+                if s[j] == ch:
+                    depth += 1
+                elif s[j] == close:
+                    depth -= 1
+                j += 1
+            if depth != 0:
+                return counts, 0.0, False  # unbalanced bracket
+            inner = s[i + 1:j - 1]
+            k = j
+            if k < n and s[k] in "nmx" and (k + 1 == n or not s[k + 1].isalnum()):
+                # Bare "n"/"m"/"x" degree-of-polymerisation marker: the
+                # repeat unit's own ratio is unaffected by the (unknown)
+                # multiplier, so treat it as ×1 rather than rejecting.
+                mult = 1.0
+                i = k + 1
+            else:
+                num_match = _LEADING_NUMBER_RE.match(s, k)
+                if num_match:
+                    mult = float(num_match.group(0))
+                    i = num_match.end()
+                else:
+                    mult = 1.0
+                    i = k
+            inner_counts, inner_mw, inner_ok = _parse_formula_segment(inner)
+            if not inner_ok:
+                return counts, 0.0, False
+            for el, c in inner_counts.items():
+                counts[el] = counts.get(el, 0.0) + c * mult
+            mw += inner_mw * mult
+            continue
+        m = _ELEMENT_TOKEN_RE.match(s, i)
+        if not m:
+            # Unexpected character at a token boundary: a stray variable
+            # ("n" in "CnH2n+2"), an operator ("+", "/"), digits with no
+            # preceding element, etc. — not a resolvable formula.
+            return counts, 0.0, False
+        token = m.group(0)
+        j = m.end()
+        if token not in _ATOMIC_MW:
+            # A greedy 2-letter guess (e.g. "Cn" from "CnH2n+2") that isn't a
+            # real element symbol — retry as the bare 1-letter element only
+            # if THAT alone is real; otherwise this isn't a valid formula.
+            if len(token) == 2 and token[0] in _ATOMIC_MW:
+                token = token[0]
+                j = i + 1
+            else:
+                return counts, 0.0, False
+        num_match = _LEADING_NUMBER_RE.match(s, j)
+        if num_match:
+            count = float(num_match.group(0))
+            j = num_match.end()
+        else:
+            count = 1.0
+        counts[token] = counts.get(token, 0.0) + count
+        mw += _ATOMIC_MW[token] * count
+        i = j
+    return counts, mw, True
 
 
 def _parse_formula_chno(formula: str) -> "dict[str, float] | None":
     """Parse a Hill-notation molecular formula into {C, H, N, O, MW}.
 
-    Non-CHNO elements (Cl, K, Al …) contribute to MW only.
-    Returns None when the formula is empty or yields zero MW.
+    Non-CHNO elements (Cl, K, Al …) contribute to MW only. Returns None
+    when the formula is empty, a placeholder string ("N/A", "unknown", …),
+    contains a variable/unspecified subscript ("CnH2n+2"), an
+    unspecified-ratio copolymer list, an unknown element symbol, or any
+    other construct that cannot be resolved to a definite formula — callers
+    must treat None as "unresolved" (fall through to the
+    could-not-be-resolved warning path), never guess a fixed value.
     """
-    if not formula or not formula.strip():
+    if not formula:
         return None
-    counts: dict[str, float] = {}
-    mw = 0.0
-    for element, count_str in _FORMULA_RE.findall(formula):
-        count = float(count_str) if count_str else 1.0
-        counts[element] = counts.get(element, 0.0) + count
-        aw = _ATOMIC_MW.get(element)
-        if aw is not None:
-            mw += aw * count
-    if mw <= 0:
+    f = formula.strip()
+    if not f or f.lower() in _PLACEHOLDER_FORMULAS:
+        return None
+    total_counts: dict[str, float] = {}
+    total_mw = 0.0
+    # Hydrate/adduct notation, e.g. "C6H3N3O8Pb·Pb(OH)2" or "CuSO4·5H2O":
+    # each "·"-separated part is a distinct, fully-present formula unit
+    # (optionally with a leading stoichiometric count like "5H2O"), unlike
+    # "-" inside a bracketed group which denotes an unspecified-ratio
+    # copolymer and must be rejected.
+    for part in f.replace("\u00b7", "\u00b7").split("\u00b7"):
+        part = part.strip()
+        if not part:
+            return None
+        lead_match = _LEADING_NUMBER_RE.match(part)
+        mult = 1.0
+        rest = part
+        if lead_match:
+            mult = float(lead_match.group(0))
+            rest = part[lead_match.end():]
+        counts, mw, ok = _parse_formula_segment(rest)
+        if not ok:
+            return None
+        for el, c in counts.items():
+            total_counts[el] = total_counts.get(el, 0.0) + c * mult
+        total_mw += mw * mult
+    if total_mw <= 0:
         return None
     return {
-        "C":  counts.get("C", 0.0),
-        "H":  counts.get("H", 0.0),
-        "N":  counts.get("N", 0.0),
-        "O":  counts.get("O", 0.0),
-        "MW": round(mw, 4),
+        "C":  total_counts.get("C", 0.0),
+        "H":  total_counts.get("H", 0.0),
+        "N":  total_counts.get("N", 0.0),
+        "O":  total_counts.get("O", 0.0),
+        "MW": round(total_mw, 4),
     }
 
 
@@ -1313,8 +1497,15 @@ def _build_reactant_chno_cache() -> "dict[str, dict[str, float]]":
     Entries already present in _CHNO_FORMULA are intentionally skipped so the
     hand-curated values always win.  Silently returns an empty dict when the
     data file cannot be found or parsed.
+
+    Every formula string that fails to resolve (placeholder, variable
+    subscript, unknown element, …) is counted and logged once at import time
+    — a visible startup signal instead of a silent `continue` — so a newly
+    added reactant with a broken formula string surfaces immediately rather
+    than corrupting downstream Gibbs-solver results (task #823).
     """
     cache: dict[str, dict[str, float]] = {}
+    unresolved = 0
     data_path = Path(__file__).parent.parent.parent / "data" / "reactants.json"
     try:
         with open(data_path, encoding="utf-8") as fh:
@@ -1323,6 +1514,8 @@ def _build_reactant_chno_cache() -> "dict[str, dict[str, float]]":
             formula = entry.get("formula") or ""
             chno = _parse_formula_chno(formula)
             if chno is None:
+                if formula.strip():
+                    unresolved += 1
                 continue
             names: list[str] = [entry.get("name", "")] + list(entry.get("aliases") or [])
             for name in names:
@@ -1334,6 +1527,15 @@ def _build_reactant_chno_cache() -> "dict[str, dict[str, float]]":
                     continue
                 if key not in cache:
                     cache[key] = chno
+        if unresolved:
+            logger.info(
+                "_build_reactant_chno_cache: %d reactants.json formula string(s) "
+                "could not be resolved to a definite CHNO formula (placeholder, "
+                "variable subscript, or unrecognised element) and were skipped; "
+                "affected components fall back to the could-not-be-resolved "
+                "detonation warning instead of a computed formula.",
+                unresolved,
+            )
     except Exception:  # file missing, JSON error, etc. — non-fatal
         pass
     return cache
