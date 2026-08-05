@@ -2211,6 +2211,94 @@ def _compute_isentrope_table(
     return rows
 
 
+# ---------------------------------------------------------------------------
+# Kamlet-Jacobs diluent (binder/filler) decomposition — task #828
+#
+# Pure K-J mixing (N_blend = Σ wᵢNᵢ, Q_blend = Σ wᵢQᵢ over _KJ_PARAMS-tabulated
+# explosives only) treats every non-explosive ingredient as fully inert: it
+# contributes zero gas moles and zero heat, "vanishing" from the correlation
+# entirely.  Real organic binders/waxes are not inert — they pyrolyse in the
+# reaction zone and their own C-H-N-O atoms end up in the gaseous product
+# mixture, which raises N (and, where ΔHf° is known, Q) above that baseline.
+# Confirmed against EXPLO5 V6.06.01: for RDX/Beeswax 95/5, treating the wax
+# as fully inert left D, P ≈3.6 %/7.0 % low; the decomposition below closes
+# most of that gap while leaving neat/undiluted explosive blends untouched
+# (a diluent term is only added for components absent from _KJ_PARAMS).
+#
+# Method: the classical Kamlet & Jacobs (1968) "arbitrary" oxygen-balance
+# decomposition rule, applied to each diluent's own CHNO formula
+# independently of the explosive(s) it's mixed with:
+#   1. All N  -> N2
+#   2. Remaining O -> H2O (limited by available H)
+#   3. Remaining O -> CO2 (limited by available C)
+#   4. Leftover O (if any)  -> O2
+#   5. Leftover H (if any)  -> H2
+#   6. Leftover C (if any)  -> solid graphite (excluded from the gas count)
+# This is a known component-additivity approximation: it ignores oxygen
+# actually shared with the explosive during co-decomposition (which the BKW
+# Gibbs solver models exactly, for T_CJ/product speciation — see
+# _bkw_predict_products below), but is a large improvement over assuming the
+# diluent contributes nothing at all to the K-J correlation.
+# ---------------------------------------------------------------------------
+_KJ_PRODUCT_MW: dict[str, float] = {
+    "N2": 28.014, "H2O": 18.015, "CO2": 44.01, "O2": 31.998, "H2": 2.016,
+}
+_KJ_TO_CAL_PER_KJ = 1000.0 / 4.184  # 1 kJ -> cal
+
+
+def _kj_arbitrary_decomposition(
+    c_mol: float, h_mol: float, n_mol: float, o_mol: float,
+) -> dict[str, float]:
+    """Apply the Kamlet-Jacobs (1968) arbitrary O-balance decomposition rule.
+
+    Inputs are molar amounts of each element on any consistent basis (e.g.
+    mol of atoms per gram of compound).  Returns gas-phase product moles on
+    that same basis; any carbon left over after H2O/CO2 formation is solid
+    graphite and is intentionally excluded from the returned dict.
+    """
+    n_N2 = max(n_mol, 0.0) / 2.0
+    o_remaining = max(o_mol, 0.0)
+    h_remaining = max(h_mol, 0.0)
+
+    n_H2O = min(h_remaining / 2.0, o_remaining)
+    o_remaining -= n_H2O
+    h_remaining -= 2.0 * n_H2O
+
+    n_CO2 = min(max(c_mol, 0.0), o_remaining / 2.0)
+    o_remaining -= 2.0 * n_CO2
+
+    n_O2 = o_remaining / 2.0          # left over → oxygen-rich case
+    n_H2 = h_remaining / 2.0          # left over → fuel-rich case
+
+    return {"N2": n_N2, "H2O": n_H2O, "CO2": n_CO2, "O2": n_O2, "H2": n_H2}
+
+
+def _kj_gas_yield(products: dict[str, float]) -> tuple[float, float]:
+    """Return (n_gas, mean_mw) for a decomposition-product dict."""
+    n_gas = sum(products.values())
+    if n_gas <= 0:
+        return 0.0, 0.0
+    mass_gas = sum(n * _KJ_PRODUCT_MW[sp] for sp, n in products.items())
+    return n_gas, mass_gas / n_gas
+
+
+def _kj_heat_of_decomposition_cal_g(
+    hf_reactant_kJ_g: float, products: dict[str, float],
+) -> float:
+    """Heat of decomposition (cal/g, positive = exothermic).
+
+    Q = Hf(reactant) − Σ nᵢ·Hf(productᵢ), i.e. heat released relative to the
+    diluent's own ΔHf°.  N2, O2, H2, and solid graphite all have Hf° = 0 by
+    convention, so only H2O and CO2 contribute; both are already in
+    _SPECIES_HF298_KJ_MOL, reused here for consistency with the BKW block.
+    """
+    hf_products_kJ_g = sum(
+        n * _SPECIES_HF298_KJ_MOL.get(sp, 0.0) for sp, n in products.items()
+    )
+    q_kJ_g = hf_reactant_kJ_g - hf_products_kJ_g
+    return max(q_kJ_g, 0.0) * _KJ_TO_CAL_PER_KJ
+
+
 def compute_cj(
     components: list[dict[str, Any]],
     custom_jwl: dict[str, dict[str, float]] | None = None,
@@ -2288,15 +2376,59 @@ def compute_cj(
     # Mass-fraction weighted blend parameters
     w_det_total = sum(w for w, _ in det_components)
 
+    # ── Diluent (binder/filler) gas & heat contribution (task #828) ─────────
+    # Any component NOT resolved as a KJ explosive above but with a known
+    # CHNO formula gets its own (n_gas, mean_mw, q) via the arbitrary
+    # decomposition rule, so it contributes to N_blend/M_blend/Q_blend
+    # instead of vanishing.  Components with no resolvable CHNO formula
+    # (unknown materials) are left exactly as before — zero contribution.
+    _det_norm_names = {_norm(nm) for _, nm in det_name_fracs}
+    _dil_terms: list[tuple[float, float, float, float]] = []  # (w, n_gas_g, mean_mw, q_cal_g)
+    for comp in components:
+        name = (comp.get("component") or "").strip()
+        if not name or _norm(name) in _det_norm_names:
+            continue
+        w = float(comp.get("mass_fraction") or 0) / w_total
+        if w <= 0:
+            continue
+        chno = _CHNO_FORMULA.get(_norm(name)) or _REACTANT_CHNO_CACHE.get(_norm(name))
+        if chno is None:
+            continue
+        mw = chno.get("MW") or 0.0
+        if mw <= 0:
+            continue
+        products = _kj_arbitrary_decomposition(
+            chno.get("C", 0.0) / mw, chno.get("H", 0.0) / mw,
+            chno.get("N", 0.0) / mw, chno.get("O", 0.0) / mw,
+        )
+        n_gas_g, mean_mw_g = _kj_gas_yield(products)
+        if n_gas_g <= 0:
+            continue
+        hf_kj_g = _BINDER_DHF_KJ_G.get(_norm(name))
+        q_cal_g = (
+            _kj_heat_of_decomposition_cal_g(hf_kj_g, products)
+            if hf_kj_g is not None else 0.0
+        )
+        _dil_terms.append((w, n_gas_g, mean_mw_g, q_cal_g))
+
     # φ mixing: weight by normalised fraction within the whole blend
-    N_blend = sum(w * kj["N"] for w, kj in det_components)
-    Q_blend = sum(w * kj["Q"] for w, kj in det_components)
+    N_blend = (
+        sum(w * kj["N"] for w, kj in det_components)
+        + sum(w * n for w, n, _, _ in _dil_terms)
+    )
+    Q_blend = (
+        sum(w * kj["Q"] for w, kj in det_components)
+        + sum(w * q for w, _, _, q in _dil_terms)
+    )
 
     if N_blend <= 0 or Q_blend <= 0:
         return None
 
-    # Moles-weighted average MW of gaseous products
-    M_blend = sum(w * kj["N"] * kj["M"] for w, kj in det_components) / N_blend
+    # Moles-weighted average MW of gaseous products (explosives + diluents)
+    M_blend = (
+        sum(w * kj["N"] * kj["M"] for w, kj in det_components)
+        + sum(w * n * m for w, n, m, _ in _dil_terms)
+    ) / N_blend
 
     # Blend (loaded) density — harmonic mean
     rho = _blend_density(components)
