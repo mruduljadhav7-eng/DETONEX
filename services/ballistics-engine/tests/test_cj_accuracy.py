@@ -238,34 +238,31 @@ _REFERENCES: list[ExplosiveRef] = [
     # ── CL-20 / ε-HNIW (hexanitrohexaazaisowurtzitane) ────────────────────────
     # Formula: C₆H₆N₁₂O₁₂; MW = 438.18 g/mol; ρ₀ = 2.044 g/cm³ (ε-polymorph TMD)
     # OB = (12 − 2×6 − 6/2) × 16 / 438.18 × 100 = −10.95 % (exact from formula)
-    # EXPLO5 V6 / Politzer 2012 / Jane's Energetic Materials references at TMD:
-    #   D = 9 700 m/s  (EXPLO5 V6 BKW-EOS; consistent with Dobratz high-density trend)
-    #   P = 45.00 GPa  (EXPLO5 V6 BKW-EOS; Politzer 2012 ab-initio confirms ~44–46 GPa)
-    #   T ≈ 4 900 K    (EXPLO5 V6 BKW-EOS CJ temperature at TMD)
-    #   γ ≈ 3.05       (derived from EXPLO5 V6 CJ state: c_J²·ρ_CJ / P_CJ)
-    #   n_gas ≈ 0.034 mol/g  (near-zero OB; predominantly gas products)
-    # Hf = +365.4 kJ/mol (EXPLO5 database, Politzer 2012) = 365 400/438.18 = +834.0 kJ/kg
-    # No dedicated BKW P-correction in _BKW_P_CORRECTION for CL-20; P tolerance
-    # widened to accommodate the un-corrected BKW pressure for this cage compound.
-    # t_cj_tol widened to 10 %: CL-20 is not in the primary _PV_BLEND_MAP calibration
-    # set (inherits the RDX nitramine entry 0.0703).  Model gives ≈ 4 620 K (−5.7 %).
-    # A dedicated CL-20 entry should be added to _PV_BLEND_MAP when EXPLO5 V6.06.01
-    # BKWN data at ε-TMD density is available.
+    # Recalibrated (Task #821) against EXPLO5 V6.06.01 BKWN reference data at TMD:
+    #   D = 9 770 m/s, P = 44.66 GPa, T = 4 086 K, γ = 3.35, Hf = +397.8 kJ/mol
+    #   (EXPLO5-DB convention) = +907.8 kJ/kg.  The old T_ref (4 900 K) and
+    #   Hf_ref (834.0 kJ/kg, from the +365.4 kJ/mol literature ΔHf°) were
+    #   rough literature/BKW-GN estimates, not actual EXPLO5 V6 BKWN output;
+    #   superseded by the values above.
+    # Dedicated _BKW_D_CORRECTION / _BKW_P_CORRECTION / _PV_BLEND_MAP /
+    # bkw_eos._EXPLOSIVE_DHF_KJ_MOL entries added (previously inherited
+    # RDX's PV-blend factor and had no D/P correction at all).
+    # Tolerances tightened to the standard ±5 %/±5 % bands (was 10 %/13 %).
     ExplosiveRef(
         name="CL-20",
         components=[
             {"component": "cl-20", "role": "high_explosive", "mass_fraction": 1.0},
         ],
-        D_ref_m_s=9700.0,
-        P_ref_GPa=45.00,
-        T_ref_K=4900.0,
-        gamma_ref=3.05,
+        D_ref_m_s=9770.0,
+        P_ref_GPa=44.66,
+        T_ref_K=4086.0,
+        gamma_ref=3.35,
         n_gas_ref_mol_g=0.034,
         OB_ref_pct=-10.95,
-        hf_ref_kJ_kg=834.0,
+        hf_ref_kJ_kg=907.8,
         hf_abs_floor_kJ_kg=30.0,
-        t_cj_tol=0.10,
-        p_cj_tol=0.13,
+        t_cj_tol=0.05,
+        p_cj_tol=0.05,
     ),
 ]
 

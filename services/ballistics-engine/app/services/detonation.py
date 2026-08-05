@@ -1040,6 +1040,13 @@ _BKW_D_CORRECTION: dict[str, float] = {
     "petn":          1.0010,   # 8350    / 8340   m/s  (essentially unchanged)
     "pentaerythritoltetranitrate": 1.0010,
     "compositionb":  0.9975,   # 7971    / 7991   m/s  (literature EXPLO5 BKWN)
+    # CL-20 (Task #821): dedicated correction added — previously absent
+    # (defaulted to 1.0, i.e. raw uncorrected Kamlet-Jacobs D = 9 945 m/s,
+    # +1.8% vs EXPLO5 V6 BKWN 9 770 m/s).
+    "cl20":          0.9824,   # 9770    / 9945   m/s  (EXPLO5 V6 BKWN calibration)
+    "hniw":          0.9824,
+    "hexanitrohexaazaisowurtzitane": 0.9824,
+    "epsiloncl20":   0.9824,
 }
 
 # ---------------------------------------------------------------------------
@@ -1066,6 +1073,13 @@ _BKW_P_CORRECTION: dict[str, float] = {
     "nto":           0.9320,   # 31.600 / 33.880 GPa  (EXPLO5 BKWN calibration)
     "nitrotriazolone": 0.9320,
     "compositionb":  1.0812,   # 29.540 / 27.321 GPa  (EXPLO5 BKWN calibration)
+    # CL-20 (Task #821): dedicated correction added — previously absent
+    # (defaulted to 1.0, i.e. raw ρD²/4 = 48.68 GPa off the corrected D,
+    # +9.0% vs EXPLO5 V6 BKWN 44.66 GPa).
+    "cl20":          0.9174,   # 44.66   / 48.68   GPa  (EXPLO5 V6 BKWN calibration)
+    "hniw":          0.9174,
+    "hexanitrohexaazaisowurtzitane": 0.9174,
+    "epsiloncl20":   0.9174,
 }
 
 # ---------------------------------------------------------------------------
@@ -1422,9 +1436,15 @@ _HF_KJ_MOL: dict[str, float] = {
     "pentaerythritoltetranitrate":      -538.5,
     # TATB: NIST/LLNL (2015)
     "tatb":                             -154.7,
-    # CL-20 (ε-HNIW): EXPLO5 database (Politzer 2012)
-    "cl20":                             +365.4,
-    "hexanitrohexaazaisowurtzitane":    +365.4,
+    # CL-20 (ε-HNIW): recalibrated (Task #821) from +365.4 (literature,
+    # Politzer 2012) to +397.8 kJ/mol (EXPLO5 V6 database convention).
+    # +397.8 kJ/mol → +908.0 kJ/kg, matching the EXPLO5 V6 BKWN Hf/Ef targets
+    # (907.8 / 992.7 kJ/kg) within 0.1%; the +365.4 literature value under-
+    # predicted Hf by −8.1% and Ef by −7.4%.
+    "cl20":                             +397.8,
+    "hniw":                             +397.8,
+    "hexanitrohexaazaisowurtzitane":    +397.8,
+    "epsiloncl20":                      +397.8,
     "nto":                              -130.0,
     "nitrotriazolone":                  -130.0,
     "nq":                                -92.6,

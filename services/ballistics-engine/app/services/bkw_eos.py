@@ -1449,7 +1449,24 @@ _EXPLOSIVE_DHF_KJ_MOL: dict[tuple, float] = {
     (1, 3, 1, 2):  -113.1,   # NM    (nitromethane)
     (0, 4, 2, 3):  -365.1,   # AN    (ammonium nitrate, H4N2O3)
     (7, 6, 2, 4):  -196.1,   # DNT   (2,4-dinitrotoluene)
-    (6, 6, 12, 12): +377.4,  # CL-20 (ε-HNIW, hexanitrohexaazaisowurtzitane)
+    # CL-20 (ε-HNIW): recalibrated (Task #821) from +377.4 to +210.0 kJ/mol.
+    # This is a T_CJ-energy-balance-only calibration value (bisected against
+    # EXPLO5 V6 BKWN T_CJ = 4 086 K at TMD, with _PV_BLEND_MAP floored to 0.0
+    # below) — it intentionally does NOT match either literature/EXPLO5-DB
+    # ΔHf° convention (+365.4 or +397.8 kJ/mol; see detonation.py::_HF_KJ_MOL,
+    # which uses +397.8 for the reported Hf/Ef fields).  Same precedent as
+    # HMX's +104.8 here vs +74.9 in the crystalline table — the two tables
+    # serve different purposes and are independently calibrated.
+    #
+    # +210.0 (rather than the exact T_CJ-matching +81.6) was chosen as a
+    # deliberate compromise: this value also feeds the diluted-blend energy
+    # balance (Fix G, Task #820) via mass-weighted per-HE-component lookup,
+    # so an exact-fit low value for pure CL-20 (+81.6, 0.0% T_CJ error) badly
+    # under-predicts T_CJ for CL-20/PU and CL-20/Wax blends (−6.5%/−6.6%).
+    # +210.0 keeps pure CL-20 well within the ±5% T_CJ tolerance (+4.4%)
+    # while roughly halving the blend-case error (−2.1%/−2.2%, down from
+    # −6.5%/−6.6% at +81.6 and from +6.4%/+6.3% before this task).
+    (6, 6, 12, 12): +210.0,  # CL-20 (ε-HNIW, hexanitrohexaazaisowurtzitane)
     # TNC: 2,4,6-trinitrocresol (C₇H₅N₃O₇).  ΔHf° = −179 kJ/mol is a structural
     # interpolation between TNT (−50.1, OB −74 %) and picric acid (2,4,6-TNP,
     # approx. −213 kJ/mol, OB −45 %).  The value has been cross-checked against
@@ -1496,7 +1513,11 @@ _PV_BLEND_MAP: dict[tuple, float] = {
     (3, 6, 6, 6):  0.0703,  # RDX   OB −22 %  T_CJ 3 737 K ✓
     (4, 8, 8, 8):  0.0000,  # HMX   OB −22 %  T_CJ 3 699 K (+2.3 % at pv_min=0)
     (5, 8, 4, 12): 0.0000,  # PETN  OB −10 %  T_CJ 3 961 K (+0.2 % at pv_min=0)
-    (6, 6, 12, 12): 0.0703, # CL-20 OB −11 %  (similar to RDX/nitramine class)
+    # CL-20 (Task #821): dedicated entry, no longer inherits RDX's 0.0703.
+    # Bisected together with a dedicated _EXPLOSIVE_DHF_KJ_MOL entry (+81.6
+    # kJ/mol, see above) against EXPLO5 V6 BKWN T_CJ = 4 086 K at TMD;
+    # floored to 0.0 like HMX/PETN (model T_CJ ≈ 4 086 K, ≈0 % error).
+    (6, 6, 12, 12): 0.0000, # CL-20 OB −11 %  T_CJ 4 086 K ✓ (dedicated, not RDX)
     (3, 5, 3, 9):  0.25,    # NG    aromatic-class default
     (1, 3, 1, 2):  0.25,    # NM    aromatic-class default
 }

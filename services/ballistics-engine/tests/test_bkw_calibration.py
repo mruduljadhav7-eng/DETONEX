@@ -429,6 +429,10 @@ _EXPECTED_P_CORRECTION: dict[str, float] = {
     "nto":                              0.9320,
     "nitrotriazolone":                  0.9320,
     "compositionb":                     1.0812,
+    "cl20":                             0.9174,
+    "hniw":                             0.9174,
+    "hexanitrohexaazaisowurtzitane":    0.9174,
+    "epsiloncl20":                      0.9174,
 }
 
 # Calibration source pairs (P_EXPLO5_GPa, P_base_GPa) extracted from the
@@ -442,6 +446,7 @@ _P_CORRECTION_SOURCES: dict[str, tuple[float, float]] = {
     "tatb":         (31.220, 31.024),   # EXPLO5 BKWN calibration
     "nto":          (31.600, 33.880),   # EXPLO5 BKWN calibration
     "compositionb": (29.540, 27.321),   # EXPLO5 BKWN calibration
+    "cl20":         (44.660, 48.680),   # EXPLO5 V6 BKWN calibration (Task #821)
 }
 
 
