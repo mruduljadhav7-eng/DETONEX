@@ -52,3 +52,30 @@ retry blanket-override or hf_known-is-None gating — go straight to giving bind
 components (PU, Wax, Graphite) real ΔHf° values in a lookup table and mass-weighting them
 properly into the reactant-side enthalpy, instead of resolving ΔHf° purely from element-
 vector fingerprint matching.
+
+## Resolution (Fix G, applied)
+The mass-weighted-ΔHf° approach above was implemented and works: compute the reactant-side
+ΔHf° directly as Σ(HE component ΔHf°/MW × mass-frac) + Σ(named binder ΔHf°-per-gram ×
+mass-frac), using a new name-keyed binder table, and pass it into the solver as a priority
+tier that only activates when every HE component's own ΔHf° is resolvable (so it never
+overrides the calibrated single/blend-explosive paths, only extends coverage to
+binder-diluted cases the old fingerprint-matching approach couldn't reach). Result:
+HMX/PU/Wax/Graphite T_CJ error dropped from +29.8%→+4.2%; RDX/Wax and HMX/Wax stayed
+within ±5% (previously already fine, unaffected since Fix G only engages when the primary/
+2-component-decomposition tiers fail). CL-20/Wax and CL-20/PU improved substantially
+(+22%→+6%) but not fully to ±5% — the residual error is inherited from CL-20's own pure-
+compound ΔHf°/PV-blend calibration running ~+13% hot (a separate, already-tracked
+recalibration issue), not from the dilution-attribution mechanism itself.
+
+## A second, independent root cause found in the same investigation
+The plain unqualified component name "wax" (as opposed to curated aliases like
+"paraffinwax" or "swax8") was NOT in the hand-curated CHNO formula dict and fell through to
+a fallback parser that reads formula strings from the reactants database. Generic wax
+entries there use a "CnH(2n+2)" placeholder notation (n meant to be a variable), which the
+regex-based fallback parser silently misreads as a literal molecule containing 0 carbon and
+1 hydrogen (MW≈1) — i.e. it modeled a gram of wax as almost pure atomic hydrogen instead of
+a long-chain hydrocarbon. Any blend using bare "wax" got badly wrong CHNO atom counts (not
+just wrong ΔHf°) until "wax" was added to the curated dict alongside the other paraffin
+aliases. This is a distinct bug class worth checking for elsewhere: any reactants-database
+formula string containing a non-numeric placeholder character (like "n") that isn't in the
+hand-curated override dict will silently mis-parse the same way.

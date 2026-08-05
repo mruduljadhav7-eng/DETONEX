@@ -2898,6 +2898,8 @@ def predict_products_chno(
     rho_g_cm3: "float | None" = None,
     D_m_s: "float | None" = None,
     hf_match_formula: "dict[str, float] | None" = None,
+    hf_direct_kj_g: "float | None" = None,
+    hf_direct_pv_blend: "float | None" = None,
 ) -> DetonationProducts:
     """Predict CJ detonation products for a CHNO explosive via Gibbs minimisation.
 
@@ -3004,10 +3006,31 @@ def predict_products_chno(
     # For Comp-B (60 % RDX + 40 % TNT) this gives:
     #   hf_blend ≈ 0.60×(70.7/222.12) + 0.40×(−54.4/227.13) ≈ 0.095 kJ/g
     # compared with the Q_KJ path which overshoots T_CJ by +350 K (RC-4).
+    # ── Direct multi-component ΔHf° (Fix G, task-820) ────────────────────────
+    # `_blend_hf_kj_g_from_vector` only recovers ΔHf° for blends that decompose
+    # into a convex combination of exactly TWO known pure compounds (Comp-B,
+    # lightly-diluted single HE). It cannot resolve a diluted HE cut with THREE
+    # OR MORE non-explosive binders/fillers (e.g. HMX/PU/Wax/Graphite) — no
+    # 2-point tie-line passes through that element vector, so hf_known stays
+    # None and the solve falls through to the cruder Q_KJ sensible-heat path,
+    # which over-predicts T_CJ by up to +30 % for such blends.
+    #
+    # detonation.py can instead mass-weight the REAL ΔHf° of every named
+    # component (HE fraction via _EXPLOSIVE_DHF_KJ_MOL, inert binder/filler
+    # via a name-keyed table) directly from the blend recipe — no element-
+    # vector fingerprinting required, and it generalises to any number of
+    # components. When supplied, this takes priority over the 2-component
+    # decomposition (which can only ever be an approximation of the same
+    # quantity) but never overrides an exact formula_key match for a pure
+    # compound (hf_known already resolved above).
     _hf_blend_kj_g: "float | None" = None
     _pv_blend_from_decomp: "float | None" = None
     if hf_known is None:
-        _hf_blend_kj_g, _pv_blend_from_decomp = _blend_hf_kj_g_from_vector(b)
+        if hf_direct_kj_g is not None:
+            _hf_blend_kj_g = hf_direct_kj_g
+            _pv_blend_from_decomp = hf_direct_pv_blend
+        else:
+            _hf_blend_kj_g, _pv_blend_from_decomp = _blend_hf_kj_g_from_vector(b)
 
     # When the blend decomposition succeeded, treat it like a known ΔHf°:
     # hf_kj_g is already in kJ/g so _compound_mw is set to 1.0 below to avoid

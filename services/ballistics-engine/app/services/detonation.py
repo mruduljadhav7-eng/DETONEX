@@ -72,6 +72,8 @@ from app.services.bkw_eos import (
     CONDENSED_CORR as _CONDENSED_CORR,
     CONV_TOLERANCE as _CONV_TOLERANCE,
     _NASA7 as _BKW_NASA7,
+    _EXPLOSIVE_DHF_KJ_MOL as _BKW_EXPLOSIVE_DHF_KJ_MOL,
+    _PV_BLEND_MAP as _PV_BLEND_MAP,
 )
 
 # ---------------------------------------------------------------------------
@@ -1146,7 +1148,19 @@ _CHNO_FORMULA: dict[str, dict[str, float]] = {
     "ordnancewaxno.8":           {"C": 35, "H": 72, "N": 0, "O": 0, "MW": 492.96},
     "ordnancewaxno8":            {"C": 35, "H": 72, "N": 0, "O": 0, "MW": 492.96},
     "militarywaxno.8":           {"C": 35, "H": 72, "N": 0, "O": 0, "MW": 492.96},
-    # Paraffin wax: n-C28H58 representative (MW 394.75)
+    # Paraffin wax: n-C28H58 representative (MW 394.75).
+    # "wax" (bare, unqualified) MUST be curated here rather than left to fall
+    # through to _REACTANT_CHNO_CACHE: the reactants-DB formula strings for
+    # generic wax entries use the "CnH(2n+2)"/"CnH2n+2" placeholder notation
+    # (n is a variable, not an element), which _parse_formula_chno silently
+    # mis-parses as C=0,H=1 (matching only the literal "H" before "(2n+2)")
+    # — i.e. treats a gram of wax as almost pure hydrogen (MW 1.008 instead
+    # of ~395), injecting ~6x too much fuel-H (and zero C) into the Gibbs
+    # solver for any blend using the plain "wax" component name. This was a
+    # major contributor to the T_CJ over-prediction for HMX/PU/Wax/Graphite
+    # and CL-20/Wax (task #820) — the excess spurious H2/H2O formation
+    # released far more chemical energy than the real diluent ever would.
+    "wax":                       {"C": 28, "H": 58, "N": 0, "O": 0, "MW": 394.75},
     "paraffinwax":               {"C": 28, "H": 58, "N": 0, "O": 0, "MW": 394.75},
     "paraffin":                  {"C": 28, "H": 58, "N": 0, "O": 0, "MW": 394.75},
     # Microcrystalline wax: C36H74 (MW 506.98, high-melting grade)
@@ -1431,6 +1445,85 @@ _HF_KJ_MOL: dict[str, float] = {
     "an":                               -365.1,
     "ammoniumnitrate":                  -365.1,
 }
+
+# ---------------------------------------------------------------------------
+# Inert binder / filler ΔHf° (kJ/g) — task #820, Fix G.
+#
+# The T_CJ absolute-enthalpy energy balance previously treated every inert
+# binder/filler as a zero-enthalpy element source: its CHNO atoms were mixed
+# into the Gibbs solver's element vector (correct — needed for product
+# distribution) but its OWN heat of formation was silently dropped, because
+# ΔHf° attribution was resolved by fingerprint-matching the (diluted) element
+# vector against pure-explosive tie-lines only (_EXPLOSIVE_DHF_KJ_MOL /
+# _blend_hf_kj_g_from_vector in bkw_eos.py) — a binder+filler diluted charge
+# essentially never lies on such a tie-line, so the solve fell through to the
+# empirical Q_KJ sensible-heat path, which over-predicts T_CJ by up to +30%
+# for multi-diluent blends (HMX/PU/Wax/Graphite, CL-20/Wax).
+#
+# Fix: mass-weight each named binder/filler's REAL ΔHf° (kJ/g) directly into
+# the reactant-side enthalpy balance alongside the HE fraction's own ΔHf°
+# (see `_direct_hf_kj_g_he` in compute_cj), instead of relying on element-
+# vector fingerprint matching. Values are standard ΔHf°(298K, solid) from
+# NIST/literature — these are inert, non-detonating materials so (unlike the
+# explosive compounds in bkw_eos._EXPLOSIVE_DHF_KJ_MOL) there is no
+# gas-phase/energy-balance calibration convention to reconcile.
+_BINDER_DHF_KJ_G: dict[str, float] = {
+    # Graphite / elemental carbon: ΔHf° = 0 by definition (reference state).
+    "graphite":                   0.0,
+    "graphitesyntheticfine":      0.0,
+    "graphiteflake":              0.0,
+    "expandedgraphite":           0.0,
+    "graphitenaturalflake":       0.0,
+    "graphitesyntheticpurity":    0.0,
+    "carbonblack":                0.0,
+    # Paraffin/microcrystalline wax (long-chain n-alkane, CnH2n+2):
+    # ΔHf°(solid) ≈ −456 kJ/mol for representative C25H52 (NIST WebBook
+    # analogues) ≈ −1.29 kJ/g; used for all generic hydrocarbon wax entries.
+    "wax":                       -1.29,
+    "paraffinwax":               -1.29,
+    "paraffin":                  -1.29,
+    "microcrystallinewax":       -1.29,
+    "microwax":                  -1.29,
+    "mcwax":                     -1.29,
+    # Special Wax No. 8 (85% microcrystalline wax + 15% LDPE): derived from
+    # components_data.py hf_kj_mol=−839.5 at MW=492.96 → −1.703 kJ/g.
+    "waxno.8":                   -1.703,
+    "waxno8":                    -1.703,
+    "wax8":                      -1.703,
+    "swax8":                     -1.703,
+    "ordnancewaxno.8":           -1.703,
+    "ordnancewaxno8":            -1.703,
+    "militarywaxno.8":           -1.703,
+    # Cured HTPB-based polyurethane binders (HTPB + 8-12 wt% isocyanate
+    # curative — MDI/TDI/IPDI). Literature ΔHf° for HTPB-based composite-
+    # propellant binders (Sutton & Biblarz, "Rocket Propulsion Elements";
+    # Kubota, "Propellants and Explosives") is small and mildly exothermic,
+    # ≈ −0.2 kJ/g; the specific curative used shifts this by only a few
+    # hundredths of a kJ/g, well within the accuracy needed here since PU is
+    # typically <3% of the charge mass.
+    "pu":                        -0.20,
+    "polyurethane":              -0.20,
+    "polyurethanebindergeneric": -0.20,
+    "pubinder":                  -0.20,
+    "pumatrix":                  -0.20,
+    "polyurethanegeneric":       -0.20,
+    "polyurethanebinder":        -0.20,
+    "puhtpb":                    -0.20,
+    "htpbpu":                    -0.20,
+    "htpbmdi":                   -0.20,
+    "htpbpolyurethane":          -0.20,
+    "puhtpbipdi":                -0.20,
+    "htpbipdibinder":            -0.20,
+    "putdi":                     -0.20,
+    "htpbtdi":                   -0.20,
+    "htpbtdipu":                 -0.20,
+    "pumdi":                     -0.20,
+    "htpbmdibdo":                -0.20,
+    "htpbmdipu":                 -0.20,
+    # Raw HTPB prepolymer (uncured) — same order of magnitude as cured PU.
+    "htpb":                      -0.22,
+}
+
 
 _SCREENING_DERIVED_KJ_NAMES: frozenset[str] = frozenset({
     "tnc", "1,3,6,8tetranitrocarbazole", "nirosan",
@@ -2263,6 +2356,18 @@ def compute_cj(
     try:
         _blend_C = _blend_H = _blend_N = _blend_O = 0.0
         _he_mw_inv = 0.0
+        # ── Direct multi-component ΔHf° accumulators (task #820, Fix G) ──────
+        # Mass-weighted reactant-side enthalpy, on the SAME "per gram of HE
+        # fraction" basis as _blend_C/H/N/O, built directly from each named
+        # component's own ΔHf° instead of fingerprint-matching the combined
+        # element vector. `_he_hf_resolved` stays True only while every HE
+        # component in the blend has a known ΔHf° (bkw_eos._EXPLOSIVE_DHF_KJ_MOL,
+        # keyed by rounded CHNO formula) — if any HE component is unresolvable
+        # the whole direct estimate is unreliable and is discarded (None) so
+        # predict_products_chno falls back to its existing tiers.
+        _he_hf_kj_g_he = 0.0
+        _he_pv_blend_he = 0.0
+        _he_hf_resolved = True
         for _w_norm, _name in det_name_fracs:
             _norm_name = _norm(_name)
             _chno = _CHNO_FORMULA.get(_norm_name) or _REACTANT_CHNO_CACHE.get(_norm_name)
@@ -2276,6 +2381,16 @@ def compute_cj(
             _blend_N  += _mol_comp * _chno.get("N", 0)
             _blend_O  += _mol_comp * _chno.get("O", 0)
             _he_mw_inv += _frac_in_he / _mw
+            _he_fk = (
+                int(round(_chno.get("C", 0))), int(round(_chno.get("H", 0))),
+                int(round(_chno.get("N", 0))), int(round(_chno.get("O", 0))),
+            )
+            _he_hf_mol = _BKW_EXPLOSIVE_DHF_KJ_MOL.get(_he_fk)
+            if _he_hf_mol is None:
+                _he_hf_resolved = False
+            else:
+                _he_hf_kj_g_he += _frac_in_he * (_he_hf_mol / _mw)
+                _he_pv_blend_he += _frac_in_he * _PV_BLEND_MAP.get(_he_fk, 0.25)
         # Effective/harmonic-mean MW of the HE fraction (g/mol)
         _he_formula_mw = 1.0 / _he_mw_inv if _he_mw_inv > 0 else 100.0
 
@@ -2304,6 +2419,12 @@ def compute_cj(
         # fraction) are collected for a detonation_warnings entry.
         _det_norm_names: set = {_norm(_n) for _, _n in det_name_fracs}
         _unresolved_binders: list[str] = []
+        # Direct binder ΔHf° accumulator (task #820, Fix G) — same "per gram
+        # of HE fraction" basis as _he_hf_kj_g_he above. A binder with known
+        # atoms but no _BINDER_DHF_KJ_G entry contributes 0 (treated as inert,
+        # matching this code's prior universal behaviour) rather than voiding
+        # the whole direct estimate — only an unresolved HE component does that.
+        _binder_hf_kj_g_he = 0.0
         for _comp in components:
             _cname = (_comp.get("component") or "").strip()
             if _norm(_cname) in _det_norm_names:
@@ -2330,6 +2451,9 @@ def compute_cj(
             _blend_N += _cmol * _cchno.get("N", 0)
             _blend_O += _cmol * _cchno.get("O", 0)
             # _he_mw_inv intentionally unchanged: mol/mol column stays on HE basis.
+            _c_hf_kj_g = _BINDER_DHF_KJ_G.get(_ckey)
+            if _c_hf_kj_g is not None:
+                _binder_hf_kj_g_he += _cfrac * _c_hf_kj_g
 
         # ── Warn about non-metallic components whose CHNO could not be resolved ─
         if _unresolved_binders:
@@ -2349,12 +2473,21 @@ def compute_cj(
             "C": _blend_C, "H": _blend_H,
             "N": _blend_N, "O": _blend_O,
         }
+        # Direct multi-component ΔHf°/PV-blend (task #820, Fix G) — only used
+        # when every HE component's ΔHf° was resolved; binder contributions
+        # default to 0 when unlisted in _BINDER_DHF_KJ_G (see loop above).
+        _direct_hf_kj_g_he = (
+            _he_hf_kj_g_he + _binder_hf_kj_g_he if _he_hf_resolved else None
+        )
+        _direct_pv_blend = _he_pv_blend_he if _he_hf_resolved else None
         _bkw_prods = _bkw_predict_products(
             _blend_formula, 1.0,
             Q_kJ_g=Q_blend * 4.184e-3,
             rho_g_cm3=rho,
             D_m_s=D_km_s * 1000.0,
             hf_match_formula=_he_only_formula,
+            hf_direct_kj_g=_direct_hf_kj_g_he,
+            hf_direct_pv_blend=_direct_pv_blend,
         )
         _entries, _excl = _bkw_format_product_table(
             _bkw_prods.gaseous,
