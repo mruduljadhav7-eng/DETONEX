@@ -19,3 +19,4 @@
 - [T_CJ dilution retry](tcj-dilution-retry.md) — diluted single-HE+binder ΔHf° attribution is unsolved for some blends (HMX/PU/Wax/Graphite, CL-20/Wax); two heuristics already ruled out.
 - [CHNO formula parser](chno-formula-parser.md) — placeholder/template/copolymer rejection rules, KNOWN_EXCEPTIONS gate pattern; Kamlet-Jacobs D/P ignores binder CHNO entirely (separate code path).
 - [KJ diluent decomposition](kj-diluent-decomposition.md) — binder gas/heat via per-component O-balance; O-free binders (CTPB/PTFE) can't show Q; PBAN/PBAA CHNO unresolved (zero effect).
+- [_norm() key punctuation convention](norm-key-punctuation-convention.md) — detonation.py override dict keys must mirror _norm()'s *current* stripping rules exactly, or they silently stop matching.

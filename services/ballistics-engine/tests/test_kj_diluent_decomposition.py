@@ -250,7 +250,7 @@ class TestBinderHeatCoverage:
         ]
         r_with_hf = compute_cj(comps)
         patched = dict(_BINDER_DHF_KJ_G)
-        for key in ("nitrocellulose(12.0%n)", "nc12.0", "nitrocellulose12%"):
+        for key in ("nitrocellulose12.0%n", "nc12.0", "nitrocellulose12%"):
             patched.pop(key, None)
         with mock.patch("app.services.detonation._BINDER_DHF_KJ_G", patched):
             r_naive = compute_cj(comps)
@@ -270,7 +270,7 @@ class TestBinderHeatCoverage:
         ]
         r_with_hf = compute_cj(comps)
         patched = dict(_BINDER_DHF_KJ_G)
-        patched.pop("ctpb(r45ctpb)", None)
+        patched.pop("ctpbr45ctpb", None)
         with mock.patch("app.services.detonation._BINDER_DHF_KJ_G", patched):
             r_naive = compute_cj(comps)
         assert r_with_hf["t_cj_k"] != pytest.approx(r_naive["t_cj_k"], rel=1e-6), (

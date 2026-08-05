@@ -1714,7 +1714,9 @@ _INERT_PLASTICISERS = [
     _c("Di-2-ethylhexyl adipate","DOA","103-23-1","C22H42O4",
        "Plasticiser (inert)","adipate_ester","fuel",0.928,370.57,None,-1706.0,None,-67.8,None,
        None,None,None,None,"liquid",
-       note="DOA/DEHA. Primary plasticiser for HTPB and rubber propellants. Good low-T properties.",
+       note="DOA/DEHA. Primary plasticiser for HTPB and rubber propellants. Good low-T properties. "
+            "Also catalogued under the commercial synonym entry \"DOA (dioctyl adipate)\" "
+            "(same CAS 103-23-1) for backward compatibility with existing formulation records.",
        al=["DOA","DEHA","di-2-ethylhexyl adipate","2-ethylhexyl adipate"],refs="",
        mech=(None,-70.0,"glass-forming plasticiser")),
     _c("Dioctyl adipate","DOA-n","123-79-5","C22H42O4",
@@ -1724,7 +1726,8 @@ _INERT_PLASTICISERS = [
             "give marginally higher density (0.924 g cm⁻³) and slightly better thermal stability. "
             "Used as low-temperature inert plasticiser in HTPB and polyurethane propellants. "
             "Tg depression ~−70 °C. Bp ~215 °C (5 mmHg). Low volatility; good oxidative stability.",
-       al=["dioctyl adipate","di-n-octyl adipate","DOA-n","n-octyl adipate","DOA"],refs="",
+       al=["dioctyl adipate","di-n-octyl adipate","DOA-n","n-octyl adipate","DOA",
+           "Dioctyl adipate (DOA)"],refs="",
        mech=(None,-70.0,"glass-forming plasticiser")),
     _c("Di-2-ethylhexyl phthalate","DOP","117-81-7","C24H38O4",
        "Plasticiser (inert)","phthalate_ester","fuel",0.985,390.56,None,None,None,-50.0,None,
@@ -5711,7 +5714,11 @@ _PLASTICISERS_EXT2 = [
     _c("DOA (dioctyl adipate)","DOA","103-23-1","C22H42O4",
        "Plasticiser (inert)","adipate","plasticiser",0.93,370.57,None,None,None,-70.0,None,
        None,None,None,None,"liquid",
-       note="DOA. Low-temperature plasticiser for HTPB.",al=["DOA","dioctyl adipate","di(2-ethylhexyl) adipate"],refs=""),
+       note="DOA. Low-temperature plasticiser for HTPB. Duplicate of \"Di-2-ethylhexyl adipate\" "
+            "(same CAS 103-23-1, same formula C22H42O4); kept for backward compatibility with "
+            "existing formulation records. Distinct from \"Dioctyl adipate\" (CAS 123-79-5), the "
+            "straight-chain n-octyl positional isomer.",
+       al=["DOA","dioctyl adipate","di(2-ethylhexyl) adipate"],refs=""),
     _c("Diisodecyl adipate (DIDA)","DIDA","27178-16-1","C26H50O4",
        "Plasticiser (inert)","adipate","plasticiser",0.92,426.67,None,None,None,-70.0,None,
        None,None,None,None,"liquid",

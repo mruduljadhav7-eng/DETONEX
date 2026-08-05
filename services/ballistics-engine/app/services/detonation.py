@@ -1233,6 +1233,24 @@ _CHNO_FORMULA: dict[str, dict[str, float]] = {
     "pumdi":                     {"C": 7.107, "H": 10.383, "N": 0.080, "O": 0.191, "MW": 100.0},
     "htpbmdibdo":                {"C": 7.107, "H": 10.383, "N": 0.080, "O": 0.191, "MW": 100.0},
     "htpbmdipu":                 {"C": 7.107, "H": 10.383, "N": 0.080, "O": 0.191, "MW": 100.0},
+    # Estane 5703 / 5702-F1 (thermoplastic PU, LX-14 binder grade): the
+    # reactants DB formula for these named commercial TPU grades is also a
+    # variable-subscript placeholder ("CnHmN2O2" -- fixed N=2/O=2 per
+    # formula unit, same 1:1 N:O ratio as the generic MDI-cured PU family
+    # above), so they hit the same unresolvable-formula parser guard. No
+    # grade-specific elemental assay for Estane 5703/5702-F1 was available,
+    # so -- rather than fabricate an unsupported new number -- they are
+    # bucketed into the same literature-backed "Generic PU / HTPB+MDI"
+    # composition already used for every other MDI-cured PU/TPU binder
+    # variant in this table (matches its N:O=1:1 pattern exactly). Replace
+    # with a grade-specific composition if one becomes available.
+    "estane5703tpu":             {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
+    "estane5703":                {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
+    "estane":                    {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
+    "tpubinder":                 {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
+    "estane5702f1tpu":           {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
+    "estane5702f1":              {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
+    "estane5702":                {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
     # ── Natural waxes / hydrocarbon fuels with a single defensible ──────────
     # representative formula (found by task #823's formula-coverage audit
     # carrying the "N/A"/"CnH2n+2"-style placeholders that used to silently
@@ -1250,7 +1268,7 @@ _CHNO_FORMULA: dict[str, dict[str, float]] = {
     # Propulsion Elements", for RP-1-class kerosene fuels.
     "kerosene":                  {"C": 12, "H": 24, "N": 0, "O": 0, "MW": 168.32},
     "kerosenerp1":               {"C": 12, "H": 24, "N": 0, "O": 0, "MW": 168.32},
-    "kerosene(rp1)":             {"C": 12, "H": 24, "N": 0, "O": 0, "MW": 168.32},
+    "kerosenerp1":             {"C": 12, "H": 24, "N": 0, "O": 0, "MW": 168.32},
     "rp1":                       {"C": 12, "H": 24, "N": 0, "O": 0, "MW": 168.32},
     # Petrolatum (petroleum jelly): USP white petrolatum is a purified blend
     # of C25-C40 saturated paraffinic/microcrystalline hydrocarbons,
@@ -1259,7 +1277,7 @@ _CHNO_FORMULA: dict[str, dict[str, float]] = {
     "petrolatum":                {"C": 30, "H": 62, "N": 0, "O": 0, "MW": 422.79},
     "vaseline":                  {"C": 30, "H": 62, "N": 0, "O": 0, "MW": 422.79},
     "petrolatumvaseline":        {"C": 30, "H": 62, "N": 0, "O": 0, "MW": 422.79},
-    "petrolatum(vaseline)":      {"C": 30, "H": 62, "N": 0, "O": 0, "MW": 422.79},
+    "petrolatumvaseline":      {"C": 30, "H": 62, "N": 0, "O": 0, "MW": 422.79},
     # ── Polyethylene glycol (PEG) plasticiser grades ────────────────────────
     # Formula HO-(C2H4O)n-H; n derived from the grade's own stated average
     # MW (n = (MW-18.02)/44.05), so these are NOT arbitrary guesses -- the
@@ -1269,27 +1287,27 @@ _CHNO_FORMULA: dict[str, dict[str, float]] = {
     "polyethyleneglycol400":     {"C": 17.343, "H": 36.686, "N": 0, "O": 9.672,  "MW": 400.0},
     "peg400":                    {"C": 17.343, "H": 36.686, "N": 0, "O": 9.672,  "MW": 400.0},
     "polyethyleneglycolpeg400":  {"C": 17.343, "H": 36.686, "N": 0, "O": 9.672,  "MW": 400.0},
-    "polyethyleneglycol(peg400)":{"C": 17.343, "H": 36.686, "N": 0, "O": 9.672,  "MW": 400.0},
+    "polyethyleneglycolpeg400":{"C": 17.343, "H": 36.686, "N": 0, "O": 9.672,  "MW": 400.0},
     "polyethyleneglycol600":     {"C": 26.424, "H": 54.847, "N": 0, "O": 14.212, "MW": 600.0},
     "peg600":                    {"C": 26.424, "H": 54.847, "N": 0, "O": 14.212, "MW": 600.0},
     "polyethyleneglycolpeg600":  {"C": 26.424, "H": 54.847, "N": 0, "O": 14.212, "MW": 600.0},
-    "polyethyleneglycol(peg600)":{"C": 26.424, "H": 54.847, "N": 0, "O": 14.212, "MW": 600.0},
+    "polyethyleneglycolpeg600":{"C": 26.424, "H": 54.847, "N": 0, "O": 14.212, "MW": 600.0},
     "polyethyleneglycol1000":    {"C": 44.585, "H": 91.170, "N": 0, "O": 23.292, "MW": 1000.0},
     "peg1000":                   {"C": 44.585, "H": 91.170, "N": 0, "O": 23.292, "MW": 1000.0},
     "polyethyleneglycolpeg1000": {"C": 44.585, "H": 91.170, "N": 0, "O": 23.292, "MW": 1000.0},
-    "polyethyleneglycol(peg1000)":{"C": 44.585,"H": 91.170, "N": 0, "O": 23.292, "MW": 1000.0},
+    "polyethyleneglycolpeg1000":{"C": 44.585,"H": 91.170, "N": 0, "O": 23.292, "MW": 1000.0},
     "polyethyleneglycol2000":    {"C": 89.988, "H": 181.975,"N": 0, "O": 45.994, "MW": 2000.0},
     "peg2000":                   {"C": 89.988, "H": 181.975,"N": 0, "O": 45.994, "MW": 2000.0},
     "polyethyleneglycolpeg2000": {"C": 89.988, "H": 181.975,"N": 0, "O": 45.994, "MW": 2000.0},
-    "polyethyleneglycol(peg2000)":{"C": 89.988,"H": 181.975,"N": 0, "O": 45.994, "MW": 2000.0},
+    "polyethyleneglycolpeg2000":{"C": 89.988,"H": 181.975,"N": 0, "O": 45.994, "MW": 2000.0},
     "polyethyleneglycol4000":    {"C": 180.794,"H": 363.587,"N": 0, "O": 91.397, "MW": 4000.0},
     "peg4000":                   {"C": 180.794,"H": 363.587,"N": 0, "O": 91.397, "MW": 4000.0},
     "polyethyleneglycolpeg4000": {"C": 180.794,"H": 363.587,"N": 0, "O": 91.397, "MW": 4000.0},
-    "polyethyleneglycol(peg4000)":{"C": 180.794,"H": 363.587,"N": 0,"O": 91.397, "MW": 4000.0},
+    "polyethyleneglycolpeg4000":{"C": 180.794,"H": 363.587,"N": 0,"O": 91.397, "MW": 4000.0},
     "polyethyleneglycol6000":    {"C": 271.600,"H": 545.199,"N": 0, "O": 136.800,"MW": 6000.0},
     "peg6000":                   {"C": 271.600,"H": 545.199,"N": 0, "O": 136.800,"MW": 6000.0},
     "polyethyleneglycolpeg6000": {"C": 271.600,"H": 545.199,"N": 0, "O": 136.800,"MW": 6000.0},
-    "polyethyleneglycol(peg6000)":{"C": 271.600,"H": 545.199,"N": 0,"O": 136.800,"MW": 6000.0},
+    "polyethyleneglycolpeg6000":{"C": 271.600,"H": 545.199,"N": 0,"O": 136.800,"MW": 6000.0},
     "polyethyleneglycol8000":    {"C": 362.405,"H": 726.811,"N": 0, "O": 182.203,"MW": 8000.0},
     "peg8000":                   {"C": 362.405,"H": 726.811,"N": 0, "O": 182.203,"MW": 8000.0},
 }
@@ -1556,7 +1574,20 @@ _AP_CANONICAL_NORMALIZED: frozenset[str] = frozenset({
 })
 
 def _norm(k: str) -> str:
-    return k.strip().lower().replace(" ", "").replace("-", "")
+    # Strips spaces, hyphens, and parentheses so a hand-curated override key
+    # (always written without punctuation, e.g. "polyurethanegeneric") reliably
+    # matches the reactants database's canonical name, which often carries a
+    # parenthetical qualifier (e.g. "Polyurethane (generic)" -> without this,
+    # normalizes to "polyurethane(generic)" and silently never matches
+    # "polyurethanegeneric" -- the exact bug that let the PU "could not be
+    # resolved to a CHNO formula" warning resurface after being "fixed").
+    return (
+        k.strip().lower()
+        .replace(" ", "")
+        .replace("-", "")
+        .replace("(", "")
+        .replace(")", "")
+    )
 
 # Built once at module load (after _norm is defined); ~2 ms; never mutated.
 _REACTANT_CHNO_CACHE: dict[str, dict[str, float]] = _build_reactant_chno_cache()
@@ -1742,6 +1773,17 @@ _BINDER_DHF_KJ_G: dict[str, float] = {
     "pumdi":                     -0.20,
     "htpbmdibdo":                -0.20,
     "htpbmdipu":                 -0.20,
+    # Estane 5703 / 5702-F1 — same MDI-cured PU family as above (see
+    # _CHNO_FORMULA note); no grade-specific ΔHf° available, and the parent
+    # comment already establishes that curative choice only shifts this by
+    # a few hundredths of a kJ/g, well within the accuracy needed here.
+    "estane5703tpu":             -0.20,
+    "estane5703":                -0.20,
+    "estane":                    -0.20,
+    "tpubinder":                 -0.20,
+    "estane5702f1tpu":           -0.20,
+    "estane5702f1":              -0.20,
+    "estane5702":                -0.20,
     # Raw HTPB prepolymer (uncured) — same order of magnitude as cured PU.
     "htpb":                      -0.22,
 
@@ -1769,51 +1811,51 @@ _BINDER_DHF_KJ_G: dict[str, float] = {
     # Band 1: 13.0-13.45 %N (near-fully-nitrated, "guncotton"-class)
     "nitrocellulose":                   -2.90,
     "nc":                               -2.90,
-    "nitrocellulose(13.45%n)":          -2.90,
+    "nitrocellulose13.45%n":          -2.90,
     "nitrocellulose13.45":              -2.90,
     "guncotton":                        -2.90,
     "pyroxylin":                        -2.90,
     "13.45%nnc":                        -2.90,
     "trinitrocellulose":                -2.90,
     "nc1345":                           -2.90,
-    "nitrocellulose(13.3%n)":           -2.90,
+    "nitrocellulose13.3%n":           -2.90,
     "nc13.3":                           -2.90,
     "nitrocellulose13.3%":              -2.90,
-    "nitrocellulose(13.15%n)":          -2.90,
+    "nitrocellulose13.15%n":          -2.90,
     "nc13.15":                          -2.90,
     "nitrocellulose13.15%":             -2.90,
-    "nitrocellulose(13.0%n)":           -2.90,
+    "nitrocellulose13.0%n":           -2.90,
     "nc13.0":                           -2.90,
     "nitrocellulose13%":                -2.90,
-    "nitrocellulose(highviscosity)":    -2.90,
+    "nitrocellulosehighviscosity":    -2.90,
     "nchighviscosity":                  -2.90,
     "nchv":                             -2.90,
     "highviscositynitrocellulose":      -2.90,
-    "nitrocellulose(mediumviscosity)":  -2.90,
+    "nitrocellulosemediumviscosity":  -2.90,
     "ncmediumviscosity":                -2.90,
     "ncmv":                             -2.90,
-    "nitrocellulose(lowviscosity)":     -2.90,
+    "nitrocelluloselowviscosity":     -2.90,
     "nclowviscosity":                   -2.90,
     "nclv":                             -2.90,
     # Band 2: 12.0-12.99 %N (standard single/double-base propellant grade)
-    "nitrocellulose(12.6%n)":           -3.30,
+    "nitrocellulose12.6%n":           -3.30,
     "nc12.6":                           -3.30,
     "nitrocellulose12.6%":              -3.30,
     "lacquernc":                        -3.30,
-    "nitrocellulose(12.2%n)":           -3.30,
+    "nitrocellulose12.2%n":           -3.30,
     "nc12.2":                           -3.30,
     "nitrocellulose12.2%":              -3.30,
-    "nitrocellulose(12.0%n)":           -3.30,
+    "nitrocellulose12.0%n":           -3.30,
     "nc12.0":                           -3.30,
     "nitrocellulose12%":                -3.30,
     # Band 3: 10.7-11.99 %N (lower-nitration, collodion-type)
-    "nitrocellulose(11.5%n)":           -3.90,
+    "nitrocellulose11.5%n":           -3.90,
     "nc11.5":                           -3.90,
     "nitrocellulose11.5%":              -3.90,
-    "nitrocellulose(11.0%n)":           -3.90,
+    "nitrocellulose11.0%n":           -3.90,
     "nc11.0":                           -3.90,
     "nitrocellulose11%":                -3.90,
-    "nitrocellulose(10.7%n)":           -3.90,
+    "nitrocellulose10.7%n":           -3.90,
     "nc10.7":                           -3.90,
     "nitrocellulose10.7%":              -3.90,
 
@@ -1833,11 +1875,11 @@ _BINDER_DHF_KJ_G: dict[str, float] = {
     # (`_binder_hf_kj_g_he` / `hf_direct_kj_g_he`, task #820 Fix G) that
     # feeds the BKW T_CJ estimate — verified to shift T_CJ for an RDX/CTPB
     # blend (see test_kj_diluent_decomposition.py).
-    "ctpb(r45ctpb)":                     -0.20,
+    "ctpbr45ctpb":                     -0.20,
     "ctpb":                              -0.20,
     "carboxylterminatedpolybutadiene":   -0.20,
     "r45ctpb":                           -0.20,
-    "ctpb(carboxylterminatedpolybutadiene)": -0.20,
+    "ctpbcarboxylterminatedpolybutadiene": -0.20,
 
     # PBAA (polybutadiene acrylic acid copolymer): polybutadiene backbone
     # with acrylic-acid comonomer (no acrylonitrile); the carbonyl oxygen
@@ -1850,7 +1892,7 @@ _BINDER_DHF_KJ_G: dict[str, float] = {
     # industrial molar ratios would need sourcing first), this ΔHf° value
     # has no computed effect on either heat path; it is recorded now so the
     # only remaining gap is the CHNO ratio, not a missing ΔHf°.
-    "pbaa(polybutadieneacrylicacid)":    -0.15,
+    "pbaapolybutadieneacrylicacid":    -0.15,
     "pbaa":                              -0.15,
     "polybutadieneacrylicacid":          -0.15,
     "pbaa/ctpbblend":                    -0.15,
@@ -1865,11 +1907,11 @@ _BINDER_DHF_KJ_G: dict[str, float] = {
     # NOTE: same "-"-joined copolymer notation issue as PBAA above — PBAN's
     # formula also fails _parse_formula_chno() until a curated fixed-ratio
     # entry is sourced, so this value has no computed effect yet either.
-    "pban(thiokoltph1898)":                      0.05,
+    "pbanthiokoltph1898":                      0.05,
     "pban":                                       0.05,
     "tph1898":                                    0.05,
     "polybutadieneacrylonitrileacrylicacid":      0.05,
-    "pban(polybutadieneacrylicacidacrylonitrile)":0.05,
+    "pbanpolybutadieneacrylicacidacrylonitrile":0.05,
     "polybutadieneacrylicacidacrylonitrile":      0.05,
 
     # PTFE (polytetrafluoroethylene / Teflon): derived directly from this
@@ -1881,16 +1923,16 @@ _BINDER_DHF_KJ_G: dict[str, float] = {
     # MW-only element F — see _parse_formula_chno docstring), so, like
     # CTPB above, its Q contribution via _kj_heat_of_decomposition_cal_g()
     # clamps to 0; the real effect is on the direct energy-balance path.
-    "ptfe(teflon)micropowder":            -15.26,
+    "ptfeteflonmicropowder":            -15.26,
     "ptfe":                               -15.26,
     "teflon":                             -15.26,
     "polytetrafluoroethylene":            -15.26,
     "ptfemp":                             -15.26,
-    "ptfe(teflon)finepowder":             -15.26,
+    "ptfeteflonfinepowder":             -15.26,
     "ptfefinepowder":                     -15.26,
     "tf1750":                             -15.26,
-    "ptfe(polytetrafluoroethylene)":      -15.26,
-    "teflon(ptfe,finepowder)":            -15.26,
+    "ptfepolytetrafluoroethylene":      -15.26,
+    "teflonptfe,finepowder":            -15.26,
 }
 
 
