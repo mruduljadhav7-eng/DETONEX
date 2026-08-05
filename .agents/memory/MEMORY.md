@@ -15,4 +15,5 @@
 - [BKW T_CJ calibration](bkw-t-cj-calibration.md) — per-compound _PV_BLEND_MAP + nitramine V_CJ suppression + blend ΔHf° decomposition; all 7 refs ±5 % EXPLO5 V6.
 - [Temperature correction in compute_cj](temp-correction-compute-cj.md) — uses α_vol = 5×10⁻⁴ K⁻¹ (volumetric, NOT linear 2×10⁻⁴); no Q/Cp correction (density dominates; Cp term inverts D sign).
 - [Aluminum detection substring bug](al-detection-fix.md) — "al " in cname falsely matched "special wax" (speci**al** wax); fix uses word-boundary check (startswith/endswith/ al /== al).
-- [DGQA component aliases](dgqa-aliases.md) — SWAX8 is Special Wax No. 8 (C28H58, ρ=0.92); TNC resolves via "tnc"/"trinitrocellulose" → NC-1345 KJ params; fallback density uses longest-key-first sort.
+- [DGQA component aliases](dgqa-aliases.md) — SWAX8/TNC aliasing, PU CHNO resolution, two-ΔHf°-table sync rule, Tetryl sign-bug fix (was -37.7, correct is +33.7 kJ/mol).
+- [T_CJ dilution retry](tcj-dilution-retry.md) — diluted single-HE+binder ΔHf° attribution is unsolved for some blends (HMX/PU/Wax/Graphite, CL-20/Wax); two heuristics already ruled out.

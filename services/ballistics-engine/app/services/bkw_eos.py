@@ -1441,7 +1441,7 @@ _EXPLOSIVE_DHF_KJ_MOL: dict[tuple, float] = {
     # V6.06.01).  The 15.7 kJ/mol difference contributed ~2 % to the Q_det
     # overestimate for TATB.  The −139.0 value is now the calibration reference.
     (6, 6, 6, 6):  -139.0,   # TATB  (triaminotrinitrobenzene) [LASL Dobratz 1985]
-    (7, 5, 5, 8):  -37.7,    # Tetryl
+    (7, 5, 5, 8):  +33.7,    # Tetryl (EXPLO5 V6.06.01 DB convention, +117.3 kJ/kg)
     # 1,3,6,8-tetranitrocarbazole (TNC): Šarlauskas et al. (2025),
     # Central European Journal of Energetic Materials 22(4), 470–495.
     (12, 5, 5, 8): -18.9,
@@ -2897,6 +2897,7 @@ def predict_products_chno(
     Q_kJ_g: "float | None" = None,
     rho_g_cm3: "float | None" = None,
     D_m_s: "float | None" = None,
+    hf_match_formula: "dict[str, float] | None" = None,
 ) -> DetonationProducts:
     """Predict CJ detonation products for a CHNO explosive via Gibbs minimisation.
 
@@ -2993,23 +2994,6 @@ def predict_products_chno(
                 hf_known = _hf
                 break
 
-    # True compound MW for the absolute-enthalpy energy balance (Bug A fix).
-    # When mw_g_mol = 1.0 (per-gram blend convention) the ΔHf° table gives
-    # kJ/mol of the pure compound (e.g. +70.7 kJ/mol for RDX at MW=222.12 g/mol).
-    # Using hf_known / mw_g_mol = 70.7 / 1.0 = 70.7 kJ/g is 222× too large
-    # and drives T_CJ to the bisection ceiling.  We must always divide by the
-    # compound's true MW (computed from formula_key atom counts × atomic weights).
-    # For the per-mol call (mw_g_mol = 222.12), both paths give the same result:
-    #   formula_key MW ≈ 222.117, mw_g_mol = 222.12 → difference < 0.002 %.
-    _AW_CHNO = (12.011, 1.008, 14.007, 15.999)   # C H N O
-    _compound_mw: float = (
-        sum(formula_key[i] * _AW_CHNO[i] for i in range(4))
-        if hf_known is not None and any(formula_key)
-        else mw_g_mol
-    )
-    if _compound_mw <= 0:
-        _compound_mw = mw_g_mol
-
     # ── Blend ΔHf° for multi-component formulations (Fix C) ─────────────────
     # When hf_known is still None after all lookup attempts (e.g. Comp-B, a
     # non-integer formula key), try to express b[] as a two-component convex
@@ -3026,11 +3010,31 @@ def predict_products_chno(
         _hf_blend_kj_g, _pv_blend_from_decomp = _blend_hf_kj_g_from_vector(b)
 
     # When the blend decomposition succeeded, treat it like a known ΔHf°:
-    # hf_kj_g is already in kJ/g so _compound_mw must be 1.0 to avoid
+    # hf_kj_g is already in kJ/g so _compound_mw is set to 1.0 below to avoid
     # double-division in hf_known / _compound_mw later.
-    if _hf_blend_kj_g is not None and hf_known is None:
+    _hf_blend_matched = _hf_blend_kj_g is not None and hf_known is None
+    if _hf_blend_matched:
         hf_known = _hf_blend_kj_g
-        _compound_mw = 1.0   # kJ/g already; division by 1.0 is identity
+
+    # True compound MW for the absolute-enthalpy energy balance (Bug A fix).
+    # When mw_g_mol = 1.0 (per-gram blend convention) the ΔHf° table gives
+    # kJ/mol of the pure compound (e.g. +70.7 kJ/mol for RDX at MW=222.12 g/mol).
+    # Using hf_known / mw_g_mol = 70.7 / 1.0 = 70.7 kJ/g is 222× too large
+    # and drives T_CJ to the bisection ceiling.  We must always divide by the
+    # compound's true MW (computed from formula_key atom counts × atomic weights).
+    # For the per-mol call (mw_g_mol = 222.12), both paths give the same result:
+    #   formula_key MW ≈ 222.117, mw_g_mol = 222.12 → difference < 0.002 %.
+    # When the blend-decomposition tier matched (_hf_blend_matched), hf_known
+    # is already in kJ/g, so _compound_mw must be 1.0 (identity division).
+    _AW_CHNO = (12.011, 1.008, 14.007, 15.999)   # C H N O
+    _compound_mw: float = (
+        1.0 if _hf_blend_matched else
+        sum(formula_key[i] * _AW_CHNO[i] for i in range(4))
+        if hf_known is not None and any(formula_key)
+        else mw_g_mol
+    )
+    if _compound_mw <= 0:
+        _compound_mw = mw_g_mol
 
     # ── Oxygen-balance classification (Fix B) ────────────────────────────────
     # Standard oxygen balance (Lothrop & Handrick 1949 convention):
@@ -3059,21 +3063,6 @@ def predict_products_chno(
     # "nitramine class": OB > −30 % — suppress V_CJ outer-loop drift
     _is_nitramine_class = _OB_pct > -30.0
 
-    # ── Per-compound PV_BLEND factor (Fix A) ─────────────────────────────────
-    # Look up the calibrated blend factor for this compound.  The table
-    # (_PV_BLEND_MAP, keyed by formula tuple) stores values calibrated against
-    # EXPLO5 V6.06.01 T_CJ references at TMD density; 0.25 is the fallback for
-    # blends and compounds not yet individually calibrated.
-    #
-    # For two-component blends identified by _blend_hf_kj_g_from_vector (Fix C),
-    # the decomposed mass-weighted PV blend factor is used instead — it is
-    # physically equivalent to weighting each component's calibrated factor by
-    # its mass fraction.  For Comp-B: 0.60×0.753 + 0.40×0.292 ≈ 0.569.
-    if _pv_blend_from_decomp is not None:
-        _pv_blend: float = _pv_blend_from_decomp
-    else:
-        _pv_blend = _PV_BLEND_MAP.get(formula_key, 0.25)
-
     # Hugoniot PV-work correction — Q-eff (sensible-heat) path only.
     #   Full Rankine-Hugoniot: ½ P_CJ (V₀ − V_CJ) = D²/32×10⁻⁶ kJ/g
     #
@@ -3092,12 +3081,35 @@ def predict_products_chno(
     if D_m_s is not None and D_m_s > 1000.0 and rho_g_cm3 is not None:
         P_cj_kj_gpa = rho_g_cm3 * (D_m_s / 1000.0) ** 2 / 4.0
 
-    # Resolved BKW-consistent CJ volume (set during coupled iteration below).
-    v_cj_bkw: float = 0.0
+    # ── T_CJ solve, factored so it can be retried with a different ΔHf°
+    # attribution (see hf_match_formula fallback tier below) ────────────────
+    # T_hi bracket bounds mirror _find_tcj_abs (5500 K) / _find_tcj (5000 K)
+    # defaults; used both to run the solve and to detect bracket saturation.
+    def _run_tcj_solve(
+        hf_known_v: "float | None", compound_mw_v: float,
+        pv_blend_from_decomp_v: "float | None", formula_key_v: tuple,
+    ) -> "tuple[float, dict, float, float, bool, bool]":
+        """Returns (T_cj, gas_mol_g, n_C_cond, v_cj_bkw, solver_ok, saturated)."""
+        # ── Per-compound PV_BLEND factor (Fix A) ─────────────────────────────
+        # Look up the calibrated blend factor for this compound.  The table
+        # (_PV_BLEND_MAP, keyed by formula tuple) stores values calibrated
+        # against EXPLO5 V6.06.01 T_CJ references at TMD density; 0.25 is the
+        # fallback for blends and compounds not yet individually calibrated.
+        #
+        # For two-component blends identified by _blend_hf_kj_g_from_vector
+        # (Fix C), the decomposed mass-weighted PV blend factor is used
+        # instead — physically equivalent to weighting each component's
+        # calibrated factor by its mass fraction.  For Comp-B:
+        # 0.60×0.753 + 0.40×0.292 ≈ 0.569.
+        if pv_blend_from_decomp_v is not None:
+            _pv_blend: float = pv_blend_from_decomp_v
+        else:
+            _pv_blend = _PV_BLEND_MAP.get(formula_key_v, 0.25)
 
-    _solver_ok_all = True   # accumulated convergence flag across all solver calls
-    try:
-        if hf_known is not None:
+        v_cj_bkw: float = 0.0
+        _solver_ok_all = True   # accumulated convergence flag across all solver calls
+        T_hi_bound = 5500.0 if hf_known_v is not None else 5000.0
+        if hf_known_v is not None:
             # ── BKW self-consistent CJ iteration ─────────────────────────────
             # EXPLO5 solves (T_CJ, V_CJ, products) jointly so that
             #   P_BKW(T_CJ, V_CJ, products) = P_CJ  (from the KJ/RH framework)
@@ -3124,7 +3136,7 @@ def predict_products_chno(
             #   (for display and compression-energy fields).
             pv_abs_kj_g = (D_m_s ** 2 / (300.0 * 1e6)
                            if D_m_s is not None and D_m_s > 1000.0 else 0.0)
-            hf_kj_g = hf_known / _compound_mw + pv_abs_kj_g
+            hf_kj_g = hf_known_v / compound_mw_v + pv_abs_kj_g
             T_cj, gas_mol_g, n_C_cond, _ok0 = _find_tcj_abs(
                 b, hf_kj_g, V_cj, P_GPa=P_cj_kj_gpa,
                 rho0_g_cm3=rho_g_cm3 if rho_g_cm3 is not None else 0.0,
@@ -3158,7 +3170,7 @@ def predict_products_chno(
                         + (1.0 - _pv_blend) * pv_abs_kj_g
                     )
                     T_new, gas_new, nc_new, _ok_inner = _find_tcj_abs(
-                        b, hf_known / _compound_mw + pv_fixed, V_cj,
+                        b, hf_known_v / compound_mw_v + pv_fixed, V_cj,
                         P_GPa=P_cj_kj_gpa,
                         rho0_g_cm3=rho_g_cm3 if rho_g_cm3 is not None else 0.0,
                     )
@@ -3199,7 +3211,7 @@ def predict_products_chno(
                             + (1.0 - _pv_blend) * pv_abs_kj_g
                         )
                         T_new, gas_new, nc_new, _ok_inner = _find_tcj_abs(
-                            b, hf_known / _compound_mw + pv_new, V_cj,
+                            b, hf_known_v / compound_mw_v + pv_new, V_cj,
                             P_GPa=P_cj_kj_gpa,
                             rho0_g_cm3=rho_g_cm3 if rho_g_cm3 is not None else 0.0,
                         )
@@ -3222,8 +3234,95 @@ def predict_products_chno(
             )
             if not _ok_q:
                 _solver_ok_all = False
+        saturated = T_cj >= T_hi_bound - 2.0
+        return T_cj, gas_mol_g, n_C_cond, v_cj_bkw, _solver_ok_all, saturated
+
+    try:
+        T_cj, gas_mol_g, n_C_cond, v_cj_bkw, _solver_ok_all, _saturated1 = _run_tcj_solve(
+            hf_known, _compound_mw, _pv_blend_from_decomp, formula_key
+        )
     except Exception:
         return _predict_products_sr(formula, mw_g_mol)
+
+    # ── hf_match_formula fallback tier (diluted single-HE + inert binder) ───
+    # The solve above used ΔHf° attribution resolved from the *diluted* `b`
+    # vector (primary HE plus any inert binder/filler atoms, all on the "per
+    # gram of HE" basis used by detonation.py). For a two-explosive blend
+    # (Comp-B) or a lightly diluted single HE (RDX/Wax, HMX/Wax at ≤5-9%
+    # binder) that diluted vector still lands close enough to a real known
+    # tie-line for _blend_hf_kj_g_from_vector to match correctly, and the
+    # resulting T_CJ is already reasonable — leave that calibrated behaviour
+    # untouched (retrying would occasionally make an already-good result
+    # worse, since the "per gram HE" energy-balance convention does not
+    # generalise cleanly to every binder ratio).
+    #
+    # But for a single HE diluted by MULTIPLE non-explosive binders/fillers
+    # (e.g. HMX/PU/Wax/Graphite) or an HE whose blend-decomposition finds no
+    # usable tie-line at all (e.g. CL-20/PU, CL-20/Wax), the first solve
+    # above silently saturates at its T_hi bracket bound (returned exactly
+    # T_hi because the residual never changes sign) — a >1000 K error that
+    # must not be presented as a real result (see module docstring on Q_KJ
+    # overshoot, and the plan's "T_CJ solver must never silently return its
+    # bracket bound" requirement). Retry with `hf_match_formula` — the
+    # *undiluted* HE-only elemental composition the caller may supply — so
+    # the true HE's own ΔHf°/MW/PV-blend factor is used instead. The diluted
+    # `b` vector is still used for OB%, nitramine classification, and the
+    # Gibbs solver's product-distribution balance; only the ΔHf° attribution
+    # is redirected, and only as a rescue for a saturated first attempt.
+    if _saturated1 and hf_match_formula is not None:
+        _hf_match_b = _np.array([
+            float(hf_match_formula.get("C", 0)) * scale,
+            float(hf_match_formula.get("H", 0)) * scale,
+            float(hf_match_formula.get("N", 0)) * scale,
+            float(hf_match_formula.get("O", 0)) * scale,
+        ])
+        if _hf_match_b.sum() > 0.0:
+            _hf_known2: "float | None" = None
+            _formula_key2 = formula_key
+            _AW = (12.011, 1.008, 14.007, 15.999)
+            for _fk, _hf in _EXPLOSIVE_DHF_KJ_MOL.items():
+                _fmw = sum(_fk[i] * _AW[i] for i in range(4))
+                if _fmw <= 0:
+                    continue
+                _fb = [_fk[i] / _fmw for i in range(4)]
+                if all(
+                    abs(_hf_match_b[i] - _fb[i]) <= 1e-3 * max(_fb[i], 1e-12)
+                    for i in range(4)
+                ):
+                    _formula_key2 = _fk
+                    _hf_known2 = _hf
+                    break
+            _pv_blend_from_decomp2: "float | None" = None
+            _compound_mw2 = _compound_mw
+            if _hf_known2 is None:
+                _hf_blend_kj_g2, _pv_blend_from_decomp2 = _blend_hf_kj_g_from_vector(_hf_match_b)
+                if _hf_blend_kj_g2 is not None:
+                    _hf_known2 = _hf_blend_kj_g2
+                    _compound_mw2 = 1.0
+            else:
+                _compound_mw2 = sum(_formula_key2[i] * _AW_CHNO[i] for i in range(4))
+                if _compound_mw2 <= 0:
+                    _compound_mw2 = mw_g_mol
+            if _hf_known2 is not None:
+                _solve2 = _run_tcj_solve(_hf_known2, _compound_mw2, _pv_blend_from_decomp2, _formula_key2)
+                if _solve2 is not None:
+                    T_cj2, gas_mol_g2, n_C_cond2, v_cj_bkw2, _solver_ok_all2, _saturated2 = _solve2
+                    # Always prefer the retry over a silently-pinned bracket
+                    # bound — even an imperfectly-converged non-saturated
+                    # result is far more informative than the first attempt's
+                    # bound-saturated one. Flag non-convergence explicitly if
+                    # the retry itself also saturates (rare; still surfaced
+                    # via solver_converged=False rather than hidden).
+                    T_cj, gas_mol_g, n_C_cond, v_cj_bkw = T_cj2, gas_mol_g2, n_C_cond2, v_cj_bkw2
+                    _solver_ok_all = _solver_ok_all2 and not _saturated2
+                    _saturated1 = _saturated2
+
+    # If the T_CJ solve still saturated its bracket bound after the rescue
+    # attempt (or no hf_match_formula rescue was available), the returned
+    # T_CJ is not a genuine converged answer — surface this via
+    # solver_converged=False rather than silently presenting the bound.
+    if _saturated1:
+        _solver_ok_all = False
 
     condensed: dict[str, float] = {}
     if n_C_cond > 1e-9:

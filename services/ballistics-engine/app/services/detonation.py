@@ -1166,6 +1166,45 @@ _CHNO_FORMULA: dict[str, dict[str, float]] = {
     # Polyisobutylene (PIB): C4H8 per unit (MW 56.11)
     "polyisobutylene":           {"C": 4,  "H": 8,  "N": 0, "O": 0, "MW": 56.11},
     "pib":                       {"C": 4,  "H": 8,  "N": 0, "O": 0, "MW": 56.11},
+    # ── Cured polyurethane (PU) binders ─────────────────────────────────────
+    # PU catalog entries carry formula="N/A"/"CnHmNpOq" in the reactants DB
+    # (composition is proprietary/lot-variable) — that placeholder previously
+    # left PU components with zero CHNO atoms, tripping the "could not be
+    # resolved to a CHNO formula" warning and excluding them from the Gibbs
+    # solver entirely (e.g. HMX/PU/Wax/Graphite pinned T_CJ at the 5000 K
+    # solver bracket bound instead of converging near EXPLO5's 3533 K).
+    # Representative elemental compositions below (100 g basis) assume the
+    # literature-typical 90:10 (or 85:10:5) mass ratio of HTPB prepolymer
+    # to isocyanate curative used in composite-propellant PU binders
+    # (Sutton & Biblarz, "Rocket Propulsion Elements"; Kubota, "Propellants
+    # and Explosives", isocyanate-index range 8-12 wt%). These are
+    # approximations for Gibbs-solver atom accounting, not certified values
+    # for a specific formulation lot — replace with lot-specific data when
+    # available.
+    # Generic PU / HTPB+MDI (90:10 by mass): C7.255 H10.384 N0.080 O0.080
+    "pu":                        {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
+    "polyurethane":              {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
+    "polyurethanebindergeneric": {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
+    "pubinder":                  {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
+    "pumatrix":                  {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
+    "polyurethanegeneric":       {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
+    "polyurethanebinder":        {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
+    # PU-HTPB / "Polyurethane (HTPB+MDI)": same HTPB:MDI chemistry as generic PU
+    "puhtpb":                    {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
+    "htpbpu":                    {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
+    "htpbmdi":                   {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
+    "htpbpolyurethane":          {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
+    # PU-HTPB-IPDI / "Polyurethane (HTPB+IPDI)" (90:10 HTPB:IPDI by mass)
+    "puhtpbipdi":                {"C": 7.196, "H": 10.794, "N": 0.090, "O": 0.090, "MW": 100.0},
+    "htpbipdibinder":            {"C": 7.196, "H": 10.794, "N": 0.090, "O": 0.090, "MW": 100.0},
+    # PU-TDI / "Polyurethane (HTPB/TDI)" (90:10 HTPB:TDI by mass)
+    "putdi":                     {"C": 7.173, "H": 10.328, "N": 0.115, "O": 0.115, "MW": 100.0},
+    "htpbtdi":                   {"C": 7.173, "H": 10.328, "N": 0.115, "O": 0.115, "MW": 100.0},
+    "htpbtdipu":                 {"C": 7.173, "H": 10.328, "N": 0.115, "O": 0.115, "MW": 100.0},
+    # PU-MDI / "Polyurethane (HTPB/MDI/BDO)" (85:10:5 HTPB:MDI:BDO by mass)
+    "pumdi":                     {"C": 7.107, "H": 10.383, "N": 0.080, "O": 0.191, "MW": 100.0},
+    "htpbmdibdo":                {"C": 7.107, "H": 10.383, "N": 0.080, "O": 0.191, "MW": 100.0},
+    "htpbmdipu":                 {"C": 7.107, "H": 10.383, "N": 0.080, "O": 0.191, "MW": 100.0},
 }
 
 # ---------------------------------------------------------------------------
@@ -1340,6 +1379,19 @@ _HMX_GRADE_ALIAS_NORMALIZED: frozenset[str] = frozenset(
 # ---------------------------------------------------------------------------
 _HF_KJ_MOL: dict[str, float] = {
     # Sources: EXPLO5 V6.06.01 Appendix A (confirmed); NIST WebBook; Dobratz LLNL (1985).
+    #
+    # NOTE (Task #819): this table (solid/crystalline ΔHf°, used for Hf/Ef
+    # display and Q_det_calorimetric) intentionally differs from
+    # bkw_eos.py::_EXPLOSIVE_DHF_KJ_MOL for HMX and TATB. The bkw_eos table
+    # feeds the T_CJ absolute-enthalpy energy balance and was calibrated
+    # (bisected against EXPLO5 BKWN T_CJ) rather than sourced from a single
+    # literature ΔHf° convention — e.g. HMX's +104.8 there is close to
+    # ΔHf°(solid) + ΔH_sublimation (≈75 + 30 kJ/mol), consistent with a
+    # gas-phase/energy-balance convention, while this table's +74.9 kJ/mol is
+    # the standard crystalline ΔfH° (NIST WebBook / Dobratz LLNL) that
+    # EXPLO5's own reported Hf output also uses. Do not "unify" these two
+    # tables without fresh EXPLO5 ground-truth data — they serve different
+    # purposes and were independently calibrated against different targets.
     # TNT: −261.3 kJ/kg × 227.13 g/mol = −59.4 kJ/mol (CONFIRMED EXPLO5 V6.06.01)
     "tnt":                               -59.4,
     "tntequivalent":                     -59.4,
@@ -1365,7 +1417,7 @@ _HF_KJ_MOL: dict[str, float] = {
     "nitroguanidine":                    -92.6,
     "fox7":                             -133.0,
     "dnan":                             -226.0,
-    "tetryl":                            -37.7,
+    "tetryl":                            +33.7,
     # 1,3,6,8-tetranitrocarbazole: Šarlauskas et al. (2025), CEJEM 22(4).
     "tnc":                               -18.9,
     "1,3,6,8tetranitrocarbazole":        -18.9,
@@ -2227,6 +2279,18 @@ def compute_cj(
         # Effective/harmonic-mean MW of the HE fraction (g/mol)
         _he_formula_mw = 1.0 / _he_mw_inv if _he_mw_inv > 0 else 100.0
 
+        # Pure-HE-only elemental composition (no binder/filler atoms), captured
+        # before the inert-component loop below dilutes _blend_C/H/N/O. Passed
+        # as hf_match_formula so predict_products_chno resolves ΔHf°/MW/PV-blend
+        # against the true HE fingerprint instead of the diluted blend vector
+        # (which drifts off any known compound's tie-line once binder atoms are
+        # added and silently falls to the empirical Q_KJ path — see
+        # bkw_eos.py::predict_products_chno's hf_match_formula override notes).
+        _he_only_formula = {
+            "C": _blend_C, "H": _blend_H,
+            "N": _blend_N, "O": _blend_O,
+        }
+
         # ── Include inert binder / filler CHNO atoms ─────────────────────────
         # Components without KJ params (waxes, polymers, etc.) are absent from
         # det_name_fracs, so their C/H atoms are missing from the blend formula.
@@ -2290,6 +2354,7 @@ def compute_cj(
             Q_kJ_g=Q_blend * 4.184e-3,
             rho_g_cm3=rho,
             D_m_s=D_km_s * 1000.0,
+            hf_match_formula=_he_only_formula,
         )
         _entries, _excl = _bkw_format_product_table(
             _bkw_prods.gaseous,
