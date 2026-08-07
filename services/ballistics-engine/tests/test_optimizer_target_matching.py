@@ -128,6 +128,80 @@ class TestGasGeneratingClassCanMatchPropulsionTargets(unittest.TestCase):
         self.assertFalse(top.get("propulsion_not_applicable"))
         self.assertIsInstance(result["feasible"], bool)
 
+    def test_composite_isp_target_within_reach_reports_feasible_true(self):
+        """Happy-path: a loose, easily-reachable Isp target for a
+        gas-generating class must report feasible=True with an empty/None
+        bottleneck_targets list — confirms 'feasible' isn't hardcoded False
+        and the tolerance-boundary logic actually accepts a real match."""
+        result = run_optimizer(
+            pool=_composite_pool(),
+            objective="match_targets",
+            propellant_class="composite",
+            targets=[{"parameter": "isp", "target_value": 250.0, "tolerance_pct": 50.0, "priority": "primary"}],
+            method="grid_slsqp",
+            top_n=5,
+        )
+        self.assertTrue(result["feasible"])
+        self.assertFalse(result["bottleneck_targets"])
+        top = result["candidates"][0]
+        self.assertTrue(top["feasible"])
+        self.assertTrue(all(d["within_tolerance"] for d in top["target_results"]))
+
+
+class TestDetonationEvalBudgetCapping(unittest.TestCase):
+    """A detonation-category target (cj_velocity, cj_pressure, ...) forces a
+    full compute_cj() Chapman-Jouguet evaluation per candidate, which costs
+    ~150-200 ms vs sub-ms for thermochemistry-only evaluation. run_optimizer
+    must cap its evaluation budget substantially in this case (grid search:
+    150 vs 5000) and disclose the trade-off in the response note, rather than
+    silently taking minutes to run or silently truncating without saying so."""
+
+    def _rdx_htpb_pool(self):
+        return [
+            {"component": "RDX", "role": "filler", "min_fraction": 0.60, "max_fraction": 0.80},
+            {"component": "HTPB", "role": "binder", "min_fraction": 0.08, "max_fraction": 0.20},
+            {"component": "DOA", "role": "plasticiser", "min_fraction": 0.02, "max_fraction": 0.10},
+        ]
+
+    def test_detonation_target_caps_bayesian_eval_budget_and_discloses_it(self):
+        # Bayesian search runs exactly `max_evals` evaluations (its main loop
+        # is `while evals < max_evals`), so it directly exercises the
+        # need_detonation budget cap (150) rather than a grid whose size is
+        # driven by pool combinatorics.
+        result = run_optimizer(
+            pool=self._rdx_htpb_pool(),
+            objective="match_targets",
+            propellant_class="rdx_based",
+            targets=[{"parameter": "cj_pressure", "target_value": 30.0, "tolerance_pct": 10.0, "priority": "primary"}],
+            method="bayesian",
+            top_n=5,
+        )
+        # n_evaluated = total_evals (capped at 150) + up to 5 refinement attempts.
+        self.assertLessEqual(result["n_evaluated"], 150 + 5)
+        self.assertIn("budget reduced", result["note"])
+        self.assertIn("Chapman-Jouguet", result["note"])
+
+    def test_propulsion_only_target_does_not_cap_bayesian_budget_or_mention_it(self):
+        result = run_optimizer(
+            pool=self._rdx_htpb_pool(),
+            objective="match_targets",
+            propellant_class="rdx_based",
+            targets=[{"parameter": "isp", "target_value": 250.0, "tolerance_pct": 10.0, "priority": "primary"}],
+            method="bayesian",
+            top_n=5,
+        )
+        self.assertNotIn("budget reduced", result["note"])
+        # Uncapped bayesian budget (max(n_initial_points+200, 300) = 300 by
+        # default) is strictly larger than the 150-eval detonation cap.
+        self.assertGreater(result["n_evaluated"], 150 + 5)
+
+    def test_needs_detonation_eval_drives_the_cap_decision(self):
+        """Sanity check that the capping predicate lines up with the public
+        needs_detonation_eval() helper other callers (e.g. the router) rely on."""
+        from app.services.optimizer import needs_detonation_eval
+        self.assertTrue(needs_detonation_eval([{"parameter": "cj_pressure", "target_value": 30.0}]))
+        self.assertFalse(needs_detonation_eval([{"parameter": "isp", "target_value": 250.0}]))
+
 
 if __name__ == "__main__":
     unittest.main()
