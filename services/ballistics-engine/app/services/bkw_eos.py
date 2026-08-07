@@ -1475,6 +1475,14 @@ _EXPLOSIVE_DHF_KJ_MOL: dict[tuple, float] = {
     # Confirmed within ±10 kJ/mol from Dobratz (LASL UCRL-52997, 1985) analogues.
     # Secondary source verification is tracked in Task #769.
     (7, 5, 3, 7):  -179.0,   # TNC   (2,4,6-trinitrocresol)
+    # Octanitrocubane (ONC, C8N8O16): no EXPLO5/experimental T_CJ ground
+    # truth exists to calibrate against (never synthesised beyond mg scale),
+    # so this uses the same +100.0 kJ/mol engineering estimate as
+    # detonation.py::_HF_KJ_MOL rather than the dual-convention split used
+    # for HMX/CL-20 above (that split exists specifically to reconcile a
+    # T_CJ-energy-balance calibration against a literature Hf convention;
+    # with no calibration target for ONC there is nothing to reconcile).
+    (8, 0, 8, 16): +100.0,   # ONC   (octanitrocubane)
 }
 
 
@@ -1520,6 +1528,10 @@ _PV_BLEND_MAP: dict[tuple, float] = {
     (6, 6, 12, 12): 0.0000, # CL-20 OB −11 %  T_CJ 4 086 K ✓ (dedicated, not RDX)
     (3, 5, 3, 9):  0.25,    # NG    aromatic-class default
     (1, 3, 1, 2):  0.25,    # NM    aromatic-class default
+    # ONC (OB 0%, cage nitramine analogue): no EXPLO5 T_CJ target exists to
+    # bisect against, so this follows the nitramine-class pattern already
+    # established for HMX/PETN/CL-20 (all OB > -30%, all floored to 0.0).
+    (8, 0, 8, 16): 0.0000,  # ONC   OB 0%    (nitramine-class default, no ground truth)
 }
 
 

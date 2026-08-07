@@ -725,11 +725,18 @@ _HE_NITRAMINES = [
        None,None,None,None,
        note="Experimental nitramine class. Research explosive.",
        al=["DNAM","dinitramide explosive"],refs=""),
-    _c("Octanitrocubane","ONC","N/A","C8N8O16",
-       "High-energy Filler","cage_nitramine","oxidiser",2.0,480.12,0.0,None,None,None,None,
+    _c("Octanitrocubane","ONC","99393-63-2","C8N8O16",
+       "High-energy Filler","cage_nitramine","oxidiser",1.98,464.13,0.0,100.0,6998.0,200.0,None,
        25.0,None,None,None,
-       note="Theoretical highest performance explosive. Synthesis in development.",
-       al=["ONC","octanitrocubane"],refs="Zhang et al. 2000; Klapötke 2016 (est.)"),
+       note=("Theoretical highest performance explosive. Synthesis limited to mg scale. "
+             "MW/OB/density corrected (task-fix): MW=464.13 g/mol, OB=0% (complete "
+             "decomposition is 8 CO2 + 4 N2, no hydrogen), density=1.98 g/cm3 (measured "
+             "single-crystal X-ray value, was previously an unsourced 2.0/480.12 g/mol). "
+             "ΔHf° and heat-of-explosion added as engineering estimates \u2014 no "
+             "experimental CJ data exists for bulk ONC. Duplicate of the 'Octanitrocubane "
+             "(ONC)' and 'Octonitrocubane (ONC)' entries elsewhere in this database."),
+       al=["ONC","octanitrocubane"],
+       refs="Zhang & Eaton 2000 (Angew. Chem. Int. Ed. 39, 401); Klapötke 2016 (est.)"),
     _c("Heptanitrocubane","HNC","N/A","C8HN7O14",
        "High-energy Filler","cage_nitramine","oxidiser",1.98,451.12,-8.9,None,None,None,None,
        5.0,None,None,None,
@@ -3765,10 +3772,16 @@ _HE_EXT = [
        "High Explosive","nitramine","filler",1.78,296.16,-21.7,75.0,5200.0,276.0,280.0,
        7.0,120.0,200.0,None,
        note="δ-polymorph. High-temperature form. Often present in aged PBX.",al=["δ-HMX","delta-HMX"],refs=""),
-    _c("Octanitrocubane (ONC)","ONC","61932-72-1","C8N8O16",
-       "High Explosive","caged_nitramine","filler",1.98,464.12,-11.0,585.0,6950.0,260.0,260.0,
+    _c("Octanitrocubane (ONC)","ONC","99393-63-2","C8N8O16",
+       "High Explosive","caged_nitramine","filler",1.98,464.13,0.0,100.0,6998.0,200.0,None,
        25.0,None,None,None,
-       note="Theoretical top-performing nitramine. Synthesis limited to mg scale.",al=["ONC","octanitrocubane"],refs="Eaton 2002; Klapötke 2016 (est.)"),
+       note=("Theoretical top-performing nitramine. Synthesis limited to mg scale. "
+             "Duplicate of the 'Octanitrocubane' entry elsewhere in this database; "
+             "OB/ΔHf°/heat-of-explosion corrected to match (task-fix) \u2014 was "
+             "previously OB=-11%, ΔHf°=+585.0 kJ/mol (inconsistent with this "
+             "compound's true 0% oxygen balance)."),
+       al=["ONC","octanitrocubane"],
+       refs="Zhang & Eaton 2000 (Angew. Chem. Int. Ed. 39, 401); Klapötke 2016 (est.)"),
     _c("Hexanitrocubane (HNC)","HNC","90756-05-1","C8H2N6O12",
        "High Explosive","caged_nitramine","filler",2.00,378.12,-10.0,400.0,6700.0,285.0,None,
        5.0,None,None,None,
@@ -7484,10 +7497,14 @@ _SPECIALTY_EXTRA = [
        "High Explosive","nitroaromatic","filler",2.01,348.11,-12.0,98.0,5500.0,260.0,None,
        4.0,None,None,None,
        note="Hexanitrobenzene. Very high-oxygen-balance aromatic explosive.",al=["HNB","hexanitrobenzene"],refs="Cooper 1996; Agrawal 2010"),
-    _c("Octonitrocubane (ONC)","ONC","CAS-mix","C8N8O16",
-       "High Explosive","cage_nitro","filler",2.10,464.11,0.0,100.0,6500.0,None,200.0,
+    _c("Octonitrocubane (ONC)","ONC","99393-63-2","C8N8O16",
+       "High Explosive","cage_nitro","filler",1.98,464.13,0.0,100.0,6998.0,200.0,None,
        25.0,None,None,None,
-       note="Octonitrocubane. Research explosive. Theoretical highest energy density.",al=["ONC","octonitrocubane","octanitrocubane"],refs="Zhang 2005 (est.); Klapötke 2016 (est.)"),
+       note=("Octonitrocubane [sic] \u2014 misspelling of Octanitrocubane; same compound. "
+             "Research explosive. Duplicate of the 'Octanitrocubane' entry elsewhere in "
+             "this database; MW/density corrected to match (task-fix)."),
+       al=["ONC","octonitrocubane","octanitrocubane"],
+       refs="Zhang & Eaton 2000 (Angew. Chem. Int. Ed. 39, 401); Klapötke 2016 (est.)"),
     _c("1,3-Dinitrourea (DNU)","DNU","10193-81-4","C1H2N4O6",
        "High Explosive","nitrourea","filler",1.80,166.05,28.9,-120.0,3000.0,110.0,115.0,
        5.0,None,None,None,

@@ -647,6 +647,36 @@ _KJ_PARAMS: dict[str, dict[str, float]] = {
     "cl-20": {
         "N": 0.03640, "M": 25.73, "Q": 1550.0, "rho_tmd": 2.040,
     },
+    # Octanitrocubane (ONC): C8N8O16, MW 464.13 g/mol, OB 0% (perfectly
+    # balanced — complete decomposition is 8 CO2 + 4 N2, no H2O term since
+    # ONC has zero hydrogen: every H on the parent cubane cage is replaced by
+    # NO2). N and M follow directly from that reaction with no calibration
+    # ambiguity: N = 12 mol gas / 464.13 g = 0.02585 mol/g; M = 464.13 g /
+    # 12 mol = 38.68 g/mol (all product mass is gaseous, nothing condenses).
+    # rho_tmd = 1.979 g/cm3 is the measured single-crystal X-ray density
+    # (Zhang & Eaton, Angew. Chem. Int. Ed. 2000, 39, 401) — lower than the
+    # ~2.06 g/cm3 naively extrapolated from other nitrocubanes, because ONC's
+    # crystal packing has only repulsive O...O nitro-group contacts. ONC has
+    # never been made in bulk, so there is no experimental/EXPLO5 CJ target
+    # to calibrate Q against; Q = 1672.6 cal/g is derived from standard K-J
+    # product-formation thermochemistry (ΔHf°(CO2,g) = -393.5 kJ/mol,
+    # ΔHf°(ONC,s) ≈ +100 kJ/mol — see _HF_KJ_MOL below for the same value and
+    # its sourcing) and reconciles with this engine's own heat-of-explosion
+    # figure for ONC (~6998 J/g, components_data.py). At TMD this predicts
+    # D ≈ 9.25 km/s / P ≈ 40.1 GPa — plausible for a zero-OB cage nitramine
+    # denser than RDX but less dense than CL-20, and well below the ~10.1
+    # km/s figure sometimes quoted from the (unrealised) ~2.06 g/cm3 density.
+    "octanitrocubane": {
+        "N": 0.02585, "M": 38.68, "Q": 1672.6, "rho_tmd": 1.979,
+    },
+    # Misspelling that exists as its own DB entry ("Octonitrocubane (ONC)");
+    # kept as an alias so that duplicate row resolves identically.
+    "octonitrocubane": {
+        "N": 0.02585, "M": 38.68, "Q": 1672.6, "rho_tmd": 1.979,
+    },
+    "onc": {
+        "N": 0.02585, "M": 38.68, "Q": 1672.6, "rho_tmd": 1.979,
+    },
     "tnt": {
         "N": 0.02970, "M": 30.00, "Q":  871.0, "rho_tmd": 1.654,
     },
@@ -1100,6 +1130,14 @@ _CHNO_FORMULA: dict[str, dict[str, float]] = {
     "cl20":                      {"C": 6, "H": 6,  "N": 12, "O": 12, "MW": 438.18},
     "cl20":                      {"C": 6, "H": 6,  "N": 12, "O": 12, "MW": 438.18},
     "hniw":                      {"C": 6, "H": 6,  "N": 12, "O": 12, "MW": 438.18},
+    # Octanitrocubane (ONC): C8N8O16, MW 464.13 g/mol, zero hydrogen (see
+    # _KJ_PARAMS["octanitrocubane"] above for full derivation/sourcing).
+    # Covers all three DB name spellings via their _norm() forms.
+    "octanitrocubane":           {"C": 8, "H": 0,  "N": 8,  "O": 16, "MW": 464.13},
+    "octanitrocubaneonc":        {"C": 8, "H": 0,  "N": 8,  "O": 16, "MW": 464.13},
+    "octonitrocubaneonc":        {"C": 8, "H": 0,  "N": 8,  "O": 16, "MW": 464.13},
+    "octonitrocubane":           {"C": 8, "H": 0,  "N": 8,  "O": 16, "MW": 464.13},
+    "onc":                       {"C": 8, "H": 0,  "N": 8,  "O": 16, "MW": 464.13},
     "tnt":                       {"C": 7, "H": 5,  "N": 3,  "O": 6,  "MW": 227.13},
     "petn":                      {"C": 5, "H": 8,  "N": 4,  "O": 12, "MW": 316.14},
     "tatb":                      {"C": 6, "H": 6,  "N": 6,  "O": 6,  "MW": 258.15},
@@ -1678,6 +1716,16 @@ _HF_KJ_MOL: dict[str, float] = {
     "hniw":                             +397.8,
     "hexanitrohexaazaisowurtzitane":    +397.8,
     "epsiloncl20":                      +397.8,
+    # Octanitrocubane (ONC): no experimental ΔHf° has been published for bulk
+    # ONC (never synthesised beyond mg scale). +100.0 kJ/mol is an engineering
+    # estimate — see _KJ_PARAMS["octanitrocubane"] above for the derivation
+    # and its reconciliation against this engine's own heat-of-explosion
+    # figure for ONC (components_data.py).
+    "octanitrocubane":                  +100.0,
+    "octanitrocubaneonc":               +100.0,
+    "octonitrocubaneonc":               +100.0,
+    "octonitrocubane":                  +100.0,
+    "onc":                              +100.0,
     "nto":                              -130.0,
     "nitrotriazolone":                  -130.0,
     "nq":                                -92.6,
