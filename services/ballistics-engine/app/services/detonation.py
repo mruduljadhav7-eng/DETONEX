@@ -1511,7 +1511,13 @@ def _parse_formula_chno(formula: str) -> "dict[str, float] | None":
     if not formula:
         return None
     f = formula.strip()
-    if not f or f.lower() in _PLACEHOLDER_FORMULAS:
+    if not f:
+        return None
+    # A bare, correctly-cased element symbol (e.g. "Na" for sodium metal) is
+    # a real formula, not a placeholder marker, even though it collides with
+    # the case-insensitive "N/A" placeholder text below — check it first so
+    # metal fuels like sodium aren't silently swallowed as "no data on file".
+    if f not in _ATOMIC_MW and f.lower() in _PLACEHOLDER_FORMULAS:
         return None
     total_counts: dict[str, float] = {}
     total_mw = 0.0
@@ -1629,6 +1635,98 @@ def _norm(k: str) -> str:
 
 # Built once at module load (after _norm is defined); ~2 ms; never mutated.
 _REACTANT_CHNO_CACHE: dict[str, dict[str, float]] = _build_reactant_chno_cache()
+
+
+def _build_ambiguous_alias_norms() -> "frozenset[str]":
+    """Normalised names/aliases that map to more than one distinct CHNO
+    formula across reactants.json — e.g. "CA" is an alias for both Calcium
+    metal (Ca, zero CHNO atoms) and Cyanuric acid (C3H3N3O3). The plain
+    cache-building pass above silently keeps whichever entry it saw first
+    for a colliding key, which is fine for *known* direct-name lookups
+    (unchanged, existing behaviour) but is too risky to reuse as a fallback
+    candidate for a name the direct lookup couldn't already match — see
+    _resolve_binder_chno.
+    """
+    seen: dict[str, dict[str, float]] = {}
+    ambiguous: set[str] = set()
+    data_path = Path(__file__).parent.parent.parent / "data" / "reactants.json"
+    try:
+        with open(data_path, encoding="utf-8") as fh:
+            payload = json.load(fh)
+        for entry in payload.get("reactants", []):
+            chno = _parse_formula_chno(entry.get("formula") or "")
+            if chno is None:
+                continue
+            for name in [entry.get("name", "")] + list(entry.get("aliases") or []):
+                key = _norm(name)
+                if not key:
+                    continue
+                prior = seen.get(key)
+                if prior is None:
+                    seen[key] = chno
+                elif prior != chno:
+                    ambiguous.add(key)
+    except Exception:  # file missing, JSON error, etc. — non-fatal
+        pass
+    return frozenset(ambiguous)
+
+
+# Built once at module load; used only to make the parenthetical-qualifier
+# fallback in _resolve_binder_chno() below conservative.
+_AMBIGUOUS_ALIAS_NORMS: "frozenset[str]" = _build_ambiguous_alias_norms()
+
+_PAREN_QUALIFIER_RE = re.compile(r"^(?P<before>.*\S)\s*\((?P<inside>[^()]+)\)\s*$")
+
+
+def _resolve_binder_chno(name: str) -> "dict[str, float] | None":
+    """Resolve a binder/filler component name to a CHNO formula dict.
+
+    Direct lookup (_CHNO_FORMULA then _REACTANT_CHNO_CACHE, both keyed by
+    _norm()) only matches a name that is *exactly* a known canonical name or
+    alias. That silently fails for perfectly well-known compounds typed or
+    labelled with an extra parenthetical qualifier the database doesn't
+    carry verbatim — e.g. "Hydroxyl-terminated polybutadiene (HTPB)" and
+    "HTPB (hydroxyl-terminated polybutadiene)" both miss the canonical
+    "HTPB (R-45M)" entry (alias "hydroxyl-terminated polybutadiene") even
+    though the compound is fully characterised, and "Aluminium powder
+    (micron)" misses the plain "Aluminium powder" entry the same way.
+
+    Fix: if the direct lookup misses and the name has a single trailing
+    "(...)" qualifier, retry the lookup against the text *before* the
+    parenthesis and the text *inside* it — each still requires an exact
+    dictionary hit. This deliberately does NOT do open-ended prefix/substring
+    matching the way _resolve_kj() does: the CHNO lookup pool spans ~2000
+    reactants.json entries and their aliases, many of them short ("AN",
+    "AP", "al"), so prefix matching there risks silently matching an
+    unrelated compound (see the "al " substring bug in memory — "special
+    wax" once false-matched an aluminium check). Stripping/extracting a
+    parenthetical only ever produces an already-known literal candidate
+    name, so it can't accidentally swallow an unrelated formula.
+    """
+    def _lookup(n: str) -> "dict[str, float] | None":
+        key = _norm(n)
+        if not key:
+            return None
+        return _CHNO_FORMULA.get(key) or _REACTANT_CHNO_CACHE.get(key)
+
+    direct = _lookup(name)
+    if direct is not None:
+        return direct
+
+    m = _PAREN_QUALIFIER_RE.match(name.strip())
+    if m:
+        for candidate in (m.group("before"), m.group("inside")):
+            key = _norm(candidate)
+            # Refuse a candidate whose normalised form is a genuinely
+            # ambiguous alias (maps to >1 distinct compound elsewhere in the
+            # database) — better to fall through to the "unresolved" warning
+            # than silently substitute the wrong compound.
+            if not key or key in _AMBIGUOUS_ALIAS_NORMS:
+                continue
+            found = _CHNO_FORMULA.get(key) or _REACTANT_CHNO_CACHE.get(key)
+            if found is not None:
+                return found
+    return None
 
 _AP_KJ_REF = _KJ_PARAMS["ap"]
 _AP_GRADE_ALIAS_NORMALIZED: frozenset[str] = frozenset(
@@ -3024,7 +3122,7 @@ def compute_cj(
             if _cw <= 0:
                 continue
             _ckey  = _norm(_cname)
-            _cchno = _CHNO_FORMULA.get(_ckey) or _REACTANT_CHNO_CACHE.get(_ckey)
+            _cchno = _resolve_binder_chno(_cname)
             if _cchno is None:
                 # Truly unknown — note it for the warning emitted after the loop.
                 if _cw / w_total >= 0.01:   # only warn for ≥ 1 % mass fraction
