@@ -3,11 +3,17 @@ Unit tests for get_reference_law and REFERENCE_LAWS in
 app/services/regression.py.
 
 Coverage:
-  - All 6 propellant class keys return the correct entry from REFERENCE_LAWS
+  - All 14 propellant class keys return the correct entry from REFERENCE_LAWS
+    (original 6 + 8 added for Composition Optimiser Pro's new propellant
+    classes: advanced_energetic, pbx_type, lova, triple_base, black_powder,
+    an_based, tatb_based, melt_cast)
   - a/n coefficient values match documented literature values for each entry
   - Routing logic handles hyphens, mixed case, and alternate spellings
   - Unknown / empty / None-like class strings return None
-  - REFERENCE_LAWS dict has exactly 6 entries with the required fields
+  - REFERENCE_LAWS dict has exactly 14 entries with the required fields
+  - New-class routing does not collide with legacy exact keys (e.g. the
+    literal string "cl20_gap_pressed" must still resolve to the legacy
+    entry, not the new "advanced" GAP/CL-20 entry)
 """
 
 import sys
@@ -35,10 +41,19 @@ class TestReferenceLawsDict(unittest.TestCase):
         "adn_aqueous_gel",
         "gap_ap_composite",
         "tagn_al_composite",
+        # Composition Optimiser Pro: additional propellant/explosive classes
+        "gap_cl20_advanced",
+        "pbx_rdx_hmx",
+        "lova_rdx_gap",
+        "triple_base_ncngnq",
+        "black_powder_knso3c",
+        "an_htpb_composite",
+        "tatb_insensitive",
+        "melt_cast_compb_octol",
     }
 
-    def test_exactly_six_entries(self):
-        self.assertEqual(len(REFERENCE_LAWS), 6)
+    def test_exactly_fourteen_entries(self):
+        self.assertEqual(len(REFERENCE_LAWS), 14)
 
     def test_expected_keys_present(self):
         self.assertEqual(set(REFERENCE_LAWS.keys()), self.EXPECTED_KEYS)
@@ -95,6 +110,32 @@ class TestReferenceLawCoefficients(unittest.TestCase):
         # Ramakrishna et al. (2002); Kubota (2015), Chapter 6
         self._assert_coefficients("tagn_al_composite", 9.5, 0.45)
 
+    # --- Composition Optimiser Pro: additional classes ---
+
+    def test_gap_cl20_advanced_coefficients(self):
+        self._assert_coefficients("gap_cl20_advanced", 12.5, 0.42)
+
+    def test_pbx_rdx_hmx_coefficients(self):
+        self._assert_coefficients("pbx_rdx_hmx", 7.5, 0.38)
+
+    def test_lova_rdx_gap_coefficients(self):
+        self._assert_coefficients("lova_rdx_gap", 6.0, 0.32)
+
+    def test_triple_base_ncngnq_coefficients(self):
+        self._assert_coefficients("triple_base_ncngnq", 6.8, 0.25)
+
+    def test_black_powder_knso3c_coefficients(self):
+        self._assert_coefficients("black_powder_knso3c", 15.0, 0.55)
+
+    def test_an_htpb_composite_coefficients(self):
+        self._assert_coefficients("an_htpb_composite", 2.2, 0.30)
+
+    def test_tatb_insensitive_coefficients(self):
+        self._assert_coefficients("tatb_insensitive", 3.0, 0.33)
+
+    def test_melt_cast_compb_octol_coefficients(self):
+        self._assert_coefficients("melt_cast_compb_octol", 1.8, 0.28)
+
 
 class TestGetReferenceLawExactKeys(unittest.TestCase):
     """get_reference_law routes exact canonical key strings correctly."""
@@ -128,6 +169,56 @@ class TestGetReferenceLawExactKeys(unittest.TestCase):
         result = get_reference_law("tagn_al_composite")
         self.assertIsNotNone(result)
         self.assertIs(result, REFERENCE_LAWS["tagn_al_composite"])
+
+    # --- Composition Optimiser Pro: additional classes ---
+
+    def test_gap_cl20_advanced_key(self):
+        result = get_reference_law("advanced_energetic")
+        self.assertIsNotNone(result)
+        self.assertIs(result, REFERENCE_LAWS["gap_cl20_advanced"])
+
+    def test_pbx_rdx_hmx_key(self):
+        result = get_reference_law("pbx_type")
+        self.assertIsNotNone(result)
+        self.assertIs(result, REFERENCE_LAWS["pbx_rdx_hmx"])
+
+    def test_lova_rdx_gap_key(self):
+        result = get_reference_law("lova")
+        self.assertIsNotNone(result)
+        self.assertIs(result, REFERENCE_LAWS["lova_rdx_gap"])
+
+    def test_triple_base_ncngnq_key(self):
+        result = get_reference_law("triple_base")
+        self.assertIsNotNone(result)
+        self.assertIs(result, REFERENCE_LAWS["triple_base_ncngnq"])
+
+    def test_black_powder_knso3c_key(self):
+        result = get_reference_law("black_powder")
+        self.assertIsNotNone(result)
+        self.assertIs(result, REFERENCE_LAWS["black_powder_knso3c"])
+
+    def test_an_htpb_composite_key(self):
+        result = get_reference_law("an_based")
+        self.assertIsNotNone(result)
+        self.assertIs(result, REFERENCE_LAWS["an_htpb_composite"])
+
+    def test_tatb_insensitive_key(self):
+        result = get_reference_law("tatb_based")
+        self.assertIsNotNone(result)
+        self.assertIs(result, REFERENCE_LAWS["tatb_insensitive"])
+
+    def test_melt_cast_compb_octol_key(self):
+        result = get_reference_law("melt_cast")
+        self.assertIsNotNone(result)
+        self.assertIs(result, REFERENCE_LAWS["melt_cast_compb_octol"])
+
+    # --- Regression guard: new-class keyword routing must not shadow the
+    #     legacy exact keys it is checked ahead of. ---
+
+    def test_new_class_routing_does_not_shadow_legacy_cl20_gap_pressed(self):
+        result = get_reference_law("cl20_gap_pressed")
+        self.assertIs(result, REFERENCE_LAWS["cl20_gap_pressed"])
+        self.assertIsNot(result, REFERENCE_LAWS["gap_cl20_advanced"])
 
 
 class TestGetReferenceLawInputVariations(unittest.TestCase):
@@ -232,6 +323,32 @@ class TestGetReferenceLawInputVariations(unittest.TestCase):
 
     def test_gap_alone_fallback(self):
         self.assertIs(get_reference_law("gap"), REFERENCE_LAWS["gap_ap_composite"])
+
+    # --- Composition Optimiser Pro: additional classes, alternate spellings ---
+
+    def test_advanced_energetic_hyphenated(self):
+        self.assertIs(get_reference_law("Advanced-Energetic"), REFERENCE_LAWS["gap_cl20_advanced"])
+
+    def test_pbx_type_mixed_case(self):
+        self.assertIs(get_reference_law("PBX-type"), REFERENCE_LAWS["pbx_rdx_hmx"])
+
+    def test_lova_mixed_case(self):
+        self.assertIs(get_reference_law("LOVA"), REFERENCE_LAWS["lova_rdx_gap"])
+
+    def test_triple_base_hyphenated(self):
+        self.assertIs(get_reference_law("Triple-Base"), REFERENCE_LAWS["triple_base_ncngnq"])
+
+    def test_black_powder_spaced(self):
+        self.assertIs(get_reference_law("Black Powder"), REFERENCE_LAWS["black_powder_knso3c"])
+
+    def test_an_based_hyphenated(self):
+        self.assertIs(get_reference_law("AN-based"), REFERENCE_LAWS["an_htpb_composite"])
+
+    def test_tatb_based_hyphenated(self):
+        self.assertIs(get_reference_law("TATB-based"), REFERENCE_LAWS["tatb_insensitive"])
+
+    def test_melt_cast_hyphenated(self):
+        self.assertIs(get_reference_law("Melt-Cast"), REFERENCE_LAWS["melt_cast_compb_octol"])
 
 
 class TestGetReferenceLawUnknownInputs(unittest.TestCase):

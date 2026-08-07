@@ -31,6 +31,8 @@ from app.services.thermochem import (  # noqa: E402
     _validate_cea_outputs,
     _REFERENCE_BOUNDS,
     _TOLERANCE,
+    _NON_GAS_GENERATING_CLASSES,
+    compute_thermochemistry,
 )
 
 
@@ -933,6 +935,82 @@ class TestDetectTagnBasedComponentSniff(unittest.TestCase):
     def test_tagn_string_wins_over_component_sniff(self):
         comps = [_comp("nitrocellulose"), _comp("nitroglycerin")]
         self.assertEqual(_detect_propellant_class(comps, "tagn"), "tagn_based")
+
+
+# ---------------------------------------------------------------------------
+# 9b. Composition Optimiser Pro: non-gas-generating class detection
+#     (black_powder, melt_cast) and their "not applicable" propulsion output.
+#
+#     Regression coverage for a bug where the canonical dropdown value
+#     "melt_cast" tokenised (on "_") to {"melt", "cast"} but the detection
+#     set only listed the joined token "meltcast", so the class was never
+#     recognised, the not-applicable short-circuit was skipped, and
+#     RocketCEA/the heuristic stub produced a fabricated numeric Isp/c*
+#     for a class that cannot physically report one.
+# ---------------------------------------------------------------------------
+
+class TestDetectNonGasGeneratingClasses(unittest.TestCase):
+    """_detect_propellant_class() must recognise black_powder and melt_cast
+    from their canonical (underscored) class-id strings, not just from
+    loosely-related component names."""
+
+    def test_black_powder_canonical_key(self):
+        self.assertEqual(_detect_propellant_class([], "black_powder"), "black_powder")
+
+    def test_black_powder_mixed_case_spaced(self):
+        self.assertEqual(_detect_propellant_class([], "Black Powder"), "black_powder")
+
+    def test_melt_cast_canonical_key(self):
+        """Regression: 'melt_cast' tokenises to {'melt','cast'}; both tokens
+        must be registered or this canonical id silently fails to match."""
+        self.assertEqual(_detect_propellant_class([], "melt_cast"), "melt_cast")
+
+    def test_melt_cast_mixed_case_hyphenated(self):
+        self.assertEqual(_detect_propellant_class([], "Melt-Cast"), "melt_cast")
+
+    def test_melt_cast_via_compb_component(self):
+        comps = [_comp("Composition B"), _comp("TNT")]
+        self.assertEqual(_detect_propellant_class(comps, "melt_cast"), "melt_cast")
+
+    def test_both_classes_are_registered_non_gas_generating(self):
+        self.assertIn("black_powder", _NON_GAS_GENERATING_CLASSES)
+        self.assertIn("melt_cast", _NON_GAS_GENERATING_CLASSES)
+
+
+class TestNonGasGeneratingComputeThermochemistry(unittest.TestCase):
+    """compute_thermochemistry() must report Isp_s/c_star_m_s as None (never
+    a fabricated number) for black_powder and melt_cast, using the canonical
+    class-id string exactly as Composition Optimiser Pro's dropdown sends it."""
+
+    def _comps_for(self, cls: str) -> list[dict]:
+        if cls == "black_powder":
+            return [
+                {"component": "Potassium nitrate", "role": "oxidiser", "mass_fraction": 0.75},
+                {"component": "Carbon", "role": "fuel", "mass_fraction": 0.15},
+                {"component": "Sulfur", "role": "fuel", "mass_fraction": 0.10},
+            ]
+        return [
+            {"component": "Composition B", "role": "filler", "mass_fraction": 0.6},
+            {"component": "TNT", "role": "filler", "mass_fraction": 0.4},
+        ]
+
+    def test_black_powder_isp_and_cstar_are_none(self):
+        result = compute_thermochemistry(self._comps_for("black_powder"), "black_powder", 7.0)
+        self.assertIsNone(result["Isp_s"])
+        self.assertIsNone(result["c_star_m_s"])
+        self.assertTrue(result.get("not_applicable"))
+
+    def test_melt_cast_isp_and_cstar_are_none(self):
+        """Regression target: previously this fell through to the composite
+        heuristic/RocketCEA path and returned a real numeric Isp/c*."""
+        result = compute_thermochemistry(self._comps_for("melt_cast"), "melt_cast", 7.0)
+        self.assertIsNone(result["Isp_s"])
+        self.assertIsNone(result["c_star_m_s"])
+        self.assertTrue(result.get("not_applicable"))
+
+    def test_melt_cast_detected_class_recorded(self):
+        result = compute_thermochemistry(self._comps_for("melt_cast"), "melt_cast", 7.0)
+        self.assertEqual(result.get("detected_propellant_class"), "melt_cast")
 
 
 # ---------------------------------------------------------------------------

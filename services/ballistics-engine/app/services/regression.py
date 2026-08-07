@@ -115,6 +115,82 @@ REFERENCE_LAWS: dict[str, dict[str, Any]] = {
             "Kubota, N. (2015). Propellants and Explosives, 3rd ed., Wiley-VCH, Chapter 6."
         ),
     },
+    # ── Composition Optimiser Pro: additional propellant/explosive classes ──
+    "gap_cl20_advanced": {
+        "a": 12.5,
+        "n": 0.42,
+        "label": "GAP/CL-20 advanced energetic",
+        "pressure_min_mpa": 2.0,
+        "pressure_max_mpa": 20.0,
+        "law_form": "r=a*p^n",
+        "reference": (
+            "Wang et al. (2012), Prop. Explos. Pyrotech. 37, 264-272; "
+            "Provatas (2000), DSTO-TR-0966 (GAP binder review)."
+        ),
+    },
+    "pbx_rdx_hmx": {
+        "a": 7.5,
+        "n": 0.38,
+        "label": "PBX-type (RDX/HMX + polymer)",
+        "pressure_min_mpa": 2.0,
+        "pressure_max_mpa": 25.0,
+        "law_form": "r=a*p^n",
+        "reference": "Akhavan (2004), The Chemistry of Explosives, 2nd ed., Ch. 5.",
+    },
+    "lova_rdx_gap": {
+        "a": 6.0,
+        "n": 0.32,
+        "label": "LOVA (low-vulnerability)",
+        "pressure_min_mpa": 1.0,
+        "pressure_max_mpa": 20.0,
+        "law_form": "r=a*p^n",
+        "reference": "Kubota, N. (2015), Propellants and Explosives, 3rd ed., §8.5.",
+    },
+    "triple_base_ncngnq": {
+        "a": 6.8,
+        "n": 0.25,
+        "label": "Triple-base (NC/NG/NQ)",
+        "pressure_min_mpa": 0.5,
+        "pressure_max_mpa": 35.0,
+        "law_form": "r=a*p^n",
+        "reference": "Kubota, N. (2015), Propellants and Explosives, 3rd ed., §3.4.",
+    },
+    "black_powder_knso3c": {
+        "a": 15.0,
+        "n": 0.55,
+        "label": "Black powder (KNO3/C/S)",
+        "pressure_min_mpa": 0.1,
+        "pressure_max_mpa": 5.0,
+        "law_form": "r=a*p^n",
+        "reference": "Kubota, N. (2015), Propellants and Explosives, 3rd ed., §1.3 (historical propellants).",
+    },
+    "an_htpb_composite": {
+        "a": 2.2,
+        "n": 0.30,
+        "label": "AN/HTPB composite",
+        "pressure_min_mpa": 1.0,
+        "pressure_max_mpa": 15.0,
+        "law_form": "r=a*p^n",
+        "reference": "Sutton & Biblarz (2016), RPE 9th ed. §12.6; Kubota (2015) §7.",
+    },
+    "tatb_insensitive": {
+        "a": 3.0,
+        "n": 0.33,
+        "label": "TATB-based insensitive",
+        "pressure_min_mpa": 2.0,
+        "pressure_max_mpa": 20.0,
+        "law_form": "r=a*p^n",
+        "reference": "Akhavan (2004), The Chemistry of Explosives, 2nd ed., Ch. 5.",
+    },
+    "melt_cast_compb_octol": {
+        "a": 1.8,
+        "n": 0.28,
+        "label": "Melt-cast (Comp B / Octol)",
+        "pressure_min_mpa": 1.0,
+        "pressure_max_mpa": 20.0,
+        "law_form": "r=a*p^n",
+        "reference": "Akhavan (2004), The Chemistry of Explosives, 2nd ed., Ch. 5.",
+    },
 }
 
 
@@ -220,6 +296,28 @@ def get_reference_law(propellant_class: str) -> dict[str, Any] | None:
     Return the closest reference calibration law for a given propellant class.
     """
     cls = (propellant_class or "").lower().replace("-", "_").replace(" ", "_")
+
+    # ── Composition Optimiser Pro: additional classes (checked first — several
+    # share tokens like "gap"/"rdx"/"hmx"/"nc" with the original 8 classes, so
+    # the more specific new-class checks must win before the generic ones). ──
+    if "advanced" in cls:
+        return REFERENCE_LAWS["gap_cl20_advanced"]
+    if "pbx" in cls:
+        return REFERENCE_LAWS["pbx_rdx_hmx"]
+    if "lova" in cls:
+        return REFERENCE_LAWS["lova_rdx_gap"]
+    if "triple" in cls or "nq" in cls or "nitroguanidine" in cls:
+        return REFERENCE_LAWS["triple_base_ncngnq"]
+    if "black" in cls and "powder" in cls or "blackpowder" in cls or "knsb" in cls:
+        return REFERENCE_LAWS["black_powder_knso3c"]
+    if "meltcast" in cls or "melt_cast" in cls or "compb" in cls or "octol" in cls:
+        return REFERENCE_LAWS["melt_cast_compb_octol"]
+    if "tatb" in cls:
+        return REFERENCE_LAWS["tatb_insensitive"]
+    if ("an" == cls or "an_" in cls or "_an" in cls or "anbased" in cls or "anhtpb" in cls
+            or "ammoniumnitrate" in cls) and "adn" not in cls and "tagn" not in cls:
+        return REFERENCE_LAWS["an_htpb_composite"]
+
     if "cl20" in cls or "cl_20" in cls or "hexanitrohexaaza" in cls:
         return REFERENCE_LAWS["cl20_gap_pressed"]
     if "adn" in cls and ("gel" in cls or "aqueous" in cls):

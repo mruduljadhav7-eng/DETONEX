@@ -98,12 +98,45 @@ def _divergence_loss_pct(expansion_ratio: float) -> float:
 _HEAT_LOSS_BY_CLASS: dict[str, float] = {
     "composite":   2.0,   # AP/HTPB, PBAN, etc.  (typical: 1.5–3 %)
     "double_base": 1.5,   # NC/NG                 (typical: 1.0–2.5 %)
+    # ── Composition Optimiser Pro: additional classes ──
+    "advanced_energetic": 2.2,  # GAP/CL-20 nitramine, higher flame temp -> more loss
+    "pbx_type":    2.0,
+    "lova":        1.8,
+    "triple_base": 1.6,   # NQ dilution lowers flame temp similarly to double-base
+    "black_powder": 3.5,  # low-pressure, inefficient combustion, high relative loss
+    "an_based":    2.5,   # lower flame temp but poorer combustion efficiency
+    "tatb_based":  2.0,
+    "melt_cast":   2.0,
+    "adn_based":   1.8,
 }
 _DEFAULT_HEAT_LOSS = 2.0
+# Note: black_powder/melt_cast are non-gas-generating propellant classes — the
+# Isp/c* "not applicable" short-circuit for them lives upstream in
+# thermochem.compute_thermochemistry(), which skips nozzle correction (and CEA)
+# entirely for those classes. No additional gating is needed here.
 
 
 def _heat_loss_pct(propellant_class: str) -> float:
-    cls = (propellant_class or "").lower()
+    cls = (propellant_class or "").lower().replace("-", "_").replace(" ", "_")
+    tokens = set(cls.split("_"))
+    if "advanced" in tokens:
+        return _HEAT_LOSS_BY_CLASS["advanced_energetic"]
+    if "pbx" in tokens:
+        return _HEAT_LOSS_BY_CLASS["pbx_type"]
+    if "lova" in tokens:
+        return _HEAT_LOSS_BY_CLASS["lova"]
+    if "triple" in tokens or "nq" in tokens:
+        return _HEAT_LOSS_BY_CLASS["triple_base"]
+    if "black" in tokens and "powder" in tokens:
+        return _HEAT_LOSS_BY_CLASS["black_powder"]
+    if "meltcast" in tokens or ("melt" in tokens and "cast" in tokens) or "compb" in tokens or "octol" in tokens:
+        return _HEAT_LOSS_BY_CLASS["melt_cast"]
+    if "tatb" in tokens:
+        return _HEAT_LOSS_BY_CLASS["tatb_based"]
+    if "adn" in tokens:
+        return _HEAT_LOSS_BY_CLASS["adn_based"]
+    if "an" in tokens:
+        return _HEAT_LOSS_BY_CLASS["an_based"]
     if "double" in cls or "nc" in cls or "ng" in cls:
         return _HEAT_LOSS_BY_CLASS["double_base"]
     return _HEAT_LOSS_BY_CLASS.get("composite", _DEFAULT_HEAT_LOSS)
@@ -117,12 +150,41 @@ def _heat_loss_pct(propellant_class: str) -> float:
 _COMB_EFF_BY_CLASS: dict[str, float] = {
     "composite":   0.95,  # AP/HTPB: 0.94–0.96 (Sutton Table 3-1)
     "double_base": 0.97,  # NC/NG:   0.96–0.98 (Kubota §2-5)
+    # ── Composition Optimiser Pro: additional classes ──
+    "advanced_energetic": 0.96,
+    "pbx_type":    0.95,
+    "lova":        0.94,
+    "triple_base": 0.96,
+    "black_powder": 0.80,  # low-pressure open-air combustion, substantial incomplete reaction
+    "an_based":    0.90,   # AN-based propellants historically show lower c* efficiency
+    "tatb_based":  0.93,
+    "melt_cast":   0.95,
+    "adn_based":   0.95,
 }
 _DEFAULT_COMB_EFF = 0.95
 
 
 def _combustion_efficiency(propellant_class: str) -> float:
-    cls = (propellant_class or "").lower()
+    cls = (propellant_class or "").lower().replace("-", "_").replace(" ", "_")
+    tokens = set(cls.split("_"))
+    if "advanced" in tokens:
+        return _COMB_EFF_BY_CLASS["advanced_energetic"]
+    if "pbx" in tokens:
+        return _COMB_EFF_BY_CLASS["pbx_type"]
+    if "lova" in tokens:
+        return _COMB_EFF_BY_CLASS["lova"]
+    if "triple" in tokens or "nq" in tokens:
+        return _COMB_EFF_BY_CLASS["triple_base"]
+    if "black" in tokens and "powder" in tokens:
+        return _COMB_EFF_BY_CLASS["black_powder"]
+    if "meltcast" in tokens or ("melt" in tokens and "cast" in tokens) or "compb" in tokens or "octol" in tokens:
+        return _COMB_EFF_BY_CLASS["melt_cast"]
+    if "tatb" in tokens:
+        return _COMB_EFF_BY_CLASS["tatb_based"]
+    if "adn" in tokens:
+        return _COMB_EFF_BY_CLASS["adn_based"]
+    if "an" in tokens:
+        return _COMB_EFF_BY_CLASS["an_based"]
     if "double" in cls or "nc" in cls or "ng" in cls:
         return _COMB_EFF_BY_CLASS["double_base"]
     return _COMB_EFF_BY_CLASS.get("composite", _DEFAULT_COMB_EFF)

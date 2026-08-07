@@ -29,6 +29,13 @@ function buildUserPrompt(
     explain_results: `Explain these ballistics simulation results in plain terms. Describe what the key parameters mean, whether the values are within expected ranges for this platform type, and any notable trade-offs.${resultBlock}`,
     safety_assessment: `Provide a safety and sensitivity assessment for this formulation based on the simulation results. Comment on sensitivity indicators, thermal stability, oxygen balance, and any red flags. Reference relevant classification thresholds where applicable.${resultBlock}`,
     optimisation: `Based on these simulation results, suggest concrete optimisation directions to improve performance for the stated platform objective. Consider formulation adjustments, particle size effects, and burn rate modifier strategies.${resultBlock}`,
+    infeasibility_explanation: `The Composition Optimiser Pro (inverse target-matching mode) could NOT find a formulation that hits all of the engineer's requested target properties within tolerance, using only the allowed component pool and bounds. Below is the closest candidate found, including which target(s) it missed and by how much.
+
+In plain, engineer-facing language:
+1. State clearly that no fully feasible composition was found — do not imply success.
+2. Explain which target(s) are the bottleneck and why they conflict with the others (e.g. physically antagonistic properties, an insufficient component pool, or bounds that are too tight).
+3. Suggest 1-3 concrete, specific changes that could make the targets achievable (e.g. widen a bound, add/remove a component, relax a tolerance, or accept a different combination of targets).
+Be concise and avoid hedging filler — the engineer needs an actionable diagnosis, not just numbers restated.${resultBlock}`,
     custom: `${query ?? "Analyse the following simulation results."}${resultBlock}`,
   };
 

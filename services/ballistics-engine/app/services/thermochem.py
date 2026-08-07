@@ -323,7 +323,84 @@ _REFERENCE_BOUNDS: dict[str, dict[str, tuple[float, float]]] = {
         "c_star_m_s":  (1250.0, 1550.0),
         "T_flame_K":   (2200.0, 3000.0),
     },
+    # ── Composition Optimiser Pro: additional propellant/explosive classes ──
+    # Advanced Energetic (GAP binder + CL-20 filler) — nitramine energy density
+    # with an energetic (GAP) rather than inert (HTPB) binder, giving a
+    # further Isp boost over plain cl20_based/HTPB.
+    # Refs: Wang et al. (2012) Propellants Explos. Pyrotech. 37, 264-272;
+    #       Provatas (2000) DSTO-TR-0966 (GAP binder review)
+    "advanced_energetic": {
+        "Isp_s":       (285.0, 325.0),
+        "c_star_m_s":  (1750.0, 1980.0),
+        "T_flame_K":   (3400.0, 4300.0),
+    },
+    # PBX-type (plastic-bonded explosive: RDX or HMX filler in a polymer
+    # binder such as HTPB/Estane, ~85-95% solids loading — higher energetic
+    # fraction than a typical composite propellant).
+    # Refs: Akhavan (2004) The Chemistry of Explosives 2nd ed., ch. 5;
+    #       Sutton & Biblarz (2016) RPE 9th ed. Table 6-3
+    "pbx_type": {
+        "Isp_s":       (260.0, 300.0),
+        "c_star_m_s":  (1600.0, 1820.0),
+        "T_flame_K":   (3150.0, 3800.0),
+    },
+    # LOVA (LOw VulnerAbility ammunition propellant) — RDX/nitrocellulose or
+    # RDX/GAP formulations designed to suppress sympathetic detonation;
+    # energy density is intentionally similar to double-base but with
+    # markedly lower shock/friction sensitivity (see sensitivity.py).
+    # Ref: Kubota (2015) Propellants and Explosives 3rd ed. §8.5
+    "lova": {
+        "Isp_s":       (225.0, 270.0),
+        "c_star_m_s":  (1350.0, 1600.0),
+        "T_flame_K":   (2400.0, 3100.0),
+    },
+    # Triple-Base (NC/NG/NQ — nitroguanidine added to double-base to lower
+    # flame temperature and erosivity for gun propellants).
+    # Ref: Kubota (2015) Propellants and Explosives 3rd ed. §3.4
+    "triple_base": {
+        "Isp_s":       (190.0, 240.0),
+        "c_star_m_s":  (1150.0, 1450.0),
+        "T_flame_K":   (2100.0, 2900.0),
+    },
+    # Black Powder (KNO3/charcoal/sulfur) — a low explosive / gas generator,
+    # not a modern rocket-grade propellant; Isp/c* are not meaningfully
+    # comparable to CEA-derived values (see _NON_GAS_GENERATING_CLASSES).
+    "black_powder": {
+        "Isp_s":       (60.0, 90.0),
+        "c_star_m_s":  (600.0, 850.0),
+        "T_flame_K":   (1900.0, 2400.0),
+    },
+    # AN-based (ammonium nitrate oxidiser, e.g. AN/HTPB) — halogen-free, low
+    # cost, low burn rate; markedly lower Isp than AP-composites.
+    # Ref: Sutton & Biblarz (2016) RPE 9th ed. §12.6; Kubota (2015) §7
+    "an_based": {
+        "Isp_s":       (180.0, 230.0),
+        "c_star_m_s":  (1050.0, 1350.0),
+        "T_flame_K":   (1600.0, 2300.0),
+    },
+    # TATB-based Insensitive (triaminotrinitrobenzene main charge, typically
+    # with a small polymer binder fraction) — very thermally/shock-insensitive
+    # but comparatively low-energy for a nitroaromatic explosive.
+    # Ref: Akhavan (2004) The Chemistry of Explosives 2nd ed., ch. 5
+    "tatb_based": {
+        "Isp_s":       (230.0, 270.0),
+        "c_star_m_s":  (1450.0, 1650.0),
+        "T_flame_K":   (2900.0, 3400.0),
+    },
+    # Melt-cast (Comp B = RDX/TNT, Octol = HMX/TNT) — cast main-charge high
+    # explosives, not gas-generating rocket propellants; Isp/c* are not
+    # applicable (see _NON_GAS_GENERATING_CLASSES).
+    "melt_cast": {
+        "Isp_s":       (0.0, 0.0),
+        "c_star_m_s":  (0.0, 0.0),
+        "T_flame_K":   (3500.0, 4400.0),
+    },
 }
+
+# Classes that are not gas-generating rocket propellants: RocketCEA/heuristic
+# Isp and c* values are not physically meaningful for these and must be
+# reported as unavailable ("not applicable") rather than a fabricated number.
+_NON_GAS_GENERATING_CLASSES = frozenset({"black_powder", "melt_cast"})
 
 _TOLERANCE = 0.15  # 15 % deviation threshold
 
@@ -375,6 +452,20 @@ def _detect_propellant_class(
     # "triaminoguanidinium" covers the -inium salt form that appears in full names
     _TAGN_TOKENS  = {"tagn", "triaminoguanidine", "triaminoguanidinium", "tagnbased"}
     _GREEN_TOKENS = {"bncp", "greenmonoprop", "green", "monoprop"}
+    # ── Composition Optimiser Pro: additional class tokens ──
+    _ADV_TOKENS      = {"advanced", "advancedenergetic", "gap"}
+    _PBX_TOKENS      = {"pbx", "pbxtype", "plasticbonded"}
+    _LOVA_TOKENS     = {"lova", "lowvulnerability"}
+    _TRIPLE_TOKENS   = {"triple", "triplebase", "nq", "nitroguanidine"}
+    _BLACKPOW_TOKENS = {"blackpowder", "black", "powder", "knsb", "kno3"}
+    _AN_TOKENS       = {"an", "anbased", "anhtpb", "ammoniumnitrate"}
+    _TATB_TOKENS     = {"tatb", "tatbbased", "insensitive"}
+    # NOTE: the canonical class id "melt_cast" tokenises (on "_") to the two
+    # separate tokens {"melt", "cast"} — "meltcast" (no separator) never
+    # appears as a token on its own, so both halves must be listed here or
+    # the canonical dropdown value silently fails to match and RocketCEA
+    # runs instead of the not-applicable short-circuit.
+    _MELTCAST_TOKENS = {"meltcast", "melt", "cast", "compb", "octol", "tnt"}
 
     if tokens & _DB_TOKENS:
         return "double_base"
@@ -382,6 +473,20 @@ def _detect_propellant_class(
     # classify as cl20_based (CL-20 is the energetic; HTPB is merely the binder).
     if tokens & _CL20_TOKENS:
         return "cl20_based"
+    if tokens & _ADV_TOKENS:
+        return "advanced_energetic"
+    if tokens & _PBX_TOKENS:
+        return "pbx_type"
+    if tokens & _LOVA_TOKENS:
+        return "lova"
+    if tokens & _TRIPLE_TOKENS:
+        return "triple_base"
+    if tokens & _BLACKPOW_TOKENS:
+        return "black_powder"
+    if tokens & _MELTCAST_TOKENS:
+        return "melt_cast"
+    if tokens & _TATB_TOKENS:
+        return "tatb_based"
     if tokens & _COM_TOKENS:
         return "composite"
     # HMX takes priority over RDX when both appear (higher energy)
@@ -391,6 +496,8 @@ def _detect_propellant_class(
         return "rdx_based"
     if tokens & _ADN_TOKENS:
         return "adn_based"
+    if tokens & _AN_TOKENS:
+        return "an_based"
     if tokens & _TAGN_TOKENS:
         return "tagn_based"
     if tokens & _GREEN_TOKENS:
@@ -646,6 +753,84 @@ def _heuristic_stub(
         density  = 1.35 + metal_frac * 0.35
         isp_cap, cstar_cap, t_cap = 265.0, 1550.0, 3000.0
 
+    elif detected == "advanced_energetic":
+        # GAP/CL-20: energetic binder + nitramine filler; highest-energy branch.
+        base_isp = 292.0 + metal_frac * 12.0
+        c_star   = 1780.0 + metal_frac * 60.0
+        t_flame  = 3550.0 + metal_frac * 250.0
+        density  = 1.68 + metal_frac * 0.30
+        isp_cap, cstar_cap, t_cap = 325.0, 1980.0, 4300.0
+
+    elif detected == "pbx_type":
+        # RDX/HMX in polymer binder at PBX-typical high solids loading (>85%).
+        base_isp = 268.0 + metal_frac * 12.0
+        c_star   = 1650.0 + metal_frac * 55.0
+        t_flame  = 3300.0 + metal_frac * 200.0
+        density  = 1.62 + metal_frac * 0.30
+        isp_cap, cstar_cap, t_cap = 300.0, 1820.0, 3800.0
+
+    elif detected == "lova":
+        # RDX/NC or RDX/GAP low-vulnerability formulation; energy similar to
+        # double-base but with a flatter metal-fuel response (LOVA charges
+        # rarely carry significant metal loading).
+        base_isp = 230.0 + metal_frac * 15.0
+        c_star   = 1380.0 + metal_frac * 70.0
+        t_flame  = 2500.0 + metal_frac * 250.0
+        density  = 1.55 + metal_frac * 0.25
+        isp_cap, cstar_cap, t_cap = 270.0, 1600.0, 3100.0
+
+    elif detected == "triple_base":
+        # NC/NG/NQ: nitroguanidine dilutes flame temperature vs. double-base.
+        nq_frac = sum(
+            c.get("mass_fraction", 0) / total
+            for c in components
+            if "nitroguanidine" in c.get("component", "").lower()
+            or c.get("component", "").lower() in ("nq",)
+        )
+        base_isp = 195.0 + (0.20 - min(nq_frac, 0.20)) * 100.0
+        c_star   = 1180.0 + (0.20 - min(nq_frac, 0.20)) * 500.0
+        t_flame  = 2150.0 + (0.20 - min(nq_frac, 0.20)) * 1500.0
+        density  = 1.60
+        isp_cap, cstar_cap, t_cap = 240.0, 1450.0, 2900.0
+
+    elif detected == "an_based":
+        # AN/HTPB: halogen-free but low burn enthalpy vs. AP-composites.
+        base_isp = 182.0 + metal_frac * 25.0
+        c_star   = 1060.0 + metal_frac * 120.0
+        t_flame  = 1650.0 + metal_frac * 300.0
+        density  = 1.35 + metal_frac * 0.35
+        isp_cap, cstar_cap, t_cap = 230.0, 1350.0, 2300.0
+
+    elif detected == "tatb_based":
+        # TATB main charge, small polymer binder fraction; thermally stable
+        # nitroaromatic — energy density between double-base and RDX-based.
+        base_isp = 233.0 + metal_frac * 10.0
+        c_star   = 1470.0 + metal_frac * 45.0
+        t_flame  = 2950.0 + metal_frac * 150.0
+        density  = 1.80 + metal_frac * 0.20
+        isp_cap, cstar_cap, t_cap = 270.0, 1650.0, 3400.0
+
+    elif detected in _NON_GAS_GENERATING_CLASSES:
+        # Black Powder / melt-cast HE: not gas-generating rocket propellants.
+        # Isp/c* are not physically meaningful; handled specially by the
+        # caller (compute_thermochemistry) which reports them as unavailable.
+        density = 1.85 if detected == "black_powder" else 1.72
+        return {
+            "Isp_s": None,
+            "c_star_m_s": None,
+            "T_flame_K": round(
+                (_REFERENCE_BOUNDS[detected]["T_flame_K"][0]
+                 + _REFERENCE_BOUNDS[detected]["T_flame_K"][1]) / 2.0, 0
+            ),
+            "density_g_cm3": round(density, 3),
+            "provenance": "stub_heuristic",
+            "not_applicable": True,
+            "note": (
+                f"{detected.replace('_', ' ').title()} is not a gas-generating rocket "
+                "propellant — Isp and c* are not applicable for this class."
+            ),
+        }
+
     else:
         # composite or unrecognised — conservative AP/HTPB fallback
         base_isp = 240.0 + oxidiser_frac * 20.0 + metal_frac * 30.0
@@ -688,6 +873,15 @@ def compute_thermochemistry(
     Returns:
         dict with Isp_s, c_star_m_s, T_flame_K, density_g_cm3, provenance, [note]
     """
+    _detected_early = _detect_propellant_class(components, propellant_class)
+    if _detected_early in _NON_GAS_GENERATING_CLASSES:
+        # Black Powder / melt-cast HE are not gas-generating rocket propellants;
+        # skip RocketCEA entirely rather than risk a spurious Isp/c* number from
+        # a coincidental card match, and report those fields as not applicable.
+        stub = _heuristic_stub(components, propellant_class, chamber_pressure_mpa)
+        stub["detected_propellant_class"] = _detected_early
+        return stub
+
     try:
         from rocketcea.cea_obj import add_new_propellant
         from rocketcea.cea_obj_w_units import CEA_Obj

@@ -808,11 +808,35 @@ class OptimizerWeights(BaseModel):
     burn_rate: float = Field(0.10, ge=0.0, le=1.0)
 
 
+# Target-parameter ids accepted by Composition Optimiser Pro's match_targets
+# objective — must stay in sync with TARGET_PARAMS in app/services/optimizer.py.
+OPTIMIZER_TARGET_PARAMETERS = (
+    "cj_velocity", "cj_pressure", "cj_temperature", "particle_velocity",
+    "cj_sound_velocity", "charge_density", "heat_of_detonation",
+    "c_star", "isp", "flame_temperature",
+)
+
+
+class OptimizerTarget(BaseModel):
+    parameter: str = Field(..., description=f"One of: {', '.join(OPTIMIZER_TARGET_PARAMETERS)}")
+    target_value: float = Field(..., description="Desired value, in the parameter's canonical unit")
+    tolerance_pct: float | None = Field(None, gt=0, le=100, description="Acceptable deviation (%). Defaults to a per-parameter value when omitted.")
+    priority: Literal["primary", "secondary", "tertiary"] = Field("primary", description="Relative weight when multiple targets trade off against each other")
+
+    @field_validator("parameter")
+    @classmethod
+    def _validate_parameter(cls, v: str) -> str:
+        if v not in OPTIMIZER_TARGET_PARAMETERS:
+            raise ValueError(f"parameter must be one of: {', '.join(OPTIMIZER_TARGET_PARAMETERS)}")
+        return v
+
+
 class OptimizeRequest(BaseModel):
     pool: list[OptimizerPoolItem] = Field(..., min_length=2, description="Component pool (2–12 items)")
-    objective: str = Field("maximize_isp", description="maximize_isp | minimize_sensitivity | maximize_burn_rate | maximize_burn_time | maximize_density | maximize_c_star | weighted_multi")
+    objective: str = Field("maximize_isp", description="maximize_isp | minimize_sensitivity | maximize_burn_rate | maximize_burn_time | maximize_density | maximize_c_star | weighted_multi | match_targets")
     weights: OptimizerWeights | None = Field(None, description="Weights for weighted_multi objective")
     constraints: list[OptimizerConstraint] = Field(default_factory=list, description="Up to 3 constraints")
+    targets: list[OptimizerTarget] = Field(default_factory=list, description="Up to 3 targets for the match_targets objective (Composition Optimiser Pro)")
     propellant_class: str = Field("composite", description="Propellant class")
     chamber_pressure_mpa: float = Field(7.0, gt=0, description="Reference chamber pressure (MPa)")
     top_n: int = Field(10, ge=1, le=20, description="Number of top candidates to return")
@@ -828,6 +852,17 @@ class OptimizationCandidateComposition(BaseModel):
     mass_fraction: float
 
 
+class OptimizerTargetResult(BaseModel):
+    parameter: str
+    label: str
+    unit: str
+    target_value: float
+    achieved_value: float | None = None
+    tolerance_pct: float
+    within_tolerance: bool
+    available: bool
+
+
 class OptimizationCandidate(BaseModel):
     rank: int
     score: float
@@ -841,6 +876,18 @@ class OptimizationCandidate(BaseModel):
     burn_rate_mm_s: float | None = None
     burn_time_proxy: float | None = None
     provenance_tc: str = "stub_heuristic"
+    # Composition Optimiser Pro (match_targets objective) fields — only present
+    # when a detonation-domain target was requested / when objective == match_targets.
+    cj_velocity_m_s: float | None = None
+    cj_pressure_gpa: float | None = None
+    cj_temperature_k: float | None = None
+    particle_velocity_m_s: float | None = None
+    cj_sound_velocity_m_s: float | None = None
+    charge_density_g_cm3: float | None = None
+    heat_of_detonation_kj_kg: float | None = None
+    detonation_warnings: list[str] | None = None
+    target_results: list[OptimizerTargetResult] | None = None
+    feasible: bool | None = None
 
 
 class BeforeAfterRow(BaseModel):
@@ -858,6 +905,9 @@ class OptimizeResponse(BaseModel):
     provenance: str = "optimizer_grid_slsqp"
     note: str | None = None
     before_after: list[BeforeAfterRow] | None = None
+    # Composition Optimiser Pro (match_targets objective) only:
+    feasible: bool | None = None
+    bottleneck_targets: list[str] | None = None
 
 
 # ── Geometry Compare ───────────────────────────────────────────────────────────

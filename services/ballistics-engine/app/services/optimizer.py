@@ -48,10 +48,12 @@ from __future__ import annotations
 
 import itertools
 import logging
+import math
 from typing import Any, Generator, Iterator
 
 import numpy as np
 
+from app.services.detonation import compute_cj
 from app.services.regression import get_reference_law, predict_burn_rate
 from app.services.sensitivity import estimate_sensitivity
 from app.services.thermochem import compute_thermochemistry
@@ -63,9 +65,140 @@ logger = logging.getLogger(__name__)
 ComponentPoolItem = dict[str, Any]   # {component, role, min_fraction, max_fraction}
 ConstraintSpec = dict[str, Any]      # {type, component?, value, pressure_mpa?}
 WeightSpec = dict[str, float]        # {isp, sensitivity, density, burn_rate}
+TargetSpec = dict[str, Any]          # {parameter, target_value, tolerance_pct?, priority?}
 
 # Roles considered "oxidiser" for burn-rate scaling
 _OXIDISER_ROLES = frozenset({"oxidiser", "oxidizer"})
+
+# ── Composition Optimiser Pro: inverse-design target registry ────────────────
+# Maps a target-parameter id (sent by the frontend) to the metrics-dict key it
+# is read from, its display unit/label, evaluation category, and a sensible
+# default tolerance (%) when the caller doesn't specify one.
+#
+# "detonation" targets require a full compute_cj() evaluation per candidate
+# (~150-200 ms each — see needs_detonation_eval / run_optimizer budget
+# throttling below); "propulsion" targets are already produced by the
+# existing thermochemistry-only _eval_candidate() path at negligible cost.
+TARGET_PARAMS: dict[str, dict[str, Any]] = {
+    "cj_velocity": {
+        "key": "D_m_per_s", "unit": "m/s",
+        "label": "CJ / Detonation (Shock) Velocity",
+        "category": "detonation", "default_tol_pct": 5.0,
+    },
+    "cj_pressure": {
+        "key": "P_GPa", "unit": "GPa", "label": "CJ Detonation Pressure",
+        "category": "detonation", "default_tol_pct": 5.0,
+    },
+    "cj_temperature": {
+        "key": "t_cj_k", "unit": "K", "label": "CJ Temperature",
+        "category": "detonation", "default_tol_pct": 8.0,
+    },
+    "particle_velocity": {
+        "key": "u_p_m_per_s", "unit": "m/s", "label": "CJ Particle Velocity",
+        "category": "detonation", "default_tol_pct": 8.0,
+    },
+    "cj_sound_velocity": {
+        "key": "c_J_m_per_s", "unit": "m/s", "label": "CJ Sound Velocity",
+        "category": "detonation", "default_tol_pct": 8.0,
+    },
+    "charge_density": {
+        "key": "rho_charge_g_cm3", "unit": "g/cm\u00b3",
+        "label": "Charge / Loading Density",
+        "category": "detonation", "default_tol_pct": 5.0,
+    },
+    "heat_of_detonation": {
+        "key": "heat_of_detonation_kJ_kg", "unit": "kJ/kg",
+        "label": "Heat of Detonation",
+        "category": "detonation", "default_tol_pct": 10.0,
+    },
+    "c_star": {
+        "key": "c_star_m_s", "unit": "m/s",
+        "label": "Characteristic Velocity (c*)",
+        "category": "propulsion", "default_tol_pct": 5.0,
+    },
+    "isp": {
+        "key": "Isp_s", "unit": "s", "label": "Specific Impulse (Isp)",
+        "category": "propulsion", "default_tol_pct": 5.0,
+    },
+    "flame_temperature": {
+        "key": "T_flame_K", "unit": "K", "label": "Flame Temperature",
+        "category": "propulsion", "default_tol_pct": 8.0,
+    },
+}
+
+_TARGET_PRIORITY_WEIGHT = {"primary": 3.0, "secondary": 2.0, "tertiary": 1.0}
+_TARGET_LARGE_PENALTY = 1.0e4  # residual contribution when a target metric is unavailable
+
+
+def needs_detonation_eval(targets: list[TargetSpec] | None) -> bool:
+    """True if any requested target requires a full compute_cj() evaluation."""
+    if not targets:
+        return False
+    return any(
+        TARGET_PARAMS.get(t.get("parameter", ""), {}).get("category") == "detonation"
+        for t in targets
+    )
+
+
+def _target_match_score(
+    targets: list[TargetSpec],
+    metrics: dict[str, Any],
+) -> tuple[float, list[dict[str, Any]]]:
+    """
+    Score (higher = better) for the ``match_targets`` objective, plus a
+    per-target detail list used for results display and feasibility reporting.
+
+    score = -Sum priority_weight * ((achieved - target) / (target * tolerance))^2
+
+    A target whose metric is unavailable (e.g. no detonating component in the
+    trial composition, or a non-gas-generating class for Isp/c*) contributes a
+    large fixed penalty so the search steers away from unevaluable
+    compositions instead of silently ignoring the target.
+    """
+    total_residual = 0.0
+    details: list[dict[str, Any]] = []
+
+    for t in targets:
+        pid = t.get("parameter", "")
+        spec = TARGET_PARAMS.get(pid)
+        target_value = float(t.get("target_value", 0.0))
+        weight = _TARGET_PRIORITY_WEIGHT.get(t.get("priority", "primary"), 3.0)
+
+        if spec is None:
+            total_residual += weight * _TARGET_LARGE_PENALTY
+            details.append({
+                "parameter": pid, "label": pid, "unit": "",
+                "target_value": target_value, "achieved_value": None,
+                "tolerance_pct": float(t.get("tolerance_pct") or 10.0),
+                "within_tolerance": False, "available": False,
+            })
+            continue
+
+        tol_pct = float(t.get("tolerance_pct") or spec["default_tol_pct"])
+        achieved = metrics.get(spec["key"])
+
+        if achieved is None:
+            total_residual += weight * _TARGET_LARGE_PENALTY
+            details.append({
+                "parameter": pid, "label": spec["label"], "unit": spec["unit"],
+                "target_value": target_value, "achieved_value": None,
+                "tolerance_pct": tol_pct, "within_tolerance": False, "available": False,
+            })
+            continue
+
+        achieved = float(achieved)
+        tol_abs = max(abs(target_value), 1e-9) * (tol_pct / 100.0)
+        resid = ((achieved - target_value) / tol_abs) ** 2
+        total_residual += weight * resid
+        details.append({
+            "parameter": pid, "label": spec["label"], "unit": spec["unit"],
+            "target_value": target_value, "achieved_value": round(achieved, 4),
+            "tolerance_pct": tol_pct,
+            "within_tolerance": bool(abs(achieved - target_value) <= tol_abs),
+            "available": True,
+        })
+
+    return -total_residual, details
 
 
 def _oxidiser_fraction(fractions: np.ndarray, pool: list[ComponentPoolItem]) -> float:
@@ -110,6 +243,7 @@ def _eval_candidate(
     pool: list[ComponentPoolItem],
     propellant_class: str,
     chamber_pressure_mpa: float,
+    need_detonation: bool = False,
 ) -> dict[str, Any] | None:
     """
     Evaluate a composition given as an ndarray of mass fractions.
@@ -117,6 +251,15 @@ def _eval_candidate(
     Returns a dict with Isp_s, c_star_m_s, density_g_cm3, impact_j,
     burn_rate_mm_s (composition-dependent, at chamber_pressure_mpa),
     and ref_law for burn-rate constraint evaluation at other pressures.
+
+    When ``need_detonation`` is True (Composition Optimiser Pro with a
+    detonation-domain target selected), a full compute_cj() Chapman-Jouguet
+    evaluation is also run and its outputs merged in (D_m_per_s, P_GPa,
+    t_cj_k, u_p_m_per_s, c_J_m_per_s, rho_charge_g_cm3,
+    heat_of_detonation_kJ_kg, detonation_warnings). If the trial composition
+    has no detonating component, those keys are simply absent rather than
+    populated with a meaningless value.
+
     Returns None on failure.
     """
     total = float(fractions.sum())
@@ -147,10 +290,19 @@ def _eval_candidate(
             fractions, pool, propellant_class, chamber_pressure_mpa
         )
 
-        return {
-            "Isp_s":          tc.get("Isp_s") or 0.0,
-            "c_star_m_s":     tc.get("c_star_m_s") or 0.0,
-            "T_flame_K":      tc.get("T_flame_K") or 0.0,
+        metrics: dict[str, Any] = {
+            # Isp_s / c_star_m_s / T_flame_K are left as None when the
+            # underlying thermochemistry call reports them unavailable (e.g.
+            # black_powder / melt_cast, which are not gas-generating rocket
+            # propellants). Coercing None -> 0.0 here would make an
+            # unavailable propulsion metric look like a real "0" value to
+            # _target_match_score, which would then score it as
+            # in/out-of-tolerance instead of correctly marking the target
+            # unavailable and infeasible — never fabricate a number for a
+            # target the class cannot physically produce.
+            "Isp_s":          tc.get("Isp_s"),
+            "c_star_m_s":     tc.get("c_star_m_s"),
+            "T_flame_K":      tc.get("T_flame_K"),
             "density_g_cm3":  tc.get("density_g_cm3") or 1.6,
             "impact_j":       sens.get("impact_j") or 0.0,
             "friction_n":     sens.get("friction_n") or 0.0,
@@ -158,7 +310,30 @@ def _eval_candidate(
             "burn_rate_mm_s": burn_rate,
             "ref_law":        ref_law,
             "provenance_tc":  tc.get("provenance", "stub_heuristic"),
+            "not_applicable_propulsion": bool(tc.get("not_applicable")),
         }
+
+        if need_detonation:
+            try:
+                cj = compute_cj(comps)
+            except Exception as exc:
+                logger.debug("compute_cj failed during optimizer eval: %s", exc)
+                cj = None
+            if cj is not None:
+                metrics.update({
+                    "D_m_per_s":                 cj.get("D_m_per_s"),
+                    "P_GPa":                     cj.get("P_GPa"),
+                    "t_cj_k":                    cj.get("t_cj_k"),
+                    "u_p_m_per_s":               cj.get("u_p_m_per_s"),
+                    "c_J_m_per_s":               cj.get("c_J_m_per_s"),
+                    "rho_charge_g_cm3":          cj.get("rho_charge_g_cm3"),
+                    "heat_of_detonation_kJ_kg":  cj.get("heat_of_detonation_kJ_kg"),
+                    "detonation_warnings":       cj.get("detonation_warnings"),
+                })
+            # else: no detonating component in this trial composition —
+            # detonation-domain target keys stay absent (never faked).
+
+        return metrics
     except Exception as exc:
         logger.debug("Candidate eval failed: %s", exc)
         return None
@@ -232,8 +407,15 @@ def _objective_fn(
     objective: str,
     weights: WeightSpec | None,
     metrics: dict[str, Any],
+    targets: list[TargetSpec] | None = None,
 ) -> float:
     """Return a scalar score (higher = better)."""
+    if objective == "match_targets":
+        if not targets:
+            return 0.0
+        score, _ = _target_match_score(targets, metrics)
+        return score
+
     isp    = metrics.get("Isp_s", 0.0) or 0.0
     sens   = metrics.get("impact_j", 0.0) or 0.0
     dens   = metrics.get("density_g_cm3", 1.6) or 1.6
@@ -337,6 +519,8 @@ def _grid_search(
     max_evals: int = 5000,
     progress_callback: Any = None,
     progress_interval: int = 100,
+    targets: list[TargetSpec] | None = None,
+    need_detonation: bool = False,
 ) -> tuple[list[tuple[float, np.ndarray, dict[str, Any]]], int]:
     """
     Coarse simplex-grid sweep.
@@ -375,12 +559,14 @@ def _grid_search(
             fracs = np.array(perm, dtype=float) * step
             if np.any(fracs < lo - 1e-6) or np.any(fracs > hi + 1e-6):
                 continue
-            metrics = _eval_candidate(fracs, pool, propellant_class, chamber_pressure_mpa)
+            metrics = _eval_candidate(
+                fracs, pool, propellant_class, chamber_pressure_mpa, need_detonation
+            )
             evals += 1
             if metrics is not None and _check_constraints(
                 fracs, pool, constraints, metrics, chamber_pressure_mpa, propellant_class
             ):
-                score = _objective_fn(objective, weights, metrics)
+                score = _objective_fn(objective, weights, metrics, targets)
                 results.append((score, fracs.copy(), metrics))
             if progress_callback is not None and evals % progress_interval == 0:
                 top_score = max(r[0] for r in results) if results else None
@@ -516,6 +702,75 @@ def _slsqp_refine(
         return None
 
 
+def _least_squares_refine(
+    seed_fracs: np.ndarray,
+    pool: list[ComponentPoolItem],
+    propellant_class: str,
+    chamber_pressure_mpa: float,
+    targets: list[TargetSpec],
+    need_detonation: bool,
+    constraints: list[ConstraintSpec],
+) -> tuple[float, np.ndarray, dict[str, Any]] | None:
+    """
+    Bounded nonlinear least-squares local refinement for the ``match_targets``
+    objective (Composition Optimiser Pro).
+
+    scipy.optimize.least_squares only supports box bounds, not a general
+    equality constraint, so Sum(x) = 1 is enforced as an extra soft residual
+    term with a large weight; the raw result is then hard-projected onto the
+    simplex intersected with bounds via _project_to_simplex_with_bounds — the
+    same defensive re-projection already applied to the SLSQP result above.
+    """
+    try:
+        from scipy.optimize import least_squares  # type: ignore
+    except ImportError:
+        logger.warning("scipy not available; skipping least-squares refinement")
+        return None
+
+    lo = np.array([float(item.get("min_fraction", 0.0)) for item in pool])
+    hi = np.array([float(item.get("max_fraction", 1.0)) for item in pool])
+    hi = np.where(hi <= lo, lo + 1e-6, hi)  # least_squares requires lo < hi strictly
+
+    _SIMPLEX_WEIGHT = 50.0
+
+    def residual_vec(x: np.ndarray) -> np.ndarray:
+        metrics = _eval_candidate(
+            x, pool, propellant_class, chamber_pressure_mpa, need_detonation
+        )
+        out = np.zeros(len(targets) + 1)
+        for i, t in enumerate(targets):
+            spec = TARGET_PARAMS.get(t.get("parameter", ""))
+            weight = _TARGET_PRIORITY_WEIGHT.get(t.get("priority", "primary"), 3.0)
+            if spec is None or metrics is None:
+                out[i] = math.sqrt(weight * _TARGET_LARGE_PENALTY)
+                continue
+            achieved = metrics.get(spec["key"])
+            target_value = float(t.get("target_value", 0.0))
+            tol_pct = float(t.get("tolerance_pct") or spec["default_tol_pct"])
+            tol_abs = max(abs(target_value), 1e-9) * (tol_pct / 100.0)
+            if achieved is None:
+                out[i] = math.sqrt(weight * _TARGET_LARGE_PENALTY)
+            else:
+                out[i] = math.sqrt(weight) * (float(achieved) - target_value) / tol_abs
+        out[-1] = _SIMPLEX_WEIGHT * (float(x.sum()) - 1.0)
+        return out
+
+    try:
+        result = least_squares(residual_vec, seed_fracs, bounds=(lo, hi), method="trf", max_nfev=60)
+        x = _project_to_simplex_with_bounds(result.x, lo, hi)
+        metrics = _eval_candidate(x, pool, propellant_class, chamber_pressure_mpa, need_detonation)
+        if metrics is None:
+            return None
+        if not _check_constraints(x, pool, constraints, metrics, chamber_pressure_mpa, propellant_class):
+            logger.debug("Least-squares refined candidate failed constraint check; discarding")
+            return None
+        score, _ = _target_match_score(targets, metrics)
+        return score, x, metrics
+    except Exception as exc:
+        logger.debug("Least-squares refinement failed: %s", exc)
+        return None
+
+
 def _dedupe(
     candidates: list[tuple[float, np.ndarray, dict[str, Any]]],
     tol: float = 0.05,
@@ -562,6 +817,8 @@ def _bayesian_search(
     max_evals: int = 300,
     progress_callback: Any = None,
     progress_interval: int = 20,
+    targets: list[TargetSpec] | None = None,
+    need_detonation: bool = False,
 ) -> tuple[list[tuple[float, np.ndarray, dict[str, Any]]], int]:
     """
     Bayesian optimisation over the simplex using a GP surrogate with UCB acquisition.
@@ -605,12 +862,14 @@ def _bayesian_search(
 
     def _eval_and_record(x: np.ndarray) -> None:
         nonlocal evals
-        metrics = _eval_candidate(x, pool, propellant_class, chamber_pressure_mpa)
+        metrics = _eval_candidate(
+            x, pool, propellant_class, chamber_pressure_mpa, need_detonation
+        )
         evals += 1
         if metrics is not None and _check_constraints(
             x, pool, constraints, metrics, chamber_pressure_mpa, propellant_class
         ):
-            score = _objective_fn(objective, weights, metrics)
+            score = _objective_fn(objective, weights, metrics, targets)
             results.append((score, x.copy(), metrics))
             X_obs.append(x.copy())
             y_obs.append(score)
@@ -671,6 +930,8 @@ def _genetic_search(
     n_generations: int = 40,
     progress_callback: Any = None,
     progress_interval: int = 10,
+    targets: list[TargetSpec] | None = None,
+    need_detonation: bool = False,
 ) -> tuple[list[tuple[float, np.ndarray, dict[str, Any]]], int]:
     """
     Genetic algorithm over the simplex.
@@ -693,12 +954,14 @@ def _genetic_search(
     report_interval = max(1, progress_interval)
 
     def _score(x: np.ndarray) -> tuple[float, dict[str, Any] | None]:
-        metrics = _eval_candidate(x, pool, propellant_class, chamber_pressure_mpa)
+        metrics = _eval_candidate(
+            x, pool, propellant_class, chamber_pressure_mpa, need_detonation
+        )
         if metrics is None:
             return 0.0, None
         if not _check_constraints(x, pool, constraints, metrics, chamber_pressure_mpa, propellant_class):
             return 0.0, None
-        return _objective_fn(objective, weights, metrics), metrics
+        return _objective_fn(objective, weights, metrics, targets), metrics
 
     pop = np.array([_random_simplex_point(lo, hi, rng) for _ in range(population_size)])
     fitness: list[float] = []
@@ -769,6 +1032,8 @@ def _pinned_random_search(
     constraints: list[ConstraintSpec],
     n_samples: int = 500,
     progress_callback: Any = None,
+    targets: list[TargetSpec] | None = None,
+    need_detonation: bool = False,
 ) -> tuple[list[tuple[float, np.ndarray, dict[str, Any]]], int]:
     """
     Dirichlet random search for compositions that contain one or more *pinned*
@@ -814,12 +1079,14 @@ def _pinned_random_search(
         for i in pinned_idxs:
             full[i] = float(pool[i]["mass_fraction"])
 
-        metrics = _eval_candidate(full, pool, propellant_class, chamber_pressure_mpa)
+        metrics = _eval_candidate(
+            full, pool, propellant_class, chamber_pressure_mpa, need_detonation
+        )
         evals += 1
         if metrics is not None and _check_constraints(
             full, pool, constraints, metrics, chamber_pressure_mpa, propellant_class
         ):
-            score = _objective_fn(objective, weights, metrics)
+            score = _objective_fn(objective, weights, metrics, targets)
             results.append((score, full.copy(), metrics))
 
         if progress_callback is not None and evals % 50 == 0:
@@ -843,24 +1110,33 @@ def run_optimizer(
     population_size: int = 60,
     n_generations: int = 40,
     progress_callback: Any = None,
+    targets: list[TargetSpec] | None = None,
 ) -> dict[str, Any]:
     """
     Main entry point for the composition optimizer.
 
     Args:
         pool:                 List of component descriptors with optional fraction bounds.
-        objective:            Optimization objective identifier.
+        objective:            Optimization objective identifier. ``match_targets`` activates
+                               Composition Optimiser Pro's inverse target-matching mode.
         weights:              Weights for weighted_multi objective {isp, sensitivity, …}.
         constraints:          List of constraint specifications.
         propellant_class:     Propellant class string passed to thermochem/sensitivity.
         chamber_pressure_mpa: Reference chamber pressure for evaluation (MPa).
         top_n:                Number of top candidates to return.
+        targets:              Up to 3 {parameter, target_value, tolerance_pct?, priority?}
+                               specs used only when objective == "match_targets".
 
     Returns:
         dict with candidates list (top_n, ranked), n_evaluated, n_feasible,
         objective, provenance, note, and burn_time_s for maximize_burn_time candidates.
+        When objective == "match_targets", also includes feasible (bool) and
+        bottleneck_targets (list of labels furthest outside tolerance, if infeasible).
     """
     constraints = constraints or []
+    targets = targets or []
+    is_target_match = objective == "match_targets"
+    need_detonation = needs_detonation_eval(targets) if is_target_match else False
 
     if len(pool) < 2:
         return {
@@ -872,12 +1148,66 @@ def run_optimizer(
             "note": "Need at least 2 components in the pool.",
         }
 
+    if is_target_match and not targets:
+        return {
+            "candidates": [],
+            "n_evaluated": 0,
+            "n_feasible": 0,
+            "objective": objective,
+            "provenance": f"optimizer_{method}",
+            "note": "At least one target must be specified for the match_targets objective.",
+            "feasible": False,
+            "bottleneck_targets": None,
+        }
+
     logger.info(
-        "Optimizer start: %d components, objective=%s, constraints=%d, method=%s",
-        len(pool), objective, len(constraints), method,
+        "Optimizer start: %d components, objective=%s, constraints=%d, method=%s, "
+        "targets=%d, need_detonation=%s",
+        len(pool), objective, len(constraints), method, len(targets), need_detonation,
     )
 
     n_refinement_attempts = 0
+
+    # compute_cj() costs ~150-200 ms/eval (vs. sub-ms for thermochemistry-only
+    # evaluation), so whenever a detonation-domain target requires it, eval
+    # budgets are capped substantially to keep total run time reasonable. This
+    # is a deliberate, disclosed trade-off — surfaced via detonation_budget_note
+    # below — rather than a silent scope reduction.
+    detonation_budget_note = ""
+    if need_detonation:
+        max_grid_evals = 150
+        max_bayesian_evals = 150
+        max_bayesian_initial = min(n_initial_points, 40)
+        max_genetic_population = min(population_size, 24)
+        max_genetic_generations = min(n_generations, 15)
+        max_pinned_samples = 150
+        detonation_budget_note = (
+            " Evaluation budget reduced for this run because a Chapman-Jouguet "
+            "detonation target (~150-200 ms per composition) was selected; "
+            "fewer candidates were sampled than for propulsion-only targets."
+        )
+    else:
+        max_grid_evals = 5000
+        max_bayesian_evals = max(n_initial_points + 200, 300)
+        max_bayesian_initial = n_initial_points
+        max_genetic_population = population_size
+        max_genetic_generations = n_generations
+        max_pinned_samples = 500
+
+    def _refine(
+        seed_fracs: np.ndarray, refine_pool: list[ComponentPoolItem]
+    ) -> tuple[float, np.ndarray, dict[str, Any]] | None:
+        if is_target_match:
+            return _least_squares_refine(
+                seed_fracs, refine_pool, propellant_class, chamber_pressure_mpa,
+                targets, need_detonation, constraints,
+            )
+        return _slsqp_refine(
+            seed_fracs, refine_pool, propellant_class, chamber_pressure_mpa,
+            objective, weights, constraints,
+        )
+
+    refine_label = "least-squares" if is_target_match else "SLSQP"
 
     # ── Pin detection: components with a fixed mass_fraction bypass grid/bayesian/genetic ──
     has_pins = any(item.get("mass_fraction") is not None for item in pool)
@@ -887,11 +1217,13 @@ def run_optimizer(
         search_results, total_evals = _pinned_random_search(
             pool, propellant_class, chamber_pressure_mpa,
             objective, weights, constraints,
-            n_samples=500,
+            n_samples=max_pinned_samples,
             progress_callback=progress_callback,
+            targets=targets,
+            need_detonation=need_detonation,
         )
         n_feasible = len(search_results)
-        # SLSQP refinement: clamp pinned bounds tightly so scipy respects the pin
+        # Refinement: clamp pinned bounds tightly so scipy respects the pin
         pinned_pool: list[ComponentPoolItem] = []
         for item in pool:
             d = dict(item)
@@ -902,10 +1234,7 @@ def run_optimizer(
             pinned_pool.append(d)
         refined: list[tuple[float, np.ndarray, dict[str, Any]]] = []
         for _, seed_fracs, _ in search_results[:5]:
-            res = _slsqp_refine(
-                seed_fracs, pinned_pool, propellant_class, chamber_pressure_mpa,
-                objective, weights, constraints,
-            )
+            res = _refine(seed_fracs, pinned_pool)
             if res is not None:
                 refined.append(res)
                 n_refinement_attempts += 1
@@ -913,81 +1242,78 @@ def run_optimizer(
         provenance = f"optimizer_{method}_pinned"
         note_method = (
             f"Pin-constrained search ({n_pinned} component(s) fixed, {len(pool) - n_pinned} free). "
-            f"Dirichlet random sampling (500 evaluations) over free components "
-            f"followed by SLSQP refinement from top-5 seeds."
+            f"Dirichlet random sampling ({max_pinned_samples} evaluations) over free components "
+            f"followed by {refine_label} refinement from top-5 seeds."
         )
 
     elif method == "bayesian":
-        max_evals = max(n_initial_points + 200, 300)
+        max_evals = max_bayesian_evals
         search_results, total_evals = _bayesian_search(
             pool, propellant_class, chamber_pressure_mpa,
             objective, weights, constraints,
-            n_initial_points=n_initial_points,
+            n_initial_points=max_bayesian_initial,
             max_evals=max_evals,
             progress_callback=progress_callback,
+            targets=targets,
+            need_detonation=need_detonation,
         )
         n_feasible = len(search_results)
         refined: list[tuple[float, np.ndarray, dict[str, Any]]] = []
         for _, seed_fracs, _ in search_results[:5]:
-            res = _slsqp_refine(
-                seed_fracs, pool, propellant_class, chamber_pressure_mpa,
-                objective, weights, constraints,
-            )
+            res = _refine(seed_fracs, pool)
             if res is not None:
                 refined.append(res)
                 n_refinement_attempts += 1
         all_candidates = search_results + refined
         provenance = "optimizer_bayesian"
         note_method = (
-            f"Bayesian GP-UCB optimisation ({n_initial_points} initial random points, "
-            f"{max_evals} total evaluations) followed by SLSQP refinement from top-5 seeds."
+            f"Bayesian GP-UCB optimisation ({max_bayesian_initial} initial random points, "
+            f"{max_evals} total evaluations) followed by {refine_label} refinement from top-5 seeds."
         )
 
     elif method == "genetic":
         search_results, total_evals = _genetic_search(
             pool, propellant_class, chamber_pressure_mpa,
             objective, weights, constraints,
-            population_size=population_size,
-            n_generations=n_generations,
+            population_size=max_genetic_population,
+            n_generations=max_genetic_generations,
             progress_callback=progress_callback,
+            targets=targets,
+            need_detonation=need_detonation,
         )
         n_feasible = len(search_results)
         refined = []
         for _, seed_fracs, _ in search_results[:5]:
-            res = _slsqp_refine(
-                seed_fracs, pool, propellant_class, chamber_pressure_mpa,
-                objective, weights, constraints,
-            )
+            res = _refine(seed_fracs, pool)
             if res is not None:
                 refined.append(res)
                 n_refinement_attempts += 1
         all_candidates = search_results + refined
         provenance = "optimizer_genetic"
         note_method = (
-            f"Genetic algorithm ({population_size} individuals × {n_generations} generations, "
+            f"Genetic algorithm ({max_genetic_population} individuals × {max_genetic_generations} generations, "
             f"tournament selection + simplex crossover + Dirichlet mutation) "
-            f"followed by SLSQP refinement from top-5 seeds."
+            f"followed by {refine_label} refinement from top-5 seeds."
         )
 
     else:
         grid_results, total_evals = _grid_search(
             pool, propellant_class, chamber_pressure_mpa,
-            objective, weights, constraints, max_evals=5000,
+            objective, weights, constraints, max_evals=max_grid_evals,
             progress_callback=progress_callback,
+            targets=targets,
+            need_detonation=need_detonation,
         )
         n_feasible = len(grid_results)
         refined = []
         for _, seed_fracs, _ in grid_results[:5]:
-            res = _slsqp_refine(
-                seed_fracs, pool, propellant_class, chamber_pressure_mpa,
-                objective, weights, constraints,
-            )
+            res = _refine(seed_fracs, pool)
             if res is not None:
                 refined.append(res)
                 n_refinement_attempts += 1
         all_candidates = grid_results + refined
-        provenance = "optimizer_grid_slsqp"
-        note_method = "Coarse simplex-grid sweep followed by SLSQP local refinement from top-5 seeds."
+        provenance = "optimizer_grid_slsqp" if not is_target_match else "optimizer_grid_lsq"
+        note_method = f"Coarse simplex-grid sweep followed by {refine_label} local refinement from top-5 seeds."
 
     all_candidates.sort(key=lambda x: x[0], reverse=True)
     all_candidates = _dedupe(all_candidates)[:top_n]
@@ -1009,12 +1335,17 @@ def run_optimizer(
         dens = float(metrics.get("density_g_cm3", 0.0) or 0.0)
         burn_time_proxy = round(dens / br, 4) if br > 1e-6 else None
 
-        candidates_out.append({
+        _isp = metrics.get("Isp_s")
+        _cstar = metrics.get("c_star_m_s")
+        candidate_out: dict[str, Any] = {
             "rank":            rank,
             "score":           round(float(score), 4),
             "composition":     composition,
-            "isp_s":           round(float(metrics.get("Isp_s", 0.0) or 0.0), 1),
-            "c_star_m_s":      round(float(metrics.get("c_star_m_s", 0.0) or 0.0), 1),
+            # isp_s / c_star_m_s stay null (never a fabricated 0.0) for
+            # non-gas-generating classes (black_powder, melt_cast) — see
+            # metrics["not_applicable_propulsion"] below.
+            "isp_s":           round(float(_isp), 1) if _isp is not None else None,
+            "c_star_m_s":      round(float(_cstar), 1) if _cstar is not None else None,
             "t_flame_k":       round(float(metrics.get("T_flame_K", 0.0) or 0.0), 0),
             "density_g_cm3":   round(float(metrics.get("density_g_cm3", 0.0) or 0.0), 3),
             "impact_j":        round(float(metrics.get("impact_j", 0.0) or 0.0), 1),
@@ -1022,7 +1353,31 @@ def run_optimizer(
             "burn_rate_mm_s":  round(br, 2),
             "burn_time_proxy": burn_time_proxy,
             "provenance_tc":   metrics.get("provenance_tc", "stub_heuristic"),
-        })
+            "propulsion_not_applicable": bool(metrics.get("not_applicable_propulsion")),
+        }
+
+        if is_target_match:
+            if metrics.get("D_m_per_s") is not None:
+                candidate_out["cj_velocity_m_s"] = round(float(metrics["D_m_per_s"]), 1)
+            if metrics.get("P_GPa") is not None:
+                candidate_out["cj_pressure_gpa"] = round(float(metrics["P_GPa"]), 3)
+            if metrics.get("t_cj_k") is not None:
+                candidate_out["cj_temperature_k"] = round(float(metrics["t_cj_k"]), 0)
+            if metrics.get("u_p_m_per_s") is not None:
+                candidate_out["particle_velocity_m_s"] = round(float(metrics["u_p_m_per_s"]), 1)
+            if metrics.get("c_J_m_per_s") is not None:
+                candidate_out["cj_sound_velocity_m_s"] = round(float(metrics["c_J_m_per_s"]), 1)
+            if metrics.get("rho_charge_g_cm3") is not None:
+                candidate_out["charge_density_g_cm3"] = round(float(metrics["rho_charge_g_cm3"]), 4)
+            if metrics.get("heat_of_detonation_kJ_kg") is not None:
+                candidate_out["heat_of_detonation_kj_kg"] = round(float(metrics["heat_of_detonation_kJ_kg"]), 1)
+            if metrics.get("detonation_warnings"):
+                candidate_out["detonation_warnings"] = metrics["detonation_warnings"]
+            _, target_results = _target_match_score(targets, metrics)
+            candidate_out["target_results"] = target_results
+            candidate_out["feasible"] = all(d["within_tolerance"] for d in target_results)
+
+        candidates_out.append(candidate_out)
 
     logger.info(
         "Optimizer done: method=%s, %d feasible, %d after refinement, top_n=%d",
@@ -1060,6 +1415,29 @@ def run_optimizer(
             for i in range(len(pool))
         ]
 
+    feasible: bool | None = None
+    bottleneck_targets: list[str] | None = None
+    if is_target_match:
+        if candidates_out:
+            feasible = bool(candidates_out[0].get("feasible", False))
+            if not feasible:
+                best_target_results = candidates_out[0].get("target_results") or []
+
+                def _relative_deviation(d: dict[str, Any]) -> float:
+                    if not d.get("available") or d.get("achieved_value") is None:
+                        return float("inf")
+                    tol_abs = max(abs(d["target_value"]), 1e-9) * (d["tolerance_pct"] / 100.0)
+                    return abs(d["achieved_value"] - d["target_value"]) / tol_abs
+
+                ranked = sorted(
+                    (d for d in best_target_results if not d.get("within_tolerance")),
+                    key=_relative_deviation,
+                    reverse=True,
+                )
+                bottleneck_targets = [d["label"] for d in ranked]
+        else:
+            feasible = False
+
     return {
         "candidates":   candidates_out,
         "n_evaluated":  total_evals + n_refinement_attempts,
@@ -1067,11 +1445,14 @@ def run_optimizer(
         "objective":    objective,
         "provenance":   provenance,
         "before_after": before_after,
+        "feasible":            feasible,
+        "bottleneck_targets":  bottleneck_targets,
         "note": (
             f"{note_method} "
             f"Burn rate is composition-dependent (oxidiser-loading scaled). "
             f"All candidates re-validated against constraints before acceptance. "
             f"Thermochemistry via RocketCEA or heuristic stub; sensitivity from open-literature data. "
             f"Results are screening estimates — validate with full CEA and laboratory testing."
+            f"{detonation_budget_note}"
         ),
     }

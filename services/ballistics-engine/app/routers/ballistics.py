@@ -1529,9 +1529,18 @@ async def optimize_endpoint(req: OptimizeRequest) -> OptimizeResponse:
             status_code=422,
             detail="At most 3 constraints are supported",
         )
+    if req.objective == "match_targets":
+        if not req.targets:
+            raise HTTPException(
+                status_code=422,
+                detail="At least one target is required for the match_targets objective",
+            )
+        if len(req.targets) > 3:
+            raise HTTPException(status_code=422, detail="At most 3 targets are supported")
 
     pool_dicts = [item.model_dump() for item in req.pool]
     constraints_dicts = [c.model_dump() for c in req.constraints]
+    targets_dicts = [t.model_dump() for t in req.targets]
     weights_dict = req.weights.model_dump() if req.weights else None
 
     try:
@@ -1547,6 +1556,7 @@ async def optimize_endpoint(req: OptimizeRequest) -> OptimizeResponse:
             n_initial_points=req.n_initial_points,
             population_size=req.population_size,
             n_generations=req.n_generations,
+            targets=targets_dicts,
         )
     except Exception as exc:
         logger.exception("Optimizer failed: %s", exc)
@@ -1569,6 +1579,16 @@ async def optimize_endpoint(req: OptimizeRequest) -> OptimizeResponse:
             burn_rate_mm_s=c.get("burn_rate_mm_s"),
             burn_time_proxy=c.get("burn_time_proxy"),
             provenance_tc=c.get("provenance_tc", "stub_heuristic"),
+            cj_velocity_m_s=c.get("cj_velocity_m_s"),
+            cj_pressure_gpa=c.get("cj_pressure_gpa"),
+            cj_temperature_k=c.get("cj_temperature_k"),
+            particle_velocity_m_s=c.get("particle_velocity_m_s"),
+            cj_sound_velocity_m_s=c.get("cj_sound_velocity_m_s"),
+            charge_density_g_cm3=c.get("charge_density_g_cm3"),
+            heat_of_detonation_kj_kg=c.get("heat_of_detonation_kj_kg"),
+            detonation_warnings=c.get("detonation_warnings"),
+            target_results=c.get("target_results"),
+            feasible=c.get("feasible"),
         )
         for c in result["candidates"]
     ]
@@ -1588,6 +1608,8 @@ async def optimize_endpoint(req: OptimizeRequest) -> OptimizeResponse:
         provenance=result["provenance"],
         note=result.get("note"),
         before_after=before_after_out,
+        feasible=result.get("feasible"),
+        bottleneck_targets=result.get("bottleneck_targets"),
     )
 
 
@@ -1609,9 +1631,18 @@ async def optimize_stream_endpoint(req: OptimizeRequest) -> StreamingResponse:
         raise HTTPException(status_code=422, detail=f"pool must contain 2–{max_pool_stream} components for method '{req.method}'")
     if len(req.constraints) > 3:
         raise HTTPException(status_code=422, detail="At most 3 constraints are supported")
+    if req.objective == "match_targets":
+        if not req.targets:
+            raise HTTPException(
+                status_code=422,
+                detail="At least one target is required for the match_targets objective",
+            )
+        if len(req.targets) > 3:
+            raise HTTPException(status_code=422, detail="At most 3 targets are supported")
 
     pool_dicts = [item.model_dump() for item in req.pool]
     constraints_dicts = [c.model_dump() for c in req.constraints]
+    targets_dicts = [t.model_dump() for t in req.targets]
     weights_dict = req.weights.model_dump() if req.weights else None
 
     loop = asyncio.get_event_loop()
@@ -1637,6 +1668,7 @@ async def optimize_stream_endpoint(req: OptimizeRequest) -> StreamingResponse:
             population_size=req.population_size,
             n_generations=req.n_generations,
             progress_callback=_progress_cb,
+            targets=targets_dicts,
         )
 
     async def _event_generator() -> AsyncGenerator[str, None]:
@@ -1676,6 +1708,18 @@ async def optimize_stream_endpoint(req: OptimizeRequest) -> StreamingResponse:
                 "burn_rate_mm_s":  c.get("burn_rate_mm_s"),
                 "burn_time_proxy": c.get("burn_time_proxy"),
                 "provenance_tc":   c.get("provenance_tc", "stub_heuristic"),
+                # Composition Optimiser Pro (match_targets) fields — present
+                # only when the request selected up to 3 target parameters.
+                "cj_velocity_m_s":       c.get("cj_velocity_m_s"),
+                "cj_pressure_gpa":       c.get("cj_pressure_gpa"),
+                "cj_temperature_k":      c.get("cj_temperature_k"),
+                "particle_velocity_m_s": c.get("particle_velocity_m_s"),
+                "cj_sound_velocity_m_s": c.get("cj_sound_velocity_m_s"),
+                "charge_density_g_cm3":  c.get("charge_density_g_cm3"),
+                "heat_of_detonation_kj_kg": c.get("heat_of_detonation_kj_kg"),
+                "detonation_warnings":   c.get("detonation_warnings"),
+                "target_results":        c.get("target_results"),
+                "feasible":              c.get("feasible"),
             })
 
         final_event = {
@@ -1687,6 +1731,8 @@ async def optimize_stream_endpoint(req: OptimizeRequest) -> StreamingResponse:
             "provenance":   result["provenance"],
             "note":         result.get("note"),
             "before_after": result.get("before_after"),
+            "feasible":             result.get("feasible"),
+            "bottleneck_targets":   result.get("bottleneck_targets"),
         }
         yield f"data: {json.dumps(final_event)}\n\n"
 

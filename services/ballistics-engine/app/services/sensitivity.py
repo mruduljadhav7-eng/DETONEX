@@ -592,6 +592,16 @@ SHELF_LIFE_BY_CLASS: dict[str, float] = {
     "rdx_based": 20.0,
     "hmx_based": 20.0,
     "nitrate_salt": 5.0,
+    # ── Composition Optimiser Pro: additional propellant/explosive classes ──
+    "adn_based": 8.0,             # ADN oxidiser is prone to autocatalytic decomposition
+    "advanced_energetic": 8.0,    # GAP binder ages faster than inert HTPB
+    "pbx_type": 15.0,             # RDX/HMX in stable polymer binder, PBX-typical
+    "lova": 15.0,                 # designed for long-term insensitive-munition storage
+    "triple_base": 10.0,          # NC/NG stabiliser-limited, similar to double-base
+    "black_powder": 25.0,         # very stable when kept dry (classical propellant)
+    "an_based": 7.0,              # AN is hygroscopic and undergoes phase transitions
+    "tatb_based": 30.0,           # exceptionally thermally/chemically stable
+    "melt_cast": 25.0,            # cast RDX/HMX-TNT charges are long-term stable
 }
 
 
@@ -687,7 +697,29 @@ def estimate_sensitivity(
         dsc_total_frac = 1.0
 
     cls = (propellant_class or "").lower().replace("-", "_").replace(" ", "_")
-    if "double" in cls or "nc" in cls:
+    cls_tokens = set(cls.split("_"))
+    # ── Composition Optimiser Pro: additional classes checked first — several
+    # share substrings ("gap" in "advanced", "an" inside other words) with the
+    # legacy checks below, so exact-token matching on the new keys must win. ──
+    if "advanced" in cls_tokens or "gap" in cls_tokens and "advanced" in cls:
+        shelf = SHELF_LIFE_BY_CLASS["advanced_energetic"]
+    elif "pbx" in cls_tokens:
+        shelf = SHELF_LIFE_BY_CLASS["pbx_type"]
+    elif "lova" in cls_tokens:
+        shelf = SHELF_LIFE_BY_CLASS["lova"]
+    elif "triple" in cls_tokens or "nq" in cls_tokens:
+        shelf = SHELF_LIFE_BY_CLASS["triple_base"]
+    elif "black" in cls_tokens and "powder" in cls_tokens:
+        shelf = SHELF_LIFE_BY_CLASS["black_powder"]
+    elif "meltcast" in cls_tokens or ("melt" in cls_tokens and "cast" in cls_tokens) or "compb" in cls_tokens or "octol" in cls_tokens:
+        shelf = SHELF_LIFE_BY_CLASS["melt_cast"]
+    elif "tatb" in cls_tokens:
+        shelf = SHELF_LIFE_BY_CLASS["tatb_based"]
+    elif "adn" in cls_tokens:
+        shelf = SHELF_LIFE_BY_CLASS["adn_based"]
+    elif "an" in cls_tokens:
+        shelf = SHELF_LIFE_BY_CLASS["an_based"]
+    elif "double" in cls or "nc" in cls:
         shelf = SHELF_LIFE_BY_CLASS["double_base"]
     elif "composite" in cls or "ap" in cls:
         shelf = SHELF_LIFE_BY_CLASS["composite_ap_htpb"]

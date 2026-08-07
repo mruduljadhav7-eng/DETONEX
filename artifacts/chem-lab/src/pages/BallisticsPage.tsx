@@ -235,7 +235,19 @@ const PROPELLANT_CLASS_LABELS: Record<string, string> = {
   cl20_based:    "CL-20-based",
   tagn_based:    "TAGN-based",
   green_monoprop: "green monoprop (TAGN/BNCP)",
+  advanced_energetic: "advanced energetic (GAP/CL-20)",
+  pbx_type:      "PBX-type (RDX/HMX + polymer)",
+  lova:          "LOVA (low-vulnerability)",
+  triple_base:   "triple-base (NC/NG/NQ)",
+  black_powder:  "black powder (KNO\u2083/C/S)",
+  an_based:      "AN-based (AN/HTPB)",
+  tatb_based:    "TATB-based insensitive",
+  melt_cast:     "melt-cast (Comp B/Octol)",
 };
+
+// Classes that are not gas-generating rocket propellants — Isp/c*/flame
+// temperature are not applicable and must be shown as "N/A", never a number.
+const NON_GAS_GENERATING_CLASSES = new Set(["black_powder", "melt_cast"]);
 
 // ── Propellant ingredient catalogue ──────────────────────────────────────────
 // Covers all components recognised by the CEA engine backend.
@@ -1195,6 +1207,72 @@ interface OptimizeResult {
   provenance: string;
   note?: string | null;
   before_after?: BeforeAfterRow[] | null;
+}
+
+// ── Composition Optimiser Pro (inverse target-matching) types ───────────────
+
+type TargetPriority = "primary" | "secondary" | "tertiary";
+
+interface OptimizerTargetRow {
+  parameter: string;
+  target_value: string;
+  tolerance_pct: string;
+  priority: TargetPriority;
+}
+
+interface TargetParamDef {
+  id: string;
+  label: string;
+  unit: string;
+  category: "detonation" | "propulsion";
+  defaultTolPct: number;
+}
+
+const TARGET_PARAM_REGISTRY: TargetParamDef[] = [
+  { id: "cj_velocity",        label: "CJ / Detonation Velocity", unit: "m/s",   category: "detonation", defaultTolPct: 5.0 },
+  { id: "cj_pressure",        label: "CJ Pressure",              unit: "GPa",   category: "detonation", defaultTolPct: 5.0 },
+  { id: "cj_temperature",     label: "CJ Temperature",           unit: "K",     category: "detonation", defaultTolPct: 8.0 },
+  { id: "particle_velocity",  label: "Particle Velocity",        unit: "m/s",   category: "detonation", defaultTolPct: 8.0 },
+  { id: "cj_sound_velocity",  label: "CJ Sound Velocity",        unit: "m/s",   category: "detonation", defaultTolPct: 8.0 },
+  { id: "charge_density",     label: "Charge / Loading Density", unit: "g/cm\u00b3", category: "detonation", defaultTolPct: 5.0 },
+  { id: "heat_of_detonation", label: "Heat of Detonation",       unit: "kJ/kg", category: "detonation", defaultTolPct: 10.0 },
+  { id: "c_star",             label: "Characteristic Velocity (c*)", unit: "m/s", category: "propulsion", defaultTolPct: 5.0 },
+  { id: "isp",                label: "Specific Impulse (Isp)",   unit: "s",     category: "propulsion", defaultTolPct: 5.0 },
+  { id: "flame_temperature",  label: "Flame Temperature",        unit: "K",     category: "propulsion", defaultTolPct: 8.0 },
+];
+
+function targetParamDef(id: string): TargetParamDef | undefined {
+  return TARGET_PARAM_REGISTRY.find(p => p.id === id);
+}
+
+interface OptimizerTargetResultRow {
+  parameter: string;
+  label: string;
+  unit: string;
+  target_value: number;
+  achieved_value: number | null;
+  tolerance_pct: number;
+  within_tolerance: boolean;
+  available: boolean;
+}
+
+interface OptimizationCandidatePro extends OptimizationCandidate {
+  cj_velocity_m_s?: number | null;
+  cj_pressure_gpa?: number | null;
+  cj_temperature_k?: number | null;
+  particle_velocity_m_s?: number | null;
+  cj_sound_velocity_m_s?: number | null;
+  charge_density_g_cm3?: number | null;
+  heat_of_detonation_kj_kg?: number | null;
+  detonation_warnings?: string[] | null;
+  target_results?: OptimizerTargetResultRow[] | null;
+  feasible?: boolean | null;
+}
+
+interface OptimizeProResult extends Omit<OptimizeResult, "candidates"> {
+  candidates: OptimizationCandidatePro[];
+  feasible?: boolean | null;
+  bottleneck_targets?: string[] | null;
 }
 
 interface CustomJwlEntry {
@@ -9610,8 +9688,17 @@ function OptimizerPanel({
           >
             <option value="composite">Composite (AP/HTPB)</option>
             <option value="double_base">Double-base (NC/NG)</option>
-            <option value="rdx">RDX-based</option>
-            <option value="hmx">HMX-based</option>
+            <option value="rdx_based">RDX-based</option>
+            <option value="hmx_based">HMX-based</option>
+            <option value="advanced_energetic">Advanced Energetic (GAP/CL-20)</option>
+            <option value="pbx_type">PBX-type (RDX/HMX + polymer)</option>
+            <option value="lova">LOVA (low-vulnerability)</option>
+            <option value="triple_base">Triple-Base (NC/NG/NQ)</option>
+            <option value="black_powder">Black Powder (KNO&#8323;/C/S)</option>
+            <option value="an_based">AN-based (AN/HTPB)</option>
+            <option value="tatb_based">TATB-based Insensitive</option>
+            <option value="melt_cast">Melt-cast (Comp B/Octol)</option>
+            <option value="adn_based">ADN-based</option>
           </select>
         </div>
       </div>
@@ -10071,6 +10158,697 @@ function OptimizerPanel({
           <p className="text-xs text-amber-700 dark:text-amber-400">
             No feasible candidates found. Try relaxing your constraints or adding more components to the pool.
           </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Composition Optimiser Pro (inverse target-matching mode) ────────────────
+
+function OptimizerProPanel({
+  onUseComposition,
+  existingRows,
+}: {
+  onUseComposition: (rows: CompositionRow[]) => void;
+  existingRows: CompositionRow[];
+}) {
+  const initialPool = useMemo<OptimizerPoolRow[]>(() => {
+    const valid = existingRows.filter(r => r.component.trim());
+    if (valid.length >= 2) {
+      return valid.map(r => ({
+        component: r.component,
+        role: r.role,
+        min_fraction: "0",
+        max_fraction: "100",
+        mass_fraction: "",
+      }));
+    }
+    return [
+      { component: "RDX",   role: "explosive_filler", min_fraction: "0", max_fraction: "95", mass_fraction: "" },
+      { component: "HTPB",  role: "binder",           min_fraction: "5", max_fraction: "30", mass_fraction: "" },
+      { component: "Aluminum", role: "fuel",          min_fraction: "0", max_fraction: "25", mass_fraction: "" },
+    ];
+  }, []);
+
+  const [pool, setPool] = useState<OptimizerPoolRow[]>(initialPool);
+  const [propellantClass, setPropellantClass] = useState("composite");
+  const [chamberPressureMpa, setChamberPressureMpa] = useState("7.0");
+  const [optimizerMethod, setOptimizerMethod] = useState("grid_slsqp");
+  const [nInitialPoints, setNInitialPoints] = useState("50");
+  const [populationSize, setPopulationSize] = useState("60");
+  const [nGenerations, setNGenerations] = useState("40");
+  const [targets, setTargets] = useState<OptimizerTargetRow[]>([
+    { parameter: "cj_velocity", target_value: "", tolerance_pct: "5", priority: "primary" },
+  ]);
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<OptimizeProResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedRank, setSelectedRank] = useState<number | null>(null);
+  const [progress, setProgress] = useState<{ evaluated: number; feasible: number; top_score: number | null } | null>(null);
+  const [allowPinnedFractions, setAllowPinnedFractions] = useState(false);
+  const [aiExplanation, setAiExplanation] = useState<{ text: string; loading: boolean; error: string | null } | null>(null);
+
+  const maxPoolSize = optimizerMethod === "grid_slsqp" ? 8 : 12;
+
+  function addPoolRow() {
+    if (pool.length >= maxPoolSize) return;
+    setPool(p => [...p, { component: "", role: "oxidiser", min_fraction: "0", max_fraction: "100", mass_fraction: "" }]);
+  }
+  function removePoolRow(i: number) {
+    setPool(p => p.filter((_, j) => j !== i));
+  }
+  function updatePoolRow(i: number, field: keyof OptimizerPoolRow, value: string) {
+    setPool(p => p.map((r, j) => j === i ? { ...r, [field]: value } : r));
+  }
+
+  function addTarget() {
+    if (targets.length >= 3) return;
+    const used = new Set(targets.map(t => t.parameter));
+    const next = TARGET_PARAM_REGISTRY.find(p => !used.has(p.id)) ?? TARGET_PARAM_REGISTRY[0];
+    setTargets(t => [...t, { parameter: next.id, target_value: "", tolerance_pct: String(next.defaultTolPct), priority: "secondary" }]);
+  }
+  function removeTarget(i: number) {
+    setTargets(t => t.filter((_, j) => j !== i));
+  }
+  function updateTarget(i: number, field: keyof OptimizerTargetRow, value: string) {
+    setTargets(t => t.map((r, j) => {
+      if (j !== i) return r;
+      if (field === "parameter") {
+        const def = targetParamDef(value);
+        return { ...r, parameter: value, tolerance_pct: def ? String(def.defaultTolPct) : r.tolerance_pct };
+      }
+      return { ...r, [field]: value } as OptimizerTargetRow;
+    }));
+  }
+
+  async function handleRun() {
+    const validPool = pool.filter(r => r.component.trim());
+    if (validPool.length < 2) {
+      setError("Add at least 2 components to the pool.");
+      return;
+    }
+    if (validPool.length > maxPoolSize) {
+      setError(`Too many components (${validPool.length}). Maximum is ${maxPoolSize} for the current method.`);
+      return;
+    }
+    const validTargets = targets.filter(t => t.target_value.trim() !== "" && !isNaN(parseFloat(t.target_value)));
+    if (validTargets.length === 0) {
+      setError("Set a target value for at least 1 property (up to 3).");
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    setResult(null);
+    setSelectedRank(null);
+    setProgress(null);
+    setAiExplanation(null);
+
+    const poolPayload = validPool.map(r => {
+      const pinRaw = (r.mass_fraction ?? "").trim();
+      const pinVal = pinRaw !== "" ? parseFloat(pinRaw) : NaN;
+      const hasPinVal = !isNaN(pinVal) && pinVal >= 0 && pinVal <= 100;
+      return {
+        component: r.component.trim(),
+        role: r.role,
+        min_fraction: Math.max(0, Math.min(1, parseFloat(r.min_fraction || "0") / 100)),
+        max_fraction: Math.max(0, Math.min(1, parseFloat(r.max_fraction || "100") / 100)),
+        ...(hasPinVal ? { mass_fraction: Math.max(0, Math.min(1, pinVal / 100)) } : {}),
+      };
+    });
+
+    const targetsPayload = validTargets.map(t => ({
+      parameter: t.parameter,
+      target_value: parseFloat(t.target_value),
+      tolerance_pct: t.tolerance_pct.trim() !== "" && !isNaN(parseFloat(t.tolerance_pct)) ? parseFloat(t.tolerance_pct) : undefined,
+      priority: t.priority,
+    }));
+
+    const parsedPc = parseFloat(chamberPressureMpa);
+    const needDetonation = validTargets.some(t => targetParamDef(t.parameter)?.category === "detonation");
+
+    try {
+      const parsedNInitial = parseInt(nInitialPoints) || 50;
+      const parsedPopSize  = parseInt(populationSize) || 60;
+      const parsedNGen     = parseInt(nGenerations) || 40;
+
+      // Detonation-eval runs use a smaller capped budget server-side (compute_cj
+      // is expensive), so use a shorter estimate for the client-side timeout too.
+      const estimatedEvals = needDetonation
+        ? (optimizerMethod === "grid_slsqp" ? 150 : optimizerMethod === "bayesian" ? 150 : 24 * 15)
+        : (optimizerMethod === "grid_slsqp" ? 5000 : optimizerMethod === "bayesian" ? Math.max(parsedNInitial + 200, 300) : parsedPopSize * parsedNGen);
+      const msPerEval = needDetonation ? 250 : (optimizerMethod === "bayesian" ? 200 : 20);
+      const timeoutMs = Math.max(60_000, estimatedEvals * msPerEval + 30_000);
+
+      const resp = await fetchWithRetry(
+        "/api/ballistics/optimize/stream",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(timeoutMs),
+          body: JSON.stringify({
+            pool: poolPayload,
+            objective: "match_targets",
+            targets: targetsPayload,
+            propellant_class: propellantClass,
+            chamber_pressure_mpa: isNaN(parsedPc) || parsedPc <= 0 ? 7.0 : parsedPc,
+            top_n: 10,
+            method: optimizerMethod,
+            n_initial_points: Math.max(10, Math.min(500, parsedNInitial)),
+            population_size:  Math.max(10, Math.min(300, parsedPopSize)),
+            n_generations:    Math.max(5,  Math.min(200, parsedNGen)),
+          }),
+        },
+        (attempt, max) => setError(`Engine warming up — retrying (${attempt}/${max})…`),
+      );
+
+      if (!resp.ok || !resp.body) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error((err as { detail?: string; message?: string }).detail ?? (err as { message?: string }).message ?? `HTTP ${resp.status}`);
+      }
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let finalData: OptimizeProResult | null = null;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          let event: any;
+          try { event = JSON.parse(line.slice(6)); } catch { continue; }
+          if (event.type === "progress") {
+            setProgress({ evaluated: event.evaluated, feasible: event.feasible, top_score: event.top_score ?? null });
+          } else if (event.type === "result") {
+            const data: OptimizeProResult = {
+              candidates:   event.candidates,
+              n_evaluated:  event.n_evaluated,
+              n_feasible:   event.n_feasible,
+              objective:    event.objective,
+              provenance:   event.provenance,
+              note:         event.note ?? null,
+              before_after: event.before_after ?? null,
+              feasible:     event.feasible ?? null,
+              bottleneck_targets: event.bottleneck_targets ?? null,
+            };
+            finalData = data;
+            setResult(data);
+            if (data.candidates.length > 0) setSelectedRank(1);
+          } else if (event.type === "error") {
+            throw new Error(event.message ?? "Optimizer error");
+          }
+        }
+      }
+
+      // Auto-trigger the AI infeasibility explanation when the best candidate
+      // did not hit every target within tolerance — never silently show "success".
+      if (finalData && finalData.feasible === false) {
+        void runInfeasibilityExplanation(finalData);
+      }
+    } catch (e: any) {
+      setError(e?.message ?? "Optimizer request failed");
+    } finally {
+      setLoading(false);
+      setProgress(null);
+    }
+  }
+
+  async function runInfeasibilityExplanation(data: OptimizeProResult) {
+    setAiExplanation({ text: "", loading: true, error: null });
+    const top = data.candidates[0];
+    try {
+      const resp = await fetch("/api/ai/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query_type: "infeasibility_explanation",
+          simulation_result: {
+            targets: targets.filter(t => t.target_value.trim() !== "").map(t => {
+              const def = targetParamDef(t.parameter);
+              return { parameter: t.parameter, label: def?.label ?? t.parameter, unit: def?.unit, target_value: parseFloat(t.target_value), priority: t.priority };
+            }),
+            bottleneck_targets: data.bottleneck_targets ?? [],
+            closest_candidate_target_results: top?.target_results ?? [],
+            closest_candidate_composition: top?.composition ?? [],
+            propellant_class: propellantClass,
+          },
+        }),
+      });
+      if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`);
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let text = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          let event: any;
+          try { event = JSON.parse(line.slice(6)); } catch { continue; }
+          if (event.type === "token") {
+            text += event.content;
+            setAiExplanation({ text, loading: true, error: null });
+          } else if (event.type === "error") {
+            throw new Error(event.message ?? "AI error");
+          }
+        }
+      }
+      setAiExplanation({ text, loading: false, error: null });
+    } catch (e: any) {
+      setAiExplanation({ text: "", loading: false, error: e?.message ?? "AI explanation failed" });
+    }
+  }
+
+  function handleUse(candidate: OptimizationCandidatePro) {
+    const rows: CompositionRow[] = candidate.composition.map(c => ({
+      component: c.component,
+      role: c.role,
+      mass_fraction: (c.mass_fraction * 100).toFixed(1),
+    }));
+    onUseComposition(rows);
+  }
+
+  const selectedCandidate = result?.candidates.find(c => c.rank === selectedRank) ?? null;
+  const usedParamIds = new Set(targets.map(t => t.parameter));
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-start gap-2 px-3 py-2 bg-primary/5 border border-primary/20 rounded-lg">
+        <Target className="w-3.5 h-3.5 text-primary/70 flex-shrink-0 mt-0.5" />
+        <p className="text-xs text-foreground/70 leading-snug">
+          Specify up to 3 target property values (detonation and/or propulsion performance). The optimiser searches the component pool for a composition that hits all of them — if none exists, it reports the closest achievable result and which target is the bottleneck, instead of a false "success".
+        </p>
+      </div>
+
+      {/* Component Pool */}
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <label className="text-[13px] font-semibold uppercase tracking-wider text-foreground/70">Component Pool</label>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setAllowPinnedFractions(v => !v)}
+              className={`text-xs px-2 py-0.5 rounded border font-medium transition-all normal-case ${allowPinnedFractions ? "bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-400" : "border-border/50 text-muted-foreground/50 hover:text-muted-foreground/80"}`}
+            >
+              Pin%
+            </button>
+            <button
+              onClick={addPoolRow}
+              disabled={pool.length >= maxPoolSize}
+              className="text-xs text-primary/70 hover:text-primary transition-colors font-medium disabled:opacity-30"
+            >
+              + Add component
+            </button>
+          </div>
+        </div>
+        <div className="border border-border/50 rounded-lg overflow-hidden">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="bg-muted/20 border-b border-border/40">
+                <th className="text-left px-3 py-1.5 text-xs font-bold text-foreground uppercase">Component</th>
+                <th className="text-left px-2 py-1.5 text-xs font-bold text-foreground uppercase">Role</th>
+                <th className="text-left px-2 py-1.5 text-xs font-bold text-foreground uppercase">Min%</th>
+                <th className="text-left px-2 py-1.5 text-xs font-bold text-foreground uppercase">Max%</th>
+                {allowPinnedFractions && <th className="text-left px-2 py-1.5 text-xs font-bold text-amber-600">Pin%</th>}
+                <th className="px-2 py-1.5" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/20">
+              {pool.map((row, i) => (
+                <tr key={i} className="hover:bg-muted/5">
+                  <td className="px-3 py-1">
+                    <IngredientCombobox
+                      value={row.component}
+                      onChange={val => updatePoolRow(i, "component", val)}
+                      onPick={ing => {
+                        const role = categoryToRole(ing.category);
+                        setPool(p => p.map((r, j) => j === i ? { ...r, component: ing.name, role } : r));
+                      }}
+                      placeholder="e.g. RDX"
+                    />
+                  </td>
+                  <td className="px-2 py-1">
+                    <select
+                      value={row.role}
+                      onChange={e => updatePoolRow(i, "role", e.target.value)}
+                      className="bg-transparent text-foreground focus:outline-none text-xs"
+                    >
+                      {ROLES.map(r => <option key={r} value={r}>{ROLE_LABELS[r] ?? r}</option>)}
+                    </select>
+                  </td>
+                  <td className="px-2 py-1">
+                    <input type="number" min={0} max={100} step={1} value={row.min_fraction}
+                      onChange={e => updatePoolRow(i, "min_fraction", e.target.value)}
+                      className="w-10 bg-transparent font-mono text-foreground focus:outline-none text-xs" />
+                  </td>
+                  <td className="px-2 py-1">
+                    <input type="number" min={0} max={100} step={1} value={row.max_fraction}
+                      onChange={e => updatePoolRow(i, "max_fraction", e.target.value)}
+                      className="w-10 bg-transparent font-mono text-foreground focus:outline-none text-xs" />
+                  </td>
+                  {allowPinnedFractions && (
+                    <td className="px-2 py-1">
+                      <input type="number" min={0} max={100} step={0.1} value={row.mass_fraction ?? ""} placeholder="—"
+                        onChange={e => updatePoolRow(i, "mass_fraction", e.target.value)}
+                        className={`w-12 bg-transparent font-mono focus:outline-none text-xs ${(row.mass_fraction ?? "").trim() !== "" ? "text-amber-400 font-semibold" : "text-muted-foreground/40"}`} />
+                    </td>
+                  )}
+                  <td className="px-2 py-1 text-right">
+                    {pool.length > 2 && <button onClick={() => removePoolRow(i)} className="text-muted-foreground/40 hover:text-red-500 transition-colors text-xs">✕</button>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Method + Propellant Class + Chamber Pressure */}
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className="text-[13px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">Method</label>
+          <select
+            value={optimizerMethod}
+            onChange={e => setOptimizerMethod(e.target.value)}
+            className="w-full px-2 py-1.5 bg-background border border-border/60 rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+          >
+            <option value="grid_slsqp">Grid sweep + SLSQP (up to 8 components)</option>
+            <option value="bayesian">Bayesian GP-UCB (up to 12 components)</option>
+            <option value="genetic">Genetic algorithm (up to 12 components)</option>
+          </select>
+        </div>
+        <div>
+          <label className="text-[13px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">Propellant Class</label>
+          <select
+            value={propellantClass}
+            onChange={e => setPropellantClass(e.target.value)}
+            className="w-full px-2 py-1.5 bg-background border border-border/60 rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+          >
+            <option value="composite">Composite (AP/HTPB)</option>
+            <option value="double_base">Double-base (NC/NG)</option>
+            <option value="rdx_based">RDX-based</option>
+            <option value="hmx_based">HMX-based</option>
+            <option value="advanced_energetic">Advanced Energetic (GAP/CL-20)</option>
+            <option value="pbx_type">PBX-type (RDX/HMX + polymer)</option>
+            <option value="lova">LOVA (low-vulnerability)</option>
+            <option value="triple_base">Triple-Base (NC/NG/NQ)</option>
+            <option value="black_powder">Black Powder (KNO&#8323;/C/S)</option>
+            <option value="an_based">AN-based (AN/HTPB)</option>
+            <option value="tatb_based">TATB-based Insensitive</option>
+            <option value="melt_cast">Melt-cast (Comp B/Octol)</option>
+            <option value="adn_based">ADN-based</option>
+          </select>
+          {NON_GAS_GENERATING_CLASSES.has(propellantClass) && targets.some(t => targetParamDef(t.parameter)?.category === "propulsion") && (
+            <p className="text-[10.5px] text-amber-500/80 mt-1">This class is not a gas-generating rocket propellant — Isp/c*/flame-temperature targets will be reported as not applicable.</p>
+          )}
+        </div>
+      </div>
+      <div>
+        <label className="text-[13px] font-semibold uppercase tracking-wider text-foreground/70 mb-1 block">Chamber Pressure (MPa)</label>
+        <input
+          type="number" min={0.1} step={0.5}
+          value={chamberPressureMpa}
+          onChange={e => setChamberPressureMpa(e.target.value)}
+          className="w-32 px-2 py-1.5 bg-background border border-border/60 rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+        />
+      </div>
+
+      {/* Targets */}
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <label className="text-[13px] font-semibold uppercase tracking-wider text-foreground/70">Target Properties (up to 3)</label>
+          <button onClick={addTarget} disabled={targets.length >= 3} className="text-xs text-primary/70 hover:text-primary transition-colors font-medium disabled:opacity-30">
+            + Add target
+          </button>
+        </div>
+        <div className="space-y-2">
+          {targets.map((t, i) => {
+            const def = targetParamDef(t.parameter);
+            return (
+              <div key={i} className="flex items-center gap-2 px-2.5 py-2 bg-muted/5 border border-border/30 rounded-lg">
+                <select
+                  value={t.parameter}
+                  onChange={e => updateTarget(i, "parameter", e.target.value)}
+                  className="flex-1 px-2 py-1 bg-background border border-border/50 rounded text-xs text-foreground focus:outline-none"
+                >
+                  <optgroup label="Detonation performance">
+                    {TARGET_PARAM_REGISTRY.filter(p => p.category === "detonation").map(p => (
+                      <option key={p.id} value={p.id} disabled={usedParamIds.has(p.id) && p.id !== t.parameter}>{p.label}</option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Propulsion performance">
+                    {TARGET_PARAM_REGISTRY.filter(p => p.category === "propulsion").map(p => (
+                      <option key={p.id} value={p.id} disabled={usedParamIds.has(p.id) && p.id !== t.parameter}>{p.label}</option>
+                    ))}
+                  </optgroup>
+                </select>
+                <input
+                  type="number"
+                  value={t.target_value}
+                  onChange={e => updateTarget(i, "target_value", e.target.value)}
+                  placeholder="Target value"
+                  className="w-28 px-2 py-1 bg-background border border-border/50 rounded text-xs font-mono text-foreground focus:outline-none placeholder:text-muted-foreground/35"
+                />
+                <span className="text-xs text-muted-foreground/50 font-mono w-12">{def?.unit ?? ""}</span>
+                <div className="flex items-center gap-1">
+                  <span className="text-[10.5px] text-muted-foreground/40">±</span>
+                  <input
+                    type="number" min={0.1} max={100} step={0.5}
+                    value={t.tolerance_pct}
+                    onChange={e => updateTarget(i, "tolerance_pct", e.target.value)}
+                    className="w-14 px-1.5 py-1 bg-background border border-border/50 rounded text-xs font-mono text-foreground focus:outline-none"
+                  />
+                  <span className="text-[10.5px] text-muted-foreground/40">%</span>
+                </div>
+                <select
+                  value={t.priority}
+                  onChange={e => updateTarget(i, "priority", e.target.value)}
+                  className="px-2 py-1 bg-background border border-border/50 rounded text-xs text-foreground focus:outline-none"
+                >
+                  <option value="primary">Primary</option>
+                  <option value="secondary">Secondary</option>
+                  <option value="tertiary">Tertiary</option>
+                </select>
+                {targets.length > 1 && (
+                  <button onClick={() => removeTarget(i)} className="text-muted-foreground/40 hover:text-red-500 transition-colors text-xs">✕</button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Run button */}
+      <button
+        onClick={handleRun}
+        disabled={loading || pool.filter(r => r.component.trim()).length < 2 || targets.every(t => t.target_value.trim() === "")}
+        className={cn(
+          "w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all",
+          !loading && pool.filter(r => r.component.trim()).length >= 2 && targets.some(t => t.target_value.trim() !== "")
+            ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
+            : "bg-muted text-muted-foreground/40 cursor-not-allowed",
+        )}
+      >
+        {loading
+          ? <><Loader2 className="w-4 h-4 animate-spin" />Searching for a matching composition…</>
+          : <><Target className="w-4 h-4" />Run Composition Optimiser Pro</>}
+      </button>
+
+      {loading && (
+        <div className="space-y-1.5 px-1">
+          <div className="w-full h-1.5 bg-muted/30 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-primary/70 rounded-full transition-all duration-300"
+              style={{ width: progress ? `${Math.min(100, (progress.evaluated / 150) * 100).toFixed(1)}%` : "0%" }}
+            />
+          </div>
+          <div className="flex items-center justify-between text-xs font-mono text-muted-foreground/55">
+            {progress ? (
+              <>
+                <span><span className="text-foreground/70 font-semibold">{progress.evaluated.toLocaleString()}</span>{" evaluated"}</span>
+                <span className="flex items-center gap-2">
+                  <span><span className="text-emerald-500/80 font-semibold">{progress.feasible.toLocaleString()}</span>{" feasible"}</span>
+                  {progress.top_score !== null && <span>{"best "}<span className="text-primary/80 font-semibold">{progress.top_score.toFixed(2)}</span></span>}
+                </span>
+              </>
+            ) : (
+              <span className="text-muted-foreground/40">Starting search…</span>
+            )}
+          </div>
+        </div>
+      )}
+
+      {error && (
+        <div className="flex items-start gap-2 px-3 py-2 bg-red-500/10 border border-red-500/30 rounded-lg">
+          <AlertTriangle className="w-3.5 h-3.5 text-red-500 flex-shrink-0 mt-0.5" />
+          <p className="text-xs text-red-600/80">{error}</p>
+        </div>
+      )}
+
+      {/* ── Results ── */}
+      {result && result.candidates.length > 0 && (
+        <div className="space-y-3">
+          {/* Feasibility banner — never implies success when it isn't */}
+          {result.feasible === true ? (
+            <div className="flex items-start gap-2 px-3 py-2 bg-emerald-500/10 border border-emerald-500/25 rounded-lg">
+              <Trophy className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0 mt-0.5" />
+              <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">All targets achieved within tolerance by the top candidate.</p>
+            </div>
+          ) : (
+            <div className="flex items-start gap-2 px-3 py-2 bg-red-500/10 border border-red-500/30 rounded-lg">
+              <AlertTriangle className="w-3.5 h-3.5 text-red-500 flex-shrink-0 mt-0.5" />
+              <div className="text-xs text-red-700 dark:text-red-400 leading-snug">
+                <p className="font-semibold">Infeasible — no composition in this pool hits all targets within tolerance.</p>
+                <p className="mt-0.5">Showing the closest achievable composition below.
+                  {result.bottleneck_targets && result.bottleneck_targets.length > 0 && (
+                    <> Bottleneck: <span className="font-semibold">{result.bottleneck_targets.join(", ")}</span>.</>
+                  )}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Requested vs Achieved for the selected/top candidate */}
+          {selectedCandidate?.target_results && selectedCandidate.target_results.length > 0 && (
+            <div className="border border-border/50 rounded-lg overflow-hidden">
+              <div className="px-3 py-1.5 bg-muted/20 border-b border-border/40">
+                <span className="text-xs font-semibold uppercase tracking-wider text-foreground/70">Rank #{selectedCandidate.rank} — Requested vs Achieved</span>
+              </div>
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="border-b border-border/30">
+                    <th className="text-left px-3 py-1 text-xs font-semibold text-muted-foreground/50 uppercase">Property</th>
+                    <th className="text-right px-2 py-1 text-xs font-semibold text-muted-foreground/50 uppercase">Target</th>
+                    <th className="text-right px-2 py-1 text-xs font-semibold text-muted-foreground/50 uppercase">Achieved</th>
+                    <th className="text-right px-2 py-1 text-xs font-semibold text-muted-foreground/50 uppercase">Deviation</th>
+                    <th className="text-center px-2 py-1 text-xs font-semibold text-muted-foreground/50 uppercase">In tol.</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/15">
+                  {selectedCandidate.target_results.map((tr, i) => {
+                    const deviationPct = tr.available && tr.achieved_value != null && tr.target_value !== 0
+                      ? ((tr.achieved_value - tr.target_value) / tr.target_value) * 100
+                      : null;
+                    return (
+                      <tr key={i} className="hover:bg-muted/5">
+                        <td className="px-3 py-1.5 font-medium text-foreground/80">{tr.label}</td>
+                        <td className="px-2 py-1.5 text-right font-mono text-muted-foreground/70">{tr.target_value.toFixed(2)} {tr.unit}</td>
+                        <td className="px-2 py-1.5 text-right font-mono text-foreground/80">
+                          {tr.available && tr.achieved_value != null ? `${tr.achieved_value.toFixed(2)} ${tr.unit}` : <span className="text-muted-foreground/40 italic">not applicable</span>}
+                        </td>
+                        <td className={cn("px-2 py-1.5 text-right font-mono", deviationPct === null ? "text-muted-foreground/30" : Math.abs(deviationPct) <= tr.tolerance_pct ? "text-emerald-500" : "text-red-500")}>
+                          {deviationPct !== null ? `${deviationPct > 0 ? "+" : ""}${deviationPct.toFixed(1)}%` : "—"}
+                        </td>
+                        <td className="px-2 py-1.5 text-center">
+                          {tr.available ? (tr.within_tolerance ? <span className="text-emerald-500">✓</span> : <span className="text-red-500">✕</span>) : <span className="text-muted-foreground/30">—</span>}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* AI infeasibility explanation (auto-triggered) */}
+          {aiExplanation && (
+            <div className="px-3 py-2.5 bg-violet-500/5 border border-violet-500/20 rounded-lg space-y-1.5">
+              <div className="flex items-center gap-1.5">
+                <Sparkles className="w-3 h-3 text-violet-500/70" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-violet-600 dark:text-violet-400">AI infeasibility analysis</span>
+                {aiExplanation.loading && <Loader2 className="w-3 h-3 animate-spin text-violet-500/60" />}
+              </div>
+              {aiExplanation.error ? (
+                <p className="text-xs text-red-600/80">{aiExplanation.error}</p>
+              ) : (
+                <p className="text-xs text-foreground/75 leading-relaxed whitespace-pre-wrap">{aiExplanation.text || "Analysing…"}</p>
+              )}
+            </div>
+          )}
+
+          {/* Ranked candidates */}
+          <div className="border border-border/50 rounded-lg overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="bg-muted/20 border-b border-border/40">
+                    <th className="text-left px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">#</th>
+                    <th className="text-left px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Composition</th>
+                    {targets.filter(t => t.target_value.trim() !== "").map((t, ti) => {
+                      const def = targetParamDef(t.parameter);
+                      return <th key={ti} className="text-right px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">{def?.label ?? t.parameter}</th>;
+                    })}
+                    <th className="text-center px-2 py-1.5 text-xs font-semibold text-muted-foreground/60 uppercase whitespace-nowrap">Feasible</th>
+                    <th className="px-2 py-1.5" />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/20">
+                  {result.candidates.map(c => {
+                    const isSelected = selectedRank === c.rank;
+                    const topComps = [...c.composition].sort((a, b) => b.mass_fraction - a.mass_fraction).slice(0, 3);
+                    return (
+                      <tr key={c.rank} onClick={() => setSelectedRank(c.rank)} className={cn("cursor-pointer transition-colors", isSelected ? "bg-primary/8" : "hover:bg-muted/10")}>
+                        <td className="px-2 py-1.5 font-mono font-bold text-foreground/70">{c.rank}</td>
+                        <td className="px-2 py-1.5 max-w-[180px]">
+                          <div className="flex flex-wrap gap-1">
+                            {topComps.map((comp, ci) => (
+                              <span key={ci} className="inline-block px-1 py-0.5 bg-muted/20 border border-border/30 rounded text-[13px] font-mono whitespace-nowrap">
+                                {comp.component.split(" ").slice(-1)[0]} {(comp.mass_fraction * 100).toFixed(0)}%
+                              </span>
+                            ))}
+                            {c.composition.length > 3 && <span className="text-[13px] text-muted-foreground/40">+{c.composition.length - 3}</span>}
+                          </div>
+                        </td>
+                        {targets.filter(t => t.target_value.trim() !== "").map((t, ti) => {
+                          const tr = c.target_results?.find(x => x.parameter === t.parameter);
+                          return (
+                            <td key={ti} className="px-2 py-1.5 text-right font-mono">
+                              {tr?.available && tr.achieved_value != null ? (
+                                <span className={tr.within_tolerance ? "text-emerald-500" : "text-red-500"}>{tr.achieved_value.toFixed(1)}</span>
+                              ) : <span className="text-muted-foreground/30 italic text-[10.5px]">n/a</span>}
+                            </td>
+                          );
+                        })}
+                        <td className="px-2 py-1.5 text-center">
+                          {c.feasible === true ? <span className="text-emerald-500">✓</span> : c.feasible === false ? <span className="text-red-500">✕</span> : "—"}
+                        </td>
+                        <td className="px-2 py-1.5">
+                          <button onClick={e => { e.stopPropagation(); handleUse(c); }} className="px-2 py-0.5 rounded text-xs bg-primary/10 border border-primary/25 text-primary hover:bg-primary/20 transition-colors font-medium whitespace-nowrap">
+                            Use ↗
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {result.candidates.some(c => c.detonation_warnings && c.detonation_warnings.length > 0) && (
+            <div className="flex items-start gap-1.5 px-2.5 py-2 bg-amber-500/10 border border-amber-500/25 rounded text-xs text-amber-700 dark:text-amber-400 leading-snug">
+              <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5" />
+              <span>Some candidates produced detonation-model warnings (e.g. partial JWL/BKW convergence) — check the selected candidate's detail before relying on its detonation-derived targets.</span>
+            </div>
+          )}
+
+          {result.note && (
+            <p className="text-[10.5px] text-muted-foreground/40 leading-snug border-t border-border/20 pt-2">{result.note}</p>
+          )}
+        </div>
+      )}
+      {result && result.candidates.length === 0 && (
+        <div className="flex items-start gap-2 px-3 py-2 bg-amber-500/10 border border-amber-500/25 rounded-lg">
+          <Info className="w-3.5 h-3.5 text-amber-500 flex-shrink-0 mt-0.5" />
+          <p className="text-xs text-amber-700 dark:text-amber-400">No candidates could be evaluated. Try relaxing your targets or adding more components to the pool.</p>
         </div>
       )}
     </div>
@@ -15444,6 +16222,14 @@ const PROPELLANT_CLASSES = [
   { id: "triple_base",    label: "Triple-Base (NC/NG/NQ)" },
   { id: "hmx_rdx",        label: "HMX/RDX-based" },
   { id: "nitroguanidine", label: "Nitroguanidine" },
+  { id: "advanced_energetic", label: "Advanced Energetic (GAP/CL-20)" },
+  { id: "pbx_type",       label: "PBX-type (RDX/HMX + polymer)" },
+  { id: "lova",           label: "LOVA (low-vulnerability)" },
+  { id: "black_powder",   label: "Black Powder (KNO\u2083/C/S)" },
+  { id: "an_based",       label: "AN-based (AN/HTPB)" },
+  { id: "tatb_based",     label: "TATB-based Insensitive" },
+  { id: "melt_cast",      label: "Melt-cast (Comp B/Octol)" },
+  { id: "adn_based",      label: "ADN-based" },
   { id: "other",          label: "Other / Unknown" },
 ];
 
@@ -18047,6 +18833,14 @@ const PROPELLANT_CLASS_OPTIONS = [
   { value: "hmx_based",     label: "HMX-Based" },
   { value: "adn_based",     label: "ADN-Based" },
   { value: "green_monoprop", label: "Green Monoprop (TAGN/BNCP)" },
+  { value: "advanced_energetic", label: "Advanced Energetic (GAP/CL-20)" },
+  { value: "pbx_type",      label: "PBX-type (RDX/HMX + polymer)" },
+  { value: "lova",          label: "LOVA (low-vulnerability)" },
+  { value: "triple_base",   label: "Triple-Base (NC/NG/NQ)" },
+  { value: "black_powder",  label: "Black Powder (KNO\u2083/C/S)" },
+  { value: "an_based",      label: "AN-based (AN/HTPB)" },
+  { value: "tatb_based",    label: "TATB-based Insensitive" },
+  { value: "melt_cast",     label: "Melt-cast (Comp B/Octol)" },
 ];
 
 type DesignerMode = "simple" | "advanced" | "expert";
@@ -18370,6 +19164,7 @@ export default function BallisticsPage() {
     JSON.stringify({ compositionRows, initialTempC }) !== lastRunInputs;
   const [showResults, setShowResults] = useState(false);
   const [showOptimizer, setShowOptimizer] = useState(false);
+  const [showOptimizerPro, setShowOptimizerPro] = useState(false);
   const [grainGeom, setGrainGeom] = useState<GrainGeometryState>(loadGrainGeometryFromStorage);
   const [motorPropMassKg, setMotorPropMassKg] = useState<string>(loadMotorPropMassFromStorage);
   const [gunParams, setGunParams] = useState<GunParamsState>(DEFAULT_GUN_PARAMS);
@@ -20508,6 +21303,31 @@ export default function BallisticsPage() {
                 Results can be loaded directly into the Existing Composition panel above.
               </p>
               <OptimizerPanel
+                onUseComposition={handleUseComposition}
+                existingRows={compositionRows}
+              />
+            </div>
+          )}
+        </div>
+        )}
+
+        {/* ── Composition Optimiser Pro — inverse target-matching (expert only) ── */}
+        {designerMode === "expert" && (
+        <div className="border border-border/50 rounded-xl overflow-hidden">
+          <button
+            onClick={() => setShowOptimizerPro(v => !v)}
+            className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
+          >
+            <div className="flex items-center gap-2">
+              <Target className="w-5 h-5 text-foreground/80" />
+              <span className="text-sm font-semibold text-foreground">Composition Optimiser Pro</span>
+              <span className="text-xs text-muted-foreground/40">Target-matching · up to 3 properties</span>
+            </div>
+            {showOptimizerPro ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
+          </button>
+          {showOptimizerPro && (
+            <div className="px-4 pb-4 pt-3 border-t border-border/40">
+              <OptimizerProPanel
                 onUseComposition={handleUseComposition}
                 existingRows={compositionRows}
               />
