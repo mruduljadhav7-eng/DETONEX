@@ -53,7 +53,7 @@ export function PageOne() {
           </span>
         </div>
         <span className="text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase">
-          Formulation &amp; Ballistics Design Platform
+          Formulation, Ballistics &amp; Simulation Platform
         </span>
       </div>
       <StripeDivider />
@@ -94,7 +94,7 @@ export function PageOne() {
       <div className="px-10 pt-4 flex-1 flex flex-col">
         <p className="text-[12px] text-foreground leading-normal">
           An engineer selects a delivery platform and a design objective, enters a candidate
-          composition, and runs the analysis. Detonex's calibrated chemistry and ballistics
+          composition, and runs the analysis. DETONEX's calibrated chemistry and ballistics
           engines compute detonation and interior-ballistics performance, flag composition or
           convergence problems automatically, and let engineers compare candidates before
           committing to a build &mdash; in place of spreadsheets and manual lookups.
@@ -114,9 +114,10 @@ export function PageOne() {
           <div className="mt-2.5">
             <MediaFrame
               src={inputScreenshot}
-              alt="Detonex input screen in Expert mode showing the Missile platform and an existing composition of RDX, HTPB and Aluminum"
+              alt="DETONEX input screen in Expert mode showing the Missile platform and an existing composition of RDX, HTPB and Aluminum"
               height={200}
               testId="img-screenshot-input"
+              fitWidth
             />
             <p className="text-[10px] text-muted-foreground text-center mt-1 italic">
               Live capture &mdash; Expert mode, Missile platform, RDX/HTPB/Aluminum composition

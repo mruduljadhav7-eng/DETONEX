@@ -1,7 +1,7 @@
 import { LogoMark } from '@/components/pamphlet/LogoMark';
 import { StripeDivider } from '@/components/pamphlet/StripeDivider';
 import { SectionLabel, PageFooter, MediaFrame } from '@/components/pamphlet/PamphletBits';
-import { Mail, Phone } from 'lucide-react';
+import { Mail, Phone, MapPin } from 'lucide-react';
 import resultsScreenshot from '@assets/detonex-results-screen.png';
 import burnProfileChart from '@assets/detonex-burn-profile-chart.png';
 import burnRateChart from '@assets/detonex-burn-rate-chart.png';
@@ -12,6 +12,7 @@ const SPECS: Array<[string, string]> = [
   ['Detonation model', 'Kamlet\u2013Jacobs correlation + BKW equation of state'],
   ['Reactant library', '2000+ characterised compounds, oxygen-balance tagged'],
   ['Automated test coverage', '5,700+ engine unit tests, run on every change'],
+  ['Deployment', 'Cloud web app, or offline / air-gapped desktop edition'],
 ];
 
 const ADVANTAGES = [
@@ -57,9 +58,10 @@ export function PageTwo() {
         <div className="mt-2.5">
           <MediaFrame
             src={resultsScreenshot}
-            alt="Detonex results screen showing the computed Chapman-Jouguet detonation state for a Missile-platform candidate"
+            alt="DETONEX results screen showing the computed Chapman-Jouguet detonation state for a Missile-platform candidate"
             height={210}
             testId="img-screenshot-results"
+            fitWidth
           />
         </div>
 
@@ -122,7 +124,7 @@ export function PageTwo() {
         {/* Advantages band */}
         <div className="bg-primary p-3 mt-3">
           <p className="text-accent text-[10.5px] font-black tracking-[0.12em] uppercase mb-2.5">
-            Why Detonex
+            Why DETONEX
           </p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
             {ADVANTAGES.map((a) => (
@@ -161,22 +163,34 @@ export function PageTwo() {
         </div>
 
         {/* Contact */}
-        <div className="border-2 border-primary p-2.5 mt-3 flex items-center justify-between flex-wrap gap-2">
-          <div className="flex items-center gap-2" data-testid="text-contact-email">
-            <Mail className="w-3.5 h-3.5 text-accent shrink-0" />
-            <span className="text-[11px] font-bold text-primary">valyrissystems@gmail.com</span>
-          </div>
-          <div className="flex items-center gap-2" data-testid="text-contact-mrudul">
-            <Phone className="w-3.5 h-3.5 text-accent shrink-0" />
-            <span className="text-[11px] text-primary">
-              <span className="font-bold">Mrudul Jadhav</span> &mdash; 8378086441
-            </span>
-          </div>
-          <div className="flex items-center gap-2" data-testid="text-contact-chetan">
-            <Phone className="w-3.5 h-3.5 text-accent shrink-0" />
-            <span className="text-[11px] text-primary">
-              <span className="font-bold">Chetan Bhongale</span> &mdash; 9011852526
-            </span>
+        <div className="mt-3">
+          <SectionLabel>Contact Us</SectionLabel>
+          <div className="border-2 border-primary p-2.5 mt-2 flex flex-col gap-1.5">
+            <div className="flex items-center gap-2" data-testid="text-contact-address">
+              <MapPin className="w-3.5 h-3.5 text-accent shrink-0" />
+              <span className="text-[10.5px] text-primary leading-snug">
+                Valyris Systems Pvt. Ltd. &mdash; Incubation &amp; Innovation Center, Defence
+                Institute Of Advanced Technology (DRDO), Girinagar, Pune, 411025
+              </span>
+            </div>
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2" data-testid="text-contact-email">
+                <Mail className="w-3.5 h-3.5 text-accent shrink-0" />
+                <span className="text-[11px] font-bold text-primary">valyrissystems@gmail.com</span>
+              </div>
+              <div className="flex items-center gap-2" data-testid="text-contact-mrudul">
+                <Phone className="w-3.5 h-3.5 text-accent shrink-0" />
+                <span className="text-[11px] text-primary">
+                  <span className="font-bold">Mrudul Jadhav</span> &mdash; 8378086441
+                </span>
+              </div>
+              <div className="flex items-center gap-2" data-testid="text-contact-chetan">
+                <Phone className="w-3.5 h-3.5 text-accent shrink-0" />
+                <span className="text-[11px] text-primary">
+                  <span className="font-bold">Dr. Chetan J. Bhongale</span> &mdash; 9011852526
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

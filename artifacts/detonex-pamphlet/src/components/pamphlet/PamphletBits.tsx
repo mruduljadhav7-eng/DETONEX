@@ -53,30 +53,37 @@ export function PageFooter({ page }: { page: 1 | 2 }) {
 }
 
 /** Fixed-height "bezel" frame for screenshots/charts — guarantees predictable page layout
- *  regardless of the source image's native resolution, and never crops real content. */
+ *  regardless of the source image's native resolution, and never crops real content.
+ *
+ *  `fitWidth` makes the frame hug the image's own aspect ratio at the given height
+ *  (centered) instead of stretching to the full column width — use this when the
+ *  image is noticeably squarer/taller than the column, so `contain` doesn't leave
+ *  dead space inside the border on both sides. */
 export function MediaFrame({
   src,
   alt,
   height,
   testId,
   fit = 'contain',
+  fitWidth = false,
 }: {
   src: string;
   alt: string;
   height: number;
   testId: string;
   fit?: 'contain' | 'cover';
+  fitWidth?: boolean;
 }) {
   return (
     <div
-      className="border-2 border-primary bg-muted/40 flex items-center justify-center overflow-hidden"
+      className={`border-2 border-primary bg-muted/40 flex items-center justify-center overflow-hidden ${fitWidth ? 'w-fit mx-auto' : ''}`}
       style={{ height }}
     >
       <img
         src={src}
         alt={alt}
-        className="w-full h-full"
-        style={{ objectFit: fit, objectPosition: fit === 'cover' ? 'top' : 'center' }}
+        className={fitWidth ? 'h-full w-auto' : 'w-full h-full'}
+        style={fitWidth ? undefined : { objectFit: fit, objectPosition: fit === 'cover' ? 'top' : 'center' }}
         data-testid={testId}
       />
     </div>
