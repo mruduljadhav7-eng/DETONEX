@@ -5,34 +5,15 @@ import { Mail, Phone, MapPin } from 'lucide-react';
 import resultsScreenshot from '@assets/detonex-results-screen.png';
 import burnProfileChart from '@assets/detonex-burn-profile-chart.png';
 import burnRateChart from '@assets/detonex-burn-rate-chart.png';
-
-const SPECS: Array<[string, string]> = [
-  ['Delivery platforms', 'Small Arms, Artillery, Mortar, Rocket Motor, Missile, Gas Generator, Pyrotechnic'],
-  ['Design modes', 'Simple \u00b7 Advanced \u00b7 Expert'],
-  ['Detonation model', 'Kamlet\u2013Jacobs correlation + BKW equation of state'],
-  ['Reactant library', '2000+ characterised compounds, oxygen-balance tagged'],
-  ['Automated test coverage', '5,700+ engine unit tests, run on every change'],
-  ['Deployment', 'Cloud web app, or offline / air-gapped desktop edition'],
-];
-
-const ADVANTAGES = [
-  {
-    title: 'One workflow, not five spreadsheets',
-    description: 'Composition, thermochemistry, detonics, ballistics and shelf-life in a single pass.',
-  },
-  {
-    title: 'Guardrails, not guesswork',
-    description: 'Mass-fraction and JWL-fit validation catch bad inputs before they become bad numbers.',
-  },
-  {
-    title: 'Compare, don\u2019t recompute',
-    description: 'Evaluate multiple candidate formulations against the same objective, side by side.',
-  },
-  {
-    title: 'Audit-ready output',
-    description: 'Every run exports to a structured PDF design report for review and record-keeping.',
-  },
-];
+import {
+  RESULTS_SECTION,
+  CHARTS_SECTION,
+  ACCURACY_CALLOUT,
+  SPECS,
+  ADVANTAGES,
+  COMPOSITION_OPTIMIZER_CALLOUT,
+  CONTACT,
+} from '@/data/pamphlet-content';
 
 export function PageTwo() {
   return (
@@ -54,11 +35,11 @@ export function PageTwo() {
 
       <div className="px-10 pt-3 flex-1 flex flex-col min-h-0">
         {/* Results screenshot */}
-        <SectionLabel>Computed Results &mdash; CJ State &amp; Ballistics Summary</SectionLabel>
+        <SectionLabel>{RESULTS_SECTION.title}</SectionLabel>
         <div className="mt-2.5">
           <MediaFrame
             src={resultsScreenshot}
-            alt="DETONEX results screen showing the computed Chapman-Jouguet detonation state for a Missile-platform candidate"
+            alt={RESULTS_SECTION.alt}
             height={210}
             testId="img-screenshot-results"
             fitWidth
@@ -67,28 +48,28 @@ export function PageTwo() {
 
         {/* Charts */}
         <div className="mt-3">
-          <SectionLabel>Validated Physics Output</SectionLabel>
+          <SectionLabel>{CHARTS_SECTION.title}</SectionLabel>
           <div className="grid grid-cols-2 gap-3 mt-2">
             <div>
               <MediaFrame
                 src={burnProfileChart}
-                alt="Burn profile chart for a cylindrical core grain showing burn area and Kn versus web fraction"
+                alt={CHARTS_SECTION.charts[0].alt}
                 height={150}
                 testId="img-chart-burn-profile"
               />
               <p className="text-[9.5px] text-muted-foreground text-center mt-1 italic">
-                Burn Profile &mdash; Cyl. Core Grain
+                {CHARTS_SECTION.charts[0].caption}
               </p>
             </div>
             <div>
               <MediaFrame
                 src={burnRateChart}
-                alt="Burn rate versus chamber pressure chart"
+                alt={CHARTS_SECTION.charts[1].alt}
                 height={150}
                 testId="img-chart-burn-rate"
               />
               <p className="text-[9.5px] text-muted-foreground text-center mt-1 italic">
-                Burn Rate vs. Chamber Pressure
+                {CHARTS_SECTION.charts[1].caption}
               </p>
             </div>
           </div>
@@ -98,12 +79,9 @@ export function PageTwo() {
         <div className="grid grid-cols-2 gap-3 mt-2.5">
           <div className="bg-accent/10 border-2 border-accent p-3 flex flex-col justify-center">
             <p className="text-[10px] font-black text-primary tracking-wide uppercase">
-              Internally Calibrated
+              {ACCURACY_CALLOUT.label}
             </p>
-            <p className="text-[11.5px] text-primary leading-snug mt-1">
-              CJ velocity within <span className="font-black">1.2%</span> of published reference
-              data across TNT, RDX, HMX, PETN, TATB and CL-20.
-            </p>
+            <p className="text-[11.5px] text-primary leading-snug mt-1">{ACCURACY_CALLOUT.body}</p>
           </div>
           <div className="border border-border p-3">
             <table className="w-full text-[10px]">
@@ -147,16 +125,14 @@ export function PageTwo() {
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h4 className="text-[11px] font-black text-accent leading-snug">
-                  Composition Optimizer
+                  {COMPOSITION_OPTIMIZER_CALLOUT.title}
                 </h4>
                 <span className="text-[8px] font-black uppercase tracking-wide text-primary bg-accent px-1.5 py-[1px]">
-                  Fewer Experiments
+                  {COMPOSITION_OPTIMIZER_CALLOUT.badge}
                 </span>
               </div>
               <p className="text-[10px] text-white/85 leading-snug mt-0.5">
-                Searches the formulation space computationally and returns ranked candidates
-                &mdash; cutting engineering time and the physical test batches needed before a
-                single sample is mixed.
+                {COMPOSITION_OPTIMIZER_CALLOUT.body}
               </p>
             </div>
           </div>
@@ -168,28 +144,25 @@ export function PageTwo() {
           <div className="border-2 border-primary p-2.5 mt-2 flex flex-col gap-1.5">
             <div className="flex items-center gap-2" data-testid="text-contact-address">
               <MapPin className="w-3.5 h-3.5 text-accent shrink-0" />
-              <span className="text-[10.5px] text-primary leading-snug">
-                Valyris Systems Pvt. Ltd. &mdash; Incubation &amp; Innovation Center, Defence
-                Institute Of Advanced Technology-DRDO, Girinagar, Pune, India, 411025.
-              </span>
+              <span className="text-[10.5px] text-primary leading-snug">{CONTACT.address}</span>
             </div>
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2" data-testid="text-contact-email">
                 <Mail className="w-3.5 h-3.5 text-accent shrink-0" />
-                <span className="text-[11px] font-bold text-primary">valyrissystems@gmail.com</span>
+                <span className="text-[11px] font-bold text-primary">{CONTACT.email}</span>
               </div>
-              <div className="flex items-center gap-2" data-testid="text-contact-mrudul">
-                <Phone className="w-3.5 h-3.5 text-accent shrink-0" />
-                <span className="text-[11px] text-primary">
-                  <span className="font-bold">Mrudul Jadhav</span> &mdash; 8378086441
-                </span>
-              </div>
-              <div className="flex items-center gap-2" data-testid="text-contact-chetan">
-                <Phone className="w-3.5 h-3.5 text-accent shrink-0" />
-                <span className="text-[11px] text-primary">
-                  <span className="font-bold">Dr. Chetan J. Bhongale</span> &mdash; 9011852526
-                </span>
-              </div>
+              {CONTACT.contacts.map((c) => (
+                <div
+                  key={c.name}
+                  className="flex items-center gap-2"
+                  data-testid={`text-contact-${c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+                >
+                  <Phone className="w-3.5 h-3.5 text-accent shrink-0" />
+                  <span className="text-[11px] text-primary">
+                    <span className="font-bold">{c.name}</span> &mdash; {c.phone}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         </div>

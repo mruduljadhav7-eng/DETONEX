@@ -95,3 +95,17 @@ id = "uCr_BsNjMWoyfXSo9J7NW"
 uri = "file://exports/DETONEX_Specification_v2.0.docx"
 type = "word_document"
 title = "Detonex Ballistics Designer — Product Specification v2.0"
+
+[[outputs]]
+id = "7kiiO8-6PX_t5mYj_Ko1M"
+uri = "file://exports/DETONEX-Pamphlet.pptx"
+type = "slides"
+title = "DETONEX Pamphlet — PowerPoint"
+description = "Editable two-slide PowerPoint version of the DETONEX product pamphlet, matching the current web content."
+
+[[outputs]]
+id = "imuUCdjEpv3awtMRaXXEs"
+uri = "file://exports/DETONEX-Pamphlet.docx"
+type = "word_document"
+title = "DETONEX Pamphlet — Word"
+description = "Editable Word version of the DETONEX product pamphlet, reflowed into a linear document with headings and embedded images."
