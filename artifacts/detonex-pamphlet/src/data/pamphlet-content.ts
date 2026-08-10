@@ -32,7 +32,7 @@ export const HERO = {
 } as const;
 
 export const INTRO_PARAGRAPH =
-  "An engineer selects a delivery platform and a design objective, enters a candidate composition, and runs the analysis. DETONEX's calibrated chemistry and ballistics engines compute detonation and interior-ballistics performance, flag composition or convergence problems automatically, and let engineers compare candidates before committing to a build — in place of spreadsheets and manual lookups.";
+  "An engineer selects a delivery platform and a design objective, enters a candidate composition, and runs the analysis. DETONEX's calibrated chemistry and ballistics simulation engines compute detonation and interior-ballistics performance, flag composition or convergence problems automatically, and let engineers compare candidates before committing to a build — in place of spreadsheets and manual lookups.";
 
 export const FEATURES = [
   {
@@ -74,7 +74,7 @@ export const FEATURES = [
 export const SOVEREIGN_SECTION = {
   title: 'Full-Lifecycle, Sovereign Design Environment',
   body:
-    'Composition through ballistics prediction — Isp, CJ temperature, C*, VoD, charge density, particle velocity, TNT equivalence, flame temperature, burn rate, oxygen balance — plus Gurney analysis, JWL fitting, stability prediction, and constrained optimization, backed by a large reactant/product database.',
+    'Composition through ballistics prediction — Isp, CJ temperature, C*, VoD, charge density, particle velocity, TNT equivalence, flame temperature, burn rate, oxygen balance, etc. — plus Gurney analysis, JWL fitting, stability prediction, and constrained optimization, backed by a large reactant/product database.',
   boldNote: '35+ metrics, 6 result tabs.',
   callout: {
     title: 'Sovereign by Design',

@@ -9,31 +9,33 @@ export function PageOne() {
   return (
     <div className="print-page flex flex-col" data-testid="page-pamphlet-one">
       {/* Brand bar */}
-      <div className="flex items-center justify-between px-10 pt-6 pb-3">
+      <div className="flex items-center px-10 pt-6 pb-3">
         <div className="flex items-center gap-2.5">
           <LogoMark variant="valyris" size={26} />
           <span className="text-[12.5px] font-black tracking-[0.14em] text-primary">
             VALYRIS SYSTEMS
           </span>
         </div>
-        <span className="text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase">
-          Formulation, Ballistics &amp; Simulation Platform
-        </span>
       </div>
       <StripeDivider />
 
       {/* Hero */}
       <div className="bg-primary px-10 py-6">
-        <div className="flex items-center gap-4">
-          <LogoMark variant="detonex" size={58} />
-          <div>
-            <h1 className="text-[38px] leading-none font-black tracking-tight text-white">
-              DETONEX
-            </h1>
-            <p className="text-accent text-[11.5px] font-bold tracking-[0.08em] uppercase mt-1.5">
-              Explosives &amp; Propellant Design &middot; Detonics &middot; Interior Ballistics
-            </p>
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <LogoMark variant="detonex" size={58} />
+            <div>
+              <h1 className="text-[38px] leading-none font-black tracking-tight text-white">
+                DETONEX
+              </h1>
+              <p className="text-accent text-[11.5px] font-bold tracking-[0.08em] uppercase mt-1.5">
+                Explosives &amp; Propellant Design &middot; Detonics &middot; Interior Ballistics
+              </p>
+            </div>
           </div>
+          <span className="text-[10px] font-bold tracking-[0.1em] text-white/60 uppercase text-right shrink-0 max-w-[150px]">
+            Formulation, Ballistics &amp; Simulation Platform
+          </span>
         </div>
         <p className="text-white/85 text-[12.5px] leading-relaxed mt-3 max-w-[600px]">
           {HERO.description}
@@ -94,7 +96,7 @@ export function PageOne() {
             <MediaFrame
               src={inputScreenshot}
               alt={INTERFACE_SECTION.alt}
-              height={85}
+              height={210}
               testId="img-screenshot-input"
               fitWidth
             />
