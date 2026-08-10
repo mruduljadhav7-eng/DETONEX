@@ -559,6 +559,45 @@ class JWLResult(BaseModel):
     )
 
 
+class HugoniotRow(BaseModel):
+    """One state along the Rayleigh line from the initial state (V₀, P=0) to the CJ point."""
+    v_rel: float = Field(..., description="Relative specific volume η = V/V₀")
+    V_cm3_g: float = Field(..., description="Specific volume (cm³/g)")
+    P_GPa: float = Field(..., description="Pressure on the Hugoniot/Rayleigh line (GPa)")
+    U_s_m_s: float = Field(..., description="Shock velocity U_s (m/s), constant along the Rayleigh line")
+    U_p_m_s: float = Field(..., description="Particle velocity U_p (m/s)")
+    E_kJ_kg: float = Field(..., description="Compression energy at this state (kJ/kg)")
+    T_K: float = Field(..., description="Temperature at this state (K)")
+    is_cj: bool = Field(False, description="True for the Chapman-Jouguet state (last row)")
+
+
+class IsentropeRow(BaseModel):
+    """One state along the isentropic expansion from the CJ point outward."""
+    v_rel: float = Field(..., description="Relative specific volume η = V/V₀")
+    V_cm3_g: float = Field(..., description="Specific volume (cm³/g)")
+    P_GPa: float = Field(..., description="Pressure on the expansion isentrope (GPa)")
+    T_K: float = Field(..., description="Temperature at this state (K)")
+    is_cj: bool = Field(False, description="True for the Chapman-Jouguet state (first row)")
+
+
+class EosNotes(BaseModel):
+    """Echoed BKW equation-of-state solver constants, for the calculation-notes panel."""
+    equation_of_state: str
+    constant_set: str
+    alpha: float
+    beta: float
+    kappa: float
+    theta: float
+    covolume_set: str
+    temperature_corrections: list[str] = []
+    activity_model: str
+    activity_model_desc: str
+    conc_threshold: float
+    negligible_sum: float
+    condensed_correction: float
+    conv_tolerance: float
+
+
 class DetonationResult(BaseModel):
     D_m_per_s: float = Field(..., description="CJ detonation velocity (m/s)")
     P_GPa: float = Field(..., description="CJ detonation pressure (GPa)")
@@ -572,6 +611,7 @@ class DetonationResult(BaseModel):
     n_det_components: int = 0
     notes: str | None = None
     provenance: str = "kamlet_jacobs_empirical"
+    bkw_d_correction: float | None = None
     bkw_p_correction: float | None = None
     references: list[str] = []
     jwl: JWLResult | None = Field(
@@ -581,6 +621,10 @@ class DetonationResult(BaseModel):
             "Mass-fraction-weighted blend over components with literature JWL data."
         ),
     )
+    # ── Gurney metal-driving energy ─────────────────────────────────────────
+    gurney_velocity_km_s: float | None = Field(None, description="Cylinder-test-corrected Gurney velocity √(2E_G) (km/s)")
+    gurney_velocity_formula_km_s: float | None = Field(None, description="Uncorrected Gurney velocity from D/√(2(γ_CJ+1)) (km/s)")
+    gurney_energy_kJ_g: float | None = Field(None, description="Gurney energy per unit mass E_G = v²/2 (kJ/g)")
     # ── Secondary CJ state (Rankine-Hugoniot, no γ=3 assumption) ───────────
     u_p_m_per_s: float | None = Field(None, description="CJ particle velocity Up = P_CJ/(ρ₀·D)  (m/s)")
     c_J_m_per_s: float | None = Field(None, description="CJ sound velocity C_J = D − Up  (m/s)")
@@ -591,6 +635,7 @@ class DetonationResult(BaseModel):
     oxygen_balance_pct: float | None = Field(None, description="Oxygen balance (%) = (O−2C−H/2)×1600/MW")
     compression_energy_kJ_kg: float | None = Field(None, description="Compression energy Ec = ½·P·(V₀−V_CJ) (kJ/kg)")
     heat_of_detonation_kJ_kg: float | None = Field(None, description="Heat of detonation Q_det (kJ/kg), KJ estimate")
+    q_det_calorimetric_kJ_kg: float | None = Field(None, description="Calorimetric heat of detonation Q_det (kJ/kg), BKW product-based estimate")
     internal_energy_kJ_kg: float | None = Field(None, description="Internal energy of detonation E_int = Q_det + Ec (kJ/kg)")
     # ── Product distribution ────────────────────────────────────────────────
     moles_gas_mol_mol_em: float | None = Field(None, description="Moles of gaseous products per mol of EM")
@@ -608,6 +653,15 @@ class DetonationResult(BaseModel):
     detonation_products: list[ProductEntry] | None = Field(None, description="EXPLO5-style product distribution table (BKW/SR rules)")
     excluded_products: list[str] | None = Field(None, description="Species considered but not produced by SR rules")
     t_cj_k: float | None = Field(None, description="Chapman-Jouguet temperature (K) from Gibbs equilibrium energy balance")
+    # ── P–V diagram tables (Shock Adiabat & Expansion Isentrope) ────────────
+    hugoniot_table: list[HugoniotRow] | None = Field(
+        None,
+        description="Rayleigh-line states from the initial state to the CJ point, for the P–V (Shock Adiabat) diagram.",
+    )
+    isentrope_table: list[IsentropeRow] | None = Field(
+        None,
+        description="Isentropic expansion states from the CJ point outward, for the P–V (Expansion Isentrope) diagram.",
+    )
     detonation_warnings: list[str] | None = Field(
         None,
         description=(
@@ -616,6 +670,8 @@ class DetonationResult(BaseModel):
             "but some secondary outputs (products, tables) may be None."
         ),
     )
+    gibbs_solver_converged: bool | None = Field(None, description="True if the BKW Gibbs-equilibrium product solver converged")
+    eos_notes: EosNotes | None = Field(None, description="Echoed BKW equation-of-state solver constants, for the calculation-notes panel")
     initial_temp_c: float | None = Field(
         None,
         description="Initial temperature of the formulation used in this calculation (°C). "
