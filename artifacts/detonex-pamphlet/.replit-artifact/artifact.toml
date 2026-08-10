@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/detonex-pamphlet/"
+title = "DETONEX Product Pamphlet"
+description = "Two-page, full-colour print pamphlet for the DETONEX energetics & ballistics simulation platform by Valyris Systems -- features, parameters, real app screenshots, and contact details for prospective DGQA/DRDO customers."
+version = "1.0.0"
+id = "artifacts/detonex-pamphlet"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/detonex-pamphlet/" ]
+localPort = 25441
+
+[services.development]
+run = "pnpm --filter @workspace/detonex-pamphlet run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/detonex-pamphlet", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/detonex-pamphlet/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25441"
+BASE_PATH = "/detonex-pamphlet/"

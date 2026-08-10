@@ -23,3 +23,4 @@
 - [KJ-params registration gap](kj-params-registration-gap.md) — a compound in components_data.py with a detonating role still needs entries in _KJ_PARAMS/_CHNO_FORMULA/_HF_KJ_MOL/bkw_eos tables or it's silently skipped.
 - [Binder/filler CHNO parenthetical resolution](binder-chno-parenthetical-resolution.md) — safe exact-only paren-qualifier fallback + ambiguous-alias guard; ~80 short reactants.json aliases collide across distinct compounds.
 - [Propellant-class token detection](propellant-class-token-detection.md) — snake_case class ids must register every underscore-split token, not just the joined form, or detection silently falls through.
+- [Testing subagent capture limits](testing-subagent-capture-limits.md) — viewImage is display-only (no file bytes); ask tester to page.screenshot({path}) into the repo; stop retrying after a few infra-coded failures and escalate.
