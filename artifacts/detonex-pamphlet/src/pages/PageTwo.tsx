@@ -3,14 +3,14 @@ import { StripeDivider } from '@/components/pamphlet/StripeDivider';
 import { SectionLabel, PageFooter, MediaFrame } from '@/components/pamphlet/PamphletBits';
 import { Mail, Phone } from 'lucide-react';
 import resultsScreenshot from '@assets/detonex-results-screen.png';
-import pvDiagram from '@assets/detonex-pv-diagram.png';
+import burnProfileChart from '@assets/detonex-burn-profile-chart.png';
 import burnRateChart from '@assets/detonex-burn-rate-chart.png';
 
 const SPECS: Array<[string, string]> = [
   ['Delivery platforms', 'Small Arms, Artillery, Mortar, Rocket Motor, Missile, Gas Generator, Pyrotechnic'],
   ['Design modes', 'Simple \u00b7 Advanced \u00b7 Expert'],
   ['Detonation model', 'Kamlet\u2013Jacobs correlation + BKW equation of state'],
-  ['Reactant library', '400+ characterised compounds, oxygen-balance tagged'],
+  ['Reactant library', '2000+ characterised compounds, oxygen-balance tagged'],
   ['Automated test coverage', '5,700+ engine unit tests, run on every change'],
 ];
 
@@ -57,7 +57,7 @@ export function PageTwo() {
         <div className="mt-2.5">
           <MediaFrame
             src={resultsScreenshot}
-            alt="Detonex results screen showing computed Chapman-Jouguet state and ballistics performance summary"
+            alt="Detonex results screen showing the computed Chapman-Jouguet detonation state for a Missile-platform candidate"
             height={230}
             testId="img-screenshot-results"
           />
@@ -69,13 +69,13 @@ export function PageTwo() {
           <div className="grid grid-cols-2 gap-3 mt-2.5">
             <div>
               <MediaFrame
-                src={pvDiagram}
-                alt="Shock adiabat and expansion isentrope pressure-volume diagram"
+                src={burnProfileChart}
+                alt="Burn profile chart for a cylindrical core grain showing burn area and Kn versus web fraction"
                 height={175}
-                testId="img-chart-pv-diagram"
+                testId="img-chart-burn-profile"
               />
               <p className="text-[9.5px] text-muted-foreground text-center mt-1 italic">
-                Shock Adiabat &amp; Expansion Isentrope
+                Burn Profile &mdash; Cyl. Core Grain
               </p>
             </div>
             <div>
@@ -134,6 +134,29 @@ export function PageTwo() {
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Highlighted callout — Composition Optimizer */}
+          <div
+            className="flex items-start gap-2.5 bg-accent/15 border-2 border-accent px-3 py-2 mt-3"
+            data-testid="callout-composition-optimizer"
+          >
+            <span className="mt-[3px] h-2.5 w-2.5 rotate-45 bg-accent shrink-0" aria-hidden="true" />
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h4 className="text-[11px] font-black text-accent leading-snug">
+                  Composition Optimizer
+                </h4>
+                <span className="text-[8px] font-black uppercase tracking-wide text-primary bg-accent px-1.5 py-[1px]">
+                  Fewer Experiments
+                </span>
+              </div>
+              <p className="text-[10px] text-white/85 leading-snug mt-0.5">
+                Searches the formulation space computationally and returns ranked candidates
+                &mdash; cutting engineering time and the physical test batches needed before a
+                single sample is mixed.
+              </p>
+            </div>
           </div>
         </div>
 

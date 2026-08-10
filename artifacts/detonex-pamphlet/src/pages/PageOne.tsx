@@ -77,7 +77,7 @@ export function PageOne() {
         </p>
 
         <div className="flex gap-7 mt-4">
-          <Stat value="400+" label="Reactant Library" />
+          <Stat value="2000+" label="Reactant Library" />
           <Stat value="7" label="Delivery Platforms" />
           <Stat value="5,700+" label="Automated Engine Tests" />
         </div>
@@ -114,12 +114,12 @@ export function PageOne() {
           <div className="mt-2.5">
             <MediaFrame
               src={inputScreenshot}
-              alt="Detonex input screen showing platform selection, design objective, and an existing composition of RDX, TNT and Wax"
+              alt="Detonex input screen in Expert mode showing the Missile platform and an existing composition of RDX, HTPB and Aluminum"
               height={300}
               testId="img-screenshot-input"
             />
             <p className="text-[10px] text-muted-foreground text-center mt-1.5 italic">
-              Live capture &mdash; Advanced mode, Artillery platform, RDX/TNT/Wax composition
+              Live capture &mdash; Expert mode, Missile platform, RDX/HTPB/Aluminum composition
             </p>
           </div>
         </div>
