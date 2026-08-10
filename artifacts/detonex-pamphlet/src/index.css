@@ -490,10 +490,12 @@
     margin: 0;
     box-shadow: none !important;
     page-break-after: always;
+    break-after: page;
   }
 
   .print-page:last-child {
     page-break-after: auto;
+    break-after: auto;
   }
 
   * {

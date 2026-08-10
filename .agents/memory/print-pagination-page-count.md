@@ -41,3 +41,19 @@ unreliable in Chromium. Force the wrapper to `display: block !important` under
 - To get the TRUE unclamped content height of a fixed-height box (bypassing the fact that `scrollHeight` floors at the box's own set height), temporarily override `el.style.height = 'auto'` via `page.$$eval`, read `scrollHeight`, then restore.
 
 **Why this matters:** a pamphlet/report/collateral print layout can look perfect on screen and still export as double the intended page count, silently, with no visual on-screen warning — screen rendering and print pagination are genuinely different code paths in Chromium.
+
+## Dev-preview-domain false positive (confirmed separately)
+
+The Replit dev-preview domain wrapper reserves `body { padding-top: <banner-height>px }`
+for its dev banner **independently of the banner element's own `display`**. Hiding the
+banner (`#replit-dev-banner { display: none !important }`) does NOT remove this padding —
+`getComputedStyle(document.body).paddingTop` stays nonzero even with the banner's own
+rect collapsed to 0×0. This silently reproduces the exact "extra blank page" symptom
+above (ancestor offset before the page stack) with a magnitude matching the banner's
+height, and it reproduces even on content that was previously verified to export
+correctly — i.e. it's a pure testing-environment artifact, not a real regression.
+Diagnosis: content trimming has zero effect on the overflow amount, and the same
+"broken" page count reproduces even after stashing back to a last-known-good commit.
+Fix for verification scripts: also force `body { padding-top: 0 !important }` via
+`page.addStyleTag` before `page.pdf()`. This does not exist in production/published
+apps — only the dev-preview domain's wrapper injects it.

@@ -52,7 +52,7 @@ export function PageTwo() {
       </div>
       <StripeDivider height={4} />
 
-      <div className="px-10 pt-3 flex-1 flex flex-col">
+      <div className="px-10 pt-3 flex-1 flex flex-col min-h-0">
         {/* Results screenshot */}
         <SectionLabel>Computed Results &mdash; CJ State &amp; Ballistics Summary</SectionLabel>
         <div className="mt-2.5">
@@ -170,7 +170,7 @@ export function PageTwo() {
               <MapPin className="w-3.5 h-3.5 text-accent shrink-0" />
               <span className="text-[10.5px] text-primary leading-snug">
                 Valyris Systems Pvt. Ltd. &mdash; Incubation &amp; Innovation Center, Defence
-                Institute Of Advanced Technology (DRDO), Girinagar, Pune, 411025
+                Institute Of Advanced Technology-DRDO, Girinagar, Pune, India, 411025.
               </span>
             </div>
             <div className="flex items-center justify-between flex-wrap gap-2">

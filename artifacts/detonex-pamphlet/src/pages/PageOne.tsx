@@ -91,7 +91,7 @@ export function PageOne() {
       <StripeDivider />
 
       {/* Body */}
-      <div className="px-10 pt-4 flex-1 flex flex-col">
+      <div className="px-10 pt-4 flex-1 flex flex-col min-h-0">
         <p className="text-[12px] text-foreground leading-normal">
           An engineer selects a delivery platform and a design objective, enters a candidate
           composition, and runs the analysis. DETONEX's calibrated chemistry and ballistics
@@ -109,13 +109,38 @@ export function PageOne() {
           </div>
         </div>
 
-        <div className="mt-4">
+        <div className="mt-1.5">
+          <SectionLabel>Full-Lifecycle, Sovereign Design Environment</SectionLabel>
+          <div className="grid grid-cols-[1fr_180px] gap-2 mt-1">
+            <p className="text-[9.5px] text-foreground leading-snug">
+              Composition through ballistics prediction &mdash; Isp, CJ temperature, C*, VoD,
+              charge density, particle velocity, TNT equivalence, flame temperature, burn rate,
+              oxygen balance &mdash; plus Gurney analysis, JWL fitting, stability prediction, and
+              constrained optimization, backed by a large reactant/product database.{' '}
+              <span className="font-bold text-primary">35+ metrics, 6 result tabs.</span>
+            </p>
+
+            <div
+              className="flex flex-col justify-center bg-accent/10 border-2 border-accent px-2 py-0.5"
+              data-testid="callout-sovereign"
+            >
+              <h4 className="text-[9px] font-black text-primary leading-snug uppercase">
+                Sovereign by Design
+              </h4>
+              <p className="text-[8.5px] text-foreground/80 leading-snug">
+                Desktop edition: no cloud, no API, no telemetry &mdash; SCIF-grade security.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-1.5">
           <SectionLabel>The Interface &mdash; Composition &amp; Objective Input</SectionLabel>
-          <div className="mt-2.5">
+          <div className="mt-1.5">
             <MediaFrame
               src={inputScreenshot}
               alt="DETONEX input screen in Expert mode showing the Missile platform and an existing composition of RDX, HTPB and Aluminum"
-              height={200}
+              height={85}
               testId="img-screenshot-input"
               fitWidth
             />
