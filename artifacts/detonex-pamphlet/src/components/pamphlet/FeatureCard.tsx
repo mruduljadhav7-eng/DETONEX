@@ -11,7 +11,7 @@ function slugify(title: string) {
 export function FeatureCard({ title, description }: FeatureCardProps) {
   return (
     <div
-      className="border border-border p-3"
+      className="border border-border p-2"
       data-testid={`card-feature-${slugify(title)}`}
     >
       <div className="flex items-start gap-2.5">
@@ -20,10 +20,10 @@ export function FeatureCard({ title, description }: FeatureCardProps) {
           aria-hidden="true"
         />
         <div>
-          <h4 className="text-[12.5px] font-bold text-primary leading-snug">
+          <h4 className="text-[12.5px] font-bold text-primary leading-tight">
             {title}
           </h4>
-          <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
+          <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">
             {description}
           </p>
         </div>

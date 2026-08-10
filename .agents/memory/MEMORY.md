@@ -24,3 +24,5 @@
 - [Binder/filler CHNO parenthetical resolution](binder-chno-parenthetical-resolution.md) — safe exact-only paren-qualifier fallback + ambiguous-alias guard; ~80 short reactants.json aliases collide across distinct compounds.
 - [Propellant-class token detection](propellant-class-token-detection.md) — snake_case class ids must register every underscore-split token, not just the joined form, or detection silently falls through.
 - [Testing subagent capture limits](testing-subagent-capture-limits.md) — viewImage is display-only (no file bytes); ask tester to page.screenshot({path}) into the repo; stop retrying after a few infra-coded failures and escalate.
+- [Print/PDF pagination extra pages](print-pagination-page-count.md) — ancestor padding before a fixed-height print page div desyncs page-break-after from physical A4 boundaries; verify via real page.pdf() page count, not DOM scrollHeight.
+- [Playwright CJS resolution](playwright-cjs-resolution.md) — bare require('playwright') fails outside a package dir on Node 24; run from inside a package or require() the absolute .pnpm path.

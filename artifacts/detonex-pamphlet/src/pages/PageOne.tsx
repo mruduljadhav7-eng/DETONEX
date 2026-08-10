@@ -45,7 +45,7 @@ export function PageOne() {
   return (
     <div className="print-page flex flex-col" data-testid="page-pamphlet-one">
       {/* Brand bar */}
-      <div className="flex items-center justify-between px-10 pt-7 pb-4">
+      <div className="flex items-center justify-between px-10 pt-6 pb-3">
         <div className="flex items-center gap-2.5">
           <LogoMark variant="valyris" size={26} />
           <span className="text-[12.5px] font-black tracking-[0.14em] text-primary">
@@ -59,7 +59,7 @@ export function PageOne() {
       <StripeDivider />
 
       {/* Hero */}
-      <div className="bg-primary px-10 py-7">
+      <div className="bg-primary px-10 py-6">
         <div className="flex items-center gap-4">
           <LogoMark variant="detonex" size={58} />
           <div>
@@ -76,13 +76,13 @@ export function PageOne() {
           thermochemistry, detonics, and interior ballistics in one auditable workflow.
         </p>
 
-        <div className="flex gap-7 mt-4">
+        <div className="flex gap-7 mt-3">
           <Stat value="2000+" label="Reactant Library" />
           <Stat value="7" label="Delivery Platforms" />
           <Stat value="5,700+" label="Automated Engine Tests" />
         </div>
 
-        <div className="flex flex-wrap gap-1.5 mt-4">
+        <div className="flex flex-wrap gap-1.5 mt-3">
           {PLATFORMS.map((p) => (
             <PlatformChip key={p}>{p}</PlatformChip>
           ))}
@@ -91,8 +91,8 @@ export function PageOne() {
       <StripeDivider />
 
       {/* Body */}
-      <div className="px-10 pt-5 flex-1 flex flex-col">
-        <p className="text-[12px] text-foreground leading-relaxed">
+      <div className="px-10 pt-4 flex-1 flex flex-col">
+        <p className="text-[12px] text-foreground leading-normal">
           An engineer selects a delivery platform and a design objective, enters a candidate
           composition, and runs the analysis. Detonex's calibrated chemistry and ballistics
           engines compute detonation and interior-ballistics performance, flag composition or
@@ -100,25 +100,25 @@ export function PageOne() {
           committing to a build &mdash; in place of spreadsheets and manual lookups.
         </p>
 
-        <div className="mt-5">
+        <div className="mt-4">
           <SectionLabel>Capability Overview</SectionLabel>
-          <div className="grid grid-cols-2 gap-2 mt-2.5">
+          <div className="grid grid-cols-2 gap-1 mt-2">
             {FEATURES.map((f) => (
               <FeatureCard key={f.title} title={f.title} description={f.description} />
             ))}
           </div>
         </div>
 
-        <div className="mt-5">
+        <div className="mt-4">
           <SectionLabel>The Interface &mdash; Composition &amp; Objective Input</SectionLabel>
           <div className="mt-2.5">
             <MediaFrame
               src={inputScreenshot}
               alt="Detonex input screen in Expert mode showing the Missile platform and an existing composition of RDX, HTPB and Aluminum"
-              height={300}
+              height={200}
               testId="img-screenshot-input"
             />
-            <p className="text-[10px] text-muted-foreground text-center mt-1.5 italic">
+            <p className="text-[10px] text-muted-foreground text-center mt-1 italic">
               Live capture &mdash; Expert mode, Missile platform, RDX/HTPB/Aluminum composition
             </p>
           </div>

@@ -33,7 +33,7 @@ export function PlatformChip({ children }: { children: ReactNode }) {
 
 export function PageFooter({ page }: { page: 1 | 2 }) {
   return (
-    <div className="px-10 pb-7 pt-3 mt-auto">
+    <div className="px-10 pb-5 pt-2.5 absolute bottom-0 left-0 right-0">
       <div
         className="h-[3px] w-full"
         style={{
@@ -42,7 +42,7 @@ export function PageFooter({ page }: { page: 1 | 2 }) {
         }}
         aria-hidden="true"
       />
-      <div className="flex items-center justify-between mt-2.5 text-[10px] text-muted-foreground">
+      <div className="flex items-center justify-between mt-2 text-[10px] text-muted-foreground">
         <span className="font-bold text-primary tracking-wide">
           DETONEX <span className="font-medium text-muted-foreground">by Valyris Systems</span>
         </span>

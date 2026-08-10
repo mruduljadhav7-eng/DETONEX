@@ -460,13 +460,33 @@
     background: white !important;
   }
 
+  /* Chromium's print/PDF pagination unreliably honors `page-break-after`
+     on flex-item children — the forced break can spill onto an extra
+     blank physical page even when content fits. The wrapper only needs
+     to be a flex column for on-screen centering/gap; in print, each
+     .print-page must be a plain block-level box so the page break lands
+     cleanly on a 2-page output. */
+  .pamphlet-pages {
+    display: block !important;
+  }
+
+  /* Any top padding/min-height on the on-screen shell offsets the first
+     .print-page from the physical page-1 boundary, which desyncs every
+     later forced page-break from the physical A4 boundaries and spills
+     each page's tail content onto an extra blank page. Must be zero. */
+  .pamphlet-shell {
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+
   .print-hide {
     display: none !important;
   }
 
   .print-page {
     width: 100%;
-    min-height: 100vh;
+    height: 1123px;
+    overflow: hidden;
     margin: 0;
     box-shadow: none !important;
     page-break-after: always;

@@ -37,7 +37,7 @@ export function PageTwo() {
   return (
     <div className="print-page flex flex-col" data-testid="page-pamphlet-two">
       {/* Header repeat */}
-      <div className="flex items-center justify-between px-10 pt-6 pb-3">
+      <div className="flex items-center justify-between px-10 pt-5 pb-2.5">
         <div className="flex items-center gap-2">
           <LogoMark variant="detonex" size={22} />
           <span className="text-[12.5px] font-black tracking-tight text-primary">DETONEX</span>
@@ -51,27 +51,27 @@ export function PageTwo() {
       </div>
       <StripeDivider height={4} />
 
-      <div className="px-10 pt-4 flex-1 flex flex-col">
+      <div className="px-10 pt-3 flex-1 flex flex-col">
         {/* Results screenshot */}
         <SectionLabel>Computed Results &mdash; CJ State &amp; Ballistics Summary</SectionLabel>
         <div className="mt-2.5">
           <MediaFrame
             src={resultsScreenshot}
             alt="Detonex results screen showing the computed Chapman-Jouguet detonation state for a Missile-platform candidate"
-            height={230}
+            height={210}
             testId="img-screenshot-results"
           />
         </div>
 
         {/* Charts */}
-        <div className="mt-4">
+        <div className="mt-3">
           <SectionLabel>Validated Physics Output</SectionLabel>
-          <div className="grid grid-cols-2 gap-3 mt-2.5">
+          <div className="grid grid-cols-2 gap-3 mt-2">
             <div>
               <MediaFrame
                 src={burnProfileChart}
                 alt="Burn profile chart for a cylindrical core grain showing burn area and Kn versus web fraction"
-                height={175}
+                height={150}
                 testId="img-chart-burn-profile"
               />
               <p className="text-[9.5px] text-muted-foreground text-center mt-1 italic">
@@ -82,7 +82,7 @@ export function PageTwo() {
               <MediaFrame
                 src={burnRateChart}
                 alt="Burn rate versus chamber pressure chart"
-                height={175}
+                height={150}
                 testId="img-chart-burn-rate"
               />
               <p className="text-[9.5px] text-muted-foreground text-center mt-1 italic">
@@ -93,7 +93,7 @@ export function PageTwo() {
         </div>
 
         {/* Accuracy callout + specs */}
-        <div className="grid grid-cols-2 gap-3 mt-4">
+        <div className="grid grid-cols-2 gap-3 mt-2.5">
           <div className="bg-accent/10 border-2 border-accent p-3 flex flex-col justify-center">
             <p className="text-[10px] font-black text-primary tracking-wide uppercase">
               Internally Calibrated
@@ -120,7 +120,7 @@ export function PageTwo() {
         </div>
 
         {/* Advantages band */}
-        <div className="bg-primary p-4 mt-4">
+        <div className="bg-primary p-3 mt-3">
           <p className="text-accent text-[10.5px] font-black tracking-[0.12em] uppercase mb-2.5">
             Why Detonex
           </p>
@@ -138,7 +138,7 @@ export function PageTwo() {
 
           {/* Highlighted callout — Composition Optimizer */}
           <div
-            className="flex items-start gap-2.5 bg-accent/15 border-2 border-accent px-3 py-2 mt-3"
+            className="flex items-start gap-2.5 bg-accent/15 border-2 border-accent px-3 py-1.5 mt-2.5"
             data-testid="callout-composition-optimizer"
           >
             <span className="mt-[3px] h-2.5 w-2.5 rotate-45 bg-accent shrink-0" aria-hidden="true" />
@@ -161,7 +161,7 @@ export function PageTwo() {
         </div>
 
         {/* Contact */}
-        <div className="border-2 border-primary p-3.5 mt-4 flex items-center justify-between flex-wrap gap-2">
+        <div className="border-2 border-primary p-2.5 mt-3 flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2" data-testid="text-contact-email">
             <Mail className="w-3.5 h-3.5 text-accent shrink-0" />
             <span className="text-[11px] font-bold text-primary">valyrissystems@gmail.com</span>
