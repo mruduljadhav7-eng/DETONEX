@@ -1,10 +1,8 @@
 import { Router, type Request, type Response } from "express";
 import { optionalAuth } from "../middlewares/requireAuth.js";
-import { openai } from "@workspace/integrations-openai-ai-server";
+import { localAi, LOCAL_AI_MODEL, getLocalAiHealth } from "../lib/localAiClient.js";
 
 const router = Router();
-
-const MODEL = "gpt-5.4";
 
 const SYSTEM_PROMPT = `You are DETONEX AI, an expert ballistics and energetic materials analyst embedded in the Detonex Valyris Systems software platform. You assist defence researchers with interpretation of propellant formulation simulation results.
 
@@ -14,7 +12,7 @@ Guidelines:
 - For safety assessments, cite relevant sensitivity metrics (BAM impact h50, friction N, ESD mJ) and classification standards (UN GHS, STANAG).
 - Do not speculate beyond what the simulation data supports. Flag assumptions explicitly.
 - Keep responses concise and structured. Use bullet points for key findings.
-- This is a classified defence research tool. All data stays local.`;
+- This is a classified defence research tool. Analysis runs on a locally-hosted model — no formulation or simulation data leaves this system.`;
 
 function buildUserPrompt(
   queryType: string,
@@ -42,15 +40,42 @@ Be concise and avoid hedging filler — the engineer needs an actionable diagnos
   return prompts[queryType] ?? prompts.custom;
 }
 
-router.get("/ai/status", optionalAuth, (_req: Request, res: Response) => {
-  res.json({
-    ollama: "running",
-    provider: "replit-ai",
-    model: MODEL,
-    edition: process.env.DETONEX_EDITION ?? "standard",
-    model_loaded: true,
-    available_models: [MODEL],
-  });
+router.get("/ai/status", optionalAuth, async (_req: Request, res: Response) => {
+  const edition = process.env.DETONEX_EDITION ?? "standard";
+  try {
+    const health = await getLocalAiHealth();
+    if (health.model_loaded) {
+      res.json({
+        ollama: "running",
+        provider: "local",
+        model: health.model,
+        edition,
+        model_loaded: true,
+        available_models: health.model ? [health.model] : [],
+      });
+      return;
+    }
+    res.json({
+      ollama: "unavailable",
+      provider: "local",
+      model: null,
+      edition,
+      model_loaded: false,
+      available_models: [],
+      detail: health.detail,
+    });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Unknown error";
+    res.json({
+      ollama: "unavailable",
+      provider: "local",
+      model: null,
+      edition,
+      model_loaded: false,
+      available_models: [],
+      detail: `Local AI Engine unreachable: ${msg}`,
+    });
+  }
 });
 
 router.post("/ai/analyze", optionalAuth, async (req: Request, res: Response): Promise<void> => {
@@ -74,8 +99,8 @@ router.post("/ai/analyze", optionalAuth, async (req: Request, res: Response): Pr
   };
 
   try {
-    const stream = await openai.chat.completions.create({
-      model: MODEL,
+    const stream = await localAi.chat.completions.create({
+      model: LOCAL_AI_MODEL,
       max_completion_tokens: 1024,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },

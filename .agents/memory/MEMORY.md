@@ -26,3 +26,5 @@
 - [Testing subagent capture limits](testing-subagent-capture-limits.md) — viewImage is display-only (no file bytes); ask tester to page.screenshot({path}) into the repo; stop retrying after a few infra-coded failures and escalate.
 - [Print/PDF pagination extra pages](print-pagination-page-count.md) — ancestor padding before a fixed-height print page div desyncs page-break-after from physical A4 boundaries; verify via real page.pdf() page count, not DOM scrollHeight.
 - [Playwright CJS resolution](playwright-cjs-resolution.md) — bare require('playwright') fails outside a package dir on Node 24; run from inside a package or require() the absolute .pnpm path.
+- [Local AI Engine architecture](local-ai-engine-architecture.md) — Ballistics-page-only local inference via OpenAI-wire-compatible service; stub mode by default; other AI features stay cloud.
+- [Chemistry Engine restart fragility](chem-engine-restart-fragility.md) — sandbox runs at ~150-200MB free RAM steady state; restarts can crash it, unrelated to the change being made; retry and poll cache-status.

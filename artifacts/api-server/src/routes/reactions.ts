@@ -7,6 +7,7 @@ import { RETROSYNTHESIS_SYSTEM_PROMPT } from "../prompts/retrosynthesis";
 import { OPTIMISATION_SYSTEM_PROMPT } from "../prompts/optimisation";
 import { SCAN_REACTION_SYSTEM_PROMPT } from "../prompts/scan";
 import { BALLISTICS_DESIGNER_SYSTEM_PROMPT } from "../prompts/ballistics";
+import { localAi, LOCAL_AI_MODEL } from "../lib/localAiClient.js";
 import { normaliseEvaluateResponse } from "../lib/normalise.js";
 import type {
   NormalisedPhysicsResult,
@@ -2084,8 +2085,11 @@ router.post("/reactions/ballistics/design", async (req, res) => {
     ].filter(Boolean).join("\n\n") + physicsBlock;
 
     if (!res.writableEnded) res.write(`data: ${JSON.stringify({ type: "progress", stage: "ai" })}\n\n`);
-    const completion = await openai.chat.completions.create({
-      model: "gpt-5-mini",
+    // Ballistics formulation design runs on the local AI Engine, not the
+    // cloud client used by the other reaction routes in this file — see
+    // services/local-ai-engine/README.md.
+    const completion = await localAi.chat.completions.create({
+      model: LOCAL_AI_MODEL,
       max_completion_tokens: 16384,
       messages: [
         { role: "system", content: BALLISTICS_DESIGNER_SYSTEM_PROMPT },

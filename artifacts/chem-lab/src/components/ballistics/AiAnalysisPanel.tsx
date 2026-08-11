@@ -18,6 +18,7 @@ import {
   ChevronDown,
   ChevronUp,
   Wifi,
+  WifiOff,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
@@ -31,6 +32,7 @@ interface AiStatus {
   edition: string;
   model_loaded: boolean;
   available_models: string[];
+  detail?: string | null;
 }
 
 type QueryType = "explain_results" | "safety_assessment" | "optimisation" | "custom";
@@ -275,9 +277,13 @@ export function AiAnalysisPanel({ simulationResult, className, embedded = false 
               {modelLabel}
             </Badge>
           ) : (
-            <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-muted-foreground/30 text-muted-foreground/60">
-              <Loader2 className="w-2.5 h-2.5 mr-1 animate-spin" />
-              Connecting…
+            <Badge
+              variant="outline"
+              className="text-[10px] px-1.5 py-0 border-muted-foreground/30 text-muted-foreground/60"
+              title={status?.detail ?? "Local AI Engine is not reachable"}
+            >
+              <WifiOff className="w-2.5 h-2.5 mr-1" />
+              Local AI offline
             </Badge>
           )}
         </div>
@@ -308,8 +314,13 @@ export function AiAnalysisPanel({ simulationResult, className, embedded = false 
               {modelLabel}
             </Badge>
           ) : (
-            <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-amber-700/50 text-amber-400">
-              Connecting…
+            <Badge
+              variant="outline"
+              className="text-[10px] px-1.5 py-0 border-amber-700/50 text-amber-400"
+              title={status?.detail ?? "Local AI Engine is not reachable"}
+            >
+              <WifiOff className="w-2.5 h-2.5 mr-1" />
+              Local AI offline
             </Badge>
           )}
         </div>
