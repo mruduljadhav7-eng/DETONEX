@@ -2446,6 +2446,7 @@ def _compute_hugoniot_table(
     Q_det_kJ_kg: float,
     n_gas_mol_g: float,
     T_cj_k: float,
+    initial_temp_k: float = 298.15,
     n_rows: int = 25,
 ) -> list[dict]:
     """
@@ -2454,13 +2455,20 @@ def _compute_hugoniot_table(
     In a steady detonation, all states on the Rayleigh line share the same
     shock velocity D = D_CJ (Rayleigh-line constraint).
 
+    Temperature is anchored to the two known-good endpoints — the initial
+    (unshocked) temperature at V₀ and the calibrated BKW-Gibbs CJ temperature
+    ``T_cj_k`` at V_CJ — and interpolated in between using each row's share
+    of the total Rayleigh-line compression energy (``E_kJ_kg``), so the CJ
+    row always reproduces ``T_cj_k`` exactly instead of the previous
+    constant-heat-capacity estimate that ignored it.
+
     Returns list of dicts with keys:
         v_rel, V_cm3_g, P_GPa, U_s_m_s, U_p_m_s, E_kJ_kg, T_K, is_cj
     """
     V0 = 1.0 / rho0_g_cm3
     rho0_kg_m3 = rho0_g_cm3 * 1000.0
-    Cv_eff = max(n_gas_mol_g * 3.0 * _HUG_R_GAS, 1.0)  # kJ/(kg·K)
     denom_CJ = max(1.0 - eta_CJ, 1e-10)
+    E_CJ_kJ_kg = 0.5 * P_cj_gpa * V0 * (1.0 - eta_CJ) * 1000.0
 
     rows: list[dict] = []
     for i in range(n_rows):
@@ -2471,8 +2479,9 @@ def _compute_hugoniot_table(
         U_s = D_m_s
         U_p = (P_gpa * 1e9) / max(rho0_kg_m3 * D_m_s, 1.0)
         E_kJ_kg = 0.5 * P_gpa * (V0 - V_cm3_g) * 1000.0
-        T_K = (Q_det_kJ_kg + E_kJ_kg) / Cv_eff
-        T_K = max(300.0, min(T_K, 12000.0))
+        frac_E = min(max(E_kJ_kg / max(E_CJ_kJ_kg, 1e-9), 0.0), 1.0)
+        T_K = initial_temp_k + (T_cj_k - initial_temp_k) * frac_E
+        T_K = max(200.0, min(T_K, 12000.0))
         rows.append({
             "v_rel":   round(eta, 4),
             "V_cm3_g": round(V_cm3_g, 4),
@@ -3339,6 +3348,7 @@ def compute_cj(
             Q_det_kJ_kg=_Q_det_kJ_kg,
             n_gas_mol_g=N_blend,
             T_cj_k=_T_cj_for_tables,
+            initial_temp_k=initial_temp_c + 273.15,
         )
         _jwl_for_iso = (
             {k: v for k, v in jwl_blend.items() if k in ("A", "B", "R1", "R2", "omega", "E0")}
