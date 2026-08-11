@@ -37,16 +37,31 @@ interface PVDiagramChartProps {
   className?: string;
 }
 
-// ── CJ annotation: square + annotation box as SVG label ──────────────────────
+// ── Chart layout constants (shared between the chart's own margin and the
+// CJ label's bounds-checking, so they can never drift out of sync) ───────────
 
-function CJLabel(props: {
+export const CHART_MARGIN = { top: 18, right: 60, left: 4, bottom: 28 };
+
+// ── CJ annotation: square + annotation box as SVG label ──────────────────────
+//
+// The box defaults to sitting above-right of the CJ marker. Because P_CJ is
+// always close to the plotted P-axis maximum (the Hugoniot curve's highest
+// point IS the CJ point), the default "above" placement routinely runs past
+// the top of the plot and lands on the Y-axis title/ticks. To prevent that,
+// the box flips below the marker whenever "above" would clear the chart's
+// top margin, and flips left of the marker whenever the CJ point sits near
+// the right edge of the plotted V range — so the full box (and its text)
+// always stays inside the visible chart area.
+
+export function CJLabel(props: {
   viewBox?: { cx: number; cy: number };
   P_cj: number;
   D_m_s: number;
   T_K?: number | null;
   V_cj: number;
+  flipX?: boolean;
 }) {
-  const { viewBox, P_cj, D_m_s, T_K, V_cj } = props;
+  const { viewBox, P_cj, D_m_s, T_K, V_cj, flipX = false } = props;
   if (!viewBox) return null;
   const { cx, cy } = viewBox;
 
@@ -61,9 +76,23 @@ function CJLabel(props: {
   const padX = 7;
   const padY = 5;
   const boxH = lines.length * lineH + padY * 2;
-  const bx = cx + 14;
-  const by = cy - boxH - 8;
   const sq = 9;
+  const gap = 8;
+
+  const bx = flipX ? cx - gap - boxW : cx + gap;
+  const aboveY = cy - boxH - gap;
+  const flipY = aboveY < CHART_MARGIN.top;
+  const by = flipY ? cy + sq / 2 + gap : aboveY;
+
+  // Leader line runs from the marker's outward corner (away from the plot
+  // centre, toward the box) to the box's nearest corner.
+  const leaderX1 = flipX ? cx - sq / 2 : cx + sq / 2;
+  const leaderY1 = flipY ? cy + sq / 2 : cy - sq / 2;
+  const leaderX2 = flipX ? bx + boxW : bx;
+  const leaderY2 = flipY ? by : by + boxH;
+
+  const cjTextX = flipX ? cx - 4 : cx + 4;
+  const cjTextY = flipY ? cy + sq / 2 + 14 : cy - sq / 2 - 4;
 
   return (
     <g>
@@ -80,9 +109,10 @@ function CJLabel(props: {
         </text>
       ))}
       {/* Leader dashed line */}
-      <line x1={cx + sq / 2} y1={cy - sq / 2} x2={bx} y2={by + boxH}
+      <line x1={leaderX1} y1={leaderY1} x2={leaderX2} y2={leaderY2}
         stroke="#d97706" strokeWidth={0.8} strokeDasharray="2 2" />
-      <text x={cx + 4} y={cy - sq / 2 - 4} fill="#d97706" fontSize={10} fontWeight="600">
+      <text x={cjTextX} y={cjTextY} fill="#d97706" fontSize={10} fontWeight="600"
+        textAnchor={flipX ? "end" : "start"}>
         CJ point
       </text>
     </g>
@@ -171,6 +201,12 @@ export function PVDiagramChart({
     ? parseFloat((D_m_per_s * pMax / P_cj_GPa).toFixed(0))
     : D_m_per_s * 1.5;
 
+  // CJ label horizontal placement: flip to the left of the marker when the
+  // CJ point sits near the right edge of the plotted V range, so the box
+  // never runs off the right side of the chart.
+  const V_CJ_frac = (V_CJ - vMin) / Math.max(vMax - vMin, 1e-9);
+  const cjLabelFlipX = V_CJ_frac > 0.72;
+
   const tickStyle = { fontSize: 10, fill: "rgba(148,163,184,0.8)" };
   const gridColor = "rgba(148,163,184,0.1)";
 
@@ -187,7 +223,7 @@ export function PVDiagramChart({
       </div>
 
       <ResponsiveContainer width="100%" height={330}>
-        <ComposedChart margin={{ top: 18, right: 60, left: 4, bottom: 28 }}>
+        <ComposedChart margin={CHART_MARGIN}>
           <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
 
           {/* Shared X-axis: specific volume V (cm³/g) */}
@@ -338,6 +374,7 @@ export function PVDiagramChart({
                   D_m_s={D_m_per_s}
                   T_K={T_cj_K}
                   V_cj={V_CJ}
+                  flipX={cjLabelFlipX}
                 />
               }
             />
