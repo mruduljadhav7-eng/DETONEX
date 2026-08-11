@@ -272,9 +272,14 @@ export function AiAnalysisPanel({ simulationResult, className, embedded = false 
           {statusLoading ? (
             <Loader2 className="w-3 h-3 animate-spin text-muted-foreground/50" />
           ) : aiReady ? (
-            <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-emerald-600/40 text-emerald-600 dark:text-emerald-400">
+            <Badge
+              variant="outline"
+              className="text-[10px] px-1.5 py-0 border-emerald-600/40 text-emerald-600 dark:text-emerald-400"
+              title={status?.provider === "cloud-fallback" ? status?.detail ?? "Using a cloud model — dev-only fallback" : undefined}
+            >
               <Wifi className="w-2.5 h-2.5 mr-1" />
               {modelLabel}
+              {status?.provider === "cloud-fallback" ? " (cloud)" : ""}
             </Badge>
           ) : (
             <Badge
@@ -309,9 +314,14 @@ export function AiAnalysisPanel({ simulationResult, className, embedded = false 
           {statusLoading ? (
             <Loader2 className="w-3 h-3 animate-spin text-white/40" />
           ) : aiReady ? (
-            <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-emerald-700/50 text-emerald-400">
+            <Badge
+              variant="outline"
+              className="text-[10px] px-1.5 py-0 border-emerald-700/50 text-emerald-400"
+              title={status?.provider === "cloud-fallback" ? status?.detail ?? "Using a cloud model — dev-only fallback" : undefined}
+            >
               <Wifi className="w-2.5 h-2.5 mr-1" />
               {modelLabel}
+              {status?.provider === "cloud-fallback" ? " (cloud)" : ""}
             </Badge>
           ) : (
             <Badge

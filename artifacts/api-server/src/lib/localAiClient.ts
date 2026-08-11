@@ -17,6 +17,17 @@ import OpenAI from "openai";
 export const LOCAL_AI_BASE_URL = (process.env.LOCAL_AI_BASE_URL ?? "http://127.0.0.1:8002/v1").replace(/\/+$/, "");
 export const LOCAL_AI_MODEL = process.env.LOCAL_AI_MODEL ?? "local-model";
 
+/**
+ * True only in a real production deployment. Ballistics AI must stay
+ * local-only there — no fallback to the cloud is permitted. In development
+ * (e.g. this Replit sandbox, where no local model can safely be loaded
+ * because of tight RAM), call sites are allowed to fall back to the cloud
+ * client so the feature stays testable. `/ai/status` marks this state
+ * explicitly as a dev-only fallback — it is never silently presented as
+ * fully local.
+ */
+export const IS_PRODUCTION = process.env.NODE_ENV === "production";
+
 export const localAi = new OpenAI({
   baseURL: LOCAL_AI_BASE_URL,
   apiKey: "not-needed-for-local-inference",

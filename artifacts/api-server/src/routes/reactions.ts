@@ -7,7 +7,11 @@ import { RETROSYNTHESIS_SYSTEM_PROMPT } from "../prompts/retrosynthesis";
 import { OPTIMISATION_SYSTEM_PROMPT } from "../prompts/optimisation";
 import { SCAN_REACTION_SYSTEM_PROMPT } from "../prompts/scan";
 import { BALLISTICS_DESIGNER_SYSTEM_PROMPT } from "../prompts/ballistics";
-import { localAi, LOCAL_AI_MODEL } from "../lib/localAiClient.js";
+import { localAi, LOCAL_AI_MODEL, IS_PRODUCTION } from "../lib/localAiClient.js";
+
+// Dev-only fallback model for the ballistics/design handler below, used only
+// when the local AI Engine has no model loaded and IS_PRODUCTION is false.
+const CLOUD_FALLBACK_MODEL = "gpt-5-mini";
 import { normaliseEvaluateResponse } from "../lib/normalise.js";
 import type {
   NormalisedPhysicsResult,
@@ -2087,16 +2091,32 @@ router.post("/reactions/ballistics/design", async (req, res) => {
     if (!res.writableEnded) res.write(`data: ${JSON.stringify({ type: "progress", stage: "ai" })}\n\n`);
     // Ballistics formulation design runs on the local AI Engine, not the
     // cloud client used by the other reaction routes in this file — see
-    // services/local-ai-engine/README.md.
-    const completion = await localAi.chat.completions.create({
-      model: LOCAL_AI_MODEL,
-      max_completion_tokens: 16384,
-      messages: [
-        { role: "system", content: BALLISTICS_DESIGNER_SYSTEM_PROMPT },
-        { role: "user", content: userMessage },
-      ],
-      response_format: { type: "json_object" },
-    });
+    // services/local-ai-engine/README.md. Outside production only, fall
+    // back to the cloud model if the local engine has no model loaded
+    // (e.g. this Replit sandbox), so the feature stays testable in dev.
+    let completion;
+    try {
+      completion = await localAi.chat.completions.create({
+        model: LOCAL_AI_MODEL,
+        max_completion_tokens: 16384,
+        messages: [
+          { role: "system", content: BALLISTICS_DESIGNER_SYSTEM_PROMPT },
+          { role: "user", content: userMessage },
+        ],
+        response_format: { type: "json_object" },
+      });
+    } catch (localErr) {
+      if (IS_PRODUCTION) throw localErr;
+      completion = await openai.chat.completions.create({
+        model: CLOUD_FALLBACK_MODEL,
+        max_completion_tokens: 16384,
+        messages: [
+          { role: "system", content: BALLISTICS_DESIGNER_SYSTEM_PROMPT },
+          { role: "user", content: userMessage },
+        ],
+        response_format: { type: "json_object" },
+      });
+    }
 
     const rawContent = completion.choices[0]?.message?.content ?? "{}";
     // Strip markdown code fences in case the model wraps the JSON (defensive)

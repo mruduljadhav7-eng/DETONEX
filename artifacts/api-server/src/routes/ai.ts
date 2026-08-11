@@ -1,8 +1,14 @@
 import { Router, type Request, type Response } from "express";
 import { optionalAuth } from "../middlewares/requireAuth.js";
-import { localAi, LOCAL_AI_MODEL, getLocalAiHealth } from "../lib/localAiClient.js";
+import { openai } from "@workspace/integrations-openai-ai-server";
+import { localAi, LOCAL_AI_MODEL, getLocalAiHealth, IS_PRODUCTION } from "../lib/localAiClient.js";
 
 const router = Router();
+
+// Only used as a dev-time fallback when the local AI Engine has no model
+// loaded (e.g. this Replit sandbox) — never used in production, where
+// Ballistics AI must stay strictly local. See localAiClient.ts.
+const CLOUD_FALLBACK_MODEL = "gpt-5.4";
 
 const SYSTEM_PROMPT = `You are DETONEX AI, an expert ballistics and energetic materials analyst embedded in the Detonex Valyris Systems software platform. You assist defence researchers with interpretation of propellant formulation simulation results.
 
@@ -12,7 +18,7 @@ Guidelines:
 - For safety assessments, cite relevant sensitivity metrics (BAM impact h50, friction N, ESD mJ) and classification standards (UN GHS, STANAG).
 - Do not speculate beyond what the simulation data supports. Flag assumptions explicitly.
 - Keep responses concise and structured. Use bullet points for key findings.
-- This is a classified defence research tool. Analysis runs on a locally-hosted model — no formulation or simulation data leaves this system.`;
+- This is a classified defence research tool. Treat all inputs as sensitive.`;
 
 function buildUserPrompt(
   queryType: string,
@@ -42,6 +48,31 @@ Be concise and avoid hedging filler — the engineer needs an actionable diagnos
 
 router.get("/ai/status", optionalAuth, async (_req: Request, res: Response) => {
   const edition = process.env.DETONEX_EDITION ?? "standard";
+
+  const respondUnavailableOrFallback = (detail: string) => {
+    if (!IS_PRODUCTION) {
+      res.json({
+        ollama: "running",
+        provider: "cloud-fallback",
+        model: CLOUD_FALLBACK_MODEL,
+        edition,
+        model_loaded: true,
+        available_models: [CLOUD_FALLBACK_MODEL],
+        detail: `${detail} Using a cloud model as a development-only fallback — production deployments stay local-only.`,
+      });
+      return;
+    }
+    res.json({
+      ollama: "unavailable",
+      provider: "local",
+      model: null,
+      edition,
+      model_loaded: false,
+      available_models: [],
+      detail,
+    });
+  };
+
   try {
     const health = await getLocalAiHealth();
     if (health.model_loaded) {
@@ -55,26 +86,10 @@ router.get("/ai/status", optionalAuth, async (_req: Request, res: Response) => {
       });
       return;
     }
-    res.json({
-      ollama: "unavailable",
-      provider: "local",
-      model: null,
-      edition,
-      model_loaded: false,
-      available_models: [],
-      detail: health.detail,
-    });
+    respondUnavailableOrFallback(health.detail ?? "Local AI Engine has no model loaded.");
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Unknown error";
-    res.json({
-      ollama: "unavailable",
-      provider: "local",
-      model: null,
-      edition,
-      model_loaded: false,
-      available_models: [],
-      detail: `Local AI Engine unreachable: ${msg}`,
-    });
+    respondUnavailableOrFallback(`Local AI Engine unreachable: ${msg}`);
   }
 });
 
@@ -99,15 +114,31 @@ router.post("/ai/analyze", optionalAuth, async (req: Request, res: Response): Pr
   };
 
   try {
-    const stream = await localAi.chat.completions.create({
-      model: LOCAL_AI_MODEL,
-      max_completion_tokens: 1024,
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: userMessage },
-      ],
-      stream: true,
-    });
+    let stream;
+    try {
+      stream = await localAi.chat.completions.create({
+        model: LOCAL_AI_MODEL,
+        max_completion_tokens: 1024,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content: userMessage },
+        ],
+        stream: true,
+      });
+    } catch (localErr) {
+      if (IS_PRODUCTION) throw localErr;
+      // Dev-only fallback: local AI Engine has no model loaded in this
+      // environment. Never falls back in production — see localAiClient.ts.
+      stream = await openai.chat.completions.create({
+        model: CLOUD_FALLBACK_MODEL,
+        max_completion_tokens: 1024,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content: userMessage },
+        ],
+        stream: true,
+      });
+    }
 
     for await (const chunk of stream) {
       const content = chunk.choices[0]?.delta?.content;
