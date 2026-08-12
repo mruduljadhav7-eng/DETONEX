@@ -1880,47 +1880,58 @@ async function evaluateAllFormulations(
   ofMax?: number | null,
   gunParams?: { bore_diameter_mm?: number; barrel_length_mm?: number; projectile_mass_g?: number } | null,
   customJwl?: Record<string, Record<string, number>> | null,
+  // Called after each formulation finishes evaluating (in completion order, not
+  // index order — they run in parallel) so the caller can stream live
+  // "N of M evaluated" progress rather than a single opaque wait.
+  onFormulationDone?: (completed: number, total: number) => void,
 ): Promise<{ result: DesignRunResult; physicsPerFormulation: (NormalisedPhysicsResult | null)[] }> {
   if (!parsed?.formulations?.length) return { result: parsed as DesignRunResult, physicsPerFormulation: [] };
 
+  const total = parsed.formulations.length;
+  let completed = 0;
   const physicsPerFormulation: (NormalisedPhysicsResult | null)[] = [];
   const updatedFormulations = await Promise.all(
     parsed.formulations.map(async (formulation: any, idx: number) => {
-      if (idx === 0 && preComputedFirst) {
-        const normed0 = normaliseEvaluateResponse(preComputedFirst);
-        physicsPerFormulation[0] = normed0;
-        return applyPhysicsToFormulation(formulation, normed0);
-      }
-
-      const comps: Array<{ component: string; role: string; mass_fraction: number }> = (
-        formulation.composition ?? []
-      )
-        .filter((c: any) => c.component?.trim() && c.mass_fraction != null && c.mass_fraction > 0)
-        .map((c: any) => ({
-          component: c.component.trim(),
-          role: c.role ?? "fuel",
-          mass_fraction: c.mass_fraction as number,
-        }));
-
-      if (comps.length === 0) {
-        physicsPerFormulation[idx] = null;
-        return formulation;
-      }
-
-      const propellantClass = inferPropellantClass(platform, comps);
-      let physResult: Awaited<ReturnType<typeof fetchPhysicsMetrics>>;
       try {
-        physResult = await fetchPhysicsMetrics(platform, objective, comps, propellantClass, chamberPressureMpa, storageTempC, null, nozzleExpansionRatio, null, motorParams, altitudeKm, ofMin, ofMax, gunParams, customJwl);
-      } catch (err) {
-        console.warn(`[ballistics] physics eval failed for formulation ${idx}:`, err);
-        physResult = null;
+        if (idx === 0 && preComputedFirst) {
+          const normed0 = normaliseEvaluateResponse(preComputedFirst);
+          physicsPerFormulation[0] = normed0;
+          return applyPhysicsToFormulation(formulation, normed0);
+        }
+
+        const comps: Array<{ component: string; role: string; mass_fraction: number }> = (
+          formulation.composition ?? []
+        )
+          .filter((c: any) => c.component?.trim() && c.mass_fraction != null && c.mass_fraction > 0)
+          .map((c: any) => ({
+            component: c.component.trim(),
+            role: c.role ?? "fuel",
+            mass_fraction: c.mass_fraction as number,
+          }));
+
+        if (comps.length === 0) {
+          physicsPerFormulation[idx] = null;
+          return formulation;
+        }
+
+        const propellantClass = inferPropellantClass(platform, comps);
+        let physResult: Awaited<ReturnType<typeof fetchPhysicsMetrics>>;
+        try {
+          physResult = await fetchPhysicsMetrics(platform, objective, comps, propellantClass, chamberPressureMpa, storageTempC, null, nozzleExpansionRatio, null, motorParams, altitudeKm, ofMin, ofMax, gunParams, customJwl);
+        } catch (err) {
+          console.warn(`[ballistics] physics eval failed for formulation ${idx}:`, err);
+          physResult = null;
+        }
+        if (!physResult) {
+          console.warn(`[ballistics] physics returned null for formulation ${idx}; numeric fields will remain as LLM-generated.`);
+        }
+        const normed = physResult?.physicsResult ? normaliseEvaluateResponse(physResult.physicsResult) : null;
+        physicsPerFormulation[idx] = normed;
+        return applyPhysicsToFormulation(formulation, normed);
+      } finally {
+        completed += 1;
+        onFormulationDone?.(completed, total);
       }
-      if (!physResult) {
-        console.warn(`[ballistics] physics returned null for formulation ${idx}; numeric fields will remain as LLM-generated.`);
-      }
-      const normed = physResult?.physicsResult ? normaliseEvaluateResponse(physResult.physicsResult) : null;
-      physicsPerFormulation[idx] = normed;
-      return applyPhysicsToFormulation(formulation, normed);
     }),
   );
 
@@ -2067,7 +2078,22 @@ router.post("/reactions/ballistics/design", async (req, res) => {
     const comps = existingComposition ?? [];
     const propellantClass = inferPropellantClass(platform, comps);
 
-    if (!res.writableEnded) res.write(`data: ${JSON.stringify({ type: "progress", stage: "physics" })}\n\n`);
+    // ── Stage timing: logged so typical per-stage durations can be measured
+    // and used to calibrate the client's progress-bar/ETA estimate. Each
+    // progress event also carries elapsed_ms (time since the request began)
+    // for the same reason, and so the client's timer can resync if it drifts.
+    const runStartedAt = Date.now();
+    let stageStartedAt = runStartedAt;
+    const logStageDuration = (stage: string) => {
+      const now = Date.now();
+      console.log(`[ballistics/design] stage=${stage} duration_ms=${now - stageStartedAt} elapsed_ms=${now - runStartedAt}`);
+      stageStartedAt = now;
+    };
+    const sendProgress = (payload: Record<string, unknown>) => {
+      if (!res.writableEnded) res.write(`data: ${JSON.stringify({ type: "progress", elapsed_ms: Date.now() - runStartedAt, ...payload })}\n\n`);
+    };
+
+    sendProgress({ stage: "physics" });
     let physicsBlock = "";
     let physicsMetadata: any = null;
     if (comps.length > 0) {
@@ -2077,6 +2103,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
         physicsMetadata = normaliseEvaluateResponse(physics.physicsResult);
       }
     }
+    logStageDuration("physics");
 
     const userMessage = [
       `PLATFORM: ${platform}`,
@@ -2088,7 +2115,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       notes ? `ADDITIONAL NOTES: ${notes}` : null,
     ].filter(Boolean).join("\n\n") + physicsBlock;
 
-    if (!res.writableEnded) res.write(`data: ${JSON.stringify({ type: "progress", stage: "ai" })}\n\n`);
+    sendProgress({ stage: "ai" });
     // Ballistics formulation design runs on the local AI Engine, not the
     // cloud client used by the other reaction routes in this file — see
     // services/local-ai-engine/README.md. Outside production only, fall
@@ -2118,6 +2145,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       });
     }
 
+    logStageDuration("ai");
     const rawContent = completion.choices[0]?.message?.content ?? "{}";
     // Strip markdown code fences in case the model wraps the JSON (defensive)
     const raw = rawContent.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "").trim();
@@ -2131,7 +2159,7 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       return;
     }
 
-    if (!res.writableEnded) res.write(`data: ${JSON.stringify({ type: "progress", stage: "evaluating" })}\n\n`);
+    sendProgress({ stage: "evaluating", evaluated: 0, total: parsed?.formulations?.length ?? 0 });
     const _motor_params_for_all = _req_motor_params ?? (
       grain_geometry != null || charge_mass_g != null
         ? {
@@ -2154,7 +2182,9 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       of_max ?? null,
       _req_gun_params ?? null,
       _req_custom_jwl ?? null,
+      (completed, total) => sendProgress({ stage: "evaluating", evaluated: completed, total }),
     );
+    logStageDuration("evaluating");
 
     const designResponse: NormalisedDesignResponse = {
       result: groundedResult,

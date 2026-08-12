@@ -1351,6 +1351,83 @@ function fmt(v: number | null | undefined, unit: string, digits = 1) {
   return `${v.toFixed(digits)} ${unit}`;
 }
 
+// ── Design-run progress model ─────────────────────────────────────────────
+//
+// The design-run SSE stream only tells us which of three stages is active
+// (plus, for "evaluating", an exact N-of-M count) — there's no fine-grained
+// percentage from the server for "physics" or "ai". The "ai" stage (a single
+// long LLM completion) dominates total wall time — see the "30-60 s"
+// estimate in the /reactions/ballistics/design handler — so we turn the
+// three stage-change events into a smooth determinate bar using typical
+// per-stage durations as weights, and an asymptotic time-based estimate
+// *within* the current stage so the bar keeps creeping forward without ever
+// overshooting, even if a run takes much longer than typical.
+const DESIGN_STAGE_ORDER = ["physics", "ai", "evaluating"] as const;
+type DesignStageKey = typeof DESIGN_STAGE_ORDER[number];
+// Typical stage durations in ms, informed by the documented ~30-60s AI
+// generation time and the comparatively fast physics/evaluation steps.
+const DESIGN_STAGE_TYPICAL_MS: Record<DesignStageKey, number> = {
+  physics: 2500,
+  ai: 42000,
+  evaluating: 3500,
+};
+const DESIGN_STAGE_TOTAL_TYPICAL_MS = Object.values(DESIGN_STAGE_TYPICAL_MS).reduce((a, b) => a + b, 0);
+
+function formatDurationShort(ms: number): string {
+  const totalSec = Math.round(ms / 1000);
+  if (totalSec < 60) return `${totalSec}s`;
+  const min = Math.floor(totalSec / 60);
+  const sec = totalSec % 60;
+  return `${min}m ${sec.toString().padStart(2, "0")}s`;
+}
+
+interface DesignRunProgress {
+  percent: number;
+  elapsedLabel: string;
+  etaLabel: string;
+  runningLong: boolean;
+}
+
+function computeDesignRunProgress(
+  stageKey: DesignStageKey | null,
+  runStartedAt: number,
+  stageStartedAt: number,
+  now: number,
+  evalProgress: { evaluated: number; total: number } | null,
+): DesignRunProgress {
+  const elapsedTotalMs = Math.max(0, now - runStartedAt);
+  if (!stageKey) {
+    return { percent: 2, elapsedLabel: formatDurationShort(elapsedTotalMs), etaLabel: "Starting…", runningLong: false };
+  }
+  const stageIdx = DESIGN_STAGE_ORDER.indexOf(stageKey);
+  const weightBeforeMs = DESIGN_STAGE_ORDER.slice(0, stageIdx).reduce((a, k) => a + DESIGN_STAGE_TYPICAL_MS[k], 0);
+  const stageTypicalMs = DESIGN_STAGE_TYPICAL_MS[stageKey];
+  const elapsedInStageMs = Math.max(0, now - stageStartedAt);
+
+  let stageFraction: number;
+  if (stageKey === "evaluating" && evalProgress && evalProgress.total > 0) {
+    // Exact progress is available for this stage — use it instead of guessing.
+    stageFraction = Math.min(1, evalProgress.evaluated / evalProgress.total);
+  } else {
+    // Asymptotic estimate: reaches 50% at the typical duration, keeps
+    // creeping toward (but never reaching) 100% if the stage runs long.
+    stageFraction = elapsedInStageMs / (elapsedInStageMs + stageTypicalMs);
+  }
+
+  const progressedMs = weightBeforeMs + stageTypicalMs * stageFraction;
+  const percent = Math.min(99, Math.max(2, (progressedMs / DESIGN_STAGE_TOTAL_TYPICAL_MS) * 100));
+
+  const remainingMs = DESIGN_STAGE_TOTAL_TYPICAL_MS - elapsedTotalMs;
+  const runningLong = elapsedTotalMs > DESIGN_STAGE_TOTAL_TYPICAL_MS * 1.5;
+  const etaLabel = runningLong
+    ? "Taking longer than usual…"
+    : remainingMs > 1500
+      ? `~${formatDurationShort(remainingMs)} remaining`
+      : "Finishing up…";
+
+  return { percent, elapsedLabel: formatDurationShort(elapsedTotalMs), etaLabel, runningLong };
+}
+
 // ── Provenance Badge ─────────────────────────────────────────────────────────────
 
 function ProvenanceBadge({ label, color }: { label: string; color: string }) {
@@ -19169,6 +19246,34 @@ export default function BallisticsPage() {
   const [motorPropMassKg, setMotorPropMassKg] = useState<string>(loadMotorPropMassFromStorage);
   const [gunParams, setGunParams] = useState<GunParamsState>(DEFAULT_GUN_PARAMS);
   const [designStage, setDesignStage] = useState<string | null>(null);
+  const [designStageKey, setDesignStageKey] = useState<DesignStageKey | null>(null);
+  const [designEvalProgress, setDesignEvalProgress] = useState<{ evaluated: number; total: number } | null>(null);
+  const [designProgressTick, setDesignProgressTick] = useState(0);
+  const designStageKeyRef = useRef<DesignStageKey | null>(null);
+  const designRunStartedAtRef = useRef<number>(0);
+  const designStageStartedAtRef = useRef<number>(0);
+
+  // Ticks a re-render every 250ms while a design run is loading, so the
+  // time-based progress bar/ETA keeps animating between server SSE events.
+  useEffect(() => {
+    if (!loading) return;
+    const id = setInterval(() => setDesignProgressTick(t => t + 1), 250);
+    return () => clearInterval(id);
+  }, [loading]);
+
+  // Recomputed on every tick while loading so the bar/ETA animate smoothly
+  // between the server's discrete stage-change SSE events.
+  const designProgress = useMemo(() => {
+    if (!loading) return null;
+    return computeDesignRunProgress(
+      designStageKey,
+      designRunStartedAtRef.current,
+      designStageStartedAtRef.current,
+      Date.now(),
+      designEvalProgress,
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, designStageKey, designEvalProgress, designProgressTick]);
 
   // Recovery draft — check once on mount whether we have an unsaved draft newer than any named save
   const [recoveryDraft, setRecoveryDraft] = useState<RecoveryDraft | null>(() => {
@@ -19583,6 +19688,11 @@ export default function BallisticsPage() {
     if (!canSubmit) return;
     setLoading(true);
     setDesignStage(null);
+    setDesignStageKey(null);
+    setDesignEvalProgress(null);
+    designStageKeyRef.current = null;
+    designRunStartedAtRef.current = Date.now();
+    designStageStartedAtRef.current = Date.now();
     setError(null);
     setResult(null);
     setPhysics(undefined);
@@ -19693,7 +19803,18 @@ export default function BallisticsPage() {
               ai:         "Generating candidates…",
               evaluating: "Evaluating formulations…",
             };
+            const stageKey = ev.stage as DesignStageKey | undefined;
             setDesignStage(stageLabels[ev.stage as string] ?? null);
+            if (stageKey && DESIGN_STAGE_ORDER.includes(stageKey)) {
+              if (designStageKeyRef.current !== stageKey) {
+                designStageKeyRef.current = stageKey;
+                designStageStartedAtRef.current = Date.now();
+              }
+              setDesignStageKey(stageKey);
+            }
+            if (stageKey === "evaluating" && typeof ev.evaluated === "number" && typeof ev.total === "number" && ev.total > 0) {
+              setDesignEvalProgress({ evaluated: ev.evaluated, total: ev.total });
+            }
             continue;
           }
           if (ev.type === "error") {
@@ -19727,6 +19848,9 @@ export default function BallisticsPage() {
     } finally {
       setLoading(false);
       setDesignStage(null);
+      setDesignStageKey(null);
+      setDesignEvalProgress(null);
+      designStageKeyRef.current = null;
     }
   }
 
@@ -21070,6 +21194,20 @@ export default function BallisticsPage() {
                   These values are sent with every evaluation — click Re-run after changing them.
                 </p>
               </div>
+              {loading && designProgress && (
+                <div className="space-y-1 pt-1 max-w-sm">
+                  <div className="w-full h-1.5 bg-muted/30 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-primary/70 rounded-full transition-all duration-300"
+                      style={{ width: `${designProgress.percent}%` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground/50">
+                    <span>{designStage ?? "Working…"}</span>
+                    <span>{designProgress.elapsedLabel} · {designProgress.etaLabel}</span>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -21369,6 +21507,23 @@ export default function BallisticsPage() {
             </button>
           )}
         </div>
+
+        {loading && designProgress && (
+          <div className="space-y-1.5 max-w-sm">
+            <div className="w-full h-1.5 bg-muted/30 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-primary/70 rounded-full transition-all duration-300"
+                style={{ width: `${designProgress.percent}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-xs font-mono text-muted-foreground/55">
+              <span>{Math.round(designProgress.percent)}%</span>
+              <span className={cn(designProgress.runningLong && "text-amber-600/80")}>
+                {designProgress.elapsedLabel} elapsed · {designProgress.etaLabel}
+              </span>
+            </div>
+          </div>
+        )}
 
         {error && (
           <div className="flex items-start gap-2 px-4 py-3 bg-red-500/10 border border-red-500/30 rounded-lg">
