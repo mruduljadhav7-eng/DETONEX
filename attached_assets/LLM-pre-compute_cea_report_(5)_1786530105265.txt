@@ -1,0 +1,83 @@
+========================================================================
+  MJ LABS BALLISTICS ENGINE — CEA-EQUIVALENT ROCKET PERFORMANCE REPORT
+  Method : RocketCEA equilibrium
+========================================================================
+
+  THEORETICAL ROCKET PERFORMANCE ASSUMING EQUILIBRIUM COMPOSITION
+  DURING EXPANSION FROM INFINITE AREA COMBUSTOR
+
+  Pin  = 1015.3 PSIA  (7.000 MPa)
+  CASE = LLM-pre-compute
+  Ae/At = 10.0
+
+  REACTANT                 WT FRACTION    ΔHf (kJ/mol)   T_ref (K)
+  ----------------------------------------------------------------
+  HTPB                       0.1003512         5.021      298.15
+  Aluminum                   0.1003512         0.000      298.15
+  Ammonium perchlorate       0.6522830           N/A      298.15
+  TDI                        0.0100351           N/A      298.15
+  RDX                        0.1003512        27.656      298.15
+  DOA (dioctyl adipate)      0.0301054           N/A      298.15
+  TMP (trimethylolpropane)     0.0050176           N/A      298.15
+  n-Butanol                  0.0015053           N/A      298.15
+
+                                       CHAMBER      THROAT        EXIT
+  --------------------------------------------------------------------
+  Pinf/P                                     1       1.729        67.7
+  P, MPa                                7.0000      4.0489      0.1034
+  T, K                                  3784.4      3553.2      2328.9
+  RHO, KG/M3                             5.886       3.626      0.1449
+  H, KJ/KG                                 N/A         N/A         N/A
+  U, KJ/KG                                 N/A         N/A         N/A
+  G, KJ/KG                                 N/A         N/A         N/A
+  S, KJ/(KG)(K)                            N/A         N/A         N/A
+  M, (1/n)                               25.37       25.59       26.95
+  (dLV/dLP)t                               N/A         N/A         N/A
+  (dLV/dLT)p                               N/A         N/A         N/A
+  Cp, KJ/(KG)(K)                         5.596       5.438       2.694
+  GAMMAs                                1.1302      1.1304      1.1588
+  SON VEL,M/SEC                         1159.3      1123.4       909.4
+  MACH NUMBER                                0           1       3.092
+
+  TRANSPORT PROPERTIES
+  --------------------------------------------------------------------
+  VISC, MILLIPOISE                       1.109       1.068      0.8105
+  COND, W/(M)(K)                         1.554       1.463      0.4908
+  PRANDTL NUMBER                        0.3995      0.3971      0.4450
+
+  PERFORMANCE PARAMETERS
+  --------------------------------------------------------------------
+  Ae/At                                               10
+  Pc/Pe                                             67.7
+  CSTAR, M/SEC                                1718.4 m/s
+  CF (vacuum)                                     1.7840
+  CF (sea-level)                                  1.6392
+  Ivac, M/SEC                                 3065.6 m/s
+  Isp, SEC (vacuum)                              312.6 s
+  Isp, SEC (SL)                                  287.2 s
+
+  MOLE FRACTIONS  (equilibrium, top species by mole fraction)
+  ----------------------------------------
+  H2O                 0.25164
+  CO                  0.19652
+  H2                  0.16613
+  HCl                 0.15188
+  N2                  0.11671
+  AL2O3(L)            0.05250
+  CO2                 0.04939
+  H                   0.00754
+  Cl                  0.00487
+  OH                  0.00244
+  NO                  0.00011
+  O                   0.00007
+  ALOH                0.00004
+  O2                  0.00004
+  ALCL                0.00003
+  ALOHCL2             0.00003
+  AL(OH)2CL           0.00001
+
+  ------------------------------------------------------------------------
+  REFERENCES
+  Gordon & McBride (1994). NASA RP-1311. Computer Program for CEA.
+  Sutton & Biblarz (2016). Rocket Propulsion Elements, 9th ed. Wiley.
+  MJ Labs Ballistics Engine — FOR RESEARCH USE ONLY.
