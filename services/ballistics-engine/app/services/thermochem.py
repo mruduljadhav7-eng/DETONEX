@@ -48,6 +48,20 @@ COMPONENT_ALIASES: dict[str, str] = {
     "dbp": "DBP",
     "dioctyl adipate": "DOA",
     "doa": "DOA",
+    "tmp": "TMP",
+    "trimethylolpropane": "TMP",
+    "1,1,1-trimethylolpropane": "TMP",
+    "2-ethyl-2-(hydroxymethyl)-1,3-propanediol": "TMP",
+    "nbd": "NBD",
+    "n-bd": "NBD",
+    "1,4-butanediol": "NBD",
+    "1,4 butanediol": "NBD",
+    "butanediol": "NBD",
+    "tdi": "TDI",
+    "toluene diisocyanate": "TDI",
+    "toluylene diisocyanate": "TDI",
+    "2,4-toluene diisocyanate": "TDI",
+    "2,4-tdi": "TDI",
     "diphenylamine": "DPA",
     "dpa": "DPA",
     "methyl centralite": "MC",
@@ -149,7 +163,13 @@ COMPONENT_ALIASES: dict[str, str] = {
 _CEA_CARD_DATA: dict[str, tuple[str, str | None, float | None, float | None]] = {
     "AP":     ("NH4CLO4(I)", None, None, 1.95),
     "KNO3":   ("KNO3(a)",    None, None, 2.11),
-    "HTPB":   ("R-45HTPB", "C 7.3165 H 10.3360 O 0.1063", 1200.0, 0.922),
+    # HTPB binder (R-45M): C10H15.4O0.07 (MW=136.75 g/mol)
+    # Hf = -51.88 kJ/mol = -12400 cal/mol; rho = 0.922 g/cm³
+    # Ref: reconciled against a real NASA CEA2 reactant card (DIAT case,
+    # AP/HTPB/RDX/Al/DOA/TMP/nBD/TDI composite, Pin=1015.3 psia) — the
+    # previous formula (C7.3165 H10.3360 O0.1063) and enthalpy sign
+    # (+1200 cal) both diverged from the validated reference deck.
+    "HTPB":   ("HTPB-Binder", "C 10 H 15.4 O 0.07", -12400.0, 0.922),
     "AL":     ("Aluminum",   "AL 1",                         0.0,   2.70),
     "MG":     ("Magnesium",  "MG 1",                         0.0,   1.738),
     "B":      ("Boron",      "B 1",                          0.0,   2.34),
@@ -163,11 +183,35 @@ _CEA_CARD_DATA: dict[str, tuple[str, str | None, float | None, float | None]] = 
     "BN":     ("BoronNitride",  "B 1 N 1",            -60800.0,   2.10),
     "NC":     ("NC1250",     "C 6 H 7 N 3 O 11",       -163000.0,   1.67),
     "NITRGL": ("NITRGL",     "C 3 H 5 N 3 O 9",         -88290.0,   1.593),
-    "RDX":    ("RDX",        "C 1.3506 H 2.7011 O 2.7011 N 2.7011", 6610.0, 1.82),
+    # RDX: true molecular formula C3H6N6O6 (MW=222.12 g/mol), not the
+    # previous 100-g-normalized pseudo-formula (which under-scaled the
+    # enthalpy by ~9% relative to the validated reference deck below).
+    # Hf = 66.94 kJ/mol = 16000 cal/mol; rho = 1.82 g/cm³
+    # Ref: reconciled against a real NASA CEA2 reactant card (DIAT case).
+    "RDX":    ("RDX",        "C 3 H 6 N 6 O 6", 16000.0, 1.82),
     "HMX":    ("HMX",        "C 1 H 2 N 2 O 2",          17190.0,   1.91),
     "ADN":    ("ADN",        "H 4 N 4 O 4",              -6670.0,   1.82),
     "DBP":    ("DiButylPhthalate", "C 16 H 22 O 4",    -196200.0,   1.047),
-    "DOA":    ("DiOctylAdipate",   "C 22 H 42 O 4",    -300000.0,   0.924),
+    # Hf = -1215.03 kJ/mol = -290400 cal/mol (was -300000 cal, ~3% off)
+    # Ref: reconciled against a real NASA CEA2 reactant card (DIAT case).
+    "DOA":    ("DOA(L)",   "C 22 H 42 O 4",    -290400.0,   0.924),
+    # TMP: trimethylolpropane (polyol crosslinker/curative); C6H14O3
+    # (MW=134.18 g/mol). Hf = -750.94 kJ/mol = -179480 cal/mol;
+    # rho = 1.084 g/cm³ (NIST WebBook CAS 77-99-6).
+    # Previously dropped from the CEA card entirely (silently renormalized
+    # away) despite being present in real DGQA formulations at ~0.5 wt%.
+    # Ref: reconciled against a real NASA CEA2 reactant card (DIAT case).
+    "TMP":    ("TMP",       "C 6 H 14 O 3",     -179480.0,   1.084),
+    # nBD: 1,4-butanediol (polyurethane chain-extender curative); C4H10O2
+    # (MW=90.12 g/mol). Hf = -503.29 kJ/mol = -120290 cal/mol;
+    # rho = 1.017 g/cm³ (NIST WebBook CAS 110-63-4).
+    # Previously dropped from the CEA card entirely; see TMP note above.
+    "NBD":    ("nBD",       "C 4 H 10 O 2",     -120290.0,   1.017),
+    # TDI: toluene diisocyanate (polyurethane curative/crosslinker); C9H6N2O2
+    # (MW=174.16 g/mol). Hf = -130.96 kJ/mol = -31300 cal/mol;
+    # rho = 1.22 g/cm³ (NIST WebBook CAS 584-84-9).
+    # Previously dropped from the CEA card entirely; see TMP note above.
+    "TDI":    ("TDI",       "C 9 H 6 N 2 O 2",  -31300.0,    1.22),
     "DPA":    ("Diphenylamine",    "C 12 H 11 N 1",      21800.0,   1.158),
     "MC":     ("MethylCentralite", "C 15 H 16 N 2 O 1", -25000.0,   1.18),
     # ── Extended stabiliser database ─────────────────────────────────────────
@@ -625,14 +669,22 @@ def _build_cea_prop_card(propellant_cards: list[tuple[str, float]]) -> str:
         species_name, formula, h_cal, rho = card
         wt_pct = frac / total * 100.0
         if formula is None:
-            lines.append(f" name {species_name}  wt%={wt_pct:.2f} ")
+            # thermo.lib species (AP, KNO3, C(gr), AL(cr), ...) still need an
+            # explicit t(k)=298.15 field on the name line. Omitting it does
+            # not just default to 298.15 — it corrupts RocketCEA's card
+            # parser and silently throws off the energetics of every
+            # reactant in the deck (~10-18% high T_flame/C*/Isp), not just
+            # this one. Verified against a real NASA CEA2 reference card.
+            lines.append(f" name {species_name}  t(k)=298.15  wt%={wt_pct:.2f} ")
         else:
             rho_str = f"  rho,g/cc={rho:.4f}" if rho is not None else ""
+            # Keep the formula, h,cal, t(k) and rho fields all on the SAME
+            # 'name' line as the species — splitting them onto a
+            # continuation line (the previous behavior) causes RocketCEA to
+            # silently drop the enthalpy for that reactant.
             lines.append(
-                f" name {species_name}  {formula}  wt%={wt_pct:.2f} "
-            )
-            lines.append(
-                f" h,cal={h_cal:.1f}  t(k)=298.15{rho_str} "
+                f" name {species_name}  {formula}  h,cal={h_cal:.1f}  "
+                f"t(k)=298.15{rho_str}  wt%={wt_pct:.2f} "
             )
     return "\n".join(lines)
 

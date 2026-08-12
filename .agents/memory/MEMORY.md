@@ -29,3 +29,4 @@
 - [Local AI Engine architecture](local-ai-engine-architecture.md) — Ballistics-page-only local inference via OpenAI-wire-compatible service; stub mode by default; other AI features stay cloud.
 - [Chemistry Engine restart fragility](chem-engine-restart-fragility.md) — sandbox runs at ~150-200MB free RAM steady state; restarts can crash it, unrelated to the change being made; retry and poll cache-status.
 - [Time-based asymptotic progress bar](design-run-progress-bar.md) — pattern for a smooth % + ETA bar when the backend only emits coarse stage-change SSE events, no fine-grained percentage.
+- [Rocket CEA card accuracy](rocket-cea-card-accuracy.md) — RocketCEA converging ≠ correct card data; splitting a reactant's fields onto a continuation line or omitting t(k)= for thermo.lib species silently corrupts the WHOLE mixture's energetics.

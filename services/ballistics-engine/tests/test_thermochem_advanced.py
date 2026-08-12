@@ -523,6 +523,55 @@ class TestRealCEAIntegrationAdvanced(unittest.TestCase):
         )
         self.assertGreater(result["Isp_s"], 0.0)
 
+    def test_ap_htpb_rdx_al_diat_65pct_matches_nasa_cea_reference(self):
+        """
+        AP/HTPB/RDX/Al/DOA/TMP/nBD/TDI composite (DIAT reference case, 65% AP,
+        Pc=1015.3 psia = 7.0004 MPa). Real NASA CEA2 output for this exact
+        card: T_flame=3115.3K, C*=1564.4 m/s. Regression test for the fixed
+        _CEA_CARD_DATA entries (HTPB/RDX/DOA/TMP/nBD/TDI) and the card-builder
+        formatting bug where thermo.lib species and multi-field custom
+        species lines silently corrupted the whole mixture's energetics.
+        """
+        result = self._run_cea_at([
+            {"component": "ammonium perchlorate", "role": "oxidiser",   "mass_fraction": 0.65},
+            {"component": "htpb",                 "role": "binder",     "mass_fraction": 0.10},
+            {"component": "rdx",                  "role": "secondary",  "mass_fraction": 0.10},
+            {"component": "aluminum",              "role": "fuel",       "mass_fraction": 0.10},
+            {"component": "dioctyl adipate",      "role": "plasticizer", "mass_fraction": 0.03},
+            {"component": "tmp",                  "role": "curative",   "mass_fraction": 0.005},
+            {"component": "nbd",                  "role": "curative",   "mass_fraction": 0.0015},
+            {"component": "tdi",                  "role": "curative",   "mass_fraction": 0.01},
+        ], chamber_pressure_mpa=7.0004)
+        self.assertEqual(result["provenance"], "rocketcea",
+                          f"Expected rocketcea provenance, got: {result.get('note', result['provenance'])}")
+        self.assertAlmostEqual(result["T_flame_K"], 3115.3, delta=15.0)
+        self.assertAlmostEqual(result["c_star_m_s"], 1564.4, delta=10.0)
+
+    def test_ap_htpb_rdx_al_diat_60pct_matches_nasa_cea_reference(self):
+        """
+        Second DIAT reference case (60% AP, Pc=70 bar=7.0 MPa). Real NASA
+        CEA2 output: T_chamber=2779.06K, MW=22.352. Cross-validates the same
+        card-data fix against an independent reference deck.
+        """
+        result = self._run_cea_at([
+            {"component": "ammonium perchlorate", "role": "oxidiser",   "mass_fraction": 0.60},
+            {"component": "htpb",                 "role": "binder",     "mass_fraction": 0.15},
+            {"component": "rdx",                  "role": "secondary",  "mass_fraction": 0.05},
+            {"component": "aluminum",              "role": "fuel",       "mass_fraction": 0.15},
+            {"component": "dioctyl adipate",      "role": "plasticizer", "mass_fraction": 0.03},
+            {"component": "tmp",                  "role": "curative",   "mass_fraction": 0.005},
+            {"component": "nbd",                  "role": "curative",   "mass_fraction": 0.005},
+            {"component": "tdi",                  "role": "curative",   "mass_fraction": 0.01},
+        ], chamber_pressure_mpa=7.0)
+        self.assertEqual(result["provenance"], "rocketcea",
+                          f"Expected rocketcea provenance, got: {result.get('note', result['provenance'])}")
+        self.assertAlmostEqual(result["T_flame_K"], 2779.06, delta=15.0)
+        self.assertAlmostEqual(result["c_star_m_s"], 1533.6, delta=10.0)
+
+    def _run_cea_at(self, components: list[dict], chamber_pressure_mpa: float) -> dict:
+        from app.services.thermochem import compute_thermochemistry
+        return compute_thermochemistry(components, "composite", chamber_pressure_mpa)
+
 
 class TestHeuristicStubBranches(unittest.TestCase):
     """

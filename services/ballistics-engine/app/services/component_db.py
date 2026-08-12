@@ -432,10 +432,14 @@ _SEED: list[dict[str, Any]] = [
         "notes_short": "Workhorse secondary explosive. High detonation velocity and brisance. Primary ingredient in PBX, Comp B, PETN/RDX mixtures. Sensitive class.",
         "density_g_cm3": 1.806, "molecular_weight": 222.1, "oxygen_balance_co2_pct": -21.6,
         "thermochem": {
-            "delta_hf_kj_mol": 86.3, "delta_hf_cal_mol": 6610.0,
+            # ΔHf° reconciled to the real NASA CEA2 reference card's h,cal=16000
+            # for the true molecular formula C3H6N6O6 (was 86.3 kJ/mol / 6610 cal,
+            # which corresponded to the old 100g-normalized pseudo-formula, not
+            # this true-mole-basis formula — see cea_formula_str below).
+            "delta_hf_kj_mol": 66.94, "delta_hf_cal_mol": 16000.0,
             "q_explosion_kj_kg": 5360.0, "density_crystal_20c": 1.806,
             "melting_point_c": 203.0, "decomposition_onset_c": 204.0,
-            "cea_species_name": "RDX", "cea_formula_str": "C 1.3506 H 2.7011 O 2.7011 N 2.7011",
+            "cea_species_name": "RDX", "cea_formula_str": "C 3 H 6 N 6 O 6",
             "gas_products_hint": "CO2, H2O, N2 (stoich. deficient O2)",
         },
         "sensitivity": {
@@ -903,9 +907,9 @@ _SEED: list[dict[str, Any]] = [
         "notes_short": "Low-temperature inert plasticiser for HTPB and PBX binders. Improves cold-temperature mechanical properties. Non-toxic.",
         "density_g_cm3": 0.924, "molecular_weight": 370.6,
         "thermochem": {
-            "delta_hf_kj_mol": -1256.0, "delta_hf_cal_mol": -300000.0,
+            "delta_hf_kj_mol": -1215.03, "delta_hf_cal_mol": -290400.0,
             "density_crystal_20c": 0.924, "decomposition_onset_c": 400.0,
-            "cea_species_name": "DiOctylAdipate", "cea_formula_str": "C 22 H 42 O 4",
+            "cea_species_name": "DOA(L)", "cea_formula_str": "C 22 H 42 O 4",
         },
         "sensitivity": {
             "bam_impact_j": 100.0, "bam_friction_n": 360.0, "esd_mj": 1000.0, "dsc_onset_c": 400.0,
@@ -939,9 +943,9 @@ _SEED: list[dict[str, Any]] = [
         "notes_short": "Industry-standard elastomeric binder for composite solid propellants. Excellent mechanical properties across wide temperature range. Cured with isocyanate (IPDI, MDI).",
         "density_g_cm3": 0.905, "molecular_weight": None,
         "thermochem": {
-            "delta_hf_kj_mol": 5.0, "delta_hf_cal_mol": 1200.0,
+            "delta_hf_kj_mol": -51.88, "delta_hf_cal_mol": -12400.0,
             "density_crystal_20c": 0.905, "decomposition_onset_c": 350.0,
-            "cea_species_name": "R-45HTPB", "cea_formula_str": "C 7.3165 H 10.3360 O 0.1063",
+            "cea_species_name": "HTPB-Binder", "cea_formula_str": "C 10 H 15.4 O 0.07",
         },
         "sensitivity": {
             "bam_impact_j": 100.0, "bam_friction_n": 360.0, "esd_mj": 1000.0, "dsc_onset_c": 350.0,

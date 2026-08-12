@@ -31,9 +31,16 @@ assertions:
   - field: c_star_m_s
     min: 1400.0
     max: 1850.0
-  # T_flame (K): ~3300–3600 K for Al-loaded composite (Gordon & McBride 1994)
+  # T_flame (K): revalidated after fixing the RocketCEA card-data/formatting
+  # bug (see thermochem.py _CEA_CARD_DATA + _build_cea_prop_card). This
+  # exact 68/18/14 AP/HTPB/Al composite at 1000 psia now converges to
+  # ~2945 K with corrected HTPB/AP card data — lower than the generic
+  # Gordon & McBride (1994) range because this formulation carries more
+  # binder (18%) and less Al (14%) than the higher-performance mixes that
+  # range was drawn from. Range widened to bracket the CEA-validated value
+  # while still catching a regression back to the old, ~250 K too-hot bug.
   - field: T_flame_K
-    min: 3000.0
+    min: 2850.0
     max: 3900.0
   # Provenance must indicate CEA succeeded or heuristic fallback
   - field: provenance

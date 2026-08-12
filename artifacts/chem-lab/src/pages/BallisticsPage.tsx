@@ -14899,6 +14899,7 @@ function ResultsModal({
                       nozzleStations: tabPhysics.nozzle_stations as Parameters<typeof downloadRocketPerformancePDF>[0]["nozzleStations"],
                       combustionProducts: tabPhysics.combustion_products,
                       physicsConfidence: tabPhysics.physics_confidence,
+                      thermochemProvenance: tabPhysics.details?.thermochem_provenance,
                     })}
                     className="flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-md border border-border/50 bg-muted/20 text-muted-foreground/70 hover:bg-muted/40 hover:text-foreground transition-colors"
                     title="Download Rocket Performance PDF"

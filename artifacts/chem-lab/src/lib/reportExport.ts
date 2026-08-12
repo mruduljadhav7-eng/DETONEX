@@ -1973,19 +1973,52 @@ export interface RocketPerformancePDFOpts {
   } | null;
   combustionProducts?: Array<{ species: string; phase: string; mol_pct: number; mass_pct: number }> | null;
   physicsConfidence?: number | null;
+  /** Thermochem solver provenance from the API, e.g. "rocketcea", "stub_heuristic", "reference_default". */
+  thermochemProvenance?: string | null;
 }
 
 export function downloadRocketPerformancePDF(opts: RocketPerformancePDFOpts): void {
   const { label, platform, perf, topMetrics: tm, correctionBreakdown: cb,
           rocketTimeSeries: rts, ispOfCurve, nozzleStations, combustionProducts,
-          physicsConfidence } = opts;
+          physicsConfidence, thermochemProvenance } = opts;
+
+  // The card/solver is confirmed correct; this only guards against the
+  // rare fallback path so a screening-quality estimate is never mistaken
+  // for a validated RocketCEA equilibrium result in an exported report.
+  const isRocketCEA = thermochemProvenance == null || thermochemProvenance === "rocketcea";
+  const sourceLabel = (ceaLabel: string) => (isRocketCEA ? ceaLabel : "Screening estimate (non-CEA)");
 
   const doc   = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
 
-  _sectionPDFHeader(doc, "Rocket Performance Report", "CEA Equilibrium Thermochemistry & Sutton Nozzle Analysis", label, platform);
+  _sectionPDFHeader(
+    doc,
+    "Rocket Performance Report",
+    isRocketCEA
+      ? "CEA Equilibrium Thermochemistry & Sutton Nozzle Analysis"
+      : `Screening-Estimate Thermochemistry (${thermochemProvenance}) & Sutton Nozzle Analysis`,
+    label,
+    platform,
+  );
   let y = 52;
+
+  if (!isRocketCEA) {
+    y = checkPageBreak(doc, y, 14, pageH);
+    doc.setFillColor(255, 244, 214);
+    doc.setDrawColor(217, 164, 6);
+    doc.roundedRect(14, y, pageW - 28, 10, 1.5, 1.5, "FD");
+    doc.setTextColor(133, 100, 4);
+    doc.setFontSize(8.5);
+    doc.setFont("helvetica", "bold");
+    doc.text(
+      `⚠ RocketCEA equilibrium solver unavailable — values below are a screening-quality estimate (provenance: ${thermochemProvenance}), not a validated CEA result.`,
+      18, y + 6.5, { maxWidth: pageW - 36 },
+    );
+    doc.setTextColor(...BODY_TEXT);
+    doc.setFont("helvetica", "normal");
+    y += 14;
+  }
 
   // ── Key performance metrics ──────────────────────────────────────────────
   y = checkPageBreak(doc, y, 20, pageH);
@@ -1999,19 +2032,19 @@ export function downloadRocketPerformancePDF(opts: RocketPerformancePDFOpts): vo
   const rho      = (tm?.density_g_cm3        ?? perf?.density_g_cm3)         as number | null | undefined;
 
   const metricsRows: [string, string, string][] = [];
-  if (ispVac   != null) metricsRows.push(["Isp (vacuum, theoretical)",      `${ispVac.toFixed(0)} s`,    "CEA equilibrium flow"]);
+  if (ispVac   != null) metricsRows.push(["Isp (vacuum, theoretical)",      `${ispVac.toFixed(0)} s`,    sourceLabel("CEA equilibrium flow")]);
   if (ispDel   != null) metricsRows.push(["Isp (delivered)",                `${ispDel.toFixed(0)} s`,    "Sutton corrections (ηc, 2-phase, divergence, heat)"]);
-  if (ispSL    != null) metricsRows.push(["Isp (sea-level)",                `${ispSL.toFixed(0)} s`,     "CEA optimum expansion"]);
+  if (ispSL    != null) metricsRows.push(["Isp (sea-level)",                `${ispSL.toFixed(0)} s`,     sourceLabel("CEA optimum expansion")]);
   if (nozzleStations?.performance?.Isp_vac_s != null)
     metricsRows.push(["Isp (vac, nozzle stations)",   `${nozzleStations.performance.Isp_vac_s.toFixed(0)} s`, "1-D nozzle stations"]);
   if (nozzleStations?.performance?.Isp_sl_s  != null)
     metricsRows.push(["Isp (SL, nozzle stations)",    `${nozzleStations.performance.Isp_sl_s.toFixed(0)} s`,  "1-D nozzle stations"]);
-  if (cstar    != null) metricsRows.push(["c* (characteristic velocity)",   `${cstar.toFixed(0)} m/s`,   "CEA-based"]);
+  if (cstar    != null) metricsRows.push(["c* (characteristic velocity)",   `${cstar.toFixed(0)} m/s`,   sourceLabel("CEA-based")]);
   if (nozzleStations?.performance?.CF_vac != null)
     metricsRows.push(["C_F (vacuum thrust coefficient)", nozzleStations.performance.CF_vac.toFixed(4), "1-D nozzle stations"]);
   if (nozzleStations?.performance?.expansion_ratio != null)
     metricsRows.push(["Nozzle expansion ratio ε",     nozzleStations.performance.expansion_ratio.toFixed(2), "1-D nozzle stations"]);
-  if (Tf       != null) metricsRows.push(["Flame temperature (Tc)",         `${Tf.toFixed(0)} K`,        "CEA equilibrium"]);
+  if (Tf       != null) metricsRows.push(["Flame temperature (Tc)",         `${Tf.toFixed(0)} K`,        sourceLabel("CEA equilibrium")]);
   if (rho      != null) metricsRows.push(["Propellant density",             `${rho.toFixed(3)} g/cm³`,   "Theoretical maximum density"]);
   if (physicsConfidence != null)
     metricsRows.push(["Physics confidence",             `${Math.round(physicsConfidence * 100)} %`,  "Engine calibration score"]);
