@@ -109,3 +109,9 @@ uri = "file://exports/DETONEX-Pamphlet.docx"
 type = "word_document"
 title = "DETONEX Pamphlet — Word"
 description = "Editable Word version of the DETONEX product pamphlet, reflowed into a linear document with headings and embedded images."
+
+[[outputs]]
+id = "KDDBQZVEulVbtbL9lLbH9"
+uri = "file://.local/outputs/Detonex---Market-Position---Competitive-Analysis.pptx"
+type = "slides"
+title = "Detonex — Market Position & Competitive Analysis.pptx"
