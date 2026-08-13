@@ -1524,7 +1524,7 @@ function BurnRateCurveChart({
   chamberPressureMpa,
   platform,
 }: {
-  reg?: { a?: number; n?: number; r2?: number; law_form?: string; reference?: string };
+  reg?: { a?: number; n?: number; r2?: number | null; law_form?: string; reference?: string; provenance?: string; adjustment_notes?: string[] };
   referenceLaw?: { a: number; n: number; label: string; pressure_min_mpa?: number | null; pressure_max_mpa?: number | null; citation?: string | null } | null;
   provenanceTags?: ProvenanceTag[];
   chamberPressureMpa?: number | null;
@@ -15349,16 +15349,29 @@ function ResultsModal({
                   {/* Vieille law coefficients */}
                   {tabPhysics.details?.regression_coefficients && (() => {
                     const reg = tabPhysics.details.regression_coefficients!;
+                    const isFitted = reg.provenance === "regression_fit" || reg.provenance === "db_calibration";
+                    const isAdjustedDefault = reg.provenance === "reference_default_adjusted";
+                    const coeffCaption = isFitted
+                      ? null
+                      : isAdjustedDefault
+                        ? "composition-adjusted literature default, not a fitted regression"
+                        : "literature default — same for any formulation in this class until calibrated";
                     return (
                       <div className="px-3 py-2.5 bg-sky-500/5 border border-sky-500/20 rounded-lg">
                         <div className="text-xs font-semibold uppercase tracking-wider text-foreground mb-1.5">Vieille Burn-Rate Law: <span className="normal-case">r = a · P^n</span></div>
                         <div className="flex flex-wrap gap-2">
                           {reg.a != null && <div className="px-2 py-1 bg-sky-500/8 border border-sky-500/20 rounded text-xs font-mono">a = <strong>{reg.a}</strong></div>}
                           {reg.n != null && <div className="px-2 py-1 bg-sky-500/8 border border-sky-500/20 rounded text-xs font-mono">n = <strong>{reg.n}</strong></div>}
-                          {reg.r2 != null && <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-xs font-mono">R² = <strong>{reg.r2.toFixed(3)}</strong></div>}
+                          {reg.r2 != null && isFitted && <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-xs font-mono">R² = <strong>{reg.r2.toFixed(3)}</strong></div>}
                           {reg.law_form && <div className="px-2 py-1 bg-muted/20 border border-border/40 rounded text-xs font-mono text-muted-foreground/60">{reg.law_form}</div>}
                         </div>
+                        {coeffCaption && <p className="text-xs text-amber-600/70 dark:text-amber-400/70 mt-1.5 leading-snug">{coeffCaption}</p>}
                         {reg.reference && <p className="text-xs text-muted-foreground/50 mt-1.5 leading-snug">{reg.reference}</p>}
+                        {reg.adjustment_notes && reg.adjustment_notes.length > 0 && (
+                          <ul className="text-xs text-muted-foreground/60 mt-1.5 leading-snug list-disc list-inside space-y-0.5">
+                            {reg.adjustment_notes.map((note, i) => <li key={i}>{note}</li>)}
+                          </ul>
+                        )}
                       </div>
                     );
                   })()}

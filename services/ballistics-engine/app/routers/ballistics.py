@@ -71,7 +71,12 @@ from app.services.grain_geometry import compute_burn_profile
 from app.services.interior_ballistics import rocket_motor_metrics, simulate_gun_charge
 from app.services.kinetics import estimate_blend_kinetics
 from app.services.optimizer import run_optimizer
-from app.services.regression import fit_regression, get_reference_law, predict_burn_rate
+from app.services.regression import (
+    fit_regression,
+    get_composition_adjusted_law,
+    get_reference_law,
+    predict_burn_rate,
+)
 from app.services.sensitivity import estimate_sensitivity
 from app.services.thermochem import compute_thermochemistry, compute_isp_of_sweep, compute_nozzle_stations, generate_cea_report
 from app.services.custom_ingredients import get_custom_cea_aliases as _svc_get_custom_cea_aliases
@@ -110,6 +115,34 @@ def _normalize_component_name(name: str) -> str:
     return name.lower().strip().replace("-", " ").replace("_", " ")
 
 
+def _fallback_reference_law_result(
+    propellant_class: str,
+    comps: list[dict],
+) -> RegressionResult:
+    """
+    Build the RegressionResult used when no DB calibration is available,
+    applying composition-sensitive adjustment (oxidizer loading, burn-rate
+    catalysts) to the literature default so that two formulations in the
+    same broad class don't always get identical burn-rate coefficients.
+
+    `r2` is left as None here (rather than a fabricated 1.0) because this
+    is a literature/class default, not a fitted regression.
+    """
+    ref_law = get_composition_adjusted_law(propellant_class, comps)
+    if ref_law:
+        provenance = "reference_default_adjusted" if ref_law.get("adjusted") else "reference_default"
+        return RegressionResult(
+            a=ref_law["a"], n=ref_law["n"], r2=None,
+            law_form=ref_law["law_form"], reference=ref_law.get("reference"),
+            provenance=provenance,
+            adjustment_notes=ref_law.get("adjustment_notes") or [],
+        )
+    return RegressionResult(
+        a=5.0, n=0.35, r2=None, law_form="r=a*p^n",
+        reference=None, provenance="reference_default",
+    )
+
+
 def _lookup_regression_knn(
     engine,
     components: list[dict],
@@ -123,7 +156,14 @@ def _lookup_regression_knn(
     L1 distance is selected; a distance-scaled confidence score is included for transparency.
 
     Falls back to propellant_class LIKE matching when no composition vectors are stored.
-    Returns None if DB unavailable or no matching row found.
+    Returns None if DB unavailable, no candidate is close enough to trust, or no
+    matching row found.
+
+    Candidates in the same normalized propellant_class as the query are preferred
+    and held to a looser distance threshold; a cross-class candidate is only used
+    if it clears a much stricter threshold, since an unconditional "nearest of
+    whatever exists" match previously let e.g. a double-base propellant get
+    silently matched against a stored composite reference row.
     """
     if engine is None:
         return None
@@ -133,6 +173,10 @@ def _lookup_regression_knn(
         for c in components
         if c.get("component")
     }
+    query_cls = (propellant_class or "").strip().lower().replace("-", "_").replace(" ", "_")
+
+    _SAME_CLASS_MAX_L1 = 0.9
+    _CROSS_CLASS_MAX_L1 = 0.35
 
     try:
         with engine.connect() as conn:
@@ -151,6 +195,7 @@ def _lookup_regression_knn(
 
             best_row_id: int | None = None
             best_distance: float = float("inf")
+            best_same_class: bool = False
 
             for prop_id, prop_cls in props_rows:
                 comp_rows = conn.execute(
@@ -175,12 +220,31 @@ def _lookup_regression_knn(
                     abs(query_vec.get(n, 0.0) - db_vec.get(n, 0.0))
                     for n in all_names
                 )
+                row_cls = (prop_cls or "").strip().lower().replace("-", "_").replace(" ", "_")
+                same_class = bool(query_cls) and row_cls == query_cls
 
-                if l1 < best_distance:
+                # Prefer any same-class candidate over cross-class ones, regardless
+                # of raw distance; among candidates of equal class-preference,
+                # prefer the smaller distance.
+                better = (
+                    best_row_id is None
+                    or (same_class and not best_same_class)
+                    or (same_class == best_same_class and l1 < best_distance)
+                )
+                if better:
                     best_distance = l1
                     best_row_id = prop_id
+                    best_same_class = same_class
 
             if best_row_id is None:
+                return None
+
+            threshold = _SAME_CLASS_MAX_L1 if best_same_class else _CROSS_CLASS_MAX_L1
+            if best_distance > threshold:
+                logger.debug(
+                    "KNN calibration match rejected: distance %.3f exceeds %s-class threshold %.3f",
+                    best_distance, "same" if best_same_class else "cross", threshold,
+                )
                 return None
 
             law_row = conn.execute(
@@ -259,6 +323,7 @@ def _build_provenance_tags(
     REG_COLORS = {
         "regression_fit": ("Vieille fit", "blue"),
         "db_calibration": ("DB calibration", "blue"),
+        "reference_default_adjusted": ("Adjusted default", "amber"),
         "reference_default": ("Ref. default", "amber"),
     }
     IB_COLORS = {
@@ -855,18 +920,7 @@ async def geometry_compare_endpoint(req: GeometryCompareRequest) -> GeometryComp
     engine = _get_engine()
     reg_result = _lookup_regression_knn(engine, comps, req.propellant_class)
     if reg_result is None:
-        ref_law = get_reference_law(req.propellant_class)
-        if ref_law:
-            reg_result = RegressionResult(
-                a=ref_law["a"], n=ref_law["n"], r2=1.0,
-                law_form=ref_law["law_form"], reference=ref_law.get("reference"),
-                provenance="reference_default",
-            )
-        else:
-            reg_result = RegressionResult(
-                a=5.0, n=0.35, r2=1.0, law_form="r=a*p^n",
-                reference=None, provenance="reference_default",
-            )
+        reg_result = _fallback_reference_law_result(req.propellant_class, comps)
 
     prop_params: dict[str, Any] = {
         "burn_rate_a":    reg_result.a,
@@ -1102,21 +1156,7 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
     engine = _get_engine()
     reg_result = _lookup_regression_knn(engine, comps, req.propellant_class)
     if reg_result is None:
-        ref_law = get_reference_law(req.propellant_class)
-        if ref_law:
-            reg_result = RegressionResult(
-                a=ref_law["a"],
-                n=ref_law["n"],
-                r2=1.0,
-                law_form=ref_law["law_form"],
-                reference=ref_law.get("reference"),
-                provenance="reference_default",
-            )
-        else:
-            reg_result = RegressionResult(
-                a=5.0, n=0.35, r2=1.0, law_form="r=a*p^n",
-                reference=None, provenance="reference_default",
-            )
+        reg_result = _fallback_reference_law_result(req.propellant_class, comps)
 
     ib_result: IBResult | None = None
     prop_params: dict[str, Any] = {
@@ -1321,6 +1361,8 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
             "r2": reg_result.r2,
             "law_form": reg_result.law_form,
             "reference": reg_result.reference,
+            "provenance": reg_result.provenance,
+            "adjustment_notes": reg_result.adjustment_notes,
         },
         "ib_assumptions": ib_result.assumptions if ib_result else [],
         "thermochem_provenance": tc.get("provenance"),

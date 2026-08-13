@@ -436,9 +436,11 @@ export interface NormalisedPhysicsResult {
     regression_coefficients?: {
       a?: number;
       n?: number;
-      r2?: number;
+      r2?: number | null;
       law_form?: string;
       reference?: string;
+      provenance?: string;
+      adjustment_notes?: string[];
     };
     ib_assumptions?: string[];
     thermochem_provenance?: string | null;

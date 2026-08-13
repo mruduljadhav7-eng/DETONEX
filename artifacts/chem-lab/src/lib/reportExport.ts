@@ -2239,9 +2239,11 @@ export interface InteriorBallisticsPDFOpts {
   regressionCoefficients?: {
     a?: number;
     n?: number;
-    r2?: number;
+    r2?: number | null;
     law_form?: string;
     reference?: string;
+    provenance?: string;
+    adjustment_notes?: string[];
   } | null;
   referenceLaw?: {
     a: number;
@@ -2334,10 +2336,29 @@ export function downloadInteriorBallisticsPDF(opts: InteriorBallisticsPDFOpts): 
     y = checkPageBreak(doc, y, 28, pageH);
     y = addSectionHeader(doc, "Burn Rate Law (Vieille r = a·Pⁿ)", y, pageW);
 
+    const isFittedOrCalibrated = rc?.provenance === "regression_fit" || rc?.provenance === "db_calibration";
+    const isAdjustedDefault = rc?.provenance === "reference_default_adjusted";
+    const aLabel = isFittedOrCalibrated ? "Coefficient a (engine-computed)" : "Coefficient a (literature default)";
+    const nLabel = isFittedOrCalibrated ? "Exponent n (engine-computed)" : "Exponent n (literature default)";
+
     const coefRows: [string, string][] = [];
-    if (rc?.a         != null) coefRows.push(["Coefficient a (engine-computed)", rc.a.toExponential(4)]);
-    if (rc?.n         != null) coefRows.push(["Exponent n (engine-computed)",    rc.n.toFixed(4)]);
-    if (rc?.r2        != null) coefRows.push(["R² (regression fit)",             rc.r2.toFixed(4)]);
+    if (rc?.a         != null) coefRows.push([aLabel, rc.a.toExponential(4)]);
+    if (rc?.n         != null) coefRows.push([nLabel, rc.n.toFixed(4)]);
+    if (rc?.r2        != null && isFittedOrCalibrated) {
+      const r2Label = rc.provenance === "db_calibration" ? "Match confidence (composition similarity)" : "R² (regression fit)";
+      coefRows.push([r2Label, rc.r2.toFixed(4)]);
+    }
+    if (rc && !isFittedOrCalibrated) {
+      coefRows.push([
+        "Provenance",
+        isAdjustedDefault
+          ? "Composition-adjusted literature default (not a fitted regression)"
+          : "Literature default — same for any formulation in this class until calibrated",
+      ]);
+    }
+    if (rc?.adjustment_notes && rc.adjustment_notes.length > 0) {
+      for (const note of rc.adjustment_notes) coefRows.push(["Adjustment", note]);
+    }
     if (rc?.law_form)          coefRows.push(["Law form",                        rc.law_form]);
     if (rl) {
       coefRows.push(["— Literature reference law —", ""]);

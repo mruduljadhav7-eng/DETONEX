@@ -291,6 +291,174 @@ def temperature_sensitivity(
     return round(r_ref * math.exp(alpha * (T_c - T_ref_c)), 3)
 
 
+# ── Composition-sensitive adjustment of the literature reference law ───────
+#
+# REFERENCE_LAWS above is a flat, single (a, n) pair per broad propellant
+# *class*. Two formulations that both fall into e.g. "ap_htpb_composite"
+# would previously receive the exact same burn-rate coefficient regardless
+# of how much oxidizer they actually contain or whether a burn-rate catalyst
+# was added — which is what produced identical IB numbers for materially
+# different formulations. The adjustments below are deliberately modest,
+# order-of-magnitude corrections layered on top of the literature default;
+# they are NOT a substitute for real strand-burner/closed-bomb calibration
+# (use the "Lab" fit-regression workflow for that), and every adjustment is
+# reported back so the UI can disclose it rather than presenting it as an
+# unadjusted, "engine-computed" fit.
+
+# Baseline oxidizer mass fraction implicitly assumed by each REFERENCE_LAWS
+# entry, taken from the literature composition each entry was calibrated
+# against (see seed.py REFERENCE_PROPELLANTS, which encodes the same source
+# compositions). Only classes with a documented reference composition are
+# included — extrapolating an oxidizer-loading trend for classes with no
+# known baseline would fabricate false precision.
+_CLASS_BASELINE_OXIDIZER_FRACTION: dict[str, float] = {
+    "ap_htpb_composite": 0.74,   # Caveny & Glick (1975), AIAA J. 13(10)
+    "nc_ng_double_base": 0.57,   # NC content, Kubota (2015) Ch.3
+    "cl20_gap_pressed": 0.75,    # Yan et al. (2012)
+    "adn_aqueous_gel": 0.63,     # Anflo & Möllerberg (2009)
+    "gap_ap_composite": 0.80,    # Kim et al. (2003)
+    "tagn_al_composite": 0.80,   # Ramakrishna et al. (2002)
+}
+
+# Approximate exponent for scaling the Vieille "a" coefficient with the
+# ratio of actual-to-baseline oxidizer loading. Order-of-magnitude only —
+# consistent with the general trend (higher oxidizer loading -> faster burn)
+# documented qualitatively in Sutton & Biblarz (2016) Ch.12 and Kubota (2015)
+# Ch.4; the exact exponent is formulation-specific and requires calibration.
+_OXIDIZER_LOADING_EXPONENT = 1.8
+_OXIDIZER_RATIO_CLAMP = (0.6, 1.5)
+_OXIDIZER_FRACTION_SANE_RANGE = (0.30, 0.95)
+
+# Burn-rate catalysts/modifiers and their approximate effect on the Vieille
+# coefficients at a "typical" reference loading. Values are broad literature
+# approximations (Kubota (2015) Ch.4-5 on burn-rate modifiers; catalysts
+# generally raise "a" and can flatten "n" via plateau/mesa burning), not a
+# precise fit — real magnitude depends heavily on particle size/dispersion
+# which this model has no visibility into.
+_BURN_RATE_CATALYSTS: dict[str, dict[str, Any]] = {
+    "iron oxide": {"ref_loading": 0.02, "a_mult_at_ref": 1.35, "n_delta_at_ref": -0.02,
+                   "aliases": ("fe2o3", "ferric oxide", "iron(iii) oxide", "iron iii oxide")},
+    "copper chromite": {"ref_loading": 0.02, "a_mult_at_ref": 1.8, "n_delta_at_ref": -0.05,
+                        "aliases": ("copper ii chromite", "cuo cr2o3")},
+    "catocene": {"ref_loading": 0.02, "a_mult_at_ref": 1.6, "n_delta_at_ref": -0.03, "aliases": ()},
+    "n-butylferrocene": {"ref_loading": 0.02, "a_mult_at_ref": 1.5, "n_delta_at_ref": -0.03,
+                         "aliases": ("n butylferrocene", "nbf", "n-butyl ferrocene")},
+    "ferrocene": {"ref_loading": 0.02, "a_mult_at_ref": 1.4, "n_delta_at_ref": -0.02, "aliases": ()},
+}
+
+_A_ADJUSTMENT_CLAMP = (0.5, 3.0)
+_N_SANE_RANGE = (0.15, 0.65)
+
+
+def _norm_component_name(name: str) -> str:
+    return (name or "").strip().lower().replace("-", " ").replace("_", " ")
+
+
+def _oxidizer_mass_fraction(components: list[dict[str, Any]]) -> float | None:
+    """Sum mass_fraction of components whose declared role is an oxidizer."""
+    total = 0.0
+    found = False
+    for c in components or []:
+        role = str(c.get("role") or "").strip().lower()
+        if "oxid" in role:
+            frac = c.get("mass_fraction")
+            if frac is not None:
+                total += float(frac)
+                found = True
+    return total if found else None
+
+
+def _matched_catalyst(components: list[dict[str, Any]]) -> tuple[str, float, dict[str, Any]] | None:
+    """
+    Return (catalyst_key, mass_fraction, params) for the strongest-effect
+    burn-rate catalyst found in the composition, or None if none present.
+    """
+    best: tuple[str, float, dict[str, Any]] | None = None
+    for c in components or []:
+        name = _norm_component_name(str(c.get("component") or ""))
+        if not name:
+            continue
+        frac = float(c.get("mass_fraction") or 0.0)
+        if frac <= 0:
+            continue
+        for key, params in _BURN_RATE_CATALYSTS.items():
+            tokens = (key,) + tuple(params.get("aliases", ()))
+            if any(t in name for t in tokens):
+                scale = min(frac / params["ref_loading"], 2.5)
+                effective_mult = 1.0 + (params["a_mult_at_ref"] - 1.0) * scale
+                if best is None or effective_mult > best[2].get("_effective_mult", 0.0):
+                    enriched = dict(params)
+                    enriched["_effective_mult"] = effective_mult
+                    enriched["_scale"] = scale
+                    best = (key, frac, enriched)
+    return best
+
+
+def get_composition_adjusted_law(
+    propellant_class: str,
+    components: list[dict[str, Any]] | None,
+) -> dict[str, Any] | None:
+    """
+    Return the literature reference law for `propellant_class`, adjusted for
+    the actual formulation's oxidizer loading and burn-rate catalyst content
+    when that signal is available. Returns None if no reference law matches
+    the class at all.
+
+    The returned dict includes the base REFERENCE_LAWS fields plus:
+      - "adjusted": bool — whether any composition-based adjustment fired
+      - "adjustment_notes": list[str] — human-readable explanation, if any
+    """
+    base = get_reference_law(propellant_class)
+    if base is None:
+        return None
+
+    cls = (propellant_class or "").lower().replace("-", "_").replace(" ", "_")
+    a, n = base["a"], base["n"]
+    notes: list[str] = []
+    adjusted = False
+    components = components or []
+
+    baseline_ox = _CLASS_BASELINE_OXIDIZER_FRACTION.get(cls)
+    if baseline_ox is not None:
+        ox_frac = _oxidizer_mass_fraction(components)
+        if ox_frac is not None:
+            lo, hi = _OXIDIZER_FRACTION_SANE_RANGE
+            ox_frac_clamped = max(lo, min(hi, ox_frac))
+            ratio = ox_frac_clamped / baseline_ox
+            ratio = max(_OXIDIZER_RATIO_CLAMP[0], min(_OXIDIZER_RATIO_CLAMP[1], ratio))
+            if abs(ratio - 1.0) > 0.02:
+                a = a * (ratio ** _OXIDIZER_LOADING_EXPONENT)
+                adjusted = True
+                notes.append(
+                    f"Oxidizer loading {ox_frac * 100:.0f}% vs literature baseline "
+                    f"{baseline_ox * 100:.0f}% for this class -> burn-rate coefficient "
+                    f"scaled by an approximate oxidizer-loading trend (x{ratio ** _OXIDIZER_LOADING_EXPONENT:.2f})."
+                )
+
+    catalyst = _matched_catalyst(components)
+    if catalyst is not None:
+        key, frac, params = catalyst
+        a = a * params["_effective_mult"]
+        n = n + params["n_delta_at_ref"] * params["_scale"]
+        adjusted = True
+        notes.append(
+            f"Burn-rate catalyst '{key}' detected at {frac * 100:.2f}% mass fraction -> "
+            f"coefficient scaled x{params['_effective_mult']:.2f}, exponent shifted by "
+            f"{params['n_delta_at_ref'] * params['_scale']:+.3f} (approximate, literature-typical effect)."
+        )
+
+    a_lo, a_hi = base["a"] * _A_ADJUSTMENT_CLAMP[0], base["a"] * _A_ADJUSTMENT_CLAMP[1]
+    a = max(a_lo, min(a_hi, a))
+    n = max(_N_SANE_RANGE[0], min(_N_SANE_RANGE[1], n))
+
+    result = dict(base)
+    result["a"] = round(a, 4)
+    result["n"] = round(n, 4)
+    result["adjusted"] = adjusted
+    result["adjustment_notes"] = notes
+    return result
+
+
 def get_reference_law(propellant_class: str) -> dict[str, Any] | None:
     """
     Return the closest reference calibration law for a given propellant class.

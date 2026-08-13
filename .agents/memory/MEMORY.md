@@ -30,3 +30,4 @@
 - [Chemistry Engine restart fragility](chem-engine-restart-fragility.md) — sandbox runs at ~150-200MB free RAM steady state; restarts can crash it, unrelated to the change being made; retry and poll cache-status.
 - [Time-based asymptotic progress bar](design-run-progress-bar.md) — pattern for a smooth % + ETA bar when the backend only emits coarse stage-change SSE events, no fine-grained percentage.
 - [Rocket CEA card accuracy](rocket-cea-card-accuracy.md) — RocketCEA converging ≠ correct card data; splitting a reactant's fields onto a continuation line or omitting t(k)= for thermo.lib species silently corrupts the WHOLE mixture's energetics.
+- [Ballistics engine pytest chunking](ballistics-engine-pytest-chunking.md) — full tests/ suite (~41 files) times out or vanishes if run in one shell call/background; split into ~10-file chunks run synchronously.

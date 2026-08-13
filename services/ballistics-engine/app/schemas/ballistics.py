@@ -250,10 +250,11 @@ class EvaluateSweepRequest(BaseModel):
 class RegressionResult(BaseModel):
     a: float
     n: float
-    r2: float
+    r2: float | None = None
     law_form: str
     reference: str | None = None
     provenance: str = "regression_fit"
+    adjustment_notes: list[str] = Field(default_factory=list)
 
 
 class IspCorrectionBreakdown(BaseModel):
