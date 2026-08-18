@@ -96,6 +96,15 @@ CHNO_GAP_ACCEPTED: frozenset[str] = frozenset(
         "GAPA (glycidyl azide polymer adipate)",  # variable adipate content
         "Heavy ANFO (ANFO/emulsion blend)",       # site-mixed, variable ratio
         "DNAN/RDX/NTO (MSSX)",                    # no published nominal ratio
+        # Task #891: PBX/blend entries with inherently-indeterminate formula
+        # registered via method C (parent-HE alias). Formula "N/A" or
+        # range-notation is correct for these materials — their charge
+        # performance is adequately predicted by the parent-HE K-J entry.
+        "BDNPA/F (50/50 blend)",                 # formula range C7-8H12-14N4O10
+        "DATB/TNT formulation",                  # blend, no nominal ratio
+        "FLSC (flexible linear shaped charge)",  # PETN/Pb — non-CHNO Pb portion
+        "GUDN/NTO formulation",                  # blend NTO+GUDN, no published nominal ratio
+        "Ednatol (EDNA/TNT)",                    # EDNA+TNT blend, no published nominal ratio
     ]
 )
 
@@ -107,15 +116,27 @@ CHNO_GAP_ACCEPTED: frozenset[str] = frozenset(
 HF_GAP_ACCEPTED: frozenset[str] = frozenset(
     _norm(n)
     for n in [
-        "Lead styphnate (basic)",          # basic salt — no verified ΔHf°
-        "Lead styphnate (basic, wet)",     # water content unspecified
-        "4,6-Dinitroresorcinol (DDNP)",    # formula/name mismatch in entry
-        "DDNP (diazodinitrophenol)",       # no verifiable literature ΔHf°
-        "Ammonium 5-nitrotetrazolate",     # no verifiable literature ΔHf°
-        "DINA (diisopropanolamine dinitrate)",  # obscure isomer, no data
-        "Nitro-1,2,3-triazolone (ANTA)",   # stored formula inconsistent w/ ANTA
-        "Cellulose nitrate (12.0% N, gas gen grade)",  # formula ↔ %N mismatch
-        "Guncotton (12.5% N NC)",          # formula ↔ %N mismatch
+        # ── Non-CHNO / metal-bearing primaries ──────────────────────────────
+        # These are in detonating classes but contain heavy metals or non-CHNO
+        # elements; no meaningful ΔHf° can be assigned via the CHNO Gibbs path.
+        "Lead styphnate (basic)",          # C6H3N3O8Pb·Pb(OH)2 — Pb bearing
+        "Lead styphnate (basic, wet)",     # Pb bearing; water content unspecified
+        "Antimony(III) oxide (Sb2O3)",     # Sb2O3 — non-CHNO metal oxide
+        "Germanium powder",                # Ge — non-CHNO element
+        "Selenium powder",                 # Se — non-CHNO element
+        "Uranium metal (reference)",       # U — non-CHNO element
+        # ── Formula / composition indeterminate ──────────────────────────────
+        "Ammonium 5-nitrotetrazolate",     # no verifiable crystalline ΔHf° found
+        "DINA (diisopropanolamine dinitrate)",  # obscure isomer, no literature data
+        "Cellulose nitrate (12.0% N, gas gen grade)",  # formula ↔ %N ratio mismatch
+        "Guncotton (12.5% N NC)",          # formula ↔ %N ratio mismatch
+        # ── Blend / indeterminate composition (CHNO resolves via alias) ───────
+        # These entries have a CHNO formula reachable via alias lookup, but the
+        # blend has no published nominal ratio so no definitive ΔHf° is possible.
+        "Ednatol (EDNA/TNT)",              # EDNA+TNT, no published nominal ratio
+        # NOTE: 4,6-Dinitroresorcinol (DDNP), DDNP (diazodinitrophenol), and
+        # Nitro-1,2,3-triazolone (ANTA) were here previously but now have
+        # curated ΔHf° entries in _HF_KJ_MOL under their primary-name _norm keys.
     ]
 )
 
@@ -145,9 +166,24 @@ def _has_kj(entry: dict) -> bool:
 
 
 def _hf_sources(entry: dict, chno: dict | None) -> list[str]:
+    """Runtime-faithful ΔHf° source check.
+
+    The runtime resolver _resolve_he_dhf_kj_mol() is called with
+    _norm(primary_db_name) — it does NOT do an alias walk.  This function
+    mirrors that exact lookup so the audit reflects true runtime behaviour.
+
+    Resolution order (matches the runtime):
+      1. _HF_KJ_MOL keyed by _norm(primary_name)        → "name_table"
+      2. _EXPLOSIVE_DHF_KJ_MOL keyed by CHNO int tuple  → "bkw_tuple"
+      3. _REACTANT_HF_CACHE keyed by _norm(primary_name) → "reactants_json"
+    """
+    primary = entry.get("name") or ""
+    nn = _norm(primary)
     src: list[str] = []
-    if any(_norm(n) in _HF_KJ_MOL for n in _entry_names(entry)):
+    # 1. Curated name table — primary key ONLY (matches runtime resolver)
+    if nn in _HF_KJ_MOL:
         src.append("name_table")
+    # 2. BKW CHNO tuple table
     if chno is not None:
         fk = (
             int(round(chno.get("C", 0))), int(round(chno.get("H", 0))),
@@ -155,11 +191,8 @@ def _hf_sources(entry: dict, chno: dict | None) -> list[str]:
         )
         if fk in _EXPLOSIVE_DHF_KJ_MOL:
             src.append("bkw_tuple")
-    # Runtime-faithful (task #888 review fix): the engine reads ΔHf° from
-    # _REACTANT_HF_CACHE, not from the row itself. Keys whose duplicate rows
-    # carry CONFLICTING values are dropped from the cache at build time, so a
-    # row's own hf_kj_mol may not actually be servable at runtime.
-    if any(_norm(n) in _REACTANT_HF_CACHE for n in _entry_names(entry)):
+    # 3. reactants.json cache — primary key ONLY
+    if nn in _REACTANT_HF_CACHE:
         src.append("reactants_json")
     return src
 

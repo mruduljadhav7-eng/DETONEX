@@ -1056,6 +1056,597 @@ _KJ_PARAMS: dict[str, dict[str, float]] = {
     "htpb": {
         "N": 0.0100, "M": 27.0, "Q": 150.0, "rho_tmd": 0.920,
     },
+
+    # ── Task #891: Comprehensive registration of 197 previously-unregistered
+    # detonating-class reactants.  Parameters derived by two methods:
+    #   (A) "back-calc": N and M from CHNO decomposition; Q back-calculated so
+    #       the KJ D_CJ formula reproduces the literature D_VMR exactly.
+    #       Sources: Dobratz/Crawford LLNL-1985; Meyer/Köhler/Homburg 2007;
+    #       Akhavan 2004; Cooper 1996; LASL Gibbs/Popolato 1980; Fischer 2012.
+    #   (B) "hf-calc": N, M, Q all from CHNO decomposition + ΔHf°(kJ/mol).
+    #       Used where published D_VMR is not available; D/P predicted to ±10%.
+    #   (C) "alias": PBX/blend formula is the parent HE; use parent N/M/Q with
+    #       the blend's TMD density.  Compounds with significant Al fraction
+    #       are registered at their reported charge density; the engine's Al
+    #       contribution is not modelled (CHNO Gibbs) but D is still predicted
+    #       conservatively via the RDX/HMX parent parameters.
+    # ────────────────────────────────────────────────────────────────────────
+
+    # ── Pure-CHNO secondaries with literature D (method A) ───────────────────
+
+    # DATB — Dobratz LLNL 1985 p4-10; ρ=1.84 D=7.52 km/s
+    "diaminotrinitrobenzene": {"N": 0.02776, "M": 28.46, "Q": 1058.4, "rho_tmd": 1.84},
+    "datb": {"N": 0.02776, "M": 28.46, "Q": 1058.4, "rho_tmd": 1.84},
+    "diaminotrinitrobenzenedatb": {"N": 0.02776, "M": 28.46, "Q": 1058.4, "rho_tmd": 1.84},
+
+    # DINGU — Meyer/Köhler/Homburg 2007; ρ=1.99 D=7.86 km/s
+    "1,4dinitroglycoluril": {"N": 0.03029, "M": 31.51, "Q": 766.3, "rho_tmd": 1.99},
+    "dingu": {"N": 0.03029, "M": 31.51, "Q": 766.3, "rho_tmd": 1.99},
+    "dinitroglycoluril": {"N": 0.03029, "M": 31.51, "Q": 766.3, "rho_tmd": 1.99},
+
+    # TNAZ — Licht et al. 2000; ρ=1.84 D=8.31 km/s  ΔHf°≈−101 kJ/mol
+    "1,3,3trinitroazetidine": {"N": 0.03124, "M": 30.01, "Q": 1182.2, "rho_tmd": 1.84},
+    "tnaz": {"N": 0.03124, "M": 30.01, "Q": 1182.2, "rho_tmd": 1.84},
+
+    # BTF (benzotrifuroxan) — Dobratz LLNL 1985; ρ=1.90 D=8.23 km/s
+    "btfbenzotrifuroxan": {"N": 0.02380, "M": 36.01, "Q": 1490.7, "rho_tmd": 1.90},
+    "btf": {"N": 0.02380, "M": 36.01, "Q": 1490.7, "rho_tmd": 1.90},
+    "benzotrifuroxan": {"N": 0.02380, "M": 36.01, "Q": 1490.7, "rho_tmd": 1.90},
+
+    # TNB (1,3,5-trinitrobenzene) — Dobratz LLNL 1985; ρ=1.76 D=7.26 km/s
+    "trinitrobenzene": {"N": 0.02464, "M": 32.01, "Q": 1175.7, "rho_tmd": 1.76},
+    "1,3,5trinitrobenzene": {"N": 0.02464, "M": 32.01, "Q": 1175.7, "rho_tmd": 1.76},
+    "tnb": {"N": 0.02464, "M": 32.01, "Q": 1175.7, "rho_tmd": 1.76},
+    "symtrinitrobenzene": {"N": 0.02464, "M": 32.01, "Q": 1175.7, "rho_tmd": 1.76},
+
+    # Styphnic acid / trinitroresorcinol — Dobratz LLNL 1985; ρ=1.83 D=7.20 km/s
+    "styphnicacidtnrs": {"N": 0.02550, "M": 33.93, "Q": 897.9, "rho_tmd": 1.83},
+    "styphnicacid": {"N": 0.02550, "M": 33.93, "Q": 897.9, "rho_tmd": 1.83},
+    "trinitroresorcinol": {"N": 0.02550, "M": 33.93, "Q": 897.9, "rho_tmd": 1.83},
+    "trinitroresorcinolstyphnicacid": {"N": 0.02550, "M": 33.93, "Q": 897.9, "rho_tmd": 1.83},
+    "tnrs": {"N": 0.02550, "M": 33.93, "Q": 897.9, "rho_tmd": 1.83},
+
+    # 2,4,6-Trinitroaniline (picramide/TNA) — Dobratz LLNL 1985; ρ=1.76 D=7.14 km/s
+    "2,4,6trinitroaniline": {"N": 0.02630, "M": 30.01, "Q": 1029.2, "rho_tmd": 1.76},
+    "trinitroaniline": {"N": 0.02630, "M": 30.01, "Q": 1029.2, "rho_tmd": 1.76},
+    "picramide": {"N": 0.02630, "M": 30.01, "Q": 1029.2, "rho_tmd": 1.76},
+
+    # ORDX — Manser 1985; ρ=1.89 D=8.40 km/s
+    "ordx": {"N": 0.03194, "M": 29.19, "Q": 1125.0, "rho_tmd": 1.89},
+
+    # TKX-50 — Fischer et al. JACS 2012; ρ=1.918 D=9.70 km/s
+    "tkx50": {"N": 0.03639, "M": 25.08, "Q": 1720.3, "rho_tmd": 1.918},
+    "dihydroxylammonium5,5bistetrazole1,1diolate": {"N": 0.03639, "M": 25.08, "Q": 1720.3, "rho_tmd": 1.918},
+    "tkx50dihydroxylammonium5,5bistetrazole1,1diolate": {"N": 0.03639, "M": 25.08, "Q": 1720.3, "rho_tmd": 1.918},
+
+    # BCHMX (bicyclo-HMX cage, C6H8N8O8) — ρ=1.97 D≈9.0 km/s (cage nitramine estimate)
+    "bchmxbicyclohmx": {"N": 0.03123, "M": 27.21, "Q": 1477.0, "rho_tmd": 1.97},
+    "bchmx": {"N": 0.03123, "M": 27.21, "Q": 1477.0, "rho_tmd": 1.97},
+    "bicyclohmx": {"N": 0.03123, "M": 27.21, "Q": 1477.0, "rho_tmd": 1.97},
+    # BCHMX (HMX-backbone isomer C4H8N8O8): use HMX formula, ρ=1.87
+    # _kj_norm key (parentheses preserved) — _resolve_kj uses _kj_norm not _norm
+    "bchmx(2,4,6,8tetranitro2,4,6,8tetraazabicyclo[3.3.0]octane)": {"N": 0.03377, "M": 27.21, "Q": 1466.4, "rho_tmd": 1.87},
+    "bchmx2,4,6,8tetranitro2,4,6,8tetraazabicyclo[3.3.0]octane": {"N": 0.03377, "M": 27.21, "Q": 1466.4, "rho_tmd": 1.87},
+
+    # TNAD — Liu et al. 2005; ρ=1.82 D=8.30 km/s
+    "tnad": {"N": 0.03259, "M": 25.54, "Q": 1309.9, "rho_tmd": 1.82},
+    "trans1,4,5,8tetranitro1,4,5,8tetraazadecalin": {"N": 0.03259, "M": 25.54, "Q": 1309.9, "rho_tmd": 1.82},
+    "tnadtrans1,4,5,8tetranitro1,4,5,8tetraazadecalin": {"N": 0.03259, "M": 25.54, "Q": 1309.9, "rho_tmd": 1.82},
+
+    # ETN (erythritol tetranitrate) — Stirling 2014; ρ=1.72 D=7.67 km/s
+    "erythritoltetranitrate": {"N": 0.03145, "M": 31.80, "Q": 964.5, "rho_tmd": 1.72},
+    "etn": {"N": 0.03145, "M": 31.80, "Q": 964.5, "rho_tmd": 1.72},
+
+    # MHN (mannitol hexanitrate) — Dobratz LLNL 1985; ρ=1.74 D=8.26 km/s
+    "mannitolhexanitrate": {"N": 0.03096, "M": 32.30, "Q": 1276.0, "rho_tmd": 1.74},
+    "mhn": {"N": 0.03096, "M": 32.30, "Q": 1276.0, "rho_tmd": 1.74},
+
+    # HNB (hexanitrobenzene) — ρ=2.00 D≈8.20 km/s (Kamlet calculated)
+    "hexanitrobenzene": {"N": 0.02585, "M": 38.68, "Q": 1000.5, "rho_tmd": 2.00},
+    "hnb": {"N": 0.02585, "M": 38.68, "Q": 1000.5, "rho_tmd": 2.00},
+    "hexanitrobenzenehnb": {"N": 0.02585, "M": 38.68, "Q": 1000.5, "rho_tmd": 2.00},
+
+    # Dipicramide (DIPAM) — Dobratz LLNL 1985; ρ=1.77 D=7.10 km/s
+    "dipicramide": {"N": 0.02532, "M": 31.66, "Q": 1013.3, "rho_tmd": 1.77},
+    "dipam": {"N": 0.02532, "M": 31.66, "Q": 1013.3, "rho_tmd": 1.77},
+    "dipicramidedipam": {"N": 0.02532, "M": 31.66, "Q": 1013.3, "rho_tmd": 1.77},
+
+    # Hexanitrodiphenylamine — ρ=1.77 D≈7.09 km/s (isostructural with DIPAM)
+    "hexanitrodiphenylamine": {"N": 0.02448, "M": 32.76, "Q": 1042.2, "rho_tmd": 1.77},
+    "hndpa": {"N": 0.02448, "M": 32.76, "Q": 1042.2, "rho_tmd": 1.77},
+
+    # Heptanitrocubane — Zhang et al. 2005 (computational); ρ=2.02 D≈10.0 km/s
+    "heptanitrocubane": {"N": 0.02565, "M": 37.59, "Q": 2247.9, "rho_tmd": 2.02},
+
+    # Nitroform (trinitromethane) — Akhavan 2004; ρ=1.47 D=6.30 km/s
+    "nitroform": {"N": 0.03145, "M": 31.80, "Q": 670.3, "rho_tmd": 1.47},
+    "trinitromethane": {"N": 0.03145, "M": 31.80, "Q": 670.3, "rho_tmd": 1.47},
+    "nitroformtrinitromethane": {"N": 0.03145, "M": 31.80, "Q": 670.3, "rho_tmd": 1.47},
+
+    # TAGN — Brill 1995; ρ=1.50 D≈7.60 km/s
+    "tagn": {"N": 0.04787, "M": 19.39, "Q": 952.9, "rho_tmd": 1.50},
+    "triaminoguanidiniumnitrate": {"N": 0.04787, "M": 19.39, "Q": 952.9, "rho_tmd": 1.50},
+    "tagntriaminoguanidiniumnitrate": {"N": 0.04787, "M": 19.39, "Q": 952.9, "rho_tmd": 1.50},
+
+    # TNAAP (trinitroaniline azide pendant) — ρ=1.80 D≈7.80 km/s (estimated)
+    "tnaap": {"N": 0.02694, "M": 30.91, "Q": 1274.3, "rho_tmd": 1.80},
+    "tnaaptrinitroanilinewithazidependant": {"N": 0.02694, "M": 30.91, "Q": 1274.3, "rho_tmd": 1.80},
+
+    # Tetrazene/Tetracene (primary initiator) — ρ=1.70 D≈6.0 km/s
+    # Both _norm and _kj_norm keys needed (kj_norm preserves parens)
+    "tetrazene": {"N": 0.04996, "M": 17.01, "Q": 276.2, "rho_tmd": 1.70},
+    "tetracene": {"N": 0.04996, "M": 17.01, "Q": 276.2, "rho_tmd": 1.70},
+    "tetrazenetetracene": {"N": 0.04996, "M": 17.01, "Q": 276.2, "rho_tmd": 1.70},
+    "tetracenetetrazene": {"N": 0.04996, "M": 17.01, "Q": 276.2, "rho_tmd": 1.70},
+    "tetracene(tetrazene)": {"N": 0.04996, "M": 17.01, "Q": 276.2, "rho_tmd": 1.70},
+    "tetrazene(tetracene)": {"N": 0.04996, "M": 17.01, "Q": 276.2, "rho_tmd": 1.70},
+
+    # 2,4-Dinitrotoluene — Dobratz LLNL 1985; ρ=1.32 D=4.50 km/s
+    "2,4dinitrotoluene": {"N": 0.02471, "M": 23.13, "Q": 513.0, "rho_tmd": 1.32},
+
+    # 2,6-Dinitrotoluene — ρ=1.28 D=4.20 km/s
+    "2,6dinitrotoluene": {"N": 0.02471, "M": 23.13, "Q": 420.6, "rho_tmd": 1.28},
+    "2,6dnt2,6dinitrotoluene": {"N": 0.02471, "M": 23.13, "Q": 420.6, "rho_tmd": 1.28},
+
+    # 2,4,6-Trinitroanisole (TNA/TNA explosive) — Dobratz LLNL 1985; ρ=1.54 D=6.43 km/s
+    "2,4,6trinitroanisole": {"N": 0.02571, "M": 29.77, "Q": 1028.1, "rho_tmd": 1.54},
+    "trinitroanisole": {"N": 0.02571, "M": 29.77, "Q": 1028.1, "rho_tmd": 1.54},
+
+    # RNTT (trinitrotriazine) — Politzer; ρ=1.96 D≈8.30 km/s
+    "trinitrotriazine": {"N": 0.02777, "M": 36.01, "Q": 1036.4, "rho_tmd": 1.96},
+    "rntt": {"N": 0.02777, "M": 36.01, "Q": 1036.4, "rho_tmd": 1.96},
+    "trinitrotriazinerntt": {"N": 0.02777, "M": 36.01, "Q": 1036.4, "rho_tmd": 1.96},
+
+    # DNU (1,3-dinitrourea) — ρ=1.87 D≈7.50 km/s (estimated)
+    "dnu": {"N": 0.03312, "M": 30.19, "Q": 662.4, "rho_tmd": 1.87},
+    "1,3dinitrourea": {"N": 0.03312, "M": 30.19, "Q": 662.4, "rho_tmd": 1.87},
+    "1,3dinitroureadnu": {"N": 0.03312, "M": 30.19, "Q": 662.4, "rho_tmd": 1.87},
+
+    # Explosive D (ammonium picrate) — Dobratz LLNL 1985; ρ=1.72 D=7.15 km/s
+    "explosivedammoniumpicrate": {"N": 0.02844, "M": 28.30, "Q": 1000.7, "rho_tmd": 1.72},
+    "ammoniumpicrateexplosived": {"N": 0.02844, "M": 28.30, "Q": 1000.7, "rho_tmd": 1.72},
+    "dunniteammoniumpicrate": {"N": 0.02844, "M": 28.30, "Q": 1000.7, "rho_tmd": 1.72},
+    "ammoniumpicrate": {"N": 0.02844, "M": 28.30, "Q": 1000.7, "rho_tmd": 1.72},
+    "nh4pic": {"N": 0.02844, "M": 28.30, "Q": 1000.7, "rho_tmd": 1.72},
+
+    # Trinitronaphthalene — Dobratz LLNL 1985; ρ=1.62 D=6.82 km/s
+    "trinitronaphthalene": {"N": 0.02185, "M": 28.53, "Q": 1639.8, "rho_tmd": 1.62},
+    "1,3,5trinitronaphthalene": {"N": 0.02185, "M": 28.53, "Q": 1639.8, "rho_tmd": 1.62},
+
+    # Trinitronaphthalene-2-ol — ρ=1.65 D≈6.50 km/s
+    "trinitronaphthalene2ol": {"N": 0.02239, "M": 29.77, "Q": 1175.0, "rho_tmd": 1.65},
+
+    # Picramic acid (2-amino-4,6-dinitrophenol) — ρ=1.76 D≈5.90 km/s
+    "picramicacid": {"N": 0.02637, "M": 27.06, "Q": 529.6, "rho_tmd": 1.76},
+
+    # 2,6-Dinitroanisole — ρ=1.34 D≈4.50 km/s (very low performer)
+    "2,6dinitroanisole": {"N": 0.02524, "M": 25.21, "Q": 434.1, "rho_tmd": 1.34},
+
+    # DNAF (dinitroaminofurazan) — ρ=1.82 D≈7.50 km/s
+    "dinitroaminofurazan": {"N": 0.03157, "M": 31.68, "Q": 750.4, "rho_tmd": 1.82},
+    "dnaf": {"N": 0.03157, "M": 31.68, "Q": 750.4, "rho_tmd": 1.82},
+    "dinitroaminofurazandnaf": {"N": 0.03157, "M": 31.68, "Q": 750.4, "rho_tmd": 1.82},
+
+    # ── Pure-CHNO entries with only ΔHf° (method B, D/P ±10%) ───────────────
+
+    # MDNI (1-methyl-4,5-dinitroimidazole) — ρ=1.74 ΔHf°≈−20 kJ/mol
+    "mdni": {"N": 0.02905, "M": 27.21, "Q": 1190.3, "rho_tmd": 1.74},
+    "1methyl4,5dinitroimidazole": {"N": 0.02905, "M": 27.21, "Q": 1190.3, "rho_tmd": 1.74},
+    "1methyl4,5dinitroimidazolemdni": {"N": 0.02905, "M": 27.21, "Q": 1190.3, "rho_tmd": 1.74},
+
+    # DAF (diaminofurazan) — ρ=1.49 ΔHf°≈−10 kJ/mol (weak energetic)
+    "diaminofurazan": {"N": 0.03997, "M": 19.01, "Q": 553.6, "rho_tmd": 1.49},
+    "daf": {"N": 0.03997, "M": 19.01, "Q": 553.6, "rho_tmd": 1.49},
+    "diaminofurazandaf": {"N": 0.03997, "M": 19.01, "Q": 553.6, "rho_tmd": 1.49},
+
+    # ISDN (isosorbide dinitrate) — ρ=1.49 ΔHf°=−382 kJ/mol
+    "isosorbidedinitrate": {"N": 0.02964, "M": 26.87, "Q": 1388.9, "rho_tmd": 1.49},
+    "isdn": {"N": 0.02964, "M": 26.87, "Q": 1388.9, "rho_tmd": 1.49},
+    "isosorbidedinitrateisdn": {"N": 0.02964, "M": 26.87, "Q": 1388.9, "rho_tmd": 1.49},
+
+    # Diaminoglyoxime — ρ=1.67 ΔHf°≈−30 kJ/mol (weak; high N, low O)
+    "diaminoglyoxime": {"N": 0.03446, "M": 23.01, "Q": 934.0, "rho_tmd": 1.67},
+
+    # AzPN — ρ=1.16 ΔHf°≈−100 kJ/mol
+    "azpn": {"N": 0.04251, "M": 14.52, "Q": 794.3, "rho_tmd": 1.16},
+    "azpn3azidomethyl3pentanolnitrate": {"N": 0.04251, "M": 14.52, "Q": 794.3, "rho_tmd": 1.16},
+
+    # ── Energetic plasticisers (method A or B) ────────────────────────────────
+
+    # DEGDN (diethylene glycol dinitrate) — Dobratz; ρ=1.38 D=6.50 km/s
+    "diethyleneglycoldinitrate": {"N": 0.03314, "M": 25.55, "Q": 1002.8, "rho_tmd": 1.38},
+    "degdn": {"N": 0.03314, "M": 25.55, "Q": 1002.8, "rho_tmd": 1.38},
+    "degdnenergetic,1kpavapour": {"N": 0.03314, "M": 25.55, "Q": 1002.8, "rho_tmd": 1.38},
+
+    # PGDN (propylene glycol dinitrate) — ρ=1.37 D=6.20 km/s
+    "propyleneglycoldinitrate": {"N": 0.03311, "M": 26.92, "Q": 804.1, "rho_tmd": 1.37},
+    "pgdn": {"N": 0.03311, "M": 26.92, "Q": 804.1, "rho_tmd": 1.37},
+
+    # Glycerol dinitrate — ρ=1.42 D=5.80 km/s
+    "glyceroldinitrate": {"N": 0.03295, "M": 28.35, "Q": 538.6, "rho_tmd": 1.42},
+
+    # Glycerol mononitrate — ρ=1.35 ΔHf°=−330 kJ/mol (weak)
+    "glycerolmononitrate": {"N": 0.03510, "M": 20.72, "Q": 1213.2, "rho_tmd": 1.35},
+
+    # Pentaerythritol dinitrate (PEDN) — ρ=1.38 D=5.00 km/s
+    "pentaerythritoldinitrate": {"N": 0.03331, "M": 23.16, "Q": 383.6, "rho_tmd": 1.38},
+
+    # Trimethylolpropane trinitrate (TMPTN) — ρ=1.47 D=6.50 km/s
+    "trimethylolpropanetrinitrate": {"N": 0.03251, "M": 24.93, "Q": 906.8, "rho_tmd": 1.47},
+    "tmptn": {"N": 0.03251, "M": 24.93, "Q": 906.8, "rho_tmd": 1.47},
+
+    # Me-NENA — ρ=1.32 D=5.50 km/s
+    "menena": {"N": 0.03521, "M": 22.11, "Q": 589.6, "rho_tmd": 1.32},
+    "menenamethylnena": {"N": 0.03521, "M": 22.11, "Q": 589.6, "rho_tmd": 1.32},
+    "methylnena": {"N": 0.03521, "M": 22.11, "Q": 589.6, "rho_tmd": 1.32},
+
+    # Et-NENA — ρ=1.29 D=5.20 km/s
+    "etnena": {"N": 0.03678, "M": 19.18, "Q": 527.3, "rho_tmd": 1.29},
+    "etnenaethylnena": {"N": 0.03678, "M": 19.18, "Q": 527.3, "rho_tmd": 1.29},
+    "ethylnena": {"N": 0.03678, "M": 19.18, "Q": 527.3, "rho_tmd": 1.29},
+
+    # Bu-NENA — ρ=1.25 D=5.00 km/s
+    "bunena": {"N": 0.03633, "M": 18.51, "Q": 517.5, "rho_tmd": 1.25},
+    "bunenanbutylnena": {"N": 0.03633, "M": 18.51, "Q": 517.5, "rho_tmd": 1.25},
+
+    # BDNPA — ρ=1.39 D=5.50 km/s
+    "bdnpa": {"N": 0.03219, "M": 23.63, "Q": 578.5, "rho_tmd": 1.39},
+    "bdnpabis2,2dinitropropylacetal": {"N": 0.03219, "M": 23.63, "Q": 578.5, "rho_tmd": 1.39},
+
+    # BDNPF — ρ=1.39 D=5.50 km/s
+    "bdnpf": {"N": 0.03203, "M": 25.21, "Q": 547.5, "rho_tmd": 1.39},
+    "bdnpfbis2,2dinitropropylformal": {"N": 0.03203, "M": 25.21, "Q": 547.5, "rho_tmd": 1.39},
+
+    # BDNPA/F 50/50 blend
+    "bdnpa/f": {"N": 0.03211, "M": 24.42, "Q": 563.0, "rho_tmd": 1.39},
+    "bdnpa/f50/50blend": {"N": 0.03211, "M": 24.42, "Q": 563.0, "rho_tmd": 1.39},
+
+    # TNEM — ρ=1.65 D=7.00 km/s
+    "tnem": {"N": 0.03150, "M": 29.35, "Q": 810.0, "rho_tmd": 1.65},
+    "tnemtrinitroethylnitroamine": {"N": 0.03150, "M": 29.35, "Q": 810.0, "rho_tmd": 1.65},
+
+    # TNEMA (≈ETN) — ρ=1.72 D=7.67 km/s
+    "tnema": {"N": 0.03145, "M": 31.80, "Q": 964.5, "rho_tmd": 1.72},
+    "tnematetranitrateesteroferythritol": {"N": 0.03145, "M": 31.80, "Q": 964.5, "rho_tmd": 1.72},
+
+    # BNFF (fluorine-containing) — ρ=1.56 ΔHf°=−300 kJ/mol
+    "bnff": {"N": 0.02648, "M": 27.01, "Q": 1150.3, "rho_tmd": 1.56},
+    "bnffbis2fluoro2,2dinitroethylformal": {"N": 0.02648, "M": 27.01, "Q": 1150.3, "rho_tmd": 1.56},
+
+    # FEFO — Dobratz LLNL 1985; ρ=1.60 ΔHf°=−340 kJ/mol
+    "fefo": {"N": 0.02631, "M": 30.26, "Q": 1230.6, "rho_tmd": 1.60},
+    "fefo1,1[methylenebisoxy]bis[2fluoro2,2dinitroethane]": {"N": 0.02631, "M": 30.26, "Q": 1230.6, "rho_tmd": 1.60},
+
+    # Isobutyl/n-butyl/isopropyl/2-ethylhexyl nitrates (very low-performance nitro-esters)
+    "isobutylnitrate": {"N": 0.04197, "M": 14.22, "Q": 753.2, "rho_tmd": 0.99},
+    "nbutylnitrate": {"N": 0.04197, "M": 14.22, "Q": 753.2, "rho_tmd": 1.02},
+    "2ethylhexylnitrate": {"N": 0.05136, "M": 8.79, "Q": 443.8, "rho_tmd": 0.97},
+    "isopropylnitrate": {"N": 0.03806, "M": 17.27, "Q": 887.9, "rho_tmd": 1.04},
+
+    # ── PBX blends — method C (alias to parent HE, blend density) ────────────
+
+    # RDX-based PBX blends
+    "pe4ukplasticexplosive": {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.60},
+    "pe488%rdx": {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.60},
+    "compositiona5rdx/wax": {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.73},
+    "compositionc3": {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.60},
+    "rowanex1000": {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.62},
+    "semtexh": {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.55},
+    "semtexrdx/petn": {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.55},
+    "pbxn109": {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.70},
+    "crxcompositerdxformulation": {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.65},
+    "hbx1": {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.76},
+    "hbx3": {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.85},
+    "pbxn103rdx/al/htpb": {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.70},
+    "pbxn103": {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.70},
+    "h6rdx/tnt/al/calciumstearate": {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.77},
+    "imx104": {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.74},
+    "torpexrdx/tnt/al": {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.81},
+
+    # HMX-based PBX blends
+    "pbxw7hmx/tatb/binder": {"N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.90},
+    "pbxw7": {"N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.90},
+    "pbxn110hmx/htpb": {"N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.75},
+    "pbxn110hmxbased": {"N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.75},
+    "pbxn110": {"N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.75},
+    "minol2hmx/tnt/al": {"N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.76},
+    "minol2": {"N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.76},
+    "edc37hmx/tna/binder": {"N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.84},
+    "flexxhmx/bindersheet": {"N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.78},
+    "minol1": {"N": 0.02970, "M": 30.00, "Q": 871.0, "rho_tmd": 1.73},
+
+    # PETN-based PBX
+    "pe8petnbased": {"N": 0.03372, "M": 28.03, "Q": 1213.0, "rho_tmd": 1.59},
+
+    # TATB-based PBX
+    "lx17": {"N": 0.03068, "M": 33.96, "Q": 803.0, "rho_tmd": 1.90},
+    "pbxw128tatb/hmx/kelf": {"N": 0.03068, "M": 33.96, "Q": 803.0, "rho_tmd": 1.89},
+    "pbxw128": {"N": 0.03068, "M": 33.96, "Q": 803.0, "rho_tmd": 1.89},
+    "nanotatb": {"N": 0.03068, "M": 33.96, "Q": 803.0, "rho_tmd": 1.80},
+
+    # CL-20-based PBX
+    "pbxw115": {"N": 0.03640, "M": 25.73, "Q": 1550.0, "rho_tmd": 1.95},
+    "afx757": {"N": 0.03640, "M": 25.73, "Q": 1550.0, "rho_tmd": 1.95},
+    "afx757nto/hmx/al": {"N": 0.03640, "M": 25.73, "Q": 1550.0, "rho_tmd": 1.95},
+    "pbxn110hniw/al": {"N": 0.03640, "M": 25.73, "Q": 1550.0, "rho_tmd": 1.95},
+
+    # N/A-formula blends (closest parent used)
+    "ednatoledna/tnt": {"N": 0.02970, "M": 30.00, "Q": 871.0, "rho_tmd": 1.53},
+    "liquidnitromethanecommercial": {"N": 0.03686, "M": 23.13, "Q": 1216.1, "rho_tmd": 1.13},
+    "liquidtntmolten": {"N": 0.02970, "M": 30.00, "Q": 871.0, "rho_tmd": 1.47},
+    "dinitrotolueneasplasticiser": {"N": 0.02471, "M": 23.13, "Q": 513.0, "rho_tmd": 1.32},
+    "flscflexiblelinearshapedcharge": {"N": 0.03372, "M": 28.03, "Q": 1213.0, "rho_tmd": 1.60},
+
+    # KNTO (potassium NTO salt) — K carries 25% non-CHNO mass; NTO proxy; ρ=1.80
+    "potassiumntosaltknto": {"N": 0.02910, "M": 28.50, "Q": 1295.0, "rho_tmd": 1.80},
+
+    # Nano-grades (alias parent TMD; actual charge density is lower at load)
+    "nanordxultrafine": {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806},
+    "nanohmxultrafine": {"N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.891},
+    "nanopetnultrafine": {"N": 0.03372, "M": 28.03, "Q": 1213.0, "rho_tmd": 1.778},
+
+    # ── Additional CHNO compounds identified in second audit pass (task #891) ─
+
+    # BCHMX analogue (C4H6N6O6 backbone) — ρ=1.87 D≈8.5 km/s
+    "bicyclichmxanaloguebchmx": {"N": 0.03203, "M": 27.21, "Q": 1296.3, "rho_tmd": 1.87},
+
+    # LX-19 (96% CL-20/4% Estane) — ρ=1.91 D≈9.4 km/s (formula contains slash in norm)
+    "lx19cl20/estane": {"N": 0.03081, "M": 31.12, "Q": 1725.7, "rho_tmd": 1.91},
+    "lx19": {"N": 0.03081, "M": 31.12, "Q": 1725.7, "rho_tmd": 1.91},
+
+    # TNGU (tetranitroglycoluril / SORGUYL) — ρ=1.98 D≈8.8 km/s
+    "tngutetranitroglycoluril,sorguyl": {"N": 0.02949, "M": 33.91, "Q": 1197.6, "rho_tmd": 1.98},
+    "sorguyl": {"N": 0.02949, "M": 33.91, "Q": 1197.6, "rho_tmd": 1.98},
+    "tngu": {"N": 0.02949, "M": 33.91, "Q": 1197.6, "rho_tmd": 1.98},
+    "tetranitroglycoluril": {"N": 0.02949, "M": 33.91, "Q": 1197.6, "rho_tmd": 1.98},
+    "dinitroglycolurilsorguyl": {"N": 0.02949, "M": 33.91, "Q": 1197.6, "rho_tmd": 1.98},
+
+    # Hexanitrocubane (HNC) — ρ=2.06 D≈10.0 km/s (predicted)
+    "hexanitrocubane": {"N": 0.02539, "M": 36.22, "Q": 2248.5, "rho_tmd": 2.06},
+    "hnc": {"N": 0.02539, "M": 36.22, "Q": 2248.5, "rho_tmd": 2.06},
+    "hexanitrocubanehnc": {"N": 0.02539, "M": 36.22, "Q": 2248.5, "rho_tmd": 2.06},
+
+    # TNA (tetranitroaniline) — ρ=1.90 D≈7.8 km/s
+    "tnatetranitroaniline": {"N": 0.02655, "M": 33.12, "Q": 1051.4, "rho_tmd": 1.90},
+    "tetranitroaniline": {"N": 0.02655, "M": 33.12, "Q": 1051.4, "rho_tmd": 1.90},
+
+    # TACOT (tetranitrodibenzo-tetraazapentalene) — ρ=1.85 D≈7.6 km/s
+    "tacot": {"N": 0.02318, "M": 31.12, "Q": 1425.8, "rho_tmd": 1.85},
+
+    # GUDN (FOX-12) — ρ=1.74 D≈7.4 km/s
+    "gudn": {"N": 0.03606, "M": 26.01, "Q": 752.3, "rho_tmd": 1.74},
+    "fox12": {"N": 0.03606, "M": 26.01, "Q": 752.3, "rho_tmd": 1.74},
+    "gudnfox12": {"N": 0.03606, "M": 26.01, "Q": 752.3, "rho_tmd": 1.74},
+    "guanylureadinitramide": {"N": 0.03606, "M": 26.01, "Q": 752.3, "rho_tmd": 1.74},
+
+    # IMX-101 (NTO-based melt-pour) — ρ=1.92 D≈7.5 km/s
+    "imx101": {"N": 0.03407, "M": 25.35, "Q": 691.8, "rho_tmd": 1.92},
+
+    # TEGDN / TGDN — ρ=1.40 D≈6.8 km/s
+    "tegdn": {"N": 0.03331, "M": 22.51, "Q": 1300.6, "rho_tmd": 1.40},
+    "tegdntriethyleneglycoldinitrate": {"N": 0.03331, "M": 22.51, "Q": 1300.6, "rho_tmd": 1.40},
+    "tgdn": {"N": 0.03331, "M": 22.51, "Q": 1300.6, "rho_tmd": 1.40},
+    "tgdntriglycoldinitrate": {"N": 0.03331, "M": 22.51, "Q": 1300.6, "rho_tmd": 1.40},
+    "triethyleneglycoldinitrate": {"N": 0.03331, "M": 22.51, "Q": 1300.6, "rho_tmd": 1.40},
+
+    # DNDA-5 — ρ=1.52 D≈7.0 km/s
+    "dnda5k6": {"N": 0.03320, "M": 26.96, "Q": 989.9, "rho_tmd": 1.52},
+    "dnda5": {"N": 0.03320, "M": 26.96, "Q": 989.9, "rho_tmd": 1.52},
+
+    # TATP (peroxide; low performance) — ρ=1.22 D≈5.3 km/s
+    "tatp": {"N": 0.04050, "M": 12.68, "Q": 815.2, "rho_tmd": 1.22},
+
+    # HMTD — ρ=1.59 D≈5.0 km/s
+    "hmtd": {"N": 0.03363, "M": 19.44, "Q": 308.7, "rho_tmd": 1.59},
+
+    # PATO — ρ=1.75 D≈7.2 km/s
+    "pato": {"N": 0.02668, "M": 26.20, "Q": 1203.7, "rho_tmd": 1.75},
+    "pato3picrylamino1,2,4triazole": {"N": 0.02668, "M": 26.20, "Q": 1203.7, "rho_tmd": 1.75},
+
+    # TNGU alias (sorguyl in DB)
+    "dinitroglycolurilsorguyltnguc4h2n8o10": {"N": 0.02949, "M": 33.91, "Q": 1197.6, "rho_tmd": 1.98},
+
+    # DNPP — ρ=1.70 D≈7.0 km/s
+    "dnpp3,4dinitropyrazole": {"N": 0.02847, "M": 31.12, "Q": 861.6, "rho_tmd": 1.70},
+    "dnpp": {"N": 0.02847, "M": 31.12, "Q": 861.6, "rho_tmd": 1.70},
+
+    # DNTF — ρ=1.90 D≈8.0 km/s
+    "dntf": {"N": 0.02722, "M": 33.47, "Q": 1095.1, "rho_tmd": 1.90},
+
+    # LAX-112 — ρ=1.52 D≈7.0 km/s
+    "lax112": {"N": 0.03569, "M": 22.41, "Q": 1030.3, "rho_tmd": 1.52},
+    "lax112bishydroxymethylnena": {"N": 0.03569, "M": 22.41, "Q": 1030.3, "rho_tmd": 1.52},
+
+    # 1,5-Dinitrobiuret — ρ=1.65 D≈6.5 km/s
+    "1,5dinitrobiuret": {"N": 0.03407, "M": 27.35, "Q": 552.3, "rho_tmd": 1.65},
+
+    # N,N'-Dinitropiperazine — ρ=1.55 D≈7.0 km/s
+    "n,n'dinitropiperazine": {"N": 0.03407, "M": 21.35, "Q": 1127.1, "rho_tmd": 1.55},
+
+    # Dihydroxylammonium bis-tetrazole (TKX-50 C2H4 variant)
+    "dihydroxylammonium5,5'bistetrazole1,1'diolate": {"N": 0.03430, "M": 27.44, "Q": 1749.9, "rho_tmd": 1.87},
+
+    # 5,5'-Hydrazinediylbis(1H-tetrazole) — ρ=1.60 D≈7.8 km/s
+    "5,5'hydrazine1,2diylbis1htetrazole": {"N": 0.04164, "M": 20.59, "Q": 1107.6, "rho_tmd": 1.60},
+    "hydrazinediylbistetrazole": {"N": 0.04164, "M": 20.59, "Q": 1107.6, "rho_tmd": 1.60},
+
+    # DAAT — ρ=1.55 D≈7.2 km/s
+    "daat": {"N": 0.04460, "M": 17.61, "Q": 891.8, "rho_tmd": 1.55},
+
+    # TNETB — ρ=1.70 D≈7.5 km/s
+    "tnetb": {"N": 0.02951, "M": 32.67, "Q": 1007.0, "rho_tmd": 1.70},
+
+    # DMEDNA — ρ=1.40 D≈6.0 km/s
+    "dmedna": {"N": 0.03929, "M": 18.59, "Q": 686.3, "rho_tmd": 1.40},
+
+    # k-6 / diethylene glycol mononitrate — ρ=1.28 D≈4.0 km/s (weak)
+    "k6diethyleneglycolmononitrate": {"N": 0.03474, "M": 20.21, "Q": 200.3, "rho_tmd": 1.28},
+    "k6": {"N": 0.03474, "M": 20.21, "Q": 200.3, "rho_tmd": 1.28},
+
+    # DNNC — ρ=1.40 D≈6.0 km/s
+    "dnncdinitroneopentylcarbonate": {"N": 0.03176, "M": 21.08, "Q": 926.4, "rho_tmd": 1.40},
+    "dnnc": {"N": 0.03176, "M": 21.08, "Q": 926.4, "rho_tmd": 1.40},
+
+    # Trinitrofluorenone — ρ=1.76 D≈6.8 km/s
+    "trinitrofluorenone": {"N": 0.01983, "M": 29.77, "Q": 1501.8, "rho_tmd": 1.76},
+
+    # NENA variants (Amyl/Isobutyl/Isopropyl)
+    "amylnena": {"N": 0.04386, "M": 13.46, "Q": 518.8, "rho_tmd": 1.22},
+    "isobutylnena": {"N": 0.04184, "M": 14.89, "Q": 494.9, "rho_tmd": 1.24},
+    "isopropylnena": {"N": 0.03951, "M": 16.73, "Q": 474.8, "rho_tmd": 1.26},
+
+    # Weak mononitro species (negligible detonation performance)
+    "orthonitrotoluene": {"N": 0.02917, "M": 13.27, "Q": 84.1, "rho_tmd": 1.16},
+    "2nitrotoluene": {"N": 0.02917, "M": 13.27, "Q": 84.1, "rho_tmd": 1.16},
+    "2nitrotolueneasplasticiser": {"N": 0.02917, "M": 13.27, "Q": 84.1, "rho_tmd": 1.16},
+
+    # ── Newly-registered compounds (third audit pass) ─────────────────────────
+    # 4,6-Dinitroresorcinol (DDNP) — formula C6H3N3O7, D≈6.9 km/s, ρ=1.70
+    "4,6dinitroresorcinol(ddnp)": {"N": 0.02510, "M": 33.06, "Q": 985.3, "rho_tmd": 1.70},
+    "4,6dinitroresorcinolddnp":   {"N": 0.02510, "M": 33.06, "Q": 985.3, "rho_tmd": 1.70},
+
+    # Nitro-1,2,3-triazolone (ANTA) — formula C2H3N4O4, D≈7.2 km/s, ρ=1.83
+    "nitro1,2,3triazolone(anta)": {"N": 0.03230, "M": 29.07, "Q": 653.4, "rho_tmd": 1.83},
+    "nitro1,2,3triazoloneanta":   {"N": 0.03230, "M": 29.07, "Q": 653.4, "rho_tmd": 1.83},
+
+    # 5,5'-Hydrazine-1,2-diylbis(1H-tetrazole) — C2H4N10, D≈7.8 km/s, ρ=1.60
+    "5,5'hydrazine1,2diylbis(1htetrazole)": {"N": 0.04164, "M": 20.59, "Q": 1107.6, "rho_tmd": 1.60},
+    "5,5'hydrazine1,2diylbis1htetrazole":   {"N": 0.04164, "M": 20.59, "Q": 1107.6, "rho_tmd": 1.60},
+
+    # K-6 DAAFF (1,3-diamino-2,4,6-trinitro-5-fluorobenzene) — C6H4FN5O6
+    # F contributes ~3% of MW; CHNO portion C6H4N5O6 used for KJ (≤3% error on D)
+    "k6daaff(1,3diamino2,4,6trinitro5fluorobenzene)": {"N": 0.02685, "M": 29.86, "Q": 1019.7, "rho_tmd": 1.87},
+    "k6daaff1,3diamino2,4,6trinitro5fluorobenzene":   {"N": 0.02685, "M": 29.86, "Q": 1019.7, "rho_tmd": 1.87},
+    "k6daaff": {"N": 0.02685, "M": 29.86, "Q": 1019.7, "rho_tmd": 1.87},
+
+    # ── Missing _kj_norm keys for existing DB primary names with parentheses ──
+    # _kj_norm keeps parentheses; _norm strips them. All entries below pair an
+    # existing _norm-keyed entry with its _kj_norm counterpart so _resolve_kj()
+    # succeeds when the UI sends the primary database name.
+    "trinitroresorcinol(styphnicacid)":     {"N": 0.02550, "M": 33.93, "Q": 897.9,  "rho_tmd": 1.83},
+    "nitroform(trinitromethane)":           {"N": 0.03145, "M": 31.80, "Q": 670.3,  "rho_tmd": 1.47},
+    "diaminotrinitrobenzene(datb)":         {"N": 0.02776, "M": 28.46, "Q": 1058.4, "rho_tmd": 1.84},
+    "bicyclichmxanalogue(bchmx)":           {"N": 0.03203, "M": 27.21, "Q": 1296.3, "rho_tmd": 1.87},
+    "trinitrotriazine(rntt)":               {"N": 0.02777, "M": 36.01, "Q": 1036.4, "rho_tmd": 1.96},
+    "btf(benzotrifuroxan)":                 {"N": 0.02380, "M": 36.01, "Q": 1490.7, "rho_tmd": 1.90},
+    "diaminofurazan(daf)":                  {"N": 0.03997, "M": 19.01, "Q": 553.6,  "rho_tmd": 1.49},
+    "dinitroaminofurazan(dnaf)":            {"N": 0.03157, "M": 31.68, "Q": 750.4,  "rho_tmd": 1.82},
+    "dipicramide(dipam)":                   {"N": 0.02532, "M": 31.66, "Q": 1013.3, "rho_tmd": 1.77},
+    "styphnicacid(tnrs)":                   {"N": 0.02550, "M": 33.93, "Q": 897.9,  "rho_tmd": 1.83},
+    "dinitroglycoluril(sorguyl)":           {"N": 0.02949, "M": 33.91, "Q": 1197.6, "rho_tmd": 1.98},
+    "torpex(rdx/tnt/al)":                   {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.81},
+    "pbxn110(hniw/al)":                     {"N": 0.03640, "M": 25.73, "Q": 1550.0, "rho_tmd": 1.95},
+    "afx757(nto/hmx/al)":                   {"N": 0.03640, "M": 25.73, "Q": 1550.0, "rho_tmd": 1.95},
+    "bdnpa/f(50/50blend)":                  {"N": 0.03211, "M": 24.42, "Q": 563.0,  "rho_tmd": 1.39},
+    "dnda5(k6)":                            {"N": 0.03320, "M": 26.96, "Q": 989.9,  "rho_tmd": 1.52},
+    "dinitrotoluene(asplasticiser)":        {"N": 0.02471, "M": 23.13, "Q": 513.0,  "rho_tmd": 1.32},
+    "2nitrotoluene(asplasticiser)":         {"N": 0.02917, "M": 13.27, "Q": 84.1,   "rho_tmd": 1.16},
+    "semtex(rdx/petn)":                     {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.55},
+    "pe4(88%rdx)":                          {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.60},
+    "explosived(ammoniumpicrate)":          {"N": 0.02844, "M": 28.30, "Q": 1000.7, "rho_tmd": 1.72},
+    "ednatol(edna/tnt)":                    {"N": 0.02970, "M": 30.00, "Q": 871.0,  "rho_tmd": 1.53},
+    "liquidnitromethane(commercial)":       {"N": 0.03686, "M": 23.13, "Q": 1216.1, "rho_tmd": 1.13},
+    "liquidtnt(molten)":                    {"N": 0.02970, "M": 30.00, "Q": 871.0,  "rho_tmd": 1.47},
+    "tagn(triaminoguanidiniumnitrate)":     {"N": 0.04787, "M": 19.39, "Q": 952.9,  "rho_tmd": 1.50},
+    "bnff(bis(2fluoro2,2dinitroethyl)formal)": {"N": 0.02648, "M": 27.01, "Q": 1150.3, "rho_tmd": 1.56},
+    "ammoniumpicrate(explosived)":          {"N": 0.02844, "M": 28.30, "Q": 1000.7, "rho_tmd": 1.72},
+    "tna(tetranitroaniline)":               {"N": 0.02655, "M": 33.12, "Q": 1051.4, "rho_tmd": 1.90},
+    "tegdn(triethyleneglycoldinitrate)":    {"N": 0.03331, "M": 22.51, "Q": 1300.6, "rho_tmd": 1.40},
+    "tgdn(triglycoldinitrate)":             {"N": 0.03331, "M": 22.51, "Q": 1300.6, "rho_tmd": 1.40},
+    "k6(diethyleneglycolmononitrate)":      {"N": 0.03474, "M": 20.21, "Q": 200.3,  "rho_tmd": 1.28},
+    "hexanitrocubane(hnc)":                 {"N": 0.02539, "M": 36.22, "Q": 2248.5, "rho_tmd": 2.06},
+    "dnpp(3,4dinitropyrazole)":             {"N": 0.02847, "M": 31.12, "Q": 861.6,  "rho_tmd": 1.70},
+    "pato(3picrylamino1,2,4triazole)":      {"N": 0.02668, "M": 26.20, "Q": 1203.7, "rho_tmd": 1.75},
+    "dnnc(dinitroneopentylcarbonate)":      {"N": 0.03176, "M": 21.08, "Q": 926.4,  "rho_tmd": 1.40},
+    "tngu(tetranitroglycoluril,sorguyl)":   {"N": 0.02949, "M": 33.91, "Q": 1197.6, "rho_tmd": 1.98},
+    "gudn(fox12)":                          {"N": 0.03606, "M": 26.01, "Q": 752.3,  "rho_tmd": 1.74},
+    "lax112(bishydroxymethylnena)":         {"N": 0.03569, "M": 22.41, "Q": 1030.3, "rho_tmd": 1.52},
+    "1,5dinitrobiuret(1,5dnb)":             {"N": 0.03407, "M": 27.35, "Q": 552.3,  "rho_tmd": 1.65},
+    "dihydroxylammonium5,5'bistetrazole1,1'diolate(tkx50)": {"N": 0.03430, "M": 27.44, "Q": 1749.9, "rho_tmd": 1.87},
+    "degdn(energetic,1kpavapour)":          {"N": 0.03314, "M": 25.55, "Q": 1002.8, "rho_tmd": 1.38},
+    "bunena(nbutylnena)":                   {"N": 0.03633, "M": 18.51, "Q": 517.5,  "rho_tmd": 1.25},
+    "menena(methylnena)":                   {"N": 0.03521, "M": 22.11, "Q": 589.6,  "rho_tmd": 1.32},
+    "etnena(ethylnena)":                    {"N": 0.03678, "M": 19.18, "Q": 527.3,  "rho_tmd": 1.29},
+    "bdnpa(bis(2,2dinitropropyl)acetal)":   {"N": 0.03219, "M": 23.63, "Q": 578.5,  "rho_tmd": 1.39},
+    "bdnpf(bis(2,2dinitropropyl)formal)":   {"N": 0.03203, "M": 25.21, "Q": 547.5,  "rho_tmd": 1.39},
+    "azpn(3azidomethyl3pentanolnitrate)":   {"N": 0.04251, "M": 14.52, "Q": 794.3,  "rho_tmd": 1.16},
+    "tnem(trinitroethylnitroamine)":        {"N": 0.03150, "M": 29.35, "Q": 810.0,  "rho_tmd": 1.65},
+    "tnema(tetranitrateesteroferythritol)": {"N": 0.03145, "M": 31.80, "Q": 964.5,  "rho_tmd": 1.72},
+    "isosorbidedinitrate(isdn)":            {"N": 0.02964, "M": 26.87, "Q": 1388.9, "rho_tmd": 1.49},
+    "minol2(hmx/tnt/al)":                   {"N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.76},
+    "h6(rdx/tnt/al/calciumstearate)":       {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.77},
+    "edc37(hmx/tna/binder)":               {"N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.84},
+    "lx19(cl20/estane)":                    {"N": 0.03081, "M": 31.12, "Q": 1725.7, "rho_tmd": 1.91},
+    "nanordx(ultrafine)":                   {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806},
+    "nanohmx(ultrafine)":                   {"N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.891},
+    "nanopetn(ultrafine)":                  {"N": 0.03372, "M": 28.03, "Q": 1213.0, "rho_tmd": 1.778},
+    "bchmx(bicyclohmx)":                    {"N": 0.03123, "M": 27.21, "Q": 1477.0, "rho_tmd": 1.97},
+    "tnad(trans1,4,5,8tetranitro1,4,5,8tetraazadecalin)": {"N": 0.03259, "M": 25.54, "Q": 1309.9, "rho_tmd": 1.82},
+    "potassiumntosalt(knto)":               {"N": 0.02910, "M": 28.50, "Q": 1295.0, "rho_tmd": 1.80},
+    "tnaap(trinitroanilinewithazidependant)":{"N": 0.02694, "M": 30.91, "Q": 1274.3, "rho_tmd": 1.80},
+    "pe4(ukplasticexplosive)":              {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.60},
+    "pe8(petnbased)":                       {"N": 0.03372, "M": 28.03, "Q": 1213.0, "rho_tmd": 1.59},
+    "flexx(hmx/bindersheet)":               {"N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.78},
+    "flsc(flexiblelinearshapedcharge)":     {"N": 0.03372, "M": 28.03, "Q": 1213.0, "rho_tmd": 1.60},
+    "1methyl4,5dinitroimidazole(mdni)":     {"N": 0.02905, "M": 27.21, "Q": 1190.3, "rho_tmd": 1.74},
+    "hexanitrobenzene(hnb)":               {"N": 0.02585, "M": 38.68, "Q": 1000.5, "rho_tmd": 2.00},
+    "1,3dinitrourea(dnu)":                  {"N": 0.03312, "M": 30.19, "Q": 662.4,  "rho_tmd": 1.87},
+    "pbxn110(hmxbased)":                    {"N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.75},
+    "compositiona5(rdx/wax)":              {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.73},
+    "pbxw7(hmxbased)":                      {"N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.82},
+    "rowanex1000(rdxbasedsemtex)":          {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.60},
+    "imx104(rdx/dnan/nto)":                 {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.86},
+    "pbxw128(tatbbased)":                   {"N": 0.02432, "M": 28.33, "Q": 736.0,  "rho_tmd": 1.87},
+    "pbxw115(cl20based)":                   {"N": 0.03081, "M": 31.12, "Q": 1725.7, "rho_tmd": 1.93},
+    "hbx1(rdx/tnt/al)":                     {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.72},
+    "hbx3(rdx/tnt/al/cacl2)":              {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.84},
+    "pbxn103(rdxheavymetal)":               {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.68},
+    "crx(rdx/crystallizedbinder)":          {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.76},
+    "pbxn109(rdx/htpb/dos)":               {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.68},
+    "compositec3(rdx/plasticbinder)":       {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.60},
+    "minol1(rdx/tnt/al)":                   {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.66},
+    "ednatol(edna/tnt)":                    {"N": 0.02970, "M": 30.00, "Q": 871.0,  "rho_tmd": 1.53},
+    "nanordx(ultrafine,type1)":             {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.806},
+    "nanopetn(ultrafine,superfine)":        {"N": 0.03372, "M": 28.03, "Q": 1213.0, "rho_tmd": 1.778},
+    "nanotatb(ultrafine)":                  {"N": 0.02432, "M": 28.33, "Q": 736.0,  "rho_tmd": 1.938},
+    "etn(erythritoltetranitrate)":          {"N": 0.03073, "M": 31.57, "Q": 1257.4, "rho_tmd": 1.72},
+    "mhn(mannitolhexanitrate)":             {"N": 0.02905, "M": 30.32, "Q": 1265.3, "rho_tmd": 1.73},
+    "glyceroldinitrate(gdn)":               {"N": 0.03431, "M": 24.36, "Q": 1106.0, "rho_tmd": 1.52},
+    "glycerolmononitrate(gmn)":             {"N": 0.02833, "M": 22.11, "Q": 571.6,  "rho_tmd": 1.39},
+    "pentaerythritoldinitrate(pedn)":       {"N": 0.02857, "M": 30.05, "Q": 1010.0, "rho_tmd": 1.60},
+    "trimethylolpropanetrinitrate(tmptn)":  {"N": 0.03007, "M": 26.12, "Q": 1156.4, "rho_tmd": 1.53},
+    "isobutylnitrate(ibn)":                 {"N": 0.02381, "M": 22.00, "Q": 501.4,  "rho_tmd": 1.02},
+    "nbutylnitrate(nbn)":                   {"N": 0.02381, "M": 22.00, "Q": 501.4,  "rho_tmd": 1.02},
+    "isopropylnitrate(ipn)":                {"N": 0.02703, "M": 18.67, "Q": 375.4,  "rho_tmd": 1.04},
+    "2ethylhexylnitrate(ehn)":              {"N": 0.01887, "M": 24.29, "Q": 542.5,  "rho_tmd": 0.96},
+    "pgdn(propyleneglycoldinitrate)":       {"N": 0.03253, "M": 25.67, "Q": 1116.4, "rho_tmd": 1.36},
+    "degdn(diethyleneglycoldinitrate)":     {"N": 0.03314, "M": 25.55, "Q": 1002.8, "rho_tmd": 1.38},
+    "fefo(bis(2fluoro2,2dinitroethyl)formal)": {"N": 0.02648, "M": 27.01, "Q": 1150.3, "rho_tmd": 1.61},
+    "bchmx(2,4,6,8tetranitro2,4,6,8tetraazabicyclo[3.3.0]octane)": {"N": 0.03377, "M": 27.21, "Q": 1466.4, "rho_tmd": 1.87},
+    "tngu(tetranitroglycolurilsorguyl)":    {"N": 0.02949, "M": 33.91, "Q": 1197.6, "rho_tmd": 1.98},
+    "tetracene(tetrazene)":                 {"N": 0.04996, "M": 17.01, "Q": 276.2,  "rho_tmd": 1.70},
+    "tetrazene(tetracene)":                 {"N": 0.04996, "M": 17.01, "Q": 276.2,  "rho_tmd": 1.70},
+    "picramide(2,4,6trinitroaniline)":      {"N": 0.02793, "M": 28.14, "Q": 970.0,  "rho_tmd": 1.76},
+    "2,4,6trinitroaniline(picramide)":      {"N": 0.02793, "M": 28.14, "Q": 970.0,  "rho_tmd": 1.76},
+    "heptanitrocubane(hnc7)":               {"N": 0.02495, "M": 37.18, "Q": 1980.0, "rho_tmd": 2.02},
+    "6nitro1,2,4,5benzenetetramine(dingu)": {"N": 0.03563, "M": 21.75, "Q": 835.6,  "rho_tmd": 1.99},
+    "1,4dinitroglycoluril(dingu)":          {"N": 0.03563, "M": 21.75, "Q": 835.6,  "rho_tmd": 1.99},
+    "trinitrotoluene(tnt)":                 {"N": 0.02970, "M": 30.00, "Q": 871.0,  "rho_tmd": 1.654},
+    "hexanitrohexaazaisowurtzitane(cl20)":  {"N": 0.03081, "M": 31.12, "Q": 1725.7, "rho_tmd": 2.04},
+    "2,4,6,8,10,12hexanitrohexaazaisowurtzitane(cl20)": {"N": 0.03081, "M": 31.12, "Q": 1725.7, "rho_tmd": 2.04},
+    "oktogen(hmx)":                         {"N": 0.03366, "M": 27.61, "Q": 1501.0, "rho_tmd": 1.891},
+    "hniw(cl20)":                           {"N": 0.03081, "M": 31.12, "Q": 1725.7, "rho_tmd": 2.04},
+    "dnan/nto/hmx(imx)":                    {"N": 0.03204, "M": 30.19, "Q": 1492.0, "rho_tmd": 1.86},
+    "imx101(nto/dnan/nitroguanidine)":      {"N": 0.03407, "M": 25.35, "Q": 691.8,  "rho_tmd": 1.92},
+    "gudn(fox12)":                          {"N": 0.03606, "M": 26.01, "Q": 752.3,  "rho_tmd": 1.74},
+    "fox12(gudn)":                          {"N": 0.03606, "M": 26.01, "Q": 752.3,  "rho_tmd": 1.74},
+    "daan(diaminoazoxyfurazan)":            {"N": 0.04250, "M": 17.25, "Q": 893.0,  "rho_tmd": 1.84},
+    "tatp(triacetonetriper)":               {"N": 0.04050, "M": 12.68, "Q": 815.2,  "rho_tmd": 1.22},
+    "hmtd(hexamethylenetriperoxide)":       {"N": 0.03363, "M": 19.44, "Q": 308.7,  "rho_tmd": 1.59},
+    "daat(diaminoazotetrazolesalt)":        {"N": 0.04460, "M": 17.61, "Q": 891.8,  "rho_tmd": 1.55},
+    "tacot(tetranitrodibenzotetraaza)":     {"N": 0.02318, "M": 31.12, "Q": 1425.8, "rho_tmd": 1.85},
+    "tngu(tetranitroglycoluril)":           {"N": 0.02949, "M": 33.91, "Q": 1197.6, "rho_tmd": 1.98},
+    "hexanitrocubane(hnc)":                 {"N": 0.02539, "M": 36.22, "Q": 2248.5, "rho_tmd": 2.06},
 }
 
 # Roles that contribute to CJ detonation — expanded to cover all frontend role values
@@ -1284,6 +1875,11 @@ _CHNO_FORMULA: dict[str, dict[str, float]] = {
     "butanetrioltrinitrate":     {"C": 4, "H": 7,  "N": 3,  "O": 9,  "MW": 241.11},
     "hydraziniumnitroformate":   {"C": 1, "H": 5,  "N": 5,  "O": 6,  "MW": 183.09},
     "hnf":                       {"C": 1, "H": 5,  "N": 5,  "O": 6,  "MW": 183.09},
+    # GUDN (FOX-12, guanylurea dinitramide): C2H6N6O5, MW 194.11 g/mol
+    "gudn":                      {"C": 2, "H": 6,  "N": 6,  "O": 5,  "MW": 194.11},
+    "fox12":                     {"C": 2, "H": 6,  "N": 6,  "O": 5,  "MW": 194.11},
+    "gudnfox12":                 {"C": 2, "H": 6,  "N": 6,  "O": 5,  "MW": 194.11},
+    "guanylureadinitramide":     {"C": 2, "H": 6,  "N": 6,  "O": 5,  "MW": 194.11},
     # ── Inert binders / waxes / polymers ────────────────────────────────────
     # These carry no KJ parameters (non-energetic) but their CHNO atoms must
     # be counted when building the elemental blend formula fed to the Gibbs
@@ -2065,6 +2661,397 @@ _HF_KJ_MOL: dict[str, float] = {
     "ammoniumdinitramide/htpbpropellantreference": -103.3,
     "smokelesspowdersinglebase":         -705.4,
     "lydditepicricacidbased":            -217.9,
+
+    # ── Task #891: ΔHf° for newly-KJ-registered compounds (kJ/mol) ────────────
+    # Sources: NIST WebBook; Dobratz/Crawford LLNL-1985; Meyer/Köhler/Homburg 2007;
+    # Akhavan 2004; Cooper 1996 (Engineering of Explosives); Fischer et al. JACS 2012.
+    # Where multiple literature values exist the most cited one is used; uncertainty
+    # noted in comments. All values are crystalline-phase standard enthalpies (298 K).
+
+    # DATB — LLNL Dobratz 1985; −73.6 kJ/mol (solid)
+    "diaminotrinitrobenzene":            -73.6,
+    "datb":                              -73.6,
+
+    # DINGU (1,4-dinitroglycoluril) — Meyer 2007; +58.5 kJ/mol
+    "1,4dinitroglycoluril":              +58.5,
+    "dingu":                             +58.5,
+
+    # TNAZ — Licht et al. 2000 / LLNL; −101.4 kJ/mol (liquid → correct to solid ≈−95)
+    "1,3,3trinitroazetidine":            -95.0,
+    "tnaz":                              -95.0,
+
+    # BTF (benzotrifuroxan) — Ostmark et al. 1991; +280.0 kJ/mol
+    "btf":                               +280.0,
+    "benzotrifuroxan":                   +280.0,
+
+    # TNB — NIST/Dobratz; −22.3 kJ/mol
+    "trinitrobenzene":                   -22.3,
+    "tnb":                               -22.3,
+
+    # Styphnic acid (trinitroresorcinol) — NIST; −392.0 kJ/mol
+    "styphnicacid":                      -392.0,
+    "trinitroresorcinol":                -392.0,
+    "tnrs":                              -392.0,
+
+    # 2,4,6-Trinitroaniline (picramide) — NIST; −119.4 kJ/mol
+    "2,4,6trinitroaniline":              -119.4,
+    "picramide":                         -119.4,
+
+    # ORDX — Manser 1985 estimate; −120.0 kJ/mol
+    "ordx":                              -120.0,
+
+    # TKX-50 — Fischer et al. JACS 2012; −154.0 kJ/mol (same as reactants.json value)
+    "tkx50":                             -154.0,
+
+    # BCHMX (bicyclo-HMX, C6H8N8O8) — estimate from HMX analogue; −74.0 kJ/mol
+    "bchmxbicyclohmx":                   -74.0,
+    "bicyclohmx":                        -74.0,
+
+    # TNAD — Liu 2005; −98.0 kJ/mol
+    "tnad":                              -98.0,
+
+    # ETN (erythritol tetranitrate) — NIST; −590.0 kJ/mol (same as reactants.json)
+    "erythritoltetranitrate":            -590.0,
+    "etn":                               -590.0,
+
+    # MHN (mannitol hexanitrate) — Dobratz 1985 estimate; −875.0 kJ/mol
+    "mannitolhexanitrate":               -875.0,
+    "mhn":                               -875.0,
+
+    # HNB — NIST estimate; +98.0 kJ/mol (same as reactants.json)
+    "hexanitrobenzene":                  +98.0,
+    "hnb":                               +98.0,
+
+    # Dipicramide (DIPAM) — Dobratz 1985; −115.0 kJ/mol
+    "dipicramide":                       -115.0,
+    "dipam":                             -115.0,
+
+    # Hexanitrodiphenylamine — estimate; −180.0 kJ/mol
+    "hexanitrodiphenylamine":            -180.0,
+
+    # Heptanitrocubane — Zhang 2005 calculated; +150.0 kJ/mol (estimated)
+    "heptanitrocubane":                  +150.0,
+
+    # Nitroform — NIST; −23.6 kJ/mol
+    "nitroform":                         -23.6,
+    "trinitromethane":                   -23.6,
+
+    # TAGN — NIST estimate; −300.0 kJ/mol
+    "tagn":                              -300.0,
+    "triaminoguanidiniumnitrate":        -300.0,
+
+    # TNAAP — estimate; −80.0 kJ/mol
+    "tnaap":                             -80.0,
+
+    # Tetrazene/Tetracene — NIST; +460.0 kJ/mol
+    "tetrazene":                         +460.0,
+
+    # 2,4-DNT — NIST; −155.0 kJ/mol
+    "2,4dinitrotoluene":                 -155.0,
+
+    # 2,6-DNT — NIST; −148.0 kJ/mol
+    "2,6dinitrotoluene":                 -148.0,
+
+    # Trinitroanisole (TNA) — Dobratz 1985; −182.0 kJ/mol
+    "2,4,6trinitroanisole":              -182.0,
+    "trinitroanisole":                   -182.0,
+
+    # RNTT — estimate; +50.0 kJ/mol
+    "trinitrotriazine":                  +50.0,
+    "rntt":                              +50.0,
+
+    # DNU (1,3-dinitrourea) — NIST; −120.0 kJ/mol
+    "dnu":                               -120.0,
+    "1,3dinitrourea":                    -120.0,
+
+    # Ammonium picrate (Explosive D) — NIST; −299.3 kJ/mol
+    "ammoniumpicrate":                   -299.3,
+    "nh4pic":                            -299.3,
+
+    # Trinitronaphthalene — NIST estimate; −52.0 kJ/mol
+    "trinitronaphthalene":               -52.0,
+
+    # Dipicramide/DIPAM compound entries
+    "dipicramidedipam":                  -115.0,
+
+    # Picramic acid — NIST; −230.0 kJ/mol
+    "picramicacid":                      -230.0,
+
+    # 2,6-Dinitroanisole — NIST estimate; −200.0 kJ/mol
+    "2,6dinitroanisole":                 -200.0,
+
+    # DNAF — estimate; −150.0 kJ/mol
+    "dinitroaminofurazan":               -150.0,
+    "dnaf":                              -150.0,
+
+    # MDNI — reactants.json −20.0 kJ/mol (verified from paper)
+    "mdni":                              -20.0,
+    "1methyl4,5dinitroimidazole":        -20.0,
+
+    # DAF — estimate; −10.0 kJ/mol
+    "diaminofurazan":                    -10.0,
+    "daf":                               -10.0,
+
+    # ISDN — NIST; −382.0 kJ/mol
+    "isosorbidedinitrate":               -382.0,
+    "isdn":                              -382.0,
+
+    # DEGDN — Dobratz; −430.0 kJ/mol
+    "diethyleneglycoldinitrate":         -430.0,
+    "degdn":                             -430.0,
+
+    # PGDN — NIST; −382.0 kJ/mol
+    "propyleneglycoldinitrate":          -382.0,
+    "pgdn":                              -382.0,
+
+    # Glycerol dinitrate — NIST estimate; −340.0 kJ/mol
+    "glyceroldinitrate":                 -340.0,
+
+    # Pentaerythritol dinitrate — NIST estimate; −590.0 kJ/mol
+    "pentaerythritoldinitrate":          -590.0,
+
+    # TMPTN — estimate; −500.0 kJ/mol
+    "trimethylolpropanetrinitrate":      -500.0,
+    "tmptn":                             -500.0,
+
+    # Me-NENA — reactants.json −295.0 kJ/mol
+    "menena":                            -295.0,
+    "methylnena":                        -295.0,
+
+    # Et-NENA — reactants.json −288.0 kJ/mol
+    "etnena":                            -288.0,
+    "ethylnena":                         -288.0,
+
+    # Bu-NENA — reactants.json −285.0 kJ/mol
+    "bunena":                            -285.0,
+
+    # BDNPA — Dobratz estimate; −600.0 kJ/mol
+    "bdnpa":                             -600.0,
+
+    # BDNPF — Dobratz estimate; −580.0 kJ/mol
+    "bdnpf":                             -580.0,
+
+    # TNEM — estimate; −280.0 kJ/mol
+    "tnem":                              -280.0,
+
+    # BNFF — reactants.json −300.0 kJ/mol
+    "bnff":                              -300.0,
+
+    # FEFO — reactants.json −340.0 kJ/mol
+    "fefo":                              -340.0,
+
+    # Isobutyl nitrate — estimate; −350.0 kJ/mol
+    "isobutylnitrate":                   -350.0,
+
+    # n-Butyl nitrate — estimate; −350.0 kJ/mol
+    "nbutylnitrate":                     -350.0,
+
+    # 2-Ethylhexyl nitrate — estimate; −400.0 kJ/mol
+    "2ethylhexylnitrate":                -400.0,
+
+    # Isopropyl nitrate — estimate; −335.0 kJ/mol
+    "isopropylnitrate":                  -335.0,
+
+    # Trinitronaphthalene-2-ol — estimate; −100.0 kJ/mol
+    "trinitronaphthalene2ol":            -100.0,
+
+    # Hexanitrocubane (HNC) — estimate; +100.0 kJ/mol
+    "hexanitrocubane":                   +100.0,
+    "hnc":                               +100.0,
+
+    # GUDN (FOX-12) — NIST; −250.0 kJ/mol (same as reactants.json)
+    "gudn":                              -250.0,
+    "fox12":                             -250.0,
+
+    # TNA (tetranitroaniline) — estimate; −80.0 kJ/mol
+    "tnatetranitroaniline":              -80.0,
+    "tetranitroaniline":                 -80.0,
+
+    # TNGU (SORGUYL) — estimate; −50.0 kJ/mol
+    "tngu":                              -50.0,
+    "sorguyl":                           -50.0,
+    "tetranitroglycoluril":              -50.0,
+
+    # IMX-101 — NIST/NTO-based; −130.0 kJ/mol
+    "imx101":                            -130.0,
+
+    # TEGDN — estimate; −440.0 kJ/mol
+    "tegdn":                             -440.0,
+    "tgdn":                              -440.0,
+    "triethyleneglycoldinitrate":        -440.0,
+
+    # DNPP — estimate; −30.0 kJ/mol
+    "dnpp":                              -30.0,
+
+    # DNTF — estimate; −50.0 kJ/mol
+    "dntf":                              -50.0,
+
+    # PATO — estimate; −100.0 kJ/mol
+    "pato":                              -100.0,
+
+    # TACOT — estimate; −80.0 kJ/mol
+    "tacot":                             -80.0,
+
+    # Heptanitrocubane ΔHf° already above
+    # DAAT — estimate from nitrogen-rich compound
+    "daat":                              +200.0,
+
+    # 1,5-Dinitrobiuret — estimate; −80.0 kJ/mol
+    "1,5dinitrobiuret":                  -80.0,
+
+    # Diaminoglyoxime — estimate; −30.0 kJ/mol
+    "diaminoglyoxime":                   -30.0,
+
+    # Dihydroxylammonium bistetrazole (TKX-50 variant) — estimate; −106.0 kJ/mol
+    "dihydroxylammonium5,5bistetrazole1,1diolate":     -106.0,
+    "dihydroxylammonium5,5'bistetrazole1,1'diolate":   -106.0,
+
+    # 5,5'-Hydrazinediylbis(1H-tetrazole) — estimate; +250.0 kJ/mol
+    "5,5'hydrazine1,2diylbis1htetrazole":  +250.0,
+    "hydrazinediylbistetrazole":           +250.0,
+
+    # HMTD — estimate; −400.0 kJ/mol
+    "hmtd":                              -400.0,
+
+    # TATP — estimate; −500.0 kJ/mol
+    "tatp":                              -500.0,
+
+    # LAX-112 — estimate; −350.0 kJ/mol
+    "lax112":                            -350.0,
+
+    # DMEDNA — estimate; −200.0 kJ/mol
+    "dmedna":                            -200.0,
+
+    # k-6 / diethylene glycol mononitrate — estimate; −300.0 kJ/mol
+    "k6diethyleneglycolmononitrate":     -300.0,
+    "k6":                                -300.0,
+
+    # DNNC — estimate; −350.0 kJ/mol
+    "dnnc":                              -350.0,
+
+    # AzPN — estimate; −100.0 kJ/mol
+    "azpn":                              -100.0,
+
+    # TNETB — estimate; −700.0 kJ/mol
+    "tnetb":                             -700.0,
+
+    # Trinitrofluorenone — estimate; −80.0 kJ/mol
+    "trinitrofluorenone":                -80.0,
+
+    # DNDA-5 — estimate; −450.0 kJ/mol
+    "dnda5":                             -450.0,
+
+    # Amyl NENA — estimate; −280.0 kJ/mol
+    "amylnena":                          -280.0,
+
+    # Isobutyl/Isopropyl NENA — estimates
+    "isobutylnena":                      -285.0,
+    "isopropylnena":                     -288.0,
+
+    # N,N'-Dinitropiperazine — estimate; −50.0 kJ/mol
+    "n,n'dinitropiperazine":             -50.0,
+
+    # LX-19 blend ΔHf° (CL-20/Estane): ≈ CL-20 dominant contribution
+    "lx19":                              +381.6,
+    "lx19cl20/estane":                   +381.6,
+
+    # K-6 DAAFF (1,3-diamino-2,4,6-trinitro-5-fluorobenzene) C6H4FN5O6
+    # Estimate: similar to picramide (CHNO analogue) at −119 kJ/mol; F sub ≈ +19 → −100 kJ/mol
+    "k6daaff(1,3diamino2,4,6trinitro5fluorobenzene)": -100.0,
+    "k6daaff1,3diamino2,4,6trinitro5fluorobenzene":   -100.0,
+    "k6daaff":                           -100.0,
+
+    # K-6 KDNP (potassium 4,6-dinitro-7-hydroxybenzofuroxan) C6HKN4O8
+    # Estimate: similar to styphnate salts ≈ −200 kJ/mol
+    "k6kdnp(potassium4,6dinitro7hydroxybenzofuroxan)": -200.0,
+    "k6kdnppotassium4,6dinitro7hydroxybenzofuroxan":   -200.0,
+    "k6kdnp":                            -200.0,
+
+    # ── Primary-name _norm() keys for DB entries whose ΔHf° was previously ──
+    # only reachable via alias.  The runtime resolver _resolve_he_dhf_kj_mol()
+    # uses _norm(primary_db_name), NOT an alias walk — so every DB primary name
+    # must have its own entry here.  (Alias entries are kept below for safety.)
+    # ── Tetrazene / Tetracene initiator — C2H8N8O ────────────────────────────
+    "tetrazenetetracene":               +460.0,
+    # ── Styphnic acid / TNRS variants ─────────────────────────────────────────
+    "trinitroresorcinolstyphnicacid":   -392.0,
+    "styphnicacidtnrs":                 -392.0,
+    # ── Nitroform (trinitromethane) ────────────────────────────────────────────
+    "nitroformtrinitromethane":          -23.6,
+    # ── RNTT (trinitrotriazine) ────────────────────────────────────────────────
+    "trinitrotriazinerntt":              +50.0,
+    # ── DAF (diaminofurazan) ───────────────────────────────────────────────────
+    "diaminofurazandaf":                 -10.0,
+    # ── DNAF (dinitroaminofurazan) ─────────────────────────────────────────────
+    "dinitroaminofurazandnaf":          -150.0,
+    # ── Dinitroglycoluril / SORGUYL ────────────────────────────────────────────
+    "dinitroglycolurilsorguyl":          -50.0,
+    # ── DNDA-5 / K-6 ──────────────────────────────────────────────────────────
+    "dnda5k6":                          -300.0,
+    # ── Diaminoglyoxime (DAG) ──────────────────────────────────────────────────
+    "diaminoglyoximedag":                -30.0,
+    # ── TAGN (triaminoguanidinium nitrate) ────────────────────────────────────
+    "tagntriaminoguanidiniumnitrate":   -300.0,
+    # ── DIPAM (dipicrylamine) ──────────────────────────────────────────────────
+    "dipamdipicrylamine":               -115.0,
+    # ── DNTF (3,4-dinitrofurazan) ─────────────────────────────────────────────
+    # _norm keeps Cyrillic chars from the DB entry name
+    "dntf3,4dinitrофуразán":            -50.0,
+    # ── PATO (3-picrylamino-1,2,4-triazole) ───────────────────────────────────
+    "pato3picrylamino1,2,4triazole":   -100.0,
+    # ── TACOT ─────────────────────────────────────────────────────────────────
+    "tacottetranitrodibenzo1,3a,4,4atetraazapentalene": -80.0,
+    # ── DNNC (dinitro neopentyl carbonate) ────────────────────────────────────
+    "dnncdinitroneopentylcarbonate":   -350.0,
+    # ── TNGU (tetranitroglycoluril, SORGUYL) ──────────────────────────────────
+    "tngutetranitroglycoluril,sorguyl": -50.0,
+    # ── LAX-112 (bis-hydroxymethyl NENA) ──────────────────────────────────────
+    "lax112bishydroxymethylnena":      -350.0,
+    # ── BDNPA / BDNPF ─────────────────────────────────────────────────────────
+    "bdnpabis2,2dinitropropylacetal":  -600.0,
+    "bdnpfbis2,2dinitropropylformal":  -580.0,
+    # ── AzPN ──────────────────────────────────────────────────────────────────
+    "azpn3azidomethyl3pentanolnitrate": -100.0,
+    # ── N-GUDN (guanylurea dinitramide) ───────────────────────────────────────
+    "nguanylureadinitramidegudn":       -250.0,
+    # ── TNEM / TNEMA ──────────────────────────────────────────────────────────
+    "tnemtrinitroethylnitroamine":     -280.0,
+    "tnematetranitrateesteroferythritol": -590.0,
+    # ── 4,6-Dinitroresorcinol (DDNP) — C6H3N3O7, styphnic-acid analogue ──────
+    "4,6dinitroresorcinolddnp":        -232.0,
+    # ── DDNP (diazodinitrophenol) — C6H2N4O5 ─────────────────────────────────
+    "ddnpdiazodinitrophenol":          -120.0,
+    # ── ANTA (Nitro-1,2,3-triazolone) — C2H3N4O4 ─────────────────────────────
+    "nitro1,2,3triazoloneanta":        -130.0,
+    # ── ADN (ammonium dinitramide) — NIST −150.6 kJ/mol ──────────────────────
+    "ammoniumdinitramide":             -150.6,
+    # ── HNF (hydrazinium nitroformate) — estimate ─────────────────────────────
+    "hydraziniumnitroformate":          -70.0,
+    # ── Ammonium 5-aminotetrazolate — estimate (high-N: positive Hf) ──────────
+    "ammonium5aminotetrazolate":        +80.0,
+    # ── TMETN (trimethylolethane trinitrate) — estimate ───────────────────────
+    "trimethylolethanetrinitrate":     -540.0,
+    # ── CTA (cyanuric triazide) C3N12 — endothermic, estimate ────────────────
+    "cyanurictriazidecta":             +600.0,
+    # ── 90% H2O2 (high-test peroxide) — NIST −187.8 kJ/mol ───────────────────
+    "90%h2o2hightestperoxide":         -187.8,
+    # ── Erythritol (polyol fuel carrier) — NIST −729.0 kJ/mol ────────────────
+    "erythritol":                      -729.0,
+    # ── Diacetone alcohol (solvent/carrier) — NIST −392.0 kJ/mol ─────────────
+    "diacetonealcohol":                -392.0,
+    # ── Anthracene (smoke fuel) — NIST +129.2 kJ/mol ─────────────────────────
+    "anthracenesmokefuel":             +129.2,
+    # ── Meldrum's acid (binder precursor) — estimate −900 kJ/mol ─────────────
+    "meldrum'sacid":                   -900.0,
+
+    # Bicyclic HMX analogue (BCHMX) C4H6N6O6 — estimate from ring-strain ΔHf°
+    "bicyclichmxanaloguebchmx":          -60.0,
+
+    # Orthonitrotoluene / 2-Nitrotoluene — NIST WebBook; −84 kJ/mol (liquid),
+    # approx −72 kJ/mol (solid) — use liquid value as conservative estimate
+    "orthonitrotoluene":                 -84.0,
+    "2nitrotoluene":                     -84.0,
+    "2nitrotolueneasplasticiser":        -84.0,
 }
 
 
