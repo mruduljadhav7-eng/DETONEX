@@ -276,6 +276,10 @@ interface PropellantIngredient {
   cas?: string;
   /** Standard enthalpy of formation at 298 K, kJ/mol (Dobratz / NIST) */
   hf_kj_mol?: number;
+  /** "literature" (curated/user-entered) or "computed" (SMILES group-contribution estimate, task #885) */
+  hf_source?: string;
+  /** Cross-validated uncertainty band for a computed ΔHf°, kJ/mol */
+  hf_uncertainty_kj_mol?: number;
   /** Oxygen balance, % (standard formula: OB% = 1600/MW × (O − 2C − H/2)) */
   ob_pct?: number;
   /** Literature source keys (e.g. ["Dobratz1985", "NIST"]) */
@@ -512,6 +516,8 @@ function dbItemToIngredient(item: Record<string, unknown>): PropellantIngredient
     custom_id: (item.id as number | null) ?? undefined,
     cas: (item.cas as string | null) ?? undefined,
     hf_kj_mol: (item.hf_kj_mol as number | null) ?? undefined,
+    hf_source: (item.hf_source as string | null) ?? undefined,
+    hf_uncertainty_kj_mol: (item.hf_uncertainty_kj_mol as number | null) ?? undefined,
     ob_pct: (item.oxygen_balance_pct as number | null) ?? undefined,
     sources: Array.isArray(item.sources) ? (item.sources as string[]) : undefined,
   };
@@ -18237,7 +18243,7 @@ function SupportedIngredientsPanel() {
   );
   const [dbReactionCount, setDbReactionCount] = useState<number | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
-  const [addForm, setAddForm] = useState({ name: "", short: "", formula: "", role: "oxidiser", density: "", mw: "", cea_alias: "" });
+  const [addForm, setAddForm] = useState({ name: "", short: "", formula: "", role: "oxidiser", density: "", mw: "", cea_alias: "", smiles: "", hf_kj_mol: "" });
   const [addSaving, setAddSaving] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
@@ -18442,6 +18448,8 @@ function SupportedIngredientsPanel() {
           molecular_weight: addForm.mw ? parseFloat(addForm.mw) : null,
           cea_species_name: addForm.cea_alias.trim() || null,
           aliases: addForm.short.trim() ? [addForm.short.trim()] : [],
+          smiles: addForm.smiles.trim() || null,
+          hf_kj_mol: addForm.hf_kj_mol.trim() ? parseFloat(addForm.hf_kj_mol) : null,
         }),
       });
       if (!resp.ok) {
@@ -18462,7 +18470,7 @@ function SupportedIngredientsPanel() {
           if (data.total != null) setDbComponentTotal(data.total);
         }
       }
-      setAddForm({ name: "", short: "", formula: "", role: "oxidiser", density: "", mw: "", cea_alias: "" });
+      setAddForm({ name: "", short: "", formula: "", role: "oxidiser", density: "", mw: "", cea_alias: "", smiles: "", hf_kj_mol: "" });
       setShowAddForm(false);
     } catch {
       setAddError("Network error — is the ballistics engine running?");
@@ -18706,6 +18714,7 @@ function SupportedIngredientsPanel() {
                       const rxn = reactantMap.get(_normKey(ing.name));
                       const cas     = ing.cas     ?? rxn?.cas     ?? null;
                       const hfKj    = ing.hf_kj_mol ?? rxn?.hf_kj_mol ?? null;
+                      const hfComputed = ing.hf_kj_mol != null && ing.hf_source === "computed";
                       const obPct   = ing.ob_pct  ?? rxn?.oxygen_balance_pct ?? null;
                       const sources = ing.sources  ?? rxn?.sources ?? [];
                       return (
@@ -18759,9 +18768,23 @@ function SupportedIngredientsPanel() {
                               </div>
                             )}
                             {hfKj != null && (
-                              <div className="text-right" title="Standard enthalpy of formation at 298 K">
-                                <div className={cn("text-xs font-mono font-semibold", hfKj < 0 ? "text-sky-700 dark:text-sky-400" : "text-amber-600 dark:text-amber-400")}>{hfKj >= 0 ? "+" : ""}{hfKj.toFixed(1)}</div>
-                                <div className="text-[11px] text-muted-foreground/40 tracking-wide">kJ/mol</div>
+                              <div
+                                className="text-right"
+                                title={
+                                  hfComputed
+                                    ? `Estimated from SMILES structure (group-contribution model), not a published literature value. Cross-validated uncertainty: ±${(ing.hf_uncertainty_kj_mol ?? 79).toFixed(0)} kJ/mol.`
+                                    : "Standard enthalpy of formation at 298 K"
+                                }
+                              >
+                                <div className="flex items-center justify-end gap-1">
+                                  <div className={cn("text-xs font-mono font-semibold", hfKj < 0 ? "text-sky-700 dark:text-sky-400" : "text-amber-600 dark:text-amber-400")}>{hfKj >= 0 ? "+" : ""}{hfKj.toFixed(1)}</div>
+                                  {hfComputed && (
+                                    <span className="px-1 py-0 text-[9px] font-bold bg-violet-500/10 border border-violet-500/30 text-violet-600 dark:text-violet-400 rounded uppercase tracking-wide leading-4">est.</span>
+                                  )}
+                                </div>
+                                <div className="text-[11px] text-muted-foreground/40 tracking-wide">
+                                  kJ/mol{hfComputed ? ` ±${(ing.hf_uncertainty_kj_mol ?? 79).toFixed(0)}` : ""}
+                                </div>
                               </div>
                             )}
                             {ing.is_custom && ing.custom_id != null && (
@@ -18876,6 +18899,32 @@ function SupportedIngredientsPanel() {
                       className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
                     />
                   </label>
+                  <label className="space-y-1">
+                    <span className="text-[13px] font-bold text-foreground uppercase tracking-wide">ΔHf° (kJ/mol, literature)</span>
+                    <input
+                      type="number"
+                      value={addForm.hf_kj_mol}
+                      onChange={e => setAddForm(f => ({ ...f, hf_kj_mol: e.target.value }))}
+                      placeholder="Leave blank to estimate from SMILES"
+                      step={0.1}
+                      className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-[13px] font-bold text-foreground uppercase tracking-wide">SMILES</span>
+                    <input
+                      type="text"
+                      value={addForm.smiles}
+                      onChange={e => setAddForm(f => ({ ...f, smiles: e.target.value }))}
+                      placeholder="e.g. C1N(CN(CN1[N+](=O)[O-])[N+](=O)[O-])[N+](=O)[O-]"
+                      className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded text-xs text-foreground font-mono focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    />
+                  </label>
+                  <p className="col-span-2 text-[11px] text-muted-foreground/55 leading-snug -mt-1">
+                    No published ΔHf° for this compound? Provide a SMILES structure (CHNO elements only) and the
+                    engine will estimate ΔHf° from molecular structure (typical accuracy ±79 kJ/mol, cross-validated —
+                    always labelled "estimated", never treated as a literature value).
+                  </p>
                 </div>
                 {addError && (
                   <p className="text-xs text-red-500 dark:text-red-400">{addError}</p>

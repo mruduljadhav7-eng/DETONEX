@@ -45,25 +45,25 @@ args = "stabiliser-kinetics"
 name = "Chemistry Engine"
 author = "agent"
 
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd services/chem-engine && python3 main.py"
-waitForPort = 8090
-
 [workflows.workflow.metadata]
 outputType = "console"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd services/chem-engine && /home/runner/workspace/.pythonlibs/bin/python3 main.py"
+waitForPort = 8090
 
 [[workflows.workflow]]
 name = "Ballistics Engine"
 author = "agent"
 
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd services/ballistics-engine && python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8001"
-waitForPort = 8001
-
 [workflows.workflow.metadata]
 outputType = "console"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd services/ballistics-engine && /home/runner/workspace/.pythonlibs/bin/python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8001"
+waitForPort = 8001
 
 [[workflows.workflow]]
 name = "engine-tests"
@@ -98,7 +98,7 @@ timeoutMs = 360000
 
 [nix]
 channel = "stable-25_05"
-packages = ["arrow-cpp", "glibcLocales", "libiconv", "libxcrypt", "pkg-config", "postgresql", "xsimd"]
+packages = ["arrow-cpp", "cairo", "catch2", "comic-neue", "coordgenlibs", "eigen", "glibcLocales", "inchi", "libcint", "libiconv", "libxc", "libxcrypt", "maeparser", "pkg-config", "postgresql", "rapidjson", "xcfun", "xsimd"]
 
 [[ports]]
 localPort = 8001
@@ -135,7 +135,3 @@ externalPort = 5173
 [[ports]]
 localPort = 24265
 externalPort = 4200
-
-[[ports]]
-localPort = 25441
-externalPort = 6000

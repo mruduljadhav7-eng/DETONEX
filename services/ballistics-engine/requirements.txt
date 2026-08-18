@@ -12,3 +12,4 @@ alembic==1.15.2
 rocketcea==1.2.1
 scikit-learn==1.6.1
 aiosqlite
+rdkit

@@ -21,4 +21,7 @@ dependencies = [
     "rocketcea>=1.2.1",
     "orjson==3.10.16",
     "psycopg[binary]==3.2.6",
+    "rdkit>=2023.9.6",
+    "pytest>=9.1.1",
+    "pytest-subtests>=0.15.0",
 ]

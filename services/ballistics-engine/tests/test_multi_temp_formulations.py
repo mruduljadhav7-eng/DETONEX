@@ -855,11 +855,12 @@ class TestFormulaFillIn:
         formula."""
         import subprocess
         import os
+        import sys
         script = os.path.join(
             os.path.dirname(__file__), "..", "scripts", "check_reactants_formulas.py"
         )
         result = subprocess.run(
-            ["python3", script],
+            [sys.executable, script],
             capture_output=True,
             text=True,
             cwd=os.path.join(os.path.dirname(__file__), ".."),

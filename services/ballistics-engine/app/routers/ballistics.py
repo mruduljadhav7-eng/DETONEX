@@ -115,6 +115,59 @@ def _normalize_component_name(name: str) -> str:
     return name.lower().strip().replace("-", " ").replace("_", " ")
 
 
+def _norm_key(name: str) -> str:
+    """Mirror detonation.py::_norm() so lookup keys match exactly."""
+    return name.strip().lower().replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
+
+
+def _fetch_custom_hf_data(comps: list[dict]) -> tuple[dict[str, dict[str, float]], dict[str, float]]:
+    """For any component name that matches a custom ingredient with a
+    computed/literature ΔHf° on file (task #885), build the
+    (custom_chno, custom_hf_kj_g) lookups compute_cj() consults for the
+    binder/filler diluent path. Returns empty dicts on any error (non-fatal
+    — the detonation model still falls back to its existing behaviour for
+    unresolvable compounds).
+    """
+    custom_chno: dict[str, dict[str, float]] = {}
+    custom_hf_kj_g: dict[str, float] = {}
+    names = {(c.get("component") or "").strip() for c in comps}
+    names.discard("")
+    if not names:
+        return custom_chno, custom_hf_kj_g
+    try:
+        from sqlalchemy.orm import sessionmaker
+        from app.services.custom_ingredients import list_custom_ingredients
+        engine = _get_engine()
+        if engine is None:
+            return custom_chno, custom_hf_kj_g
+        db_session = sessionmaker(bind=engine, autocommit=False, autoflush=False)()
+        try:
+            rows = list_custom_ingredients(db_session)
+        finally:
+            db_session.close()
+        target_keys = {_norm_key(n) for n in names}
+        for row in rows:
+            row_name = row.get("name_common") or ""
+            if _norm_key(row_name) not in target_keys:
+                continue
+            hf_kj_mol = row.get("hf_kj_mol")
+            mw = row.get("molecular_weight")
+            if hf_kj_mol is None or not mw or mw <= 0:
+                continue
+            key = _norm_key(row_name)
+            custom_hf_kj_g[key] = float(hf_kj_mol) / float(mw)
+            formula = row.get("formula")
+            if formula:
+                from app.services.detonation import _parse_formula_chno
+                chno = _parse_formula_chno(formula)
+                if chno is not None:
+                    custom_chno[key] = chno
+    except Exception as exc:
+        logger.warning("_fetch_custom_hf_data failed (non-fatal): %s", exc)
+        return {}, {}
+    return custom_chno, custom_hf_kj_g
+
+
 def _fallback_reference_law_result(
     propellant_class: str,
     comps: list[dict],
@@ -1463,10 +1516,13 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
     # ── CJ detonation model (Kamlet-Jacobs, high-energy formulations only) ─
     detonation: DetonationResult | None = None
     try:
+        _custom_chno, _custom_hf_kj_g = _fetch_custom_hf_data(comps)
         det_raw = compute_cj(
             comps,
             custom_jwl=dict(req.custom_jwl) if req.custom_jwl else None,
             initial_temp_c=req.initial_temp_c,
+            custom_chno=_custom_chno or None,
+            custom_hf_kj_g=_custom_hf_kj_g or None,
         )
         if det_raw is not None:
             detonation = DetonationResult(**det_raw)

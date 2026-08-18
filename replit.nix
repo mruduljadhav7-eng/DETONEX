@@ -1,5 +1,7 @@
 {pkgs}: {
   deps = [
+    pkgs.glibc
+    pkgs.gcc-unwrapped
     pkgs.gfortran
     pkgs.libgbm
     pkgs.at-spi2-core

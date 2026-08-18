@@ -2704,6 +2704,8 @@ def compute_cj(
     components: list[dict[str, Any]],
     custom_jwl: dict[str, dict[str, float]] | None = None,
     initial_temp_c: float = 25.0,
+    custom_chno: dict[str, dict[str, float]] | None = None,
+    custom_hf_kj_g: dict[str, float] | None = None,
 ) -> dict[str, Any] | None:
     """
     Compute Chapman-Jouguet detonation parameters for a multi-component
@@ -2724,6 +2726,17 @@ def compute_cj(
             are compound names (case-insensitive); values must contain A, B,
             R1, R2, omega, E0, rho0.  Overrides take priority over the
             built-in _JWL_PARAMS and are flagged source='user' in the result.
+        custom_chno: optional per-compound CHNO formula for custom ingredients
+            that aren't in _CHNO_FORMULA / reactants.json (task #885). Keys
+            are _norm()-style compound names; values are {"C","H","N","O","MW"}
+            dicts (same shape as _parse_formula_chno's return). Consulted only
+            for components that don't already resolve as a detonating HE
+            (i.e. the binder/filler diluent path) — never overrides a
+            curated formula.
+        custom_hf_kj_g: optional per-compound ΔHf° (kJ/g) for the same
+            custom-ingredient diluent path, alongside custom_chno — e.g. a
+            SMILES-estimated value from app/services/hf_estimation.py.
+            Consulted only when the name has no entry in _BINDER_DHF_KJ_G.
         initial_temp_c: initial (storage/deployment) temperature of the
             formulation in °C.  Default 25 °C (standard lab reference).
             Valid range: −80 to +100 °C.
@@ -2798,7 +2811,11 @@ def compute_cj(
         w = float(comp.get("mass_fraction") or 0) / w_total
         if w <= 0:
             continue
-        chno = _CHNO_FORMULA.get(_norm(name)) or _REACTANT_CHNO_CACHE.get(_norm(name))
+        chno = (
+            _CHNO_FORMULA.get(_norm(name))
+            or _REACTANT_CHNO_CACHE.get(_norm(name))
+            or (custom_chno.get(_norm(name)) if custom_chno else None)
+        )
         if chno is None:
             continue
         mw = chno.get("MW") or 0.0
@@ -2812,6 +2829,11 @@ def compute_cj(
         if n_gas_g <= 0:
             continue
         hf_kj_g = _BINDER_DHF_KJ_G.get(_norm(name))
+        if hf_kj_g is None and custom_hf_kj_g:
+            # SMILES-estimated ΔHf° for a custom ingredient with no literature
+            # value (task #885) — replaces the previous silent zero/inert
+            # treatment for such compounds.
+            hf_kj_g = custom_hf_kj_g.get(_norm(name))
         q_cal_g = (
             _kj_heat_of_decomposition_cal_g(hf_kj_g, products)
             if hf_kj_g is not None else 0.0
@@ -3195,6 +3217,12 @@ def compute_cj(
                 continue
             _ckey  = _norm(_cname)
             _cchno = _resolve_binder_chno(_cname)
+            if _cchno is None and custom_chno:
+                # SMILES-derived CHNO formula for a custom ingredient with no
+                # literature/reactants.json entry (task #885) — otherwise this
+                # loop would treat it as fully unresolved and exclude its
+                # atoms from the Gibbs solver.
+                _cchno = custom_chno.get(_ckey)
             if _cchno is None:
                 # Truly unknown — note it for the warning emitted after the loop.
                 if _cw / w_total >= 0.01:   # only warn for ≥ 1 % mass fraction
@@ -3213,6 +3241,11 @@ def compute_cj(
             _blend_O += _cmol * _cchno.get("O", 0)
             # _he_mw_inv intentionally unchanged: mol/mol column stays on HE basis.
             _c_hf_kj_g = _BINDER_DHF_KJ_G.get(_ckey)
+            if _c_hf_kj_g is None and custom_hf_kj_g:
+                # SMILES-estimated ΔHf° for a custom ingredient with no
+                # literature value (task #885) — same fallback as the
+                # Kamlet-Jacobs diluent path above.
+                _c_hf_kj_g = custom_hf_kj_g.get(_ckey)
             if _c_hf_kj_g is not None:
                 _binder_hf_kj_g_he += _cfrac * _c_hf_kj_g
 

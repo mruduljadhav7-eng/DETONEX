@@ -30,14 +30,23 @@ set -euo pipefail
 
 ENGINE_DIR="services/ballistics-engine"
 
+# Use the explicit .pythonlibs interpreter rather than bare `python`/`python3`.
+# Depending on which Nix packages are installed, a generic `python3` module
+# can shadow it on PATH with an ABI-incompatible interpreter (e.g. Python
+# 3.12 when the installed native extensions — pydantic_core, rdkit, numpy —
+# were compiled for the project's pinned Python 3.11), causing
+# "ModuleNotFoundError" / "No module named pytest" failures that have nothing
+# to do with the test suite itself.
+PYTHON_BIN="/home/runner/workspace/.pythonlibs/bin/python3"
+
 if [[ ! -d "$ENGINE_DIR/tests" ]]; then
   echo "[run-engine-tests] $ENGINE_DIR/tests not found — skipping." >&2
   exit 0
 fi
 
 echo "[run-engine-tests] validating reactants.yaml (CAS + OB%)..."
-python3 scripts/validate-reactants.py
+"$PYTHON_BIN" scripts/validate-reactants.py
 
 echo "[run-engine-tests] running ballistics-engine pytest suite..."
 cd "$ENGINE_DIR"
-exec python -m pytest tests/ -q --tb=short
+exec "$PYTHON_BIN" -m pytest tests/ -q --tb=short

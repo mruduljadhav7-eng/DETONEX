@@ -30,6 +30,12 @@ def _row_to_dict(row: Any) -> dict[str, Any]:
         "molecular_weight": row.molecular_weight,
         "cea_species_name": row.cea_species_name,
         "notes_short": row.notes_short,
+        "smiles": getattr(row, "smiles", None),
+        "hf_kj_mol": getattr(row, "hf_kj_mol", None),
+        "hf_uncertainty_kj_mol": getattr(row, "hf_uncertainty_kj_mol", None),
+        "hf_source": getattr(row, "hf_source", None),
+        "hf_compute_status": getattr(row, "hf_compute_status", None),
+        "hf_compute_error": getattr(row, "hf_compute_error", None),
         "is_active": row.is_active,
         "created_at": row.created_at.isoformat() if row.created_at else None,
         "is_custom": True,
@@ -60,17 +66,70 @@ def create_custom_ingredient(db: Session, data: dict[str, Any]) -> dict[str, Any
     else:
         aliases_str = "[]"
 
+    formula = data.get("formula") or None
+    smiles = (data.get("smiles") or "").strip() or None
+    molecular_weight = _float_or_none(data.get("molecular_weight"))
+
+    # ΔHf° (task #885): if the caller already knows a literature value, use
+    # it as-is (hf_source="literature"). Otherwise, if a SMILES structure is
+    # given, estimate ΔHf° via the group-contribution model — explicitly
+    # labelled "computed" with its uncertainty, never presented as
+    # equivalent to a literature figure. No SMILES and no manual value ->
+    # leave everything None (existing "no data on file" behaviour;
+    # unchanged for backward compatibility).
+    hf_kj_mol = _float_or_none(data.get("hf_kj_mol"))
+    hf_uncertainty_kj_mol: float | None = None
+    hf_source: str | None = None
+    hf_compute_status: str | None = None
+    hf_compute_error: str | None = None
+
+    if hf_kj_mol is not None:
+        hf_source = "literature"
+    elif smiles:
+        from app.services.hf_estimation import estimate_hf_from_smiles, HfEstimationError
+
+        try:
+            est = estimate_hf_from_smiles(smiles)
+            hf_kj_mol = est.hf_kj_mol
+            hf_uncertainty_kj_mol = est.uncertainty_kj_mol
+            hf_source = "computed"
+            hf_compute_status = "ok"
+            if not formula:
+                formula = est.formula
+            if molecular_weight is None:
+                molecular_weight = est.molecular_weight
+            logger.info(
+                "Custom ingredient %r: ΔHf° estimated from SMILES -> %.1f ± %.0f kJ/mol",
+                name, hf_kj_mol, hf_uncertainty_kj_mol,
+            )
+        except HfEstimationError as exc:
+            # Explicit failure, never a silent zero/guess — the ingredient
+            # is still created (so the engineer doesn't lose their other
+            # inputs) but with hf_kj_mol left None and the error recorded.
+            hf_compute_status = "error"
+            hf_compute_error = str(exc)
+            logger.warning(
+                "Custom ingredient %r: ΔHf° estimation from SMILES failed: %s",
+                name, exc,
+            )
+
     row = CustomIngredient(
         name_common=name,
         name_short=data.get("name_short") or None,
-        formula=data.get("formula") or None,
+        formula=formula,
         role_primary=(data.get("role_primary") or "fuel").strip(),
         category=data.get("category") or None,
         aliases=aliases_str,
         density_g_cm3=_float_or_none(data.get("density_g_cm3")),
-        molecular_weight=_float_or_none(data.get("molecular_weight")),
+        molecular_weight=molecular_weight,
         cea_species_name=(data.get("cea_species_name") or "").strip() or None,
         notes_short=(data.get("notes_short") or "").strip() or None,
+        smiles=smiles,
+        hf_kj_mol=hf_kj_mol,
+        hf_uncertainty_kj_mol=hf_uncertainty_kj_mol,
+        hf_source=hf_source,
+        hf_compute_status=hf_compute_status,
+        hf_compute_error=hf_compute_error,
         is_active=True,
     )
     db.add(row)
