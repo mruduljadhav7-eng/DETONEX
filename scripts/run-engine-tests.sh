@@ -47,6 +47,9 @@ fi
 echo "[run-engine-tests] validating reactants.yaml (CAS + OB%)..."
 "$PYTHON_BIN" scripts/validate-reactants.py
 
+echo "[run-engine-tests] detonation registration completeness gate (task #888)..."
+(cd "$ENGINE_DIR" && "$PYTHON_BIN" scripts/audit_detonation_registration.py)
+
 echo "[run-engine-tests] running ballistics-engine pytest suite..."
 cd "$ENGINE_DIR"
 exec "$PYTHON_BIN" -m pytest tests/ -q --tb=short

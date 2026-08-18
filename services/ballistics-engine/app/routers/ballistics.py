@@ -66,7 +66,11 @@ from app.schemas.ballistics import (
 )
 from app.services.ageing import compute_ageing, compute_ageing_mission_profile, REGION_PRESETS
 from app.services.bkw_calibration_data import EXPLO5_REFERENCE, validate_result as _bkw_validate_result
-from app.services.detonation import compute_cj, has_detonating_components
+from app.services.detonation import (
+    compute_cj,
+    detonation_gate_diagnostics,
+    has_detonating_components,
+)
 from app.services.grain_geometry import compute_burn_profile
 from app.services.interior_ballistics import rocket_motor_metrics, simulate_gun_charge
 from app.services.kinetics import estimate_blend_kinetics
@@ -1133,6 +1137,16 @@ async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
 
     custom_aliases = _fetch_custom_aliases()
     tc = compute_thermochemistry(comps, req.propellant_class, req.chamber_pressure_mpa, extra_aliases=custom_aliases or None)
+
+    # ── Detonation registration gate (task #888) ──────────────────────────
+    # When EVERY detonating-role component lacks KJ registration compute_cj
+    # returns None and the response would silently have no detonation
+    # section. Surface a named warning through the thermochem
+    # validation-warnings channel (rendered by validity notes / details).
+    # Must run BEFORE the details dict is built so the warning is included.
+    _det_gate_warnings = detonation_gate_diagnostics(comps)
+    if _det_gate_warnings:
+        tc["validation_warnings"] = list(tc.get("validation_warnings") or []) + _det_gate_warnings
 
     # ── Non-equilibrium nozzle corrections (Task #42) ─────────────────────────
     nozzle_eps = float(req.nozzle_expansion_ratio or 10.0)

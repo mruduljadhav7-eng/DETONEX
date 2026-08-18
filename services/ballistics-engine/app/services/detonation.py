@@ -828,11 +828,56 @@ _KJ_PARAMS: dict[str, dict[str, float]] = {
     "bttn": {
         "N": 0.02960, "M": 26.80, "Q": 1320.0, "rho_tmd": 1.520,
     },
+    # Exact-name keys for paren/locant-qualified DB primary names that defeat
+    # the prefix passes in _resolve_kj (task #888). Values mirror their
+    # canonical siblings above/below.
+    "1,2,4-butanetriol trinitrate": {
+        "N": 0.02960, "M": 26.80, "Q": 1320.0, "rho_tmd": 1.520,
+    },
+    "trimethylolethane trinitrate": {
+        "N": 0.03050, "M": 26.50, "Q": 1380.0, "rho_tmd": 1.470,
+    },
+    "copper(i) azide": {
+        "N": 0.0072, "M": 28.0, "Q": 375.0, "rho_tmd": 4.0,
+    },
+    "cupric azide": {
+        "N": 0.0072, "M": 28.0, "Q": 375.0, "rho_tmd": 4.0,
+    },
+    "mercury(ii) fulminate": {
+        "N": 0.0053, "M": 28.0, "Q": 418.0, "rho_tmd": 4.43,
+    },
+    "cellulose nitrate": {
+        "N": 0.02900, "M": 26.00, "Q": 1090.0, "rho_tmd": 1.670,
+    },
+    "nitrated cotton": {
+        "N": 0.02900, "M": 26.00, "Q": 1090.0, "rho_tmd": 1.670,
+    },
     "hnab": {
         "N": 0.02800, "M": 29.00, "Q":  920.0, "rho_tmd": 1.747,
     },
     "picryl chloride": {
         "N": 0.02700, "M": 29.50, "Q":  850.0, "rho_tmd": 1.797,
+    },
+    # Picric acid (2,4,6-trinitrophenol) — KJ H2O(g)/CO2 arbitrary
+    # decomposition from C6H3N3O7, ΔHf° −217.9 kJ/mol (task #888):
+    # 1.5 N2 + 1.5 H2O + 2.75 CO2 + 3.25 C(s).
+    "picric acid": {
+        "N": 0.02510, "M": 33.06, "Q": 1280.0, "rho_tmd": 1.767,
+    },
+    "trinitrophenol": {
+        "N": 0.02510, "M": 33.06, "Q": 1280.0, "rho_tmd": 1.767,
+    },
+    "lyddite": {
+        "N": 0.02510, "M": 33.06, "Q": 1280.0, "rho_tmd": 1.767,
+    },
+    # Ballistite — NC(13.25 % N)/NG 50/50 nominal; KJ params derived from the
+    # blend CHNO/ΔHf° registered in _CHNO_FORMULA/_HF_KJ_MOL (task #888).
+    "ballistite": {
+        "N": 0.03073, "M": 30.91, "Q": 1430.0, "rho_tmd": 1.630,
+    },
+    # Single-base smokeless powder ≈ NC 13.15 % N (task #888).
+    "smokeless powder": {
+        "N": 0.02955, "M": 29.93, "Q": 1261.0, "rho_tmd": 1.660,
     },
     "cyhxyl": {
         "N": 0.03400, "M": 27.00, "Q": 1530.0, "rho_tmd": 1.820,
@@ -1405,6 +1450,43 @@ _CHNO_FORMULA: dict[str, dict[str, float]] = {
     "polyethyleneglycolpeg6000":{"C": 271.600,"H": 545.199,"N": 0,"O": 136.800,"MW": 6000.0},
     "polyethyleneglycol8000":    {"C": 362.405,"H": 726.811,"N": 0, "O": 182.203,"MW": 8000.0},
     "peg8000":                   {"C": 362.405,"H": 726.811,"N": 0, "O": 182.203,"MW": 8000.0},
+
+    # ── Named mixtures / co-crystals with a DEFINED nominal composition ────
+    # (task #888) These entries are KJ-registered (and several carry BKW D/P
+    # correction factors) but were stored with formula "N/A" in
+    # reactants.json, so their atoms were silently EXCLUDED from the Gibbs
+    # element balance whenever they were used directly as a single named
+    # ingredient. Mass-ratio blends use a per-100 g basis (MW = 100.0,
+    # atom counts = mol of each element per 100 g of mixture); co-crystals
+    # use the true stoichiometric unit. ΔHf° companions live in _HF_KJ_MOL
+    # under the same keys. Keys must mirror _norm() exactly (strips spaces,
+    # hyphens and parentheses; keeps "/", "%", ".").
+    # AMATOL 50/50 = TNT/AN (Meyer, Explosives).
+    "amatol50/50":              {"C": 1.5410, "H": 3.5994, "N": 1.9098, "O": 3.1949, "MW": 100.0},
+    # Ballistite = NC(13.25 % N)/NG 50/50 nominal (Meyer).
+    "ballistite":               {"C": 1.7233, "H": 2.3993, "N": 1.1335, "O": 3.8131, "MW": 100.0},
+    # CL-20/HMX co-crystal, 2:1 molar (Bolton & Matzger 2011).
+    "cl20/hmxcocrystal":        {"C": 16, "H": 20, "N": 32, "O": 32, "MW": 1172.54},
+    # TNT/CL-20 co-crystal, 1:1 molar.
+    "tnt/cl20cocrystal":        {"C": 13, "H": 11, "N": 15, "O": 18, "MW": 665.32},
+    # TATB/CL-20 co-crystal, 1:1 molar.
+    "tatb/cl20cocrystal":       {"C": 12, "H": 12, "N": 18, "O": 18, "MW": 696.34},
+    # INMX ~ IMX-104 nominal NTO/DNAN/HMX 53/31.7/15.3.
+    "dnan/nto/hmxinmx":         {"C": 2.1416, "H": 2.1883, "N": 2.3633, "O": 2.4358, "MW": 100.0},
+    # PBX-9501 = 95 % HMX / 2.5 % Estane / 2.5 % BDNPA-F; atom vector matches
+    # the LLNL handbook C1.47 H2.86 N2.60 O2.69 per 100 g.
+    "pbx9501hmx/htpb/bdnpa/f":  {"C": 1.47, "H": 2.86, "N": 2.60, "O": 2.69, "MW": 100.0},
+    # ANFO 94/6 AN/fuel-oil (fuel oil as CH2).
+    "anfopremixed":             {"C": 0.4277, "H": 5.5530, "N": 2.3487, "O": 3.5231, "MW": 100.0},
+    # GAP/ADN 60/40 by mass (GAP repeat C3H5N3O).
+    "gap/adn60/40blend":        {"C": 1.8165, "H": 4.3173, "N": 3.1062, "O": 1.8952, "MW": 100.0},
+    # ADN/HTPB 80/20 nominal reference propellant (HTPB as C4H6 repeat).
+    "ammoniumdinitramide/htpbpropellantreference":
+                                {"C": 1.4790, "H": 4.7978, "N": 2.5794, "O": 2.5794, "MW": 100.0},
+    # Single-base smokeless powder ≈ NC 13.15 % N (x = 2.6355 per C6 repeat).
+    "smokelesspowdersinglebase":{"C": 6.0, "H": 7.3645, "N": 2.6355, "O": 10.2710, "MW": 280.73},
+    # Lyddite = melt-cast picric acid.
+    "lydditepicricacidbased":   {"C": 6, "H": 3, "N": 3, "O": 7, "MW": 229.10},
 }
 
 # ---------------------------------------------------------------------------
@@ -1785,6 +1867,70 @@ def _resolve_binder_chno(name: str) -> "dict[str, float] | None":
                 return found
     return None
 
+def _build_reactant_hf_cache() -> "tuple[dict[str, float], set[str]]":
+    """Load reactants.json and build a {_norm(name): hf_kj_mol} lookup.
+
+    Task #888: detonating components whose CHNO tuple is absent from
+    bkw_eos._EXPLOSIVE_DHF_KJ_MOL and whose name is absent from _HF_KJ_MOL
+    previously had NO ΔHf° source at all — the T_CJ absolute-enthalpy energy
+    balance silently fell through to fingerprint/empirical tiers that can
+    bias T_CJ by hundreds of kelvin.  reactants.json carries a literature
+    ``hf_kj_mol`` for most entries; cache it here as the LAST-priority
+    fallback (see _resolve_he_dhf_kj_mol).
+
+    Alias keys that are known-ambiguous across the database
+    (_AMBIGUOUS_ALIAS_NORMS) are skipped — a ΔHf° from the wrong compound is
+    worse than falling through to the warning path.  Primary entry names are
+    always registered (first-wins on the rare duplicate).
+    """
+    cache: dict[str, float] = {}
+    conflicts: set[str] = set()
+    data_path = Path(__file__).parent.parent.parent / "data" / "reactants.json"
+    try:
+        with open(data_path, encoding="utf-8") as fh:
+            payload = json.load(fh)
+        for entry in payload.get("reactants", []):
+            hf = entry.get("hf_kj_mol")
+            if hf is None:
+                continue
+            try:
+                hf = float(hf)
+            except (TypeError, ValueError):
+                continue
+            primary = entry.get("name", "")
+            for idx, name in enumerate([primary] + list(entry.get("aliases") or [])):
+                key = _norm(name)
+                if not key:
+                    continue
+                if idx > 0 and key in _AMBIGUOUS_ALIAS_NORMS:
+                    continue   # ambiguous alias — do not guess
+                if key in cache:
+                    # Task #888 review fix: reactants.json contains duplicate
+                    # rows (and alias collisions) with CONFLICTING hf values
+                    # for the same normalised name. First-wins would silently
+                    # pick one of them; instead mark the key as conflicted so
+                    # it is dropped below — no value is better than a coin
+                    # flip between two different heats of formation.
+                    prev = cache[key]
+                    if abs(prev - hf) > max(0.5, 0.01 * max(abs(prev), abs(hf))):
+                        conflicts.add(key)
+                else:
+                    cache[key] = hf
+    except Exception:  # file missing, JSON error, etc. — non-fatal
+        pass
+    for key in conflicts:
+        cache.pop(key, None)
+    return cache, conflicts
+
+
+# Built once at module load; consulted only as the last-priority ΔHf°
+# fallback for detonating components (task #888). Keys with conflicting
+# duplicate values in reactants.json are EXCLUDED from the cache and listed
+# in _REACTANT_HF_CONFLICTS (audited by
+# scripts/audit_detonation_registration.py).
+_REACTANT_HF_CACHE, _REACTANT_HF_CONFLICTS = _build_reactant_hf_cache()
+
+
 _AP_KJ_REF = _KJ_PARAMS["ap"]
 _AP_GRADE_ALIAS_NORMALIZED: frozenset[str] = frozenset(
     _norm(k)
@@ -1900,7 +2046,70 @@ _HF_KJ_MOL: dict[str, float] = {
     "nitrocellulose":                   -680.0,
     "an":                               -365.1,
     "ammoniumnitrate":                  -365.1,
+
+    # ── Named mixtures / co-crystals (task #888) ────────────────────────────
+    # Companions to the _CHNO_FORMULA blend entries added for task #888 —
+    # kJ per "mole" of the SAME formula unit defined there (per-100 g basis
+    # for mass-ratio blends, true stoichiometric unit for co-crystals).
+    # Computed as the mass-weighted sum of this table's own per-component
+    # values, so blends stay convention-consistent with their ingredients.
+    "amatol50/50":                       -241.1,
+    "ballistite":                        -205.9,
+    "cl20/hmxcocrystal":                 +870.5,
+    "tnt/cl20cocrystal":                 +338.4,
+    "tatb/cl20cocrystal":                +243.1,
+    "dnan/nto/hmxinmx":                   -85.3,
+    "pbx9501hmx/htpb/bdnpa/f":            +19.9,
+    "anfopremixed":                      -437.6,
+    "gap/adn60/40blend":                  +22.4,
+    "ammoniumdinitramide/htpbpropellantreference": -103.3,
+    "smokelesspowdersinglebase":         -705.4,
+    "lydditepicricacidbased":            -217.9,
 }
+
+
+def _resolve_he_dhf_kj_mol(
+    norm_name: str,
+    chno: "dict[str, float]",
+) -> "tuple[float | None, str | None]":
+    """Resolve ΔHf° (kJ/mol) for one detonating (HE) component (task #888).
+
+    Resolution order — most-calibrated source first:
+      1. bkw_eos._EXPLOSIVE_DHF_KJ_MOL keyed by the rounded CHNO tuple.
+         These values were calibrated against EXPLO5 V6 BKWN T_CJ targets
+         (some deliberately differ from crystalline literature ΔHf° — see
+         the table's own notes) and MUST keep priority so the calibrated
+         reference compounds are bit-for-bit unchanged.
+      2. _HF_KJ_MOL by normalised name (curated crystalline literature
+         values; also used for the reported Hf/Ef fields).
+      3. _REACTANT_HF_CACHE by normalised name (reactants.json literature
+         value for the entry/alias).
+
+    Sources 2 and 3 are standard-crystalline-convention values rather than
+    the energy-balance convention of source 1; for compounds without an
+    EXPLO5 calibration target this is the best available data and is far
+    closer to truth than the previous behaviour (silently discarding the
+    whole direct estimate and falling through to fingerprint/empirical
+    tiers, which biased T_CJ by hundreds of kelvin for uncalibrated or
+    diluted formulations).
+
+    Returns (hf_kj_mol, source) where source ∈ {"calibrated", "curated",
+    "literature"}, or (None, None) when no source has the compound.
+    """
+    fk = (
+        int(round(chno.get("C", 0))), int(round(chno.get("H", 0))),
+        int(round(chno.get("N", 0))), int(round(chno.get("O", 0))),
+    )
+    v = _BKW_EXPLOSIVE_DHF_KJ_MOL.get(fk)
+    if v is not None:
+        return v, "calibrated"
+    v = _HF_KJ_MOL.get(norm_name)
+    if v is not None:
+        return v, "curated"
+    v = _REACTANT_HF_CACHE.get(norm_name)
+    if v is not None:
+        return v, "literature"
+    return None, None
 
 # ---------------------------------------------------------------------------
 # Inert binder / filler ΔHf° (kJ/g) — task #820, Fix G.
@@ -2257,15 +2466,57 @@ def _compute_entropy_kJ_kg_K(
     return S_sum
 
 
-def _resolve_kj(name: str) -> dict[str, float] | None:
-    """Return K-J parameters for a compound by name (case-insensitive).
+def _kj_norm(name: str) -> str:
+    """Normalisation used by KJ-parameter lookups (spaces/hyphens only —
+    deliberately narrower than _norm(); parentheses are KEPT)."""
+    return name.strip().lower().replace(" ", "").replace("-", "")
 
-    Resolution order (most-specific first to avoid short-alias ambiguities):
-      1. Exact normalised match (e.g. "an" → "an", not "anfo"; "adn" → "adn", not "adnbf")
-      2. Prefix match where the lookup key is a prefix of the DB key
-      3. Prefix match where the DB key is a prefix of the lookup key
+
+def _build_kj_alias_map() -> "dict[str, list[str]]":
+    """Map _kj_norm(primary reactants.json name) → that entry's alias list.
+
+    Task #888 review fix: the UI always sends the PRIMARY database name,
+    but many entries are KJ-registered only under an alias ("BTTN",
+    "Comp B", …). Without this map, `_resolve_kj("1,2,4-Butanetriol
+    trinitrate")` fails while `_resolve_kj("BTTN")` succeeds — the
+    component silently drops out of the detonation path. Known-ambiguous
+    aliases (_AMBIGUOUS_ALIAS_NORMS) are excluded: resolving through an
+    alias shared by several distinct compounds could attach the wrong
+    explosive's KJ parameters.
     """
-    key = name.strip().lower().replace(" ", "").replace("-", "")
+    amap: dict[str, list[str]] = {}
+    data_path = Path(__file__).parent.parent.parent / "data" / "reactants.json"
+    try:
+        with open(data_path, encoding="utf-8") as fh:
+            payload = json.load(fh)
+        for entry in payload.get("reactants", []):
+            primary = _kj_norm(entry.get("name") or "")
+            if not primary:
+                continue
+            aliases = [
+                a for a in (entry.get("aliases") or [])
+                if a and _norm(a) not in _AMBIGUOUS_ALIAS_NORMS
+            ]
+            if not aliases:
+                continue
+            # Duplicate primary names exist in reactants.json — merge their
+            # alias lists instead of first-wins.
+            amap.setdefault(primary, [])
+            for a in aliases:
+                if a not in amap[primary]:
+                    amap[primary].append(a)
+    except Exception:  # file missing, JSON error, etc. — non-fatal
+        pass
+    return amap
+
+
+# Built once at module load; consulted by _resolve_kj as the last-resort
+# fallback when the primary name itself has no KJ registration.
+_KJ_ALIAS_MAP: dict[str, list[str]] = _build_kj_alias_map()
+
+
+def _resolve_kj_direct(key: str) -> dict[str, float] | None:
+    """Passes 1-3 of KJ resolution for an already-_kj_norm()-ed key."""
     # Pass 1 — exact match (highest priority)
     for db_key, params in _KJ_PARAMS.items():
         norm = db_key.replace("-", "").replace(" ", "")
@@ -2281,6 +2532,48 @@ def _resolve_kj(name: str) -> dict[str, float] | None:
         norm = db_key.replace("-", "").replace(" ", "")
         if key.startswith(norm):
             return params
+    return None
+
+
+def _resolve_kj(name: str) -> dict[str, float] | None:
+    """Return K-J parameters for a compound by name (case-insensitive).
+
+    Resolution order (most-specific first to avoid short-alias ambiguities):
+      1. Exact normalised match (e.g. "an" → "an", not "anfo"; "adn" → "adn", not "adnbf")
+      2. Prefix match where the lookup key is a prefix of the DB key
+      3. Prefix match where the DB key is a prefix of the lookup key
+      4. Task #888: the same three passes over the reactants.json aliases of
+         the entry whose PRIMARY name was passed — the UI always sends the
+         primary DB name, but many compounds are KJ-registered only under an
+         alias ("BTTN", "Comp B", …). Ambiguous aliases are excluded from
+         the map at build time.
+    """
+    key = _kj_norm(name)
+    hit = _resolve_kj_direct(key)
+    if hit is not None:
+        return hit
+    # Bounded BFS over the alias graph: an alias may itself be the primary
+    # name of a duplicate reactants.json row whose own aliases resolve
+    # (e.g. "Nano-RDX (ultra-fine)" → "nano RDX" → "RDX"). Ambiguous
+    # aliases were excluded from the map at build time, so every hop stays
+    # within the same compound family. Depth-capped and cycle-guarded.
+    frontier = [key]
+    seen = {key}
+    for _depth in range(3):
+        nxt: list[str] = []
+        for k in frontier:
+            for alias in _KJ_ALIAS_MAP.get(k, []):
+                ak = _kj_norm(alias)
+                if ak in seen:
+                    continue
+                seen.add(ak)
+                hit = _resolve_kj_direct(ak)
+                if hit is not None:
+                    return hit
+                nxt.append(ak)
+        if not nxt:
+            break
+        frontier = nxt
     return None
 
 
@@ -2700,6 +2993,56 @@ def _kj_heat_of_decomposition_cal_g(
     return max(q_kJ_g, 0.0) * _KJ_TO_CAL_PER_KJ
 
 
+def detonation_gate_diagnostics(components: list[dict[str, Any]]) -> list[str]:
+    """Warnings for formulations where detonation analysis will be skipped
+    entirely despite the caller marking component(s) as detonating.
+
+    Task #888 review fix: when EVERY detonating-role component lacks a
+    Kamlet-Jacobs registration, compute_cj() returns None and the response
+    simply has no detonation section — previously with zero indication
+    anywhere that the components were dropped. The evaluate endpoint calls
+    this helper and surfaces the returned warnings through the
+    thermochemistry validation-warnings channel.
+
+    (When at least one registered detonating component exists, compute_cj
+    itself runs and emits the per-component warning in
+    ``detonation_warnings`` — this helper returns [] to avoid duplicating
+    it.)
+    """
+    w_total = sum(float(c.get("mass_fraction") or 0) for c in components)
+    if w_total <= 0:
+        return []
+    unregistered: list[str] = []
+    any_registered_det = False
+    for comp in components:
+        name = (comp.get("component") or "").strip()
+        role = (comp.get("role") or "").strip().lower()
+        w = float(comp.get("mass_fraction") or 0)
+        if w <= 0 or not name:
+            continue
+        kj = _resolve_kj(name)
+        if kj is None:
+            if role in _DETONATING_ROLES:
+                unregistered.append(f"{name} ({w / w_total * 100:.1f} %)")
+        elif (
+            role in _DETONATING_ROLES
+            or role not in _ENERGETIC_NON_DET_ROLES
+            or _is_detonable_regardless_of_role(name)
+        ):
+            any_registered_det = True
+    if unregistered and not any_registered_det:
+        return [
+            "Detonation analysis SKIPPED: component(s) "
+            + ", ".join(unregistered)
+            + " carry a detonating role but have no Kamlet-Jacobs "
+            "registration in the detonation engine, and no other registered "
+            "explosive is present. No CJ/detonation output was produced for "
+            "this formulation. Register the compound (KJ parameters, CHNO "
+            "formula, ΔHf°) or correct the component name."
+        ]
+    return []
+
+
 def compute_cj(
     components: list[dict[str, Any]],
     custom_jwl: dict[str, dict[str, float]] | None = None,
@@ -2765,6 +3108,12 @@ def compute_cj(
     det_components: list[tuple[float, dict[str, float]]] = []
     # Also track (normalised_fraction, name) for JWL blending
     det_name_fracs: list[tuple[float, str]] = []
+    # Task #888: components the caller marked with a DETONATING role but
+    # that have no Kamlet-Jacobs registration — previously they silently
+    # fell through to the inert-diluent path with zero explanation, which
+    # is one of the root causes of "partial result" confusion. Collected
+    # here, warned about in the detonation_warnings block below.
+    _det_role_no_kj: list[tuple[str, float]] = []
 
     for comp in components:
         name = (comp.get("component") or "").strip()
@@ -2775,6 +3124,8 @@ def compute_cj(
 
         kj = _resolve_kj(name)
         if kj is None:
+            if role in _DETONATING_ROLES and name:
+                _det_role_no_kj.append((name, w / w_total))
             continue
 
         # Accept if role explicitly marks it as detonating OR the name resolves
@@ -3151,12 +3502,38 @@ def compute_cj(
         _he_hf_kj_g_he = 0.0
         _he_pv_blend_he = 0.0
         _he_hf_resolved = True
+        # Task #888 diagnostics: name the specific component responsible for
+        # a degraded/partial result instead of failing silently.
+        _unresolved_he_chno: list[str] = []   # HE atoms EXCLUDED from Gibbs
+        _he_hf_missing: list[str] = []        # HE ΔHf° unresolvable anywhere
+        _non_chno_he: list[str] = []          # HE with substantial metal/non-CHNO mass
         for _w_norm, _name in det_name_fracs:
             _norm_name = _norm(_name)
             _chno = _CHNO_FORMULA.get(_norm_name) or _REACTANT_CHNO_CACHE.get(_norm_name)
             if _chno is None:
+                # This detonating component's atoms are ABSENT from the Gibbs
+                # element balance — the product distribution and T_CJ are
+                # computed as if it were not there. Always warn (any mass
+                # fraction): a detonating component is never negligible.
+                _unresolved_he_chno.append(
+                    f"{_name} ({_w_norm * 100:.1f} %)"
+                )
                 continue
             _mw = _chno["MW"]
+            # Task #888: a CHNO vector can parse "successfully" while the
+            # compound carries substantial non-CHNO (metal) mass — e.g.
+            # azide/fulminate primaries (AgN3, CuN3, C2HgN2O2). That mass is
+            # invisible to the CHNO Gibbs equilibrium and reliably drives the
+            # element-balance solve into divergence. Detect it here so the
+            # non-convergence warning can NAME the responsible component.
+            _chno_mass = (
+                12.011 * _chno.get("C", 0) + 1.008 * _chno.get("H", 0)
+                + 14.007 * _chno.get("N", 0) + 15.999 * _chno.get("O", 0)
+            )
+            if _mw > 0 and _chno_mass < 0.90 * _mw:
+                _non_chno_he.append(
+                    f"{_name} ({(1.0 - _chno_mass / _mw) * 100:.0f} % non-CHNO mass)"
+                )
             _frac_in_he = _w_norm / w_det_total
             _mol_comp = _frac_in_he / _mw        # mol of compound per g of HE
             _blend_C  += _mol_comp * _chno.get("C", 0)
@@ -3168,14 +3545,56 @@ def compute_cj(
                 int(round(_chno.get("C", 0))), int(round(_chno.get("H", 0))),
                 int(round(_chno.get("N", 0))), int(round(_chno.get("O", 0))),
             )
-            _he_hf_mol = _BKW_EXPLOSIVE_DHF_KJ_MOL.get(_he_fk)
+            # Task #888: 3-tier ΔHf° resolution (calibrated tuple → curated
+            # name table → reactants.json literature) instead of only the
+            # calibrated tuple table — see _resolve_he_dhf_kj_mol.
+            _he_hf_mol, _he_hf_src = _resolve_he_dhf_kj_mol(_norm_name, _chno)
             if _he_hf_mol is None:
                 _he_hf_resolved = False
+                _he_hf_missing.append(f"{_name} ({_w_norm * 100:.1f} %)")
             else:
                 _he_hf_kj_g_he += _frac_in_he * (_he_hf_mol / _mw)
                 _he_pv_blend_he += _frac_in_he * _PV_BLEND_MAP.get(_he_fk, 0.25)
         # Effective/harmonic-mean MW of the HE fraction (g/mol)
         _he_formula_mw = 1.0 / _he_mw_inv if _he_mw_inv > 0 else 100.0
+
+        # ── Warn: detonating component atoms EXCLUDED from the Gibbs solve ──
+        # (task #888) Previously a silent `continue` — the single worst
+        # completeness gap found by the registration audit: the element
+        # vector, product table and T_CJ were computed as if the component
+        # did not exist, with no indication anywhere in the result.
+        if _unresolved_he_chno:
+            _msg = (
+                "Detonation product distribution is INCOMPLETE: detonating "
+                "component(s) "
+                + ", ".join(_unresolved_he_chno)
+                + " could not be resolved to a definite CHNO formula, so their "
+                "atoms were EXCLUDED from the Gibbs element balance. Product "
+                "fractions, T_CJ and derived thermochemistry ignore these "
+                "components entirely. Add a definite molecular formula (or a "
+                "defined blend composition) to the reactants database for a "
+                "correct result."
+            )
+            logger.warning(_msg)
+            _detonation_warnings.append(_msg)
+
+        # ── Warn: detonating-role components with no KJ registration ────────
+        # (task #888) These never entered the detonating path at all — they
+        # were treated as inert diluents regardless of the caller's role.
+        if _det_role_no_kj:
+            _msg = (
+                "Component(s) "
+                + ", ".join(
+                    f"{_n} ({_wf * 100:.1f} %)" for _n, _wf in _det_role_no_kj
+                )
+                + " were given a detonating role but have no Kamlet-Jacobs "
+                "parameters registered in the engine, so they were treated as "
+                "inert diluents (no contribution to D, P_CJ or the detonation "
+                "energy). Register KJ parameters for these compounds if they "
+                "are true explosives."
+            )
+            logger.warning(_msg)
+            _detonation_warnings.append(_msg)
 
         # Pure-HE-only elemental composition (no binder/filler atoms), captured
         # before the inert-component loop below dilutes _blend_C/H/N/O. Passed
@@ -3224,11 +3643,14 @@ def compute_cj(
                 # atoms from the Gibbs solver.
                 _cchno = custom_chno.get(_ckey)
             if _cchno is None:
-                # Truly unknown — note it for the warning emitted after the loop.
-                if _cw / w_total >= 0.01:   # only warn for ≥ 1 % mass fraction
-                    _unresolved_binders.append(
-                        f"{_cname} ({_cw / w_total * 100:.1f} %)"
-                    )
+                # Truly unknown — note it for the warning emitted after the
+                # loop. Task #888: the old `>= 0.01` gate silently swallowed
+                # sub-1 % components with zero indication anywhere; every
+                # unresolved component is now reported (with its mass
+                # fraction, so the reader can judge the impact themselves).
+                _unresolved_binders.append(
+                    f"{_cname} ({_cw / w_total * 100:.2f} %)"
+                )
                 continue
             _cmw   = _cchno["MW"]
             # Scale to HE-fraction basis: (w_binder/w_total) / w_det_total
@@ -3326,13 +3748,66 @@ def compute_cj(
         # minimum.  Surface a warning so operators and integration tests can
         # detect this without inspecting internal solver state.
         if not getattr(_bkw_prods, "solver_converged", True):
+            # Task #888: name the likely responsible component/condition
+            # instead of a generic message, so engineers can act on the
+            # warning without spelunking through solver internals.
+            _causes: list[str] = []
+            if _non_chno_he:
+                _causes.append(
+                    "detonating component(s) with substantial metallic / "
+                    "non-CHNO content: " + ", ".join(_non_chno_he)
+                    + " — that mass is invisible to the CHNO product "
+                    "equilibrium, so the Gibbs solve does not apply and "
+                    "outputs fall back to empirical correlations"
+                )
+            if _unresolved_he_chno:
+                _causes.append(
+                    "detonating component(s) excluded from the element "
+                    "balance (no CHNO formula): " + ", ".join(_unresolved_he_chno)
+                )
+            if _unresolved_binders:
+                _causes.append(
+                    "non-detonating component(s) excluded from the element "
+                    "balance (no CHNO formula): " + ", ".join(_unresolved_binders)
+                )
+            if _he_hf_missing:
+                _causes.append(
+                    "no ΔHf° available for detonating component(s) "
+                    + ", ".join(_he_hf_missing)
+                    + " — the energy balance used a fallback estimate"
+                )
+            if w_det_total < 0.50:
+                _causes.append(
+                    f"heavy dilution (only {w_det_total * 100:.0f} % of the "
+                    "charge is a registered explosive), which pushes the "
+                    "solver toward an ill-conditioned regime"
+                )
+            # Oxygen balance of the charge element vector (per gram):
+            # OB% = 1600 × (b_O − 2·b_C − b_H/2). Extreme values are a known
+            # convergence-risk condition for the BKW/Gibbs solve.
+            _ob_pct = 1600.0 * (
+                _blend_formula["O"]
+                - 2.0 * _blend_formula["C"]
+                - 0.5 * _blend_formula["H"]
+            )
+            if _ob_pct < -80.0 or _ob_pct > 40.0:
+                _causes.append(
+                    f"extreme oxygen balance of the charge ({_ob_pct:+.0f} %), "
+                    "far outside the calibrated CHNO product regime"
+                )
             _msg = (
                 "Gibbs solver convergence warning: one or more Newton-Raphson / "
                 "BKW-fugacity / T-bisection loops exhausted their iteration budget "
                 "without meeting the convergence criterion. Detonation product "
-                "fractions are approximate. Verify the formulation's elemental "
-                "composition and heat of formation."
+                "fractions are approximate."
             )
+            if _causes:
+                _msg += " Likely cause(s): " + "; ".join(_causes) + "."
+            else:
+                _msg += (
+                    " Verify the formulation's elemental composition and "
+                    "heat of formation."
+                )
             logger.warning(_msg)
             _detonation_warnings.append(_msg)
 
@@ -3388,7 +3863,15 @@ def compute_cj(
         _hf_expl_kJ_mol_ie = 0.0
         _hf_expl_wt_ie     = 0.0
         for _ew, _en in det_name_fracs:
+            # Task #888: fall back to the reactants.json literature value so
+            # HE components outside the small curated _HF_KJ_MOL table no
+            # longer silently contribute zero to the reported Hf/Ef and
+            # calorimetric Q_det. (The bkw_eos calibration table is NOT used
+            # here — it follows an energy-balance convention that differs
+            # from the crystalline ΔHf° these display fields report.)
             _ev = _HF_KJ_MOL.get(_norm(_en))
+            if _ev is None:
+                _ev = _REACTANT_HF_CACHE.get(_norm(_en))
             if _ev is not None:
                 _hf_expl_kJ_mol_ie += (_ew / w_det_total) * _ev
                 _hf_expl_wt_ie     += _ew / w_det_total
