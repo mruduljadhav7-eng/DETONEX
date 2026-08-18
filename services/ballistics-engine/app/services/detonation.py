@@ -1806,6 +1806,35 @@ _BKW_P_CORRECTION: dict[str, float] = {
 }
 
 # ---------------------------------------------------------------------------
+# Q_det (heat of detonation) DISPLAY correction factors — EXPLO5 V6 calibration
+# ---------------------------------------------------------------------------
+# The Kamlet-Jacobs Q parameter is calibrated for the D/P correlations, not
+# as a heat-of-detonation report value; for nitramines it runs ~8–10 % above
+# the EXPLO5 V6 thermochemical heat of detonation. These factors correct ONLY
+# the reported heat_of_detonation_kJ_kg (and values derived from it for
+# display/tables) — never Q_blend itself, which feeds φ, D and the BKW Gibbs
+# solver and is calibrated as-is (task #895).
+#   factor = Q_det_EXPLO5 / Q_KJ, fitted per compound across the EXPLO5 V6
+#   diluted-blend reference set (RDX/Wax 95/5, 91/9, 88/12; HMX/Wax 95/5,
+#   HMX/PU/Wax/graphite 97.5/1.2/0.8/0.5). The effective per-gram-of-HE heat
+#   is constant across wax loadings (RDX 5 739 ± 12, HMX 5 686 ± 5 kJ/kg),
+#   confirming a pure-compound bias rather than a dilution-model error.
+# Compounds not in this table keep factor 1.0 (unchanged KJ display value).
+# CL-20 is deliberately absent: CL-20/PU is already within tolerance (+4.5 %)
+# and the CL-20/Wax deviation (−8.6 %) has the opposite sign (unmodelled
+# binder oxidation by the near-O-balanced HE) — a single factor would help
+# one blend and hurt the other.
+# ---------------------------------------------------------------------------
+_Q_DET_CORRECTION: dict[str, float] = {
+    "rdx":           0.9193,   # 5 739 / 6 242.5 kJ/kg  (EXPLO5 V6 blend set)
+    "cyclotrimethylenetrinitramine": 0.9193,
+    "hexogen":       0.9193,
+    "hmx":           0.9054,   # 5 686 / 6 280.2 kJ/kg  (EXPLO5 V6 blend set)
+    "cyclotetramethylenetetranitramine": 0.9054,
+    "octogen":       0.9054,
+}
+
+# ---------------------------------------------------------------------------
 # CHNO atom counts per pure compound — for oxygen balance calculation.
 # Keys use _norm() convention (lowercase, spaces and hyphens stripped).
 # Only pure, well-defined molecular compounds are listed; formulations
@@ -3502,28 +3531,34 @@ def _build_kj_alias_map() -> "dict[str, list[str]]":
 _KJ_ALIAS_MAP: dict[str, list[str]] = _build_kj_alias_map()
 
 
-def _resolve_kj_direct(key: str) -> dict[str, float] | None:
-    """Passes 1-3 of KJ resolution for an already-_kj_norm()-ed key."""
+def _resolve_kj_direct(key: str) -> tuple[str, dict[str, float]] | None:
+    """Passes 1-3 of KJ resolution for an already-_kj_norm()-ed key.
+
+    Returns the matched ``(_KJ_PARAMS db_key, params)`` pair so callers can
+    recover the canonical compound identity, not just the parameters
+    (task #895 — the BKW D/P correction tables need the canonical key to
+    apply the right calibration to grade/polymorph variant names).
+    """
     # Pass 1 — exact match (highest priority)
     for db_key, params in _KJ_PARAMS.items():
         norm = db_key.replace("-", "").replace(" ", "")
         if key == norm:
-            return params
+            return db_key, params
     # Pass 2 — lookup key is a prefix of a longer DB entry
     for db_key, params in _KJ_PARAMS.items():
         norm = db_key.replace("-", "").replace(" ", "")
         if norm.startswith(key):
-            return params
+            return db_key, params
     # Pass 3 — DB key is a prefix of the lookup key (grade/variant suffixes)
     for db_key, params in _KJ_PARAMS.items():
         norm = db_key.replace("-", "").replace(" ", "")
         if key.startswith(norm):
-            return params
+            return db_key, params
     return None
 
 
-def _resolve_kj(name: str) -> dict[str, float] | None:
-    """Return K-J parameters for a compound by name (case-insensitive).
+def _resolve_kj_entry(name: str) -> tuple[str, dict[str, float]] | None:
+    """Return the matched ``(_KJ_PARAMS db_key, params)`` pair for a compound name.
 
     Resolution order (most-specific first to avoid short-alias ambiguities):
       1. Exact normalised match (e.g. "an" → "an", not "anfo"; "adn" → "adn", not "adnbf")
@@ -3562,6 +3597,160 @@ def _resolve_kj(name: str) -> dict[str, float] | None:
             break
         frontier = nxt
     return None
+
+
+def _resolve_kj(name: str) -> dict[str, float] | None:
+    """Return K-J parameters for a compound by name (see _resolve_kj_entry)."""
+    entry = _resolve_kj_entry(name)
+    return entry[1] if entry is not None else None
+
+
+def _resolve_kj_calibration_key_direct(key: str) -> str | None:
+    """Restricted KJ-key resolution for CALIBRATION lookups only.
+
+    Deliberately narrower than _resolve_kj_direct: a calibration factor is
+    a strong claim about compound identity, so only unambiguous matches
+    qualify —
+      1. exact normalised match, or
+      2. variant-suffix match: a DB key is a PREFIX of the lookup key
+         (grade/polymorph qualifiers appended to the canonical name, e.g.
+         "hmx(βform)" → "hmx"); longest DB key wins, minimum 3 chars.
+    The short-lookup pass (lookup key is a prefix of a longer DB key) is
+    excluded here: it lets an imprecise name like "cl" inherit another
+    compound's calibration ("cl" → "class 1 rdx"), which is far worse than
+    leaving the factor at the neutral 1.0.
+    """
+    # Pass 1 — exact match
+    for db_key in _KJ_PARAMS:
+        norm = db_key.replace("-", "").replace(" ", "")
+        if key == norm:
+            return db_key
+    # Pass 2 — variant suffix (DB key is a prefix of the lookup key)
+    best_key: str | None = None
+    best_len = 0
+    for db_key in _KJ_PARAMS:
+        norm = db_key.replace("-", "").replace(" ", "")
+        if len(norm) >= 3 and len(norm) > best_len and key.startswith(norm):
+            best_key, best_len = db_key, len(norm)
+    return best_key
+
+
+def _resolve_kj_calibration_key(name: str) -> str | None:
+    """Return the _KJ_PARAMS db_key whose calibration a component inherits.
+
+    Used by the BKW D/P/Q_det correction lookup so that grade/polymorph
+    variant names ("HMX (β-form)", "CL-20 (ε-form)", "RDX (D50 5 μm)", …)
+    inherit the calibration of the canonical compound whose KJ parameters
+    they actually use, instead of silently defaulting to factor 1.0 —
+    that default made P = ρD²/4 exactly, pinning γ_CJ at 3.0000, and left
+    CL-20 blends ~+14 % high on P_CJ (task #895).
+
+    Same alias-graph BFS as _resolve_kj_entry, but every hop uses the
+    restricted direct matcher above (no short-prefix pass).
+    """
+    key = _kj_norm(name)
+    hit = _resolve_kj_calibration_key_direct(key)
+    if hit is not None:
+        return hit
+    frontier = [key]
+    seen = {key}
+    for _depth in range(3):
+        nxt: list[str] = []
+        for k in frontier:
+            for alias in _KJ_ALIAS_MAP.get(k, []):
+                ak = _kj_norm(alias)
+                if ak in seen:
+                    continue
+                seen.add(ak)
+                hit = _resolve_kj_calibration_key_direct(ak)
+                if hit is not None:
+                    return hit
+                nxt.append(ak)
+        if not nxt:
+            break
+        frontier = nxt
+    return None
+
+
+# Lazily-built map: _norm(grade KJ db_key) → _norm(calibrated canonical key)
+# for every _KJ_PARAMS entry whose parameters are NUMERICALLY IDENTICAL to a
+# calibrated compound's. Covers explicit grade/supplier keys that exact-match
+# their own _KJ_PARAMS entry ("eurenco rdx", "rdx class i", "hmx class a", …)
+# and therefore never reach the variant-suffix pass — identical KJ parameters
+# mean the entry IS the canonical compound for detonation purposes, so it
+# must carry the same calibration. Fingerprints shared by entries with
+# conflicting calibrations are dropped as ambiguous (none exist today).
+_KJ_CALIBRATION_CANONICAL: dict[str, str] | None = None
+
+
+def _kj_calibration_canonical() -> dict[str, str]:
+    global _KJ_CALIBRATION_CANONICAL
+    if _KJ_CALIBRATION_CANONICAL is not None:
+        return _KJ_CALIBRATION_CANONICAL
+    _tables = (_BKW_D_CORRECTION, _BKW_P_CORRECTION, _Q_DET_CORRECTION)
+    calibrated: set[str] = set().union(*_tables)
+
+    def _fp(p: dict[str, float]) -> tuple:
+        return (p.get("N"), p.get("M"), p.get("Q"), p.get("rho_tmd"))
+
+    def _same_calibration(a: str, b: str) -> bool:
+        return all(t.get(a) == t.get(b) for t in _tables)
+
+    fp_to_canon: dict[tuple, str] = {}
+    ambiguous: set[tuple] = set()
+    for db_key, params in _KJ_PARAMS.items():
+        nk = _norm(db_key)
+        if nk not in calibrated:
+            continue
+        fp = _fp(params)
+        prev = fp_to_canon.get(fp)
+        if prev is None:
+            fp_to_canon[fp] = nk
+        elif not _same_calibration(prev, nk):
+            ambiguous.add(fp)
+    mapping: dict[str, str] = {}
+    for db_key, params in _KJ_PARAMS.items():
+        nk = _norm(db_key)
+        if nk in calibrated:
+            continue
+        fp = _fp(params)
+        if fp in ambiguous:
+            continue
+        canon = fp_to_canon.get(fp)
+        if canon is not None:
+            mapping[nk] = canon
+    _KJ_CALIBRATION_CANONICAL = mapping
+    return mapping
+
+
+def _bkw_correction_factor(name: str, table: dict[str, float]) -> float:
+    """Resolve a detonating component name to its BKW calibration factor.
+
+    Order:
+      1. direct _norm() lookup (hand-curated keys, highest priority);
+      2. restricted KJ identity (_resolve_kj_calibration_key) → table;
+      3. parameter-fingerprint canonicalisation for explicit grade keys
+         whose KJ parameters are identical to a calibrated compound's.
+    Components that resolve to a compound absent from the table (or that
+    do not resolve at all) keep the neutral factor 1.0 — same behaviour
+    as before for genuinely uncalibrated compounds.
+    """
+    factor = table.get(_norm(name))
+    if factor is not None:
+        return factor
+    db_key = _resolve_kj_calibration_key(name)
+    if db_key is None:
+        return 1.0
+    nk = _norm(db_key)
+    factor = table.get(nk)
+    if factor is not None:
+        return factor
+    canon = _kj_calibration_canonical().get(nk)
+    if canon is not None:
+        factor = table.get(canon)
+        if factor is not None:
+            return factor
+    return 1.0
 
 
 def _resolve_jwl(name: str) -> dict[str, float] | None:
@@ -4232,7 +4421,7 @@ def compute_cj(
     # Applied first; P is then recomputed from the corrected D so that both
     # D and P are consistently anchored to EXPLO5 V6.06.01 reference values.
     _d_corr_num = sum(
-        w * _BKW_D_CORRECTION.get(_norm(name), 1.0)
+        w * _bkw_correction_factor(name, _BKW_D_CORRECTION)
         for w, name in det_name_fracs
     )
     _d_corr_den = sum(w for w, _ in det_name_fracs)
@@ -4245,7 +4434,7 @@ def compute_cj(
     # BKW P_CJ correction — residual departure from ρD²/4 due to actual γ_CJ ≠ 3.
     # Applied after D correction; compound-specific calibration from EXPLO5 BKWN.
     _p_corr_num = sum(
-        w * _BKW_P_CORRECTION.get(_norm(name), 1.0)
+        w * _bkw_correction_factor(name, _BKW_P_CORRECTION)
         for w, name in det_name_fracs
     )
     _p_corr_den = sum(w for w, _ in det_name_fracs)
@@ -4432,8 +4621,22 @@ def compute_cj(
     _V0_cm3_g = 1.0 / rho
     _compression_energy = 0.5 * P_cj_gpa * (_V0_cm3_g - _V_products) * 1000.0  # kJ/kg
 
-    # Heat of detonation from KJ Q parameter: Q_blend [cal/g] × 4.184 → kJ/kg
-    _Q_det_kJ_kg = round(Q_blend * 4.184, 1)              # kJ/kg
+    # Heat of detonation from KJ Q parameter: Q [cal/g] × 4.184 → kJ/kg.
+    # Display-only per-compound EXPLO5 V6 calibration (_Q_DET_CORRECTION) is
+    # applied to the detonating components' contribution; diluent q terms are
+    # already thermochemical (per-component O-balance) and pass through
+    # unscaled. Q_blend itself (φ, D, BKW solver input) stays uncorrected —
+    # see the _Q_DET_CORRECTION table comment (task #895).
+    # det_components and det_name_fracs are appended in lockstep in the
+    # collection loop above, so zip() pairs each (w, kj) with its name.
+    _q_det_display_cal_g = (
+        sum(
+            w * kj["Q"] * _bkw_correction_factor(name, _Q_DET_CORRECTION)
+            for (w, kj), (_, name) in zip(det_components, det_name_fracs)
+        )
+        + sum(w * q for w, _, _, q in _dil_terms)
+    )
+    _Q_det_kJ_kg = round(_q_det_display_cal_g * 4.184, 1)  # kJ/kg
 
     # Oxygen balance (%) for the detonating blend.
     # Formula: OB % = (O − 2C − H/2) × 1600 / MW  (exact; weighted per gram of blend)

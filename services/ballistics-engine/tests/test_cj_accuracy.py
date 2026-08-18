@@ -50,6 +50,7 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from app.services.detonation import compute_cj
+from app.services import detonation as det_mod
 
 
 # ---------------------------------------------------------------------------
@@ -954,3 +955,280 @@ class TestTNTEquivalence:
             r = _run(ref)
             teq = float(r["tnt_equiv_pct"])
             assert teq > 70, f"{ref.name}: TNT equiv = {teq:.1f} % < 70 %"
+
+
+# ---------------------------------------------------------------------------
+# Section 12 — Diluted/blended formulations vs EXPLO5 V6 (task #895)
+# ---------------------------------------------------------------------------
+# Reference data: EXPLO5 V6 comparison sheet supplied with task #895
+# ("Overall CJ Parameter comparison" — 7 HE/binder formulations).
+#
+# Root causes fixed by task #895 and pinned by these tests:
+#   1. γ_CJ pinned at exactly 3.0 for polymorph-named HEs ("HMX (β-form)",
+#      "CL-20 (ε-form)"): the _BKW_D/P_CORRECTION lookup missed the variant
+#      name and silently defaulted to factor 1.0 (P = ρD²/4 exactly ⇒ γ ≡ 3).
+#      Now resolved through the canonical KJ identity (_bkw_correction_factor).
+#   2. Heat of detonation +8–10 % on nitramine blends: the KJ Q parameter is
+#      a D/P-correlation quantity, not a thermochemical Q_det. Display-only
+#      _Q_DET_CORRECTION factors (RDX 0.9193, HMX 0.9054) calibrate the
+#      reported value to EXPLO5 V6 without touching φ/D/BKW inputs.
+#   3. CL-20 blends +14 % on P_CJ — same missing-correction cause as (1).
+#
+# n_gas basis note: EXPLO5's "moles of gaseous products" is mol per mol of EM
+# using the sheet's own relative molar mass (which includes binder mass in
+# the formula unit), while moles_gas_mol_mol_em uses the HE-fraction MW ÷
+# w_det. Both are converted to mol per GRAM of charge before comparison —
+# the only basis on which the two tools agree.
+
+@dataclass
+class BlendRef:
+    name: str
+    components: list[dict]
+    D_ref_m_s: float
+    P_ref_GPa: float
+    T_ref_K: float
+    gamma_ref: float
+    Q_det_ref_kJ_kg: float
+    # EXPLO5 sheet: mol/mol EM ÷ relative molar mass (g/mol) → mol/g of charge
+    n_gas_ref_mol_g: float
+    # Tolerances (task #819/#895 precedent): D ±3 %, P ±5 %, T ±5 %, γ ±10 %,
+    # Q_det ±7 %, n_gas ±15 %.
+    q_det_tol: float = 0.07
+    t_cj_tol: float = 0.05
+    p_cj_tol: float = 0.05
+
+
+_BLEND_REFERENCES: list[BlendRef] = [
+    BlendRef(
+        name="RDX-Wax-95-5",
+        components=[
+            {"component": "RDX", "role": "high_explosive", "mass_fraction": 0.95},
+            {"component": "Paraffin wax", "role": "binder", "mass_fraction": 0.05},
+        ],
+        D_ref_m_s=8448.0, P_ref_GPa=29.90, T_ref_K=3521.6, gamma_ref=3.14,
+        Q_det_ref_kJ_kg=5441.0, n_gas_ref_mol_g=6.82 / 209.34,
+    ),
+    BlendRef(
+        name="RDX-Wax-91-9",
+        components=[
+            {"component": "RDX", "role": "high_explosive", "mass_fraction": 0.91},
+            {"component": "Paraffin wax", "role": "binder", "mass_fraction": 0.09},
+        ],
+        D_ref_m_s=8183.0, P_ref_GPa=26.60, T_ref_K=3330.0, gamma_ref=3.28,
+        Q_det_ref_kJ_kg=5223.0, n_gas_ref_mol_g=6.646 / 200.13,
+    ),
+    BlendRef(
+        name="RDX-Wax-88-12",
+        components=[
+            {"component": "RDX", "role": "high_explosive", "mass_fraction": 0.88},
+            {"component": "Paraffin wax", "role": "binder", "mass_fraction": 0.12},
+        ],
+        D_ref_m_s=7994.0, P_ref_GPa=24.73, T_ref_K=3201.0, gamma_ref=3.31,
+        Q_det_ref_kJ_kg=5060.0, n_gas_ref_mol_g=6.49 / 193.73,
+    ),
+    BlendRef(
+        name="HMX-Wax-95-5",
+        components=[
+            {"component": "HMX (β-form)", "role": "high_explosive", "mass_fraction": 0.95},
+            {"component": "Paraffin wax", "role": "binder", "mass_fraction": 0.05},
+        ],
+        D_ref_m_s=8815.0, P_ref_GPa=32.78, T_ref_K=3411.7, gamma_ref=3.351,
+        Q_det_ref_kJ_kg=5405.0, n_gas_ref_mol_g=8.6485 / 269.71,
+    ),
+    BlendRef(
+        name="HMX-PU-Wax-Graphite",
+        components=[
+            {"component": "HMX (β-form)", "role": "high_explosive", "mass_fraction": 0.975},
+            {"component": "Polyurethane (generic)", "role": "binder", "mass_fraction": 0.012},
+            {"component": "Paraffin wax", "role": "binder", "mass_fraction": 0.008},
+            {"component": "Graphite (flake)", "role": "additive", "mass_fraction": 0.005},
+        ],
+        D_ref_m_s=9001.0, P_ref_GPa=35.51, T_ref_K=3533.0, gamma_ref=3.28,
+        Q_det_ref_kJ_kg=5541.0, n_gas_ref_mol_g=8.017 / 255.86,
+    ),
+    BlendRef(
+        name="CL20-PU-97.5-2.5",
+        components=[
+            {"component": "CL-20 (ε-form)", "role": "high_explosive", "mass_fraction": 0.975},
+            {"component": "Polyurethane (generic)", "role": "binder", "mass_fraction": 0.025},
+        ],
+        D_ref_m_s=9479.0, P_ref_GPa=41.53, T_ref_K=3988.0, gamma_ref=3.307,
+        Q_det_ref_kJ_kg=6052.0, n_gas_ref_mol_g=11.79 / 404.07,
+    ),
+    BlendRef(
+        name="CL20-Wax-97.5-2.5",
+        components=[
+            {"component": "CL-20 (ε-form)", "role": "high_explosive", "mass_fraction": 0.975},
+            {"component": "Paraffin wax", "role": "binder", "mass_fraction": 0.025},
+        ],
+        D_ref_m_s=9464.0, P_ref_GPa=41.30, T_ref_K=3932.0, gamma_ref=3.325,
+        Q_det_ref_kJ_kg=6915.0, n_gas_ref_mol_g=11.74 / 404.03,
+        # −8.6 % architectural deviation: near-O-balanced CL-20 partially
+        # oxidises the hydrocarbon wax in EXPLO5's full equilibrium, adding
+        # heat the per-component O-balance diluent model cannot see (an
+        # O-free binder gets q = 0). Documented limit, not a regression —
+        # a single CL-20 Q factor would fix this row but break CL20-PU.
+        q_det_tol=0.10,
+    ),
+]
+
+_BLEND_IDS = [b.name for b in _BLEND_REFERENCES]
+
+
+def _run_blend(ref: BlendRef) -> dict:
+    result = compute_cj(ref.components)
+    assert result is not None, f"compute_cj returned None for {ref.name}"
+    return result
+
+
+class TestBlendCJAccuracy:
+    """Diluted/blended formulations vs the EXPLO5 V6 reference sheet."""
+
+    @pytest.mark.parametrize("ref", _BLEND_REFERENCES, ids=_BLEND_IDS)
+    def test_D_within_3pct(self, ref: BlendRef):
+        r = _run_blend(ref)
+        _assert_pct(r["D_m_per_s"], ref.D_ref_m_s, 0.03, "D_m_per_s", ref.name)
+
+    @pytest.mark.parametrize("ref", _BLEND_REFERENCES, ids=_BLEND_IDS)
+    def test_P_within_5pct(self, ref: BlendRef):
+        r = _run_blend(ref)
+        _assert_pct(r["P_GPa"], ref.P_ref_GPa, ref.p_cj_tol, "P_GPa", ref.name)
+
+    @pytest.mark.parametrize("ref", _BLEND_REFERENCES, ids=_BLEND_IDS)
+    def test_T_within_5pct(self, ref: BlendRef):
+        r = _run_blend(ref)
+        _assert_pct(r["t_cj_k"], ref.T_ref_K, ref.t_cj_tol, "t_cj_k", ref.name)
+
+    @pytest.mark.parametrize("ref", _BLEND_REFERENCES, ids=_BLEND_IDS)
+    def test_gamma_within_10pct(self, ref: BlendRef):
+        r = _run_blend(ref)
+        _assert_pct(r["gamma_CJ"], ref.gamma_ref, 0.10, "gamma_CJ", ref.name)
+
+    @pytest.mark.parametrize("ref", _BLEND_REFERENCES, ids=_BLEND_IDS)
+    def test_gamma_not_pinned_at_3(self, ref: BlendRef):
+        """Regression guard for the exact-γ=3.0 fallback (task #895).
+
+        γ ≡ 3.0000 means the BKW P correction silently defaulted to 1.0
+        (P = ρD²/4 exactly). Any genuine γ lands off 3.000 at 3 decimals
+        for these calibrated compounds.
+        """
+        r = _run_blend(ref)
+        assert float(r["gamma_CJ"]) != 3.0, (
+            f"{ref.name}: gamma_CJ is exactly 3.0 — BKW P correction "
+            "defaulted to 1.0 (component name not resolved to its canonical "
+            "calibration key)"
+        )
+
+    @pytest.mark.parametrize("ref", _BLEND_REFERENCES, ids=_BLEND_IDS)
+    def test_Q_det_within_tolerance(self, ref: BlendRef):
+        r = _run_blend(ref)
+        _assert_pct(
+            r["heat_of_detonation_kJ_kg"], ref.Q_det_ref_kJ_kg,
+            ref.q_det_tol, "heat_of_detonation_kJ_kg", ref.name,
+        )
+
+    @pytest.mark.parametrize("ref", _BLEND_REFERENCES, ids=_BLEND_IDS)
+    def test_n_gas_per_gram_within_15pct(self, ref: BlendRef):
+        """Compare on mol/g of charge — the only shared basis (see header)."""
+        r = _run_blend(ref)
+        mol_per_mol = r.get("moles_gas_mol_mol_em")
+        mw_he = r.get("molar_mass_g_mol")
+        w_det = r.get("explosive_mass_frac")
+        assert mol_per_mol is not None and mw_he and w_det, (
+            f"{ref.name}: missing moles_gas_mol_mol_em / molar_mass_g_mol / "
+            "explosive_mass_frac"
+        )
+        charge_g_per_mol_em = float(mw_he) / float(w_det)
+        n_gas_mol_g = float(mol_per_mol) / charge_g_per_mol_em
+        _assert_pct(
+            n_gas_mol_g, ref.n_gas_ref_mol_g, 0.15,
+            "n_gas mol/g of charge", ref.name,
+        )
+
+
+# ---------------------------------------------------------------------------
+# Section 13 — Calibration-factor identity resolution (task #895)
+# ---------------------------------------------------------------------------
+
+class TestCalibrationFactorResolution:
+    """
+    _bkw_correction_factor must resolve grade/polymorph/supplier component
+    names to the canonical compound's calibration, and must NEVER hand a
+    calibration to an imprecise or unrelated name.
+    """
+
+    # (name, expected canonical factor source) — factor must equal the
+    # canonical compound's hand-curated table entry, not 1.0.
+    _POSITIVE_CASES = [
+        # variant-suffix names (polymorph / particle-size qualifiers)
+        ("HMX (β-form)", "hmx"),
+        ("CL-20 (ε-form)", "cl20"),
+        ("RDX (D50 5.0 μm)", "rdx"),
+        # explicit grade/supplier keys with their OWN exact _KJ_PARAMS
+        # entries (identical parameters) — resolved via the parameter-
+        # fingerprint canonicalisation, not the suffix pass
+        ("Eurenco RDX", "rdx"),
+        ("RDX Class I", "rdx"),
+        ("HMX Class A", "hmx"),
+    ]
+
+    # names that must keep the neutral factor 1.0: imprecise fragments and
+    # non-calibrated compounds. Guards against the short-prefix false
+    # positive ("cl" → "class 1 rdx" → RDX calibration).
+    _NEGATIVE_CASES = ["cl", "c", "wax", "Paraffin wax", "Triacetin",
+                       "Polyurethane (generic)", "Graphite (flake)"]
+
+    @pytest.mark.parametrize("name,canon", _POSITIVE_CASES,
+                             ids=[n for n, _ in _POSITIVE_CASES])
+    def test_variant_names_inherit_canonical_factors(self, name, canon):
+        for table in (det_mod._BKW_D_CORRECTION, det_mod._BKW_P_CORRECTION,
+                      det_mod._Q_DET_CORRECTION):
+            expected = table.get(canon, 1.0)
+            got = det_mod._bkw_correction_factor(name, table)
+            assert got == expected, (
+                f"{name!r}: factor {got} != canonical {canon!r} factor "
+                f"{expected}"
+            )
+
+    @pytest.mark.parametrize("name", _NEGATIVE_CASES)
+    def test_unrelated_names_stay_neutral(self, name):
+        for table in (det_mod._BKW_D_CORRECTION, det_mod._BKW_P_CORRECTION,
+                      det_mod._Q_DET_CORRECTION):
+            got = det_mod._bkw_correction_factor(name, table)
+            assert got == 1.0, (
+                f"{name!r}: inherited factor {got} from table — imprecise/"
+                "unrelated names must keep the neutral 1.0"
+            )
+
+    def test_q_correction_is_display_only(self, monkeypatch):
+        """_Q_DET_CORRECTION must change ONLY heat_of_detonation_kJ_kg.
+
+        D, P, T, γ, and the Gibbs-solver inputs derive from the uncorrected
+        Q_blend; emptying the table must leave them bit-identical.
+        """
+        comps = [
+            {"component": "RDX", "role": "high_explosive", "mass_fraction": 0.95},
+            {"component": "Paraffin wax", "role": "binder", "mass_fraction": 0.05},
+        ]
+        corrected = compute_cj(comps)
+        monkeypatch.setattr(det_mod, "_Q_DET_CORRECTION", {})
+        monkeypatch.setattr(det_mod, "_KJ_CALIBRATION_CANONICAL", None)
+        uncorrected = compute_cj(comps)
+        for key in ("D_m_per_s", "P_GPa", "t_cj_k", "gamma_CJ",
+                    "u_p_m_per_s", "c_J_m_per_s", "entropy_kJ_kg_K",
+                    "internal_energy_kJ_kg", "rho_products_g_cm3"):
+            assert corrected[key] == uncorrected[key], (
+                f"Q_det correction leaked into {key}: "
+                f"{corrected[key]} != {uncorrected[key]}"
+            )
+        q_c = float(corrected["heat_of_detonation_kJ_kg"])
+        q_u = float(uncorrected["heat_of_detonation_kJ_kg"])
+        assert q_c < q_u, (
+            "heat_of_detonation_kJ_kg unaffected by _Q_DET_CORRECTION — "
+            f"corrected {q_c} vs uncorrected {q_u}"
+        )
+        # RDX factor 0.9193 applied to the HE contribution only
+        assert 0.90 < q_c / q_u < 0.94, (
+            f"corrected/uncorrected ratio {q_c/q_u:.4f} outside expected "
+            "0.90–0.94 window for RDX 0.9193 factor"
+        )
