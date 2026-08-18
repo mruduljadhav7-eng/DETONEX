@@ -3,6 +3,8 @@
 - [BKW EOS calibration](bkw-eos-calibration.md) — _BKW_P_CORRECTION keys must be _norm()-canonical (no spaces/hyphens); bkw_x denominator is V_molar=V_g/n_gas not V_g; 1 GPa = 1 kJ/cm³.
 - [BKW CH₂O₂ covolume](bkw-ch2o2-covolume.md) — k_CH2O2 must stay at 530 (not 380); NASA-7 K_p approach cannot reproduce EXPLO5 CH₂O₂ fractions (off by 1000×).
 - [BKW Gibbs solver](bkw-gibbs-solver.md) — calibrated to EXPLO5 V6: k_CO=400 in _EQ_COVOLUMES, BKW self-consistent V_CJ outer loop, NASA-7 entropy; n_gas counted before trace radicals.
+- [Detonation charge-basis rule](detonation-basis-convention.md) — Gibbs inputs + all extensive per-mass outputs are per gram of CHARGE; HE-basis element vector made diluted blends diverge.
+- [Nitrate-ester role gate](nitrate-ester-role-gate.md) — NC/NG/NQ detonate regardless of binder/plasticiser role via curated set; keep it narrow (HTPB/AP must stay role-excluded).
 - [NASA-7 tuple ordering](nasa7-tuple-ordering.md) — _NASA7 dict stores (high_T, low_T); unpack as hi, lo = entry; use hi when T>=1000K. detonation.py had lo,hi swapped causing negative H2 entropy.
 - [Detonex desktop auth system](detonex-desktop-auth.md) — use node:sqlite (built-in Node 24, no native compile); jose JWT in HTTP-only cookie; bcryptjs for password hashing; default admin seeded from DETONEX_ADMIN_PASSWORD env var.
 - [IB chart staircase root cause](ib-chart-staircase.md) — the staircase was caused by toFixed(3) in pressureData useMemo, not the backend; always pass raw floats to chart data arrays.

@@ -1032,6 +1032,63 @@ _ENERGETIC_NON_DET_ROLES: frozenset[str] = frozenset({
     "stabiliser", "coolant", "ballistic_modifier", "coating",
 })
 
+# ── Nitrate-ester / nitramine energetics that detonate regardless of role ────
+# In double- and triple-base propellants the *structural* components ARE the
+# main energetic phase: nitrocellulose serves as the "binder" and
+# nitroglycerin as the "plasticiser", yet both are true detonating explosives
+# with their own K-J parameters. Excluding them via _ENERGETIC_NON_DET_ROLES
+# misclassifies 40-50 % of an all-energetic formulation as inert dilution,
+# which (a) understates D/P and (b) inflates the per-gram-of-HE Gibbs element
+# vector past the solver's feasible range (task #880: triple-base NC/NG/NQ
+# diverged at every T in the bisection bracket).
+#
+# This set is deliberately NARROW: only self-oxidised nitrate esters (and
+# their common aliases) used as the energetic matrix of double/triple-base
+# propellants. It must NOT include fuel/oxidiser components of composite
+# propellants (HTPB, PBAN, GAP, AP, AN) — those carry KJ entries for
+# screening purposes but are correctly excluded by role (see
+# tests/test_gurney.py::TestDilutedHEBlendGurney).
+# Keys are normalised the same way as _resolve_kj: lower-case, spaces and
+# hyphens stripped.
+_DETONABLE_REGARDLESS_OF_ROLE: frozenset[str] = frozenset({
+    # Nitrocellulose family
+    "nc", "nitrocellulose", "trinitrocellulose", "tnc", "nc1345",
+    # Nitroglycerin
+    "ng", "nitroglycerin", "nitroglycerine",
+    # Other nitrate-ester energetic plasticisers
+    "egdn", "ethyleneglycoldinitrate", "diegdn",
+    "bttn", "butanetrioltrinitrate",
+    "tmetn", "metrioltrinitrate",
+    "btnena", "dina",
+    # Nitroguanidine (triple-base coolant/filler — a true explosive)
+    "nq", "nitroguanidine", "picrite",
+})
+
+
+def _is_detonable_regardless_of_role(name: str) -> bool:
+    """True when `name` is a nitrate-ester/triple-base energetic that must be
+    treated as detonating even when its role is in _ENERGETIC_NON_DET_ROLES.
+
+    Matches exactly, or as a prefix followed by a recognised grade/format
+    qualifier: a non-letter character ("NC 12.0" → "nc12.0",
+    "Nitrocellulose (13.15% N)") or a known viscosity-grade word
+    ("Nitrocellulose high viscosity"). Arbitrary word continuations are
+    rejected so distinct materials with a curated prefix
+    ("dinitroanisole" vs "dina", "nitrocellulose-compatible binder …")
+    are never promoted to the base explosive.
+    """
+    key = name.strip().lower().replace(" ", "").replace("-", "")
+    if key in _DETONABLE_REGARDLESS_OF_ROLE:
+        return True
+    _GRADE_SUFFIXES = ("highviscosity", "lowviscosity", "mediumviscosity")
+    for entry in _DETONABLE_REGARDLESS_OF_ROLE:
+        if key.startswith(entry) and len(key) > len(entry) and (
+            not key[len(entry)].isalpha()
+            or key[len(entry):] in _GRADE_SUFFIXES
+        ):
+            return True
+    return False
+
 # Reference values for TNT equivalence — calibrated to EXPLO5 V6.06.01 at ρ=1.654 g/cm³
 _P_CJ_TNT_GPA = 19.381  # GPa at TMD (EXPLO5 V6.06.01 confirmed reference)
 _D_TNT_KM_S   = 6.819   # km/s at TMD (EXPLO5 V6.06.01 confirmed reference)
@@ -2708,8 +2765,14 @@ def compute_cj(
             continue
 
         # Accept if role explicitly marks it as detonating OR the name resolves
-        # to a KJ compound (name-match alone is sufficient for HE recognition)
-        if role in _DETONATING_ROLES or role not in _ENERGETIC_NON_DET_ROLES:
+        # to a KJ compound with a non-inert role OR it is a nitrate-ester
+        # energetic (NC/NG/NQ family) that detonates regardless of the
+        # structural role it plays in double/triple-base propellants.
+        if (
+            role in _DETONATING_ROLES
+            or role not in _ENERGETIC_NON_DET_ROLES
+            or _is_detonable_regardless_of_role(name)
+        ):
             det_components.append((w / w_total, kj))
             det_name_fracs.append((w / w_total, name))
 
@@ -3165,17 +3228,36 @@ def compute_cj(
             logger.warning(_msg)
             _detonation_warnings.append(_msg)
 
-        # Treat "1 gram of HE blend" as the formula unit (mw_g_mol = 1.0 here
-        # means mol/g × 1 = mol/g; pass effective MW for meaningful mol/mol column)
+        # Treat "1 gram of CHARGE" as the formula unit (mw_g_mol = 1.0 here
+        # means mol/g × 1 = mol/g; pass effective MW for meaningful mol/mol column).
+        #
+        # Basis consistency (task #880): _blend_C/H/N/O were accumulated on a
+        # "per gram of HE fraction" basis (every mass fraction divided by
+        # w_det_total). The Gibbs solver, however, pairs this element vector
+        # with V_CJ = 3/(4ρ₀), Q_blend, and D — all per gram of TOTAL charge.
+        # For lightly diluted blends (≥90 % HE) the mismatch is small, but for
+        # heavily diluted formulations (e.g. a triple-base propellant where
+        # only 55 % was classified as HE) the element vector is inflated by
+        # 1/w_det_total ≈ 1.8×, which drives the BKW x toward its cap and
+        # makes the Newton-Raphson element balance diverge at every T in the
+        # bisection bracket. Rescale the element vector (and the direct ΔHf°,
+        # which shares the per-gram-of-HE basis) to per gram of charge so all
+        # solver inputs are self-consistent. Product amounts and every
+        # extensive per-mass output downstream stay on this charge basis;
+        # only the mol-per-mol-of-EM display columns convert back via the
+        # effective MW (see _charge_g_per_mol_em below).
+        _gibbs_basis = min(max(w_det_total, 1e-9), 1.0)
         _blend_formula = {
-            "C": _blend_C, "H": _blend_H,
-            "N": _blend_N, "O": _blend_O,
+            "C": _blend_C * _gibbs_basis, "H": _blend_H * _gibbs_basis,
+            "N": _blend_N * _gibbs_basis, "O": _blend_O * _gibbs_basis,
         }
         # Direct multi-component ΔHf°/PV-blend (task #820, Fix G) — only used
         # when every HE component's ΔHf° was resolved; binder contributions
         # default to 0 when unlisted in _BINDER_DHF_KJ_G (see loop above).
+        # Scaled to the same per-gram-of-charge basis as the element vector.
         _direct_hf_kj_g_he = (
-            _he_hf_kj_g_he + _binder_hf_kj_g_he if _he_hf_resolved else None
+            (_he_hf_kj_g_he + _binder_hf_kj_g_he) * _gibbs_basis
+            if _he_hf_resolved else None
         )
         _direct_pv_blend = _he_pv_blend_he if _he_hf_resolved else None
         _bkw_prods = _bkw_predict_products(
@@ -3187,10 +3269,20 @@ def compute_cj(
             hf_direct_kj_g=_direct_hf_kj_g_he,
             hf_direct_pv_blend=_direct_pv_blend,
         )
+        # Product amounts stay on the per-gram-of-CHARGE basis so every
+        # extensive per-mass output (mol/kg, entropy, thermodynamic Q,
+        # calorimetric Q, internal energy) shares the same basis as D, P,
+        # ρ₀ and the compression energy — no mixed-basis sums. The mol/mol
+        # display columns keep their historical "per mol of EM formula unit"
+        # convention via the effective MW below: one mol of HE formula unit
+        # corresponds to _he_formula_mw grams of HE = _he_formula_mw /
+        # w_det_total grams of charge. Intensive fields (T_CJ, mean MW,
+        # mole/mass fractions) are basis-independent.
+        _charge_g_per_mol_em = _he_formula_mw / _gibbs_basis
         _entries, _excl = _bkw_format_product_table(
             _bkw_prods.gaseous,
             _bkw_prods.condensed,
-            _he_formula_mw,
+            _charge_g_per_mol_em,
         )
         _det_products = _entries
         _det_excluded = _excl
@@ -3225,10 +3317,10 @@ def compute_cj(
         _molar_mass_g_mol = round(_he_formula_mw, 2)
 
         # ── Moles per formula unit of EM ─────────────────────────────────
-        _n_gas_mol_g  = _bkw_prods.n_gas          # mol/g of HE
-        _n_cond_mol_g = _bkw_prods.n_cond         # mol/g of HE
-        _moles_gas_mol_mol       = round(_n_gas_mol_g  * _he_formula_mw, 3)
-        _moles_condensed_mol_mol = round(_n_cond_mol_g * _he_formula_mw, 3)
+        _n_gas_mol_g  = _bkw_prods.n_gas          # mol/g of charge
+        _n_cond_mol_g = _bkw_prods.n_cond         # mol/g of charge
+        _moles_gas_mol_mol       = round(_n_gas_mol_g  * _charge_g_per_mol_em, 3)
+        _moles_condensed_mol_mol = round(_n_cond_mol_g * _charge_g_per_mol_em, 3)
 
         # ── Mean molecular weights of product phases ──────────────────────
         if getattr(_bkw_prods, "mean_mw_gas", None):
@@ -3269,7 +3361,11 @@ def compute_cj(
                 _hf_expl_wt_ie     += _ew / w_det_total
         _q_det_calorimetric_kJ_kg: float | None = None
         if _hf_expl_wt_ie > 0.0 and _he_formula_mw > 0.0:
-            _hf_expl_kJ_g_ie    = _hf_expl_kJ_mol_ie / _he_formula_mw
+            # Reactant Hf converted from per-gram-of-HE to per-gram-of-charge
+            # (× w_det_total) so it matches the charge-basis product Hf sum
+            # above — internal_energy then adds the compression energy, which
+            # is also per kg of charge (V₀ = 1/ρ₀ of the whole charge).
+            _hf_expl_kJ_g_ie    = (_hf_expl_kJ_mol_ie / _he_formula_mw) * _gibbs_basis
             _Q_det_thermo_kJ_kg = (-(_hf_prod_kJ_g - _hf_expl_kJ_g_ie)) * 1000.0
             _internal_energy_kJ_kg = round(
                 _Q_det_thermo_kJ_kg + _compression_energy, 1
@@ -3313,16 +3409,26 @@ def compute_cj(
                 _hf_blend_kJ_mol += (_hf_w / w_det_total) * _hf_val
                 _hf_blend_wt     += _hf_w / w_det_total
         if _hf_blend_wt > 0 and _he_formula_mw > 0:
-            # Convert from weighted kJ/mol to kJ/kg of HE
-            _hf_kJ_kg = round(_hf_blend_kJ_mol * 1000.0 / _he_formula_mw, 1)
+            # Convert from weighted kJ/mol to kJ/kg of HE, then to kJ/kg of
+            # CHARGE (× w_det_total) so this field shares the same basis as
+            # every other mass-specific energy output. Non-detonating diluent
+            # Hf is not tabulated here and is treated as zero — same
+            # convention as the thermodynamic-Q reactant Hf above.
+            _hf_kJ_kg = round(
+                _hf_blend_kJ_mol * 1000.0 / _he_formula_mw * _gibbs_basis, 1
+            )
             # Ef = Hf + (H+N+O)/2 × RT₂₉₈
             # Formation reaction for solid HE:
             #   xC(s) + y/2 H₂(g) + z/2 N₂(g) + w/2 O₂(g) → HE(s)
             #   Δn_gas = −(H+N+O)/2 mol consumed (gaseous) → Ef = Hf − Δn_gas×RT
-            # _blend_H/N/O are mol_atoms/g; ÷2 gives mol_gaseous_consumed/g
+            # _blend_H/N/O are mol_atoms/g of HE; × _gibbs_basis → per g of
+            # charge, matching _hf_kJ_kg above.
             # RT at 298.15 K = 2.479 kJ/mol; × 1000 → kJ/kg
             _RT_298 = 2.479  # kJ/mol
-            _ef_correction = (_blend_H + _blend_N + _blend_O) / 2.0 * _RT_298 * 1000.0
+            _ef_correction = (
+                (_blend_H + _blend_N + _blend_O) * _gibbs_basis
+                / 2.0 * _RT_298 * 1000.0
+            )
             _ef_kJ_kg = round(_hf_kJ_kg + _ef_correction, 1)
 
     except Exception as _exc:
@@ -3498,8 +3604,12 @@ def has_detonating_components(components: list[dict[str, Any]]) -> bool:
         if role in _DETONATING_ROLES:
             return True
 
-        # Name-based check: KJ match + role is not an explicitly non-detonating role
-        if role not in _ENERGETIC_NON_DET_ROLES and _resolve_kj(name) is not None:
+        # Name-based check: KJ match + role is not an explicitly non-detonating
+        # role (nitrate-ester energetics detonate regardless of role)
+        if (
+            role not in _ENERGETIC_NON_DET_ROLES
+            or _is_detonable_regardless_of_role(name)
+        ) and _resolve_kj(name) is not None:
             return True
 
     return False

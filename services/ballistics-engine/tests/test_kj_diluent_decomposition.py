@@ -226,14 +226,28 @@ class TestBinderHeatCoverage:
     contribution is real and observable end-to-end through Q_blend, D and P.
     """
 
+    # NOTE (task #880): NC used as a binder is now — correctly — treated as a
+    # DETONATING component (nitrate-ester exception to the role gate), so it
+    # no longer flows through the diluent decomposition path in normal
+    # operation. These two tests exist to cover the binder ΔHf° heat path
+    # itself (task #829), which remains live code for any future O-containing
+    # non-detonating binder; NC is still the only entry in _BINDER_DHF_KJ_G
+    # with internal oxygen, so we pin NC back to diluent semantics here by
+    # disabling the nitrate-ester exception for the duration of the test.
+
     def test_nc_diluent_Q_blend_exceeds_naive_zero_heat_baseline(self):
         """RDX(85%)/NC-12%N(15%) Q_blend must exceed the naive baseline that
         assumes the binder contributes zero heat (0.85 * pure-RDX Q)."""
-        r = compute_cj([
-            {"component": "RDX", "role": "explosive", "mass_fraction": 0.85},
-            {"component": "Nitrocellulose (12.0% N)", "role": "binder", "mass_fraction": 0.15},
-        ])
+        with mock.patch(
+            "app.services.detonation._is_detonable_regardless_of_role",
+            lambda name: False,
+        ):
+            r = compute_cj([
+                {"component": "RDX", "role": "explosive", "mass_fraction": 0.85},
+                {"component": "Nitrocellulose (12.0% N)", "role": "binder", "mass_fraction": 0.15},
+            ])
         assert r is not None
+        assert r["n_det_components"] == 1, "NC exception not disabled by patch"
         naive_Q_blend = 0.85 * 1492.0
         assert float(r["Q_blend_cal_g"]) > naive_Q_blend, (
             f"Q_blend={r['Q_blend_cal_g']} did not exceed the naive zero-heat "
@@ -248,12 +262,16 @@ class TestBinderHeatCoverage:
             {"component": "RDX", "role": "explosive", "mass_fraction": 0.85},
             {"component": "Nitrocellulose (12.0% N)", "role": "binder", "mass_fraction": 0.15},
         ]
-        r_with_hf = compute_cj(comps)
-        patched = dict(_BINDER_DHF_KJ_G)
-        for key in ("nitrocellulose12.0%n", "nc12.0", "nitrocellulose12%"):
-            patched.pop(key, None)
-        with mock.patch("app.services.detonation._BINDER_DHF_KJ_G", patched):
-            r_naive = compute_cj(comps)
+        with mock.patch(
+            "app.services.detonation._is_detonable_regardless_of_role",
+            lambda name: False,
+        ):
+            r_with_hf = compute_cj(comps)
+            patched = dict(_BINDER_DHF_KJ_G)
+            for key in ("nitrocellulose12.0%n", "nc12.0", "nitrocellulose12%"):
+                patched.pop(key, None)
+            with mock.patch("app.services.detonation._BINDER_DHF_KJ_G", patched):
+                r_naive = compute_cj(comps)
         assert float(r_with_hf["D_m_per_s"]) > float(r_naive["D_m_per_s"])
         assert float(r_with_hf["P_GPa"]) > float(r_naive["P_GPa"])
 
