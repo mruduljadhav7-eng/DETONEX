@@ -41,3 +41,4 @@
 - [KJ primary-name resolution](kj-name-resolution-parens.md) — UI sends primary DB names; _resolve_kj falls back to an alias-graph BFS (ambiguous aliases excluded); audit checks primary name only; verify _resolve_kj(primary).
 - [Non-CHNO primaries vs Gibbs](non-chno-primaries-gibbs.md) — azide/fulminate metal mass is invisible to the CHNO equilibrium; divergence is architectural — detect (CHNO mass <90 % MW) and name it, don't chase convergence.
 - [BKW correction identity resolution](bkw-correction-identity-resolution.md) — γ ≡ 3.0000 means a correction-table lookup failed; D/P/Q_det factors must resolve via canonical KJ identity, and Q_det correction is display-only.
+- [KJ-registration gap triage convention](kj-registration-gap-triage.md) — register only formula+real ΔHf°+simple stoichiometry cases; else allowlist with a reason tag; untriaged gaps are a CRITICAL gate failure by design.

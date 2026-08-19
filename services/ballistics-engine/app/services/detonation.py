@@ -846,6 +846,56 @@ _KJ_PARAMS: dict[str, dict[str, float]] = {
     "mercury(ii) fulminate": {
         "N": 0.0053, "M": 28.0, "Q": 418.0, "rho_tmd": 4.43,
     },
+    # ── Task #898: KJ registration for well-characterised primaries that ────
+    # were previously absent from _KJ_PARAMS entirely (silently treated as
+    # inert diluents whenever a caller assigned them a detonating role — see
+    # compute_cj's "no Kamlet-Jacobs parameters registered" warning). Each
+    # has a definite molecular formula, a density, and either a literature
+    # ΔHf° or a directly-measured heat-of-explosion from a non-"(est.)"
+    # source in reactants.json, so N/M/Q are derived the same explicit
+    # decomposition-stoichiometry way as the lead/silver azide entries
+    # above rather than guessed. See scripts/audit_detonation_registration.py
+    # KJ_GAP_ACCEPTED for the remaining entries NOT registered here (blends
+    # with no defined single formula, or data too uncertain to derive from).
+    #
+    # Nickel azide, Ni(N3)2 (MW 142.73 g/mol): 1 mol -> Ni(s) + 3 N2(g).
+    # N = 3 mol gas / 142.73 g = 0.02102 mol/g; M = 28.01 (N2). Q from
+    # reactants.json measured heat_of_explosion_kj_g = 2.0 (Meyer 2007):
+    # 2.0 kJ/g x 239.006 cal/kJ = 478 cal/g.
+    "nickel azide": {
+        "N": 0.02102, "M": 28.01, "Q": 478.0, "rho_tmd": 2.5,
+    },
+    "nickel azide (ni(n3)2)": {
+        "N": 0.02102, "M": 28.01, "Q": 478.0, "rho_tmd": 2.5,
+    },
+    # Copper(II) 5-nitrotetrazolate, "DBX-1", C2CuN8O2 (MW 231.63 g/mol):
+    # 1 mol -> Cu(s) + 2 CO(g) + 4 N2(g) (the 2 available O atoms pair 1:1
+    # with the 2 C atoms as CO; the remaining 8 N atoms form 4 N2).
+    # N = 6 mol gas / 231.63 g = 0.02590 mol/g; M = (2x28.01 + 4x28.01)/6 =
+    # 28.01 (CO and N2 have almost identical MW). Q from reactants.json
+    # measured heat_of_explosion_kj_g = 2.4 (Huynh et al. 2006):
+    # 2.4 kJ/g x 239.006 cal/kJ = 573.6 cal/g. NOTE: not to be confused with
+    # the separate "DBX-1 (KDNBF)" DB entry, which mislabels potassium
+    # 4,6-dinitrobenzofuroxonate as DBX-1 — this is the correct DBX-1 (see
+    # KJ_GAP_ACCEPTED for the mislabelled entry).
+    "copper(ii) 5-nitrotetrazolate": {
+        "N": 0.02590, "M": 28.01, "Q": 573.6, "rho_tmd": 2.58,
+    },
+    "copper(ii) 5-nitrotetrazolate (dbx-1)": {
+        "N": 0.02590, "M": 28.01, "Q": 573.6, "rho_tmd": 2.58,
+    },
+    # Nitrogen triiodide, NI3 (MW 394.72 g/mol): 2 mol -> N2(g) + 3 I2(g).
+    # N = 4 mol gas / 789.44 g (per 2 mol NI3) = 0.00507 mol/g;
+    # M = (28.01 + 3x253.81)/4 = 197.4 g/mol. Q from ΔHf°(NI3,s) = +285
+    # kJ/mol (NIST WebBook) and ΔHf°(I2,g) = +62.4 kJ/mol (gaseous, not
+    # solid, at detonation temperature): Q = (2x285 - 3x62.4) kJ / 789.44 g
+    # x 1000 = 0.485 kJ/g x 239.006 = 115.9 cal/g.
+    "nitrogen triiodide": {
+        "N": 0.00507, "M": 197.4, "Q": 115.9, "rho_tmd": 4.0,
+    },
+    "nitrogen triiodide (ni3)": {
+        "N": 0.00507, "M": 197.4, "Q": 115.9, "rho_tmd": 4.0,
+    },
     "cellulose nitrate": {
         "N": 0.02900, "M": 26.00, "Q": 1090.0, "rho_tmd": 1.670,
     },

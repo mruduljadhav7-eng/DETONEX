@@ -134,11 +134,129 @@ HF_GAP_ACCEPTED: frozenset[str] = frozenset(
         # These entries have a CHNO formula reachable via alias lookup, but the
         # blend has no published nominal ratio so no definitive ΔHf° is possible.
         "Ednatol (EDNA/TNT)",              # EDNA+TNT, no published nominal ratio
+        # Task #898: newly KJ-registered (see detonation._KJ_PARAMS) but
+        # Cu-bearing — no reliable ΔHf° could be verified for the CHNO Gibbs
+        # energy balance (the measured heat-of-explosion used to derive its
+        # KJ Q parameter is a distinct, separately-sourced quantity).
+        "Copper(II) 5-nitrotetrazolate (DBX-1)",
         # NOTE: 4,6-Dinitroresorcinol (DDNP), DDNP (diazodinitrophenol), and
         # Nitro-1,2,3-triazolone (ANTA) were here previously but now have
         # curated ΔHf° entries in _HF_KJ_MOL under their primary-name _norm keys.
     ]
 )
+
+# KJ-UNREGISTERED detonating-class entries (task #898) — triaged so every
+# "no KJ params, silently treated as diluent" gap has a documented
+# disposition instead of an undifferentiated warning list. Each is tagged
+# with the specific reason no K-J parameters are registered:
+#
+#   no_defined_composition   — a named blend/mixture/formulation with no
+#                               single molecular formula to derive N/M/Q
+#                               from (reactants.json formula is blend
+#                               notation, e.g. "AN/water/fuel", or "N/A" on
+#                               an entry whose name itself names a mixture).
+#   formula_undefined_in_db  — reactants.json records formula="N/A" for a
+#                               single named compound/material (not a named
+#                               blend) — nothing to derive N/M/Q from until
+#                               the DB record gets a definite formula.
+#   kj_model_incompatible    — a definite molecular formula exists, but the
+#                               known decomposition produces ~zero gaseous
+#                               product (e.g. metal acetylides -> metal +
+#                               solid carbon), which the Kamlet-Jacobs D/P
+#                               correlation cannot represent (it requires
+#                               N > 0 mol gas/g) — registering "parameters"
+#                               here would be more misleading than the
+#                               existing diluent-with-warning behaviour.
+#   unreliable_source_data    — a definite molecular formula exists, but
+#                               reactants.json has no ΔHf° / measured
+#                               heat-of-explosion from a non-"(est.)",
+#                               attributably-sourced entry to derive Q from
+#                               (or the one value present is internally
+#                               inconsistent / independently implausible).
+#
+# Registering real parameters for any of these later should REMOVE it from
+# this dict (not add a duplicate) — see the "Task #898" block in
+# detonation._KJ_PARAMS for the four entries already promoted out.
+KJ_GAP_ACCEPTED: dict[str, str] = {
+    _norm(n): reason
+    for n, reason in [
+        # ── Named blends / mixtures — no single molecular formula ──────────
+        ("Black powder", "no_defined_composition"),
+        ("Cordite", "no_defined_composition"),
+        ("PAX-2A (HMX/DNAN/Al)", "no_defined_composition"),
+        ("Reactive material (Al/PTFE)", "no_defined_composition"),
+        ("Reactive material (Al/PVDF)", "no_defined_composition"),
+        ("Reactive material (W/Al/PTFE)", "no_defined_composition"),
+        ("Blasting gelatine (NG/NC)", "no_defined_composition"),
+        ("Dynamite (1 Straight)", "no_defined_composition"),
+        ("Emulsion explosive matrix", "no_defined_composition"),
+        ("Watergel explosive", "no_defined_composition"),
+        ("Slurry explosive (watergel)", "no_defined_composition"),
+        ("Heavy ANFO (HANFO)", "no_defined_composition"),
+        # ── formula="N/A" on a named single compound/material ──────────────
+        ("NONA (hexanitrostilbene derivative)", "formula_undefined_in_db"),
+        ("Tetrazolium-5-diazonium chloride", "formula_undefined_in_db"),
+        ("Bis(5-nitrotetrazolato)tetramine cobalt(III) perchlorate",
+         "formula_undefined_in_db"),
+        ("Energetic ionic liquid (1-methyl-4-amino-1,2,4-triazolium nitrate)",
+         "formula_undefined_in_db"),
+        ("Dinitramide-based energetic material", "formula_undefined_in_db"),
+        # ── Real formula, ~zero gaseous decomposition product ──────────────
+        # 2 M2C2 -> 4 M(s) + 4 C(s, graphite): no gas phase at all, so the
+        # KJ D^2 = A*rho^2*N*sqrt(M)*sqrt(Q) correlation is not applicable.
+        ("Silver acetylide", "kj_model_incompatible"),
+        ("Cuprous acetylide", "kj_model_incompatible"),
+        ("Copper acetylide (Cu2C2)", "kj_model_incompatible"),  # dup of Cuprous acetylide
+        # ── Real formula, but no verifiable/consistent ΔHf° or Q source ────
+        ("Barium azide", "unreliable_source_data"),  # reactants.json ΔHf°=-1046 kJ/mol
+                                                       # is not physically plausible for
+                                                       # an azide (should be strongly
+                                                       # positive/endothermic like the
+                                                       # other registered azides) —
+                                                       # looks like a transcription
+                                                       # error, not safe to derive from.
+        ("Silver styphnate", "unreliable_source_data"),
+        ("Lead dipicrate", "unreliable_source_data"),
+        ("DBX-1 (KDNBF)", "unreliable_source_data"),  # name/formula mismatch: this DB
+                                                        # row's formula matches KDNBF
+                                                        # (potassium dinitrobenzofuroxonate),
+                                                        # not the real DBX-1 (copper
+                                                        # 5-nitrotetrazolate, separately
+                                                        # registered) — needs a DB name/
+                                                        # formula correction before KJ
+                                                        # registration, not new params.
+        ("Potassium 4,6-dinitraminobenzofuroxanate", "unreliable_source_data"),
+        ("Cupric hydrazine nitrate", "unreliable_source_data"),
+        ("Hexamminecobalt(III) perchlorate", "unreliable_source_data"),
+        ("Lead 2,4,6-trinitroresorcinate", "unreliable_source_data"),  # formula
+                                                        # C6H3N3O8Pb keeps all 3 acid
+                                                        # H's (no H replaced by Pb) —
+                                                        # internally inconsistent with
+                                                        # a neutral Pb(II) salt; likely
+                                                        # a near-duplicate of the
+                                                        # already-registered "lead
+                                                        # styphnate" entry with a
+                                                        # different density.
+        ("Lead azotetrazolate", "unreliable_source_data"),
+        ("Diazidodimethylsilane", "unreliable_source_data"),
+        ("Potassium picrate", "unreliable_source_data"),
+        ("KDNBF (potassium 4,6-dinitrobenzofuroxan)", "unreliable_source_data"),
+        ("Barium styphnate", "unreliable_source_data"),
+        ("Silver fulminate", "unreliable_source_data"),
+        ("Lead thiocyanate", "unreliable_source_data"),  # also no established
+                                                           # detonation-decomposition
+                                                           # convention for thiocyanates
+        ("Lead picrate", "unreliable_source_data"),
+        ("Nickel hydrazine nitrate (NHN)", "unreliable_source_data"),  # reactants.json
+                                                        # has a measured heat-of-explosion
+                                                        # (Doherty 2008) but no ΔHf°, and
+                                                        # its decomposition path (hydrazine
+                                                        # + nitrate groups) is not a simple
+                                                        # single-step stoichiometry like the
+                                                        # registered azides/DBX-1, so N/M
+                                                        # cannot be derived with confidence.
+    ]
+}
 
 
 def _entry_names(entry: dict) -> list[str]:
@@ -255,9 +373,15 @@ def run(report_only: bool = False, json_out: str | None = None) -> int:
         and _real_cas(r.get("cas"))
         and _norm(r["name"] or "") not in CHNO_GAP_ACCEPTED
     ]
-    # WARN: never enters the detonating path at all (silently treated as a
-    # diluent even when the user assigns a detonating role).
-    warn_no_kj = [r for r in rows if not r["kj_registered"]]
+    # No KJ params at all: never enters the detonating path (silently
+    # treated as a diluent even when the user assigns a detonating role).
+    # Task #898: promoted to CRITICAL unless explicitly triaged in
+    # KJ_GAP_ACCEPTED — every entry must have a documented disposition
+    # (registered, or accepted-with-reason) rather than accumulating in an
+    # undifferentiated warning list.
+    no_kj_all = [r for r in rows if not r["kj_registered"]]
+    warn_no_kj = [r for r in no_kj_all if _norm(r["name"] or "") in KJ_GAP_ACCEPTED]
+    crit_no_kj = [r for r in no_kj_all if _norm(r["name"] or "") not in KJ_GAP_ACCEPTED]
     # WARN: KJ + CHNO fine, but T_CJ energy balance relies on the
     # reactants.json literature value (no curated/calibrated entry).
     warn_hf_json_only = [
@@ -272,7 +396,8 @@ def run(report_only: bool = False, json_out: str | None = None) -> int:
     print(f"  CRITICAL — KJ but no CHNO            : {len(crit_no_chno)}")
     print(f"  CRITICAL — KJ+CHNO but NO ΔHf° source: {len(crit_no_hf)}")
     print(f"  CRITICAL — placeholder formula       : {len(crit_placeholder)}")
-    print(f"  WARN — no KJ params (silent skip)    : {len(warn_no_kj)}")
+    print(f"  CRITICAL — no KJ params, untriaged   : {len(crit_no_kj)}")
+    print(f"  WARN — no KJ params (triaged/accepted): {len(warn_no_kj)}")
     print(f"  WARN — ΔHf° from reactants.json only : {len(warn_hf_json_only)}")
 
     def _dump(title: str, rs: list[dict]) -> None:
@@ -286,19 +411,26 @@ def run(report_only: bool = False, json_out: str | None = None) -> int:
     _dump("❌ CRITICAL — KJ-registered but CHNO-unresolvable", crit_no_chno)
     _dump("❌ CRITICAL — KJ-registered, CHNO ok, but no ΔHf° from any source", crit_no_hf)
     _dump("❌ CRITICAL — placeholder formula on a concrete compound", crit_placeholder)
+    if crit_no_kj:
+        print(f"\n❌ CRITICAL — {len(crit_no_kj)} detonating-class entries have no KJ "
+              "parameters and are NOT in KJ_GAP_ACCEPTED (untriaged gap):")
+        for r in crit_no_kj:
+            print(f"  [{r['class']:22s}] {r['name']!r:55s} formula={r['formula']!r}")
     _dump("⚠ WARN — ΔHf° available only from reactants.json literature value",
           warn_hf_json_only)
     if warn_no_kj:
-        print(f"\n⚠ WARN — {len(warn_no_kj)} detonating-class entries have no "
-              "KJ parameters and will be treated as diluents (first 40 shown):")
-        for r in warn_no_kj[:40]:
-            print(f"  [{r['class']:22s}] {r['name']!r:55s} formula={r['formula']!r}")
+        print(f"\n⚠ WARN — {len(warn_no_kj)} detonating-class entries have no KJ "
+              "parameters but are triaged in KJ_GAP_ACCEPTED (treated as diluents "
+              "by design):")
+        for r in warn_no_kj:
+            reason = KJ_GAP_ACCEPTED.get(_norm(r["name"] or ""), "?")
+            print(f"  [{r['class']:22s}] {r['name']!r:55s} reason={reason}")
 
     if json_out:
         Path(json_out).write_text(json.dumps(rows, indent=1))
         print(f"\nFull row dump written to {json_out}")
 
-    n_crit = len(crit_no_chno) + len(crit_no_hf) + len(crit_placeholder)
+    n_crit = len(crit_no_chno) + len(crit_no_hf) + len(crit_placeholder) + len(crit_no_kj)
     if n_crit and not report_only:
         print(f"\n❌ Registration gate FAILED — {n_crit} critical gap(s).")
         return 1
