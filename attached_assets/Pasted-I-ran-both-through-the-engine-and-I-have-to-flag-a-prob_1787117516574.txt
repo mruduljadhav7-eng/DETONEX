@@ -1,0 +1,13 @@
+I ran both through the engine, and I have to flag a problem rather than hand you numbers that look precise but aren't real: these two compositions fell back to the engine's generic stub model, not real chemistry.
+
+Here's why: Lead ferrocyanide, KClO4, Zirconium, and Pb3O4 aren't organic CHNO propellant/explosive species — they're inorganic primer/ignition-composition chemicals. The engine's thermochemistry solver (RocketCEA) has no species data for them, so it silently fell back to a generic placeholder. The proof: both formulations — despite being completely different chemistries — returned identical flame temperature (2800 K), c* (1650 m/s), burn-rate law, and peak pressure. That's the fallback default, not a computed result for your specific mixtures. I won't present that as your answer.
+
+Also, "CJ pressure" doesn't apply to either formulation: CJ pressure is a detonation-shockwave parameter, and neither of these is a high explosive — they're both deflagrating primer/ignition compositions (same reason your second formulation last time, the AP/HTPB/Al composite, had no detonation values either).
+
+What I can tell you from general pyrotechnics/primer literature, clearly labeled as not computed for your exact ratios and not a substitute for real experimental data:
+
+1. LFCN/KClO4/NC (48.5/48.5/3) — a lead-ferrocyanide/perchlorate percussion-type primer mix. These typically deflagrate in the ~2200–2700 K flame-temperature range once ignited by friction/percussion, with burn essentially instantaneous (sub-millisecond) rather than measured as a linear burn rate the way gun/rocket propellants are — primer compositions are usually characterized by all-burnt time and output energy, not r = a·pⁿ.
+
+2. Zr/Pb3O4/NC (25/75/1) — a zirconium/red-lead ignition-element composition, similar in family to Zr/KClO4 delay/ignition mixes used in electric detonators. These typically run hotter, roughly 2800–3300 K, again with a near-instantaneous burn rather than a pressure-dependent linear rate.
+
+I don't have verified experimental numbers at your exact composition precision, and I'd rather tell you that than fabricate false-precision figures. If you have (or can point me to) reference thermochemical data — heats of formation for lead ferrocyanide and Pb3O4, or a primer/pyrotechnics handbook table — I can turn that into a genuine calculation instead of a rough range.
