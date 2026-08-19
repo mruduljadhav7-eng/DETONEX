@@ -2509,6 +2509,7 @@ export interface DetonationSectionPDFOpts {
     notes?: string | null;
     provenance?: string;
     detonation_warnings?: string[] | null;
+    detonation_notes?: string[] | null;
     jwl?: {
       A?: number;
       B?: number;
@@ -2586,6 +2587,24 @@ export function downloadDetonationSectionPDF(opts: DetonationSectionPDFOpts): vo
     doc.setFont("helvetica", "normal");
     doc.setTextColor(92, 64, 8);
     doc.text(warnLines, 20, y + 10);
+    y += boxH + 6;
+  }
+
+  // ── Informational notes banner (non-alarming; result is complete) ────────
+  if ((!det.detonation_warnings || det.detonation_warnings.length === 0) && det.detonation_notes && det.detonation_notes.length > 0) {
+    const noteLines = det.detonation_notes.flatMap(w => doc.splitTextToSize(`• ${w}`, pageW - 36));
+    const boxH = noteLines.length * 4 + 10;
+    doc.setFillColor(240, 249, 255);
+    doc.setDrawColor(3, 105, 161);
+    doc.setLineWidth(0.4);
+    doc.rect(14, y, pageW - 28, boxH, "FD");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.5);
+    doc.setTextColor(3, 105, 161);
+    doc.text("i  Result is complete — a documented default assumption was used.", 20, y + 5);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(12, 74, 110);
+    doc.text(noteLines, 20, y + 10);
     y += boxH + 6;
   }
 

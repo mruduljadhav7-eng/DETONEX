@@ -1699,6 +1699,7 @@ async def optimize_endpoint(req: OptimizeRequest) -> OptimizeResponse:
             charge_density_g_cm3=c.get("charge_density_g_cm3"),
             heat_of_detonation_kj_kg=c.get("heat_of_detonation_kj_kg"),
             detonation_warnings=c.get("detonation_warnings"),
+            detonation_notes=c.get("detonation_notes"),
             target_results=c.get("target_results"),
             feasible=c.get("feasible"),
         )
@@ -1830,6 +1831,7 @@ async def optimize_stream_endpoint(req: OptimizeRequest) -> StreamingResponse:
                 "charge_density_g_cm3":  c.get("charge_density_g_cm3"),
                 "heat_of_detonation_kj_kg": c.get("heat_of_detonation_kj_kg"),
                 "detonation_warnings":   c.get("detonation_warnings"),
+                "detonation_notes":      c.get("detonation_notes"),
                 "target_results":        c.get("target_results"),
                 "feasible":              c.get("feasible"),
             })

@@ -329,6 +329,7 @@ def _eval_candidate(
                     "rho_charge_g_cm3":          cj.get("rho_charge_g_cm3"),
                     "heat_of_detonation_kJ_kg":  cj.get("heat_of_detonation_kJ_kg"),
                     "detonation_warnings":       cj.get("detonation_warnings"),
+                    "detonation_notes":          cj.get("detonation_notes"),
                 })
             # else: no detonating component in this trial composition —
             # detonation-domain target keys stay absent (never faked).
@@ -1373,6 +1374,8 @@ def run_optimizer(
                 candidate_out["heat_of_detonation_kj_kg"] = round(float(metrics["heat_of_detonation_kJ_kg"]), 1)
             if metrics.get("detonation_warnings"):
                 candidate_out["detonation_warnings"] = metrics["detonation_warnings"]
+            if metrics.get("detonation_notes"):
+                candidate_out["detonation_notes"] = metrics["detonation_notes"]
             _, target_results = _target_match_score(targets, metrics)
             candidate_out["target_results"] = target_results
             candidate_out["feasible"] = all(d["within_tolerance"] for d in target_results)

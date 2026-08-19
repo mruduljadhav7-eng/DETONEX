@@ -1271,6 +1271,7 @@ interface OptimizationCandidatePro extends OptimizationCandidate {
   charge_density_g_cm3?: number | null;
   heat_of_detonation_kj_kg?: number | null;
   detonation_warnings?: string[] | null;
+  detonation_notes?: string[] | null;
   target_results?: OptimizerTargetResultRow[] | null;
   feasible?: boolean | null;
 }
@@ -10920,6 +10921,13 @@ function OptimizerProPanel({
             <div className="flex items-start gap-1.5 px-2.5 py-2 bg-amber-500/10 border border-amber-500/25 rounded text-xs text-amber-700 dark:text-amber-400 leading-snug">
               <AlertTriangle className="w-3 h-3 flex-shrink-0 mt-0.5" />
               <span>Some candidates produced detonation-model warnings (e.g. partial JWL/BKW convergence) — check the selected candidate's detail before relying on its detonation-derived targets.</span>
+            </div>
+          )}
+
+          {result.candidates.some(c => (!c.detonation_warnings || c.detonation_warnings.length === 0) && c.detonation_notes && c.detonation_notes.length > 0) && (
+            <div className="flex items-start gap-1.5 px-2.5 py-2 bg-sky-500/10 border border-sky-500/25 rounded text-xs text-sky-700 dark:text-sky-400 leading-snug">
+              <Info className="w-3 h-3 flex-shrink-0 mt-0.5" />
+              <span>Some candidates used a documented default assumption (e.g. an unspecified nitration grade) — results are complete and converged; check the selected candidate's detail for what was assumed.</span>
             </div>
           )}
 

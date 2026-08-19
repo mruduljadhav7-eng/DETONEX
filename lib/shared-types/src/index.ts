@@ -197,6 +197,10 @@ export interface DetonationResult {
   detonation_products?: ProductEntry[] | null;
   excluded_products?: string[] | null;
   t_cj_k?: number | null;
+  // Non-alarming informational notes (e.g. a documented default nitration
+  // grade assumed for a bare/ungraded component name). Distinct from
+  // detonation_warnings: presence here does NOT indicate a partial result.
+  detonation_notes?: string[] | null;
   // ── Gurney metal-driving energy ──────────────────────────────────────────
   gurney_velocity_km_s?: number | null;
   gurney_energy_kJ_g?: number | null;

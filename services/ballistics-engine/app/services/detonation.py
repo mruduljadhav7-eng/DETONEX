@@ -1842,6 +1842,13 @@ _Q_DET_CORRECTION: dict[str, float] = {
 # Formula: OB % = (O − 2C − H/2) × 1600 / MW
 # Source: IUPAC molecular formulas; MWs from LLNL Explosives Handbook.
 # ---------------------------------------------------------------------------
+# Names that resolve to a CHNO formula only via a curated bare/ungraded
+# default in _CHNO_FORMULA below, rather than an exact %N-/formula-qualified
+# reactants.json entry (e.g. "nitrocellulose" with no %N grade). Checked in
+# compute_cj's detonating-component loop so callers can tell "matched a real
+# named grade" apart from "assumed a default grade because the name carried
+# no qualifier" without re-deriving that from the formula tables themselves.
+_GENERIC_UNGRADED_HE_KEYS: frozenset[str] = frozenset({"nitrocellulose"})
 _CHNO_FORMULA: dict[str, dict[str, float]] = {
     # ── Primary HE compounds ────────────────────────────────────────────────
     "rdx":                       {"C": 3, "H": 6,  "N": 6,  "O": 6,  "MW": 222.12},
@@ -1982,6 +1989,23 @@ _CHNO_FORMULA: dict[str, dict[str, float]] = {
     "pumatrix":                  {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
     "polyurethanegeneric":       {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
     "polyurethanebinder":        {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
+    # ── Nitrocellulose: bare/ungraded name default ──────────────────────────
+    # NC's elemental composition depends on nitration degree (%N), so a
+    # %N-qualified name (e.g. "Nitrocellulose (13.15% N)") always resolves
+    # via _REACTANT_CHNO_CACHE with the exact grade's formula. A bare
+    # "Nitrocellulose"/"nitrocellulose" (no grade in the name) previously
+    # matched nothing in either table — the compound is force-classified as
+    # detonating regardless of its declared role (see nitrate-ester role
+    # gate above), so it fell into _unresolved_he_chno and its atoms were
+    # silently EXCLUDED from the Gibbs element balance. This is exactly how
+    # the frontend's generic "Nitrocellulose" picker entry and legacy preset
+    # formulations name the component — they never carry a %N suffix.
+    # Default it to 13.15 % N — the midpoint of the 13.0-13.45 % N cluster
+    # that the ΔHf° tables already collapse to one bucket (-2.90 kcal/g) for
+    # exactly this reason. Callers needing a different grade must say so
+    # explicitly in the component name; _GENERIC_UNGRADED_NC_NAMES below
+    # still flags this as an assumption rather than resolving it silently.
+    "nitrocellulose":            {"C": 6, "H": 7, "N": 2.75, "O": 10.25, "MW": 281.631},
     # PU-HTPB / "Polyurethane (HTPB+MDI)": same HTPB:MDI chemistry as generic PU
     "puhtpb":                    {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
     "htpbpu":                    {"C": 7.255, "H": 10.384, "N": 0.080, "O": 0.080, "MW": 100.0},
@@ -4697,8 +4721,16 @@ def compute_cj(
         _unresolved_he_chno: list[str] = []   # HE atoms EXCLUDED from Gibbs
         _he_hf_missing: list[str] = []        # HE ΔHf° unresolvable anywhere
         _non_chno_he: list[str] = []          # HE with substantial metal/non-CHNO mass
+        # Names that only resolve via the curated bare/ungraded default in
+        # _CHNO_FORMULA (currently just "nitrocellulose") rather than an
+        # exact %N-qualified reactants.json entry — flagged below so the
+        # assumption stays visible instead of silently blending in.
+        _generic_ungraded_he: list[str] = []
+        _detonation_notes: list[str] = []
         for _w_norm, _name in det_name_fracs:
             _norm_name = _norm(_name)
+            if _norm_name in _GENERIC_UNGRADED_HE_KEYS:
+                _generic_ungraded_he.append(f"{_name} ({_w_norm * 100:.1f} %)")
             _chno = _CHNO_FORMULA.get(_norm_name) or _REACTANT_CHNO_CACHE.get(_norm_name)
             if _chno is None:
                 # This detonating component's atoms are ABSENT from the Gibbs
@@ -4767,6 +4799,28 @@ def compute_cj(
             )
             logger.warning(_msg)
             _detonation_warnings.append(_msg)
+
+        # ── Note: bare/ungraded name resolved via a documented default ──────
+        # Deliberately kept OUT of _detonation_warnings: that list drives the
+        # frontend's amber "Partial result" banner (any component atoms
+        # actually excluded from the solve), but a generic-default
+        # resolution is a fully successful, converged result — the Gibbs
+        # balance includes every atom, just under an assumed grade rather
+        # than the caller's exact intent. Surfaced instead via
+        # _detonation_notes (-> "detonation_notes" in the response), a
+        # separate non-alarming informational channel so the assumption
+        # stays visible without misrepresenting a good result as degraded.
+        if _generic_ungraded_he:
+            _msg = (
+                "Component(s) "
+                + ", ".join(_generic_ungraded_he)
+                + " did not specify a nitration grade, so the engine assumed "
+                "13.15% N (the most common propellant-grade default) for the "
+                "detonation product calculation. Specify an exact grade (e.g. "
+                "\"Nitrocellulose (13.15% N)\") for a fully validated result."
+            )
+            logger.info(_msg)
+            _detonation_notes.append(_msg)
 
         # ── Warn: detonating-role components with no KJ registration ────────
         # (task #888) These never entered the detonating path at all — they
@@ -5273,6 +5327,12 @@ def compute_cj(
         "isentrope_table":          _isentrope_table,
         # ── Non-fatal computation warnings ──────────────────────────────────
         "detonation_warnings":      _detonation_warnings if _detonation_warnings else None,
+        # Non-alarming informational notes (e.g. a documented default-grade
+        # assumption for a bare/ungraded component name) — kept separate
+        # from detonation_warnings so a fully-converged, complete result
+        # never gets classified as "Partial result" by callers that key off
+        # detonation_warnings being nonempty.
+        "detonation_notes":         _detonation_notes if _detonation_notes else None,
         "gibbs_solver_converged":   getattr(_bkw_prods, "solver_converged", True) if _bkw_prods is not None else None,
         # ── EOS calculation notes (echoed from solver constants) ────────────
         "eos_notes": {

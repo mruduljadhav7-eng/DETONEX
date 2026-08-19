@@ -1232,3 +1232,73 @@ class TestCalibrationFactorResolution:
             f"corrected/uncorrected ratio {q_c/q_u:.4f} outside expected "
             "0.90–0.94 window for RDX 0.9193 factor"
         )
+
+
+class TestBareNitrocelluloseDefault:
+    """
+    A bare/ungraded "Nitrocellulose" component name (no %N grade) must
+    resolve to the documented 13.15% N default and be FULLY included in
+    the Gibbs atom balance — not silently excluded — while surfacing the
+    assumption through the non-alarming ``detonation_notes`` channel
+    rather than the ``detonation_warnings`` channel (which callers use to
+    flag a degraded/partial result).
+    """
+
+    def _fracs(self):
+        # The user's exact triple-base propellant formulation that
+        # originally exposed the bug.
+        return [
+            {"component": "Nitrocellulose", "role": "high_explosive", "mass_fraction": 0.208},
+            {"component": "Nitroglycerin", "role": "high_explosive", "mass_fraction": 0.206},
+            {"component": "Nitroguanidine", "role": "high_explosive", "mass_fraction": 0.550},
+            {"component": "Carbamite", "role": "stabiliser", "mass_fraction": 0.036},
+            {"component": "Potassium sulfate", "role": "filler", "mass_fraction": 0.003},
+        ]
+
+    def test_bare_name_resolves_and_converges(self):
+        result = compute_cj(self._fracs())
+        assert result["t_cj_k"] is not None, (
+            "bare 'Nitrocellulose' must not silently drop t_cj_k — atoms "
+            "should resolve via the documented 13.15% N default"
+        )
+        assert result["gibbs_solver_converged"] is True
+        assert result["D_m_per_s"] is not None and result["D_m_per_s"] > 0
+        assert result["P_GPa"] is not None and result["P_GPa"] > 0
+
+    def test_bare_name_does_not_trigger_partial_result_warning(self):
+        """A successful default-grade resolution is a COMPLETE result and
+        must never populate detonation_warnings (the amber "Partial
+        result" UI channel)."""
+        result = compute_cj(self._fracs())
+        warnings = result.get("detonation_warnings")
+        if warnings:
+            assert not any("nitrocellulose" in w.lower() and "13.15" in w for w in warnings), (
+                "the bare-Nitrocellulose default-grade assumption leaked "
+                f"into detonation_warnings (partial-result channel): {warnings}"
+            )
+
+    def test_bare_name_surfaces_assumption_via_notes_channel(self):
+        result = compute_cj(self._fracs())
+        notes = result.get("detonation_notes")
+        assert notes, "expected detonation_notes to explain the assumed NC grade"
+        assert any("13.15" in n and "nitrocellulose" in n.lower() for n in notes), (
+            f"detonation_notes did not mention the assumed 13.15% N grade: {notes}"
+        )
+
+    def test_exact_grade_name_has_no_default_grade_note(self):
+        """Control case: an exact %N-qualified name must resolve normally
+        with no default-grade assumption note."""
+        comps = [
+            {"component": "Nitrocellulose (13.15% N)", "role": "high_explosive", "mass_fraction": 0.208},
+            {"component": "Nitroglycerin", "role": "high_explosive", "mass_fraction": 0.206},
+            {"component": "Nitroguanidine", "role": "high_explosive", "mass_fraction": 0.550},
+            {"component": "Carbamite", "role": "stabiliser", "mass_fraction": 0.036},
+            {"component": "Potassium sulfate", "role": "filler", "mass_fraction": 0.003},
+        ]
+        result = compute_cj(comps)
+        assert result["t_cj_k"] is not None
+        notes = result.get("detonation_notes")
+        if notes:
+            assert not any("13.15" in n and "assumed" in n.lower() for n in notes), (
+                f"exact-grade name should not trigger the default-grade note: {notes}"
+            )

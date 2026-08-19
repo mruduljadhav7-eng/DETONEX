@@ -671,6 +671,17 @@ class DetonationResult(BaseModel):
             "but some secondary outputs (products, tables) may be None."
         ),
     )
+    detonation_notes: list[str] | None = Field(
+        None,
+        description=(
+            "Non-alarming informational notes about assumptions made in a "
+            "FULLY converged, complete result (e.g. a documented default "
+            "nitration grade assumed for a bare/ungraded component name). "
+            "Unlike detonation_warnings, presence here does NOT indicate a "
+            "partial result — callers should render these as neutral info, "
+            "not as a degraded-result alert."
+        ),
+    )
     gibbs_solver_converged: bool | None = Field(None, description="True if the BKW Gibbs-equilibrium product solver converged")
     eos_notes: EosNotes | None = Field(None, description="Echoed BKW equation-of-state solver constants, for the calculation-notes panel")
     initial_temp_c: float | None = Field(
@@ -943,6 +954,7 @@ class OptimizationCandidate(BaseModel):
     charge_density_g_cm3: float | None = None
     heat_of_detonation_kj_kg: float | None = None
     detonation_warnings: list[str] | None = None
+    detonation_notes: list[str] | None = None
     target_results: list[OptimizerTargetResult] | None = None
     feasible: bool | None = None
 
