@@ -1,0 +1,38 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!--
+    Flat-style tactical missile — sandy/tan body, orange nose + tail ring,
+    blue-grey swept delta wings, small canard stubs near the nose.
+    Drawn horizontally (nose at +X), rotated -45° so nose points upper-right.
+  -->
+  <g transform="translate(256,256) rotate(-45)">
+
+    <!-- Delta wings (drawn first; body overlaps their root) -->
+    <polygon points="-40,-24 45,-24 -75,-132" fill="#7888b0"/>
+    <polygon points="-40,24  45,24  -75,132"  fill="#5c6e96"/>
+    <polygon points="-40,-24 -75,-132 -82,-118" fill="#4a5c82"/>
+    <polygon points="-40,24  -75,132  -82,118"  fill="#4a5c82"/>
+
+    <!-- Tail booster ring (orange) -->
+    <rect x="-168" y="-24" width="34" height="48" rx="4" fill="#f06818"/>
+
+    <!-- Main body (sandy / tan) -->
+    <rect x="-134" y="-24" width="258" height="48" fill="#dcc86e"/>
+    <rect x="-134" y="-24" width="258" height="22" fill="#e8d882" opacity="0.55"/>
+    <rect x="-134" y="8"   width="258" height="16" fill="#c8b054" opacity="0.35"/>
+
+    <!-- Canard fins near the nose -->
+    <polygon points="72,-24 102,-24 102,-50 72,-38" fill="#7888b0"/>
+    <polygon points="72,24  102,24  102,50  72,38"  fill="#5c6e96"/>
+
+    <!-- Orange collar at the base of the nose cone -->
+    <rect x="104" y="-24" width="22" height="48" fill="#f06818"/>
+
+    <!-- Nose cone body (orange-yellow) -->
+    <polygon points="126,-24 126,24 196,0" fill="#f4a820"/>
+    <!-- Golden tip (bright yellow on the forward third) -->
+    <polygon points="170,-10 170,10 196,0" fill="#fcd040"/>
+    <!-- Shadow on lower face of nose cone -->
+    <polygon points="126,0 126,24 196,0" fill="#e07010" opacity="0.30"/>
+
+  </g>
+</svg>

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/chem-suite/"
+title = "Chem Suite"
+version = "1.0.0"
+id = "artifacts/chem-suite"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 20951
+name = "web"
+paths = ["/chem-suite/"]
+
+[services.development]
+run = "pnpm --filter @workspace/chem-suite run dev"
+
+[services.env]
+PORT = "20951"
+BASE_PATH = "/chem-suite/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/chem-suite", "run", "build"]
+publicDir = "artifacts/chem-suite/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"

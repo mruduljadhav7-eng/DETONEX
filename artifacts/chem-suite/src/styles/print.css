@@ -1,0 +1,18 @@
+@media print {
+  body * { visibility: hidden !important; }
+
+  [id^="vcl-"][id$="-preview"],
+  [id^="vcl-"][id$="-preview"] * {
+    visibility: visible !important;
+  }
+
+  [id^="vcl-"][id$="-preview"] {
+    position: fixed !important;
+    inset: 0 !important;
+    overflow: visible !important;
+    background: white !important;
+    padding: 0 !important;
+  }
+
+  .vcl-preview-no-print { display: none !important; }
+}

@@ -1,0 +1,19 @@
+packages:
+  "framer-motion": "For immersive animations, smooth mixing effects, and fluid UI transitions in the lab view"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for safely merging Tailwind CSS classes without style conflicts"
+
+images:
+  - path: "artifacts/chem-lab/public/images/lab-bg.png"
+    description: "A realistic, highly detailed, dark immersive 3D isometric view of a modern scientific chemistry laboratory, neon blue and cyan glowing accents, steel workbenches, fume hoods, cinematic lighting, professional science equipment"
+    aspect_ratio: "16:9"
+  - path: "artifacts/chem-lab/public/images/scientist.png"
+    description: "A realistic silhouette of a 6 foot tall scientist wearing a lab coat and safety goggles, standing posture, neon cyan rim lighting on the edges, entirely transparent background"
+    aspect_ratio: "9:16"
+  - path: "artifacts/chem-lab/public/images/beaker.png"
+    description: "A highly realistic glowing glass chemistry volumetric flask, empty, resting on a surface, dramatic rim lighting, transparent background"
+    aspect_ratio: "1:1"
+
+notes:
+  - Using generated hooks from @workspace/api-client-react for all API interactions
+  - Relies on React Context for complex local lab state management before submitting hypothesis
