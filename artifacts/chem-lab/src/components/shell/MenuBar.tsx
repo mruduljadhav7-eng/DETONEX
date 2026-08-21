@@ -13,7 +13,7 @@ import {
   Clock, LogOut, Undo2, Redo2, Copy, ClipboardList,
   Settings, ZoomIn, ZoomOut, Sun, Moon,
   PanelTop, PanelBottom, SidebarOpen, Maximize2, ArrowUpDown,
-  Play, TrendingUp, GitCompare, FlaskConical, Database,
+  Play, TrendingUp, GitCompare, Database,
   Library, Sliders, Activity, Settings2,
   BookOpen, Keyboard, GraduationCap, RefreshCw, LifeBuoy,
   Trash2, FileText,
@@ -768,9 +768,6 @@ export function MenuBar() {
           <MenuItemRow icon={TrendingUp} label="Parametric Sweep" onClick={soon("Parametric Sweep")} />
           <DropdownMenuSeparator />
           <MenuItemRow icon={GitCompare} label="Compare Formulations" onClick={soon("Compare Formulations")} />
-          <MenuItemRow icon={FlaskConical} label="Retrosynthesis" onClick={() => handleNavGuard(() => navigate("/retro"))} />
-          <DropdownMenuSeparator />
-          <MenuItemRow icon={FlaskConical} label="Chemistry Lab" shortcut={`${mod}+L`} onClick={() => handleNavGuard(() => navigate("/lab"))} />
           <DropdownMenuSeparator />
           <MenuItemRow icon={TrendingUp} label="Regression Fit" onClick={soon("Regression Fit")} />
           <MenuItemRow icon={Database} label="Reactant Database" onClick={() => handleNavGuard(() => navigate("/database"))} />

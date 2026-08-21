@@ -122,36 +122,6 @@ function IcoExport({ style, className }: IconProps) {
   );
 }
 
-function IcoLab({ style, className }: IconProps) {
-  const sz = (style?.width as number) ?? 28;
-  return (
-    <svg viewBox="0 0 24 24" width={sz} height={sz} className={className} style={style}>
-      <path d="M9 3h6v8l4 6.5A2 2 0 0 1 17.3 20H6.7A2 2 0 0 1 5 17.5L9 11V3z" fill="url(#labGlass)" />
-      <path d="M5.4 16h13.2" stroke="#93c5fd" strokeWidth="0.8" strokeOpacity="0.5" />
-      <path d="M6.5 17.5 C8 15.5 11 15 13 17 C15 19 17.5 18.5 18.5 17" fill="url(#labLiquid)" />
-      <circle cx="8.5" cy="14.5" r="0.9" fill="white" fillOpacity="0.6" />
-      <circle cx="14" cy="16" r="0.6" fill="white" fillOpacity="0.5" />
-      <rect x="9" y="3" width="6" height="1" rx="0.5" fill="#1e3a8a" fillOpacity="0.3" />
-      <rect x="8.5" y="2.5" width="7" height="1.5" rx="0.75" fill="url(#labRim)" />
-      <defs>
-        <linearGradient id="labGlass" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#bfdbfe" />
-          <stop offset="60%" stopColor="#93c5fd" />
-          <stop offset="100%" stopColor="#3b82f6" />
-        </linearGradient>
-        <linearGradient id="labLiquid" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#34d399" />
-          <stop offset="100%" stopColor="#059669" />
-        </linearGradient>
-        <linearGradient id="labRim" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#94a3b8" />
-          <stop offset="100%" stopColor="#64748b" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
 function IcoDatabase({ style, className }: IconProps) {
   const sz = (style?.width as number) ?? 28;
   return (
@@ -419,7 +389,6 @@ export function IconToolbar() {
       <Divider />
 
       {/* ── Navigate group ──────────────────────────────────────────────────── */}
-      <ToolButton icon={IcoLab} label="Lab" onClick={() => handleNavGuard(() => navigate("/lab"))} enabledTooltip={`Virtual Lab (${mod}+L)`} />
       <ToolButton icon={IcoDatabase} label="Database" onClick={() => handleNavGuard(() => navigate("/database"))} enabledTooltip="Reactant Database Browser" />
 
       {/* ── Centre: open formulation name ─────────────────────────────────── */}

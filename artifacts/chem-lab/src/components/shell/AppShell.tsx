@@ -28,8 +28,6 @@ import { LS_LAST_AUTOSAVE_KEY } from "@/lib/formulation-storage";
 const PAGE_STATUS: Record<string, string> = {
   "/":           "Ballistics Designer",
   "/ballistics": "Ballistics Designer",
-  "/lab":        "Detonex",
-  "/retro":      "Retrosynthesis & Route Explorer",
   "/database":   "Reactant Database Browser",
 };
 

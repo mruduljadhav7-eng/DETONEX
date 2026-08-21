@@ -215,60 +215,6 @@ input[type="range"]::-webkit-slider-thumb:hover {
   box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 4px 16px 0 rgb(0 0 0 / 0.05);
 }
 
-/* Center lab panel — dark scene framed intentionally in light mode */
-[data-theme="light"] .lab-center-panel {
-  border-color: hsl(215 24% 64%);
-  box-shadow:
-    0 0 0 1px hsl(215 24% 60% / 0.6),
-    0 4px 24px 0 rgb(0 0 0 / 0.16),
-    inset 0 1px 0 0 rgb(255 255 255 / 0.05);
-}
-
-/* ── LIGHT THEME LAB SCENE BACKGROUND ───────────────────────────────────── */
-
-/* Scene outer container — neutral light grey base in light mode */
-[data-theme="light"] .lab-scene-outer {
-  background-color: hsl(220 5% 93%);
-}
-
-/* Hide the dark image, reveal the dedicated light image */
-[data-theme="light"] .lab-bg-image {
-  opacity: 0 !important;
-}
-[data-theme="light"] .lab-bg-image-light {
-  opacity: 0.95 !important;
-}
-
-/* Top gradient — very subtle only at the very top, no bottom fade */
-[data-theme="light"] .lab-overlay-top {
-  background: linear-gradient(
-    to bottom,
-    hsl(220 5% 93% / 0.45) 0%,
-    transparent 25%
-  ) !important;
-}
-
-/* Side gradients — removed in light mode, no fading on sides */
-[data-theme="light"] .lab-overlay-left {
-  opacity: 0 !important;
-}
-[data-theme="light"] .lab-overlay-right {
-  opacity: 0 !important;
-}
-
-/* Grid overlay — subtle neutral dots */
-[data-theme="light"] .lab-grid-overlay {
-  opacity: 0.08 !important;
-  background-image:
-    linear-gradient(hsl(220 10% 40% / 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(220 10% 40% / 0.12) 1px, transparent 1px) !important;
-}
-
-/* Bench bottom fade — completely removed in light mode */
-[data-theme="light"] .lab-bench-gradient {
-  opacity: 0 !important;
-}
-
 /* Top header — cleaner look in light mode */
 [data-theme="light"] header {
   background-color: hsl(0 0% 99% / 0.97);
@@ -296,13 +242,6 @@ input[type="range"]::-webkit-slider-thumb:hover {
   background-color: hsl(var(--input));
   color: hsl(var(--foreground));
   border-color: hsl(var(--border));
-}
-
-/* Retrosynthesis page empty state — more visible in light mode */
-[data-theme="light"] .retro-empty-state {
-  background: linear-gradient(135deg, hsl(210 30% 96%) 0%, hsl(187 30% 96%) 100%);
-  border: 1px solid hsl(215 24% 80%);
-  border-radius: 1rem;
 }
 
 /* Theme transition */

@@ -4,14 +4,11 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as SonnerToaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/hooks/use-theme.tsx";
-import LabPage from "./pages/LabPage";
-import RetroPage from "./pages/RetroPage";
 import BallisticsPage from "./pages/BallisticsPage";
 import ReactantDatabasePage from "./pages/ReactantDatabasePage";
 import UserManagementPage from "./pages/UserManagementPage";
 import AuditLogPage from "./pages/AuditLogPage";
 import NotFound from "./pages/not-found";
-import { IngestStatusBanner } from "./components/lab/ingest-status-banner";
 import { AppShell } from "./components/shell/AppShell";
 import { AuthProvider, useAuth } from "./components/auth/AuthProvider";
 import { LoginScreen } from "./components/auth/LoginScreen";
@@ -33,8 +30,6 @@ function Router() {
     <Switch>
       <Route path="/" component={BallisticsPage} />
       <Route path="/ballistics" component={BallisticsPage} />
-      {!DESKTOP_MODE && <Route path="/lab" component={LabPage} />}
-      {!DESKTOP_MODE && <Route path="/retro" component={RetroPage} />}
       <Route path="/database" component={ReactantDatabasePage} />
       <Route path="/admin/users" component={UserManagementPage} />
       <Route path="/admin/audit" component={AuditLogPage} />
@@ -77,7 +72,6 @@ function App() {
             </WouterRouter>
             <Toaster />
             <SonnerToaster position="bottom-right" duration={3000} closeButton />
-            {!DESKTOP_MODE && <IngestStatusBanner />}
           </AuthProvider>
         </TooltipProvider>
       </QueryClientProvider>

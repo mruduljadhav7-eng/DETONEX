@@ -3,14 +3,15 @@
  *
  * WHY THIS EXISTS
  * ───────────────
- * The server-side route handler at POST /reactions/ballistics/design builds its
+ * The server-side route handler at POST /reactions/ballistics/design (mounted
+ * from ballistics.ts for compatibility) builds its
  * response as a plain object literal.  If a field in NormalisedDesignResponse is
  * ever renamed (e.g. `physics_per_formulation` → `physics_by_formulation`) the
  * mismatch would previously go undetected at compile time on the server side.
  *
  * This file closes that gap in two ways:
  *
- * 1. COMPILE-TIME — The route handler in reactions.ts now assigns its payload to
+ * 1. COMPILE-TIME — The route handler in ballistics.ts assigns its payload to
  *    a `const designResponse: NormalisedDesignResponse` before calling res.json().
  *    TypeScript will error if the object shape diverges from the interface.
  *
