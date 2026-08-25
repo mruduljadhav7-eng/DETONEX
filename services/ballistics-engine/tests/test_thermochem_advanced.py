@@ -147,6 +147,66 @@ class TestComponentAliasesAdvanced(unittest.TestCase):
     def test_viton_fluoroelastomer(self):
         self.assertEqual(_map_component("fluoroelastomer"), "VITON")
 
+    # ── Grade/form-qualified real DB names (task #907 audit fix) ──────────
+    # Real component-database entries almost always carry a grade, form, or
+    # particle-size qualifier that the bare COMPONENT_ALIASES table doesn't
+    # carry verbatim. Left unhandled, these silently fail to map to CEA
+    # species, so RocketCEA either falls back to the disconnected heuristic
+    # stub or (worse) runs on only the subset of components that happen to
+    # match exactly, silently renormalizing the rest away.
+    def test_ap_military_grade_qualifier(self):
+        self.assertEqual(_map_component("Ammonium perchlorate (military grade)"), "AP")
+
+    def test_ap_particle_size_qualifier(self):
+        self.assertEqual(_map_component("Ammonium perchlorate (ultra-fine, 0.4 μm)"), "AP")
+
+    def test_htpb_grade_qualifier(self):
+        self.assertEqual(_map_component("HTPB (R-45M)"), "HTPB")
+
+    def test_aluminium_form_qualifier_paren(self):
+        self.assertEqual(_map_component("Aluminium (flake)"), "AL")
+
+    def test_aluminium_bare_powder_suffix(self):
+        self.assertEqual(_map_component("Aluminium powder"), "AL")
+
+    def test_aluminium_flake_particle_size(self):
+        self.assertEqual(_map_component("Aluminium flake (D50 20 μm)"), "AL")
+
+    def test_boron_bare_powder_suffix_with_qualifier(self):
+        self.assertEqual(_map_component("Boron powder (amorphous)"), "B")
+
+    def test_magnesium_bare_powder_suffix(self):
+        self.assertEqual(_map_component("Magnesium powder"), "MG")
+
+    def test_nitrocellulose_percent_n_qualifier(self):
+        self.assertEqual(_map_component("Nitrocellulose (13.15% N)"), "NC")
+
+    def test_hmx_form_qualifier(self):
+        self.assertEqual(_map_component("HMX (β-form)"), "HMX")
+
+    def test_potassium_nitrate_grade_qualifier(self):
+        self.assertEqual(_map_component("Potassium nitrate (fine)"), "KNO3")
+
+    # ── Negative cases: must NOT be conflated with a chemically distinct
+    # compound just because it shares a word with a canonical alias ──────
+    def test_aluminium_oxide_not_mapped_to_al(self):
+        self.assertIsNone(_map_component("Aluminium oxide (α-Al2O3)"))
+
+    def test_aluminium_nitrate_not_mapped_to_al(self):
+        self.assertIsNone(_map_component("Aluminium nitrate"))
+
+    def test_aluminium_hydroxide_not_mapped_to_al(self):
+        self.assertIsNone(_map_component("Aluminium hydroxide"))
+
+    def test_boron_carbide_not_mapped_to_boron(self):
+        self.assertEqual(_map_component("Boron carbide (B4C)"), "B4C")
+
+    def test_black_powder_not_mapped(self):
+        self.assertIsNone(_map_component("Black powder"))
+
+    def test_aluminium_potassium_perchlorate_mix_not_mapped(self):
+        self.assertIsNone(_map_component("Aluminium/potassium perchlorate"))
+
     # Existing aliases still work
     def test_rdx_cyclonite(self):
         self.assertEqual(_map_component("cyclonite"), "RDX")

@@ -643,13 +643,85 @@ def _validate_cea_outputs(
     return result
 
 
+# Real component-database names almost always carry a grade/form/particle-size
+# qualifier (e.g. "Ammonium perchlorate (military grade)", "HTPB (R-45M)",
+# "Aluminium powder", "Boron powder (amorphous)") that COMPONENT_ALIASES'
+# exact-match lookup does not carry verbatim. Left unhandled, real
+# formulations silently lose most/all of their CEA-mappable components —
+# either falling through to the disconnected heuristic stub (composite/PBX
+# formulations) or, worse, having RocketCEA run on only the handful of
+# components that happen to match verbatim while the rest are silently
+# dropped and the remaining mass fractions renormalized to 100% (e.g. a
+# double-base formulation missing its "Nitrocellulose (13.15% N)" majority
+# component would be evaluated as if it were pure nitroglycerin/stabiliser).
+#
+# Mirrors the same safe, exact-only paren-qualifier fallback pattern used by
+# detonation.py::_resolve_binder_chno() (see
+# .agents/memory/binder-chno-parenthetical-resolution.md): only ever retry
+# the lookup against the literal text before/inside a single trailing
+# "(...)" qualifier, or with a known trailing form-descriptor word (e.g.
+# "powder", "flake") stripped — never open-ended substring/prefix matching,
+# which risks conflating a different compound (e.g. "Aluminium oxide" or
+# "Aluminium nitrate" must NOT resolve to metallic "AL").
+_PAREN_QUALIFIER_RE = _re.compile(r"^(?P<before>.*?)\s*\((?P<inside>[^()]*)\)\s*$")
+
+# Trailing words that describe physical form/grade, not chemical identity.
+# Safe to strip only because COMPONENT_ALIASES is a small (~150-entry),
+# curated table of chemically distinct canonical names — none of its keys
+# collide with a stripped form of an unrelated compound (e.g. stripping
+# " powder" from "Black powder" or "Antimony powder" yields "black"/
+# "antimony", neither of which is a COMPONENT_ALIASES key, so those stay
+# correctly unmapped).
+_FORM_QUALIFIER_SUFFIXES = ("powder", "flake", "flakes")
+
+
+def _strip_form_qualifier(name: str) -> str | None:
+    """Strip a single trailing form-descriptor word; return None if none found."""
+    stripped = name.strip()
+    lower = stripped.lower()
+    for suffix in _FORM_QUALIFIER_SUFFIXES:
+        if lower.endswith(suffix) and len(lower) > len(suffix):
+            candidate = stripped[: -len(suffix)].strip().strip(",").strip()
+            if candidate:
+                return candidate
+    return None
+
+
 def _map_component(name: str, extra_aliases: dict[str, str] | None = None) -> str | None:
-    key = name.lower().strip()
-    if extra_aliases:
-        hit = extra_aliases.get(key)
-        if hit:
+    def _lookup(n: str) -> str | None:
+        key = n.lower().strip()
+        if not key:
+            return None
+        if extra_aliases:
+            hit = extra_aliases.get(key)
+            if hit:
+                return hit
+        return COMPONENT_ALIASES.get(key)
+
+    direct = _lookup(name)
+    if direct is not None:
+        return direct
+
+    candidates = [name]
+    m = _PAREN_QUALIFIER_RE.match(name.strip())
+    if m:
+        candidates.append(m.group("before"))
+        candidates.append(m.group("inside"))
+
+    for candidate in candidates:
+        candidate = candidate.strip().strip(",").strip()
+        if not candidate:
+            continue
+        hit = _lookup(candidate)
+        if hit is not None:
             return hit
-    return COMPONENT_ALIASES.get(key)
+        stripped = _strip_form_qualifier(candidate)
+        if stripped is not None:
+            hit = _lookup(stripped)
+            if hit is not None:
+                return hit
+
+    return None
 
 
 def _build_cea_prop_card(propellant_cards: list[tuple[str, float]]) -> str:
