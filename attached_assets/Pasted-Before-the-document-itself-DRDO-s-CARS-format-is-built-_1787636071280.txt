@@ -1,0 +1,86 @@
+Before the document itself: DRDO's CARS format is built for a DRDO lab ↔ academic institution contract (that's why only DIAT signs as "RSP" in your reference). A private company can't be the sole signatory on that specific instrument. With three parties, the cleanest and most defensible structure is:
+
+HEMRL — the DRDO lab that issues the requirement, hosts the live-firing validation, and ultimately owns/uses the outcome.
+DIAT — remains the formal academic RSP that signs the CARS-style contract with HEMRL (this is what makes the contract valid under DRDO's own rules), and provides the institutional/scientific anchor.
+Valyris Systems Pvt. Ltd. — named explicitly within the same contract as the Industrial Collaboration Partner, using the exact slot your reference document already has for this (Annex I, item 5(b): "RSP's Sub-contractors/consultants," and the budget line "R&D/Industrial Collaboration & Partnership Expenses" that's already in the format). Valyris's scope, deliverables, and payment route (via DIAT) are spelled out in a Schedule/Annexure attached to the same contract, plus a short back-to-back MoU between DIAT and Valyris that protects your pre-existing DETONEX patent as background IP.
+This gets Valyris named on the record as a collaborating partner, on a contract vehicle DRDO can actually execute, without you needing a separate industry scheme (TDF/ADITI/iDEX) that would take longer to set up. Below is the proposal drafted in the same format as your reference (Noting Note → Summary Offer → Contract with milestones/deliverables/budget → Technical Appendix), adapted for three parties.
+
+All ₹ figures below are indicative placeholders built from reasonable estimates — you told me no target budget exists yet, so treat every number as a draft for DIAT/HEMRL's finance office to correct, not a final figure to present as-is.
+
+PART A — Tripartite Collaboration Note (Noting Sheet equivalent)
+SECURITY CLASSIFICATION – Unclassified (internal)
+
+Sub: Request for Approval of a Tripartite Collaborative R&D Contract titled "Development of Secure, Thermochemistry-Based Detonation and Ballistics Energetic Simulation Software" between HEMRL, Pune, DIAT (Deemed to be University), Pune, and Valyris Systems Pvt. Ltd.
+
+Placed opposite draft copy of a tripartite collaborative R&D contract sponsored by HEMRL, with DIAT as the academic Research Service Provider (RSP) and Valyris Systems Pvt. Ltd. named as Industrial Collaboration Partner, for the software titled above.
+The project aims to develop a fully offline, air-gapped, thermochemistry/thermodynamics-first detonation and ballistics simulation platform (building on the existing DETONEX software, patented by Valyris Systems), improve its accuracy against real firing data, add particle size/morphology-based inputs, and build institutional technical capacity through dedicated hiring.
+The total estimated project cost is ₹5,18,21,000/- (indicative), over a duration of three (03) years, including provision for six (06) full-time technical specialists (2 Chemistry, 2 Physics, 2 Computer Science/Software) engaged by HEMRL/DIAT as project staff.
+Submitted for approval by the competent authorities of HEMRL, DIAT, and Valyris Systems Pvt. Ltd.
+(Signature blocks: PI – Valyris Systems; HOD/Scientist-in-Charge – HEMRL; Dean/HOD – DIAT; Finance Officer – DIAT; Director – HEMRL; Vice Chancellor – DIAT)
+
+PART B — Annex I: Summary of Tripartite Collaborative R&D Offer
+Field	Details
+1. Title of Requirement	Development of Secure, Thermochemistry-Based Detonation and Ballistics Energetic Simulation Software (DETONEX)
+2. Issuing DRDO Lab/Project	HEMRL, Pune
+3. Research Service Provider (RSP)	Department of Applied Chemistry, Energy and Environment, Defence Institute of Advanced Technology (DIAT), Pune
+4. Industrial Collaboration Partner	Valyris Systems Pvt. Ltd. — developer and patent holder of the DETONEX software platform
+5. Key personnel	PI (DIAT): [to be provided] • PI (Valyris): [to be provided] • Nodal Officer (HEMRL): [to be provided]
+6. Principal technical features	Detailed in Appendix I (Part D below)
+7. HEMRL-owned facilities to be provided	Live-firing range and validation instrumentation (VOD probes, pressure transducers, high-speed/streak photography) at HEMRL; access to characterization facilities
+8. Duration	36 months
+9. Estimated expenditure	₹5,18,21,000/- (indicative — see Part C budget table)
+10. Prior relevant work	Existing DETONEX software (patented, Valyris Systems) already in use/demonstrated to HEMRL/GP Division
+11. Offer valid till	[date]
+12. Signatures	DIAT (RSP) + Valyris Systems (Industrial Collaboration Partner), countersigned
+PART C — Annex II: Tripartite Contract for Development of DETONEX
+C.1 Technical Performance Milestones
+S.No	Milestone	Time Frame	Activity to be Performed
+1	Secure Infrastructure & Baseline Audit	Month 0–12	Onboard 6 specialists; design and deploy the air-gapped/offline hosting environment (no internet connectivity, physically isolated network, hardened OS, on-site backup power); complete a security audit; audit the existing DETONEX solver to identify and document any convergence-based/empirical shortcut components; procure particle-size/morphology analysis instrumentation; run baseline live-firing trials on 3–5 reference formulations at HEMRL to quantify current deviation from measured values
+2	First-Principles Solver Hardening & Particle Data Integration	Month 13–24	Replace any remaining convergence-based/curve-fit components with full thermochemistry/thermodynamics computation (Gibbs free-energy minimization / equation-of-state solving), accepting increased simulation time as an explicit trade-off for physical fidelity; integrate particle size distribution, morphology, and surface-area parameters into the detonation/burn-rate models; second live-firing validation campaign; first calibration-correction cycle against measured data
+3	Extended Validation & Certification	Month 25–36	Third live-firing validation campaign across an extended formulation set; final accuracy report benchmarking DETONEX outputs against measured firing data; final offline/air-gap security compliance certification; documentation, SOPs, and handover; publication/report finalization
+C.2 Delivery Schedule
+S.No	Milestone	Interim Report	Technical Details
+1	M1 – Secure Infrastructure & Baseline Audit	IR-1 @ End of Month 12	Deployed air-gapped environment + security audit report; solver architecture audit report; particle-size instrument commissioning report; baseline deviation report vs. measured firing data
+2	M2 – Solver Hardening & Particle Integration	IR-2 @ End of Month 24	First-principles solver validation report; particle morphology integration report; second firing-trial correlation report
+3	M3 – Extended Validation & Certification	IR-3 @ End of Month 36	Final accuracy/validation report; security certification; final SOP and handover documentation
+C.3 Indicative Budget (3 Years)
+Sr	Description	Total (₹, indicative)
+1	Manpower — 2 Chemistry + 2 Physics + 2 Computer Science specialists (36 months, base + 30% HRA)	2,01,24,000
+2	Secure air-gapped server infrastructure (hardware, hardened OS, physical/network isolation, backup power)	40,00,000
+3	Particle size & morphology analysis instrumentation (procured under this project)	35,00,000
+4	IT security audit & offline software licensing	8,00,000
+5	Live-firing validation trials & instrumentation (3 campaigns)	60,00,000
+6	Consumables & characterization/analysis	15,00,000
+7	Industrial Collaboration & Partnership Expenses (Valyris engineering/dev support, technical consultation)	25,00,000
+8	Travel & contingency	15,00,000
+Subtotal (1–8)	3,99,24,000
+9	Overhead @ 10%	39,92,400
+Total before GST	4,39,16,400
+10	GST @ 18%	79,04,952
+Grand Total	≈ 5,18,21,000
+C.4 Key Contract Conditions (adapted from the reference CARS format)
+Ownership of IP (per your instruction): IP generated under this contract vests in DRDO/HEMRL; Valyris Systems and DIAT receive a royalty-free license to use it for their own purposes, excluding sale or third-party licensing. Background IP carve-out: the pre-existing DETONEX software architecture, source code, and the patent already held by Valyris Systems remain Valyris's property and are licensed into the project, not assigned — only new outputs developed under this contract fall under the DRDO IP clause above.
+Payments: Routed through DIAT as RSP per milestone (as in your reference), with the Industrial Collaboration & Partnership line item (C.3, row 7) paid onward to Valyris Systems per the DIAT–Valyris schedule/MoU.
+Publications/Publicity: Same as reference — DRDO consent required before any public disclosure of results.
+Disputes: Settled mutually between HEMRL, DIAT, and Valyris Systems as co-signatories.
+Personnel: The 6 specialists are engaged and paid by HEMRL/DIAT as project staff (per your instruction), with technical supervision shared between DIAT and Valyris Systems.
+PART D — Appendix I: Technical Proposal
+Project Title: Development of Secure, Thermochemistry-Based Detonation and Ballistics Energetic Simulation Software
+
+Background: DETONEX is an existing, patented energetics simulation platform (Valyris Systems Pvt. Ltd.) already demonstrated to HEMRL, computing detonation and ballistics properties from first-principles thermochemistry (Gibbs free-energy equilibrium, BKW/JWL equations of state) rather than machine-learning or curve-fit approximations. Live demonstrations against HEMRL-supplied compositions showed good agreement for several formulations, with measurable deviation on others — most notably metallic/aluminized compositions — motivating this collaboration.
+
+Objectives:
+
+Deploy DETONEX on a fully secure, air-gapped, zero-internet server environment suitable for classified defence use.
+Ensure the computational core remains strictly thermochemistry/thermodynamics-based (first-principles free-energy and equation-of-state solving), explicitly avoiding convergence-based or empirically-fitted shortcuts, even where this increases simulation runtime.
+Close the gap between simulated and measured detonation/ballistics properties — particularly for metallic/aluminized compositions — through iterative live-firing validation and correction cycles at HEMRL.
+Add particle size distribution and morphology analysis as a first-class input, since particle characteristics materially affect real formulation performance.
+Build sustained in-house technical capacity via 2 chemistry, 2 physics, and 2 computer-science specialists embedded in the project.
+Methodology: As detailed in the milestone table (Part C.1) — audit and harden the existing physics engine, integrate particle morphology data, and run three successive live-firing validation-and-correction cycles at HEMRL, each tightening the match between predicted and measured detonation/ballistics values.
+
+Scientific & Strategic Importance: A secure, offline, first-principles simulation platform validated against live firing data reduces dependence on physical trials for early-stage formulation screening, shortens formulation-to-qualification timelines, and keeps sensitive design data fully within an air-gapped defence environment.
+
+What's still open (placeholders to fill before this goes anywhere official)
+Named PI/contact details for DIAT, HEMRL, and Valyris (you said you'd provide these later).
+Exact budget figures — the numbers above are estimates; DIAT/HEMRL finance will have their own applicable pay-scale and equipment-costing norms.
+This still needs to go through DIAT's own noting-sheet/RSQR numbering and DRDO's contract-numbering process — what I've given you is a ready draft to hand to DIAT's contracts cell, not the final filed version.
