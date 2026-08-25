@@ -147,8 +147,8 @@
 <ul>
   <li>The Original Draft assumed a single air-gapped server environment costing an indicative Rs 40,00,000 within a Rs 5,18,21,000 total project budget.</li>
   <li>Based on explicit direction that (a) the platform must run on the requester's own secured server class ("Aryabhatta/Drona"), (b) every component — compute, network, and the software development process itself — must be fully offline with no cloud dependency of any kind, (c) simulation runtime is not a constraint and physical/numerical accuracy is prioritised over speed, (d) a full mirrored disaster-recovery facility is required, and (e) budget is explicitly not a limiting constraint subject to a floor of Rs 6,00,00,000, this annexure resizes the infrastructure programme accordingly.</li>
-  <li>The revised programme totals <strong>Rs 21,60,18,352 (~Rs 21.60 crore)</strong>, against an original infrastructure-adjacent allocation of roughly Rs 1,58,00,000 (server + particle instruments + IT security lines only) — comfortably above the Rs 6 crore floor. The increase is driven by four specific, itemised decisions, not a general markup: full-mirror DR hardware (including a DR-side AI inference server), defence-grade civil/electrical works built from scratch at <strong>two</strong> sites instead of one, dedicated (not shared) high-accuracy analytical instrumentation to keep every sample and dataset inside the air gap, and a purpose-built offline software-development environment plus an on-premises AI inference server to replace the cloud AI dependency the current DETONEX software has for non-ballistics features.</li>
-  <li><strong>DR parity is deliberate, not incidental.</strong> If the AI-assisted analysis features are retained in the deployed system (Section 2.3), the DR site must be able to restore the <em>complete</em> secured deployment, not just the solver/data layer. Section 3 therefore budgets a DR-side AI inference server identical in capability to the primary site's (Row 10, Section 9). If HEMRL/DIAT later decide AI-assisted features are not required at all (Section 11, item 3), both the primary (Row 3) and DR (Row 10) inference-server lines should be removed together — they are a single scope decision, not two independent ones.</li>
+  <li>The revised programme totals <strong>Rs 20,35,57,552 (~Rs 20.36 crore)</strong>, against an original infrastructure-adjacent allocation of roughly Rs 1,58,00,000 (server + particle instruments + IT security lines only) — comfortably above the Rs 6 crore floor. The increase is driven by four specific, itemised decisions, not a general markup: full-mirror DR hardware, defence-grade civil/electrical works built from scratch at <strong>two</strong> sites instead of one, dedicated (not shared) high-accuracy analytical instrumentation to keep every sample and dataset inside the air gap, and a purpose-built offline software-development environment.</li>
+  <li><strong>No AI capability of any kind is included in this deployment.</strong> The existing DETONEX software's cloud-hosted AI-assisted features (analysis panels, retrosynthesis reasoning, SOP drafting) are explicitly out of scope for this secured environment and are not replaced with an on-premises equivalent — see Section 2.3 and Section 11, item 3.</li>
   <li>Manpower (Part C.3 row 1 of the Original Draft) is carried forward <strong>unchanged</strong> at Rs 2,01,24,000, since specialist pay-scale is a DIAT/HEMRL HR determination outside this annexure's scope — flagged in Section 11 as an item HEMRL/DIAT should still revisit given the security-cleared nature of the role.</li>
   <li>Every figure in Section 9 is traceable to a specific sizing decision in Sections 2–8. Every place an exact HEMRL-side fact was unknown (existing Aryabhatta/Drona specs, DR site location, etc.) is listed explicitly in Section 11 rather than assumed.</li>
 </ul>
@@ -179,15 +179,8 @@
 </table>
 <p>This gives approximately 512 physical compute cores dedicated to formulation sweeps, sized so a full multi-thousand-candidate design-space sweep completes in a practical multi-hour to overnight window, while individual runs are allowed to take as long as first-principles accuracy requires.</p>
 
-<h3>2.3 Local Offline AI Inference Server (new requirement, security-driven)</h3>
-<p>The existing DETONEX software uses a cloud-hosted, OpenAI-wire-compatible AI proxy for several non-solver features (AI-assisted analysis panels, retrosynthesis reasoning, SOP drafting). This is incompatible with a genuinely air-gapped deployment. To keep these features available without any external network dependency:</p>
-<table>
-<tr><th>Component</th><th>Minimum specification</th></tr>
-<tr><td>AI inference server</td><td>≥4× data-centre-class AI accelerator GPUs (≥80 GB memory each, e.g. NVIDIA H100/H200-class or AMD MI300-class), dual-socket host CPU, ≥1 TB host RAM</td></tr>
-<tr><td>Model hosting</td><td>Locally-hosted, open-weight language model entirely within the air gap; no external AI API calls under any circumstance</td></tr>
-<tr><td>Storage</td><td>≥16 TB NVMe for model weights, embeddings, and inference logs</td></tr>
-</table>
-<div class="note-box"><strong>This is a paired scope decision with Row 10 in Section 9</strong> (the identical DR-side inference server, Section 3): if this line is kept, the DR mirror must include the matching unit so a DR activation restores full capability, not a degraded system. If HEMRL/DIAT decide the AI-assisted analysis features are not required inside the classified environment at all, <strong>both</strong> this line (Row 3) and the DR inference line (Row 10) should be removed together — see Section 11, item 3.</div>
+<h3>2.3 No AI Capability in This Deployment</h3>
+<p>The existing DETONEX software uses a cloud-hosted, OpenAI-wire-compatible AI proxy for several non-solver features (AI-assisted analysis panels, retrosynthesis reasoning, SOP drafting). This secured offline deployment does <strong>not</strong> include any AI capability, on-premises or otherwise: no AI inference hardware is budgeted, no locally-hosted language model is provisioned, and the features that depend on the cloud AI proxy are out of scope for this environment. If those features are needed in a future scope, HEMRL/DIAT should raise it and cost it as a separate, distinct scope addition rather than assume it is already covered here — see Section 11, item 3.</p>
 
 <h3>2.4 Analyst Workstations (6 seats)</h3>
 <table>
@@ -206,12 +199,11 @@
 
 <section id="s3">
 <h2 class="part-heading">3. Disaster-Recovery / Mirror Site</h2>
-<p>Per direction, a <strong>full mirrored hardware set</strong> is provided at a physically separate secure location (site to be confirmed by HEMRL/DIAT — see Section 11). "Full mirror" is defined here as: the DR site can restore the complete secured deployment described in Section 2, including AI-assisted features if those are retained — not just the solver/data layer:</p>
+<p>Per direction, a <strong>full mirrored hardware set</strong> is provided at a physically separate secure location (site to be confirmed by HEMRL/DIAT — see Section 11). "Full mirror" is defined here as: the DR site can restore the complete secured deployment described in Section 2 — solver compute, storage, and network — not just a subset of it:</p>
 <table>
 <tr><th>Component</th><th>Specification</th><th>Notes</th></tr>
 <tr><td>Compute cluster</td><td>Same 4-node solver cluster specification as Section 2.2</td><td>Full mirror, not a reduced standby</td></tr>
-<tr><td>AI inference server</td><td>Same specification as Section 2.3</td><td>Included so a DR activation restores AI-assisted features, not just the solver; remove together with Row 3 if AI scope is dropped (Section 11, item 3)</td></tr>
-<tr><td>Storage &amp; backup</td><td>Same specification as Section 2.5, including capacity for AI model weights/checkpoints</td><td>Independent backup rotation from the primary site</td></tr>
+<tr><td>Storage &amp; backup</td><td>Same specification as Section 2.5</td><td>Independent backup rotation from the primary site</td></tr>
 <tr><td>Network equipment</td><td>Equivalent isolated LAN hardware to Section 4</td><td>Physically and logically independent of the primary site's network</td></tr>
 <tr><td>Administrative workstations</td><td>2 seats, same spec as Section 2.4</td><td>DR-site administration and periodic verification only</td></tr>
 <tr><td>UPS &amp; power</td><td>Independent UPS sized per Section 6</td><td>—</td></tr>
@@ -220,11 +212,11 @@
 <h3>3.1 Air-gap-preserving replication procedure</h3>
 <p>Because both sites are air-gapped, replication cannot use network synchronisation. The recommended procedure is:</p>
 <ol>
-  <li>Scheduled (e.g., weekly) export of validated datasets, model checkpoints (including the AI inference model weights, if retained), and code repository state to write-once encrypted removable media at the primary site.</li>
+  <li>Scheduled (e.g., weekly) export of validated datasets and code repository state to write-once encrypted removable media at the primary site.</li>
   <li>Multi-engine malware scan of the export at a dedicated transfer station (Section 4.3) before the media leaves the primary facility.</li>
   <li>Physical, logged, chain-of-custody transport to the DR site under an authorised-courier procedure consistent with the facility's classification level.</li>
   <li>Import and integrity verification (checksum/hash comparison) at the DR site by DR-site administrative staff, logged in a transfer register.</li>
-  <li>Quarterly full DR activation drill that exercises <strong>every</strong> mirrored capability — solver cluster, storage, and AI inference if retained — to confirm the mirror can actually take over the complete deployment, not just receive data.</li>
+  <li>Quarterly full DR activation drill that exercises the mirrored solver cluster, storage, and network to confirm the mirror can actually take over the complete deployment, not just receive data.</li>
 </ol>
 </section>
 
@@ -259,14 +251,14 @@
 <p>This section formalises the directive that "no vibe coding — only real offline coding" applies to the DETONEX codebase itself, not only to the deployment environment.</p>
 <ol>
   <li><strong>Isolated development network.</strong> All DETONEX solver/physics development happens exclusively on the software-development VLAN (Section 4.1), physically within the air gap. Development machines have no path to the internet at any layer.</li>
-  <li><strong>No cloud-based AI code-generation tools on the solver/physics codebase.</strong> Code that computes detonation, ballistics, or thermochemical results is authored and reviewed by named, accountable engineers. Automated or AI-assisted code generation is not used for this codebase; any AI-assisted tooling used elsewhere in the organisation is explicitly out of scope for this project's compute.</li>
+  <li><strong>No AI code-generation tools of any kind on the solver/physics codebase.</strong> Code that computes detonation, ballistics, or thermochemical results is authored and reviewed by named, accountable engineers. No automated or AI-assisted code generation — cloud-based or local — is used for this codebase, consistent with this deployment having no AI capability at all (Section 2.3).</li>
   <li><strong>Offline version control.</strong> A self-hosted, offline Git-class version-control server runs inside the air gap. No code for this project is ever pushed to, or pulled from, an internet-hosted repository.</li>
   <li><strong>Mandatory two-person code review.</strong> Every change to the solver codebase requires review and sign-off by a second named engineer before merge; review comments and approvals are retained as a permanent audit log.</li>
   <li><strong>Build provenance.</strong> Every release build is tagged, hashed, and logged with its reviewers and the exact commit it was built from; the build process is documented and reproducible so any delivered result can be traced back to an exact, reviewed version of the code.</li>
-  <li><strong>Offline package/dependency mirror.</strong> Any third-party software library the codebase depends on is vetted once, scanned, and stored on an internal offline package mirror (funded under Section 9, Row 6) — the build process never reaches out to a public package registry.</li>
+  <li><strong>Offline package/dependency mirror.</strong> Any third-party software library the codebase depends on is vetted once, scanned, and stored on an internal offline package mirror (funded under Section 9, Row 5) — the build process never reaches out to a public package registry.</li>
   <li><strong>Periodic internal code audit.</strong> In addition to the security audits in Section 4.4, a quarterly internal code audit specifically reviews the solver codebase for any reintroduced convergence-based/curve-fit shortcuts, consistent with the Original Draft's M1 "solver architecture audit" deliverable.</li>
 </ol>
-<div class="note-box"><strong>Offline Software-Development Environment hardware</strong> (funds items 1, 3, and 6 above): isolated developer workstations, an offline Git/version-control server, an offline continuous-integration/build server, and an offline package-mirror appliance — costed in Section 9, Row 6.</div>
+<div class="note-box"><strong>Offline Software-Development Environment hardware</strong> (funds items 1, 3, and 6 above): isolated developer workstations, an offline Git/version-control server, an offline continuous-integration/build server, and an offline package-mirror appliance — costed in Section 9, Row 5.</div>
 </section>
 
 <section id="s6">
@@ -275,13 +267,13 @@
 <table>
 <tr><th>Element</th><th>Specification</th></tr>
 <tr><td>Server room construction</td><td>Vault-grade room: reinforced walls, secure door, no exterior windows, raised access flooring</td></tr>
-<tr><td>Cooling</td><td>Precision (CRAC/CRAH-class) cooling sized to the combined heat load of the compute cluster, AI inference server, and instruments (indicative design load ~35–45 kW per site with N+1 redundancy)</td></tr>
+<tr><td>Cooling</td><td>Precision (CRAC/CRAH-class) cooling sized to the combined heat load of the compute cluster and instruments (indicative design load ~30–38 kW per site with N+1 redundancy)</td></tr>
 <tr><td>Power</td><td>Dedicated electrical feeder; double-conversion online UPS (≥60 kVA, N+1) at each site; diesel generator backup (≥125 kVA) with automatic transfer switch</td></tr>
 <tr><td>Fire protection</td><td>Clean-agent (FM-200/Novec-class) suppression plus early-warning aspirating smoke detection; no water-based suppression in the server room</td></tr>
 <tr><td>Cabling</td><td>Structured, labelled cabling plant consistent with the VLAN segmentation in Section 4.1</td></tr>
 <tr><td>Physical security shell</td><td>Access-controlled entry vestibule (Section 4.2); final TEMPEST/RF-shielding requirement to be confirmed against DRDO's applicable physical-security directorate guidance (Section 11, item 6)</td></tr>
 </table>
-<p>Primary-site civil/electrical is budgeted separately from DR-site civil/electrical (Section 9, Rows 8 and 11) because the DR site is smaller in footprint (no analyst workstation floor, no instrumentation lab).</p>
+<p>Primary-site civil/electrical is budgeted separately from DR-site civil/electrical (Section 9, Rows 7 and 9) because the DR site is smaller in footprint (no analyst workstation floor, no instrumentation lab).</p>
 </section>
 
 <section id="s7">
@@ -300,7 +292,7 @@
 <tr><td>Simultaneous TGA-DSC thermal analysis system</td><td>Decomposition, moisture, onset temperature, heat flow</td><td>Dedicated</td></tr>
 <tr><td>Analytical balances, moisture analyser, sample-prep suite (fume hood/glovebox, drying oven, sieve set, non-sparking tools)</td><td>Sample handling and preparation</td><td>Dedicated, defence-grade handling controls</td></tr>
 </table>
-<p>Consumables, certified reference/calibration standards, and PPE for this instrumentation are costed separately in Section 9, Row 16.</p>
+<p>Consumables, certified reference/calibration standards, and PPE for this instrumentation are costed separately in Section 9, Row 14.</p>
 </section>
 
 <section id="s8">
@@ -323,47 +315,45 @@
 <tr><th>Sr</th><th>Description</th><th class="num">Amount (Rs)</th></tr>
 <tr><td>1</td><td>Manpower — 2 Chemistry + 2 Physics + 2 Computer Science specialists (36 months, base + 30% HRA) — <strong>unchanged from Original Draft</strong></td><td class="num">2,01,24,000</td></tr>
 <tr><td>2</td><td>Primary Site — Solver Compute Cluster (4 nodes + head/scheduler node)</td><td class="num">1,05,00,000</td></tr>
-<tr><td>3</td><td>Primary Site — Local Offline AI Inference Server</td><td class="num">48,00,000</td></tr>
-<tr><td>4</td><td>Primary Site — Analyst Workstations (6 seats)</td><td class="num">30,00,000</td></tr>
-<tr><td>5</td><td>Primary Site — Bulk Storage, Backup &amp; Archival</td><td class="num">38,00,000</td></tr>
-<tr><td>6</td><td>Offline Software-Development Environment (dev workstations, offline Git/CI server, offline package mirror)</td><td class="num">42,00,000</td></tr>
-<tr><td>7</td><td>Network, Endpoint &amp; Physical Security — Primary Site</td><td class="num">50,00,000</td></tr>
-<tr><td>8</td><td>Civil &amp; Electrical Works — Primary Site (built from scratch)</td><td class="num">90,00,000</td></tr>
-<tr><td>9</td><td>DR/Mirror Site — Compute, Storage &amp; Network (full mirror)</td><td class="num">1,55,00,000</td></tr>
-<tr><td>10</td><td>DR/Mirror Site — Local Offline AI Inference Server (mirrors Row 3; remove together if AI scope is dropped)</td><td class="num">48,00,000</td></tr>
-<tr><td>11</td><td>DR/Mirror Site — Civil, Electrical &amp; Physical Security (built from scratch)</td><td class="num">95,00,000</td></tr>
-<tr><td>12</td><td>Particle-Size, Morphology &amp; Materials Characterisation Instrumentation (dedicated, production-grade)</td><td class="num">4,60,00,000</td></tr>
-<tr><td>13</td><td>Live-Firing Validation — Secure DAQ Integration &amp; Incremental Sensors (3 campaigns)</td><td class="num">1,05,00,000</td></tr>
-<tr><td>14</td><td>IT Security Audit, Certification &amp; Offline Software Licensing (both sites)</td><td class="num">38,00,000</td></tr>
-<tr><td>15</td><td>Training &amp; Capacity Building</td><td class="num">22,00,000</td></tr>
-<tr><td>16</td><td>Consumables, Calibration Standards &amp; Reference Materials</td><td class="num">28,00,000</td></tr>
-<tr><td>17</td><td>Industrial Collaboration &amp; Partnership Expenses (Valyris engineering/development support)</td><td class="num">38,00,000</td></tr>
-<tr><td>18</td><td>Three-Year AMC/Warranty Reserve for Critical Systems</td><td class="num">45,00,000</td></tr>
-<tr><td>19</td><td>Travel &amp; Contingency</td><td class="num">26,00,000</td></tr>
-<tr class="total-row"><td colspan="2">Subtotal (1–19)</td><td class="num">16,64,24,000</td></tr>
-<tr><td>20</td><td>Overhead @ 10%</td><td class="num">1,66,42,400</td></tr>
-<tr class="total-row"><td colspan="2">Total before GST</td><td class="num">18,30,66,400</td></tr>
-<tr><td>21</td><td>GST @ 18%</td><td class="num">3,29,51,952</td></tr>
-<tr class="grand-row"><td colspan="2">Grand Total</td><td class="num">≈ 21,60,18,352</td></tr>
+<tr><td>3</td><td>Primary Site — Analyst Workstations (6 seats)</td><td class="num">30,00,000</td></tr>
+<tr><td>4</td><td>Primary Site — Bulk Storage, Backup &amp; Archival</td><td class="num">38,00,000</td></tr>
+<tr><td>5</td><td>Offline Software-Development Environment (dev workstations, offline Git/CI server, offline package mirror)</td><td class="num">42,00,000</td></tr>
+<tr><td>6</td><td>Network, Endpoint &amp; Physical Security — Primary Site</td><td class="num">50,00,000</td></tr>
+<tr><td>7</td><td>Civil &amp; Electrical Works — Primary Site (built from scratch)</td><td class="num">90,00,000</td></tr>
+<tr><td>8</td><td>DR/Mirror Site — Compute, Storage &amp; Network (full mirror)</td><td class="num">1,55,00,000</td></tr>
+<tr><td>9</td><td>DR/Mirror Site — Civil, Electrical &amp; Physical Security (built from scratch)</td><td class="num">95,00,000</td></tr>
+<tr><td>10</td><td>Particle-Size, Morphology &amp; Materials Characterisation Instrumentation (dedicated, production-grade)</td><td class="num">4,60,00,000</td></tr>
+<tr><td>11</td><td>Live-Firing Validation — Secure DAQ Integration &amp; Incremental Sensors (3 campaigns)</td><td class="num">1,05,00,000</td></tr>
+<tr><td>12</td><td>IT Security Audit, Certification &amp; Offline Software Licensing (both sites)</td><td class="num">38,00,000</td></tr>
+<tr><td>13</td><td>Training &amp; Capacity Building</td><td class="num">22,00,000</td></tr>
+<tr><td>14</td><td>Consumables, Calibration Standards &amp; Reference Materials</td><td class="num">28,00,000</td></tr>
+<tr><td>15</td><td>Industrial Collaboration &amp; Partnership Expenses (Valyris engineering/development support)</td><td class="num">38,00,000</td></tr>
+<tr><td>16</td><td>Three-Year AMC/Warranty Reserve for Critical Systems</td><td class="num">45,00,000</td></tr>
+<tr><td>17</td><td>Travel &amp; Contingency</td><td class="num">26,00,000</td></tr>
+<tr class="total-row"><td colspan="2">Subtotal (1–17)</td><td class="num">15,68,24,000</td></tr>
+<tr><td>18</td><td>Overhead @ 10%</td><td class="num">1,56,82,400</td></tr>
+<tr class="total-row"><td colspan="2">Total before GST</td><td class="num">17,25,06,400</td></tr>
+<tr><td>19</td><td>GST @ 18%</td><td class="num">3,10,51,152</td></tr>
+<tr class="grand-row"><td colspan="2">Grand Total</td><td class="num">≈ 20,35,57,552</td></tr>
 </table>
 
 <h3>9.2 Comparison to the Original Draft</h3>
 <table>
 <tr><th>Category</th><th class="num">Original Draft (Rs)</th><th class="num">Revised (Rs)</th><th>Rows</th><th>Driver of change</th></tr>
 <tr><td>Manpower</td><td class="num">2,01,24,000</td><td class="num">2,01,24,000</td><td>1</td><td>Unchanged — outside this annexure's scope</td></tr>
-<tr><td>Server/compute infrastructure</td><td class="num">40,00,000</td><td class="num">2,63,00,000</td><td>2–6</td><td>Own high-core-count cluster, AI inference server, workstations, offline dev environment</td></tr>
-<tr><td>Network &amp; security</td><td class="num">(bundled)</td><td class="num">50,00,000</td><td>7</td><td>Dedicated network/physical-security build-out</td></tr>
-<tr><td>Civil &amp; electrical</td><td class="num">Not present</td><td class="num">1,85,00,000</td><td>8, 11</td><td>New — built from scratch at two sites</td></tr>
-<tr><td>Disaster recovery (compute + AI mirror)</td><td class="num">Not present</td><td class="num">2,03,00,000</td><td>9, 10</td><td>New — full mirror, including AI inference parity</td></tr>
-<tr><td>Particle/materials instrumentation</td><td class="num">35,00,000</td><td class="num">4,60,00,000</td><td>12</td><td>Dedicated production-grade instruments incl. SEM</td></tr>
-<tr><td>Live-firing trials/instrumentation</td><td class="num">60,00,000</td><td class="num">1,05,00,000</td><td>13</td><td>Secure DAQ integration + redundant sensors</td></tr>
-<tr><td>IT security/licensing</td><td class="num">8,00,000</td><td class="num">38,00,000</td><td>14</td><td>Two-site audits, offline licensing</td></tr>
-<tr><td>Training</td><td class="num">Not present</td><td class="num">22,00,000</td><td>15</td><td>New requirement</td></tr>
-<tr><td>Consumables</td><td class="num">15,00,000</td><td class="num">28,00,000</td><td>16</td><td>Larger instrument base</td></tr>
-<tr><td>Industrial collaboration</td><td class="num">25,00,000</td><td class="num">38,00,000</td><td>17</td><td>Expanded scope</td></tr>
-<tr><td>AMC/warranty reserve</td><td class="num">Not present</td><td class="num">45,00,000</td><td>18</td><td>New requirement</td></tr>
-<tr><td>Travel &amp; contingency</td><td class="num">15,00,000</td><td class="num">26,00,000</td><td>19</td><td>Larger, two-site programme</td></tr>
-<tr class="grand-row"><td>Grand Total</td><td class="num">5,18,21,000</td><td class="num">21,60,18,352</td><td>1–21</td><td>~4.17× — see Section 1</td></tr>
+<tr><td>Server/compute infrastructure</td><td class="num">40,00,000</td><td class="num">2,15,00,000</td><td>2–5</td><td>Own high-core-count cluster, workstations, offline dev environment (no AI hardware)</td></tr>
+<tr><td>Network &amp; security</td><td class="num">(bundled)</td><td class="num">50,00,000</td><td>6</td><td>Dedicated network/physical-security build-out</td></tr>
+<tr><td>Civil &amp; electrical</td><td class="num">Not present</td><td class="num">1,85,00,000</td><td>7, 9</td><td>New — built from scratch at two sites</td></tr>
+<tr><td>Disaster recovery (compute + storage mirror)</td><td class="num">Not present</td><td class="num">1,55,00,000</td><td>8</td><td>New — full mirror of solver compute, storage, and network</td></tr>
+<tr><td>Particle/materials instrumentation</td><td class="num">35,00,000</td><td class="num">4,60,00,000</td><td>10</td><td>Dedicated production-grade instruments incl. SEM</td></tr>
+<tr><td>Live-firing trials/instrumentation</td><td class="num">60,00,000</td><td class="num">1,05,00,000</td><td>11</td><td>Secure DAQ integration + redundant sensors</td></tr>
+<tr><td>IT security/licensing</td><td class="num">8,00,000</td><td class="num">38,00,000</td><td>12</td><td>Two-site audits, offline licensing</td></tr>
+<tr><td>Training</td><td class="num">Not present</td><td class="num">22,00,000</td><td>13</td><td>New requirement</td></tr>
+<tr><td>Consumables</td><td class="num">15,00,000</td><td class="num">28,00,000</td><td>14</td><td>Larger instrument base</td></tr>
+<tr><td>Industrial collaboration</td><td class="num">25,00,000</td><td class="num">38,00,000</td><td>15</td><td>Expanded scope</td></tr>
+<tr><td>AMC/warranty reserve</td><td class="num">Not present</td><td class="num">45,00,000</td><td>16</td><td>New requirement</td></tr>
+<tr><td>Travel &amp; contingency</td><td class="num">15,00,000</td><td class="num">26,00,000</td><td>17</td><td>Larger, two-site programme</td></tr>
+<tr class="grand-row"><td>Grand Total</td><td class="num">5,18,21,000</td><td class="num">20,35,57,552</td><td>1–19</td><td>~3.93× — see Section 1</td></tr>
 </table>
 </section>
 
@@ -372,9 +362,9 @@
 <table>
 <tr><th>Phase</th><th>Timeframe</th><th>Milestone (Original Draft)</th><th class="num">Indicative spend (pre-overhead/GST)</th><th>Scope delivered</th></tr>
 <tr><td>Phase 1</td><td>Month 0–12</td><td>M1 — Secure Infrastructure &amp; Baseline Audit</td><td class="num">≈ 10,50,00,000</td><td>Civil/electrical at both sites; primary + DR compute clusters and storage; network &amp; physical security at both sites; offline development environment; first tranche of instrumentation (laser diffraction, image analysis, optical microscopy, density suite); baseline DAQ integration and first live-firing campaign; first security audit; first training round</td></tr>
-<tr><td>Phase 2</td><td>Month 13–24</td><td>M2 — Solver Hardening &amp; Particle Data Integration</td><td class="num">≈ 4,53,00,000</td><td>Remaining instrumentation (SEM+EDS, BET, FTIR, Raman, TGA-DSC); primary and DR AI inference servers (Rows 3 and 10, delivered together); second live-firing campaign sensors; second security audit; second training round</td></tr>
-<tr><td>Phase 3</td><td>Month 25–36</td><td>M3 — Extended Validation &amp; Certification</td><td class="num">≈ 1,61,24,000</td><td>Third live-firing campaign consumables; spares; Year-3 AMC; final security/air-gap certification (including a DR activation drill exercising the AI inference mirror, if retained); contingency drawdown</td></tr>
-<tr class="total-row"><td colspan="3">Total (matches Section 9.1 subtotal)</td><td class="num">16,64,24,000</td><td></td></tr>
+<tr><td>Phase 2</td><td>Month 13–24</td><td>M2 — Solver Hardening &amp; Particle Data Integration</td><td class="num">≈ 3,57,00,000</td><td>Remaining instrumentation (SEM+EDS, BET, FTIR, Raman, TGA-DSC); second live-firing campaign sensors; second security audit; second training round</td></tr>
+<tr><td>Phase 3</td><td>Month 25–36</td><td>M3 — Extended Validation &amp; Certification</td><td class="num">≈ 1,61,24,000</td><td>Third live-firing campaign consumables; spares; Year-3 AMC; final security/air-gap certification; contingency drawdown</td></tr>
+<tr class="total-row"><td colspan="3">Total (matches Section 9.1 subtotal)</td><td class="num">15,68,24,000</td><td></td></tr>
 </table>
 <p>Long-lead items to order first: the compute clusters (primary + DR), civil works at both sites, and the SEM+EDS system — these typically carry the longest procurement-to-commissioning lead times.</p>
 </section>
@@ -384,13 +374,13 @@
 <p>These are open items, not assumptions quietly baked into the budget. Each should be confirmed before this annexure is finalised for submission:</p>
 <ol>
   <li><strong>Aryabhatta/Drona baseline specification.</strong> The requester confirmed these servers exist in some HEMRL labs, but it is not yet known whether they will be reallocated to this project or whether new units will be procured. Section 2.2's specification should be treated as the minimum HEMRL should match, not as a description of existing hardware.</li>
-  <li><strong>DR site location and current facility condition.</strong> No site has been identified yet. Row 11's civil/electrical costing assumes a comparable from-scratch build to the primary site; if a partially-fitted facility is available, this line can reduce.</li>
-  <li><strong>Whether the in-app AI-assisted analysis features must remain available inside the classified environment.</strong> This annexure assumes yes and budgets matched primary and DR inference servers accordingly (Section 9, Rows 3 and 10, Rs 48,00,000 each). If HEMRL/DIAT decide these features are not required in the classified deployment, <strong>both</strong> rows should be removed together — keeping only one would leave the DR site unable to restore full capability, contradicting the full-mirror requirement.</li>
-  <li><strong>HEMRL's existing range instrumentation export interface.</strong> Row 13 assumes HEMRL's VOD/pressure/camera systems can feed a secure DAQ layer; if replacement rather than interfacing is required, this line will need revision.</li>
+  <li><strong>DR site location and current facility condition.</strong> No site has been identified yet. Row 9's civil/electrical costing assumes a comparable from-scratch build to the primary site; if a partially-fitted facility is available, this line can reduce.</li>
+  <li><strong>No AI capability is in scope.</strong> This annexure deliberately excludes any AI inference hardware or hosted model, and the existing cloud-based AI-assisted analysis features of DETONEX are not available in this secured environment (Section 2.3). If HEMRL/DIAT later decide an offline AI capability is required, that should be raised and costed as a distinct, separate scope addition rather than assumed to already be covered here.</li>
+  <li><strong>HEMRL's existing range instrumentation export interface.</strong> Row 11 assumes HEMRL's VOD/pressure/camera systems can feed a secure DAQ layer; if replacement rather than interfacing is required, this line will need revision.</li>
   <li><strong>Applicable pay-scale/HRA norms for security-cleared specialists.</strong> Manpower (Row 1) is unchanged from the Original Draft; DIAT/HEMRL HR should confirm whether the security-cleared, classified-facility nature of this role requires a scale adjustment.</li>
   <li><strong>Facility classification level and TEMPEST/RF-shielding requirement.</strong> Section 6's civil works do not include a specific TEMPEST-grade shielding cost, pending DRDO's physical-security directorate confirming the applicable classification level.</li>
   <li><strong>DRDO-empanelled vendor list / GeM catalogue availability.</strong> All costs in Section 9 are vendor-neutral indicative figures; final pricing will depend on which vendors are available through DRDO's approved procurement channels for each hardware category.</li>
-  <li><strong>Land/floor-space availability.</strong> Civil costing (Rows 8, 11) assumes shell space is available for fit-out at both sites; if new construction or leased space is required, these lines will increase further.</li>
+  <li><strong>Land/floor-space availability.</strong> Civil costing (Rows 7, 9) assumes shell space is available for fit-out at both sites; if new construction or leased space is required, these lines will increase further.</li>
 </ol>
 </section>
 
@@ -406,7 +396,7 @@
   <li>Cybersecurity certification aligned to DRDO's information-security guidelines, at each of the M1/M2/M3 milestones</li>
   <li>Documented data-destruction / media-sanitisation SOP for end-of-life storage media and instrument data</li>
   <li>Factory/Site Acceptance Test (FAT/SAT) procedure and sign-off for every major system before it is counted as delivered against a milestone</li>
-  <li>DR activation drill that specifically exercises the AI inference mirror (Row 10), not just the solver/storage mirror, if AI scope is retained — starting from the first full quarter after DR commissioning, and quarterly thereafter</li>
+  <li>Quarterly DR activation drill exercising the mirrored solver cluster, storage, and network — starting from the first full quarter after DR commissioning</li>
 </ul>
 </section>
 
