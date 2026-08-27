@@ -1290,6 +1290,9 @@ def _estimate_density(components: list[dict[str, Any]]) -> float:
     Component densities from standard references:
     Perry's Chemical Engineers Handbook and NIST CCCBDB.
     """
+    # Keys are lowercase bare compound names (no qualifiers).
+    # Sources: Perry's Chemical Engineers Handbook, NIST, McCrone Atlas,
+    # Kubota (2015), Sutton & Biblarz (2016).
     DENSITIES: dict[str, float] = {
         "ammonium perchlorate": 1.95,
         "ap": 1.95,
@@ -1310,6 +1313,7 @@ def _estimate_density(components: list[dict[str, Any]]) -> float:
         "dioctyl adipate": 0.924,
         "doa": 0.924,
         "diphenylamine": 1.158,
+        "dpa": 1.158,
         "magnesium": 1.738,
         "mg": 1.738,
         "boron": 2.34,
@@ -1345,6 +1349,8 @@ def _estimate_density(components: list[dict[str, Any]]) -> float:
         "tagn": 1.565,
         "triaminoguanidine nitrate": 1.565,
         "triaminoguanidinium nitrate": 1.565,
+        "ammonium nitrate": 1.725,
+        "an": 1.725,
         # MTV igniter components
         "ptfe": 2.20,
         "polytetrafluoroethylene": 2.20,
@@ -1352,14 +1358,102 @@ def _estimate_density(components: list[dict[str, Any]]) -> float:
         "viton": 1.82,
         "fkm": 1.82,
         "fluoroelastomer": 1.82,
+        # Common propellant binders and plasticizers
+        "pban": 1.00,
+        "polybutadiene acrylic acid acrylonitrile": 1.00,
+        "htpe": 0.93,
+        "htpb r45": 0.93,
+        "ctpb": 0.92,
+        "carboxy-terminated polybutadiene": 0.92,
+        "pbaa": 0.93,
+        "isodecyl pelargonate": 0.916,
+        "idp": 0.916,
+        "diisononyl adipate": 0.924,
+        "dina plasticizer": 0.935,
+        "wax": 0.90,
+        "paraffin wax": 0.90,
+        "carnauba wax": 0.99,
+        # Energetic fillers and oxidizers
+        "nitroguanidine": 1.78,
+        "nq": 1.78,
+        "petn": 1.77,
+        "pentaerythritol tetranitrate": 1.77,
+        "tnt": 1.654,
+        "2,4,6-trinitrotoluene": 1.654,
+        "tetryl": 1.73,
+        "adn": 1.81,
+        "ammonium dinitramide": 1.81,
+        # Burn-rate catalysts and stabilizers
+        "iron oxide": 5.24,
+        "fe2o3": 5.24,
+        "ferric oxide": 5.24,
+        "copper chromite": 4.39,
+        "copper oxide": 6.00,
+        "cuo": 6.00,
+        "lead stearate": 1.10,
+        # Carbon / graphite
+        "graphite": 2.09,
+        "carbon": 2.09,
+        "carbon black": 1.80,
     }
+
+    def _lookup_density(name: str) -> float | None:
+        """
+        Resolve a component name to a density entry, applying the same
+        paren-qualifier fallback pattern as _map_component().
+
+        Lookup order:
+          1. Exact lowercased match.
+          2. Text before the trailing "(...)" qualifier.
+          3. Text inside the trailing "(...)" qualifier.
+          4. Form-descriptor suffix stripped (e.g. "powder", "flakes").
+          Each of 2–4 is also tried after stripping a form-descriptor suffix.
+
+        Returns None when no entry is found (caller applies the 1.5 g/cm³
+        generic fallback so that missing entries are explicit, not silent).
+        """
+        key = name.lower().strip()
+        hit = DENSITIES.get(key)
+        if hit is not None:
+            return hit
+
+        # Build candidate list from paren-qualifier decomposition
+        candidates: list[str] = []
+        m = _PAREN_QUALIFIER_RE.match(name.strip())
+        if m:
+            candidates.append(m.group("before"))
+            candidates.append(m.group("inside"))
+
+        for candidate in candidates:
+            candidate = candidate.strip().strip(",").strip()
+            if not candidate:
+                continue
+            hit = DENSITIES.get(candidate.lower())
+            if hit is not None:
+                return hit
+            stripped = _strip_form_qualifier(candidate)
+            if stripped is not None:
+                hit = DENSITIES.get(stripped.lower())
+                if hit is not None:
+                    return hit
+
+        # Final pass: strip a form-descriptor suffix from the original name
+        stripped = _strip_form_qualifier(name.strip())
+        if stripped is not None:
+            hit = DENSITIES.get(stripped.lower())
+            if hit is not None:
+                return hit
+
+        return None
 
     total_frac = 0.0
     weighted_inv = 0.0
     for comp in components:
-        key = comp.get("component", "").lower()
-        frac = float(comp.get("mass_fraction", 0))
-        rho = DENSITIES.get(key, 1.5)
+        name = str(comp.get("component") or "")
+        frac = float(comp.get("mass_fraction") or 0)
+        rho = _lookup_density(name) if name else None
+        if rho is None:
+            rho = 1.5   # generic fallback — explicit, not silent
         total_frac += frac
         weighted_inv += frac / rho
 

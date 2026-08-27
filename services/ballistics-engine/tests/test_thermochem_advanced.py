@@ -1009,5 +1009,115 @@ class TestHeuristicStubBranches(unittest.TestCase):
         self.assertLessEqual(result["T_flame_K"], 2700.0)
 
 
+class TestEstimateDensityQualifiedNames(unittest.TestCase):
+    """
+    _estimate_density() must resolve grade/form/particle-size qualified
+    component names to the correct base-compound density, using the same
+    paren-qualifier-fallback pattern as _map_component().
+
+    Before the fix, "Ammonium perchlorate (military grade)" and
+    "Aluminium powder" both fell back to the generic 1.5 g/cm³ sentinel
+    because the lookup was bare exact-match only.
+    """
+
+    from app.services.thermochem import _estimate_density  # pulled in here
+
+    def _density(self, comps: list[tuple[str, float]]) -> float:
+        """Convenience wrapper: list of (name, mass_fraction) → estimated density."""
+        from app.services.thermochem import _estimate_density
+        return _estimate_density(
+            [{"component": name, "mass_fraction": frac} for name, frac in comps]
+        )
+
+    # ── Parenthetical grade qualifiers ─────────────────────────────────────
+
+    def test_ap_military_grade_resolves_to_ap_density(self):
+        """'Ammonium perchlorate (military grade)' must match AP's 1.95 g/cm³."""
+        rho = self._density([("Ammonium perchlorate (military grade)", 1.0)])
+        self.assertAlmostEqual(rho, 1.95, delta=0.01,
+                               msg="AP with grade qualifier should resolve to 1.95 g/cm³")
+
+    def test_nc_nitrogen_content_qualifier_resolves(self):
+        """'Nitrocellulose (13.15% N)' is the standard DB propellant NC name."""
+        rho = self._density([("Nitrocellulose (13.15% N)", 1.0)])
+        self.assertAlmostEqual(rho, 1.67, delta=0.01,
+                               msg="NC with %N qualifier should resolve to 1.67 g/cm³")
+
+    def test_htpb_grade_qualifier_resolves(self):
+        rho = self._density([("HTPB (R-45M)", 1.0)])
+        self.assertAlmostEqual(rho, 0.93, delta=0.01,
+                               msg="HTPB with grade qualifier should resolve to 0.93 g/cm³")
+
+    def test_cl20_polymorph_qualifier_resolves(self):
+        rho = self._density([("CL-20 (epsilon form)", 1.0)])
+        self.assertAlmostEqual(rho, 2.04, delta=0.02)
+
+    # ── Particle-size (_psv) qualifiers ────────────────────────────────────
+
+    def test_ap_d50_qualifier_resolves(self):
+        """'Ammonium perchlorate (D50 50.0 μm)' — the _psv() canonical name."""
+        rho = self._density([("Ammonium perchlorate (D50 50.0 μm)", 1.0)])
+        self.assertAlmostEqual(rho, 1.95, delta=0.01)
+
+    def test_aluminium_d50_qualifier_resolves(self):
+        """'Aluminium (D50 0.1 μm)' — nano-Al _psv name."""
+        rho = self._density([("Aluminium (D50 0.1 μm)", 1.0)])
+        self.assertAlmostEqual(rho, 2.70, delta=0.01)
+
+    def test_ap_shorthand_d50_resolves(self):
+        """'AP (D50 90 μm)' — short AP name with size tag."""
+        rho = self._density([("AP (D50 90 μm)", 1.0)])
+        self.assertAlmostEqual(rho, 1.95, delta=0.01)
+
+    # ── Form-descriptor suffix stripping ───────────────────────────────────
+
+    def test_aluminium_powder_resolves(self):
+        rho = self._density([("Aluminium powder", 1.0)])
+        self.assertAlmostEqual(rho, 2.70, delta=0.01,
+                               msg="'Aluminium powder' should strip 'powder' and match aluminium")
+
+    def test_magnesium_powder_resolves(self):
+        rho = self._density([("Magnesium powder", 1.0)])
+        self.assertAlmostEqual(rho, 1.738, delta=0.01)
+
+    def test_boron_powder_resolves(self):
+        rho = self._density([("Boron powder", 1.0)])
+        self.assertAlmostEqual(rho, 2.34, delta=0.02)
+
+    def test_boron_powder_amorphous_resolves_before_qualifier(self):
+        """'Boron powder (amorphous)' → strip '(amorphous)' → 'Boron powder'
+        → strip 'powder' → 'Boron' → 2.34 g/cm³."""
+        rho = self._density([("Boron powder (amorphous)", 1.0)])
+        self.assertAlmostEqual(rho, 2.34, delta=0.02)
+
+    # ── Realistic AP/HTPB/Al formulation: full pipeline test ───────────────
+
+    def test_ap_htpb_al_qualified_names_match_bare_names(self):
+        """A real formulation with qualified names must give the same density
+        as the identical formulation expressed with bare canonical names."""
+        bare = [
+            ("ammonium perchlorate", 0.68),
+            ("htpb", 0.17),
+            ("aluminium", 0.15),
+        ]
+        qualified = [
+            ("Ammonium perchlorate (military grade)", 0.68),
+            ("HTPB (R-45M)", 0.17),
+            ("Aluminium powder (D50 30 μm)", 0.15),
+        ]
+        rho_bare = self._density(bare)
+        rho_qualified = self._density(qualified)
+        self.assertAlmostEqual(rho_qualified, rho_bare, delta=0.001,
+                               msg="Qualified names must resolve to identical density as bare names")
+
+    # ── No-match → generic fallback (explicit, not wrong) ──────────────────
+
+    def test_unknown_component_uses_generic_fallback(self):
+        """A completely unrecognised name falls back to 1.5 g/cm³ (the
+        generic propellant ingredient fallback), not zero or crash."""
+        rho = self._density([("XYZ ExoticBinder Ultra-3000", 1.0)])
+        self.assertAlmostEqual(rho, 1.5, delta=0.001)
+
+
 if __name__ == "__main__":
     unittest.main()
