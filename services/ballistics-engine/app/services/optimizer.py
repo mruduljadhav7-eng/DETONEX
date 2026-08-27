@@ -54,7 +54,11 @@ from typing import Any, Generator, Iterator
 import numpy as np
 
 from app.services.detonation import compute_cj
-from app.services.regression import get_reference_law, predict_burn_rate
+from app.services.regression import (
+    get_reference_law,
+    predict_burn_rate,
+    _particle_size_correction,
+)
 from app.services.sensitivity import estimate_sensitivity
 from app.services.thermochem import compute_thermochemistry
 
@@ -224,17 +228,35 @@ def _composition_burn_rate(
     Compute a composition-dependent burn rate (mm/s) at the given pressure.
 
     The pre-exponential coefficient (a) of the reference Vieille law is scaled
-    by the oxidiser fraction relative to the 68% baseline used to fit most
-    composite-propellant regression data.  Each ±10 percentage-point departure
-    from 68% changes the rate by ±20% (linear approximation).
+    by:
+      1. Oxidiser fraction relative to the 68% baseline (each ±10 pp departure
+         from 68% shifts the rate by ±20% — linear approximation from
+         Beckstead-Derr-Price 1970).
+      2. Particle-size correction for Al fuel and AP oxidiser D50, derived from
+         the component names in the pool (Galfetti et al. 2006 for Al;
+         Beckstead 1970 / Kubota 2015 for AP).
 
     r(P) = a_eff · P^n
-    a_eff = a_ref · clip(1 + 2·(ox - 0.68), 0.1, 3.0)
+    a_eff = a_ref · ox_scale · particle_size_mult
     """
     ref_law = get_reference_law(propellant_class) or {"a": 5.0, "n": 0.35}
     ox = _oxidiser_fraction(fractions, pool)
     scale = float(np.clip(1.0 + 2.0 * (ox - 0.68), 0.1, 3.0))
     a_eff = float(ref_law["a"]) * scale
+
+    # Build a minimal components list from the non-zero pool entries so the
+    # particle-size helper can parse D50 tags from the component names.
+    total = float(fractions.sum()) or 1.0
+    normed = fractions / total
+    comps_for_ps = [
+        {"component": pool[i]["component"], "role": pool[i]["role"],
+         "mass_fraction": float(normed[i])}
+        for i in range(len(pool))
+        if float(normed[i]) > 1e-4
+    ]
+    ps_mult, _ = _particle_size_correction(comps_for_ps, propellant_class)
+    a_eff *= ps_mult
+
     return predict_burn_rate(pressure_mpa, a_eff, ref_law["n"])
 
 

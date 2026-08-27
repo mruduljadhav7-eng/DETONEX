@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import math
 import logging
+import re
 from typing import Any
 
 import numpy as np
@@ -349,6 +350,275 @@ _BURN_RATE_CATALYSTS: dict[str, dict[str, Any]] = {
 _A_ADJUSTMENT_CLAMP = (0.5, 3.0)
 _N_SANE_RANGE = (0.15, 0.65)
 
+# ── Particle-size-sensitive burn-rate correction ───────────────────────────
+#
+# Metal-fuel (primarily Al) and oxidiser (primarily AP) particle size
+# significantly affects the Vieille pre-exponential factor (a) in composite
+# propellants. The pressure exponent (n) is essentially unchanged
+# (Galfetti et al. 2006, §5: "All the investigated propellants showed a very
+# similar pressure exponent").
+#
+# Calibration source for Al: Galfetti et al. (2006), J. Phys.: Condens.
+# Matter 18, S1991–S2005, Table 7 (Series I, AP/HTPB/Al at 68/17/15 mass%,
+# bimodal AP).  Measured Vieille parameters are in bar-basis (rb = a*p^n,
+# p in bar); converted here to MPa-basis (a_MPa = a_bar × 10^n) and then
+# expressed as multipliers relative to the 30 µm spherical Al reference
+# (P 05 in their notation, a=1.32, n=0.39 → a_MPa=3.241 mm/s/MPa^n).
+#
+# Breakpoints: (D50_um, a_multiplier_vs_30um_reference)
+_AL_D50_BREAKPOINTS: list[tuple[float, float]] = [
+    (0.10, 1.791),   # P 01a: 100 nm EEW nano-Al, a_bar=2.42, n=0.38
+    (0.20, 1.315),   # P 04a: 200 nm plasma-coated nano-Al, a_bar=1.86, n=0.36
+    (2.50, 1.056),   # P 03d: 2.5 µm, a_bar=1.46, n=0.37
+    (30.0, 1.000),   # P 05: 30 µm (reference spherical industrial Al)
+    (50.0, 0.876),   # P 06: 50 µm flakes, a_bar=1.08, n=0.42
+]
+# Cap: below 0.05 µm or above 300 µm we extrapolate no further than the
+# nearest measured endpoint.
+_AL_D50_CLAMP = (0.05, 300.0)   # µm
+
+# AP particle-size effect on composite propellant burn rate.
+# Sources: Beckstead, Derr & Price (1970), AIAA J. 8(12), 2200–2207;
+# Kubota, N. (2015), Propellants and Explosives, 3rd ed., Wiley, Ch.4;
+# Sutton & Biblarz (2016), RPE 9th ed., §12.3.
+# Effect is real but ~4–5× smaller than the Al-size effect.
+# Reference: 200 µm (typical coarse AP in composite propellants).
+_AP_D50_BREAKPOINTS: list[tuple[float, float]] = [
+    (5.0,   1.25),   # ultra-fine AP, Kubota (2015) §4.3 experimental data
+    (50.0,  1.10),   # fine AP
+    (200.0, 1.00),   # reference coarse AP
+    (400.0, 0.94),   # very coarse AP
+]
+_AP_D50_CLAMP = (2.0, 500.0)    # µm
+
+# Only apply the Al particle-size correction to composite propellant classes
+# where the Galfetti et al. (2006) AP/HTPB/Al calibration is physically
+# applicable.  Double-base, nitramine-only, and gun-propellant classes are
+# excluded; Al in those systems does not act through the same surface-burning
+# mechanism and the multipliers are uncalibrated.
+_AL_SIZE_APPLICABLE_CLASSES = frozenset({
+    "ap_htpb_composite",
+    "gap_ap_composite",
+    "tagn_al_composite",
+    "an_htpb_composite",
+    "cl20_gap_pressed",
+    "gap_cl20_advanced",
+})
+
+# Only apply AP size correction to composite-type propellants where AP is the
+# primary oxidiser (not to double-base / nitramine classes which have no AP).
+_AP_SIZE_APPLICABLE_CLASSES = frozenset({
+    "ap_htpb_composite",
+    "gap_ap_composite",
+    "tagn_al_composite",
+    "an_htpb_composite",    # AN classes respond similarly to fine oxidiser
+})
+
+# Regex that extracts a D50 value and its unit from a component name string.
+# Handles both formats produced by _psv() and any manually-written parenthetical:
+#   "Ammonium perchlorate (D50 50.0 μm)", "Aluminium (D50 0.1 μm)"
+#   "Alex (nanoAl, 50 nm, uncoated)", "AP (D50≈90µm)"
+_D50_RE = re.compile(
+    r"[Dd]50\s*[≈=\s]?\s*(\d+(?:\.\d+)?)\s*(μm|um|µm|nm)"
+    r"|(?:^|[,(/ ])\s*(\d+(?:\.\d+)?)\s*(nm|μm|um|µm)\b",
+    re.UNICODE,
+)
+# Standalone "50 nm" at start of note field (Alex series names): second branch
+
+
+def _extract_d50_um(name: str) -> float | None:
+    """
+    Parse a D50 particle-size from a component name string.
+
+    Returns the size in µm, or None if no recognisable D50 tag is found.
+
+    Examples
+    --------
+    >>> _extract_d50_um("Ammonium perchlorate (D50 50.0 μm)")
+    50.0
+    >>> _extract_d50_um("Aluminium (D50 0.1 μm)")
+    0.1
+    >>> _extract_d50_um("Alex (nanoAl, 50 nm, uncoated)")
+    0.05
+    >>> _extract_d50_um("Aluminium powder")  # → None (no size info)
+    """
+    if not name:
+        return None
+    # Prefer an explicit "D50" tag
+    for m in _D50_RE.finditer(name):
+        val_str = m.group(1) or m.group(3)
+        unit    = (m.group(2) or m.group(4) or "").lower().replace("μ", "u").replace("µ", "u")
+        if val_str is None:
+            continue
+        val = float(val_str)
+        if unit in ("nm",):
+            return val / 1000.0
+        return val   # µm
+    return None
+
+
+def _is_al_fuel(name: str, role: str) -> bool:
+    """Return True if this component is an aluminium metal fuel."""
+    n = (name or "").lower()
+    r = (role or "").lower()
+    return (
+        "alumin" in n          # aluminium / aluminum
+        or "alex" in n         # Alex nano-Al series
+        or n.startswith("al ") or n == "al"
+    ) and ("oxid" not in n)    # exclude Al2O3, AlN, aluminium oxide etc.
+
+
+def _is_ap_oxidiser(name: str, role: str) -> bool:
+    """Return True if this component is ammonium perchlorate (AP).
+
+    Handles the long name, the chemical formula, and common shorthands
+    including forms produced by _psv() ("AP (D50 50.0 μm)") where the
+    two-letter symbol is immediately followed by a space, parenthesis,
+    slash, hyphen, or end-of-string.
+    """
+    n = (name or "").lower()
+    if "ammonium perchlorate" in n or n == "nh4clo4":
+        return True
+    # Match bare "ap" or "ap" followed by a non-alpha delimiter, e.g.
+    # "ap (d50 50 μm)", "ap/htpb", "ap-coarse".  This avoids false
+    # matches on "apatite", "apex", etc.
+    if n == "ap" or (n.startswith("ap") and len(n) > 2 and n[2] in (" ", "(", "/", "-", "_")):
+        return True
+    return False
+
+
+def _interp_log_breakpoints(d50_um: float, breakpoints: list[tuple[float, float]]) -> float:
+    """
+    Linearly interpolate a multiplier in log(D50) space from a breakpoint table.
+
+    The table must be sorted by D50 ascending. Values outside the table's range
+    are extrapolated as the nearest endpoint (no extrapolation beyond the calibrated
+    regime).
+    """
+    bp = breakpoints  # already sorted ascending
+    if d50_um <= bp[0][0]:
+        return bp[0][1]
+    if d50_um >= bp[-1][0]:
+        return bp[-1][1]
+    for i in range(len(bp) - 1):
+        d_lo, m_lo = bp[i]
+        d_hi, m_hi = bp[i + 1]
+        if d_lo <= d50_um <= d_hi:
+            # linear interpolation in log(D50) space
+            t = (math.log(d50_um) - math.log(d_lo)) / (math.log(d_hi) - math.log(d_lo))
+            return m_lo + t * (m_hi - m_lo)
+    return 1.0
+
+
+def _particle_size_correction(
+    components: list[dict[str, Any]],
+    propellant_class: str,
+) -> tuple[float, list[str]]:
+    """
+    Compute an overall a-coefficient multiplier due to particle size effects.
+
+    Returns (a_multiplier, notes_list).
+
+    The correction covers:
+    - Aluminium metal fuel D50 (dominant effect, calibrated from Galfetti et
+      al. 2006 Series I data; only for classes in _AL_SIZE_APPLICABLE_CLASSES).
+      Double-base, nitramine-only, and gun-propellant classes are excluded —
+      the calibration is uncalibrated for those systems.
+    - Ammonium perchlorate D50 (secondary effect, from Beckstead 1970 /
+      Kubota 2015; only for classes in _AP_SIZE_APPLICABLE_CLASSES).
+
+    When multiple Al or AP components are present (bimodal particle size
+    distribution), the effective multiplier is the mass-fraction-weighted
+    average of each component's individual multiplier. This is a conservative
+    estimate — real synergistic effects in bimodal nano+micro blends are
+    larger (Galfetti 2006, Series II) but require a more complex model.
+
+    No correction is applied for components without a recognisable D50 tag in
+    their name — the literature-default reference law already reflects typical
+    industrial particle sizes (Al ~30 µm, AP ~200 µm), so an absence of D50
+    info is treated as "use reference particle size".
+    """
+    cls = (propellant_class or "").lower().replace("-", "_").replace(" ", "_")
+    notes: list[str] = []
+    overall_mult = 1.0
+
+    # ── Aluminium particle-size effect ────────────────────────────────────
+    # Gated to classes calibrated by Galfetti et al. (2006): composite/PBX
+    # propellants where Al burns at the surface and feeds heat back via AP
+    # decomposition.  Double-base, nitramine-only, and gun-propellant classes
+    # are excluded — the multipliers are uncalibrated for those systems.
+    if cls in _AL_SIZE_APPLICABLE_CLASSES:
+        al_total_frac = 0.0
+        al_weighted_mult = 0.0
+        al_any_sized = False
+
+        for c in components or []:
+            name = str(c.get("component") or "")
+            role = str(c.get("role") or "")
+            frac = float(c.get("mass_fraction") or 0.0)
+            if frac <= 0 or not _is_al_fuel(name, role):
+                continue
+            d50 = _extract_d50_um(name)
+            if d50 is None:
+                # No size tag → treat as reference (mult = 1.0, no adjustment)
+                al_total_frac += frac
+                al_weighted_mult += frac * 1.0
+                continue
+            al_any_sized = True
+            d50_clamped = max(_AL_D50_CLAMP[0], min(_AL_D50_CLAMP[1], d50))
+            mult = _interp_log_breakpoints(d50_clamped, _AL_D50_BREAKPOINTS)
+            al_total_frac += frac
+            al_weighted_mult += frac * mult
+
+        if al_total_frac > 1e-4 and al_any_sized:
+            eff_al_mult = al_weighted_mult / al_total_frac
+            overall_mult *= eff_al_mult
+            # Report only if the effect is non-trivial (>1%)
+            if abs(eff_al_mult - 1.0) > 0.01:
+                pct_str = f"{(eff_al_mult - 1.0) * 100:+.0f}%"
+                notes.append(
+                    f"Al particle-size effect: effective D50-weighted multiplier on burn-rate "
+                    f"coefficient 'a' = x{eff_al_mult:.3f} ({pct_str} vs 30 µm reference). "
+                    f"Source: Galfetti et al. (2006), J. Phys.: Condens. Matter 18, S1991."
+                )
+
+    # ── AP particle-size effect (only for AP-primary composite classes) ────
+    if cls in _AP_SIZE_APPLICABLE_CLASSES:
+        ap_total_frac = 0.0
+        ap_weighted_mult = 0.0
+        ap_any_sized = False
+
+        for c in components or []:
+            name = str(c.get("component") or "")
+            role = str(c.get("role") or "")
+            frac = float(c.get("mass_fraction") or 0.0)
+            if frac <= 0 or not _is_ap_oxidiser(name, role):
+                continue
+            d50 = _extract_d50_um(name)
+            if d50 is None:
+                ap_total_frac += frac
+                ap_weighted_mult += frac * 1.0
+                continue
+            ap_any_sized = True
+            d50_clamped = max(_AP_D50_CLAMP[0], min(_AP_D50_CLAMP[1], d50))
+            mult = _interp_log_breakpoints(d50_clamped, _AP_D50_BREAKPOINTS)
+            ap_total_frac += frac
+            ap_weighted_mult += frac * mult
+
+        if ap_total_frac > 1e-4 and ap_any_sized:
+            eff_ap_mult = ap_weighted_mult / ap_total_frac
+            overall_mult *= eff_ap_mult
+            if abs(eff_ap_mult - 1.0) > 0.01:
+                pct_str = f"{(eff_ap_mult - 1.0) * 100:+.0f}%"
+                notes.append(
+                    f"AP particle-size effect: effective D50-weighted multiplier on 'a' "
+                    f"= x{eff_ap_mult:.3f} ({pct_str} vs 200 µm reference). "
+                    f"Source: Beckstead, Derr & Price (1970), AIAA J. 8(12); "
+                    f"Kubota (2015), Ch.4."
+                )
+
+    return overall_mult, notes
+
 
 def _norm_component_name(name: str) -> str:
     return (name or "").strip().lower().replace("-", " ").replace("_", " ")
@@ -446,6 +716,12 @@ def get_composition_adjusted_law(
             f"coefficient scaled x{params['_effective_mult']:.2f}, exponent shifted by "
             f"{params['n_delta_at_ref'] * params['_scale']:+.3f} (approximate, literature-typical effect)."
         )
+
+    ps_mult, ps_notes = _particle_size_correction(components, propellant_class)
+    if abs(ps_mult - 1.0) > 0.01:
+        a = a * ps_mult
+        adjusted = True
+        notes.extend(ps_notes)
 
     a_lo, a_hi = base["a"] * _A_ADJUSTMENT_CLAMP[0], base["a"] * _A_ADJUSTMENT_CLAMP[1]
     a = max(a_lo, min(a_hi, a))
