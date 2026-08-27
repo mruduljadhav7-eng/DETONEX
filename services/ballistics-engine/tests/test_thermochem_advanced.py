@@ -1009,6 +1009,244 @@ class TestHeuristicStubBranches(unittest.TestCase):
         self.assertLessEqual(result["T_flame_K"], 2700.0)
 
 
+class TestNitramineFillerFractionAwareValidation(unittest.TestCase):
+    """
+    _validate_cea_outputs() must not produce spurious warnings for
+    legitimately fuel-rich RDX/HMX formulations.
+
+    Background: the _REFERENCE_BOUNDS["rdx_based"]["T_flame_K"] = (3100, 3500) K
+    window was calibrated for near-pure-filler (≥95% RDX) compositions.
+    RDX/HTPB at 80/20 produces T_flame = 1751 K from CEA — correct physics —
+    but the old fixed-lower-bound check flagged this as out of range.
+
+    The fix scales the lower bounds with (filler_frac)^2.9 (calibrated from
+    CEA: 90%→2404 K, 80%→1751 K) while keeping upper bounds fixed.
+    """
+
+    def _validate(self, comps, cls, result):
+        from app.services.thermochem import _validate_cea_outputs
+        return _validate_cea_outputs(result, comps, cls)
+
+    def _comps(self, *rows):
+        return [{"component": name, "role": role, "mass_fraction": frac}
+                for name, role, frac in rows]
+
+    # ── Core false-positive cases (should produce NO warnings) ────────────
+
+    def test_rdx_80_20_no_spurious_warning(self):
+        """RDX/HTPB 80/20 at T=1751 K must not be flagged — correct CEA result."""
+        comps = self._comps(
+            ("RDX", "oxidiser", 0.80),
+            ("HTPB", "binder", 0.20),
+        )
+        result = {"Isp_s": 200.0, "c_star_m_s": 1350.0, "T_flame_K": 1751.0}
+        out = self._validate(comps, "rdx_based", result)
+        self.assertNotIn(
+            "validation_warnings", out,
+            "RDX 80/20 at T=1751 K is physically correct and must not produce warnings",
+        )
+
+    def test_rdx_90_10_no_spurious_warning(self):
+        """RDX/HTPB 90/10 at T=2404 K must not be flagged."""
+        comps = self._comps(
+            ("RDX", "oxidiser", 0.90),
+            ("HTPB", "binder", 0.10),
+        )
+        result = {"Isp_s": 240.0, "c_star_m_s": 1510.0, "T_flame_K": 2404.0}
+        out = self._validate(comps, "rdx_based", result)
+        self.assertNotIn(
+            "validation_warnings", out,
+            "RDX 90/10 at T=2404 K is physically correct and must not produce warnings",
+        )
+
+    def test_hmx_80_20_no_spurious_warning(self):
+        """HMX/HTPB 80/20 at a comparably fuel-rich temperature must not warn."""
+        comps = self._comps(
+            ("HMX", "oxidiser", 0.80),
+            ("HTPB", "binder", 0.20),
+        )
+        # HMX pure ≈ 3279 K; at 80/20 HTPB (OB ~-140%) the drop is similar to RDX
+        result = {"Isp_s": 200.0, "c_star_m_s": 1370.0, "T_flame_K": 1750.0}
+        out = self._validate(comps, "hmx_based", result)
+        self.assertNotIn(
+            "validation_warnings", out,
+            "HMX 80/20 at T≈1750 K is physically correct and must not produce warnings",
+        )
+
+    # ── Genuine errors at high filler fraction must still warn ────────────
+
+    def test_rdx_95_genuinely_wrong_t_still_warns(self):
+        """A clearly erroneous T=1000 K at 95% RDX should still trigger a warning."""
+        comps = self._comps(
+            ("RDX", "oxidiser", 0.95),
+            ("HTPB", "binder", 0.05),
+        )
+        result = {"Isp_s": 180.0, "c_star_m_s": 1200.0, "T_flame_K": 1000.0}
+        out = self._validate(comps, "rdx_based", result)
+        self.assertIn(
+            "validation_warnings", out,
+            "T=1000 K at 95% RDX is a genuine calculation error and must produce a warning",
+        )
+
+    def test_hmx_95_genuinely_wrong_t_still_warns(self):
+        """T=900 K at 95% HMX loading is clearly wrong and must produce a warning."""
+        comps = self._comps(
+            ("HMX", "oxidiser", 0.95),
+            ("HTPB", "binder", 0.05),
+        )
+        result = {"Isp_s": 150.0, "c_star_m_s": 1100.0, "T_flame_K": 900.0}
+        out = self._validate(comps, "hmx_based", result)
+        self.assertIn(
+            "validation_warnings", out,
+            "T=900 K at 95% HMX is a genuine calculation error and must produce a warning",
+        )
+
+    def test_rdx_80_implausibly_high_t_warns(self):
+        """T=5000 K at 80% RDX is physically impossible and must still warn."""
+        comps = self._comps(
+            ("RDX", "oxidiser", 0.80),
+            ("HTPB", "binder", 0.20),
+        )
+        result = {"Isp_s": 400.0, "c_star_m_s": 2500.0, "T_flame_K": 5000.0}
+        out = self._validate(comps, "rdx_based", result)
+        self.assertIn(
+            "validation_warnings", out,
+            "T=5000 K is impossible for any RDX formulation and must produce a warning",
+        )
+
+    # ── Correct high-filler-fraction values must be accepted ─────────────
+
+    def test_rdx_95_correct_t_no_warning(self):
+        """Correct T≈3100 K at 95% RDX must be accepted."""
+        comps = self._comps(
+            ("RDX", "oxidiser", 0.95),
+            ("HTPB", "binder", 0.05),
+        )
+        result = {"Isp_s": 270.0, "c_star_m_s": 1680.0, "T_flame_K": 3100.0}
+        out = self._validate(comps, "rdx_based", result)
+        self.assertNotIn("validation_warnings", out)
+
+    # ── Helper functions ──────────────────────────────────────────────────
+
+    def test_filler_fraction_computed_correctly(self):
+        from app.services.thermochem import _nitramine_filler_fraction
+        comps = self._comps(
+            ("RDX", "oxidiser", 0.80),
+            ("HTPB", "binder", 0.20),
+        )
+        ff = _nitramine_filler_fraction(comps, "rdx_based")
+        self.assertAlmostEqual(ff, 0.80, places=3)
+
+    def test_filler_fraction_hmx(self):
+        from app.services.thermochem import _nitramine_filler_fraction
+        comps = self._comps(
+            ("HMX", "oxidiser", 0.85),
+            ("HTPB", "binder", 0.15),
+        )
+        ff = _nitramine_filler_fraction(comps, "hmx_based")
+        self.assertAlmostEqual(ff, 0.85, places=3)
+
+    def test_adjusted_lower_bound_decreases_with_filler_fraction(self):
+        """Lower T bound must be smaller at 70% filler than at 90% filler."""
+        from app.services.thermochem import _nitramine_adjusted_bounds, _REFERENCE_BOUNDS
+        comps_70 = self._comps(("RDX", "oxidiser", 0.70), ("HTPB", "binder", 0.30))
+        comps_90 = self._comps(("RDX", "oxidiser", 0.90), ("HTPB", "binder", 0.10))
+        bounds_70 = _nitramine_adjusted_bounds(_REFERENCE_BOUNDS["rdx_based"], "rdx_based", comps_70)
+        bounds_90 = _nitramine_adjusted_bounds(_REFERENCE_BOUNDS["rdx_based"], "rdx_based", comps_90)
+        self.assertLess(
+            bounds_70["T_flame_K"][0],
+            bounds_90["T_flame_K"][0],
+            "Lower T bound should be smaller for lower filler fraction",
+        )
+
+    def test_upper_bound_unchanged_by_filler_fraction(self):
+        """Upper T bound must be identical regardless of filler fraction."""
+        from app.services.thermochem import _nitramine_adjusted_bounds, _REFERENCE_BOUNDS
+        comps_low  = self._comps(("RDX", "oxidiser", 0.60), ("HTPB", "binder", 0.40))
+        comps_high = self._comps(("RDX", "oxidiser", 0.95), ("HTPB", "binder", 0.05))
+        b_lo = _nitramine_adjusted_bounds(_REFERENCE_BOUNDS["rdx_based"], "rdx_based", comps_low)
+        b_hi = _nitramine_adjusted_bounds(_REFERENCE_BOUNDS["rdx_based"], "rdx_based", comps_high)
+        self.assertEqual(
+            b_lo["T_flame_K"][1], b_hi["T_flame_K"][1],
+            "Upper T bound must be identical at all filler fractions",
+        )
+        self.assertEqual(_REFERENCE_BOUNDS["rdx_based"]["T_flame_K"][1], b_lo["T_flame_K"][1])
+
+    def test_non_nitramine_class_bounds_unchanged(self):
+        """_nitramine_adjusted_bounds must be a no-op for composite/double-base classes."""
+        from app.services.thermochem import _nitramine_adjusted_bounds, _REFERENCE_BOUNDS
+        comps = self._comps(
+            ("Ammonium perchlorate", "oxidiser", 0.70),
+            ("HTPB", "binder", 0.30),
+        )
+        ref = _REFERENCE_BOUNDS["composite"]
+        adj = _nitramine_adjusted_bounds(ref, "composite", comps)
+        self.assertEqual(ref, adj, "_nitramine_adjusted_bounds must return unchanged bounds for non-nitramine classes")
+
+    def test_no_filler_match_returns_conservative_frac(self):
+        """_nitramine_filler_fraction must return 1.0 (tight bounds) when no filler name matches."""
+        from app.services.thermochem import _nitramine_filler_fraction
+        # Component names that don't match any nitramine substring
+        comps = self._comps(
+            ("HTPB", "binder", 0.20),
+            ("Al", "fuel", 0.15),
+            ("AP", "oxidiser", 0.65),
+        )
+        ff = _nitramine_filler_fraction(comps, "rdx_based")
+        self.assertEqual(ff, 1.0, "No matching filler should return 1.0 (conservative)")
+
+    def test_empty_components_returns_conservative_frac(self):
+        """_nitramine_filler_fraction must return 1.0 for an empty component list."""
+        from app.services.thermochem import _nitramine_filler_fraction
+        self.assertEqual(_nitramine_filler_fraction([], "rdx_based"), 1.0)
+        self.assertEqual(_nitramine_filler_fraction([], "hmx_based"), 1.0)
+
+    def test_no_match_does_not_suppress_warnings(self):
+        """When no filler name matches, tight bounds apply and real errors still warn."""
+        # propellant_class="rdx_based" but component list has no recognizable name →
+        # conservative frac=1.0 → tight reference bounds → value just outside lo warns.
+        comps = self._comps(
+            ("high explosive batch #7", "filler", 0.85),
+            ("inert binder", "binder", 0.15),
+        )
+        from app.services.thermochem import _REFERENCE_BOUNDS
+        lo, _ = _REFERENCE_BOUNDS["rdx_based"]["Isp_s"]
+        tol_lo = lo * (1.0 - 0.15)
+        result = {"Isp_s": tol_lo - 1.0}  # just below tolerance floor
+        out = self._validate(comps, "rdx_based", result)
+        self.assertIn(
+            "validation_warnings", out,
+            "Unknown-name component should not suppress warnings (conservative fallback)",
+        )
+
+    def test_mixed_rdx_hmx_both_counted_in_hmx_class(self):
+        """In an RDX+HMX blend classified as hmx_based, both fillers are counted."""
+        from app.services.thermochem import _nitramine_filler_fraction
+        comps = self._comps(
+            ("HMX", "oxidiser", 0.50),
+            ("RDX", "oxidiser", 0.25),
+            ("HTPB", "binder", 0.25),
+        )
+        ff = _nitramine_filler_fraction(comps, "hmx_based")
+        self.assertAlmostEqual(ff, 0.75, places=3,
+            msg="RDX fraction (0.25) must be counted alongside HMX (0.50)")
+
+    def test_mixed_rdx_hmx_blend_no_spurious_warning(self):
+        """A mixed 50% HMX + 25% RDX + 25% HTPB blend at the expected T must not warn."""
+        comps = self._comps(
+            ("HMX",  "oxidiser", 0.50),
+            ("RDX",  "oxidiser", 0.25),
+            ("HTPB", "binder",   0.25),
+        )
+        # T_flame for 75% total nitramine / 25% HTPB — lower than pure-nitramine reference
+        result = {"Isp_s": 195.0, "c_star_m_s": 1330.0, "T_flame_K": 2000.0}
+        out = self._validate(comps, "hmx_based", result)
+        self.assertNotIn(
+            "validation_warnings", out,
+            "Mixed HMX+RDX 75% total filler at T=2000 K is physically plausible",
+        )
+
+
 class TestEstimateDensityQualifiedNames(unittest.TestCase):
     """
     _estimate_density() must resolve grade/form/particle-size qualified

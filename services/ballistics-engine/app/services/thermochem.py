@@ -448,6 +448,58 @@ _NON_GAS_GENERATING_CLASSES = frozenset({"black_powder", "melt_cast"})
 
 _TOLERANCE = 0.15  # 15 % deviation threshold
 
+# ── Filler-fraction-aware validation for nitramine propellant classes ──────
+#
+# RDX and HMX are slightly oxygen-deficient energetic fillers (~21 % negative
+# OB).  HTPB (the most common inert binder) is strongly oxygen-deficient
+# (~140 % negative OB).  Adding HTPB therefore rapidly drives the mixture
+# further fuel-rich and lowers the adiabatic flame temperature:
+#
+#   Pure RDX            → T_CJ / T_flame ≈ 3287 K   (CEA, 7 MPa, ε=20)
+#   90% RDX / 10% HTPB → 2404 K  (ratio 0.731 vs pure)
+#   80% RDX / 20% HTPB → 1751 K  (ratio 0.533 vs pure)
+#
+# Fitting T/T_pure = frac^α to these two points:
+#   frac 0.9: α = ln(0.731)/ln(0.9) = 2.98
+#   frac 0.8: α = ln(0.533)/ln(0.8) = 2.83  →  median α ≈ 2.9
+#
+# The existing _REFERENCE_BOUNDS["rdx_based"]["T_flame_K"] = (3100, 3500) K
+# was calibrated for near-pure-filler formulations (>95 % RDX).  Applying it
+# unchanged to 80/20 RDX/HTPB yields a spurious "below lower bound" warning
+# even though 1751 K is perfectly consistent with the physics.
+#
+# Fix: in _validate_cea_outputs, scale the lower bound for T, Isp and c* by
+# (filler_frac)^α or (filler_frac)^(α/2) respectively, evaluated at the
+# actual nitramine mass fraction in the formulation.  Upper bounds are kept
+# fixed (an impossibly high value is always a calculation error).
+
+# RocketCEA-verified adiabatic flame temperatures for pure (100%) nitramine.
+_NITRAMINE_PURE_TEMPS_K: dict[str, float] = {
+    "rdx_based": 3287.0,
+    "hmx_based": 3279.0,   # slightly lower O:C ratio → similar T_pure
+}
+
+# Power-law exponent for T_flame vs nitramine filler fraction (see derivation
+# above).  Used to scale the T lower bound.
+_NITRAMINE_T_EXPONENT: float = 2.9
+
+# Isp and c* scale approximately as sqrt(T) for a fixed nozzle geometry/gamma
+# (c* = sqrt(R_c * T_c / gamma) and Isp ∝ c*).  The corresponding lower-bound
+# exponent is therefore α/2.
+_NITRAMINE_PERF_EXPONENT: float = _NITRAMINE_T_EXPONENT / 2.0  # ≈ 1.45
+
+# Component-name substrings used to identify the energetic filler fraction.
+_NITRAMINE_FILLER_SUBSTRINGS: dict[str, tuple[str, ...]] = {
+    "rdx_based": ("rdx", "cyclonite", "hexogen", "cyclotrimethylenetrinitramine"),
+    "hmx_based": ("hmx", "octogen",   "cyclotetramethylenetetranitramine"),
+}
+
+# Minimum floor for the scaled lower bounds so they never go below a
+# physically meaningful threshold for self-sustaining propellant combustion.
+_NITRAMINE_T_FLOOR_K:    float = 800.0
+_NITRAMINE_ISP_FLOOR_S:  float = 100.0
+_NITRAMINE_CS_FLOOR_MPS: float = 600.0
+
 
 def _detect_propellant_class(
     components: list[dict[str, Any]],
@@ -586,6 +638,90 @@ def _detect_propellant_class(
     return None
 
 
+def _nitramine_filler_fraction(
+    components: list[dict[str, Any]],
+    detected: str,
+) -> float:
+    """
+    Return the total mass fraction of nitramine energetic filler in the
+    formulation.  Used to scale the validation bounds in _validate_cea_outputs
+    so that legitimate fuel-rich formulations are not flagged as calculation
+    errors.
+
+    The search intentionally covers **all** nitramine substrings (not just
+    those specific to *detected*).  A formulation classified as "hmx_based"
+    may still contain a significant RDX fraction; counting only HMX would
+    understate total energetic loading and over-relax the bounds.
+
+    Conservative fallback — the function returns 1.0 (tight reference bounds)
+    in two situations:
+      • *detected* is not a nitramine class → no adjustment warranted.
+      • No matching component name is found in *components* → the filler
+        fraction is unknown; assume high loading rather than widening the
+        window and masking genuine errors.
+
+    Returns a value in (0, 1.0] (no lower floor; 0.0 is remapped to 1.0).
+    """
+    if detected not in _NITRAMINE_FILLER_SUBSTRINGS:
+        return 1.0
+    # Collect every substring from every nitramine class so that mixed-filler
+    # formulations (e.g., RDX + HMX together, classified as hmx_based) have
+    # their full energetic loading counted.
+    all_substrings: tuple[str, ...] = tuple(
+        s for ss in _NITRAMINE_FILLER_SUBSTRINGS.values() for s in ss
+    )
+    frac = 0.0
+    for c in components or []:
+        name = (c.get("component") or "").lower()
+        f = float(c.get("mass_fraction") or 0.0)
+        if any(s in name for s in all_substrings):
+            frac += f
+    # Return 1.0 (conservative — no bound widening) when no filler was found.
+    return min(1.0, frac) if frac > 0.0 else 1.0
+
+
+def _nitramine_adjusted_bounds(
+    bounds: dict[str, tuple[float, float]],
+    detected: str,
+    components: list[dict[str, Any]],
+) -> dict[str, tuple[float, float]]:
+    """
+    Return composition-adjusted reference bounds for rdx_based / hmx_based
+    propellant classes.
+
+    The lower bounds for T_flame, Isp, and c* are scaled by the actual
+    energetic filler fraction using the CEA-calibrated power law:
+
+        T_flame ∝ filler_frac^2.9   (calibrated from RDX/HTPB CEA series)
+        Isp, c* ∝ filler_frac^1.45  (√T relationship)
+
+    Upper bounds are kept fixed — a result above the nitramine ceiling is
+    always a calculation error regardless of formulation.  A floor prevents
+    the adjusted lower bounds from becoming physically implausible.
+
+    The function is a no-op for classes not in _NITRAMINE_FILLER_SUBSTRINGS.
+    """
+    if detected not in _NITRAMINE_FILLER_SUBSTRINGS:
+        return bounds
+
+    filler_frac = _nitramine_filler_fraction(components, detected)
+    t_scale   = filler_frac ** _NITRAMINE_T_EXPONENT
+    prf_scale = filler_frac ** _NITRAMINE_PERF_EXPONENT
+
+    adjusted: dict[str, tuple[float, float]] = {}
+    for field, (lo, hi) in bounds.items():
+        if field == "T_flame_K":
+            lo_adj = max(lo * t_scale, _NITRAMINE_T_FLOOR_K)
+        elif field == "Isp_s":
+            lo_adj = max(lo * prf_scale, _NITRAMINE_ISP_FLOOR_S)
+        elif field == "c_star_m_s":
+            lo_adj = max(lo * prf_scale, _NITRAMINE_CS_FLOOR_MPS)
+        else:
+            lo_adj = lo  # unknown field — leave untouched
+        adjusted[field] = (lo_adj, hi)
+    return adjusted
+
+
 def _validate_cea_outputs(
     result: dict[str, Any],
     components: list[dict[str, Any]],
@@ -599,13 +735,20 @@ def _validate_cea_outputs(
     range, a warning is logged and a "validation_warnings" list is added to the
     result dict.  A human-readable "note" field is also appended (or extended).
 
+    For rdx_based and hmx_based classes, the lower bounds are scaled by the
+    actual nitramine filler fraction using a CEA-calibrated power law
+    (see _nitramine_adjusted_bounds).  This prevents spurious warnings for
+    legitimately fuel-rich formulations (e.g., 80% RDX / 20% HTPB → 1751 K)
+    while still catching genuine calculation errors (negative T, implausibly
+    high T, etc.).
+
     The original numeric values are never modified.
     """
     detected = _detect_propellant_class(components, propellant_class)
     if detected is None or detected not in _REFERENCE_BOUNDS:
         return result
 
-    bounds = _REFERENCE_BOUNDS[detected]
+    bounds = _nitramine_adjusted_bounds(_REFERENCE_BOUNDS[detected], detected, components)
     warnings: list[str] = []
 
     for field, (lo, hi) in bounds.items():
