@@ -71,30 +71,35 @@ id = "tSyQeuq66QpQmTBP270eR"
 uri = "file://.local/outputs/Detonex-Ballistics-Designer-User-Guide.pdf"
 type = "pdf"
 title = "Detonex Ballistics Designer User Guide (PDF)"
+logical_id = "4f3ab03f-7def-4db9-bd41-67b8c8fb176b"
 
 [[outputs]]
 id = "UW9UY0SWUk1_3PnVxf8w8"
 uri = "file://.local/outputs/Detonex-Ballistics-Designer-User-Guide.pptx"
 type = "slides"
 title = "Detonex Ballistics Designer User Guide (PPTX)"
+logical_id = "dcf51fd5-0c51-4a9a-8586-52c57a88554b"
 
 [[outputs]]
 id = "ARWTdYAfKeIt430DUn4K4"
 uri = "file://.local/outputs/Chemical-Simulator.pptx"
 type = "slides"
 title = "Chemical Simulator.pptx"
+logical_id = "46da3ae3-1fa5-4e2f-b3ae-7fb39a1d0c6c"
 
 [[outputs]]
 id = "Uib9DcATGFo8kWG4FFJ6P"
 uri = "file://.local/outputs/Chemical-Simulator.pdf"
 type = "pdf"
 title = "Chemical Simulator.pdf"
+logical_id = "542ac264-28fa-4c92-85a1-dced6aeac3b7"
 
 [[outputs]]
 id = "uCr_BsNjMWoyfXSo9J7NW"
 uri = "file://exports/DETONEX_Specification_v2.0.docx"
 type = "word_document"
 title = "Detonex Ballistics Designer — Product Specification v2.0"
+logical_id = "b672a9ff-04b2-454b-bb17-e67c33feeb6f"
 
 [[outputs]]
 id = "7kiiO8-6PX_t5mYj_Ko1M"
@@ -102,6 +107,7 @@ uri = "file://exports/DETONEX-Pamphlet.pptx"
 type = "slides"
 title = "DETONEX Pamphlet — PowerPoint"
 description = "Editable two-slide PowerPoint version of the DETONEX product pamphlet, matching the current web content."
+logical_id = "f1d7bcd3-8fa2-43e4-8131-f3220ab2a495"
 
 [[outputs]]
 id = "imuUCdjEpv3awtMRaXXEs"
@@ -109,12 +115,14 @@ uri = "file://exports/DETONEX-Pamphlet.docx"
 type = "word_document"
 title = "DETONEX Pamphlet — Word"
 description = "Editable Word version of the DETONEX product pamphlet, reflowed into a linear document with headings and embedded images."
+logical_id = "1a26e925-68f9-42dc-9f80-c99c9cc4793d"
 
 [[outputs]]
 id = "KDDBQZVEulVbtbL9lLbH9"
 uri = "file://.local/outputs/Detonex---Market-Position---Competitive-Analysis.pptx"
 type = "slides"
 title = "Detonex — Market Position & Competitive Analysis.pptx"
+logical_id = "1c854a50-455a-4cef-a951-6a7053b6f922"
 
 [[outputs]]
 id = "8MSpsonaZwkMvCh6B1xV7"
@@ -122,3 +130,19 @@ uri = "file://documents/cars-infrastructure-security-annex.html"
 type = "text"
 title = "ANNEXURE-INFRA — DETONEX Secure Offline Infrastructure & Security Plan (No AI, Revised)"
 description = "Updated infrastructure/security annex with all AI-inference scope removed (no cloud or on-prem AI). Revised grand total: Rs 20,35,57,552 (~3.93x the original draft). Markdown source is at documents/cars-infrastructure-security-annex.md."
+logical_id = "22e24b18-9e75-49bd-9934-3c6695e80d8c"
+content_type = "text/html"
+
+[[outputs]]
+id = "YJsLgNohYk0mutxAgHTeK"
+uri = "file://documents/cars-infrastructure-security-annex.pdf"
+type = "pdf"
+title = "ANNEXURE-INFRA — Revised CARS Infrastructure & Security Plan (PDF)"
+description = "Submission-ready PDF export of the revised CARS infrastructure annex, matching the Markdown/HTML source: descoped budget (no instruments, no DR/mirror site, no live-firing DAQ), new Valyris software-subscription line, and grand total ≈ Rs 8,34,92,552. 20 pages; re-verified page-by-page after adding print CSS (table-row and list-item break-avoidance, heading orphan control) so no budget/comparison/phased-plan table row splits across a page boundary and no near-blank pages remain."
+logical_id = "fd2acb12-a2a6-476b-bed3-3fbd00ecf65b"
+content_hash = "sha256:37b36c46c634d92d2e7c09254151fcc16426eafacfb6fcab2d2f3191f8fa5f3b"
+size = 165070
+mtime_ms = 1788851133261
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:ab095c9f-1988-4bd0-a253-aa3606a1fd3e/fd2acb12-a2a6-476b-bed3-3fbd00ecf65b/e38444a2-b812-418b-8eba-eeb340f29379"
+storage_version_token = "1788851900058404"
+content_type = "application/pdf"

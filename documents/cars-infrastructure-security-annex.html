@@ -36,24 +36,30 @@
   .scope-note { text-align: center; font-style: italic; color: #555; font-size: 10pt; margin: -10px 0 10px; }
   section { page-break-before: always; padding-top: 4px; }
   section:first-of-type { page-break-before: avoid; }
+  section#s11 { page-break-before: auto; }
   h2.part-heading {
     font-size: 16.5pt;
     color: #12305a;
     border-bottom: 2.5px solid #12305a;
     padding-bottom: 6px;
     margin: 0 0 16px;
+    page-break-after: avoid;
+    break-after: avoid-page;
   }
+  h3, h4 { page-break-after: avoid; break-after: avoid-page; }
   h3 { font-size: 13pt; color: #1c3f70; margin: 22px 0 8px; }
   h4 { font-size: 11.5pt; color: #1c3f70; margin: 16px 0 6px; }
-  p { margin: 8px 0; text-align: justify; }
+  p { margin: 8px 0; text-align: justify; orphans: 3; widows: 3; }
   ul, ol { margin: 6px 0 14px 24px; padding: 0; }
-  li { margin-bottom: 4px; }
+  li { margin-bottom: 4px; page-break-inside: avoid; break-inside: avoid; }
   table {
     width: 100%;
     border-collapse: collapse;
     margin: 10px 0 18px;
     font-size: 10pt;
   }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; break-inside: avoid; }
   th, td {
     border: 1px solid #555;
     padding: 6px 8px;
