@@ -43,3 +43,5 @@
 - [BKW correction identity resolution](bkw-correction-identity-resolution.md) — γ ≡ 3.0000 means a correction-table lookup failed; D/P/Q_det factors must resolve via canonical KJ identity, and Q_det correction is display-only.
 - [KJ-registration gap triage convention](kj-registration-gap-triage.md) — register only formula+real ΔHf°+simple stoichiometry cases; else allowlist with a reason tag; untriaged gaps are a CRITICAL gate failure by design.
 - [Python dependency installer side effects](python-dependency-installer-side-effects.md) — verify failed managed installs did not add broad PyTorch source mappings or Nix libraries before continuing.
+- [Dependency audit scanner quirks](dependency-audit-scanner-quirks.md) — stale/unexplained findings can outlive a verified-fixed env; scanner also reads unused stale requirements*.txt files.
+- [orval codegen needs dom.iterable](orval-codegen-domiterable.md) — bumping orval can emit Headers.entries() calls; add dom.iterable to the consuming package's tsconfig lib, don't hand-edit generated code.
