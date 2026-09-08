@@ -107,7 +107,7 @@
     </ul>
   </div>
 </div>
-<p class="scope-note">Section numbers below refer to the numbered headings (0–13) in this document, not to any numbering in the Original Draft.</p>
+<p class="scope-note">Section numbers below refer to the numbered headings (0–12) in this document, not to any numbering in the Original Draft.</p>
 
 <div class="toc">
   <h3>Contents</h3>
@@ -115,17 +115,16 @@
     <li><a href="#s0">0. Purpose and Relationship to the Original Draft</a></li>
     <li><a href="#s1">1. Executive Summary</a></li>
     <li><a href="#s2">2. Primary-Site Compute Architecture</a></li>
-    <li><a href="#s3">3. Disaster-Recovery / Mirror Site</a></li>
-    <li><a href="#s4">4. Offline Network &amp; Physical Security Architecture</a></li>
-    <li><a href="#s5">5. Offline Software-Development Security Policy</a></li>
-    <li><a href="#s6">6. Civil &amp; Electrical Works</a></li>
-    <li><a href="#s7">7. Characterisation &amp; Analytical Instrumentation</a></li>
-    <li><a href="#s8">8. Live-Firing Validation: Secure Data-Acquisition Integration</a></li>
-    <li><a href="#s9">9. Revised Annex II Budget (replaces Part C.3)</a></li>
-    <li><a href="#s10">10. Three-Year Phased Delivery Plan</a></li>
-    <li><a href="#s11">11. Assumptions &amp; Items Requiring Confirmation</a></li>
-    <li><a href="#s12">12. Compliance, Certification &amp; Acceptance Checklist</a></li>
-    <li><a href="#s13">13. Submission</a></li>
+    <li><a href="#s3">3. Offline Network &amp; Physical Security Architecture</a></li>
+    <li><a href="#s4">4. Software Development &amp; Secure Delivery Policy</a></li>
+    <li><a href="#s5">5. Civil &amp; Electrical Works</a></li>
+    <li><a href="#s6">6. Characterisation &amp; Analytical Instrumentation</a></li>
+    <li><a href="#s7">7. Live-Firing Validation (HEMRL-Owned Data Acquisition)</a></li>
+    <li><a href="#s8">8. Revised Annex II Budget (replaces Part C.3)</a></li>
+    <li><a href="#s9">9. Three-Year Phased Delivery Plan</a></li>
+    <li><a href="#s10">10. Assumptions &amp; Items Requiring Confirmation</a></li>
+    <li><a href="#s11">11. Compliance, Certification &amp; Acceptance Checklist</a></li>
+    <li><a href="#s12">12. Submission</a></li>
   </ol>
 </div>
 
@@ -133,10 +132,9 @@
 <h2 class="part-heading">0. Purpose and How This Annexure Relates to the Original Draft</h2>
 <p>This document supplements the tripartite CARS-style draft ("the Original Draft"). It does <strong>not</strong> replace Parts A, B, or D of the Original Draft. It does the following:</p>
 <ol>
-  <li>Expands the "Secure Infrastructure &amp; Baseline Audit" milestone (Original Draft, Part C.1, M1) into a fully specified, costed hardware, network, civil, and security programme.</li>
-  <li>Adds a fully mirrored offline disaster-recovery (DR) facility at a separate secure location, which was not present in the Original Draft.</li>
-  <li>Adds a formal offline software-development security policy governing how the DETONEX codebase itself is written, reviewed, and built.</li>
-  <li><strong>Replaces Part C.3 (Indicative Budget) of the Original Draft in full.</strong> The revised budget in Section 9 below is the only budget table that should be read against this project going forward.</li>
+  <li>Expands the "Secure Infrastructure &amp; Baseline Audit" milestone (Original Draft, Part C.1, M1) into a fully specified, costed hardware, network, civil, and security programme for a single secure site.</li>
+  <li>Formalises how the DETONEX codebase is developed by Valyris and how it is securely delivered into, and finally built within, HEMRL/DIAT's air-gapped deployment.</li>
+  <li><strong>Replaces Part C.3 (Indicative Budget) of the Original Draft in full.</strong> The revised budget in Section 8 below is the only budget table that should be read against this project going forward.</li>
   <li>Leaves Part C.1/C.2 milestone <em>titles</em> and Part C.4 (contract conditions) unchanged, but the activities under M1–M3 should now be read as including the expanded scope described here.</li>
 </ol>
 <p>All costs are indicative, vendor-neutral, and drafted for correction by DIAT/HEMRL's finance and equipment-costing offices — consistent with the caveat already carried in the Original Draft. No hardware, software, or material has been procured, ordered, or contracted as a result of this document.</p>
@@ -146,11 +144,13 @@
 <h2 class="part-heading">1. Executive Summary</h2>
 <ul>
   <li>The Original Draft assumed a single air-gapped server environment costing an indicative Rs 40,00,000 within a Rs 5,18,21,000 total project budget.</li>
-  <li>Based on explicit direction that (a) the platform must run on the requester's own secured server class ("Aryabhatta/Drona"), (b) every component — compute, network, and the software development process itself — must be fully offline with no cloud dependency of any kind, (c) simulation runtime is not a constraint and physical/numerical accuracy is prioritised over speed, (d) a full mirrored disaster-recovery facility is required, and (e) budget is explicitly not a limiting constraint subject to a floor of Rs 6,00,00,000, this annexure resizes the infrastructure programme accordingly.</li>
-  <li>The revised programme totals <strong>Rs 20,35,57,552 (~Rs 20.36 crore)</strong>, against an original infrastructure-adjacent allocation of roughly Rs 1,58,00,000 (server + particle instruments + IT security lines only) — comfortably above the Rs 6 crore floor. The increase is driven by four specific, itemised decisions, not a general markup: full-mirror DR hardware, defence-grade civil/electrical works built from scratch at <strong>two</strong> sites instead of one, dedicated (not shared) high-accuracy analytical instrumentation to keep every sample and dataset inside the air gap, and a purpose-built offline software-development environment.</li>
-  <li><strong>No AI capability of any kind is included in this deployment.</strong> The existing DETONEX software's cloud-hosted AI-assisted features (analysis panels, retrosynthesis reasoning, SOP drafting) are explicitly out of scope for this secured environment and are not replaced with an on-premises equivalent — see Section 2.3 and Section 11, item 3.</li>
-  <li>Manpower (Part C.3 row 1 of the Original Draft) is carried forward <strong>unchanged</strong> at Rs 2,01,24,000, since specialist pay-scale is a DIAT/HEMRL HR determination outside this annexure's scope — flagged in Section 11 as an item HEMRL/DIAT should still revisit given the security-cleared nature of the role.</li>
-  <li>Every figure in Section 9 is traceable to a specific sizing decision in Sections 2–8. Every place an exact HEMRL-side fact was unknown (existing Aryabhatta/Drona specs, DR site location, etc.) is listed explicitly in Section 11 rather than assumed.</li>
+  <li>Based on explicit direction that (a) the platform must run on the requester's own secured server class ("Aryabhatta/Drona") at a single secure site, (b) the deployed, classified system must remain fully offline with no cloud dependency of any kind, (c) simulation runtime is not a constraint and physical/numerical accuracy is prioritised over speed, (d) HEMRL/DIAT will supply all analytical instrumentation and will independently own, fund, and operate the live-firing data-acquisition/sensor layer, so this budget does not duplicate either cost, (e) Valyris analyses the resulting datasets and results rather than operating instruments or performing hands-on experimental work itself, and (f) budget is explicitly not a limiting constraint subject to a floor of Rs 6,00,00,000, this annexure resizes the infrastructure programme accordingly.</li>
+  <li>The revised programme totals <strong>Rs 8,34,92,552 (~Rs 8.35 crore)</strong>, against an original infrastructure-adjacent allocation of roughly Rs 1,58,00,000 (server + particle instruments + IT security lines only) — comfortably above the Rs 6 crore floor. The increase is driven by a dedicated single-site compute/storage/network/civil build-out sized for HEMRL's own secure deployment, plus a 36-month software-development subscription line that funds Valyris's own commercial tooling (a cloud development platform, an AI-assisted coding/analysis subscription, MATLAB, and image/diagram tooling) used to build the application and analyse results on Valyris's side ahead of secure delivery.</li>
+  <li><strong>No AI capability of any kind is included in the deployed, classified environment</strong> (Section 2.3) — this is unchanged from the first draft of this annexure. Separately, Valyris's own software-development process, which takes place outside HEMRL/DIAT's air gap, uses ordinary commercial cloud subscriptions, including an AI-assisted coding/analysis tool; delivered code is still reviewed and rebuilt inside the offline facility under Section 4's secure-delivery policy before it ever touches the classified deployment — see Section 2.3, Section 4, Section 8 Row 5, and Section 10 item 2.</li>
+  <li>Manpower (Part C.3 row 1 of the Original Draft) is carried forward <strong>unchanged</strong> at Rs 2,01,24,000. The Chemistry and Physics specialist roles are re-scoped to data analysis, simulation validation, and software engineering using datasets and results that HEMRL/DIAT supply, rather than hands-on operation of instruments or handling of energetic-material samples — flagged in Section 10.</li>
+  <li><strong>Instrumentation (Section 6) and live-firing data acquisition (Section 7) are provided and operated entirely by HEMRL/DIAT</strong> and carry no procurement cost in this budget.</li>
+  <li><strong>No disaster-recovery/mirror site is included in this revision</strong> — the deployment is single-site.</li>
+  <li>Every figure in Section 8 is traceable to a specific sizing decision in Sections 2–7. Every place an exact HEMRL-side fact was unknown (existing Aryabhatta/Drona specs, data hand-off formats, etc.) is listed explicitly in Section 10 rather than assumed.</li>
 </ul>
 </section>
 
@@ -180,7 +180,7 @@
 <p>This gives approximately 512 physical compute cores dedicated to formulation sweeps, sized so a full multi-thousand-candidate design-space sweep completes in a practical multi-hour to overnight window, while individual runs are allowed to take as long as first-principles accuracy requires.</p>
 
 <h3>2.3 No AI Capability in This Deployment</h3>
-<p>The existing DETONEX software uses a cloud-hosted, OpenAI-wire-compatible AI proxy for several non-solver features (AI-assisted analysis panels, retrosynthesis reasoning, SOP drafting). This secured offline deployment does <strong>not</strong> include any AI capability, on-premises or otherwise: no AI inference hardware is budgeted, no locally-hosted language model is provisioned, and the features that depend on the cloud AI proxy are out of scope for this environment. If those features are needed in a future scope, HEMRL/DIAT should raise it and cost it as a separate, distinct scope addition rather than assume it is already covered here — see Section 11, item 3.</p>
+<p>The existing DETONEX software uses a cloud-hosted, OpenAI-wire-compatible AI proxy for several non-solver features (AI-assisted analysis panels, retrosynthesis reasoning, SOP drafting). This secured offline deployment does <strong>not</strong> include any AI capability, on-premises or otherwise: no AI inference hardware is budgeted, no locally-hosted language model is provisioned, and the features that depend on the cloud AI proxy are out of scope for this environment. This is separate from, and unaffected by, the commercial AI-assisted development subscription Valyris uses in its own off-site development process (Section 4.1) — that subscription never runs inside, or has any access to, this classified deployment. If on-premises AI capability for the deployed system is needed in a future scope, HEMRL/DIAT should raise it and cost it as a separate, distinct scope addition rather than assume it is already covered here — see Section 10, item 2.</p>
 
 <h3>2.4 Analyst Workstations (6 seats)</h3>
 <table>
@@ -198,210 +198,224 @@
 </section>
 
 <section id="s3">
-<h2 class="part-heading">3. Disaster-Recovery / Mirror Site</h2>
-<p>Per direction, a <strong>full mirrored hardware set</strong> is provided at a physically separate secure location (site to be confirmed by HEMRL/DIAT — see Section 11). "Full mirror" is defined here as: the DR site can restore the complete secured deployment described in Section 2 — solver compute, storage, and network — not just a subset of it:</p>
-<table>
-<tr><th>Component</th><th>Specification</th><th>Notes</th></tr>
-<tr><td>Compute cluster</td><td>Same 4-node solver cluster specification as Section 2.2</td><td>Full mirror, not a reduced standby</td></tr>
-<tr><td>Storage &amp; backup</td><td>Same specification as Section 2.5</td><td>Independent backup rotation from the primary site</td></tr>
-<tr><td>Network equipment</td><td>Equivalent isolated LAN hardware to Section 4</td><td>Physically and logically independent of the primary site's network</td></tr>
-<tr><td>Administrative workstations</td><td>2 seats, same spec as Section 2.4</td><td>DR-site administration and periodic verification only</td></tr>
-<tr><td>UPS &amp; power</td><td>Independent UPS sized per Section 6</td><td>—</td></tr>
-</table>
+<h2 class="part-heading">3. Offline Network &amp; Physical Security Architecture (Primary Site)</h2>
 
-<h3>3.1 Air-gap-preserving replication procedure</h3>
-<p>Because both sites are air-gapped, replication cannot use network synchronisation. The recommended procedure is:</p>
-<ol>
-  <li>Scheduled (e.g., weekly) export of validated datasets and code repository state to write-once encrypted removable media at the primary site.</li>
-  <li>Multi-engine malware scan of the export at a dedicated transfer station (Section 4.3) before the media leaves the primary facility.</li>
-  <li>Physical, logged, chain-of-custody transport to the DR site under an authorised-courier procedure consistent with the facility's classification level.</li>
-  <li>Import and integrity verification (checksum/hash comparison) at the DR site by DR-site administrative staff, logged in a transfer register.</li>
-  <li>Quarterly full DR activation drill that exercises the mirrored solver cluster, storage, and network to confirm the mirror can actually take over the complete deployment, not just receive data.</li>
-</ol>
-</section>
-
-<section id="s4">
-<h2 class="part-heading">4. Offline Network &amp; Physical Security Architecture (Both Sites)</h2>
-
-<h3>4.1 Network isolation</h3>
+<h3>3.1 Network isolation</h3>
 <ul>
-  <li>No internet connectivity at either site under any circumstance; no Wi-Fi or Bluetooth radios present on any device (removed or physically disabled at the hardware level, not just software-disabled).</li>
-  <li>Isolated LAN segmented by VLAN into at least four zones: (a) solver compute cluster, (b) software-development network (Section 5), (c) instrument/DAQ network, (d) administration and security-monitoring network — with managed switches enforcing 802.1X port security between zones.</li>
+  <li>No internet connectivity at the site under any circumstance; no Wi-Fi or Bluetooth radios present on any device (removed or physically disabled at the hardware level, not just software-disabled).</li>
+  <li>Isolated LAN segmented by VLAN into at least three zones: (a) solver compute cluster (Section 2.2), (b) secure delivery &amp; final-build network, where Valyris-authored code arriving via the inbound transfer station (Section 3.3(a)) undergoes final review and is rebuilt (Section 4.2), and (c) administration and security-monitoring network — with managed switches enforcing 802.1X port security between zones.</li>
   <li>Default-deny, next-generation firewall at each zone boundary even though there is no external uplink, as defence-in-depth against any future physical network change.</li>
   <li>All endpoints run a hardened OS baseline with full-disk encryption, centrally managed (offline) endpoint security, and locked-down USB/removable-media policy enforced at the OS and BIOS level.</li>
 </ul>
 
-<h3>4.2 Physical access control</h3>
+<h3>3.2 Physical access control</h3>
 <ul>
-  <li>Three-factor access (biometric + smart card + PIN) to the server rooms at both sites.</li>
+  <li>Three-factor access (biometric + smart card + PIN) to the server room.</li>
   <li>CCTV coverage with an offline network video recorder (no cloud storage), retained per the facility's records-retention policy.</li>
   <li>Environmental monitoring (temperature, humidity, water leak, smoke) feeding a local, non-internet-connected monitoring station with audible/paged alerting.</li>
   <li>Tamper-evident seals on all chassis; a maintained asset register with periodic physical audit.</li>
 </ul>
 
-<h3>4.3 Secure one-way data transfer / scanning station</h3>
-<p>A dedicated kiosk (not networked to the production compute) for introducing vetted software updates, instrument export files, or DR-replication media into the air gap: write-once media only, multi-engine malware scanning, and a logged transfer register recording what was introduced, by whom, and why.</p>
+<h3>3.3 Secure data transfer: two separate, one-way procedures</h3>
+<p>Data crosses the boundary between Valyris and HEMRL/DIAT in two directions that must never be treated as the same process: code goes <em>into</em> the classified air gap; instrument and trial datasets come <em>out of</em> HEMRL/DIAT's custody to Valyris. Each direction is a distinct, one-way, logged procedure with its own controls.</p>
+<p><strong>(a) Inbound — Valyris-authored code into the air gap.</strong> A dedicated kiosk at the primary site (not networked to the production compute) receives Valyris-delivered software awaiting final review and build (Section 4.2). Write-once media only, multi-engine malware scanning, and a logged transfer register recording what was introduced, by whom, and why.</p>
+<p><strong>(b) Outbound — HEMRL/DIAT datasets released to Valyris.</strong> Instrument-characterisation data (Section 6) and live-firing trial data (Section 7) are generated and held in HEMRL/DIAT's custody — at their instrument labs and range, not necessarily at this compute site — and must clear a classification/release gate before Valyris ever receives them:</p>
+<ol>
+  <li>A HEMRL/DIAT-designated data-release officer reviews every proposed export against applicable classification and export-control rules, and explicitly approves, redacts, or rejects it. No dataset reaches Valyris without this named sign-off.</li>
+  <li>Only the sanitised, agreed export format (Section 10, item 3) is released — raw instrument/range telemetry, timing/synchronisation logs, site-location data, and anything beyond what DETONEX's analysis actually requires are stripped before export.</li>
+  <li>Each release is logged in a transfer register (separate from, but modelled on, the inbound register in item (a)), recording the dataset, the approving officer, the date, and that Valyris is the destination.</li>
+  <li>A dataset that fails this review is not released; Valyris analyses only what has been explicitly cleared. This is also the gate that determines what may subsequently be loaded into any of Valyris's own cloud subscriptions (Section 4.1, Section 8 Row 5) — unreleased or raw data must never be uploaded to a third-party cloud or AI service, cleared exports only.</li>
+</ol>
 
-<h3>4.4 Security audit cadence</h3>
+<h3>3.4 Security audit cadence</h3>
 <p>Formal, DRDO-empanelled information-security audit at the end of each milestone (M1, M2, M3), consistent with the "security certification" deliverables already in the Original Draft's Part C.2, plus an internal quarterly self-audit in between.</p>
 </section>
 
-<section id="s5">
-<h2 class="part-heading">5. Offline Software-Development Security Policy</h2>
-<p>This section formalises the directive that "no vibe coding — only real offline coding" applies to the DETONEX codebase itself, not only to the deployment environment.</p>
+<section id="s4">
+<h2 class="part-heading">4. Software Development &amp; Secure Delivery Policy</h2>
+<p>This section formalises how the DETONEX codebase is developed and how it enters the classified deployment. Valyris owns application software development; HEMRL/DIAT own the final classified build and its offline, no-AI operating environment — the two are kept explicitly separate so that neither the "no vibe coding" mandate on the deployed system nor Valyris's need for ordinary commercial development tooling is compromised.</p>
+
+<h3>4.1 Valyris-side development (outside the air gap)</h3>
+<ul>
+  <li>All application-layer development (the DETONEX user interface, reporting/export modules, formulation-comparison tooling, and the surrounding business-development collateral — guide, pamphlet, market analysis, and presentation decks) is carried out at Valyris's own facility, on Valyris's own equipment, using ordinary commercial software-development tooling.</li>
+  <li>Valyris funds and administers its own subscriptions for this purpose (Section 8, Row 5): a cloud development &amp; hosting platform used to build, test, and iterate on the application (e.g. Replit); an AI-assisted coding and dataset-analysis subscription (e.g. Claude), used both to accelerate development and to help Valyris's specialists interpret the characterisation and live-firing datasets HEMRL/DIAT release (Sections 6–7); a numerical-analysis package (MATLAB) for validating and visualising those datasets; and image/diagram-generation tooling (e.g. ComfyUI) for technical illustrations and presentation graphics across the deliverable suite.</li>
+  <li><strong>Only data that has cleared HEMRL/DIAT's classification/release gate (Section 3.3(b)) may ever be loaded into these subscriptions.</strong> Raw, unreleased, or full-fidelity HEMRL/DIAT trial data must never be uploaded to Replit, Claude, or any other third-party cloud service, regardless of convenience; the AI-assisted subscription in particular only ever sees the sanitised, explicitly-approved exports.</li>
+  <li>Valyris never receives physical energetic-material samples or direct access to HEMRL/DIAT's instruments or range hardware — it receives processed data exports only (Section 10, item 3).</li>
+  <li>Ordinary commercial-grade engineering practice applies at this layer: version control, code review, and testing, per Valyris's own internal standards. None of this development activity has any network path into HEMRL/DIAT's air gap.</li>
+</ul>
+
+<h3>4.2 Secure delivery into the classified deployment</h3>
 <ol>
-  <li><strong>Isolated development network.</strong> All DETONEX solver/physics development happens exclusively on the software-development VLAN (Section 4.1), physically within the air gap. Development machines have no path to the internet at any layer.</li>
-  <li><strong>No AI code-generation tools of any kind on the solver/physics codebase.</strong> Code that computes detonation, ballistics, or thermochemical results is authored and reviewed by named, accountable engineers. No automated or AI-assisted code generation — cloud-based or local — is used for this codebase, consistent with this deployment having no AI capability at all (Section 2.3).</li>
-  <li><strong>Offline version control.</strong> A self-hosted, offline Git-class version-control server runs inside the air gap. No code for this project is ever pushed to, or pulled from, an internet-hosted repository.</li>
-  <li><strong>Mandatory two-person code review.</strong> Every change to the solver codebase requires review and sign-off by a second named engineer before merge; review comments and approvals are retained as a permanent audit log.</li>
-  <li><strong>Build provenance.</strong> Every release build is tagged, hashed, and logged with its reviewers and the exact commit it was built from; the build process is documented and reproducible so any delivered result can be traced back to an exact, reviewed version of the code.</li>
-  <li><strong>Offline package/dependency mirror.</strong> Any third-party software library the codebase depends on is vetted once, scanned, and stored on an internal offline package mirror (funded under Section 9, Row 5) — the build process never reaches out to a public package registry.</li>
-  <li><strong>Periodic internal code audit.</strong> In addition to the security audits in Section 4.4, a quarterly internal code audit specifically reviews the solver codebase for any reintroduced convergence-based/curve-fit shortcuts, consistent with the Original Draft's M1 "solver architecture audit" deliverable.</li>
+  <li><strong>Secure, one-way transfer only.</strong> Before any Valyris-authored code is used on the classified, deployed system, it is transferred into HEMRL/DIAT's air gap exclusively through the secure one-way inbound transfer/scanning station (Section 3.3(a)). No cloud service, and no direct network link of any kind, ever connects Valyris's development environment to the classified deployment.</li>
+  <li><strong>No AI tools inside the air gap.</strong> The final review and build described below happens entirely offline, with no AI-assisted or automated code-generation tool of any kind used at this stage — consistent with this deployment having no AI capability at all (Section 2.3).</li>
+  <li><strong>Mandatory two-person, security-cleared review.</strong> Every Valyris-delivered change is reviewed and signed off by a second named, security-cleared engineer before it is built for the classified deployment; review comments and approvals are retained as a permanent audit log.</li>
+  <li><strong>Offline package/dependency mirror.</strong> Any third-party software library the codebase depends on is vetted once, scanned, and stored on an internal offline package mirror hosted on the existing solver head/scheduler node (Section 2.2) — the classified build process never reaches out to a public package registry or the internet.</li>
+  <li><strong>Build provenance.</strong> Every classified release build is tagged, hashed, and logged with its reviewers and the exact Valyris-delivered commit/version it was built from, so any delivered result can be traced back to a specific, reviewed version of the code.</li>
+  <li><strong>Periodic internal code audit.</strong> In addition to the security audits in Section 3.4, a quarterly internal code audit specifically reviews the classified build for any reintroduced convergence-based/curve-fit shortcuts, consistent with the Original Draft's M1 "solver architecture audit" deliverable.</li>
 </ol>
-<div class="note-box"><strong>Offline Software-Development Environment hardware</strong> (funds items 1, 3, and 6 above): isolated developer workstations, an offline Git/version-control server, an offline continuous-integration/build server, and an offline package-mirror appliance — costed in Section 9, Row 5.</div>
+<div class="note-box">No separate offline-development-hardware line is carried in this budget: the final-build step uses the existing solver head/scheduler node (Section 2.2) and the inbound transfer station (Section 3.3(a)). Valyris's own (off-site) development subscriptions are costed separately in Section 8, Row 5.</div>
 </section>
 
-<section id="s6">
-<h2 class="part-heading">6. Civil &amp; Electrical Works (Both Sites, Built From Scratch)</h2>
-<p>Confirmed as a from-scratch build at both the primary and DR sites:</p>
+<section id="s5">
+<h2 class="part-heading">5. Civil &amp; Electrical Works (Primary Site, Built From Scratch)</h2>
+<p>Confirmed as a from-scratch build at the primary site:</p>
 <table>
 <tr><th>Element</th><th>Specification</th></tr>
 <tr><td>Server room construction</td><td>Vault-grade room: reinforced walls, secure door, no exterior windows, raised access flooring</td></tr>
-<tr><td>Cooling</td><td>Precision (CRAC/CRAH-class) cooling sized to the combined heat load of the compute cluster and instruments (indicative design load ~30–38 kW per site with N+1 redundancy)</td></tr>
-<tr><td>Power</td><td>Dedicated electrical feeder; double-conversion online UPS (≥60 kVA, N+1) at each site; diesel generator backup (≥125 kVA) with automatic transfer switch</td></tr>
+<tr><td>Cooling</td><td>Precision (CRAC/CRAH-class) cooling sized to the heat load of the compute cluster (indicative design load ~30–38 kW with N+1 redundancy)</td></tr>
+<tr><td>Power</td><td>Dedicated electrical feeder; double-conversion online UPS (≥60 kVA, N+1); diesel generator backup (≥125 kVA) with automatic transfer switch</td></tr>
 <tr><td>Fire protection</td><td>Clean-agent (FM-200/Novec-class) suppression plus early-warning aspirating smoke detection; no water-based suppression in the server room</td></tr>
-<tr><td>Cabling</td><td>Structured, labelled cabling plant consistent with the VLAN segmentation in Section 4.1</td></tr>
-<tr><td>Physical security shell</td><td>Access-controlled entry vestibule (Section 4.2); final TEMPEST/RF-shielding requirement to be confirmed against DRDO's applicable physical-security directorate guidance (Section 11, item 6)</td></tr>
+<tr><td>Cabling</td><td>Structured, labelled cabling plant consistent with the VLAN segmentation in Section 3.1</td></tr>
+<tr><td>Physical security shell</td><td>Access-controlled entry vestibule (Section 3.2); final TEMPEST/RF-shielding requirement to be confirmed against DRDO's applicable physical-security directorate guidance (Section 10, item 6)</td></tr>
 </table>
-<p>Primary-site civil/electrical is budgeted separately from DR-site civil/electrical (Section 9, Rows 7 and 9) because the DR site is smaller in footprint (no analyst workstation floor, no instrumentation lab).</p>
+<p>This is budgeted as a single-site build (Section 8, Row 7); there is no second-site (disaster-recovery) civil or electrical scope in this revision.</p>
+</section>
+
+<section id="s6">
+<h2 class="part-heading">6. Characterisation &amp; Analytical Instrumentation (Provided &amp; Operated by HEMRL/DIAT)</h2>
+<p>All analytical instrumentation needed to characterise formulation candidates — particle size, morphology, surface area, density, chemical identity, and thermal behaviour — is provided and operated by HEMRL/DIAT from their own existing capability. This project does not procure, own, or operate any of this instrumentation, and it carries no cost in this budget.</p>
+<p>The table below is retained for traceability only, so HEMRL/DIAT and Valyris share a common understanding of what data each instrument is expected to generate for Valyris's software-side analysis:</p>
+<table>
+<tr><th>Instrument</th><th>Purpose</th><th>Operated by</th></tr>
+<tr><td>Laser diffraction particle-size analyser (wet + dry, ISO 13320-class)</td><td>Particle-size distribution — the Original Draft's headline new capability</td><td>HEMRL/DIAT</td></tr>
+<tr><td>Dynamic image-analysis system</td><td>Particle shape, circularity, aspect ratio, agglomeration</td><td>HEMRL/DIAT</td></tr>
+<tr><td>Scanning Electron Microscope with EDS</td><td>Surface morphology, elemental screening</td><td>HEMRL/DIAT</td></tr>
+<tr><td>BET surface-area &amp; porosity analyser</td><td>Specific surface area feeding burn-rate/reaction-surface model inputs</td><td>HEMRL/DIAT</td></tr>
+<tr><td>Helium pycnometer + bulk/tap density suite</td><td>True, bulk, and tap density</td><td>HEMRL/DIAT</td></tr>
+<tr><td>Digital polarised-light optical microscope</td><td>Rapid morphology/agglomeration checks, calibrated imaging</td><td>HEMRL/DIAT</td></tr>
+<tr><td>FTIR spectrometer</td><td>Chemical identity and contamination screening</td><td>HEMRL/DIAT</td></tr>
+<tr><td>Raman spectrometer (laser-safety enclosure)</td><td>Chemical identity, complementary to FTIR</td><td>HEMRL/DIAT</td></tr>
+<tr><td>Simultaneous TGA-DSC thermal analysis system</td><td>Decomposition, moisture, onset temperature, heat flow</td><td>HEMRL/DIAT</td></tr>
+<tr><td>Analytical balances, moisture analyser, sample-prep suite</td><td>Sample handling and preparation</td><td>HEMRL/DIAT</td></tr>
+</table>
+<p>Valyris's role is limited to receiving the resulting datasets — released through the classification-reviewed procedure in Section 3.3(b), in a format agreed with HEMRL/DIAT (Section 10, item 3) — and analysing them in DETONEX. Valyris personnel do not operate this instrumentation and do not handle physical samples of energetic materials. Consumables, certified reference/calibration standards, and PPE for this instrumentation remain HEMRL/DIAT's responsibility and are not costed in Section 8.</p>
 </section>
 
 <section id="s7">
-<h2 class="part-heading">7. Characterisation &amp; Analytical Instrumentation (High-Accuracy Tier)</h2>
-<p>Because budget is explicitly not the limiting factor and every sample must stay inside the air gap, this re-scopes the Original Draft's shared/budget-tier instrumentation list to <strong>dedicated, production/reference-grade units housed inside the secure facility</strong>, rather than relying on DIAT's shared general-purpose instruments (which would require samples or data to leave the classified environment).</p>
-<table>
-<tr><th>Instrument</th><th>Purpose</th><th>Tier decision</th></tr>
-<tr><td>Laser diffraction particle-size analyser (wet + dry, ISO 13320-class)</td><td>Particle-size distribution — the Original Draft's headline new capability</td><td>Production-grade, NABL-traceable standards included</td></tr>
-<tr><td>Dynamic image-analysis system</td><td>Particle shape, circularity, aspect ratio, agglomeration</td><td>High-throughput production-grade</td></tr>
-<tr><td>Scanning Electron Microscope with EDS</td><td>Surface morphology, elemental screening</td><td><strong>Dedicated unit</strong> — samples/images never leave the air gap</td></tr>
-<tr><td>BET surface-area &amp; porosity analyser</td><td>Specific surface area feeding burn-rate/reaction-surface model inputs</td><td>Dedicated</td></tr>
-<tr><td>Helium pycnometer + bulk/tap density suite</td><td>True, bulk, and tap density</td><td>Dedicated</td></tr>
-<tr><td>Digital polarised-light optical microscope</td><td>Rapid morphology/agglomeration checks, calibrated imaging</td><td>Dedicated</td></tr>
-<tr><td>FTIR spectrometer</td><td>Chemical identity and contamination screening</td><td>Dedicated</td></tr>
-<tr><td>Raman spectrometer (laser-safety enclosure)</td><td>Chemical identity, complementary to FTIR</td><td>Dedicated</td></tr>
-<tr><td>Simultaneous TGA-DSC thermal analysis system</td><td>Decomposition, moisture, onset temperature, heat flow</td><td>Dedicated</td></tr>
-<tr><td>Analytical balances, moisture analyser, sample-prep suite (fume hood/glovebox, drying oven, sieve set, non-sparking tools)</td><td>Sample handling and preparation</td><td>Dedicated, defence-grade handling controls</td></tr>
-</table>
-<p>Consumables, certified reference/calibration standards, and PPE for this instrumentation are costed separately in Section 9, Row 14.</p>
+<h2 class="part-heading">7. Live-Firing Validation (HEMRL-Owned Data Acquisition)</h2>
+<p>HEMRL owns, funds, hosts, and operates the live-firing range, its core measurement systems (VOD probes, pressure transducers, high-speed/streak photography), and the secure data-acquisition/digitiser layer that captures sensor output during trials, including incremental redundant sensor sets and precision timing/synchronisation hardware. This project does <strong>not</strong> fund or integrate any DAQ hardware, sensors, calibration equipment, or range time — that entire scope is HEMRL's sole responsibility and budget, and it carries no cost here.</p>
+<p>Valyris's role is limited to receiving the resulting trial datasets from HEMRL — released through the classification-reviewed procedure in Section 3.3(b), in a format agreed per Section 10, item 3 — and using DETONEX to validate its detonation/ballistics predictions against them. Valyris does not operate range instrumentation, does not attend live-firing trials in an operational capacity, and does not handle energetic-material samples.</p>
 </section>
 
 <section id="s8">
-<h2 class="part-heading">8. Live-Firing Validation: Secure Data-Acquisition Integration</h2>
-<p>HEMRL continues to own and host the live-firing range and its core measurement systems (VOD probes, pressure transducers, high-speed/streak photography), as stated in the Original Draft. This project does <strong>not</strong> fund a duplicate range. It funds the secure, air-gap-compliant interface layer that gets HEMRL's trial data into DETONEX for validation:</p>
-<ul>
-  <li>Secure, high-speed data-acquisition/digitiser hardware to capture sensor output without any network path outside the isolated DAQ VLAN (Section 4.1).</li>
-  <li>Incremental redundant sensor sets (VOD probes, pressure transducers) so a single sensor failure does not lose an entire live-firing trial.</li>
-  <li>Precision timing/synchronisation hardware across all measurement channels.</li>
-  <li>Calibration equipment and traceable calibration certificates for all added sensors.</li>
-  <li>Logistics and range time for the three validation campaigns already specified in the Original Draft's milestone table.</li>
-</ul>
-<p>Before finalising this line item, HEMRL should confirm whether its existing VOD/pressure/camera systems already expose a data-export interface DETONEX's secure DAQ can consume, or whether specific adapter/replacement hardware is required (Section 11, item 4).</p>
-</section>
-
-<section id="s9">
-<h2 class="part-heading">9. Revised Annex II Budget (Replaces Part C.3 in Full)</h2>
-<h3>9.1 Costed Budget Table</h3>
+<h2 class="part-heading">8. Revised Annex II Budget (Replaces Part C.3 in Full)</h2>
+<h3>8.1 Costed Budget Table</h3>
 <table>
 <tr><th>Sr</th><th>Description</th><th class="num">Amount (Rs)</th></tr>
-<tr><td>1</td><td>Manpower — 2 Chemistry + 2 Physics + 2 Computer Science specialists (36 months, base + 30% HRA) — <strong>unchanged from Original Draft</strong></td><td class="num">2,01,24,000</td></tr>
+<tr><td>1</td><td>Manpower — 2 Chemistry + 2 Physics + 2 Computer Science specialists (36 months, base + 30% HRA) — <strong>unchanged from Original Draft</strong>; Chemistry/Physics specialists' role is data analysis and simulation validation on HEMRL/DIAT-supplied datasets, not hands-on experimental work</td><td class="num">2,01,24,000</td></tr>
 <tr><td>2</td><td>Primary Site — Solver Compute Cluster (4 nodes + head/scheduler node)</td><td class="num">1,05,00,000</td></tr>
 <tr><td>3</td><td>Primary Site — Analyst Workstations (6 seats)</td><td class="num">30,00,000</td></tr>
 <tr><td>4</td><td>Primary Site — Bulk Storage, Backup &amp; Archival</td><td class="num">38,00,000</td></tr>
-<tr><td>5</td><td>Offline Software-Development Environment (dev workstations, offline Git/CI server, offline package mirror)</td><td class="num">42,00,000</td></tr>
+<tr><td>5</td><td>Valyris Software Development Subscriptions &amp; Tooling (36 months) — see breakdown below</td><td class="num">35,00,000</td></tr>
 <tr><td>6</td><td>Network, Endpoint &amp; Physical Security — Primary Site</td><td class="num">50,00,000</td></tr>
 <tr><td>7</td><td>Civil &amp; Electrical Works — Primary Site (built from scratch)</td><td class="num">90,00,000</td></tr>
-<tr><td>8</td><td>DR/Mirror Site — Compute, Storage &amp; Network (full mirror)</td><td class="num">1,55,00,000</td></tr>
-<tr><td>9</td><td>DR/Mirror Site — Civil, Electrical &amp; Physical Security (built from scratch)</td><td class="num">95,00,000</td></tr>
-<tr><td>10</td><td>Particle-Size, Morphology &amp; Materials Characterisation Instrumentation (dedicated, production-grade)</td><td class="num">4,60,00,000</td></tr>
-<tr><td>11</td><td>Live-Firing Validation — Secure DAQ Integration &amp; Incremental Sensors (3 campaigns)</td><td class="num">1,05,00,000</td></tr>
-<tr><td>12</td><td>IT Security Audit, Certification &amp; Offline Software Licensing (both sites)</td><td class="num">38,00,000</td></tr>
-<tr><td>13</td><td>Training &amp; Capacity Building</td><td class="num">22,00,000</td></tr>
-<tr><td>14</td><td>Consumables, Calibration Standards &amp; Reference Materials</td><td class="num">28,00,000</td></tr>
-<tr><td>15</td><td>Industrial Collaboration &amp; Partnership Expenses (Valyris engineering/development support)</td><td class="num">38,00,000</td></tr>
-<tr><td>16</td><td>Three-Year AMC/Warranty Reserve for Critical Systems</td><td class="num">45,00,000</td></tr>
-<tr><td>17</td><td>Travel &amp; Contingency</td><td class="num">26,00,000</td></tr>
-<tr class="total-row"><td colspan="2">Subtotal (1–17)</td><td class="num">15,68,24,000</td></tr>
-<tr><td>18</td><td>Overhead @ 10%</td><td class="num">1,56,82,400</td></tr>
-<tr class="total-row"><td colspan="2">Total before GST</td><td class="num">17,25,06,400</td></tr>
-<tr><td>19</td><td>GST @ 18%</td><td class="num">3,10,51,152</td></tr>
-<tr class="grand-row"><td colspan="2">Grand Total</td><td class="num">≈ 20,35,57,552</td></tr>
+<tr><td>8</td><td>IT Security Audit, Certification &amp; Offline Software Licensing (single site)</td><td class="num">18,00,000</td></tr>
+<tr><td>9</td><td>Training &amp; Capacity Building (security procedures, software-tool onboarding)</td><td class="num">8,00,000</td></tr>
+<tr><td>10</td><td>Industrial Collaboration &amp; Partnership Expenses (Valyris engineering/development support)</td><td class="num">38,00,000</td></tr>
+<tr><td>11</td><td>Three-Year AMC/Warranty Reserve for Critical Systems</td><td class="num">18,00,000</td></tr>
+<tr><td>12</td><td>Travel &amp; Contingency</td><td class="num">12,00,000</td></tr>
+<tr class="total-row"><td colspan="2">Subtotal (1–12)</td><td class="num">6,43,24,000</td></tr>
+<tr><td>13</td><td>Overhead @ 10%</td><td class="num">64,32,400</td></tr>
+<tr class="total-row"><td colspan="2">Total before GST</td><td class="num">7,07,56,400</td></tr>
+<tr><td>14</td><td>GST @ 18%</td><td class="num">1,27,36,152</td></tr>
+<tr class="grand-row"><td colspan="2">Grand Total</td><td class="num">≈ 8,34,92,552</td></tr>
 </table>
 
-<h3>9.2 Comparison to the Original Draft</h3>
+<h4>Row 5 breakdown (indicative, 36 months)</h4>
+<table>
+<tr><th>Item</th><th class="num">Amount (Rs)</th><th>Justification</th></tr>
+<tr><td>Cloud development &amp; hosting platform (e.g. Replit), ~4 seats</td><td class="num">15,00,000</td><td>Builds, tests, and hosts live-preview environments for DETONEX's non-classified application layers (UI, reporting/export, formulation-comparison tooling) and maintains the guide/pamphlet/market-analysis/deck collateral suite — all before code is delivered to HEMRL/DIAT under Section 4.2</td></tr>
+<tr><td>AI-assisted coding &amp; dataset-analysis subscription (e.g. Claude), ~4 seats + usage</td><td class="num">10,00,000</td><td>Accelerates application development and helps Valyris specialists interpret HEMRL/DIAT-released characterisation (Section 6) and live-firing (Section 7) datasets — only data cleared under Section 3.3(b) is ever used</td></tr>
+<tr><td>MATLAB (2 licenses with toolboxes)</td><td class="num">7,00,000</td><td>Statistical validation, curve-fitting, and signal-processing of datasets received from HEMRL/DIAT</td></tr>
+<tr><td>Image/diagram-generation tooling (e.g. ComfyUI) + associated cloud compute</td><td class="num">2,00,000</td><td>Technical diagrams and presentation graphics for the deliverable suite</td></tr>
+<tr><td>Contingency for additional software identified during development</td><td class="num">1,00,000</td><td>—</td></tr>
+<tr class="total-row"><td>Total</td><td class="num">35,00,000</td><td></td></tr>
+</table>
+
+<h3>8.2 Comparison to the Original Draft</h3>
 <table>
 <tr><th>Category</th><th class="num">Original Draft (Rs)</th><th class="num">Revised (Rs)</th><th>Rows</th><th>Driver of change</th></tr>
-<tr><td>Manpower</td><td class="num">2,01,24,000</td><td class="num">2,01,24,000</td><td>1</td><td>Unchanged — outside this annexure's scope</td></tr>
-<tr><td>Server/compute infrastructure</td><td class="num">40,00,000</td><td class="num">2,15,00,000</td><td>2–5</td><td>Own high-core-count cluster, workstations, offline dev environment (no AI hardware)</td></tr>
-<tr><td>Network &amp; security</td><td class="num">(bundled)</td><td class="num">50,00,000</td><td>6</td><td>Dedicated network/physical-security build-out</td></tr>
-<tr><td>Civil &amp; electrical</td><td class="num">Not present</td><td class="num">1,85,00,000</td><td>7, 9</td><td>New — built from scratch at two sites</td></tr>
-<tr><td>Disaster recovery (compute + storage mirror)</td><td class="num">Not present</td><td class="num">1,55,00,000</td><td>8</td><td>New — full mirror of solver compute, storage, and network</td></tr>
-<tr><td>Particle/materials instrumentation</td><td class="num">35,00,000</td><td class="num">4,60,00,000</td><td>10</td><td>Dedicated production-grade instruments incl. SEM</td></tr>
-<tr><td>Live-firing trials/instrumentation</td><td class="num">60,00,000</td><td class="num">1,05,00,000</td><td>11</td><td>Secure DAQ integration + redundant sensors</td></tr>
-<tr><td>IT security/licensing</td><td class="num">8,00,000</td><td class="num">38,00,000</td><td>12</td><td>Two-site audits, offline licensing</td></tr>
-<tr><td>Training</td><td class="num">Not present</td><td class="num">22,00,000</td><td>13</td><td>New requirement</td></tr>
-<tr><td>Consumables</td><td class="num">15,00,000</td><td class="num">28,00,000</td><td>14</td><td>Larger instrument base</td></tr>
-<tr><td>Industrial collaboration</td><td class="num">25,00,000</td><td class="num">38,00,000</td><td>15</td><td>Expanded scope</td></tr>
-<tr><td>AMC/warranty reserve</td><td class="num">Not present</td><td class="num">45,00,000</td><td>16</td><td>New requirement</td></tr>
-<tr><td>Travel &amp; contingency</td><td class="num">15,00,000</td><td class="num">26,00,000</td><td>17</td><td>Larger, two-site programme</td></tr>
-<tr class="grand-row"><td>Grand Total</td><td class="num">5,18,21,000</td><td class="num">20,35,57,552</td><td>1–19</td><td>~3.93× — see Section 1</td></tr>
+<tr><td>Manpower</td><td class="num">2,01,24,000</td><td class="num">2,01,24,000</td><td>1</td><td>Unchanged pay; role re-scoped to analysis/software work</td></tr>
+<tr><td>Server/compute infrastructure</td><td class="num">40,00,000</td><td class="num">1,73,00,000</td><td>2–4</td><td>Own high-core-count cluster, workstations, and storage (no AI hardware)</td></tr>
+<tr><td>Software subscriptions (Valyris)</td><td class="num">Not present</td><td class="num">35,00,000</td><td>5</td><td>New — Valyris's own commercial dev/analysis tooling (cloud platform, AI-assisted coding, MATLAB, image tooling)</td></tr>
+<tr><td>Network &amp; security</td><td class="num">(bundled)</td><td class="num">50,00,000</td><td>6</td><td>Dedicated network/physical-security build-out, single site</td></tr>
+<tr><td>Civil &amp; electrical</td><td class="num">Not present</td><td class="num">90,00,000</td><td>7</td><td>New — built from scratch, single site (no disaster-recovery site)</td></tr>
+<tr><td>Particle/materials instrumentation</td><td class="num">35,00,000</td><td class="num">Not in this budget</td><td>—</td><td>Removed — HEMRL/DIAT provide and operate all instrumentation (Section 6)</td></tr>
+<tr><td>Live-firing trials/instrumentation</td><td class="num">60,00,000</td><td class="num">Not in this budget</td><td>—</td><td>Removed — HEMRL solely owns and funds range DAQ/sensors (Section 7)</td></tr>
+<tr><td>IT security/licensing</td><td class="num">8,00,000</td><td class="num">18,00,000</td><td>8</td><td>Single-site audits and licensing</td></tr>
+<tr><td>Training</td><td class="num">Not present</td><td class="num">8,00,000</td><td>9</td><td>Reduced — no instrument-operation or offline-dev-environment training required</td></tr>
+<tr><td>Industrial collaboration</td><td class="num">25,00,000</td><td class="num">38,00,000</td><td>10</td><td>Expanded scope</td></tr>
+<tr><td>AMC/warranty reserve</td><td class="num">Not present</td><td class="num">18,00,000</td><td>11</td><td>Reduced — only primary-site compute/storage/workstation hardware under AMC</td></tr>
+<tr><td>Travel &amp; contingency</td><td class="num">15,00,000</td><td class="num">12,00,000</td><td>12</td><td>Reduced — single site, no live-firing field trips for Valyris</td></tr>
+<tr class="grand-row"><td>Grand Total</td><td class="num">5,18,21,000</td><td class="num">8,34,92,552</td><td>1–14</td><td>~1.61× — see Section 1</td></tr>
 </table>
+</section>
+
+<section id="s9">
+<h2 class="part-heading">9. Three-Year Phased Delivery Plan (Mapped to Milestones M1–M3)</h2>
+
+<h3>9.1 Row-by-year schedule (every row from Section 8.1 traced to a year)</h3>
+<p>Manpower (Row 1) and the software-subscription line (Row 5) run continuously across all 36 months and are split evenly across the three years; capital items (Rows 2–4, 6, 7) are one-time Year-1 purchases; the remaining recurring lines (Rows 8–12) are phased against milestone activity. Every row sums exactly to its Section 8.1 total.</p>
+<table>
+<tr><th>Row</th><th>Description</th><th class="num">Year 1</th><th class="num">Year 2</th><th class="num">Year 3</th><th class="num">Row total</th></tr>
+<tr><td>1</td><td>Manpower</td><td class="num">67,08,000</td><td class="num">67,08,000</td><td class="num">67,08,000</td><td class="num">2,01,24,000</td></tr>
+<tr><td>2–4</td><td>Compute cluster + workstations + storage (Year-1 procurement)</td><td class="num">1,73,00,000</td><td class="num">—</td><td class="num">—</td><td class="num">1,73,00,000</td></tr>
+<tr><td>5</td><td>Valyris software subscriptions</td><td class="num">11,66,000</td><td class="num">11,67,000</td><td class="num">11,67,000</td><td class="num">35,00,000</td></tr>
+<tr><td>6</td><td>Network &amp; physical security build-out (Year-1)</td><td class="num">50,00,000</td><td class="num">—</td><td class="num">—</td><td class="num">50,00,000</td></tr>
+<tr><td>7</td><td>Civil &amp; electrical works (Year-1)</td><td class="num">90,00,000</td><td class="num">—</td><td class="num">—</td><td class="num">90,00,000</td></tr>
+<tr><td>8</td><td>IT security audit &amp; licensing (one audit per milestone)</td><td class="num">6,00,000</td><td class="num">6,00,000</td><td class="num">6,00,000</td><td class="num">18,00,000</td></tr>
+<tr><td>9</td><td>Training (front-loaded onboarding, then per-milestone refreshers)</td><td class="num">4,00,000</td><td class="num">2,00,000</td><td class="num">2,00,000</td><td class="num">8,00,000</td></tr>
+<tr><td>10</td><td>Industrial collaboration &amp; partnership</td><td class="num">10,00,000</td><td class="num">14,00,000</td><td class="num">14,00,000</td><td class="num">38,00,000</td></tr>
+<tr><td>11</td><td>AMC/warranty reserve (accrues once Year-1 hardware's initial vendor warranty lapses)</td><td class="num">2,00,000</td><td class="num">8,00,000</td><td class="num">8,00,000</td><td class="num">18,00,000</td></tr>
+<tr><td>12</td><td>Travel &amp; contingency</td><td class="num">5,00,000</td><td class="num">4,00,000</td><td class="num">3,00,000</td><td class="num">12,00,000</td></tr>
+<tr class="total-row"><td colspan="2">Year total</td><td class="num">4,18,74,000</td><td class="num">1,12,75,000</td><td class="num">1,11,75,000</td><td class="num">6,43,24,000</td></tr>
+</table>
+
+<h3>9.2 Phase summary</h3>
+<table>
+<tr><th>Phase</th><th>Timeframe</th><th>Milestone (Original Draft)</th><th class="num">Indicative spend (pre-overhead/GST)</th><th>Scope delivered</th></tr>
+<tr><td>Phase 1</td><td>Month 0–12</td><td>M1 — Secure Infrastructure &amp; Baseline Audit</td><td class="num">4,18,74,000</td><td>Civil/electrical works at the primary site; solver compute cluster, storage, and analyst workstations; network &amp; physical security build-out; Year-1 tranche of Valyris's software-development subscriptions; first security audit; onboarding/training; Year-1 manpower</td></tr>
+<tr><td>Phase 2</td><td>Month 13–24</td><td>M2 — Solver Hardening &amp; Particle Data Integration</td><td class="num">1,12,75,000</td><td>Year-2 tranche of Valyris software-development subscriptions; second security audit; refresher training; industrial collaboration &amp; partnership activities; AMC/warranty reserve build-up; Year-2 manpower</td></tr>
+<tr><td>Phase 3</td><td>Month 25–36</td><td>M3 — Extended Validation &amp; Certification</td><td class="num">1,11,75,000</td><td>Year-3 tranche of Valyris software-development subscriptions; final security/air-gap certification; industrial collaboration &amp; partnership activities; AMC/warranty reserve; travel &amp; contingency drawdown; Year-3 manpower</td></tr>
+<tr class="total-row"><td colspan="3">Total (matches Section 8.1 subtotal)</td><td class="num">6,43,24,000</td><td></td></tr>
+</table>
+<p>Long-lead items to order first: the solver compute cluster and the primary-site civil works — these typically carry the longest procurement-to-commissioning lead times.</p>
 </section>
 
 <section id="s10">
-<h2 class="part-heading">10. Three-Year Phased Delivery Plan (Mapped to Milestones M1–M3)</h2>
-<table>
-<tr><th>Phase</th><th>Timeframe</th><th>Milestone (Original Draft)</th><th class="num">Indicative spend (pre-overhead/GST)</th><th>Scope delivered</th></tr>
-<tr><td>Phase 1</td><td>Month 0–12</td><td>M1 — Secure Infrastructure &amp; Baseline Audit</td><td class="num">≈ 10,50,00,000</td><td>Civil/electrical at both sites; primary + DR compute clusters and storage; network &amp; physical security at both sites; offline development environment; first tranche of instrumentation (laser diffraction, image analysis, optical microscopy, density suite); baseline DAQ integration and first live-firing campaign; first security audit; first training round</td></tr>
-<tr><td>Phase 2</td><td>Month 13–24</td><td>M2 — Solver Hardening &amp; Particle Data Integration</td><td class="num">≈ 3,57,00,000</td><td>Remaining instrumentation (SEM+EDS, BET, FTIR, Raman, TGA-DSC); second live-firing campaign sensors; second security audit; second training round</td></tr>
-<tr><td>Phase 3</td><td>Month 25–36</td><td>M3 — Extended Validation &amp; Certification</td><td class="num">≈ 1,61,24,000</td><td>Third live-firing campaign consumables; spares; Year-3 AMC; final security/air-gap certification; contingency drawdown</td></tr>
-<tr class="total-row"><td colspan="3">Total (matches Section 9.1 subtotal)</td><td class="num">15,68,24,000</td><td></td></tr>
-</table>
-<p>Long-lead items to order first: the compute clusters (primary + DR), civil works at both sites, and the SEM+EDS system — these typically carry the longest procurement-to-commissioning lead times.</p>
-</section>
-
-<section id="s11">
-<h2 class="part-heading">11. Assumptions &amp; Items Requiring HEMRL/DIAT Confirmation</h2>
+<h2 class="part-heading">10. Assumptions &amp; Items Requiring HEMRL/DIAT Confirmation</h2>
 <p>These are open items, not assumptions quietly baked into the budget. Each should be confirmed before this annexure is finalised for submission:</p>
 <ol>
   <li><strong>Aryabhatta/Drona baseline specification.</strong> The requester confirmed these servers exist in some HEMRL labs, but it is not yet known whether they will be reallocated to this project or whether new units will be procured. Section 2.2's specification should be treated as the minimum HEMRL should match, not as a description of existing hardware.</li>
-  <li><strong>DR site location and current facility condition.</strong> No site has been identified yet. Row 9's civil/electrical costing assumes a comparable from-scratch build to the primary site; if a partially-fitted facility is available, this line can reduce.</li>
-  <li><strong>No AI capability is in scope.</strong> This annexure deliberately excludes any AI inference hardware or hosted model, and the existing cloud-based AI-assisted analysis features of DETONEX are not available in this secured environment (Section 2.3). If HEMRL/DIAT later decide an offline AI capability is required, that should be raised and costed as a distinct, separate scope addition rather than assumed to already be covered here.</li>
-  <li><strong>HEMRL's existing range instrumentation export interface.</strong> Row 11 assumes HEMRL's VOD/pressure/camera systems can feed a secure DAQ layer; if replacement rather than interfacing is required, this line will need revision.</li>
-  <li><strong>Applicable pay-scale/HRA norms for security-cleared specialists.</strong> Manpower (Row 1) is unchanged from the Original Draft; DIAT/HEMRL HR should confirm whether the security-cleared, classified-facility nature of this role requires a scale adjustment.</li>
-  <li><strong>Facility classification level and TEMPEST/RF-shielding requirement.</strong> Section 6's civil works do not include a specific TEMPEST-grade shielding cost, pending DRDO's physical-security directorate confirming the applicable classification level.</li>
-  <li><strong>DRDO-empanelled vendor list / GeM catalogue availability.</strong> All costs in Section 9 are vendor-neutral indicative figures; final pricing will depend on which vendors are available through DRDO's approved procurement channels for each hardware category.</li>
-  <li><strong>Land/floor-space availability.</strong> Civil costing (Rows 7, 9) assumes shell space is available for fit-out at both sites; if new construction or leased space is required, these lines will increase further.</li>
+  <li><strong>No AI capability in the classified deployment.</strong> This annexure deliberately excludes any AI inference hardware or hosted model from the deployed system, and the existing cloud-based AI-assisted analysis features of DETONEX are not available in this secured environment (Section 2.3). Separately, Valyris's own off-site development process uses a commercial AI-assisted coding/analysis subscription (Section 4.1, Section 8 Row 5); HEMRL/DIAT should confirm they are comfortable with this split, since it does not add any AI capability to the classified deployment itself. If on-premises AI capability for the deployed system is later required, that should be raised and costed as a distinct, separate scope addition.</li>
+  <li><strong>Data hand-off format, cadence, and release authority.</strong> HEMRL/DIAT should confirm the export format and transfer cadence for (a) instrument-characterisation data (Section 6) and (b) live-firing trial data (Section 7) that will be released to Valyris for analysis, so DETONEX's analysis tooling can be configured to ingest it directly — and should name the data-release officer(s) who will perform the classification/release review in Section 3.3(b) for each dataset.</li>
+  <li><strong>Valyris development / HEMRL secure-delivery split.</strong> HEMRL/DIAT should confirm they are comfortable with the two-layer model in Section 4 — Valyris developing application software off-site using its own commercial subscriptions, with a secure one-way transfer, final security-cleared review, and offline rebuild before any code touches the classified deployment — and with any additional vetting or clearance implications of reviewing externally-developed code.</li>
+  <li><strong>Applicable pay-scale/HRA norms for security-cleared specialists.</strong> Manpower (Row 1) is unchanged from the Original Draft; DIAT/HEMRL HR should confirm whether the security-cleared, classified-facility nature of the role — now scoped to analysis and software engineering rather than hands-on experimental work — requires a scale adjustment.</li>
+  <li><strong>Facility classification level and TEMPEST/RF-shielding requirement.</strong> Section 5's civil works do not include a specific TEMPEST-grade shielding cost, pending DRDO's physical-security directorate confirming the applicable classification level.</li>
+  <li><strong>DRDO-empanelled vendor list / GeM catalogue availability.</strong> All costs in Section 8 are vendor-neutral indicative figures for the compute, storage, workstation, network, and civil hardware retained in this budget; final pricing will depend on which vendors are available through DRDO's approved procurement channels for each category.</li>
+  <li><strong>Land/floor-space availability.</strong> Civil costing (Row 7) assumes shell space is available for fit-out at the site; if new construction or leased space is required, this line will increase further.</li>
 </ol>
 </section>
 
-<section id="s12">
-<h2 class="part-heading">12. Compliance, Certification &amp; Acceptance Checklist</h2>
+<section id="s11">
+<h2 class="part-heading">11. Compliance, Certification &amp; Acceptance Checklist</h2>
 <ul class="checklist">
-  <li>Air-gap verification test at both sites before go-live (physical inspection + network scan confirming no external connectivity path)</li>
-  <li>TEMPEST/RF-emission assessment per DRDO's applicable electromagnetic security norms (scope pending Section 11, item 6)</li>
-  <li>NABL-accredited calibration certificates for every analytical instrument in Section 7 before first use</li>
-  <li>Explosive-safety clearance for all controlled-material handling, per applicable DGQA/PESO/Factories Act norms, before any energetic reference material enters the facility</li>
-  <li>Fire-safety NOC for the clean-agent suppression system at both sites</li>
-  <li>Electrical-safety certification for the new power/UPS/DG installation at both sites</li>
+  <li>Air-gap verification test at the site before go-live (physical inspection + network scan confirming no external connectivity path)</li>
+  <li>TEMPEST/RF-emission assessment per DRDO's applicable electromagnetic security norms (scope pending Section 10, item 6)</li>
+  <li>NABL-accredited calibration certificates for every analytical instrument in Section 6 before first use</li>
+  <li>Explosive-safety clearance for all controlled-material handling, per applicable DGQA/PESO/Factories Act norms, before any energetic reference material enters a facility — applies to HEMRL/DIAT personnel only, since Valyris does not handle physical energetic-material samples</li>
+  <li>Fire-safety NOC for the clean-agent suppression system at the site</li>
+  <li>Electrical-safety certification for the new power/UPS/DG installation at the site</li>
   <li>Cybersecurity certification aligned to DRDO's information-security guidelines, at each of the M1/M2/M3 milestones</li>
   <li>Documented data-destruction / media-sanitisation SOP for end-of-life storage media and instrument data</li>
   <li>Factory/Site Acceptance Test (FAT/SAT) procedure and sign-off for every major system before it is counted as delivered against a milestone</li>
-  <li>Quarterly DR activation drill exercising the mirrored solver cluster, storage, and network — starting from the first full quarter after DR commissioning</li>
+  <li>Signed data hand-off / chain-of-custody register confirming the format and volume of every HEMRL/DIAT dataset (Sections 6–7) released to Valyris for analysis, each bearing the data-release officer's classification-review sign-off (Section 3.3(b))</li>
+  <li>Written policy, acknowledged by all Valyris personnel with cloud-subscription access, prohibiting upload of raw or unreleased HEMRL/DIAT data to Replit, Claude, or any other third-party cloud/AI service — only exports that have cleared Section 3.3(b)'s classification/release gate may be used with those subscriptions (Section 8, Row 5)</li>
 </ul>
 </section>
 
-<section id="s13">
-<h2 class="part-heading">13. Submission</h2>
+<section id="s12">
+<h2 class="part-heading">12. Submission</h2>
 <p>This annexure is submitted for joint review and, on concurrence, is intended to replace Part C.3 of the Original Draft in the final contract package placed before the competent authorities of HEMRL, DIAT, and Valyris Systems Pvt. Ltd.</p>
 
 <table class="sig-table">
