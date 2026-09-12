@@ -28,21 +28,59 @@
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
-ENGINE_DIR="services/ballistics-engine"
+SCRIPT_PATH="${BASH_SOURCE[0]}"
+[[ "$SCRIPT_PATH" == */* ]] || SCRIPT_PATH="./$SCRIPT_PATH"
+SCRIPT_DIR="$(cd -- "${SCRIPT_PATH%/*}" && pwd)"
+cd -- "$SCRIPT_DIR/.."
+ENGINE_DIR="$PWD/services/ballistics-engine"
 
-# Use the explicit .pythonlibs interpreter rather than bare `python`/`python3`.
-# Depending on which Nix packages are installed, a generic `python3` module
-# can shadow it on PATH with an ABI-incompatible interpreter (e.g. Python
-# 3.12 when the installed native extensions — pydantic_core, rdkit, numpy —
-# were compiled for the project's pinned Python 3.11), causing
-# "ModuleNotFoundError" / "No module named pytest" failures that have nothing
-# to do with the test suite itself.
-PYTHON_BIN="/home/runner/workspace/.pythonlibs/bin/python3"
-
-if [[ ! -d "$ENGINE_DIR/tests" ]]; then
-  echo "[run-engine-tests] $ENGINE_DIR/tests not found — skipping." >&2
-  exit 0
+# PYTHON_BIN is one executable, not a command plus flags. Explicit overrides
+# and active environments must work; never silently fall back from either.
+if [[ -z "${PYTHON_BIN:-}" ]]; then
+  environments=()
+  if [[ -n "${VIRTUAL_ENV:-}" ]]; then
+    environments=("$VIRTUAL_ENV")
+  else
+    environments=("$PWD/.venv" "$PWD/.pythonlibs")
+  fi
+  for environment in "${environments[@]}"; do
+    for candidate in "$environment/bin/python3" "$environment/bin/python" \
+      "$environment/Scripts/python.exe"; do
+      if [[ -x "$candidate" ]]; then
+        PYTHON_BIN="$candidate"
+        break 2
+      fi
+    done
+  done
+  if [[ -z "${PYTHON_BIN:-}" && -n "${VIRTUAL_ENV:-}" ]]; then
+    echo "[run-engine-tests] no Python interpreter in VIRTUAL_ENV: $VIRTUAL_ENV" >&2
+    exit 127
+  fi
+  if [[ -z "${PYTHON_BIN:-}" ]]; then
+    PYTHON_BIN="$(command -v python3 || command -v python || true)"
+  fi
 fi
+if [[ -z "$PYTHON_BIN" ]] || ! command -v "$PYTHON_BIN" >/dev/null 2>&1; then
+  echo "[run-engine-tests] required Python interpreter not found: ${PYTHON_BIN:-python3/python}" >&2
+  exit 127
+fi
+for file in scripts/validate-reactants.py scripts/formula_utils.py \
+  services/ballistics-engine/scripts/audit_detonation_registration.py \
+  services/ballistics-engine/data/reactants.yaml services/ballistics-engine/data/reactants.json; do
+  [[ -f "$file" && -r "$file" && -s "$file" ]] || {
+    echo "[run-engine-tests] required file missing, unreadable or empty: $file" >&2
+    exit 1
+  }
+done
+for suite in thermochem_validation thermochem_advanced ageing_mission_profile \
+  reference_laws golden_cases evaluate_response_schema ob_pct_verification gibbs_solver_e2e; do
+  file="$ENGINE_DIR/tests/test_$suite.py"
+  [[ -f "$file" && -r "$file" && -s "$file" ]] || {
+    echo "[run-engine-tests] required suite missing, unreadable or empty: $file" >&2
+    exit 1
+  }
+done
+"$PYTHON_BIN" -c 'import sys; assert sys.version_info.major == 3, "Python 3 is required"; import pytest'
 
 echo "[run-engine-tests] validating reactants.yaml (CAS + OB%)..."
 "$PYTHON_BIN" scripts/validate-reactants.py

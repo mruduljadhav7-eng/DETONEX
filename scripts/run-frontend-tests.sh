@@ -21,22 +21,36 @@
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CHEM_LAB_DIR="artifacts/chem-lab"
+SCRIPT_PATH="${BASH_SOURCE[0]}"
+[[ "$SCRIPT_PATH" == */* ]] || SCRIPT_PATH="./$SCRIPT_PATH"
+SCRIPT_DIR="$(cd -- "${SCRIPT_PATH%/*}" && pwd)"
+cd -- "$SCRIPT_DIR/.."
+CHEM_LAB_DIR="$PWD/artifacts/chem-lab"
 
-if [[ ! -f "$CHEM_LAB_DIR/tests/stabiliser-kinetics.spec.ts" ]]; then
-  echo "[run-frontend-tests] stabiliser-kinetics.spec.ts not found — skipping." >&2
-  exit 0
+for tool in node pnpm; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    echo "[run-frontend-tests] required tool not found: $tool" >&2
+    exit 127
+  }
+done
+for file in package.json playwright.config.ts vitest.config.ts src/test-setup.ts \
+  tests/stabiliser-kinetics.spec.ts src/__tests__/ShelfLifePanel.test.tsx \
+  src/__tests__/reportExport.detonation.test.ts src/__tests__/PVDiagramChart.cjLabel.test.tsx; do
+  [[ -f "$CHEM_LAB_DIR/$file" && -r "$CHEM_LAB_DIR/$file" && -s "$CHEM_LAB_DIR/$file" ]] || {
+    echo "[run-frontend-tests] required file missing, unreadable or empty: $CHEM_LAB_DIR/$file" >&2
+    exit 1
+  }
+done
+if [[ ! -f "$SCRIPT_DIR/run-api-tests.sh" || ! -r "$SCRIPT_DIR/run-api-tests.sh" ||
+  ! -s "$SCRIPT_DIR/run-api-tests.sh" ]]; then
+  echo "[run-frontend-tests] required API runner missing, unreadable or empty" >&2
+  exit 1
 fi
 
 echo "[run-frontend-tests] running stabiliser-kinetics Playwright tests..."
-pnpm --filter @workspace/chem-lab exec playwright test tests/stabiliser-kinetics.spec.ts
+pnpm --dir "$CHEM_LAB_DIR" exec playwright test tests/stabiliser-kinetics.spec.ts
 
 echo "[run-frontend-tests] running ShelfLifePanel vitest unit tests..."
-pnpm --filter @workspace/chem-lab run test:unit
+pnpm --dir "$CHEM_LAB_DIR" run test:unit --passWithNoTests=false
 
-if [[ -x "$SCRIPT_DIR/run-api-tests.sh" ]]; then
-  "$SCRIPT_DIR/run-api-tests.sh"
-else
-  echo "[run-frontend-tests] run-api-tests.sh not found or not executable — skipping." >&2
-fi
+exec "$BASH" "$SCRIPT_DIR/run-api-tests.sh"
