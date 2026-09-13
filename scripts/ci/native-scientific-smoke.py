@@ -1059,12 +1059,17 @@ def run_child(name, run_root, harness_hash, evidence, isolation_only=False):
             stream.write(captured[key])
     if isolation_only:
         child = strict_json(captured["report"])
+        with (directory / "isolation-child-report.json").open("xb") as stream:
+            stream.write(encode(child))
+        errors = child.get("errors") if isinstance(child, dict) else None
+        detail = "; ".join(error for error in errors if text(error)) if isinstance(errors, list) else ""
         require(captured["exit"] == child.get("child_exit") == 0 and
                 not captured["timeout"] and not captured["overflow"] and
                 child.get("isolation", {}).get("verified") is True and
                 child.get("injected_paths") == [] and
                 child.get("import_status") == child.get("execution_status") == "not_run" and
-                child.get("errors") == [], "isolation canaries incomplete")
+                child.get("errors") == [], "isolation canaries incomplete" +
+                (": " + detail if detail else ""))
         return child
     result = reconcile_child(name, captured["report"], captured["exit"],
                              captured["timeout"], captured["overflow"])
@@ -1458,6 +1463,52 @@ class SmokeTests(unittest.TestCase):
             self.assertEqual(result["import_status"], "not_run")
             inject_site.assert_not_called()
             operation.assert_not_called()
+
+    def test_isolation_only_failure_preserves_child_report(self):
+        for errors, suffix in (
+                (["EvidenceError: mount verification failed"], ": EvidenceError: mount verification failed"),
+                (None, ""),
+                ([None, {"invalid": "error shape"}, "capability drop failed"], ": capability drop failed")):
+            with self.subTest(errors=errors), tempfile.TemporaryDirectory() as temp:
+                destination = Path(temp) / "run"
+                child = result_template(PROBES[0])
+                child.update(child_exit=2, errors=errors)
+                captured = {"report": encode(child), "exit": 2, "stdout": b"", "stderr": b"",
+                            "timeout": False, "overflow": False}
+                args = parser().parse_args(["--isolation-self-test", "--output-dir", str(destination)])
+                with patch.dict(globals(), REPO=Path(__file__).absolute().parents[2],
+                                linux_profile=unittest.mock.Mock(),
+                                output_path=unittest.mock.Mock(return_value=destination),
+                                namespaces=unittest.mock.Mock(return_value={}),
+                                supervise=unittest.mock.Mock(return_value=captured),
+                                inject_site=unittest.mock.Mock(), perform_probe=unittest.mock.Mock()), \
+                        patch("builtins.print"):
+                    self.assertEqual(public_run(args), 2)
+                    inject_site.assert_not_called()
+                    perform_probe.assert_not_called()
+                saved = destination / PROBES[0] / "isolation-child-report.json"
+                self.assertEqual(saved.read_bytes(), encode(child))
+                aggregate = strict_json((destination / "report.json").read_bytes())
+                self.assertEqual(aggregate["exit_code"], 2)
+                self.assertEqual(aggregate["errors"], ["EvidenceError: isolation canaries incomplete" + suffix])
+                self.assertEqual(strict_json(saved.read_bytes())["injected_paths"], [])
+                self.assertFalse(any(name.split(".")[0] in MONITORED for name in sys.modules))
+
+    def test_isolation_child_report_exclusive_creation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            saved = root / PROBES[0] / "isolation-child-report.json"
+            child = result_template(PROBES[0])
+            child.update(child_exit=2, errors=["isolation failed"])
+            def captured(*args):
+                saved.write_bytes(b"existing diagnostic")
+                return {"report": encode(child), "exit": 2, "stdout": b"", "stderr": b"",
+                        "timeout": False, "overflow": False}
+            with patch.dict(globals(), namespaces=unittest.mock.Mock(return_value={}),
+                            supervise=captured):
+                with self.assertRaises(FileExistsError):
+                    run_child(PROBES[0], root, "a" * 64, {}, isolation_only=True)
+            self.assertEqual(saved.read_bytes(), b"existing diagnostic")
 
     def test_unverified_isolation_prevents_import(self):
         operation = unittest.mock.Mock()
