@@ -180,6 +180,8 @@ export interface IsentropeRow {
 }
 
 export interface DetonationResult {
+  /** Returned initial charge temperature; does not establish submitted-input provenance. */
+  initial_temp_c?: number | null;
   D_m_per_s: number;
   P_GPa: number;
   rho_charge_g_cm3: number;
