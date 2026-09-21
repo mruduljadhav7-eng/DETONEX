@@ -1,6 +1,16 @@
-import type { DetonationResult } from "@workspace/shared-types";
-
 /** Presentation only: no property derivation or solver inputs. */
+export interface DetonationDisplayInput {
+  initial_temp_c?: number | null;
+  rho_charge_g_cm3?: number | null;
+  brutto_formula?: string | null;
+  molar_mass_g_mol?: number | null;
+  hf_kJ_kg?: number | null;
+  ef_kJ_kg?: number | null;
+  oxygen_balance_pct?: number | null;
+  explosive_mass_frac?: number | null;
+  Q_blend_cal_g?: number | null;
+  phi?: number | null;
+}
 export type Availability = "Available" | "Not resolved" | "Not applicable" | "Unit unavailable";
 export interface DisplayField {
   label: string;
@@ -49,7 +59,7 @@ export function velocityForDisplay(value: unknown): number | undefined {
 export function formatMassFraction(value: unknown): string {
   return isFiniteValue(value) ? `${(value * 100).toFixed(1)}%` : "Unavailable";
 }
-export function detonationDisplayRows(det: Readonly<Partial<DetonationResult>>): DisplayField[] {
+export function detonationDisplayRows(det: Readonly<DetonationDisplayInput>): DisplayField[] {
   return [
     { label: "HE-fraction formula", value: det.brutto_formula || "Not resolved", unit: "—", state: det.brutto_formula ? "Available" : "Not resolved" },
     numericField("HE-fraction molar mass", det.molar_mass_g_mol, "g/mol", 2),
@@ -63,7 +73,7 @@ export function detonationDisplayRows(det: Readonly<Partial<DetonationResult>>):
   ];
 }
 export function conditionDisplayRows(
-  det: Readonly<Partial<DetonationResult>>, submitted?: Readonly<SubmittedConditions>,
+  det: Readonly<DetonationDisplayInput>, submitted?: Readonly<SubmittedConditions>,
 ): Array<[string, string]> {
   return [
     ["Submitted initial temperature", formatWithUnit(submitted?.initial_temp_c, "°C", 1, "Not provided in this request")],

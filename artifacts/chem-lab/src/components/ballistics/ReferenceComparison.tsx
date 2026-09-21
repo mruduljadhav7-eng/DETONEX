@@ -24,7 +24,13 @@ export function ReferenceComparison({ result }: ReferenceComparisonProps) {
     ...(isFiniteValue(result.heat_of_detonation_kJ_kg) ? [{ key: "detonation", label: "Heat of detonation", value: result.heat_of_detonation_kJ_kg, unit: "kJ/kg", digits: 1 }] : []),
   ];
   function edit(key: string, update: Partial<ReferenceEntry>) {
-    setEntries(previous => ({ ...previous, [key]: { value: "", unit: "", ...previous[key], ...update } }));
+    setEntries(previous => {
+      const current = previous[key] ?? { value: "", unit: "" };
+      return {
+        ...previous,
+        [key]: { ...current, ...update },
+      };
+    });
   }
   return (
     <section aria-label="Reference comparison" className="space-y-3 border border-border/30 rounded-xl p-3">
