@@ -12,6 +12,7 @@
  */
 
 import { vi, describe, it, expect, beforeEach } from "vitest";
+import { conditionDisplayRows } from "@/lib/result-display";
 
 // ── jsPDF mock ────────────────────────────────────────────────────────────────
 // We capture every text() call so we can assert on rendered content.
@@ -207,5 +208,77 @@ describe("downloadDetonationSectionPDF — partial JWL guard", () => {
   it("saves a file with the correct section slug in the filename", () => {
     downloadDetonationSectionPDF(makeOpts(null));
     expect(saveCalledWith).toMatch(/^detonex-detonation-test-blend-\d{4}-\d{2}-\d{2}\.pdf$/);
+  });
+});
+
+describe("downloadDetonationSectionPDF — presentation contract", () => {
+  it("retains missing formation rows with UI availability semantics and explicit units", () => {
+    downloadDetonationSectionPDF(makeOpts(null));
+    const out = allText();
+    expect(out).toContain("Enthalpy / heat of formation Hf");
+    expect(out).toContain("Energy of formation Ef");
+    expect(out).toContain("Not resolved");
+    expect(out).toContain("kJ/kg");
+    expect(out).not.toContain("source data missing");
+  });
+  it("retains energy-only results at the UI precision", () => {
+    const opts = makeOpts(null);
+    opts.detonation.ef_kJ_kg = 123.45;
+    downloadDetonationSectionPDF(opts);
+    expect(allText()).toContain("123.5");
+    expect(allText()).toContain("Enthalpy / heat of formation Hf");
+  });
+  it("preserves zero and negative formation values without conversion", () => {
+    const opts = makeOpts(null);
+    opts.detonation.hf_kJ_kg = 0;
+    opts.detonation.ef_kJ_kg = -12.25;
+    downloadDetonationSectionPDF(opts);
+    expect(allText()).toContain("0.0");
+    expect(allText()).toContain("-12.3");
+  });
+  it("labels sound velocity according to the existing contract", () => {
+    const opts = makeOpts(null);
+    opts.detonation.c_J_m_per_s = 1234;
+    downloadDetonationSectionPDF(opts);
+    expect(allText()).toContain("CJ sound velocity (C_J)");
+    expect(allText()).toContain("1234 m/s");
+    expect(allText()).not.toContain("Shock velocity (U_s)");
+  });
+  it.each([null, undefined, 0, 25, 25.4, -12.25, NaN, Infinity])("matches UI temperature display for %s", value => {
+    const opts = makeOpts(null);
+    opts.detonation.initial_temp_c = value;
+    downloadDetonationSectionPDF(opts);
+    const rendered = conditionDisplayRows(opts.detonation);
+    expect(allText()).toContain(rendered[2][1]);
+    expect(allText()).toContain("Not provided in this request");
+    expect(allText()).not.toContain("density and Q corrected");
+  });
+  it("does not infer submitted density from the returned value", () => {
+    downloadDetonationSectionPDF(makeOpts(null));
+    expect(allText()).toContain("Returned charge density");
+    expect(allText()).toContain("Not provided in this request");
+    expect(allText()).not.toMatch(/Not provided in this request (?:°C|g\/cm³)/);
+    expect(allText()).not.toMatch(/Harmonic-mean TMD|TMD blend|blend TMD/);
+  });
+  it.each([null, undefined, NaN, Infinity, -Infinity])("omits units from unavailable PDF conditions: %s", value => {
+    const opts = makeOpts(null);
+    opts.detonation.initial_temp_c = value;
+    opts.submittedConditions = { initial_temp_c: value, charge_density_g_cm3: value };
+    downloadDetonationSectionPDF(opts);
+    const cells = textCalls.flat();
+    expect(cells[cells.indexOf("Submitted initial temperature") + 1]).toBe("Not provided in this request");
+    expect(cells[cells.indexOf("Submitted charge density") + 1]).toBe("Not provided in this request");
+    expect(cells[cells.indexOf("Returned initial temperature") + 1]).toBe("Not resolved");
+    expect(allText()).not.toMatch(/Not resolved (?:°C|g\/cm³)/);
+  });
+  it("keeps distinct units and HE-fraction scope", () => {
+    const opts = makeOpts(null);
+    opts.detonation.Q_blend_cal_g = 33;
+    opts.detonation.brutto_formula = "TEST";
+    opts.detonation.molar_mass_g_mol = 44;
+    downloadDetonationSectionPDF(opts);
+    for (const label of ["HE-fraction formula", "HE-fraction molar mass", "g/mol", "cal/g", "km/s", "GPa", "K", "g/cm³"]) {
+      expect(allText()).toContain(label);
+    }
   });
 });

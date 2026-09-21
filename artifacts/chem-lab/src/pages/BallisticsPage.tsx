@@ -35,6 +35,9 @@ import type {
   HugoniotRow,
   IsentropeRow,
 } from "@workspace/shared-types";
+import { DetonationResultFields } from "@/components/ballistics/DetonationResultFields";
+import { ReferenceComparison } from "@/components/ballistics/ReferenceComparison";
+import { formatMassFraction, formatValue, velocityForDisplay, type SubmittedConditions } from "@/lib/result-display";
 import { ProductTable } from "@/components/ballistics/ProductTable";
 import { PVDiagramChart } from "@/components/ballistics/PVDiagramChart";
 import {
@@ -280,6 +283,8 @@ interface PropellantIngredient {
   hf_source?: string;
   /** Cross-validated uncertainty band for a computed ΔHf°, kJ/mol */
   hf_uncertainty_kj_mol?: number;
+  hf_compute_status?: string;
+  hf_compute_error?: string;
   /** Oxygen balance, % (standard formula: OB% = 1600/MW × (O − 2C − H/2)) */
   ob_pct?: number;
   /** Literature source keys (e.g. ["Dobratz1985", "NIST"]) */
@@ -518,6 +523,8 @@ function dbItemToIngredient(item: Record<string, unknown>): PropellantIngredient
     hf_kj_mol: (item.hf_kj_mol as number | null) ?? undefined,
     hf_source: (item.hf_source as string | null) ?? undefined,
     hf_uncertainty_kj_mol: (item.hf_uncertainty_kj_mol as number | null) ?? undefined,
+    hf_compute_status: (item.hf_compute_status as string | null) ?? undefined,
+    hf_compute_error: (item.hf_compute_error as string | null) ?? undefined,
     ob_pct: (item.oxygen_balance_pct as number | null) ?? undefined,
     sources: Array.isArray(item.sources) ? (item.sources as string[]) : undefined,
   };
@@ -7253,7 +7260,7 @@ function FormulationReportPreviewModal({
                         </td>
                         <td style={{ padding: "5px 8px", color: "#64748b", fontStyle: "italic" }}>{c.cas ?? "—"}</td>
                         <td style={{ padding: "5px 8px", color: "#1e293b" }}>{c.role}</td>
-                        <td style={{ padding: "5px 8px", textAlign: "right", fontWeight: 600, color: "#1e293b" }}>{((c.mass_fraction ?? 0) * 100).toFixed(1)}%</td>
+                        <td style={{ padding: "5px 8px", textAlign: "right", fontWeight: 600, color: "#1e293b" }}>{formatMassFraction(c.mass_fraction)}</td>
                       </tr>
                     ))}
                     <tr style={{ background: "#f1f5f9" }}>
@@ -7306,7 +7313,7 @@ function FormulationReportPreviewModal({
                 ...(det.t_cj_k != null ? [["CJ Temperature", `${det.t_cj_k.toFixed(0)} K`, "BKW Gibbs"]] as [string, string, string][] : []),
                 ...(det.gurney_velocity_km_s != null ? [["Gurney velocity √2E_G", `${det.gurney_velocity_km_s.toFixed(3)} km/s`, "CJ-derived"]] as [string, string, string][] : []),
                 ["TNT Equivalence", `${det.tnt_equiv_pct.toFixed(1)} %`, "Pressure basis (P_CJ / 21.0 GPa)"],
-                ["Charge density", `${det.rho_charge_g_cm3.toFixed(3)} g/cm³`, "Harmonic-mean TMD"],
+                ["Charge density", `${det.rho_charge_g_cm3.toFixed(3)} g/cm³`, "Returned result; input provenance not established"],
               ];
               return (
                 <>
@@ -12409,7 +12416,7 @@ function FormulationCard({
       lines.push("");
       lines.push("--- Composition ---");
       for (const c of f.composition ?? []) {
-        lines.push(`${c.component} (${c.role}): ${((c.mass_fraction ?? 0) * 100).toFixed(1)}%`);
+        lines.push(`${c.component} (${c.role}): ${formatMassFraction(c.mass_fraction)}`);
       }
     }
 
@@ -12643,7 +12650,7 @@ function FormulationCard({
                           <span className="text-xs font-mono text-muted-foreground/65 bg-muted/20 px-1.5 py-0.5 rounded">{c.role}</span>
                         </td>
                         <td className="px-3 py-2 text-right font-mono font-bold text-foreground">
-                          {((c.mass_fraction ?? 0) * 100).toFixed(1)}%
+                          {formatMassFraction(c.mass_fraction)}
                         </td>
                       </tr>
                     ))}
@@ -14551,6 +14558,7 @@ function ResultsModal({
   onJwlCoverageThresholdChange,
   onRenameFormulation,
   resultsStale = false,
+  submittedConditions,
 }: {
   result: BallisticResult;
   physics?: PhysicsData;
@@ -14561,6 +14569,7 @@ function ResultsModal({
   onJwlCoverageThresholdChange?: (v: string) => void;
   onRenameFormulation?: (idx: number, newLabel: string) => void;
   resultsStale?: boolean;
+  submittedConditions?: Readonly<SubmittedConditions>;
 }) {
   const [openCardSeq, setOpenCardSeq] = useState<{ idx: number; seq: number } | null>(null);
   const [activeTab, setActiveTab] = useState<ModalTab>("overview");
@@ -15429,14 +15438,16 @@ function ResultsModal({
                 flag={solverFlags.detonation}
                 actions={tabPhysics?.detonation != null ? (
                   <button
-                    onClick={() => downloadDetonationSectionPDF({
-                      label: tabFormulation?.label ?? `Candidate ${String.fromCharCode(65 + tabCandidateIdx)}`,
-                      platform,
-                      detonation: {
-                        ...(tabPhysics.detonation as Parameters<typeof downloadDetonationSectionPDF>[0]["detonation"]),
-                        initial_temp_c: (tabPhysics.detonation as any).initial_temp_c ?? null,
-                      },
-                    })}
+                    onClick={() => {
+                      const detonation = tabPhysics?.detonation;
+                      if (!detonation) return;
+                      downloadDetonationSectionPDF({
+                        label: tabFormulation?.label ?? `Candidate ${String.fromCharCode(65 + tabCandidateIdx)}`,
+                        platform,
+                        detonation,
+                        submittedConditions,
+                      });
+                    }}
                     className="flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-md border border-border/50 bg-muted/20 text-muted-foreground/70 hover:bg-muted/40 hover:text-foreground transition-colors"
                     title="Download Detonation Analysis PDF"
                   >
@@ -15450,7 +15461,7 @@ function ResultsModal({
 
               {tabPhysics?.detonation ? (() => {
                 const det = tabPhysics.detonation;
-                const D_km_s = (det.D_m_per_s / 1000).toFixed(3);
+                const D_km_s = formatValue(velocityForDisplay(det.D_m_per_s), 3);
                 const tntColor = det.tnt_equiv_pct >= 100 ? "text-rose-600 dark:text-rose-400" : det.tnt_equiv_pct >= 60 ? "text-amber-600 dark:text-amber-400" : "text-sky-600 dark:text-sky-400";
                 // Detect AP in blend via ingredient_coverage (includes non-detonating components since task-191)
                 const blendContainsAP = det.jwl?.ingredient_coverage?.some(
@@ -15471,11 +15482,11 @@ function ResultsModal({
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                       {([
                         { label: "CJ Velocity", value: D_km_s, unit: "km/s", hint: "Chapman-Jouguet detonation front velocity" },
-                        { label: "CJ Pressure", value: det.P_GPa.toFixed(2), unit: "GPa", hint: "Chapman-Jouguet pressure at detonation front" },
-                        { label: "√2E_G (Gurney)", value: det.gurney_velocity_km_s != null ? det.gurney_velocity_km_s.toFixed(3) : "—", unit: "km/s", hint: "Gurney velocity — characterises how fast a surrounding metal casing accelerates. Derived from D and γ_CJ via √(2E_G) = D / √(2(γ_CJ+1))." },
-                        { label: "CJ Temperature", value: det.t_cj_k != null ? det.t_cj_k.toFixed(0) : "—", unit: "K", hint: "Chapman-Jouguet temperature from Gibbs equilibrium energy balance" },
+                        { label: "CJ Pressure", value: formatValue(det.P_GPa, 2), unit: "GPa", hint: "Chapman-Jouguet pressure at detonation front" },
+                        { label: "√2E_G (Gurney)", value: formatValue(det.gurney_velocity_km_s, 3), unit: "km/s", hint: "Gurney velocity — characterises how fast a surrounding metal casing accelerates. Derived from D and γ_CJ via √(2E_G) = D / √(2(γ_CJ+1))." },
+                        { label: "CJ Temperature", value: formatValue(det.t_cj_k, 0), unit: "K", hint: "Chapman-Jouguet temperature from Gibbs equilibrium energy balance" },
                         { label: "TNT Equiv.", value: det.tnt_equiv_pct.toFixed(1), unit: "%", hint: "Pressure-basis TNT equivalence (P_CJ / P_CJ,TNT × 100). TNT ref: 21.0 GPa" },
-                        { label: "Charge Density", value: det.rho_charge_g_cm3.toFixed(3), unit: "g/cm³", hint: "Harmonic-mean theoretical maximum density of blend" },
+                        { label: "Returned charge density", value: formatValue(det.rho_charge_g_cm3, 3), unit: "g/cm³", hint: "Returned result; input provenance not established" },
                       ] as const).map(({ label, value, unit, hint }) => (
                         <div key={label} className="flex flex-col gap-0.5 px-3 py-2.5 bg-muted/10 border border-border/40 rounded-xl" title={hint}>
                           <span className="text-xs font-semibold uppercase tracking-wider text-foreground">{label}</span>
@@ -15484,18 +15495,6 @@ function ResultsModal({
                         </div>
                       ))}
                     </div>
-                    {/* Temperature badge — shown when a non-reference temperature was used */}
-                    {(det as any).initial_temp_c != null && (det as any).initial_temp_c !== 25 && (
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-sky-400/40 bg-sky-50/50 dark:bg-sky-900/15 dark:border-sky-500/30 w-fit">
-                        <Thermometer className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-                        <span className="text-xs font-semibold text-sky-700 dark:text-sky-300">
-                          Computed at {(det as any).initial_temp_c.toFixed(0)} °C
-                        </span>
-                        <span className="text-xs text-sky-600/60 dark:text-sky-400/50 ml-1">
-                          (density and Q corrected from 25 °C reference)
-                        </span>
-                      </div>
-                    )}
                     {/* Partial-result amber badge — shown when secondary BKW/Hugoniot blocks failed */}
                     {det.detonation_warnings && det.detonation_warnings.length > 0 && (
                       <div className="flex items-start gap-2 px-3 py-2.5 rounded-md border border-amber-400/50 bg-amber-50/70 dark:bg-amber-900/20 dark:border-amber-500/40">
@@ -15510,86 +15509,8 @@ function ResultsModal({
                         </div>
                       </div>
                     )}
-                    {/* Reactant input echo */}
-                    {(det.brutto_formula || det.molar_mass_g_mol != null || det.hf_kJ_kg != null) && (
-                      <div className="border border-border/30 rounded-xl overflow-hidden">
-                        <div className="px-3 py-1.5 bg-muted/15 border-b border-border/20">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-foreground">Composition of Reactant</p>
-                        </div>
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-[13px] font-mono border-collapse">
-                            <thead>
-                              <tr className="border-b border-border/20">
-                                <th className="text-left px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/60">Parameter</th>
-                                <th className="text-right px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/60">Value</th>
-                                <th className="text-left px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/60 hidden sm:table-cell">Unit</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {det.brutto_formula && (
-                                <tr className="border-b border-border/10 hover:bg-muted/8">
-                                  <td className="px-3 py-1.5 text-foreground/70">Brutto formula</td>
-                                  <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400">{det.brutto_formula}</td>
-                                  <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">—</td>
-                                </tr>
-                              )}
-                              {det.molar_mass_g_mol != null && (
-                                <tr className="border-b border-border/10 hover:bg-muted/8">
-                                  <td className="px-3 py-1.5 text-foreground/70">Molar mass</td>
-                                  <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400">{det.molar_mass_g_mol.toFixed(2)}</td>
-                                  <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">g/mol</td>
-                                </tr>
-                              )}
-                              {det.hf_kJ_kg != null && (
-                                <tr className="border-b border-border/10 hover:bg-muted/8">
-                                  <td className="px-3 py-1.5 text-foreground/70">Heat of formation Hf</td>
-                                  <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400">{det.hf_kJ_kg.toFixed(1)}</td>
-                                  <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">kJ/kg</td>
-                                </tr>
-                              )}
-                              {det.ef_kJ_kg != null && (
-                                <tr className="border-b border-border/10 hover:bg-muted/8">
-                                  <td className="px-3 py-1.5 text-foreground/70">Energy of formation Ef</td>
-                                  <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400">{det.ef_kJ_kg.toFixed(1)}</td>
-                                  <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">kJ/kg</td>
-                                </tr>
-                              )}
-                              {det.oxygen_balance_pct != null && (
-                                <tr className="border-b border-border/10 hover:bg-muted/8">
-                                  <td className="px-3 py-1.5 text-foreground/70">Oxygen balance (OB%)</td>
-                                  <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400">{det.oxygen_balance_pct.toFixed(2)}</td>
-                                  <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">%</td>
-                                </tr>
-                              )}
-                              <tr className="border-b border-border/10 hover:bg-muted/8">
-                                <td className="px-3 py-1.5 text-foreground/70">Charge density ρ₀</td>
-                                <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400">{det.rho_charge_g_cm3.toFixed(3)}</td>
-                                <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">g/cm³</td>
-                              </tr>
-                              <tr className="border-b border-border/10 hover:bg-muted/8">
-                                <td className="px-3 py-1.5 text-foreground/70">HE mass fraction</td>
-                                <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400">{(det.explosive_mass_frac * 100).toFixed(1)}</td>
-                                <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">wt%</td>
-                              </tr>
-                              {det.Q_blend_cal_g != null && (
-                                <tr className="border-b border-border/10 hover:bg-muted/8">
-                                  <td className="px-3 py-1.5 text-foreground/70">Heat of explosion Q</td>
-                                  <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400">{det.Q_blend_cal_g.toFixed(0)}</td>
-                                  <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">cal/g</td>
-                                </tr>
-                              )}
-                              {det.phi != null && (
-                                <tr className="hover:bg-muted/8">
-                                  <td className="px-3 py-1.5 text-foreground/70">K-J φ parameter</td>
-                                  <td className="px-3 py-1.5 text-right text-sky-700 dark:text-sky-400">{det.phi.toFixed(4)}</td>
-                                  <td className="px-3 py-1.5 text-muted-foreground/40 hidden sm:table-cell">—</td>
-                                </tr>
-                              )}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    )}
+                    <DetonationResultFields result={det} submittedConditions={submittedConditions} />
+                    <ReferenceComparison key={tabCandidateIdx} result={det} />
 
                     {/* Full CJ parameter table */}
                     <div className="border border-border/30 rounded-xl overflow-hidden">
@@ -15608,27 +15529,27 @@ function ResultsModal({
                           </thead>
                           <tbody>
                             {([
-                              { label: "D",     value: (det.D_m_per_s / 1000).toFixed(3),  unit: "km/s",      desc: "Chapman-Jouguet detonation velocity",             bold: true },
-                              { label: "P_CJ",  value: det.P_GPa.toFixed(2),               unit: "GPa",       desc: "Chapman-Jouguet pressure",                       bold: true },
-                              { label: "√2E_G", value: det.gurney_velocity_km_s != null ? det.gurney_velocity_km_s.toFixed(3) : "—", unit: "km/s", desc: "Gurney velocity — metal-driving capability; √(2E_G) = D / √(2(γ_CJ+1))", bold: true },
-                              { label: "E_G",   value: det.gurney_energy_kJ_g != null ? det.gurney_energy_kJ_g.toFixed(3) : "—",   unit: "kJ/g",  desc: "Gurney energy per unit mass of explosive; E_G = D² / (4(γ_CJ+1))" },
-                              { label: "T_CJ",  value: det.t_cj_k != null ? det.t_cj_k.toFixed(0) : "—",    unit: "K",     desc: "CJ temperature (Gibbs equilibrium)" },
-                              { label: "ρ₀",    value: det.rho_charge_g_cm3.toFixed(3),    unit: "g/cm³",     desc: "Charge density (initial)" },
-                              { label: "ρ_CJ",  value: det.rho_products_g_cm3 != null ? det.rho_products_g_cm3.toFixed(3) : "—", unit: "g/cm³", desc: "Density of detonation products at CJ" },
-                              { label: "V_CJ",  value: det.V_products_cm3_g != null ? det.V_products_cm3_g.toFixed(4) : "—",   unit: "cm³/g", desc: "Specific volume of products at CJ" },
-                              { label: "U_p",   value: det.u_p_m_per_s != null ? det.u_p_m_per_s.toFixed(0) : "—",            unit: "m/s",   desc: "Particle velocity at CJ (R-H momentum)" },
-                              { label: "C_J",   value: det.c_J_m_per_s != null ? det.c_J_m_per_s.toFixed(0) : "—",            unit: "m/s",   desc: "Sound velocity in products at CJ  (C_J = D − U_p)" },
-                              { label: "γ_CJ",  value: det.gamma_CJ != null ? det.gamma_CJ.toFixed(3) : "—",                   unit: "—",     desc: "Adiabatic exponent γ = C_J²·ρ_CJ / P_CJ" },
-                              { label: "V_gas,STP", value: det.gas_volume_STP_dm3_kg != null ? det.gas_volume_STP_dm3_kg.toFixed(0) : "—", unit: "dm³/kg", desc: "Volume of gas products at STP" },
-                              { label: "n_gas", value: det.moles_gas_mol_mol_em != null ? det.moles_gas_mol_mol_em.toFixed(3) : "—", unit: "mol/mol EM", desc: "Moles of gaseous products per mol of EM" },
-                              { label: "n_cond",value: det.moles_condensed_mol_mol_em != null ? det.moles_condensed_mol_mol_em.toFixed(3) : "—", unit: "mol/mol EM", desc: "Moles of condensed products per mol of EM" },
-                              { label: "M_gas", value: det.mean_mw_gas_g_mol != null ? det.mean_mw_gas_g_mol.toFixed(2) : "—", unit: "g/mol", desc: "Mean molecular weight of gas products" },
-                              { label: "M_cond",value: det.mean_mw_condensed_g_mol != null ? det.mean_mw_condensed_g_mol.toFixed(3) : "—", unit: "g/mol", desc: "Mean molecular weight of condensed products" },
-                              { label: "M_all", value: det.mean_mw_all_g_mol != null ? det.mean_mw_all_g_mol.toFixed(2) : "—", unit: "g/mol", desc: "Mean molecular weight of all products" },
-                              { label: "Q_det", value: det.heat_of_detonation_kJ_kg != null ? det.heat_of_detonation_kJ_kg.toFixed(0) : "—", unit: "kJ/kg", desc: "Heat of detonation (KJ Q estimate)" },
-                              { label: "E_c",   value: det.compression_energy_kJ_kg != null ? det.compression_energy_kJ_kg.toFixed(0) : "—", unit: "kJ/kg", desc: "Compression energy Ec = ½·P·(V₀ − V_CJ)" },
-                              { label: "E_int", value: det.internal_energy_kJ_kg != null ? det.internal_energy_kJ_kg.toFixed(0) : "—", unit: "kJ/kg", desc: "Internal energy of detonation E_int = Q_det + E_c" },
-                              { label: "S",     value: det.entropy_kJ_kg_K != null ? det.entropy_kJ_kg_K.toFixed(3) : "—",     unit: "kJ/(kg·K)", desc: "Entropy of products at CJ (absolute, ideal gas)" },
+                              { label: "D",     value: formatValue(velocityForDisplay(det.D_m_per_s), 3),  unit: "km/s",      desc: "Chapman-Jouguet detonation velocity",             bold: true },
+                              { label: "P_CJ",  value: formatValue(det.P_GPa, 2),               unit: "GPa",       desc: "Chapman-Jouguet pressure",                       bold: true },
+                              { label: "√2E_G", value: formatValue(det.gurney_velocity_km_s, 3), unit: "km/s", desc: "Gurney velocity — metal-driving capability; √(2E_G) = D / √(2(γ_CJ+1))", bold: true },
+                              { label: "E_G",   value: formatValue(det.gurney_energy_kJ_g, 3),   unit: "kJ/g",  desc: "Gurney energy per unit mass of explosive; E_G = D² / (4(γ_CJ+1))" },
+                              { label: "T_CJ",  value: formatValue(det.t_cj_k, 0),    unit: "K",     desc: "CJ temperature (Gibbs equilibrium)" },
+                              { label: "ρ₀",    value: formatValue(det.rho_charge_g_cm3, 3),    unit: "g/cm³",     desc: "Returned charge density" },
+                              { label: "ρ_CJ",  value: formatValue(det.rho_products_g_cm3, 3), unit: "g/cm³", desc: "Density of detonation products at CJ" },
+                              { label: "V_CJ",  value: formatValue(det.V_products_cm3_g, 4),   unit: "cm³/g", desc: "Specific volume of products at CJ" },
+                              { label: "U_p",   value: formatValue(det.u_p_m_per_s, 0),            unit: "m/s",   desc: "Particle velocity at CJ (R-H momentum)" },
+                              { label: "C_J",   value: formatValue(det.c_J_m_per_s, 0),            unit: "m/s",   desc: "Sound velocity in products at CJ  (C_J = D − U_p)" },
+                              { label: "γ_CJ",  value: formatValue(det.gamma_CJ, 3),                   unit: "—",     desc: "Adiabatic exponent γ = C_J²·ρ_CJ / P_CJ" },
+                              { label: "V_gas,STP", value: formatValue(det.gas_volume_STP_dm3_kg, 0), unit: "dm³/kg", desc: "Volume of gas products at STP" },
+                              { label: "n_gas", value: formatValue(det.moles_gas_mol_mol_em, 3), unit: "mol/mol EM", desc: "Moles of gaseous products per mol of EM" },
+                              { label: "n_cond",value: formatValue(det.moles_condensed_mol_mol_em, 3), unit: "mol/mol EM", desc: "Moles of condensed products per mol of EM" },
+                              { label: "M_gas", value: formatValue(det.mean_mw_gas_g_mol, 2), unit: "g/mol", desc: "Mean molecular weight of gas products" },
+                              { label: "M_cond",value: formatValue(det.mean_mw_condensed_g_mol, 3), unit: "g/mol", desc: "Mean molecular weight of condensed products" },
+                              { label: "M_all", value: formatValue(det.mean_mw_all_g_mol, 2), unit: "g/mol", desc: "Mean molecular weight of all products" },
+                              { label: "Q_det", value: formatValue(det.heat_of_detonation_kJ_kg, 0), unit: "kJ/kg", desc: "Heat of detonation (KJ Q estimate)" },
+                              { label: "E_c",   value: formatValue(det.compression_energy_kJ_kg, 0), unit: "kJ/kg", desc: "Compression energy Ec = ½·P·(V₀ − V_CJ)" },
+                              { label: "E_int", value: formatValue(det.internal_energy_kJ_kg, 0), unit: "kJ/kg", desc: "Internal energy of detonation E_int = Q_det + E_c" },
+                              { label: "S",     value: formatValue(det.entropy_kJ_kg_K, 3),     unit: "kJ/(kg·K)", desc: "Entropy of products at CJ (absolute, ideal gas)" },
                               { label: "TNT eq.",value: det.tnt_equiv_pct.toFixed(1),       unit: "%",         desc: "Pressure-basis TNT equivalence (P_CJ / 21.0 GPa × 100)" },
                             ] as const).map(({ label, value, unit, desc, ...rest }, i, arr) => (
                               <tr key={label} className={`${i < arr.length - 1 ? "border-b border-border/10" : ""} hover:bg-muted/8 transition-colors`}>
@@ -19292,6 +19213,7 @@ export default function BallisticsPage() {
   // Fingerprint of {compositionRows, initialTempC} at the time the last run completed.
   // When it differs from the current inputs (and physics is present), results are stale.
   const [lastRunInputs, setLastRunInputs] = useState<string | null>(null);
+  const [submittedConditions, setSubmittedConditions] = useState<SubmittedConditions>();
   const [propellantClass, setPropellantClass] = useState<string>("composite");
   const [jwlCoverageThreshold, setJwlCoverageThreshold] = useState<string>(
     () => { try { return window.localStorage.getItem("jwl_coverageThreshold") ?? "75"; } catch { return "75"; } }
@@ -19910,6 +19832,11 @@ export default function BallisticsPage() {
       setResult(designResult);
       setPhysics(data.physics ?? undefined);
       setPhysicsPerFormulation(data.physics_per_formulation ?? []);
+      // Presentation snapshot of the serialized request; never inferred from results.
+      setSubmittedConditions({
+        initial_temp_c: typeof body.initial_temp_c === "number" ? body.initial_temp_c : undefined,
+        charge_density_g_cm3: typeof body.charge_density_g_cm3 === "number" ? body.charge_density_g_cm3 : undefined,
+      });
       setLastRunInputs(JSON.stringify({ compositionRows, initialTempC }));
       setShowResults(true);
       // Persist to recent formulations list
@@ -21616,6 +21543,7 @@ export default function BallisticsPage() {
           jwlCoverageThreshold={jwlCoverageThreshold}
           onJwlCoverageThresholdChange={setJwlCoverageThreshold}
           resultsStale={resultsStale}
+          submittedConditions={submittedConditions}
           onRenameFormulation={(idx, newLabel) =>
             setResult(prev => {
               if (!prev?.formulations) return prev;

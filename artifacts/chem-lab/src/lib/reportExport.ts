@@ -1,5 +1,6 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { conditionDisplayRows, detonationDisplayRows, formatMassFraction, formatValue, formatWithUnit, velocityForDisplay, type SubmittedConditions } from "./result-display";
 
 interface CompositionEntry {
   component: string;
@@ -507,7 +508,7 @@ export function downloadFormulationPDF(opts: {
         c.component + (c.notes ? `\n${c.notes}` : ""),
         c.cas ?? "—",
         c.role,
-        `${((c.mass_fraction ?? 0) * 100).toFixed(1)}%`,
+        `${formatMassFraction(c.mass_fraction)}`,
       ]),
       foot: [[
         { content: `Total`, colSpan: 3, styles: { fontStyle: "bold" } },
@@ -804,7 +805,7 @@ export function downloadFormulationPDF(opts: {
       ["Gurney velocity \u221A2E\u2082 (\u221A2E_G)", det.gurney_velocity_km_s != null ? `${det.gurney_velocity_km_s.toFixed(3)} km/s` : "—"],
       ["Gurney energy E_G", det.gurney_energy_kJ_g != null ? `${det.gurney_energy_kJ_g.toFixed(3)} kJ/g` : "—"],
       ["TNT equivalence (pressure basis)", `${det.tnt_equiv_pct.toFixed(1)}%`],
-      ["Charge density (blend TMD)", `${det.rho_charge_g_cm3.toFixed(3)} g/cm³`],
+      ["Returned charge density", `${det.rho_charge_g_cm3.toFixed(3)} g/cm³`],
       ["HE mass fraction in blend", `${(det.explosive_mass_frac * 100).toFixed(1)} wt%`],
     ];
     if (det.phi != null)           detRows.push(["Kamlet-Jacobs φ parameter", det.phi.toFixed(4)]);
@@ -1535,7 +1536,7 @@ export function downloadComparisonPDF(opts: {
         fmt(dA?.tnt_equiv_pct, v => `${v.toFixed(1)}%`),
         fmt(dB?.tnt_equiv_pct, v => `${v.toFixed(1)}%`),
         winner(dA?.tnt_equiv_pct, dB?.tnt_equiv_pct)],
-      ["Charge density (TMD blend)",
+      ["Returned charge density",
         fmt(dA?.rho_charge_g_cm3, v => `${v.toFixed(3)} g/cm³`),
         fmt(dB?.rho_charge_g_cm3, v => `${v.toFixed(3)} g/cm³`),
         winner(dA?.rho_charge_g_cm3, dB?.rho_charge_g_cm3)],
@@ -2479,6 +2480,7 @@ export function downloadInteriorBallisticsPDF(opts: InteriorBallisticsPDFOpts): 
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface DetonationSectionPDFOpts {
+  submittedConditions?: Readonly<SubmittedConditions>;
   label: string;
   platform?: string;
   detonation: {
@@ -2548,29 +2550,16 @@ export function downloadDetonationSectionPDF(opts: DetonationSectionPDFOpts): vo
   _sectionPDFHeader(doc, "Detonation Analysis Report", "Chapman–Jouguet Model · BKW EOS · Kamlet–Jacobs Empirical Equations", label, platform);
   let y = 52;
 
-  // ── Operating temperature banner (non-standard conditions only) ──────────
-  if (det.initial_temp_c != null && Math.round(det.initial_temp_c) !== 25) {
-    const tc = det.initial_temp_c;
-    const zoneLabel = tc <= -15 ? "Arctic condition" : tc >= 45 ? "Hot-desert condition" : "Non-standard temperature";
-    const sign = tc > 0 ? "+" : "";
-    const tempStr = `${sign}${tc.toFixed(0)} °C`;
-    const bannerText = `Operating Temperature: ${tempStr}  (${zoneLabel}) — results computed at this initial charge temperature, not at the standard 25 °C reference`;
-    const lines = doc.splitTextToSize(bannerText, pageW - 36);
-    const boxH = lines.length * 4.2 + 8;
-    doc.setFillColor(239, 246, 255);
-    doc.setDrawColor(59, 130, 246);
-    doc.setLineWidth(0.4);
-    doc.rect(14, y, pageW - 28, boxH, "FD");
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(7.5);
-    doc.setTextColor(29, 78, 216);
-    doc.text(`\u26A0  ${tempStr} — ${zoneLabel}`, 20, y + 5);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7);
-    doc.setTextColor(30, 64, 175);
-    if (lines.length > 1) doc.text(lines.slice(1), 20, y + 10);
-    y += boxH + 5;
-  }
+  // Keep request evidence separate from returned result metadata.
+  y = addSectionHeader(doc, "Submitted conditions and returned conditions", y, pageW);
+  autoTable(doc, {
+    startY: y,
+    body: conditionDisplayRows(det, opts.submittedConditions),
+    margin: { left: 14, right: 14 },
+    bodyStyles: { textColor: BODY_TEXT, fontSize: 9 },
+    theme: "plain",
+  });
+  y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 5;
 
   // ── Warnings banner ──────────────────────────────────────────────────────
   if (det.detonation_warnings && det.detonation_warnings.length > 0) {
@@ -2613,24 +2602,24 @@ export function downloadDetonationSectionPDF(opts: DetonationSectionPDFOpts): vo
   y = addSectionHeader(doc, "Chapman–Jouguet Parameters", y, pageW);
 
   const cjRows: [string, string, string][] = [
-    ["CJ detonation velocity (D)",        `${(det.D_m_per_s / 1000).toFixed(3)} km/s`, "Kamlet–Jacobs / BKW"],
-    ["CJ pressure (P_CJ)",                `${det.P_GPa.toFixed(3)} GPa`,               "Kamlet–Jacobs / BKW"],
-    ["CJ temperature (T_CJ)",             det.t_cj_k != null ? `${det.t_cj_k.toFixed(0)} K` : "—", "Gibbs energy balance"],
-    ["Gurney velocity (√2E_G)",           det.gurney_velocity_km_s != null ? `${det.gurney_velocity_km_s.toFixed(3)} km/s` : "—", "√2E_G = D / √(2(γ_CJ+1))"],
-    ["Gurney energy (E_G)",               det.gurney_energy_kJ_g   != null ? `${det.gurney_energy_kJ_g.toFixed(3)} kJ/g`  : "—", "Metal-driving energy"],
-    ["Particle velocity (U_p)",           det.u_p_m_per_s          != null ? `${det.u_p_m_per_s.toFixed(0)} m/s`          : "—", "Rankine–Hugoniot"],
-    ["Shock velocity (U_s)",              det.c_J_m_per_s          != null ? `${det.c_J_m_per_s.toFixed(0)} m/s`          : "—", "Rankine–Hugoniot (= D at CJ)"],
-    ["Product density (ρ_CJ)",            det.rho_products_g_cm3   != null ? `${det.rho_products_g_cm3.toFixed(3)} g/cm³` : "—", ""],
-    ["Product specific volume (V_CJ)",    det.V_products_cm3_g     != null ? `${det.V_products_cm3_g.toFixed(4)} cm³/g`  : "—", ""],
-    ["Adiabatic index (γ_CJ)",            det.gamma_CJ             != null ? det.gamma_CJ.toFixed(4)                      : "—", ""],
-    ["Gas volume (STP)",                  det.gas_volume_STP_dm3_kg != null ? `${det.gas_volume_STP_dm3_kg.toFixed(0)} dm³/kg` : "—", ""],
-    ["Oxygen balance",                    det.oxygen_balance_pct   != null ? `${det.oxygen_balance_pct.toFixed(1)} %`    : "—", ""],
-    ["Heat of detonation",                det.heat_of_detonation_kJ_kg != null ? `${det.heat_of_detonation_kJ_kg.toFixed(0)} kJ/kg` : "—", ""],
-    ["Internal energy (E_int)",           det.internal_energy_kJ_kg    != null ? `${det.internal_energy_kJ_kg.toFixed(0)} kJ/kg` : "—", ""],
+    ["CJ detonation velocity (D)",        formatWithUnit(velocityForDisplay(det.D_m_per_s), "km/s", 3), "Kamlet–Jacobs / BKW"],
+    ["CJ pressure (P_CJ)",                formatWithUnit(det.P_GPa, "GPa", 2),               "Kamlet–Jacobs / BKW"],
+    ["CJ temperature (T_CJ)",             formatWithUnit(det.t_cj_k, "K", 0), "Gibbs energy balance"],
+    ["Gurney velocity (√2E_G)",           formatWithUnit(det.gurney_velocity_km_s, "km/s", 3), "√2E_G = D / √(2(γ_CJ+1))"],
+    ["Gurney energy (E_G)",               formatWithUnit(det.gurney_energy_kJ_g, "kJ/g", 3), "Metal-driving energy"],
+    ["Particle velocity (U_p)",           formatWithUnit(det.u_p_m_per_s, "m/s", 0), "Rankine–Hugoniot"],
+    ["CJ sound velocity (C_J)",              formatWithUnit(det.c_J_m_per_s, "m/s", 0), "Sound velocity in products at CJ"],
+    ["Product density (ρ_CJ)",            formatWithUnit(det.rho_products_g_cm3, "g/cm³", 3), ""],
+    ["Product specific volume (V_CJ)",    formatWithUnit(det.V_products_cm3_g, "cm³/g", 4), ""],
+    ["Adiabatic index (γ_CJ)",            formatValue(det.gamma_CJ, 4), ""],
+    ["Gas volume (STP)",                  formatWithUnit(det.gas_volume_STP_dm3_kg, "dm³/kg", 0), ""],
+    ["Oxygen balance",                    formatWithUnit(det.oxygen_balance_pct, "%", 1), ""],
+    ["Heat of detonation",                formatWithUnit(det.heat_of_detonation_kJ_kg, "kJ/kg", 0), ""],
+    ["Internal energy (E_int)",           formatWithUnit(det.internal_energy_kJ_kg, "kJ/kg", 0), ""],
     ["TNT equivalence (pressure basis)",  `${det.tnt_equiv_pct.toFixed(1)} %`,             "P_CJ / P_CJ,TNT × 100; TNT ref: 21.0 GPa"],
-    ["Charge density (TMD blend)",        `${det.rho_charge_g_cm3.toFixed(3)} g/cm³`,      "Harmonic-mean TMD"],
+    ["Returned charge density",        formatWithUnit(det.rho_charge_g_cm3, "g/cm³", 3),      "Returned result; input provenance not established"],
     ["Explosive mass fraction",           `${(det.explosive_mass_frac * 100).toFixed(1)} %`, ""],
-  ].filter(r => r[1] !== "—") as [string, string, string][];
+  ];
 
   autoTable(doc, {
     startY: y,
@@ -2645,30 +2634,19 @@ export function downloadDetonationSectionPDF(opts: DetonationSectionPDFOpts): vo
   });
   y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 5;
 
-  // ── Reactant input echo ──────────────────────────────────────────────────
-  if (det.brutto_formula || det.molar_mass_g_mol != null || det.hf_kJ_kg != null) {
-    y = checkPageBreak(doc, y, 22, pageH);
-    y = addSectionHeader(doc, "Reactant Composition Echo", y, pageW);
-
-    const reactRows: [string, string][] = [];
-    if (det.brutto_formula)         reactRows.push(["Brutto formula",     det.brutto_formula]);
-    if (det.molar_mass_g_mol != null) reactRows.push(["Molar mass",       `${det.molar_mass_g_mol.toFixed(2)} g/mol`]);
-    if (det.hf_kJ_kg         != null) reactRows.push(["ΔHf (heat of formation)", `${det.hf_kJ_kg.toFixed(0)} kJ/kg`]);
-    if (det.ef_kJ_kg         != null) reactRows.push(["Ef (formation energy)",   `${det.ef_kJ_kg.toFixed(0)} kJ/kg`]);
-    if (det.phi              != null) reactRows.push(["φ (Kamlet–Jacobs)",        det.phi.toFixed(4)]);
-    if (det.Q_blend_cal_g    != null) reactRows.push(["Q_blend",                 `${det.Q_blend_cal_g.toFixed(0)} cal/g`]);
-
-    autoTable(doc, {
-      startY: y,
-      body: reactRows,
-      bodyStyles: { textColor: BODY_TEXT, fontSize: 9.5 },
-      alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
-      margin: { left: 14, right: 14 },
-      columnStyles: { 0: { cellWidth: "auto", fontStyle: "bold", textColor: TABLE_HEAD_TEXT as [number, number, number] }, 1: { cellWidth: 50, halign: "right" } },
-      theme: "plain",
-    });
-    y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 5;
-  }
+  // Always retain formation rows, including all-null and energy-only results.
+  y = checkPageBreak(doc, y, 22, pageH);
+  y = addSectionHeader(doc, "Reactant result properties", y, pageW);
+  autoTable(doc, {
+    startY: y,
+    head: [["Property", "Value", "Unit", "Availability"]],
+    body: detonationDisplayRows(det).map(field => [field.label, field.value, field.unit, field.state]),
+    bodyStyles: { textColor: BODY_TEXT, fontSize: 9 },
+    alternateRowStyles: { fillColor: [248, 250, 252] as [number, number, number] },
+    margin: { left: 14, right: 14 },
+    theme: "plain",
+  });
+  y = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 5;
 
   // ── JWL parameters ───────────────────────────────────────────────────────
   if (det.jwl && (det.jwl.A != null || det.jwl.R1 != null)) {
