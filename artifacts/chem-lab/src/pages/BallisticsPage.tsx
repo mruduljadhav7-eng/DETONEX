@@ -4253,6 +4253,7 @@ function ArrheniusPlot({
               type="number"
               domain={["dataMin", "dataMax"]}
               ticks={ARRHENIUS_TICKS}
+              {...axisProps}
               tick={<ArrheniusTick />}
               label={{
                 value: "Temperature (°C)  /  1000·T⁻¹ (K⁻¹)",
@@ -4262,7 +4263,6 @@ function ArrheniusPlot({
                 fontWeight: 700,
                 fill: "hsl(var(--foreground))",
               }}
-              {...axisProps}
             />
             <YAxis
               dataKey="logk"
