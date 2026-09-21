@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://detonex.local/validation/recorded-output.schema.json",
+  "title": "DETONEX Recorded Validation Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "detonex_outputs",
+    "input_equivalence",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "detonex_outputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/output"
+      }
+    },
+    "input_equivalence": {
+      "$ref": "#/$defs/inputEquivalence"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    }
+  },
+  "$defs": {
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "property",
+        "value",
+        "unit",
+        "sign_convention",
+        "reference_state"
+      ],
+      "properties": {
+        "property": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sign_convention": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference_state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "inputEquivalence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "initial_temperature",
+        "initial_pressure",
+        "density",
+        "density_basis",
+        "case_revision",
+        "thermochemical_dataset",
+        "model_or_eos"
+      ],
+      "properties": {
+        "initial_temperature": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "initial_pressure": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "density": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "density_basis": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "case_revision": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "thermochemical_dataset": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "model_or_eos": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recorded_at",
+        "detonex_commit",
+        "input_hash"
+      ],
+      "properties": {
+        "recorded_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "detonex_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "input_hash": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
