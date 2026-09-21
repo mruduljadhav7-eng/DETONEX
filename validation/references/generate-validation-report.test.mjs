@@ -96,6 +96,8 @@ function referenceCase() {
 
 function recordedOutputs() {
   return {
+    schema_version: "1.0.0",
+
     detonex_outputs: [
       {
         property: "example_metric",
@@ -115,9 +117,19 @@ function recordedOutputs() {
       thermochemical_dataset: true,
       model_or_eos: true,
     },
+
+    provenance: {
+      recorded_at:
+        "2026-09-21T00:00:00Z",
+
+      detonex_commit:
+        "143653d202841bc3c1af4cab24857f79a9f06ccd",
+
+      input_hash:
+        "synthetic-cli-recorded-input-hash",
+    },
   };
 }
-
 async function withTempDirectory(callback) {
   const directory = await mkdtemp(
     join(tmpdir(), "detonex-validation-"),
@@ -251,7 +263,110 @@ test(
     });
   },
 );
+test(
+  "CLI rejects invalid recorded output metadata",
+  async () => {
+    await withTempDirectory(
+      async (directory) => {
+        const referencePath =
+          join(
+            directory,
+            "reference.json",
+          );
 
+        const outputsPath =
+          join(
+            directory,
+            "outputs.json",
+          );
+
+        const invalidOutputs =
+          recordedOutputs();
+
+        delete invalidOutputs
+          .input_equivalence
+          .density_basis;
+
+        await writeFile(
+          referencePath,
+          JSON.stringify(
+            referenceCase(),
+          ),
+          "utf8",
+        );
+
+        await writeFile(
+          outputsPath,
+          JSON.stringify(
+            invalidOutputs,
+          ),
+          "utf8",
+        );
+
+        const result = spawnSync(
+          process.execPath,
+          [
+            cliPath,
+            referencePath,
+            outputsPath,
+          ],
+          {
+            encoding: "utf8",
+          },
+        );
+
+        assert.equal(
+          result.status,
+          1,
+        );
+
+        assert.equal(
+          result.stderr,
+          "",
+        );
+
+        const report =
+          JSON.parse(
+            result.stdout,
+          );
+
+        assert.equal(
+          report.valid,
+          false,
+        );
+
+        assert.equal(
+          report.report_status,
+          "invalid_recorded_output",
+        );
+
+        assert.equal(
+          report.case_id,
+          "synthetic-cli-example",
+        );
+
+        assert.deepEqual(
+          report.comparisons,
+          [],
+        );
+
+        assert.equal(
+          report.summary,
+          null,
+        );
+
+        assert.ok(
+          report.errors.some(
+            (error) =>
+              error.includes(
+                "input_equivalence.density_basis is required",
+              ),
+          ),
+        );
+      },
+    );
+  },
+);
 test(
   "CLI rejects malformed JSON input",
   async () => {

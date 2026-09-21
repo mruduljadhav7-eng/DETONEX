@@ -5,6 +5,10 @@ import {
   buildValidationReport,
 } from "./build-validation-report.mjs";
 
+import {
+  validateRecordedOutput,
+} from "./validate-recorded-output.mjs";
+
 const referenceCasePath = process.argv[2];
 const recordedOutputsPath = process.argv[3];
 
@@ -17,13 +21,23 @@ if (!referenceCasePath || !recordedOutputsPath) {
 }
 
 async function readJson(path, label) {
-  const absolutePath = resolve(process.cwd(), path);
+  const absolutePath = resolve(
+    process.cwd(),
+    path,
+  );
 
   try {
-    const raw = await readFile(absolutePath, "utf8");
+    const raw = await readFile(
+      absolutePath,
+      "utf8",
+    );
+
     return JSON.parse(raw);
   } catch (error) {
-    console.error(`Unable to read or parse ${label}: ${path}`);
+    console.error(
+      `Unable to read or parse ${label}: ${path}`,
+    );
+
     console.error(
       error instanceof Error
         ? error.message
@@ -32,6 +46,12 @@ async function readJson(path, label) {
 
     process.exit(1);
   }
+}
+
+function writeReport(report) {
+  process.stdout.write(
+    `${JSON.stringify(report, null, 2)}\n`,
+  );
 }
 
 const referenceCase = await readJson(
@@ -44,18 +64,46 @@ const recordedOutputs = await readJson(
   "recorded outputs",
 );
 
-const report = buildValidationReport({
-  referenceCase,
-  detonexOutputs:
-    recordedOutputs?.detonex_outputs,
-  inputEquivalence:
-    recordedOutputs?.input_equivalence,
-});
+const recordedOutputValidation =
+  validateRecordedOutput(
+    recordedOutputs,
+  );
 
-process.stdout.write(
-  `${JSON.stringify(report, null, 2)}\n`,
-);
+if (!recordedOutputValidation.valid) {
+  writeReport({
+    valid: false,
+    report_status:
+      "invalid_recorded_output",
 
-if (!report.valid) {
+    case_id:
+      typeof referenceCase?.case_id ===
+      "string"
+        ? referenceCase.case_id
+        : null,
+
+    errors:
+      recordedOutputValidation.errors,
+
+    comparisons: [],
+    summary: null,
+  });
+
   process.exitCode = 1;
+} else {
+  const report =
+    buildValidationReport({
+      referenceCase,
+
+      detonexOutputs:
+        recordedOutputs.detonex_outputs,
+
+      inputEquivalence:
+        recordedOutputs.input_equivalence,
+    });
+
+  writeReport(report);
+
+  if (!report.valid) {
+    process.exitCode = 1;
+  }
 }
