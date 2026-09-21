@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "replace-with-case-id",
+  "data_sensitivity": "public",
+  "source": {
+    "name": "replace-with-source-name",
+    "version": null,
+    "source_case_id": null,
+    "citation": "replace-with-public-citation",
+    "url": null,
+    "accessed_on": null
+  },
+  "conditions": {
+    "initial_temperature": {
+      "value": null,
+      "unit": null
+    },
+    "initial_pressure": {
+      "value": null,
+      "unit": null
+    },
+    "density": {
+      "value": null,
+      "unit": null,
+      "basis": "unknown"
+    }
+  },
+  "comparison_context": {
+    "case_revision": null,
+    "thermochemical_dataset": null,
+    "model_or_eos": null,
+    "sign_convention": null,
+    "reference_state": null
+  },
+  "reference_outputs": [],
+  "comparison_status": "insufficient_metadata",
+  "comparison_notes": "Template only. Complete required metadata before treating a reference as directly comparable.",
+  "provenance": {
+    "recorded_at": "2026-09-21T00:00:00Z",
+    "detonex_commit": null,
+    "input_hash": null,
+    "reference_artifact_sha256": null
+  }
+}
