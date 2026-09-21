@@ -1,10 +1,14 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { ReferenceComparison } from "@/components/ballistics/ReferenceComparison";
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
-const source = readFileSync(new URL("../pages/BallisticsPage.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const source = readFileSync(
+  resolve(process.cwd(), "src/pages/BallisticsPage.tsx"),
+  "utf8",
+).replace(/\r\n/g, "\n");
 function protectedSegment(start: string, end: string) {
   const a = source.indexOf(start);
   const b = source.indexOf(end, a);
