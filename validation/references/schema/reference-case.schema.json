@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DETONEX Reference Validation Case",
+  "description": "Metadata and reference values used only for comparison and validation. Reference data must not modify solver inputs, outputs, constants, models, or scientific calculation logic.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "data_sensitivity",
+    "source",
+    "conditions",
+    "comparison_context",
+    "reference_outputs",
+    "comparison_status",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data_sensitivity": {
+      "type": "string",
+      "enum": [
+        "public",
+        "restricted_external"
+      ],
+      "description": "restricted_external means the underlying restricted data is not stored in this repository."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "source_case_id",
+        "citation"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_case_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "citation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "accessed_on": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        }
+      }
+    },
+    "conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "initial_temperature",
+        "initial_pressure",
+        "density"
+      ],
+      "properties": {
+        "initial_temperature": {
+          "$ref": "#/$defs/quantity"
+        },
+        "initial_pressure": {
+          "$ref": "#/$defs/quantity"
+        },
+        "density": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "unit",
+            "basis"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "unit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "basis": {
+              "type": "string",
+              "enum": [
+                "loaded_charge",
+                "theoretical_mixture",
+                "reported_other",
+                "not_applicable",
+                "unknown"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "comparison_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_revision",
+        "thermochemical_dataset",
+        "model_or_eos",
+        "sign_convention",
+        "reference_state"
+      ],
+      "properties": {
+        "case_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "thermochemical_dataset": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_or_eos": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sign_convention": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference_state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "reference_outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "property",
+          "value",
+          "unit",
+          "sign_convention",
+          "reference_state"
+        ],
+        "properties": {
+          "property": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sign_convention": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference_state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "comparison_status": {
+      "type": "string",
+      "enum": [
+        "comparable",
+        "missing_reference",
+        "missing_detonex",
+        "input_mismatch",
+        "unit_mismatch",
+        "sign_convention_mismatch",
+        "reference_state_mismatch",
+        "insufficient_metadata"
+      ]
+    },
+    "comparison_notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recorded_at",
+        "detonex_commit",
+        "input_hash",
+        "reference_artifact_sha256"
+      ],
+      "properties": {
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "detonex_commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "input_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference_artifact_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}
