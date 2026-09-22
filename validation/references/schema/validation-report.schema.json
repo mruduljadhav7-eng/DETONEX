@@ -1,0 +1,362 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://detonex.local/validation/validation-report.schema.json",
+  "title": "DETONEX Validation Report",
+  "description": "Machine-readable validation report describing comparison status, differences, and provenance. This report is descriptive only and must not modify solver inputs, outputs, constants, models, or scientific calculation logic.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/complete_report"
+    },
+    {
+      "$ref": "#/$defs/invalid_report"
+    }
+  ],
+  "$defs": {
+    "comparison_status": {
+      "type": "string",
+      "enum": [
+        "comparable",
+        "missing_reference",
+        "missing_detonex",
+        "input_mismatch",
+        "unit_mismatch",
+        "sign_convention_mismatch",
+        "reference_state_mismatch",
+        "insufficient_metadata"
+      ]
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "property",
+        "detonex",
+        "reference",
+        "status",
+        "comparable"
+      ],
+      "properties": {
+        "property": {
+          "type": "string",
+          "minLength": 1
+        },
+        "detonex": {
+          "$ref": "#/$defs/quantity"
+        },
+        "reference": {
+          "$ref": "#/$defs/quantity"
+        },
+        "status": {
+          "$ref": "#/$defs/comparison_status"
+        },
+        "comparable": {
+          "type": "boolean"
+        },
+        "mismatch_field": {
+          "type": "string",
+          "enum": [
+            "initial_temperature",
+            "initial_pressure",
+            "density",
+            "density_basis",
+            "case_revision",
+            "thermochemical_dataset",
+            "model_or_eos"
+          ]
+        },
+        "missing_field": {
+          "type": "string",
+          "enum": [
+            "input_equivalence.initial_temperature",
+            "input_equivalence.initial_pressure",
+            "input_equivalence.density",
+            "input_equivalence.density_basis",
+            "input_equivalence.case_revision",
+            "input_equivalence.thermochemical_dataset",
+            "input_equivalence.model_or_eos",
+            "unit",
+            "sign_convention",
+            "reference_state"
+          ]
+        },
+        "difference": {
+          "type": "number"
+        },
+        "percent_difference": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "percent_difference_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "not_defined_for_zero_reference",
+            null
+          ]
+        }
+      }
+    },
+    "status_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "comparable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing_reference": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing_detonex": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "input_mismatch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unit_mismatch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sign_convention_mismatch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reference_state_mismatch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "insufficient_metadata": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "reference_case_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recorded_at",
+        "detonex_commit",
+        "input_hash",
+        "reference_artifact_sha256"
+      ],
+      "properties": {
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "detonex_commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "input_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference_artifact_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "detonex_run_provenance": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "recorded_at",
+        "detonex_commit",
+        "input_hash"
+      ],
+      "properties": {
+        "recorded_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "detonex_commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "input_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reference_case",
+        "detonex_run"
+      ],
+      "properties": {
+        "reference_case": {
+          "$ref": "#/$defs/reference_case_provenance"
+        },
+        "detonex_run": {
+          "$ref": "#/$defs/detonex_run_provenance"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "comparable",
+        "non_comparable",
+        "by_status"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "comparable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "non_comparable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_status": {
+          "$ref": "#/$defs/status_counts"
+        }
+      }
+    },
+    "complete_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valid",
+        "report_status",
+        "case_id",
+        "declared_case_status",
+        "comparisons",
+        "summary",
+        "provenance"
+      ],
+      "properties": {
+        "valid": {
+          "const": true
+        },
+        "report_status": {
+          "const": "complete"
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "declared_case_status": {
+          "$ref": "#/$defs/comparison_status"
+        },
+        "comparisons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/comparison"
+          }
+        },
+        "summary": {
+          "$ref": "#/$defs/summary"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      }
+    },
+    "invalid_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valid",
+        "report_status",
+        "case_id",
+        "errors",
+        "comparisons",
+        "summary"
+      ],
+      "properties": {
+        "valid": {
+          "const": false
+        },
+        "report_status": {
+          "type": "string",
+          "enum": [
+            "invalid_reference_case",
+            "invalid_detonex_outputs",
+            "invalid_recorded_output"
+          ]
+        },
+        "case_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "errors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "comparisons": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "summary": {
+          "type": "null"
+        }
+      }
+    }
+  }
+}
