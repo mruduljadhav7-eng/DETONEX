@@ -14,6 +14,10 @@ import {
 } from "node:child_process";
 import test from "node:test";
 
+import {
+  validateValidationReport,
+} from "./validate-validation-report.mjs";
+
 const cliPath = fileURLToPath(
   new URL(
     "./generate-validation-report.mjs",
@@ -187,6 +191,16 @@ test(
 
       assert.equal(report.valid, true);
 
+      assert.deepEqual(
+        validateValidationReport(report),
+        { valid: true, errors: [] },
+      );
+
+      assert.equal(
+        result.stdout,
+        `${JSON.stringify(report, null, 2)}\n`,
+      );
+
       assert.equal(
         report.report_status,
         "complete",
@@ -275,6 +289,12 @@ test(
         JSON.parse(result.stdout);
 
       assert.equal(report.valid, false);
+      assert.equal(result.stderr, "");
+
+      assert.deepEqual(
+        validateValidationReport(report),
+        { valid: true, errors: [] },
+      );
 
       assert.equal(
         report.report_status,
@@ -350,6 +370,11 @@ test(
             result.stdout,
           );
 
+        assert.deepEqual(
+          validateValidationReport(report),
+          { valid: true, errors: [] },
+        );
+
         assert.equal(
           report.valid,
           false,
@@ -422,6 +447,7 @@ test(
       );
 
       assert.equal(result.status, 1);
+      assert.equal(result.stdout, "");
 
       assert.match(
         result.stderr,
@@ -443,10 +469,104 @@ test(
     );
 
     assert.equal(result.status, 2);
+    assert.equal(result.stdout, "");
 
     assert.match(
       result.stderr,
       /Usage:/,
     );
+  },
+);
+test(
+  "CLI blocks a malformed internally generated report before stdout",
+  async () => {
+    await withTempDirectory(async (directory) => {
+      const invalidReference = referenceCase();
+
+      // The builder preserves this invalid type in the report's case_id.
+      invalidReference.case_id = 123;
+
+      const referencePath = join(directory, "reference.json");
+      const outputsPath = join(directory, "outputs.json");
+
+      await writeFile(
+        referencePath,
+        JSON.stringify(invalidReference),
+        "utf8",
+      );
+
+      await writeFile(
+        outputsPath,
+        JSON.stringify(recordedOutputs()),
+        "utf8",
+      );
+
+      const result = spawnSync(
+        process.execPath,
+        [cliPath, referencePath, outputsPath],
+        { encoding: "utf8" },
+      );
+
+      assert.equal(result.status, 1);
+      assert.equal(result.stdout, "");
+      assert.match(
+        result.stderr,
+        /Internal error: generated validation report failed validation/,
+      );
+      assert.match(
+        result.stderr,
+        /case_id must be a string or null/,
+      );
+    });
+  },
+);
+
+test(
+  "CLI blocks a complete report with non-finite comparison results",
+  async () => {
+    await withTempDirectory(async (directory) => {
+      const reference = referenceCase();
+      const outputs = recordedOutputs();
+
+      // Finite synthetic inputs overflow during report comparison.
+      reference.reference_outputs[0].value = -Number.MAX_VALUE;
+      outputs.detonex_outputs[0].value = Number.MAX_VALUE;
+
+      const referencePath = join(directory, "reference.json");
+      const outputsPath = join(directory, "outputs.json");
+
+      await writeFile(
+        referencePath,
+        JSON.stringify(reference),
+        "utf8",
+      );
+
+      await writeFile(
+        outputsPath,
+        JSON.stringify(outputs),
+        "utf8",
+      );
+
+      const result = spawnSync(
+        process.execPath,
+        [cliPath, referencePath, outputsPath],
+        { encoding: "utf8" },
+      );
+
+      assert.equal(result.status, 1);
+      assert.equal(result.stdout, "");
+      assert.match(
+        result.stderr,
+        /Internal error: generated validation report failed validation/,
+      );
+      assert.match(
+        result.stderr,
+        /comparisons\[0\]\.difference must be a finite number/,
+      );
+      assert.match(
+        result.stderr,
+        /comparisons\[0\]\.percent_difference must be a finite number or null/,
+      );
+    });
   },
 );
