@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://detonex.local/validation/benchmark-catalogue.schema.json",
+  "title": "DETONEX Public Benchmark Catalogue",
+  "description": "Artifact identity only. An empty catalogue is a structural template, not a validated benchmark collection.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "catalogue_scope",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "catalogue_scope": {
+      "const": "public_non_sensitive"
+    },
+    "entries": {
+      "type": "array",
+      "description": "case_id must be unique across entries (enforced by the catalogue validator).",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "reference_case_path",
+        "reference_case_sha256",
+        "status"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "reference_case_path": {
+          "type": "string",
+          "pattern": "^validation/references/public/(?![\\s\\S]*\\.\\.)(?![\\s\\S]*[\\\\:\\u0000-\\u001f\\u007f<>\"|?*])(?:[^/]*[^/ .]/)*[^/]*[^/ .]$",
+          "description": "Repository-relative forward-slash path beneath validation/references/public/. No traversal, URLs, backslashes, control characters, or ambiguous trailing dots/spaces."
+        },
+        "reference_case_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of exact reference-case file bytes, independent of any hash declared inside that artifact."
+        },
+        "status": {
+          "enum": [
+            "active",
+            "retired"
+          ]
+        }
+      }
+    }
+  }
+}
