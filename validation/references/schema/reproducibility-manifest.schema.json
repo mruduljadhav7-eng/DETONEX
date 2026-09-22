@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://detonex.local/validation/reproducibility-manifest.schema.json",
+  "title": "DETONEX Reproducibility Manifest",
+  "description": "Artifact identity and declared software provenance only; no scientific comparison or proof of execution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "provenance",
+    "artifacts"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "case_id": {
+      "$ref": "#/$defs/non_empty_string"
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "detonex_commit",
+        "declared_input_hash"
+      ],
+      "properties": {
+        "detonex_commit": {
+          "type": "string",
+          "minLength": 40,
+          "maxLength": 40,
+          "pattern": "^[0-9a-f]{40}$",
+          "description": "Copied from recorded-output provenance; not inferred from the current checkout."
+        },
+        "declared_input_hash": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "Unmodified recorded-output provenance.input_hash; algorithm unspecified, not assumed to be SHA-256."
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Independently computed SHA-256 digests of exact file bytes, without JSON normalization.",
+      "required": [
+        "reference_case_sha256",
+        "recorded_output_sha256",
+        "input_snapshot_sha256"
+      ],
+      "properties": {
+        "reference_case_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "recorded_output_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "input_snapshot_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
