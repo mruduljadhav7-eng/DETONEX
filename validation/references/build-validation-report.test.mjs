@@ -95,6 +95,18 @@ function detonexOutputs() {
   ];
 }
 
+function detonexProvenance() {
+  return {
+    recorded_at:
+      "2026-09-21T01:00:00Z",
+
+    detonex_commit:
+      "1b52b8f9c3636c6247c01002dac64b5536565820",
+
+    input_hash:
+      "synthetic-recorded-output-input-hash",
+  };
+}
 test("builds a comparable structured report", () => {
   const report = buildValidationReport({
     referenceCase: referenceCase(),
@@ -236,3 +248,54 @@ test("duplicate DETONEX properties are rejected", () => {
     ),
   );
 });
+
+test(
+  "keeps reference-case and DETONEX-run provenance separate",
+  () => {
+    const report =
+      buildValidationReport({
+        referenceCase: referenceCase(),
+
+        detonexOutputs:
+          detonexOutputs(),
+
+        inputEquivalence:
+          equivalentInputs(),
+
+        detonexProvenance:
+          detonexProvenance(),
+      });
+
+    assert.equal(report.valid, true);
+
+    assert.deepEqual(
+      report.provenance,
+      {
+        reference_case: {
+          recorded_at:
+            "2026-09-21T00:00:00Z",
+
+          detonex_commit:
+            "7f839bd54f7a60f426c6c43b5c0430682b2d8a52",
+
+          input_hash:
+            "synthetic-input-hash",
+
+          reference_artifact_sha256:
+            "0000000000000000000000000000000000000000000000000000000000000000",
+        },
+
+        detonex_run: {
+          recorded_at:
+            "2026-09-21T01:00:00Z",
+
+          detonex_commit:
+            "1b52b8f9c3636c6247c01002dac64b5536565820",
+
+          input_hash:
+            "synthetic-recorded-output-input-hash",
+        },
+      },
+    );
+  },
+);

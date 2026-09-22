@@ -63,6 +63,7 @@ export function buildValidationReport({
   referenceCase,
   detonexOutputs,
   inputEquivalence,
+  detonexProvenance = null,
 }) {
   const referenceValidation =
     validateReferenceCase(referenceCase);
@@ -169,13 +170,37 @@ export function buildValidationReport({
       by_status: buildStatusCounts(comparisons),
     },
     provenance: {
-      detonex_commit:
-        referenceCase.provenance.detonex_commit,
-      input_hash:
-        referenceCase.provenance.input_hash,
-      reference_artifact_sha256:
-        referenceCase.provenance
-          .reference_artifact_sha256,
-    },
+  reference_case: {
+    recorded_at:
+      referenceCase.provenance.recorded_at,
+
+    detonex_commit:
+      referenceCase.provenance.detonex_commit,
+
+    input_hash:
+      referenceCase.provenance.input_hash,
+
+    reference_artifact_sha256:
+      referenceCase.provenance
+        .reference_artifact_sha256,
+  },
+
+  detonex_run:
+    detonexProvenance === null
+      ? null
+      : {
+          recorded_at:
+            detonexProvenance.recorded_at ??
+            null,
+
+          detonex_commit:
+            detonexProvenance.detonex_commit ??
+            null,
+
+          input_hash:
+            detonexProvenance.input_hash ??
+            null,
+        },
+},
   };
 }

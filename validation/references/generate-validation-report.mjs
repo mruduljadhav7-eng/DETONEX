@@ -99,6 +99,9 @@ if (!recordedOutputValidation.valid) {
 
       inputEquivalence:
         recordedOutputs.input_equivalence,
+
+      detonexProvenance:
+        recordedOutputs.provenance,
     });
 
   writeReport(report);
