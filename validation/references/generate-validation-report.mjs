@@ -9,6 +9,10 @@ import {
   validateRecordedOutput,
 } from "./validate-recorded-output.mjs";
 
+import {
+  validateValidationReport,
+} from "./validate-validation-report.mjs";
+
 const referenceCasePath = process.argv[2];
 const recordedOutputsPath = process.argv[3];
 
@@ -49,6 +53,22 @@ async function readJson(path, label) {
 }
 
 function writeReport(report) {
+  const reportValidation =
+    validateValidationReport(report);
+
+  if (!reportValidation.valid) {
+    console.error(
+      "Internal error: generated validation report failed validation; report was not written to stdout.",
+    );
+
+    for (const error of reportValidation.errors) {
+      console.error(`- ${error}`);
+    }
+
+    process.exitCode = 1;
+    return;
+  }
+
   process.stdout.write(
     `${JSON.stringify(report, null, 2)}\n`,
   );
