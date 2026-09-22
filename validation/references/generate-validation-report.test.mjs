@@ -206,6 +206,26 @@ test(
         report.summary.comparable,
         1,
       );
+      assert.equal(
+  report.provenance
+    .reference_case
+    .detonex_commit,
+  "1f08b4c496538210eddb8444c922e9eb6f5439d8",
+);
+
+assert.equal(
+  report.provenance
+    .detonex_run
+    .detonex_commit,
+  "143653d202841bc3c1af4cab24857f79a9f06ccd",
+);
+
+assert.equal(
+  report.provenance
+    .detonex_run
+    .input_hash,
+  "synthetic-cli-recorded-input-hash",
+);
     });
   },
 );
