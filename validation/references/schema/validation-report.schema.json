@@ -3,6 +3,7 @@
   "$id": "https://detonex.local/validation/validation-report.schema.json",
   "title": "DETONEX Validation Report",
   "description": "Machine-readable validation report describing comparison status, differences, and provenance. This report is descriptive only and must not modify solver inputs, outputs, constants, models, or scientific calculation logic.",
+  "$comment": "Structural schema validation is one layer. Additional report consistency rules, including equality between dynamic sibling DETONEX/reference unit values, are enforced by validate-validation-report.mjs. Complete DETONEX report validation requires the runtime validator; schema-only validation does not authorize comparison arithmetic.",
   "oneOf": [
     {
       "$ref": "#/$defs/complete_report"
@@ -98,7 +99,15 @@
             "input_equivalence.model_or_eos",
             "unit",
             "sign_convention",
-            "reference_state"
+            "reference_state",
+            "detonex_context",
+            "initial_temperature",
+            "initial_pressure",
+            "density",
+            "density_basis",
+            "case_revision",
+            "thermochemical_dataset",
+            "model_or_eos"
           ]
         },
         "difference": {
@@ -119,8 +128,647 @@
             "not_defined_for_zero_reference",
             null
           ]
+        },
+        "gate": {
+          "$ref": "#/$defs/gate"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "gate"
+            ]
+          },
+          "then": {
+            "oneOf": [
+              {
+                "properties": {
+                  "status": {
+                    "const": "comparable"
+                  },
+                  "comparable": {
+                    "const": true
+                  },
+                  "gate": {
+                    "properties": {
+                      "status": {
+                        "const": "comparable"
+                      }
+                    }
+                  },
+                  "detonex": {
+                    "properties": {
+                      "value": {
+                        "type": "number"
+                      },
+                      "unit": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    }
+                  },
+                  "reference": {
+                    "properties": {
+                      "value": {
+                        "type": "number"
+                      },
+                      "unit": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "difference",
+                  "percent_difference",
+                  "percent_difference_reason"
+                ]
+              },
+              {
+                "properties": {
+                  "status": {
+                    "const": "missing_reference"
+                  },
+                  "comparable": {
+                    "const": false
+                  },
+                  "gate": {
+                    "properties": {
+                      "status": {
+                        "const": "missing_reference"
+                      }
+                    }
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "difference"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "percent_difference"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "percent_difference_reason"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "status": {
+                    "const": "missing_detonex"
+                  },
+                  "comparable": {
+                    "const": false
+                  },
+                  "gate": {
+                    "properties": {
+                      "status": {
+                        "const": "missing_detonex"
+                      }
+                    }
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "difference"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "percent_difference"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "percent_difference_reason"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "status": {
+                    "const": "input_mismatch"
+                  },
+                  "comparable": {
+                    "const": false
+                  },
+                  "gate": {
+                    "properties": {
+                      "status": {
+                        "const": "input_mismatch"
+                      }
+                    }
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "difference"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "percent_difference"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "percent_difference_reason"
+                      ]
+                    }
+                  ]
+                },
+                "required": [
+                  "mismatch_field"
+                ],
+                "oneOf": [
+                  {
+                    "properties": {
+                      "gate": {
+                        "properties": {
+                          "blocking_check": {
+                            "const": "initial_temperature"
+                          }
+                        }
+                      },
+                      "mismatch_field": {
+                        "const": "initial_temperature"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "gate": {
+                        "properties": {
+                          "blocking_check": {
+                            "const": "initial_pressure"
+                          }
+                        }
+                      },
+                      "mismatch_field": {
+                        "const": "initial_pressure"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "gate": {
+                        "properties": {
+                          "blocking_check": {
+                            "const": "density"
+                          }
+                        }
+                      },
+                      "mismatch_field": {
+                        "const": "density"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "gate": {
+                        "properties": {
+                          "blocking_check": {
+                            "const": "density_basis"
+                          }
+                        }
+                      },
+                      "mismatch_field": {
+                        "const": "density_basis"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "gate": {
+                        "properties": {
+                          "blocking_check": {
+                            "const": "case_revision"
+                          }
+                        }
+                      },
+                      "mismatch_field": {
+                        "const": "case_revision"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "gate": {
+                        "properties": {
+                          "blocking_check": {
+                            "const": "thermochemical_dataset"
+                          }
+                        }
+                      },
+                      "mismatch_field": {
+                        "const": "thermochemical_dataset"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "gate": {
+                        "properties": {
+                          "blocking_check": {
+                            "const": "model_or_eos"
+                          }
+                        }
+                      },
+                      "mismatch_field": {
+                        "const": "model_or_eos"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "properties": {
+                  "status": {
+                    "const": "unit_mismatch"
+                  },
+                  "comparable": {
+                    "const": false
+                  },
+                  "gate": {
+                    "properties": {
+                      "status": {
+                        "const": "unit_mismatch"
+                      }
+                    }
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "difference"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "percent_difference"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "percent_difference_reason"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "status": {
+                    "const": "sign_convention_mismatch"
+                  },
+                  "comparable": {
+                    "const": false
+                  },
+                  "gate": {
+                    "properties": {
+                      "status": {
+                        "const": "sign_convention_mismatch"
+                      }
+                    }
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "difference"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "percent_difference"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "percent_difference_reason"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "status": {
+                    "const": "reference_state_mismatch"
+                  },
+                  "comparable": {
+                    "const": false
+                  },
+                  "gate": {
+                    "properties": {
+                      "status": {
+                        "const": "reference_state_mismatch"
+                      }
+                    }
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "difference"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "percent_difference"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "percent_difference_reason"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "status": {
+                    "const": "insufficient_metadata"
+                  },
+                  "comparable": {
+                    "const": false
+                  },
+                  "gate": {
+                    "properties": {
+                      "status": {
+                        "const": "insufficient_metadata"
+                      }
+                    }
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "difference"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "percent_difference"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "percent_difference_reason"
+                      ]
+                    }
+                  ]
+                },
+                "required": [
+                  "missing_field"
+                ],
+                "oneOf": [
+                  {
+                    "properties": {
+                      "gate": {
+                        "properties": {
+                          "blocking_check": {
+                            "const": "initial_temperature"
+                          }
+                        }
+                      },
+                      "missing_field": {
+                        "const": "initial_temperature"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "gate": {
+                        "properties": {
+                          "blocking_check": {
+                            "const": "initial_pressure"
+                          }
+                        }
+                      },
+                      "missing_field": {
+                        "const": "initial_pressure"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "gate": {
+                        "properties": {
+                          "blocking_check": {
+                            "const": "density"
+                          }
+                        }
+                      },
+                      "missing_field": {
+                        "const": "density"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "gate": {
+                        "properties": {
+                          "blocking_check": {
+                            "const": "density_basis"
+                          }
+                        }
+                      },
+                      "missing_field": {
+                        "const": "density_basis"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "gate": {
+                        "properties": {
+                          "blocking_check": {
+                            "const": "case_revision"
+                          }
+                        }
+                      },
+                      "missing_field": {
+                        "const": "case_revision"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "gate": {
+                        "properties": {
+                          "blocking_check": {
+                            "const": "thermochemical_dataset"
+                          }
+                        }
+                      },
+                      "missing_field": {
+                        "const": "thermochemical_dataset"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "gate": {
+                        "properties": {
+                          "blocking_check": {
+                            "const": "model_or_eos"
+                          }
+                        }
+                      },
+                      "missing_field": {
+                        "const": "model_or_eos"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "gate": {
+                        "properties": {
+                          "blocking_check": {
+                            "const": "output_unit"
+                          }
+                        }
+                      },
+                      "missing_field": {
+                        "const": "unit"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "gate": {
+                        "properties": {
+                          "blocking_check": {
+                            "const": "sign_convention"
+                          }
+                        }
+                      },
+                      "missing_field": {
+                        "const": "sign_convention"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "gate": {
+                        "properties": {
+                          "blocking_check": {
+                            "const": "reference_state"
+                          }
+                        }
+                      },
+                      "missing_field": {
+                        "const": "reference_state"
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "gate": {
+                        "properties": {
+                          "blocking_check": {
+                            "const": "detonex_context"
+                          }
+                        }
+                      },
+                      "missing_field": {
+                        "const": "detonex_context"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "status",
+              "reference"
+            ],
+            "properties": {
+              "status": {
+                "const": "comparable"
+              },
+              "reference": {
+                "type": "object",
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "if": {
+              "properties": {
+                "reference": {
+                  "properties": {
+                    "value": {
+                      "const": 0
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "percent_difference",
+                "percent_difference_reason"
+              ],
+              "properties": {
+                "percent_difference": {
+                  "const": null
+                },
+                "percent_difference_reason": {
+                  "const": "not_defined_for_zero_reference"
+                }
+              }
+            },
+            "else": {
+              "required": [
+                "percent_difference",
+                "percent_difference_reason"
+              ],
+              "properties": {
+                "percent_difference": {
+                  "type": "number"
+                },
+                "percent_difference_reason": {
+                  "const": null
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "status_counts": {
       "type": "object",
@@ -357,6 +1005,183 @@
           "type": "null"
         }
       }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eligible",
+        "status",
+        "blocking_check"
+      ],
+      "properties": {
+        "eligible": {
+          "type": "boolean"
+        },
+        "status": {
+          "$ref": "#/$defs/comparison_status"
+        },
+        "blocking_check": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "reference_value",
+            "detonex_value",
+            "initial_temperature",
+            "initial_pressure",
+            "density",
+            "density_basis",
+            "case_revision",
+            "thermochemical_dataset",
+            "model_or_eos",
+            "output_unit",
+            "sign_convention",
+            "reference_state",
+            "detonex_context"
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "status": {
+              "const": "comparable"
+            },
+            "eligible": {
+              "const": true
+            },
+            "blocking_check": {
+              "enum": [
+                null
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "missing_reference"
+            },
+            "eligible": {
+              "const": false
+            },
+            "blocking_check": {
+              "enum": [
+                "reference_value"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "missing_detonex"
+            },
+            "eligible": {
+              "const": false
+            },
+            "blocking_check": {
+              "enum": [
+                "detonex_value"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "input_mismatch"
+            },
+            "eligible": {
+              "const": false
+            },
+            "blocking_check": {
+              "enum": [
+                "initial_temperature",
+                "initial_pressure",
+                "density",
+                "density_basis",
+                "case_revision",
+                "thermochemical_dataset",
+                "model_or_eos"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "unit_mismatch"
+            },
+            "eligible": {
+              "const": false
+            },
+            "blocking_check": {
+              "enum": [
+                "output_unit"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "sign_convention_mismatch"
+            },
+            "eligible": {
+              "const": false
+            },
+            "blocking_check": {
+              "enum": [
+                "sign_convention"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "reference_state_mismatch"
+            },
+            "eligible": {
+              "const": false
+            },
+            "blocking_check": {
+              "enum": [
+                "reference_state"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "insufficient_metadata"
+            },
+            "eligible": {
+              "const": false
+            },
+            "blocking_check": {
+              "enum": [
+                "initial_temperature",
+                "initial_pressure",
+                "density",
+                "density_basis",
+                "case_revision",
+                "thermochemical_dataset",
+                "model_or_eos",
+                "output_unit",
+                "sign_convention",
+                "reference_state",
+                "detonex_context"
+              ]
+            }
+          }
+        }
+      ]
     }
   }
 }

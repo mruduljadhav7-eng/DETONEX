@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { validateDetonexComparisonContext } from "./validate-detonex-comparison-context.mjs";
 
 import {
   buildValidationReport,
@@ -15,10 +16,11 @@ import {
 
 const referenceCasePath = process.argv[2];
 const recordedOutputsPath = process.argv[3];
+const comparisonContextPath = process.argv[4];
 
-if (!referenceCasePath || !recordedOutputsPath) {
+if (!referenceCasePath || !recordedOutputsPath || process.argv.length > 5) {
   console.error(
-    "Usage: node validation/references/generate-validation-report.mjs <reference-case.json> <recorded-outputs.json>",
+    "Usage: node validation/references/generate-validation-report.mjs <reference-case.json> <recorded-outputs.json> [detonex-comparison-context.json]",
   );
 
   process.exit(2);
@@ -110,6 +112,16 @@ if (!recordedOutputValidation.valid) {
 
   process.exitCode = 1;
 } else {
+  let detonexContext = null;
+  if (comparisonContextPath) {
+    detonexContext = await readJson(comparisonContextPath, "DETONEX comparison context");
+    const contextValidation = validateDetonexComparisonContext(detonexContext);
+    if (!contextValidation.valid) {
+      console.error("DETONEX comparison context failed validation:");
+      for (const error of contextValidation.errors) console.error(error);
+      process.exit(1);
+    }
+  }
   const report =
     buildValidationReport({
       referenceCase,
@@ -117,8 +129,7 @@ if (!recordedOutputValidation.valid) {
       detonexOutputs:
         recordedOutputs.detonex_outputs,
 
-      inputEquivalence:
-        recordedOutputs.input_equivalence,
+      detonexContext,
 
       detonexProvenance:
         recordedOutputs.provenance,

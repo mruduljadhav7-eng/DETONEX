@@ -98,6 +98,16 @@ function referenceCase() {
   };
 }
 
+function detonexContext() {
+  const reference = referenceCase();
+  const { case_revision, thermochemical_dataset, model_or_eos } = reference.comparison_context;
+  return {
+    schema_version: "1.0.0",
+    conditions: reference.conditions,
+    comparison_context: { case_revision, thermochemical_dataset, model_or_eos },
+  };
+}
+
 function recordedOutputs() {
   return {
     schema_version: "1.0.0",
@@ -171,12 +181,16 @@ test(
         "utf8",
       );
 
+      const contextPath = join(directory, "context.json");
+      await writeFile(contextPath, JSON.stringify(detonexContext()));
+
       const result = spawnSync(
         process.execPath,
         [
           cliPath,
           referencePath,
           outputsPath,
+          contextPath,
         ],
         {
           encoding: "utf8",
@@ -547,9 +561,12 @@ test(
         "utf8",
       );
 
+      const contextPath = join(directory, "context.json");
+      await writeFile(contextPath, JSON.stringify(detonexContext()));
+
       const result = spawnSync(
         process.execPath,
-        [cliPath, referencePath, outputsPath],
+        [cliPath, referencePath, outputsPath, contextPath],
         { encoding: "utf8" },
       );
 

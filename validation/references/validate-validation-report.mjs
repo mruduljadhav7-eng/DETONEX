@@ -26,6 +26,14 @@ const MISMATCH_FIELDS = new Set([
 ]);
 
 const MISSING_FIELDS = new Set([
+  "detonex_context",
+  "initial_temperature",
+  "initial_pressure",
+  "density",
+  "density_basis",
+  "case_revision",
+  "thermochemical_dataset",
+  "model_or_eos",
   "input_equivalence.initial_temperature",
   "input_equivalence.initial_pressure",
   "input_equivalence.density",
@@ -39,6 +47,7 @@ const MISSING_FIELDS = new Set([
 ]);
 
 const COMPARISON_FIELDS = new Set([
+  "gate",
   "property",
   "detonex",
   "reference",
@@ -191,6 +200,56 @@ function validateQuantity(
   }
 }
 
+function validateGate(comparison, path, errors) {
+  const gate = comparison.gate;
+  if (!isObject(gate)) {
+    errors.push(path + ".gate must be an object");
+    return;
+  }
+  const fields = ["eligible", "status", "blocking_check"];
+  rejectUnexpectedKeys(gate, new Set(fields), path + ".gate", errors);
+  for (const field of fields) {
+    if (!Object.hasOwn(gate, field)) errors.push(path + ".gate." + field + " is required");
+  }
+  if (!COMPARISON_STATUSES.has(gate.status) || gate.status !== comparison.status) {
+    errors.push(path + ".gate.status must be recognized and match comparison status");
+  }
+  if (typeof gate.eligible !== "boolean" || gate.eligible !== (gate.status === "comparable")
+      || gate.eligible !== comparison.comparable) {
+    errors.push(path + ".gate.eligible must match status and comparable");
+  }
+  const blockingChecks = {
+    comparable: [null],
+    missing_reference: ["reference_value"],
+    missing_detonex: ["detonex_value"],
+    input_mismatch: [...MISMATCH_FIELDS],
+    unit_mismatch: ["output_unit"],
+    sign_convention_mismatch: ["sign_convention"],
+    reference_state_mismatch: ["reference_state"],
+    insufficient_metadata: [...MISMATCH_FIELDS, "output_unit", "sign_convention", "reference_state", "detonex_context"],
+  };
+  if (!Object.hasOwn(blockingChecks, gate.status)
+      || !blockingChecks[gate.status].includes(gate.blocking_check)) {
+    errors.push(path + ".gate.blocking_check is not valid for gate status");
+  }
+  if (gate.status === "input_mismatch" && comparison.mismatch_field !== gate.blocking_check) {
+    errors.push(path + ".mismatch_field must match gate.blocking_check");
+  }
+  if (gate.status === "insufficient_metadata"
+      && comparison.missing_field !== (gate.blocking_check === "output_unit" ? "unit" : gate.blocking_check)) {
+    errors.push(path + ".missing_field must match gate.blocking_check");
+  }
+  if (gate.eligible === true) {
+    if (!isFiniteNumber(comparison.reference?.value) || !isFiniteNumber(comparison.detonex?.value)) {
+      errors.push(path + ".gate eligibility requires finite result values");
+    }
+    if (!isNonEmptyString(comparison.reference?.unit) || !isNonEmptyString(comparison.detonex?.unit)
+        || comparison.reference.unit !== comparison.detonex.unit) {
+      errors.push(path + ".gate eligibility requires matching non-empty output units");
+    }
+  }
+}
+
 function validateComparison(
   comparison,
   index,
@@ -256,6 +315,8 @@ function validateComparison(
       `${path}.comparable must match status`,
     );
   }
+
+  if ("gate" in comparison) validateGate(comparison, path, errors);
 
   if ("mismatch_field" in comparison) {
     if (
@@ -352,6 +413,32 @@ function validateComparison(
       errors.push(
         `${path}.percent_difference_reason is not recognized`,
       );
+    }
+
+    // Representation checks only: do not recalculate or approximate results.
+    const referenceValue = comparison.reference?.value;
+    if (referenceValue === 0) {
+      if (comparison.percent_difference !== null) {
+        errors.push(
+          `${path}.percent_difference must be null for a zero reference`,
+        );
+      }
+      if (comparison.percent_difference_reason !== "not_defined_for_zero_reference") {
+        errors.push(
+          `${path}.percent_difference_reason must equal "not_defined_for_zero_reference" for a zero reference`,
+        );
+      }
+    } else if (isFiniteNumber(referenceValue)) {
+      if (comparison.percent_difference === null) {
+        errors.push(
+          `${path}.percent_difference must be a finite number for a nonzero reference`,
+        );
+      }
+      if (comparison.percent_difference_reason !== null) {
+        errors.push(
+          `${path}.percent_difference_reason must be null for a nonzero reference`,
+        );
+      }
     }
   } else {
     for (const field of [

@@ -83,6 +83,16 @@ function referenceCase() {
   };
 }
 
+function detonexContext() {
+  const reference = referenceCase();
+  const { case_revision, thermochemical_dataset, model_or_eos } = reference.comparison_context;
+  return {
+    schema_version: "1.0.0",
+    conditions: reference.conditions,
+    comparison_context: { case_revision, thermochemical_dataset, model_or_eos },
+  };
+}
+
 function detonexOutputs() {
   return [
     {
@@ -110,6 +120,7 @@ function detonexProvenance() {
 test("builds a comparable structured report", () => {
   const report = buildValidationReport({
     referenceCase: referenceCase(),
+    detonexContext: detonexContext(),
     detonexOutputs: detonexOutputs(),
     inputEquivalence: equivalentInputs(),
   });
@@ -141,6 +152,7 @@ test("builds a comparable structured report", () => {
 test("missing DETONEX property is reported", () => {
   const report = buildValidationReport({
     referenceCase: referenceCase(),
+    detonexContext: detonexContext(),
     detonexOutputs: [],
     inputEquivalence: equivalentInputs(),
   });
@@ -162,6 +174,7 @@ test("unit mismatch remains non-comparable", () => {
 
   const report = buildValidationReport({
     referenceCase: referenceCase(),
+    detonexContext: detonexContext(),
     detonexOutputs: outputs,
     inputEquivalence: equivalentInputs(),
   });
@@ -182,10 +195,13 @@ test("unit mismatch remains non-comparable", () => {
 
 test("input mismatch propagates into report", () => {
   const inputs = equivalentInputs();
-  inputs.density_basis = false;
+  inputs.density_basis = true;
+  const context = detonexContext();
+  context.conditions.density.basis = "loaded_charge";
 
   const report = buildValidationReport({
     referenceCase: referenceCase(),
+    detonexContext: context,
     detonexOutputs: detonexOutputs(),
     inputEquivalence: inputs,
   });
@@ -231,6 +247,7 @@ test("duplicate DETONEX properties are rejected", () => {
 
   const report = buildValidationReport({
     referenceCase: referenceCase(),
+    detonexContext: detonexContext(),
     detonexOutputs: duplicate,
     inputEquivalence: equivalentInputs(),
   });
@@ -255,6 +272,7 @@ test(
     const report =
       buildValidationReport({
         referenceCase: referenceCase(),
+        detonexContext: detonexContext(),
 
         detonexOutputs:
           detonexOutputs(),
