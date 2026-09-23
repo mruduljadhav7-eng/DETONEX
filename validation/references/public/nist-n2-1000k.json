@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "nist-srd69-n2-gas-1000k",
+  "data_sensitivity": "public",
+  "source": {
+    "name": "NIST Chemistry WebBook, SRD 69",
+    "version": "SRD 69",
+    "source_case_id": "N2 gas standard-state table row at 1000 K",
+    "citation": "NIST Chemistry WebBook, Standard Reference Database 69; Nitrogen (molecular nitrogen, N2; CAS Registry Number 7727-37-9). Chase, M.W., Jr., NIST-JANAF Thermochemical Tables, Fourth Edition, J. Phys. Chem. Ref. Data, Monograph 9, 1998.",
+    "url": null,
+    "accessed_on": "2026-09-23"
+  },
+  "conditions": {
+    "initial_temperature": {
+      "value": 1000,
+      "unit": "K"
+    },
+    "initial_pressure": {
+      "value": 1,
+      "unit": "bar"
+    },
+    "density": {
+      "value": null,
+      "unit": null,
+      "basis": "not_applicable"
+    }
+  },
+  "comparison_context": {
+    "case_revision": "nist-srd69-n2-gas-1000k",
+    "thermochemical_dataset": "NIST Chemistry WebBook SRD 69 / Chase 1998",
+    "model_or_eos": "standard-state gas thermochemistry table",
+    "sign_convention": "not_applicable",
+    "reference_state": "gas standard state, 1 bar"
+  },
+  "reference_outputs": [
+    {
+      "property": "molecular_weight",
+      "value": 28.0134,
+      "unit": "g/mol",
+      "sign_convention": "not_applicable",
+      "reference_state": "molecular nitrogen (N2); molecular-weight entry"
+    },
+    {
+      "property": "specific_heat_cp",
+      "value": 32.69,
+      "unit": "J/mol*K",
+      "sign_convention": "not_applicable",
+      "reference_state": "gas standard state, 1 bar; 1000 K"
+    },
+    {
+      "property": "entropy",
+      "value": 228.2,
+      "unit": "J/mol*K",
+      "sign_convention": "not_applicable",
+      "reference_state": "gas standard state, 1 bar; 1000 K"
+    }
+  ],
+  "comparison_status": "missing_detonex",
+  "comparison_notes": "Public benign reference seed. Values were transcribed from the cited public NIST table and WebBook molecular-weight entry, using only the source information supplied for checkpoint 45C. Cp denotes heat capacity and S° denotes entropy. No DETONEX output has been compared yet; this case is NOT evidence of DETONEX accuracy. No unit conversion, interpolation, additional-property calculation, uncertainty estimate, or acceptance criterion is supplied.",
+  "provenance": {
+    "recorded_at": "2026-09-23T00:00:00Z",
+    "detonex_commit": null,
+    "input_hash": null,
+    "reference_artifact_sha256": null
+  }
+}
