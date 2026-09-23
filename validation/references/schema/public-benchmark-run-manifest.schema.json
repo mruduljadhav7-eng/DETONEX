@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DETONEX public benchmark run manifest",
+  "$comment": "Identity association only. Runtime validation additionally rejects duplicate case IDs; the harness rejects IDs absent from the active catalogue. All artifacts must be reviewed public/non-sensitive files.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "runs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "recorded_output_path",
+          "comparison_context_path"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "recorded_output_path": {
+            "type": "string",
+            "pattern": "^validation/references/public/(?![\\s\\S]*\\.\\.)(?![\\s\\S]*[\\\\:\\u0000-\\u001f\\u007f<>\"|?*])(?:[^/]*[^/ .]/)*[^/]*[^/ .]$",
+            "description": "Repository-relative forward-slash path beneath validation/references/public/. No traversal, URLs, backslashes, control characters, or ambiguous trailing dots/spaces."
+          },
+          "comparison_context_path": {
+            "type": "string",
+            "pattern": "^validation/references/public/(?![\\s\\S]*\\.\\.)(?![\\s\\S]*[\\\\:\\u0000-\\u001f\\u007f<>\"|?*])(?:[^/]*[^/ .]/)*[^/]*[^/ .]$",
+            "description": "Repository-relative forward-slash path beneath validation/references/public/. No traversal, URLs, backslashes, control characters, or ambiguous trailing dots/spaces."
+          }
+        }
+      }
+    }
+  }
+}

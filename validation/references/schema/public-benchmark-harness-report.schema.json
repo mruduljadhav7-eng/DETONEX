@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DETONEX public benchmark harness report",
+  "$comment": "Software workflow only, never scientific acceptance. Runtime validation is mandatory for unique sorted case IDs, summary counts, case/report identity, and nested report semantics. Artifact digests record bytes; validation of this report alone does not reread files.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "catalogue",
+    "run_manifest",
+    "summary",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "catalogue": {
+      "$ref": "#/$defs/artifact"
+    },
+    "run_manifest": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/artifact"
+        }
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_active_cases",
+        "reference_only",
+        "comparison_generated",
+        "comparison_blocked"
+      ],
+      "properties": {
+        "total_active_cases": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reference_only": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "comparison_generated": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "comparison_blocked": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/reference_only"
+          },
+          {
+            "$ref": "#/$defs/comparison_case"
+          }
+        ]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "run_manifest": {
+            "const": null
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "cases": {
+            "items": {
+              "$ref": "#/$defs/reference_only"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^validation/references/public/(?![\\s\\S]*\\.\\.)(?![\\s\\S]*[\\\\:\\u0000-\\u001f\\u007f<>\"|?*])(?:[^/]*[^/ .]/)*[^/]*[^/ .]$",
+          "description": "Repository-relative forward-slash path beneath validation/references/public/. No traversal, URLs, backslashes, control characters, or ambiguous trailing dots/spaces."
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "reference_only": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "reference_case_path",
+        "reference_case_sha256",
+        "benchmark_state",
+        "comparison_status"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "reference_case_path": {
+          "type": "string",
+          "pattern": "^validation/references/public/(?![\\s\\S]*\\.\\.)(?![\\s\\S]*[\\\\:\\u0000-\\u001f\\u007f<>\"|?*])(?:[^/]*[^/ .]/)*[^/]*[^/ .]$",
+          "description": "Repository-relative forward-slash path beneath validation/references/public/. No traversal, URLs, backslashes, control characters, or ambiguous trailing dots/spaces."
+        },
+        "reference_case_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "benchmark_state": {
+          "const": "reference_only"
+        },
+        "comparison_status": {
+          "const": "missing_detonex"
+        }
+      }
+    },
+    "comparison_case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "reference_case_path",
+        "reference_case_sha256",
+        "benchmark_state",
+        "recorded_output",
+        "comparison_context",
+        "validation_report"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "reference_case_path": {
+          "type": "string",
+          "pattern": "^validation/references/public/(?![\\s\\S]*\\.\\.)(?![\\s\\S]*[\\\\:\\u0000-\\u001f\\u007f<>\"|?*])(?:[^/]*[^/ .]/)*[^/]*[^/ .]$",
+          "description": "Repository-relative forward-slash path beneath validation/references/public/. No traversal, URLs, backslashes, control characters, or ambiguous trailing dots/spaces."
+        },
+        "reference_case_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "benchmark_state": {
+          "enum": [
+            "comparison_generated",
+            "comparison_blocked"
+          ]
+        },
+        "recorded_output": {
+          "$ref": "#/$defs/artifact"
+        },
+        "comparison_context": {
+          "$ref": "#/$defs/artifact"
+        },
+        "validation_report": {
+          "allOf": [
+            {
+              "$ref": "validation-report.schema.json#/$defs/complete_report"
+            },
+            {
+              "properties": {
+                "comparisons": {
+                  "items": {
+                    "required": [
+                      "gate"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "benchmark_state": {
+                "const": "comparison_generated"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "validation_report": {
+                "properties": {
+                  "comparisons": {
+                    "minItems": 1,
+                    "items": {
+                      "properties": {
+                        "comparable": {
+                          "const": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "validation_report": {
+                "properties": {
+                  "comparisons": {
+                    "anyOf": [
+                      {
+                        "maxItems": 0
+                      },
+                      {
+                        "contains": {
+                          "required": [
+                            "comparable"
+                          ],
+                          "properties": {
+                            "comparable": {
+                              "const": false
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
