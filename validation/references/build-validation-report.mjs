@@ -1,6 +1,6 @@
 import {
-  classifyComparison,
-} from "./classify-comparability.mjs";
+  classifyGatedComparison,
+} from "./evaluate-comparison-gate.mjs";
 
 import {
   validateReferenceCase,
@@ -62,7 +62,7 @@ function validateDetonexOutputs(outputs) {
 export function buildValidationReport({
   referenceCase,
   detonexOutputs,
-  inputEquivalence,
+  detonexContext = null,
   detonexProvenance = null,
 }) {
   const referenceValidation =
@@ -114,25 +114,11 @@ export function buildValidationReport({
             reference_state: null,
           };
 
-        const classification = classifyComparison({
-          detonex: {
-            value: detonexOutput.value,
-            unit: detonexOutput.unit,
-            sign_convention:
-              detonexOutput.sign_convention,
-            reference_state:
-              detonexOutput.reference_state,
-          },
-          reference: {
-            value: referenceOutput.value,
-            unit: referenceOutput.unit,
-            sign_convention:
-              referenceOutput.sign_convention,
-            reference_state:
-              referenceOutput.reference_state,
-          },
-          input_equivalence:
-            inputEquivalence ?? {},
+        const classification = classifyGatedComparison({
+          referenceCase,
+          detonexContext,
+          detonexOutput,
+          referenceOutput,
         });
 
         return {

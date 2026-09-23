@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DETONEX actual comparison context",
+  "description": "Actual run metadata only. Unknown metadata does not authorize numerical comparison.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "conditions",
+    "comparison_context"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "initial_temperature",
+        "initial_pressure",
+        "density"
+      ],
+      "properties": {
+        "initial_temperature": {
+          "$ref": "#/$defs/quantity"
+        },
+        "initial_pressure": {
+          "$ref": "#/$defs/quantity"
+        },
+        "density": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "unit",
+            "basis"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "unit": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "\\S"
+            },
+            "basis": {
+              "enum": [
+                "loaded_charge",
+                "theoretical_mixture",
+                "reported_other",
+                "not_applicable",
+                "unknown"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "comparison_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_revision",
+        "thermochemical_dataset",
+        "model_or_eos"
+      ],
+      "properties": {
+        "case_revision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        },
+        "thermochemical_dataset": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        },
+        "model_or_eos": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    }
+  }
+}
