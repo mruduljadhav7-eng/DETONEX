@@ -1,0 +1,375 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DETONEX minimum target output coverage",
+  "description": "Metadata only, not results or scientific validation. Cross-reference integrity, ID uniqueness, and source attribution are also checked by validateParameterCoverage().",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "specification_scope",
+    "specification_status",
+    "source_families",
+    "parameters",
+    "structured_outputs",
+    "visualizations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "specification_scope": {
+      "const": "minimum_output_coverage"
+    },
+    "specification_status": {
+      "const": "target_only"
+    },
+    "source_families": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sourceFamily"
+      },
+      "minItems": 1
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/parameter"
+      },
+      "minItems": 1
+    },
+    "structured_outputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/structuredOutput"
+      },
+      "minItems": 1
+    },
+    "visualizations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/visualization"
+      },
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*(?![\\s\\S])"
+    },
+    "nonblank": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "requirement": {
+      "type": "string",
+      "enum": [
+        "required_when_applicable",
+        "context_metadata",
+        "diagnostic_metadata"
+      ]
+    },
+    "sourceFamily": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_family_id",
+        "display_name",
+        "evidence_scope",
+        "notes"
+      ],
+      "properties": {
+        "source_family_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "display_name": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "evidence_scope": {
+          "const": "observed_output_structure_only"
+        },
+        "notes": {
+          "$ref": "#/$defs/nonblank"
+        }
+      }
+    },
+    "sourceConcept": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_family_id",
+        "concept_id"
+      ],
+      "properties": {
+        "source_family_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "concept_id": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parameter_id",
+        "display_name",
+        "category",
+        "data_shape",
+        "requirement",
+        "source_families",
+        "source_concepts",
+        "contexts",
+        "observed_labels",
+        "observed_units",
+        "unit_semantics",
+        "presentation",
+        "notes"
+      ],
+      "properties": {
+        "parameter_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "display_name": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "thermodynamic_state",
+            "transport",
+            "rocket_performance",
+            "reactant_context",
+            "detonation",
+            "product_properties"
+          ]
+        },
+        "data_shape": {
+          "type": "string",
+          "enum": [
+            "scalar",
+            "scalar_by_station",
+            "scalar_with_multiple_bases",
+            "ratio",
+            "species_series"
+          ]
+        },
+        "requirement": {
+          "$ref": "#/$defs/requirement"
+        },
+        "source_families": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "source_concepts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceConcept"
+          },
+          "minItems": 1
+        },
+        "contexts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "observed_labels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonblank"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "observed_units": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonblank"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "unit_semantics": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "presentation": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "table",
+              "graph",
+              "provenance",
+              "diagnostic"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "notes": {
+          "$ref": "#/$defs/nonblank"
+        }
+      }
+    },
+    "column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "column_id",
+        "display_name",
+        "observed_units",
+        "unit_semantics"
+      ],
+      "properties": {
+        "column_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "display_name": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "observed_units": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonblank"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "unit_semantics": {
+          "$ref": "#/$defs/nonblank"
+        }
+      }
+    },
+    "structuredOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "structured_output_id",
+        "display_name",
+        "data_shape",
+        "requirement",
+        "source_families",
+        "dimensions",
+        "dynamic_species",
+        "columns",
+        "related_parameter_ids",
+        "notes"
+      ],
+      "properties": {
+        "structured_output_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "display_name": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "data_shape": {
+          "type": "string",
+          "enum": [
+            "species_series",
+            "provenance_record",
+            "diagnostic_series"
+          ]
+        },
+        "requirement": {
+          "$ref": "#/$defs/requirement"
+        },
+        "source_families": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "dimensions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "dynamic_species": {
+          "type": "boolean"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/column"
+          },
+          "minItems": 1
+        },
+        "related_parameter_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "notes": {
+          "$ref": "#/$defs/nonblank"
+        }
+      }
+    },
+    "visualization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "visualization_id",
+        "display_name",
+        "requirement",
+        "source_or_requirement_origin",
+        "related_parameter_ids",
+        "related_structured_output_ids",
+        "notes"
+      ],
+      "properties": {
+        "visualization_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "display_name": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "requirement": {
+          "type": "string",
+          "enum": [
+            "required_when_applicable",
+            "required_when_supported_by_validated_model"
+          ]
+        },
+        "source_or_requirement_origin": {
+          "$ref": "#/$defs/identifier"
+        },
+        "related_parameter_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "related_structured_output_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "notes": {
+          "$ref": "#/$defs/nonblank"
+        }
+      }
+    }
+  }
+}

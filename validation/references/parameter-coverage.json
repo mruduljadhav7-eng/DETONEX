@@ -1,0 +1,1994 @@
+{
+  "schema_version": "1.0.0",
+  "specification_scope": "minimum_output_coverage",
+  "specification_status": "target_only",
+  "source_families": [
+    {
+      "source_family_id": "nasa_cea_example",
+      "display_name": "Supplied NASA CEA examples",
+      "evidence_scope": "observed_output_structure_only",
+      "notes": "Labels, station layout, and output concepts only; no numerical equivalence, endorsement, or validation is asserted."
+    },
+    {
+      "source_family_id": "explo5_example",
+      "display_name": "Supplied EXPLO5 example",
+      "evidence_scope": "observed_output_structure_only",
+      "notes": "Output concepts and presentation structure only; no numerical equivalence, endorsement, or validation is asserted."
+    }
+  ],
+  "parameters": [
+    {
+      "parameter_id": "pressure",
+      "display_name": "Pressure",
+      "category": "thermodynamic_state",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example",
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "pressure"
+        },
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "detonation_pressure"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit",
+        "cj"
+      ],
+      "observed_labels": [
+        "P"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison. The EXPLO5 concept is represented in CJ product context, not as a duplicate canonical quantity."
+    },
+    {
+      "parameter_id": "temperature",
+      "display_name": "Temperature",
+      "category": "thermodynamic_state",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example",
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "temperature"
+        },
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "detonation_temperature"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit",
+        "cj"
+      ],
+      "observed_labels": [
+        "T"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison. The EXPLO5 concept is represented in CJ product context, not as a duplicate canonical quantity."
+    },
+    {
+      "parameter_id": "density",
+      "display_name": "Density",
+      "category": "thermodynamic_state",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example",
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "density"
+        },
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "product_density"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit",
+        "cj"
+      ],
+      "observed_labels": [
+        "RHO"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison. The EXPLO5 concept is represented in CJ product context, not as a duplicate canonical quantity."
+    },
+    {
+      "parameter_id": "enthalpy",
+      "display_name": "Enthalpy",
+      "category": "thermodynamic_state",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "enthalpy"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [
+        "H"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison."
+    },
+    {
+      "parameter_id": "internal_energy",
+      "display_name": "Internal Energy",
+      "category": "thermodynamic_state",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "internal_energy"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [
+        "U"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Thermodynamic station internal energy: source basis is not supplied. Do not equate it with either explicit product energy basis until units, convention, and reference state are reviewed."
+    },
+    {
+      "parameter_id": "gibbs_energy",
+      "display_name": "Gibbs Energy",
+      "category": "thermodynamic_state",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "gibbs_energy"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [
+        "G"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison."
+    },
+    {
+      "parameter_id": "entropy",
+      "display_name": "Entropy",
+      "category": "thermodynamic_state",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example",
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "entropy"
+        },
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "product_entropy"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit",
+        "cj"
+      ],
+      "observed_labels": [
+        "S"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison. The EXPLO5 concept is represented in CJ product context, not as a duplicate canonical quantity."
+    },
+    {
+      "parameter_id": "moles_per_mass_or_reciprocal_molecular_quantity",
+      "display_name": "Moles Per Mass Or Reciprocal Molecular Quantity",
+      "category": "thermodynamic_state",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "moles_per_mass_or_reciprocal_molecular_quantity"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [
+        "M, (1/n)"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "The exact meaning and basis of M, (1/n) remain unresolved; do not equate this label with molecular_weight."
+    },
+    {
+      "parameter_id": "molecular_weight",
+      "display_name": "Molecular Weight",
+      "category": "thermodynamic_state",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "molecular_weight"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [
+        "MW",
+        "MOL WT"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison."
+    },
+    {
+      "parameter_id": "log_volume_pressure_derivative_at_constant_temperature",
+      "display_name": "Log Volume Pressure Derivative At Constant Temperature",
+      "category": "thermodynamic_state",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "log_volume_pressure_derivative_at_constant_temperature"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [
+        "(dLV/dLP)t"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison."
+    },
+    {
+      "parameter_id": "log_volume_temperature_derivative_at_constant_pressure",
+      "display_name": "Log Volume Temperature Derivative At Constant Pressure",
+      "category": "thermodynamic_state",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "log_volume_temperature_derivative_at_constant_pressure"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [
+        "(dLV/dLT)p"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison."
+    },
+    {
+      "parameter_id": "specific_heat_cp",
+      "display_name": "Specific Heat Cp",
+      "category": "thermodynamic_state",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "specific_heat_cp"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [
+        "Cp"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison."
+    },
+    {
+      "parameter_id": "specific_heat_ratio",
+      "display_name": "Specific Heat Ratio",
+      "category": "thermodynamic_state",
+      "data_shape": "ratio",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "specific_heat_ratio"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [
+        "GAMMAs"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison."
+    },
+    {
+      "parameter_id": "sound_velocity",
+      "display_name": "Sound Velocity",
+      "category": "thermodynamic_state",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example",
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "sound_velocity"
+        },
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "sound_velocity"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit",
+        "cj"
+      ],
+      "observed_labels": [
+        "SON VEL"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison. The EXPLO5 concept is represented in CJ product context, not as a duplicate canonical quantity."
+    },
+    {
+      "parameter_id": "mach_number",
+      "display_name": "Mach Number",
+      "category": "thermodynamic_state",
+      "data_shape": "ratio",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "mach_number"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [
+        "MACH NUMBER"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison."
+    },
+    {
+      "parameter_id": "pressure_ratio",
+      "display_name": "Pressure Ratio",
+      "category": "thermodynamic_state",
+      "data_shape": "ratio",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "pressure_ratio"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [
+        "Pinf/P"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison."
+    },
+    {
+      "parameter_id": "viscosity",
+      "display_name": "Viscosity",
+      "category": "transport",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "viscosity"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [
+        "VISC"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison."
+    },
+    {
+      "parameter_id": "equilibrium_specific_heat_cp",
+      "display_name": "Equilibrium Specific Heat Cp",
+      "category": "transport",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "equilibrium_specific_heat_cp"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Transport concept under WITH EQUILIBRIUM REACTIONS; retain the reaction assumption and station context."
+    },
+    {
+      "parameter_id": "equilibrium_thermal_conductivity",
+      "display_name": "Equilibrium Thermal Conductivity",
+      "category": "transport",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "equilibrium_thermal_conductivity"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Transport concept under WITH EQUILIBRIUM REACTIONS; retain the reaction assumption and station context."
+    },
+    {
+      "parameter_id": "equilibrium_prandtl_number",
+      "display_name": "Equilibrium Prandtl Number",
+      "category": "transport",
+      "data_shape": "ratio",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "equilibrium_prandtl_number"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Transport concept under WITH EQUILIBRIUM REACTIONS; retain the reaction assumption and station context."
+    },
+    {
+      "parameter_id": "frozen_specific_heat_cp",
+      "display_name": "Frozen Specific Heat Cp",
+      "category": "transport",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "frozen_specific_heat_cp"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Transport concept under WITH FROZEN REACTIONS; retain the reaction assumption and station context."
+    },
+    {
+      "parameter_id": "frozen_thermal_conductivity",
+      "display_name": "Frozen Thermal Conductivity",
+      "category": "transport",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "frozen_thermal_conductivity"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Transport concept under WITH FROZEN REACTIONS; retain the reaction assumption and station context."
+    },
+    {
+      "parameter_id": "frozen_prandtl_number",
+      "display_name": "Frozen Prandtl Number",
+      "category": "transport",
+      "data_shape": "ratio",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "frozen_prandtl_number"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Transport concept under WITH FROZEN REACTIONS; retain the reaction assumption and station context."
+    },
+    {
+      "parameter_id": "area_ratio",
+      "display_name": "Area Ratio",
+      "category": "rocket_performance",
+      "data_shape": "ratio",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "area_ratio"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [
+        "Ae/At"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison."
+    },
+    {
+      "parameter_id": "characteristic_velocity",
+      "display_name": "Characteristic Velocity",
+      "category": "rocket_performance",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "characteristic_velocity"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [
+        "CSTAR"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison."
+    },
+    {
+      "parameter_id": "thrust_coefficient",
+      "display_name": "Thrust Coefficient",
+      "category": "rocket_performance",
+      "data_shape": "ratio",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "thrust_coefficient"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [
+        "CF"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison."
+    },
+    {
+      "parameter_id": "vacuum_impulse_velocity",
+      "display_name": "Vacuum Impulse Velocity",
+      "category": "rocket_performance",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "vacuum_impulse_velocity"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [
+        "Ivac"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison."
+    },
+    {
+      "parameter_id": "specific_impulse_velocity_form",
+      "display_name": "Specific Impulse Velocity Form",
+      "category": "rocket_performance",
+      "data_shape": "scalar_by_station",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "nasa_cea_example",
+          "concept_id": "specific_impulse_velocity_form"
+        }
+      ],
+      "contexts": [
+        "chamber",
+        "throat",
+        "exit"
+      ],
+      "observed_labels": [
+        "Isp"
+      ],
+      "observed_units": [],
+      "unit_semantics": "Velocity form in the supplied example; exact velocity unit unresolved. Do not reinterpret or convert Isp to seconds.",
+      "presentation": [
+        "table",
+        "graph"
+      ],
+      "notes": "Report the applicable station context; units, basis, conventions, and reference state require explicit resolution before comparison."
+    },
+    {
+      "parameter_id": "reactant_molecular_weight",
+      "display_name": "Reactant Molecular Weight",
+      "category": "reactant_context",
+      "data_shape": "scalar",
+      "requirement": "context_metadata",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "reactant_molecular_weight"
+        }
+      ],
+      "contexts": [
+        "reactant"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "provenance"
+      ],
+      "notes": "Retain the source concept and context; this target requirement makes no claim that a calculation exists or has been validated."
+    },
+    {
+      "parameter_id": "reactant_density",
+      "display_name": "Reactant Density",
+      "category": "reactant_context",
+      "data_shape": "scalar",
+      "requirement": "context_metadata",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "reactant_density"
+        }
+      ],
+      "contexts": [
+        "reactant"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "provenance"
+      ],
+      "notes": "Retain the source concept and context; this target requirement makes no claim that a calculation exists or has been validated."
+    },
+    {
+      "parameter_id": "initial_pressure",
+      "display_name": "Initial Pressure",
+      "category": "reactant_context",
+      "data_shape": "scalar",
+      "requirement": "context_metadata",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "initial_pressure"
+        }
+      ],
+      "contexts": [
+        "initial"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "provenance"
+      ],
+      "notes": "Retain the source concept and context; this target requirement makes no claim that a calculation exists or has been validated."
+    },
+    {
+      "parameter_id": "oxygen_balance",
+      "display_name": "Oxygen Balance",
+      "category": "reactant_context",
+      "data_shape": "scalar",
+      "requirement": "context_metadata",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "oxygen_balance"
+        }
+      ],
+      "contexts": [
+        "reactant"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "provenance"
+      ],
+      "notes": "Retain the source concept and context; this target requirement makes no claim that a calculation exists or has been validated."
+    },
+    {
+      "parameter_id": "enthalpy_of_formation",
+      "display_name": "Enthalpy Of Formation",
+      "category": "reactant_context",
+      "data_shape": "scalar",
+      "requirement": "context_metadata",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "enthalpy_of_formation"
+        }
+      ],
+      "contexts": [
+        "reactant"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "provenance"
+      ],
+      "notes": "Retain the source concept and context; this target requirement makes no claim that a calculation exists or has been validated."
+    },
+    {
+      "parameter_id": "energy_of_formation",
+      "display_name": "Energy Of Formation",
+      "category": "reactant_context",
+      "data_shape": "scalar",
+      "requirement": "context_metadata",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "energy_of_formation"
+        }
+      ],
+      "contexts": [
+        "reactant"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "table",
+        "provenance"
+      ],
+      "notes": "Preserve the stated physical quantity and basis. Formation, product internal energy, and compression energy are distinct concepts; no conversions or reference states are prescribed."
+    },
+    {
+      "parameter_id": "heat_of_detonation",
+      "display_name": "Heat Of Detonation",
+      "category": "detonation",
+      "data_shape": "scalar",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "heat_of_detonation"
+        }
+      ],
+      "contexts": [
+        "cj"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Retain the source concept and context; this target requirement makes no claim that a calculation exists or has been validated."
+    },
+    {
+      "parameter_id": "detonation_velocity",
+      "display_name": "Detonation Velocity",
+      "category": "detonation",
+      "data_shape": "scalar",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "detonation_velocity"
+        }
+      ],
+      "contexts": [
+        "cj"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Retain the source concept and context; this target requirement makes no claim that a calculation exists or has been validated."
+    },
+    {
+      "parameter_id": "particle_velocity",
+      "display_name": "Particle Velocity",
+      "category": "detonation",
+      "data_shape": "scalar",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "particle_velocity"
+        }
+      ],
+      "contexts": [
+        "cj"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Retain the source concept and context; this target requirement makes no claim that a calculation exists or has been validated."
+    },
+    {
+      "parameter_id": "product_specific_volume",
+      "display_name": "Product Specific Volume",
+      "category": "detonation",
+      "data_shape": "scalar",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "product_specific_volume"
+        }
+      ],
+      "contexts": [
+        "cj"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Retain the source concept and context; this target requirement makes no claim that a calculation exists or has been validated."
+    },
+    {
+      "parameter_id": "detonation_gamma",
+      "display_name": "Detonation Gamma",
+      "category": "detonation",
+      "data_shape": "ratio",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "detonation_gamma"
+        }
+      ],
+      "contexts": [
+        "cj"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Retain the source concept and context; this target requirement makes no claim that a calculation exists or has been validated."
+    },
+    {
+      "parameter_id": "gaseous_product_amount",
+      "display_name": "Gaseous Product Amount",
+      "category": "product_properties",
+      "data_shape": "scalar",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "gaseous_product_amount"
+        }
+      ],
+      "contexts": [
+        "cj"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Retain the source concept and context; this target requirement makes no claim that a calculation exists or has been validated."
+    },
+    {
+      "parameter_id": "condensed_product_amount",
+      "display_name": "Condensed Product Amount",
+      "category": "product_properties",
+      "data_shape": "scalar",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "condensed_product_amount"
+        }
+      ],
+      "contexts": [
+        "cj"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Retain the source concept and context; this target requirement makes no claim that a calculation exists or has been validated."
+    },
+    {
+      "parameter_id": "gas_volume_at_stp",
+      "display_name": "Gas Volume At Stp",
+      "category": "product_properties",
+      "data_shape": "scalar",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "gas_volume_at_stp"
+        }
+      ],
+      "contexts": [
+        "cj"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "The STP convention must be stated explicitly; no standard-state values are prescribed."
+    },
+    {
+      "parameter_id": "mean_molecular_mass_gaseous_products",
+      "display_name": "Mean Molecular Mass Gaseous Products",
+      "category": "product_properties",
+      "data_shape": "scalar",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "mean_molecular_mass_gaseous_products"
+        }
+      ],
+      "contexts": [
+        "cj"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Retain the source concept and context; this target requirement makes no claim that a calculation exists or has been validated."
+    },
+    {
+      "parameter_id": "mean_molecular_mass_condensed_products",
+      "display_name": "Mean Molecular Mass Condensed Products",
+      "category": "product_properties",
+      "data_shape": "scalar",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "mean_molecular_mass_condensed_products"
+        }
+      ],
+      "contexts": [
+        "cj"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Retain the source concept and context; this target requirement makes no claim that a calculation exists or has been validated."
+    },
+    {
+      "parameter_id": "mean_molecular_mass_all_products",
+      "display_name": "Mean Molecular Mass All Products",
+      "category": "product_properties",
+      "data_shape": "scalar",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "mean_molecular_mass_all_products"
+        }
+      ],
+      "contexts": [
+        "cj"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Exact observed unit string not supplied; unresolved. Do not infer units or reference states.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Retain the source concept and context; this target requirement makes no claim that a calculation exists or has been validated."
+    },
+    {
+      "parameter_id": "product_internal_energy_mass_basis",
+      "display_name": "Product Internal Energy Mass Basis",
+      "category": "product_properties",
+      "data_shape": "scalar",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "product_internal_energy_mass_basis"
+        }
+      ],
+      "contexts": [
+        "cj"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Mass basis is explicit; exact unit and reference state unresolved.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Preserve the stated physical quantity and basis. Formation, product internal energy, and compression energy are distinct concepts; no conversions or reference states are prescribed."
+    },
+    {
+      "parameter_id": "product_internal_energy_volume_basis",
+      "display_name": "Product Internal Energy Volume Basis",
+      "category": "product_properties",
+      "data_shape": "scalar",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "product_internal_energy_volume_basis"
+        }
+      ],
+      "contexts": [
+        "cj"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Volume basis is explicit; exact unit and reference state unresolved.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Preserve the stated physical quantity and basis. Formation, product internal energy, and compression energy are distinct concepts; no conversions or reference states are prescribed."
+    },
+    {
+      "parameter_id": "compression_energy_mass_basis",
+      "display_name": "Compression Energy Mass Basis",
+      "category": "product_properties",
+      "data_shape": "scalar",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "compression_energy_mass_basis"
+        }
+      ],
+      "contexts": [
+        "cj"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Mass basis is explicit; exact unit and reference state unresolved.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Preserve the stated physical quantity and basis. Formation, product internal energy, and compression energy are distinct concepts; no conversions or reference states are prescribed."
+    },
+    {
+      "parameter_id": "compression_energy_volume_basis",
+      "display_name": "Compression Energy Volume Basis",
+      "category": "product_properties",
+      "data_shape": "scalar",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "explo5_example"
+      ],
+      "source_concepts": [
+        {
+          "source_family_id": "explo5_example",
+          "concept_id": "compression_energy_volume_basis"
+        }
+      ],
+      "contexts": [
+        "cj"
+      ],
+      "observed_labels": [],
+      "observed_units": [],
+      "unit_semantics": "Volume basis is explicit; exact unit and reference state unresolved.",
+      "presentation": [
+        "summary",
+        "table",
+        "graph"
+      ],
+      "notes": "Preserve the stated physical quantity and basis. Formation, product internal energy, and compression energy are distinct concepts; no conversions or reference states are prescribed."
+    }
+  ],
+  "structured_outputs": [
+    {
+      "structured_output_id": "species_mole_fractions",
+      "display_name": "Species Mole Fractions",
+      "data_shape": "species_series",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "nasa_cea_example"
+      ],
+      "dimensions": [
+        "station",
+        "species"
+      ],
+      "dynamic_species": true,
+      "columns": [
+        {
+          "column_id": "species_identifier",
+          "display_name": "Species Identifier",
+          "observed_units": [],
+          "unit_semantics": "Metadata only; no numerical value or unit is prescribed."
+        },
+        {
+          "column_id": "mole_fraction",
+          "display_name": "Mole Fraction",
+          "observed_units": [],
+          "unit_semantics": "Mole-fraction semantics; exact printed unit string was not supplied."
+        }
+      ],
+      "related_parameter_ids": [],
+      "notes": "Dynamic species membership across chamber, throat, and exit. Preserve station context; omitted or excluded species are not zero."
+    },
+    {
+      "structured_output_id": "detonation_product_composition",
+      "display_name": "Detonation Product Composition",
+      "data_shape": "species_series",
+      "requirement": "required_when_applicable",
+      "source_families": [
+        "explo5_example"
+      ],
+      "dimensions": [
+        "species"
+      ],
+      "dynamic_species": true,
+      "columns": [
+        {
+          "column_id": "species_identifier",
+          "display_name": "Species Identifier",
+          "observed_units": [],
+          "unit_semantics": "Metadata only; no numerical value or unit is prescribed."
+        },
+        {
+          "column_id": "mol_per_mol_source",
+          "display_name": "Mol Per Mol Source",
+          "observed_units": [
+            "mol/mol explosive"
+          ],
+          "unit_semantics": "Observed source-normalized amount; retain the source basis explicitly."
+        },
+        {
+          "column_id": "mol_per_mass_source",
+          "display_name": "Mol Per Mass Source",
+          "observed_units": [
+            "mol/kg source"
+          ],
+          "unit_semantics": "Observed source-mass-normalized amount; retain the source basis explicitly."
+        },
+        {
+          "column_id": "mole_percent",
+          "display_name": "Mole Percent",
+          "observed_units": [],
+          "unit_semantics": "Mole-percent semantics; exact printed unit string not supplied."
+        },
+        {
+          "column_id": "mass_percent",
+          "display_name": "Mass Percent",
+          "observed_units": [],
+          "unit_semantics": "Mass-percent semantics; exact printed unit string not supplied."
+        }
+      ],
+      "related_parameter_ids": [],
+      "notes": "Dynamic species rows in CJ product context. No fixed species list or example quantities. Report excluded/not-considered species in calculation_warnings without treating them as zero."
+    },
+    {
+      "structured_output_id": "thermochemical_database_identifier",
+      "display_name": "Thermochemical Database Identifier",
+      "data_shape": "provenance_record",
+      "requirement": "context_metadata",
+      "source_families": [
+        "explo5_example"
+      ],
+      "dimensions": [
+        "run"
+      ],
+      "dynamic_species": false,
+      "columns": [
+        {
+          "column_id": "thermochemical_database_identifier",
+          "display_name": "Thermochemical Database Identifier",
+          "observed_units": [],
+          "unit_semantics": "Metadata only; no numerical value or unit is prescribed."
+        }
+      ],
+      "related_parameter_ids": [],
+      "notes": "Report the actual thermochemical database and version used by the run."
+    },
+    {
+      "structured_output_id": "equation_of_state_identifier",
+      "display_name": "Equation Of State Identifier",
+      "data_shape": "provenance_record",
+      "requirement": "context_metadata",
+      "source_families": [
+        "explo5_example"
+      ],
+      "dimensions": [
+        "run"
+      ],
+      "dynamic_species": false,
+      "columns": [
+        {
+          "column_id": "equation_of_state_identifier",
+          "display_name": "Equation Of State Identifier",
+          "observed_units": [],
+          "unit_semantics": "Metadata only; no numerical value or unit is prescribed."
+        }
+      ],
+      "related_parameter_ids": [],
+      "notes": "Report the actual equation of state and version used by the run; this specification selects no EOS."
+    },
+    {
+      "structured_output_id": "model_or_activity_identifier",
+      "display_name": "Model Or Activity Identifier",
+      "data_shape": "provenance_record",
+      "requirement": "context_metadata",
+      "source_families": [
+        "explo5_example"
+      ],
+      "dimensions": [
+        "run"
+      ],
+      "dynamic_species": false,
+      "columns": [
+        {
+          "column_id": "model_or_activity_identifier",
+          "display_name": "Model Or Activity Identifier",
+          "observed_units": [],
+          "unit_semantics": "Metadata only; no numerical value or unit is prescribed."
+        }
+      ],
+      "related_parameter_ids": [],
+      "notes": "Report the actual model or activity method and version used by the run."
+    },
+    {
+      "structured_output_id": "model_constant_set_identifier",
+      "display_name": "Model Constant Set Identifier",
+      "data_shape": "provenance_record",
+      "requirement": "context_metadata",
+      "source_families": [
+        "explo5_example"
+      ],
+      "dimensions": [
+        "run"
+      ],
+      "dynamic_species": false,
+      "columns": [
+        {
+          "column_id": "model_constant_set_identifier",
+          "display_name": "Model Constant Set Identifier",
+          "observed_units": [],
+          "unit_semantics": "Metadata only; no numerical value or unit is prescribed."
+        }
+      ],
+      "related_parameter_ids": [],
+      "notes": "Report the identifier/version of the actual constant set used; no constant values are prescribed here."
+    },
+    {
+      "structured_output_id": "convergence_settings",
+      "display_name": "Convergence Settings",
+      "data_shape": "provenance_record",
+      "requirement": "context_metadata",
+      "source_families": [
+        "explo5_example"
+      ],
+      "dimensions": [
+        "run"
+      ],
+      "dynamic_species": false,
+      "columns": [
+        {
+          "column_id": "convergence_settings",
+          "display_name": "Convergence Settings",
+          "observed_units": [],
+          "unit_semantics": "Metadata only; no numerical value or unit is prescribed."
+        }
+      ],
+      "related_parameter_ids": [],
+      "notes": "Report the convergence settings actually used and their interpretation when applicable; no settings values or thresholds are prescribed here."
+    },
+    {
+      "structured_output_id": "calculation_warnings",
+      "display_name": "Calculation Warnings",
+      "data_shape": "diagnostic_series",
+      "requirement": "diagnostic_metadata",
+      "source_families": [
+        "nasa_cea_example",
+        "explo5_example"
+      ],
+      "dimensions": [
+        "run",
+        "station",
+        "species"
+      ],
+      "dynamic_species": false,
+      "columns": [
+        {
+          "column_id": "diagnostic_kind",
+          "display_name": "Diagnostic Kind",
+          "observed_units": [],
+          "unit_semantics": "Metadata only; no numerical value or unit is prescribed."
+        },
+        {
+          "column_id": "message",
+          "display_name": "Message",
+          "observed_units": [],
+          "unit_semantics": "Metadata only; no numerical value or unit is prescribed."
+        },
+        {
+          "column_id": "affected_context",
+          "display_name": "Affected Context",
+          "observed_units": [],
+          "unit_semantics": "Metadata only; no numerical value or unit is prescribed."
+        },
+        {
+          "column_id": "species_identifier",
+          "display_name": "Species Identifier",
+          "observed_units": [],
+          "unit_semantics": "Metadata only; no numerical value or unit is prescribed."
+        }
+      ],
+      "related_parameter_ids": [],
+      "notes": "Retain convergence, throat, and species-limit warnings and excluded/not-considered species. Species and station context apply only where relevant; no warnings may be hidden and missing/excluded values must not become zero."
+    }
+  ],
+  "visualizations": [
+    {
+      "visualization_id": "thermodynamic_station_comparison",
+      "display_name": "Thermodynamic Station Comparison",
+      "requirement": "required_when_applicable",
+      "source_or_requirement_origin": "nasa_cea_example",
+      "related_parameter_ids": [
+        "pressure",
+        "temperature",
+        "density",
+        "enthalpy",
+        "internal_energy",
+        "gibbs_energy",
+        "entropy",
+        "moles_per_mass_or_reciprocal_molecular_quantity",
+        "molecular_weight",
+        "log_volume_pressure_derivative_at_constant_temperature",
+        "log_volume_temperature_derivative_at_constant_pressure",
+        "specific_heat_cp",
+        "specific_heat_ratio",
+        "sound_velocity",
+        "mach_number",
+        "pressure_ratio"
+      ],
+      "related_structured_output_ids": [],
+      "notes": "Compare applicable chamber, throat, and exit presentation contexts without claiming scientific agreement."
+    },
+    {
+      "visualization_id": "transport_station_comparison",
+      "display_name": "Transport Station Comparison",
+      "requirement": "required_when_applicable",
+      "source_or_requirement_origin": "nasa_cea_example",
+      "related_parameter_ids": [
+        "viscosity",
+        "equilibrium_specific_heat_cp",
+        "equilibrium_thermal_conductivity",
+        "equilibrium_prandtl_number",
+        "frozen_specific_heat_cp",
+        "frozen_thermal_conductivity",
+        "frozen_prandtl_number"
+      ],
+      "related_structured_output_ids": [],
+      "notes": "Keep equilibrium and frozen reaction assumptions distinct by station."
+    },
+    {
+      "visualization_id": "rocket_performance_summary",
+      "display_name": "Rocket Performance Summary",
+      "requirement": "required_when_applicable",
+      "source_or_requirement_origin": "nasa_cea_example",
+      "related_parameter_ids": [
+        "area_ratio",
+        "characteristic_velocity",
+        "thrust_coefficient",
+        "vacuum_impulse_velocity",
+        "specific_impulse_velocity_form"
+      ],
+      "related_structured_output_ids": [],
+      "notes": "Preserve the velocity form of Isp and explicit unit conventions."
+    },
+    {
+      "visualization_id": "species_composition",
+      "display_name": "Species Composition",
+      "requirement": "required_when_applicable",
+      "source_or_requirement_origin": "nasa_cea_example",
+      "related_parameter_ids": [],
+      "related_structured_output_ids": [
+        "species_mole_fractions"
+      ],
+      "notes": "Use dynamic species membership and station context."
+    },
+    {
+      "visualization_id": "cj_detonation_summary",
+      "display_name": "Cj Detonation Summary",
+      "requirement": "required_when_applicable",
+      "source_or_requirement_origin": "explo5_example",
+      "related_parameter_ids": [
+        "pressure",
+        "temperature",
+        "density",
+        "entropy",
+        "sound_velocity",
+        "heat_of_detonation",
+        "detonation_velocity",
+        "particle_velocity",
+        "product_specific_volume",
+        "detonation_gamma",
+        "gaseous_product_amount",
+        "condensed_product_amount",
+        "gas_volume_at_stp",
+        "mean_molecular_mass_gaseous_products",
+        "mean_molecular_mass_condensed_products",
+        "mean_molecular_mass_all_products",
+        "product_internal_energy_mass_basis",
+        "product_internal_energy_volume_basis",
+        "compression_energy_mass_basis",
+        "compression_energy_volume_basis"
+      ],
+      "related_structured_output_ids": [],
+      "notes": "Present CJ context and explicit quantity bases."
+    },
+    {
+      "visualization_id": "detonation_product_composition",
+      "display_name": "Detonation Product Composition",
+      "requirement": "required_when_applicable",
+      "source_or_requirement_origin": "explo5_example",
+      "related_parameter_ids": [],
+      "related_structured_output_ids": [
+        "detonation_product_composition"
+      ],
+      "notes": "Present dynamic species rows and preserve each amount basis."
+    },
+    {
+      "visualization_id": "reference_value_comparison",
+      "display_name": "Reference Value Comparison",
+      "requirement": "required_when_applicable",
+      "source_or_requirement_origin": "user_requirement",
+      "related_parameter_ids": [
+        "pressure",
+        "temperature",
+        "density",
+        "enthalpy",
+        "internal_energy",
+        "gibbs_energy",
+        "entropy",
+        "moles_per_mass_or_reciprocal_molecular_quantity",
+        "molecular_weight",
+        "log_volume_pressure_derivative_at_constant_temperature",
+        "log_volume_temperature_derivative_at_constant_pressure",
+        "specific_heat_cp",
+        "specific_heat_ratio",
+        "sound_velocity",
+        "mach_number",
+        "pressure_ratio",
+        "viscosity",
+        "equilibrium_specific_heat_cp",
+        "equilibrium_thermal_conductivity",
+        "equilibrium_prandtl_number",
+        "frozen_specific_heat_cp",
+        "frozen_thermal_conductivity",
+        "frozen_prandtl_number",
+        "area_ratio",
+        "characteristic_velocity",
+        "thrust_coefficient",
+        "vacuum_impulse_velocity",
+        "specific_impulse_velocity_form",
+        "reactant_molecular_weight",
+        "reactant_density",
+        "initial_pressure",
+        "oxygen_balance",
+        "enthalpy_of_formation",
+        "energy_of_formation",
+        "heat_of_detonation",
+        "detonation_velocity",
+        "particle_velocity",
+        "product_specific_volume",
+        "detonation_gamma",
+        "gaseous_product_amount",
+        "condensed_product_amount",
+        "gas_volume_at_stp",
+        "mean_molecular_mass_gaseous_products",
+        "mean_molecular_mass_condensed_products",
+        "mean_molecular_mass_all_products",
+        "product_internal_energy_mass_basis",
+        "product_internal_energy_volume_basis",
+        "compression_energy_mass_basis",
+        "compression_energy_volume_basis"
+      ],
+      "related_structured_output_ids": [],
+      "notes": "Future property-by-property comparison only after compatible units, conventions, and reference states are established; this contract contains no reference values."
+    },
+    {
+      "visualization_id": "validation_difference",
+      "display_name": "Validation Difference",
+      "requirement": "required_when_applicable",
+      "source_or_requirement_origin": "user_requirement",
+      "related_parameter_ids": [
+        "pressure",
+        "temperature",
+        "density",
+        "enthalpy",
+        "internal_energy",
+        "gibbs_energy",
+        "entropy",
+        "moles_per_mass_or_reciprocal_molecular_quantity",
+        "molecular_weight",
+        "log_volume_pressure_derivative_at_constant_temperature",
+        "log_volume_temperature_derivative_at_constant_pressure",
+        "specific_heat_cp",
+        "specific_heat_ratio",
+        "sound_velocity",
+        "mach_number",
+        "pressure_ratio",
+        "viscosity",
+        "equilibrium_specific_heat_cp",
+        "equilibrium_thermal_conductivity",
+        "equilibrium_prandtl_number",
+        "frozen_specific_heat_cp",
+        "frozen_thermal_conductivity",
+        "frozen_prandtl_number",
+        "area_ratio",
+        "characteristic_velocity",
+        "thrust_coefficient",
+        "vacuum_impulse_velocity",
+        "specific_impulse_velocity_form",
+        "reactant_molecular_weight",
+        "reactant_density",
+        "initial_pressure",
+        "oxygen_balance",
+        "enthalpy_of_formation",
+        "energy_of_formation",
+        "heat_of_detonation",
+        "detonation_velocity",
+        "particle_velocity",
+        "product_specific_volume",
+        "detonation_gamma",
+        "gaseous_product_amount",
+        "condensed_product_amount",
+        "gas_volume_at_stp",
+        "mean_molecular_mass_gaseous_products",
+        "mean_molecular_mass_condensed_products",
+        "mean_molecular_mass_all_products",
+        "product_internal_energy_mass_basis",
+        "product_internal_energy_volume_basis",
+        "compression_energy_mass_basis",
+        "compression_energy_volume_basis"
+      ],
+      "related_structured_output_ids": [],
+      "notes": "Future differences require comparable reference and run values; no differences or tolerances are prescribed here."
+    },
+    {
+      "visualization_id": "shock_adiabat_curve",
+      "display_name": "Shock Adiabat Curve",
+      "requirement": "required_when_supported_by_validated_model",
+      "source_or_requirement_origin": "user_requirement",
+      "related_parameter_ids": [
+        "pressure",
+        "density",
+        "product_specific_volume"
+      ],
+      "related_structured_output_ids": [],
+      "notes": "required_when_supported_by_validated_model; no curve calculations or numerical data are supplied."
+    },
+    {
+      "visualization_id": "expansion_isentrope_curve",
+      "display_name": "Expansion Isentrope Curve",
+      "requirement": "required_when_supported_by_validated_model",
+      "source_or_requirement_origin": "user_requirement",
+      "related_parameter_ids": [
+        "pressure",
+        "temperature",
+        "entropy",
+        "product_specific_volume"
+      ],
+      "related_structured_output_ids": [],
+      "notes": "required_when_supported_by_validated_model; no curve calculations or numerical data are supplied."
+    }
+  ]
+}
