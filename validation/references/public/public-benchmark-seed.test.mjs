@@ -31,7 +31,11 @@ const seeds = [
     temperature: 1000, values: [28.0134, 32.69, 228.2],
     valueTokens: ["1000", "1", "28.0134", "32.69", "228.2"] },
 ];
-const casePaths = seeds.map((seed) => "validation/references/public/" + seed.filename);
+const casePaths = [
+  ...seeds.map((seed) => "validation/references/public/" + seed.filename),
+  "validation/references/public/nasa-cea-rp1311-example1-h2-air-eqr1-1atm-2000k.json",
+  "validation/references/public/nasa-cea-rp1311-example1-h2-air-eqr1-1atm-3000k.json",
+];
 
 async function loadCase(seed) {
   const bytes = await readFile(join(publicRoot, seed.filename));
@@ -193,10 +197,12 @@ test("real public catalogue passes the existing catalogue validator", async () =
   assert.equal(catalogue.catalogue_scope, "public_non_sensitive");
 });
 
-test("catalogue contains exactly the two expected active cases in generator order", async () => {
+test("catalogue contains exactly the four expected active cases in generator order", async () => {
   const catalogue = await loadCatalogue();
-  assert.equal(catalogue.entries.length, 2);
+  assert.equal(catalogue.entries.length, 4);
   assert.deepEqual(catalogue.entries.map((entry) => entry.case_id), [
+    "nasa-cea-rp1311-example1-h2-air-eqr1-1atm-2000k",
+    "nasa-cea-rp1311-example1-h2-air-eqr1-1atm-3000k",
     "nist-srd69-n2-gas-1000k", "nist-srd69-n2-gas-300k",
   ]);
   assert.ok(catalogue.entries.every((entry) => entry.status === "active"));
@@ -234,7 +240,7 @@ test("catalogue paths remain within the public directory including resolved path
 test("existing catalogue checker accepts the real public catalogue", () => {
   const result = run(checker, [cataloguePath]);
   success(result);
-  assert.equal(result.stdout, "OK: benchmark catalogue (2 entries checked)\n");
+  assert.equal(result.stdout, "OK: benchmark catalogue (4 entries checked)\n");
 });
 
 test("existing generator reproduces the catalogue regardless of input order", async () => {

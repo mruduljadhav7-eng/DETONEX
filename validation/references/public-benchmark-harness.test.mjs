@@ -98,16 +98,20 @@ function invalid(report, diagnostic) {
 const realCatalogue = JSON.parse(await readFile(join(repo, cataloguePath), "utf8"));
 const realReport = await runPublicBenchmarkHarness();
 
-test("real catalogue validates and contains exactly two active cases", () => {
+test("real catalogue validates and contains exactly four active cases", () => {
   assert.deepEqual(validateBenchmarkCatalogue(realCatalogue), { valid: true, errors: [] });
-  assert.equal(realCatalogue.entries.length, 2);
+  assert.equal(realCatalogue.entries.length, 4);
   assert.ok(realCatalogue.entries.every((e) => e.status === "active"));
 });
-test("real no-run harness has two reference-only cases with matching identities and counts", async () => {
-  assert.deepEqual(realReport.summary, { total_active_cases: 2, reference_only: 2, comparison_generated: 0, comparison_blocked: 0 });
+test("real no-run harness has four reference-only cases with matching identities and counts", async () => {
+  assert.deepEqual(realReport.summary, { total_active_cases: 4, reference_only: 4, comparison_generated: 0, comparison_blocked: 0 });
   assert.equal(realReport.run_manifest, null);
   assert.equal(realReport.catalogue.sha256, digest(await readFile(join(repo, cataloguePath))));
-  assert.deepEqual(realReport.cases.map((c) => c.case_id), ["nist-srd69-n2-gas-1000k", "nist-srd69-n2-gas-300k"]);
+  assert.deepEqual(realReport.cases.map((c) => c.case_id), [
+    "nasa-cea-rp1311-example1-h2-air-eqr1-1atm-2000k",
+    "nasa-cea-rp1311-example1-h2-air-eqr1-1atm-3000k",
+    "nist-srd69-n2-gas-1000k", "nist-srd69-n2-gas-300k",
+  ]);
   for (const c of realReport.cases) {
     assert.equal(c.benchmark_state, "reference_only");
     assert.equal(c.comparison_status, "missing_detonex");

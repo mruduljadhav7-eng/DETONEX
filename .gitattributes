@@ -1,1 +1,2 @@
 data/tdc_uspto/uspto_raw.csv filter=lfs diff=lfs merge=lfs -text
+validation/references/public/*.json text eol=lf
