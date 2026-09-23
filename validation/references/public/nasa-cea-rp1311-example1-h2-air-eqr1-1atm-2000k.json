@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "nasa-cea-rp1311-example1-h2-air-eqr1-1atm-2000k",
+  "data_sensitivity": "public",
+  "source": {
+    "name": "NASA CEA - Example 1 from RP-1311",
+    "version": "NASA CEA public documentation, Example 1",
+    "source_case_id": "RP-1311 Example 1; TP equilibrium; H2/Air; chemical equivalence ratio 1.0; output column 2; 1.000 atm / 2000.000 K",
+    "citation": "NASA Chemical Equilibrium with Applications (CEA), Example 1 from NASA RP-1311 Part II, assigned-temperature-and-pressure equilibrium example; NASA CEA public documentation and associated repository sample Example 1.",
+    "url": "https://nasa.github.io/cea/examples/equilibrium/example1.html",
+    "accessed_on": "2026-09-23"
+  },
+  "conditions": {
+    "initial_temperature": {
+      "value": 2000,
+      "unit": "K"
+    },
+    "initial_pressure": {
+      "value": 1,
+      "unit": "atm"
+    },
+    "density": {
+      "value": null,
+      "unit": null,
+      "basis": "not_applicable"
+    }
+  },
+  "comparison_context": {
+    "case_revision": "nasa-cea-rp1311-example1-h2-air-eqr1-1atm-2000k-v1",
+    "thermochemical_dataset": "Published NASA CEA Example 1 documentation and associated CEA thermochemical data context; exact database revision not supplied",
+    "model_or_eos": "NASA CEA TP chemical-equilibrium calculation",
+    "sign_convention": "source_reported_signed_value_no_transformation",
+    "reference_state": "NASA CEA RP-1311 Example 1; TP equilibrium; H2/Air; chemical equivalence ratio 1.0; pressure 1 atm; temperature 2000 K; source-reported thermochemical convention (absolute reference state not independently established)"
+  },
+  "reference_outputs": [
+    {
+      "property": "density",
+      "value": 1.499e-04,
+      "unit": "g/cc",
+      "sign_convention": "not_applicable",
+      "reference_state": "NASA CEA RP-1311 Example 1; TP equilibrium; H2/Air; chemical equivalence ratio 1.0; pressure 1 atm; temperature 2000 K; source-reported thermochemical convention (absolute reference state not independently established)"
+    },
+    {
+      "property": "enthalpy",
+      "value": -203.569,
+      "unit": "cal/g",
+      "sign_convention": "source_reported_signed_value_no_transformation",
+      "reference_state": "NASA CEA RP-1311 Example 1; TP equilibrium; H2/Air; chemical equivalence ratio 1.0; pressure 1 atm; temperature 2000 K; source-reported thermochemical convention (absolute reference state not independently established)"
+    },
+    {
+      "property": "internal_energy",
+      "value": -365.131,
+      "unit": "cal/g",
+      "sign_convention": "source_reported_signed_value_no_transformation",
+      "reference_state": "NASA CEA RP-1311 Example 1; TP equilibrium; H2/Air; chemical equivalence ratio 1.0; pressure 1 atm; temperature 2000 K; source-reported thermochemical convention (absolute reference state not independently established)"
+    },
+    {
+      "property": "gibbs_energy",
+      "value": -5290.4,
+      "unit": "cal/g",
+      "sign_convention": "source_reported_signed_value_no_transformation",
+      "reference_state": "NASA CEA RP-1311 Example 1; TP equilibrium; H2/Air; chemical equivalence ratio 1.0; pressure 1 atm; temperature 2000 K; source-reported thermochemical convention (absolute reference state not independently established)"
+    },
+    {
+      "property": "entropy",
+      "value": 2.543,
+      "unit": "cal/g-K",
+      "sign_convention": "not_applicable",
+      "reference_state": "NASA CEA RP-1311 Example 1; TP equilibrium; H2/Air; chemical equivalence ratio 1.0; pressure 1 atm; temperature 2000 K; source-reported thermochemical convention (absolute reference state not independently established)"
+    },
+    {
+      "property": "molecular_weight",
+      "value": 24.600,
+      "unit": null,
+      "sign_convention": "not_applicable",
+      "reference_state": "NASA CEA RP-1311 Example 1; TP equilibrium; H2/Air; chemical equivalence ratio 1.0; pressure 1 atm; temperature 2000 K; source-reported thermochemical convention (absolute reference state not independently established); NASA source label MW (not M); unit not supplied, retained as null without inference"
+    },
+    {
+      "property": "specific_heat_ratio",
+      "value": 1.2258,
+      "unit": "dimensionless",
+      "sign_convention": "not_applicable",
+      "reference_state": "NASA CEA RP-1311 Example 1; TP equilibrium; H2/Air; chemical equivalence ratio 1.0; pressure 1 atm; temperature 2000 K; source-reported thermochemical convention (absolute reference state not independently established)"
+    },
+    {
+      "property": "specific_heat_cp",
+      "value": 0.4552,
+      "unit": "cal/g-K",
+      "sign_convention": "not_applicable",
+      "reference_state": "NASA CEA RP-1311 Example 1; TP equilibrium; H2/Air; chemical equivalence ratio 1.0; pressure 1 atm; temperature 2000 K; source-reported thermochemical convention (absolute reference state not independently established); NASA source label Cp_eq; equilibrium heat capacity"
+    }
+  ],
+  "comparison_status": "missing_detonex",
+  "comparison_notes": "Public benign NASA CEA reference-only case from the assigned T/P equilibrium example. Values transcribed from the cited NASA public documentation using only the source facts supplied for checkpoint 55B, preserved at DISPLAYED source precision. Selected column 2 of chemical equivalence ratio 1.0, pressure 1.000 atm, temperature 2000.000 K; no other columns used. No unit conversion, interpolation, recalculation, legacy-output substitution, or hidden digits. Density is a calculated output, not an assigned input density. MW is the supplied MW column, not M; its unit was not supplied and remains null under the existing unknown-unit contract. Specific heat ratio uses dimensionless; Cp_eq is equilibrium heat capacity. No DETONEX output has been compared; this case is NOT evidence of DETONEX accuracy. No tolerance or scientific acceptance criterion. Source-print precision limits later numerical use. The source page is not asserted immutable; access/capture dates are supplied deterministic metadata, not evidence of a network retrieval or solver execution in this checkpoint.",
+  "provenance": {
+    "recorded_at": "2026-09-23T00:00:00Z",
+    "detonex_commit": null,
+    "input_hash": null,
+    "reference_artifact_sha256": null
+  }
+}

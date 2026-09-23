@@ -1,6 +1,6 @@
 # Public benign thermochemistry benchmark harness
 
-Checkpoint 55A provides an offline, read-only workflow for the controlled public/non-sensitive benchmark catalogue. It does not run the DETONEX solver or fetch data. Synthetic benign fixtures exercise recorded-run handling; the two existing NIST nitrogen cases remain reference-only.
+Checkpoint 55A provides an offline, read-only workflow for the controlled public/non-sensitive benchmark catalogue. It does not run the DETONEX solver or fetch data. Synthetic benign fixtures exercise recorded-run handling; the catalogue now contains two NIST nitrogen cases and two NASA CEA Example 1 cases, all reference-only.
 
 Infrastructure success means the inputs and generated artifact passed their validation checks. It does not establish scientific accuracy, agreement, or acceptance. Missing DETONEX evidence is not scientific failure. The harness adds no unit conversions, tolerances, acceptance thresholds, accuracy scores, rankings, or scientific pass/fail decisions.
 
@@ -14,7 +14,7 @@ node validation/references/run-public-benchmark-harness.mjs validation/reference
 node validation/references/run-public-benchmark-harness.mjs validation/references/public/benchmark-catalogue.json validation/references/public/my-run-manifest.json
 ```
 
-The last example requires a separately supplied public run manifest. No run artifacts are included for the NIST cases.
+The last example requires a separately supplied public run manifest. No run artifacts are included for any of the four public reference cases.
 
 All explicit input arguments are repository-relative forward-slash paths beneath `validation/references/public/`, resolved against this script's checkout, independently of the working directory. This includes the catalogue and manifest arguments: the harness deliberately confines them too, even where an existing standalone checker permits a wider CLI input location.
 
@@ -91,14 +91,18 @@ Identical repository bytes and explicit inputs yield byte-for-byte identical std
 
 ## Current public result and extension
 
-The unchanged default catalogue yields two active reference-only cases, zero comparison-generated cases, and zero comparison-blocked cases:
+The checkpoint-55B catalogue yields four active reference-only cases, zero comparison-generated cases, and zero comparison-blocked cases, in this order:
 
+- `nasa-cea-rp1311-example1-h2-air-eqr1-1atm-2000k`: `59f15156ed3c76fa0808fb46c5a6f2e671b91089989f3b79a7d75456ef4b57cb`
+- `nasa-cea-rp1311-example1-h2-air-eqr1-1atm-3000k`: `0b6705713c81bbf03419f4b00c34e5023c26835d998c2eeecffcb62d123b65f7`
 - `nist-srd69-n2-gas-1000k`: `59c150fec579ef510c7975ec0268dc2633e94f16b542b66802516b7bce484aa5`
 - `nist-srd69-n2-gas-300k`: `3086854e85c164205bd510c0704d25f34c90a21665c8a140211a215929705fd7`
 
-No numerical difference is produced for either case. This demonstrates the workflow only, not DETONEX agreement with NIST.
+No numerical difference is produced for any case. This demonstrates the workflow only, not DETONEX agreement with NIST or NASA CEA. All four remain `missing_detonex`.
 
-Future reviewed public benign reference cases enter through the catalogue and its exact-byte identities, without source-specific harness code. NASA CEA data is not added in 55A; external reference expansion is separately reviewed for 55B. Source suitability and public/non-sensitive classification still require review. This checkpoint adds no energetic, rocket/nozzle, or detonation benchmark data and changes no scientific equations, constants, models, datasets, formulations, or performance calculations.
+Checkpoint 55B adds only the supplied public NASA CEA RP-1311 Example 1 TP-equilibrium columns for H2/Air, chemical equivalence ratio 1.0, 1 atm, at 3000 K and 2000 K. Values retain displayed source precision; neither NASA CEA nor DETONEX is executed and no network data is fetched. Source mapping, MW's unresolved unit, equilibrium Cp metadata, and provenance limits are documented in [the public reference README](public/README.md). The NIST files are unchanged.
+
+Future reviewed public benign reference cases enter through the catalogue and its exact-byte identities, without source-specific harness code. Numerical comparison still requires recorded DETONEX output, comparison context, and automated gate eligibility. Tolerances and acceptance require later qualification work. Source suitability and public/non-sensitive classification still require review. This expansion adds no energetic, rocket/nozzle, shock, or detonation benchmark data and changes no scientific solver equations, constants, models, datasets, formulations, or performance calculations.
 
 ## Verification
 

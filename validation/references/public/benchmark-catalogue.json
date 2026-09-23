@@ -3,6 +3,18 @@
   "catalogue_scope": "public_non_sensitive",
   "entries": [
     {
+      "case_id": "nasa-cea-rp1311-example1-h2-air-eqr1-1atm-2000k",
+      "reference_case_path": "validation/references/public/nasa-cea-rp1311-example1-h2-air-eqr1-1atm-2000k.json",
+      "reference_case_sha256": "59f15156ed3c76fa0808fb46c5a6f2e671b91089989f3b79a7d75456ef4b57cb",
+      "status": "active"
+    },
+    {
+      "case_id": "nasa-cea-rp1311-example1-h2-air-eqr1-1atm-3000k",
+      "reference_case_path": "validation/references/public/nasa-cea-rp1311-example1-h2-air-eqr1-1atm-3000k.json",
+      "reference_case_sha256": "0b6705713c81bbf03419f4b00c34e5023c26835d998c2eeecffcb62d123b65f7",
+      "status": "active"
+    },
+    {
       "case_id": "nist-srd69-n2-gas-1000k",
       "reference_case_path": "validation/references/public/nist-n2-1000k.json",
       "reference_case_sha256": "59c150fec579ef510c7975ec0268dc2633e94f16b542b66802516b7bce484aa5",
