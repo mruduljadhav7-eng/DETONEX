@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0.0",
+  "record_id": "n2-nasa7-g8-02",
+  "species": "N2",
+  "scientific_quantity_family": "single_species_standard_state_thermochemistry",
+  "implementation": {
+    "file": "services/ballistics-engine/app/services/bkw_eos.py",
+    "symbol": "_NASA7[\"N2\"]",
+    "coefficient_model": "NASA7",
+    "temperature_ranges": {
+      "unit": "K",
+      "low": [200, 1000],
+      "high": [1000, 6000]
+    },
+    "breakpoint": { "value": 1000, "unit": "K" },
+    "coefficient_order": ["a1", "a2", "a3", "a4", "a5", "a6", "a7"],
+    "table_tuple_order": ["high", "low"],
+    "low_coefficients": [
+      3.53100528, -1.23660988e-4, -5.02999433e-7, 2.43530612e-9,
+      -1.40881235e-12, -1.04697628e3, 2.96747038
+    ],
+    "high_coefficients": [
+      2.95257637, 1.39690040e-3, -4.92631603e-7, 7.86010195e-11,
+      -4.60755204e-15, -9.23948688e2, 5.87188762
+    ]
+  },
+  "helper_selection": [
+    {
+      "file": "services/ballistics-engine/app/services/detonation.py",
+      "symbol": "_nasa7_s0_J_mol_K",
+      "high_condition": "T_K > 1000.0",
+      "at_breakpoint": "low"
+    },
+    {
+      "file": "services/ballistics-engine/app/services/bkw_eos.py",
+      "symbol": "_gibbs_mu_ideal",
+      "high_condition": "T >= 1000.0",
+      "at_breakpoint": "high"
+    },
+    {
+      "file": "services/ballistics-engine/app/services/bkw_eos.py",
+      "symbol": "_h_kj_mol",
+      "high_condition": "T >= 1000.0",
+      "at_breakpoint": "high"
+    }
+  ],
+  "external_matches": [
+    {
+      "repository": "Cantera/cantera",
+      "file": "data/SiF4_NH3_mec.yaml",
+      "species": "N2",
+      "model": "NASA7",
+      "source_note": "G8/02",
+      "temperature_ranges_K": [200, 1000, 6000],
+      "match_status": "external_exact_numerical_match",
+      "evidence_basis": "user_supplied_external_verification_checkpoint_60A_2",
+      "repository_revision": null,
+      "notes": "Cantera is an independent public code repository containing an exact numerical representation of this N2 NASA7 record. This does not establish original scientific authorship or the source of the DETONEX copy. No external revision was supplied; no network verification was performed in this checkpoint."
+    }
+  ],
+  "documentary_attributions": [
+    {
+      "file": "services/ballistics-engine/app/services/bkw_eos.py",
+      "repository_comment": "NASA-7 polynomial data (McBride & Gordon 1993; NIST-JANAF 4th ed.)",
+      "status": "documented_general_source_only"
+    },
+    {
+      "file": "services/ballistics-engine/app/services/bkw_eos.py",
+      "repository_comment": "McBride & Gordon (1993) NASA RP-1311-I.",
+      "status": "documented_general_source_only"
+    }
+  ],
+  "standard_pressure": {
+    "status": "unresolved",
+    "scope": "detonex_embedded_record",
+    "established_value": null,
+    "established_unit": null,
+    "evidence": [
+      {
+        "context": "detonex_entropy_helper",
+        "statement": "The helper contains no explicit numerical standard-pressure metadata."
+      },
+      {
+        "context": "nasa_glenn_2002",
+        "statement": "NASA Glenn 2002 thermodynamic data defines the gaseous standard state at 1 bar. This convention cannot simply be assigned to the DETONEX embedded tuple."
+      },
+      {
+        "context": "cantera_nasa7_yaml",
+        "statement": "Cantera NASA7 YAML defaults reference-pressure to 1 atm when no explicit reference-pressure is supplied. This default cannot simply be assigned as DETONEX provenance."
+      }
+    ],
+    "external_evidence_basis": "user_supplied_external_verification_checkpoint_60A_2"
+  },
+  "original_source": {
+    "status": "unresolved",
+    "notes": "The exact original source of the DETONEX copy is unresolved. Numerical identity with a public record is not evidence of the copy's lineage."
+  },
+  "known_non_equivalences": {
+    "nist_srd69_chase_1998": {
+      "status": "not_established",
+      "dataset": "NIST Chemistry WebBook SRD 69 / Chase 1998",
+      "reference_state": "gas standard state, 1 bar",
+      "reference_molecular_weight": { "value": 28.0134, "unit": "g/mol" },
+      "case_files": [
+        "validation/references/public/nist-n2-300k.json",
+        "validation/references/public/nist-n2-1000k.json"
+      ],
+      "notes": "These are declarations in the separate NIST reference cases, not computed results or labels inherited by the DETONEX tuple."
+    },
+    "cantera_nasa_gas": {
+      "status": "not_equal_to_current_record",
+      "repository": "Cantera/cantera",
+      "file": "data/nasa_gas.yaml",
+      "species": "N2",
+      "model": "NASA7",
+      "example_discrepancy": {
+        "coefficient": "low_a7",
+        "detonex": 2.96747038,
+        "cantera_nasa_gas": 2.96747468
+      },
+      "evidence_basis": "user_supplied_external_verification_checkpoint_60A_2",
+      "notes": "The entries differ slightly. Neither record is asserted to be scientifically superior."
+    },
+    "nasa_glenn_2002_exact_dataset_identity": {
+      "status": "not_established",
+      "notes": "The DETONEX tuple is not established as the canonical NASA Glenn 2002 CEA dataset."
+    }
+  },
+  "limitations": [
+    "Provenance metadata only; no numerical comparison is authorized by this registry.",
+    "No accuracy claim is made.",
+    "No continuity claim is made at the coefficient-table breakpoint.",
+    "Declared table ranges and individual helper branch behavior are distinct; the helpers do not enforce the declared ranges.",
+    "A future adapter may document a standard-pressure interpretation only after separate review.",
+    "No scientific property was evaluated and no recorded output or comparison context was generated."
+  ]
+}
