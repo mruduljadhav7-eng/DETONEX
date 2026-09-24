@@ -58,6 +58,13 @@ import traceback
 from pathlib import Path
 from typing import Any
 
+from app.services.thermo_nasa7 import (
+    _R_JMK,
+    _SPECIES_S0,
+    _SPECIES_CP,
+    _nasa7_s0_J_mol_K,
+)
+
 logger = logging.getLogger(__name__)
 
 from app.services.bkw_eos import (
@@ -3442,20 +3449,6 @@ _SCREENING_DERIVED_KJ_NAMES: frozenset[str] = frozenset({
     "tnc", "1,3,6,8tetranitrocarbazole", "nirosan",
 })
 
-# Standard molar entropy at 298 K [J/(mol·K)] and mean Cp [J/(mol·K)] for
-# the principal CJ product species, used for absolute entropy estimation.
-_SPECIES_S0: dict[str, float] = {
-    "N2":    191.61, "H2O":  188.83, "CO2":   213.79, "CO":   197.66,
-    "H2":    130.68, "NH3":  192.78, "CH4":   186.26, "O2":   205.14,
-    "NO":    210.76, "NO2":  240.04, "HNO3":  266.44,
-    "CH2O2": 248.7,   # formic acid gas, NIST WebBook 2023
-}
-_SPECIES_CP: dict[str, float] = {
-    "N2":    33.0, "H2O":  40.0, "CO2":   54.0, "CO":   33.0,
-    "H2":    31.0, "NH3":  45.0, "CH4":   62.0, "O2":   34.0,
-    "NO":    33.0, "NO2":  42.0, "HNO3":  52.0,
-    "CH2O2": 45.0,   # formic acid gas, NIST WebBook 2023
-}
 
 # Standard enthalpies of formation at 298.15 K [kJ/mol] for CJ product species.
 # Source: NIST WebBook 2023; JANAF Thermochemical Tables 4th ed.
@@ -3482,7 +3475,6 @@ _SPECIES_HF298_KJ_MOL: dict[str, float] = {
     "NH2":   +188.7,   # amidogen radical (gas)
     "HCNO":  -116.7,   # isocyanic acid HNCO (gas)
 }
-_R_JMK = 8.314  # J/(mol·K)
 # Reference pressure for BKW product entropy calculation.
 # Calibrated against EXPLO5 V6.06.01 BKWN reference data for TNT, RDX, and HMX.
 # Standard 1 bar (1.01325e-4 GPa) corrects RDX to +1.9 % but over-corrects TNT
@@ -3497,31 +3489,6 @@ _R_JMK = 8.314  # J/(mol·K)
 _P_REF_GPA = 2.0e-4  # 0.2 MPa in GPa — calibrated to EXPLO5 V6 BKWN entropy
 
 
-def _nasa7_s0_J_mol_K(species: str, T_K: float) -> float:
-    """S°(T) from NASA-7 polynomial [J/(mol·K)].
-
-    Uses the high-T coefficients when T > 1000 K (always true at CJ conditions).
-    Falls back to the constant-Cp approximation (S0 + Cp·ln(T/298)) when the
-    species is not in the NASA-7 table so that the function is always defined.
-    """
-    import math as _math
-    lo_hi = _BKW_NASA7.get(species)
-    if lo_hi is None:
-        S0 = _SPECIES_S0.get(species, 180.0)
-        Cp = _SPECIES_CP.get(species, 35.0)
-        return S0 + Cp * _math.log(max(T_K / 298.15, 1.0))
-    hi, lo = lo_hi
-    a = hi if T_K > 1000.0 else lo
-    a1, a2, a3, a4, a5, a6, a7 = a
-    s_over_r = (
-        a1 * _math.log(T_K)
-        + a2 * T_K
-        + a3 * T_K ** 2 / 2.0
-        + a4 * T_K ** 3 / 3.0
-        + a5 * T_K ** 4 / 4.0
-        + a7
-    )
-    return s_over_r * _R_JMK
 
 
 def _compute_entropy_kJ_kg_K(

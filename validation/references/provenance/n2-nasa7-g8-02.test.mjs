@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -6,6 +7,12 @@ import test from "node:test";
 const root = new URL("../../../", import.meta.url);
 const bkwPath = "services/ballistics-engine/app/services/bkw_eos.py";
 const entropyPath = "services/ballistics-engine/app/services/detonation.py";
+const neutralPath = "services/ballistics-engine/app/services/thermo_nasa7.py";
+const neutral = (await readFile(new URL(neutralPath, root), "utf8")).replaceAll("\r\n", "\n");
+const baseline = "5e4d60b9565586dd586ed0cf8aee8286d890b572";
+const fromBaseline = (path) => execFileSync("git", ["show", baseline + ":" + path], { cwd: root, encoding: "utf8" }).replaceAll("\r\n", "\n");
+const oldBkw = fromBaseline(bkwPath);
+const oldEntropy = fromBaseline(entropyPath);
 const registryText = await readFile(new URL("n2-nasa7-g8-02.json", import.meta.url), "utf8");
 const registry = JSON.parse(registryText);
 const bkwBytes = await readFile(new URL(bkwPath, root));
@@ -131,13 +138,13 @@ test("low tuple matches all seven supplied coefficients exactly", () => assert.d
 test("high tuple matches all seven supplied coefficients exactly", () => assert.deepEqual(registry.implementation.high_coefficients, high));
 
 test("all 14 registry coefficients match the actual current _NASA7 N2 table", () => {
-  assert.equal(registry.implementation.file, bkwPath);
+  assert.equal(registry.implementation.file, neutralPath);
   assert.equal(registry.implementation.symbol, '_NASA7["N2"]');
   assert.deepEqual(registry.implementation.coefficient_order, ["a1", "a2", "a3", "a4", "a5", "a6", "a7"]);
   assert.deepEqual(registry.implementation.table_tuple_order, ["high", "low"]);
-  assertMatchesSource(registry, bkw);
-  assert.match(bkw, /# Format: species → \(hi_7_coeffs, lo_7_coeffs\)/);
-  assert.match(bkw, /# hi valid 1000–6000 K; lo valid 200–1000 K\./);
+  assertMatchesSource(registry, neutral);
+  assert.match(neutral, /# Format: species → \(hi_7_coeffs, lo_7_coeffs\)/);
+  assert.match(neutral, /# hi valid 1000–6000 K; lo valid 200–1000 K\./);
 });
 
 test("the coefficient guard rejects a change to each of the 14 registry coefficients", () => {
@@ -145,14 +152,14 @@ test("the coefficient guard rejects a change to each of the 14 registry coeffici
     for (let index = 0; index < 7; index++) {
       const copy = structuredClone(registry);
       copy.implementation[range][index] = 0;
-      assert.throws(() => assertMatchesSource(copy, bkw), /tuple differs from source/);
+      assert.throws(() => assertMatchesSource(copy, neutral), /tuple differs from source/);
     }
   }
 });
 
 test("the source reader rejects absent or nonliteral N2 coefficients", () => {
-  assert.throws(() => readN2Table(bkw.replace('    "N2": (', '    "absent": (')), /literal N2 entry/);
-  assert.throws(() => readN2Table(bkw.replace("2.95257637", "unresolved_coefficient")), assert.AssertionError);
+  assert.throws(() => readN2Table(neutral.replace('    "N2": (', '    "absent": (')), /literal N2 entry/);
+  assert.throws(() => readN2Table(neutral.replace("2.95257637", "unresolved_coefficient")), assert.AssertionError);
 });
 
 test("external match repository is exactly Cantera/cantera", () => {
@@ -211,27 +218,27 @@ test("Cantera nasa_gas identity is explicitly not equal", () => {
 test("the supplied low a7 discrepancy prevents nasa_gas relabelling", () => {
   const example = registry.known_non_equivalences.cantera_nasa_gas.example_discrepancy;
   assert.deepEqual(example, { coefficient: "low_a7", detonex: 2.96747038, cantera_nasa_gas: 2.96747468 });
-  assert.equal(example.detonex, readN2Table(bkw).low[6]);
+  assert.equal(example.detonex, readN2Table(neutral).low[6]);
   assert.notEqual(example.detonex, example.cantera_nasa_gas);
 });
 
 test("repository source comments remain general documentary attributions", () => {
   assert.deepEqual(registry.documentary_attributions, [
-    { file: bkwPath, repository_comment: "NASA-7 polynomial data (McBride & Gordon 1993; NIST-JANAF 4th ed.)", status: "documented_general_source_only" },
+    { file: neutralPath, repository_comment: "NASA-7 polynomial data (McBride & Gordon 1993; NIST-JANAF 4th ed.)", status: "documented_general_source_only" },
     { file: bkwPath, repository_comment: "McBride & Gordon (1993) NASA RP-1311-I.", status: "documented_general_source_only" },
   ]);
-  for (const item of registry.documentary_attributions) assert.ok(bkw.includes(item.repository_comment));
+  for (const item of registry.documentary_attributions) assert.ok((item.file === neutralPath ? neutral : bkw).includes(item.repository_comment));
 });
 
 test("helper metadata preserves the distinct existing 1000 K branches without executing them", () => {
   assert.deepEqual(registry.helper_selection, [
-    { file: entropyPath, symbol: "_nasa7_s0_J_mol_K", high_condition: "T_K > 1000.0", at_breakpoint: "low" },
+    { file: neutralPath, symbol: "_nasa7_s0_J_mol_K", high_condition: "T_K > 1000.0", at_breakpoint: "low" },
     { file: bkwPath, symbol: "_gibbs_mu_ideal", high_condition: "T >= 1000.0", at_breakpoint: "high" },
     { file: bkwPath, symbol: "_h_kj_mol", high_condition: "T >= 1000.0", at_breakpoint: "high" },
   ]);
   assert.match(entropy, /_NASA7 as _BKW_NASA7,/);
   for (const helper of registry.helper_selection) {
-    const body = functionSource(helper.file === bkwPath ? bkw : entropy, helper.symbol);
+    const body = functionSource(helper.file === bkwPath ? bkw : neutral, helper.symbol);
     assert.ok(body.includes("hi if " + helper.high_condition + " else lo"));
     assert.match(body, /hi, lo = (?:entry|lo_hi)/);
   }
@@ -298,11 +305,70 @@ test("NIST artifact bytes and their separate dataset declarations are unchanged"
   }
 });
 
-// Baseline a2e9093db1b2621a72018da018b0fffc2abe7579. Python checkout EOL
-// normalization only; NIST artifact hashes above always cover exact bytes.
-test("bkw_eos.py contents remain unchanged from the checkpoint baseline", () => {
-  assert.equal(hash(bkw), "51e7996def46cb17bd4f8757c420c03c575baf1136ec2ab67afd04d6ed9d4346");
+// Retain the original scientific-source hashes. Compare the permitted movement
+// explicitly instead of replacing them with hashes of the refactored files.
+function definitionBlock(source, name, leading = 0) {
+  const lines = source.split("\n");
+  const startPattern = new RegExp("^(?:def " + name + "\\(|" + name + "(?::| =))");
+  const starts = lines.flatMap((line, index) => startPattern.test(line) ? [index] : []);
+  assert.equal(starts.length, 1, "expected one definition of " + name);
+  const start = starts[0];
+  let end = start;
+  if (lines[start].startsWith("def ")) {
+    while (end + 1 < lines.length && /^(?:\s|$)/.test(lines[end + 1])) end++;
+    while (lines[end] === "") end--;
+  } else if (lines[start].endsWith("{")) {
+    end = lines.indexOf("}", start);
+    assert.ok(end > start, "missing dictionary closing brace");
+  }
+  return lines.slice(start - leading, end + 1).join("\n") + "\n";
+}
+
+test("bkw_eos.py changes are limited to table relocation and its compatibility import", () => {
+  assert.equal(hash(oldBkw), "51e7996def46cb17bd4f8757c420c03c575baf1136ec2ab67afd04d6ed9d4346");
+  const expected = oldBkw.replace(definitionBlock(oldBkw, "_NASA7", 3), "")
+    .replace("import numpy as _np\n", "import numpy as _np\n\nfrom app.services.thermo_nasa7 import _NASA7\n");
+  assert.equal(bkw, expected);
 });
-test("detonation.py contents remain unchanged from the checkpoint baseline", () => {
-  assert.equal(hash(entropy), "f669f72b74bde3b05a4650ad88d30581d5a0e931a9cdf012ca88bf9d4dca40c7");
+
+test("detonation.py changes are limited to relocation and compatibility imports", () => {
+  assert.equal(hash(oldEntropy), "f669f72b74bde3b05a4650ad88d30581d5a0e931a9cdf012ca88bf9d4dca40c7");
+  let expected = oldEntropy;
+  for (const [name, leading] of [["_SPECIES_S0", 2], ["_SPECIES_CP", 0], ["_R_JMK", 0], ["_nasa7_s0_J_mol_K", 0]]) {
+    expected = expected.replace(definitionBlock(oldEntropy, name, leading), "");
+  }
+  expected = expected.replace("from typing import Any\n",
+    "from typing import Any\n\nfrom app.services.thermo_nasa7 import (\n"
+    + "    _R_JMK,\n    _SPECIES_S0,\n    _SPECIES_CP,\n    _nasa7_s0_J_mol_K,\n)\n");
+  assert.equal(entropy, expected);
+});
+
+test("the complete table, entropy body, fallback dictionaries and constant moved verbatim", () => {
+  for (const name of ["_NASA7", "_SPECIES_S0", "_SPECIES_CP", "_R_JMK", "_nasa7_s0_J_mol_K"]) {
+    const original = name === "_NASA7" ? oldBkw : oldEntropy;
+    assert.equal(definitionBlock(neutral, name), definitionBlock(original, name), name);
+  }
+  assert.match(neutral, /^_R_JMK = 8\.314  # J\/\(mol\u00b7K\)$/m);
+  assert.match(bkw, /^R_GAS: float = 8\.31446/m);
+});
+
+test("legacy services reexport the single neutral table and entropy helper", () => {
+  for (const name of ["_NASA7", "_R_JMK", "_SPECIES_S0", "_SPECIES_CP", "_nasa7_s0_J_mol_K"]) {
+    const pattern = new RegExp("^(?:def " + name + "\\(|" + name + "(?::| =))", "gm");
+    assert.equal([...neutral.matchAll(pattern)].length, 1, name);
+    assert.equal([...bkw.matchAll(pattern)].length, 0, name);
+    assert.equal([...entropy.matchAll(pattern)].length, 0, name);
+  }
+  assert.match(neutral, /^_BKW_NASA7 = _NASA7$/m);
+  assert.match(bkw, /^from app\.services\.thermo_nasa7 import _NASA7$/m);
+  assert.match(entropy, /^from app\.services\.thermo_nasa7 import \(\n    _R_JMK,\n    _SPECIES_S0,\n    _SPECIES_CP,\n    _nasa7_s0_J_mol_K,\n\)$/m);
+  assert.match(entropy, /^from app\.services\.bkw_eos import \([\s\S]*?    _NASA7 as _BKW_NASA7,/m);
+});
+
+test("registry changes only the three relocated implementation paths", () => {
+  const original = JSON.parse(fromBaseline("validation/references/provenance/n2-nasa7-g8-02.json"));
+  original.implementation.file = neutralPath;
+  original.helper_selection[0].file = neutralPath;
+  original.documentary_attributions[0].file = neutralPath;
+  assert.deepEqual(registry, original);
 });

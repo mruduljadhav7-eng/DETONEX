@@ -4,7 +4,7 @@
   "species": "N2",
   "scientific_quantity_family": "single_species_standard_state_thermochemistry",
   "implementation": {
-    "file": "services/ballistics-engine/app/services/bkw_eos.py",
+    "file": "services/ballistics-engine/app/services/thermo_nasa7.py",
     "symbol": "_NASA7[\"N2\"]",
     "coefficient_model": "NASA7",
     "temperature_ranges": {
@@ -26,7 +26,7 @@
   },
   "helper_selection": [
     {
-      "file": "services/ballistics-engine/app/services/detonation.py",
+      "file": "services/ballistics-engine/app/services/thermo_nasa7.py",
       "symbol": "_nasa7_s0_J_mol_K",
       "high_condition": "T_K > 1000.0",
       "at_breakpoint": "low"
@@ -60,7 +60,7 @@
   ],
   "documentary_attributions": [
     {
-      "file": "services/ballistics-engine/app/services/bkw_eos.py",
+      "file": "services/ballistics-engine/app/services/thermo_nasa7.py",
       "repository_comment": "NASA-7 polynomial data (McBride & Gordon 1993; NIST-JANAF 4th ed.)",
       "status": "documented_general_source_only"
     },
