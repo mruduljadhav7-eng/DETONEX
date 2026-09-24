@@ -1,0 +1,308 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const root = new URL("../../../", import.meta.url);
+const bkwPath = "services/ballistics-engine/app/services/bkw_eos.py";
+const entropyPath = "services/ballistics-engine/app/services/detonation.py";
+const registryText = await readFile(new URL("n2-nasa7-g8-02.json", import.meta.url), "utf8");
+const registry = JSON.parse(registryText);
+const bkwBytes = await readFile(new URL(bkwPath, root));
+const entropyBytes = await readFile(new URL(entropyPath, root));
+const bkw = bkwBytes.toString("utf8").replaceAll("\r\n", "\n");
+const entropy = entropyBytes.toString("utf8").replaceAll("\r\n", "\n");
+const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const evidenceBasis = "user_supplied_external_verification_checkpoint_60A_2";
+
+// Supplied checkpoint literals, used only for identity checks, never evaluated
+// as a polynomial. The separate source reader below reads the actual table.
+const low = [3.53100528, -1.23660988e-4, -5.02999433e-7, 2.43530612e-9,
+  -1.40881235e-12, -1.04697628e3, 2.96747038];
+const high = [2.95257637, 1.39690040e-3, -4.92631603e-7, 7.86010195e-11,
+  -4.60755204e-15, -9.23948688e2, 5.87188762];
+
+function readN2Table(source) {
+  // A deliberately narrow source-text reader, not a Python evaluator. Fail
+  // closed if the actual table or its two literal tuples change structure.
+  const tables = [...source.matchAll(/^_NASA7:[^\n]*= \{\n([\s\S]*?)^\}/gm)];
+  assert.equal(tables.length, 1, "expected exactly one _NASA7 table");
+  const entries = [...tables[0][1].matchAll(
+    /^ {4}"N2": \(\s*\(([^()]*)\),\s*\(([^()]*)\),\s*\),$/gm,
+  )];
+  assert.equal(entries.length, 1, "expected exactly one literal N2 entry");
+  function tuple(text) {
+    const tokens = text.split(",").map((token) => token.trim());
+    assert.equal(tokens.length, 7, "expected seven coefficients");
+    for (const token of tokens) {
+      assert.match(token, /^[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/);
+      assert.ok(Number.isFinite(Number(token)));
+    }
+    return tokens.map(Number);
+  }
+  return { high: tuple(entries[0][1]), low: tuple(entries[0][2]) };
+}
+
+function assertMatchesSource(record, source) {
+  const actual = readN2Table(source);
+  assert.deepEqual(record.implementation.low_coefficients, actual.low, "low tuple differs from source");
+  assert.deepEqual(record.implementation.high_coefficients, actual.high, "high tuple differs from source");
+}
+
+function functionSource(source, name) {
+  const start = source.indexOf("\ndef " + name + "(");
+  assert.notEqual(start, -1, "missing function " + name);
+  const end = source.indexOf("\ndef ", start + 1);
+  return source.slice(start, end === -1 ? undefined : end);
+}
+
+// Closed field sets at every object level keep this single record strict
+// without introducing a runtime schema/validator or a general registry API.
+const fields = {
+  "$": ["schema_version", "record_id", "species", "scientific_quantity_family", "implementation",
+    "helper_selection", "external_matches", "documentary_attributions", "standard_pressure",
+    "original_source", "known_non_equivalences", "limitations"],
+  "$.implementation": ["file", "symbol", "coefficient_model", "temperature_ranges", "breakpoint",
+    "coefficient_order", "table_tuple_order", "low_coefficients", "high_coefficients"],
+  "$.implementation.temperature_ranges": ["unit", "low", "high"],
+  "$.implementation.breakpoint": ["value", "unit"],
+  "$.helper_selection[]": ["file", "symbol", "high_condition", "at_breakpoint"],
+  "$.external_matches[]": ["repository", "file", "species", "model", "source_note", "temperature_ranges_K",
+    "match_status", "evidence_basis", "repository_revision", "notes"],
+  "$.documentary_attributions[]": ["file", "repository_comment", "status"],
+  "$.standard_pressure": ["status", "scope", "established_value", "established_unit", "evidence", "external_evidence_basis"],
+  "$.standard_pressure.evidence[]": ["context", "statement"],
+  "$.original_source": ["status", "notes"],
+  "$.known_non_equivalences": ["nist_srd69_chase_1998", "cantera_nasa_gas", "nasa_glenn_2002_exact_dataset_identity"],
+  "$.known_non_equivalences.nist_srd69_chase_1998": ["status", "dataset", "reference_state", "reference_molecular_weight", "case_files", "notes"],
+  "$.known_non_equivalences.nist_srd69_chase_1998.reference_molecular_weight": ["value", "unit"],
+  "$.known_non_equivalences.cantera_nasa_gas": ["status", "repository", "file", "species", "model", "example_discrepancy", "evidence_basis", "notes"],
+  "$.known_non_equivalences.cantera_nasa_gas.example_discrepancy": ["coefficient", "detonex", "cantera_nasa_gas"],
+  "$.known_non_equivalences.nasa_glenn_2002_exact_dataset_identity": ["status", "notes"],
+};
+
+function assertFields(value, path = "$") {
+  if (Array.isArray(value)) value.forEach((child) => assertFields(child, path + "[]"));
+  else if (value !== null && typeof value === "object") {
+    assert.ok(Object.hasOwn(fields, path), "unexpected object at " + path);
+    assert.deepEqual(Object.keys(value).sort(), [...fields[path]].sort(), path);
+    for (const [key, child] of Object.entries(value)) assertFields(child, path + "." + key);
+  }
+}
+
+function assertNoFields(pattern, value = registry) {
+  if (Array.isArray(value)) value.forEach((child) => assertNoFields(pattern, child));
+  else if (value !== null && typeof value === "object") {
+    for (const [key, child] of Object.entries(value)) {
+      assert.doesNotMatch(key, pattern);
+      assertNoFields(pattern, child);
+    }
+  }
+}
+
+test("registry parses as a closed provenance record", () => {
+  assertFields(registry);
+  assert.equal(registry.record_id, "n2-nasa7-g8-02");
+  assert.equal(registry.scientific_quantity_family, "single_species_standard_state_thermochemistry");
+});
+
+test("unknown fields are rejected at every object level", () => {
+  for (const path of Object.keys(fields)) {
+    const copy = structuredClone(registry);
+    let object = copy;
+    for (const segment of path.split(".").slice(1)) {
+      object = segment.endsWith("[]") ? object[segment.slice(0, -2)][0] : object[segment];
+    }
+    object.unexpected = true;
+    assert.throws(() => assertFields(copy), assert.AssertionError, path);
+  }
+});
+
+test("schema version is exactly 1.0.0", () => assert.equal(registry.schema_version, "1.0.0"));
+test("species is N2", () => assert.equal(registry.species, "N2"));
+test("coefficient model is NASA7", () => assert.equal(registry.implementation.coefficient_model, "NASA7"));
+test("low range is 200-1000 K", () => {
+  assert.equal(registry.implementation.temperature_ranges.unit, "K");
+  assert.deepEqual(registry.implementation.temperature_ranges.low, [200, 1000]);
+});
+test("high range is 1000-6000 K", () => assert.deepEqual(registry.implementation.temperature_ranges.high, [1000, 6000]));
+test("table breakpoint is 1000 K", () => assert.deepEqual(registry.implementation.breakpoint, { value: 1000, unit: "K" }));
+test("low tuple matches all seven supplied coefficients exactly", () => assert.deepEqual(registry.implementation.low_coefficients, low));
+test("high tuple matches all seven supplied coefficients exactly", () => assert.deepEqual(registry.implementation.high_coefficients, high));
+
+test("all 14 registry coefficients match the actual current _NASA7 N2 table", () => {
+  assert.equal(registry.implementation.file, bkwPath);
+  assert.equal(registry.implementation.symbol, '_NASA7["N2"]');
+  assert.deepEqual(registry.implementation.coefficient_order, ["a1", "a2", "a3", "a4", "a5", "a6", "a7"]);
+  assert.deepEqual(registry.implementation.table_tuple_order, ["high", "low"]);
+  assertMatchesSource(registry, bkw);
+  assert.match(bkw, /# Format: species → \(hi_7_coeffs, lo_7_coeffs\)/);
+  assert.match(bkw, /# hi valid 1000–6000 K; lo valid 200–1000 K\./);
+});
+
+test("the coefficient guard rejects a change to each of the 14 registry coefficients", () => {
+  for (const range of ["low_coefficients", "high_coefficients"]) {
+    for (let index = 0; index < 7; index++) {
+      const copy = structuredClone(registry);
+      copy.implementation[range][index] = 0;
+      assert.throws(() => assertMatchesSource(copy, bkw), /tuple differs from source/);
+    }
+  }
+});
+
+test("the source reader rejects absent or nonliteral N2 coefficients", () => {
+  assert.throws(() => readN2Table(bkw.replace('    "N2": (', '    "absent": (')), /literal N2 entry/);
+  assert.throws(() => readN2Table(bkw.replace("2.95257637", "unresolved_coefficient")), assert.AssertionError);
+});
+
+test("external match repository is exactly Cantera/cantera", () => {
+  assert.equal(registry.external_matches.length, 1);
+  assert.equal(registry.external_matches[0].repository, "Cantera/cantera");
+});
+test("external match identifies the supplied file, species, model and ranges", () => {
+  const match = registry.external_matches[0];
+  assert.equal(match.file, "data/SiF4_NH3_mec.yaml");
+  assert.equal(match.species, "N2");
+  assert.equal(match.model, "NASA7");
+  assert.deepEqual(match.temperature_ranges_K, [200, 1000, 6000]);
+});
+test("external source note is exactly G8/02", () => assert.equal(registry.external_matches[0].source_note, "G8/02"));
+test("external status is scoped to exact numerical identity", () => {
+  const match = registry.external_matches[0];
+  assert.equal(match.match_status, "external_exact_numerical_match");
+  assert.equal(match.evidence_basis, evidenceBasis);
+  assert.equal(match.repository_revision, null);
+  assert.match(match.notes, /does not establish original scientific authorship/);
+  assert.match(match.notes, /no network verification was performed/);
+});
+
+test("original-source provenance remains unresolved", () => {
+  assert.equal(registry.original_source.status, "unresolved");
+  assert.match(registry.original_source.notes, /not evidence of the copy's lineage/);
+});
+test("DETONEX standard pressure remains unresolved with no assigned value or unit", () => {
+  const pressure = registry.standard_pressure;
+  assert.equal(pressure.status, "unresolved");
+  assert.equal(pressure.scope, "detonex_embedded_record");
+  assert.equal(pressure.established_value, null);
+  assert.equal(pressure.established_unit, null);
+  assert.equal(pressure.external_evidence_basis, evidenceBasis);
+  assert.deepEqual(pressure.evidence.map((item) => item.context), ["detonex_entropy_helper", "nasa_glenn_2002", "cantera_nasa7_yaml"]);
+  assert.match(pressure.evidence[0].statement, /no explicit numerical standard-pressure metadata/);
+  assert.match(pressure.evidence[1].statement, /1 bar.*cannot simply be assigned/);
+  assert.match(pressure.evidence[2].statement, /1 atm.*cannot simply be assigned/);
+});
+test("NIST equivalence remains not established", () => {
+  assert.equal(registry.known_non_equivalences.nist_srd69_chase_1998.status, "not_established");
+});
+test("NASA Glenn 2002 exact-dataset identity remains not established", () => {
+  assert.equal(registry.known_non_equivalences.nasa_glenn_2002_exact_dataset_identity.status, "not_established");
+});
+test("Cantera nasa_gas identity is explicitly not equal", () => {
+  const other = registry.known_non_equivalences.cantera_nasa_gas;
+  assert.equal(other.status, "not_equal_to_current_record");
+  assert.equal(other.repository, "Cantera/cantera");
+  assert.equal(other.file, "data/nasa_gas.yaml");
+  assert.equal(other.species, "N2");
+  assert.equal(other.model, "NASA7");
+  assert.equal(other.evidence_basis, evidenceBasis);
+  assert.match(other.notes, /Neither record is asserted to be scientifically superior/);
+});
+test("the supplied low a7 discrepancy prevents nasa_gas relabelling", () => {
+  const example = registry.known_non_equivalences.cantera_nasa_gas.example_discrepancy;
+  assert.deepEqual(example, { coefficient: "low_a7", detonex: 2.96747038, cantera_nasa_gas: 2.96747468 });
+  assert.equal(example.detonex, readN2Table(bkw).low[6]);
+  assert.notEqual(example.detonex, example.cantera_nasa_gas);
+});
+
+test("repository source comments remain general documentary attributions", () => {
+  assert.deepEqual(registry.documentary_attributions, [
+    { file: bkwPath, repository_comment: "NASA-7 polynomial data (McBride & Gordon 1993; NIST-JANAF 4th ed.)", status: "documented_general_source_only" },
+    { file: bkwPath, repository_comment: "McBride & Gordon (1993) NASA RP-1311-I.", status: "documented_general_source_only" },
+  ]);
+  for (const item of registry.documentary_attributions) assert.ok(bkw.includes(item.repository_comment));
+});
+
+test("helper metadata preserves the distinct existing 1000 K branches without executing them", () => {
+  assert.deepEqual(registry.helper_selection, [
+    { file: entropyPath, symbol: "_nasa7_s0_J_mol_K", high_condition: "T_K > 1000.0", at_breakpoint: "low" },
+    { file: bkwPath, symbol: "_gibbs_mu_ideal", high_condition: "T >= 1000.0", at_breakpoint: "high" },
+    { file: bkwPath, symbol: "_h_kj_mol", high_condition: "T >= 1000.0", at_breakpoint: "high" },
+  ]);
+  assert.match(entropy, /_NASA7 as _BKW_NASA7,/);
+  for (const helper of registry.helper_selection) {
+    const body = functionSource(helper.file === bkwPath ? bkw : entropy, helper.symbol);
+    assert.ok(body.includes("hi if " + helper.high_condition + " else lo"));
+    assert.match(body, /hi, lo = (?:entry|lo_hi)/);
+  }
+});
+
+test("registry has no tolerance fields", () => assertNoFields(/tolerance|threshold|acceptance/i));
+test("registry has no scientific pass/fail fields", () => assertNoFields(/pass|fail/i));
+test("registry has no accuracy fields", () => assertNoFields(/accuracy/i));
+test("registry has no calculated properties, results, or comparison artifacts", () => {
+  assertNoFields(/calculated|computed|result|output|comparison_context|difference|error|specific_heat|enthalpy|entropy|gibbs_energy/i);
+  // Every numeric location is documentary metadata or a copied coefficient.
+  const numericPaths = new Set([
+    "$.implementation.temperature_ranges.low[]", "$.implementation.temperature_ranges.high[]",
+    "$.implementation.breakpoint.value", "$.implementation.low_coefficients[]", "$.implementation.high_coefficients[]",
+    "$.external_matches[].temperature_ranges_K[]",
+    "$.known_non_equivalences.nist_srd69_chase_1998.reference_molecular_weight.value",
+    "$.known_non_equivalences.cantera_nasa_gas.example_discrepancy.detonex",
+    "$.known_non_equivalences.cantera_nasa_gas.example_discrepancy.cantera_nasa_gas",
+  ]);
+  function inspect(value, path = "$") {
+    if (Array.isArray(value)) value.forEach((child) => inspect(child, path + "[]"));
+    else if (value !== null && typeof value === "object") {
+      for (const [key, child] of Object.entries(value)) inspect(child, path + "." + key);
+    } else if (typeof value === "number") assert.ok(numericPaths.has(path), path);
+  }
+  inspect(registry);
+});
+
+test("limitations explicitly withhold comparison, continuity, and accuracy claims", () => {
+  assert.deepEqual(registry.limitations, [
+    "Provenance metadata only; no numerical comparison is authorized by this registry.",
+    "No accuracy claim is made.",
+    "No continuity claim is made at the coefficient-table breakpoint.",
+    "Declared table ranges and individual helper branch behavior are distinct; the helpers do not enforce the declared ranges.",
+    "A future adapter may document a standard-pressure interpretation only after separate review.",
+    "No scientific property was evaluated and no recorded output or comparison context was generated.",
+  ]);
+});
+
+test("NIST artifact bytes and their separate dataset declarations are unchanged", async () => {
+  const nist = registry.known_non_equivalences.nist_srd69_chase_1998;
+  assert.deepEqual(nist.case_files, [
+    "validation/references/public/nist-n2-300k.json",
+    "validation/references/public/nist-n2-1000k.json",
+  ]);
+  const hashes = [
+    "3086854e85c164205bd510c0704d25f34c90a21665c8a140211a215929705fd7",
+    "59c150fec579ef510c7975ec0268dc2633e94f16b542b66802516b7bce484aa5",
+  ];
+  assert.equal(nist.dataset, "NIST Chemistry WebBook SRD 69 / Chase 1998");
+  assert.equal(nist.reference_state, "gas standard state, 1 bar");
+  assert.deepEqual(nist.reference_molecular_weight, { value: 28.0134, unit: "g/mol" });
+  for (const [index, path] of nist.case_files.entries()) {
+    const bytes = await readFile(new URL(path, root));
+    assert.equal(hash(bytes), hashes[index], path + " exact artifact bytes changed");
+    const seed = JSON.parse(bytes.toString("utf8"));
+    assert.equal(seed.comparison_context.thermochemical_dataset, nist.dataset);
+    assert.equal(seed.comparison_context.reference_state, nist.reference_state);
+    assert.deepEqual(seed.conditions.initial_pressure, { value: 1, unit: "bar" });
+    const mw = seed.reference_outputs.find((output) => output.property === "molecular_weight");
+    assert.equal(mw.value, nist.reference_molecular_weight.value);
+    assert.equal(mw.unit, nist.reference_molecular_weight.unit);
+    assert.equal(seed.comparison_status, "missing_detonex");
+  }
+});
+
+// Baseline a2e9093db1b2621a72018da018b0fffc2abe7579. Python checkout EOL
+// normalization only; NIST artifact hashes above always cover exact bytes.
+test("bkw_eos.py contents remain unchanged from the checkpoint baseline", () => {
+  assert.equal(hash(bkw), "51e7996def46cb17bd4f8757c420c03c575baf1136ec2ab67afd04d6ed9d4346");
+});
+test("detonation.py contents remain unchanged from the checkpoint baseline", () => {
+  assert.equal(hash(entropy), "f669f72b74bde3b05a4650ad88d30581d5a0e931a9cdf012ca88bf9d4dca40c7");
+});
