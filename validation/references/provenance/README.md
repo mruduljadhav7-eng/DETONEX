@@ -1,9 +1,23 @@
 # Controlled N2 NASA7 provenance registry
 
 `n2-nasa7-g8-02.json` identifies the existing embedded N2 coefficient tuple in
-`bkw_eos.py`. It is a provenance record, not a scientific dataset replacement,
-reference case, recorded output, comparison context, or benchmark result.
+`app/services/thermo_nasa7.py`. It is a provenance record, not a scientific
+dataset replacement, reference case, recorded output, comparison context, or benchmark result.
 The record is not consumed by the solver or comparison gate.
+
+## Structural relocation
+
+Checkpoint 60A.5 moves the complete executable NASA7 table and entropy helper
+into `services/ballistics-engine/app/services/thermo_nasa7.py`. The constants,
+coefficient tokens, equations, operation order, fallback behavior, and branch
+rules are unchanged. BKW and detonation retain their existing names through
+imports; the table and its compatibility aliases reference one dictionary.
+The neutral module has a pure import boundary: it does not load BKW,
+detonation, NumPy, application state, or reactant data and does not calculate
+properties during import.
+
+This is a structural move only. Provenance uncertainties remain unresolved,
+and the refactor authorizes no numerical comparison.
 
 ## Evidence and unresolved questions
 
@@ -69,12 +83,16 @@ Unknown fields fail the tests. All 14 coefficients are checked against both the
 supplied tuple and the current source table. In-memory negative tests exercise
 the coefficient guard without editing source files or evaluating properties.
 
-The tests pin the exact bytes of both NIST cases. They also pin the scientific
-service contents at baseline commit
-`a2e9093db1b2621a72018da018b0fffc2abe7579`, normalizing only CRLF to LF for those
-Python source hashes to accommodate Git checkout line endings. This does not
-normalize the NIST artifact hashes. Future intentional service changes require
-a separate review of these baseline guards.
+The tests pin the exact bytes of both NIST cases. They retain the original
+scientific service hashes and read the pre-refactor source from Git commit
+`5e4d60b9565586dd586ed0cf8aee8286d890b572`. Explicit relocation checks require
+the moved definitions to remain identical and allow only the specified
+deletions and compatibility imports in the original services. Python source
+comparisons normalize only CRLF to LF; NIST artifact hashes cover exact bytes.
+The focused Python tests also check fresh-process import isolation and exact
+benign helper equivalence against the pinned implementation. These are
+refactor-preservation checks, not scientific validation or accuracy evidence.
+A checkout must retain that baseline Git object to run the identity checks.
 
 ```text
 node --test validation/references/provenance/n2-nasa7-g8-02.test.mjs
