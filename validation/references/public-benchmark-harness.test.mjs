@@ -553,3 +553,40 @@ test("new schemas parse, close object shapes, and reuse the existing complete-re
   assert.equal(report.$defs.comparison_case.additionalProperties, false);
   assert.equal(manifest.properties.runs.items.additionalProperties, false);
 });
+
+
+for (const version of ["1.0.0", "1.1.0"]) {
+  test(version + " known-pressure harness behavior remains unchanged", async () => {
+    await withFixture(async ({ value, files, paths, run }) => {
+      value.context.schema_version = version;
+      await json(files.context, value.context);
+      const result = await run();
+      assert.equal(result.cases[0].benchmark_state, "comparison_generated");
+      assert.deepEqual(success(runCli([paths.catalogue, paths.manifest])), result);
+    });
+  });
+}
+test("1.1.0 unknown pressure is structurally accepted but harness comparison remains blocked", async () => {
+  await withFixture(async ({ value, files, paths, run }) => {
+    value.context.schema_version = "1.1.0";
+    value.context.conditions.initial_pressure = { value: null, unit: null };
+    assert.deepEqual(validateDetonexComparisonContext(value.context), { valid: true, errors: [] });
+    assert.ok(Object.values(value.recorded.input_equivalence).every((flag) => flag === true));
+    await json(files.context, value.context);
+    const result = await run();
+    assert.deepEqual(success(runCli([paths.catalogue, paths.manifest])), result);
+    assert.deepEqual(result.summary, { total_active_cases: 1, reference_only: 0, comparison_generated: 0, comparison_blocked: 1 });
+    assert.equal(result.cases[0].benchmark_state, "comparison_blocked");
+    const comparison = result.cases[0].validation_report.comparisons[0];
+    assert.equal(comparison.comparable, false);
+    assert.equal(comparison.status, "insufficient_metadata");
+    assert.equal(comparison.missing_field, "initial_pressure");
+    assert.deepEqual(comparison.gate, { eligible: false, status: "insufficient_metadata", blocking_check: "initial_pressure" });
+    for (const key of ["difference", "percent_difference", "percent_difference_reason"]) assert.ok(!Object.hasOwn(comparison, key));
+    // The same null pair must still be rejected under the original version.
+    value.context.schema_version = "1.0.0";
+    await json(files.context, value.context);
+    await assert.rejects(run(), /Comparison context.*failed validation/);
+    failure(runCli([paths.catalogue, paths.manifest]), /Comparison context.*failed validation/);
+  });
+});

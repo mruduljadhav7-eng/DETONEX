@@ -33,10 +33,19 @@ export function validateDetonexComparisonContext(context) {
   if (!object(context, ["schema_version", "conditions", "comparison_context"], "detonex_context")) {
     return { valid: false, errors };
   }
-  if (context.schema_version !== "1.0.0") errors.push('schema_version must equal "1.0.0"');
+  if (!["1.0.0", "1.1.0"].includes(context.schema_version)) {
+    errors.push('schema_version must equal "1.0.0" or "1.1.0"');
+  }
   if (object(context.conditions, ["initial_temperature", "initial_pressure", "density"], "conditions")) {
     quantity(context.conditions.initial_temperature, "conditions.initial_temperature");
-    quantity(context.conditions.initial_pressure, "conditions.initial_pressure");
+    const pressure = context.conditions.initial_pressure;
+    if (context.schema_version === "1.1.0" && pressure?.value === null && pressure?.unit === null) {
+      // Unknown pressure is a closed, paired-null object only in v1.1.0.
+      // Structural validity does not authorize comparison; the gate still blocks.
+      object(pressure, ["value", "unit"], "conditions.initial_pressure");
+    } else {
+      quantity(pressure, "conditions.initial_pressure");
+    }
     quantity(context.conditions.density, "conditions.density", true);
   }
   const fields = ["case_revision", "thermochemical_dataset", "model_or_eos"];
