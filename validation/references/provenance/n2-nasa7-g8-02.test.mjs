@@ -21,6 +21,8 @@ const bkw = bkwBytes.toString("utf8").replaceAll("\r\n", "\n");
 const entropy = entropyBytes.toString("utf8").replaceAll("\r\n", "\n");
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const evidenceBasis = "user_supplied_external_verification_checkpoint_60A_2";
+const auditEvidenceBasis = "public_provenance_audit_checkpoint_60B_2";
+const canteraRevision = "4a8358eb80cfeb50474386b5f9ec0b3a83519889";
 
 // Supplied checkpoint literals, used only for identity checks, never evaluated
 // as a polynomial. The separate source reader below reads the actual table.
@@ -177,10 +179,12 @@ test("external source note is exactly G8/02", () => assert.equal(registry.extern
 test("external status is scoped to exact numerical identity", () => {
   const match = registry.external_matches[0];
   assert.equal(match.match_status, "external_exact_numerical_match");
-  assert.equal(match.evidence_basis, evidenceBasis);
-  assert.equal(match.repository_revision, null);
+  assert.equal(match.evidence_basis, auditEvidenceBasis);
+  assert.equal(match.repository_revision, canteraRevision);
   assert.match(match.notes, /does not establish original scientific authorship/);
-  assert.match(match.notes, /no network verification was performed/);
+  assert.match(match.notes, /release v3\.2\.0/);
+  assert.ok(match.notes.includes("https://github.com/Cantera/cantera/blob/" + canteraRevision + "/data/SiF4_NH3_mec.yaml"));
+  assert.match(match.notes, /established by checkpoint 60B\.2 and preserved by 60B\.2A/);
 });
 
 test("original-source provenance remains unresolved", () => {
@@ -193,7 +197,7 @@ test("DETONEX standard pressure remains unresolved with no assigned value or uni
   assert.equal(pressure.scope, "detonex_embedded_record");
   assert.equal(pressure.established_value, null);
   assert.equal(pressure.established_unit, null);
-  assert.equal(pressure.external_evidence_basis, evidenceBasis);
+  assert.equal(pressure.external_evidence_basis, auditEvidenceBasis);
   assert.deepEqual(pressure.evidence.map((item) => item.context), ["detonex_entropy_helper", "nasa_glenn_2002", "cantera_nasa7_yaml"]);
   assert.match(pressure.evidence[0].statement, /no explicit numerical standard-pressure metadata/);
   assert.match(pressure.evidence[1].statement, /1 bar.*cannot simply be assigned/);
@@ -267,15 +271,76 @@ test("registry has no calculated properties, results, or comparison artifacts", 
   inspect(registry);
 });
 
-test("limitations explicitly withhold comparison, continuity, and accuracy claims", () => {
-  assert.deepEqual(registry.limitations, [
-    "Provenance metadata only; no numerical comparison is authorized by this registry.",
-    "No accuracy claim is made.",
-    "No continuity claim is made at the coefficient-table breakpoint.",
-    "Declared table ranges and individual helper branch behavior are distinct; the helpers do not enforce the declared ranges.",
-    "A future adapter may document a standard-pressure interpretation only after separate review.",
-    "No scientific property was evaluated and no recorded output or comparison context was generated.",
-  ]);
+const expectedLimitations = [
+  "Provenance metadata only; no numerical comparison is authorized by this registry.",
+  "No accuracy claim is made.",
+  "No continuity claim is made at the coefficient-table breakpoint.",
+  "Declared table ranges and individual helper branch behavior are distinct; the helpers do not enforce the declared ranges.",
+  "A future adapter may document a standard-pressure interpretation only after separate review.",
+  "No scientific property was evaluated and no recorded output or comparison context was generated.",
+  "Complete DETONEX standard-state definition and entropy reference-state definition remain unresolved; published-record attribution does not establish standard-state pressure or entropy baseline identity.",
+  "Reaction-direction / heat-release sign convention is not applicable to this single-species standard molar entropy quantity. This narrow qualification follows the documented S0(T) quantity and NASA7 entropy expression (Burcat and Ruscic introduction, revised April 2017, equation 3: https://respecth.elte.hu/burcat/Introduction%202005_.pdf); it does not resolve pressure, standard-state pressure, entropy baseline, or reference state. Recorded-output metadata is unchanged.",
+  "Comparison-case association and scientific comparison eligibility remain not established. Accuracy remains unestablished; no accuracy claim is made.",
+];
+
+function assertProvenanceLimits(record) {
+  assert.equal(record.original_source.status, "unresolved");
+  assert.match(record.original_source.notes, /Original source lineage and DETONEX acquisition history remain unresolved\./);
+  assert.match(record.original_source.notes, /published-record attribution only, not the exact original NASA release, DETONEX acquisition history, entropy baseline identity, or NIST dataset identity\./);
+  assert.equal(record.standard_pressure.status, "unresolved");
+  assert.equal(record.standard_pressure.established_value, null);
+  assert.equal(record.standard_pressure.established_unit, null);
+  assert.equal(record.known_non_equivalences.nist_srd69_chase_1998.status, "not_established");
+  assert.match(record.known_non_equivalences.nist_srd69_chase_1998.notes, /comparison-case association remains not established\./);
+  assert.equal(record.known_non_equivalences.nasa_glenn_2002_exact_dataset_identity.status, "not_established");
+  const match = record.external_matches[0];
+  assert.equal(match.match_status, "external_exact_numerical_match");
+  assert.match(match.notes, /Cantera is not established as the original source\./);
+  assert.match(match.notes, /Its default reference pressure is not inherited by DETONEX\./);
+  assert.match(match.notes, /An exact numerical coefficient match does not establish scientific equivalence or NIST dataset identity\./);
+  assert.match(record.standard_pressure.evidence[1].statement, /Neither report is established as the exact two-region NASA7 tuple source\./);
+  assert.deepEqual(record.limitations, expectedLimitations);
+}
+
+test("published attribution preserves the report identity and scopes TSIV to its annotation", () => {
+  const notes = registry.original_source.notes;
+  for (const text of ["Burcat and Ruscic", "Third Millennium Ideal Gas and Condensed Phase Thermochemical Database for Combustion with Updates from Active Thermochemical Tables",
+    "ANL-05/20 / TAE 960 (2005)", "Table 4, printed page 259", "https://publications.anl.gov/anlpubs/2005/07/53802.pdf",
+    "all fourteen matching coefficients", "CAS 7727-37-9", "G 8/02", "REF=TSIV beside the formation-enthalpy statement",
+    "G(L) to NASA Glenn (formerly Lewis)"]) assert.ok(notes.includes(text), text);
+  const nasa = registry.standard_pressure.evidence[1].statement;
+  for (const text of ["NASA TM-4513", "NASA/TP-2002-211556", "family-level standard-state and thermodynamic conventions",
+    "https://ntrs.nasa.gov/api/citations/19940013151/downloads/19940013151.pdf",
+    "https://ntrs.nasa.gov/api/citations/20020085330/downloads/20020085330.pdf"]) assert.ok(nasa.includes(text), text);
+});
+
+test("provenance guards preserve unresolved claims and narrow sign qualification", () => {
+  assertProvenanceLimits(registry);
+});
+
+test("provenance guards reject promotion of evidence into resolved or equivalent claims", () => {
+  const promotions = [
+    ["original source", (r) => { r.original_source.status = "resolved"; }],
+    ["acquisition history", (r) => { r.original_source.notes = r.original_source.notes.replace("history remain unresolved", "history are resolved"); }],
+    ["standard pressure status", (r) => { r.standard_pressure.status = "resolved"; }],
+    ["assigned standard pressure", (r) => { r.standard_pressure.established_value = 1; r.standard_pressure.established_unit = "bar"; }],
+    ["standard/reference state", (r) => { r.limitations[6] = "Complete standard-state and entropy reference-state definitions are resolved."; }],
+    ["sign resolves reference state", (r) => { r.limitations[7] = r.limitations[7].replace("it does not resolve", "it resolves"); }],
+    ["NIST dataset", (r) => { r.known_non_equivalences.nist_srd69_chase_1998.status = "resolved"; }],
+    ["NASA dataset", (r) => { r.known_non_equivalences.nasa_glenn_2002_exact_dataset_identity.status = "resolved"; }],
+    ["Cantera original source", (r) => { r.external_matches[0].notes = r.external_matches[0].notes.replace("Cantera is not established", "Cantera is established"); }],
+    ["Cantera pressure inheritance", (r) => { r.external_matches[0].notes = r.external_matches[0].notes.replace("is not inherited", "is inherited"); }],
+    ["NASA exact tuple source", (r) => { r.standard_pressure.evidence[1].statement = r.standard_pressure.evidence[1].statement.replace("Neither report is established", "NASA TM-4513 is established"); }],
+    ["numerical match status", (r) => { r.external_matches[0].match_status = "scientifically_equivalent"; }],
+    ["numerical match claim", (r) => { r.external_matches[0].notes = r.external_matches[0].notes.replace("does not establish scientific equivalence", "establishes scientific equivalence"); }],
+    ["case association", (r) => { r.known_non_equivalences.nist_srd69_chase_1998.notes = r.known_non_equivalences.nist_srd69_chase_1998.notes.replace("association remains not established", "association is established"); }],
+    ["comparison eligibility/accuracy", (r) => { r.limitations[8] = "Scientific comparison eligibility and accuracy are established."; }],
+  ];
+  for (const [label, promote] of promotions) {
+    const copy = structuredClone(registry);
+    promote(copy);
+    assert.throws(() => assertProvenanceLimits(copy), assert.AssertionError, label);
+  }
 });
 
 test("NIST artifact bytes and their separate dataset declarations are unchanged", async () => {
@@ -365,10 +430,24 @@ test("legacy services reexport the single neutral table and entropy helper", () 
   assert.match(entropy, /^from app\.services\.bkw_eos import \([\s\S]*?    _NASA7 as _BKW_NASA7,/m);
 });
 
-test("registry changes only the three relocated implementation paths", () => {
+test("registry changes only prior relocation paths and enumerated 60B.2A evidence fields", () => {
   const original = JSON.parse(fromBaseline("validation/references/provenance/n2-nasa7-g8-02.json"));
   original.implementation.file = neutralPath;
   original.helper_selection[0].file = neutralPath;
   original.documentary_attributions[0].file = neutralPath;
-  assert.deepEqual(registry, original);
+  const unchanged = structuredClone(registry);
+  // Only these existing metadata values may differ from the historical record.
+  // Separate tests above enforce their documentary content and limitations.
+  for (const key of ["evidence_basis", "repository_revision", "notes"]) {
+    unchanged.external_matches[0][key] = original.external_matches[0][key];
+  }
+  unchanged.standard_pressure.external_evidence_basis = original.standard_pressure.external_evidence_basis;
+  for (const index of [1, 2]) {
+    unchanged.standard_pressure.evidence[index].statement = original.standard_pressure.evidence[index].statement;
+  }
+  unchanged.original_source.notes = original.original_source.notes;
+  unchanged.known_non_equivalences.nist_srd69_chase_1998.notes = original.known_non_equivalences.nist_srd69_chase_1998.notes;
+  assert.deepEqual(registry.limitations.slice(0, original.limitations.length), original.limitations);
+  unchanged.limitations = original.limitations;
+  assert.deepEqual(unchanged, original);
 });

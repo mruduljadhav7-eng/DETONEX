@@ -26,27 +26,67 @@ they read the actual `_NASA7["N2"]` table without importing Python services or
 evaluating any thermodynamic property. Table storage is `(high, low)`; each
 tuple is ordered `a1` through `a7`.
 
-The externally verified facts supplied by the user for checkpoint 60A.2 identify
-an exact public numerical match in the official `Cantera/cantera` repository:
-`data/SiF4_NH3_mec.yaml`, species `N2`, model `NASA7`, note `G8/02`, with
-temperature boundaries 200, 1000, and 6000 K. Cantera is an independent public
-code repository containing an exact numerical representation of this record.
-No external file was fetched, vendored, or executed. No external commit/revision
-was supplied, so the registry leaves it null. These tests check the supplied
-documentary facts, not the current contents of a remote repository.
+Checkpoint 60B.2A preserves the public documentary evidence established by
+60B.2. The existing record structure is unchanged: `external_matches` holds the
+Cantera revision, `original_source.notes` holds the published attribution, and
+`standard_pressure.evidence` and `limitations` retain the qualified conventions.
+`documentary_attributions` continues to describe only local repository comments.
+No new fields, schema, or runtime behavior are introduced.
 
-`external_exact_numerical_match` does not establish original scientific
-authorship or the source of the DETONEX copy. Original-source provenance remains
-`unresolved`. The repository's combined McBride/Gordon and NIST-JANAF source
-comments are general attributions, not exact source-record mappings. `G8/02`
-is the external record's note, not a newly established DETONEX source date.
+### Published coefficient record
 
-The DETONEX embedded record's standard pressure also remains `unresolved`, with
-null established value and unit. The supplied documentary facts distinguish
-NASA Glenn 2002's gaseous standard state of 1 bar from Cantera NASA7 YAML's
-default reference pressure of 1 atm when none is specified. Neither convention
-can simply be assigned to this DETONEX tuple. A future adapter may document an
-interpretation only after separate review.
+Burcat and Ruscic's *Third Millennium Ideal Gas and Condensed Phase
+Thermochemical Database for Combustion with Updates from Active Thermochemical
+Tables*, ANL-05/20 / TAE 960 (2005), Table 4, printed page 259, publishes all
+fourteen matching N2 coefficients, CAS `7727-37-9`, `G 8/02`, and `REF=TSIV`.
+The latter annotation accompanies formation enthalpy; it does not establish the
+entropy baseline. The report's legend attributes `G(L)` to NASA Glenn, formerly
+Lewis. [Public report](https://publications.anl.gov/anlpubs/2005/07/53802.pdf).
+
+This establishes published-record attribution only. Original source lineage,
+the exact original NASA release, and DETONEX acquisition history remain
+unresolved. It establishes neither entropy baseline identity nor NIST dataset
+identity. The repository's McBride/Gordon and NIST-JANAF comments remain general
+attributions, not exact source-record mappings.
+
+### Pinned public representation
+
+The official `Cantera/cantera` release `v3.2.0`, commit
+`4a8358eb80cfeb50474386b5f9ec0b3a83519889`, contains the exact public representation
+in `data/SiF4_NH3_mec.yaml`: N2, NASA7, note `G8/02`, temperature boundaries
+200/1000/6000 K, and both matching coefficient arrays.
+[Pinned source](https://github.com/Cantera/cantera/blob/4a8358eb80cfeb50474386b5f9ec0b3a83519889/data/SiF4_NH3_mec.yaml).
+
+`external_exact_numerical_match` establishes coefficient identity only.
+Cantera is not established as the original source or DETONEX acquisition source;
+its default reference pressure is not inherited by DETONEX. The tests check the
+preserved 60B.2 evidence offline; they do not fetch or execute external sources.
+This checkpoint performs no new scientific comparison.
+
+### State and sign qualification
+
+The embedded record's exact standard pressure remains `unresolved`, with null
+established value and unit. Complete standard-state definition and entropy
+reference-state definition remain unresolved.
+
+[NASA TM-4513 (1993)](https://ntrs.nasa.gov/api/citations/19940013151/downloads/19940013151.pdf)
+and [NASA/TP-2002-211556 (2002)](https://ntrs.nasa.gov/api/citations/20020085330/downloads/20020085330.pdf)
+provide family-level standard-state and thermodynamic conventions, including
+gaseous standard states at 1 bar. Neither report is established as the exact
+two-region NASA7 tuple source. The [Cantera 3.2 YAML convention](https://cantera.org/3.2/yaml/species.html)
+defaults omitted `reference-pressure` to 1 atm. Neither pressure can be assigned
+to this DETONEX record on the evidence established by 60B.2.
+
+Reaction-direction / heat-release sign convention is not applicable to this
+single-species standard molar entropy quantity. This is the narrow 60B.2 audit
+qualification of the helper's documented standard entropy and the
+[published NASA7 entropy expression, equation 3 (introduction revised April 2017)](https://respecth.elte.hu/burcat/Introduction%202005_.pdf).
+It does not resolve pressure, standard-state pressure, entropy baseline, or
+reference state. Recorded-output metadata remains unchanged.
+
+Comparison-case association and scientific comparison eligibility remain not
+established. Accuracy remains unestablished; no accuracy claim is made. Listing
+NIST case files in the registry does not associate an execution with those cases.
 
 ## Dataset distinctions
 
@@ -81,7 +121,12 @@ For this single fixed record, strict field-set and semantic tests are sufficient
 there is no new schema framework, runtime validator, dependency, or CLI.
 Unknown fields fail the tests. All 14 coefficients are checked against both the
 supplied tuple and the current source table. In-memory negative tests exercise
-the coefficient guard without editing source files or evaluating properties.
+the coefficient and provenance guards without editing source files or evaluating
+properties. The provenance guards reject promotion of unresolved lineage,
+pressure, reference state, NIST identity, original-source claims, and scientific
+equivalence. They pin the Cantera commit and path. The baseline record comparison
+permits only the three prior relocation paths and the enumerated 60B.2A metadata
+changes; coefficients, model, field structure, and unrelated metadata stay fixed.
 
 The tests pin the exact bytes of both NIST cases. They retain the original
 scientific service hashes and read the pre-refactor source from Git commit
