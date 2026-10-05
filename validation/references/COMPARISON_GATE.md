@@ -35,16 +35,44 @@ exit zero: this reports successful software execution, not scientific success.
 ## Run-context contract
 
 schema/detonex-comparison-context.schema.json uses JSON Schema draft 2020-12,
-schema_version "1.0.0", required fields, and closed objects.
+supported schema_version values "1.0.0" and "1.1.0", required fields, and closed objects.
 validate-detonex-comparison-context.mjs implements the dependency-free runtime
 validation. The sidecar contains:
 
-- conditions.initial_temperature and initial_pressure: finite value and
-  nonblank unit;
+- conditions.initial_temperature: finite value and nonblank unit in both versions;
+- conditions.initial_pressure: finite value and nonblank unit in version 1.0.0;
+  version 1.1.0 additionally permits exactly paired null value and null unit;
 - conditions.density: finite or null value, nonblank or null unit, and basis
   loaded_charge, theoretical_mixture, reported_other, not_applicable, or unknown;
 - comparison_context.case_revision, thermochemical_dataset, and model_or_eos:
   nonblank string or null.
+
+Version 1.0.0 retains its known-pressure-only contract. Version 1.1.0 represents
+unknown pressure as `"initial_pressure": { "value": null, "unit": null }`.
+Both fields remain required and the object remains closed. Mixed pairs, missing
+fields, a null object, booleans, numeric strings, nonfinite values, and blank
+units are rejected. Temperature cannot be null; density rules are unchanged.
+Unsupported versions are rejected, and old artifacts are not reinterpreted.
+
+Null/null means unknown, never equality or zero, even against another unknown.
+A valid unknown-pressure sidecar passes structural validation but the gate's
+`initial_pressure` check remains `missing`. When earlier checks pass, the result
+is `insufficient_metadata`, `eligible: false`, and `blocking_check` and
+`missing_field` both `initial_pressure`. No difference or percentage fields are
+emitted. Existing blocker precedence and absent-context behavior remain intact;
+manual equivalence flags cannot override the block. The CLI can emit a valid
+blocked report and the harness classifies the case as `comparison_blocked`.
+
+Initial pressure is not thermodynamic standard pressure. This representation
+resolves neither standard-state nor entropy reference-state provenance and does
+not authorize the N2/NIST comparison or any scientific comparison. Known pressure
+still requires exact value/unit equality: no unit conversion, pressure conversion,
+normalization, aliasing, or tolerance is introduced.
+
+Keep unresolved output reference-state and sign metadata null. Matching ordinary
+text such as `"unresolved"` is not a safe uncertainty representation because the
+current gate compares nonblank strings literally. Changing that behavior is
+outside this pressure-only contract change.
 
 Null metadata represents unavailable information, not equivalence.
 The sidecar contains no scientific result values. Output value, unit,

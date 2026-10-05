@@ -11,7 +11,10 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
     },
     "conditions": {
       "type": "object",
@@ -26,7 +29,7 @@
           "$ref": "#/$defs/quantity"
         },
         "initial_pressure": {
-          "$ref": "#/$defs/quantity"
+          "$ref": "#/$defs/pressureQuantity"
         },
         "density": {
           "type": "object",
@@ -113,6 +116,51 @@
           "pattern": "\\S"
         }
       }
+    },
+    "pressureQuantity": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/quantity"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "null"
+            },
+            "unit": {
+              "type": "null"
+            }
+          }
+        }
+      ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.0.0"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "conditions": {
+            "properties": {
+              "initial_pressure": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

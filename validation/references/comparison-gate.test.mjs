@@ -268,7 +268,7 @@ test("missing or structurally invalid sidecar never falls back to manual asserti
 test("context schema is draft 2020-12 and the valid synthetic sidecar validates", async () => {
   const schema = JSON.parse(await readFile(join(root, "schema/detonex-comparison-context.schema.json"), "utf8"));
   assert.equal(schema.$schema, "https://json-schema.org/draft/2020-12/schema");
-  assert.equal(schema.properties.schema_version.const, "1.0.0");
+  assert.deepEqual(schema.properties.schema_version.enum, ["1.0.0", "1.1.0"]);
   assert.equal(schema.additionalProperties, false);
   assert.deepEqual(validateDetonexComparisonContext(input().detonexContext), { valid: true, errors: [] });
 });
@@ -370,7 +370,7 @@ const reportSchema = JSON.parse(await readFile(join(root, "schema/validation-rep
 // Test-only evaluation of the keywords in the comparison/gate schema fragments.
 // Fail on unsupported keywords so schema assertions cannot silently skip rules.
 function matches(value, rule, schema = reportSchema) {
-  const keywords = new Set(["$ref", "type", "enum", "const", "required", "properties",
+  const keywords = new Set(["$schema", "title", "description", "$defs", "$ref", "type", "enum", "const", "required", "properties",
     "additionalProperties", "oneOf", "allOf", "anyOf", "not", "if", "then", "else", "pattern", "minLength"]);
   for (const key of Object.keys(rule)) assert.ok(keywords.has(key), "Unhandled schema keyword: " + key);
   if (rule.$ref) return matches(value, schema.$defs[rule.$ref.slice("#/$defs/".length)], schema);
@@ -793,3 +793,197 @@ for (const [file, expectedHash] of [
     assert.deepEqual(validateValidationReport(result), { valid: true, errors: [] });
   });
 }
+
+
+// Checkpoint 60B.3A: synthetic metadata only; no scientific service is invoked.
+const contextSchema = JSON.parse(await readFile(join(root, "schema/detonex-comparison-context.schema.json"), "utf8"));
+function versionedInput(version = "1.1.0", unknown = true) {
+  const value = input();
+  value.detonexContext.schema_version = version;
+  if (unknown) value.detonexContext.conditions.initial_pressure = { value: null, unit: null };
+  return value;
+}
+function contextAcceptance(context, expected) {
+  assert.equal(matches(context, contextSchema, contextSchema), expected, "schema acceptance");
+  assert.equal(validateDetonexComparisonContext(context).valid, expected, "runtime acceptance");
+}
+function noArithmetic(comparison) {
+  assert.equal(comparison.comparable, false);
+  for (const field of ["difference", "percent_difference", "percent_difference_reason"]) {
+    assert.ok(!Object.hasOwn(comparison, field), field);
+  }
+}
+
+test("UNKNOWN_PRESSURE_SCHEMA_VALID / UNKNOWN_PRESSURE_RUNTIME_VALID / VERSION_1_1_NULL_PRESSURE_ACCEPTED", () => {
+  contextAcceptance(versionedInput().detonexContext, true);
+});
+test("VERSION_1_0_NULL_PRESSURE_REJECTED", () => {
+  contextAcceptance(versionedInput("1.0.0").detonexContext, false);
+});
+test("UNSUPPORTED_VERSION_REJECTED", () => {
+  for (const version of ["", "1.0", "1.2.0", "2.0.0", null, 1, true]) {
+    for (const unknown of [false, true]) contextAcceptance(versionedInput(version, unknown).detonexContext, false);
+  }
+  const context = versionedInput().detonexContext;
+  delete context.schema_version;
+  contextAcceptance(context, false);
+});
+test("MIXED_NULL_VALUE_UNIT_REJECTED and closed pressure shape", () => {
+  const invalid = [
+    null, [], true, "2", {}, { value: null }, { unit: null },
+    { value: null, unit: "bar" }, { value: 1, unit: null }, { value: null, unit: "" },
+    { value: null, unit: null, status: "unknown" }, { value: 2, unit: "bar", extra: true },
+    ...[true, false, "2", NaN, Infinity, -Infinity].map((value) => ({ value, unit: "bar" })),
+    ...["", " \t\n", true, 2].map((unit) => ({ value: 2, unit })),
+  ];
+  for (const version of ["1.0.0", "1.1.0"]) {
+    for (const pressure of invalid) {
+      const context = versionedInput(version, false).detonexContext;
+      context.conditions.initial_pressure = pressure;
+      contextAcceptance(context, false);
+    }
+    const context = versionedInput(version).detonexContext;
+    delete context.conditions.initial_pressure;
+    contextAcceptance(context, false);
+  }
+});
+test("NULL_TEMPERATURE_REJECTED under both versions", () => {
+  for (const version of ["1.0.0", "1.1.0"]) {
+    for (const temperature of [null, { value: null, unit: null }, { value: null, unit: "K" }, { value: 250, unit: null }]) {
+      const context = versionedInput(version, false).detonexContext;
+      context.conditions.initial_temperature = temperature;
+      contextAcceptance(context, false);
+    }
+  }
+});
+test("DENSITY_BEHAVIOR_UNCHANGED and nullable identifiers retain schema/runtime parity", () => {
+  for (const version of ["1.0.0", "1.1.0"]) {
+    for (const basis of ["loaded_charge", "theoretical_mixture", "reported_other", "not_applicable", "unknown"]) {
+      for (const value of [1, null]) for (const unit of ["synthetic-density-unit", null]) {
+        const context = versionedInput(version, false).detonexContext;
+        context.conditions.density = { value, unit, basis };
+        contextAcceptance(context, true); // Preserve independent density nullability.
+      }
+    }
+    const value = versionedInput(version, false);
+    value.detonexContext.conditions.density = { value: null, unit: null, basis: "unknown" };
+    blocked(value, "insufficient_metadata", "density_basis");
+    value.detonexContext.conditions.density.basis = "invented";
+    contextAcceptance(value.detonexContext, false);
+    const identifiers = versionedInput(version, false);
+    identifiers.detonexContext.comparison_context = { case_revision: null, thermochemical_dataset: null, model_or_eos: null };
+    contextAcceptance(identifiers.detonexContext, true);
+    blocked(identifiers, "insufficient_metadata", "case_revision");
+  }
+});
+test("UNKNOWN_PRESSURE_GATE_BLOCKED / UNKNOWN_PRESSURE_NO_ARITHMETIC", () => {
+  const value = versionedInput();
+  blocked(value, "insufficient_metadata", "initial_pressure");
+  const gate = evaluateComparisonGate(value);
+  assert.deepEqual(gate.checks.find((c) => c.check_id === "initial_pressure"), { check_id: "initial_pressure", status: "missing" });
+  assert.equal(gate.checks.find((c) => c.check_id === "detonex_context").status, "match");
+  const result = report(value);
+  assert.equal(result.report_status, "complete");
+  assert.equal(result.comparisons[0].missing_field, "initial_pressure");
+  noArithmetic(result.comparisons[0]);
+  assert.deepEqual(validateValidationReport(result), { valid: true, errors: [] });
+  assert.equal(matches(result.comparisons[0], reportSchema.$defs.comparison), true);
+});
+test("UNKNOWN_PRESSURE_CANNOT_MATCH_UNKNOWN / UNKNOWN_PRESSURE_NOT_ZERO", () => {
+  for (const pressure of [{ value: null, unit: null }, { value: 0, unit: "bar" }]) {
+    const value = versionedInput();
+    value.referenceCase.conditions.initial_pressure = pressure;
+    blocked(value, "insufficient_metadata", "initial_pressure");
+  }
+  const reverse = versionedInput("1.1.0", false);
+  reverse.detonexContext.conditions.initial_pressure.value = 0;
+  reverse.referenceCase.conditions.initial_pressure = { value: null, unit: null };
+  blocked(reverse, "insufficient_metadata", "initial_pressure");
+});
+for (const version of ["1.0.0", "1.1.0"]) {
+  test((version === "1.0.0" ? "KNOWN_PRESSURE_EXISTING_BEHAVIOR_PRESERVED" : "KNOWN_PRESSURE_1_1_BEHAVIOR_PRESERVED") + " / NO_TOLERANCE / NO_UNIT_CONVERSION", () => {
+    const value = versionedInput(version, false);
+    contextAcceptance(value.detonexContext, true);
+    assert.equal(evaluateComparisonGate(value).eligible, true);
+    for (const pressure of [
+      { value: 2.0000000000000004, unit: "bar" },
+      { value: 200000, unit: "Pa" },
+      { value: 2, unit: "BAR" }, { value: 2, unit: "bar " },
+    ]) {
+      value.detonexContext.conditions.initial_pressure = pressure;
+      contextAcceptance(value.detonexContext, true);
+      blocked(value, "input_mismatch", "initial_pressure");
+    }
+    const forbidden = versionedInput(version, false).detonexContext;
+    forbidden.tolerance = 1;
+    contextAcceptance(forbidden, false);
+  });
+  test(version + " MODEL_MISMATCH_STILL_BLOCKED / DATASET_MISMATCH_STILL_BLOCKED", () => {
+    for (const field of ["model_or_eos", "thermochemical_dataset"]) {
+      for (const replacement of ["different", null]) {
+        const value = versionedInput(version, false);
+        value.detonexContext.comparison_context[field] = replacement;
+        blocked(value, replacement === null ? "insufficient_metadata" : "input_mismatch", field);
+      }
+    }
+  });
+}
+test("MANUAL_EQUIVALENCE_CANNOT_OVERRIDE_UNKNOWN / ABSENT_CONTEXT_STILL_BLOCKED through builder and CLI", async () => {
+  for (const manual of [true, false, null]) {
+    const value = versionedInput();
+    noArithmetic(report(value, manual).comparisons[0]);
+    await withArtifacts(value, ({ run }) => {
+      const comparison = cliReport(run()).comparisons[0];
+      assert.equal(comparison.status, "insufficient_metadata");
+      assert.equal(comparison.missing_field, "initial_pressure");
+      assert.equal(comparison.gate.blocking_check, "initial_pressure");
+      noArithmetic(comparison);
+      const absent = cliReport(run(false)).comparisons[0];
+      assert.equal(absent.gate.blocking_check, "initial_temperature");
+      noArithmetic(absent);
+    }, manual);
+  }
+});
+test("DETERMINISTIC_BLOCKER_PRECEDENCE with unknown pressure", () => {
+  const value = versionedInput();
+  value.detonexContext.comparison_context.model_or_eos = "different";
+  blocked(value, "insufficient_metadata", "initial_pressure");
+  value.detonexContext.conditions.initial_temperature.value = 251;
+  blocked(value, "input_mismatch", "initial_temperature");
+  value.detonexOutput.value = null;
+  blocked(value, "missing_detonex", "detonex_value");
+  value.referenceOutput.value = null;
+  blocked(value, "missing_reference", "reference_value");
+});
+test("BLOCKED_REPORT_REJECTS_ARITHMETIC_INJECTION for unknown pressure", () => {
+  for (const field of ["difference", "percent_difference", "percent_difference_reason"]) {
+    const result = report(versionedInput());
+    result.comparisons[0][field] = field === "percent_difference_reason" ? null : 0;
+    assert.equal(validateValidationReport(result).valid, false);
+    assert.equal(matches(result.comparisons[0], reportSchema.$defs.comparison), false);
+  }
+});
+test("HISTORICAL_REPORT_COMPATIBILITY remains unchanged", () => {
+  const historical = report();
+  delete historical.comparisons[0].gate;
+  assert.deepEqual(validateValidationReport(historical), { valid: true, errors: [] });
+  assert.equal(matches(historical.comparisons[0], reportSchema.$defs.comparison), true);
+});
+test("INPUT_IMMUTABILITY for valid and invalid versioned pressure contexts", () => {
+  function freeze(value) {
+    if (value && typeof value === "object") {
+      Object.values(value).forEach(freeze);
+      Object.freeze(value);
+    }
+    return value;
+  }
+  for (const version of ["1.0.0", "1.1.0"]) for (const unknown of [false, true]) {
+    const value = versionedInput(version, unknown);
+    const before = structuredClone(value);
+    freeze(value);
+    const first = validateDetonexComparisonContext(value.detonexContext);
+    assert.deepEqual(validateDetonexComparisonContext(value.detonexContext), first);
+    assert.deepEqual(evaluateComparisonGate(value), evaluateComparisonGate(value));
+    assert.deepEqual(value, before);
+  }
+});
