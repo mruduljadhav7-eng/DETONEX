@@ -53,9 +53,9 @@
       "source_note": "G8/02",
       "temperature_ranges_K": [200, 1000, 6000],
       "match_status": "external_exact_numerical_match",
-      "evidence_basis": "user_supplied_external_verification_checkpoint_60A_2",
-      "repository_revision": null,
-      "notes": "Cantera is an independent public code repository containing an exact numerical representation of this N2 NASA7 record. This does not establish original scientific authorship or the source of the DETONEX copy. No external revision was supplied; no network verification was performed in this checkpoint."
+      "evidence_basis": "public_provenance_audit_checkpoint_60B_2",
+      "repository_revision": "4a8358eb80cfeb50474386b5f9ec0b3a83519889",
+      "notes": "Cantera/cantera release v3.2.0 contains an exact public representation of both N2 NASA7 coefficient arrays, with note G8/02 and temperature boundaries 200/1000/6000 K. Pinned source: https://github.com/Cantera/cantera/blob/4a8358eb80cfeb50474386b5f9ec0b3a83519889/data/SiF4_NH3_mec.yaml . Evidence was established by checkpoint 60B.2 and preserved by 60B.2A without executing the external source. This does not establish original scientific authorship or the source of the DETONEX copy. Cantera is not established as the original source. Its default reference pressure is not inherited by DETONEX. An exact numerical coefficient match does not establish scientific equivalence or NIST dataset identity."
     }
   ],
   "documentary_attributions": [
@@ -82,18 +82,18 @@
       },
       {
         "context": "nasa_glenn_2002",
-        "statement": "NASA Glenn 2002 thermodynamic data defines the gaseous standard state at 1 bar. This convention cannot simply be assigned to the DETONEX embedded tuple."
+        "statement": "NASA TM-4513 (McBride, Gordon and Reno, 1993; https://ntrs.nasa.gov/api/citations/19940013151/downloads/19940013151.pdf) and NASA/TP-2002-211556 (McBride, Zehe and Gordon, 2002; https://ntrs.nasa.gov/api/citations/20020085330/downloads/20020085330.pdf) document family-level standard-state and thermodynamic conventions, including a gaseous standard state at 1 bar. This convention cannot simply be assigned to the DETONEX embedded tuple. Neither report is established as the exact two-region NASA7 tuple source."
       },
       {
         "context": "cantera_nasa7_yaml",
-        "statement": "Cantera NASA7 YAML defaults reference-pressure to 1 atm when no explicit reference-pressure is supplied. This default cannot simply be assigned as DETONEX provenance."
+        "statement": "Cantera NASA7 YAML defaults reference-pressure to 1 atm when no explicit reference-pressure is supplied (Cantera 3.2 species documentation: https://cantera.org/3.2/yaml/species.html). This default cannot simply be assigned as DETONEX provenance."
       }
     ],
-    "external_evidence_basis": "user_supplied_external_verification_checkpoint_60A_2"
+    "external_evidence_basis": "public_provenance_audit_checkpoint_60B_2"
   },
   "original_source": {
     "status": "unresolved",
-    "notes": "The exact original source of the DETONEX copy is unresolved. Numerical identity with a public record is not evidence of the copy's lineage."
+    "notes": "The exact original source of the DETONEX copy is unresolved. Numerical identity with a public record is not evidence of the copy's lineage. Checkpoint 60B.2 established published coefficient-record attribution in Burcat and Ruscic, Third Millennium Ideal Gas and Condensed Phase Thermochemical Database for Combustion with Updates from Active Thermochemical Tables, ANL-05/20 / TAE 960 (2005), Table 4, printed page 259: https://publications.anl.gov/anlpubs/2005/07/53802.pdf . The N2 record contains all fourteen matching coefficients, CAS 7727-37-9, G 8/02, and REF=TSIV beside the formation-enthalpy statement; the report legend attributes G(L) to NASA Glenn (formerly Lewis). This establishes published-record attribution only, not the exact original NASA release, DETONEX acquisition history, entropy baseline identity, or NIST dataset identity. Original source lineage and DETONEX acquisition history remain unresolved."
   },
   "known_non_equivalences": {
     "nist_srd69_chase_1998": {
@@ -105,7 +105,7 @@
         "validation/references/public/nist-n2-300k.json",
         "validation/references/public/nist-n2-1000k.json"
       ],
-      "notes": "These are declarations in the separate NIST reference cases, not computed results or labels inherited by the DETONEX tuple."
+      "notes": "These are declarations in the separate NIST reference cases, not computed results or labels inherited by the DETONEX tuple. The stronger public coefficient-record attribution does not establish NIST/Chase dataset identity. The case_files list identifies separate references only; comparison-case association remains not established."
     },
     "cantera_nasa_gas": {
       "status": "not_equal_to_current_record",
@@ -132,6 +132,9 @@
     "No continuity claim is made at the coefficient-table breakpoint.",
     "Declared table ranges and individual helper branch behavior are distinct; the helpers do not enforce the declared ranges.",
     "A future adapter may document a standard-pressure interpretation only after separate review.",
-    "No scientific property was evaluated and no recorded output or comparison context was generated."
+    "No scientific property was evaluated and no recorded output or comparison context was generated.",
+    "Complete DETONEX standard-state definition and entropy reference-state definition remain unresolved; published-record attribution does not establish standard-state pressure or entropy baseline identity.",
+    "Reaction-direction / heat-release sign convention is not applicable to this single-species standard molar entropy quantity. This narrow qualification follows the documented S0(T) quantity and NASA7 entropy expression (Burcat and Ruscic introduction, revised April 2017, equation 3: https://respecth.elte.hu/burcat/Introduction%202005_.pdf); it does not resolve pressure, standard-state pressure, entropy baseline, or reference state. Recorded-output metadata is unchanged.",
+    "Comparison-case association and scientific comparison eligibility remain not established. Accuracy remains unestablished; no accuracy claim is made."
   ]
 }
