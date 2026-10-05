@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://detonex.local/validation/benign-n2-execution-record.schema.json",
+  "title": "Benign N2 Entropy Execution Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "input_identity",
+    "helper_identity",
+    "repository_identity",
+    "result_identity",
+    "execution_metadata",
+    "reference_state_metadata",
+    "comparison_metadata"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "input_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256", "species", "temperature_K"],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "species": {
+          "const": "N2"
+        },
+        "temperature_K": {
+          "type": "number",
+          "minimum": 200,
+          "maximum": 6000
+        }
+      }
+    },
+    "helper_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "property",
+        "quantity_description",
+        "unit",
+        "model",
+        "provenance_record_id",
+        "implementation_module",
+        "implementation_symbol",
+        "branch_used",
+        "reference_state_status"
+      ],
+      "properties": {
+        "implementation_module": {
+          "const": "app.services.thermo_nasa7"
+        },
+        "implementation_symbol": {
+          "const": "_nasa7_s0_J_mol_K"
+        },
+        "property": {
+          "const": "entropy"
+        },
+        "quantity_description": {
+          "const": "single-species standard-state molar entropy"
+        },
+        "unit": {
+          "const": "J/mol*K"
+        },
+        "model": {
+          "const": "NASA7"
+        },
+        "provenance_record_id": {
+          "const": "n2-nasa7-g8-02"
+        },
+        "branch_used": {
+          "enum": ["low", "high"]
+        },
+        "reference_state_status": {
+          "const": "unresolved"
+        }
+      }
+    },
+    "repository_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "branch", "revision"],
+      "properties": {
+        "root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 40,
+          "maxLength": 40,
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "result_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["property", "value", "unit", "sha256"],
+      "properties": {
+        "property": {
+          "const": "entropy"
+        },
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "const": "J/mol*K"
+        },
+        "sha256": {
+          "description": "SHA-256 over UTF-8 'entropy', NUL, UTF-8 'J/mol*K', NUL, then the unchanged result as one IEEE-754 binary64 big-endian 8-byte value; prefixed with sha256:.",
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "execution_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executed_at",
+        "python_implementation",
+        "python_version",
+        "recorder_version"
+      ],
+      "properties": {
+        "executed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "python_implementation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "python_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recorder_version": {
+          "const": "1.0.0"
+        }
+      }
+    },
+    "reference_state_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "value", "unit"],
+      "properties": {
+        "status": {
+          "const": "unresolved"
+        },
+        "value": {
+          "type": "null"
+        },
+        "unit": {
+          "type": "null"
+        }
+      }
+    },
+    "comparison_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input_equivalence",
+        "nist_comparison",
+        "nasa_comparison",
+        "accuracy_claim"
+      ],
+      "properties": {
+        "input_equivalence": {
+          "type": "null"
+        },
+        "nist_comparison": {
+          "type": "null"
+        },
+        "nasa_comparison": {
+          "type": "null"
+        },
+        "accuracy_claim": {
+          "type": "null"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "input_identity": {
+            "properties": {
+              "temperature_K": {
+                "maximum": 1000.0
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "helper_identity": {
+            "properties": {
+              "branch_used": {
+                "const": "low"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "helper_identity": {
+            "properties": {
+              "branch_used": {
+                "const": "high"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
