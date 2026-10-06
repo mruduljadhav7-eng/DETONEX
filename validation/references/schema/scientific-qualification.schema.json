@@ -1,0 +1,608 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://detonex.local/validation/scientific-qualification.schema.json",
+  "title": "Scientific Qualification Sidecar 1.0.0",
+  "description": "Representation only. The companion validator additionally checks inventory IDs, role bindings and evidence ownership. No source artifacts are read.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile",
+    "artifacts",
+    "assessment_pair",
+    "declaration",
+    "dimensions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile": {
+      "const": "single-species-standard-state-thermochemistry-strict-v1"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "role": {
+                "const": "raw_execution_input"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "role": {
+                "const": "execution_record"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "role": {
+                "const": "recorded_output"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "role": {
+                "const": "reference_case"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "role": {
+                "const": "comparison_context"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "role": {
+                "const": "provenance_record"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "role": {
+                "const": "qualification_evidence"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          }
+        }
+      ]
+    },
+    "assessment_pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "execution_record_artifact_id",
+        "recorded_output",
+        "reference_case_artifact_id",
+        "reference_output",
+        "comparison_context_artifact_id",
+        "mode"
+      ],
+      "properties": {
+        "execution_record_artifact_id": {
+          "$ref": "#/$defs/artifactId"
+        },
+        "recorded_output": {
+          "$ref": "#/$defs/valueRef"
+        },
+        "reference_case_artifact_id": {
+          "$ref": "#/$defs/artifactId"
+        },
+        "reference_output": {
+          "$ref": "#/$defs/valueRef"
+        },
+        "comparison_context_artifact_id": {
+          "$ref": "#/$defs/artifactId"
+        },
+        "mode": {
+          "const": "strict_like_for_like"
+        }
+      }
+    },
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "declared_by",
+        "declared_at",
+        "reason"
+      ],
+      "properties": {
+        "declared_by": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "declared_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?Z(?![\\s\\S])"
+        },
+        "reason": {
+          "$ref": "#/$defs/nonblank"
+        }
+      }
+    },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "species_identity",
+        "quantity_identity",
+        "temperature",
+        "initial_pressure",
+        "standard_pressure",
+        "standard_state",
+        "reference_state",
+        "unit",
+        "amount_basis",
+        "material_scope",
+        "sign_convention",
+        "thermochemical_dataset",
+        "scientific_model",
+        "reference_case_revision",
+        "execution_revision",
+        "provenance_record_identity",
+        "execution_reference_association",
+        "recorded_output_execution_association",
+        "qualification_evidence"
+      ],
+      "properties": {
+        "species_identity": {
+          "$ref": "#/$defs/requiredPair"
+        },
+        "quantity_identity": {
+          "$ref": "#/$defs/requiredPair"
+        },
+        "temperature": {
+          "$ref": "#/$defs/requiredPair"
+        },
+        "initial_pressure": {
+          "$ref": "#/$defs/requiredPair"
+        },
+        "standard_pressure": {
+          "$ref": "#/$defs/requiredPair"
+        },
+        "standard_state": {
+          "$ref": "#/$defs/requiredPair"
+        },
+        "reference_state": {
+          "$ref": "#/$defs/requiredPair"
+        },
+        "unit": {
+          "$ref": "#/$defs/requiredPair"
+        },
+        "amount_basis": {
+          "$ref": "#/$defs/requiredPair"
+        },
+        "material_scope": {
+          "$ref": "#/$defs/requiredPair"
+        },
+        "sign_convention": {
+          "$ref": "#/$defs/signPair"
+        },
+        "thermochemical_dataset": {
+          "$ref": "#/$defs/requiredPair"
+        },
+        "scientific_model": {
+          "$ref": "#/$defs/requiredPair"
+        },
+        "reference_case_revision": {
+          "$ref": "#/$defs/requiredPair"
+        },
+        "execution_revision": {
+          "$ref": "#/$defs/requiredPair"
+        },
+        "provenance_record_identity": {
+          "$ref": "#/$defs/requiredPair"
+        },
+        "execution_reference_association": {
+          "$ref": "#/$defs/requiredPair"
+        },
+        "recorded_output_execution_association": {
+          "$ref": "#/$defs/requiredPair"
+        },
+        "qualification_evidence": {
+          "$ref": "#/$defs/requiredPair"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nonblank": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "artifactId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(?![\\s\\S])"
+    },
+    "selector": {
+      "type": "string",
+      "pattern": "^(?:/(?:[^~/]|~[01])*)+$"
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "role",
+        "sha256",
+        "format",
+        "schema_version",
+        "locator"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/artifactId"
+        },
+        "role": {
+          "enum": [
+            "raw_execution_input",
+            "execution_record",
+            "recorded_output",
+            "reference_case",
+            "comparison_context",
+            "provenance_record",
+            "catalogue",
+            "qualification_evidence"
+          ]
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "format": {
+          "enum": [
+            "json",
+            "text",
+            "pdf"
+          ]
+        },
+        "schema_version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/nonblank"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "locator": {
+          "$ref": "#/$defs/nonblank"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "enum": [
+                  "execution_record",
+                  "recorded_output",
+                  "reference_case",
+                  "comparison_context",
+                  "provenance_record",
+                  "catalogue"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "format": {
+                "const": "json"
+              },
+              "schema_version": {
+                "$ref": "#/$defs/nonblank"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "raw_execution_input"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "format": {
+                "const": "json"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "enum": [
+                  "text",
+                  "pdf"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "schema_version": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "valueRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "selector"
+      ],
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/artifactId"
+        },
+        "selector": {
+          "$ref": "#/$defs/selector"
+        }
+      }
+    },
+    "evidenceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "selector",
+        "supported_dimension",
+        "side"
+      ],
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/artifactId"
+        },
+        "selector": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:/(?:[^~/]|~[01])*)+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "supported_dimension": {
+          "enum": [
+            "species_identity",
+            "quantity_identity",
+            "temperature",
+            "initial_pressure",
+            "standard_pressure",
+            "standard_state",
+            "reference_state",
+            "unit",
+            "amount_basis",
+            "material_scope",
+            "sign_convention",
+            "thermochemical_dataset",
+            "scientific_model",
+            "reference_case_revision",
+            "execution_revision",
+            "provenance_record_identity",
+            "execution_reference_association",
+            "recorded_output_execution_association",
+            "qualification_evidence"
+          ]
+        },
+        "side": {
+          "enum": [
+            "subject",
+            "reference"
+          ]
+        }
+      }
+    },
+    "resolved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "value_ref",
+        "reason",
+        "evidence_refs"
+      ],
+      "properties": {
+        "status": {
+          "const": "RESOLVED"
+        },
+        "value_ref": {
+          "$ref": "#/$defs/valueRef"
+        },
+        "reason": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidenceRef"
+          }
+        }
+      }
+    },
+    "unresolved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "value_ref",
+        "reason",
+        "evidence_refs"
+      ],
+      "properties": {
+        "status": {
+          "const": "UNRESOLVED"
+        },
+        "value_ref": {
+          "type": "null"
+        },
+        "reason": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/evidenceRef"
+          }
+        }
+      }
+    },
+    "notApplicable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "value_ref",
+        "reason",
+        "evidence_refs"
+      ],
+      "properties": {
+        "status": {
+          "const": "NOT_APPLICABLE"
+        },
+        "value_ref": {
+          "type": "null"
+        },
+        "reason": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidenceRef"
+          }
+        }
+      }
+    },
+    "requiredPair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "reference"
+      ],
+      "properties": {
+        "subject": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/resolved"
+            },
+            {
+              "$ref": "#/$defs/unresolved"
+            }
+          ]
+        },
+        "reference": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/resolved"
+            },
+            {
+              "$ref": "#/$defs/unresolved"
+            }
+          ]
+        }
+      }
+    },
+    "signPair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "reference"
+      ],
+      "properties": {
+        "subject": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/resolved"
+            },
+            {
+              "$ref": "#/$defs/unresolved"
+            },
+            {
+              "$ref": "#/$defs/notApplicable"
+            }
+          ]
+        },
+        "reference": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/resolved"
+            },
+            {
+              "$ref": "#/$defs/unresolved"
+            },
+            {
+              "$ref": "#/$defs/notApplicable"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

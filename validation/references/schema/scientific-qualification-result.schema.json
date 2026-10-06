@@ -1,0 +1,714 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://detonex.local/validation/scientific-qualification-result.schema.json",
+  "title": "Scientific Qualification Result 1.0.0",
+  "description": "Future evaluator output representation, without arithmetic. The companion validator additionally checks blocker/status consistency in fixed dimension order.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "qualification_schema_version",
+    "profile",
+    "qualification_sha256",
+    "status",
+    "blocking_dimension",
+    "dimension_results",
+    "diagnostics",
+    "evaluator_version"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "qualification_schema_version": {
+      "const": "1.0.0"
+    },
+    "profile": {
+      "const": "single-species-standard-state-thermochemistry-strict-v1"
+    },
+    "qualification_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "status": {
+      "enum": [
+        "BLOCKED_INVALID_BINDING",
+        "BLOCKED_MISSING_EVIDENCE",
+        "BLOCKED_UNRESOLVED",
+        "BLOCKED_MISMATCH",
+        "READY_FOR_STRICT_GATE"
+      ]
+    },
+    "blocking_dimension": {
+      "enum": [
+        null,
+        "species_identity",
+        "quantity_identity",
+        "temperature",
+        "initial_pressure",
+        "standard_pressure",
+        "standard_state",
+        "reference_state",
+        "unit",
+        "amount_basis",
+        "material_scope",
+        "sign_convention",
+        "thermochemical_dataset",
+        "scientific_model",
+        "reference_case_revision",
+        "execution_revision",
+        "provenance_record_identity",
+        "execution_reference_association",
+        "recorded_output_execution_association",
+        "qualification_evidence"
+      ]
+    },
+    "dimension_results": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "species_identity",
+        "quantity_identity",
+        "temperature",
+        "initial_pressure",
+        "standard_pressure",
+        "standard_state",
+        "reference_state",
+        "unit",
+        "amount_basis",
+        "material_scope",
+        "sign_convention",
+        "thermochemical_dataset",
+        "scientific_model",
+        "reference_case_revision",
+        "execution_revision",
+        "provenance_record_identity",
+        "execution_reference_association",
+        "recorded_output_execution_association",
+        "qualification_evidence"
+      ],
+      "properties": {
+        "species_identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        },
+        "quantity_identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        },
+        "temperature": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        },
+        "initial_pressure": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        },
+        "standard_pressure": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        },
+        "standard_state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        },
+        "reference_state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        },
+        "unit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        },
+        "amount_basis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        },
+        "material_scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        },
+        "sign_convention": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "JUSTIFIED_NOT_APPLICABLE",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        },
+        "thermochemical_dataset": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        },
+        "scientific_model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        },
+        "reference_case_revision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        },
+        "execution_revision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        },
+        "provenance_record_identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        },
+        "execution_reference_association": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        },
+        "recorded_output_execution_association": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        },
+        "qualification_evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "RESOLVED_EQUAL",
+                "RESOLVED_DIFFERENT",
+                "UNRESOLVED",
+                "INVALID_BINDING",
+                "MISSING_EVIDENCE"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dimension",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "dimension": {
+            "enum": [
+              null,
+              "species_identity",
+              "quantity_identity",
+              "temperature",
+              "initial_pressure",
+              "standard_pressure",
+              "standard_state",
+              "reference_state",
+              "unit",
+              "amount_basis",
+              "material_scope",
+              "sign_convention",
+              "thermochemical_dataset",
+              "scientific_model",
+              "reference_case_revision",
+              "execution_revision",
+              "provenance_record_identity",
+              "execution_reference_association",
+              "recorded_output_execution_association",
+              "qualification_evidence"
+            ]
+          },
+          "code": {
+            "$ref": "#/$defs/nonblank"
+          },
+          "message": {
+            "$ref": "#/$defs/nonblank"
+          }
+        }
+      }
+    },
+    "evaluator_version": {
+      "$ref": "#/$defs/nonblank"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "READY_FOR_STRICT_GATE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "blocking_dimension": {
+            "type": "null"
+          },
+          "dimension_results": {
+            "properties": {
+              "species_identity": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL"
+                    ]
+                  }
+                }
+              },
+              "quantity_identity": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL"
+                    ]
+                  }
+                }
+              },
+              "temperature": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL"
+                    ]
+                  }
+                }
+              },
+              "initial_pressure": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL"
+                    ]
+                  }
+                }
+              },
+              "standard_pressure": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL"
+                    ]
+                  }
+                }
+              },
+              "standard_state": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL"
+                    ]
+                  }
+                }
+              },
+              "reference_state": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL"
+                    ]
+                  }
+                }
+              },
+              "unit": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL"
+                    ]
+                  }
+                }
+              },
+              "amount_basis": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL"
+                    ]
+                  }
+                }
+              },
+              "material_scope": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL"
+                    ]
+                  }
+                }
+              },
+              "sign_convention": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL",
+                      "JUSTIFIED_NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "thermochemical_dataset": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL"
+                    ]
+                  }
+                }
+              },
+              "scientific_model": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL"
+                    ]
+                  }
+                }
+              },
+              "reference_case_revision": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL"
+                    ]
+                  }
+                }
+              },
+              "execution_revision": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL"
+                    ]
+                  }
+                }
+              },
+              "provenance_record_identity": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL"
+                    ]
+                  }
+                }
+              },
+              "execution_reference_association": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL"
+                    ]
+                  }
+                }
+              },
+              "recorded_output_execution_association": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL"
+                    ]
+                  }
+                }
+              },
+              "qualification_evidence": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "RESOLVED_EQUAL"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "blocking_dimension": {
+            "enum": [
+              "species_identity",
+              "quantity_identity",
+              "temperature",
+              "initial_pressure",
+              "standard_pressure",
+              "standard_state",
+              "reference_state",
+              "unit",
+              "amount_basis",
+              "material_scope",
+              "sign_convention",
+              "thermochemical_dataset",
+              "scientific_model",
+              "reference_case_revision",
+              "execution_revision",
+              "provenance_record_identity",
+              "execution_reference_association",
+              "recorded_output_execution_association",
+              "qualification_evidence"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "nonblank": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    }
+  }
+}
