@@ -240,3 +240,236 @@ Tests also check input
 immutability and that tracked files outside the six authorized additions remain
 unchanged relative to the checkpoint base. This baseline check is deliberately
 checkpoint-specific.
+
+## Evidence-attestation contract (60B.4C)
+
+This additive checkpoint defines `schema/scientific-qualification-evidence.schema.json`
+and the pure `validateScientificQualificationEvidence(value)` function in
+`validate-scientific-qualification-evidence.mjs`. Both use evidence version
+`1.0.0`, artifact type `scientific_qualification_attestation`, and the existing
+`single-species-standard-state-thermochemistry-strict-v1` profile. The function
+returns `{ valid, errors }` and does not mutate inputs. Existing 60B.4A sidecar
+and result schemas/validators retain their meaning and remain unchanged.
+
+This is representation validation only: no artifact loader, byte verification,
+hash calculation, selector dereferencing, qualification evaluator, diagnostic
+CLI, gate invocation, result generation, or numerical scientific comparison.
+It neither resolves scientific metadata nor authorizes comparison. There is no
+tolerance, unit conversion, model/dataset aliasing, or accuracy claim.
+
+### Envelope and claim permissions
+
+Every attestation has exactly `schema_version`, `artifact_type`, `evidence_id`,
+`profile`, `qualification_identity`, `dimension`, `side`, `claim_type`, `target`,
+`sources`, `declared_by`, `declared_at`, `reviewed_by`, `reviewed_at`, `reason`,
+and `claim`. All objects are closed. Manual qualification/eligibility fields and
+replacement scientific values are unsupported. Evidence and actor identifiers
+use `[a-z][a-z0-9_-]*`, with no trailing characters or whitespace. Identifiers
+record declarations; they confer no authority.
+
+| Claim type / variant | Permitted dimension and side |
+| --- | --- |
+| `IDENTITY_ATTESTATION` / `source_field_identity` | `species_identity` and `quantity_identity`: subject only; `thermochemical_dataset`: reference only; `temperature`, `initial_pressure`, `unit`, `sign_convention`, `scientific_model`, `reference_case_revision`, `execution_revision`, `recorded_output_execution_association`: either side |
+| `IDENTITY_ATTESTATION` / `evidence_coverage` | `qualification_evidence`, either side |
+| `NOT_APPLICABLE_ATTESTATION` | `sign_convention`, either side |
+| `ASSOCIATION_ATTESTATION` | `execution_reference_association`, either side |
+| `PROVENANCE_REVISION_ATTESTATION` | `provenance_record_identity`, either side |
+
+No other claim-type/dimension/side combination is supported. In particular,
+`DEFINITION_ATTESTATION`, resolution, scientific-equivalence, and accuracy
+attestations are unsupported. A source-field claim is exactly
+`{ "kind": "source_field_identity" }`: it identifies reviewed source material
+through its target/sources and does not copy the field value. Future software
+must check the authoritative artifact role, approved field selector, actual
+value type, source status, and association before processing any RESOLVED claim.
+This validator does not implement that scientific selector policy.
+
+### Targets, sources, dates, and relational checks
+
+`target` contains exactly `artifact_id`, `sha256`, and `selector`. SHA-256 syntax
+is `sha256:` followed by exactly 64 lowercase hexadecimal characters. A selector
+is a non-root JSON Pointer with only `~0` and `~1` escapes. No pointer is executed.
+The reusable binding shape permits a null selector for a whole artifact; active
+attestation targets select a field or the selected output. Whole-artifact source
+and coverage-evidence bindings may use null. Array-index resolution, prototype
+protection, path containment, and byte verification belong to the future loader.
+
+`sources` is nonempty. Each entry has exactly `artifact_id`, `sha256`, `selector`,
+`source_identity`, `source_revision`, `source_version`, `source_date`,
+`source_locator`, and `definition_id`. Identity and locator are nonblank text;
+revision, version, and definition ID are nonblank text or null. A source date is
+a real `YYYY-MM-DD` date or null. A definition ID is citation metadata, not a
+new authoritative definition. Locator text may be a citation URL; it is never
+fetched, opened, executed, or treated as proof.
+
+The validator rejects duplicate source `(artifact_id, sha256, selector)` tuples,
+even if prose metadata differs, and conflicting digest declarations for one ID.
+Targets and sources must name projected inventory entries. Non-evidence digests
+must match the projected source inventory. The current attestation cannot carry
+its own digest in a target, source, or coverage binding. Evidence digests are
+otherwise declarations whose bytes remain unverified.
+
+Declaration/review timestamps use real UTC calendar times in
+`YYYY-MM-DDTHH:mm:ss[.fraction]Z` form: uppercase T/Z, seconds 00-59, no offsets
+or leap seconds. Review cannot precede declaration. Ordering retains all authored
+fractional digits, including submillisecond differences; absent and zero-padded
+zero fractions represent the same instant. The projected declaration retains
+the unchanged 60B.4A declaration contract.
+
+Every array must have an own element at every index. Sparse arrays, inherited
+array elements, accessors, and cyclic/non-JSON input are rejected before
+projection adaptation. Source/evidence inventories, source descriptors, nested
+assessment evidence references, coverage entries, and coverage bindings are all
+checked without filling holes or modifying inputs.
+
+Runtime arrays must have exactly ordinary `Array.prototype` and only `length`
+and dense canonical own indices. Custom/null prototypes, named properties, own
+symbols, and accessor elements are rejected before traversing their contents;
+inherited methods/getters are never used for traversal. Reflection failures
+return invalid-contract diagnostics. Descriptor inspection and indexed traversal
+produce an owned plain-data snapshot for subsequent validation, including reuse
+of the unchanged 60B.4A validator. Inputs, including frozen inputs, are not modified.
+Runtime is intentionally stricter than JSON Schema for exotic JavaScript shapes:
+JSON Schema cannot express prototype restrictions. This boundary assumes a normal
+JavaScript runtime; it does not guarantee isolation from arbitrary proxy-trap
+side effects or a compromised runtime.
+
+### Qualification identity and digest-cycle avoidance
+
+`qualification_identity` is the exact authored-request projection containing:
+
+- `qualification_schema_version`, `profile`, `declaration`, `assessment_pair`.
+- `source_inventory`: non-evidence descriptors with exactly `id`, `role`,
+  `sha256`, `format`, and `schema_version`.
+- `evidence_inventory_descriptors`: exactly `id`, `role` (qualification_evidence),
+  `format`, and `schema_version`; deliberately no digest or locator.
+- `dimensions`: all 19 complete, authored, two-sided assessments, including
+  status, value_ref, reason, and evidence_refs. These remain declarations,
+  not evaluator results or verified scientific facts.
+
+Both inventories must be strictly ascending by ID using exact string order.
+IDs are unique across the inventories. Other authored array order is preserved.
+There are no projected artifact locators, environment paths, complete sidecar
+digest, mutable evaluation status, or result object. Explanatory strings are
+opaque; their content is never interpreted or sanitized into scientific meaning.
+
+The schema references existing 60B.4A definitions for the declaration, pair, and
+dimensions. Consumers must register that local schema when compiling this schema;
+no network schema resolution is required. The runtime validator reuses the pure
+60B.4A validator through an in-memory shape adapter. Its fixed placeholder digest
+and locator fill only the fields deliberately absent from the projection; they
+are not asserted identities of files and are never returned as verified data.
+
+The attestation's evidence_id must name its projected JSON v1 evidence descriptor
+and be referenced by the projected assessment for the same dimension and side,
+using `/claim` or whole-artifact evidence. Projection checks establish internal
+consistency only. A future loader must compare this projection with the actual
+sidecar; this checkpoint does not receive or verify that sidecar's bytes.
+
+The complete evidence-file digest lives in the actual sidecar inventory. The
+complete sidecar digest belongs to the later qualification result. Neither is
+embedded back into this projected identity. Supporting attestations may be
+hashed before coverage attestations, then the final sidecar, without requiring a
+self-referential hash. Future loading must reject other dependency cycles;
+individual representation validation cannot verify a graph of unseen files.
+
+### Coverage, non-applicability, and association
+
+An evidence-coverage claim contains exactly `kind: "evidence_coverage"` and
+`entries`. There are exactly 18 entries, in the existing dimension order with
+`qualification_evidence` excluded. Each contains `dimension`, `side`, and
+`evidence_refs`; each binding contains `artifact_id`, `sha256`, and `selector`.
+All entries belong to the envelope side and reproduce that side's projected
+assessment evidence references, in authored order, with declared digests added.
+An unresolved assessment may have an empty evidence list. Coverage bindings
+cannot name evidence used by either qualification_evidence assessment, preventing
+direct/reciprocal coverage self-proof within the projected request. The target
+is the side's selected output. Coverage does not assert truth or readiness.
+
+A non-applicability claim contains only
+`purpose: "non_reaction_sign_convention_not_applicable"`. Its target is the
+side's selected output and its sources record the reviewed supporting material.
+Only this narrow reaction-direction/heat-release sign convention is covered.
+The future evaluator requires independent evidence on both sides; a plain
+`"not_applicable"` output string is insufficient. This claim resolves none of
+quantity identity, reference state, standard pressure/state, or dataset identity.
+
+An association claim contains exactly `purpose: "pair_selection_only"`,
+`mode: "strict_like_for_like"`, `bindings`, `selected_subject_output`,
+`selected_reference_output`, and `execution_revision`. The six closed bindings
+are raw_execution_input, execution_record, recorded_output, comparison_context,
+reference_case, and provenance_record, each with artifact_id and sha256.
+Selected outputs contain artifact_id and selector. Execution revision is exactly
+40 lowercase hexadecimal characters. Binding roles/digests, selected artifact IDs,
+and output references must agree internally with the projected inventory/pair.
+The target is the selected output for the envelope side.
+
+The association binds the comparison context intentionally to this execution,
+input, recorded output, and revision. Matching temperature does not establish
+association. Future evaluation requires one subject-scoped and one
+reference-scoped association attestation, with exactly agreeing claim objects
+and appropriately differing targets. This checkpoint validates individual
+attestations, not bilateral agreement or source contents. Association selects
+a pair for review; it never qualifies the pair.
+
+### Provenance applicability and unresolved scientific metadata
+
+A provenance claim has exactly relation
+`describes_implementation_at_execution_revision`, execution_record,
+execution_revision, provenance_record, provenance_record_id,
+implementation_module, implementation_symbol, implementation_file, branch_used,
+and model. Record bindings contain artifact_id/sha256, revision is a lowercase
+40-hex commit, record ID uses the stable ID syntax, branch is low/high, and helper,
+file, and model declarations are nonblank text. The subject target is the selected
+execution's `/helper_identity/provenance_record_id`; the reference target is the
+bound provenance record's `/record_id`.
+
+This is a reviewed applicability assertion only. It does not establish that the
+registry existed at execution time, acquisition history, original scientific
+source, dataset equivalence, reference state, or standard pressure. Future
+verification must check a pinned supporting source snapshot, the local execution
+revision, helper/model identity, and registry bytes. The external Cantera revision
+must not substitute for the local execution revision; syntax alone cannot detect
+that misuse without the execution artifact. Implementation_file is inert metadata,
+not a path to open or execute in this validator.
+
+Under current source contracts, these dimensions cannot be promoted merely by
+this evidence contract: species_identity, quantity_identity, standard_pressure,
+standard_state, reference_state, amount_basis, material_scope, and
+thermochemical_dataset. Required authoritative sources remain incomplete. A
+subject species/quantity or reference dataset identity attestation records only
+the available side and never fills the missing counterpart. Density basis,
+unit text, model names, and coefficient matches cannot manufacture missing facts.
+
+No supplemental attestation may resolve reference_state in evidence schema v1.
+Such claim/dimension combinations are rejected. Historical execution unresolved
+metadata and nulls remain unchanged. A fully ready synthetic fixture is not
+supported by the current source contracts; individual identity and integrity
+representations can still be tested. Current N2/NIST comparison remains
+unauthorized; this checkpoint creates no real association.
+
+### Trust boundary and verification
+
+SHA-256 can identify exact bytes. It does not prove authorship, truth, reviewer
+authenticity, scientific validity, historical applicability, original-source
+lineage, dataset equivalence, or accuracy. This contract does not verify bytes;
+the future 60B.4B loader will do that. Actor presence != authentication: no
+signatures, identity verification, or proof of reviewer independence is supplied.
+
+`software_verified_identity` means future software verified byte identity and
+structural bindings. `human_reviewed_scientific_claim` means the system records
+reliance on a reviewed claim. Software does not independently prove the claim.
+Neither phrase is a manual override field in this contract.
+
+Use both the schema and companion validator. Runtime adds relational checks:
+inventory ordering/uniqueness/roles, reference ownership and self-binding,
+declared digest consistency, duplicate source tuples, exact review ordering,
+coverage correspondence/side, and association/provenance linkage. It does not
+add scientific interpretation. Schema basic shapes/types, claim permissions,
+and dates are checked for parity with installed AJV in synthetic behavioral tests.
+
+Run `node --test validation/references/scientific-qualification-evidence.test.mjs`
+and the existing qualification tests. All new fixtures use synthetic identifiers,
+syntax-only digests, and unread source locators. No real execution result is
+copied. A checkpoint-specific scope test permits only the three new contract/test
+files and this documentation change relative to the 60B.4C base.

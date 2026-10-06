@@ -1,0 +1,1387 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://detonex.local/validation/scientific-qualification-evidence.schema.json",
+  "title": "Scientific Qualification Evidence Attestation 1.0.0",
+  "description": "Representation only. Use the companion pure validator for inventory, ownership, ordering, digest-declaration and review-time relational checks. No bytes or scientific claims are verified.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "evidence_id",
+    "profile",
+    "qualification_identity",
+    "dimension",
+    "side",
+    "claim_type",
+    "target",
+    "sources",
+    "declared_by",
+    "declared_at",
+    "reviewed_by",
+    "reviewed_at",
+    "reason",
+    "claim"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "artifact_type": {
+      "const": "scientific_qualification_attestation"
+    },
+    "evidence_id": {
+      "$ref": "#/$defs/id"
+    },
+    "profile": {
+      "const": "single-species-standard-state-thermochemistry-strict-v1"
+    },
+    "qualification_identity": {
+      "$ref": "#/$defs/qualificationIdentity"
+    },
+    "dimension": {
+      "enum": [
+        "species_identity",
+        "quantity_identity",
+        "temperature",
+        "initial_pressure",
+        "standard_pressure",
+        "standard_state",
+        "reference_state",
+        "unit",
+        "amount_basis",
+        "material_scope",
+        "sign_convention",
+        "thermochemical_dataset",
+        "scientific_model",
+        "reference_case_revision",
+        "execution_revision",
+        "provenance_record_identity",
+        "execution_reference_association",
+        "recorded_output_execution_association",
+        "qualification_evidence"
+      ]
+    },
+    "side": {
+      "enum": [
+        "subject",
+        "reference"
+      ]
+    },
+    "claim_type": {
+      "enum": [
+        "IDENTITY_ATTESTATION",
+        "NOT_APPLICABLE_ATTESTATION",
+        "ASSOCIATION_ATTESTATION",
+        "PROVENANCE_REVISION_ATTESTATION"
+      ]
+    },
+    "target": {
+      "$ref": "#/$defs/target"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "declared_by": {
+      "$ref": "#/$defs/id"
+    },
+    "declared_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "reviewed_by": {
+      "$ref": "#/$defs/id"
+    },
+    "reviewed_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "reason": {
+      "$ref": "#/$defs/nonblank"
+    },
+    "claim": {
+      "type": "object"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "claim_type": {
+          "const": "IDENTITY_ATTESTATION"
+        },
+        "dimension": {
+          "enum": [
+            "species_identity",
+            "quantity_identity",
+            "temperature",
+            "initial_pressure",
+            "unit",
+            "sign_convention",
+            "thermochemical_dataset",
+            "scientific_model",
+            "reference_case_revision",
+            "execution_revision",
+            "recorded_output_execution_association"
+          ]
+        },
+        "claim": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "source_field_identity"
+            }
+          }
+        },
+        "target": {
+          "properties": {
+            "selector": {
+              "$ref": "#/$defs/selector"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "claim_type": {
+          "const": "IDENTITY_ATTESTATION"
+        },
+        "dimension": {
+          "enum": [
+            "qualification_evidence"
+          ]
+        },
+        "claim": {
+          "$ref": "#/$defs/coverage"
+        },
+        "target": {
+          "properties": {
+            "selector": {
+              "$ref": "#/$defs/selector"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "claim_type": {
+          "const": "NOT_APPLICABLE_ATTESTATION"
+        },
+        "dimension": {
+          "enum": [
+            "sign_convention"
+          ]
+        },
+        "claim": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "purpose"
+          ],
+          "properties": {
+            "purpose": {
+              "const": "non_reaction_sign_convention_not_applicable"
+            }
+          }
+        },
+        "target": {
+          "properties": {
+            "selector": {
+              "$ref": "#/$defs/selector"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "claim_type": {
+          "const": "ASSOCIATION_ATTESTATION"
+        },
+        "dimension": {
+          "enum": [
+            "execution_reference_association"
+          ]
+        },
+        "claim": {
+          "$ref": "#/$defs/association"
+        },
+        "target": {
+          "properties": {
+            "selector": {
+              "$ref": "#/$defs/selector"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "claim_type": {
+          "const": "PROVENANCE_REVISION_ATTESTATION"
+        },
+        "dimension": {
+          "enum": [
+            "provenance_record_identity"
+          ]
+        },
+        "claim": {
+          "$ref": "#/$defs/provenance"
+        },
+        "target": {
+          "properties": {
+            "selector": {
+              "$ref": "#/$defs/selector"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "claim_type": {
+            "const": "IDENTITY_ATTESTATION"
+          },
+          "dimension": {
+            "enum": [
+              "species_identity",
+              "quantity_identity"
+            ]
+          }
+        },
+        "required": [
+          "claim_type",
+          "dimension"
+        ]
+      },
+      "then": {
+        "properties": {
+          "side": {
+            "const": "subject"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "claim_type": {
+            "const": "IDENTITY_ATTESTATION"
+          },
+          "dimension": {
+            "const": "thermochemical_dataset"
+          }
+        },
+        "required": [
+          "claim_type",
+          "dimension"
+        ]
+      },
+      "then": {
+        "properties": {
+          "side": {
+            "const": "reference"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(?![\\s\\S])"
+    },
+    "nonblank": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "selector": {
+      "type": "string",
+      "pattern": "^(?:/(?:[^~/]|~[01])*)+(?![\\s\\S])"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?Z(?![\\s\\S])"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}(?![\\s\\S])"
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "sha256"
+      ],
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/id"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "sha256",
+        "selector"
+      ],
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/id"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "selector": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/selector"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "valueRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "selector"
+      ],
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/id"
+        },
+        "selector": {
+          "$ref": "#/$defs/selector"
+        }
+      }
+    },
+    "sourceArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "role",
+        "sha256",
+        "format",
+        "schema_version"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "role": {
+          "enum": [
+            "raw_execution_input",
+            "execution_record",
+            "recorded_output",
+            "comparison_context",
+            "reference_case",
+            "provenance_record",
+            "catalogue"
+          ]
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "format": {
+          "enum": [
+            "json",
+            "text",
+            "pdf"
+          ]
+        },
+        "schema_version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/nonblank"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "enum": [
+                  "text",
+                  "pdf"
+                ]
+              }
+            },
+            "required": [
+              "format"
+            ]
+          },
+          "then": {
+            "properties": {
+              "schema_version": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "raw_execution_input"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "properties": {
+              "format": {
+                "const": "json"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "enum": [
+                  "execution_record",
+                  "recorded_output",
+                  "comparison_context",
+                  "reference_case",
+                  "provenance_record",
+                  "catalogue"
+                ]
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "then": {
+            "properties": {
+              "format": {
+                "const": "json"
+              },
+              "schema_version": {
+                "$ref": "#/$defs/nonblank"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "evidenceArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "role",
+        "format",
+        "schema_version"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "role": {
+          "const": "qualification_evidence"
+        },
+        "format": {
+          "enum": [
+            "json",
+            "text",
+            "pdf"
+          ]
+        },
+        "schema_version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/nonblank"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "enum": [
+                  "text",
+                  "pdf"
+                ]
+              }
+            },
+            "required": [
+              "format"
+            ]
+          },
+          "then": {
+            "properties": {
+              "schema_version": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "qualificationIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "qualification_schema_version",
+        "profile",
+        "declaration",
+        "assessment_pair",
+        "source_inventory",
+        "evidence_inventory_descriptors",
+        "dimensions"
+      ],
+      "properties": {
+        "qualification_schema_version": {
+          "const": "1.0.0"
+        },
+        "profile": {
+          "const": "single-species-standard-state-thermochemistry-strict-v1"
+        },
+        "declaration": {
+          "$ref": "https://detonex.local/validation/scientific-qualification.schema.json#/properties/declaration"
+        },
+        "assessment_pair": {
+          "$ref": "https://detonex.local/validation/scientific-qualification.schema.json#/properties/assessment_pair"
+        },
+        "source_inventory": {
+          "type": "array",
+          "minItems": 6,
+          "items": {
+            "$ref": "#/$defs/sourceArtifact"
+          },
+          "allOf": [
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "const": "raw_execution_input"
+                  }
+                },
+                "required": [
+                  "role"
+                ]
+              }
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "const": "execution_record"
+                  }
+                },
+                "required": [
+                  "role"
+                ]
+              }
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "const": "recorded_output"
+                  }
+                },
+                "required": [
+                  "role"
+                ]
+              }
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "const": "comparison_context"
+                  }
+                },
+                "required": [
+                  "role"
+                ]
+              }
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "const": "reference_case"
+                  }
+                },
+                "required": [
+                  "role"
+                ]
+              }
+            },
+            {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "const": "provenance_record"
+                  }
+                },
+                "required": [
+                  "role"
+                ]
+              }
+            }
+          ]
+        },
+        "evidence_inventory_descriptors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidenceArtifact"
+          }
+        },
+        "dimensions": {
+          "$ref": "https://detonex.local/validation/scientific-qualification.schema.json#/properties/dimensions"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "sha256",
+        "selector",
+        "source_identity",
+        "source_revision",
+        "source_version",
+        "source_date",
+        "source_locator",
+        "definition_id"
+      ],
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/id"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "selector": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/selector"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_identity": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "source_revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/nonblank"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/nonblank"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_date": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_locator": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "definition_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/nonblank"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "entries"
+      ],
+      "properties": {
+        "kind": {
+          "const": "evidence_coverage"
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 18,
+          "maxItems": 18,
+          "prefixItems": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "side",
+                "evidence_refs"
+              ],
+              "properties": {
+                "dimension": {
+                  "const": "species_identity"
+                },
+                "side": {
+                  "enum": [
+                    "subject",
+                    "reference"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/target"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "side",
+                "evidence_refs"
+              ],
+              "properties": {
+                "dimension": {
+                  "const": "quantity_identity"
+                },
+                "side": {
+                  "enum": [
+                    "subject",
+                    "reference"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/target"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "side",
+                "evidence_refs"
+              ],
+              "properties": {
+                "dimension": {
+                  "const": "temperature"
+                },
+                "side": {
+                  "enum": [
+                    "subject",
+                    "reference"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/target"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "side",
+                "evidence_refs"
+              ],
+              "properties": {
+                "dimension": {
+                  "const": "initial_pressure"
+                },
+                "side": {
+                  "enum": [
+                    "subject",
+                    "reference"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/target"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "side",
+                "evidence_refs"
+              ],
+              "properties": {
+                "dimension": {
+                  "const": "standard_pressure"
+                },
+                "side": {
+                  "enum": [
+                    "subject",
+                    "reference"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/target"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "side",
+                "evidence_refs"
+              ],
+              "properties": {
+                "dimension": {
+                  "const": "standard_state"
+                },
+                "side": {
+                  "enum": [
+                    "subject",
+                    "reference"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/target"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "side",
+                "evidence_refs"
+              ],
+              "properties": {
+                "dimension": {
+                  "const": "reference_state"
+                },
+                "side": {
+                  "enum": [
+                    "subject",
+                    "reference"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/target"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "side",
+                "evidence_refs"
+              ],
+              "properties": {
+                "dimension": {
+                  "const": "unit"
+                },
+                "side": {
+                  "enum": [
+                    "subject",
+                    "reference"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/target"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "side",
+                "evidence_refs"
+              ],
+              "properties": {
+                "dimension": {
+                  "const": "amount_basis"
+                },
+                "side": {
+                  "enum": [
+                    "subject",
+                    "reference"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/target"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "side",
+                "evidence_refs"
+              ],
+              "properties": {
+                "dimension": {
+                  "const": "material_scope"
+                },
+                "side": {
+                  "enum": [
+                    "subject",
+                    "reference"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/target"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "side",
+                "evidence_refs"
+              ],
+              "properties": {
+                "dimension": {
+                  "const": "sign_convention"
+                },
+                "side": {
+                  "enum": [
+                    "subject",
+                    "reference"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/target"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "side",
+                "evidence_refs"
+              ],
+              "properties": {
+                "dimension": {
+                  "const": "thermochemical_dataset"
+                },
+                "side": {
+                  "enum": [
+                    "subject",
+                    "reference"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/target"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "side",
+                "evidence_refs"
+              ],
+              "properties": {
+                "dimension": {
+                  "const": "scientific_model"
+                },
+                "side": {
+                  "enum": [
+                    "subject",
+                    "reference"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/target"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "side",
+                "evidence_refs"
+              ],
+              "properties": {
+                "dimension": {
+                  "const": "reference_case_revision"
+                },
+                "side": {
+                  "enum": [
+                    "subject",
+                    "reference"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/target"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "side",
+                "evidence_refs"
+              ],
+              "properties": {
+                "dimension": {
+                  "const": "execution_revision"
+                },
+                "side": {
+                  "enum": [
+                    "subject",
+                    "reference"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/target"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "side",
+                "evidence_refs"
+              ],
+              "properties": {
+                "dimension": {
+                  "const": "provenance_record_identity"
+                },
+                "side": {
+                  "enum": [
+                    "subject",
+                    "reference"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/target"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "side",
+                "evidence_refs"
+              ],
+              "properties": {
+                "dimension": {
+                  "const": "execution_reference_association"
+                },
+                "side": {
+                  "enum": [
+                    "subject",
+                    "reference"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/target"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dimension",
+                "side",
+                "evidence_refs"
+              ],
+              "properties": {
+                "dimension": {
+                  "const": "recorded_output_execution_association"
+                },
+                "side": {
+                  "enum": [
+                    "subject",
+                    "reference"
+                  ]
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "$ref": "#/$defs/target"
+                  }
+                }
+              }
+            }
+          ],
+          "items": false
+        }
+      }
+    },
+    "association": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purpose",
+        "mode",
+        "bindings",
+        "selected_subject_output",
+        "selected_reference_output",
+        "execution_revision"
+      ],
+      "properties": {
+        "purpose": {
+          "const": "pair_selection_only"
+        },
+        "mode": {
+          "const": "strict_like_for_like"
+        },
+        "bindings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "raw_execution_input",
+            "execution_record",
+            "recorded_output",
+            "comparison_context",
+            "reference_case",
+            "provenance_record"
+          ],
+          "properties": {
+            "raw_execution_input": {
+              "$ref": "#/$defs/binding"
+            },
+            "execution_record": {
+              "$ref": "#/$defs/binding"
+            },
+            "recorded_output": {
+              "$ref": "#/$defs/binding"
+            },
+            "comparison_context": {
+              "$ref": "#/$defs/binding"
+            },
+            "reference_case": {
+              "$ref": "#/$defs/binding"
+            },
+            "provenance_record": {
+              "$ref": "#/$defs/binding"
+            }
+          }
+        },
+        "selected_subject_output": {
+          "$ref": "#/$defs/valueRef"
+        },
+        "selected_reference_output": {
+          "$ref": "#/$defs/valueRef"
+        },
+        "execution_revision": {
+          "$ref": "#/$defs/commit"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relation",
+        "execution_record",
+        "execution_revision",
+        "provenance_record",
+        "provenance_record_id",
+        "implementation_module",
+        "implementation_symbol",
+        "implementation_file",
+        "branch_used",
+        "model"
+      ],
+      "properties": {
+        "relation": {
+          "const": "describes_implementation_at_execution_revision"
+        },
+        "execution_record": {
+          "$ref": "#/$defs/binding"
+        },
+        "execution_revision": {
+          "$ref": "#/$defs/commit"
+        },
+        "provenance_record": {
+          "$ref": "#/$defs/binding"
+        },
+        "provenance_record_id": {
+          "$ref": "#/$defs/id"
+        },
+        "implementation_module": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "implementation_symbol": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "implementation_file": {
+          "$ref": "#/$defs/nonblank"
+        },
+        "branch_used": {
+          "enum": [
+            "low",
+            "high"
+          ]
+        },
+        "model": {
+          "$ref": "#/$defs/nonblank"
+        }
+      }
+    }
+  }
+}
