@@ -710,3 +710,54 @@ permutation changes the authored sidecar bytes, so its exact sidecar digest is
 verified separately; every other result field must match. No digest is replaced
 or canonicalized by the evaluator. Scientific policy and readiness restrictions
 are unchanged.
+
+## Controlled diagnostic runner (60B.4B.5)
+
+Run `node validation/references/run-scientific-qualification.mjs <qualification-sidecar.json>`.
+Exactly one local sidecar path is accepted, absolute or relative to the caller's
+working directory. `-h` and `--help` print deterministic usage text and exit 0.
+Artifact resolution remains entirely with the secure loader, relative to the
+selected sidecar directory. URLs, network paths, stdin (`-`), extra arguments,
+and output-file options are unsupported.
+
+`runScientificQualificationFile(path)` calls the existing secure file loader and
+passes its genuine capability directly to the existing evaluator. It accepts no
+parsed qualification, artifact map, supplied digest, or verification override.
+The runner never reconstructs trusted state, rereads artifacts, computes a digest,
+or enriches the evaluator result. Verification belongs to the loader;
+classification belongs to the evaluator. `main(args, io)` optionally accepts only
+stdout/stderr sinks for output handling, not replacement loader/evaluator functions.
+Importing the module does not execute the CLI.
+Direct ESM execution uses filesystem-aware identity: both the entry path and
+module path are canonicalized with `realpathSync.native`. Supported local
+junction/symlink entry paths therefore execute the CLI; imports remain inert,
+including when the importing process has no entry path or it cannot be resolved.
+This check only resolves module paths; qualification contents remain loader-owned.
+
+Completed evaluation emits only the result object as indented JSON with a final
+literal LF on stdout; stderr is empty. The existing result validator checks it
+before emission. Repeated runs on identical bytes produce identical output,
+including the unchanged exact sidecar digest. Every completed `BLOCKED_*` result
+exits 0: a scientific blocker is not a CLI transport failure.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | Evaluation completed and result emitted, or help requested |
+| 2 | Incorrect CLI usage |
+| 3 | Sidecar path or secure loading failed |
+| 4 | Unexpected evaluator/runner or output-sink failure |
+
+Failures emit no qualification result. Stderr contains one compact JSON diagnostic
+with stable code/message and final LF. Loading diagnostics additionally preserve
+the loader's safe machine cause code; raw exception messages, stack traces,
+artifact contents, and absolute local paths are not emitted. An output sink that
+itself fails may prevent delivery of diagnostics; the runner cannot retract bytes
+already accepted by an external sink.
+
+There are no output-file writes, stdin qualification mode, network operations,
+subprocesses, dynamic imports, scientific calculations, conversions, tolerance,
+or strict-gate invocation. READY means eligibility for a separate strict gate
+only; it is not scientific success. Current policy keeps READY unreachable and
+the current N2/NIST qualification blocked. No real pairing or scientific fixture
+is added. Run `node --test validation/references/scientific-qualification-runner.test.mjs`
+for temporary synthetic file/CLI tests.
