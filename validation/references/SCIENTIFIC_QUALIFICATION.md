@@ -473,3 +473,112 @@ and the existing qualification tests. All new fixtures use synthetic identifiers
 syntax-only digests, and unread source locators. No real execution result is
 copied. A checkpoint-specific scope test permits only the three new contract/test
 files and this documentation change relative to the 60B.4C base.
+
+## Verified local artifact loading (60B.4B.3)
+
+`readQualificationArtifacts(absoluteQualificationPath, { allowedRoot }?)` in
+`read-qualification-artifacts.mjs` reads the sidecar itself, rejects malformed
+JSON, and calls the unchanged `validateScientificQualification` before opening
+artifacts. There is no arbitrary parsed-object entry point. The returned
+`qualification_sha256` hashes the exact sidecar bytes, never a reserialization.
+Relative sidecar paths are rejected; the current working directory has no effect.
+The artifact root is the canonical parent directory of the sidecar. An optional
+absolute allowedRoot additionally confines the sidecar; it does not change the
+artifact root.
+
+Artifact locators use ASCII letters, digits, underscore, hyphen, period, and
+forward-slash separators only. Empty components, dot/parent components, trailing
+periods, Windows device names, absolute/drive/UNC/device paths, backslashes,
+URI/ADS colons, encoding/expansion syntax, and control characters are rejected
+before path construction. No URL decoding or environment expansion occurs.
+Containment uses path components. Component lstat checks reject links/junctions;
+realpath containment and canonical-path checks reject detectable redirection.
+The sidecar ancestry is also inspected. Final targets must be regular files.
+Portable Node cannot detect every Windows reparse mechanism or guarantee safety
+against every hostile concurrent directory replacement. This is not a race-proof
+filesystem sandbox. Only trusted local filesystem roots should be supplied.
+
+Artifacts load in exact sorted ID order. Canonical paths and available device/inode
+identities reject duplicate physical files, including hardlinks when the platform
+exposes a nonzero inode. The sidecar is included in this identity tracking. Each
+file handle performs one bounded content read and is closed on success or failure.
+Size, device/inode, modification/change/birth metadata, and path identity are
+checked around that read. Short reads fail closed. Hashing and JSON parsing use
+the same retained buffer; parsing never reopens a file. Matching hashes establish
+byte identity only. Undetectable concurrent rewrites remain a portable-API limit.
+
+Every file, including opaque evidence and the sidecar, is limited to 16 MiB
+(`MAX_QUALIFICATION_FILE_BYTES`). Allocation is bounded by the inspected size
+plus one byte, which detects growth. JSON permits at most 64 nested containers
+(`MAX_QUALIFICATION_JSON_DEPTH`). These are infrastructure resource limits, not
+scientific tolerances. JSON decoding uses fatal UTF-8 and rejects UTF-8 BOMs.
+A recursive lexical pass rejects decoded duplicate object keys, including escaped
+equivalents, before ordinary JSON.parse. Hashing includes every original byte.
+
+Role/version dispatch is explicit:
+
+| Role | Supported format/version | Check |
+| --- | --- | --- |
+| raw_execution_input | JSON / null | Existing benign recorder input: exactly species N2 and finite numeric temperature_K in the inclusive 200–6000 range |
+| execution_record | JSON / 1.0.0 | Pure validateBenignN2ExecutionRecord export; its CLI is never invoked |
+| recorded_output | JSON / 1.0.0 | validateRecordedOutput |
+| reference_case | JSON / 1.0.0 | validateReferenceCase |
+| comparison_context | JSON / 1.0.0 or 1.1.0 | validateDetonexComparisonContext |
+| catalogue | JSON / 1.0.0 | validateBenchmarkCatalogue |
+| qualification_evidence | JSON / 1.0.0 | validateScientificQualificationEvidence |
+| qualification_evidence | text or PDF / null | Opaque exact-byte identity only |
+| provenance_record | JSON / 1.0.0 | Narrow existing-profile structural identity subset described below |
+
+Embedded schema_version must equal the declaration. Unsupported combinations
+fail; there is no generic JSON fallback. Existing validators enforce their own
+finite-number requirements. The execution validator's existing binary64 digest
+check is an integrity check; no scientific property is recomputed.
+
+There is no reusable pure provenance validator. The local structural check uses
+only fields already present in the controlled registry and merged binding design:
+the fixed N2 record ID/species/quantity family, implementation file/symbol/model,
+nonempty helper-selection descriptors with file/symbol/condition/branch fields,
+and object/array containers for existing provenance metadata. It is deliberately
+not a new general provenance contract or a replacement for the registry tests.
+It does not check coefficient tuples, validate narrative claims, resolve source
+lineage, or establish applicability to an execution. A structurally loaded record
+must not be described as scientifically validated provenance.
+
+The result contains only qualification_sha256, the frozen qualification snapshot,
+and an ID-sorted frozen artifact array. Artifact descriptors expose ID, role,
+format, version, digest, byte length, and deeply frozen JSON snapshot (null for
+opaque evidence). No buffers, handles, Maps, or Sets escape. A module-private
+WeakMap authenticates returned load objects.
+`resolveVerifiedQualificationArtifact(load, artifactId, selector)` rejects forged
+or copied load objects. Future evaluators must use this loader capability, never
+trust a structural `verified: true` claim or treat standalone parsed data as verified.
+
+The exported pure `resolveQualificationPointer(snapshot, pointer)` is only a
+safe lookup primitive, not a byte-verification capability. Non-root pointers
+decode ~0 and ~1 exactly once. Own data descriptors prevent inherited lookup and
+getter execution. Prototype-sensitive tokens (__proto__, constructor, prototype)
+are rejected anywhere. Arrays require canonical decimal indices, own elements,
+and in-range safe integers; append tokens and leading zeros are rejected. Missing
+properties, primitive traversal, and undefined never succeed. The authenticated
+resolver permits null for a whole JSON snapshot or opaque descriptor, and rejects
+every non-null text/PDF selector. Selectors are resolved explicitly on request;
+loading alone does not assert that sidecar selectors or cross-artifact claims hold.
+Authoritative scientific selector policy belongs to the future evaluator.
+
+Failures throw QualificationLoadError with a stable code and optional artifact_id,
+without OS exception dumps or absolute paths. Invalid sidecar declarations fail
+QUALIFICATION_INVALID before role dispatch; supported sidecars with unsupported
+artifact versions fail VERSION_UNSUPPORTED. Other codes distinguish locator/path,
+physical identity/read, digest, UTF-8/BOM/JSON, artifact contract, and pointer errors.
+
+No loader operation performs network access, subprocess execution, dynamic imports,
+scientific equality, unit conversion, aliasing, or qualification evaluation. It
+does not invoke the comparison gate or create readiness results. Text/PDF evidence
+is never interpreted. No real N2/NIST association or comparison is authorized;
+the future evaluator and diagnostic CLI remain separate checkpoints.
+
+Run `node --test validation/references/scientific-qualification-loader.test.mjs`.
+Tests create and clean synthetic OS temporary directories, instrument actual file
+handles to prove read-once/same-buffer behavior and detected changes, and exercise
+Windows junctions. Symlink creation is explicitly skipped when platform privileges
+do not permit it; this does not weaken production rejection.

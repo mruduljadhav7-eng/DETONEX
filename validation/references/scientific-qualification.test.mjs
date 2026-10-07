@@ -212,17 +212,24 @@ test("INPUT_IMMUTABILITY", () => {
     const before = structuredClone(input); freeze(input); validator(input); assert.deepEqual(input, before);
   }
 });
-test("NO_EXISTING_CONTRACT_FILES_CHANGED", () => {
-  const allowed = new Set([
-    "validation/references/schema/scientific-qualification.schema.json",
-    "validation/references/validate-scientific-qualification.mjs",
-    "validation/references/schema/scientific-qualification-result.schema.json",
-    "validation/references/validate-scientific-qualification-result.mjs",
-    "validation/references/scientific-qualification.test.mjs",
-    "validation/references/SCIENTIFIC_QUALIFICATION.md",
-  ]);
-  const changed = execFileSync("git", ["diff", "--name-only", "1305bd4b419edd1862844b2a59573502ec3f5214", "--"], { cwd: root, encoding: "utf8" }).trim().split(/\r?\n/).filter(Boolean);
-  assert.deepEqual(changed.filter((path) => !allowed.has(path)), []);
+test("PROTECTED_60B4A_CONTRACT_GIT_IDENTITIES_UNCHANGED", () => {
+  // Blob identities derived from merged 60B.4A commit
+  // d7357fd00fbeafd71744f4df6e8a5f6b3fa5e004; only production contracts are pinned.
+  const approved = {
+    "validation/references/schema/scientific-qualification.schema.json": "1a44077c5dd2b129e7921e8e82aab58abd82bf73",
+    "validation/references/validate-scientific-qualification.mjs": "0a325053401a4fe327d28853d29df7c930623b2c",
+    "validation/references/schema/scientific-qualification-result.schema.json": "e9c7e1e2a85149bdc1bec3af760200b7e64f107c",
+    "validation/references/validate-scientific-qualification-result.mjs": "59129d24da0d1d21968e460f358da516f50f9c81",
+  };
+  // Git stores canonical content; Windows may check text out as CRLF. Raw
+  // working-tree hashes are not portable identities. Use Git's path-aware clean
+  // filtering on the actual working file, without generic whitespace normalization.
+  for (const [path, expected] of Object.entries(approved)) {
+    const actual = execFileSync("git", ["hash-object", "--path=" + path, path], {
+      cwd: root, encoding: "utf8",
+    }).trim();
+    assert.equal(actual, expected, path + " differs from its approved 60B.4A canonical Git content");
+  }
 });
 
 test("ALL_RESOLVED_REFERENCE_STRUCTURES_VALID_WITHOUT_LOADING", () => {
