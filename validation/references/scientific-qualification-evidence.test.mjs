@@ -373,11 +373,21 @@ test("NO_NETWORK_BEHAVIOR", async () => {
   assert.doesNotMatch(source, /\bfetch\s*\(|\bimport\s*\(|\brequire\s*\(|evaluateComparisonGate|classifyGatedComparison|buildValidationReport|generate-validation-report|run-public-benchmark-harness/);
   assert.doesNotMatch(source, /node:(fs|http|https|child_process|crypto)/);
 });
-test("NO_EXISTING_CONTRACT_FILES_CHANGED", () => {
+test("PROTECTED_60B4C_EVIDENCE_CONTRACT_GIT_IDENTITIES_UNCHANGED", () => {
   const root = new URL("../../", import.meta.url);
-  const allowed = new Set(["validation/references/SCIENTIFIC_QUALIFICATION.md", "validation/references/schema/scientific-qualification-evidence.schema.json", "validation/references/validate-scientific-qualification-evidence.mjs", "validation/references/scientific-qualification-evidence.test.mjs"]);
-  const changed = execFileSync("git", ["diff", "--name-only", "d7357fd00fbeafd71744f4df6e8a5f6b3fa5e004", "--"], { cwd: root, encoding: "utf8" }).trim().split(/\r?\n/).filter(Boolean);
-  // Other reference suites create and clean untracked fixtures concurrently.
-  // Check existing tracked files here; audit untracked scope after the suite.
-  assert.deepEqual(changed.filter(path => !allowed.has(path)), []);
+  // Blob identities derived from merged 60B.4C commit
+  // 338d7cec6710d4c9375587d783c0f26178bd14d5; only production contracts are pinned.
+  const approved = {
+    "validation/references/schema/scientific-qualification-evidence.schema.json": "faca73e0be10277a53a005dc61154af114918470",
+    "validation/references/validate-scientific-qualification-evidence.mjs": "5cd1f295b74cc41c549164c437c77ba4ea7c4bb0",
+  };
+  // Git stores canonical content; Windows may check text out as CRLF. Raw
+  // working-tree hashes are not portable identities. Use Git's path-aware clean
+  // filtering on the actual working file, without generic whitespace normalization.
+  for (const [path, expected] of Object.entries(approved)) {
+    const actual = execFileSync("git", ["hash-object", "--path=" + path, path], {
+      cwd: root, encoding: "utf8",
+    }).trim();
+    assert.equal(actual, expected, path + " differs from its approved 60B.4C canonical Git content");
+  }
 });
