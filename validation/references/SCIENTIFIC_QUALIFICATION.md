@@ -582,3 +582,131 @@ Tests create and clean synthetic OS temporary directories, instrument actual fil
 handles to prove read-once/same-buffer behavior and detected changes, and exercise
 Windows junctions. Symlink creation is explicitly skipped when platform privileges
 do not permit it; this does not weaken production rejection.
+
+## Deterministic qualification evaluation (60B.4B.4)
+
+`evaluateScientificQualification(verifiedLoad)` consumes only objects returned by
+`readQualificationArtifacts`. It authenticates the load through the loader's
+module-private capability before reading any input properties. Structural clones
+and `verified: true` objects fail with `VERIFIED_LOAD_REQUIRED`; they cannot yield
+a qualification result. Loader failures remain loader errors. The evaluator does
+no filesystem or network I/O and uses no subprocess, runtime Git, environment,
+clock, or dynamic imports. Its version is `scientific-qualification-evaluator-1`.
+
+The frozen `SCIENTIFIC_QUALIFICATION_POLICY` explicitly owns all 19 dimensions:
+value kind, subject/reference role and selector, permitted claims, exact identity
+permission, and sign-only non-applicability. `$output` expands only to the pair's
+selected output in the corresponding artifact role. Selected outputs must be
+canonical array-element pointers. A null policy endpoint means no authoritative
+source is available. Arbitrary selectors, additional reference-case fields,
+case names, narratives, units, and coefficient matches cannot fill that gap.
+
+Temperature uses execution `/input_identity/temperature_K` and reference
+`/conditions/initial_temperature/value`, with the contract's Kelvin unit checked
+against the reference unit. Initial pressure uses the bound comparison context
+and reference run-condition `/conditions/initial_pressure/value`, with exact unit
+identity. Paired unknown pressure stays unresolved; initial pressure never supplies
+standard pressure. Unit/sign fields belong to the selected outputs. Model identity
+uses execution `/helper_identity/model` and reference
+`/comparison_context/model_or_eos`. Reference-case revision uses the context and
+reference `/comparison_context/case_revision`; it is not a publication or Git
+revision. Context-owned comparisons additionally require bilateral association
+attestations. Execution revision compares the execution revision with recorded
+output commit provenance as an integrity check, not a reference publication.
+
+Every authored reference resolves through the authenticated loader pointer API.
+JSON attestation envelopes must satisfy the merged evidence validator and match
+the complete current qualification projection structurally: object key order is
+irrelevant, while authored array order and exact scalar values are preserved.
+Targets must match the side's approved binding. Source, target, and coverage
+digests/selectors bind to loaded bytes. Dependency validation is iterative and
+rejects cycles and their dependents; coverage cannot prove itself or another
+coverage attestation. Opaque text/PDF bytes cannot substitute for a required JSON
+claim and are never interpreted. Coverage establishes inventory completeness
+only, and invalid covered bindings also block coverage.
+
+`source_field_identity` identifies a reviewed source field; the compared value
+still comes from that field. Association claims must agree bilaterally and bind
+all six artifacts, both selected outputs, and the actual execution revision.
+Raw input hashes/species/temperature, recorded provenance hash/commit/timestamp,
+and execution result property/unit/finite binary64 value must agree exactly.
+The existing loader validator has already checked the execution result digest;
+the evaluator does not recalculate a scientific result. The context temperature
+must also be consistent, but that agreement alone never establishes association.
+Association means pair selection only and resolves no other scientific dimension.
+
+Provenance claims check the pinned record, local execution revision, record ID,
+module/helper/file/model/branch declarations and registry helper entry. Both sides'
+claims must agree and must not contradict an association's provenance binding.
+This records reviewed applicability only, never original-source lineage or
+scientific metadata. Sources are pinned supporting snapshots; `declared_by` and
+`reviewed_by` remain unauthenticated declarations without proof of independence.
+Hashes establish exact byte identity only, not authorship, truth, applicability,
+dataset equivalence, or accuracy.
+
+Unknown/null values and placeholder-only strings stay blocking. Placeholder
+detection recognizes blank text and case-insensitive `unknown`, `unresolved`,
+`not known`, `N/A`, `not_applicable`, and `null`, including surrounding whitespace;
+it never transforms a value for equality. Unexpected non-null value types or
+unauthorized bindings yield `INVALID_BINDING`. Missing applicable JSON evidence
+yields `MISSING_EVIDENCE`. An honest `UNRESOLVED` assessment is never promoted by
+matching prose or coverage. `NOT_APPLICABLE` requires the exact non-reaction sign
+claim on both sides; a one-sided justification remains blocking.
+
+Authorized strings compare exactly, without trimming, case folding, or aliases.
+Authorized finite numbers use `Object.is`, distinguishing positive and negative
+zero. This is representation identity only: no numerical scientific comparison,
+difference arithmetic, tolerance, rounding, unit conversion, calibration, or model
+or dataset aliasing is implemented. Structured values are used only for the
+explicit association, coverage, and recorded-execution integrity checks, not
+generic scientific object equality.
+
+Within a dimension, invalid bindings take precedence over missing evidence and
+unresolved declarations. Across dimensions the unchanged result contract requires
+the **first blocker in `QUALIFICATION_DIMENSIONS` order**, not global severity
+ranking. Diagnostics follow that same order with stable codes and short messages.
+The result uses the loader's exact sidecar digest, never a JSON reserialization,
+is validated with `validateScientificQualificationResult`, and is deeply frozen.
+Loader snapshots and authored qualifications are not modified.
+
+`READY_FOR_STRICT_GATE` is represented only when all dimensions are equal or
+validly sign-not-applicable. It means eligibility for the separate strict gate,
+not scientific accuracy, acceptance, certification, safety, or validation. The
+evaluator never imports or calls that gate. The current policy deliberately has
+no all-ready source path: species/quantity reference identity, standard pressure,
+standard state, reference state, amount basis, material scope, and subject dataset
+identity remain incomplete. Authored attempts to resolve unavailable endpoints
+are invalid bindings. Current N2/NIST remains unqualified and blocked; no real
+association is created. Consequently an evaluator-level all-ready fixture and a
+top-level mismatch fixture are not manufactured past these earlier blockers;
+the existing result-contract tests cover those structural result forms.
+
+Run `node --test validation/references/scientific-qualification-evaluator.test.mjs`.
+Fixtures are synthetic local bytes passed through the real loader, including
+negative cases rejected before evaluation by existing contracts. No loader,
+schema, existing validator, comparison gate, or scientific file is changed.
+
+### Binding finalization and evidence ordering (60B.4B.4A)
+
+Local assessment processing checks every evidence reference, retains all valid
+applicable claims, and remembers any binding failure before classifying the
+assessment. Claims are deduplicated by verified envelope ID and processed in exact
+ID order; whole-artifact and `/claim` references identify the same envelope.
+An invalid reference cannot suppress later valid claims, and valid claims cannot
+hide an invalid reference. Authored arrays are never sorted or mutated, and their
+order supplies no evaluation precedence.
+
+Cross-artifact and cross-claim checks precede finalization of all non-coverage
+dimension outcomes. Qualification-evidence coverage is finalized afterward using
+those final outcomes, including bilateral and recorded-output integrity failures.
+A covered `INVALID_BINDING` propagates to coverage as `INVALID_BINDING`; ordinary
+`UNRESOLVED` scientific facts do not invalidate coverage bookkeeping or become
+resolved through coverage. The unchanged fixed dimension order then determines
+the first blocker, top-level status, and ordered diagnostics.
+
+Regression tests compare complete logical results and ordered diagnostics across
+valid, invalid-first, invalid-last, and six three-reference permutations. Each
+permutation changes the authored sidecar bytes, so its exact sidecar digest is
+verified separately; every other result field must match. No digest is replaced
+or canonicalized by the evaluator. Scientific policy and readiness restrictions
+are unchanged.
