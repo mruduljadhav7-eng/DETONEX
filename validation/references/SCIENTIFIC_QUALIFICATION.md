@@ -761,3 +761,51 @@ only; it is not scientific success. Current policy keeps READY unreachable and
 the current N2/NIST qualification blocked. No real pairing or scientific fixture
 is added. Run `node --test validation/references/scientific-qualification-runner.test.mjs`
 for temporary synthetic file/CLI tests.
+
+## In-memory eligibility handoff (60B.4B.6)
+
+`prepareScientificQualificationHandoff(path)` in
+`prepare-scientific-qualification-handoff.mjs` accepts exactly one primitive
+qualification-sidecar path string, with no coercion, options, or overrides. It
+calls the real programmatic runner once, preserving the secure loader and genuine
+loader-state-to-evaluator chain. Arbitrary result objects and previously returned
+handoff envelopes are rejected. Result validation checks consistency only;
+schema validity is not authorization.
+
+The fresh, frozen envelope has exactly seven primitive string fields, in order:
+`handoff_status`, `qualification_status`, `qualification_sha256`, `profile`,
+`qualification_schema_version`, `qualification_result_schema_version`, and
+`evaluator_version`. The result's `schema_version` supplies
+`qualification_result_schema_version`; all other source metadata is copied
+unchanged. No scientific values, artifact contents, or mutable references escape.
+
+Each of `BLOCKED_INVALID_BINDING`, `BLOCKED_MISSING_EVIDENCE`,
+`BLOCKED_UNRESOLVED`, and `BLOCKED_MISMATCH` returns `HANDOFF_BLOCKED` normally.
+Only `READY_FOR_STRICT_GATE` maps to `HANDOFF_ELIGIBLE`, meaning eligibility for
+consideration by a separate future strict gate. Unknown statuses fail closed.
+Current authoritative-source restrictions keep READY unreachable; its mapping
+and the unknown-status fallback have structural coverage, without a production
+injection hook or an end-to-end READY fixture. Current N2/NIST remains blocked.
+
+Input, loading, evaluation, and contract failures reject with a fresh error whose
+public name is `ScientificQualificationHandoffError`, code is
+`QUALIFICATION_HANDOFF_FAILED`, and message is
+`Scientific qualification handoff could not be prepared.` The error retains no
+underlying cause or exception text, and its own stack property is removed before
+exposure. This does not claim that the JavaScript runtime never captured a stack
+internally. A completed blocked qualification is not a processing failure.
+
+`qualification_sha256` remains the secure loader's identity of exact sidecar
+bytes. There is no new handoff digest. Neither this hash nor the frozen envelope
+authenticates an authorization token or proves scientific truth or authorship.
+The envelope is output-only and is not independently authenticatable. A future
+gate adapter must re-establish trusted provenance internally and bind its exact
+inputs to the same authenticated qualification/artifact snapshot; accepting an
+arbitrary caller-supplied envelope is insufficient. This checkpoint does not
+implement that adapter.
+
+There is no CLI, file persistence, network, subprocess, environment policy,
+time/randomness, gate import/invocation, or scientific computation, conversion,
+tolerance, or aliasing. Run
+`node --test validation/references/scientific-qualification-handoff.test.mjs`
+for real-chain tests using temporary benign synthetic files.
