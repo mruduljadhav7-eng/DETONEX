@@ -1,6 +1,7 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 import React from "react";
 import { render, screen, act, cleanup, waitFor, fireEvent, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { normaliseEvaluateResponse } from "../../../api-server/src/lib/normalise";
 
 
@@ -98,10 +99,13 @@ const fixtureComposition = [{ component: "Synthetic component", role: "fixture",
 const resultEvent = (name: string) => ({ type: "result", result: { platform: "fixture", objective: name, design_summary: name, formulations: [{ label: `Candidate ${name}`, composition: fixtureComposition }] }, physics: null, physics_per_formulation: [null] });
 const success = (name: string) => new Response(event(resultEvent(name)) + "data: [DONE]\n\n");
 const originalScrollTo = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollTo");
+const originalScrollIntoView = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollIntoView");
 let transport: ReturnType<typeof vi.fn>;
 beforeEach(() => {
   localStorage.clear(); vi.clearAllMocks();
   Object.defineProperty(HTMLElement.prototype, "scrollTo", { configurable: true, value: vi.fn() });
+  Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn() });
+  vi.stubGlobal("scrollTo", vi.fn());
   transport = vi.fn();
   vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
     if (url === "/api/reactions/ballistics/design") return transport(url, init);
@@ -112,6 +116,8 @@ afterEach(() => {
   cleanup(); vi.unstubAllGlobals();
   if (originalScrollTo) Object.defineProperty(HTMLElement.prototype, "scrollTo", originalScrollTo);
   else delete (HTMLElement.prototype as any).scrollTo;
+  if (originalScrollIntoView) Object.defineProperty(HTMLElement.prototype, "scrollIntoView", originalScrollIntoView);
+  else delete (HTMLElement.prototype as any).scrollIntoView;
 });
 async function mountPage(overrides: Record<string, unknown> = {}) {
   render(<BallisticsPage />);
@@ -599,9 +605,9 @@ describe("candidate selection and remaining request identity", () => {
     transport.mockImplementation(() => Promise.resolve(populatedResponse()));
     await mountPage({ showAdvanced: true, compositionRows: [{ component: "Synthetic component", role: "fuel", mass_fraction: "100" }] });
     await act(async () => { run(); });
-    fireEvent.click(screen.getByRole("button", { name: /Existing Composition/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Include entered composition in request" }));
     expect(document.querySelector('[data-run-state="previous_result"]')).not.toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /Existing Composition/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Include entered composition in request" }));
     expect(document.querySelector('[data-run-state="previous_result"]')).toBeNull();
     const control = screen.getByLabelText("Propellant class") as HTMLSelectElement;
     const original = control.value;
@@ -740,4 +746,228 @@ it("submits edited controls with the existing normalization and omission rules",
   objectiveEdit();
   await act(async () => { run(); });
   expect(JSON.parse(transport.mock.calls[0][1].body)).toEqual({ platform: "fixture", objective: "Edited fixture objective", constraints: "Synthetic constraint", notes: "Synthetic note", chamber_pressure_mpa: 9, nozzle_expansion_ratio: 12, altitude_km: 80, storage_temp_c: 25, initial_temp_c: 100, of_min: 2, of_max: 6, existingComposition: [{ component: "Synthetic component", role: "fuel", mass_fraction: 0.6 }] });
+});
+
+describe("R1B composition visibility and inclusion", () => {
+  const rows = [
+    { component: "Synthetic first", role: "oxidiser", mass_fraction: "60" },
+    { component: "Synthetic second", role: "fuel", mass_fraction: "40" },
+  ];
+  const serializedRows = [
+    { component: "Synthetic first", role: "oxidiser", mass_fraction: 0.6 },
+    { component: "Synthetic second", role: "fuel", mass_fraction: 0.4 },
+  ];
+  const baseBody = { platform: "fixture", objective: "fixture", chamber_pressure_mpa: 7, nozzle_expansion_ratio: 10, altitude_km: 0, storage_temp_c: 25, initial_temp_c: 25 };
+  const expansion = () => screen.getByRole("button", { name: "Existing Composition" });
+  const inclusion = () => screen.getByRole("checkbox", { name: "Include entered composition in request" });
+  const editor = () => document.getElementById(expansion().getAttribute("aria-controls")!)!;
+  const body = (index: number) => JSON.parse(transport.mock.calls[index][1].body);
+  const expectRows = () => {
+    expect(within(editor()).getByDisplayValue("Synthetic first")).toBeVisible();
+    expect(within(editor()).getByDisplayValue("Synthetic second")).toBeVisible();
+    expect(screen.getByLabelText("Mass percentage 1")).toHaveValue(60);
+    expect(screen.getByLabelText("Mass percentage 2")).toHaveValue(40);
+  };
+
+  it("keeps included rows, exact request bodies and current results through collapse and reopen", async () => {
+    transport.mockImplementation(() => Promise.resolve(populatedResponse()));
+    await mountPage({ useExistingComp: true, compositionRows: rows });
+    expect(expansion()).toHaveAttribute("aria-expanded", "true");
+    expect(inclusion()).toBeChecked();
+    expect(expansion()).not.toContainElement(inclusion());
+    expect(screen.getByText("Optional input; evaluation availability is shown in results.")).toBeVisible();
+    expectRows();
+    await act(async () => { run(); });
+    fireEvent.click(screen.getByRole("button", { name: "Close results" }));
+    const fetchCount = vi.mocked(fetch).mock.calls.length;
+    fireEvent.click(expansion());
+    expect(expansion()).toHaveAttribute("aria-expanded", "false");
+    expect(editor()).not.toBeVisible();
+    expect(inclusion()).toBeVisible();
+    expect(inclusion()).toBeChecked();
+    expect(screen.getByText("Entered composition will be included.")).toBeVisible();
+    expect(document.querySelector('[data-run-state="previous_result"]')).toBeNull();
+    expect(vi.mocked(fetch).mock.calls).toHaveLength(fetchCount);
+    await act(async () => { run(); });
+    fireEvent.click(screen.getByRole("button", { name: "Close results" }));
+    const nextFetchCount = vi.mocked(fetch).mock.calls.length;
+    fireEvent.click(expansion());
+    expect(expansion()).toHaveAttribute("aria-expanded", "true");
+    expectRows();
+    expect(document.querySelector('[data-run-state="previous_result"]')).toBeNull();
+    expect(vi.mocked(fetch).mock.calls).toHaveLength(nextFetchCount);
+    await act(async () => { run(); });
+    expect(body(0)).toEqual({ ...baseBody, existingComposition: serializedRows });
+    expect(transport.mock.calls[1][1].body).toBe(transport.mock.calls[0][1].body);
+    expect(transport.mock.calls[2][1].body).toBe(transport.mock.calls[0][1].body);
+    expect(transport).toHaveBeenCalledTimes(3);
+  });
+
+  it("expands excluded retained rows without enabling inclusion or issuing requests", async () => {
+    transport.mockResolvedValue(populatedResponse());
+    await mountPage({ useExistingComp: false, compositionRows: rows });
+    expect(expansion()).toHaveAttribute("aria-expanded", "false");
+    const fetchCount = vi.mocked(fetch).mock.calls.length;
+    fireEvent.click(expansion());
+    expect(expansion()).toHaveAttribute("aria-expanded", "true");
+    expectRows();
+    expect(inclusion()).not.toBeChecked();
+    expect(screen.getByText("Entered composition will not be included.")).toBeVisible();
+    expect(vi.mocked(fetch).mock.calls).toHaveLength(fetchCount);
+    await act(async () => { run(); });
+    expect(body(0)).toEqual(baseBody);
+  });
+
+  it("removes the ingredient portal on keyboard collapse while preserving submission and freshness", async () => {
+    const user = userEvent.setup();
+    transport.mockImplementation(() => Promise.resolve(populatedResponse()));
+    await mountPage({ useExistingComp: true, compositionRows: rows });
+    await act(async () => { run(); });
+    await user.click(screen.getByRole("button", { name: "Close results" }));
+    await user.click(expansion());
+    await user.keyboard("{Enter}");
+    expect(expansion()).toHaveAttribute("aria-expanded", "true");
+    expectRows();
+
+    await user.click(within(editor()).getByDisplayValue("Synthetic first"));
+    const popup = screen.getByText("No matches").parentElement!;
+    expect(popup.parentElement).toBe(document.body);
+    expect(popup).toBeVisible();
+    const fetchCount = vi.mocked(fetch).mock.calls.length;
+    await user.tab({ shift: true });
+    expect(inclusion()).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(expansion()).toHaveFocus();
+    expect(popup).toBeInTheDocument();
+    await user.keyboard("{Enter}");
+
+    expect(expansion()).toHaveAttribute("aria-expanded", "false");
+    expect(editor()).toBeInTheDocument();
+    expect(editor()).not.toBeVisible();
+    expect(popup).not.toBeInTheDocument();
+    expect(screen.queryByText("No matches")).toBeNull();
+    expect(screen.queryByRole("button", { name: /OB%.*density/ })).toBeNull();
+    expect(inclusion()).toBeVisible();
+    expect(inclusion()).toBeChecked();
+    expect(document.querySelector('[data-run-state="completed"]')).not.toBeNull();
+    expect(document.querySelector('[data-run-state="previous_result"]')).toBeNull();
+    expect(vi.mocked(fetch).mock.calls).toHaveLength(fetchCount);
+
+    await user.keyboard("{Enter}");
+    expect(expansion()).toHaveAttribute("aria-expanded", "true");
+    expectRows();
+    expect(inclusion()).toBeChecked();
+    expect(screen.queryByText("No matches")).toBeNull();
+    expect(document.querySelector('[data-run-state="completed"]')).not.toBeNull();
+    expect(vi.mocked(fetch).mock.calls).toHaveLength(fetchCount);
+    await act(async () => { run(); });
+    expect(body(0)).toEqual({ ...baseBody, existingComposition: serializedRows });
+    expect(transport.mock.calls[1][1].body).toBe(transport.mock.calls[0][1].body);
+    expect(transport).toHaveBeenCalledTimes(2);
+  });
+
+  it("disables and re-enables submission without losing rows, with exact freshness reversion", async () => {
+    transport.mockImplementation(() => Promise.resolve(populatedResponse()));
+    await mountPage({ useExistingComp: true, compositionRows: rows });
+    await act(async () => { run(); });
+    fireEvent.click(screen.getByRole("button", { name: "Close results" }));
+    fireEvent.click(inclusion());
+    expect(inclusion()).not.toBeChecked();
+    expectRows();
+    expect(document.querySelector('[data-run-state="previous_result"]')).not.toBeNull();
+    fireEvent.click(inclusion());
+    expect(document.querySelector('[data-run-state="previous_result"]')).toBeNull();
+    expect(transport).toHaveBeenCalledOnce();
+    fireEvent.click(inclusion());
+    await act(async () => { run(); });
+    expect(body(1)).toEqual(baseBody);
+    fireEvent.click(screen.getByRole("button", { name: "Close results" }));
+    fireEvent.click(expansion());
+    expect(editor()).not.toBeVisible();
+    fireEvent.click(inclusion());
+    expect(expansion()).toHaveAttribute("aria-expanded", "true");
+    expectRows();
+    expect(document.querySelector('[data-run-state="previous_result"]')).not.toBeNull();
+    fireEvent.click(inclusion());
+    expect(document.querySelector('[data-run-state="previous_result"]')).toBeNull();
+    fireEvent.click(inclusion());
+    await act(async () => { run(); });
+    expect(body(2)).toEqual({ ...baseBody, existingComposition: serializedRows });
+    expect(transport.mock.calls[2][1].body).toBe(transport.mock.calls[0][1].body);
+  });
+
+  it.each([false, true])("preserves pending request identity while toggling visibility: inclusion=%s", async included => {
+    let finish!: (response: Response) => void;
+    transport.mockImplementation(() => new Promise<Response>(resolve => { finish = resolve; }));
+    await mountPage({ useExistingComp: included, compositionRows: rows });
+    act(run);
+    const signal = transport.mock.calls[0][1].signal as AbortSignal;
+    const fetchCount = vi.mocked(fetch).mock.calls.length;
+    for (let i = 0; i < 3; i++) fireEvent.click(expansion());
+    expect(inclusion()).toHaveProperty("checked", included);
+    expect(screen.getByText("Request pending")).toBeVisible();
+    expect(signal.aborted).toBe(false);
+    expect(vi.mocked(fetch).mock.calls).toHaveLength(fetchCount);
+    await act(async () => { finish(populatedResponse()); });
+    expect(screen.getByText("Synthetic candidate")).toBeVisible();
+    expect(screen.getAllByText(/Request completed;/).length).toBeGreaterThan(0);
+    expect(document.querySelector('[data-run-state="previous_result"]')).toBeNull();
+    expect(body(0)).toEqual(included ? { ...baseBody, existingComposition: serializedRows } : baseBody);
+    expect(transport).toHaveBeenCalledOnce();
+  });
+
+  it.each([true, false, undefined])("loads snapshot inclusion faithfully with retained rows: %s", async included => {
+    transport.mockImplementation(() => Promise.resolve(populatedResponse()));
+    await mountPage({ useExistingComp: included !== true, compositionRows: rows });
+    await act(async () => {
+      shell.registerLoad.mock.calls.at(-1)![0]({ version: 1, id: "fixture", name: "fixture", savedAt: "fixture", platform: "fixture", objective: "fixture", compositionRows: rows,
+        ...(included === undefined ? {} : { useExistingComp: included }) });
+    });
+    expect(inclusion()).toHaveProperty("checked", included === true);
+    expect(expansion()).toHaveAttribute("aria-expanded", String(included === true));
+    expect(transport).not.toHaveBeenCalled();
+    if (included !== true) fireEvent.click(expansion());
+    expectRows();
+    await act(async () => { run(); });
+    expect(body(0)).toEqual(included === true ? { ...baseBody, existingComposition: serializedRows } : baseBody);
+  });
+
+  it.each([false, true])("reveals and includes composition adopted from the real optimiser UI: pro=%s", async pro => {
+    // Only the transport is mocked: no optimizer or scientific service runs.
+    const defaultFetch = vi.mocked(fetch).getMockImplementation()!;
+    const adoptRows = [{ component: "Synthetic adopted", role: "fuel", mass_fraction: 1 }];
+    const optimizerTransport = vi.fn(async () => new Response(event({ type: "result", candidates: [{ rank: 1, score: 0, composition: adoptRows, feasible: true }], n_evaluated: 1, n_feasible: 1, objective: "fixture", provenance: "fixture", feasible: true })));
+    vi.mocked(fetch).mockImplementation((url, init) => String(url) === "/api/ballistics/optimize/stream" ? optimizerTransport() : defaultFetch(url, init));
+    transport.mockResolvedValue(populatedResponse());
+    await mountPage({ designerMode: "expert", useExistingComp: false, compositionRows: rows });
+    fireEvent.click(screen.getByRole("button", { name: pro ? /^Composition Optimiser Pro/ : /^Composition Optimiser Bayesian/ }));
+    if (pro) fireEvent.change(screen.getByPlaceholderText("Target value"), { target: { value: "1" } });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: pro ? "Run Composition Optimiser Pro" : "Run Composition Optimiser" })); });
+    expect(optimizerTransport).toHaveBeenCalledOnce();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /^Use \u2197$/ })); });
+    expect(expansion()).toHaveAttribute("aria-expanded", "true");
+    expect(inclusion()).toBeChecked();
+    expect(within(editor()).getByDisplayValue("Synthetic adopted")).toBeVisible();
+    expect(screen.getByLabelText("Mass percentage 1")).toHaveValue(100);
+    expect(transport).not.toHaveBeenCalled();
+    await act(async () => { run(); });
+    expect(body(0)).toEqual({ ...baseBody, existingComposition: adoptRows });
+  });
+
+  it("reveals and includes retained rows when applying a returned O/F suggestion", async () => {
+    const value: any = populated();
+    value.physics.isp_of_curve = { curve: [], current_of: 1, optimal_of: 2, optimal_isp_s: 0 };
+    transport.mockImplementation(() => Promise.resolve(populatedResponse(value)));
+    await mountPage({ useExistingComp: false, compositionRows: rows });
+    await act(async () => { run(); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Apply" })); });
+    expect(expansion()).toHaveAttribute("aria-expanded", "true");
+    expect(inclusion()).toBeChecked();
+    expect(within(editor()).getByDisplayValue("Synthetic first")).toBeVisible();
+    expect(within(editor()).getByDisplayValue("Synthetic second")).toBeVisible();
+    expect(transport).toHaveBeenCalledOnce();
+    // Exercise serialization of adopted rows, without validating scientific values.
+    await act(async () => { run(); });
+    expect(body(1).existingComposition.map((row: any) => row.component)).toEqual(rows.map(row => row.component));
+  });
 });
