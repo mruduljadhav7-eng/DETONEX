@@ -19213,6 +19213,7 @@ export default function BallisticsPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [useExistingComp, setUseExistingComp] = useState(false);
+  const [compositionExpanded, setCompositionExpanded] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [showOperatingTemp, setShowOperatingTemp] = useState(false);
   const [chamberPressureMpa, setChamberPressureMpa] = useState<string>("7.0");
@@ -19625,6 +19626,7 @@ export default function BallisticsPage() {
     });
 
     setUseExistingComp(true);
+    setCompositionExpanded(true);
     setShowResults(false);
     toast.success("Optimal O/F ratio applied", {
       description: `Oxidiser fraction updated to ${(oxFrac * 100).toFixed(1)}% for O/F = ${optimalOf.toFixed(2)}`,
@@ -19691,6 +19693,7 @@ export default function BallisticsPage() {
   function handleUseComposition(rows: CompositionRow[]) {
     setCompositionRows(rows);
     setUseExistingComp(true);
+    setCompositionExpanded(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -20066,6 +20069,7 @@ export default function BallisticsPage() {
     setNotes(snap.notes ?? "");
     if (Array.isArray(snap.compositionRows)) setCompositionRows(snap.compositionRows as never);
     setUseExistingComp(snap.useExistingComp ?? false);
+    setCompositionExpanded(snap.useExistingComp ?? false);
     if (snap.showAdvanced !== undefined) setShowAdvanced(snap.showAdvanced);
     if (snap.showOperatingTemp !== undefined) setShowOperatingTemp(snap.showOperatingTemp);
     if (snap.chamberPressureMpa) setChamberPressureMpa(snap.chamberPressureMpa);
@@ -20378,18 +20382,39 @@ export default function BallisticsPage() {
 
         <div ref={compositionSectionRef} className="border border-border/50 rounded-xl overflow-hidden">
           <button
-            onClick={() => setUseExistingComp(v => !v)}
+            type="button"
+            aria-label="Existing Composition"
+            aria-expanded={compositionExpanded}
+            aria-controls="existing-composition-editor"
+            onClick={() => setCompositionExpanded(v => !v)}
             className="w-full flex items-center justify-between px-4 py-3 bg-muted/10 hover:bg-muted/15 transition-colors text-left"
           >
             <div className="flex items-center gap-2">
               <Settings2 className="w-5 h-5 text-foreground/80" />
               <span className="text-sm font-semibold text-foreground">Existing Composition</span>
-              <span className="text-xs text-muted-foreground/50 font-mono">(optional — enables physics computation)</span>
+              <span className="text-xs text-muted-foreground/50">Optional input; evaluation availability is shown in results.</span>
             </div>
-            {useExistingComp ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
+            {compositionExpanded ? <ChevronUp className="w-4 h-4 text-muted-foreground/50" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/50" />}
           </button>
-          {useExistingComp && (
-            <div className="px-4 pb-4 pt-3 space-y-3 border-t border-border/40">
+          <div className="px-4 py-3 space-y-1 border-t border-border/40">
+            <label className="flex items-center gap-2 text-sm text-foreground">
+              <input
+                type="checkbox"
+                checked={useExistingComp}
+                aria-describedby="composition-inclusion-status"
+                onChange={e => {
+                  setUseExistingComp(e.target.checked);
+                  if (e.target.checked) setCompositionExpanded(true);
+                }}
+              />
+              Include entered composition in request
+            </label>
+            <p id="composition-inclusion-status" className="text-xs text-muted-foreground">
+              {useExistingComp ? "Entered composition will be included." : "Entered composition will not be included."}
+            </p>
+          </div>
+            <div id="existing-composition-editor" hidden={!compositionExpanded} className="px-4 pb-4 pt-3 space-y-3 border-t border-border/40">
+              {compositionExpanded && <>
               <p className="text-[13px] text-muted-foreground/60">
                 Enter an existing formulation.
               </p>
@@ -20506,8 +20531,8 @@ export default function BallisticsPage() {
                   Σ = {totalFraction.toFixed(1)}%
                 </span>
               </div>
+              </>}
             </div>
-          )}
         </div>
 
         {/* ── Operating Temperature ── */}
