@@ -18,8 +18,9 @@ function protectedSegment(start: string, end: string) {
 }
 describe("reference/request boundary", () => {
   it("preserves the existing design serialization byte-for-byte (LF normalized)", () => {
-    const segment = protectedSegment("      const parsedPc = parseFloat(chamberPressureMpa);", "      if (!response.ok || !response.body) {");
-    expect(createHash("sha256").update(segment).digest("hex")).toBe("c0187e29079e937a12faceac377378399e1b6502ebbbb58f7fb3c9f7f49067cf");
+    // Hash derived from reviewed master eb1295d; transport options are outside this segment.
+    const segment = protectedSegment("      const parsedPc = parseFloat(chamberPressureMpa);", "      const response = await fetch(");
+    expect(createHash("sha256").update(segment).digest("hex")).toBe("66ed82b60cb21b59942bc9a008ed5bd9096854ad913160ceecad69e4ac563f97");
   });
   it("preserves existing evaluation-sweep serialization byte-for-byte", () => {
     const segment = protectedSegment("    const body = {\n      name: formName,", "    } catch (e: unknown) {");

@@ -27,7 +27,6 @@ import type {
   NozzleStation,
   NozzlePerformance,
   NozzleStations,
-  SolverProvenance,
   SolverBlock,
   SolverBlocks,
   ProductEntry,
@@ -95,6 +94,7 @@ import {
   TooltipProvider as RadixTooltipProvider,
 } from "@/components/ui/tooltip";
 import { toast } from "sonner";
+import { candidatePhysics, TransportFailure, validateDesignResponse, useRunState, readDesignStream, httpFailure, requestFailure, outputState, outputLabels, SOURCE_UNKNOWN, type OutputState, type RunPhase } from "@/lib/run-state";
 import { downloadFormulationPDF, downloadTestMatrixPDF, buildFormulationReportFilename, downloadComparisonPDF, downloadRocketPerformancePDF, downloadInteriorBallisticsPDF, downloadDetonationSectionPDF, downloadShelfLifeSectionPDF, downloadSensitivitySectionPDF, type TestMatrixPDFOpts, type TestMatrixRow, type GurneyGeometryResult } from "@/lib/reportExport";
 import { ISp, CStar, BurnRate, Tf, Density, Pc, Eps } from "@/components/ui/chem-sym";
 import { useShell } from "@/components/shell/AppShell";
@@ -1301,6 +1301,14 @@ interface CustomJwlEntry {
 }
 
 type PhysicsData = NormalisedPhysicsResult;
+type ReportSubmission = Readonly<{ platform?: string; objective?: string; reportedPlatform?: string; reportedObjective?: string }>;
+
+// Formulation metrics can be generated or merged. Aggregate confidence and
+// section tags do not establish the origin of a particular displayed field.
+function reportedConfidence(value: string): string {
+  return value === "heuristic" ? "Heuristic estimate (reported)"
+    : value === "not_run" ? "Not run (reported)" : SOURCE_UNKNOWN;
+}
 
 interface BallisticResult {
   design_summary?: string;
@@ -1461,7 +1469,7 @@ function ProvenanceBadge({ label, color }: { label: string; color: string }) {
   );
 }
 
-// ── Physics Confidence Bar ───────────────────────────────────────────────────────
+// ── Reported aggregate confidence (not metric provenance) Bar ───────────────────────────────────────────────────────
 
 function PhysicsConfidenceBar({ confidence, tags }: { confidence: number; tags?: ProvenanceTag[] }) {
   const pct = Math.round(confidence * 100);
@@ -1473,7 +1481,7 @@ function PhysicsConfidenceBar({ confidence, tags }: { confidence: number; tags?:
         <div className="flex items-center gap-1.5">
           <Activity className="w-5 h-5 text-foreground" />
           <span className="text-xs font-bold uppercase tracking-wider text-foreground">
-            Physics Confidence
+            Reported aggregate confidence (not metric provenance)
           </span>
         </div>
         <span className="text-xs font-mono font-bold text-foreground/70">{pct}%</span>
@@ -1487,7 +1495,7 @@ function PhysicsConfidenceBar({ confidence, tags }: { confidence: number; tags?:
       {tags && tags.length > 0 && (
         <div className="flex flex-wrap gap-1 pt-0.5">
           {tags.map((t, i) => (
-            <ProvenanceBadge key={i} label={t.label} color={t.color} />
+            <ProvenanceBadge key={i} label={`Reported ${t.metric}: ${t.label}`} color="gray" />
           ))}
         </div>
       )}
@@ -3271,7 +3279,7 @@ function MotorPerformanceChart({
   const pcColor = CHART_COLORS.pc;
 
   const ibBadgeLabel = (() => {
-    if (!grainProfile) return "BATES (auto)";
+    if (!grainProfile) return SOURCE_UNKNOWN;
     const { geometry_type, auto_sized, outer_diameter_mm, port_diameter_mm, segment_length_mm, n_segments } = grainProfile;
     const typeLabel = GRAIN_GEOM_LABELS[geometry_type] ?? geometry_type;
     if (auto_sized || outer_diameter_mm == null) return `${typeLabel} (auto-sized)`;
@@ -3768,18 +3776,18 @@ function GunVelocityPositionChart({
           <MetricCell
             label="Muzzle Velocity"
             value={`${muzzleVelocity.toFixed(0)} m/s`}
-            badgeLabel="IB ODE"
+            badgeLabel={SOURCE_UNKNOWN}
             badgeColor="blue"
-            tooltip="Projectile velocity at muzzle exit (last IB ODE sample)"
+            tooltip="Returned time-series value; source not established."
           />
         )}
         {muzzlePosition != null && (
           <MetricCell
             label="Barrel Length"
             value={`${muzzlePosition.toFixed(3)} m`}
-            badgeLabel="IB ODE"
+            badgeLabel={SOURCE_UNKNOWN}
             badgeColor="blue"
-            tooltip="Projectile travel distance (barrel length) from IB ODE"
+            tooltip="Returned time-series value; source not established."
           />
         )}
       </div>
@@ -4029,16 +4037,16 @@ function GunPressureChart({
           <MetricCell
             label={<><Pc /> peak pressure</>}
             value={`${peakPressure.toFixed(1)} MPa`}
-            badgeLabel="IB ODE"
+            badgeLabel={SOURCE_UNKNOWN}
             badgeColor="amber"
-            tooltip="Peak chamber pressure from interior-ballistics ODE integration"
+            tooltip="Returned time-series value; source not established."
           />
         )}
         {burnTime_ms != null && (
           <MetricCell
             label="Burn Time"
             value={`${burnTime_ms.toFixed(1)} ms`}
-            badgeLabel="IB ODE"
+            badgeLabel={SOURCE_UNKNOWN}
             badgeColor="amber"
             tooltip="Propellant burn time (last sample with Pc > 1% of peak)"
           />
@@ -4047,9 +4055,9 @@ function GunPressureChart({
           <MetricCell
             label="Peak Velocity"
             value={`${peakVelocity.toFixed(0)} m/s`}
-            badgeLabel="IB ODE"
+            badgeLabel={SOURCE_UNKNOWN}
             badgeColor="blue"
-            tooltip="Peak projectile velocity from interior-ballistics ODE integration"
+            tooltip="Returned time-series value; source not established."
           />
         )}
       </div>
@@ -4566,7 +4574,7 @@ function ThermalKineticsPanel({
       <div className="text-xs font-bold uppercase tracking-wider text-foreground mb-2 flex items-center gap-1.5">
         <Flame className="w-3 h-3" />
         Thermal Kinetics — Arrhenius Decomposition
-        <ProvenanceBadge label="Arrhenius lit." color="amber" />
+        <ProvenanceBadge label={SOURCE_UNKNOWN} color="gray" />
       </div>
 
       {/* Zero-match notice */}
@@ -5021,7 +5029,7 @@ function CompositeAgeingCard({ ageing }: { ageing: AgeingResult }) {
       <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 flex items-center gap-1.5">
         <Clock className="w-3 h-3" />
         Shelf Life &amp; Ageing — Composite Propellant (HTPB Binder)
-        <ProvenanceBadge label="Arrhenius lit." color="amber" />
+        <ProvenanceBadge label={SOURCE_UNKNOWN} color="gray" />
       </div>
 
       {/* Mechanism info banner */}
@@ -6959,11 +6967,13 @@ function TestMatrixPreviewModal({ opts, onClose }: { opts: TestMatrixPDFOpts; on
 
 // ── Formulation Report Preview Modal ─────────────────────────────────────────
 
-function FormulationReportPreviewModal({
+export function FormulationReportPreviewModal({
   formulation: f,
   idx,
   platform,
   physics,
+  submission,
+  resultsStale = false,
   docReference,
   autoDownload,
   onClose,
@@ -6972,6 +6982,8 @@ function FormulationReportPreviewModal({
   idx: number;
   platform?: string;
   physics?: PhysicsData;
+  submission?: ReportSubmission;
+  resultsStale?: boolean;
   docReference?: string;
   autoDownload?: boolean;
   onClose: () => void;
@@ -7036,8 +7048,18 @@ function FormulationReportPreviewModal({
   });
 
   const meta: string[] = [];
-  if (platform) meta.push(`Platform: ${platform}`);
-  if (perf?.confidence) meta.push(`Confidence: ${perf.confidence.replace(/_/g, " ")}`);
+  if (submission) {
+    meta.push(`Submitted Platform: ${submission.platform ?? "Unavailable"}`, `Submitted Objective: ${submission.objective ?? "Unavailable"}`);
+    if ((submission.reportedPlatform && submission.reportedPlatform !== submission.platform) ||
+        (submission.reportedObjective && submission.reportedObjective !== submission.objective)) {
+      meta.push(`Reported metadata differs from submission: platform ${submission.reportedPlatform ?? "Unavailable"}; objective ${submission.reportedObjective ?? "Unavailable"}`);
+    }
+  } else {
+    meta.push("Original submission metadata unavailable");
+    if (platform) meta.push(`Reported platform: ${platform}`);
+  }
+  if (!physics) meta.push("Evaluation data unavailable for this candidate");
+  if (perf?.confidence) meta.push(`Confidence: ${reportedConfidence(perf.confidence)}`);
   if (physics?.propellant_class) meta.push(`Class: ${physics.propellant_class}`);
 
   const totalFraction = (f.composition ?? []).reduce((s: number, c: FormulationCompositionEntry) => s + (c.mass_fraction ?? 0), 0);
@@ -7047,32 +7069,32 @@ function FormulationReportPreviewModal({
 
   const perfRows: [string, string, string][] = [];
   if (perf?.specific_impulse_s != null)
-    perfRows.push(["Isp (vacuum, theoretical)", `${perf.specific_impulse_s.toFixed(0)} s`, isPhysics ? "CEA equilibrium flow" : "LLM estimate"]);
+    perfRows.push(["Isp (vacuum, theoretical)", `${perf.specific_impulse_s.toFixed(0)} s`, SOURCE_UNKNOWN]);
   const ispDel = tm.isp_delivered_s as number | null | undefined;
   if (ispDel != null)
-    perfRows.push(["Isp (delivered)", `${ispDel.toFixed(0)} s`, "Sutton corrections applied"]);
+    perfRows.push(["Isp (delivered)", `${ispDel.toFixed(0)} s`, SOURCE_UNKNOWN]);
   if (perf?.c_star_m_s != null)
-    perfRows.push(["c* (characteristic velocity)", `${perf.c_star_m_s.toFixed(0)} m/s`, isPhysics ? "CEA-based" : "estimate"]);
+    perfRows.push(["c* (characteristic velocity)", `${perf.c_star_m_s.toFixed(0)} m/s`, SOURCE_UNKNOWN]);
   if (perf?.flame_temperature_k != null)
-    perfRows.push(["Flame temperature", `${perf.flame_temperature_k.toFixed(0)} K`, isPhysics ? "CEA-based" : "estimate"]);
+    perfRows.push(["Flame temperature", `${perf.flame_temperature_k.toFixed(0)} K`, SOURCE_UNKNOWN]);
   if (perf?.burning_rate_mm_s != null)
-    perfRows.push(["Burn rate", `${perf.burning_rate_mm_s.toFixed(1)} mm/s`, isPhysics ? "Vieille's law" : "estimate"]);
+    perfRows.push(["Burn rate", `${perf.burning_rate_mm_s.toFixed(1)} mm/s`, SOURCE_UNKNOWN]);
   if (perf?.reference_pressure_mpa != null)
     perfRows.push(["Reference pressure", `${perf.reference_pressure_mpa.toFixed(1)} MPa`, ""]);
   if (perf?.pressure_exponent_n != null)
-    perfRows.push(["Pressure exponent n", perf.pressure_exponent_n.toFixed(3), isPhysics ? "Vieille's law" : "estimate"]);
+    perfRows.push(["Pressure exponent n", perf.pressure_exponent_n.toFixed(3), SOURCE_UNKNOWN]);
   if (perf?.density_g_cm3 != null)
-    perfRows.push(["Density", `${perf.density_g_cm3.toFixed(3)} g/cm³`, isPhysics ? "CEA-based" : "estimate"]);
+    perfRows.push(["Density", `${perf.density_g_cm3.toFixed(3)} g/cm³`, SOURCE_UNKNOWN]);
   if (perf?.peak_chamber_pressure_mpa != null)
-    perfRows.push(["Peak chamber pressure", `${perf.peak_chamber_pressure_mpa.toFixed(1)} MPa`, isPhysics ? "0-D interior ballistics" : "estimate"]);
+    perfRows.push(["Peak chamber pressure", `${perf.peak_chamber_pressure_mpa.toFixed(1)} MPa`, SOURCE_UNKNOWN]);
   if (perf?.muzzle_velocity_m_s != null)
-    perfRows.push(["Muzzle velocity", `${perf.muzzle_velocity_m_s.toFixed(0)} m/s`, isPhysics ? "0-D interior ballistics" : "estimate"]);
+    perfRows.push(["Muzzle velocity", `${perf.muzzle_velocity_m_s.toFixed(0)} m/s`, SOURCE_UNKNOWN]);
   if (perf?.burn_time_s != null)
-    perfRows.push(["Burn time", `${perf.burn_time_s.toFixed(3)} s`, isPhysics ? "0-D interior ballistics" : "estimate"]);
+    perfRows.push(["Burn time", `${perf.burn_time_s.toFixed(3)} s`, SOURCE_UNKNOWN]);
   if (perf?.peak_thrust_n != null)
-    perfRows.push(["Peak thrust", `${perf.peak_thrust_n.toFixed(0)} N`, isPhysics ? "0-D quasi-steady" : "estimate"]);
+    perfRows.push(["Peak thrust", `${perf.peak_thrust_n.toFixed(0)} N`, SOURCE_UNKNOWN]);
   if (perf?.total_impulse_ns != null)
-    perfRows.push(["Total impulse", `${perf.total_impulse_ns.toFixed(0)} N·s`, isPhysics ? "0-D quasi-steady" : "estimate"]);
+    perfRows.push(["Total impulse", `${perf.total_impulse_ns.toFixed(0)} N·s`, SOURCE_UNKNOWN]);
 
   const sensImpact = physics?.sensitivity?.impact_j  ?? f.sensitivity?.impact_j;
   const sensFrict  = physics?.sensitivity?.friction_n ?? f.sensitivity?.friction_n;
@@ -7130,7 +7152,7 @@ function FormulationReportPreviewModal({
         >
           {/* Action bar */}
           <div className="vcl-preview-no-print flex items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 bg-slate-50 rounded-t sticky top-0 z-10">
-            <span className="text-sm font-semibold text-slate-700">Preview — Simulation Report</span>
+            <span className="text-sm font-semibold text-slate-700">Preview — Result Report</span>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => window.print()}
@@ -7155,7 +7177,7 @@ function FormulationReportPreviewModal({
                           : rest.details,
                       };
                     };
-                    const payload = JSON.stringify({ formulation: f, idx, platform, physics: slim(physics), docReference: docReference || undefined });
+                    const payload = JSON.stringify({ formulation: f, idx, platform: submission ? submission.platform : platform, submission: submission ? { platform: submission.platform, objective: submission.objective, reportedPlatform: submission.reportedPlatform, reportedObjective: submission.reportedObjective } : undefined, resultsStale, physics: slim(physics), docReference: docReference || undefined });
                     const encoded = btoa(unescape(encodeURIComponent(payload)));
                     const url = new URL(window.location.href);
                     url.search = `?report=${encoded}`;
@@ -7198,12 +7220,13 @@ function FormulationReportPreviewModal({
 
           {/* Report content */}
           <div className="p-8" style={{ color: "#1e293b" }}>
+            {resultsStale && <RunStatus phase="previous_result" />}
 
             {/* Header banner */}
             <div style={{ background: "#2563eb", borderRadius: 6, padding: "12px 16px", marginBottom: 20 }}>
               <div style={{ fontSize: 18, fontWeight: 700, color: "#fff", marginBottom: 2 }}>Valyris Systems</div>
               <div style={{ fontSize: 13, color: "#bae0ff", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span>Simulation Report</span>
+                <span>Result Report</span>
                 <span
                   style={{ flexShrink: 0, marginLeft: 16 }}
                   className="text-[15px] font-bold">{timestamp}</span>
@@ -7230,7 +7253,7 @@ function FormulationReportPreviewModal({
                       background: physicsPct >= 70 ? "#22c55e" : physicsPct >= 40 ? "#eab308" : "#ef4444",
                     }} />
                   </div>
-                  <span style={{ fontSize: 13, color: "#64748b", whiteSpace: "nowrap" }}>Physics confidence: {physicsPct}%</span>
+                  <span style={{ fontSize: 13, color: "#64748b", whiteSpace: "nowrap" }}>Reported aggregate confidence (not metric provenance): {physicsPct}%</span>
                 </div>
               </div>
             )}
@@ -7308,11 +7331,11 @@ function FormulationReportPreviewModal({
             {physics?.detonation && (() => {
               const det = physics.detonation;
               const detRows: [string, string, string][] = [
-                ["CJ Velocity", `${(det.D_m_per_s / 1000).toFixed(3)} km/s`, "Kamlet-Jacobs"],
-                ["CJ Pressure", `${det.P_GPa.toFixed(2)} GPa`, "Kamlet-Jacobs"],
-                ...(det.t_cj_k != null ? [["CJ Temperature", `${det.t_cj_k.toFixed(0)} K`, "BKW Gibbs"]] as [string, string, string][] : []),
-                ...(det.gurney_velocity_km_s != null ? [["Gurney velocity √2E_G", `${det.gurney_velocity_km_s.toFixed(3)} km/s`, "CJ-derived"]] as [string, string, string][] : []),
-                ["TNT Equivalence", `${det.tnt_equiv_pct.toFixed(1)} %`, "Pressure basis (P_CJ / 21.0 GPa)"],
+                ["CJ Velocity", `${(det.D_m_per_s / 1000).toFixed(3)} km/s`, SOURCE_UNKNOWN],
+                ["CJ Pressure", `${det.P_GPa.toFixed(2)} GPa`, SOURCE_UNKNOWN],
+                ...(det.t_cj_k != null ? [["CJ Temperature", `${det.t_cj_k.toFixed(0)} K`, SOURCE_UNKNOWN]] as [string, string, string][] : []),
+                ...(det.gurney_velocity_km_s != null ? [["Gurney velocity √2E_G", `${det.gurney_velocity_km_s.toFixed(3)} km/s`, SOURCE_UNKNOWN]] as [string, string, string][] : []),
+                ["TNT Equivalence", `${det.tnt_equiv_pct.toFixed(1)} %`, SOURCE_UNKNOWN],
                 ["Charge density", `${det.rho_charge_g_cm3.toFixed(3)} g/cm³`, "Returned result; input provenance not established"],
               ];
               return (
@@ -7876,7 +7899,7 @@ export function ShelfLifePanel({ ageing, formulationName }: { ageing: AgeingResu
       <div className="text-xs font-bold uppercase tracking-wider text-foreground mb-2 flex items-center gap-1.5">
         <Clock className="w-3 h-3" />
         Shelf Life &amp; Ageing — Stabiliser Depletion ODE
-        <ProvenanceBadge label="Arrhenius lit." color="amber" />
+        <ProvenanceBadge label={SOURCE_UNKNOWN} color="gray" />
         <div className="ml-auto flex items-center gap-1">
           <CopyButton onClick={handleCopyCSV} copied={csvCopied} />
           <ExportButton onClick={handleDownloadCSV} label="CSV" />
@@ -11052,7 +11075,7 @@ function DetailsDrawer({
               <span>
                 {physics.isp_of_curve.note
                   ? physics.isp_of_curve.note
-                  : "Detailed physics modeling not available for this query — results are based on literature estimates."}
+                  : SOURCE_UNKNOWN}
               </span>
             </div>
           )}
@@ -12049,6 +12072,7 @@ function FormulationCompareModal({
           </div>
           <button
             onClick={onClose}
+            aria-label="Close comparison"
             className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground/60 hover:text-foreground hover:bg-muted/20 transition-colors"
           >
             <X className="w-4 h-4" />
@@ -12299,6 +12323,8 @@ function FormulationCard({
   f,
   idx,
   physics,
+  submission,
+  resultsStale = false,
   platform,
   onApplyOptimalOf,
   cardId,
@@ -12312,6 +12338,8 @@ function FormulationCard({
   f: Formulation;
   idx: number;
   physics?: PhysicsData;
+  submission?: ReportSubmission;
+  resultsStale?: boolean;
   platform?: string;
   onApplyOptimalOf?: (optimalOf: number) => void;
   cardId?: string;
@@ -12337,9 +12365,6 @@ function FormulationCard({
   const getTag = (metric: string) =>
     tags.find(t => t.metric.toLowerCase().includes(metric.toLowerCase()));
 
-  const ispTag = getTag("isp");
-  const burnTag = getTag("burn rate");
-  const ibTag = getTag("peak pressure");
   const sensTag = getTag("impact");
 
   const [copied, setCopied] = useState(false);
@@ -12410,7 +12435,7 @@ function FormulationCard({
     const label = f.label ?? `Candidate ${String.fromCharCode(65 + idx)}`;
     lines.push(`=== ${label} ===`);
     if (platform) lines.push(`Platform: ${platform}`);
-    if (perf?.confidence) lines.push(`Confidence: ${perf.confidence.replace(/_/g, " ")}`);
+    if (perf?.confidence) lines.push(`Confidence: ${reportedConfidence(perf.confidence)}`);
 
     if ((f.composition ?? []).length > 0) {
       lines.push("");
@@ -12472,7 +12497,7 @@ function FormulationCard({
 
     if (physics?.physics_confidence != null) {
       lines.push("");
-      lines.push(`Physics confidence: ${Math.round(physics.physics_confidence * 100)}%`);
+      lines.push(`Reported aggregate confidence (not metric provenance): ${Math.round(physics.physics_confidence * 100)}%`);
     }
 
     const ispOf = physics?.isp_of_curve;
@@ -12558,8 +12583,8 @@ function FormulationCard({
                 </span>
               )}
               {perf?.confidence && (
-                <span className={cn("text-xs font-mono font-semibold px-1.5 py-0.5 rounded border", confidenceCls(perf.confidence))}>
-                  {perf.confidence.replace(/_/g, " ")}
+                <span className={cn("text-xs font-mono font-semibold px-1.5 py-0.5 rounded border", confidenceCls("unknown"))}>
+                  {reportedConfidence(perf.confidence)}
                 </span>
               )}
               {platform && (
@@ -12693,9 +12718,9 @@ function FormulationCard({
                     <MetricCell
                       label={<><ISp /> (vac, theor.)</>}
                       value={`${perf.specific_impulse_s.toFixed(0)} s`}
-                      badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
-                      badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
-                      tooltip="Theoretical vacuum Isp from CEA equilibrium flow — assumes perfect combustion, isentropic expansion, and no nozzle losses"
+                      badgeLabel={SOURCE_UNKNOWN}
+                      badgeColor="gray"
+                      tooltip="Returned value; calculation method and source not established for this metric."
                       warn={warnIsp}
                     />
                   )}
@@ -12707,9 +12732,9 @@ function FormulationCard({
                       <MetricCell
                         label={<><ISp /> (delivered)</>}
                         value={`${ispDel.toFixed(0)} s${delta != null ? `  ·  Δ ${delta.toFixed(0)} s` : ""}`}
-                        badgeLabel="Correction factors"
+                        badgeLabel={SOURCE_UNKNOWN}
                         badgeColor="amber"
-                        tooltip="Delivered Isp after applying non-equilibrium corrections: combustion efficiency, two-phase Al₂O₃ drag, nozzle divergence, and wall heat loss (Sutton RPE §3)"
+                        tooltip="Returned value; calculation method and source not established for this metric."
                         warn={warnIsp}
                       />
                     );
@@ -12718,8 +12743,8 @@ function FormulationCard({
                     <MetricCell
                       label={<><CStar /> (char. vel.)</>}
                       value={`${perf.c_star_m_s.toFixed(0)} m/s`}
-                      badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
-                      badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
+                      badgeLabel={SOURCE_UNKNOWN}
+                      badgeColor="gray"
                       tooltip="Characteristic velocity — combustion performance independent of nozzle geometry; use for comparing propellant formulations"
                       warn={warnCStar}
                     />
@@ -12728,8 +12753,8 @@ function FormulationCard({
                     <MetricCell
                       label={<><BurnRate /> burn rate</>}
                       value={`${perf.burning_rate_mm_s.toFixed(1)} mm/s`}
-                      badgeLabel={burnTag?.label ?? (isPhysicsComputed ? "Vieille law" : undefined)}
-                      badgeColor={burnTag?.color ?? (isPhysicsComputed ? "blue" : undefined)}
+                      badgeLabel={SOURCE_UNKNOWN}
+                      badgeColor="gray"
                     />
                   )}
                   {perf.reference_pressure_mpa != null && (
@@ -12742,16 +12767,16 @@ function FormulationCard({
                     <MetricCell
                       label="Pressure exp."
                       value={perf.pressure_exponent_n.toFixed(3)}
-                      badgeLabel={burnTag?.label ?? (isPhysicsComputed ? "Vieille law" : undefined)}
-                      badgeColor={burnTag?.color ?? (isPhysicsComputed ? "blue" : undefined)}
+                      badgeLabel={SOURCE_UNKNOWN}
+                      badgeColor="gray"
                     />
                   )}
                   {perf.flame_temperature_k != null && (
                     <MetricCell
                       label={<><Tf /> flame temp.</>}
                       value={`${perf.flame_temperature_k.toFixed(0)} K`}
-                      badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
-                      badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
+                      badgeLabel={SOURCE_UNKNOWN}
+                      badgeColor="gray"
                       warn={warnTFlame}
                     />
                   )}
@@ -12759,41 +12784,41 @@ function FormulationCard({
                     <MetricCell
                       label={<><Density /> density</>}
                       value={`${perf.density_g_cm3.toFixed(3)} g/cm³`}
-                      badgeLabel={ispTag?.label ?? (isPhysicsComputed ? "CEA-based" : undefined)}
-                      badgeColor={ispTag?.color ?? (isPhysicsComputed ? "green" : undefined)}
+                      badgeLabel={SOURCE_UNKNOWN}
+                      badgeColor="gray"
                     />
                   )}
                   {perf.peak_chamber_pressure_mpa != null && (
                     <MetricCell
                       label={<><Pc /> peak pressure</>}
                       value={`${perf.peak_chamber_pressure_mpa.toFixed(1)} MPa`}
-                      badgeLabel={ibTag?.label ?? (isPhysicsComputed ? "0-D IB" : undefined)}
-                      badgeColor={ibTag?.color ?? (isPhysicsComputed ? "amber" : undefined)}
+                      badgeLabel={SOURCE_UNKNOWN}
+                      badgeColor="gray"
                     />
                   )}
                   {perf.muzzle_velocity_m_s != null && (
                     <MetricCell
                       label="Muzzle vel."
                       value={`${perf.muzzle_velocity_m_s.toFixed(0)} m/s`}
-                      badgeLabel={ibTag?.label ?? (isPhysicsComputed ? "0-D IB" : undefined)}
-                      badgeColor={ibTag?.color ?? (isPhysicsComputed ? "amber" : undefined)}
+                      badgeLabel={SOURCE_UNKNOWN}
+                      badgeColor="gray"
                     />
                   )}
                   {perf.burn_time_s != null && (
                     <MetricCell
                       label="Burn time"
                       value={`${perf.burn_time_s.toFixed(3)} s`}
-                      badgeLabel={ibTag?.label ?? (isPhysicsComputed ? "0-D IB" : undefined)}
-                      badgeColor={ibTag?.color ?? (isPhysicsComputed ? "amber" : undefined)}
+                      badgeLabel={SOURCE_UNKNOWN}
+                      badgeColor="gray"
                     />
                   )}
                   {perf.peak_thrust_n != null && (
                     <MetricCell
                       label="Peak thrust"
                       value={`${perf.peak_thrust_n.toFixed(0)} N`}
-                      badgeLabel={isPhysicsComputed ? "0-D QSS" : undefined}
-                      badgeColor={isPhysicsComputed ? "amber" : undefined}
-                      tooltip="Peak vacuum thrust from quasi-steady solid rocket motor model (Vieille law)"
+                      badgeLabel={SOURCE_UNKNOWN}
+                      badgeColor="gray"
+                      tooltip="Returned value; calculation method and source not established for this metric."
                     />
                   )}
                   {perf.total_impulse_ns != null && (() => {
@@ -12804,8 +12829,8 @@ function FormulationCard({
                       <MetricCell
                         label="Total impulse"
                         value={`${perf.total_impulse_ns.toFixed(0)} N·s`}
-                        badgeLabel={isPhysicsComputed ? "0-D QSS" : undefined}
-                        badgeColor={isPhysicsComputed ? "amber" : undefined}
+                        badgeLabel={SOURCE_UNKNOWN}
+                        badgeColor="gray"
                         tooltip="∫F dt over the full burn — determines ΔV capability"
                         valueExtra={nfpa ? (
                           <span
@@ -12878,7 +12903,7 @@ function FormulationCard({
                       })}
                     </ul>
                     <p className="text-xs text-amber-600/70 dark:text-amber-400/60 leading-snug">
-                      These metrics deviate &gt;15 % from published reference data. Check CEA card enthalpies and component formulas before using these results.
+                      Upstream warnings are reported above; they do not establish metric provenance or independent validation.
                     </p>
                   </div>
                 )}
@@ -13112,7 +13137,7 @@ function FormulationCard({
             <div>
               <div className="flex items-center gap-2 mb-1.5">
                 <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">Stability</div>
-                <ProvenanceBadge label="LLM estimate" color="amber" />
+                <ProvenanceBadge label={SOURCE_UNKNOWN} color="gray" />
               </div>
               <div className="flex flex-wrap gap-2 mb-1.5">
                 {f.stability.thermal_onset_c != null && (
@@ -13152,10 +13177,10 @@ function FormulationCard({
           {/* Physics Details drawer (first formulation only, if physics data available) */}
           {isPhysicsComputed
             ? <DetailsDrawer physics={physics} platform={platform} onApplyOptimalOf={onApplyOptimalOf} composition={f.composition} formulationName={f.label ?? `Candidate ${String.fromCharCode(65 + idx)}`} />
-            : idx === 0 && (
+            : (
               <div className="flex items-start gap-1.5 px-2.5 py-2 bg-muted/10 border border-border/30 rounded text-xs text-muted-foreground/50 leading-snug">
                 <Info className="w-3 h-3 flex-shrink-0 mt-0.5 opacity-60" />
-                <span>Detailed physics modeling not available for this query — results are based on literature estimates.</span>
+                <span>Evaluation data unavailable for this candidate. Candidate estimates may still be shown; their source is not established.</span>
               </div>
             )
           }
@@ -13188,6 +13213,8 @@ function FormulationCard({
       )}
       {showFormulationPreview && (
         <FormulationReportPreviewModal
+          submission={submission}
+          resultsStale={resultsStale}
           formulation={f}
           idx={idx}
           platform={platform}
@@ -13212,7 +13239,7 @@ function computeRecommendedIdx(
   const sevOrd: Record<string, number> = { green: 0, amber: 1, red: 2, unknown: 3 };
   const candidates = formulations
     .map((f, i) => {
-      const phys = physicsPerFormulation?.[i] ?? (i === 0 ? physics : undefined);
+      const phys = candidatePhysics(physicsPerFormulation, i, physics);
       const merged: Partial<Record<SensMetric, number>> = {};
       const impact   = phys?.sensitivity?.impact_j   ?? f.sensitivity?.impact_j;
       const friction = phys?.sensitivity?.friction_n  ?? f.sensitivity?.friction_n;
@@ -13269,7 +13296,7 @@ function SafetyOverviewTable({
   if (formulations.length < 2) return null;
 
   const rows = formulations.map((f, i) => {
-    const phys = physicsPerFormulation?.[i] ?? (i === 0 ? physics : undefined);
+    const phys = candidatePhysics(physicsPerFormulation, i, physics);
     const merged: Partial<Record<SensMetric, number>> = {};
     const impact   = phys?.sensitivity?.impact_j   ?? f.sensitivity?.impact_j;
     const friction = phys?.sensitivity?.friction_n  ?? f.sensitivity?.friction_n;
@@ -13453,7 +13480,7 @@ function SafetyOverviewTable({
 
 // ── Solver Flags ─────────────────────────────────────────────────────────────────
 
-type SolverFlag = "physics" | "heuristic" | "not_run";
+type SolverFlag = OutputState;
 
 interface SolverFlags {
   rocket: SolverFlag;
@@ -13467,31 +13494,14 @@ function computeSolverFlags(
   physicsArr: (PhysicsData | null)[] | undefined,
   physics: PhysicsData | undefined,
 ): SolverFlags {
-  const all = [...(physicsArr ?? []), physics].filter((p): p is PhysicsData => p != null);
-  if (all.length === 0) return { rocket: "not_run", ib: "not_run", detonation: "not_run", ageing: "not_run", sensitivity: "not_run" };
-
-  const firstWithBlocks = all.find(p => p.solverBlocks != null);
-  if (firstWithBlocks?.solverBlocks) {
-    const sb = firstWithBlocks.solverBlocks;
-    return {
-      rocket:      sb.rocketPerformance.provenance as SolverFlag,
-      ib:          sb.interiorBallistics.provenance as SolverFlag,
-      detonation:  sb.detonation.provenance as SolverFlag,
-      ageing:      sb.stability.provenance as SolverFlag,
-      sensitivity: sb.sensitivity.provenance as SolverFlag,
-    };
-  }
-
-  const hasRocketMetrics = all.some(p => p.isp_of_curve != null || p.top_metrics?.specific_impulse_s != null);
-  const hasIbTimeSeries  = all.some(p => p.details?.rocket_time_series != null || p.details?.ib_time_series != null);
-  const hasAgeingData    = all.some(p => p.ageing != null);
-  const hasSensData      = all.some(p => p.sensitivity != null);
+  const all = physicsArr !== undefined ? physicsArr : [physics];
+  const combine = (key: keyof SolverBlocks): OutputState => {
+    const states = all.map(p => outputState(p?.solverBlocks?.[key]));
+    return states.length && states.every(state => state === states[0]) ? states[0] : "unknown";
+  };
   return {
-    rocket:      hasRocketMetrics ? "physics"   : "heuristic",
-    ib:          hasIbTimeSeries  ? "physics"   : "heuristic",
-    detonation:  "not_run",
-    ageing:      hasAgeingData    ? "heuristic" : "not_run",
-    sensitivity: hasSensData      ? "heuristic" : "not_run",
+    rocket: combine("rocketPerformance"), ib: combine("interiorBallistics"),
+    detonation: combine("detonation"), ageing: combine("stability"), sensitivity: combine("sensitivity"),
   };
 }
 
@@ -13503,7 +13513,6 @@ function SolverStatusPill({ flags }: { flags: SolverFlags }) {
     { key: "Ageing", flag: flags.ageing },
     { key: "Sens",   flag: flags.sensitivity },
   ];
-  const symbol = (f: SolverFlag) => f === "physics" ? "✓" : f === "heuristic" ? "Δ" : "–";
   const cls    = (f: SolverFlag) =>
     f === "physics"   ? "text-emerald-300" :
     f === "heuristic" ? "text-blue-300" :
@@ -13511,13 +13520,13 @@ function SolverStatusPill({ flags }: { flags: SolverFlags }) {
   return (
     <span
       className="text-xs font-mono font-semibold px-1.5 py-0.5 rounded border bg-muted/20 border-border/40 text-muted-foreground/60 cursor-default whitespace-nowrap hidden sm:inline-flex items-center gap-0"
-      title="Solvers: ✓ fully physics-based · Δ heuristic/partial · – not run for this scenario"
+      title="Reported provenance; this is not scientific validation"
     >
       <span className="text-muted-foreground/50 mr-0.5">Solvers:</span>
       {items.map((item, i) => (
         <React.Fragment key={item.key}>
           {i > 0 && <span className="text-muted-foreground/25 mx-0.5">·</span>}
-          <span className={cls(item.flag)}>{item.key} {symbol(item.flag)}</span>
+          <span className={cls(item.flag)}>{item.key}: {outputLabels[item.flag]}</span>
         </React.Fragment>
       ))}
     </span>
@@ -13670,7 +13679,7 @@ function ModelSectionHeader({
     flag === "physics"   ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" :
     flag === "heuristic" ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30" :
     "bg-muted/20 text-muted-foreground/40 border-border/40";
-  const flagLabel = flag === "physics" ? "physics" : flag === "heuristic" ? "heuristic" : "not run";
+  const flagLabel = outputLabels[flag ?? "unknown"];
   return (
     <div className="mb-3">
       <div className="flex items-start justify-between gap-2">
@@ -14400,7 +14409,7 @@ function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: 
         <div className="text-xs font-bold uppercase tracking-wider text-foreground">
           Station Properties&nbsp;
           <span className={`px-1 py-px rounded text-[13px] font-bold ${isCEA ? "bg-green-500/15 text-green-700 dark:text-green-400" : "bg-amber-500/15 text-amber-700 dark:text-amber-400"}`}>
-            {isCEA ? "RocketCEA equilibrium" : "Isentropic estimate"}
+            {ns.provenance ? `Reported station source: ${ns.provenance}` : SOURCE_UNKNOWN}
           </span>
         </div>
         {ns.report_text && (
@@ -14507,28 +14516,22 @@ function NozzleStationsPanel({ ns, caseName }: { ns: NozzleStations; caseName?: 
   );
 }
 
-function SolverProvenanceBanner({ block }: { block: SolverBlock | undefined }) {
-  if (!block || block.provenance === "physics") return null;
-  if (block.provenance === "not_run") return (
-    <div className="flex items-start gap-2 px-3 py-2.5 bg-muted/8 border border-border/30 rounded-lg mb-1">
-      <Info className="w-3.5 h-3.5 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
-      <p className="text-xs text-muted-foreground/50 leading-relaxed">
-        {block.notRunReason ?? "This solver was not run for the current scenario."}
-      </p>
-    </div>
-  );
+export function RunStatus({ phase }: { phase: RunPhase }) {
+  const labels: Record<RunPhase, string> = {
+    idle: "Not run", pending: "Request pending", no_results: "No results: the server returned no candidates", completed: "Request completed; provenance is reported separately",
+    failed: "Request failed; no new results", previous_result: "Previous result: inputs have changed; run again to update results",
+  };
+  return <p role="status" data-run-state={phase} className="text-xs font-semibold text-muted-foreground">{labels[phase]}</p>;
+}
+
+export function SolverProvenanceBanner({ block }: { block?: { provenance?: unknown; available?: boolean; notRunReason?: string; validityNotes?: string[] } }) {
+  const state = outputState(block);
   return (
-    <div className="flex items-start gap-2 px-3 py-2.5 bg-amber-500/8 border border-amber-400/30 rounded-lg mb-1">
-      <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-      <div className="space-y-0.5">
-        <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">Screening estimate — heuristic mode</p>
-        <p className="text-xs text-amber-700/70 dark:text-amber-400/60 leading-relaxed">
-          Not all inputs are fully supported by the validated solver database. Results are open-literature estimates; validate with experimental testing before use.
-          {(block.validityNotes?.length ?? 0) > 0 && (
-            <span> ({block.validityNotes!.join("; ")})</span>
-          )}
-        </p>
-      </div>
+    <div className="px-3 py-2.5 border border-border/30 rounded-lg mb-1" data-output-state={state}>
+      <p className="text-xs font-semibold">{outputLabels[state]}</p>
+      {block?.notRunReason && <p className="text-xs">{block.notRunReason}</p>}
+      {typeof block?.provenance === "string" && <p className="text-xs">Reported provenance: {block.provenance}</p>}
+      {(block?.validityNotes ?? []).map((note, i) => <p className="text-xs" key={i}>{note}</p>)}
     </div>
   );
 }
@@ -14551,6 +14554,7 @@ const MODAL_TABS: { id: ModalTab; label: string }[] = [
 function ResultsModal({
   result,
   physics,
+  submission,
   physicsPerFormulation,
   onClose,
   onApplyOptimalOf,
@@ -14562,6 +14566,7 @@ function ResultsModal({
 }: {
   result: BallisticResult;
   physics?: PhysicsData;
+  submission?: ReportSubmission;
   physicsPerFormulation?: (PhysicsData | null)[];
   onClose: () => void;
   onApplyOptimalOf?: (optimalOf: number) => void;
@@ -14599,12 +14604,12 @@ function ResultsModal({
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const formulations = result.formulations ?? [];
-  const platform = result.platform ?? "";
+  const platform = submission?.platform ?? result.platform ?? "";
 
   const indicesWithStations = useMemo(
     () =>
       formulations.map((_, i) => i).filter(i => {
-        const phys = physicsPerFormulation?.[i] ?? (i === 0 ? physics : null);
+        const phys = candidatePhysics(physicsPerFormulation, i, physics);
         return phys?.nozzle_stations != null;
       }),
     [formulations, physicsPerFormulation, physics],
@@ -14615,7 +14620,7 @@ function ResultsModal({
     [stationCompareIndices, indicesWithStations],
   );
 
-  const tabPhysics = physicsPerFormulation?.[tabCandidateIdx] ?? (tabCandidateIdx === 0 ? physics : undefined);
+  const tabPhysics = candidatePhysics(physicsPerFormulation, tabCandidateIdx, physics);
   const tabFormulation = formulations[tabCandidateIdx];
   const tabPerf = tabFormulation?.predicted_performance;
 
@@ -14623,12 +14628,12 @@ function ResultsModal({
     const sb = tabPhysics?.solverBlocks;
     return {
       overview:    true,
-      rocket:      sb ? sb.rocketPerformance.available : (tabPhysics != null),
-      ib:          sb ? sb.interiorBallistics.available : (tabPhysics?.details?.rocket_time_series != null || tabPhysics?.details?.ib_time_series != null),
+      rocket:      sb ? sb.rocketPerformance?.available === true : (tabPhysics != null),
+      ib:          sb ? sb.interiorBallistics?.available === true : (tabPhysics?.details?.rocket_time_series != null || tabPhysics?.details?.ib_time_series != null),
       detonation:  true,
       pv:          !!((tabPhysics?.detonation?.hugoniot_table?.length ?? 0) > 0 || (tabPhysics?.detonation?.isentrope_table?.length ?? 0) > 0),
-      stability:   sb ? sb.stability.available : (tabPhysics?.ageing != null),
-      sensitivity: sb ? sb.sensitivity.available : (tabFormulation?.sensitivity != null || tabPhysics?.sensitivity != null),
+      stability:   sb ? sb.stability?.available === true : (tabPhysics?.ageing != null),
+      sensitivity: sb ? sb.sensitivity?.available === true : (tabFormulation?.sensitivity != null || tabPhysics?.sensitivity != null),
       analysis:    true,
     };
   }, [tabPhysics, tabFormulation]);
@@ -14656,9 +14661,14 @@ function ResultsModal({
           <div className="flex items-center gap-2 flex-wrap">
             <Crosshair className="w-4 h-4 text-primary/70 flex-shrink-0" />
             <h2 className="text-base font-bold text-foreground">Ballistics Design Results</h2>
+            <RunStatus phase={resultsStale ? "previous_result" : "completed"} />
+            {submission && <span className="text-xs">Submitted platform: {submission.platform ?? "Unavailable"}; Submitted objective: {submission.objective ?? "Unavailable"}</span>}
+            {submission && ((result.platform && result.platform !== submission.platform) || (result.objective && result.objective !== submission.objective)) && (
+              <span role="note" className="text-xs text-amber-600">Reported metadata differs from submission: platform {result.platform ?? "Unavailable"}; objective {result.objective ?? "Unavailable"}</span>
+            )}
             {result.platform && (
               <span className="text-xs font-semibold px-1.5 py-0.5 rounded border bg-primary/8 text-primary/70 border-primary/20">
-                {PLATFORMS.find(p => p.id === result.platform)?.label ?? result.platform.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}
+                Reported platform: {PLATFORMS.find(p => p.id === result.platform)?.label ?? result.platform.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}
               </span>
             )}
             {formulations.length > 0 && (
@@ -14670,6 +14680,7 @@ function ResultsModal({
           </div>
           <button
             onClick={onClose}
+            aria-label="Close results"
             className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground/60 hover:text-foreground hover:bg-muted/20 transition-colors flex-shrink-0"
           >
             <X className="w-4 h-4" />
@@ -14804,10 +14815,12 @@ function ResultsModal({
                   {formulations.map((f, i) => (
                     <FormulationCard
                       key={i}
+                      submission={submission}
+                      resultsStale={resultsStale}
                       f={f}
                       idx={i}
-                      physics={physicsPerFormulation?.[i] ?? (i === 0 ? physics : undefined)}
-                      platform={result.platform}
+                      physics={candidatePhysics(physicsPerFormulation, i, physics)}
+                      platform={submission?.platform}
                       onApplyOptimalOf={onApplyOptimalOf}
                       cardId={`formulation-card-${i}`}
                       forceOpenKey={openCardSeq?.idx === i ? openCardSeq.seq : undefined}
@@ -14832,8 +14845,8 @@ function ResultsModal({
                   formulations={[formulations[compareIndices[0]], formulations[compareIndices[1]]]}
                   indices={[compareIndices[0], compareIndices[1]]}
                   physicsArr={[
-                    physicsPerFormulation?.[compareIndices[0]] ?? (compareIndices[0] === 0 ? physics : undefined),
-                    physicsPerFormulation?.[compareIndices[1]] ?? (compareIndices[1] === 0 ? physics : undefined),
+                    candidatePhysics(physicsPerFormulation, compareIndices[0], physics),
+                    candidatePhysics(physicsPerFormulation, compareIndices[1], physics),
                   ]}
                   platform={result.platform}
                   onClose={() => setShowCompareModal(false)}
@@ -14893,9 +14906,9 @@ function ResultsModal({
                 <CheckCircle2 className="w-3.5 h-3.5 text-muted-foreground/30 flex-shrink-0 mt-0.5" />
                 <p className="text-xs text-muted-foreground/40 leading-relaxed">
                   {physics?.physics_confidence != null && physics.physics_confidence > 0
-                    ? `${Math.round(physics.physics_confidence * 100)}% of numeric metrics are physics-derived (thermochem, Vieille regression, 0-D IB solver). `
+                    ? `${Math.round(physics.physics_confidence * 100)}% reported aggregate confidence; this does not establish metric provenance. `
                     : ""}
-                  Sensitivity values are open-literature screening estimates.
+                  Metric sources must be established separately; section classifications do not establish them.
                   Always validate with experimental testing (strand burner, closed bomb, DSC, BAM impact/friction) before use.
                 </p>
               </div>
@@ -14906,9 +14919,9 @@ function ResultsModal({
           {activeTab === "rocket" && (
             <>
               <ModelSectionHeader
-                title="Equilibrium Thermochemistry & Rocket Performance (CEA-based)"
-                subtitle="Validity: single-phase equilibrium flow, P_c 0.1–20 MPa, O/F 0.5–12. Non-equilibrium delivered-Isp corrections applied separately (combustion efficiency, two-phase Al₂O₃ drag, nozzle divergence, wall heat loss — Sutton RPE §3)."
-                flag={solverFlags.rocket}
+                title="Thermochemistry & Rocket Performance"
+                subtitle="Reported response data. Section provenance does not establish the source of each metric."
+                flag={outputState(tabPhysics?.solverBlocks?.rocketPerformance)}
                 actions={tabPhysics != null ? (
                   <button
                     onClick={() => downloadRocketPerformancePDF({
@@ -14973,11 +14986,11 @@ function ResultsModal({
                     <NozzleStationsComparePanel
                       candidates={effectiveStationIndices
                         .filter(i => {
-                          const phys = physicsPerFormulation?.[i] ?? (i === 0 ? physics : null);
+                          const phys = candidatePhysics(physicsPerFormulation, i, physics);
                           return phys?.nozzle_stations != null;
                         })
                         .map(i => {
-                          const phys = physicsPerFormulation?.[i] ?? (i === 0 ? physics : null);
+                          const phys = candidatePhysics(physicsPerFormulation, i, physics);
                           const f = formulations[i];
                           const defaultLabel = `Candidate ${String.fromCharCode(65 + i)}`;
                           return {
@@ -15017,8 +15030,6 @@ function ResultsModal({
                     const warnIsp    = validationWarnings.some(w => /\bIsp_s\b/.test(w));
                     const warnCStar  = validationWarnings.some(w => /\bc_star_m_s\b/.test(w));
                     const warnTFlame = validationWarnings.some(w => /\bT_flame_K\b/.test(w));
-                    const tags = tabPhysics.provenance_tags ?? [];
-                    const ispTag = tags.find(t => t.metric.toLowerCase().includes("isp"));
                     return (
                       <>
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -15026,9 +15037,9 @@ function ResultsModal({
                             <MetricCell
                               label={<><ISp /> (vac, theor.)</>}
                               value={`${tabPerf.specific_impulse_s.toFixed(0)} s`}
-                              badgeLabel={ispTag?.label ?? "CEA-based"}
-                              badgeColor={ispTag?.color ?? "green"}
-                              tooltip="Theoretical vacuum Isp from CEA equilibrium flow — assumes perfect combustion, isentropic expansion, no nozzle losses"
+                              badgeLabel={SOURCE_UNKNOWN}
+                              badgeColor="gray"
+                              tooltip="Returned value; calculation method and source not established for this metric."
                               warn={warnIsp}
                             />
                           )}
@@ -15040,9 +15051,9 @@ function ResultsModal({
                               <MetricCell
                                 label={<><ISp /> (delivered)</>}
                                 value={`${ispDel.toFixed(0)} s${delta != null ? `  ·  Δ ${delta.toFixed(0)} s` : ""}`}
-                                badgeLabel="Correction factors"
+                                badgeLabel={SOURCE_UNKNOWN}
                                 badgeColor="amber"
-                                tooltip="Delivered Isp after non-equilibrium corrections: combustion efficiency, two-phase Al₂O₃ drag, nozzle divergence, wall heat loss"
+                                tooltip="Returned value; calculation method and source not established for this metric."
                                 warn={warnIsp}
                               />
                             );
@@ -15051,17 +15062,17 @@ function ResultsModal({
                             <MetricCell
                               label={<><ISp /> (sea-level)</>}
                               value={`${(tabPhysics.top_metrics!.isp_sl_s as number).toFixed(0)} s`}
-                              badgeLabel="Ambient expansion"
+                              badgeLabel={SOURCE_UNKNOWN}
                               badgeColor="amber"
-                              tooltip="Sea-level Isp accounting for ambient back-pressure on nozzle exit"
+                              tooltip="Returned value; calculation method and source not established for this metric."
                             />
                           )}
                           {tabPerf.c_star_m_s != null && (
                             <MetricCell
                               label={<><CStar /> (char. vel.)</>}
                               value={`${tabPerf.c_star_m_s.toFixed(0)} m/s`}
-                              badgeLabel={ispTag?.label ?? "CEA-based"}
-                              badgeColor={ispTag?.color ?? "green"}
+                              badgeLabel={SOURCE_UNKNOWN}
+                              badgeColor="gray"
                               tooltip="Characteristic velocity — combustion performance independent of nozzle geometry; use for comparing formulations"
                               warn={warnCStar}
                             />
@@ -15070,9 +15081,9 @@ function ResultsModal({
                             <MetricCell
                               label={<><Tf /> flame temp.</>}
                               value={`${tabPerf.flame_temperature_k.toFixed(0)} K`}
-                              badgeLabel={ispTag?.label ?? "CEA-based"}
-                              badgeColor={ispTag?.color ?? "green"}
-                              tooltip="Adiabatic flame temperature at chamber conditions (equilibrium)"
+                              badgeLabel={SOURCE_UNKNOWN}
+                              badgeColor="gray"
+                              tooltip="Returned value; calculation method and source not established for this metric."
                               warn={warnTFlame}
                             />
                           )}
@@ -15080,8 +15091,8 @@ function ResultsModal({
                             <MetricCell
                               label={<><Density /> density</>}
                               value={`${tabPerf.density_g_cm3.toFixed(3)} g/cm³`}
-                              badgeLabel={ispTag?.label ?? "CEA-based"}
-                              badgeColor={ispTag?.color ?? "green"}
+                              badgeLabel={SOURCE_UNKNOWN}
+                              badgeColor="gray"
                             />
                           )}
                           {tabPerf.total_impulse_ns != null && (() => {
@@ -15091,7 +15102,7 @@ function ResultsModal({
                               <MetricCell
                                 label="Total impulse"
                                 value={`${tabPerf.total_impulse_ns.toFixed(0)} N·s`}
-                                badgeLabel="0-D QSS"
+                                badgeLabel={SOURCE_UNKNOWN}
                                 badgeColor="amber"
                                 tooltip="∫F dt over the full burn — determines ΔV capability"
                                 valueExtra={nfpa ? (
@@ -15203,7 +15214,7 @@ function ResultsModal({
                     return (
                       <div className="px-3 py-2.5 bg-muted/10 border border-border/30 rounded-lg space-y-1">
                         <div className="text-xs font-semibold uppercase tracking-wider text-foreground mb-1.5">
-                          Non-equilibrium Correction Breakdown (Sutton RPE §3)
+                          Reported Correction Breakdown (method attribution not established)
                         </div>
                         {cb.combustion_efficiency_loss_pct != null && (
                           <div className="flex justify-between text-xs">
@@ -15244,7 +15255,7 @@ function ResultsModal({
                 <div className="flex items-start gap-2 px-3 py-3 bg-muted/10 border border-border/30 rounded-lg">
                   <Info className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 mt-0.5" />
                   <p className="text-[13px] text-muted-foreground/60 leading-relaxed">
-                    Physics engine data not available for this candidate. Generate results with the ballistics engine to see CEA thermochemistry metrics here.
+                    Evaluation data unavailable for this candidate. No source-computed rocket metrics are available to display.
                   </p>
                 </div>
               )}
@@ -15256,8 +15267,8 @@ function ResultsModal({
             <>
               <ModelSectionHeader
                 title="Interior Ballistics (Noble–Abel EOS · Vieille Regression)"
-                subtitle="Quasi-steady 0-D model. Valid for steady-state burn; does not capture ignition transient, erosive burning > ~15 %, or combustion instability. Validate with closed-bomb and strand-burner tests before use."
-                flag={solverFlags.ib}
+                subtitle="Reported response data. Method attribution requires field-specific evidence; section status alone is insufficient."
+                flag={outputState(tabPhysics?.solverBlocks?.interiorBallistics)}
                 actions={(tabPhysics != null && (tabPhysics.details?.rocket_time_series != null || tabPhysics.details?.ib_time_series != null || tabPerf != null)) ? (
                   <button
                     onClick={() => downloadInteriorBallisticsPDF({
@@ -15288,40 +15299,37 @@ function ResultsModal({
                 <div className="space-y-4">
                   {/* Key IB metrics */}
                   {tabPerf && (() => {
-                    const tags = tabPhysics.provenance_tags ?? [];
-                    const ibTag   = tags.find(t => t.metric.toLowerCase().includes("peak pressure"));
-                    const burnTag = tags.find(t => t.metric.toLowerCase().includes("burn rate"));
                     return (
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         {tabPerf.burning_rate_mm_s != null && (
                           <MetricCell label={<><BurnRate /> burn rate</>} value={`${tabPerf.burning_rate_mm_s.toFixed(1)} mm/s`}
-                            badgeLabel={burnTag?.label ?? "Vieille law"} badgeColor={burnTag?.color ?? "blue"} />
+                            badgeLabel={SOURCE_UNKNOWN} badgeColor="gray" />
                         )}
                         {tabPerf.pressure_exponent_n != null && (
                           <MetricCell label="Pressure exp. (n)" value={tabPerf.pressure_exponent_n.toFixed(3)}
-                            badgeLabel={burnTag?.label ?? "Vieille law"} badgeColor={burnTag?.color ?? "blue"}
+                            badgeLabel={SOURCE_UNKNOWN} badgeColor="gray"
                             tooltip="Exponent in Vieille law r = a·P^n; n < 0.4 preferred for pressure stability" />
                         )}
                         {tabPerf.peak_chamber_pressure_mpa != null && (
                           <MetricCell label={<><Pc /> peak pressure</>} value={`${tabPerf.peak_chamber_pressure_mpa.toFixed(1)} MPa`}
-                            badgeLabel={ibTag?.label ?? "0-D IB"} badgeColor={ibTag?.color ?? "amber"} />
+                            badgeLabel={SOURCE_UNKNOWN} badgeColor="gray" />
                         )}
                         {tabPerf.burn_time_s != null && (
                           <MetricCell label="Burn time" value={`${tabPerf.burn_time_s.toFixed(3)} s`}
-                            badgeLabel={ibTag?.label ?? "0-D IB"} badgeColor={ibTag?.color ?? "amber"} />
+                            badgeLabel={SOURCE_UNKNOWN} badgeColor="gray" />
                         )}
                         {tabPerf.peak_thrust_n != null && (
                           <MetricCell label="Peak thrust" value={`${tabPerf.peak_thrust_n.toFixed(0)} N`}
-                            badgeLabel="0-D QSS" badgeColor="amber"
-                            tooltip="Peak vacuum thrust from quasi-steady solid motor model (Vieille law)" />
+                            badgeLabel={SOURCE_UNKNOWN} badgeColor="amber"
+                            tooltip="Returned value; calculation method and source not established for this metric." />
                         )}
                         {tabPerf.total_impulse_ns != null && (
                           <MetricCell label="Total impulse" value={`${tabPerf.total_impulse_ns.toFixed(0)} N·s`}
-                            badgeLabel="0-D QSS" badgeColor="amber" tooltip="∫F dt over the full burn" />
+                            badgeLabel={SOURCE_UNKNOWN} badgeColor="amber" tooltip="∫F dt over the full burn" />
                         )}
                         {tabPerf.muzzle_velocity_m_s != null && (
                           <MetricCell label="Muzzle vel." value={`${tabPerf.muzzle_velocity_m_s.toFixed(0)} m/s`}
-                            badgeLabel={ibTag?.label ?? "0-D IB"} badgeColor={ibTag?.color ?? "amber"} />
+                            badgeLabel={SOURCE_UNKNOWN} badgeColor="gray" />
                         )}
                       </div>
                     );
@@ -15434,8 +15442,8 @@ function ResultsModal({
             <>
               <ModelSectionHeader
                 title="Chapman–Jouguet Detonation Model"
-                subtitle="Kamlet-Jacobs empirical equations for CJ detonation velocity and pressure. Engages automatically when the formulation contains a high-energy filler (RDX, HMX, CL-20, PETN, TATB, NTO, FOX-7, DNAN, NQ). Mixing rule: mass-fraction-weighted N·M^0.5·Q^0.5 blend parameter."
-                flag={solverFlags.detonation}
+                subtitle="Reported response data. Method attribution requires field-specific evidence; section status alone is insufficient."
+                flag={outputState(tabPhysics?.solverBlocks?.detonation)}
                 actions={tabPhysics?.detonation != null ? (
                   <button
                     onClick={() => {
@@ -15501,7 +15509,7 @@ function ResultsModal({
                         <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
                         <div className="min-w-0 space-y-0.5">
                           <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">
-                            Partial result — CJ velocity and pressure are valid; some secondary outputs could not be computed.
+                            Partial result reported; field validity and provenance are not established by these warnings.
                           </p>
                           {det.detonation_warnings.map((w, i) => (
                             <p key={i} className="text-xs text-amber-700/80 dark:text-amber-400/70 leading-snug font-mono break-all">{w}</p>
@@ -15746,7 +15754,8 @@ function ResultsModal({
                                     min="50"
                                     max="95"
                                     step="5"
-                                    value={jwlCoverageThreshold}
+                                    aria-label="JWL coverage threshold"
+                    value={jwlCoverageThreshold}
                                     onChange={e => onJwlCoverageThresholdChange(e.target.value)}
                                     onBlur={e => {
                                       const t = Math.min(95, Math.max(50, parseFloat(e.target.value) || 75));
@@ -16053,7 +16062,7 @@ function ResultsModal({
             <>
               <ModelSectionHeader
                 title="Shock Adiabat & Expansion Isentrope (P–V Diagram)"
-                subtitle="BKW-EOS Rayleigh-line states (orange) and Chapman–Jouguet point (amber square). Blue diagonal: Hugoniot / Rayleigh line (D = D_CJ). Cyan dashed: expansion isentrope from CJ state. Right axis: detonation velocity D."
+                subtitle="Reported response data. Method attribution requires field-specific evidence; section status alone is insufficient."
                 flag={undefined}
               />
               {tabPhysics?.detonation ? (() => {
@@ -16099,8 +16108,8 @@ function ResultsModal({
             <>
               <ModelSectionHeader
                 title="Stability & Shelf-Life (Arrhenius / Eyring–van't Hoff Kinetics)"
-                subtitle="First-order Arrhenius depletion model for stabiliser concentration. Uncertainty ±30 % typical for extrapolation beyond calibration data. Validate with isothermal storage trials or accelerated ageing per NATO STANAG 4527 / AOP-48."
-                flag={solverFlags.ageing}
+                subtitle="Reported response data. Method attribution requires field-specific evidence; section status alone is insufficient."
+                flag={outputState(tabPhysics?.solverBlocks?.stability)}
                 actions={tabPhysics?.ageing != null ? (
                   <button
                     onClick={() => downloadShelfLifeSectionPDF({
@@ -16169,8 +16178,8 @@ function ResultsModal({
             <>
               <ModelSectionHeader
                 title="Sensitivity Screening (Literature Component Correlations)"
-                subtitle="Screening model: open literature component class sensitivity correlations (LLNL Dobratz LLNL-PD, Meyer–Köhler–Homburg, UN GHS). Not a substitute for BAM drop-hammer, BAM friction, ESD spark, or DSC onset measurements. Mandatory lab testing required before any experimental work."
-                flag={solverFlags.sensitivity}
+                subtitle="Reported response data. Method attribution requires field-specific evidence; section status alone is insufficient."
+                flag={outputState(tabPhysics?.solverBlocks?.sensitivity)}
                 actions={(tabFormulation?.sensitivity != null || tabPhysics?.sensitivity != null) ? (
                   <button
                     onClick={() => downloadSensitivitySectionPDF({
@@ -19210,9 +19219,7 @@ export default function BallisticsPage() {
   const [nozzleExpansionRatio, setNozzleExpansionRatio] = useState<string>("10.0");
   const [altitudeKm, setAltitudeKm] = useState<string>("0");
   const [initialTempC, setInitialTempC] = useState<string>("25");
-  // Fingerprint of {compositionRows, initialTempC} at the time the last run completed.
-  // When it differs from the current inputs (and physics is present), results are stale.
-  const [lastRunInputs, setLastRunInputs] = useState<string | null>(null);
+  const [submission, setSubmission] = useState<ReportSubmission>();
   const [submittedConditions, setSubmittedConditions] = useState<SubmittedConditions>();
   const [propellantClass, setPropellantClass] = useState<string>("composite");
   const [jwlCoverageThreshold, setJwlCoverageThreshold] = useState<string>(
@@ -19228,10 +19235,7 @@ export default function BallisticsPage() {
   const [result, setResult] = useState<BallisticResult | null>(null);
   const [physics, setPhysics] = useState<PhysicsData | undefined>(undefined);
   const [autoExportPdfOpen, setAutoExportPdfOpen] = useState(false);
-  const [physicsPerFormulation, setPhysicsPerFormulation] = useState<(NormalisedPhysicsResult | null)[]>([]);
-  // True when physics results exist but the current inputs differ from the last run.
-  const resultsStale = physics != null && lastRunInputs !== null &&
-    JSON.stringify({ compositionRows, initialTempC }) !== lastRunInputs;
+  const [physicsPerFormulation, setPhysicsPerFormulation] = useState<(NormalisedPhysicsResult | null)[]>();
   const [showResults, setShowResults] = useState(false);
   const [showOptimizer, setShowOptimizer] = useState(false);
   const [showOptimizerPro, setShowOptimizerPro] = useState(false);
@@ -19287,12 +19291,25 @@ export default function BallisticsPage() {
     idx: number;
     platform?: string;
     physics?: PhysicsData;
+    submission?: ReportSubmission;
+    resultsStale?: boolean;
     docReference?: string;
   } | null>(() => {
     try {
       const param = new URLSearchParams(window.location.search).get("report");
       if (!param) return null;
-      return JSON.parse(decodeURIComponent(escape(atob(param))));
+      const shared = JSON.parse(decodeURIComponent(escape(atob(param))));
+      if (!shared || typeof shared !== "object" || !Number.isInteger(shared.idx) || shared.idx < 0) return null;
+      validateDesignResponse({ result: { formulations: [shared.formulation] }, physics: shared.physics });
+      if (shared.platform != null && typeof shared.platform !== "string") return null;
+      if (shared.docReference != null && typeof shared.docReference !== "string") return null;
+      if (shared.resultsStale != null && typeof shared.resultsStale !== "boolean") return null;
+      if (shared.submission != null &&
+          (typeof shared.submission !== "object" || Array.isArray(shared.submission) ||
+           !["platform", "objective", "reportedPlatform", "reportedObjective"].every(key => shared.submission[key] === undefined || typeof shared.submission[key] === "string"))) return null;
+      return { formulation: shared.formulation, idx: shared.idx, platform: shared.platform,
+        physics: shared.physics, docReference: shared.docReference, resultsStale: shared.resultsStale,
+        submission: shared.submission ? { platform: shared.submission.platform, objective: shared.submission.objective, reportedPlatform: shared.submission.reportedPlatform, reportedObjective: shared.submission.reportedObjective } : undefined };
     } catch { return null; }
   });
 
@@ -19677,8 +19694,19 @@ export default function BallisticsPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  // Conservative identity of editable request controls; serialization is unchanged.
+  const currentRunInputs = JSON.stringify({
+    platform, objective, customObjective, constraints, notes, compositionRows,
+    useExistingComp, chamberPressureMpa, nozzleExpansionRatio, altitudeKm,
+    initialTempC, propellantClass, ofMin, ofMax, ofDirty, grainGeom, jwlCoverageThreshold,
+    motorPropMassKg, gunParams, customJwlEntries,
+  });
+  const run = useRunState(currentRunInputs);
+  const resultsStale = run.phase === "previous_result";
+
   async function handleDesign() {
     if (!canSubmit) return;
+    const ticket = run.begin();
     setLoading(true);
     setDesignStage(null);
     setDesignStageKey(null);
@@ -19689,7 +19717,7 @@ export default function BallisticsPage() {
     setError(null);
     setResult(null);
     setPhysics(undefined);
-    setPhysicsPerFormulation([]);
+    setPhysicsPerFormulation(undefined);
     setShowResults(false);
     setCustomJwlApiErrors({});
     try {
@@ -19767,29 +19795,18 @@ export default function BallisticsPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
-      });
+        signal: ticket.controller.signal,
+      }).catch(error => { throw new TransportFailure(error); });
       if (!response.ok || !response.body) {
+        if (!run.isCurrent(ticket)) { void response.body?.cancel().catch(() => {}); return; }
         const errText = await response.text().catch(() => "{}");
         let errData: any = {};
         try { errData = JSON.parse(errText); } catch {}
-        throw new Error((errData.message as string) ?? `HTTP ${response.status}`);
+        throw new Error(httpFailure(response.status, typeof errData?.message === "string" ? errData.message : undefined));
       }
-      const sseReader = response.body.getReader();
-      const sseDec = new TextDecoder();
-      let sseBuf = "";
-      let sseResult: NormalisedDesignResponse | null = null;
-      outer: while (true) {
-        const { done, value } = await sseReader.read();
-        if (done) break;
-        sseBuf += sseDec.decode(value, { stream: true });
-        const lines = sseBuf.split("\n");
-        sseBuf = lines.pop() ?? "";
-        for (const line of lines) {
-          if (!line.startsWith("data: ")) continue;
-          const raw = line.slice(6);
-          if (raw === "[DONE]") break outer;
-          let ev: any;
-          try { ev = JSON.parse(raw); } catch { continue; }
+      if (!run.isCurrent(ticket)) { void response.body.cancel().catch(() => {}); return; }
+      const data = await readDesignStream(response, ticket.controller.signal, ev => {
+          if (!run.isCurrent(ticket)) return;
           if (ev.type === "progress") {
             const stageLabels: Record<string, string> = {
               physics:    "Analysing physics…",
@@ -19808,13 +19825,13 @@ export default function BallisticsPage() {
             if (stageKey === "evaluating" && typeof ev.evaluated === "number" && typeof ev.total === "number" && ev.total > 0) {
               setDesignEvalProgress({ evaluated: ev.evaluated, total: ev.total });
             }
-            continue;
+            return;
           }
           if (ev.type === "error") {
             if (ev.error === "CustomJwlValidationError" && Array.isArray(ev.detail)) {
-              const apiErrors: Record<string, Record<string, string>> = {};
+              const apiErrors: Record<string, Record<string, string>> = Object.create(null);
               for (const v of ev.detail as Array<{ compound: string; field: string; message: string }>) {
-                if (!apiErrors[v.compound]) apiErrors[v.compound] = {};
+                if (!apiErrors[v.compound]) apiErrors[v.compound] = Object.create(null);
                 apiErrors[v.compound][v.field] = v.message;
               }
               setCustomJwlApiErrors(apiErrors);
@@ -19823,27 +19840,37 @@ export default function BallisticsPage() {
             }
             throw new Error(ev.message ?? "Design request failed");
           }
-          if (ev.type === "result") sseResult = ev as NormalisedDesignResponse;
-        }
-      }
-      if (!sseResult) throw new Error("No result received from server");
-      const data = sseResult;
+      });
+      if (!run.isCurrent(ticket)) return;
+      setSubmission({
+        platform: typeof body.platform === "string" ? body.platform : undefined,
+        objective: typeof body.objective === "string" ? body.objective : undefined,
+        reportedPlatform: typeof data.result.platform === "string" ? data.result.platform : undefined,
+        reportedObjective: typeof data.result.objective === "string" ? data.result.objective : undefined,
+      });
       const designResult = applyStoredLabels(data.result as BallisticResult);
       setResult(designResult);
       setPhysics(data.physics ?? undefined);
-      setPhysicsPerFormulation(data.physics_per_formulation ?? []);
+      setPhysicsPerFormulation(data.physics_per_formulation);
       // Presentation snapshot of the serialized request; never inferred from results.
       setSubmittedConditions({
         initial_temp_c: typeof body.initial_temp_c === "number" ? body.initial_temp_c : undefined,
         charge_density_g_cm3: typeof body.charge_density_g_cm3 === "number" ? body.charge_density_g_cm3 : undefined,
       });
-      setLastRunInputs(JSON.stringify({ compositionRows, initialTempC }));
-      setShowResults(true);
+      const hasResults = (designResult.formulations?.length ?? 0) > 0;
+      run.complete(ticket, hasResults);
+      setShowResults(hasResults);
       // Persist to recent formulations list
       addToRecent(`${platform || "formulation"} · ${(objective === "custom" ? customObjective : objective).replace(/_/g, " ").slice(0, 40)} — ${new Date().toLocaleDateString()}`);
     } catch (e: any) {
-      setError(e.message ?? "Request failed");
+      if (!run.fail(ticket)) return;
+      setResult(null);
+      setPhysics(undefined);
+      setPhysicsPerFormulation(undefined);
+      setShowResults(false);
+      setError(requestFailure(e));
     } finally {
+      if (!run.isCurrent(ticket)) return;
       setLoading(false);
       setDesignStage(null);
       setDesignStageKey(null);
@@ -20027,6 +20054,10 @@ export default function BallisticsPage() {
 
   // Shared apply-snapshot logic — used by both File > Open and recovery draft restore
   const applySnapshot = useCallback((snap: FormulationSnapshot) => {
+    run.reset();
+    setLoading(false);
+    setPhysics(undefined);
+    setPhysicsPerFormulation(undefined);
     if (snap.designerMode) setDesignerMode(snap.designerMode as DesignerMode);
     setPlatform((snap.platform ?? "") as Platform | "");
     setObjective(snap.objective ?? "");
@@ -20051,7 +20082,7 @@ export default function BallisticsPage() {
     setError(null);
     setShowResults(false);
     setShowOptimizer(false);
-  }, []);
+  }, [run.reset]);
 
   useEffect(() => {
     registerLoad((snap: FormulationSnapshot) => {
@@ -20322,6 +20353,7 @@ export default function BallisticsPage() {
               <label className="text-sm font-bold text-foreground/90 uppercase tracking-wider">Constraints</label>
               <p className="text-xs text-muted-foreground/75 mt-0.5">Regulatory, material availability, or process constraints</p>
               <textarea
+                aria-label="Constraints"
                 value={constraints}
                 onChange={e => setConstraints(e.target.value)}
                 rows={3}
@@ -20333,6 +20365,7 @@ export default function BallisticsPage() {
             <div>
               <label className="text-sm font-bold text-foreground/90 uppercase tracking-wider">Additional Notes</label>
               <textarea
+                aria-label="Additional Notes"
                 value={notes}
                 onChange={e => setNotes(e.target.value)}
                 rows={2}
@@ -20433,6 +20466,7 @@ export default function BallisticsPage() {
                         </td>
                         <td className="px-2 py-1.5">
                           <select
+                            aria-label={`Composition role ${i + 1}`}
                             value={row.role}
                             onChange={e => updateRow(i, "role", e.target.value)}
                             className="bg-transparent text-foreground focus:outline-none text-xs"
@@ -20446,6 +20480,7 @@ export default function BallisticsPage() {
                             min={0}
                             max={100}
                             step={0.1}
+                            aria-label={`Mass percentage ${i + 1}`}
                             value={row.mass_fraction}
                             onChange={e => updateRow(i, "mass_fraction", e.target.value)}
                             placeholder="0.0"
@@ -20511,6 +20546,7 @@ export default function BallisticsPage() {
                     min="-80"
                     max="100"
                     step="1"
+                    aria-label="Initial temperature"
                     value={initialTempC}
                     onChange={e => setInitialTempC(e.target.value)}
                     className="w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/50"
@@ -20585,6 +20621,7 @@ export default function BallisticsPage() {
                     min="0.1"
                     max="500"
                     step="0.5"
+                    aria-label="Chamber pressure"
                     value={chamberPressureMpa}
                     onChange={e => setChamberPressureMpa(e.target.value)}
                     className="w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
@@ -20616,6 +20653,7 @@ export default function BallisticsPage() {
                     min="1"
                     max="100"
                     step="1"
+                    aria-label="Nozzle expansion ratio"
                     value={nozzleExpansionRatio}
                     onChange={e => setNozzleExpansionRatio(e.target.value)}
                     className="w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
@@ -20649,6 +20687,7 @@ export default function BallisticsPage() {
                     min="0"
                     max="80"
                     step="0.5"
+                    aria-label="Altitude"
                     value={altitudeKm}
                     onChange={e => setAltitudeKm(e.target.value)}
                     className="w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
@@ -20685,6 +20724,7 @@ export default function BallisticsPage() {
                     Sets the default O/F sweep range for the CEA Isp curve. Can be overridden below.
                   </p>
                   <select
+                    aria-label="Propellant class"
                     value={propellantClass}
                     onChange={e => setPropellantClass(e.target.value)}
                     className="w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
@@ -20721,6 +20761,7 @@ export default function BallisticsPage() {
                               min="0.1"
                               max="20"
                               step="0.1"
+                              aria-label="Minimum O/F"
                               value={ofMin}
                               onChange={e => { setOfMin(e.target.value); setOfDirty(true); }}
                               className={inputCls(rangeInvalid)}
@@ -20735,6 +20776,7 @@ export default function BallisticsPage() {
                               min="0.1"
                               max="20"
                               step="0.1"
+                              aria-label="Maximum O/F"
                               value={ofMax}
                               onChange={e => { setOfMax(e.target.value); setOfDirty(true); }}
                               className={inputCls(rangeInvalid)}
@@ -20768,6 +20810,7 @@ export default function BallisticsPage() {
                     min="50"
                     max="95"
                     step="5"
+                    aria-label="JWL coverage threshold"
                     value={jwlCoverageThreshold}
                     onChange={e => setJwlCoverageThreshold(e.target.value)}
                     className="w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
@@ -20957,6 +21000,7 @@ export default function BallisticsPage() {
                       min={0.001}
                       max={10000}
                       step={0.1}
+                      aria-label="Motor propellant mass"
                       value={motorPropMassKg}
                       onChange={e => setMotorPropMassKg(e.target.value)}
                       className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
@@ -20996,6 +21040,7 @@ export default function BallisticsPage() {
                         min={min}
                         max={max}
                         step={isInt ? 1 : 0.5}
+                        aria-label={label}
                         value={grainGeom[key as keyof GrainGeometryState]}
                         onChange={e => setGrainGeom(g => ({ ...g, [key]: e.target.value }))}
                         className="w-full px-2.5 py-1.5 bg-background border border-border/60 rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
@@ -21164,6 +21209,7 @@ export default function BallisticsPage() {
                       min={min}
                       max={max}
                       step={step}
+                      aria-label={label}
                       value={gunParams[key]}
                       onChange={e => setGunParams(p => ({ ...p, [key]: e.target.value }))}
                       className="w-full px-3 py-2 bg-background border border-border/60 rounded-lg text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
@@ -21253,6 +21299,7 @@ export default function BallisticsPage() {
                   <div className="flex items-center justify-between gap-2">
                     <input
                       type="text"
+                      aria-label={`Custom compound ${idx + 1}`}
                       value={entry.compound}
                       onChange={e => setCustomJwlEntries(prev => prev.map((x, i) => i === idx ? { ...x, compound: e.target.value } : x))}
                       placeholder="Compound name (e.g. My-Novel-HE)"
@@ -21321,6 +21368,7 @@ export default function BallisticsPage() {
                         <input
                           type="number"
                           step="any"
+                          aria-label={`Custom ${key} ${idx + 1}`}
                           value={entry[key]}
                           onChange={e => {
                             setCustomJwlEntries(prev => prev.map((x, i) => i === idx ? { ...x, [key]: e.target.value } : x));
@@ -21523,8 +21571,9 @@ export default function BallisticsPage() {
           </div>
         )}
 
+        <RunStatus phase={run.phase} />
         {error && (
-          <div className="flex items-start gap-2 px-4 py-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+          <div role="alert" className="flex items-start gap-2 px-4 py-3 bg-red-500/10 border border-red-500/30 rounded-lg">
             <AlertTriangle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
             <div>
               <p className="text-sm font-semibold text-red-700">Design request failed</p>
@@ -21544,6 +21593,7 @@ export default function BallisticsPage() {
           onJwlCoverageThresholdChange={setJwlCoverageThreshold}
           resultsStale={resultsStale}
           submittedConditions={submittedConditions}
+          submission={submission}
           onRenameFormulation={(idx, newLabel) =>
             setResult(prev => {
               if (!prev?.formulations) return prev;
@@ -21561,16 +21611,20 @@ export default function BallisticsPage() {
       )}
       {autoExportPdfOpen && result?.formulations?.[0] && (
         <FormulationReportPreviewModal
+          submission={submission}
+          resultsStale={resultsStale}
           formulation={result.formulations[0] as never}
           idx={0}
-          platform={platform}
-          physics={physics}
+          platform={submission?.platform}
+          physics={candidatePhysics(physicsPerFormulation, 0, physics)}
           autoDownload={true}
           onClose={() => setAutoExportPdfOpen(false)}
         />
       )}
       {sharedReport && (
         <FormulationReportPreviewModal
+          submission={sharedReport.submission}
+          resultsStale={sharedReport.resultsStale}
           formulation={sharedReport.formulation}
           idx={sharedReport.idx}
           platform={sharedReport.platform}
