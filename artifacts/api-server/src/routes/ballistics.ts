@@ -4,6 +4,7 @@ import * as https from "node:https";
 import * as url from "node:url";
 import OpenAI from "openai";
 import { normaliseEvaluateResponse } from "../lib/normalise.js";
+import { validateDesignRequest } from "../lib/design-request.js";
 import type {
   DesignFormulation,
   DesignRunResult,
@@ -705,7 +706,12 @@ router.post("/reactions/ballistics/design", async (req, res) => {
   };
 
   try {
-    const body = req.body as {
+    const validation = validateDesignRequest(req.body);
+    if (!validation.success) {
+      finish({ error: "InvalidRequest", message: validation.message }, true);
+      return;
+    }
+    const body = validation.data as {
       platform: string; objective: string; constraints?: string; notes?: string;
       existingComposition?: DesignComponent[]; chamber_pressure_mpa?: number; storage_temp_c?: number;
       grain_geometry?: Record<string, unknown> | null; nozzle_expansion_ratio?: number | null; altitude_km?: number | null;
@@ -714,10 +720,6 @@ router.post("/reactions/ballistics/design", async (req, res) => {
       gun_params?: { bore_diameter_mm?: number; barrel_length_mm?: number; projectile_mass_g?: number } | null;
       custom_jwl?: Record<string, Record<string, number>> | null;
     };
-    if (!body.platform || !body.objective) {
-      finish({ error: "InvalidRequest", message: "platform and objective are required" }, true);
-      return;
-    }
     const violations = validateCustomJwl(body.custom_jwl);
     if (violations.length) {
       finish({
