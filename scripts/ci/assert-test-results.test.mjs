@@ -9,38 +9,67 @@ import { REQUIRED_FILES, assertReportFile, assertTestResults } from "./assert-te
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const script = fileURLToPath(new URL("./assert-test-results.mjs", import.meta.url));
+const intendedFiles = [
+  "artifacts/api-server/src/lib/normalise.test.ts",
+  "artifacts/api-server/src/design-response-contract.test.ts",
+  "artifacts/api-server/src/lib/design-request.test.ts",
+  "artifacts/api-server/src/routes/ballistics-design-request.test.ts",
+];
 
 function validReport() {
   return {
     success: true,
-    numTotalTests: 2, numPassedTests: 2, numFailedTests: 0,
+    numTotalTests: intendedFiles.length, numPassedTests: intendedFiles.length, numFailedTests: 0,
     numPendingTests: 0, numTodoTests: 0,
-    numTotalTestSuites: 2, numPassedTestSuites: 2,
+    numTotalTestSuites: intendedFiles.length, numPassedTestSuites: intendedFiles.length,
     numFailedTestSuites: 0, numPendingTestSuites: 0,
-    testResults: REQUIRED_FILES.map((file) => ({
+    testResults: intendedFiles.map((file) => ({
       name: resolve(root, file), status: "passed", message: "",
       assertionResults: [{ status: "passed", failureMessages: [] }],
     })),
   };
 }
 
-test("accepts both required files with passing assertions", () => {
-  assert.deepEqual(assertTestResults(validReport()), { files: 2, tests: 2 });
+test("requires exactly the four intended API test files", () => {
+  assert.deepEqual(REQUIRED_FILES, intendedFiles);
 });
 
-test("accepts multiple assertions, describe suites, and either file order", () => {
+test("accepts all four required files with passing assertions", () => {
+  assert.deepEqual(assertTestResults(validReport()), { files: 4, tests: 4 });
+});
+
+test("accepts multiple assertions, describe suites, and reversed file order", () => {
   const report = validReport();
   report.testResults.reverse();
   report.testResults[0].assertionResults.push({ status: "passed", failureMessages: [] });
-  report.numTotalTests = report.numPassedTests = 3;
-  report.numTotalTestSuites = report.numPassedTestSuites = 5;
-  assert.deepEqual(assertTestResults(report), { files: 2, tests: 3 });
+  report.numTotalTests = report.numPassedTests = intendedFiles.length + 1;
+  report.numTotalTestSuites = report.numPassedTestSuites = intendedFiles.length + 3;
+  assert.deepEqual(assertTestResults(report), { files: 4, tests: 5 });
 });
 
-test("normalizes path separators", () => {
+test("normalizes both slash styles without weakening full-path matching", () => {
+  for (const separator of ["/", "\\"]) {
+    const report = validReport();
+    report.testResults.forEach((file) => { file.name = file.name.replaceAll("\\", "/").replaceAll("/", separator); });
+    assert.doesNotThrow(() => assertTestResults(report));
+  }
+});
+
+for (const file of intendedFiles) {
+  test(`rejects omission of ${file}`, () => {
+    const report = validReport();
+    report.testResults = report.testResults.filter((result) => result.name !== resolve(root, file));
+    report.numTotalTests = report.numPassedTests = report.testResults.length;
+    assert.throws(() => assertTestResults(report), /exactly the 4 required test files/);
+  });
+}
+
+test("rejects the previously valid two-file report", () => {
   const report = validReport();
-  report.testResults.forEach((file) => { file.name = file.name.replaceAll("\\", "/"); });
-  assert.doesNotThrow(() => assertTestResults(report));
+  report.testResults = report.testResults.slice(0, 2);
+  report.numTotalTests = report.numPassedTests = 2;
+  report.numTotalTestSuites = report.numPassedTestSuites = 2;
+  assert.throws(() => assertTestResults(report));
 });
 
 const invalidCases = [
@@ -49,6 +78,7 @@ const invalidCases = [
   ["missing required file", (r) => { r.testResults.pop(); }],
   ["duplicate file", (r) => { r.testResults[1] = r.testResults[0]; }],
   ["unexpected file", (r) => { r.testResults[0].name = resolve(root, "other.test.ts"); }],
+  ["unrelated file with the same basename", (r) => { r.testResults[0].name = resolve(root, "unrelated/normalise.test.ts"); }],
   ["extra file", (r) => { r.testResults.push(r.testResults[0]); }],
   ["empty required file", (r) => { r.testResults[0].assertionResults = []; }],
   ["no file results", (r) => { r.testResults = []; }],
@@ -112,11 +142,11 @@ test("file reader and CLI reject missing, empty, malformed and invalid reports",
     assert.throws(() => assertReportFile(reportPath));
     const result = run(reportPath);
     assert.equal(result.status, 1);
-    assert.match(result.stderr, /Batch 01 report rejected/);
+    assert.match(result.stderr, /API baseline report rejected/);
   }
   writeFileSync(reportPath, JSON.stringify(validReport()));
-  assert.deepEqual(assertReportFile(reportPath), { files: 2, tests: 2 });
+  assert.deepEqual(assertReportFile(reportPath), { files: 4, tests: 4 });
   const result = run(reportPath);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /2 required files, 2 passed tests/);
+  assert.match(result.stdout, /4 required files, 4 passed tests/);
 });
