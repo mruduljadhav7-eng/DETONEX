@@ -17,7 +17,7 @@ jobs:
       NODE_ENV: test
       GIT_LFS_SKIP_SMUDGE: "1"
     steps:
-      - name: Check out only Batch 01 inputs
+      - name: Check out inputs for the four API test files
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -42,6 +42,15 @@ jobs:
             /artifacts/api-server/src/lib/normalise.ts
             /artifacts/api-server/src/lib/normalise.test.ts
             /artifacts/api-server/src/design-response-contract.test.ts
+            /artifacts/api-server/src/lib/design-request.ts
+            /artifacts/api-server/src/lib/design-request.test.ts
+            /artifacts/api-server/src/routes/ballistics.ts
+            /artifacts/api-server/src/routes/ballistics-design-request.test.ts
+            /artifacts/api-server/src/prompts/ballistics.ts
+            /artifacts/api-server/src/lib/auth-db.ts
+            /artifacts/api-server/src/lib/localAiClient.ts
+            /artifacts/api-server/src/middlewares/requireAuth.ts
+            /artifacts/chem-lab/src/lib/run-state.ts
 
       - name: Set up Node.js 24
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -58,19 +67,27 @@ jobs:
         run: node --test scripts/ci/assert-test-results.test.mjs
 
       - name: Install frozen dependencies without lifecycle scripts
-        run: pnpm --filter @workspace/api-server... install --frozen-lockfile --ignore-scripts
+        run: pnpm --filter @workspace/api-server... --filter @workspace/chem-lab... install --frozen-lockfile --ignore-scripts
 
-      - name: Run exactly the two approved API test files
+      - name: Prepare a fresh API test report location
+        run: |
+          report_dir=$(mktemp -d "$RUNNER_TEMP/phase1-api-tests.XXXXXX")
+          echo "API_TEST_REPORT=$report_dir/results.json" >> "$GITHUB_ENV"
+
+      - name: Run exactly the four approved API test files
         id: api-tests
         working-directory: artifacts/api-server
         run: >-
           pnpm exec vitest run
           src/lib/normalise.test.ts
           src/design-response-contract.test.ts
+          src/lib/design-request.test.ts
+          src/routes/ballistics-design-request.test.ts
           --configLoader=native
+          --passWithNoTests=false
           --reporter=json
-          --outputFile="$RUNNER_TEMP/phase1-api-tests.json"
+          --outputFile="$API_TEST_REPORT"
 
-      - name: Require complete passing results
+      - name: Require complete passing results from all four API test files
         if: ${{ !cancelled() && steps.api-tests.outcome != 'skipped' }}
-        run: node scripts/ci/assert-test-results.mjs "$RUNNER_TEMP/phase1-api-tests.json"
+        run: node scripts/ci/assert-test-results.mjs "$API_TEST_REPORT"

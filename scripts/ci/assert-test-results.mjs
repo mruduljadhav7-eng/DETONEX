@@ -5,6 +5,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 export const REQUIRED_FILES = Object.freeze([
   "artifacts/api-server/src/lib/normalise.test.ts",
   "artifacts/api-server/src/design-response-contract.test.ts",
+  "artifacts/api-server/src/lib/design-request.test.ts",
+  "artifacts/api-server/src/routes/ballistics-design-request.test.ts",
 ]);
 
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -56,7 +58,7 @@ export function assertTestResults(report, root = repositoryRoot) {
 
   requireCondition(Array.isArray(report.testResults)
     && report.testResults.length === REQUIRED_FILES.length,
-  "Report must contain exactly the two required test files");
+  `Report must contain exactly the ${REQUIRED_FILES.length} required test files`);
   const expected = new Set(REQUIRED_FILES.map((file) => normalizePath(resolve(root, file))));
   let assertionCount = 0;
   for (const result of report.testResults) {
@@ -92,9 +94,9 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
   try {
     requireCondition(process.argv.length === 3, "Usage: node assert-test-results.mjs <report.json>");
     const result = assertReportFile(process.argv[2]);
-    console.log(`Batch 01: ${result.files} required files, ${result.tests} passed tests, zero failures or skips.`);
+    console.log(`API baseline: ${result.files} required files, ${result.tests} passed tests, zero failures or skips.`);
   } catch (error) {
-    console.error(`Batch 01 report rejected: ${error.message}`);
+    console.error(`API baseline report rejected: ${error.message}`);
     process.exitCode = 1;
   }
 }
