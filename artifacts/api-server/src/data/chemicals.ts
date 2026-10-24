@@ -3,7 +3,8 @@ export interface Chemical {
   name: string;
   formula: string;
   category: "acid" | "base" | "salt" | "organic" | "metal" | "gas" | "solvent" | "oxidizer" | "indicator" | "other"
-           | "polymer" | "biopolymer" | "nanomaterial" | "mof" | "zeolite" | "reagent" | "amino_acid" | "catalyst";
+           | "polymer" | "biopolymer" | "nanomaterial" | "mof" | "zeolite" | "reagent" | "amino_acid" | "catalyst"
+           | "inorganic" | "buffer" | "surfactant" | "biological" | "dye" | "ionic_liquid" | "material" | "precursor";
   state: "solid" | "liquid" | "gas" | "aqueous";
   color: string;
   description: string;
