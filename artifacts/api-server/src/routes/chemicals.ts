@@ -241,13 +241,13 @@ router.post("/custom-materials", async (req, res) => {
 
     const [inserted] = await db.insert(customMaterialsTable).values(record).returning();
 
-    res.status(201).json({
+    return res.status(201).json({
       material: inserted,
       chemical: mapCustomMaterialToChemical(inserted),
       deduped: false,
     });
   } catch (err: any) {
-    res.status(500).json({ error: err?.message ?? "Failed to save custom material" });
+    return res.status(500).json({ error: err?.message ?? "Failed to save custom material" });
   }
 });
 
