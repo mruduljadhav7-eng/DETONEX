@@ -9,11 +9,56 @@ const router: IRouter = Router();
 
 // ── Shared helper ─────────────────────────────────────────────────────────────
 
+type KnownComponent = { name: string; fraction_note?: string };
+
+function componentName(entry: unknown): string | undefined {
+  const name = typeof entry === "string" ? entry
+    : entry !== null && typeof entry === "object" && !Array.isArray(entry) && "name" in entry
+      ? entry.name : undefined;
+  return typeof name === "string" && name.trim() ? name.trim() : undefined;
+}
+
+/** Display/search only: tolerate legacy or malformed storage without rewriting it. */
+function componentNames(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const names: string[] = [];
+  for (const entry of value) {
+    const name = componentName(entry);
+    if (name !== undefined) names.push(name);
+  }
+  return names;
+}
+
+function parseKnownComponents(value: unknown):
+  { ok: true; components: KnownComponent[] } | { ok: false; error: string } {
+  if (value === undefined || value === null) return { ok: true, components: [] };
+  if (!Array.isArray(value)) return { ok: false, error: "known_components must be an array" };
+  const components: KnownComponent[] = [];
+  for (let index = 0; index < value.length; index++) {
+    const entry: unknown = value[index];
+    const name = componentName(entry);
+    if (name === undefined) {
+      return { ok: false, error: `known_components[${index}] must be a nonblank string or an object with a nonblank string name` };
+    }
+    if (typeof entry === "string") {
+      components.push({ name });
+    } else if (entry !== null && typeof entry === "object" && !Array.isArray(entry)) {
+      if ("fraction_note" in entry) {
+        if (typeof entry.fraction_note !== "string") {
+          return { ok: false, error: `known_components[${index}].fraction_note must be a string` };
+        }
+        components.push({ ...entry, name, fraction_note: entry.fraction_note });
+      } else {
+        components.push({ ...entry, name });
+      }
+    }
+  }
+  return { ok: true, components };
+}
+
 /** Map a DB row from customMaterialsTable into a Chemical-compatible object. */
 function mapCustomMaterialToChemical(row: typeof customMaterialsTable.$inferSelect) {
-  const synonyms = Array.isArray(row.knownComponents)
-    ? (row.knownComponents as string[]).map(x => String(x).trim()).filter(Boolean)
-    : [];
+  const synonyms = componentNames(row.knownComponents);
 
   return {
     id: `custom_${row.id}`,
@@ -101,8 +146,7 @@ router.get("/chemicals/lookup", async (req, res) => {
     const customRows = await db.select().from(customMaterialsTable);
     const customMatch = customRows.find(r =>
       String(r.name || "").toLowerCase() === qLower ||
-      (Array.isArray(r.knownComponents) &&
-        (r.knownComponents as string[]).some(s => s.toLowerCase() === qLower))
+      componentNames(r.knownComponents).some(name => name.toLowerCase() === qLower)
     );
     if (customMatch) {
       res.json({ source: "custom", compound: mapCustomMaterialToChemical(customMatch) });
@@ -219,9 +263,11 @@ router.post("/custom-materials", async (req, res) => {
       });
     }
 
-    const knownComponents = Array.isArray(body.known_components)
-      ? (body.known_components as unknown[]).filter(x => typeof x === "string" && (x as string).trim())
-      : [];
+    // Existing names win over unused replacement components. Validate new entries
+    // only after deduplication, but before generating an ID or attempting a write.
+    const parsedComponents = parseKnownComponents(body.known_components);
+    if (!parsedComponents.ok) return res.status(400).json({ error: parsedComponents.error });
+    const knownComponents = parsedComponents.components;
     const pretreatment = Array.isArray(body.pretreatment)
       ? (body.pretreatment as unknown[]).filter(x => typeof x === "string" && (x as string).trim())
       : [];
