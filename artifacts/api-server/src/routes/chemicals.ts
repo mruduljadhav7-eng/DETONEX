@@ -269,7 +269,7 @@ router.post("/custom-materials", async (req, res) => {
     if (!parsedComponents.ok) return res.status(400).json({ error: parsedComponents.error });
     const knownComponents = parsedComponents.components;
     const pretreatment = Array.isArray(body.pretreatment)
-      ? (body.pretreatment as unknown[]).filter(x => typeof x === "string" && (x as string).trim())
+      ? (body.pretreatment as unknown[]).filter((x): x is string => typeof x === "string" && x.trim().length > 0)
       : [];
 
     const record = {
