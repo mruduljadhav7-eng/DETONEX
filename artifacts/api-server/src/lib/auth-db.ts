@@ -41,6 +41,35 @@ export interface AuditEntry {
   timestamp?: string;
 }
 
+export interface AuditReadEntry extends AuditEntry {
+  id: number;
+  timestamp: string;
+}
+
+function assertAuditReadEntry(row: unknown, index: number): asserts row is AuditReadEntry {
+  function invalid(field: string): never {
+    throw new Error(`Invalid audit row at index ${index}: ${field}`);
+  }
+  if (row === null || typeof row !== "object" || Array.isArray(row)) invalid("shape");
+  if (!("id" in row) || typeof row.id !== "number" || !Number.isFinite(row.id) || !Number.isInteger(row.id)) {
+    invalid("id");
+  }
+  if (!("user_id" in row) || (row.user_id !== null &&
+      (typeof row.user_id !== "number" || !Number.isFinite(row.user_id) || !Number.isInteger(row.user_id)))) {
+    invalid("user_id");
+  }
+  if (!("username" in row) || typeof row.username !== "string") invalid("username");
+  if (!("action" in row) || typeof row.action !== "string") invalid("action");
+  if (!("platform" in row) || (row.platform !== null && typeof row.platform !== "string")) invalid("platform");
+  if (!("formulation_summary" in row) || (row.formulation_summary !== null && typeof row.formulation_summary !== "string")) {
+    invalid("formulation_summary");
+  }
+  if (!("result_summary" in row) || (row.result_summary !== null && typeof row.result_summary !== "string")) {
+    invalid("result_summary");
+  }
+  if (!("timestamp" in row) || typeof row.timestamp !== "string") invalid("timestamp");
+}
+
 function getDb(): DatabaseSync {
   if (_db) return _db;
   _db = new DatabaseSync(DB_PATH);
@@ -188,7 +217,7 @@ export function getAuditLog(opts: {
   offset?: number;
   username?: string;
   action?: string;
-}): { items: AuditEntry[]; total: number } {
+}): { items: AuditReadEntry[]; total: number } {
   const db = getDb();
   const conditions: string[] = [];
   const params: (string | number)[] = [];
@@ -218,7 +247,11 @@ export function getAuditLog(opts: {
     .prepare(
       `SELECT * FROM audit_log ${where} ORDER BY timestamp DESC LIMIT ? OFFSET ?`
     )
-    .all(...params, limit, offset) as AuditEntry[];
+    .all(...params, limit, offset)
+    .map((row, index) => {
+      assertAuditReadEntry(row, index);
+      return row;
+    });
 
   return { items, total };
 }
