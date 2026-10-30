@@ -18,6 +18,7 @@ const intendedFiles = [
   "artifacts/api-server/src/lib/integration-image.test.ts",
   "artifacts/api-server/src/routes/chemicals-custom-return.test.ts",
   "artifacts/api-server/src/lib/auth-db-audit.test.ts",
+  "artifacts/api-server/src/routes/reactions-request-contract.test.ts",
 ];
 
 function validReport() {
@@ -34,12 +35,12 @@ function validReport() {
   };
 }
 
-test("requires exactly the eight intended API test files", () => {
+test("requires exactly the nine intended API test files", () => {
   assert.deepEqual(REQUIRED_FILES, intendedFiles);
 });
 
-test("accepts all eight required files with passing assertions", () => {
-  assert.deepEqual(assertTestResults(validReport()), { files: 8, tests: 8 });
+test("accepts all nine required files with passing assertions", () => {
+  assert.deepEqual(assertTestResults(validReport()), { files: 9, tests: 9 });
 });
 
 test("accepts multiple assertions, describe suites, and reversed file order", () => {
@@ -48,7 +49,7 @@ test("accepts multiple assertions, describe suites, and reversed file order", ()
   report.testResults[0].assertionResults.push({ status: "passed", failureMessages: [] });
   report.numTotalTests = report.numPassedTests = intendedFiles.length + 1;
   report.numTotalTestSuites = report.numPassedTestSuites = intendedFiles.length + 3;
-  assert.deepEqual(assertTestResults(report), { files: 8, tests: 9 });
+  assert.deepEqual(assertTestResults(report), { files: 9, tests: 10 });
 });
 
 test("normalizes both slash styles without weakening full-path matching", () => {
@@ -64,11 +65,11 @@ for (const file of intendedFiles) {
     const report = validReport();
     report.testResults = report.testResults.filter((result) => result.name !== resolve(root, file));
     report.numTotalTests = report.numPassedTests = report.testResults.length;
-    assert.throws(() => assertTestResults(report), /exactly the 8 required test files/);
+    assert.throws(() => assertTestResults(report), /exactly the 9 required test files/);
   });
 }
 
-for (const count of [2, 4, 6, 7]) {
+for (const count of [2, 4, 6, 7, 8]) {
   test(`rejects the previously valid ${count}-file report`, () => {
     const report = validReport();
     report.testResults = report.testResults.slice(0, count);
@@ -159,8 +160,8 @@ test("file reader and CLI reject missing, empty, malformed and invalid reports",
     assert.match(result.stderr, /API baseline report rejected/);
   }
   writeFileSync(reportPath, JSON.stringify(validReport()));
-  assert.deepEqual(assertReportFile(reportPath), { files: 8, tests: 8 });
+  assert.deepEqual(assertReportFile(reportPath), { files: 9, tests: 9 });
   const result = run(reportPath);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /8 required files, 8 passed tests/);
+  assert.match(result.stdout, /9 required files, 9 passed tests/);
 });
