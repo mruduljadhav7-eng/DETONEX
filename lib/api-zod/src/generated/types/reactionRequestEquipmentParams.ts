@@ -9,4 +9,4 @@
 /**
  * Optional equipment-specific parameters keyed by equipment name
  */
-export type ReactionRequestEquipmentParams = { [key: string]: unknown };
+export type ReactionRequestEquipmentParams = {[key: string]: {[key: string]: number}};
