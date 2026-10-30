@@ -395,9 +395,43 @@ function auditLog(event: Record<string, unknown>) {
   console.warn("[AUDIT]", new Date().toISOString(), JSON.stringify(event));
 }
 
+function isRequestRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseReactionRequest(input: unknown) {
+  const originalEquipment = isRequestRecord(input) ? input.equipmentParams : undefined;
+  const equipmentEntries: [string, Record<string, number>][] = [];
+  const parsed = TestReactionBody.superRefine((_data, ctx) => {
+    // Inspect original records: Zod 3's parsed records omit own __proto__ keys.
+    // The generated schema still validates every container and numeric leaf.
+    if (!isRequestRecord(originalEquipment)) return;
+    for (const [equipmentKey, parameters] of Object.entries(originalEquipment)) {
+      if (!isRequestRecord(parameters)) continue;
+      const parameterEntries: [string, number][] = [];
+      for (const [parameterKey, value] of Object.entries(parameters)) {
+        if (typeof value !== "number") continue;
+        if (!Number.isFinite(value)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["equipmentParams", equipmentKey, parameterKey],
+            message: "Equipment parameter values must be finite numbers",
+          });
+        } else {
+          parameterEntries.push([parameterKey, value]);
+        }
+      }
+      equipmentEntries.push([equipmentKey, Object.fromEntries(parameterEntries)]);
+    }
+  }).safeParse(input);
+  if (!parsed.success || originalEquipment === undefined) return parsed;
+  // fromEntries creates own data properties without invoking prototype setters.
+  return { ...parsed, data: { ...parsed.data, equipmentParams: Object.fromEntries(equipmentEntries) } };
+}
+
 router.post("/reactions/test", async (req, res) => {
   try {
-    const body = TestReactionBody.safeParse(req.body);
+    const body = parseReactionRequest(req.body);
     if (!body.success) {
       res.status(400).json({
         error: "InvalidRequest",

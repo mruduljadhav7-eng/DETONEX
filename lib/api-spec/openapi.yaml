@@ -175,13 +175,18 @@ components:
           type: string
           description: Optional catalyst name
         atmosphere:
+          type: [string, "null"]
           description: Atmosphere conditions (free-form, e.g. inert gas, air)
         stirring:
+          type: [string, "null"]
           description: Stirring conditions (free-form)
         equipmentParams:
           description: Optional equipment-specific parameters keyed by equipment name
           type: object
-          additionalProperties: true
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: number
       required:
         - hypothesis
         - chemicals

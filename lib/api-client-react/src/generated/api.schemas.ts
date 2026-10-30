@@ -81,7 +81,7 @@ export type ReactionRequestChemicalsItem = {
 /**
  * Optional equipment-specific parameters keyed by equipment name
  */
-export type ReactionRequestEquipmentParams = { [key: string]: unknown };
+export type ReactionRequestEquipmentParams = {[key: string]: {[key: string]: number}};
 
 export interface ReactionRequest {
   /** The hypothesis to test */
@@ -94,10 +94,16 @@ export interface ReactionRequest {
   pressure?: number;
   /** Optional catalyst name */
   catalyst?: string;
-  /** Atmosphere conditions (free-form, e.g. inert gas, air) */
-  atmosphere?: unknown;
-  /** Stirring conditions (free-form) */
-  stirring?: unknown;
+  /**
+     * Atmosphere conditions (free-form, e.g. inert gas, air)
+     * @nullable
+     */
+  atmosphere?: string | null;
+  /**
+     * Stirring conditions (free-form)
+     * @nullable
+     */
+  stirring?: string | null;
   /** Optional equipment-specific parameters keyed by equipment name */
   equipmentParams?: ReactionRequestEquipmentParams;
 }

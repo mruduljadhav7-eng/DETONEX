@@ -32,9 +32,9 @@ export const TestReactionBody = zod.object({
   "temperature": zod.number().optional().describe('Temperature in Celsius'),
   "pressure": zod.number().optional().describe('Pressure in atm'),
   "catalyst": zod.string().optional().describe('Optional catalyst name'),
-  "atmosphere": zod.unknown().optional().describe('Atmosphere conditions (free-form, e.g. inert gas, air)'),
-  "stirring": zod.unknown().optional().describe('Stirring conditions (free-form)'),
-  "equipmentParams": zod.record(zod.string(), zod.unknown()).optional().describe('Optional equipment-specific parameters keyed by equipment name')
+  "atmosphere": zod.string().nullish().describe('Atmosphere conditions (free-form, e.g. inert gas, air)'),
+  "stirring": zod.string().nullish().describe('Stirring conditions (free-form)'),
+  "equipmentParams": zod.record(zod.string(), zod.record(zod.string(), zod.number())).optional().describe('Optional equipment-specific parameters keyed by equipment name')
 })
 
 export const TestReactionResponse = zod.object({
