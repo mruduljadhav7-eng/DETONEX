@@ -1410,7 +1410,7 @@ If the user asks for synthesis procedures, exact formulations, or CWA details, r
       id: retroId,
       target,
       routesJson: parsed as any,
-      recommendedRouteId: parsed.recommended_route_id ?? null,
+      recommendedRouteId: typeof parsed.recommended_route_id === "string" ? parsed.recommended_route_id : null,
       routeCount: Array.isArray(parsed.routes) ? parsed.routes.length : 0,
     }).onConflictDoNothing().catch(err => console.error("[retroPersist]", err));
 
