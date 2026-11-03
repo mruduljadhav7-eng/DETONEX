@@ -12,6 +12,7 @@ export const REQUIRED_FILES = Object.freeze([
   "artifacts/api-server/src/routes/chemicals-custom-return.test.ts",
   "artifacts/api-server/src/lib/auth-db-audit.test.ts",
   "artifacts/api-server/src/routes/reactions-request-contract.test.ts",
+  "artifacts/api-server/src/routes/reactions-persistence-contract.test.ts",
 ]);
 
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));

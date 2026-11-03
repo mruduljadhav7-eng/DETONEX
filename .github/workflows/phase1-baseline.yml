@@ -17,7 +17,7 @@ jobs:
       NODE_ENV: test
       GIT_LFS_SKIP_SMUDGE: "1"
     steps:
-      - name: Check out inputs for the nine API test files
+      - name: Check out inputs for the ten API test files
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -59,6 +59,7 @@ jobs:
             /artifacts/api-server/src/lib/auth-db.ts
             /artifacts/api-server/src/lib/auth-db-audit.test.ts
             /artifacts/api-server/src/routes/reactions-request-contract.test.ts
+            /artifacts/api-server/src/routes/reactions-persistence-contract.test.ts
             /artifacts/api-server/src/routes/reactions.ts
             /lib/api-zod/src/
             /artifacts/api-server/src/lib/localAiClient.ts
@@ -87,7 +88,7 @@ jobs:
           report_dir=$(mktemp -d "$RUNNER_TEMP/phase1-api-tests.XXXXXX")
           echo "API_TEST_REPORT=$report_dir/results.json" >> "$GITHUB_ENV"
 
-      - name: Run exactly the nine approved API test files
+      - name: Run exactly the ten approved API test files
         id: api-tests
         working-directory: artifacts/api-server
         run: >-
@@ -101,11 +102,12 @@ jobs:
           src/routes/chemicals-custom-return.test.ts
           src/lib/auth-db-audit.test.ts
           src/routes/reactions-request-contract.test.ts
+          src/routes/reactions-persistence-contract.test.ts
           --configLoader=native
           --passWithNoTests=false
           --reporter=json
           --outputFile="$API_TEST_REPORT"
 
-      - name: Require complete passing results from all nine API test files
+      - name: Require complete passing results from all ten API test files
         if: ${{ !cancelled() && steps.api-tests.outcome != 'skipped' }}
         run: node scripts/ci/assert-test-results.mjs "$API_TEST_REPORT"
